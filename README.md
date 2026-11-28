@@ -103,6 +103,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/card-deck`](https://github.com/TiltTek/card-deck) | Card decks for online play: shuffled from a verifiable seed, drawn, dealt and discarded, with each player sent only the cards they may see. |
 | [`tilttek/turn-clock`](https://github.com/TiltTek/turn-clock) | A turn timer for the table: per-player budgets, Fischer or Bronstein increments, delays, days per move, pauses, vacations and overtime. |
 | [`tilttek/spotlight`](https://github.com/TiltTek/spotlight) | Share play time fairly at a table: a discreet count, for the game master by default, of who had the scene and since when, and who waits a turn. |
+| [`tilttek/table-presence`](https://github.com/TiltTek/table-presence) | Who is at an online table, away or on a break, counted once per person across tabs, and the table's own status, such as paused. |
 | [`tilttek/conditions`](https://github.com/TiltTek/conditions) | Track conditions on characters during play: how long they last in rounds or time, how they stack and decay, and what they change on the sheet. |
 | [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Keep score from a sheet declared per game as data: totals, ranks and tie-breakers computed and explained at each entry, team scores, and a blank sheet to print. |
 | [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Reveal handouts to all players or some, now, at a set moment or on a cue during play, and track which revision each player has seen. |
