@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fade3c94d85e97f24203b2c756ec2277f6bcd9812ce57dd29bf9831a8e705bb -->
+<!-- phil-dev source-sha256=a668f838555b68351eabf4c9f3bc4e2d052c1afb184c3b7c228bf8ac32cb1b8e -->
 # Écrire un stockage
 
 Une application qui garde ses échanges ailleurs qu'en mémoire ou dans les tables du bundle implémente les stockages.
@@ -33,7 +33,8 @@ période ; `ofMember()`, `latest()` et `eraseMember()` lisent et effacent.
 
 ## `Transaction` et `Inventory`
 
-Une `Transaction` exécute les étapes d'une acceptation ou d'une contre-offre comme une seule unité ; avec une base de
-données, une de ses transactions. Un `Inventory` dit à qui appartient un objet et s'il peut changer de mains. Il
+Une `Transaction` exécute les étapes d'une acceptation, d'une contre-offre, d'un transfert et d'une réservation réglée
+avec son remboursement comme une seule unité ; avec une base de données, une de ses transactions, où le grand livre de
+points et l'inventaire écrivent aussi. Un `Inventory` dit à qui appartient un objet et s'il peut changer de mains. Il
 déplace ensemble les objets d'un échange accepté, en refusant avec `Refusal::NotOwned` un objet qui n'appartient plus à
 celui qui le donne.

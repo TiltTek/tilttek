@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=236a5462c39807b9b0574f35a315224108ea53f3c1c450da34709610b613f4fb -->
+<!-- phil-dev source-sha256=709aea373518af6840cba45fae5cec15cdc5ebaa29427a392ad9c7f1b029bcac -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,9 @@
 - PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4.6.
 - `tilttek/exchange`, les échanges eux-mêmes, et `tilttek/points`, le registre sur lequel ils déplacent des points.
 - Les services `Points` et `Currencies`, que `tilttek/points-bundle` enregistre ; gardez son registre sur la même
-  connexion que les échanges, pour que les points d'un échange bougent dans la transaction de l'échange.
+  connexion que les échanges, pour que les points bougent dans la transaction de l'échange. Le conteneur refuse de se
+  compiler quand le registre est gardé sur une autre connexion ou en mémoire alors que les échanges sont gardés en base
+  de données.
 - `psr/event-dispatcher` ; FrameworkBundle fournit le répartiteur.
 - Facultatif : `doctrine/orm` pour l'écouteur de schéma, `symfony/console` pour les commandes, `symfony/form` pour les
   formulaires, `phil/privacy-bundle` pour l'exportation et l'effacement.

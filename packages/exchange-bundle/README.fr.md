@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=076a873f9c1a56ec76505b1656aefe459d8ec4efcc95b379929257ea52e60aa5 -->
+<!-- phil-dev source-sha256=c8c3901869de8679bf3f4ad378ea7bbbbb20f152abae6bf85e80a826110af3f4 -->
 # tilttek/exchange-bundle
 
 **Récompenses, dons de points et échanges d'objets entre les membres d'une application Symfony, gardés en base de
@@ -11,8 +11,8 @@ des récompenses vit dans la configuration ou dans une table que l'application m
 `Redemptions` à partir de la configuration, le contrat `PointsHold` qui retient, garde et rend les points d'une
 récompense réservée, ainsi que `Transfers` et `Trades` quand l'application les active, avec
 leurs garde-fous (une allocation par période, un délai pour les nouveaux comptes), vérifiés à la compilation du
-conteneur. Les étapes d'un échange s'exécutent dans une seule transaction de la connexion, y compris le registre des
-points quand il y est gardé. Les événements parviennent au répartiteur d'événements de l'application, où un écouteur
+conteneur. Les étapes d'un échange, d'un transfert et d'un remboursement s'exécutent dans une seule transaction de la connexion,
+et le conteneur refuse de se compiler quand le registre des points ou un inventaire étiqueté est gardé ailleurs. Les événements parviennent au répartiteur d'événements de l'application, où un écouteur
 livre les récompenses. Trois formulaires réservent une récompense, donnent des points et font une offre. Une commande
 fait expirer les réservations et les offres, une autre montre le journal des transferts. Un module répond aux demandes
 d'exportation et d'effacement de `phil/privacy-bundle` pour les échanges d'un membre.

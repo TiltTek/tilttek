@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b99161e4ee3f0af4cdea75798877c0a86cbfe2bffb2ea144759302f6493ff7fe -->
+<!-- phil-dev source-sha256=6d8e5eaae842d0060710e34f3189c36009a351ba453287a95884eb4aeea1fe47 -->
 # Points d'extension
 
 ## Les échanges par `tilttek/exchange`
@@ -6,7 +6,9 @@
 Quand `tilttek/exchange` est installé, le bundle enregistre `CollectionsInventory`, les exemplaires comme inventaire
 que déplace un échange : un objet d'une offre est un exemplaire, référencé sous la forme
 `collection-copy:<identifier>` (`Copy::reference()`). Nommez-le dans la configuration de l'échange, et gardez les deux
-bundles sur la même connexion pour qu'un échange déplace les exemplaires et les points dans une seule transaction :
+bundles sur la même connexion pour qu'un échange déplace les exemplaires et les points dans une seule transaction. Le
+service porte l'étiquette `tilttek_exchange.connection` avec la connexion des exemplaires, nulle avec `store: memory`,
+et `tilttek/exchange-bundle` refuse de compiler un conteneur où elle diffère de la connexion des échanges :
 
 ```yaml
 tilttek_exchange:

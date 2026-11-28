@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c25927b7f872df3e883823ee127c5cf4f03d1df7101293720da94cae3ba06c2a -->
+<!-- phil-dev source-sha256=4fa57af2e70f635ba920c5fb61954b4ae5d6a510deede0a8d053e387cd1ee1a8 -->
 # Échanges
 
 Quand l'application le permet, les membres échangent des objets de leurs collections (des cartes virtuelles, les dés
@@ -53,7 +53,8 @@ période de l'allocation.
 
 ## Une seule transaction
 
-Les étapes d'une acceptation et d'une contre-offre passent par une `Transaction`. `ImmediateTransaction` les exécute à
+Les étapes d'une acceptation et d'une contre-offre passent par une `Transaction`, comme un transfert avec sa ligne du
+journal et une réservation réglée avec son remboursement. `ImmediateTransaction` les exécute à
 mesure : avec les stockages en mémoire, `Trades` vérifie ce qu'il peut avant sa première écriture. Un stockage sur une
 base de données les exécute dans une de ses transactions, comme le fait le `DbalTransaction` du bundle ; le grand livre
 de points et l'inventaire y prennent part quand ils sont gardés sur la même connexion.
