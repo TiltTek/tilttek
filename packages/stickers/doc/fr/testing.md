@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18d2a88aaecc043593eaac39ca4f488f8085c747210b295d0f8fd0e17d496ba8 -->
+<!-- phil-dev source-sha256=991ebaa714285223b1f07c02b62354a7f79ee79cd5b79cafb9c89a25267ec76d -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -11,11 +11,12 @@ vendor/bin/phpunit --no-configuration tests
 La suite unitaire, sous `tests/Unit`, s'exécute sans réseau ni base de données : chaque borne d'un autocollant, d'une
 transformation et de limites, les références d'image qui seraient des scripts ou des données en ligne refusées, les
 textes nettoyés et vérifiés, les détenteurs et les surfaces référencés par une adresse courriel refusés, les requêtes
-lues depuis du JSON et tout le reste refusé, les placements accordés, placés, refusés par chaque règle et chaque
-limite, déplacés, supprimés, masqués par un modérateur ou à la main et rétablis, les spectateurs qui désactivent les
-autocollants, les autocollants sortis du catalogue, la reprise et l'effacement, les événements, les stockages et les
-planches d'autocollants complétées par `tilttek/sets`. Dans le monodépôt, Infection maintient la bibliothèque à 100 %
-des mutants couverts.
+lues depuis du JSON et tout le reste refusé, les placements accordés, placés, refusés par chaque règle et chaque limite,
+déplacés, supprimés, masqués par un modérateur ou à la main et rétablis, les spectateurs qui désactivent les
+autocollants, les autocollants sortis du catalogue, deux placements côte à côte — un ajouté entre le décompte et
+l'écriture de l'autre — tenus par le stockage à la limite d'une surface et d'un détenteur, la reprise et l'effacement,
+les événements, les stockages et les planches d'autocollants complétées par `tilttek/sets`. Dans le monodépôt, Infection
+maintient la bibliothèque à 100 % des mutants couverts.
 
 `tests/Fuzz/placement.php` est la cible de fuzzing d'une requête de placement : tout texte se lit comme une requête
 dans les bornes absolues, que les limites d'un site acceptent ou refusent avec `StickerRefused`, ou est refusé avec

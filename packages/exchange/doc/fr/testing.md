@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43a4ab686dd48d4044a3f54fd30b5faca61015b67a11fc56ffa1cd0783ddd439 -->
+<!-- phil-dev source-sha256=650d320d70429fb3127bd867699a4d847b97096a00bee78964782e79b3ffa0d6 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -10,7 +10,8 @@ vendor/bin/phpunit --no-configuration tests
 
 La suite couvre chaque valeur et ses refus, les stockages en mémoire par les cas de test des contrats, `Redemptions`
 avec le grand livre de `tilttek/points`, les gardes dans différents fuseaux horaires, `Transfers`, `Trades` avec un
-inventaire en mémoire, des stockages qui perdent une course contre un autre processus, et l'effacement. Dans le
+inventaire en mémoire, des stockages qui perdent une course contre un autre processus, deux offres ou contre-offres d'un
+même membre avec une autre écrite entre le décompte et l'ouverture, tenues à l'allocation, et l'effacement. Dans le
 monodépôt, Infection tient la bibliothèque à 100 % de mutants couverts.
 
 ## Tester du code qui échange

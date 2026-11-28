@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5133d8bea488cbcfba2c446836dd31b256bf51b1897af07b69a45cd41e9d7e46 -->
+<!-- phil-dev source-sha256=8a820b3d516ae77cb6dd8d4a1d9ea8c82396795c488e9eefbc09d327c3c57069 -->
 # Les échanges en base de données
 
 ## Les tables
@@ -12,6 +12,7 @@
 | `tilttek_exchange_offer` | Une ligne par offre, sa clé comme clé primaire |
 | `tilttek_exchange_offer_item` | Les objets de chaque offre, dans l'ordre de chaque côté |
 | `tilttek_exchange_hold` | Une ligne par objet que retient une offre ouverte, l'objet comme clé primaire |
+| `tilttek_exchange_proposer_lock` | Une ligne par membre qui a fait une offre, une empreinte SHA-256 de sa référence comme clé primaire, mise à jour par chaque offre pour tenir son verrou |
 
 `ExchangeSchemaListener` les ajoute au schéma que génère l'ORM pour la connexion des échanges, la table du catalogue
 seulement avec `catalog: doctrine`. Ainsi, `doctrine:migrations:diff` les écrit et `doctrine:schema:validate` ne demande
@@ -26,6 +27,11 @@ pas de les supprimer.
 - Les lignes qui doivent être écrites une seule fois sont insérées par une instruction qui n'écrit rien quand la clé
   existe : `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, `INSERT OR IGNORE` sur
   SQLite. Ailleurs, c'est une insertion simple, dont la violation d'unicité parvient à l'appelant.
+- Une offre, et une contre-offre, s'exécute dans un `DbalTransaction` qui met d'abord à jour la ligne de son
+  proposant dans `tilttek_exchange_proposer_lock`, insérée d'abord quand il n'y en a pas : deux offres du même membre
+  comptent leurs offres contre l'allocation l'une après l'autre. `DbalOfferStore::lockProposer()` refuse de s'exécuter
+  hors d'une transaction de la connexion, où le verrou serait relâché aussitôt. La ligne nomme le membre par une
+  empreinte seulement, et elle est supprimée quand le membre est effacé.
 - Une offre retient chaque objet offert en l'insérant dans `tilttek_exchange_hold` : un objet qu'une autre offre ouverte
   retient est refusé, et la transaction de l'offre est annulée.
 - Une réservation quitte l'état `paying` puis l'état `reserved`, et une offre l'état `open`, par une mise à jour qui
@@ -38,7 +44,8 @@ de n'importe quel fuseau est stocké en UTC, à la seconde, comparé en UTC et r
 ## Une seule transaction
 
 `DbalTransaction` exécute dans une seule transaction de la connexion les étapes qui écrivent dans plus d'un
-stockage : une acceptation (l'offre fermée, les points déplacés, les objets changés de mains) et une contre-offre ; un
+stockage, ou qui comptent sous un verrou : une offre (le proposant verrouillé, l'allocation comptée de nouveau, l'offre
+ouverte), une acceptation (l'offre fermée, les points déplacés, les objets changés de mains) et une contre-offre ; un
 transfert (les points déplacés et la ligne du journal, l'allocation étant comptée de nouveau une fois que le registre
 détient le verrou de celui qui donne) ; une réservation annulée ou expirée et la remise de ses points. Le registre de
 `tilttek/points-bundle` et l'inventaire des échanges n'y prennent part que sur cette même connexion : le bundle la

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5802c8a59ff176c12fe66e0f3dd7d3ebc05b45ddda1e9e27192bb53968ecc394 -->
+<!-- phil-dev source-sha256=a67b96e34cb01198f0480132a2f58c08048aeebac013b6df6fd6f1a2d7c9e211 -->
 # Donner et lire les remerciements
 
 ## Donner
@@ -53,9 +53,32 @@ La journée commence à minuit dans le fuseau horaire du donneur, donné par `Co
 La période de la limite par destinataire finit maintenant et commence `period` plus tôt, inclus. Les remerciements
 retirés comptent encore dans les deux, pour qu'on ne puisse pas donner et retirer sans fin.
 
-Deux requêtes du même donneur au même instant peuvent toutes deux passer les vérifications : une application qui doit
-tenir le plafond malgré cette concurrence prend un verrou par donneur autour de `give()`, avec `symfony/lock` par
-exemple.
+## Requêtes au même instant
+
+Les plafonds sont vérifiés et les remerciements écrits sous un verrou du donneur, `Contract\GiverLock` : deux requêtes
+du même donneur au même instant s'exécutent l'une après l'autre, et la seconde est refusée quand la première a atteint
+un plafond. Les remerciements des autres donneurs ne sont jamais retardés.
+
+Le journal de `tilttek/activity` n'offre aucune écriture conditionnelle : le verrou est donc la garantie, et elle ne
+tient qu'entre les processus qui le partagent :
+
+| Verrou | Tient entre |
+|---|---|
+| `Lock\InMemoryGiverLock`, par défaut | Les requêtes d'un seul processus, comme un *worker* de longue durée |
+| `Lock\SymfonyGiverLock` | Chaque processus dont la fabrique `symfony/lock` partage son stockage : Redis, la base de données, ou un répertoire sur un seul hôte |
+
+Une application servie par plusieurs processus passe `SymfonyGiverLock` comme dernier argument de `Kudos` :
+
+```php
+use Symfony\Component\Lock\LockFactory;
+use Tilttek\Kudos\Lock\SymfonyGiverLock;
+
+$kudos = new Kudos($journal, $clock, lock: new SymfonyGiverLock(new LockFactory($store)));
+```
+
+Le verrou d'un donneur se nomme `tilttek_kudos.giver.` suivi d'une empreinte SHA-256 de sa référence, de sorte que le
+stockage ne nomme aucun membre ; il dure au plus 30 secondes quand le processus qui le tient meurt. Les observateurs
+sont informés après que le verrou est relâché.
 
 ## Lire
 

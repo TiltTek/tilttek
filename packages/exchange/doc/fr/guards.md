@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=589d4b47297c6f1bcfeab4c78191eb7ef107c74652b6a84e7f890f15d4d1bfad -->
+<!-- phil-dev source-sha256=742f1d2228d380615bc39ef9f9018cb0502c4cc96abf4088c137835b400d8d83 -->
 # Gardes
 
 Ce que les membres se donnent (transferts de points, échanges d'objets) passe par des `Guards`, une pour chacun :
@@ -23,6 +23,10 @@ un mois ou une année civils, ou depuis toujours, comptés dans le fuseau horair
 viennent du `MemberSince` de l'application. Un membre qu'elle ne connaît pas est refusé tant qu'un délai est réglé, et
 `NoMemberSince` ne connaît personne.
 
-L'allocation est vérifiée selon ce que contiennent les stockages avant l'écriture de l'échange : deux échanges du même
-membre au même instant peuvent tous deux passer. C'est une garde contre les abus, pas un solde ; le solde de points,
-lui, ne devient jamais négatif.
+L'allocation est vérifiée selon ce que contiennent les stockages avant l'écriture de l'échange, pour refuser tôt, puis
+de nouveau dans la transaction qui l'écrit, sous un verrou du membre : un transfert compte de nouveau une fois que le
+registre détient le verrou de celui qui donne, et une offre une fois que l'`OfferStore` a verrouillé les offres du
+proposant (`lockProposer()`). Deux échanges du même membre au même instant s'y exécutent l'un après l'autre, et le
+second est refusé quand le premier a atteint l'allocation. Le verrou tient là où la transaction tient : le
+`DbalTransaction` du bundle, sur une seule connexion, ou un seul processus avec `ImmediateTransaction` et les
+stockages en mémoire. Le solde de points, lui, ne devient jamais négatif.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1e7efb5101d6760bec8fdceef42cab5dab39784d57cacb58c6ceedf0fc52c20 -->
+<!-- phil-dev source-sha256=9b9edcd84c8e5fdfae88deaf8609b0cb16a59c1cb2a43c4dd0d64f02efd62746 -->
 # Tests
 
 ## Les tests du bundle
@@ -9,12 +9,14 @@ vendor/bin/phpunit --no-configuration tests
 ```
 
 Les tests unitaires exécutent les magasins DBAL sur SQLite en mémoire par les cas de test de contrat de
-`tilttek/exchange`. Ils vérifient aussi les verrous, les réservations d'objets et l'annulation d'un échange avec le
-registre sur la même connexion, des moments d'un autre fuseau gardés en UTC, `SpendingPointsHold` par le cas de contrat
-que passe toute implémentation de `PointsHold` et face à `Redemptions`, la configuration et les services, les
-formulaires, les commandes et le module de vie privée. Le test fonctionnel démarre une petite application avec les
-points, les transferts et les échanges, une récompense retenue qui expire sous un autre fuseau par défaut, et un membre
-exporté puis effacé. Dans le monodépôt, Infection maintient le bundle à 100 % des mutants couverts.
+`tilttek/exchange`. Ils vérifient aussi les verrous (la ligne de verrou d'un proposant, refusée hors d'une transaction,
+et tenue par une connexion pendant qu'une autre attend, sur un fichier SQLite), les réservations d'objets et
+l'annulation d'un échange avec le registre sur la même connexion, des moments d'un autre fuseau gardés en UTC,
+`SpendingPointsHold` par le cas de contrat que passe toute implémentation de `PointsHold` et face à `Redemptions`, la
+configuration et les services, les formulaires, les commandes et le module de vie privée. Le test fonctionnel démarre
+une petite application avec les points, les transferts et les échanges, une récompense retenue qui expire sous un autre
+fuseau par défaut, et un membre exporté puis effacé. Dans le monodépôt, Infection maintient le bundle à 100 % des
+mutants couverts.
 
 ## Sur MySQL et PostgreSQL
 

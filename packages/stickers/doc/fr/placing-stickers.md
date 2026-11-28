@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9b479ecdd4e885650db2b96dd5b189ef02961fa3c8b584a751b83468922780d -->
+<!-- phil-dev source-sha256=070342968f97baf4013a5486100507a84c1d2680b546197c618ecea784bcb5d5 -->
 # Placer des autocollants
 
 ## Surfaces
@@ -68,5 +68,19 @@ une autre exception ; les limites du site sont vérifiées quand la requête est
 
 ## Concurrence
 
-Un stockage partagé par plusieurs processus compte et ajoute dans une seule transaction — un verrou sur la surface et
-sur le détenteur —, de sorte que deux placements au même moment ne dépassent jamais ensemble une limite.
+`Stickers::place()` compte d'abord les placements de la surface et du détenteur, pour refuser tôt, avant que le
+modérateur ne révise quoi que ce soit. La limite est tenue par le stockage : `PlacementStore::add($placement, $limits)`
+compte de nouveau et ajoute en une seule étape, et lance `StickerRefused` — `surfaceFull()` ou `holderFull()`, avec les
+messages ci-dessus — quand un placement fait entre-temps a porté la surface ou le détenteur à sa limite. De deux
+placements au même moment, l'un est ajouté et l'autre refusé.
+
+La limite se trouve dans le stockage, et non derrière un verrou de la bibliothèque, parce que seul le stockage sait
+comment ses écritures sont tenues à part :
+
+- `Store\InMemoryPlacementStore` compte et ajoute en un seul appel, que rien dans son processus n'exécute à côté ;
+- un stockage dans une base de données compte et ajoute dans une seule transaction qui tient la surface puis le
+  détenteur — un verrou de ligne sur chacun, `SELECT … FOR UPDATE` sur une ligne par surface et par détenteur par
+  exemple, toujours pris dans cet ordre pour que deux placements n'attendent jamais l'un après l'autre — et écrit le
+  placement avant la fin de la transaction.
+
+Un stockage qui compterait hors de cette transaction laisserait deux requêtes passer toutes deux une limite.

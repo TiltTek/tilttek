@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51e225f5af682e2b72001dfa5b4e7eba00815474fc0467e498832e8a195f85b6 -->
+<!-- phil-dev source-sha256=7ef774c9c845c8873f6bcd5b1494de10a84fe23f41d94413ddbc997796bf825e -->
 # tilttek/kudos
 
 **Remerciements entre membres, avec des messages fixes, des plafonds quotidiens, sans compteur public ni classement.**
@@ -31,6 +31,7 @@ bibliothèque PHP simple dont les dépendances sont `tilttek/activity`, `phil/re
 | `Message`, `Messages` : la liste fermée des messages, ses valeurs par défaut et celle de l'application | Implémenté et testé |
 | `Limits` : le plafond quotidien dans le fuseau horaire du membre, et la limite par destinataire sur une période | Implémenté et testé |
 | `Contract\KudosPreferences`, `Contract\MemberTimeZones`, `Contract\KudosObserver`, avec leurs valeurs par défaut | Implémenté et testé |
+| `Contract\GiverLock` : les plafonds tenus pour des requêtes au même instant, dans un processus ou entre processus | Implémenté et testé |
 | Un bundle Symfony : services, traductions des messages par défaut, un contrôle Stimulus | Pas commencé |
 
 ## Documentation
@@ -38,8 +39,8 @@ bibliothèque PHP simple dont les dépendances sont `tilttek/activity`, `phil/re
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le câblage. |
-| [Donner et lire les remerciements](doc/fr/kudos.md) | Messages, clés, refus, plafonds, lecture, retrait, effacement. |
-| [Points d'extension](doc/fr/extension-points.md) | Messages, préférences, fuseaux horaires, observateurs et critère de badge. |
+| [Donner et lire les remerciements](doc/fr/kudos.md) | Messages, clés, refus, plafonds, requêtes au même instant, lecture, retrait, effacement. |
+| [Points d'extension](doc/fr/extension-points.md) | Messages, préférences, fuseaux horaires, observateurs, verrou du donneur et critère de badge. |
 | [Exceptions](doc/fr/exceptions.md) | `KudosException` et ses exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, et comment tester le code qui donne des remerciements. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
