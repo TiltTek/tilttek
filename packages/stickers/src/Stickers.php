@@ -141,12 +141,14 @@ final readonly class Stickers
 
         $this->limits->check($request->transform);
 
+        // Counted here to refuse early, before the moderator reviews anything; the store counts again as it adds, in
+        // one step, so that a placement made beside this one cannot take the surface or the holder past its limit.
         if (\count($this->placements->onSurface($request->surface)) >= $this->limits->perSurface) {
-            throw StickerRefused::because(\sprintf('A surface holds at most %d stickers on this site.', $this->limits->perSurface));
+            throw StickerRefused::surfaceFull($this->limits->perSurface);
         }
 
         if (\count($this->placements->ofHolder($holder)) >= $this->limits->perHolder) {
-            throw StickerRefused::because(\sprintf('A holder places at most %d stickers on this site.', $this->limits->perHolder));
+            throw StickerRefused::holderFull($this->limits->perHolder);
         }
 
         $placement = new Placement(sodium_bin2hex(random_bytes(16)), $holder, $sticker->code, $request->surface, $request->transform, $this->clock->now());
@@ -156,7 +158,7 @@ final readonly class Stickers
             $placement = $placement->hiddenFor($reason);
         }
 
-        $this->placements->add($placement);
+        $this->placements->add($placement, $this->limits);
         $this->events?->dispatch(new StickerPlaced($placement->id, $holder, $sticker->code, $request->surface, $placement->isHidden()));
 
         return $placement;

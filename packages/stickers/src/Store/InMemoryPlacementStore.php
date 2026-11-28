@@ -7,10 +7,13 @@ namespace Tilttek\Stickers\Store;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\Stickers\Contract\PlacementStore;
+use Tilttek\Stickers\Exception\StickerRefused;
+use Tilttek\Stickers\Limits;
 use Tilttek\Stickers\Placement;
 
 /**
- * The placements in memory, for tests and for an application that keeps them for one process.
+ * The placements in memory, for tests and for an application that keeps them for one process: a placement is counted
+ * and added in one call, which nothing in the process runs beside.
  */
 final class InMemoryPlacementStore implements PlacementStore
 {
@@ -18,8 +21,16 @@ final class InMemoryPlacementStore implements PlacementStore
     private array $placements = [];
 
     #[Override]
-    public function add(Placement $placement): void
+    public function add(Placement $placement, Limits $limits): void
     {
+        if (\count($this->onSurface($placement->surface)) >= $limits->perSurface) {
+            throw StickerRefused::surfaceFull($limits->perSurface);
+        }
+
+        if (\count($this->ofHolder($placement->holder)) >= $limits->perHolder) {
+            throw StickerRefused::holderFull($limits->perHolder);
+        }
+
         $this->placements[$placement->id] = $placement;
     }
 

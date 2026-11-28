@@ -7,7 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|---|
 | `Contract\StickerCatalog` | The stickers of the site; `Store\InMemoryStickerCatalog` takes them whole | [The catalogue](catalogue.md#the-catalogue-port) |
 | `Contract\OwnershipStore` | The stickers each holder owns; `Store\InMemoryOwnershipStore` keeps them in memory | [The catalogue](catalogue.md#granting-and-revoking) |
-| `Contract\PlacementStore` | The placements; `Store\InMemoryPlacementStore` keeps them in memory | [Placing stickers](placing-stickers.md#concurrency) |
+| `Contract\PlacementStore` | The placements, counted against the limits and added in one step; `Store\InMemoryPlacementStore` keeps them in memory | [Placing stickers](placing-stickers.md#concurrency) |
 | `Contract\SurfacePolicy` | Which surfaces each holder may use; `Policy\InMemorySurfacePolicy` assigns them | [Placing stickers](placing-stickers.md#surfaces) |
 | `Contract\PlacementModerator` | The moderation of new placements | [Showing and moderating](showing-and-moderating.md#moderation) |
 | `Limits` | The limits of the site | [Placing stickers](placing-stickers.md#the-limits-of-a-site) |

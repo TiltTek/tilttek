@@ -66,5 +66,18 @@ site's limits are checked when the request is placed.
 
 ## Concurrency
 
-A store shared by several processes counts and adds in one transaction — a lock on the surface and on the holder —,
-so that two placements at the same moment never pass a limit together.
+`Stickers::place()` counts the surface's and the holder's placements first, to refuse early, before the moderator
+reviews anything. The limit is held by the store: `PlacementStore::add($placement, $limits)` counts again and adds in
+one step, and throws `StickerRefused` — `surfaceFull()` or `holderFull()`, with the messages above — when a placement
+made in between took the surface or the holder to its limit. Of two placements at the same moment, one is added and
+the other refused.
+
+The limit sits in the store, not behind a lock of the library, because only the store knows how its writes are kept
+apart:
+
+- `Store\InMemoryPlacementStore` counts and adds in one call, which nothing in its process runs beside;
+- a store in a database counts and adds in one transaction that holds the surface and then the holder — a row lock on
+  each, `SELECT … FOR UPDATE` on a row per surface and per holder for example, always taken in that order so that two
+  placements never wait for each other — and writes the placement before the transaction ends.
+
+A store that counted outside that transaction would let two requests both pass a limit.

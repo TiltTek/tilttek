@@ -16,6 +16,8 @@ use Tilttek\Sets\Store\InMemoryCompletionStore;
 use Tilttek\Sets\Store\InMemoryDefinitionStore;
 use Tilttek\Sets\Tier;
 use Tilttek\Stickers\Exception\InvalidSticker;
+use Tilttek\Stickers\Exception\StickerRefused;
+use Tilttek\Stickers\Limits;
 use Tilttek\Stickers\Placement;
 use Tilttek\Stickers\Policy\InMemorySurfacePolicy;
 use Tilttek\Stickers\Sticker;
@@ -29,6 +31,7 @@ use Tilttek\Stickers\Transform;
 #[CoversClass(InMemoryStickerCatalog::class)]
 #[CoversClass(InMemoryOwnershipStore::class)]
 #[CoversClass(InMemoryPlacementStore::class)]
+#[CoversClass(StickerRefused::class)]
 #[CoversClass(InMemorySurfacePolicy::class)]
 #[CoversClass(StickerSheets::class)]
 final class StoresAndSheetsTest extends TestCase
@@ -80,9 +83,9 @@ final class StoresAndSheetsTest extends TestCase
         $message = ResourceReference::of('message', '1');
         $at = new DateTimeImmutable();
 
-        $store->add(new Placement('p1', $one, 's', $profile, new Transform(0, 0), $at));
-        $store->add(new Placement('p2', $two, 's', $profile, new Transform(0, 0), $at));
-        $store->add(new Placement('p3', $one, 's', $message, new Transform(0, 0), $at));
+        $store->add(new Placement('p1', $one, 's', $profile, new Transform(0, 0), $at), new Limits());
+        $store->add(new Placement('p2', $two, 's', $profile, new Transform(0, 0), $at), new Limits());
+        $store->add(new Placement('p3', $one, 's', $message, new Transform(0, 0), $at), new Limits());
         $store->replace(new Placement('p1', $one, 's', $profile, new Transform(5, 5), $at));
 
         self::assertSame(['p1', 'p2'], array_map(static fn (Placement $placement): string => $placement->id, $store->onSurface($profile)));
@@ -97,6 +100,46 @@ final class StoresAndSheetsTest extends TestCase
         self::assertSame(1, $store->eraseHolder($one));
         self::assertSame(0, $store->eraseHolder($one));
         self::assertSame([], $store->onSurface($profile));
+    }
+
+    public function testThePlacementStoreCountsAndAddsWithinTheLimitsOfASurface(): void
+    {
+        $store = new InMemoryPlacementStore();
+        $profile = ResourceReference::of('profile', '1');
+        $limits = new Limits(perSurface: 2, perHolder: 10);
+        $at = new DateTimeImmutable();
+        $store->add(new Placement('p1', ResourceReference::of('member', '1'), 's', $profile, new Transform(0, 0), $at), $limits);
+        $store->add(new Placement('p2', ResourceReference::of('member', '2'), 's', $profile, new Transform(0, 0), $at), $limits);
+
+        try {
+            $store->add(new Placement('p3', ResourceReference::of('member', '3'), 's', $profile, new Transform(0, 0), $at), $limits);
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A surface holds at most 2 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        self::assertNull($store->get('p3'));
+        self::assertCount(2, $store->onSurface($profile));
+    }
+
+    public function testThePlacementStoreCountsAndAddsWithinTheLimitsOfAHolder(): void
+    {
+        $store = new InMemoryPlacementStore();
+        $holder = ResourceReference::of('member', '1');
+        $limits = new Limits(perSurface: 10, perHolder: 2);
+        $at = new DateTimeImmutable();
+        $store->add(new Placement('p1', $holder, 's', ResourceReference::of('profile', '1'), new Transform(0, 0), $at), $limits);
+        $store->add(new Placement('p2', $holder, 's', ResourceReference::of('profile', '2'), new Transform(0, 0), $at), $limits);
+
+        try {
+            $store->add(new Placement('p3', $holder, 's', ResourceReference::of('profile', '3'), new Transform(0, 0), $at), $limits);
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A holder places at most 2 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        self::assertNull($store->get('p3'));
+        self::assertCount(2, $store->ofHolder($holder));
     }
 
     public function testTheSurfacePolicyAllowsOnlyTheSurfacesAssigned(): void

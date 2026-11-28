@@ -5,15 +5,24 @@ declare(strict_types=1);
 namespace Tilttek\Stickers\Contract;
 
 use Phil\Resource\ResourceReference;
+use Tilttek\Stickers\Exception\StickerRefused;
+use Tilttek\Stickers\Limits;
 use Tilttek\Stickers\Placement;
 
 /**
- * The placements of the stickers. A store shared by several processes counts and adds in one transaction, so that two
- * placements at the same moment never pass a limit together.
+ * The placements of the stickers.
  */
 interface PlacementStore
 {
-    public function add(Placement $placement): void;
+    /**
+     * Adds a placement while its surface and its holder are under the site's limits, hidden placements counted. The
+     * counts and the write are one step: a store shared by several processes counts and adds in one transaction that
+     * holds the surface and the holder — a lock on each, taken in that order —, so that two placements at the same
+     * moment never pass a limit together.
+     *
+     * @throws StickerRefused when the surface or the holder has reached its limit, with `surfaceFull()` or `holderFull()`
+     */
+    public function add(Placement $placement, Limits $limits): void;
 
     /**
      * Writes a placement over the one of the same identifier.
