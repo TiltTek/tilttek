@@ -128,6 +128,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Track what characters do between sessions: activities the game system declares, with their days, costs and outcomes, in a log per character. |
 | [`tilttek/factions`](https://github.com/TiltTek/factions) | Track where the party and each character stand with the factions of a campaign: named tiers, ranks, relations between factions, every change with its reason. |
 | [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Keep a table's house rules versioned, accepted by each player and re-accepted when they change, with what changed between versions; system-neutral. |
+| [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Share house rules between tables: versioned releases under a chosen licence, credited remixes, endorsements, and adoption showing what each release changes. |
 | [`tilttek/grid`](https://github.com/TiltTek/grid) | Measure, snap and align game maps exactly: square, hex and isometric grids with coordinates, distances, lines of sight and areas of effect, without floats. |
 
 ### Game collections and game nights

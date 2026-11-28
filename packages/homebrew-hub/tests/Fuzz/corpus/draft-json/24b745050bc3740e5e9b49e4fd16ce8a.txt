@@ -1,0 +1,1 @@
+{"format":"tilttek.homebrew-hub.draft","version":1,"summary":"im","tags":["grim"],"licence":"cc-by-sa","variants":["s.","tg"],"note":"slo","rules":[{"id":"est","title":"et","text":"A lo e"}]}

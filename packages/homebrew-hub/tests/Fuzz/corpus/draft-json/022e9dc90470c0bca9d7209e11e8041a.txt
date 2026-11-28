@@ -1,0 +1,1 @@
+{"format":"tilttek.homebrew-hub.draft","version":1,"title":"Grttym.","tags":["gm"],"licence":"cc-by-sa","variants":["slhem.","s.",""],"note":"e.","rules":[{"id":"e","title":"Rest","text":"tg"}]}

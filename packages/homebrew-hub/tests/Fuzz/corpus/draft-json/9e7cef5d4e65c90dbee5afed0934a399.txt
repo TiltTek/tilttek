@@ -1,0 +1,1 @@
+{"format":"tilttek.homebrew-hub.draft","version":1,"title":"tg","summary":".","tags":["rim"],"licence":"cc-by-sa","system":"sr-@","variants":["sing"],"note":"Sloer.","rules":[{"id":"rest","title":"R","text":"rtes.","category":"halin"}]}
