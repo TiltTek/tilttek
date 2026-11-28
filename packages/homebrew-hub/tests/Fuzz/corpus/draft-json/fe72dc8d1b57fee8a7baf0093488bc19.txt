@@ -1,0 +1,1 @@
+{"format":"tilttek.homebrew-hub.draft","version":1,"title":"G.","licence":"cc-by-sa","system":"srd-5","variants":[""],"note":"Slwer","rules":[{"id":"ret","title":"eRst","text":" l"}]}

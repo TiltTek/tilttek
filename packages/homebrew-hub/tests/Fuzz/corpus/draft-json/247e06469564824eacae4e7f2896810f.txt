@@ -1,0 +1,1 @@
+{"format":"tilttek.homebrew-hub.draft","version":1,"licence":"cc-by-sa","system":"4","variants":["t"],"note":[{}]}
