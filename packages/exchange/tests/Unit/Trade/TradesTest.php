@@ -433,10 +433,10 @@ final class TradesTest extends TestCase
     public function testTheAllowanceIsRefusedBeforeAnyTransactionOpens(): void
     {
         $opened = 0;
-        $transaction = new class(static function () use (&$opened): void {
+        $transaction = new readonly class(static function () use (&$opened): void {
             ++$opened;
         }) implements Transaction {
-            public function __construct(private readonly Closure $opened)
+            public function __construct(private Closure $opened)
             {
             }
 

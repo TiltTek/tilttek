@@ -15,10 +15,10 @@ use Tilttek\Stickers\Store\InMemoryPlacementStore;
  * A placement store that adds without counting: it shows what the early refusal of Stickers alone does, as the count
  * of the store does not stand behind it.
  */
-final class UncheckedPlacementStore implements PlacementStore
+final readonly class UncheckedPlacementStore implements PlacementStore
 {
     public function __construct(
-        private readonly InMemoryPlacementStore $store = new InMemoryPlacementStore(),
+        private InMemoryPlacementStore $store = new InMemoryPlacementStore(),
     ) {
     }
 
