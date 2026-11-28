@@ -6,6 +6,18 @@ All notable changes to `tilttek/stickers` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- `Contract\PlacementStore::add()` takes the site's `Limits` and counts the surface's and the holder's placements as it
+  adds, in one step, refusing with `StickerRefused::surfaceFull()` or `StickerRefused::holderFull()`: two placements at
+  the same moment can no longer both pass the limit of a surface or of a holder. `Store\InMemoryPlacementStore` counts
+  and adds in one call; a store of the application's counts and adds in one transaction that locks the surface, then
+  the holder.
+
 ## 0.1.4-alpha - 2026-11-24
 
 ### Changed

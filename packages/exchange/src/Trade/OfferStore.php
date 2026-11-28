@@ -12,10 +12,19 @@ use Tilttek\Exchange\ExchangeKey;
 /**
  * Where the offers are kept. An offer is opened once per key, holding its offered items in the same step, so that an
  * item is never offered twice at the same time; an offer leaves `Open` once, releasing its items, so that two
- * processes never both accept, decline or expire it.
+ * processes never both accept, decline or expire it. The offers of one proposer open one after the other, so that two
+ * offers made at the same moment never pass the allowance together.
  */
 interface OfferStore
 {
+    /**
+     * Keeps the offers of the proposer from opening beside the one being opened, until the transaction this call runs
+     * in ends: a second call for the same proposer waits for that end. `Trades` calls it in its transaction, before it
+     * counts the proposer's offers against the allowance and opens the new one. A store kept for one process has
+     * nothing to wait for.
+     */
+    public function lockProposer(ResourceReference $proposer): void;
+
     /**
      * Opens the offer and holds its offered items; returns false, writing nothing, when its key is already there.
      *

@@ -32,7 +32,10 @@ use Tilttek\Stickers\Store\InMemoryStickerCatalog;
 use Tilttek\Stickers\Tests\Unit\Fixture\FailingPlacementStore;
 use Tilttek\Stickers\Tests\Unit\Fixture\FrozenClock;
 use Tilttek\Stickers\Tests\Unit\Fixture\HidingModerator;
+use Tilttek\Stickers\Tests\Unit\Fixture\OpenSurfaces;
 use Tilttek\Stickers\Tests\Unit\Fixture\RecordingDispatcher;
+use Tilttek\Stickers\Tests\Unit\Fixture\RivalAfterCount;
+use Tilttek\Stickers\Tests\Unit\Fixture\UncheckedPlacementStore;
 use Tilttek\Stickers\Transform;
 use Tilttek\Stickers\ViewerPreferences;
 
@@ -202,6 +205,54 @@ final class StickersTest extends TestCase
         self::assertSame([], $this->placements->ofHolder($this->holder));
     }
 
+    public function testTwoPlacementsSideBySideHoldTheLimitOfASurface(): void
+    {
+        $other = ResourceReference::of('member', '7');
+        $racing = new RivalAfterCount();
+        $stickers = new Stickers(new InMemoryStickerCatalog([new Sticker('dragon', 'd.png', 'A dragon')]), $this->ownerships, $racing, new OpenSurfaces(), new Limits(perSurface: 1), new FrozenClock(), $this->events);
+        $stickers->grant($this->holder, 'dragon');
+        $stickers->grant($other, 'dragon');
+
+        $racing->racing('onSurface', function () use ($stickers, $other): void {
+            $stickers->place($other, $this->request());
+        });
+
+        try {
+            $stickers->place($this->holder, $this->request());
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A surface holds at most 1 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        self::assertCount(1, $racing->onSurface($this->profile));
+        self::assertTrue($racing->onSurface($this->profile)[0]->holder->equals($other));
+        self::assertCount(1, array_filter($this->events->events, static fn (object $event): bool => $event instanceof StickerPlaced));
+    }
+
+    public function testTwoPlacementsSideBySideHoldTheLimitOfAHolder(): void
+    {
+        $message = ResourceReference::of('message', '9');
+        $this->surfaces->assign($message, $this->holder);
+        $racing = new RivalAfterCount();
+        $stickers = new Stickers(new InMemoryStickerCatalog([new Sticker('dragon', 'd.png', 'A dragon')]), $this->ownerships, $racing, $this->surfaces, new Limits(perHolder: 1), new FrozenClock(), $this->events);
+        $stickers->grant($this->holder, 'dragon');
+
+        $racing->racing('ofHolder', function () use ($stickers, $message): void {
+            $stickers->place($this->holder, $this->request(surface: $message));
+        });
+
+        try {
+            $stickers->place($this->holder, $this->request());
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A holder places at most 1 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        self::assertCount(1, $racing->ofHolder($this->holder));
+        self::assertSame([], $racing->onSurface($this->profile));
+        self::assertCount(1, array_filter($this->events->events, static fn (object $event): bool => $event instanceof StickerPlaced));
+    }
+
     public function testTheLimitsOfASurfaceAndOfAHolderAreKept(): void
     {
         $message = ResourceReference::of('message', '9');
@@ -227,6 +278,38 @@ final class StickersTest extends TestCase
         $this->expectExceptionMessageIsOrContains('A holder places at most 3 stickers on this site.');
 
         $stickers->place($this->holder, $this->request(surface: $message));
+    }
+
+    public function testTheLimitsAreRefusedEarlyBeforeTheModeratorAndTheStore(): void
+    {
+        $message = ResourceReference::of('message', '9');
+        $this->surfaces->assign($message, $this->holder);
+        $moderator = new HidingModerator([]);
+        $unchecked = new UncheckedPlacementStore();
+        $stickers = new Stickers(new InMemoryStickerCatalog([new Sticker('dragon', 'd.png', 'A dragon')]), $this->ownerships, $unchecked, $this->surfaces, new Limits(perSurface: 2, perHolder: 3), new FrozenClock(), $this->events, $moderator);
+        $stickers->grant($this->holder, 'dragon');
+
+        $stickers->place($this->holder, $this->request());
+        $stickers->place($this->holder, $this->request());
+
+        try {
+            $stickers->place($this->holder, $this->request());
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A surface holds at most 2 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        $stickers->place($this->holder, $this->request(surface: $message));
+
+        try {
+            $stickers->place($this->holder, $this->request(surface: $message));
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A holder places at most 3 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        self::assertCount(3, $moderator->reviewed);
+        self::assertCount(3, $unchecked->ofHolder($this->holder));
     }
 
     public function testTheModeratorMayHideANewPlacement(): void
@@ -412,7 +495,7 @@ final class StickersTest extends TestCase
         $this->ownerships->grant($this->holder, 'gone');
         $this->ownerships->grant($this->holder, 'dragon');
 
-        $this->placements->add(new Placement('p', $this->holder, 'gone', $this->profile, new Transform(0, 0), new DateTimeImmutable()));
+        $this->placements->add(new Placement('p', $this->holder, 'gone', $this->profile, new Transform(0, 0), new DateTimeImmutable()), new Limits());
         $stickers = $this->stickers();
 
         self::assertSame(['dragon'], array_map(static fn (Sticker $sticker): string => $sticker->code, $stickers->owned($this->holder)));

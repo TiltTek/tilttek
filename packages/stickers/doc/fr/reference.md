@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0978ad4406a4a278dcba1ba70ac26e368f960ea2f63c9f5ead3172a66157bfe9 -->
+<!-- phil-dev source-sha256=efbf51a8aa66c1246cad1d7546b0a470d5934c419a4731eb7400bd78c9b5d4e9 -->
 # Référence
 
 | Type | Rôle |
@@ -15,7 +15,7 @@
 | `PlacementView` | Un placement avec son autocollant, son alternative textuelle et son crédit |
 | `Contract\StickerCatalog` | Les autocollants du site |
 | `Contract\OwnershipStore` | Les autocollants que possède chaque détenteur |
-| `Contract\PlacementStore` | Les placements |
+| `Contract\PlacementStore` | Les placements, comptés contre les limites et ajoutés en une étape |
 | `Contract\SurfacePolicy` | Les surfaces que chaque détenteur peut utiliser |
 | `Contract\PlacementModerator` | La modération des nouveaux placements |
 | `Store\InMemoryStickerCatalog`, `Store\InMemoryOwnershipStore`, `Store\InMemoryPlacementStore` | Les adaptateurs en mémoire |

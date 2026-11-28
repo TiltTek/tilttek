@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99dee14bf103e5ede8885c89b4a8be887ccb3d87aed54e504afa82c4b7235184 -->
+<!-- phil-dev source-sha256=683a2a9ff76ec1ff2d29ccf6c3e9e2f7212f666c241bea2c61ebcad911ad5de3 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -11,6 +11,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | `Contract\KudosPreferences` | Le choix des membres de recevoir ou non des remerciements | `Preferences\AcceptAll` |
 | `Contract\MemberTimeZones` | Le fuseau horaire dans lequel la journée de chaque membre est comptée | `TimeZone\SiteTimeZone`, UTC |
 | `Contract\KudosObserver` | Ce qu'il faut faire des remerciements donnés ou annulés | Aucune |
+| `Contract\GiverLock` | Le verrou qui garde à part deux remerciements d'un même donneur | `Lock\InMemoryGiverLock`, dans un seul processus |
 
 Les messages et les limites sont des valeurs. La bibliothèque ne garde aucun état entre deux appels ; les
 implémentations que fournit l'application n'en gardent pas non plus.
@@ -57,6 +58,14 @@ choisi, sinon celui du site. `TimeZone\SiteTimeZone` donne le fuseau du site à 
 `KudosObserver::given()` et `cancelled()` sont informés une seule fois, après que le journal a écrit l'entrée, jamais
 pour une requête répétée sous la même clé. Un observateur qui envoie une notification ou un message sur un bus porte
 les identifiants de l'événement, jamais davantage.
+
+## Le verrou du donneur
+
+`GiverLock::hold($giver, $work)` exécute le travail pendant qu'aucun autre travail pour le même donneur ne s'exécute, et
+relâche le verrou à la fin du travail, par un retour ou par une exception. `Lock\InMemoryGiverLock` tient dans un seul
+processus et refuse un donneur dont le travail s'y exécute déjà ; `Lock\SymfonyGiverLock` tient entre les processus qui
+partagent son stockage `symfony/lock`. Une application qui a son propre service de verrous implémente le contrat
+par-dessus. Voir [Requêtes au même instant](kudos.md#requêtes-au-même-instant).
 
 ## Le critère de badge
 

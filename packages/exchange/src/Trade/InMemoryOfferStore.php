@@ -22,6 +22,14 @@ final class InMemoryOfferStore implements OfferStore
      */
     private array $offers = [];
 
+    /**
+     * Nothing runs beside a call in one process: there is nothing to wait for.
+     */
+    #[Override]
+    public function lockProposer(ResourceReference $proposer): void
+    {
+    }
+
     #[Override]
     public function open(Offer $offer): bool
     {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f12b9463dd3f3419f315f9744006f7071d1e47aa0174a914647bfed86c0ca2a7 -->
+<!-- phil-dev source-sha256=a8f3f3245274e538cc01b6275e5fb2c5dcdcd6e709b109ba0e20935f24938c22 -->
 # Installation
 
 ## Prérequis
@@ -7,6 +7,7 @@
 - `tilttek/activity`, le journal où les remerciements sont enregistrés.
 - `phil/resource`, dont les références désignent les membres et les objets.
 - Une horloge `psr/clock`, comme `symfony/clock`.
+- `symfony/lock`, facultatif, pour `Lock\SymfonyGiverLock` quand l'application exécute plusieurs processus.
 
 ## Installer
 
@@ -21,6 +22,7 @@ composer require tilttek/kudos
 ```php
 use Tilttek\Kudos\Kudos;
 use Tilttek\Kudos\Limits;
+use Tilttek\Kudos\Lock\SymfonyGiverLock;
 use Tilttek\Kudos\Messages;
 use Tilttek\Kudos\TimeZone\SiteTimeZone;
 
@@ -32,6 +34,7 @@ $kudos = new Kudos(
     $preferences,                          // Contract\KudosPreferences; Preferences\AcceptAll by default
     new SiteTimeZone(new DateTimeZone('America/Toronto')), // Contract\MemberTimeZones; UTC by default
     [$observer],                           // Contract\KudosObserver, told of thanks given and cancelled
+    new SymfonyGiverLock($lockFactory),    // Contract\GiverLock; Lock\InMemoryGiverLock, within one process, by default
 );
 ```
 

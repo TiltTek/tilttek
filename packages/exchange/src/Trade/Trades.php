@@ -45,6 +45,9 @@ use Tilttek\Points\Points;
  *
  * The guards hold for each offer: never to oneself, not between accounts younger than the delay, and no more offers
  * than the allowance over its period. Only the items the application's inventory says are tradable change hands.
+ *
+ * The allowance is counted twice: once to refuse early, and again in the transaction that opens the offer, after the
+ * store locked the proposer's offers, so that two offers of one proposer at the same moment never pass it together.
  */
 final readonly class Trades
 {
@@ -99,7 +102,20 @@ final readonly class Trades
             return $offer;
         }
 
-        $this->store($offer);
+        $existing = $this->transaction->run(function () use ($offer): ?Offer {
+            $existing = $this->admitted($offer);
+
+            if (!$existing instanceof Offer) {
+                $this->store($offer);
+            }
+
+            return $existing;
+        });
+
+        if ($existing instanceof Offer) {
+            return $existing;
+        }
+
         $this->announcer->announce(new OfferMade($offer));
 
         return $offer;
@@ -219,13 +235,25 @@ final readonly class Trades
         $this->checkOpen($offer);
         $now = $this->clock->now();
 
-        $this->transaction->run(function () use ($offer, $counter, $now): void {
+        $existing = $this->transaction->run(function () use ($offer, $counter, $now): ?Offer {
+            $existing = $this->admitted($counter);
+
+            if ($existing instanceof Offer) {
+                return $existing;
+            }
+
             if (!$this->offers->close($offer->key, OfferStatus::Countered, $now)) {
                 throw ExchangeClosed::because(\sprintf('The offer "%s" was closed by another answer.', $offer->key->value));
             }
 
             $this->store($counter);
+
+            return null;
         });
+
+        if ($existing instanceof Offer) {
+            return $existing;
+        }
 
         $this->announcer->announce(new OfferCountered($offer->closed(OfferStatus::Countered, $now), $counter));
 
@@ -314,6 +342,30 @@ final readonly class Trades
         }
 
         return [$offer, false];
+    }
+
+    /**
+     * In the transaction that opens the offer: locks the proposer's offers, then gives back the offer another request
+     * wrote under the same key meanwhile, or counts the proposer's offers against the allowance again and gives back
+     * null. The count is the one the lock makes true: an offer of the same proposer made beside this one is opened
+     * before it, or after the transaction ends.
+     *
+     * @throws ExchangeRefused  when the allowance is reached
+     * @throws ExchangeConflict when the key was written meanwhile for another offer
+     */
+    private function admitted(Offer $offer): ?Offer
+    {
+        $this->offers->lockProposer($offer->proposer);
+        $existing = $this->offers->find($offer->key);
+
+        if ($existing instanceof Offer) {
+            return $this->existing($existing, $offer);
+        }
+
+        [$since, $until] = $this->guards->window($offer->madeAt);
+        $this->guards->checkAllowance($offer->proposer, $this->offers->made($offer->proposer, $since, $until), 1);
+
+        return null;
     }
 
     private function existing(Offer $existing, Offer $asked): Offer

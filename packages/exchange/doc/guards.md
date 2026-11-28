@@ -21,6 +21,9 @@ The periods are those of the earning caps of `tilttek/points` — a calendar day
 month or year, or ever —, counted in the guards' timezone. The joining dates come from the application's
 `MemberSince`; a member it does not know is refused while a delay is set, and `NoMemberSince` knows no one.
 
-The allowance is checked against what the stores hold before the exchange is written: two exchanges of the same member
-at the very same moment may both pass. It is a guard against abuse, not a balance — the balance of points itself
-never goes negative.
+The allowance is checked against what the stores hold before the exchange is written, to refuse early, and again in
+the transaction that writes it, under a lock of the member: a transfer counts again once the ledger holds the giver's
+lock, and an offer once the `OfferStore` locked the proposer's offers (`lockProposer()`). Two exchanges of the same
+member at the very same moment run one after the other there, and the second is refused when the first reached the
+allowance. The lock holds where the transaction does: `DbalTransaction` of the bundle, on one connection, or a single
+process with `ImmediateTransaction` and the stores in memory. The balance of points itself never goes negative.

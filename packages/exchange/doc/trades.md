@@ -48,8 +48,11 @@ trades. `made($member)` counts the offers a member made over the allowance's per
 
 ## One transaction
 
-The steps of an acceptance and a counter-offer run through a `Transaction`, as do a transfer with its line of the
-journal and a reservation settled with its refund. `ImmediateTransaction` runs them as they
+The steps of an offer, an acceptance and a counter-offer run through a `Transaction`, as do a transfer with its line of
+the journal and a reservation settled with its refund. An offer, and a counter-offer, first locks the proposer's offers
+in the store, then reads the offer written under its key meanwhile — given back, untold, when it is the same — or
+counts the proposer's offers against the allowance again, and only then opens: two offers of one member at the same
+moment never pass the allowance together. `ImmediateTransaction` runs them as they
 come: with the stores in memory, `Trades` checks what it can before its first write. A store on a database runs them
 in one of its transactions — the bundle's `DbalTransaction` does —, and the ledger of points and the inventory take
 part when they are kept on the same connection.

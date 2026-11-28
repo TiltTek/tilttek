@@ -51,8 +51,31 @@ The day starts at midnight in the giver's time zone, given by `Contract\MemberTi
 period of the limit per receiver ends now and starts `period` earlier, included. Withdrawn thanks still count towards
 both, so that giving and withdrawing cannot be repeated without end.
 
-Two requests of the same giver at the same instant may both pass the checks: an application that must hold the cap
-under that race takes a lock per giver around `give()`, with `symfony/lock` for example.
+## Requests at the same instant
+
+The caps are checked and the thanks written under a lock of the giver, `Contract\GiverLock`: two requests of the same
+giver at the same instant run one after the other, and the second is refused when the first reached a cap. Thanks of
+other givers are never held back.
+
+The journal of `tilttek/activity` offers no conditional write, so the lock is the guarantee, and it holds only between
+the processes that share it:
+
+| Lock | Holds between |
+|---|---|
+| `Lock\InMemoryGiverLock`, the default | The requests of one process, such as a long-running worker |
+| `Lock\SymfonyGiverLock` | Every process whose `symfony/lock` factory shares its store — Redis, the database, or a directory on one host |
+
+An application served by several processes passes `SymfonyGiverLock` as the last argument of `Kudos`:
+
+```php
+use Symfony\Component\Lock\LockFactory;
+use Tilttek\Kudos\Lock\SymfonyGiverLock;
+
+$kudos = new Kudos($journal, $clock, lock: new SymfonyGiverLock(new LockFactory($store)));
+```
+
+The lock of a giver is named `tilttek_kudos.giver.` and a SHA-256 hash of their reference, so the store names no member;
+it lives at most 30 seconds when the process that holds it dies. The observers are told after the lock is released.
 
 ## Reading
 

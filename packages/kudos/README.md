@@ -28,6 +28,7 @@ whose dependencies are `tilttek/activity`, `phil/resource` and `psr/clock`.
 | `Message`, `Messages`: the closed list of messages, its defaults and the application's own | Implemented and tested |
 | `Limits`: the daily cap in the member's time zone, and the limit per receiver over a period | Implemented and tested |
 | `Contract\KudosPreferences`, `Contract\MemberTimeZones`, `Contract\KudosObserver`, with their defaults | Implemented and tested |
+| `Contract\GiverLock`: the caps held for requests at the same instant, in one process or across processes | Implemented and tested |
 | A Symfony bundle: services, translations of the default messages, a Stimulus control | Not started |
 
 ## Documentation
@@ -35,8 +36,8 @@ whose dependencies are `tilttek/activity`, `phil/resource` and `psr/clock`.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
-| [Giving and reading thanks](doc/kudos.md) | Messages, keys, refusals, caps, reading, withdrawing, erasing. |
-| [Extension points](doc/extension-points.md) | Messages, preferences, time zones, observers and the badge criterion. |
+| [Giving and reading thanks](doc/kudos.md) | Messages, keys, refusals, caps, requests at the same instant, reading, withdrawing, erasing. |
+| [Extension points](doc/extension-points.md) | Messages, preferences, time zones, observers, the giver's lock and the badge criterion. |
 | [Exceptions](doc/exceptions.md) | `KudosException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests, and testing code that gives thanks. |
 | [Reference](doc/reference.md) | Every public type, with its role. |

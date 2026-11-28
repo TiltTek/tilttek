@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fa57af2e70f635ba920c5fb61954b4ae5d6a510deede0a8d053e387cd1ee1a8 -->
+<!-- phil-dev source-sha256=aa56eda46f10311c4a220a349b7bf55f738b63eaa68dec3e4cbf406ab2caa01d -->
 # Échanges
 
 Quand l'application le permet, les membres échangent des objets de leurs collections (des cartes virtuelles, les dés
@@ -53,8 +53,11 @@ période de l'allocation.
 
 ## Une seule transaction
 
-Les étapes d'une acceptation et d'une contre-offre passent par une `Transaction`, comme un transfert avec sa ligne du
-journal et une réservation réglée avec son remboursement. `ImmediateTransaction` les exécute à
-mesure : avec les stockages en mémoire, `Trades` vérifie ce qu'il peut avant sa première écriture. Un stockage sur une
-base de données les exécute dans une de ses transactions, comme le fait le `DbalTransaction` du bundle ; le grand livre
-de points et l'inventaire y prennent part quand ils sont gardés sur la même connexion.
+Les étapes d'une offre, d'une acceptation et d'une contre-offre passent par une `Transaction`, comme un transfert avec
+sa ligne du journal et une réservation réglée avec son remboursement. Une offre, et une contre-offre, verrouille d'abord
+les offres du proposant dans le stockage, puis lit l'offre écrite sous sa clé entre-temps (rendue telle quelle, sans
+rien dire, quand c'est la même) ou compte de nouveau les offres du proposant contre l'allocation, et seulement alors
+s'ouvre : deux offres d'un même membre au même instant ne passent jamais ensemble l'allocation. `ImmediateTransaction`
+les exécute à mesure : avec les stockages en mémoire, `Trades` vérifie ce qu'il peut avant sa première écriture. Un
+stockage sur une base de données les exécute dans une de ses transactions, comme le fait le `DbalTransaction` du bundle
+; le grand livre de points et l'inventaire y prennent part quand ils sont gardés sur la même connexion.

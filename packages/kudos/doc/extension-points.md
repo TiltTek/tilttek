@@ -10,6 +10,7 @@ change them, and its CHANGELOG says how.
 | `Contract\KudosPreferences` | The members' choice to take thanks or not | `Preferences\AcceptAll` |
 | `Contract\MemberTimeZones` | The time zone each member's day is counted in | `TimeZone\SiteTimeZone`, UTC |
 | `Contract\KudosObserver` | What to do with thanks given or cancelled | None |
+| `Contract\GiverLock` | The lock that keeps two gifts of one giver apart | `Lock\InMemoryGiverLock`, within one process |
 
 The messages and limits are values. The library keeps no state between two calls; the implementations an application
 gives keep none either.
@@ -56,6 +57,14 @@ otherwise. `TimeZone\SiteTimeZone` gives the site's zone to every member.
 `KudosObserver::given()` and `cancelled()` are told once, after the journal wrote the entry, never for a request
 repeated under the same key. An observer that sends a notification or a message on a bus carries the event's
 identifiers, never more.
+
+## The giver's lock
+
+`GiverLock::hold($giver, $work)` runs the work while no other work for the same giver runs, and releases the lock when
+the work ends, by a return or by an exception. `Lock\InMemoryGiverLock` holds within one process and refuses a giver
+whose work is already running in it; `Lock\SymfonyGiverLock` holds across the processes that share its `symfony/lock`
+store. An application with its own locking service implements the contract over it. See
+[Requests at the same instant](kudos.md#requests-at-the-same-instant).
 
 ## The badge criterion
 

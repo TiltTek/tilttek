@@ -8,6 +8,7 @@ use Override;
 use Phil\Resource\ResourceReference;
 use RuntimeException;
 use Tilttek\Stickers\Contract\PlacementStore;
+use Tilttek\Stickers\Limits;
 use Tilttek\Stickers\Placement;
 use Tilttek\Stickers\Store\InMemoryPlacementStore;
 
@@ -25,9 +26,9 @@ final class FailingPlacementStore implements PlacementStore
     }
 
     #[Override]
-    public function add(Placement $placement): void
+    public function add(Placement $placement, Limits $limits): void
     {
-        $this->store->add($placement);
+        $this->store->add($placement, $limits);
     }
 
     #[Override]

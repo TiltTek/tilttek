@@ -26,6 +26,11 @@ contract is also a test case in the library's tests — `ReservationStoreTestCas
 - `open()` writes an offer once per key — false when the key is there — and holds its offered items **in the same
   step**, refusing with `Refusal::AlreadyHeld` an item another open offer holds.
 - `close()` moves an offer out of `open` only while it is open, releases its items, and says whether this call did.
+- `lockProposer()` keeps the offers of a proposer from opening side by side until the transaction it runs in ends: a
+  second call for the same proposer waits for that end. `Trades` calls it inside its `Transaction`, then counts the
+  proposer's offers with `made()` and opens the new one, so the count it checks the allowance against stays true until
+  the offer is written. A store in a database updates a row per proposer — `SELECT … FOR UPDATE`, or an `UPDATE` of a
+  lock row inserted first when missing — on the transaction's connection; a store kept for one process does nothing.
 - `holder()`, `made()`, `due()`, `ofMember()` and `eraseMember()` read and erase.
 
 ## `Transaction` and `Inventory`

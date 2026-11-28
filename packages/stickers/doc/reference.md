@@ -14,7 +14,7 @@
 | `PlacementView` | A placement with its sticker, its text alternative and its credit |
 | `Contract\StickerCatalog` | The stickers of the site |
 | `Contract\OwnershipStore` | The stickers each holder owns |
-| `Contract\PlacementStore` | The placements |
+| `Contract\PlacementStore` | The placements, counted against the limits and added in one step |
 | `Contract\SurfacePolicy` | Which surfaces each holder may use |
 | `Contract\PlacementModerator` | The moderation of new placements |
 | `Store\InMemoryStickerCatalog`, `Store\InMemoryOwnershipStore`, `Store\InMemoryPlacementStore` | The adapters in memory |

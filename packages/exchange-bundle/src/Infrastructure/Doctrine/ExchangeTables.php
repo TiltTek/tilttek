@@ -24,7 +24,9 @@ use Tilttek\Exchange\ExchangeKey;
  * - `tilttek_exchange_transfer`: the journal of transfers, its position an auto-increment, its key unique;
  * - `tilttek_exchange_offer` and `tilttek_exchange_offer_item`: the offers and their items, in order on each side;
  * - `tilttek_exchange_hold`: one row per item an open offer holds, the item its primary key — what makes an item
- *   offered once at a time, even when two processes offer it at the same moment.
+ *   offered once at a time, even when two processes offer it at the same moment;
+ * - `tilttek_exchange_proposer_lock`: one row per member who made an offer, a SHA-256 hash of their reference its
+ *   primary key, which each offer updates to hold its lock while it counts the member's offers against the allowance.
  */
 final class ExchangeTables
 {
@@ -41,6 +43,8 @@ final class ExchangeTables
     public const string OFFER_ITEMS = 'tilttek_exchange_offer_item';
 
     public const string HOLDS = 'tilttek_exchange_hold';
+
+    public const string PROPOSER_LOCKS = 'tilttek_exchange_proposer_lock';
 
     /**
      * A member or an item as a `phil/resource` reference: a kind of 64 bytes, a colon and an identifier of 255.
@@ -165,6 +169,13 @@ final class ExchangeTables
             ->addColumn(self::string('offer_key', ExchangeKey::MAX_LENGTH))
             ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('item')->create())
             ->addIndex(self::index(self::HOLDS.'_offer', 'offer_key'))
+            ->create();
+
+        $tables[self::PROPOSER_LOCKS] = Table::editor()
+            ->setUnquotedName(self::PROPOSER_LOCKS)
+            ->addColumn(self::string('proposer_hash', 64))
+            ->addColumn(self::bigint('offers'))
+            ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('proposer_hash')->create())
             ->create();
 
         return $tables;

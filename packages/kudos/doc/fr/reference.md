@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cbbe68f53a5387f93db431c164273ce7d308829354d35f7589f630a1990edba -->
+<!-- phil-dev source-sha256=042a6711ab9abe8ccd554e0a23e1dec3530972f1477bb537dc338a87cf9c9dbe -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -18,6 +18,9 @@ Chaque type public du paquet, avec son rôle.
 | `Contract\KudosPreferences` | Si un destinataire accepte les remerciements d'un donneur |
 | `Contract\MemberTimeZones` | Le fuseau horaire dans lequel la journée d'un membre est comptée |
 | `Contract\KudosObserver` | Informé une seule fois des remerciements donnés et annulés |
+| `Contract\GiverLock` | Garde à part deux remerciements d'un même donneur |
+| `Lock\InMemoryGiverLock` | Le verrou du donneur dans un seul processus |
+| `Lock\SymfonyGiverLock` | Le verrou du donneur sur une fabrique `symfony/lock`, entre processus |
 | `Preferences\AcceptAll` | Chaque membre accepte les remerciements de tout le monde |
 | `TimeZone\SiteTimeZone` | La journée de chaque membre dans le fuseau horaire du site |
 | `Exception\KudosException` et ses trois exceptions | [Exceptions](exceptions.md) |
