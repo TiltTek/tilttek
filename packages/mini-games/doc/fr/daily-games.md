@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7576678bfaa542278d539d5c51e342c46d0bd2a5977c11e640653639f93095d9 -->
+<!-- phil-dev source-sha256=ac88f4e2b9b592e34243ebecf8b89ec0a1ad78ff4afa0d4e778105a5bdc8d290 -->
 # Jeux quotidiens
 
 `DailyGames` donne à chaque joueur d'une journée le même jeu de chaque mini-jeu, à une table qui lui est propre.
@@ -65,3 +65,8 @@ et la graine elle-même dans le journal d'une table terminée. Comme tous les jo
 `finishedLog()` la refuse par `SeedNotRevealable` tant que la journée n'est pas terminée : étant donné le jour courant,
 il ne montre que le journal d'un jour antérieur. N'importe qui peut alors rejouer le journal et vérifier chaque tirage
 contre l'engagement, comme le décrit `tilttek/game-engine`.
+
+`DailySeedDisclosure`, donné au `Tables` du moteur, applique la même règle à tous les lecteurs des tables : le journal
+d'une table dont l'identifiant est de ceux qu'écrit `DailyGames::tableId()`, et dont le germe est celui que `DailySeed`
+donne à son jeu et à son jour, est refusé avec `SeedWithheld` du moteur jusqu'à la fin de ce jour, selon l'horloge qu'on
+lui donne — celle du système par défaut — dans le fuseau horaire qu'on lui donne. Toute autre table est laissée au moteur.

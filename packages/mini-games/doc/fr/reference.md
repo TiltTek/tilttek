@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d92b6d63fa6533d05e72fbd1eee7e4617b13dd75715ca097dd282b21a29cea70 -->
+<!-- phil-dev source-sha256=ffe470783189bc51aac4aa93f9c8db9473c44cd8e3ca1754029826b46e7993b7 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -11,6 +11,7 @@ Chaque type public du paquet, avec son rôle.
 | `Control` | Une action d'un jeu et les touches qui la font |
 | `Day` | Un jour du calendrier du site, lu, comparé et numéroté |
 | `DailySeed` | La graine d'un jeu un jour donné, tirée du secret du site |
+| `DailySeedDisclosure` | Le germe d'une table quotidienne retenu pour tous les lecteurs du `Tables` du moteur jusqu'à la fin de son jour |
 | `DailyGames` | Les tables des joueurs des jeux quotidiens : démarrer, jouer, voir, partager, fin, et le journal une fois la journée terminée |
 | `DailyScore` | Le résultat du jeu quotidien d'un joueur, envoyé au puits de scores |
 | `DailyHistory` | Les scores quotidiens d'un joueur pour un jeu, additionnés, sans série |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c80bb0e7cf2bc061c2e041648c9f18ccf489b6d15a1a2d764145b2d70c52a2e -->
+<!-- phil-dev source-sha256=fb8db0e1498ffb14ba9dde81a1bd9dff8a6d53e04aecbe680a6ba34500e1b85b -->
 # tilttek/mini-games
 
 **De petits jeux joués seul sur un site, avec un jeu quotidien que tout le monde partage, des résultats partagés sans
@@ -30,7 +30,7 @@ et doux. C'est une bibliothèque PHP simple dont l'unique dépendance est `tiltt
 | Partie | État |
 |---|---|
 | `Contract\MiniGame`, `Scoring`, `ScoreOrder`, `Control` : un jeu du moteur qui déclare ses scores et ses touches | Implémenté et testé |
-| `DailySeed`, `Day`, `DailyGames` : le jeu quotidien, le même pour tous les joueurs d'une journée, sa graine montrée une fois la journée terminée | Implémenté et testé |
+| `DailySeed`, `Day`, `DailyGames`, `DailySeedDisclosure` : le jeu quotidien, le même pour tous les joueurs d'une journée, sa graine montrée une fois la journée terminée | Implémenté et testé |
 | `ShareGrid`, `Cell`, `CellSymbols` : un résultat partagé en texte sans divulgâcher | Implémenté et testé |
 | `Ending`, `Tone` : une victoire célébrée, toute autre fin racontée avec bienveillance ; des records établis par de meilleurs scores seulement | Implémenté et testé |
 | `DailyScore`, `DailyHistory`, `Contract\ScoreSink`, `Store\NullScoreSink`, `Store\InMemoryScoreSink` : des scores envoyés à un port, et un historique sans série | Implémenté et testé |
@@ -59,12 +59,15 @@ et doux. C'est une bibliothèque PHP simple dont l'unique dépendance est `tiltt
 ```php
 use Tilttek\GameEngine\Store\InMemoryLogStore;
 use Tilttek\GameEngine\Tables;
-use Tilttek\MiniGames\{DailyGames, DailySeed, Day, MiniGames};
+use Tilttek\MiniGames\{DailyGames, DailySeed, DailySeedDisclosure, Day, MiniGames};
 use Tilttek\MiniGames\Game\{BullsAndCows, HigherOrLower};
 
 $games = new MiniGames(new BullsAndCows(), new HigherOrLower());
-$daily = new DailyGames(new Tables($games->games(), $logStore), $games, new DailySeed($secret), $scoreSink);
-$today = Day::of(new DateTimeImmutable(), new DateTimeZone('America/Toronto'));
+$seed = new DailySeed($secret);
+$zone = new DateTimeZone('America/Toronto');
+$tables = new Tables($games->games(), $logStore, disclosure: new DailySeedDisclosure($seed, $zone));
+$daily = new DailyGames($tables, $games, $seed, $scoreSink);
+$today = Day::of(new DateTimeImmutable(), $zone);
 
 $daily->start('higher-or-lower', $today, 'u-101');
 $daily->play('higher-or-lower', $today, 'u-101', HigherOrLower::CALL, ['call' => 'higher']);

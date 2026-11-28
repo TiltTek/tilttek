@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b179233bcf409d40ae33ed0744191129a11a5c36aa44c8d7645aa6b4d8dee920 -->
+<!-- phil-dev source-sha256=7fdb11dd2d3304081704dc2cf3ca13dcfb6f619b47962cacfa62c27c1888ed37 -->
 # Installation
 
 ## Prérequis
@@ -15,14 +15,21 @@ composer require tilttek/mini-games
 ## Câbler la bibliothèque
 
 La bibliothèque n'a aucun service à configurer. Une application énumère ses mini-jeux, donne les mêmes jeux au `Tables`
-du moteur, et donne à `DailyGames` un secret d'au moins 32 octets et, quand elle classe ses joueurs, un puits de
-scores :
+du moteur avec le `DailySeedDisclosure` du même secret, et donne à `DailyGames` ce secret d'au moins 32 octets et, quand
+elle classe ses joueurs, un puits de scores :
 
 ```php
 $games = new MiniGames(new BullsAndCows(), new HigherOrLower(), new MyWordGame());
-$tables = new Tables($games->games(), $logStore, $stateCache, $publisher);
-$daily = new DailyGames($tables, $games, new DailySeed($secret), new LeaderboardScoreSink($activities));
+$seed = new DailySeed($secret);
+$zone = new DateTimeZone('America/Toronto');
+$tables = new Tables($games->games(), $logStore, $stateCache, $publisher, disclosure: new DailySeedDisclosure($seed, $zone));
+$daily = new DailyGames($tables, $games, $seed, new LeaderboardScoreSink($activities));
 ```
+
+La divulgation garde secret le germe d'une table quotidienne jusqu'à la fin de son jour, dans le fuseau horaire où les
+jours sont comptés, pour tous les lecteurs de ces `Tables` — un point de terminaison qui montre les journaux des tables
+terminées compris —, pas seulement pour `DailyGames::finishedLog()`. Avec `tilttek/game-engine-bundle`, l'application
+l'enregistre comme le service `Tilttek\GameEngine\Contract\SeedDisclosure`.
 
 Le secret est une valeur de la configuration de l'application, gardée comme tout autre secret : avec lui, n'importe qui
 pourrait calculer les jeux des jours à venir. Le changer change chaque jeu à partir de la prochaine table ouverte.

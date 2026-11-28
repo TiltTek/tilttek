@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c1ecbbe26eeade5a36051610d337e8a3ff347d14dcecb89c2ecfbd65f4e70f2 -->
+<!-- phil-dev source-sha256=be2f42f2dfe728800cb118a8483a4b801b35f84337e20e0d0482c8e7ae999a0e -->
 # Le journal et le rejeu
 
 ## Le journal est la vérité
@@ -89,6 +89,19 @@ tout coup à une table terminée avec `IllegalMove`.
 `ConcurrentMove` quand le journal qu'elle lit n'est pas celui de l'état terminé — un autre germe ou un autre nombre de
 coups, comme lorsqu'une table est rouverte sous le même identifiant entre les deux lectures —, de sorte que le germe
 d'une table qui continue n'est jamais montré.
+
+### Germes que des tables partagent
+
+Une table reçoit son germe à l'ouverture, et plusieurs tables peuvent recevoir le même : le même jeu distribué à chaque
+joueur d'une journée, chacun à sa propre table. Le germe d'une table terminée dit alors les tirages des autres, qui
+peuvent encore être jouées. Un `Contract\SeedDisclosure` donné au constructeur de `Tables` décide, d'après l'en-tête
+d'une table terminée, si son journal peut être montré maintenant ; `finishedLog()` lève `SeedWithheld` quand il dit non.
+Sans lui, le journal de toute table terminée est montré. `tilttek/mini-games` fournit celui de ses jeux quotidiens,
+`DailySeedDisclosure`.
+
+```php
+$tables = new Tables($games, $logs, disclosure: $disclosure);
+```
 
 ## Mettre un état à jour
 
