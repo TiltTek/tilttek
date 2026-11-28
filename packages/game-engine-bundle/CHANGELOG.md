@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.3-alpha.
 
+### Changed
+
+- The bundle requires `tilttek/game-engine` `^0.1.1@dev`, whose `Contract\SeedDisclosure` the bundle gives to
+  `Tables`.
+
 ### Security
 
 - The service `Tilttek\GameEngine\Contract\SeedDisclosure`, when the application registers one, is given to the

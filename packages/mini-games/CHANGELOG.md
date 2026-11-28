@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Changed
+
+- The package requires `tilttek/game-engine` `^0.1.1@dev`, whose `Contract\SeedDisclosure` `DailySeedDisclosure`
+  implements.
+
 ### Security
 
 - `DailySeedDisclosure`, the `SeedDisclosure` of the engine's `Tables`: the log of a daily table, whose seed every
