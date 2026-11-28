@@ -85,6 +85,19 @@ when the log it reads is not the one of the finished state — another seed or a
 is opened again under the same identifier between the two reads —, so that the seed of a table that goes on is never
 shown.
 
+### Seeds that tables share
+
+A table is given its seed when it opens, and several tables may be given the same one: the same game dealt to every
+player of a day, each at a table of their own. The seed of a finished table then tells the draws of the others, which
+may still be played. A `Contract\SeedDisclosure` given to the constructor of `Tables` decides, from the header of a
+finished table, whether its log may be shown now; `finishedLog()` throws `SeedWithheld` when it says no. Without one,
+the log of every finished table is shown. `tilttek/mini-games` gives the one of its daily games,
+`DailySeedDisclosure`.
+
+```php
+$tables = new Tables($games, $logs, disclosure: $disclosure);
+```
+
 ## Bringing a state forward
 
 ```php

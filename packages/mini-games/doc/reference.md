@@ -10,6 +10,7 @@ Every public type of the package, with its role.
 | `Control` | An action of a game and the keys that perform it |
 | `Day` | A calendar day of the site, read, compared and numbered |
 | `DailySeed` | The seed of a game on a day, from the site's secret |
+| `DailySeedDisclosure` | The seed of a daily table withheld from every reader of the engine's `Tables` until its day is over |
 | `DailyGames` | The players' tables of the daily games: start, play, view, share, ending, and the log once the day is over |
 | `DailyScore` | The result of a player's daily game, sent to the score sink |
 | `DailyHistory` | A player's daily scores of one game added up, without streaks |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a20141b3179f6af497534a6a0fd29b313ba16ecf9780693c53643348bd16a8 -->
+<!-- phil-dev source-sha256=018fa256fefb0abbc626792aed2f144f0f58285ecca2ddd83f39723a3808d90c -->
 # Référence
 
 | Type | Rôle |
@@ -31,5 +31,6 @@
 | `Contract\LogStore`, `Store\InMemoryLogStore` | Où les journaux sont conservés |
 | `Contract\StateCache`, `Store\InMemoryStateCache`, `Store\NullStateCache` | Où les états sont mis en cache |
 | `Contract\TablePublisher`, `Store\NullTablePublisher` | Comment les joueurs apprennent qu'une table a changé |
+| `Contract\SeedDisclosure` | Si le journal d'une table terminée peut être montré maintenant, quand d'autres tables partagent son germe |
 | `Scene\RoleplayingScene` | Le jeu prêt à l'emploi pour les phases d'une scène de jeu de rôle |
-| `Exception\GameEngineException` et ses cinq exceptions | [Exceptions](exceptions.md) |
+| `Exception\GameEngineException` et ses six exceptions | [Exceptions](exceptions.md) |

@@ -63,3 +63,8 @@ and the seed itself in the log of a finished table. Since every player of a day 
 refuses it with `SeedNotRevealable` until the day is over: given the current day, it shows the log of a day before
 it only. Anyone may then replay the log and check each draw against the commitment, as `tilttek/game-engine`
 describes.
+
+`DailySeedDisclosure`, given to the engine's `Tables`, applies the same rule to every reader of the tables: the log of
+a table whose identifier is one `DailyGames::tableId()` writes, and whose seed is the one `DailySeed` gives its game
+and day, is refused with the engine's `SeedWithheld` until that day is over, by the clock it is given — the system's
+by default — in the timezone it is given. Another table is left to the engine.

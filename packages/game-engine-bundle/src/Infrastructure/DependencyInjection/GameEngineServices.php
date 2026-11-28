@@ -17,6 +17,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Mercure\Update;
 use Tilttek\GameEngine\Contract\Game;
 use Tilttek\GameEngine\Contract\LogStore;
+use Tilttek\GameEngine\Contract\SeedDisclosure;
 use Tilttek\GameEngine\Contract\StateCache;
 use Tilttek\GameEngine\Contract\TablePublisher;
 use Tilttek\GameEngine\Engine;
@@ -88,6 +89,7 @@ final class GameEngineServices
             new Reference(StateCache::class),
             new Reference(TablePublisher::class),
             new Reference(Engine::class),
+            new Reference(SeedDisclosure::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ]);
         $container->register(GameTables::class, GameTables::class)
             ->setArguments([new Reference(Tables::class), $lock])

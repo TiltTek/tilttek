@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Tilttek\GameEngine\Exception\ConcurrentMove;
 use Tilttek\GameEngine\Exception\GameInProgress;
 use Tilttek\GameEngine\Exception\InvalidGame;
+use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\Exception\UnknownTable;
 use Tilttek\GameEngine\GameState;
 use Tilttek\GameEngineBundle\Application\Contract\ViewerResolver;
@@ -24,7 +25,8 @@ use Tilttek\GameEngineBundle\Infrastructure\Mercure\TableTopic;
  *   the commitment to the seed and the Mercure topic of the table;
  * - `GET /{table}/log`: the log of a table whose game is over, seed included, which anyone replays to verify every draw
  *   against the commitment, checked to be the log of the finished state; 409 while the game goes on, since the seed
- *   would tell the draws to come, and when the table changed between the two reads.
+ *   would tell the draws to come, while the `SeedDisclosure` of the tables withholds a seed other tables share, and
+ *   when the table changed between the two reads.
  *
  * Both answer 403 when the resolver refuses the reader or names a seat not at the table, 404 for a table that does not
  * exist, and 500 for a table whose log cannot be replayed.
@@ -67,6 +69,8 @@ final readonly class TableController
                 $log = $this->tables->finishedLog($table);
             } catch (GameInProgress) {
                 return $this->problem(Response::HTTP_CONFLICT, 'The game at this table is not over: its log, which holds the seed, stays secret until it is.');
+            } catch (SeedWithheld) {
+                return $this->problem(Response::HTTP_CONFLICT, 'The seed of this table is shared with tables that may still be played: its log stays secret for now.');
             } catch (ConcurrentMove) {
                 return $this->problem(Response::HTTP_CONFLICT, 'The table changed while its log was read: read it again.');
             }

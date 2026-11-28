@@ -30,5 +30,6 @@
 | `Contract\LogStore`, `Store\InMemoryLogStore` | Where the logs are kept |
 | `Contract\StateCache`, `Store\InMemoryStateCache`, `Store\NullStateCache` | Where the states are cached |
 | `Contract\TablePublisher`, `Store\NullTablePublisher` | How the players learn that a table changed |
+| `Contract\SeedDisclosure` | Whether the log of a finished table may be shown now, when other tables share its seed |
 | `Scene\RoleplayingScene` | The ready game for the phases of a role-playing scene |
-| `Exception\GameEngineException` and its five exceptions | [Exceptions](exceptions.md) |
+| `Exception\GameEngineException` and its six exceptions | [Exceptions](exceptions.md) |

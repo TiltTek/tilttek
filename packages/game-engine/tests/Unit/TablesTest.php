@@ -6,11 +6,13 @@ namespace Tilttek\GameEngine\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tilttek\GameEngine\Contract\SeedDisclosure;
 use Tilttek\GameEngine\Exception\ConcurrentMove;
 use Tilttek\GameEngine\Exception\GameInProgress;
 use Tilttek\GameEngine\Exception\GameOver;
 use Tilttek\GameEngine\Exception\IllegalMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
+use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\Exception\UnknownTable;
 use Tilttek\GameEngine\Games;
 use Tilttek\GameEngine\GameState;
@@ -38,6 +40,7 @@ use Tilttek\GameEngine\Tests\Unit\Fixture\RecordingPublisher;
 #[CoversClass(NullTablePublisher::class)]
 #[CoversClass(ConcurrentMove::class)]
 #[CoversClass(UnknownTable::class)]
+#[CoversClass(SeedWithheld::class)]
 #[CoversClass(GameOver::class)]
 #[CoversClass(GameInProgress::class)]
 final class TablesTest extends TestCase
@@ -512,10 +515,48 @@ final class TablesTest extends TestCase
         }
     }
 
-    private function finishRace(): void
+    public function testTheDisclosureWithholdsTheSeedOfAFinishedTable(): void
     {
-        while (!$this->tables->state('table:1')->isOver()) {
-            $this->tables->play('table:1', new Move('race.step', $this->tables->state('table:1')->turn->toAct()[0], ['steps' => 3]));
+        $disclosure = new class implements SeedDisclosure {
+            /** @var list<string> */
+            public array $asked = [];
+
+            public function mayShow(LogHeader $header): bool
+            {
+                $this->asked[] = $header->gameId.':'.$header->sequence;
+
+                return 'table:2' === $header->gameId;
+            }
+        };
+        $this->tables = new Tables(new Games($this->race, new RoleplayingScene()), $this->logs, $this->cache, $this->publisher, disclosure: $disclosure);
+        $this->tables->open('race', 'table:1', ['ann', 'bob'], ['target' => 10], self::SEED);
+
+        try {
+            $this->tables->finishedLog('table:1');
+            self::fail('The log of a game that goes on was shown.');
+        } catch (GameInProgress) {
+            self::assertSame([], $disclosure->asked);
+        }
+
+        $this->finishRace();
+
+        try {
+            $this->tables->finishedLog('table:1');
+            self::fail('The log of a table whose seed is withheld was shown.');
+        } catch (SeedWithheld $seedWithheld) {
+            self::assertSame('The seed of the table "table:1" is shared with tables that may still be played: its log stays secret for now.', $seedWithheld->getMessage());
+        }
+
+        self::assertSame(['table:1:7'], $disclosure->asked);
+        $this->tables->open('race', 'table:2', ['ann', 'bob'], ['target' => 10], self::SEED);
+        $this->finishRace('table:2');
+        self::assertSame(self::SEED, $this->tables->finishedLog('table:2')->seed);
+    }
+
+    private function finishRace(string $table = 'table:1'): void
+    {
+        while (!$this->tables->state($table)->isOver()) {
+            $this->tables->play($table, new Move('race.step', $this->tables->state($table)->turn->toAct()[0], ['steps' => 3]));
         }
     }
 

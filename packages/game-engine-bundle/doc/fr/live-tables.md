@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d46da6c0ba6af6a1353e9a6a15c898b15784701126b750a651a469d09cc0f95 -->
+<!-- phil-dev source-sha256=e6fdc03ba376a4f13b38892b6e303da991ec27a314c33663739c942983e5c90f -->
 # Tables en direct
 
 La page d'un joueur montre la table, s'abonne à son sujet Mercure, et relit la vue de son siège à chaque mise à jour.
@@ -65,9 +65,12 @@ elle-même :
 
 Le journal est refusé avec 409 tant que la partie continue : son germe dirait les tirages à venir. Il est refusé avec 409
 aussi quand le journal lu n'est pas celui de l'état terminé — une table rouverte sous son identifiant entre les deux
-lectures —, de sorte que le germe d'une table qui continue n'est jamais montré. Une fois la partie
-terminée, il répond le journal en valeurs simples avec son engagement, que chacun rejoue pour vérifier que chaque
-tirage venait du germe montré aux joueurs à l'ouverture — `tilttek:game-engine:verify` le fait sur le serveur.
+lectures —, de sorte que le germe d'une table qui continue n'est jamais montré, et tant que le germe est retenu : quand l'application
+enregistre un service `Tilttek\GameEngine\Contract\SeedDisclosure`, le bundle le donne au `Tables` de la bibliothèque, et
+une table terminée dont d'autres tables partagent le germe — les jeux quotidiens de `tilttek/mini-games`, avec leur
+`DailySeedDisclosure` — garde son journal jusqu'à ce que la divulgation le libère. Une fois la partie terminée, et son
+germe non retenu, il répond le journal en valeurs simples avec son engagement, que chacun rejoue pour vérifier que
+chaque tirage venait du germe montré aux joueurs à l'ouverture — `tilttek:game-engine:verify` le fait sur le serveur.
 
 Les deux répondent 403 quand le résolveur refuse le lecteur ou nomme un siège qui n'est pas à la table, 404 pour une
 table qui n'existe pas, et 500 pour une table dont le journal ne peut pas être rejoué ; chaque réponse est du JSON,

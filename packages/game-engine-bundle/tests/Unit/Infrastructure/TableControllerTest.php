@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Tilttek\GameEngine\Contract\LogStore;
+use Tilttek\GameEngine\Contract\SeedDisclosure;
 use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\Games;
 use Tilttek\GameEngine\GameState;
@@ -156,6 +157,25 @@ final class TableControllerTest extends TestCase
         self::assertSame(['status' => 409, 'detail' => 'The game at this table is not over: its log, which holds the seed, stays secret until it is.'], $this->body($response));
         self::assertSame('application/problem+json', $response->headers->get('Content-Type'));
         self::assertSame('no-store, private', $response->headers->get('Cache-Control'));
+        self::assertStringNotContainsString(self::SEED, (string) $response->getContent());
+    }
+
+    public function testTheLogOfATableWhoseSeedIsWithheldStaysSecret(): void
+    {
+        $withheld = new class implements SeedDisclosure {
+            public function mayShow(LogHeader $header): bool
+            {
+                return false;
+            }
+        };
+        $this->tables = new GameTables(new Tables(new Games(new RollRace()), new InMemoryLogStore(), disclosure: $withheld));
+        $this->tables->open('roll-race', 'table:1', ['ann', 'bob'], ['target' => 2], self::SEED);
+        $this->finish();
+
+        $response = new TableController($this->tables, new Seats(Viewer::seat('ann')))->log('table:1');
+
+        self::assertSame(409, $response->getStatusCode());
+        self::assertSame(['status' => 409, 'detail' => 'The seed of this table is shared with tables that may still be played: its log stays secret for now.'], $this->body($response));
         self::assertStringNotContainsString(self::SEED, (string) $response->getContent());
     }
 

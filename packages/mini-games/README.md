@@ -27,7 +27,7 @@ plain PHP library whose one dependency is `tilttek/game-engine`.
 | Part | State |
 |---|---|
 | `Contract\MiniGame`, `Scoring`, `ScoreOrder`, `Control`: a game of the engine that declares its scores and its keys | Implemented and tested |
-| `DailySeed`, `Day`, `DailyGames`: the daily game, the same for every player of a day, its seed shown once the day is over | Implemented and tested |
+| `DailySeed`, `Day`, `DailyGames`, `DailySeedDisclosure`: the daily game, the same for every player of a day, its seed shown once the day is over | Implemented and tested |
 | `ShareGrid`, `Cell`, `CellSymbols`: a result shared as text without spoilers | Implemented and tested |
 | `Ending`, `Tone`: a victory celebrated, any other ending told kindly; records set by better scores only | Implemented and tested |
 | `DailyScore`, `DailyHistory`, `Contract\ScoreSink`, `Store\NullScoreSink`, `Store\InMemoryScoreSink`: scores sent to a port, and a history without streaks | Implemented and tested |
@@ -56,12 +56,15 @@ plain PHP library whose one dependency is `tilttek/game-engine`.
 ```php
 use Tilttek\GameEngine\Store\InMemoryLogStore;
 use Tilttek\GameEngine\Tables;
-use Tilttek\MiniGames\{DailyGames, DailySeed, Day, MiniGames};
+use Tilttek\MiniGames\{DailyGames, DailySeed, DailySeedDisclosure, Day, MiniGames};
 use Tilttek\MiniGames\Game\{BullsAndCows, HigherOrLower};
 
 $games = new MiniGames(new BullsAndCows(), new HigherOrLower());
-$daily = new DailyGames(new Tables($games->games(), $logStore), $games, new DailySeed($secret), $scoreSink);
-$today = Day::of(new DateTimeImmutable(), new DateTimeZone('America/Toronto'));
+$seed = new DailySeed($secret);
+$zone = new DateTimeZone('America/Toronto');
+$tables = new Tables($games->games(), $logStore, disclosure: new DailySeedDisclosure($seed, $zone));
+$daily = new DailyGames($tables, $games, $seed, $scoreSink);
+$today = Day::of(new DateTimeImmutable(), $zone);
 
 $daily->start('higher-or-lower', $today, 'u-101');
 $daily->play('higher-or-lower', $today, 'u-101', HigherOrLower::CALL, ['call' => 'higher']);
