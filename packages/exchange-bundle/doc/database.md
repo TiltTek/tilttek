@@ -35,5 +35,26 @@ zone is stored in UTC, to the second, compared in UTC, and read back in UTC.
 
 ## One transaction
 
-`DbalTransaction` runs the steps of an acceptance and a counter-offer in one transaction of the connection. The ledger
-of `tilttek/points-bundle` takes part when it is on the same connection, and so does an inventory kept there.
+`DbalTransaction` runs in one transaction of the connection the steps that write on more than one store: an
+acceptance — the offer closed, the points moved, the items changed hands — and a counter-offer; a transfer — the points
+moved and the line of the journal, with the allowance counted again once the ledger holds the giver's lock —; a
+reservation cancelled or expired and its points given back. The ledger of `tilttek/points-bundle` and the inventory of
+the trades take part only on that same connection, so the bundle checks it when the container is compiled
+(`OneConnectionPass`), and refuses:
+
+- a ledger of points on another connection, or in memory (`store: memory`), while the exchanges are kept on a
+  connection;
+- an inventory that tells, with the tag `tilttek_exchange.connection`, that it is kept on another connection or in
+  memory.
+
+A service tagged `tilttek_exchange.connection` gives the name of its DBAL connection in the attribute `connection`,
+or null when it keeps its state in memory:
+
+```php
+$container->register(CardInventory::class)
+    ->addTag('tilttek_exchange.connection', ['connection' => 'default']);
+```
+
+An untagged service is read by its arguments: a DBAL connection among them is its connection. A service that names
+none is left to the application, which then keeps it on the exchanges' connection itself; `CollectionsInventory` of
+`tilttek/collections-bundle` carries the tag.

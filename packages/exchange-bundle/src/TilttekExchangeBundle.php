@@ -13,6 +13,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tilttek\ExchangeBundle\Infrastructure\DependencyInjection\ExchangeServices;
+use Tilttek\ExchangeBundle\Infrastructure\DependencyInjection\OneConnectionPass;
 use Tilttek\ExchangeBundle\Infrastructure\Privacy\ExchangePrivacy;
 
 /**
@@ -107,6 +108,17 @@ final class TilttekExchangeBundle extends AbstractBundle
                 ->end()
             ->end()
         ->end();
+    }
+
+    /**
+     * Refuses a ledger or an inventory kept apart from the exchanges' connection, once every bundle has registered its
+     * services.
+     */
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+        $container->addCompilerPass(new OneConnectionPass());
     }
 
     /**

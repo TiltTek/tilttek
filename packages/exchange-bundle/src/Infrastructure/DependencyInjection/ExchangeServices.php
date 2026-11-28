@@ -57,7 +57,9 @@ use Tilttek\Points\Rule\Period;
  * database, `Redemptions`, the `PointsHold` of the reserved rewards, and — when the application allows them —
  * `Transfers` and `Trades` with their guards; the events through the application's dispatcher, the erasure, and — when
  * their components are installed — the schema listener, the commands and the forms. The configuration is checked when the container is compiled. The points are
- * those of `tilttek/points-bundle`, whose `Points` and `Currencies` services it uses.
+ * those of `tilttek/points-bundle`, whose `Points` and `Currencies` services it uses. A reservation settled with its
+ * refund, a transfer with its line of the journal and a trade with its items run in the `Transaction`, which
+ * `OneConnectionPass` checks the ledger and the inventory share.
  *
  * @phpstan-type Allowed array{limit: int, period: string}
  * @phpstan-type Config array{store: string, connection: string, catalog: string, rewards: array<string, array{price: int, currency?: ?string, stock?: ?int, available_from?: ?string, available_until?: ?string, per_member?: ?int, requires?: list<string>}>, reservation_lifetime: string, requirements: ?string, member_since: ?string, timezone: string, transfers: array{enabled: bool, allowance?: Allowed, new_member_delay: ?string}, trades: array{enabled: bool, inventory: ?string, offer_lifetime: string, allowance?: Allowed, new_member_delay: ?string}, privacy: array{member_kind: string}}
@@ -127,6 +129,7 @@ final class ExchangeServices
                 null === $config['requirements'] ? new Definition(NoRequirements::class) : new Reference($config['requirements']),
                 new Reference(Announcer::class),
                 $config['reservation_lifetime'],
+                new Reference(Transaction::class),
             ])
             ->setPublic(true);
 
@@ -145,6 +148,7 @@ final class ExchangeServices
                     new Reference('clock'),
                     self::guards($config['transfers'], $config['timezone'], $memberSince),
                     new Reference(Announcer::class),
+                    new Reference(Transaction::class),
                 ])
                 ->setPublic(true);
             $erasure[2] = new Reference(TransferLog::class);

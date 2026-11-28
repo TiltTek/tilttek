@@ -6,6 +6,16 @@ All notable changes to `tilttek/collections-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Security
+
+- `CollectionsInventory` carries the tag `tilttek_exchange.connection` with the connection of the copies, null with
+  `store: memory`, so that `tilttek/exchange-bundle` refuses to compile a container where trades would move the copies
+  and the points on two connections.
+
 ## 0.2.2-alpha - 2026-11-25
 
 ### Security

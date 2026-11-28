@@ -31,7 +31,8 @@ tilttek_exchange:
 `Trades` becomes a public service. The inventory is the application's service implementing
 `Tilttek\Exchange\Trade\Inventory` over its collections: who owns an item, whether it may change hands, and the moves of
 an accepted trade. Keep it on the exchanges' connection: an acceptance runs in a `DbalTransaction`, and the items, the
-points and the offer then commit together.
+points and the offer then commit together. Tag the inventory `tilttek_exchange.connection` with its connection, and
+the container refuses to compile when it differs from the exchanges' one ([One transaction](database.md#one-transaction)).
 
 ## The joining dates
 

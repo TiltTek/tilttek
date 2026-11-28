@@ -106,6 +106,7 @@ final class TilttekCollectionsBundleTest extends TestCase
         }
 
         self::assertEquals([new Reference(Collections::class)], $container->getDefinition(CollectionsInventory::class)->getArguments());
+        self::assertSame([CollectionsServices::EXCHANGE_CONNECTION_TAG => [['connection' => 'default']]], $container->getDefinition(CollectionsInventory::class)->getTags());
         self::assertEquals([new Reference(DiceShelf::class), '%kernel.default_locale%'], $container->getDefinition(CollectionDiceAppearance::class)->getArguments());
         self::assertEquals([new Reference(DailyCalendar::class), new Reference('clock')], $container->getDefinition(DailyCommand::class)->getArguments());
         self::assertEquals([new Reference(Collections::class)], $container->getDefinition(GrantCommand::class)->getArguments());
@@ -206,6 +207,7 @@ final class TilttekCollectionsBundleTest extends TestCase
             CollectionsInventory::class, CollectionDiceAppearance::class, DailyCommand::class, GrantCommand::class, AlbumCommand::class, CollectionsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryCopyStore::class)->getArguments());
+        self::assertSame([CollectionsServices::EXCHANGE_CONNECTION_TAG => [['connection' => null]]], $container->getDefinition(CollectionsInventory::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryCopyStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryCompletionStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryOpeningStore::class)->getTags());

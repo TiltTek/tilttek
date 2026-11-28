@@ -13,7 +13,8 @@
 | `Infrastructure\Doctrine\DbalReservationStore` | The reservations, under the reward's lock row |
 | `Infrastructure\Doctrine\DbalTransferLog` | The journal of transfers |
 | `Infrastructure\Doctrine\DbalOfferStore` | The offers, their items and their holds |
-| `Infrastructure\Doctrine\DbalTransaction` | The steps of a trade in one transaction |
+| `Infrastructure\Doctrine\DbalTransaction` | The steps of a trade, a transfer or a refund in one transaction |
+| `Infrastructure\DependencyInjection\OneConnectionPass` | Refuses a ledger or an inventory kept apart from the exchanges' connection |
 | `Infrastructure\Event\DispatchingAnnouncer` | The events to the event dispatcher |
 | `Infrastructure\Form\RedeemRewardType`, `TransferPointsType`, `OfferType` | The forms |
 | `Infrastructure\Console\ExpireCommand`, `TransfersCommand` | The commands |

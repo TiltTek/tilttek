@@ -75,6 +75,11 @@ final class CollectionsServices
     public const string PROJECTION_TAG = 'tilttek_activity.projection';
 
     /**
+     * The tag under which `tilttek/exchange-bundle` reads the connection of an inventory, null when it is in memory.
+     */
+    public const string EXCHANGE_CONNECTION_TAG = 'tilttek_exchange.connection';
+
+    /**
      * The name the projection of the item of the day is kept under, unless the configuration names another.
      */
     public const string DEFAULT_PROJECTION = DailyProjection::NAME;
@@ -178,8 +183,10 @@ final class CollectionsServices
         }
 
         if (interface_exists(Inventory::class)) {
+            // The connection the copies are kept on, which tilttek/exchange-bundle checks is that of its exchanges.
             $container->register(CollectionsInventory::class, CollectionsInventory::class)
                 ->setArguments([new Reference(Collections::class)])
+                ->addTag(self::EXCHANGE_CONNECTION_TAG, ['connection' => 'memory' === $config['store'] ? null : $config['connection']])
                 ->setPublic(true);
         }
 
