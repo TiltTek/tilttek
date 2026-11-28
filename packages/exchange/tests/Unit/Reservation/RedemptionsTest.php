@@ -35,6 +35,7 @@ use Tilttek\Exchange\Tests\Unit\Fixture\LateReservationStore;
 use Tilttek\Exchange\Tests\Unit\Fixture\MetRequirements;
 use Tilttek\Exchange\Tests\Unit\Fixture\RecordingAnnouncer;
 use Tilttek\Exchange\Tests\Unit\Fixture\SettledElsewhereStore;
+use Tilttek\Exchange\Tests\Unit\Fixture\WatchedTransaction;
 use Tilttek\Points\Currencies;
 use Tilttek\Points\Currency;
 use Tilttek\Points\Exception\InsufficientPoints;
@@ -429,6 +430,26 @@ final class RedemptionsTest extends TestCase
         self::assertSame(1000, $this->points->balance($this->member(1)));
         self::assertSame([], $this->announcer->told());
         self::assertSame('The reservation "order:1" is cancelled; it cannot be confirmed.', $this->closed(fn (): Reservation => $this->redemptions->confirm('order:1'))->getMessage());
+    }
+
+    public function testASettlementAndItsRefundAreWrittenInOneRunOfTheTransaction(): void
+    {
+        $transaction = new WatchedTransaction(fn (): array => [$this->reservations->find(ExchangeKey::fromString('order:1'))?->status, $this->points->balance($this->member(1))]);
+        $redemptions = new Redemptions($this->catalog, $this->reservations, $this->points, new Currencies(new Currency('points'), new Currency('stars')), $this->clock, transaction: $transaction);
+        $redemptions->reserve($this->member(1), 'seat', 'order:1');
+        $redemptions->reserve($this->member(2), 'seat', 'order:2');
+
+        self::assertSame(0, $transaction->runs);
+
+        $redemptions->cancel('order:1');
+        self::assertSame([[ReservationStatus::Cancelled, 1000]], $transaction->seen);
+
+        // A confirmation gives nothing back, in the transaction as well; a settled reservation runs none.
+        $transaction->seen = [];
+        $redemptions->confirm('order:2');
+        $redemptions->cancel('order:1');
+        self::assertSame(2, $transaction->runs);
+        self::assertSame(750, $this->points->balance($this->member(2)));
     }
 
     public function testAnUnconfirmedReservationExpires(): void

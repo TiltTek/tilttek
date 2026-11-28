@@ -22,12 +22,14 @@ use Tilttek\Exchange\Exception\ReservationPending;
 use Tilttek\Exchange\Exception\UnknownExchange;
 use Tilttek\Exchange\Exception\UnknownReward;
 use Tilttek\Exchange\ExchangeKey;
+use Tilttek\Exchange\ImmediateTransaction;
 use Tilttek\Exchange\Refusal;
 use Tilttek\Exchange\Reward\Catalog;
 use Tilttek\Exchange\Reward\NoRequirements;
 use Tilttek\Exchange\Reward\Requirements;
 use Tilttek\Exchange\Reward\Reward;
 use Tilttek\Exchange\SilentAnnouncer;
+use Tilttek\Exchange\Transaction;
 use Tilttek\Points\Currencies;
 use Tilttek\Points\Exception\InsufficientPoints;
 use Tilttek\Points\Exception\UnknownMovement;
@@ -45,7 +47,9 @@ use Tilttek\Points\Points;
  * ```
  *
  * Each step is safe to run twice: the same key reserves once, a confirmed reservation stays confirmed, a cancelled one
- * gives its points back once. Delivering is the application's affair, and points are never turned into money.
+ * gives its points back once. A reservation settled without its points — cancelled or expired — and the points given
+ * back are written in one run of the transaction: both, or neither. Delivering is the application's affair, and points
+ * are never turned into money.
  */
 final readonly class Redemptions
 {
@@ -67,6 +71,7 @@ final readonly class Redemptions
         private Requirements $requirements = new NoRequirements(),
         private Announcer $announcer = new SilentAnnouncer(),
         string $lifetime = self::DEFAULT_LIFETIME,
+        private Transaction $transaction = new ImmediateTransaction(),
     ) {
         try {
             $this->lifetime = new DateInterval($lifetime);
@@ -307,21 +312,33 @@ final readonly class Redemptions
 
     /**
      * Settles the reservation if it is still in the status it was read in, gives the points back unless it is
-     * confirmed, and tells it; returns whether this call settled it.
+     * confirmed — in one run of the transaction —, and tells it; returns whether this call settled it.
      */
     private function close(Reservation $reservation, ReservationStatus $status): bool
     {
         $now = $this->clock->now();
 
-        if (!$reservation->status->isOpen() || !$this->reservations->transition($reservation->key, $reservation->status, $status, $now)) {
+        if (!$reservation->status->isOpen()) {
+            return false;
+        }
+
+        $closed = $this->transaction->run(function () use ($reservation, $status, $now): bool {
+            if (!$this->reservations->transition($reservation->key, $reservation->status, $status, $now)) {
+                return false;
+            }
+
+            if (ReservationStatus::Confirmed !== $status) {
+                $this->refund($reservation);
+            }
+
+            return true;
+        });
+
+        if (!$closed) {
             return false;
         }
 
         $settled = $reservation->settled($status, $now);
-
-        if (ReservationStatus::Confirmed !== $status) {
-            $this->refund($reservation);
-        }
 
         $this->announcer->announce(match ($status) {
             ReservationStatus::Confirmed => new ReservationConfirmed($settled),

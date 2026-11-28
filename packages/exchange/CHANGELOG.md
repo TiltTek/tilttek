@@ -6,6 +6,19 @@ All notable changes to `tilttek/exchange` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- `Transfers` writes the points and the line of the journal in one run of a `Transaction`, the last argument of its
+  constructor, and counts the allowance again once the points move: a failure of the journal leaves no points moved
+  without their line, and two transfers running side by side on a database cannot pass the allowance together.
+- `Redemptions` settles a cancelled or expired reservation and gives its points back in one run of a `Transaction`, the
+  last argument of its constructor: a failure of the refund leaves the reservation open, its points still owed, instead
+  of settled with its points lost.
+
 ## 0.2.1-alpha - 2026-11-20
 
 ### Changed

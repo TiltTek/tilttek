@@ -3,7 +3,10 @@
 When the application allows it, members give each other points: `Transfers::transfer($from, $to, $amount, $key,
 $currency)` checks the guards ([Guards](guards.md)), moves the points by a transfer of the ledger under
 `exchange:transfer:` and the key — which never makes the giver's balance negative —, then writes the transfer to the
-journal.
+journal. The points and the journal are written in one run of the `Transaction` given as the last argument of the
+constructor, where the allowance is counted again after the points move: with a database, a transfer running beside
+this one has then committed its line, and two transfers cannot pass the allowance together. `ImmediateTransaction`,
+the default, runs the steps as they come, for the stores in memory.
 
 ```php
 $transfers->transfer($member, $friend, 50, 'gift:2026-11-07:44');
