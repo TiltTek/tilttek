@@ -18,6 +18,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Mercure\HubInterface;
 use Tilttek\GameEngine\Contract\Game;
 use Tilttek\GameEngine\Contract\LogStore;
+use Tilttek\GameEngine\Contract\SeedDisclosure;
 use Tilttek\GameEngine\Contract\StateCache;
 use Tilttek\GameEngine\Contract\TablePublisher;
 use Tilttek\GameEngine\Engine;
@@ -72,7 +73,7 @@ final class TilttekGameEngineBundleTest extends TestCase
         self::assertTrue($container->getAlias(StateCache::class)->isPublic());
         self::assertSame(NullTablePublisher::class, (string) $container->getAlias(TablePublisher::class));
         self::assertTrue($container->getAlias(TablePublisher::class)->isPublic());
-        self::assertEquals([new Reference(Games::class), new Reference(LogStore::class), new Reference(StateCache::class), new Reference(TablePublisher::class), new Reference(Engine::class)], $container->getDefinition(Tables::class)->getArguments());
+        self::assertEquals([new Reference(Games::class), new Reference(LogStore::class), new Reference(StateCache::class), new Reference(TablePublisher::class), new Reference(Engine::class), new Reference(SeedDisclosure::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(Tables::class)->getArguments());
         self::assertEquals([new Reference(Tables::class), null], $container->getDefinition(GameTables::class)->getArguments());
         self::assertTrue($container->getDefinition(GameTables::class)->isPublic());
         self::assertFalse($container->hasAlias(TableLock::class));

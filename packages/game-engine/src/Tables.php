@@ -6,6 +6,7 @@ namespace Tilttek\GameEngine;
 
 use Closure;
 use Tilttek\GameEngine\Contract\LogStore;
+use Tilttek\GameEngine\Contract\SeedDisclosure;
 use Tilttek\GameEngine\Contract\StateCache;
 use Tilttek\GameEngine\Contract\TablePublisher;
 use Tilttek\GameEngine\Exception\ConcurrentMove;
@@ -13,6 +14,7 @@ use Tilttek\GameEngine\Exception\GameInProgress;
 use Tilttek\GameEngine\Exception\GameOver;
 use Tilttek\GameEngine\Exception\IllegalMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
+use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\Exception\UnknownTable;
 use Tilttek\GameEngine\Store\NullStateCache;
 use Tilttek\GameEngine\Store\NullTablePublisher;
@@ -44,6 +46,7 @@ final class Tables
         private readonly StateCache $cache = new NullStateCache(),
         private readonly TablePublisher $publisher = new NullTablePublisher(),
         private readonly Engine $engine = new Engine(),
+        private readonly ?SeedDisclosure $disclosure = null,
     ) {
     }
 
@@ -154,7 +157,10 @@ final class Tables
      * log read is the one of the finished state — same seed, same number of moves —, so that a table opened again under
      * the same identifier between the two reads never has its seed shown.
      *
+     * A table whose seed the `SeedDisclosure` given to the constructor withholds is refused, game over or not.
+     *
      * @throws GameInProgress when the game goes on: the seed would tell the draws to come
+     * @throws SeedWithheld   when the disclosure withholds the seed of the table
      * @throws ConcurrentMove when the log read is not the one of the finished state
      * @throws InvalidGame    when the log cannot be replayed
      * @throws UnknownTable
@@ -165,6 +171,10 @@ final class Tables
 
         if (!$state->isOver()) {
             throw GameInProgress::table($gameId);
+        }
+
+        if ($this->disclosure instanceof SeedDisclosure && !$this->disclosure->mayShow($header)) {
+            throw SeedWithheld::table($gameId);
         }
 
         $log = $this->log($gameId);

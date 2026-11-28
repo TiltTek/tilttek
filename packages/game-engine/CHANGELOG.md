@@ -6,6 +6,17 @@ All notable changes to `tilttek/game-engine` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `Contract\SeedDisclosure`, the last argument of the constructor of `Tables`, and `Exception\SeedWithheld`:
+  `finishedLog()` refuses the log of a finished table whose seed the disclosure withholds, so that a seed several tables
+  share is not shown while the others may still be played. Without a disclosure, the log of every finished table is
+  shown, as before.
+
 ## 0.1.0-alpha - 2026-11-13
 
 ### Added

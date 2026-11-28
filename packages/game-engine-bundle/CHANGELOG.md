@@ -6,6 +6,16 @@ All notable changes to `tilttek/game-engine-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Security
+
+- The service `Tilttek\GameEngine\Contract\SeedDisclosure`, when the application registers one, is given to the
+  library's `Tables`, and `GET /{table}/log` answers 409 while it withholds the seed of a finished table: the log of a
+  daily game of `tilttek/mini-games` no longer shows the seed every player of the day shares before the day is over.
+
 ## 0.2.2-alpha - 2026-11-25
 
 ### Security

@@ -64,8 +64,11 @@ view itself:
 
 The log is refused with 409 while the game goes on: its seed would tell the draws to come. It is refused with 409 as
 well when the log read is not the one of the finished state — a table opened again under its identifier between the two
-reads —, so that the seed of a table that goes on is never shown. Once the game is over, it
-answers the log as plain values with its commitment, which anyone replays to check that every draw came from the seed
+reads —, so that the seed of a table that goes on is never shown, and while the seed is withheld: when the application
+registers a service `Tilttek\GameEngine\Contract\SeedDisclosure`, the bundle gives it to the library's `Tables`, and a
+finished table whose seed other tables share — the daily games of `tilttek/mini-games`, with their
+`DailySeedDisclosure` — keeps its log until the disclosure lets it go. Once the game is over, and its seed not withheld,
+it answers the log as plain values with its commitment, which anyone replays to check that every draw came from the seed
 the players were shown at the opening — `tilttek:game-engine:verify` does it on the server.
 
 Both answer 403 when the resolver refuses the reader or names a seat not at the table, 404 for a table that does not

@@ -10,6 +10,7 @@ use Tilttek\GameEngine\Exception\GameInProgress;
 use Tilttek\GameEngine\Exception\GameOver;
 use Tilttek\GameEngine\Exception\IllegalMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
+use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\Exception\UnknownTable;
 use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\GameState;
@@ -105,6 +106,7 @@ final readonly class GameTables
      * refused while the game goes on, since the seed would tell the draws to come: the same as `finishedLog()`.
      *
      * @throws GameInProgress when the game goes on
+     * @throws SeedWithheld   when the disclosure of the tables withholds its seed
      * @throws ConcurrentMove when the log read is not the one of the finished state
      * @throws InvalidGame
      * @throws UnknownTable
@@ -118,6 +120,7 @@ final readonly class GameTables
      * The log of a table whose game is over, seed included, checked to be the one of its finished state.
      *
      * @throws GameInProgress when the game goes on
+     * @throws SeedWithheld   when the disclosure of the tables withholds its seed
      * @throws ConcurrentMove when the log read is not the one of the finished state
      * @throws InvalidGame
      * @throws UnknownTable
