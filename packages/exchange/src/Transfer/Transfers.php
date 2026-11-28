@@ -12,7 +12,9 @@ use Tilttek\Exchange\Exception\ExchangeConflict;
 use Tilttek\Exchange\Exception\ExchangeRefused;
 use Tilttek\Exchange\ExchangeKey;
 use Tilttek\Exchange\Guards;
+use Tilttek\Exchange\ImmediateTransaction;
 use Tilttek\Exchange\SilentAnnouncer;
+use Tilttek\Exchange\Transaction;
 use Tilttek\Points\Currencies;
 use Tilttek\Points\Exception\InsufficientPoints;
 use Tilttek\Points\Exception\UnknownCurrency;
@@ -38,11 +40,13 @@ final readonly class Transfers
         private ClockInterface $clock,
         private Guards $guards = new Guards(),
         private Announcer $announcer = new SilentAnnouncer(),
+        private Transaction $transaction = new ImmediateTransaction(),
     ) {
     }
 
     /**
-     * Gives points from one member to another. The same key given again returns the same transfer.
+     * Gives points from one member to another. The same key given again returns the same transfer. The points move
+     * and the transfer is written in one run of the transaction, where the allowance is counted again.
      *
      * @throws ExchangeRefused    when the guards refuse it
      * @throws InsufficientPoints when the giver's balance does not cover the amount
@@ -65,9 +69,20 @@ final readonly class Transfers
             $this->guards->checkAllowance($from, $this->log->given($from, $transfer->currency, $since, $until), $amount);
         }
 
-        $this->points->transfer($from, $to, $amount, $transfer->ledgerKey(), $transfer->currency);
+        $recorded = $this->transaction->run(function () use ($transfer, $existing, $now): bool {
+            $this->points->transfer($transfer->from, $transfer->to, $transfer->amount, $transfer->ledgerKey(), $transfer->currency);
 
-        if ($this->log->record($transfer)) {
+            if (!$existing instanceof Transfer) {
+                // Counted again once the ledger holds the giver's lock: a transfer running beside this one has
+                // committed its line of the journal, and both cannot pass the allowance together.
+                [$since, $until] = $this->guards->window($now);
+                $this->guards->checkAllowance($transfer->from, $this->log->given($transfer->from, $transfer->currency, $since, $until), $transfer->amount);
+            }
+
+            return $this->log->record($transfer);
+        });
+
+        if ($recorded) {
             $this->announcer->announce(new PointsTransferred($transfer));
         }
 

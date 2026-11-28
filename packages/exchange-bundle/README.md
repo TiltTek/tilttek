@@ -8,8 +8,9 @@ connection, added to the schema the ORM generates so that the application's migr
 of rewards in the configuration or in a table the application edits. It builds `Redemptions` from the configuration,
 the `PointsHold` contract that holds, keeps and gives back the points of a reserved reward,
 and `Transfers` and `Trades` when the application enables them, with their guards — an allowance per period, a delay
-for new accounts —, checked when the container is compiled. The steps of a trade run in one transaction of the
-connection, the ledger of points included when it is kept there. The events reach the application's event dispatcher,
+for new accounts —, checked when the container is compiled. The steps of a trade, a transfer and a refund run in
+one transaction of the connection, and the container refuses to compile when the ledger of points or a tagged inventory
+is kept elsewhere. The events reach the application's event dispatcher,
 where a listener delivers the rewards; three forms reserve a reward, give points and make an offer; a command expires
 the reservations and the offers, another shows the journal of transfers; a module answers the export and erasure
 requests of `phil/privacy-bundle` for a member's exchanges.

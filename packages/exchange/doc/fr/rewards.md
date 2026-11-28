@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2840e86ca49bf804ce9495ae67861977e7ac737cf9b6212ff516d4631276b3a5 -->
+<!-- phil-dev source-sha256=f53e424fec1869418e5834563fccb140a654676378a6a8765139a8c7ac4a4a77 -->
 # Récompenses
 
 ## Le catalogue
@@ -46,7 +46,9 @@ paiement qui dépasse la durée de vie trouve la réservation expirée : il rend
 
 L'application livre ensuite, à partir de l'événement `RewardReserved` ou tout de suite, et appelle `confirm($key)` :
 les points restent dépensés. Ou elle appelle `cancel($key)` : les points reviennent au membre par un remboursement du
-grand livre, et les unités au stock. Une réservation confirmée ne peut pas être annulée, ni une réservation annulée
+grand livre, et les unités au stock. La réservation réglée et son remboursement sont écrits en un seul passage de la `Transaction`
+reçue en dernier argument du constructeur (une transaction de base de données avec le bundle) : une panne entre les deux
+ne laisse ni l'un ni l'autre. Une réservation confirmée ne peut pas être annulée, ni une réservation annulée
 confirmée.
 
 ```php

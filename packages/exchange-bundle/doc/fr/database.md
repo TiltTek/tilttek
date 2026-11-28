@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb8c45c101b14914cdd345b7ff69649e75cf27b4981834827065d641fa26b02f -->
+<!-- phil-dev source-sha256=5133d8bea488cbcfba2c446836dd31b256bf51b1897af07b69a45cd41e9d7e46 -->
 # Les échanges en base de données
 
 ## Les tables
@@ -37,6 +37,26 @@ de n'importe quel fuseau est stocké en UTC, à la seconde, comparé en UTC et r
 
 ## Une seule transaction
 
-`DbalTransaction` exécute les étapes d'une acceptation et d'une contre-offre dans une seule transaction de la
-connexion. Le registre de `tilttek/points-bundle` y prend part quand il est sur la même connexion, tout comme un
-inventaire qui y est gardé.
+`DbalTransaction` exécute dans une seule transaction de la connexion les étapes qui écrivent dans plus d'un
+stockage : une acceptation (l'offre fermée, les points déplacés, les objets changés de mains) et une contre-offre ; un
+transfert (les points déplacés et la ligne du journal, l'allocation étant comptée de nouveau une fois que le registre
+détient le verrou de celui qui donne) ; une réservation annulée ou expirée et la remise de ses points. Le registre de
+`tilttek/points-bundle` et l'inventaire des échanges n'y prennent part que sur cette même connexion : le bundle la
+vérifie à la compilation du conteneur (`OneConnectionPass`) et refuse :
+
+- un registre de points sur une autre connexion, ou en mémoire (`store: memory`), alors que les échanges sont gardés sur
+  une connexion ;
+- un inventaire qui indique, par l'étiquette `tilttek_exchange.connection`, qu'il est gardé sur une autre connexion ou
+  en mémoire.
+
+Un service étiqueté `tilttek_exchange.connection` donne le nom de sa connexion DBAL dans l'attribut `connection`, ou
+null quand il garde son état en mémoire :
+
+```php
+$container->register(CardInventory::class)
+    ->addTag('tilttek_exchange.connection', ['connection' => 'default']);
+```
+
+Un service sans étiquette est lu par ses arguments : une connexion DBAL parmi eux est sa connexion. Un service qui n'en
+nomme aucune est laissé à l'application, qui le garde alors elle-même sur la connexion des échanges ;
+`CollectionsInventory` de `tilttek/collections-bundle` porte l'étiquette.

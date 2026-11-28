@@ -17,7 +17,9 @@ use Tilttek\Exchange\Guards;
 use Tilttek\Exchange\Refusal;
 use Tilttek\Exchange\Tests\Unit\Fixture\Clock;
 use Tilttek\Exchange\Tests\Unit\Fixture\JoiningDates;
+use Tilttek\Exchange\Tests\Unit\Fixture\RacingTransferLog;
 use Tilttek\Exchange\Tests\Unit\Fixture\RecordingAnnouncer;
+use Tilttek\Exchange\Tests\Unit\Fixture\WatchedTransaction;
 use Tilttek\Exchange\Transfer\InMemoryTransferLog;
 use Tilttek\Exchange\Transfer\Transfer;
 use Tilttek\Exchange\Transfer\Transfers;
@@ -158,6 +160,36 @@ final class TransfersTest extends TestCase
         $this->clock->set('2026-11-08 00:00:00 UTC');
         self::assertSame(0, $transfers->given(self::member(1)));
         self::assertSame(1, $transfers->transfer(self::member(1), self::member(2), 1, 'gift:3')->amount);
+    }
+
+    public function testThePointsAndTheJournalAreWrittenInOneRunOfTheTransaction(): void
+    {
+        $transaction = new WatchedTransaction(fn (): array => [$this->points->balance(self::member(1)), $this->log->find(ExchangeKey::fromString('gift:1'))?->amount]);
+        $transfers = new Transfers($this->log, $this->points, $this->currencies, $this->clock, transaction: $transaction);
+
+        $transfers->transfer(self::member(1), self::member(2), 50, 'gift:1');
+
+        self::assertSame(1, $transaction->runs);
+        self::assertSame([[950, 50]], $transaction->seen);
+
+        // Asked again, the transfer runs in the transaction once more and writes nothing new.
+        $transfers->transfer(self::member(1), self::member(2), 50, 'gift:1');
+        self::assertSame(2, $transaction->runs);
+        self::assertSame(950, $this->points->balance(self::member(1)));
+    }
+
+    public function testTheAllowanceIsCountedAgainInsideTheTransaction(): void
+    {
+        $competitor = new Transfer(ExchangeKey::fromString('gift:elsewhere'), self::member(1), self::member(3), 40, 'points', $this->clock->now());
+        $log = new RacingTransferLog($competitor);
+        $transfers = new Transfers($log, $this->points, $this->currencies, $this->clock, new Guards(new Allowance(50, Period::Day)));
+
+        // The first count says 0 given; the transfer written meanwhile makes 40, and 40 + 20 passes the 50 allowed.
+        self::assertSame(Refusal::AllowanceReached, $this->refusal(static fn (): Transfer => $transfers->transfer(self::member(1), self::member(2), 20, 'gift:1'))->refusal);
+        self::assertNull($log->find(ExchangeKey::fromString('gift:1')));
+
+        // A transfer already written is not counted again.
+        self::assertSame(40, $transfers->transfer(self::member(1), self::member(3), 40, 'gift:elsewhere')->amount);
     }
 
     private function transfers(Guards $guards = new Guards()): Transfers

@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Security
+
+- `OneConnectionPass` refuses to compile a container whose ledger of points is kept on another connection than the
+  exchanges, or in memory while they are kept in the database, and an inventory tagged `tilttek_exchange.connection`
+  with another connection or none: the steps of an exchange commit together only on one connection.
+- `Redemptions` and `Transfers` receive the `Transaction`: a transfer and its line of the journal, a reservation settled
+  and its refund, commit together or roll back together.
+
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.3, the version published on 2026-11-24, and no earlier

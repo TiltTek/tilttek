@@ -5,7 +5,9 @@
 When `tilttek/exchange` is installed, the bundle registers `CollectionsInventory`, the copies as the inventory a trade
 moves: an item of an offer is a copy, referenced as `collection-copy:<identifier>` (`Copy::reference()`). Name it in
 the exchange's configuration, and keep both bundles on the same connection so that a trade moves the copies and the
-points in one transaction:
+points in one transaction. The service carries the tag `tilttek_exchange.connection` with the connection of the
+copies, null with `store: memory`, and `tilttek/exchange-bundle` refuses to compile a container where it differs from
+the exchanges' connection:
 
 ```yaml
 tilttek_exchange:

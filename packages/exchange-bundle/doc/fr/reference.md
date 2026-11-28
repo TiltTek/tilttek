@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55d299005f65e04c85c525127575b2966f3af073f53c53adfc200948451aa426 -->
+<!-- phil-dev source-sha256=f25edc099786d4916af29ace5a22dd9e0098c10d09878d6ce9336f6e258bb060 -->
 # Référence
 
 | Classe | Rôle |
@@ -14,7 +14,8 @@
 | `Infrastructure\Doctrine\DbalReservationStore` | Les réservations, sous la ligne de verrou de la récompense |
 | `Infrastructure\Doctrine\DbalTransferLog` | Le journal des transferts |
 | `Infrastructure\Doctrine\DbalOfferStore` | Les offres, leurs objets et leurs réservations d'objets |
-| `Infrastructure\Doctrine\DbalTransaction` | Les étapes d'un échange dans une seule transaction |
+| `Infrastructure\Doctrine\DbalTransaction` | Les étapes d'un échange, d'un transfert ou d'un remboursement dans une seule transaction |
+| `Infrastructure\DependencyInjection\OneConnectionPass` | Refuse un registre ou un inventaire gardé à part de la connexion des échanges |
 | `Infrastructure\Event\DispatchingAnnouncer` | Les événements vers le répartiteur d'événements |
 | `Infrastructure\Form\RedeemRewardType`, `TransferPointsType`, `OfferType` | Les formulaires |
 | `Infrastructure\Console\ExpireCommand`, `TransfersCommand` | Les commandes |

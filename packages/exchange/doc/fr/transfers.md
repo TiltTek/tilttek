@@ -1,10 +1,13 @@
-<!-- phil-dev source-sha256=d1d0e3e77543b8e29b5eeb8bd1f2786e355f5406ae456f30d2345638d5289bd3 -->
+<!-- phil-dev source-sha256=5b4621cdf789515fbd65d540d67e8345c6d74cdadb20d911409dc39a77f0a14c -->
 # Transferts
 
 Quand l'application le permet, les membres se donnent des points. `Transfers::transfer($from, $to, $amount, $key,
 $currency)` vérifie les gardes ([Gardes](guards.md)), déplace les points par un transfert du grand livre sous
 `exchange:transfer:` et la clé, ce qui ne rend jamais négatif le solde de celui qui donne, puis écrit le transfert dans
-le journal.
+le journal. Les points et le journal sont écrits en un seul passage de la `Transaction` reçue en dernier argument du
+constructeur, où l'allocation est comptée de nouveau après le déplacement des points : avec une base de données, un
+transfert qui s'exécute à côté de celui-ci a alors validé sa ligne, et deux transferts ne peuvent pas dépasser ensemble
+l'allocation. `ImmediateTransaction`, la valeur par défaut, exécute les étapes à mesure, pour les stockages en mémoire.
 
 ```php
 $transfers->transfer($member, $friend, 50, 'gift:2026-11-07:44');

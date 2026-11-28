@@ -109,6 +109,7 @@ final class TilttekExchangeBundleTest extends TestCase
             new Definition(NoRequirements::class),
             new Reference(Announcer::class),
             'PT30M',
+            new Reference(Transaction::class),
         ], $container->getDefinition(Redemptions::class)->getArguments());
         self::assertTrue($container->getDefinition(Redemptions::class)->isPublic());
         self::assertEquals([new Reference(Points::class)], $container->getDefinition(SpendingPointsHold::class)->getArguments());
@@ -181,6 +182,7 @@ final class TilttekExchangeBundleTest extends TestCase
             new Reference('clock'),
             new Definition(Guards::class, [new Definition(Allowance::class, [500, Period::Week]), 'P7D', 'America/Toronto', $memberSince]),
             new Reference(Announcer::class),
+            new Reference(Transaction::class),
         ], $container->getDefinition(Transfers::class)->getArguments());
         self::assertTrue($container->getDefinition(Transfers::class)->isPublic());
         self::assertEquals([
