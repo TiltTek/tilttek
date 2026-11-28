@@ -20,7 +20,7 @@ use Tilttek\Kudos\Contract\GiverLock;
 final class InMemoryGiverLock implements GiverLock
 {
     /**
-     * @var array<string, true>
+     * @var array<string, bool>
      */
     private array $held = [];
 
@@ -29,7 +29,7 @@ final class InMemoryGiverLock implements GiverLock
     {
         $name = $giver->toString();
 
-        if (isset($this->held[$name])) {
+        if ($this->held[$name] ?? false) {
             throw new LogicException(\sprintf('The thanks of "%s" are already being given in this process.', $name));
         }
 

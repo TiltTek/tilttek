@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Exchange\Tests\Unit\Trade;
 
+use Closure;
 use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -416,6 +417,49 @@ final class TradesTest extends TestCase
         $this->expectException(ExchangeConflict::class);
 
         new Trades(new LateOfferStore($other), $this->inventory, $this->points, $this->currencies, $this->clock)->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+    }
+
+    public function testAnOfferGivenAgainUnderItsKeyOpensNoTransaction(): void
+    {
+        $transaction = new WatchedTransaction(static fn (): int => 0);
+        $trades = new Trades($this->offers, $this->inventory, $this->points, $this->currencies, $this->clock, transaction: $transaction, announcer: $this->announcer);
+        $first = $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+
+        self::assertSame($first, $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []));
+        self::assertSame(1, $transaction->runs);
+        self::assertSame(['OfferMade'], $this->announcer->told());
+    }
+
+    public function testTheAllowanceIsRefusedBeforeAnyTransactionOpens(): void
+    {
+        $opened = 0;
+        $transaction = new class(static function () use (&$opened): void {
+            ++$opened;
+        }) implements Transaction {
+            public function __construct(private readonly Closure $opened)
+            {
+            }
+
+            #[Override]
+            public function run(callable $steps): mixed
+            {
+                ($this->opened)();
+
+                return $steps();
+            }
+        };
+        $trades = new Trades($this->offers, $this->inventory, $this->points, $this->currencies, $this->clock, new Guards(new Allowance(1, Period::Day)), $transaction);
+        $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+
+        try {
+            $trades->offer('t2', self::member(1), self::member(3), [self::card(12)], []);
+            self::fail('No exception.');
+        } catch (ExchangeRefused $exchangeRefused) {
+            self::assertSame(Refusal::AllowanceReached, $exchangeRefused->refusal);
+            self::assertStringContainsString('1 given already, 1 more is too many', $exchangeRefused->getMessage());
+        }
+
+        self::assertSame(1, $opened);
     }
 
     public function testTwoOffersOfOneProposerSideBySideHoldTheAllowance(): void

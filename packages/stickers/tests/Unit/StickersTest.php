@@ -35,6 +35,7 @@ use Tilttek\Stickers\Tests\Unit\Fixture\HidingModerator;
 use Tilttek\Stickers\Tests\Unit\Fixture\OpenSurfaces;
 use Tilttek\Stickers\Tests\Unit\Fixture\RecordingDispatcher;
 use Tilttek\Stickers\Tests\Unit\Fixture\RivalAfterCount;
+use Tilttek\Stickers\Tests\Unit\Fixture\UncheckedPlacementStore;
 use Tilttek\Stickers\Transform;
 use Tilttek\Stickers\ViewerPreferences;
 
@@ -277,6 +278,38 @@ final class StickersTest extends TestCase
         $this->expectExceptionMessageIsOrContains('A holder places at most 3 stickers on this site.');
 
         $stickers->place($this->holder, $this->request(surface: $message));
+    }
+
+    public function testTheLimitsAreRefusedEarlyBeforeTheModeratorAndTheStore(): void
+    {
+        $message = ResourceReference::of('message', '9');
+        $this->surfaces->assign($message, $this->holder);
+        $moderator = new HidingModerator([]);
+        $unchecked = new UncheckedPlacementStore();
+        $stickers = new Stickers(new InMemoryStickerCatalog([new Sticker('dragon', 'd.png', 'A dragon')]), $this->ownerships, $unchecked, $this->surfaces, new Limits(perSurface: 2, perHolder: 3), new FrozenClock(), $this->events, $moderator);
+        $stickers->grant($this->holder, 'dragon');
+
+        $stickers->place($this->holder, $this->request());
+        $stickers->place($this->holder, $this->request());
+
+        try {
+            $stickers->place($this->holder, $this->request());
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A surface holds at most 2 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        $stickers->place($this->holder, $this->request(surface: $message));
+
+        try {
+            $stickers->place($this->holder, $this->request(surface: $message));
+            self::fail('No exception.');
+        } catch (StickerRefused $stickerRefused) {
+            self::assertSame('A holder places at most 3 stickers on this site.', $stickerRefused->getMessage());
+        }
+
+        self::assertCount(3, $moderator->reviewed);
+        self::assertCount(3, $unchecked->ofHolder($this->holder));
     }
 
     public function testTheModeratorMayHideANewPlacement(): void

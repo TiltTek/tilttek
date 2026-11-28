@@ -12,8 +12,9 @@ use Tilttek\Kudos\Contract\GiverLock;
 
 /**
  * The lock of a giver on Symfony's lock factory: one lock per giver, named from a hash of their reference, waited for,
- * and released when the work ends. Its time to live bounds how long a process that died keeps the others waiting. The
- * factory's store is one every process of the application shares — Redis, the database, or a directory on one host.
+ * and released when the work ends, by the lock itself and not by its destruction. Its time to live bounds how long a
+ * process that died keeps the others waiting. The factory's store is one every process of the application shares —
+ * Redis, the database, or a directory on one host.
  */
 final readonly class SymfonyGiverLock implements GiverLock
 {
@@ -29,7 +30,7 @@ final readonly class SymfonyGiverLock implements GiverLock
     #[Override]
     public function hold(ResourceReference $giver, Closure $work): mixed
     {
-        $lock = $this->factory->createLock(self::resource($giver), self::TTL);
+        $lock = $this->factory->createLock(self::resource($giver), self::TTL, autoRelease: false);
         $lock->acquire(true);
 
         try {

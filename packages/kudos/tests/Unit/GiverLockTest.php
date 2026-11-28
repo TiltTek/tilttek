@@ -13,6 +13,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Tilttek\Kudos\Lock\InMemoryGiverLock;
 use Tilttek\Kudos\Lock\SymfonyGiverLock;
+use Tilttek\Kudos\Tests\Unit\Fixture\ConflictingLockStore;
 
 #[CoversClass(InMemoryGiverLock::class)]
 #[CoversClass(SymfonyGiverLock::class)]
@@ -79,6 +80,30 @@ final class GiverLockTest extends TestCase
         }
 
         self::assertTrue($factory->createLock(SymfonyGiverLock::resource(self::member('1')))->acquire());
+    }
+
+    public function testTheSymfonyLockWaitsForAnotherProcessThenReleasesItselfAtTheEndOfTheWork(): void
+    {
+        $store = new ConflictingLockStore(2);
+        $lock = new SymfonyGiverLock(new LockFactory($store));
+
+        $seen = $lock->hold(self::member('1'), static fn (): array => [$store->saves, $store->deletes]);
+
+        self::assertSame([3, 0], $seen);
+        self::assertSame(1, $store->deletes);
+    }
+
+    public function testTheSymfonyLockReleasesItselfAtTheEndOfAFailingWork(): void
+    {
+        $store = new ConflictingLockStore(0);
+        $lock = new SymfonyGiverLock(new LockFactory($store));
+
+        try {
+            $lock->hold(self::member('1'), static fn (): never => throw new RuntimeException('failed'));
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame(1, $store->deletes);
     }
 
     public function testTheSymfonyLockOfAGiverIsNamedFromAHashOfTheirReference(): void
