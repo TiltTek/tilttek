@@ -81,6 +81,43 @@ final class OneConnectionPassTest extends TestCase
             $container->setAlias(Ledger::class, 'app.ledger');
         }];
 
+        yield 'a ledger whose connection is named by a service of another id' => [static function (ContainerBuilder $container): void {
+            $container->register('app.ledger', 'App\Ledger')->setArguments([new Reference('app.doctrine.dbal.points_connection')]);
+            $container->setAlias(Ledger::class, 'app.ledger');
+        }];
+
+        yield 'a ledger whose service id goes on after the connection' => [static function (ContainerBuilder $container): void {
+            $container->register('app.ledger', 'App\Ledger')->setArguments([new Reference('doctrine.dbal.points_connection_pool')]);
+            $container->setAlias(Ledger::class, 'app.ledger');
+        }];
+
+        yield 'a ledger whose service id ends with a line feed' => [static function (ContainerBuilder $container): void {
+            $container->register('app.ledger', 'App\Ledger')->setArguments([new Reference("doctrine.dbal.points_connection\n")]);
+            $container->setAlias(Ledger::class, 'app.ledger');
+        }];
+
+        yield 'exchanges on two connections, left to the application' => [static function (ContainerBuilder $container): void {
+            $container->getDefinition(DbalTransaction::class)->setArguments([new Reference('doctrine.dbal.default_connection'), new Reference('doctrine.dbal.other_connection')]);
+            self::ledger($container, 'points');
+        }];
+
+        yield 'exchanges tagged on two connections, left to the application' => [static function (ContainerBuilder $container): void {
+            $container->getDefinition(DbalTransaction::class)
+                ->addTag(OneConnectionPass::TAG, ['connection' => 'default'])
+                ->addTag(OneConnectionPass::TAG, ['connection' => 'other']);
+            self::ledger($container, 'points');
+        }];
+
+        yield 'exchanges tagged in memory' => [static function (ContainerBuilder $container): void {
+            $container->getDefinition(DbalTransaction::class)->addTag(OneConnectionPass::TAG, ['connection' => null]);
+            self::ledger($container, 'points');
+        }];
+
+        yield 'exchanges that say nothing' => [static function (ContainerBuilder $container): void {
+            $container->getDefinition(DbalTransaction::class)->setArguments([]);
+            self::ledger($container, 'points');
+        }];
+
         yield 'no ledger and no trades' => [static function (ContainerBuilder $container): void {
         }];
 
@@ -159,6 +196,22 @@ final class OneConnectionPassTest extends TestCase
                 $container->register(Trades::class, Trades::class)->setArguments([null, new Reference('app.inventory')]);
             },
             'The inventory "app.inventory" is kept on "doctrine.dbal.items_connection"',
+        ];
+
+        yield 'a ledger whose first argument is no reference' => [
+            static function (ContainerBuilder $container): void {
+                $container->register('app.ledger', 'App\Ledger')->setArguments(['not a reference', new Reference('doctrine.dbal.points_connection')]);
+                $container->setAlias(Ledger::class, 'app.ledger');
+            },
+            'The ledger of points is kept on "doctrine.dbal.points_connection"',
+        ];
+
+        yield 'exchanges whose arguments name one connection twice' => [
+            static function (ContainerBuilder $container): void {
+                $container->getDefinition(DbalTransaction::class)->setArguments([new Reference('doctrine.dbal.default_connection'), new Reference('database_connection')]);
+                self::ledger($container, 'points');
+            },
+            'The ledger of points is kept on "doctrine.dbal.points_connection" while the exchanges are kept on "doctrine.dbal.default_connection"',
         ];
 
         yield 'an inventory reached through an alias' => [

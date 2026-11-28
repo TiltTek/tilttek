@@ -500,6 +500,16 @@ final class RedemptionsTest extends TestCase
         self::assertSame([], $this->announcer->told());
     }
 
+    public function testAReservationAlreadyExpiredInTheDueListIsNotCounted(): void
+    {
+        $now = $this->clock->now();
+        $due = new Reservation(ExchangeKey::fromString('order:1'), $this->member(1), 'discount-10', 1, 100, 'points', $now->modify('-1 hour'), $now, ReservationStatus::Expired, $now);
+        $redemptions = new Redemptions($this->catalog, new SettledElsewhereStore($due), $this->points, new Currencies(new Currency('points')), $this->clock, announcer: $this->announcer);
+
+        self::assertSame(0, $redemptions->expireDue(2));
+        self::assertSame([], $this->announcer->told());
+    }
+
     public function testAnUnknownReservation(): void
     {
         $this->expectException(UnknownExchange::class);
