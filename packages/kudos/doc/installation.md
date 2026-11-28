@@ -6,6 +6,7 @@
 - `tilttek/activity`, the journal the thanks are recorded in.
 - `phil/resource`, whose references name the members and the objects.
 - A `psr/clock` clock, such as `symfony/clock`.
+- `symfony/lock`, optional, for `Lock\SymfonyGiverLock` when the application runs several processes.
 
 ## Installing
 
@@ -20,6 +21,7 @@ composer require tilttek/kudos
 ```php
 use Tilttek\Kudos\Kudos;
 use Tilttek\Kudos\Limits;
+use Tilttek\Kudos\Lock\SymfonyGiverLock;
 use Tilttek\Kudos\Messages;
 use Tilttek\Kudos\TimeZone\SiteTimeZone;
 
@@ -31,6 +33,7 @@ $kudos = new Kudos(
     $preferences,                          // Contract\KudosPreferences; Preferences\AcceptAll by default
     new SiteTimeZone(new DateTimeZone('America/Toronto')), // Contract\MemberTimeZones; UTC by default
     [$observer],                           // Contract\KudosObserver, told of thanks given and cancelled
+    new SymfonyGiverLock($lockFactory),    // Contract\GiverLock; Lock\InMemoryGiverLock, within one process, by default
 );
 ```
 

@@ -7,6 +7,7 @@ namespace Tilttek\Kudos\Tests\Unit;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use LogicException;
 use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,6 +38,7 @@ use Tilttek\Kudos\Refusal;
 use Tilttek\Kudos\Tests\Unit\Fixture\Declines;
 use Tilttek\Kudos\Tests\Unit\Fixture\ErasedBeforeCancel;
 use Tilttek\Kudos\Tests\Unit\Fixture\Observed;
+use Tilttek\Kudos\Tests\Unit\Fixture\RivalAfterRead;
 use Tilttek\Kudos\Thanks;
 use Tilttek\Kudos\ThanksPage;
 use Tilttek\Kudos\TimeZone\SiteTimeZone;
@@ -567,6 +569,72 @@ final class KudosTest extends TestCase
     private function cancellations(): int
     {
         return \count($this->observed->cancelled);
+    }
+
+    public function testTwoGiftsOfOneGiverSideBySideHoldTheDailyCap(): void
+    {
+        $log = new RivalAfterRead();
+        $this->journal = new Journal($log, $this->clock);
+        $kudos = $this->kudos(new Limits(daily: 1));
+        $outcome = null;
+        $log->racing(static function () use ($kudos, &$outcome): void {
+            try {
+                $kudos->give(self::member('1'), self::member('3'), 'help');
+                $outcome = 'given';
+            } catch (LogicException) {
+                $outcome = 'waiting';
+            }
+        });
+
+        self::assertTrue($kudos->give(self::member('1'), self::member('2'), 'help')->new);
+        self::assertSame('waiting', $outcome);
+        $this->expectRefusal(Refusal::DailyCap, static fn (): Given => $kudos->give(self::member('1'), self::member('3'), 'help'));
+        self::assertSame(1, $kudos->givenCount(self::member('1')));
+    }
+
+    public function testTwoGiftsOfOneGiverSideBySideHoldTheLimitPerReceiver(): void
+    {
+        $log = new RivalAfterRead();
+        $this->journal = new Journal($log, $this->clock);
+        $kudos = $this->kudos(new Limits(daily: 10, perReceiver: 1));
+        $outcome = null;
+        $log->racing(static function () use ($kudos, &$outcome): void {
+            try {
+                $kudos->give(self::member('1'), self::member('2'), 'well_played');
+                $outcome = 'given';
+            } catch (LogicException) {
+                $outcome = 'waiting';
+            }
+        });
+
+        self::assertTrue($kudos->give(self::member('1'), self::member('2'), 'help')->new);
+        self::assertSame('waiting', $outcome);
+        $this->expectRefusal(Refusal::PairLimit, static fn (): Given => $kudos->give(self::member('1'), self::member('2'), 'well_played'));
+        self::assertSame(1, $kudos->givenCount(self::member('1')));
+    }
+
+    public function testGiftsOfAnotherGiverAreNotHeldBack(): void
+    {
+        $log = new RivalAfterRead();
+        $this->journal = new Journal($log, $this->clock);
+        $kudos = $this->kudos(new Limits(daily: 1));
+        $log->racing(static function () use ($kudos): void {
+            $kudos->give(self::member('3'), self::member('2'), 'help');
+        });
+
+        $kudos->give(self::member('1'), self::member('2'), 'help');
+
+        self::assertSame(1, $kudos->givenCount(self::member('1')));
+        self::assertSame(1, $kudos->givenCount(self::member('3')));
+    }
+
+    public function testTheLockIsReleasedWhenThanksAreRefused(): void
+    {
+        $kudos = $this->kudos(new Limits(daily: 1));
+        $kudos->give(self::member('1'), self::member('2'), 'help');
+
+        $this->expectRefusal(Refusal::DailyCap, static fn (): Given => $kudos->give(self::member('1'), self::member('3'), 'help'));
+        $this->expectRefusal(Refusal::DailyCap, static fn (): Given => $kudos->give(self::member('1'), self::member('3'), 'help'));
     }
 
     private function kudos(Limits $limits = new Limits(), KudosPreferences $preferences = new AcceptAll(), ?Messages $messages = null, string $timeZone = 'UTC'): Kudos

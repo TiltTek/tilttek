@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Activity\Activity;
+use Tilttek\Activity\Appended;
 use Tilttek\Activity\Context;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\Exception\IdempotencyConflict;
@@ -16,12 +17,14 @@ use Tilttek\Activity\Filter;
 use Tilttek\Activity\IdempotencyKey;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Verb;
+use Tilttek\Kudos\Contract\GiverLock;
 use Tilttek\Kudos\Contract\KudosObserver;
 use Tilttek\Kudos\Contract\KudosPreferences;
 use Tilttek\Kudos\Contract\MemberTimeZones;
 use Tilttek\Kudos\Exception\InvalidKudos;
 use Tilttek\Kudos\Exception\KudosRefused;
 use Tilttek\Kudos\Exception\UnknownMessage;
+use Tilttek\Kudos\Lock\InMemoryGiverLock;
 use Tilttek\Kudos\Preferences\AcceptAll;
 use Tilttek\Kudos\TimeZone\SiteTimeZone;
 
@@ -39,6 +42,9 @@ use Tilttek\Kudos\TimeZone\SiteTimeZone;
  * Thanks are an activity of the verb `kudos.given`: the giver is its member, the receiver its object, the message's
  * name and the object's reference its context. Erasing a member through the journal deletes the thanks they gave and
  * forgets them as the receiver of the thanks of others.
+ *
+ * The caps are checked and the thanks written under the giver's lock: two requests of one giver at the same instant
+ * are given one after the other, and the second is refused when the first reached a cap.
  */
 final readonly class Kudos
 {
@@ -73,6 +79,7 @@ final readonly class Kudos
 
     /**
      * @param iterable<KudosObserver> $observers
+     * @param GiverLock               $lock      keeps two gifts of one giver apart; the default holds within one process
      */
     public function __construct(
         private Journal $journal,
@@ -82,6 +89,7 @@ final readonly class Kudos
         private KudosPreferences $preferences = new AcceptAll(),
         private MemberTimeZones $timeZones = new SiteTimeZone(),
         iterable $observers = [],
+        private GiverLock $lock = new InMemoryGiverLock(),
     ) {
         $this->messages = $messages ?? Messages::defaults();
         $list = [];
@@ -123,15 +131,20 @@ final readonly class Kudos
             default => $this->keyOf([$giver->toString(), $receiver->toString(), $message->name, $context[self::CONTEXT_OBJECT] ?? '', $this->dayStart($giver, $now)->format('Y-m-d')]),
         };
 
-        if (!$this->journal->find($key) instanceof Entry) {
-            $refusal = $this->refusalAt($giver, $receiver, $now);
+        $activity = new Activity($key, $giver, Verb::fromString(self::VERB), $now, $receiver, 1, new Context($context));
+        // Checked and written under the giver's lock: thanks the same giver gives beside these are written before the
+        // caps are counted, or after these are.
+        $appended = $this->lock->hold($giver, function () use ($giver, $receiver, $now, $activity): Appended {
+            if (!$this->journal->find($activity->key) instanceof Entry) {
+                $refusal = $this->refusalAt($giver, $receiver, $now);
 
-            if ($refusal instanceof Refusal) {
-                throw KudosRefused::because($refusal);
+                if ($refusal instanceof Refusal) {
+                    throw KudosRefused::because($refusal);
+                }
             }
-        }
 
-        $appended = $this->journal->record(new Activity($key, $giver, Verb::fromString(self::VERB), $now, $receiver, 1, new Context($context)));
+            return $this->journal->record($activity);
+        });
         $thanks = Thanks::fromActivity($appended->entry->activity);
 
         if ($appended->new) {

@@ -17,6 +17,9 @@ Every public type of the package, with its role.
 | `Contract\KudosPreferences` | Whether a receiver takes thanks from a giver |
 | `Contract\MemberTimeZones` | The time zone a member's day is counted in |
 | `Contract\KudosObserver` | Told once of thanks given and cancelled |
+| `Contract\GiverLock` | Keeps two gifts of one giver apart |
+| `Lock\InMemoryGiverLock` | The giver's lock within one process |
+| `Lock\SymfonyGiverLock` | The giver's lock on a `symfony/lock` factory, across processes |
 | `Preferences\AcceptAll` | Every member takes thanks from everyone |
 | `TimeZone\SiteTimeZone` | Every member's day in the site's time zone |
 | `Exception\KudosException` and its three exceptions | [Exceptions](exceptions.md) |

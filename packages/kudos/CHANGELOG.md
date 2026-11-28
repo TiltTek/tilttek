@@ -6,6 +6,18 @@ All notable changes to `tilttek/kudos` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `Contract\GiverLock`, the last argument of the constructor of `Kudos`, with `Lock\InMemoryGiverLock` and
+  `Lock\SymfonyGiverLock`: the caps are checked and the thanks written under a lock of the giver, so that two requests
+  of the same giver at the same instant cannot both pass the daily cap or the limit per receiver. The default lock holds
+  within one process; an application served by several processes passes `SymfonyGiverLock` on a store they share, with
+  `symfony/lock`, suggested.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added
