@@ -29,6 +29,8 @@ use Tilttek\Exchange\Tests\Unit\Fixture\JoiningDates;
 use Tilttek\Exchange\Tests\Unit\Fixture\LateOfferStore;
 use Tilttek\Exchange\Tests\Unit\Fixture\RacingOfferStore;
 use Tilttek\Exchange\Tests\Unit\Fixture\RecordingAnnouncer;
+use Tilttek\Exchange\Tests\Unit\Fixture\RivalAfterCountOfferStore;
+use Tilttek\Exchange\Tests\Unit\Fixture\WatchedTransaction;
 use Tilttek\Exchange\Trade\InMemoryInventory;
 use Tilttek\Exchange\Trade\InMemoryOfferStore;
 use Tilttek\Exchange\Trade\Offer;
@@ -367,7 +369,7 @@ final class TradesTest extends TestCase
         self::assertSame(OfferStatus::Open, $trades->offer('t3', self::member(1), self::member(2), [self::card(13)], [])->status);
     }
 
-    public function testTheStepsOfAnAcceptanceRunInOneTransaction(): void
+    public function testTheStepsOfAnOfferACounterOfferAndAnAcceptanceRunInOneTransactionEach(): void
     {
         $transaction = new class implements Transaction {
             public int $runs = 0;
@@ -382,12 +384,12 @@ final class TradesTest extends TestCase
         };
         $trades = new Trades($this->offers, $this->inventory, $this->points, $this->currencies, $this->clock, transaction: $transaction, announcer: $this->announcer);
         $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
-        self::assertSame(0, $transaction->runs);
+        self::assertSame(1, $transaction->runs);
 
         $trades->counter('t1', self::member(2), 't2', [self::card(21)], [self::card(11)]);
-        self::assertSame(1, $transaction->runs);
-        $trades->accept('t2', self::member(1));
         self::assertSame(2, $transaction->runs);
+        $trades->accept('t2', self::member(1));
+        self::assertSame(3, $transaction->runs);
     }
 
     public function testAnAnswerLostToAnotherOneIsRefused(): void
@@ -414,6 +416,96 @@ final class TradesTest extends TestCase
         $this->expectException(ExchangeConflict::class);
 
         new Trades(new LateOfferStore($other), $this->inventory, $this->points, $this->currencies, $this->clock)->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+    }
+
+    public function testTwoOffersOfOneProposerSideBySideHoldTheAllowance(): void
+    {
+        $racing = new RivalAfterCountOfferStore();
+        $trades = new Trades($racing, $this->inventory, $this->points, $this->currencies, $this->clock, new Guards(new Allowance(1, Period::Day)), announcer: $this->announcer);
+        $racing->racing(static function () use ($trades): void {
+            $trades->offer('t2', self::member(1), self::member(3), [self::card(12)], []);
+        });
+
+        try {
+            $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+            self::fail('No exception.');
+        } catch (ExchangeRefused $exchangeRefused) {
+            self::assertSame(Refusal::AllowanceReached, $exchangeRefused->refusal);
+        }
+
+        self::assertSame(['t2'], array_map(static fn (Offer $offer): string => $offer->key->value, $trades->ofMember(self::member(1))));
+        self::assertSame(1, $trades->made(self::member(1)));
+        self::assertSame(['OfferMade'], $this->announcer->told());
+        self::assertNull($racing->holder(self::card(11)));
+        self::assertSame(['made member:1', 'made member:1', 'lock member:1', 'made member:1', 'open t2', 'lock member:1', 'made member:1', 'made member:1'], $racing->calls);
+    }
+
+    public function testTheProposerIsLockedBeforeTheirOffersAreCountedAgainAndTheOfferOpened(): void
+    {
+        $racing = new RivalAfterCountOfferStore();
+        $transaction = new WatchedTransaction(static fn (): int => \count($racing->calls));
+        $trades = new Trades($racing, $this->inventory, $this->points, $this->currencies, $this->clock, new Guards(new Allowance(5, Period::Day)), $transaction);
+
+        $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+
+        self::assertSame(['made member:1', 'lock member:1', 'made member:1', 'open t1'], $racing->calls);
+        self::assertSame(1, $transaction->runs);
+        self::assertSame([4], $transaction->seen);
+    }
+
+    public function testTwoCounterOffersOfOneMemberSideBySideHoldTheAllowance(): void
+    {
+        $racing = new RivalAfterCountOfferStore();
+        $trades = new Trades($racing, $this->inventory, $this->points, $this->currencies, $this->clock, new Guards(new Allowance(1, Period::Day)), announcer: $this->announcer);
+        $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+
+        $racing->racing(static function () use ($trades): void {
+            $trades->offer('t3', self::member(2), self::member(3), [self::card(22)], []);
+        });
+
+        try {
+            $trades->counter('t1', self::member(2), 't2', [self::card(21)], []);
+            self::fail('No exception.');
+        } catch (ExchangeRefused $exchangeRefused) {
+            self::assertSame(Refusal::AllowanceReached, $exchangeRefused->refusal);
+        }
+
+        self::assertSame(OfferStatus::Open, $trades->get('t1')->status);
+        self::assertNull($racing->find(ExchangeKey::fromString('t2')));
+        self::assertSame(1, $trades->made(self::member(2)));
+    }
+
+    public function testAnOfferWrittenUnderTheSameKeyMeanwhileIsGivenBackUntold(): void
+    {
+        $racing = new RivalAfterCountOfferStore();
+        $trades = new Trades($racing, $this->inventory, $this->points, $this->currencies, $this->clock, new Guards(new Allowance(1, Period::Day)), announcer: $this->announcer);
+        $racing->racing(static function () use ($trades): void {
+            $trades->offer('t1', self::member(1), self::member(2), [], [self::card(21)]);
+        });
+
+        $offer = $trades->offer('t1', self::member(1), self::member(2), [], [self::card(21)]);
+
+        self::assertSame($racing->find(ExchangeKey::fromString('t1')), $offer);
+        self::assertSame(['OfferMade'], $this->announcer->told());
+    }
+
+    public function testACounterOfferWrittenUnderTheSameKeyMeanwhileIsGivenBackUntold(): void
+    {
+        $racing = new RivalAfterCountOfferStore();
+        $trades = new Trades($racing, $this->inventory, $this->points, $this->currencies, $this->clock, announcer: $this->announcer);
+        $trades->offer('t1', self::member(1), self::member(2), [self::card(11)], []);
+
+        $this->announcer->told();
+        $racing->racing(static function () use ($trades): void {
+            $trades->counter('t1', self::member(2), 't2', [], [self::card(13)]);
+        });
+
+        $counter = $trades->counter('t1', self::member(2), 't2', [], [self::card(13)]);
+
+        self::assertSame($racing->find(ExchangeKey::fromString('t2')), $counter);
+        self::assertSame('t1', $counter->counters?->value);
+        self::assertSame(OfferStatus::Countered, $trades->get('t1')->status);
+        self::assertSame(['OfferCountered'], $this->announcer->told());
     }
 
     public function testAnUnknownOffer(): void

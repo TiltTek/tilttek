@@ -15,6 +15,10 @@ The next version is 0.2.2-alpha.
 - `Transfers` writes the points and the line of the journal in one run of a `Transaction`, the last argument of its
   constructor, and counts the allowance again once the points move: a failure of the journal leaves no points moved
   without their line, and two transfers running side by side on a database cannot pass the allowance together.
+- `Trade\OfferStore::lockProposer()`, called by `Trades` in its `Transaction`: an offer and a counter-offer lock the
+  proposer's offers, count them against the allowance again and only then open, so that two offers of one member at
+  the same moment can no longer both pass the allowance. An offer now runs in one run of the `Transaction`;
+  `InMemoryOfferStore` has nothing to wait for, and a store of the application's implements the method.
 - `Redemptions` settles a cancelled or expired reservation and gives its points back in one run of a `Transaction`, the
   last argument of its constructor: a failure of the refund leaves the reservation open, its points still owed, instead
   of settled with its points lost.

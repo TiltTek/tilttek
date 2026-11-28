@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
+use LogicException;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\Exchange\Erasure;
@@ -25,6 +26,11 @@ use Tilttek\Exchange\Trade\OfferStore;
  * there, then each offered item is written to `tilttek_exchange_hold`, whose primary key is the item — an item another
  * open offer holds is refused, and the transaction rolled back. Closing an offer updates it only while it is open, and
  * deletes its holds in the same transaction.
+ *
+ * The offers of one proposer open one after the other: `lockProposer()` updates the proposer's row of
+ * `tilttek_exchange_proposer_lock`, inserted first when there is none, which holds the row's write lock — or SQLite's
+ * lock of the whole database — until the transaction around it ends. The row is named by a SHA-256 hash of the
+ * proposer's reference, and erased with the member.
  */
 final readonly class DbalOfferStore implements OfferStore
 {
@@ -37,6 +43,33 @@ final readonly class DbalOfferStore implements OfferStore
     public function __construct(
         private Connection $connection,
     ) {
+    }
+
+    /**
+     * @throws LogicException when no transaction of the connection is running: a lock taken outside one would be
+     *                        released at once
+     */
+    #[Override]
+    public function lockProposer(ResourceReference $proposer): void
+    {
+        if (!$this->connection->isTransactionActive()) {
+            throw new LogicException('The offers of a proposer are locked inside a transaction of the connection: run Trades with DbalTransaction.');
+        }
+
+        $hash = self::proposerHash($proposer);
+        $this->connection->executeStatement(Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (proposer_hash, offers) VALUES (?, 0)', ExchangeTables::PROPOSER_LOCKS), 'proposer_hash'), [$hash]);
+
+        if (1 !== $this->connection->executeStatement(\sprintf('UPDATE %s SET offers = offers + 1 WHERE proposer_hash = ?', ExchangeTables::PROPOSER_LOCKS), [$hash])) {
+            throw new LogicException(\sprintf('The lock row of the proposer "%s" is neither written nor found.', $proposer->toString()));
+        }
+    }
+
+    /**
+     * The name of a proposer's lock row: a hash of their reference, which names no member by itself.
+     */
+    public static function proposerHash(ResourceReference $proposer): string
+    {
+        return hash('sha256', $proposer->toString());
     }
 
     #[Override]
@@ -173,8 +206,12 @@ final readonly class DbalOfferStore implements OfferStore
     {
         $erased = Erasure::ERASED;
 
-        return $this->connection->transactional(static fn (Connection $connection): int => Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET proposer = ? WHERE proposer = ?', ExchangeTables::OFFERS), [$erased, $member->toString()]))
-            + Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE recipient = ?', ExchangeTables::OFFERS), [$erased, $member->toString()])));
+        return $this->connection->transactional(static function (Connection $connection) use ($erased, $member): int {
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE proposer_hash = ?', ExchangeTables::PROPOSER_LOCKS), [self::proposerHash($member)]);
+
+            return Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET proposer = ? WHERE proposer = ?', ExchangeTables::OFFERS), [$erased, $member->toString()]))
+                + Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE recipient = ?', ExchangeTables::OFFERS), [$erased, $member->toString()]));
+        });
     }
 
     /**

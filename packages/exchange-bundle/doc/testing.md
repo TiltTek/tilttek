@@ -8,7 +8,8 @@ vendor/bin/phpunit --no-configuration tests
 ```
 
 The unit tests run the DBAL stores on SQLite in memory through the contract test cases of `tilttek/exchange`, the
-locks, the holds and the rollback of a trade with the ledger on the same connection, moments of another zone kept in
+locks — a proposer's lock row, refused outside a transaction, and held by one connection while another waits, on a
+SQLite file —, the holds and the rollback of a trade with the ledger on the same connection, moments of another zone kept in
 UTC, `SpendingPointsHold` through the contract case every `PointsHold` passes and against `Redemptions`, the
 configuration and the services, the forms, the commands and the privacy module. The functional test boots a small
 application with the points, transfers and trades, a held reward expiring under another default zone, and a member

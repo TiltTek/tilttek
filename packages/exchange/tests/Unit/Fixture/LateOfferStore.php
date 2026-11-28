@@ -27,6 +27,12 @@ final readonly class LateOfferStore implements OfferStore
     }
 
     #[Override]
+    public function lockProposer(ResourceReference $proposer): void
+    {
+        $this->inner->lockProposer($proposer);
+    }
+
+    #[Override]
     public function open(Offer $offer): bool
     {
         $this->inner->open($this->competitor);

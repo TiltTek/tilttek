@@ -24,6 +24,12 @@ final readonly class RacingOfferStore implements OfferStore
     }
 
     #[Override]
+    public function lockProposer(ResourceReference $proposer): void
+    {
+        $this->inner->lockProposer($proposer);
+    }
+
+    #[Override]
     public function open(Offer $offer): bool
     {
         return $this->inner->open($offer);

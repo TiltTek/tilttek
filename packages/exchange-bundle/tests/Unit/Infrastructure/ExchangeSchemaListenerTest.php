@@ -30,7 +30,7 @@ final class ExchangeSchemaListenerTest extends TestCase
 
         $event = new GenerateSchemaEventArgs($this->entityManager($exchanges), Schema::editor()->create());
         new ExchangeSchemaListener($exchanges, false)->postGenerateSchema($event);
-        self::assertSame(['tilttek_exchange_hold', 'tilttek_exchange_offer', 'tilttek_exchange_offer_item', 'tilttek_exchange_reservation', 'tilttek_exchange_stock_lock', 'tilttek_exchange_transfer'], $this->names($event->getSchema()));
+        self::assertSame(['tilttek_exchange_hold', 'tilttek_exchange_offer', 'tilttek_exchange_offer_item', 'tilttek_exchange_proposer_lock', 'tilttek_exchange_reservation', 'tilttek_exchange_stock_lock', 'tilttek_exchange_transfer'], $this->names($event->getSchema()));
 
         $withCatalog = new GenerateSchemaEventArgs($this->entityManager($exchanges), Schema::editor()->create());
         new ExchangeSchemaListener($exchanges, true)->postGenerateSchema($withCatalog);
@@ -46,7 +46,7 @@ final class ExchangeSchemaListenerTest extends TestCase
         $schema = ExchangeTables::configure(Schema::editor()->create());
         $again = ExchangeTables::configure($schema);
 
-        self::assertCount(7, $again->getTables());
+        self::assertCount(8, $again->getTables());
         self::assertSame($schema->getTable(ExchangeTables::REWARDS)->getColumns(), $again->getTable(ExchangeTables::REWARDS)->getColumns());
         self::assertTrue($again->getTable(ExchangeTables::TRANSFERS)->getColumn('position')->getAutoincrement());
         self::assertSame(IndexType::UNIQUE, $again->getTable(ExchangeTables::TRANSFERS)->getIndex('tilttek_exchange_transfer_key')->getType());
@@ -92,6 +92,7 @@ final class ExchangeSchemaListenerTest extends TestCase
             'CREATE TABLE tilttek_exchange_offer_item (offer_key VARCHAR(200) NOT NULL, side VARCHAR(16) NOT NULL, position BIGINT NOT NULL, item VARCHAR(320) NOT NULL, PRIMARY KEY (offer_key, side, position))',
             'CREATE TABLE tilttek_exchange_hold (item VARCHAR(320) NOT NULL, offer_key VARCHAR(200) NOT NULL, PRIMARY KEY (item))',
             'CREATE INDEX tilttek_exchange_hold_offer ON tilttek_exchange_hold (offer_key)',
+            'CREATE TABLE tilttek_exchange_proposer_lock (proposer_hash VARCHAR(64) NOT NULL, offers BIGINT NOT NULL, PRIMARY KEY (proposer_hash))',
         ], new PostgreSQLPlatform()->getCreateTablesSQL(ExchangeTables::configure(Schema::editor()->create())->getTables()));
     }
 
