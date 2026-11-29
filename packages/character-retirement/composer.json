@@ -1,0 +1,47 @@
+{
+    "name": "tilttek/character-retirement",
+    "description": "Mourn a character who retired, died or vanished: its sheet frozen as it stood, a cause, the player's epitaph, a campaign memorial, and a way back.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "role-playing-games",
+        "character-sheet",
+        "memorial",
+        "campaign",
+        "table-tools"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "tilttek/character-sheet": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "tilttek/rpg-systems": "^0.1@dev"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\CharacterRetirement\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\CharacterRetirement\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

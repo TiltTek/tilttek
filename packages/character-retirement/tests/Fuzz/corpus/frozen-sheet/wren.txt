@@ -1,0 +1,1 @@
+{"name":"Wren","system":"lanterns","level":3,"attributes":{"str":14,"dex":12},"derived":{"str_mod":2},"pools":{"ki":1},"items":{"mail":{"name":"Chain mail","quantity":1}},"fields":{"faction":"Lamplighters","downtime":3,"sworn":true}}
