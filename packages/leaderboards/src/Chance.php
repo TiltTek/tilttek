@@ -14,7 +14,8 @@ use Tilttek\Leaderboards\Exception\InvalidLeaderboard;
  * and period — 1 to 10 dice of 2 to 100 faces —, whose sum is added to the scores of its members.
  *
  * The roll is drawn from the application's secret, the board, the period and the team: the same team always gets the
- * same roll for a period, whoever looks and however often, and nobody without the secret can foresee it.
+ * same roll for a period, whoever looks and however often, and nobody without the secret can foresee it. The seed is an
+ * HMAC under a key that HKDF-SHA256 derives from the secret with the label `KEY_USAGE`, never under the secret itself.
  *
  * *Two six-sided dice*: `new Chance(2, 6)`.
  */
@@ -23,6 +24,9 @@ final readonly class Chance
     public const int MAX_DICE = 10;
 
     public const int MAX_FACES = 100;
+
+    /** The label under which the key of the seeds is derived from the secret with HKDF-SHA256. */
+    public const string KEY_USAGE = 'tilttek_leaderboards.team_luck';
 
     public function __construct(
         public int $dice = 1,
@@ -44,7 +48,8 @@ final readonly class Chance
             throw InvalidLeaderboard::because('The luck in a team score is drawn from a secret of the application; none was given.');
         }
 
-        $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', json_encode([$board, $period, $team], \JSON_THROW_ON_ERROR), $secret, true)));
+        $key = hash_hkdf('sha256', $secret, 32, self::KEY_USAGE);
+        $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', json_encode([$board, $period, $team], \JSON_THROW_ON_ERROR), $key, true)));
         $sum = 0;
 
         for ($die = 0; $die < $this->dice; ++$die) {

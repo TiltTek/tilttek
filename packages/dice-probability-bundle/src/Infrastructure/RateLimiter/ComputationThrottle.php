@@ -14,7 +14,8 @@ use Throwable;
  * network, an IPv4 address on its own and an IPv6 address with the others of its /64, since one client is usually given
  * a whole /64.
  *
- * The key is a keyed digest of the network, never the address. **It fails closed**: a failure of the limiter or its
+ * The key is a keyed digest of the network, never the address, under a key that HKDF-SHA256 derives from the secret
+ * with the label `KEY_USAGE`: a digest made for another use of the same secret never matches a limiter key. **It fails closed**: a failure of the limiter or its
  * storage refuses the computation, since a computation without a bound is what the limit is there to prevent.
  */
 final readonly class ComputationThrottle
@@ -22,12 +23,18 @@ final readonly class ComputationThrottle
     /** The network of a request without a client address: all such requests share one limit. */
     public const string UNKNOWN = 'unknown';
 
+    /** The label under which the key of the digests is derived from the secret with HKDF-SHA256. */
+    public const string KEY_USAGE = 'tilttek_dice_probability.computation_limit';
+
+    private string $key;
+
     public function __construct(
         private RateLimiterFactoryInterface $factory,
         private RequestStack $requests,
         #[SensitiveParameter]
-        private string $secret,
+        string $secret,
     ) {
+        $this->key = hash_hkdf('sha256', $secret, 32, self::KEY_USAGE);
     }
 
     /**
@@ -38,7 +45,7 @@ final readonly class ComputationThrottle
         $network = self::network($this->requests->getMainRequest()?->getClientIp());
 
         try {
-            return $this->factory->create(hash_hmac('sha256', $network, $this->secret))->consume()->isAccepted();
+            return $this->factory->create(hash_hmac('sha256', $network, $this->key))->consume()->isAccepted();
         } catch (Throwable) {
             return false;
         }

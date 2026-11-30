@@ -1,13 +1,18 @@
-<!-- phil-dev source-sha256=3ba301f1d269f4cfbe00a7bbf58fc6c20a69de90ebaf79991e6b06200d9eac8a -->
+<!-- phil-dev source-sha256=1eb7e14d470195d4843e97b4c9149a219a2dd5a4039f2e3e307ad3c8640329aa -->
 # Les cartons et leur germe
 
 ## Comment un carton est tiré
 
-`CardDealer` détient le secret du serveur, d'au moins 32 octets. Le germe du carton `n` d'un jeu est
+`CardDealer` détient le secret du serveur, d'au moins 32 octets, et en dérive par HKDF-SHA256 une clé pour chacun de
+ses usages : les dispositions sous l'étiquette `CardDealer::LAYOUT_KEY_USAGE` (`tilttek_bingo.card_layout`), les codes
+de vérification sous `CardDealer::LABEL_KEY_USAGE` (`tilttek_bingo.card_label`). Le germe du carton `n` d'un jeu est
 
 ```text
-HMAC-SHA256(secret, "tilttek-bingo" NUL game NUL n)
+HMAC-SHA256(HKDF-SHA256(secret, 32, "tilttek_bingo.card_layout"), "tilttek-bingo" NUL game NUL n)
 ```
+
+Une empreinte ou une signature qu'une autre partie de l'application calcule avec le même secret ne correspond jamais à
+un germe.
 
 et il alimente le moteur `Xoshiro256StarStar` de PHP, avec lequel un `Random\Randomizer` choisit autant de cases que le
 carton en contient et les mélange ; la case libre du centre est remise au milieu. Un moteur à germe et ces méthodes

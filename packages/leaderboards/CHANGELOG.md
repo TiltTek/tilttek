@@ -6,6 +6,17 @@ All notable changes to `tilttek/leaderboards` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- `Chance::roll()` seeds the dice of a team under a key that HKDF-SHA256 derives from the secret with the label
+  `Chance::KEY_USAGE` (`tilttek_leaderboards.team_luck`), no longer under the secret itself, which is
+  `kernel.secret` by default in `tilttek/leaderboards-bundle`: a digest that another use of the same secret makes
+  never matches a seed. The luck of a team for a period differs from the one drawn before the update.
+
 ## 0.2.1-alpha - 2026-11-20
 
 ### Fixed

@@ -4,10 +4,11 @@
 recorded gestures or called by the host, win patterns, server-verified wins, printed batches with labels the server
 checks, live updates through Mercure, and the events and Stimulus hook of a celebration.**
 
-A game draws its cards from a pool of squares: "attend a talk", "visit the dice booth", "roll a natural 20". Each
-player gets a card of their own, unlike every other card of the game, drawn from a secret of the server alone: the
-seed of card `n` is the HMAC-SHA256 of the game and the serial under the secret, so the same card is drawn again from
-its serial — a printed card is checked by its number — and no player can tell the cards of others or choose their own.
+A game draws its cards from a pool of squares: "attend a talk", "visit the dice booth", "roll a natural 20". Each player
+gets a card of their own, unlike every other card of the game, drawn from a secret of the server alone: the seed of card
+`n` is the HMAC-SHA256 of the game and the serial under a key derived from the secret, so the same card is drawn again
+from its serial — a printed card is checked by its number — and no player can tell the cards of others or choose their
+own.
 
 A convention's card is ticked by what the player does: each square names the gesture that ticks it, by verb and
 maybe object, and the server ticks the card as the activity journal of `tilttek/activity` records the gestures, then

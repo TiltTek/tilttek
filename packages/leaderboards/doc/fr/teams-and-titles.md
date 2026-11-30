@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a0db5e7d1da83feb36e8cd7d1033f189a5e4261e444c1dea5c9de85c4eac755 -->
+<!-- phil-dev source-sha256=5dbee4d057b74fedf796b454abe92bc1fa8f1943073c643099a54bc3c87c3da4 -->
 # Équipes et titres
 
 ## Titres
@@ -53,9 +53,10 @@ chaque période et ajoutés à son score.
 ```
 
 Le jet se tire du secret donné à `Leaderboards`, du classement, de la période et de l'équipe, par un HMAC qui amorce le
-moteur aléatoire : la même équipe obtient le même jet pour une période, quel que soit celui qui regarde et le nombre de
-fois, et personne sans le secret ne peut le prévoir. Un classement sans chance n'en ajoute aucune ; un classement qui en
-a une, sans secret, lève `InvalidLeaderboard`.
+moteur aléatoire, sous une clé que HKDF-SHA256 dérive du secret avec l'étiquette `Chance::KEY_USAGE`
+(`tilttek_leaderboards.team_luck`) plutôt que sous le secret lui-même : la même équipe obtient le même jet pour une
+période, quel que soit celui qui regarde et le nombre de fois, et personne sans le secret ne peut le prévoir. Un
+classement sans chance n'en ajoute aucune ; un classement qui en a une, sans secret, lève `InvalidLeaderboard`.
 
 ```php
 $leaderboards = new Leaderboards($boards, $scores, $snapshots, $appearances, $clock, secret: $applicationSecret);

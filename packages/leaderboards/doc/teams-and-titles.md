@@ -50,9 +50,10 @@ to its score.
 ```
 
 The roll is drawn from the secret given to `Leaderboards`, the board, the period and the team, through an HMAC that
-seeds the random engine: the same team gets the same roll for a period, whoever looks and however often, and nobody
-without the secret can foresee it. A board without a chance adds none; a board with one and no secret raises
-`InvalidLeaderboard`.
+seeds the random engine, under a key that HKDF-SHA256 derives from the secret with the label `Chance::KEY_USAGE`
+(`tilttek_leaderboards.team_luck`) rather than under the secret itself: the same team gets the same roll for a period,
+whoever looks and however often, and nobody without the secret can foresee it. A board without a chance adds none; a
+board with one and no secret raises `InvalidLeaderboard`.
 
 ```php
 $leaderboards = new Leaderboards($boards, $scores, $snapshots, $appearances, $clock, secret: $applicationSecret);

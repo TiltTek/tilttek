@@ -76,10 +76,12 @@ Each of those requests counts one computation against the client's limit: 60 a m
 of `symfony/rate-limiter`. The first render, drawn by the page itself, is not counted. Past the limit, the component
 computes nothing and says why in its alert, with the reason `refusal.throttled`.
 
-A client is its IPv4 address, or its IPv6 address with the rest of its /64, since a client is usually given a whole
-/64; an IPv4 address mapped into IPv6 counts as the IPv4 address. Behind a proxy, configure the trusted proxies of
-Symfony so that the client's address is the one counted. The key of the limit is a digest of that network keyed with
-`kernel.secret`, never the address. A failure of the limiter or of its storage refuses the computation.
+A client is its IPv4 address, or its IPv6 address with the rest of its /64, since a client is usually given a whole /64;
+an IPv4 address mapped into IPv6 counts as the IPv4 address. Behind a proxy, configure the trusted proxies of Symfony so
+that the client's address is the one counted. The key of the limit is a digest of that network, never the address, under
+a key that HKDF-SHA256 derives from `kernel.secret` with the label `ComputationThrottle::KEY_USAGE`
+(`tilttek_dice_probability.computation_limit`), never under `kernel.secret` itself. A failure of the limiter or of its
+storage refuses the computation.
 
 The counts are kept in `cache_pool`: on several servers, name a pool they share — Redis, Memcached, a database —, or
 a client could spend the limit once per server. In the `prod` environment, the container refuses to compile with a

@@ -9,6 +9,8 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Xoshiro256StarStar;
+use Random\Randomizer;
 use Tilttek\Activity\Activity;
 use Tilttek\Leaderboards\Board;
 use Tilttek\Leaderboards\Boards;
@@ -124,6 +126,20 @@ final class ObjectsAndTeamsTest extends TestCase
         self::assertGreaterThanOrEqual(10, min($most));
         self::assertLessThanOrEqual(1000, max($most));
         self::assertGreaterThan(100, max($most));
+    }
+
+    public function testAChanceIsSeededUnderAKeyDerivedFromTheSecretNeverUnderTheSecretItself(): void
+    {
+        $chance = new Chance(10, 100);
+        $roll = static function (string $key): int {
+            $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', json_encode(['cup', '2026-11', 'red'], \JSON_THROW_ON_ERROR), $key, true)));
+
+            return array_sum(array_map(static fn (int $die): int => $randomizer->getInt(1, 100), range(1, 10)));
+        };
+
+        self::assertSame('tilttek_leaderboards.team_luck', Chance::KEY_USAGE);
+        self::assertSame($roll(hash_hkdf('sha256', 'secret', 32, 'tilttek_leaderboards.team_luck')), $chance->roll('secret', 'cup', '2026-11', 'red'));
+        self::assertNotSame($roll('secret'), $chance->roll('secret', 'cup', '2026-11', 'red'));
     }
 
     public function testAChanceIsRolledWithASecret(): void

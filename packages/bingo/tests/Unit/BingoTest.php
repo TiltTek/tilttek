@@ -67,24 +67,24 @@ final class BingoTest extends TestCase
         $card = $this->bingo->deal('con-2026', 'member:1');
 
         self::assertSame(1, $card->serial);
-        self::assertSame(['s11', 's5', 's1', 's12', null, 's9', 's3', 's4', 's6'], $card->layout);
+        self::assertSame(['s12', 's10', 's3', 's11', null, 's1', 's9', 's6', 's4'], $card->layout);
         self::assertSame($card->serial, $this->bingo->deal('con-2026', 'member:1')->serial);
         self::assertSame(1, $this->bingo->game('con-2026')->dealt());
 
         $observer = new BingoActivityObserver($this->bingo);
-        $observer->appended($this->entry(1, 'k1', 'booth:11'));
+        $observer->appended($this->entry(1, 'k1', 'booth:12'));
         $observer->appended($this->entry(2, 'k2', 'booth:2'));
-        $observer->appended($this->entry(3, 'k3', 'booth:5'));
-        self::assertEquals([new SquareTicked('con-2026', 1, 's11', 'k1'), new SquareTicked('con-2026', 1, 's5', 'k3')], $this->events->events);
+        $observer->appended($this->entry(3, 'k3', 'booth:10'));
+        self::assertEquals([new SquareTicked('con-2026', 1, 's12', 'k1'), new SquareTicked('con-2026', 1, 's10', 'k3')], $this->events->events);
         self::assertSame([0, 1, 4], $this->bingo->claim('con-2026', 1, 'member:1')->ticked);
         self::assertFalse($this->bingo->claim('con-2026', 1, 'member:1')->isWon());
 
-        $observer->appended($this->entry(4, 'k4', 'booth:1'));
+        $observer->appended($this->entry(4, 'k4', 'booth:3'));
 
         self::assertEquals([
-            new SquareTicked('con-2026', 1, 's11', 'k1'),
-            new SquareTicked('con-2026', 1, 's5', 'k3'),
-            new SquareTicked('con-2026', 1, 's1', 'k4'),
+            new SquareTicked('con-2026', 1, 's12', 'k1'),
+            new SquareTicked('con-2026', 1, 's10', 'k3'),
+            new SquareTicked('con-2026', 1, 's3', 'k4'),
             new BingoWon('con-2026', 1, 'member:1', 'row'),
         ], $this->events->events);
         $won = $this->bingo->card('con-2026', 1);
@@ -96,8 +96,8 @@ final class BingoTest extends TestCase
         self::assertEquals(new Claim('con-2026', 1, [0, 1, 2, 4], 'row'), $claim);
         self::assertTrue($claim->isWon());
 
-        $observer->appended($this->entry(5, 'k5', 'booth:12'));
-        $observer->appended($this->entry(6, 'k6', 'booth:9'));
+        $observer->appended($this->entry(5, 'k5', 'booth:11'));
+        $observer->appended($this->entry(6, 'k6', 'booth:1'));
         self::assertCount(1, array_filter($this->events->events, static fn (object $event): bool => $event instanceof BingoWon));
         self::assertSame([1], $this->bingo->game('con-2026')->winners());
     }

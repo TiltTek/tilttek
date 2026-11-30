@@ -159,7 +159,7 @@ final class PrintingTest extends TestCase
         $label = $this->bingo->label('night', $card->serial);
 
         self::assertSame(1, $label->serial);
-        self::assertSame('1-HW3H-MXSE', $label->toString());
+        self::assertSame('1-A7GC-QXMJ', $label->toString());
         self::assertEquals(new CardDealer(Games::SECRET)->label($this->bingo->game('night'), 1), $label);
         self::assertNotEquals($label, $this->bingo->label('night', 2));
         self::assertNotEquals($label, new CardDealer(str_repeat('k', 32))->label($this->bingo->game('night'), 1));
