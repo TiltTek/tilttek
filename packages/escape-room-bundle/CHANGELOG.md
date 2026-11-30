@@ -6,6 +6,17 @@ All notable changes to `tilttek/escape-room-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+Development only.
+
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
+  one, so that the package installs on its own beside that bundle.
+
 ## 0.2.0-alpha - 2026-11-25
 
 The erasure of a member deletes what no longer serves and pseudonymises only what a running game or a booking needs; the

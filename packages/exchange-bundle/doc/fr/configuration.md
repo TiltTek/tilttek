@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=462dd109e94337bf842c596b28dde30d80ece5e657be7f2a8ac9a86d02635502 -->
+<!-- phil-dev source-sha256=06467014d282101f876c80cf849cd6009c9e8b63a2be1619e57c4a89b8ade40f -->
 # Configuration
 
 ```yaml
@@ -47,6 +47,8 @@ tilttek_exchange:
 | `transfers.enabled` | `false` | Si les membres se donnent des points ; `Transfers` et la commande du journal n'existent que dans ce cas. |
 | `trades.enabled` | `false` | Si les membres échangent des objets ; `Trades` n'existe que dans ce cas, et exige `trades.inventory`. |
 | `*.allowance` | aucune | Le maximum qu'un membre donne sur une période : des points pour les transferts, des offres pour les échanges. |
+| `*.allowance.limit` | requise | Combien de points ou d'offres l'allocation admet par période, au moins 1. |
+| `*.allowance.period` | requise | La période sur laquelle l'allocation se compte : `day`, `week`, `month`, `year` ou `ever`. |
 | `*.new_member_delay` | aucun | Combien de temps un compte attend avant de faire des échanges avec les autres. |
 | `trades.offer_lifetime` | `P7D` | Combien de temps une offre attend sa réponse. |
 | `privacy.member_kind` | `member` | Le type de la référence de membre que représente une personne concernée. |

@@ -22,7 +22,7 @@ if (!is_dir($temporary) && !mkdir($temporary, recursive: true) && !is_dir($tempo
     throw new RuntimeException(sprintf('The temporary directory "%s" cannot be created.', $temporary));
 }
 
-putenv('TMPDIR='.$temporary); // @phpstan-ignore disallowed.function (overwriting TMPDIR is the purpose of this file)
+putenv('TMPDIR='.$temporary); // @phpstan-ignore phil.processState (overwriting TMPDIR is the purpose of this file)
 $_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary;
 
 require $root.'/vendor/autoload.php';

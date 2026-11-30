@@ -46,6 +46,8 @@ tilttek_exchange:
 | `transfers.enabled` | `false` | Whether members give each other points; `Transfers` and the journal command exist only then. |
 | `trades.enabled` | `false` | Whether members trade items; `Trades` exists only then, and needs `trades.inventory`. |
 | `*.allowance` | none | The most a member gives over a period: points for transfers, offers for trades. |
+| `*.allowance.limit` | required | How many points or offers the allowance admits per period, at least 1. |
+| `*.allowance.period` | required | The period the allowance is counted over: `day`, `week`, `month`, `year` or `ever`. |
 | `*.new_member_delay` | none | How long an account waits before it exchanges with others. |
 | `trades.offer_lifetime` | `P7D` | How long an offer waits for its answer. |
 | `privacy.member_kind` | `member` | The kind of the member reference a data subject stands for. |

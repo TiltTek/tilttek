@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf61dd5be4f9a55ed5edde6faa8408c72e022e01115fd48188fad14e062e9149 -->
+<!-- phil-dev source-sha256=e58afdabc4c8727d3dda91586302fce88902ad68e84de590b7727c1e4d34de37 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/luck-tokens-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 
 ## 0.1.2-alpha - 2026-11-25
 
