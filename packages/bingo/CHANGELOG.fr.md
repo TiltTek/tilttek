@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f33899d11106ec44647634c847b9cb0f2c2888f1fa2f223cf034a231697e8e7d -->
+<!-- phil-dev source-sha256=7f424a47e73b25aea9c702ebe5292d6c7ae417a484c460770e7c4f5eabf2fdcd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `tilttek/bingo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- `CardDealer` amorce les dispositions et signe les codes de vérification sous deux clés que HKDF-SHA256 dérive du
+  secret, avec les étiquettes `CardDealer::LAYOUT_KEY_USAGE` (`tilttek_bingo.card_layout`) et
+  `CardDealer::LABEL_KEY_USAGE` (`tilttek_bingo.card_label`), et non plus sous le secret lui-même : une empreinte ou une
+  signature qu'un autre usage du même secret produit ne correspond jamais à un germe ni à un code de vérification. Le
+  même secret, le même jeu et le même numéro de série tirent une autre disposition et un autre code qu'avant la mise à
+  jour : un carton distribué ou imprimé avant elle se tire de nouveau avec sa nouvelle disposition, et son ancienne
+  étiquette est refusée.
 
 ## 0.2.1-alpha - 2026-11-25
 

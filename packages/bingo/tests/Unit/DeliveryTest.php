@@ -54,7 +54,7 @@ final class DeliveryTest extends TestCase
         $this->bingo->deal('con-2026', 'member:1');
 
         try {
-            $this->bingo->record($this->gesture('k1', 'booth:11'));
+            $this->bingo->record($this->gesture('k1', 'booth:12'));
             self::fail('The failure of the listener was hidden.');
         } catch (RuntimeException) {
         }
@@ -62,10 +62,10 @@ final class DeliveryTest extends TestCase
         self::assertSame([0], array_keys($this->bingo->card('con-2026', 1)->ticks()));
         self::assertCount(1, $this->bingo->card('con-2026', 1)->undelivered());
 
-        $this->bingo->record($this->gesture('k1', 'booth:11'));
-        $this->bingo->record($this->gesture('k1', 'booth:11'));
+        $this->bingo->record($this->gesture('k1', 'booth:12'));
+        $this->bingo->record($this->gesture('k1', 'booth:12'));
 
-        self::assertEquals([new SquareTicked('con-2026', 1, 's11', 'k1')], $this->events->delivered);
+        self::assertEquals([new SquareTicked('con-2026', 1, 's12', 'k1')], $this->events->delivered);
     }
 
     public function testACallWhoseListenerFailedIsDispatchedWhenTheSquareIsCalledAgain(): void
@@ -89,11 +89,11 @@ final class DeliveryTest extends TestCase
     {
         $this->start(static fn (object $event): bool => $event instanceof BingoWon);
         $this->bingo->deal('con-2026', 'member:1');
-        $this->bingo->record($this->gesture('k1', 'booth:11'));
-        $this->bingo->record($this->gesture('k2', 'booth:5'));
+        $this->bingo->record($this->gesture('k1', 'booth:12'));
+        $this->bingo->record($this->gesture('k2', 'booth:10'));
 
         try {
-            $this->bingo->record($this->gesture('k3', 'booth:1'));
+            $this->bingo->record($this->gesture('k3', 'booth:3'));
             self::fail('The failure of the listener was hidden.');
         } catch (RuntimeException) {
         }

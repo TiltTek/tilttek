@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acc6c754e5ce810b63580bbf5b30e3773484475f719428dcc9f9c47fa6f861d3 -->
+<!-- phil-dev source-sha256=7c2c9d7b5f5fb3c0031b73e6712e654d892db1acbd0316fa1ff204d1e60d4a28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,30 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.1.3-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+## 0.1.2-alpha - 2026-11-29
+
+### Sécurité
+
+- `OneConnectionPass` refuse de compiler un conteneur dont le registre des points est tenu sur une autre connexion que
+  les échanges, ou en mémoire quand ceux-ci le sont en base de données, ainsi qu'un inventaire étiqueté
+  `tilttek_exchange.connection` avec une autre connexion ou aucune : les étapes d'un échange ne sont validées ensemble
+  que sur une seule connexion.
+- `DbalOfferStore::lockProposer()` et la table `tilttek_exchange_proposer_lock`, une ligne par membre qui a fait une
+  offre, nommée par un hachage SHA-256 de sa référence : une offre s'exécute dans une `DbalTransaction` qui met à jour
+  la ligne de son auteur avant de compter ses offres contre l'allocation, de sorte que deux offres d'un même membre au
+  même moment ne peuvent plus la franchir toutes les deux. La ligne est supprimée quand le membre est effacé ; une migration
+  crée la table (`doctrine:migrations:diff`).
+- `Redemptions` et `Transfers` reçoivent la `Transaction` : un transfert et sa ligne du journal, une réservation réglée
+  et son remboursement, sont validés ensemble ou annulés ensemble.
 
 ### Modifié
 

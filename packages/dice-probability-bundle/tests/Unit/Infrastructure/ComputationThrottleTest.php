@@ -80,7 +80,10 @@ final class ComputationThrottleTest extends TestCase
 
         self::assertTrue(new ComputationThrottle($factory, $requests, 'secret')->allows());
         self::assertTrue(new ComputationThrottle($factory, new RequestStack(), 'secret')->allows());
-        self::assertSame([hash_hmac('sha256', '192.0.2.17', 'secret'), hash_hmac('sha256', 'unknown', 'secret')], $factory->keys);
+        $key = hash_hkdf('sha256', 'secret', 32, 'tilttek_dice_probability.computation_limit');
+        self::assertSame('tilttek_dice_probability.computation_limit', ComputationThrottle::KEY_USAGE);
+        self::assertSame([hash_hmac('sha256', '192.0.2.17', $key), hash_hmac('sha256', 'unknown', $key)], $factory->keys);
+        self::assertNotContains(hash_hmac('sha256', '192.0.2.17', 'secret'), $factory->keys, 'The digest is never keyed by the secret itself.');
     }
 
     public function testAFailingLimiterRefuses(): void

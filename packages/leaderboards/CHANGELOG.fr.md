@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86d544df09bd2c282ba11189c3c1813355aa23a3ff6d871df49c9c6ce5a782b9 -->
+<!-- phil-dev source-sha256=e0fc9982e39de0461982069b738fc213cc83723e84aee5ea70ab261b018f26ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/leaderboards` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- `Chance::roll()` amorce les dés d'une équipe sous une clé que HKDF-SHA256 dérive du secret avec l'étiquette
+  `Chance::KEY_USAGE` (`tilttek_leaderboards.team_luck`), et non plus sous le secret lui-même, qui est `kernel.secret`
+  par défaut dans `tilttek/leaderboards-bundle` : une empreinte qu'un autre usage du même secret produit ne correspond
+  jamais à un germe. La chance d'une équipe pour une période diffère de celle tirée avant la mise à jour.
 
 ## 0.2.1-alpha - 2026-11-20
 

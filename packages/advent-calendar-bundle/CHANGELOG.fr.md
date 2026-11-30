@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfaaaa89dccca6b7641155835935b924c15ee4a9614299d845064adb49428a4a -->
+<!-- phil-dev source-sha256=453ea212123692dfe26e62864e21127663dac59c09031c1736cd8bdc9a368058 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/advent-calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 
 ## 0.1.2-alpha - 2026-11-25
 

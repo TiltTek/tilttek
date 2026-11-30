@@ -23,10 +23,10 @@ later by its serial.
 
 Each printed card shows a label: its serial and a check code of eight characters, written `42-7KQ3-M9XA`.
 `Bingo::label($game, $serial)` gives it as a `SerialLabel`; `toString()` writes it. The code is the start of an
-HMAC-SHA256 of the game and the serial under the server's secret, under a key of its own, so that it tells nothing of
-the layout; it is written in Crockford's base 32 — digits and capital letters without I, L, O and U, which read alike.
-Without the secret, nobody can write the code of a serial: a card drawn by hand with a made-up number, or a photocopy
-given another number, is told apart at once.
+HMAC-SHA256 of the game and the serial under a key that HKDF-SHA256 derives from the server's secret for the check codes
+alone (`CardDealer::LABEL_KEY_USAGE`), so that it tells nothing of the layout; it is written in Crockford's base 32 —
+digits and capital letters without I, L, O and U, which read alike. Without the secret, nobody can write the code of a
+serial: a card drawn by hand with a made-up number, or a photocopy given another number, is told apart at once.
 
 ## Checking a printed card
 

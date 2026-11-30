@@ -7,6 +7,8 @@ namespace Tilttek\Bingo\Tests\Unit;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Xoshiro256StarStar;
+use Random\Randomizer;
 use ReflectionProperty;
 use Tilttek\Bingo\BingoGame;
 use Tilttek\Bingo\Card;
@@ -17,6 +19,7 @@ use Tilttek\Bingo\Event\SquareTicked;
 use Tilttek\Bingo\Exception\BingoRefused;
 use Tilttek\Bingo\Exception\InvalidBingo;
 use Tilttek\Bingo\Grid;
+use Tilttek\Bingo\SerialLabel;
 use Tilttek\Bingo\Square;
 use Tilttek\Bingo\SquarePool;
 use Tilttek\Bingo\Tests\Unit\Fixture\Games;
@@ -34,13 +37,28 @@ final class CardsTest extends TestCase
         $game = $this->game();
         $dealer = new CardDealer(Games::SECRET);
 
-        self::assertSame(['s11', 's5', 's1', 's12', null, 's9', 's3', 's4', 's6'], $dealer->layout($game, 1));
-        self::assertSame(['s5', 's2', 's8', 's4', null, 's3', 's10', 's1', 's9'], $dealer->layout($game, 2));
+        self::assertSame(['s12', 's10', 's3', 's11', null, 's1', 's9', 's6', 's4'], $dealer->layout($game, 1));
+        self::assertSame(['s4', 's9', 's11', 's10', null, 's5', 's7', 's6', 's1'], $dealer->layout($game, 2));
         self::assertSame($dealer->layout($game, 1), new CardDealer(Games::SECRET)->layout($this->game(), 1));
         self::assertNotSame($dealer->layout($game, 1), new CardDealer(str_repeat('k', 32))->layout($game, 1));
         self::assertNotSame($dealer->layout($game, 1), $dealer->layout(new BingoGame('con-2027', Games::pool(12), new Grid(3), WinPatterns::line(new Grid(3))), 1));
-        self::assertSame('823cde83a102a565d3dc5018cb007f7a9c7f40a4491bfdb91566f7af9718d414', CardDealer::fingerprint($dealer->layout($game, 1)));
+        self::assertSame('d0d206266e2995ff1a0dc42b65f21ccf1207af4386f968fe42e19000c84880e5', CardDealer::fingerprint($dealer->layout($game, 1)));
         self::assertNotSame(CardDealer::fingerprint(['a', null]), CardDealer::fingerprint([null, 'a']));
+    }
+
+    public function testTheSeedsAndCheckCodesAreKeyedByKeysDerivedFromTheSecretNeverByTheSecretItself(): void
+    {
+        $game = $this->game();
+        $dealer = new CardDealer(Games::SECRET);
+        $layoutKey = hash_hkdf('sha256', Games::SECRET, 32, 'tilttek_bingo.card_layout');
+        $labelKey = hash_hkdf('sha256', Games::SECRET, 32, 'tilttek_bingo.card_label');
+
+        self::assertSame('tilttek_bingo.card_layout', CardDealer::LAYOUT_KEY_USAGE);
+        self::assertSame('tilttek_bingo.card_label', CardDealer::LABEL_KEY_USAGE);
+        self::assertSame($this->drawn($game, 1, $layoutKey), $dealer->layout($game, 1));
+        self::assertNotSame($this->drawn($game, 1, Games::SECRET), $dealer->layout($game, 1));
+        self::assertSame(SerialLabel::encode(substr(hash_hmac('sha256', "tilttek-bingo-label\0con-2026\0".'1', $labelKey, true), 0, 5)), $dealer->label($game, 1)->code);
+        self::assertNotSame(SerialLabel::encode(substr(hash_hmac('sha256', "tilttek-bingo-label\0con-2026\0".'1', Games::SECRET, true), 0, 5)), $dealer->label($game, 1)->code);
     }
 
     public function testACardWithoutAFreeCentreFillsEveryCell(): void
@@ -349,5 +367,24 @@ final class CardsTest extends TestCase
         self::assertSame([0 => ['k0', 'k1'], 1 => ['k1'], 3 => ['k1']], $card->ticks());
         self::assertSame([], $card->tickAll([], 'k2'));
         self::assertSame(4, $card->version());
+    }
+
+    /**
+     * The layout the seeded generator draws from the seed of card `$serial` under `$key`.
+     *
+     * @return list<string|null>
+     */
+    private function drawn(BingoGame $game, int $serial, string $key): array
+    {
+        $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', \sprintf("tilttek-bingo\0%s\0%d", $game->id, $serial), $key, true)));
+        $squares = $game->pool->squares;
+        $layout = array_map(static fn (int $index): string => $squares[$index]->id, $randomizer->shuffleArray($randomizer->pickArrayKeys($squares, $game->grid->squares())));
+        $centre = $game->grid->centre();
+
+        if (null !== $centre) {
+            array_splice($layout, $centre, 0, [null]);
+        }
+
+        return $layout;
     }
 }

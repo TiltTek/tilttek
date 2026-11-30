@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea4937bceffccbeb0690c43f7115c5b9eb4b14c6e070b43c20e08e95236e582c -->
+<!-- phil-dev source-sha256=c1e74caab789c25c6b017a38c012e682846b8229212fd97178e231b093044354 -->
 # Cartons imprimés
 
 Le bingo d'une séance se joue souvent sur papier : l'organisateur imprime un lot de cartons, les distribue, appelle les
@@ -24,10 +24,11 @@ est refusée. Le lot est gardé dans le dépôt, de sorte que chaque carton se v
 
 Chaque carton imprimé montre une étiquette : son numéro de série et un code de vérification de huit caractères, écrite
 `42-7KQ3-M9XA`. `Bingo::label($game, $serial)` la donne sous forme de `SerialLabel` ; `toString()` l'écrit. Le code est
-le début d'un HMAC-SHA256 du jeu et du numéro de série sous le secret du serveur, avec une clé à lui, de sorte qu'il ne
-dit rien de la disposition ; il est écrit en base 32 de Crockford — chiffres et lettres majuscules sans I, L, O ni U,
-qui se lisent de la même façon. Sans le secret, personne ne peut écrire le code d'un numéro de série : un carton dessiné
-à la main avec un numéro inventé, ou une photocopie à laquelle on a donné un autre numéro, se distingue aussitôt.
+le début d'un HMAC-SHA256 du jeu et du numéro de série sous une clé que HKDF-SHA256 dérive du secret du serveur pour les
+seuls codes de vérification (`CardDealer::LABEL_KEY_USAGE`), de sorte qu'il ne dit rien de la disposition ; il est écrit
+en base 32 de Crockford — chiffres et lettres majuscules sans I, L, O ni U, qui se lisent de la même façon. Sans le
+secret, personne ne peut écrire le code d'un numéro de série : un carton dessiné à la main avec un numéro inventé, ou
+une photocopie à laquelle on a donné un autre numéro, se distingue aussitôt.
 
 ## Vérifier un carton imprimé
 

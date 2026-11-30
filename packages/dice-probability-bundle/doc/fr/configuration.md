@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a49c7c18e111fc0f8a0fa21fc0b77b4a5b465f0b20a8a50cbcab49650e30dc5a -->
+<!-- phil-dev source-sha256=3dbf534f627966a011e926413a7487fc30d4631158294f53fa1d48339dc27ef9 -->
 # Configuration
 
 ```yaml
@@ -84,8 +84,9 @@ limite, le composant ne calcule rien et dit pourquoi dans son alerte, avec la ra
 Un client est son adresse IPv4, ou son adresse IPv6 avec le reste de son /64, puisqu'on donne d'ordinaire un /64 entier
 à un client ; une adresse IPv4 transposée en IPv6 compte comme l'adresse IPv4. Derrière un mandataire, configurez les
 mandataires de confiance de Symfony pour que l'adresse comptée soit celle du client. La clé de la limite est une
-empreinte de ce réseau, calculée avec `kernel.secret`, jamais l'adresse. Une défaillance du limiteur ou de son stockage
-refuse le calcul.
+empreinte de ce réseau, jamais l'adresse, sous une clé que HKDF-SHA256 dérive de `kernel.secret` avec l'étiquette
+`ComputationThrottle::KEY_USAGE` (`tilttek_dice_probability.computation_limit`), jamais sous `kernel.secret` lui-même.
+Une défaillance du limiteur ou de son stockage refuse le calcul.
 
 Les comptes sont gardés dans `cache_pool` : sur plusieurs serveurs, nommez un pool qu'ils partagent (Redis, Memcached,
 une base de données), sinon un client pourrait dépenser la limite une fois par serveur. Dans l'environnement `prod`, le conteneur refuse de

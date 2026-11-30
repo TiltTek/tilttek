@@ -1,16 +1,16 @@
-<!-- phil-dev source-sha256=38723e6313d47e9badc014b05718bc708303e95836e6d6788d4922335f101837 -->
+<!-- phil-dev source-sha256=e4bcbe5db341e929593f60ffec68f561351fc1cb1144a2a7282853a5523c04e5 -->
 # tilttek/bingo
 
 **Cartons de bingo pour un congrès ou une séance : des cartons uniques tirés d'une réserve par un germe du serveur, des
 cases cochées par des gestes enregistrés ou appelées par l'animateur, des motifs gagnants, des victoires vérifiées par
 le serveur, des lots de cartons imprimés dont les étiquettes sont vérifiées par le serveur, des mises à jour en direct
-par Mercure, ainsi que les événements et le crochet Stimulus d'une célébration.**
+par Mercure, ainsi que les événements et le hook Stimulus d'une célébration.**
 
-Un jeu tire ses cartons d'une réserve de cases : « assister à une conférence », « visiter le kiosque de dés »,
-« obtenir un 20 naturel ». Chaque joueur reçoit un carton bien à lui, différent de tous les autres cartons du jeu, tiré
-d'un secret du serveur seul : le germe du carton `n` est le HMAC-SHA256 du jeu et du numéro de série sous le secret, si
-bien que le même carton se tire de nouveau à partir de son numéro de série — un carton imprimé se vérifie par son
-numéro — et qu'aucun joueur ne peut deviner les cartons des autres ni choisir le sien.
+Un jeu tire ses cartons d'une réserve de cases : « assister à une conférence », « visiter le kiosque de dés », « obtenir
+un 20 naturel ». Chaque joueur reçoit un carton bien à lui, différent de tous les autres cartons du jeu, tiré d'un
+secret du serveur seul : le germe du carton `n` est le HMAC-SHA256 du jeu et du numéro de série sous une clé dérivée du
+secret, si bien que le même carton se tire de nouveau à partir de son numéro de série — un carton imprimé se vérifie par
+son numéro — et qu'aucun joueur ne peut deviner les cartons des autres ni choisir le sien.
 
 Le carton d'un congrès se coche par ce que fait le joueur : chaque case nomme le geste qui la coche, par un verbe et
 peut-être un objet, et le serveur coche le carton à mesure que le journal d'activité de `tilttek/activity` enregistre

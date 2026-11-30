@@ -6,6 +6,17 @@ All notable changes to `tilttek/dice-probability-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- The key of the computation rate limit is a digest of the client network under a key that HKDF-SHA256 derives from
+  `kernel.secret` with the label `ComputationThrottle::KEY_USAGE` (`tilttek_dice_probability.computation_limit`), no
+  longer under `kernel.secret` itself: a digest that another use of the application's secret makes never names a
+  limiter. The counts kept before the update start again from zero.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Security

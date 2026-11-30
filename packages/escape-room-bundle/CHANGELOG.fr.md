@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a984aefc02f31a44c63c9bb1e5cab3b7d70792c180f61eeac946fdc9b9bf489 -->
+<!-- phil-dev source-sha256=8bcf62a855477f206fceb80ad9ae890b87e9c4c1537319b02af5ba9c67516c73 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/escape-room-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 
 ## 0.2.0-alpha - 2026-11-25
 

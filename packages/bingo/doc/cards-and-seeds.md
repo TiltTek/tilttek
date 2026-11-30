@@ -2,11 +2,15 @@
 
 ## How a card is drawn
 
-`CardDealer` holds the server's secret, at least 32 bytes. The seed of card `n` of a game is
+`CardDealer` holds the server's secret, at least 32 bytes, and derives from it with HKDF-SHA256 a key for each of its
+uses: the layouts under the label `CardDealer::LAYOUT_KEY_USAGE` (`tilttek_bingo.card_layout`), the check codes under
+`CardDealer::LABEL_KEY_USAGE` (`tilttek_bingo.card_label`). The seed of card `n` of a game is
 
 ```text
-HMAC-SHA256(secret, "tilttek-bingo" NUL game NUL n)
+HMAC-SHA256(HKDF-SHA256(secret, 32, "tilttek_bingo.card_layout"), "tilttek-bingo" NUL game NUL n)
 ```
+
+A digest or a signature that another part of the application makes with the same secret never matches a seed.
 
 and it seeds PHP's `Xoshiro256StarStar` engine, from which a `Random\Randomizer` picks as many squares as the card holds
 and shuffles them; the free centre is put back in the middle. A seeded engine and these methods give the same results

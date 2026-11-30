@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e638fcdc3e1fc9134825656f33761f855d0b0c606e06d150792d45ff0a55c05 -->
+<!-- phil-dev source-sha256=84569cbdb825ad293b4c4f1f489c2d46572ab61f3b114b2c08ec4c264168dc0a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/dice-probability-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- La clé de la limite des calculs est une empreinte du réseau du client sous une clé que HKDF-SHA256 dérive de
+  `kernel.secret` avec l'étiquette `ComputationThrottle::KEY_USAGE` (`tilttek_dice_probability.computation_limit`), et
+  non plus sous `kernel.secret` lui-même : une empreinte qu'un autre usage du secret de l'application produit ne nomme
+  jamais un limiteur. Les décomptes tenus avant la mise à jour repartent de zéro.
 
 ## 0.1.2-alpha - 2026-11-25
 

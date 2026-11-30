@@ -6,6 +6,19 @@ All notable changes to `tilttek/bingo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- `CardDealer` seeds the layouts and signs the check codes under two keys that HKDF-SHA256 derives from the secret,
+  with the labels `CardDealer::LAYOUT_KEY_USAGE` (`tilttek_bingo.card_layout`) and `CardDealer::LABEL_KEY_USAGE`
+  (`tilttek_bingo.card_label`), no longer under the secret itself: a digest or a signature that another use of the
+  same secret makes never matches a seed or a check code. The same secret, game and serial draw a different layout and
+  check code than before the update: a card dealt or printed before it is drawn again with its new layout, and its
+  former label is refused.
+
 ## 0.2.1-alpha - 2026-11-25
 
 ### Changed

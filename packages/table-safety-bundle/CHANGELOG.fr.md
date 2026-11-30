@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ccee190d9c219984b82e54e39785ce9dd38aaab740437263b23214dcbe55f03 -->
+<!-- phil-dev source-sha256=d8f863be91ed26e759bb7969b3a149c76cf00e87c4f55fc617c29209ff66d4cf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/table-safety-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 
 ## 0.1.2-alpha - 2026-11-25
 
