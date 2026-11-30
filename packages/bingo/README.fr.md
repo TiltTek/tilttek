@@ -4,7 +4,7 @@
 **Cartons de bingo pour un congrès ou une séance : des cartons uniques tirés d'une réserve par un germe du serveur, des
 cases cochées par des gestes enregistrés ou appelées par l'animateur, des motifs gagnants, des victoires vérifiées par
 le serveur, des lots de cartons imprimés dont les étiquettes sont vérifiées par le serveur, des mises à jour en direct
-par Mercure, ainsi que les événements et le crochet Stimulus d'une célébration.**
+par Mercure, ainsi que les événements et le hook Stimulus d'une célébration.**
 
 Un jeu tire ses cartons d'une réserve de cases : « assister à une conférence », « visiter le kiosque de dés », « obtenir
 un 20 naturel ». Chaque joueur reçoit un carton bien à lui, différent de tous les autres cartons du jeu, tiré d'un
