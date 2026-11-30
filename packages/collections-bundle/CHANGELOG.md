@@ -6,9 +6,7 @@ All notable changes to `tilttek/collections-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.3-alpha.
+## 0.2.3-alpha - 2026-11-29
 
 ### Security
 
