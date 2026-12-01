@@ -6,6 +6,15 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it; earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Changed

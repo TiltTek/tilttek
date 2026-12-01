@@ -6,6 +6,15 @@ All notable changes to `tilttek/generator-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.5-alpha.
+
+### Security
+
+- Requires `tilttek/generator` 0.2.4-alpha, which requires `twig/twig` 3.31.1 or later, whose sandbox checks the policy
+  in more places; earlier versions are no longer accepted.
+
 ## 0.2.4-alpha - 2026-11-25
 
 ### Security

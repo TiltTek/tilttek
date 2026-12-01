@@ -24,7 +24,7 @@
         "ext-sodium": "*",
         "tilttek/card-deck": "^0.1@dev",
         "tilttek/dice": "^0.3@dev",
-        "tilttek/game-engine": "^0.1@dev"
+        "tilttek/game-engine": "^0.1.1@dev"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

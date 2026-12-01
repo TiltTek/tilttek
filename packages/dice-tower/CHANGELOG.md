@@ -6,6 +6,15 @@ All notable changes to `tilttek/dice-tower` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Requires `tilttek/dice-bundle` 0.2.4-alpha, which refuses a `twig/twig` older than 3.31.1, whose sandbox checks the
+  policy in more places; earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Changed

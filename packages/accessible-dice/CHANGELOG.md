@@ -10,13 +10,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.6-alpha.
 
-Tests only.
-
 ### Changed
 
 - The browser suite installs its own Stimulus from the npm lock file of `tests/Browser` and runs with
   `composer test:browser` in the monorepo: it no longer looks for the browser dependencies of the PHIL UX kit, which
   the published archive of the kit leaves out, and no longer skips its four tests.
+
+### Security
+
+- Requires `tilttek/dice-bundle` 0.2.4-alpha, which refuses a `twig/twig` older than 3.31.1, whose sandbox checks the
+  policy in more places; earlier versions are no longer accepted.
 
 ## 0.1.5-alpha - 2026-11-25
 

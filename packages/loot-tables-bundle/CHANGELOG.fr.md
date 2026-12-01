@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fb32d76b47a408db2d0d21e659f45b8c81ce202ed10d5e47df2c54363a231c6 -->
+<!-- phil-dev source-sha256=8b9fe7a1043059d82783f3be6fd5741f9ef7faef963c06e05a8fa2a63382f453 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.3-alpha, qui borne le corps d'un webhook de paiement lu avant que la passerelle le
+  vérifie ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-11-25
 

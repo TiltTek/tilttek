@@ -12,6 +12,8 @@ The next version is 0.1.3-alpha.
 
 ### Security
 
+- Requires `tilttek/dice-bundle` 0.2.4-alpha, which refuses a `twig/twig` older than 3.31.1, whose sandbox checks the
+  policy in more places; earlier versions are no longer accepted.
 - The key of the computation rate limit is a digest of the client network under a key that HKDF-SHA256 derives from
   `kernel.secret` with the label `ComputationThrottle::KEY_USAGE` (`tilttek_dice_probability.computation_limit`), no
   longer under `kernel.secret` itself: a digest that another use of the application's secret makes never names a

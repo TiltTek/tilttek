@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c2c9d7b5f5fb3c0031b73e6712e654d892db1acbd0316fa1ff204d1e60d4a28 -->
+<!-- phil-dev source-sha256=6b3f53404bf46f00b46f4f138a91942fb9fedf8bfc241b4f71b5a06a0b6f8d30 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.3-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- Exige `tilttek/exchange` 0.2.2-alpha, qui écrit les points et la ligne du journal dans une même transaction et
+  recompte l'allocation une fois les points déplacés ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-11-29
 

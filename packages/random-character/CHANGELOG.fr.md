@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba955f35af81eed4c5a6ac2213c0e78b227a3cbfc18ac8cf1ba242f6311100e6 -->
+<!-- phil-dev source-sha256=e16f9dc69572d6d640c90f26d431f3786c4357e1952d3f592467e3321bba6434 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/random-character` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/generator` 0.2.4-alpha, qui exige `twig/twig` 3.31.1 ou plus récent, dont le bac à sable vérifie la
+  politique en plus d'endroits ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-27
 

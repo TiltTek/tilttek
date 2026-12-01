@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c408f95ea357959afe6d7b8f0149ced2aa0fc04fac9a19686a4526f4f02c669 -->
+<!-- phil-dev source-sha256=c6c760ae5f8ce08cc691b5ec5b1f6210bf2dc89d84be1c01008306af8888cb62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.3-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- Exige `tilttek/leaderboards` 0.2.2-alpha, dont `Chance::roll()` amorce les dés d'une équipe sous une clé que HKDF
+  dérive du secret, et non plus sous le secret lui-même ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-11-25
 

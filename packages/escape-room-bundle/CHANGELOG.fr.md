@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8bcf62a855477f206fceb80ad9ae890b87e9c4c1537319b02af5ba9c67516c73 -->
+<!-- phil-dev source-sha256=21c3945e2830e17ef0b9859f6b01ae75bc1aa1efd385771d73beaf19cc3e0623 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.1-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- Exige `tilttek/puzzle-builder` 0.1.1-alpha, dont `Progress::fromArray()` refuse les coups qui n'ont pas pu être joués
+  ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-11-25
 

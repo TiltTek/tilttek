@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18bcd13c70dd8f7231e51cd318f6a72cd48f95692f3304bb4ac8dca069d6d265 -->
+<!-- phil-dev source-sha256=f41f8a989f48055769a5a8cccceb2460276b5215e91dc71a112a323f717fef64 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,13 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.6-alpha.
 
-Tests seulement.
-
 ### Modifié
 
 - La suite navigateur installe son propre Stimulus depuis le fichier de verrou npm de `tests/Browser` et s'exécute avec
   `composer test:browser` dans le monodépôt : elle ne cherche plus les dépendances navigateur du kit PHIL UX, que
   l'archive publiée du kit laisse de côté, et ne saute plus ses quatre tests.
+
+### Sécurité
+
+- Exige `tilttek/dice-bundle` 0.2.4-alpha, qui refuse un `twig/twig` antérieur à 3.31.1, dont le bac à sable vérifie la
+  politique en plus d'endroits ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.5-alpha - 2026-11-25
 
