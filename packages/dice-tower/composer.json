@@ -33,7 +33,7 @@
         "symfony/http-kernel": "^8.2",
         "symfony/mercure": "^0.10",
         "tilttek/dice": "^0.3@dev",
-        "tilttek/dice-bundle": "^0.2@dev"
+        "tilttek/dice-bundle": "^0.2.4@dev"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",

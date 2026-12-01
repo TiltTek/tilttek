@@ -6,6 +6,15 @@ All notable changes to `tilttek/referrals` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Requires `tilttek/exchange` 0.2.2-alpha, which writes the points and the line of the journal in one transaction and
+  counts the allowance again once the points move; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

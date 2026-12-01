@@ -10,12 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+
+### Security
+
+- Requires `tilttek/puzzle-builder` 0.1.1-alpha, whose `Progress::fromArray()` refuses moves that could not have been
+  played; earlier versions are no longer accepted.
 
 ## 0.2.0-alpha - 2026-11-25
 

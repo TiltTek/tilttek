@@ -19,7 +19,7 @@
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
-        "tilttek/puzzle-builder": "^0.1@dev"
+        "tilttek/puzzle-builder": "^0.1.1@dev"
     },
     "require-dev": {
         "phil/reservation": "^0.1@dev",

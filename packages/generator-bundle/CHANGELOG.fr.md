@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26804e76fcc2367aac0acd18e179d84ddda6c79ce9c2569a43aae81f39f427cf -->
+<!-- phil-dev source-sha256=ef3faab4d4b10efded94f0dd6f2395233677a332e583d5814ef505f36c4ba29f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/generator-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Sécurité
+
+- Exige `tilttek/generator` 0.2.4-alpha, qui exige `twig/twig` 3.31.1 ou plus récent, dont le bac à sable vérifie la
+  politique en plus d'endroits ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.4-alpha - 2026-11-25
 

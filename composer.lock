@@ -1999,16 +1999,16 @@
         },
         {
             "name": "phil/commerce-bundle",
-            "version": "0.5.0-alpha",
+            "version": "0.5.3-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/commerce-bundle.git",
-                "reference": "4ce2326df319adc08d24e642b03ce7979a169c09"
+                "reference": "c54d477c883f429d04614984b0ecadfb667fb2d3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/commerce-bundle/zipball/4ce2326df319adc08d24e642b03ce7979a169c09",
-                "reference": "4ce2326df319adc08d24e642b03ce7979a169c09",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/commerce-bundle/zipball/c54d477c883f429d04614984b0ecadfb667fb2d3",
+                "reference": "c54d477c883f429d04614984b0ecadfb667fb2d3",
                 "shasum": ""
             },
             "require": {
@@ -2018,7 +2018,7 @@
                 "ext-json": "*",
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
-                "phil/ddd-bundle": "^0.1@dev",
+                "phil/ddd-bundle": "^0.1@dev || ^0.2@dev",
                 "phil/money": "^0.1@dev",
                 "phil/paged-media": "^0.1@dev",
                 "phil/tax": "^0.1@dev",
@@ -2047,7 +2047,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.4.x-dev"
+                    "dev-main": "0.5.x-dev"
                 }
             },
             "autoload": {
@@ -2071,10 +2071,10 @@
             "homepage": "https://ph-il.ca",
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/commerce-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/commerce-bundle/tree/0.5.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/commerce-bundle/tree/0.5.3-alpha"
             },
-            "time": "2026-11-24T22:00:00+00:00",
-            "published-time": "2026-11-25T03:52:34+00:00"
+            "time": "2026-11-29T22:00:00+00:00",
+            "published-time": "2026-11-30T02:41:43+00:00"
         },
         {
             "name": "phil/content-warnings",
@@ -2796,16 +2796,16 @@
         },
         {
             "name": "phil/paged-media",
-            "version": "0.1.0-alpha",
+            "version": "0.1.1-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/paged-media.git",
-                "reference": "9b95d8426cf89ba04bdf088b47bfc0fe3dce23cd"
+                "reference": "f6c82de2498c8f716af0a78f80d69dc69f1662ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/paged-media/zipball/9b95d8426cf89ba04bdf088b47bfc0fe3dce23cd",
-                "reference": "9b95d8426cf89ba04bdf088b47bfc0fe3dce23cd",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/paged-media/zipball/f6c82de2498c8f716af0a78f80d69dc69f1662ff",
+                "reference": "f6c82de2498c8f716af0a78f80d69dc69f1662ff",
                 "shasum": ""
             },
             "require": {
@@ -2820,7 +2820,7 @@
                 "ext-openssl": "*",
                 "phpunit/phpunit": "^13.4",
                 "symfony/http-client": "^8.2",
-                "symfony/http-client-contracts": "^3.6"
+                "symfony/http-client-contracts": "^3.8"
             },
             "suggest": {
                 "symfony/http-client": "For the Gotenberg client, which sends its requests through Symfony HttpClient"
@@ -2848,7 +2848,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "PDF documents behind one API: a native writer with embedded and subset TrueType fonts, images, lines and rectangles and compressed streams, with no dependency, fillable form fields and printed templates, and a Gotenberg 9 client for PDF stages, PDF/A and PDF/UA, signatures and LibreOffice conversions",
+            "description": "Create PDF documents from PHP with real embedded fonts and nothing to install, plus a Gotenberg client for PDF/A, PDF/UA, signatures and office conversions.",
             "homepage": "https://ph-il.ca",
             "keywords": [
                 "Gotenberg",
@@ -2862,10 +2862,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/paged-media/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/paged-media/tree/0.1.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/paged-media/tree/0.1.1-alpha"
             },
-            "time": "2026-11-13T15:18:49+00:00",
-            "published-time": "2026-11-13T22:45:35+00:00"
+            "time": "2026-11-25T22:00:00+00:00",
+            "published-time": "2026-11-26T01:18:53+00:00"
         },
         {
             "name": "phil/poll",

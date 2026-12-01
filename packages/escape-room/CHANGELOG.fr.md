@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=342c01415781d115eedd0128cac66ea5f0131e06a3f1f2dddba41a86c54320da -->
+<!-- phil-dev source-sha256=8b1fbdfdc452942fe834d38061bd04f2c6b51c21dd4b2d13d2ae6fe9666ccc3b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/escape-room` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/puzzle-builder` 0.1.1-alpha, dont `Progress::fromArray()` refuse les coups qui n'ont pas pu être joués
+  ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-20
 

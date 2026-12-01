@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84569cbdb825ad293b4c4f1f489c2d46572ab61f3b114b2c08ec4c264168dc0a -->
+<!-- phil-dev source-sha256=50108555232c3f8bfa14af5b8edd6e2c73ff6d502049b404bd042eff815af1dc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.3-alpha.
 
 ### Sécurité
 
+- Exige `tilttek/dice-bundle` 0.2.4-alpha, qui refuse un `twig/twig` antérieur à 3.31.1, dont le bac à sable vérifie la
+  politique en plus d'endroits ; les versions antérieures ne sont plus acceptées.
 - La clé de la limite des calculs est une empreinte du réseau du client sous une clé que HKDF-SHA256 dérive de
   `kernel.secret` avec l'étiquette `ComputationThrottle::KEY_USAGE` (`tilttek_dice_probability.computation_limit`), et
   non plus sous `kernel.secret` lui-même : une empreinte qu'un autre usage du secret de l'application produit ne nomme

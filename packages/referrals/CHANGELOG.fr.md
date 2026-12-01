@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=915a2b17abec9d116ad104f5cd84fd96b55d5efb3143fb10b4a9a4e99acb9c46 -->
+<!-- phil-dev source-sha256=daf579be149bf9ddf4f85129ea1828bb9931dd53a2f8e7a225b8daf92fef351c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/referrals` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/exchange` 0.2.2-alpha, qui écrit les points et la ligne du journal dans une même transaction et
+  recompte l'allocation une fois les points déplacés ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-26
 
