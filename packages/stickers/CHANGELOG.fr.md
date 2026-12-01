@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=027fda7f788dfd1398d09e717a7b9fe1d3ce13922cb9ae9031bb019544821278 -->
+<!-- phil-dev source-sha256=1e5b76cba516f71709c18789531ebb50bac7b1d33d148c1a235d6c71fa77715f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/stickers` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.5-alpha - 2026-11-29
+
+### Sécurité
+
+- `Contract\PlacementStore::add()` prend les `Limits` du site et compte les placements de la surface et du détenteur en
+  ajoutant, en une seule étape, refusant avec `StickerRefused::surfaceFull()` ou `StickerRefused::holderFull()` : deux
+  placements au même moment ne peuvent plus franchir tous deux la limite d'une surface ou d'un détenteur.
+  `Store\InMemoryPlacementStore` compte et ajoute en un seul appel ; un magasin de l'application compte et ajoute dans
+  une transaction qui verrouille la surface, puis le détenteur.
 
 ## 0.1.4-alpha - 2026-11-24
 

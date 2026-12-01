@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b286d4564974ee60e5214c6308a6d5e38f8e2fc7cae4e75605970b5f750e137e -->
+<!-- phil-dev source-sha256=bd830be2b3499f8ca7425b88a0348c622e477eb6add8d7cea18a4b88d74be5b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/kudos` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-11-29
+
+### Sécurité
+
+- `Contract\GiverLock`, dernier argument du constructeur de `Kudos`, avec `Lock\InMemoryGiverLock` et
+  `Lock\SymfonyGiverLock` : les plafonds sont vérifiés et le remerciement écrit sous un verrou du donneur, afin que deux
+  requêtes du même donneur au même instant ne puissent plus franchir toutes deux le plafond quotidien ou la limite par
+  receveur. Le verrou par défaut tient dans un seul processus ; une application servie par plusieurs processus passe
+  `SymfonyGiverLock` sur un magasin qu'ils partagent, avec `symfony/lock`, suggéré.
 
 ## 0.1.0-alpha - 2026-11-26
 

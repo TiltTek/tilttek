@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7fe30ba6f4184b510048047d0efde48d369b4efa85cc9b761d8cd65b43421b4 -->
+<!-- phil-dev source-sha256=92c13a97b20826866b294c903412658bf7283f12def9311ee342a5633d65e317 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/collections-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.3-alpha - 2026-11-29
+
+### Sécurité
+
+- `CollectionsInventory` porte l'étiquette `tilttek_exchange.connection` avec la connexion des exemplaires, nulle avec
+  `store: memory`, afin que `tilttek/exchange-bundle` refuse de compiler un conteneur où les échanges déplaceraient les
+  exemplaires et les points sur deux connexions.
 
 ## 0.2.2-alpha - 2026-11-25
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=655f1590ac20353ee0d56ae6a7ea9c763848bef570a4cfbf6aa2816d12e283b5 -->
+<!-- phil-dev source-sha256=8c6288ca3d23724c332d32e5a90f29a3f5ffe211ca57f3de00a25b66beecb1a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/exchange` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.2-alpha - 2026-11-29
+
+### Sécurité
+
+- `Transfers` écrit les points et la ligne du journal en une seule exécution d'une `Transaction`, dernier argument de
+  son constructeur, et compte de nouveau l'allocation au moment où les points bougent : un échec du journal ne laisse
+  aucun point déplacé sans sa ligne, et deux transferts menés côte à côte sur une base de données ne peuvent plus
+  franchir l'allocation ensemble.
+- `Trade\OfferStore::lockProposer()`, appelée par `Trades` dans sa `Transaction` : une offre et une contre-offre
+  verrouillent les offres du proposant, les comptent de nouveau contre l'allocation et ne s'ouvrent qu'ensuite, afin que
+  deux offres d'un même membre au même moment ne puissent plus franchir toutes deux l'allocation. Une offre s'exécute
+  désormais en une seule exécution de la `Transaction` ; `InMemoryOfferStore` n'a rien à attendre, et un magasin de
+  l'application implémente la méthode.
+- `Redemptions` règle une réservation annulée ou expirée et rend ses points en une seule exécution d'une `Transaction`,
+  dernier argument de son constructeur : un échec du remboursement laisse la réservation ouverte, ses points toujours
+  dus, au lieu de la régler en perdant ses points.
 
 ## 0.2.1-alpha - 2026-11-20
 

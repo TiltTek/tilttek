@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26cdf5730d81bcb040c9af412dca8fc8abaab78df67e6630f1df98ba5d0881ef -->
+<!-- phil-dev source-sha256=b757b61f73e2bc20bc0a1eb21eb65d0b02db3dc55b100db004f39b9825ba4d91 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/game-engine` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-11-29
+
+### Sécurité
+
+- `Contract\SeedDisclosure`, dernier argument du constructeur de `Tables`, et `Exception\SeedWithheld` :
+  `finishedLog()` refuse le journal d'une table terminée dont la divulgation retient la graine, afin qu'une graine que
+  plusieurs tables partagent ne soit pas montrée pendant que les autres peuvent encore être jouées. Sans divulgation, le
+  journal de chaque table terminée est montré, comme avant.
 
 ## 0.1.0-alpha - 2026-11-13
 
