@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df70398b3b4fab4c116f901ec26b3c147e38a0448f30a16e9c818046f2d02bfd -->
+<!-- phil-dev source-sha256=105975956414dd3a7c7866b0d734b1f886a99e2d9132ddc3580b24402217f446 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `tilttek/mini-games` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-11-29
+
+### Modifié
+
+- Le paquet requiert `tilttek/game-engine` `^0.1.1@dev`, dont `DailySeedDisclosure` implémente le
+  `Contract\SeedDisclosure`.
+
+### Sécurité
+
+- `DailySeedDisclosure`, le `SeedDisclosure` des `Tables` du moteur : le journal d'une table du jour, dont la graine est
+  partagée par tous les joueurs du jour, est refusé à tout lecteur des tables jusqu'à la fin de son jour — un point
+  d'accès qui montre les journaux des tables terminées compris —, là où seule `DailyGames::finishedLog()` le refusait.
+  Un joueur qui avait fini tôt la partie du jour pouvait sinon lire sa graine et chaque tirage des tables encore jouées
+  ce jour-là.
 
 ## 0.1.0-alpha - 2026-11-26
 

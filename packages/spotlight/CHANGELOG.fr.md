@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f0bbc1f47ca53aa1504c918080358a33a329e7b20ee7627a8616a1a5716773e -->
+<!-- phil-dev source-sha256=5767f91fa16abf536751ba20aa63d90ab6cfb9c939a786a4480310440f09e91f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/spotlight` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-11-28
+## 0.1.0-alpha - 2026-11-29
 
 ### Ajouté
 

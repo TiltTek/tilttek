@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70244e39a16854a8cfcb514ec816dcf1ab35660fc86d8cb3e0b14d24aef44af7 -->
+<!-- phil-dev source-sha256=cb7c4d2faeccbf3edaaa9c3d61749a9b7ad22493fe4e3384a9fd660362e2967e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/table-presence` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-11-28
+## 0.1.0-alpha - 2026-11-29
 
 ### Ajouté
 

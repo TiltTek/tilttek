@@ -1,3 +1,4 @@
+<!-- phil-dev source-sha256=a71031038ec7f6796916b0c181522622dfd57ed3abee816afca81a9fcd883ba8 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -68,6 +69,9 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/writing-goals`](https://github.com/TiltTek/writing-goals) | Les objectifs d'écriture d'un auteur : une cible en mots ou en pages, un plan sur une courbe, un quota du jour recalculé selon ce qui reste, aucune série comptée. |
 | [`tilttek/seasonal-events`](https://github.com/TiltTek/seasonal-events) | Des saisons annuelles par règle RFC 5545, avec leurs contenus et les multiplicateurs qu'elles annoncent. |
 | [`tilttek/sets`](https://github.com/TiltTek/sets) | Des ensembles versionnés à paliers et à récompenses : une brique neutre sur laquelle collections et badges se bâtissent. |
+| [`tilttek/sets-bundle`](https://github.com/TiltTek/sets-bundle) | tilttek/sets dans Symfony : magasins choisis par la configuration, et complétions dont l'événement s'est perdu envoyées de nouveau par une commande ou un horaire. |
+| [`tilttek/celebrations`](https://github.com/TiltTek/celebrations) | Célébrer une seule fois chaque récompense qu'un membre gagne : une boîte de réception qui rassemble les réussites de n'importe quel paquet, les regroupe et respecte la réduction des animations. |
+| [`tilttek/crafting`](https://github.com/TiltTek/crafting) | Des recettes d'objets tenues comme des données : combiner ou faire évoluer des objets, par code ou par étiquette, voir ce qui manque avant de fabriquer, et fabriquer une fois par requête, tout ou rien. |
 | [`tilttek/stickers`](https://github.com/TiltTek/stickers) | Des autocollants posés sur des surfaces, avec des limites par surface et par détenteur, et la modération. |
 | [`tilttek/bingo`](https://github.com/TiltTek/bingo) | Un bingo aux cartes tirées d'un secret du serveur, aux cartes imprimées vérifiables, et aux victoires vérifiées sur le serveur. |
 | [`tilttek/raffle`](https://github.com/TiltTek/raffle) | Des tirages au sort à une chance par participant, sans chance à vendre : la liste est figée et hachée d'abord, et chacun peut vérifier que le tirage était juste. |
@@ -76,6 +80,12 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/game-engine-bundle`](https://github.com/TiltTek/game-engine-bundle) | Des tables de jeu dans Symfony : identifiants de siège opaques, journal en DBAL, verrou et mises à jour Mercure privées. |
 | [`tilttek/table-safety`](https://github.com/TiltTek/table-safety) | Des outils de sécurité pour les jeux de table : lignes et voiles, signaux anonymes, et le crédit de chaque outil. |
 | [`tilttek/table-safety-bundle`](https://github.com/TiltTek/table-safety-bundle) | La sécurité à la table dans Symfony : écrans des lignes, des voiles et des signaux, écran du meneur avec alertes en direct, anonyme par défaut. |
+| [`tilttek/check-in-rewards`](https://github.com/TiltTek/check-in-rewards) | Récompenser la présence depuis la porte, jamais depuis un téléphone : les lectures à l'accueil deviennent des passeports, des critères de chaque jour, de lieux découverts et de visites hebdomadaires. |
+| [`tilttek/kudos`](https://github.com/TiltTek/kudos) | Des membres qui se remercient par des messages fixes et traduits, plafonnés par jour et par membre, et jamais classés : aucun compte public, les donneurs généreux gagnent des badges. |
+| [`tilttek/guilds`](https://github.com/TiltTek/guilds) | Des communautés durables de membres pour les jeux et les clubs : guildes ouvertes ou sur demande, rôles de fondateur et d'administrateur, une capacité, et un objectif de points commun atteint ensemble. |
+| [`tilttek/referrals`](https://github.com/TiltTek/referrals) | Récompenser les membres qui amènent des amis, en points et jamais en argent, payés une seule fois quand le nouveau venu joue vraiment, plafonnés et protégés contre l'autoparrainage. |
+| [`tilttek/predictions`](https://github.com/TiltTek/predictions) | Laisser les membres prédire l'issue d'événements datés, comme une finale, et récompenser en points les choix justes ou bien calibrés, payés une seule fois, sans mise et sans argent. |
+| [`tilttek/fan-awards`](https://github.com/TiltTek/fan-awards) | Mener des prix du public par tours : mises en nomination ouvertes avec propositions libres, une demi-finale, une finale classée avec une option « aucun prix », des règles d'admissibilité, des comptes par phil/poll. |
 
 ### Construction de jeux
 
@@ -86,6 +96,62 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/puzzle-builder`](https://github.com/TiltTek/puzzle-builder) | Des énigmes pour un scénario, vérifiées sur le serveur : réponses normalisées et partielles, propositions bornées, indices par paliers et graphe de déverrouillage validé. |
 | [`tilttek/escape-room`](https://github.com/TiltTek/escape-room) | Des jeux d'évasion sur des énigmes enchaînées : un compte à rebours, des indices qui coûtent du temps, une console d'animation, des séances à réserver et un classement par consentement. |
 | [`tilttek/escape-room-bundle`](https://github.com/TiltTek/escape-room-bundle) | Les jeux d'évasion dans Symfony : salles, réservations, console d'animation, écrans d'indices en direct, comptes à rebours qui finissent à l'heure et classement par consentement. |
+
+### À la table
+
+| Paquet | Description |
+|---|---|
+| [`tilttek/card-deck`](https://github.com/TiltTek/card-deck) | Des paquets de cartes pour le jeu en ligne : mélangés à partir d'une graine vérifiable, piochés, distribués et défaussés, chaque joueur ne recevant que les cartes qu'il peut voir. |
+| [`tilttek/turn-clock`](https://github.com/TiltTek/turn-clock) | Une minuterie de tour pour la table : budgets par joueur, incréments Fischer ou Bronstein, délais, jours par coup, pauses, vacances et prolongation. |
+| [`tilttek/spotlight`](https://github.com/TiltTek/spotlight) | Partager équitablement le temps de jeu à une table : un compte discret, pour le meneur par défaut, de qui a eu la scène et depuis quand, et de qui attend son tour. |
+| [`tilttek/table-presence`](https://github.com/TiltTek/table-presence) | Qui est à une table en ligne, absent ou en pause, compté une seule fois par personne d'un onglet à l'autre, et le statut propre de la table, comme en pause. |
+| [`tilttek/conditions`](https://github.com/TiltTek/conditions) | Suivre les états des personnages en jeu : combien de temps ils durent en rounds ou en temps, comment ils se cumulent et s'estompent, et ce qu'ils changent sur la fiche. |
+| [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Tenir les scores à partir d'une feuille déclarée par jeu comme des données : totaux, rangs et départages calculés et expliqués à chaque saisie, scores d'équipe, et une feuille vierge à imprimer. |
+| [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Révéler des aides de jeu à tous les joueurs ou à certains, maintenant, à un moment fixé ou sur un signal en cours de partie, et suivre quelle révision chaque joueur a vue. |
+| [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
+| [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
+| [`tilttek/mini-games`](https://github.com/TiltTek/mini-games) | De petits jeux joués seul, avec un jeu du jour que tous partagent, des résultats partagés sans divulgâcher et aucune série qui punit un jour manqué. |
+| [`tilttek/tournament`](https://github.com/TiltTek/tournament) | Mener des tournois en rondes suisses, en poules ou à élimination, avec des appariements justes, des joueurs qui abandonnent et des départages déclarés dans l'ordre. |
+| [`tilttek/math-trade`](https://github.com/TiltTek/math-trade) | Des échanges mathématiques de jeux : à partir des offres de chacun et de ses souhaits classés, trouver le plus d'échanges en boucles, chacun donne un jeu et en reçoit un, reproductible à partir d'une graine. |
+| [`tilttek/tavern-games`](https://github.com/TiltTek/tavern-games) | Des jeux de dés et de cartes classiques pour une table de taverne en ligne, tour par tour : dés et mélanges justes, chaque joueur ne recevant que ses propres cartes. |
+
+### Jeux de rôle
+
+| Paquet | Description |
+|---|---|
+| [`tilttek/rpg-systems`](https://github.com/TiltTek/rpg-systems) | Décrire une seule fois un système de jeu de rôle pour que chaque outil le lise : attributs, jets, termes, traductions, et la source et la licence de chaque fiche. |
+| [`tilttek/reference-tables`](https://github.com/TiltTek/reference-tables) | Consulter les tables de référence d'un système de jeu en cours de partie, par clé ou par plage, ou les tirer avec leur dé ; chaque table garde sa source, sa licence et sa page. |
+| [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Chercher dans les règles d'un système de jeu, SRD compris, dans la langue du lecteur : chaque résultat montre la source et la licence dont il vient. |
+| [`tilttek/random-character`](https://github.com/TiltTek/random-character) | Tirer un personnage prêt à jouer selon les règles de création qu'un système de jeu déclare : attributs dans leurs bornes, noms et traits tirés de tables, rejouable à partir d'une graine. |
+| [`tilttek/character-sheet`](https://github.com/TiltTek/character-sheet) | Tenir une fiche de personnage qui connaît son système de jeu : attributs dans ses bornes, valeurs calculées par des formules bornées, équipement, charges, champs de campagne. |
+| [`tilttek/character-retirement`](https://github.com/TiltTek/character-retirement) | Faire le deuil d'un personnage retiré, mort ou disparu : sa fiche figée telle qu'elle était, une cause, l'épitaphe du joueur, un mémorial de campagne, et un chemin de retour. |
+| [`tilttek/encounter`](https://github.com/TiltTek/encounter) | Préparer des rencontres équilibrées selon les règles de difficulté que déclare chaque système de jeu, puis confier les combattants à n'importe quel suivi d'initiative. |
+| [`tilttek/initiative-cards`](https://github.com/TiltTek/initiative-cards) | L'ordre des tours distribué à partir d'un paquet de cartes à chaque round : combattants cachés, vaincus estompés et sautés, joueurs qui terminent eux-mêmes leur tour et désignent qui joue ensuite. |
+| [`tilttek/party`](https://github.com/TiltTek/party) | Suivre qui fait partie d'un groupe de campagne, la bourse, le butin et les notes qu'il partage, et quels rôles de son système de jeu manquent au groupe ou s'y bousculent. |
+| [`tilttek/inventory`](https://github.com/TiltTek/inventory) | Suivre ce que portent les personnages et les groupes en jeu : quantités d'objets, contenants, qui tient quoi, poids ou emplacements selon les règles du système, et un journal des changements. |
+| [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Suivre ce que font les personnages entre les séances : activités que déclare le système de jeu, avec leurs jours, leurs coûts et leurs résultats, dans un journal par personnage. |
+| [`tilttek/factions`](https://github.com/TiltTek/factions) | Suivre où en sont le groupe et chaque personnage avec les factions d'une campagne : paliers nommés, rangs, relations entre factions, chaque changement avec sa raison. |
+| [`tilttek/player-knowledge`](https://github.com/TiltTek/player-knowledge) | Garder des secrets loin des joueurs dont les personnages ne les ont jamais appris : révélés à un, à certains ou à tous, datés, partagés en jeu, à part de ce que savent les joueurs. |
+| [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Tenir les règles maison d'une table versionnées, acceptées par chaque joueur et acceptées de nouveau quand elles changent, avec ce qui a changé d'une version à l'autre ; neutre quant au système. |
+| [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Partager des règles maison entre tables : versions publiées sous une licence choisie, remix crédités, recommandations, et adoptions qui montrent ce que change chaque version. |
+| [`tilttek/grid`](https://github.com/TiltTek/grid) | Mesurer, aimanter et aligner exactement les cartes de jeu : grilles carrées, hexagonales et isométriques avec coordonnées, distances, lignes de vue et zones d'effet, sans nombres flottants. |
+
+### Collections de jeux et soirées de jeux
+
+| Paquet | Description |
+|---|---|
+| [`tilttek/game-catalog`](https://github.com/TiltTek/game-catalog) | Tenir un seul catalogue de jeux de société et de jeux de rôle : identifiants de bases ouvertes, errata, corrections des membres tenues à part, et collections importées par fichier. |
+| [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Savoir quels jeux chaque membre possède, échange et désire : exemplaires avec leurs statuts, une liste de souhaits dans son propre ordre, notes privées, import de collection et export CSV. |
+| [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Noter qui a joué à quel jeu, quand, combien de temps, avec scores et gagnants ; les joueurs restent anonymes jusqu'à ce qu'ils confirment, et des statistiques par membre ou par groupe. |
+| [`tilttek/game-night`](https://github.com/TiltTek/game-night) | Mener les soirées de jeux d'un club ou d'une boutique : tables et places, inscriptions avec un invité et une liste d'attente, jeux choisis selon les joueurs et le temps, un vote. |
+
+### Calendriers
+
+| Paquet | Description |
+|---|---|
+| [`tilttek/geek-dates`](https://github.com/TiltTek/geek-dates) | Montrer les journées de la culture geek à la bonne date chaque année : des règles comme « dernier vendredi de juillet », chacune avec sa source, sa communauté et le jour où elle a été vérifiée. |
+| [`tilttek/rpg-calendar-events`](https://github.com/TiltTek/rpg-calendar-events) | Montrer les événements de la communauté du jeu de rôle à la bonne date chaque année, et le rang du jour dans un mois de thèmes quotidiens : des règles avec leur source, prêtes pour les quêtes. |
+| [`tilttek/fantasy-calendar`](https://github.com/TiltTek/fantasy-calendar) | Garder le temps d'un monde imaginaire : ses propres mois, semaines, années bissextiles, lunes, ères et saisons, calendriers liés, âges, rappels et une date qui avance. |
 
 Chaque paquet est en `0.x` : son API peut encore changer d'une version mineure à l'autre, comme le note son CHANGELOG.
 
