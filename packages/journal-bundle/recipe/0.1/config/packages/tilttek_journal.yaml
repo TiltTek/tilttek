@@ -1,0 +1,15 @@
+# The journals of the campaigns: session summaries, characters' journals, solo play. Create the tables of the entries
+# with doctrine:migrations:diff.
+tilttek_journal:
+    # The service that keeps the secrets of the campaigns, a Tilttek\PlayerKnowledge\Contract\KnowledgeStoreInterface;
+    # without it, the application defines Tilttek\PlayerKnowledge\Knowledge itself.
+    # knowledge_store: App\Knowledge\DoctrineKnowledgeStore
+    # The services that link names to pages and sum up a session, once the application has them.
+    # pages_service: App\Wiki\WikiPages
+    # session_events_service: App\Session\SessionEvents
+    # What becomes of an erased member's published session summaries: delete, or keep under a pseudonym.
+    # privacy: { session_summaries: keep }
+
+when@test:
+    tilttek_journal:
+        store: memory

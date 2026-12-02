@@ -1,0 +1,61 @@
+{
+    "name": "tilttek/journal-bundle",
+    "description": "Store a campaign's journal safely in Symfony: entries and blocks saved at a version, events dispatched, a player's entries exported and erased on request.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "role-playing-games",
+        "journal",
+        "session-summary",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*",
+        "doctrine/dbal": "^4.6",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "tilttek/journal": "^0.1@dev",
+        "tilttek/player-knowledge": "^0.1@dev"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.4@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the journal's tables to the schema the ORM generates, and so to the migrations",
+        "phil/privacy-bundle": "To export and erase a member's entries with the rest of their account"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\JournalBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\JournalBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

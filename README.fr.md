@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a71031038ec7f6796916b0c181522622dfd57ed3abee816afca81a9fcd883ba8 -->
+<!-- phil-dev source-sha256=9198487c0a806860533cb450d43c62ccf895e93031a30a4f19eed806c1bc9eb4 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -53,6 +53,8 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/badges-bundle`](https://github.com/TiltTek/badges-bundle) | Des badges dans une application Symfony : critères dans la configuration, attributions enregistrées, vitrine dans Twig, attestations Open Badges. |
 | [`tilttek/quests`](https://github.com/TiltTek/quests) | Quêtes et défis : étapes lues dans l'activité, dates qui reviennent, enchaînements, quêtes d'équipe et duels. |
 | [`tilttek/quests-bundle`](https://github.com/TiltTek/quests-bundle) | Des quêtes dans une application Symfony : dans la configuration ou la base de données, avec leur progression, leurs événements et leurs gabarits. |
+| [`tilttek/reading-quests`](https://github.com/TiltTek/reading-quests) | Récompensez la lecture vraiment faite : quêtes et objectifs annuels comptés selon où chaque lecteur est rendu dans un livre, en pages ou en minutes, jamais selon le temps d'écran. |
+| [`tilttek/reading-quests-bundle`](https://github.com/TiltTek/reading-quests-bundle) | Comptez la vraie lecture, pas le temps d'écran : la place de chaque lecteur dans un livre gardée dans Symfony, pages ou minutes comptées une fois, objectifs annuels, export et effacement. |
 | [`tilttek/collections`](https://github.com/TiltTek/collections) | Objets à collectionner et séries : exemplaires et doublons, l'objet du jour, paquets tirés selon des chances publiées. |
 | [`tilttek/collections-bundle`](https://github.com/TiltTek/collections-bundle) | Des collections dans une application Symfony : catalogue dans la configuration ou la base de données, exemplaires dans Doctrine DBAL, album et objet du jour dans Twig. |
 | [`tilttek/exchange`](https://github.com/TiltTek/exchange) | Des récompenses achetées avec des points en deux temps, des points donnés entre membres et des objets échangés par offres et contre-offres en une seule transaction. |
@@ -132,6 +134,8 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Suivre ce que font les personnages entre les séances : activités que déclare le système de jeu, avec leurs jours, leurs coûts et leurs résultats, dans un journal par personnage. |
 | [`tilttek/factions`](https://github.com/TiltTek/factions) | Suivre où en sont le groupe et chaque personnage avec les factions d'une campagne : paliers nommés, rangs, relations entre factions, chaque changement avec sa raison. |
 | [`tilttek/player-knowledge`](https://github.com/TiltTek/player-knowledge) | Garder des secrets loin des joueurs dont les personnages ne les ont jamais appris : révélés à un, à certains ou à tous, datés, partagés en jeu, à part de ce que savent les joueurs. |
+| [`tilttek/journal`](https://github.com/TiltTek/journal) | Gardez l'histoire d'une campagne dans un seul journal : résumés de séance rédigés à partir du jeu, journaux de personnage et solo, secrets cachés par bloc, lus selon ce que chaque joueur peut voir. |
+| [`tilttek/journal-bundle`](https://github.com/TiltTek/journal-bundle) | Conservez le journal d'une campagne en sûreté dans Symfony : entrées et blocs enregistrés sous version, évènements émis, entrées d'un joueur exportées et effacées sur demande. |
 | [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Tenir les règles maison d'une table versionnées, acceptées par chaque joueur et acceptées de nouveau quand elles changent, avec ce qui a changé d'une version à l'autre ; neutre quant au système. |
 | [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Partager des règles maison entre tables : versions publiées sous une licence choisie, remix crédités, recommandations, et adoptions qui montrent ce que change chaque version. |
 | [`tilttek/grid`](https://github.com/TiltTek/grid) | Mesurer, aimanter et aligner exactement les cartes de jeu : grilles carrées, hexagonales et isométriques avec coordonnées, distances, lignes de vue et zones d'effet, sans nombres flottants. |

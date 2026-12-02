@@ -1,0 +1,285 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tilttek\JournalBundle\Infrastructure\Doctrine;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\RetryableException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Override;
+use Tilttek\Journal\Audience;
+use Tilttek\Journal\Block;
+use Tilttek\Journal\BlockKind;
+use Tilttek\Journal\BlockOrigin;
+use Tilttek\Journal\Contract\JournalStoreInterface;
+use Tilttek\Journal\Entry;
+use Tilttek\Journal\EntryState;
+use Tilttek\Journal\Exception\InvalidJournal;
+use Tilttek\Journal\Exception\JournalConflict;
+use Tilttek\Journal\Genre;
+
+/**
+ * The entries in `tilttek_journal_entry` and their blocks in `tilttek_journal_block`, through a DBAL connection. A new
+ * entry is inserted, and a second one of the same identifier meets the unique index; a known one is updated where it is
+ * still at the version it was read at, the version compared in the `UPDATE` itself, its blocks written again in the
+ * same transaction. A writer that finds another version, an identifier taken, a deadlock or a lock held too long writes
+ * nothing and throws `JournalConflict`, which the application answers by reading the entry again.
+ *
+ * A journal's entries are read in two queries, its entries then all their blocks, whatever their number; an entry in
+ * two. The store keeps nothing between two calls: one instance serves every request of a worker.
+ */
+final readonly class DbalJournalStore implements JournalStoreInterface
+{
+    /** How a publication time is written: in UTC to the microsecond, sorted as text. */
+    public const string TIME_FORMAT = 'Y-m-d\TH:i:s.up';
+
+    private const string ENTRY_COLUMNS = 'seq, id, journal, genre, author, title, audience, subject, state, published_at, version';
+
+    private const string BLOCK_COLUMNS = 'b.entry_id, b.block_id, b.body, b.kind, b.audience, b.secret, b.origin, b.source';
+
+    public function __construct(
+        private Connection $connection,
+    ) {
+    }
+
+    #[Override]
+    public function entry(string $id): ?Entry
+    {
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE id = ?', self::ENTRY_COLUMNS, JournalTables::ENTRIES), [$id]);
+
+        if (false === $row) {
+            return null;
+        }
+
+        $blocks = $this->connection->fetchAllAssociative(
+            \sprintf('SELECT %s FROM %s b WHERE b.entry_id = ? ORDER BY b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS),
+            [$id],
+        );
+
+        return $this->hydrate($row, array_map($this->block(...), $blocks));
+    }
+
+    #[Override]
+    public function entries(string $journal): array
+    {
+        return array_values($this->assemble(
+            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE journal = ? ORDER BY seq', self::ENTRY_COLUMNS, JournalTables::ENTRIES), [$journal]),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.journal = ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES), [$journal]),
+        ));
+    }
+
+    #[Override]
+    public function countEntries(string $journal): int
+    {
+        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE journal = ?', JournalTables::ENTRIES), [$journal]));
+    }
+
+    #[Override]
+    public function save(Entry $entry): Entry
+    {
+        try {
+            $this->connection->transactional(static function (Connection $connection) use ($entry): void {
+                if (0 === $entry->version) {
+                    $connection->insert(JournalTables::ENTRIES, ['id' => $entry->id, 'journal' => $entry->journal, 'genre' => $entry->genre->value, 'author' => $entry->author, 'version' => 1] + self::values($entry));
+                } else {
+                    $changed = $connection->executeStatement(
+                        \sprintf('UPDATE %s SET title = ?, audience = ?, subject = ?, state = ?, published_at = ?, version = version + 1 WHERE id = ? AND journal = ? AND version = ?', JournalTables::ENTRIES),
+                        [...array_values(self::values($entry)), $entry->id, $entry->journal, $entry->version],
+                    );
+
+                    if (1 !== $changed) {
+                        throw JournalConflict::entry($entry->id);
+                    }
+
+                    $connection->delete(JournalTables::BLOCKS, ['entry_id' => $entry->id]);
+                }
+
+                foreach ($entry->blocks as $position => $block) {
+                    $connection->insert(JournalTables::BLOCKS, [
+                        'entry_id' => $entry->id,
+                        'position' => $position,
+                        'block_id' => $block->id,
+                        'body' => $block->text,
+                        'kind' => $block->kind->value,
+                        'audience' => $block->audience->value,
+                        'secret' => $block->secret,
+                        'origin' => $block->origin->value,
+                        'source' => $block->source,
+                    ]);
+                }
+            });
+        } catch (UniqueConstraintViolationException|RetryableException) {
+            throw JournalConflict::entry($entry->id);
+        }
+
+        return $entry->with(version: $entry->version + 1);
+    }
+
+    #[Override]
+    public function delete(Entry $entry): void
+    {
+        $this->connection->transactional(static function (Connection $connection) use ($entry): void {
+            if (1 !== $connection->delete(JournalTables::ENTRIES, ['id' => $entry->id, 'version' => $entry->version])) {
+                throw JournalConflict::entry($entry->id);
+            }
+
+            $connection->delete(JournalTables::BLOCKS, ['entry_id' => $entry->id]);
+        });
+    }
+
+    /**
+     * The entries the author wrote, in every journal, in the order they were first kept: a page of them, after the
+     * entry of the sequence given.
+     *
+     * @param int $after the sequence of the last entry of the previous page, 0 for the first page
+     *
+     * @return array<int, Entry> by sequence
+     */
+    public function authoredBy(string $author, int $after, int $limit = 500): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            \sprintf('SELECT %s FROM %s WHERE author = ? AND seq > ? ORDER BY seq LIMIT %d', self::ENTRY_COLUMNS, JournalTables::ENTRIES, max(1, $limit)),
+            [$author, $after],
+        );
+
+        if ([] === $rows) {
+            return [];
+        }
+
+        return $this->assemble($rows, $this->connection->fetchAllAssociative(
+            \sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.author = ? AND e.seq > ? AND e.seq <= ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES),
+            [$author, $after, Rows::integer(array_last($rows)['seq'])],
+        ));
+    }
+
+    /**
+     * Erases what the author wrote, in one transaction: every entry of theirs, its blocks with it, except — when a
+     * pseudonym is given — the published session summaries every reader sees, which are the table's story; those stay
+     * under the pseudonym, at their next version, without the blocks only their author read.
+     *
+     * @return list<array{entry: string, journal: string}> the entries erased, in the order they were first kept
+     *
+     * @throws InvalidJournal when the pseudonym is the author
+     */
+    public function eraseAuthor(string $author, ?string $pseudonym = null): array
+    {
+        if ($author === $pseudonym) {
+            throw InvalidJournal::because('An author is erased under a pseudonym of their own, not their identifier.');
+        }
+
+        return $this->connection->transactional(static function (Connection $connection) use ($author, $pseudonym): array {
+            $kept = \sprintf("genre = '%s' AND state = '%s' AND audience = '%s'", Genre::Session->value, EntryState::Published->value, Audience::Everyone->value);
+            $erased = \sprintf('author = ?%s', null === $pseudonym ? '' : \sprintf(' AND NOT (%s)', $kept));
+            $rows = $connection->fetchAllAssociative(\sprintf('SELECT id, journal FROM %s WHERE %s ORDER BY seq', JournalTables::ENTRIES, $erased), [$author]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE entry_id IN (SELECT id FROM %s WHERE %s)', JournalTables::BLOCKS, JournalTables::ENTRIES, $erased), [$author]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', JournalTables::ENTRIES, $erased), [$author]);
+
+            if (null !== $pseudonym) {
+                $connection->executeStatement(
+                    \sprintf("DELETE FROM %s WHERE audience = '%s' AND entry_id IN (SELECT id FROM %s WHERE author = ?)", JournalTables::BLOCKS, Audience::Author->value, JournalTables::ENTRIES),
+                    [$author],
+                );
+                $connection->executeStatement(\sprintf('UPDATE %s SET author = ?, version = version + 1 WHERE author = ?', JournalTables::ENTRIES), [$pseudonym, $author]);
+            }
+
+            return array_map(static fn (array $row): array => ['entry' => Rows::text($row['id']), 'journal' => Rows::text($row['journal'])], $rows);
+        });
+    }
+
+    /**
+     * The entries of their rows, each with the blocks of the rows that name it.
+     *
+     * @param list<array<string, mixed>> $rows      the entries, in their order
+     * @param list<array<string, mixed>> $blockRows the blocks, by entry and position
+     *
+     * @return array<int, Entry> by sequence
+     */
+    private function assemble(array $rows, array $blockRows): array
+    {
+        $byEntry = [];
+
+        foreach ($blockRows as $row) {
+            $byEntry[Rows::text($row['entry_id'])][] = $this->block($row);
+        }
+
+        $entries = [];
+
+        foreach ($rows as $row) {
+            $entries[Rows::integer($row['seq'])] = $this->hydrate($row, $byEntry[Rows::text($row['id'])] ?? []);
+        }
+
+        return $entries;
+    }
+
+    /**
+     * The columns an entry's change writes, in the order of the `UPDATE`.
+     *
+     * @return array{title: string, audience: string, subject: ?string, state: string, published_at: ?string}
+     */
+    private static function values(Entry $entry): array
+    {
+        return [
+            'title' => $entry->title,
+            'audience' => $entry->audience->value,
+            'subject' => $entry->subject,
+            'state' => $entry->state->value,
+            'published_at' => $entry->publishedAt?->setTimezone(new DateTimeZone('UTC'))->format(self::TIME_FORMAT),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @param list<Block>          $blocks
+     */
+    private function hydrate(array $row, array $blocks): Entry
+    {
+        return new Entry(
+            Rows::text($row['id']),
+            Rows::text($row['journal']),
+            Genre::tryFrom(Rows::text($row['genre'])) ?? throw InvalidJournal::because('A row of the journal holds an unknown genre.'),
+            Rows::text($row['author']),
+            Rows::text($row['title']),
+            $blocks,
+            $this->audience($row['audience']),
+            Rows::nullableText($row['subject']),
+            EntryState::tryFrom(Rows::text($row['state'])) ?? throw InvalidJournal::because('A row of the journal holds an unknown state.'),
+            $this->time(Rows::nullableText($row['published_at'])),
+            Rows::integer($row['version']),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function block(array $row): Block
+    {
+        return new Block(
+            Rows::text($row['block_id']),
+            Rows::text($row['body']),
+            BlockKind::tryFrom(Rows::text($row['kind'])) ?? throw InvalidJournal::because('A row of the journal holds an unknown kind of block.'),
+            $this->audience($row['audience']),
+            Rows::nullableText($row['secret']),
+            BlockOrigin::tryFrom(Rows::text($row['origin'])) ?? throw InvalidJournal::because('A row of the journal holds an unknown origin of block.'),
+            Rows::nullableText($row['source']),
+        );
+    }
+
+    private function audience(mixed $value): Audience
+    {
+        return Audience::tryFrom(Rows::text($value)) ?? throw InvalidJournal::because('A row of the journal holds an unknown audience.');
+    }
+
+    private function time(?string $value): ?DateTimeImmutable
+    {
+        if (null === $value) {
+            return null;
+        }
+
+        $time = DateTimeImmutable::createFromFormat(self::TIME_FORMAT, $value);
+
+        return false === $time ? throw InvalidJournal::because('A row of the journal holds a time out of its shape.') : $time;
+    }
+}

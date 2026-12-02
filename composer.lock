@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "be95df6160412594a47e5abdf1050d34",
+    "content-hash": "9228ce53ab703e5e10b1bd4996c565ed",
     "packages": [],
     "packages-dev": [
         {
@@ -2649,7 +2649,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges",
-                "reference": "76e96cd5f404e563eadb35c4fd368c3e6e1968c6"
+                "reference": "fa8acf98e45ccc0dc4acb8da4c6959f4b6ae0fc7"
             },
             "require": {
                 "ext-dom": "*",
@@ -2659,11 +2659,11 @@
                 "ext-openssl": "*",
                 "ext-sodium": "*",
                 "ext-zlib": "*",
-                "phil/safe-http": "^0.2@dev",
-                "phil/url": "^0.1@dev",
+                "phil/safe-http": "^0.2.5@dev",
+                "phil/url": "^0.1.2@dev",
                 "php": ">=8.5",
                 "symfony/service-contracts": "^3.8",
-                "web-token/jwt-library": "^4.2"
+                "web-token/jwt-library": "^4.2.6"
             },
             "require-dev": {
                 "phpunit/phpunit": "^13.4",
@@ -2718,12 +2718,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges-bundle",
-                "reference": "a0f5dd5c42d5ed8e5d7e07dc2b82ed4c559dc5c8"
+                "reference": "be0489e9db08bb02e5628c9875cb5c658c838669"
             },
             "require": {
-                "phil/open-badges": "^0.4@dev",
-                "phil/safe-http": "^0.2@dev",
-                "phil/url": "^0.1@dev",
+                "phil/open-badges": "^0.4.1@dev",
+                "phil/safe-http": "^0.2.5@dev",
+                "phil/url": "^0.1.2@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "symfony/cache-contracts": "^3.8",
@@ -2933,14 +2933,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "bed4c47b4627a5c9afc7154033291aaaa630edf6"
+                "reference": "b751831747cbb31f663491baae411b99af8f2591"
             },
             "require": {
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
                 "monolog/monolog": "^3.13",
                 "phil/email-address": "^0.1@dev",
-                "phil/url": "^0.1@dev",
+                "phil/url": "^0.1.2@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "psr/log": "^3.0",
@@ -2968,7 +2968,7 @@
                 "ext-pdo": "*",
                 "ext-zip": "*",
                 "phil/legal-notices": "^0.1@dev",
-                "phil/outbox": "^0.2@dev",
+                "phil/outbox": "^0.3@dev",
                 "phil/outbox-bundle": "^0.2@dev",
                 "phpunit/phpunit": "^13.4",
                 "psr/cache": "^3.0",
@@ -2977,9 +2977,12 @@
                 "symfony/cache": "^8.2",
                 "symfony/console": "^8.2",
                 "symfony/css-selector": "^8.2",
+                "symfony/doctrine-dbal-key-management": "^8.2",
+                "symfony/doctrine-orm-key-management": "^8.2",
                 "symfony/dom-crawler": "^8.2",
                 "symfony/event-dispatcher": "^8.2",
                 "symfony/framework-bundle": "^8.2",
+                "symfony/key-management": "^8.2",
                 "symfony/mailer": "^8.2",
                 "symfony/mime": "^8.2",
                 "symfony/monolog-bundle": "^4.1",
@@ -2992,13 +2995,13 @@
                 "symfony/twig-bundle": "^8.2"
             },
             "suggest": {
-                "doctrine/dbal": "For phil:privacy:anonymize, and the tables of the account deletions, the consent proofs, the requests without an account, the incidents and the erasure requests",
+                "doctrine/dbal": "For phil:privacy:anonymize, and the tables of the account deletions, the consent proofs, the requests without an account, the incidents and the erasure requests, and AssertsRawErasure, which reads the rows an eraser leaves",
                 "doctrine/orm": "To draw the anonymization plan from #[Anonymize] and #[PersonalData] on Doctrine entities",
                 "doctrine/persistence": "To draw the register of processing from every Doctrine entity",
                 "ext-zlib": "To compress the archives of an export, which are stored without it",
                 "phil/legal-notices-bundle": "To fill the drafts of the notices of an incident with the name, the registration and the privacy officer of the site",
                 "phil/outbox-bundle": "For erasure_workflow: one message per module through the outbox, written in the transaction of the request",
-                "phpunit/phpunit": "For AssertsDeclaredCookies, which fails a functional test on a response that sets an undeclared cookie",
+                "phpunit/phpunit": "For AssertsDeclaredCookies, which fails a functional test on a response that sets an undeclared cookie, and AssertsRawErasure, which fails the test of an eraser that leaves a personal value in its rows",
                 "symfony/asset-mapper": "To serve the Stimulus controllers of the consent and of the frames held until it without a build step",
                 "symfony/console": "For phil:privacy:export, phil:privacy:erase, phil:privacy:register, phil:privacy:anonymize, phil:privacy:retention, phil:privacy:deletions, phil:privacy:incident, phil:privacy:incidents, phil:privacy:incident-notice and phil:privacy:erasure",
                 "symfony/mailer": "To send the links of the requests made without an account",
@@ -3107,6 +3110,66 @@
             },
             "time": "2026-11-17T22:00:00+00:00",
             "published-time": "2026-11-18T01:35:59+00:00"
+        },
+        {
+            "name": "phil/reading-progress",
+            "version": "0.1.0-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/reading-progress.git",
+                "reference": "41f7413ba965f30a9318ee01ab40721b2527e1c6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/reading-progress/zipball/41f7413ba965f30a9318ee01ab40721b2527e1c6",
+                "reference": "41f7413ba965f30a9318ee01ab40721b2527e1c6",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": ">=8.5"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\ReadingProgress\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Resume a long text where the reader stopped, even after it is edited, and keep the furthest percent read, with one event at the start and one at completion.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "bookmarks",
+                "elearning",
+                "progress",
+                "reading",
+                "resume"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/reading-progress/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/reading-progress/tree/0.1.0-alpha"
+            },
+            "time": "2026-11-29T22:00:00+00:00",
+            "published-time": "2026-11-30T02:53:01+00:00"
         },
         {
             "name": "phil/recurrence",
@@ -3287,22 +3350,22 @@
         },
         {
             "name": "phil/safe-http",
-            "version": "0.2.2-alpha",
+            "version": "0.2.5-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/safe-http.git",
-                "reference": "80c171c90d49fce6f0b97083e81ec8510ddb589d"
+                "reference": "f71c80bd62c3d283a339df6d7a0ba9d25be0af3a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/safe-http/zipball/80c171c90d49fce6f0b97083e81ec8510ddb589d",
-                "reference": "80c171c90d49fce6f0b97083e81ec8510ddb589d",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/safe-http/zipball/f71c80bd62c3d283a339df6d7a0ba9d25be0af3a",
+                "reference": "f71c80bd62c3d283a339df6d7a0ba9d25be0af3a",
                 "shasum": ""
             },
             "require": {
                 "ext-mbstring": "*",
                 "ext-uri": "*",
-                "phil/url": "^0.1@dev",
+                "phil/url": "^0.1.2@dev",
                 "php": ">=8.5",
                 "symfony/http-client": "^8.2",
                 "symfony/http-client-contracts": "^3.8",
@@ -3346,10 +3409,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/safe-http/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/safe-http/tree/0.2.2-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/safe-http/tree/0.2.5-alpha"
             },
-            "time": "2026-11-24T22:00:00+00:00",
-            "published-time": "2026-11-25T03:51:48+00:00"
+            "time": "2026-12-01T22:00:00+00:00",
+            "published-time": "2026-12-02T03:13:08+00:00"
         },
         {
             "name": "phil/svg-sanitizer",
@@ -11469,6 +11532,7 @@
         "phil/poll": 20,
         "phil/privacy-bundle": 20,
         "phil/rate-limit": 20,
+        "phil/reading-progress": 20,
         "phil/recurrence": 20,
         "phil/reservation": 20,
         "phil/resource": 20,

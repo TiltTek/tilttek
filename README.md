@@ -52,6 +52,8 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/badges-bundle`](https://github.com/TiltTek/badges-bundle) | Badges in a Symfony application: criteria in configuration, awards stored, a showcase in Twig, Open Badges credentials. |
 | [`tilttek/quests`](https://github.com/TiltTek/quests) | Quests and challenges: steps read on activity, dates that come back, chains, team quests and duels. |
 | [`tilttek/quests-bundle`](https://github.com/TiltTek/quests-bundle) | Quests in a Symfony application: in configuration or the database, with their progress, events and templates. |
+| [`tilttek/reading-quests`](https://github.com/TiltTek/reading-quests) | Reward reading that really happened: quests and yearly goals counted from how far each reader got in a book, in pages or minutes, never from screen time. |
+| [`tilttek/reading-quests-bundle`](https://github.com/TiltTek/reading-quests-bundle) | Count real reading, not screen time: each reader's place in a book kept in Symfony, pages or minutes counted once, yearly goals, export and erasure. |
 | [`tilttek/collections`](https://github.com/TiltTek/collections) | Collectible items and sets: copies and doubles, the item of the day, packs drawn with published odds. |
 | [`tilttek/collections-bundle`](https://github.com/TiltTek/collections-bundle) | Collections in a Symfony application: the catalog in configuration or the database, copies in Doctrine DBAL, an album and the item of the day in Twig. |
 | [`tilttek/exchange`](https://github.com/TiltTek/exchange) | Rewards bought with points in two steps, points given between members, and items traded by offers and counter-offers in one transaction. |
@@ -131,6 +133,8 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Track what characters do between sessions: activities the game system declares, with their days, costs and outcomes, in a log per character. |
 | [`tilttek/factions`](https://github.com/TiltTek/factions) | Track where the party and each character stand with the factions of a campaign: named tiers, ranks, relations between factions, every change with its reason. |
 | [`tilttek/player-knowledge`](https://github.com/TiltTek/player-knowledge) | Keep secrets from players whose characters never learned them: revealed to one, some or all, dated, shared in play, apart from what players know. |
+| [`tilttek/journal`](https://github.com/TiltTek/journal) | Keep a campaign's story in one journal: session summaries drafted from play, character and solo journals, secrets hidden by block, read as each player may. |
+| [`tilttek/journal-bundle`](https://github.com/TiltTek/journal-bundle) | Store a campaign's journal safely in Symfony: entries and blocks saved at a version, events dispatched, a player's entries exported and erased on request. |
 | [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Keep a table's house rules versioned, accepted by each player and re-accepted when they change, with what changed between versions; system-neutral. |
 | [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Share house rules between tables: versioned releases under a chosen licence, credited remixes, endorsements, and adoption showing what each release changes. |
 | [`tilttek/grid`](https://github.com/TiltTek/grid) | Measure, snap and align game maps exactly: square, hex and isometric grids with coordinates, distances, lines of sight and areas of effect, without floats. |
