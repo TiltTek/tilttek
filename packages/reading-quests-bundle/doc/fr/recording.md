@@ -1,0 +1,65 @@
+<!-- phil-dev source-sha256=35131fd071544fa23cf2d234bf04d22cbb55c86b6a25133ada9c4d0b47957d45 -->
+# Enregistrer la lecture
+
+`Tilttek\ReadingQuestsBundle\Application\ReadingTracker` enregistre où un lecteur est rendu dans un livre. L'application
+l'appelle quand la place du lecteur arrive — un contrôleur qui reçoit le bloc et le décalage, un *handler* de message
+pour les positions envoyées hors ligne.
+
+```php
+$update = $tracker->record('member:44', $document, new Position('chapter-3', 120));
+
+$update->gained;                    // the pages or minutes newly counted
+$update->update->progress;          // the progress now stored
+$update->appended;                  // the entries of the activity journal
+```
+
+## Ce que fait un appel
+
+1. Le lecteur est vérifié : une référence de ressource comme `member:44`, d'au plus 128 octets.
+2. La dernière lecture du livre par le lecteur est lue, ou la première quand le lecteur ne l'a jamais ouvert.
+3. `ReadingRecorder` enregistre la position sur cette progression, à l'heure de l'horloge, avec le pourcentage
+   d'achèvement de la configuration, et consigne ses activités dans le journal de `tilttek/activity-bundle` :
+   `book.started`, `book.read` avec les pages ou les minutes gagnées, `book.finished`.
+4. La lecture est gardée à sa nouvelle progression, à la version à laquelle elle a été lue.
+5. `ReadingStarted` et `ReadingCompleted` sont répartis ([Événements](events.md)).
+
+Un document que l'étagère ne contient pas lève `UnknownBook`, un bloc que le document ne contient pas lève
+`InvalidPosition`, avant que rien ne soit enregistré.
+
+## L'heure
+
+L'heure d'une position est celle de l'horloge — le service `clock` de FrameworkBundle —, jamais une heure qu'envoie le
+navigateur : un lecteur ne peut pas antidater sa lecture pour remplir l'objectif d'une année.
+
+## Rédacteurs simultanés
+
+Deux onglets, ou une requête réessayée, peuvent envoyer en même temps des positions de la même lecture. Le journal est
+écrit en premier : ses activités portent des clés d'idempotence composées du lecteur, du livre, de la lecture et de la
+quantité atteinte, si bien que le même pas compte une seule fois. La lecture est ensuite écrite là où elle est encore à
+la version à laquelle elle a été lue ; le second rédacteur rencontre `ReadingConflict` et ne garde rien. L'application
+l'attrape et enregistre de nouveau la position, ou invite le lecteur à recharger : rien n'est compté deux fois dans
+les deux cas.
+
+```php
+try {
+    $tracker->record($reader, $document, $position);
+} catch (ReadingConflict) {
+    $tracker->record($reader, $document, $position);
+}
+```
+
+## Relire un livre
+
+Une fois un livre terminé, `readAgain($reader, $book)` démarre sa lecture suivante, non commencée, sous le numéro
+suivant : ses positions comptent de nouveau, un second `book.finished` compris. Un lecteur lit un livre au plus
+1 000 fois. Un livre non terminé, ou jamais ouvert, lève `InvalidReadingQuest`.
+
+`current($reader, $book)` donne la dernière lecture — son numéro, sa progression, sa version —, la première non
+commencée quand le lecteur n'a jamais ouvert le livre : ce qu'une page montre pour reprendre la lecture avec
+`Progress::resume()`.
+
+## Quêtes
+
+Les étapes de quête de `tilttek/reading-quests` lisent les activités que le *tracker* consigne : `ReadingSteps::start()`,
+`finish()` et `read()` choisissent les livres selon leurs faits. Les quêtes elles-mêmes sont gardées par
+`tilttek/quests-bundle`.

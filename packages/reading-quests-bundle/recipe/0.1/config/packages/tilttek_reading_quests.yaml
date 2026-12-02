@@ -1,0 +1,17 @@
+# Reading quests and yearly goals on the activity journal of tilttek/activity-bundle. Create the reading tables with
+# doctrine:migrations:diff; when tilttek_activity.verbs lists verbs, add "book.*" to them.
+tilttek_reading_quests:
+    # How an amount of reading counts: in printed pages, or in minutes at a reading speed.
+    measure: { unit: pages }
+    # measure: { unit: minutes, characters_per_minute: 1000 }
+    # The timezone the calendar year of a goal runs in.
+    # timezone: America/Toronto
+    # Where the books are found: the list below by default, or "source: doctrine" for a table, or "source: service"
+    # with "service" naming the application's shelf.
+    shelf:
+        books:
+            # rulebook: { pages: 320, facts: { system: dnd5e } }
+
+when@test:
+    tilttek_reading_quests:
+        store: memory

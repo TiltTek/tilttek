@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tilttek\ReadingQuestsBundle\Domain\ValueObject;
+
+use Phil\ReadingProgress\Progress;
+use Tilttek\ReadingQuests\Exception\InvalidReadingQuest;
+use Tilttek\ReadingQuests\ReadingActivities;
+
+/**
+ * One reading of one book by one reader as it is stored: its number, from 1, the progress of `phil/reading-progress`,
+ * and the version the store compares before it writes, 0 for a reading not stored yet.
+ */
+final readonly class StoredReading
+{
+    public function __construct(
+        public int $reading,
+        public Progress $progress,
+        public int $version = 0,
+    ) {
+        if ($reading < 1 || $reading > ReadingActivities::MAX_READINGS) {
+            throw InvalidReadingQuest::because(\sprintf('A reading is numbered 1 to %d; %d is not.', ReadingActivities::MAX_READINGS, $reading));
+        }
+
+        if ($version < 0) {
+            throw InvalidReadingQuest::because(\sprintf('A stored reading has a version from 0; %d is not.', $version));
+        }
+    }
+
+    /**
+     * The first reading of a book the reader has not opened.
+     */
+    public static function first(): self
+    {
+        return new self(1, Progress::none());
+    }
+
+    /**
+     * The same reading at a new progress, still at the version it was read at.
+     */
+    public function withProgress(Progress $progress): self
+    {
+        return new self($this->reading, $progress, $this->version);
+    }
+
+    /**
+     * The next reading of the same book, not stored yet and not started.
+     *
+     * @throws InvalidReadingQuest when this reading is the last one a reader may have
+     */
+    public function next(): self
+    {
+        return new self($this->reading + 1, Progress::none());
+    }
+}

@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to `tilttek/reading-quests-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-02
+
+### Added
+
+- `TilttekReadingQuestsBundle` and the configuration `tilttek_reading_quests`: the store (`doctrine` or `memory`), the
+  connection, the measure in pages or in minutes at 1 to 100 000 characters a minute, the completion percent from 1 to
+  100, the timezone of the goals' years, the shelf from the configuration, the database or the application's service,
+  and the kind of a reader erased; books, speed, timezone and kind checked when the container is compiled.
+- `ReadingQuestsServices`: `ReadingRecorder` and `ReadingGoals` on the activity journal of `tilttek/activity-bundle`,
+  `ReadingTracker` and `ReaderGoals` public; public aliases `ReadingRepository`, `GoalRepository` and
+  `BookShelfInterface`.
+- `ReadingTracker`: a position recorded in one call — the stored reading read, its activities recorded, the reading
+  stored at its version, `ReadingStarted` and `ReadingCompleted` dispatched — at the server's clock; the current
+  reading of a book, and a finished book read again under the next reading number.
+- `ReaderGoals`: a reader's goal for a year, books finished or an amount in the unit of the site, replaced, removed and
+  read from the journal.
+- `StoredReading`, `ReadingRepository`, `GoalRepository` and `ReadingConflict`: a reading numbered 1 to 1 000 at a
+  version, the repositories' contracts, and the conflict of a reading stored by another request first.
+- `DbalReadingRepository`, `DbalGoalRepository` and `DbalBookShelf`: the readings at their version compared in the
+  `UPDATE` itself, a lock or a reading taken turned into `ReadingConflict`; the goals and the books replaced in place;
+  the facts of a book as JSON of one level, checked again when read.
+- `InMemoryReadingRepository` and `InMemoryGoalRepository`, emptied by `kernel.reset`, for tests.
+- `ReadingTables` and `ReadingSchemaListener`: `tilttek_reading_progress`, `tilttek_reading_goal` and, with the shelf in
+  the database, `tilttek_reading_book`, with binary collation on MySQL and MariaDB, added to the ORM's schema.
+- `ReadingPrivacy` for `phil/privacy-bundle`: a reader's readings and goals exported and erased.
+- A Flex recipe, a benchmark of a position recorded with the reading in the database, unit and functional tests.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.

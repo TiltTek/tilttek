@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine;
+
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\RetryableException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Override;
+use Phil\ReadingProgress\Exception\InvalidProgress;
+use Phil\ReadingProgress\Progress;
+use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
+use Tilttek\ReadingQuestsBundle\Domain\Repository\ReadingRepository;
+use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
+
+/**
+ * The readings in `tilttek_reading_progress`, through a DBAL connection. A new reading is inserted, and a second one of
+ * the same number meets the primary key; a known one is updated where it is still at the version it was read at, the
+ * version compared in the `UPDATE` itself. A writer that finds another version, a reading taken, a deadlock or a lock
+ * held too long writes nothing and throws `ReadingConflict`.
+ *
+ * The store keeps nothing between two calls: one instance serves every request of a worker.
+ */
+final readonly class DbalReadingRepository implements ReadingRepository
+{
+    public function __construct(
+        private Connection $connection,
+    ) {
+    }
+
+    /**
+     * @throws InvalidProgress when the stored progress is damaged
+     */
+    #[Override]
+    public function current(string $reader, string $book): ?StoredReading
+    {
+        $sql = $this->connection->getDatabasePlatform()->modifyLimitQuery(
+            \sprintf('SELECT reading, progress, version FROM %s WHERE reader = ? AND book = ? ORDER BY reading DESC', ReadingTables::READINGS),
+            1,
+        );
+        $row = $this->connection->fetchAssociative($sql, [$reader, $book]);
+
+        return false === $row ? null : new StoredReading(Rows::integer($row['reading']), Progress::fromString(Rows::text($row['progress'])), Rows::integer($row['version']));
+    }
+
+    #[Override]
+    public function save(string $reader, string $book, StoredReading $reading): StoredReading
+    {
+        try {
+            if (0 === $reading->version) {
+                $this->connection->insert(ReadingTables::READINGS, [
+                    'reader' => $reader,
+                    'book' => $book,
+                    'reading' => $reading->reading,
+                    'progress' => $reading->progress->toString(),
+                    'version' => 1,
+                ]);
+            } elseif (1 !== $this->connection->executeStatement(
+                \sprintf('UPDATE %s SET progress = ?, version = version + 1 WHERE reader = ? AND book = ? AND reading = ? AND version = ?', ReadingTables::READINGS),
+                [$reading->progress->toString(), $reader, $book, $reading->reading, $reading->version],
+            )) {
+                throw ReadingConflict::on($reader, $book, $reading->reading);
+            }
+        } catch (UniqueConstraintViolationException|RetryableException $exception) {
+            throw ReadingConflict::on($reader, $book, $reading->reading, $exception);
+        }
+
+        return new StoredReading($reading->reading, $reading->progress, $reading->version + 1);
+    }
+
+    /**
+     * Every reading of the reader, by book then reading number.
+     *
+     * @return iterable<array{book: string, reading: int, progress: Progress}>
+     *
+     * @throws InvalidProgress when a stored progress is damaged
+     */
+    public function readingsOf(string $reader): iterable
+    {
+        $rows = $this->connection->iterateAssociative(
+            \sprintf('SELECT book, reading, progress FROM %s WHERE reader = ? ORDER BY book, reading', ReadingTables::READINGS),
+            [$reader],
+        );
+
+        foreach ($rows as $row) {
+            yield ['book' => Rows::text($row['book']), 'reading' => Rows::integer($row['reading']), 'progress' => Progress::fromString(Rows::text($row['progress']))];
+        }
+    }
+
+    /**
+     * Deletes every reading of the reader.
+     */
+    public function eraseReader(string $reader): void
+    {
+        $this->connection->delete(ReadingTables::READINGS, ['reader' => $reader]);
+    }
+}
