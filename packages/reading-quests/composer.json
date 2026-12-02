@@ -1,0 +1,51 @@
+{
+    "name": "tilttek/reading-quests",
+    "description": "Reward reading that really happened: quests and yearly goals counted from how far each reader got in a book, in pages or minutes, never from screen time.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "reading",
+        "quests",
+        "reading-challenge",
+        "gamification",
+        "role-playing-games"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/reading-progress": "^0.1@dev",
+        "phil/resource": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "tilttek/activity": "^0.1@dev",
+        "tilttek/quests": "^0.3@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\ReadingQuests\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\ReadingQuests\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

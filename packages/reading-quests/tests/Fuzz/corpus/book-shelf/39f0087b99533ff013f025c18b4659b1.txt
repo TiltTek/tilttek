@@ -1,0 +1,1 @@
+{"rulebook":{"pages":320,"facts":{"system":"dnd5e","supplement":true}},"novel":{}}
