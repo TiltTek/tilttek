@@ -60,7 +60,7 @@ final class TilttekSetsBundleTest extends TestCase
 
         self::assertEquals([new Reference(Sets::class)], $container->getDefinition(DeliverCommand::class)->getArguments());
         self::assertEquals([new Reference(Sets::class)], $container->getDefinition(DeliverPendingCompletionsHandler::class)->getArguments());
-        self::assertSame(['5 minutes', 100, null], $container->getDefinition(DeliverySchedule::class)->getArguments());
+        self::assertSame(['5 minutes', 100], $container->getDefinition(DeliverySchedule::class)->getArguments());
     }
 
     public function testTheConfigurationReachesTheServices(): void
@@ -70,14 +70,14 @@ final class TilttekSetsBundleTest extends TestCase
             'completion_store' => 'app.completions',
             'clock' => 'clock',
             'backoff' => ['first_delay' => 30, 'longest_delay' => 3_600, 'report_after' => 5],
-            'schedule' => ['frequency' => '1 hour', 'limit' => 500, 'lock' => 'app.sets_lock'],
+            'schedule' => ['frequency' => '1 hour', 'limit' => 500],
         ]);
 
         self::assertFalse($container->hasDefinition(InMemoryDefinitionStore::class));
         self::assertFalse($container->hasDefinition(InMemoryCompletionStore::class));
         self::assertEquals([new Reference('app.definitions'), new Reference('app.completions'), new Reference('clock')], \array_slice($container->getDefinition(Sets::class)->getArguments(), 0, 3));
         self::assertSame([30, 3_600, 5], $container->getDefinition(DeliveryBackoff::class)->getArguments());
-        self::assertEquals(['1 hour', 500, new Reference('app.sets_lock')], $container->getDefinition(DeliverySchedule::class)->getArguments());
+        self::assertSame(['1 hour', 500], $container->getDefinition(DeliverySchedule::class)->getArguments());
     }
 
     public function testTheScheduleCanBeDisabled(): void
@@ -90,7 +90,7 @@ final class TilttekSetsBundleTest extends TestCase
 
     public function testAnIntegrationWhoseComponentIsMissingIsLeftOut(): void
     {
-        $config = ['definition_store' => null, 'completion_store' => null, 'clock' => null, 'backoff' => ['first_delay' => 60, 'longest_delay' => 86_400, 'report_after' => 3], 'schedule' => ['enabled' => true, 'frequency' => '5 minutes', 'limit' => 100, 'lock' => null]];
+        $config = ['definition_store' => null, 'completion_store' => null, 'clock' => null, 'backoff' => ['first_delay' => 60, 'longest_delay' => 86_400, 'report_after' => 3], 'schedule' => ['enabled' => true, 'frequency' => '5 minutes', 'limit' => 100]];
 
         $none = new ContainerBuilder();
         SetsServices::register($none, $config, false, false, false);

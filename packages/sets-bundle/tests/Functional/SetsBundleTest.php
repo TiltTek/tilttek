@@ -16,6 +16,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Scheduler\Messenger\SchedulerTransport;
+use Symfony\Component\Scheduler\Schedule;
 use Tilttek\Sets\Holdings;
 use Tilttek\Sets\Sets;
 use Tilttek\SetsBundle\Infrastructure\Console\DeliverCommand;
@@ -74,5 +75,17 @@ final class SetsBundleTest extends KernelTestCase
         $handled = $bus->dispatch(new DeliverPendingCompletions(10))->last(HandledStamp::class);
         self::assertInstanceOf(HandledStamp::class, $handled);
         self::assertSame(0, $handled->getResult());
+    }
+
+    public function testTheScheduleIsStatefulAndSendsTheLastMissedRunOnly(): void
+    {
+        self::bootKernel();
+
+        // The options of scheduler.schedules decorate the provider with the schedule it gives.
+        $schedule = self::getContainer()->get(DeliverySchedule::class);
+        self::assertInstanceOf(Schedule::class, $schedule);
+        self::assertNotNull($schedule->getState());
+        self::assertTrue($schedule->shouldProcessOnlyLastMissedRun());
+        self::assertCount(1, $schedule->getRecurringMessages());
     }
 }

@@ -19,7 +19,7 @@ use Tilttek\SetsBundle\Infrastructure\Scheduler\DeliverySchedule;
  * The services of the bundle: the stores in memory when the configuration names none, the backoff, `Sets` on the
  * application's event dispatcher, and the command, the handler and the schedule when their components are installed.
  *
- * @phpstan-type SetsConfig array{definition_store: ?string, completion_store: ?string, clock: ?string, backoff: array{first_delay: int, longest_delay: int, report_after: int}, schedule: array{enabled: bool, frequency: string, limit: int, lock: ?string}}
+ * @phpstan-type SetsConfig array{definition_store: ?string, completion_store: ?string, clock: ?string, backoff: array{first_delay: int, longest_delay: int, report_after: int}, schedule: array{enabled: bool, frequency: string, limit: int}}
  */
 final class SetsServices
 {
@@ -65,7 +65,6 @@ final class SetsServices
                 ->setArguments([
                     $config['schedule']['frequency'],
                     $config['schedule']['limit'],
-                    null === $config['schedule']['lock'] ? null : new Reference($config['schedule']['lock']),
                 ])
                 ->setAutoconfigured(true);
         }

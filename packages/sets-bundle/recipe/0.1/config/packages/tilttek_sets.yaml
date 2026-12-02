@@ -9,8 +9,8 @@ tilttek_sets:
         first_delay: 60
         longest_delay: 86400
         report_after: 3
-    # The tilttek_sets schedule, once symfony/scheduler is installed.
+    # The tilttek_sets schedule, once symfony/scheduler is installed; its state and its lock are options of
+    # scheduler.schedules.tilttek_sets.
     schedule:
         frequency: 5 minutes
         limit: 100
-        # lock: app.sets_delivery_lock

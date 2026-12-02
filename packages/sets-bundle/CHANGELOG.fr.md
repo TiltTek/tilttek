@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55f2062d6446ee0d327e8cc322095e6b59853c3dc19000be5d3ab63f86c76f86 -->
+<!-- phil-dev source-sha256=a841fe1ed8944f817fe9fccfd8d1a97ccfdc6a87c9a5cd10fd93e0c687476ccc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,8 +15,7 @@ La première version est 0.1.0-alpha, pas encore publiée.
 
 - `TilttekSetsBundle` et sa configuration : les services des stockages des définitions et des complétions, en mémoire
   quand aucun n'est nommé ; l'horloge ; le délai d'attente progressif d'un détenteur dont la remise a échoué — premier
-  délai, plus long délai, échecs signalés — ; et la planification — intervalle, limite, verrou —, qui peut être
-  désactivée.
+  délai, plus long délai, échecs signalés — ; et la planification — intervalle, limite —, qui peut être désactivée.
 - Le service `Sets`, public, sur le répartiteur d'événements de l'application et le délai d'attente progressif
   configuré.
 - La commande `tilttek:sets:deliver` : les complétions non remises des détenteurs qui attendent depuis le plus
@@ -24,5 +23,9 @@ La première version est 0.1.0-alpha, pas encore publiée.
   été remises, quand un gestionnaire a levé une exception. Enregistrée quand `symfony/console` est installé.
 - Le message `DeliverPendingCompletions`, qui ne porte qu'une limite, et son *handler*. Enregistrés quand
   `symfony/messenger` est installé.
-- La planification `tilttek_sets`, qui envoie ce message toutes les cinq minutes par défaut, exécute une seule fois une
-  exécution manquée et prend un verrou facultatif. Enregistrée quand `symfony/scheduler` est installé.
+- La planification `tilttek_sets`, qui envoie ce message toutes les cinq minutes par défaut. Enregistrée quand
+  `symfony/scheduler` est installé. Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à
+  `scheduler.schedules.tilttek_sets` de Symfony 8.2, pour qu'un *worker* qui redémarre reprenne où le précédent s'est
+  arrêté, envoie en une seule les exécutions manquées entre-temps et tourne sous le verrou `scheduler_tilttek_sets` de
+  `lock.factory` quand ce service existe ; la configuration `scheduler.schedules.tilttek_sets` de l'application passe
+  par-dessus ces options.

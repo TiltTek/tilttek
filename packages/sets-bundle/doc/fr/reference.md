@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d597d4ddcd34bbb0087a044b67a291ad16517541d00ac4d89fd6bea12fe5534e -->
+<!-- phil-dev source-sha256=0327d6def13bf063bda7907aa2b6b51ebaaf12b24805341157244115a6b5883b -->
 # Référence
 
 | Classe | Rôle |
@@ -8,7 +8,7 @@
 | `Infrastructure\Console\DeliverCommand` | La commande `tilttek:sets:deliver` : `Sets::deliverPending()`, ou `Sets::deliver()` avec `--holder` |
 | `Infrastructure\Messenger\DeliverPendingCompletions` | Le message qui demande une remise en attente ; il porte seulement la limite, 100 par défaut |
 | `Infrastructure\Messenger\DeliverPendingCompletionsHandler` | Son *handler*, qui appelle `Sets::deliverPending()` |
-| `Infrastructure\Scheduler\DeliverySchedule` | Le planificateur `tilttek_sets` : le message à intervalles, cinq minutes par défaut, avec un verrou facultatif |
+| `Infrastructure\Scheduler\DeliverySchedule` | Le planificateur `tilttek_sets` : le message à intervalles, cinq minutes par défaut ; son état et son verrou viennent de `scheduler.schedules.tilttek_sets` |
 
 | Service | Ce que c'est |
 |---|---|

@@ -6,6 +6,19 @@ All notable changes to `tilttek/leaderboards-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- The schedule `tilttek_leaderboards` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.tilttek_leaderboards` of Symfony 8.2, so that a worker
+  that restarts resumes where the last one stopped, sends the runs missed meanwhile as one, and runs under the lock
+  `scheduler_tilttek_leaderboards` of `lock.factory` when that service exists. The application's own
+  `scheduler.schedules.tilttek_leaderboards` passes over these options; the doc says how to share the pool and the
+  lock between hosts.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Changed

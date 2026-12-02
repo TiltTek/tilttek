@@ -16,6 +16,7 @@ use Tilttek\Sets\DeliveryBackoff;
 use Tilttek\Sets\Sets;
 use Tilttek\SetsBundle\Infrastructure\DependencyInjection\SetsServices;
 use Tilttek\SetsBundle\Infrastructure\Messenger\DeliverPendingCompletions;
+use Tilttek\SetsBundle\Infrastructure\Scheduler\DeliverySchedule;
 
 /**
  * The sets of `tilttek/sets` in a Symfony application, with the delivery of the completions resumed:
@@ -25,7 +26,7 @@ use Tilttek\SetsBundle\Infrastructure\Messenger\DeliverPendingCompletions;
  *     definition_store: App\Sets\DoctrineDefinitionStore
  *     completion_store: App\Sets\DoctrineCompletionStore
  *     backoff: { first_delay: 60, longest_delay: 86400, report_after: 3 }
- *     schedule: { frequency: 5 minutes, limit: 100, lock: app.sets_lock }
+ *     schedule: { frequency: 5 minutes, limit: 100 }
  * ```
  *
  * The configuration names the services that keep the definitions and the completions — memory, for tests, when it
@@ -76,7 +77,6 @@ final class TilttekSetsBundle extends AbstractBundle
                     ->children()
                         ->scalarNode('frequency')->info('The interval between two runs: a relative format such as "5 minutes", or seconds.')->cannotBeEmpty()->defaultValue('5 minutes')->end()
                         ->integerNode('limit')->info('The most holders a run tells.')->min(1)->max(Sets::PENDING_LIMIT)->defaultValue(DeliverPendingCompletions::LIMIT)->end()
-                        ->scalarNode('lock')->info('The service id of a lock shared by the workers that consume the schedule.')->defaultNull()->end()
                     ->end()
                 ->end()
             ->end();
@@ -90,5 +90,17 @@ final class TilttekSetsBundle extends AbstractBundle
     {
         /** @var SetsConfig $config */
         SetsServices::register($builder, $config, class_exists(Command::class), class_exists(AsMessageHandler::class), interface_exists(ScheduleProviderInterface::class));
+    }
+
+    /**
+     * The schedule of the deliveries is made stateful, with only the last missed run sent after a stop; the
+     * application's own `scheduler.schedules` passes over these defaults.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [DeliverySchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
     }
 }

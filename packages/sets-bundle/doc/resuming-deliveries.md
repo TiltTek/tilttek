@@ -27,18 +27,33 @@ waiting the longest. A worker consumes the schedule through its transport, `sche
 bin/console messenger:consume scheduler_tilttek_sets
 ```
 
-A run missed while no worker consumed the schedule is run once, not once per interval. With a lock, two workers that
-consume the schedule do not both send the message; without one, both may, which the idempotent handlers absorb. A run
-whose handler threw ends with `DeliveryFailed`, which the worker logs; the next run tells the rest again.
+A run whose handler threw ends with `DeliveryFailed`, which the worker logs; the next run tells the rest again.
+
+### The state of the schedule
+
+The bundle prepends `stateful: true` and `process_only_last_missed_run: true` to `scheduler.schedules.tilttek_sets`.
+The schedule keeps its last run in the pool `cache.scheduler`, built on `cache.app`, so that a worker that restarts
+resumes where the last one stopped, and, when the service `lock.factory` exists, it runs under the lock
+`scheduler_tilttek_sets`, in one worker at a time. After a stop, the runs missed meanwhile make one: a run tells the
+holders waiting the longest whenever it comes, and the runs missed would only have told the same holders again.
+
+The application's own options pass over these ones, for instance:
 
 ```yaml
-# config/services.yaml
-services:
-    app.sets_delivery_lock:
-        class: Symfony\Component\Lock\LockInterface
-        factory: ['@lock.factory', 'createLock']
-        arguments: ['tilttek_sets_delivery']
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        tilttek_sets:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
 ```
+
+`stateful: false`, without a `lock_factory`, drops both the state and the lock. `cache.app` keeps its items on the file
+system by default, and `lock.factory` takes the store the application gives the Lock component, such as `LOCK_DSN` in
+Symfony's recipe: when the workers of the schedule run on several hosts, give them a pool and a lock store they share,
+such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
+sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time, which
+the idempotent handlers of the events absorb.
 
 ## Routing the message
 

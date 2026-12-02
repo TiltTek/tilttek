@@ -13,4 +13,4 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['symfony/console', 'symfony/lock', 'symfony/messenger', 'symfony/scheduler'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['symfony/console', 'symfony/messenger', 'symfony/scheduler'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

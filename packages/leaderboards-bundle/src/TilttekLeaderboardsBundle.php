@@ -305,4 +305,16 @@ final class TilttekLeaderboardsBundle extends AbstractBundle
                 ->addTag(PhilPrivacyBundle::ERASER_TAG);
         }
     }
+
+    /**
+     * The schedule of the snapshots and settlements due is made stateful, with only the last missed run sent after a
+     * stop; the application's own `scheduler.schedules` passes over these defaults.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [LeaderboardsServices::SCHEDULE => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+    }
 }

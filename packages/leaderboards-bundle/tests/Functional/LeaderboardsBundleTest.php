@@ -21,6 +21,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Scheduler\Schedule;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Journal;
 use Tilttek\Leaderboards\Appearance;
@@ -28,6 +29,7 @@ use Tilttek\Leaderboards\Leaderboards;
 use Tilttek\Leaderboards\League\Leagues;
 use Tilttek\Leaderboards\Row;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\LeaderboardsTables;
+use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\LeaderboardsSchedule;
 use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\TakeDue;
 use Tilttek\LeaderboardsBundle\Tests\Functional\App\Recorder;
 use Tilttek\LeaderboardsBundle\Tests\Functional\App\TestKernel;
@@ -142,6 +144,16 @@ final class LeaderboardsBundleTest extends KernelTestCase
             "{{ include('@TilttekLeaderboards/standing.html.twig', {standing: tilttek_leaderboards_standing('games-month', period: '2026-10')}) }}",
         )->render();
         self::assertSame('boards.games-month Period 2026-10 · Nobody ranked yet Nobody is ranked yet.', trim((string) preg_replace('/\s+/', ' ', strip_tags($empty))));
+    }
+
+    public function testTheScheduleIsStatefulAndSendsTheLastMissedRunOnly(): void
+    {
+        // The options of scheduler.schedules decorate the provider with the schedule it gives.
+        $schedule = $this->service(LeaderboardsSchedule::class, Schedule::class);
+
+        self::assertNotNull($schedule->getState());
+        self::assertTrue($schedule->shouldProcessOnlyLastMissedRun());
+        self::assertCount(1, $schedule->getRecurringMessages());
     }
 
     public function testTheSnapshotCommandFreezesTheMonthAndAnnouncesIt(): void
