@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b9fe7a1043059d82783f3be6fd5741f9ef7faef963c06e05a8fa2a63382f453 -->
+<!-- phil-dev source-sha256=d24f4bcff2cc871b2a8ff4ee3c80ce04c5a586535900e6396796fc78e757aad7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,9 @@ La prochaine version est la 0.1.3-alpha.
 
 ### Sécurité
 
-- Exige `phil/commerce-bundle` 0.5.3-alpha, qui borne le corps d'un webhook de paiement lu avant que la passerelle le
-  vérifie ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement lu avant que la passerelle le
+  vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-11-25
 
