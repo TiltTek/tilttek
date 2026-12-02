@@ -17,6 +17,8 @@ The next version is 0.2.1-alpha.
 
 ### Security
 
+- Requires `tilttek/escape-room` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own dependencies;
+  earlier versions are no longer accepted.
 - Requires `tilttek/puzzle-builder` 0.1.1-alpha, whose `Progress::fromArray()` refuses moves that could not have been
   played; earlier versions are no longer accepted.
 
