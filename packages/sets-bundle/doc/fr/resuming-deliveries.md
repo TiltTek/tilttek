@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b80797f31e69c3f5e4d843850cc7932b73f621b9a729f2f8399ee8c1415beac9 -->
+<!-- phil-dev source-sha256=0114961185e94b8f0b8fad966f989133d83f3ce6d0687b249853a4b02ade246c -->
 # Reprendre les remises
 
 Une complétion dont le gestionnaire d'événement a levé une exception reste non remise jusqu'à ce qu'elle soit annoncée
@@ -29,20 +29,36 @@ détenteurs qui attendent depuis le plus longtemps. Un *worker* consomme le plan
 bin/console messenger:consume scheduler_tilttek_sets
 ```
 
-Une exécution manquée pendant qu'aucun *worker* ne consommait le planificateur est exécutée une fois, pas une fois par
-intervalle. Avec un verrou, deux *workers* qui consomment le planificateur n'envoient pas tous deux le message ; sans
-verrou, tous deux le peuvent, ce que les gestionnaires idempotents absorbent. Une exécution dont un gestionnaire a levé
-une exception se termine par `DeliveryFailed`, que le *worker* journalise ; l'exécution suivante informe de nouveau le
-reste.
+Une exécution dont un gestionnaire a levé une exception se termine par `DeliveryFailed`, que le *worker* journalise ;
+l'exécution suivante informe de nouveau le reste.
+
+### L'état du planificateur
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à `scheduler.schedules.tilttek_sets`.
+Le planificateur garde sa dernière exécution dans le pool `cache.scheduler`, bâti sur `cache.app`, pour qu'un *worker*
+qui redémarre reprenne où le précédent s'est arrêté, et, quand le service `lock.factory` existe, il tourne sous le
+verrou `scheduler_tilttek_sets`, dans un seul *worker* à la fois. Après un arrêt, les exécutions manquées entre-temps
+n'en font qu'une : une exécution informe les détenteurs qui attendent depuis le plus longtemps, quel que soit son
+moment, et les exécutions manquées n'auraient qu'informé de nouveau les mêmes détenteurs.
+
+Les options de l'application passent par-dessus celles-ci, par exemple :
 
 ```yaml
-# config/services.yaml
-services:
-    app.sets_delivery_lock:
-        class: Symfony\Component\Lock\LockInterface
-        factory: ['@lock.factory', 'createLock']
-        arguments: ['tilttek_sets_delivery']
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        tilttek_sets:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
 ```
+
+`stateful: false`, sans `lock_factory`, retire l'état et le verrou. `cache.app` garde ses éléments sur le système de
+fichiers par défaut, et `lock.factory` prend le magasin que l'application donne au composant Lock, comme `LOCK_DSN` dans
+la recette de Symfony : quand les *workers* du planificateur tournent sur plusieurs hôtes, donnez-leur un pool et un
+magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
+verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
+nouveau après un échec atteint quand même le *handler* une deuxième fois, ce que les gestionnaires idempotents des
+événements absorbent.
 
 ## Router le message
 

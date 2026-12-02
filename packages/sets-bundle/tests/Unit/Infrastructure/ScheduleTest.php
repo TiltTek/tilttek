@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Scheduler\Attribute\AsSchedule;
 use Symfony\Component\Scheduler\Generator\MessageContext;
@@ -51,19 +49,24 @@ final class ScheduleTest extends TestCase
         self::assertCount(1, $recurring);
         self::assertSame('every 5 minutes', (string) $recurring[0]->getTrigger());
         self::assertEquals([new DeliverPendingCompletions(100)], $this->messages($recurring[0]));
-        self::assertTrue($schedule->shouldProcessOnlyLastMissedRun());
-        self::assertNull($schedule->getLock());
     }
 
-    public function testTheIntervalTheLimitAndTheLockAreTheApplications(): void
+    public function testTheScheduleLeavesTheStateTheLockAndTheMissedRunsToTheScheduler(): void
     {
-        $lock = new LockFactory(new InMemoryStore())->createLock(DeliverySchedule::NAME);
-        $schedule = new DeliverySchedule('1 hour', 500, $lock)->getSchedule();
+        $schedule = new DeliverySchedule()->getSchedule();
+
+        self::assertNull($schedule->getState());
+        self::assertNull($schedule->getLock());
+        self::assertFalse($schedule->shouldProcessOnlyLastMissedRun());
+    }
+
+    public function testTheIntervalAndTheLimitAreTheApplications(): void
+    {
+        $schedule = new DeliverySchedule('1 hour', 500)->getSchedule();
         $recurring = $schedule->getRecurringMessages();
 
         self::assertSame('every 1 hour', (string) $recurring[0]->getTrigger());
         self::assertEquals([new DeliverPendingCompletions(500)], $this->messages($recurring[0]));
-        self::assertSame($lock, $schedule->getLock());
         self::assertSame('every 30 seconds', (string) new DeliverySchedule(30)->getSchedule()->getRecurringMessages()[0]->getTrigger());
     }
 

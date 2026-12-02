@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e952051d30ca87d08616cf395e91243124f696b47dee2d0c54b29fe701b5f29 -->
+<!-- phil-dev source-sha256=944d1c47c1d06e82c864685e7d1fcc8eb7d1fab5b56f1e8842a9f0fe2d8b7b3b -->
 # Installation
 
 ## Prérequis
@@ -7,7 +7,7 @@
 - `tilttek/sets`, dont le bundle enregistre `Sets`.
 - Facultatifs : `symfony/console` pour la commande `tilttek:sets:deliver`, `symfony/messenger` pour le *handler* du
   message `DeliverPendingCompletions`, `symfony/scheduler` pour le planificateur `tilttek_sets` et `symfony/lock` pour
-  son verrou. Le bundle enregistre chacun seulement quand son paquet est installé.
+  le verrou de ce planificateur, par `lock.factory`. Le bundle enregistre chacun seulement quand son paquet est installé.
 
 ## Installer
 

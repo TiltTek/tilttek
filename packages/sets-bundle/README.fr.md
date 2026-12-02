@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16117f4029ddf6503446b34a3cea61723444662370d58c70f37f8a13e8330491 -->
+<!-- phil-dev source-sha256=10e9158251fd26a4837d26fa213e707d05a9ea25f3ecbaaef1e77306574def8f -->
 # tilttek/sets-bundle
 
 **Utilisez tilttek/sets dans Symfony : stockages choisis par la configuration, et complétions dont l'événement a été
@@ -19,7 +19,7 @@ annoncée de nouveau sans attendre que les possessions de son détenteur changen
 | `Sets` sur le répartiteur d'événements de l'application | Implémenté et testé |
 | La commande `tilttek:sets:deliver`, avec `--limit` et `--holder` | Implémenté et testé |
 | Le message `DeliverPendingCompletions` et son *handler* | Implémenté et testé |
-| Le planificateur `tilttek_sets`, avec un intervalle, une limite et un verrou | Implémenté et testé |
+| Le planificateur `tilttek_sets`, avec un intervalle et une limite, muni d'un état et sous un verrou | Implémenté et testé |
 | Des stockages Doctrine des définitions et des complétions | Pas commencé : l'application nomme les siens |
 
 ## Documentation
@@ -28,7 +28,7 @@ annoncée de nouveau sans attendre que les possessions de son détenteur changen
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, les paquets facultatifs et l'enregistrement du bundle. |
 | [Configuration](doc/fr/configuration.md) | Chaque clé, sa valeur par défaut et ce qu'elle règle. |
-| [Reprendre les remises](doc/fr/resuming-deliveries.md) | La commande, le planificateur, son *worker* et son verrou, et le routage du message. |
+| [Reprendre les remises](doc/fr/resuming-deliveries.md) | La commande, le planificateur, son *worker*, son état et son verrou, et le routage du message. |
 | [Points d'extension](doc/fr/extension-points.md) | Les stockages, l'horloge et les écouteurs des événements. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
@@ -55,7 +55,7 @@ bin/console messenger:consume scheduler_tilttek_sets
 ## Prérequis
 
 PHP 8.5 ou plus récent, Symfony 8.2 et `tilttek/sets` ; `symfony/console` pour la commande, `symfony/messenger` pour
-le *handler*, `symfony/scheduler` pour le planificateur et `symfony/lock` pour son verrou.
+le *handler*, `symfony/scheduler` pour le planificateur et `symfony/lock` pour le verrou de ce planificateur.
 
 ## Contribuer
 

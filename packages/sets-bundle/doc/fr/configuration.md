@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aec3030383846f5a0af828861e7ea5a54e0d40e26bcd8827c8e92058515f404f -->
+<!-- phil-dev source-sha256=c1a1f59fe6b5b6359f3e8629745350eb68d91defad02d73560e5217af65cd70c -->
 # Configuration
 
 ```yaml
@@ -14,7 +14,6 @@ tilttek_sets:
     schedule:
         frequency: 5 minutes
         limit: 100
-        lock: app.sets_delivery_lock
 ```
 
 | Clé | Par défaut | Ce qu'elle règle |
@@ -28,9 +27,11 @@ tilttek_sets:
 | `schedule.enabled` | `true` | Si le planificateur `tilttek_sets` est enregistré, quand `symfony/scheduler` est installé. |
 | `schedule.frequency` | `5 minutes` | L'intervalle entre deux exécutions : un format relatif, ou des secondes. |
 | `schedule.limit` | `100` | Le plus de détenteurs qu'une exécution informe, de 1 à 10 000. |
-| `schedule.lock` | null | L'identifiant du service d'un verrou partagé par les *workers* qui consomment le planificateur. |
 
 `Sets` écoute le service `event_dispatcher`, quand l'application en a un : les événements des complétions, et ceux des
 échecs répétés, parviennent à ses écouteurs.
 
 Un plus long délai sous le premier, ou une limite hors bornes, est refusé à la construction du conteneur.
+
+L'état et le verrou du planificateur sont des options de `scheduler.schedules.tilttek_sets`, que le bundle préremplit :
+[L'état du planificateur](resuming-deliveries.md#létat-du-planificateur).

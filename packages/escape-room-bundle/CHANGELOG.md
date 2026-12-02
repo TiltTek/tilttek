@@ -6,6 +6,19 @@ All notable changes to `tilttek/escape-room-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- The schedule `tilttek_escape_room` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.tilttek_escape_room` of Symfony 8.2, so that a worker
+  that restarts resumes where the last one stopped, sends the runs missed meanwhile as one, and runs under the lock
+  `scheduler_tilttek_escape_room` of `lock.factory` when that service exists. The application's own
+  `scheduler.schedules.tilttek_escape_room` passes over these options; the doc says how to share the pool and the lock
+  between hosts.
+
 ## 0.2.1-alpha - 2026-12-01
 
 ### Changed

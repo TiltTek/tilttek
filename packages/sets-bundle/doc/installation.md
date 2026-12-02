@@ -5,8 +5,8 @@
 - PHP 8.5 or later and Symfony 8.2.
 - `tilttek/sets`, whose `Sets` the bundle registers.
 - Optional: `symfony/console` for the `tilttek:sets:deliver` command, `symfony/messenger` for the handler of the
-  `DeliverPendingCompletions` message, `symfony/scheduler` for the `tilttek_sets` schedule and `symfony/lock` for its
-  lock. The bundle registers each only when its package is installed.
+  `DeliverPendingCompletions` message, `symfony/scheduler` for the `tilttek_sets` schedule and `symfony/lock` for the
+  lock of that schedule, through `lock.factory`. The bundle registers each only when its package is installed.
 
 ## Installing
 

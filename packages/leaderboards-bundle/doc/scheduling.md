@@ -25,6 +25,32 @@ bin/console messenger:consume scheduler_tilttek_leaderboards
 `TakeDue` carries nothing: what is due is read from the stores when it is handled. Enabling the schedule without
 `symfony/scheduler` fails when the container is compiled.
 
+### The state of the schedule
+
+The bundle prepends `stateful: true` and `process_only_last_missed_run: true` to
+`scheduler.schedules.tilttek_leaderboards`. The schedule keeps its last run in the pool `cache.scheduler`, built on
+`cache.app`, so that a worker that restarts resumes where the last one stopped, and, when the service `lock.factory`
+exists, it runs under the lock `scheduler_tilttek_leaderboards`, in one worker at a time. After a stop, the runs missed
+meanwhile make one: a run finds on its own every snapshot, settlement and window due, whatever the hour, so the runs
+missed would have found nothing more to take.
+
+The application's own options pass over these ones, for instance:
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        tilttek_leaderboards:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, without a `lock_factory`, drops both the state and the lock. `cache.app` keeps its items on the file
+system by default, and `lock.factory` takes the store the application gives the Lock component, such as `LOCK_DSN` in
+Symfony's recipe: when the workers of the schedule run on several hosts, give them a pool and a lock store they share,
+such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
+sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time.
+
 ## A cron
 
 Without Symfony Scheduler, the commands do the same:

@@ -13,7 +13,6 @@ tilttek_sets:
     schedule:
         frequency: 5 minutes
         limit: 100
-        lock: app.sets_delivery_lock
 ```
 
 | Key | Default | What it sets |
@@ -27,9 +26,11 @@ tilttek_sets:
 | `schedule.enabled` | `true` | Whether the `tilttek_sets` schedule is registered, when `symfony/scheduler` is installed. |
 | `schedule.frequency` | `5 minutes` | The interval between two runs: a relative format, or seconds. |
 | `schedule.limit` | `100` | The most holders a run tells, 1 to 10 000. |
-| `schedule.lock` | null | The service id of a lock shared by the workers that consume the schedule. |
 
 `Sets` hears the `event_dispatcher` service, when the application has one: the events of the completions, and those
 of the repeated failures, reach its listeners.
 
 A longest delay under the first, or a limit out of bounds, is refused as the container is built.
+
+The state and the lock of the schedule are options of `scheduler.schedules.tilttek_sets`, which the bundle prefills:
+[The state of the schedule](resuming-deliveries.md#the-state-of-the-schedule).

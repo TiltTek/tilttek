@@ -215,4 +215,16 @@ final class TilttekEscapeRoomBundle extends AbstractBundle
         /** @var EscapeRoomConfig $config */
         EscapeRoomServices::register($builder, $config);
     }
+
+    /**
+     * The schedule of the games due is made stateful, with only the last missed run sent after a stop; the
+     * application's own `scheduler.schedules` passes over these defaults.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [EscapeRoomServices::SCHEDULE => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+    }
 }

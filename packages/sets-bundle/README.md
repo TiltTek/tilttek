@@ -18,7 +18,7 @@ change.
 | `Sets` on the application's event dispatcher | Implemented and tested |
 | The `tilttek:sets:deliver` command, with `--limit` and `--holder` | Implemented and tested |
 | The `DeliverPendingCompletions` message and its handler | Implemented and tested |
-| The `tilttek_sets` schedule, with an interval, a limit and a lock | Implemented and tested |
+| The `tilttek_sets` schedule, with an interval and a limit, stateful and under a lock | Implemented and tested |
 | Doctrine stores of the definitions and the completions | Not started: the application names its own |
 
 ## Documentation
@@ -27,7 +27,7 @@ change.
 |---|---|
 | [Installation](doc/installation.md) | Requirements, optional packages and registering the bundle. |
 | [Configuration](doc/configuration.md) | Every key, its default and what it sets. |
-| [Resuming deliveries](doc/resuming-deliveries.md) | The command, the schedule, its worker and its lock, and routing the message. |
+| [Resuming deliveries](doc/resuming-deliveries.md) | The command, the schedule, its worker, its state and its lock, and routing the message. |
 | [Extension points](doc/extension-points.md) | The stores, the clock and the listeners of the events. |
 | [Testing](doc/testing.md) | The bundle's tests. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
@@ -54,7 +54,7 @@ bin/console messenger:consume scheduler_tilttek_sets
 ## Requirements
 
 PHP 8.5 or later, Symfony 8.2 and `tilttek/sets`; `symfony/console` for the command, `symfony/messenger` for the
-handler, `symfony/scheduler` for the schedule and `symfony/lock` for its lock.
+handler, `symfony/scheduler` for the schedule and `symfony/lock` for the lock of that schedule.
 
 ## Contributing
 
