@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ff490d32aff6a0b0f45a14f8635da448de4111d9d4864e8a7245ebc8012229f -->
+<!-- phil-dev source-sha256=014776e75d474bafe5ecc670c518b08b3c3a0c0e3e87171b91f55254e7ffa631 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- La planification `tilttek_escape_room` a un état par défaut : le bundle ajoute en tête `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.tilttek_escape_room` de Symfony 8.2, pour qu'un *worker* qui
+  redémarre reprenne où le précédent s'est arrêté, envoie en une seule les exécutions manquées entre-temps et tourne
+  sous le verrou `scheduler_tilttek_escape_room` de `lock.factory` quand ce service existe. La configuration
+  `scheduler.schedules.tilttek_escape_room` de l'application passe par-dessus ces options ; la doc dit comment partager le bassin et
+  le verrou entre des hôtes.
+
+## 0.2.1-alpha - 2026-12-01
 
 ### Modifié
 
