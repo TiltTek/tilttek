@@ -1,0 +1,47 @@
+{
+    "name": "tilttek/journal",
+    "description": "Keep a campaign's story in one journal: session summaries drafted from play, character and solo journals, secrets hidden by block, read as each player may.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "role-playing-games",
+        "journal",
+        "session-summary",
+        "solo-play",
+        "table-tools"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "tilttek/player-knowledge": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\Journal\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\Journal\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
