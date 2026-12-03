@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef3faab4d4b10efded94f0dd6f2395233677a332e583d5814ef505f36c4ba29f -->
+<!-- phil-dev source-sha256=6e83f62d165975600290484cf8bae5f7a058c7c2d7c820c97a353e7702262c4b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/generator-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.5-alpha.
+## 0.2.5-alpha - 2026-12-01
 
 ### Sécurité
 

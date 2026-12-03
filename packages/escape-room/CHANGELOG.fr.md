@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b1fbdfdc452942fe834d38061bd04f2c6b51c21dd4b2d13d2ae6fe9666ccc3b -->
+<!-- phil-dev source-sha256=effbcc3a85e84e462ac3c170acb61f55d9af2513e6fbfeb667c17e679de3641d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/escape-room` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-01
 
 ### Sécurité
 
