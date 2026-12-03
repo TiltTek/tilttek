@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=daf579be149bf9ddf4f85129ea1828bb9931dd53a2f8e7a225b8daf92fef351c -->
+<!-- phil-dev source-sha256=32027757a541a4eb62caa5717ce0dac724739112a4e10211dabdaf73db0b9f13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/referrals` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-01
 
 ### Sécurité
 

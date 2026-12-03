@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e16f9dc69572d6d640c90f26d431f3786c4357e1952d3f592467e3321bba6434 -->
+<!-- phil-dev source-sha256=ecadf7f2a61a66f2342fcfddce687a7fffb7ad370320fe20aa3bff61c361d2bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/random-character` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-01
 
 ### Sécurité
 
