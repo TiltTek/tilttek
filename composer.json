@@ -38,6 +38,7 @@
         "phil/recurrence": "^0.1@dev",
         "phil/reservation": "^0.1@dev",
         "phil/resource": "^0.1@dev",
+        "phil/spaced-repetition": "^0.1@dev",
         "phil/svg-sanitizer": "^0.1@dev",
         "phil/url": "^0.1.3@dev",
         "phil/ux-kit": "^0.6@dev",
