@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9228ce53ab703e5e10b1bd4996c565ed",
+    "content-hash": "22d3378740f9f966034ef359171f84a3",
     "packages": [],
     "packages-dev": [
         {
@@ -3413,6 +3413,66 @@
             },
             "time": "2026-12-01T22:00:00+00:00",
             "published-time": "2026-12-02T03:13:08+00:00"
+        },
+        {
+            "name": "phil/spaced-repetition",
+            "version": "0.1.0-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/spaced-repetition.git",
+                "reference": "0054901ceb63de6c4d443b9e0bf896399acfc34d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/spaced-repetition/zipball/0054901ceb63de6c4d443b9e0bf896399acfc34d",
+                "reference": "0054901ceb63de6c4d443b9e0bf896399acfc34d",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.5"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\SpacedRepetition\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Schedule reviews so learners remember more while studying less: the FSRS-6 algorithm, learning steps, a review queue and review logs to replay.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "flashcards",
+                "fsrs",
+                "learning",
+                "lms",
+                "memory",
+                "spaced-repetition"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/spaced-repetition/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/spaced-repetition/tree/0.1.0-alpha"
+            },
+            "time": "2026-11-29T22:00:00+00:00",
+            "published-time": "2026-11-30T02:53:03+00:00"
         },
         {
             "name": "phil/svg-sanitizer",
@@ -11536,6 +11596,7 @@
         "phil/recurrence": 20,
         "phil/reservation": 20,
         "phil/resource": 20,
+        "phil/spaced-repetition": 20,
         "phil/svg-sanitizer": 20,
         "phil/url": 20,
         "phil/ux-kit": 20

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9198487c0a806860533cb450d43c62ccf895e93031a30a4f19eed806c1bc9eb4 -->
+<!-- phil-dev source-sha256=f454cae84c66fb8d2c882b4fc84e67b09b3428166b74a86fd38fa7cc5ac814e3 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -124,6 +124,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/rpg-systems`](https://github.com/TiltTek/rpg-systems) | Décrire une seule fois un système de jeu de rôle pour que chaque outil le lise : attributs, jets, termes, traductions, et la source et la licence de chaque fiche. |
 | [`tilttek/reference-tables`](https://github.com/TiltTek/reference-tables) | Consulter les tables de référence d'un système de jeu en cours de partie, par clé ou par plage, ou les tirer avec leur dé ; chaque table garde sa source, sa licence et sa page. |
 | [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Chercher dans les règles d'un système de jeu, SRD compris, dans la langue du lecteur : chaque résultat montre la source et la licence dont il vient. |
+| [`tilttek/flashcards`](https://github.com/TiltTek/flashcards) | Apprenez par cœur les règles et les tables d'un système de jeu : des cartes de révision tirées de ses règles et de ses tables de référence, montrées de nouveau par répétition espacée. |
 | [`tilttek/random-character`](https://github.com/TiltTek/random-character) | Tirer un personnage prêt à jouer selon les règles de création qu'un système de jeu déclare : attributs dans leurs bornes, noms et traits tirés de tables, rejouable à partir d'une graine. |
 | [`tilttek/character-sheet`](https://github.com/TiltTek/character-sheet) | Tenir une fiche de personnage qui connaît son système de jeu : attributs dans ses bornes, valeurs calculées par des formules bornées, équipement, charges, champs de campagne. |
 | [`tilttek/character-retirement`](https://github.com/TiltTek/character-retirement) | Faire le deuil d'un personnage retiré, mort ou disparu : sa fiche figée telle qu'elle était, une cause, l'épitaphe du joueur, un mémorial de campagne, et un chemin de retour. |
@@ -134,6 +135,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Suivre ce que font les personnages entre les séances : activités que déclare le système de jeu, avec leurs jours, leurs coûts et leurs résultats, dans un journal par personnage. |
 | [`tilttek/factions`](https://github.com/TiltTek/factions) | Suivre où en sont le groupe et chaque personnage avec les factions d'une campagne : paliers nommés, rangs, relations entre factions, chaque changement avec sa raison. |
 | [`tilttek/player-knowledge`](https://github.com/TiltTek/player-knowledge) | Garder des secrets loin des joueurs dont les personnages ne les ont jamais appris : révélés à un, à certains ou à tous, datés, partagés en jeu, à part de ce que savent les joueurs. |
+| [`tilttek/campaign-wiki`](https://github.com/TiltTek/campaign-wiki) | Gardez le monde d'une campagne dans un seul wiki : des pages liées en tapant leur nom, des secrets du maître de jeu cachés par bloc jusqu'à leur révélation, lu comme chaque joueur le voit. |
 | [`tilttek/journal`](https://github.com/TiltTek/journal) | Gardez l'histoire d'une campagne dans un seul journal : résumés de séance rédigés à partir du jeu, journaux de personnage et solo, secrets cachés par bloc, lus selon ce que chaque joueur peut voir. |
 | [`tilttek/journal-bundle`](https://github.com/TiltTek/journal-bundle) | Conservez le journal d'une campagne en sûreté dans Symfony : entrées et blocs enregistrés sous version, évènements émis, entrées d'un joueur exportées et effacées sur demande. |
 | [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Tenir les règles maison d'une table versionnées, acceptées par chaque joueur et acceptées de nouveau quand elles changent, avec ce qui a changé d'une version à l'autre ; neutre quant au système. |
