@@ -1,0 +1,1 @@
+{"currency":"crowns","coins":{"gold":100,"silver":10,"copper":1},"amount":1237}

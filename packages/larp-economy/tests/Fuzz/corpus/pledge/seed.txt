@@ -1,0 +1,1 @@
+{"id":"p1","need":"ribbons","donor":"character:7","lot_size":3,"lots":2,"divisible":false,"offered_at":"2027-07-01T10:00:00+00:00","state":"accepted","accepted":3}
