@@ -1,0 +1,1 @@
+{"rules_version":"1","draw":1,"pass_mark":1,"questions":{"night":{"topic":"combat","prompt":"Fight after dark?","truth":false,"explanation":"No.","mandatory":true}}}
