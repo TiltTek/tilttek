@@ -1,0 +1,71 @@
+# Data packages of tilttek/rpg-systems
+
+[Français](README.fr.md)
+
+The open sources imported into the format of `tilttek/rpg-systems`, one data package per source and version, each
+published as its own Composer package of the type `tilttek-rpg-data`, which `InstalledDataPackages` of
+`tilttek/rpg-systems` loads. The packages live under `packages/`, like the other packages of the monorepo; this
+directory keeps what they are built from — the extracts of the publishers' files and the scripts — and is not split.
+The tests of `tilttek/rpg-systems` read every package back with the strict reader, and each package's own tests, under
+its `tests/`, load it through `InstalledDataPackages` and check its records and its attribution; the Unit suite of the
+monorepo runs them.
+
+| Package | Source | Version | Licence | Upstream file |
+|---|---|---|---|---|
+| [`tilttek/rpg-data-srd-5.1`](../packages/rpg-data-srd-5.1/) | System Reference Document 5.1 | 5.1 | CC BY 4.0 | `SRD_CC_v5.1.pdf`, 3 158 713 bytes |
+| [`tilttek/rpg-data-srd-5.2`](../packages/rpg-data-srd-5.2/) | System Reference Document 5.2.1 | 5.2.1 | CC BY 4.0 | `SRD_CC_v5.2.1.pdf`, 6 031 375 bytes |
+| [`tilttek/rpg-data-fate-core`](../packages/rpg-data-fate-core/) | Fate Core System and Fate Accelerated Edition | 2013 | CC BY 3.0 | `CC-BY-SRDs.zip`, 920 452 bytes |
+| [`tilttek/rpg-data-pf2e`](../packages/rpg-data-pf2e/) | Pathfinder Player Core and Pathfinder GM Core | 2023 | ORC | None: printed books |
+
+The address, size and SHA-256 digest of each upstream file are in the package's manifest, `rpg-data.json`.
+
+Besides the tables of its extract, a package holds the records its import profile states once for all, as the source
+gives them: the named rolls, the rule variants and the difficulty numbers. The SRD 5.1 offers two rule variants and its
+typical difficulty classes; the SRD 5.2.1 its typical difficulty classes and the XP budget of a combat encounter. No
+source declares party roles.
+
+## Pathfinder Second Edition
+
+`ImportProfile::pathfinder2e()` reads material under the ORC licence (<https://paizo.com/orclicense>), and states its
+rolls, variant rules and difficulty numbers itself. The publisher prints the rules under ORC in its books and
+distributes no reference document as a file, so `tilttek/rpg-data-pf2e` holds those records alone, read against
+Pathfinder Player Core and Pathfinder GM Core, and its manifest names no upstream file. Its extract,
+`extracts/pf2e.json`, holds no table: only the ORC notice and the credits of the two books, which become the
+attribution of every record. The package's README and `LICENSE` add the other notices the ORC License asks for: how to
+credit the package, its Reserved Material — none of its own — and its Expressly Designated Licensed Material — none.
+Only material the ORC License covers is taken: no proper noun, setting or other Reserved Material. Material under the
+OGL 1.0a is refused, whatever the source.
+
+## Rebuilding a package
+
+The upstream files are not kept here: they are downloaded from their publisher into a directory of their own, outside
+this one, and read as untrusted data.
+
+```shell
+# 1. Download the upstream file named in the package's manifest and check its digest.
+mkdir -p var/srd-upstream
+curl -sSfL -o var/srd-upstream/SRD_CC_v5.2.1.pdf https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+shasum -a 256 var/srd-upstream/SRD_CC_v5.2.1.pdf
+
+# 2. Extract the tables the import profile reads, and the attribution statement, into data/extracts/.
+php data/tools/extract.php srd-5.2 var/srd-upstream/SRD_CC_v5.2.1.pdf data/extracts/srd-5.2.json
+
+# 3. Import the extract and write the package, which is read back with the strict reader.
+php data/tools/build.php srd-5.2 var/srd-upstream/SRD_CC_v5.2.1.pdf
+```
+
+After a change of an import profile alone, `php data/tools/build.php srd-5.2` rebuilds the package from the same
+extract and keeps the upstream files its manifest names. `php data/tools/build.php pf2e` builds the Pathfinder package,
+which takes no upstream file.
+
+`extract.php` needs `pdftotext` (Poppler) for the PDFs and the `zip` extension for the Fate archive. It looks every
+record up by a name it expects and stops when a name is missing, found twice or gives no text, so that a changed
+upstream file fails instead of giving a partial extract. The extracts in `extracts/` are kept so that a change of the
+script shows as a change of the records; each one is read against the upstream file before its package is published.
+
+`build.php` writes `system.json`, `rpg-data.json` and `ATTRIBUTION.txt` into `packages/rpg-data-<source>/`; the
+`composer.json`, `README.md`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
+`doc/` and `tests/` of a package are written by hand, each document with its stamped French mirror (`README.fr.md`,
+`doc/fr/`…), as are its `phil-dev.php` and `composer-dependency-analyser.php`, which let `phil-dev check-packages`
+install it on its own. With them, each package is split to its own repository like the other packages of the
+monorepo: one repository, one Packagist entry and the version of its source each, under the licence of the material.

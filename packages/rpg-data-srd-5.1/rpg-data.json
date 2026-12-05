@@ -1,0 +1,25 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-srd-5.1",
+    "system": "srd-5.1",
+    "version": "5.1",
+    "source": {
+        "title": "System Reference Document 5.1",
+        "licence": "CC-BY-4.0",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "author": "Wizards of the Coast LLC",
+        "url": "https://www.dndbeyond.com/srd"
+    },
+    "documents": {
+        "system.json": "088403b37ea0985af07483123a98f4b3107152ffa1a9979be38e2801629bde28"
+    },
+    "upstream": [
+        {
+            "title": "SRD 5.1, English",
+            "url": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1.pdf",
+            "sha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+            "bytes": 3158713,
+            "locale": "en"
+        }
+    ]
+}

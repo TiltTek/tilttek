@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Imports an extract written by `extract.php` with the profile of its source, writes the data package — `system.json`,
+ * `rpg-data.json` and `ATTRIBUTION.txt` — and reads it back with the strict reader of tilttek/rpg-systems.
+ *
+ *     php data/tools/build.php <source> [<upstream file>]
+ *
+ * <source> is srd-5.1, srd-5.2, fate-core or pf2e; the extract is read from data/extracts/<source>.json and the
+ * package is written into packages/rpg-data-<source>/, a package of the monorepo split like the others. The upstream
+ * file is the one the extract was taken from: its digest and size go into the manifest, so that anyone can check the
+ * import against the publisher's file. Without it, the package is rebuilt from the same extract — after a change of the
+ * import profile, whose records the source states once for all — and keeps the upstream files its manifest already
+ * names.
+ *
+ * Pathfinder Second Edition has no upstream file: its publisher prints the rules under the ORC licence in books and
+ * distributes no reference document as a file. Its extract holds the ORC notice alone, no table, and its package holds
+ * the records its import profile states, read against the books the notice names.
+ */
+
+use Tilttek\RpgSystems\Format\SystemWriter;
+use Tilttek\RpgSystems\Import\Importer;
+use Tilttek\RpgSystems\Import\ImportProfile;
+use Tilttek\RpgSystems\Licence;
+use Tilttek\RpgSystems\Package\DataPackageReader;
+use Tilttek\RpgSystems\Package\DataPackageWriter;
+use Tilttek\RpgSystems\Package\UpstreamFile;
+use Tilttek\RpgSystems\Provenance;
+
+require dirname(__DIR__, 2).'/vendor/autoload.php';
+
+/**
+ * What each source is: its profile, its version, its provenance — the attribution comes from the extract, copied from
+ * the source itself — and the upstream file it is imported from.
+ *
+ * @var array<string, array{profile: ImportProfile, title: string, licence: Licence, author: string, url: string, file: ?array{title: string, url: string, locale: string}}>
+ */
+$sources = [
+    'srd-5.1' => [
+        'profile' => ImportProfile::srd51(),
+        'title' => 'System Reference Document 5.1',
+        'licence' => Licence::CcBy40,
+        'author' => 'Wizards of the Coast LLC',
+        'url' => 'https://www.dndbeyond.com/srd',
+        'file' => ['title' => 'SRD 5.1, English', 'url' => 'https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1.pdf', 'locale' => 'en'],
+    ],
+    'srd-5.2' => [
+        'profile' => ImportProfile::srd52()->withVersion('5.2.1'),
+        'title' => 'System Reference Document 5.2.1',
+        'licence' => Licence::CcBy40,
+        'author' => 'Wizards of the Coast LLC',
+        'url' => 'https://www.dndbeyond.com/srd',
+        'file' => ['title' => 'SRD 5.2.1, English', 'url' => 'https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf', 'locale' => 'en'],
+    ],
+    // Fate Core has no numbered version: the version is the year of its edition, the year of its copyright notice.
+    'fate-core' => [
+        'profile' => ImportProfile::fateCore()->withVersion('2013'),
+        'title' => 'Fate Core System and Fate Accelerated Edition',
+        'licence' => Licence::CcBy30,
+        'author' => 'Evil Hat Productions, LLC',
+        'url' => 'https://fate-srd.com/official-licensing-fate',
+        'file' => ['title' => 'Fate SRDs under CC BY, archive of HTML files', 'url' => 'https://fate-srd.com/downloads/CC-BY-SRDs.zip', 'locale' => 'en'],
+    ],
+    // The remastered rules have no numbered version: the version is the year of the copyright notices of the books.
+    'pf2e' => [
+        'profile' => ImportProfile::pathfinder2e()->withVersion('2023'),
+        'title' => 'Pathfinder Player Core and Pathfinder GM Core',
+        'licence' => Licence::Orc,
+        'author' => 'Paizo Inc.',
+        'url' => 'https://paizo.com/pathfinder',
+        'file' => null,
+    ],
+];
+
+/** @var list<string> $argv */
+$argv = $_SERVER['argv'] ?? [];
+
+if (!in_array(count($argv), [2, 3], true) || !isset($sources[$argv[1]])) {
+    fwrite(\STDERR, "Usage: php data/tools/build.php <srd-5.1|srd-5.2|fate-core|pf2e> [<upstream file>]\n");
+
+    exit(1);
+}
+
+$key = $argv[1];
+$upstream = $argv[2] ?? null;
+$source = $sources[$key];
+
+if (null !== $upstream && null === $source['file']) {
+    fwrite(\STDERR, sprintf("The source \"%s\" has no upstream file.\n", $key));
+
+    exit(1);
+}
+$data = dirname(__DIR__);
+$directory = dirname(__DIR__, 2).'/packages/rpg-data-'.$key;
+
+$extract = json_decode((string) file_get_contents($data.'/extracts/'.$key.'.json'), true, 64, \JSON_THROW_ON_ERROR);
+
+if (!is_array($extract) || !is_string($extract['attribution'] ?? null) || !is_array($extract['tables'] ?? null)) {
+    fwrite(\STDERR, "The extract is not an attribution and tables.\n");
+
+    exit(1);
+}
+
+$provenance = new Provenance($source['title'], $source['licence'], $extract['attribution'], $source['author'], $source['url']);
+$system = new Importer()->import($source['profile'], $extract['tables'], $provenance);
+$files = match (true) {
+    null === $source['file'] => [],
+    null === $upstream => new DataPackageReader()->manifest($directory)->upstream,
+    default => [new UpstreamFile($source['file']['title'], $source['file']['url'], (string) hash_file('sha256', $upstream), (int) filesize($upstream), $source['file']['locale'])],
+};
+
+if (!is_dir($directory) && !mkdir($directory) && !is_dir($directory)) {
+    fwrite(\STDERR, sprintf("\"%s\" cannot be created.\n", $directory));
+
+    exit(1);
+}
+
+$package = new DataPackageWriter()->write($directory, 'tilttek/rpg-data-'.$key, $system, $files);
+
+// The package must read back, strictly, to the same system.
+$reader = new DataPackageReader();
+$read = $reader->load($directory);
+
+if (new SystemWriter()->toJson($read) !== new SystemWriter()->toJson($system) || $reader->manifest($directory)->documents !== $package->documents) {
+    fwrite(\STDERR, "The package does not read back to the system it was written from.\n");
+
+    exit(1);
+}
+
+fwrite(\STDOUT, sprintf(
+    "%s %s: %d attributes, %d terms, %d dice expressions, %d rule variants, %d difficulty numbers, %d party roles\n",
+    $package->name,
+    $package->version,
+    count($system->attributes()),
+    count($system->terms()),
+    count($system->diceExpressions()),
+    count($system->variants()),
+    count($system->difficulties()),
+    count($system->partyRoles()),
+));

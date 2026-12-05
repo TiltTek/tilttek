@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cf849eb518bebba709813951cf1cfcbd2dfaa9471e9588c8eb6ea893e9df453 -->
+<!-- phil-dev source-sha256=bdac0afc32a308e1bad1f8f5591ebbc1dd9649a1e9590badb70015d2dfee8d2c -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -15,9 +15,10 @@ l'importateur avec les quatre profils et un profil propre, et les paquets de don
 document modifié, hors du paquet, un autre système, une autre version ou une autre source, un manifeste illisible —, et les paquets de données installés,
 listés et chargés, depuis une liste propre et depuis celle de Composer, remplacée dans un processus à part.
 Les extraits et documents qu'elle lit sont les petits fichiers de `examples/`, écrits pour les tests. Dans le
-monodépôt, les paquets de données publiés — le SRD 5.1, le SRD 5.2.1 et Fate Core, gardés dans son répertoire `data/`
-— sont relus par le lecteur strict, leurs enregistrements comptés et leurs mentions comparées à celles du moteur ; une
-copie de la bibliothèque seule saute ces tests. Chaque paquet de données a ses propres tests, qui le chargent par
+monodépôt, les paquets de données publiés — le SRD 5.1, le SRD 5.2.1, Fate Core et Pathfinder Second Edition, paquets
+du monodépôt voisins de celui-ci, construits depuis les extraits gardés dans son répertoire `data/` — sont relus par le
+lecteur strict, leurs enregistrements comptés et leurs mentions comparées à celles du moteur ; une copie de la
+bibliothèque seule saute ces tests. Chaque paquet de données a ses propres tests, qui le chargent par
 `InstalledDataPackages`. Infection maintient la bibliothèque à 100 % des mutants couverts.
 
 `tests/Fuzz/document.php` est la cible de fuzzing du lecteur : tout texte YAML est refusé avec les exceptions de la
