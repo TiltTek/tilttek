@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['larp', 'LARP', 'NPC', 'NPCs']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['larp', 'LARP', 'NPC', 'NPCs', 'apparieur']],
     'fuzz' => [
         'targets' => [
             'coin-system' => 'tests/Fuzz/coin-system.php',

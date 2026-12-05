@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['larp', 'LARP', 'HKDF', 'Crockford']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['larp', 'LARP', 'HKDF', 'Crockford', 'startable', 'démarrables']],
     'fuzz' => [
         'targets' => [
             'larp-recipe-book' => 'tests/Fuzz/larp-recipe-book.php',
