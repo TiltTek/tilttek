@@ -99,6 +99,15 @@ final class SheetGearTest extends TestCase
         new SheetGear(['mail' => ['armour' => 1_001]]);
     }
 
+    public function testAKeyStartingWithADigitMakesAnIdentifierOnceThePrefixComesBeforeIt(): void
+    {
+        $gear = new SheetGear(['10-ft-pole' => ['reach' => 1]]);
+
+        $items = $gear->items($this->ada, [$this->item('10-ft-pole', 'Ten-foot pole', Place::carriedBy($this->ada), equipped: true)]);
+
+        self::assertSame(['inventory.10-ft-pole'], array_map(static fn (SheetItem $item): string => $item->id, $items));
+    }
+
     public function testAKeyThatMakesNoIdentifierIsRefused(): void
     {
         $this->expectException(InvalidSheet::class);
