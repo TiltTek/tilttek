@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=407026fbede4ab4d09b3043634597287bd4247e7f977d77f572aef07c39cbec0 -->
+<!-- phil-dev source-sha256=4ed94c05de7153793e6ea64b1a4168badb9250967bc67854cd4b2af4bc7855aa -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -122,7 +122,12 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | Paquet | Description |
 |---|---|
 | [`tilttek/rpg-systems`](https://github.com/TiltTek/rpg-systems) | Décrire une seule fois un système de jeu de rôle pour que chaque outil le lise : attributs, jets, termes, traductions, et la source et la licence de chaque fiche. |
+| [`tilttek/rpg-data-srd-5.1`](https://github.com/TiltTek/rpg-data-srd-5.1) | Afficher les règles 5e du SRD 5.1 dans votre application sans les retaper : vérifiées sur le PDF officiel, chaque fiche avec le crédit CC BY 4.0 qu'elle exige. |
+| [`tilttek/rpg-data-srd-5.2`](https://github.com/TiltTek/rpg-data-srd-5.2) | Afficher les règles 5e du SRD 5.2.1 dans votre application sans les retaper : vérifiées sur le PDF officiel, chaque fiche avec le crédit CC BY 4.0 qu'elle exige. |
+| [`tilttek/rpg-data-fate-core`](https://github.com/TiltTek/rpg-data-fate-core) | Afficher les règles de Fate Core et de Fate Accelerated dans votre application sans les retaper : vérifiées sur le SRD officiel, chacune avec le crédit CC BY 3.0 qu'elle exige. |
+| [`tilttek/rpg-data-pf2e`](https://github.com/TiltTek/rpg-data-pf2e) | Employer les jets, les règles optionnelles, les DD et les budgets de rencontre de Pathfinder 2e dans votre application sans les retaper, avec la mention de la licence ORC qu'ils exigent. |
 | [`tilttek/reference-tables`](https://github.com/TiltTek/reference-tables) | Consulter les tables de référence d'un système de jeu en cours de partie, par clé ou par plage, ou les tirer avec leur dé ; chaque table garde sa source, sa licence et sa page. |
+| [`tilttek/gm-screen`](https://github.com/TiltTek/gm-screen) | Tenir un écran du meneur pour chaque campagne : panneaux de règles, tables de référence, états et notes, dans l'ordre où le meneur les place. |
 | [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Chercher dans les règles d'un système de jeu, SRD compris, dans la langue du lecteur : chaque résultat montre la source et la licence dont il vient. |
 | [`tilttek/flashcards`](https://github.com/TiltTek/flashcards) | Apprenez par cœur les règles et les tables d'un système de jeu : des cartes de révision tirées de ses règles et de ses tables de référence, montrées de nouveau par répétition espacée. |
 | [`tilttek/random-character`](https://github.com/TiltTek/random-character) | Tirer un personnage prêt à jouer selon les règles de création qu'un système de jeu déclare : attributs dans leurs bornes, noms et traits tirés de tables, rejouable à partir d'une graine. |
@@ -180,6 +185,8 @@ l'application.
 
 - `packages/<nom>/` : un paquet par dossier, installable seul, avec son `composer.json`, son README en anglais et en
   français, son CHANGELOG, sa licence, sa documentation dans `doc/` (miroir français dans `doc/fr/`) et ses tests.
+- `data/` : les extraits des sources ouvertes et les scripts qui en construisent les paquets de données
+  `tilttek/rpg-data-*`, comme l'explique [son README](data/README.fr.md) ; rien n'en est scindé.
 - La racine les relie par un dépôt Composer `path` et porte l'outillage de qualité commun, qui vient de
   [`phil/dev-tools`](https://github.com/parler-haut-interagir-librement/dev-tools).
 
