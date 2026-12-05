@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac88f4e2b9b592e34243ebecf8b89ec0a1ad78ff4afa0d4e778105a5bdc8d290 -->
+<!-- phil-dev source-sha256=ada1629520f397248f2b1133f0e4e6746d92a9cc2afaf2005e4855f84e273682 -->
 # Jeux quotidiens
 
 `DailyGames` donne à chaque joueur d'une journée le même jeu de chaque mini-jeu, à une table qui lui est propre.
@@ -69,4 +69,5 @@ contre l'engagement, comme le décrit `tilttek/game-engine`.
 `DailySeedDisclosure`, donné au `Tables` du moteur, applique la même règle à tous les lecteurs des tables : le journal
 d'une table dont l'identifiant est de ceux qu'écrit `DailyGames::tableId()`, et dont le germe est celui que `DailySeed`
 donne à son jeu et à son jour, est refusé avec `SeedWithheld` du moteur jusqu'à la fin de ce jour, selon l'horloge qu'on
-lui donne — celle du système par défaut — dans le fuseau horaire qu'on lui donne. Toute autre table est laissée au moteur.
+lui donne — l'horloge globale de Symfony, `Clock::get()`, par défaut — dans le fuseau horaire qu'on lui donne. Toute
+autre table est laissée au moteur.

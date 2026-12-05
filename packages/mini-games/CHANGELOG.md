@@ -6,6 +6,15 @@ All notable changes to `tilttek/mini-games` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- `DailySeedDisclosure` given no moment reads Symfony's global clock, `Clock::get()`, no longer the system's: a test
+  that freezes it with `ClockSensitiveTrait::mockTime()` freezes the disclosure too. `symfony/clock` is required.
+
 ## 0.1.1-alpha - 2026-11-29
 
 ### Changed

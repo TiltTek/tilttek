@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67f5cfe71ff7ce4a26141e60eda2a84fc9bd82c60679be5c5ec8fc3b983eee5c -->
+<!-- phil-dev source-sha256=278a05e1452d5b46dcf600b1be5f2bdb65029b81883f85a8e99f501662e8eb36 -->
 # drand
 
 drand est la balise d'aléa distribuée de la League of Entropy : un réseau d'opérateurs indépendants qui publie, à
@@ -28,7 +28,7 @@ $beacon = new DrandBeacon(
     quorum: null,            // 2 without a verifier, 1 with one
     timeout: 5.0,            // per relay by the transport, and for the whole read on the clock
     events: $dispatcher,     // told of each read through Event\BeaconRelaysRead; null to dispatch nothing
-    clock: $clock,           // a PSR-20 clock; the system's by default
+    clock: $clock,           // a PSR-20 clock; Symfony's global clock, Clock::get(), by default
 );
 ```
 

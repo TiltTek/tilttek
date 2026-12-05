@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=592df126a4cc1f12ef8fc1f919e074882613fe1a3211abb430cbbe59c39960ec -->
+<!-- phil-dev source-sha256=bc7ee9748ab4d0bca567035a0ace9062de20f54f5bb34143920d65c3d0667bc1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/activity-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- `DbalActivityLog` sans horloge mesure l'âge d'un trou sur l'horloge globale de Symfony, `Clock::get()`, et non plus
+  sur celle du système. `symfony/clock` passe des dépendances de développement aux dépendances.
 
 ## 0.2.1-alpha - 2026-11-24
 

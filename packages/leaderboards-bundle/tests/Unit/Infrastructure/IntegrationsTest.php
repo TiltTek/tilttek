@@ -12,6 +12,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\Activity\Activity;
 use Tilttek\Leaderboards\Appearance;
 use Tilttek\Leaderboards\Boards;
@@ -40,6 +41,8 @@ use Tilttek\LeaderboardsBundle\Tests\Unit\Fixture\Kit;
 #[CoversClass(LeaderboardsPrivacy::class)]
 final class IntegrationsTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     public function testTheObserverDispatchesAnEvent(): void
     {
         $dispatcher = new class implements EventDispatcherInterface {
@@ -177,7 +180,7 @@ final class IntegrationsTest extends TestCase
         self::assertSame(70, $extension->standing('records', 'member:1', object: 'game:catan')->own?->value);
     }
 
-    public function testTheLeagueScreenIsDatedByTheClockOrByTheTime(): void
+    public function testTheLeagueScreenIsDatedByTheClockOrByTheGlobalClock(): void
     {
         $kit = new Kit(Boards::fromArray(['weekly' => ['measure' => 'total', 'verbs' => ['game.played'], 'period' => 'week', 'league' => ['tiers' => ['bronze', 'silver']]]]), '2000-01-05 12:00 UTC');
         $kit->record('k1', 'member:1', 'game.played', '2000-01-05 10:00');
@@ -185,8 +188,9 @@ final class IntegrationsTest extends TestCase
         $dated = new LeaderboardsExtension($kit->leaderboards, 'ranks', $kit->leagues, clock: $kit->clock)->league('weekly', 'member:1');
         self::assertSame('2000-01-10 00:00', $dated->weekEndsAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i'));
 
+        self::mockTime(new DateTimeImmutable('2000-01-12 12:00 UTC'));
         $now = new LeaderboardsExtension($kit->leaderboards, 'ranks', $kit->leagues)->league('weekly', 'member:1');
-        self::assertGreaterThan(new DateTimeImmutable('2026-01-01 UTC'), $now->weekEndsAt);
+        self::assertSame('2000-01-17 00:00', $now->weekEndsAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i'));
     }
 
     public function testTheLeagueNeedsTheLeagues(): void

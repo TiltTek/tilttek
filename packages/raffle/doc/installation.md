@@ -23,7 +23,7 @@ $raffles = new Raffles(
     $store,              // Contract\RaffleStore: the raffles and their entrants
     $beacon,             // Contract\RandomnessBeacon: needed for a raffle with a prize; null without one
     $dispatcher,         // a PSR-14 dispatcher, told of each draw; null to dispatch nothing
-    $clock,              // a PSR-20 clock; the system's by default
+    $clock,              // a PSR-20 clock; Symfony's global clock, Clock::get(), by default
     $randomizer,         // the source of the organisers' seeds; the system's secure source by default
     margin: 30,          // the seconds between the closing of the entries and the beacon round
 );

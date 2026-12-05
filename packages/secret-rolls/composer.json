@@ -14,6 +14,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "psr/clock": "^1.0",
+        "symfony/clock": "^8.2",
         "tilttek/dice": "^0.3@dev"
     },
     "require-dev": {

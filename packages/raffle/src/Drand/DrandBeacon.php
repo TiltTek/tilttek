@@ -9,6 +9,7 @@ use Phil\Url\Exception\UrlException;
 use Phil\Url\Url;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Contracts\HttpClient\ChunkInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -24,7 +25,6 @@ use Tilttek\Raffle\Event\BeaconRelaysRead;
 use Tilttek\Raffle\Exception\BeaconRefused;
 use Tilttek\Raffle\Exception\BeaconUnavailable;
 use Tilttek\Raffle\Exception\InvalidRaffle;
-use Tilttek\Raffle\SystemClock;
 
 /**
  * drand, the randomness beacon of the League of Entropy, read over HTTP through Symfony HttpClient.
@@ -74,7 +74,7 @@ final readonly class DrandBeacon implements RandomnessBeacon
         ?int $quorum = null,
         private float $timeout = 5.0,
         private ?EventDispatcherInterface $events = null,
-        private ClockInterface $clock = new SystemClock(),
+        private ClockInterface $clock = new Clock(),
     ) {
         $this->scheme = DrandScheme::tryFrom($chain->scheme) ?? throw InvalidRaffle::because(\sprintf('The scheme %s is not one of drand.', $chain->scheme));
         $this->relays = $this->relays($relays);

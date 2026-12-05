@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cacdde9b481adcb4ae75ade45d4f31e2071422fa9f5c8d391dbad98f321c8e2f -->
+<!-- phil-dev source-sha256=ef2e9f7aa36fa8c496a6d585121ecf204d14163bc24b3b29e1db9d0ac5c286d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `tilttek/raffle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- `Raffles` et `Drand\DrandBeacon` lisent l'horloge globale de Symfony, `Clock::get()`, quand on ne leur donne pas
+  d'horloge, et non plus celle du système : un test qui la fige par `ClockSensitiveTrait::mockTime()` fige aussi les
+  tirages. `symfony/clock` est requis.
+
+### Retiré
+
+- `SystemClock`, interne : le `Clock` de Symfony la remplace.
 
 ## 0.1.1-alpha - 2026-11-24
 

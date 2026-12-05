@@ -8,15 +8,17 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Override;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
- * The clock of the system in UTC, for an application that gives none.
+ * Symfony's global clock in UTC, the time of `Clock::get()`: the same as `new Clock(timezone: new DateTimeZone('UTC'))`
+ * of symfony/clock, which `Sets` takes by default.
  */
 final readonly class UtcClock implements ClockInterface
 {
     #[Override]
     public function now(): DateTimeImmutable
     {
-        return new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        return Clock::get()->now()->setTimezone(new DateTimeZone('UTC'));
     }
 }

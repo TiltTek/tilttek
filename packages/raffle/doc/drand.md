@@ -27,7 +27,7 @@ $beacon = new DrandBeacon(
     quorum: null,            // 2 without a verifier, 1 with one
     timeout: 5.0,            // per relay by the transport, and for the whole read on the clock
     events: $dispatcher,     // told of each read through Event\BeaconRelaysRead; null to dispatch nothing
-    clock: $clock,           // a PSR-20 clock; the system's by default
+    clock: $clock,           // a PSR-20 clock; Symfony's global clock, Clock::get(), by default
 );
 ```
 

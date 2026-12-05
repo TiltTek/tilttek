@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=105975956414dd3a7c7866b0d734b1f886a99e2d9132ddc3580b24402217f446 -->
+<!-- phil-dev source-sha256=334a33119805f64567b46e0b3f685eb1ce39f24d1975a4224915ed5a540e607e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/mini-games` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- `DailySeedDisclosure` sans moment lit l'horloge globale de Symfony, `Clock::get()`, et non plus celle du système : un
+  test qui la fige par `ClockSensitiveTrait::mockTime()` fige aussi la divulgation. `symfony/clock` est requis.
 
 ## 0.1.1-alpha - 2026-11-29
 

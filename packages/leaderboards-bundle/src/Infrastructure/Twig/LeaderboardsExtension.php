@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tilttek\LeaderboardsBundle\Infrastructure\Twig;
 
-use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 use Tilttek\Leaderboards\Appearance;
 use Tilttek\Leaderboards\Circle;
 use Tilttek\Leaderboards\Exception\InvalidLeaderboard;
@@ -103,7 +103,7 @@ final readonly class LeaderboardsExtension
         $member = ResourceReference::fromString($viewer);
         $league = $leagues->league($board);
         $definition = $this->leaderboards->boards()->get($board);
-        $now = $this->clock?->now() ?? new DateTimeImmutable();
+        $now = ($this->clock ?? Clock::get())->now();
         $lastWeek = $definition->schedule->previous($now);
 
         return new LeagueView(
@@ -170,7 +170,7 @@ final readonly class LeaderboardsExtension
 
         $definition = $this->leaderboards->boards()->get($board);
         $member = ResourceReference::fromString($viewer);
-        $now = $this->clock?->now() ?? new DateTimeImmutable();
+        $now = ($this->clock ?? Clock::get())->now();
         $closed = $period ?? $definition->schedule->previous($now)?->code;
         $league = $definition->league;
         $membership = $league instanceof League && null !== $closed ? $this->leagues?->membership($board, $member, $closed) : null;

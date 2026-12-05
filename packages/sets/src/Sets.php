@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tilttek\Sets;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Clock\Clock;
 use Throwable;
 use Tilttek\Sets\Contract\CompletionStore;
 use Tilttek\Sets\Contract\DefinitionStore;
@@ -51,7 +53,7 @@ final readonly class Sets
         private ?EventDispatcherInterface $events = null,
         ?DeliveryBackoff $backoff = null,
     ) {
-        $this->clock = $clock ?? new UtcClock();
+        $this->clock = $clock ?? new Clock(timezone: new DateTimeZone('UTC'));
         $this->backoff = $backoff ?? new DeliveryBackoff();
     }
 

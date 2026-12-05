@@ -8,6 +8,7 @@ use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Random\Engine\Secure;
 use Random\Randomizer;
+use Symfony\Component\Clock\Clock;
 use Tilttek\Raffle\Beacon\BeaconChain;
 use Tilttek\Raffle\Contract\RaffleStore;
 use Tilttek\Raffle\Contract\RandomnessBeacon;
@@ -39,7 +40,7 @@ final readonly class Raffles
         private RaffleStore $store,
         private ?RandomnessBeacon $beacon = null,
         private ?EventDispatcherInterface $events = null,
-        private ClockInterface $clock = new SystemClock(),
+        private ClockInterface $clock = new Clock(),
         private Randomizer $secure = new Randomizer(new Secure()),
         private int $margin = 30,
     ) {

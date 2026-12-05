@@ -21,6 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "symfony/clock": "^8.2",
         "tilttek/game-engine": "^0.1.1@dev"
     },
     "require-dev": {
