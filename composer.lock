@@ -2359,16 +2359,16 @@
         },
         {
             "name": "phil/dev-tools",
-            "version": "0.3.0-alpha",
+            "version": "0.3.1-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/dev-tools.git",
-                "reference": "54c716d177008144053d037e91ab4e8e3efe0c72"
+                "reference": "b12153f95f7a4267fe6f10490b2baa6cbc32704b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/54c716d177008144053d037e91ab4e8e3efe0c72",
-                "reference": "54c716d177008144053d037e91ab4e8e3efe0c72",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/b12153f95f7a4267fe6f10490b2baa6cbc32704b",
+                "reference": "b12153f95f7a4267fe6f10490b2baa6cbc32704b",
                 "shasum": ""
             },
             "require": {
@@ -2447,9 +2447,9 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/dev-tools/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.3.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.3.1-alpha"
             },
-            "time": "2026-11-29T22:00:00+00:00",
+            "time": "2026-12-01T22:00:00+00:00",
             "published-time": "2026-11-30T02:51:16+00:00"
         },
         {
