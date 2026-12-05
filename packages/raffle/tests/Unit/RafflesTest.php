@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\Raffle\Announcement;
 use Tilttek\Raffle\Beacon\BeaconVerification;
 use Tilttek\Raffle\Entrants;
@@ -34,6 +35,8 @@ use Tilttek\Raffle\Tests\Unit\Fixture\FrozenClock;
 #[CoversClass(RaffleDrawn::class)]
 final class RafflesTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private InMemoryRaffleStore $store;
 
     private FakeBeacon $beacon;
@@ -124,6 +127,18 @@ final class RafflesTest extends TestCase
         self::assertSame(['seat-1', 'seat-2'], $proof->entrants);
         self::assertCount(1, $proof->drawn);
         self::assertTrue(new RaffleVerifier()->holds($proof));
+    }
+
+    public function testWithoutAClockTheGlobalClockIsRead(): void
+    {
+        self::mockTime(new DateTimeImmutable('2026-12-05T15:00:00.125000Z'));
+        $raffles = new Raffles($this->store);
+
+        self::assertEquals(new DateTimeImmutable('2026-12-05T15:00:00.125000Z'), $raffles->open('global', Stake::None)->openedAt);
+
+        $raffles->enter('global', 'seat-1');
+        self::mockTime(new DateTimeImmutable('2026-12-05T15:10:00Z'));
+        self::assertEquals(new DateTimeImmutable('2026-12-05T15:10:00Z'), $raffles->seal('global')->sealedAt);
     }
 
     public function testADrawWithoutAStakeMayAskForTheBeacon(): void

@@ -8,6 +8,7 @@ use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
+use Symfony\Component\Clock\Clock;
 use Tilttek\GameEngine\Contract\SeedDisclosure;
 use Tilttek\GameEngine\LogHeader;
 use Tilttek\MiniGames\Exception\InvalidMiniGame;
@@ -31,14 +32,14 @@ final readonly class DailySeedDisclosure implements SeedDisclosure
 
     /**
      * @param DateTimeZone                  $zone the timezone the days are counted in, the same as the application's
-     * @param ?Closure(): DateTimeImmutable $now  the current moment; the system's clock when null
+     * @param ?Closure(): DateTimeImmutable $now  the current moment; Symfony's global clock, `Clock::get()`, when null
      */
     public function __construct(
         private DailySeed $seed,
         private DateTimeZone $zone,
         ?Closure $now = null,
     ) {
-        $this->now = $now ?? static fn (): DateTimeImmutable => new DateTimeImmutable();
+        $this->now = $now ?? static fn (): DateTimeImmutable => Clock::get()->now();
     }
 
     #[Override]

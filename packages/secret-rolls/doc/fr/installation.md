@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b064394d39aa51509ff84c41a9d382243727ad85cb43e77d47ca8b747ec95df -->
+<!-- phil-dev source-sha256=2313f319682ed55f9479a73e3f17e06de05ba46d5c30e7acee0b808f9091e64b -->
 # Installation
 
 ## Prérequis
@@ -28,6 +28,7 @@ $rolls = new SecretRolls(
     $publisher,                          // Contract\JournalPublisher: Store\NoPublisher by default
     new DiceRoller(),                    // the notation, the dialects and the limits of the dice
     new Randomizer(new Secure()),        // the source of the seeds: the system's secure source by default
+    $clock,                              // a PSR-20 clock: Symfony's global clock, Clock::get(), by default
 );
 ```
 

@@ -6,6 +6,20 @@ All notable changes to `tilttek/raffle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- `Raffles` and `Drand\DrandBeacon` read Symfony's global clock, `Clock::get()`, when given no clock, no longer the
+  system's: a test that freezes it with `ClockSensitiveTrait::mockTime()` freezes the raffles too. `symfony/clock` is
+  required.
+
+### Removed
+
+- `SystemClock`, internal: Symfony's `Clock` replaces it.
+
 ## 0.1.1-alpha - 2026-11-24
 
 ### Changed

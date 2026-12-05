@@ -6,6 +6,16 @@ All notable changes to `tilttek/leaderboards-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Changed
+
+- `LeaderboardsExtension` given no clock dates the league screen and the celebration by Symfony's global clock,
+  `Clock::get()`, no longer by the system's. `symfony/clock` moves from the development requirements to the
+  requirements.
+
 ## 0.1.4-alpha - 2026-12-02
 
 ### Changed

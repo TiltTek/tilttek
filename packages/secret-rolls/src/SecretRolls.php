@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tilttek\SecretRolls;
 
 use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 use Random\Engine\Secure;
 use Random\Randomizer;
 use RoundingMode;
+use Symfony\Component\Clock\Clock;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Exception\CannotRoll;
 use Tilttek\Dice\Exception\InvalidExpression;
@@ -36,11 +38,16 @@ use Tilttek\SecretRolls\Store\NoPublisher;
  */
 final readonly class SecretRolls
 {
+    /**
+     * @param ClockInterface $clock the moment of a roll given none, of a reveal and of a closing; Symfony's global clock,
+     *                              `Clock::get()`, by default
+     */
     public function __construct(
         private SecretRollStore $store,
         private JournalPublisher $publisher = new NoPublisher(),
         private DiceRoller $dice = new DiceRoller(),
         private Randomizer $secure = new Randomizer(new Secure()),
+        private ClockInterface $clock = new Clock(),
     ) {
     }
 
@@ -80,7 +87,7 @@ final readonly class SecretRolls
         $seed = Seed::generate($this->secure);
         $result = $this->dice->rollVerifiable($pool, $seed, $id, 0, $rounding)->result;
 
-        $hidden = new HiddenRoll(new RollOpening($id, $scene, $position, $pool->canonical(), $rounding->name, $seed->hex(), $result->toArray(), $context), $roller, $at ?? new DateTimeImmutable());
+        $hidden = new HiddenRoll(new RollOpening($id, $scene, $position, $pool->canonical(), $rounding->name, $seed->hex(), $result->toArray(), $context), $roller, $at ?? $this->clock->now());
         $entry = JournalEntry::committed($hidden, $head->hash);
         $this->store->commit($entry, $hidden);
         $this->publisher->publish($entry);
@@ -115,7 +122,7 @@ final readonly class SecretRolls
             $openings[] = ($this->store->hidden($roll) ?? throw SecretRollRefused::notSealed($roll))->opening;
         }
 
-        return $this->appendReveals($journal, $openings, new DateTimeImmutable());
+        return $this->appendReveals($journal, $openings, $this->clock->now());
     }
 
     /**
@@ -136,7 +143,7 @@ final readonly class SecretRolls
 
         $entries = $this->reveal($scene, ...$reveal);
         $head = $this->store->head($scene);
-        $closing = JournalEntry::closed($scene, $head->nextPosition(), new DateTimeImmutable(), $head->hash);
+        $closing = JournalEntry::closed($scene, $head->nextPosition(), $this->clock->now(), $head->hash);
         $this->store->append($closing);
         $this->publisher->publish($closing);
 

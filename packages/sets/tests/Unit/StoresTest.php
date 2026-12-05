@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\Sets\Completion;
 use Tilttek\Sets\Exception\InvalidSet;
 use Tilttek\Sets\SetDefinition;
@@ -21,6 +22,8 @@ use Tilttek\Sets\UtcClock;
 #[CoversClass(UtcClock::class)]
 final class StoresTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     public function testTheDefinitionStoreKeepsEveryVersion(): void
     {
         $store = new InMemoryDefinitionStore();
@@ -126,13 +129,12 @@ final class StoresTest extends TestCase
         new Completion('s', ResourceReference::of('member', '1'), 'Gold', 1, new DateTimeImmutable());
     }
 
-    public function testTheUtcClockGivesTheTimeInUtc(): void
+    public function testTheUtcClockGivesTheTimeOfTheGlobalClockInUtc(): void
     {
-        $before = time();
+        self::mockTime(new DateTimeImmutable('2026-12-05 08:30:00.250000-05:00'));
         $now = new UtcClock()->now();
 
         self::assertSame('UTC', $now->getTimezone()->getName());
-        self::assertGreaterThanOrEqual($before, $now->getTimestamp());
-        self::assertLessThanOrEqual(time(), $now->getTimestamp());
+        self::assertSame('2026-12-05T13:30:00.250000+00:00', $now->format('Y-m-d\\TH:i:s.uP'));
     }
 }

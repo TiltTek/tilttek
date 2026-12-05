@@ -20,6 +20,7 @@ use LogicException;
 use Override;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Appended;
 use Tilttek\Activity\Context;
@@ -68,7 +69,7 @@ final readonly class DbalActivityLog implements ActivityLog
     private const int TAIL = 500;
 
     /**
-     * @param ?ClockInterface $clock   the moment the age of a gap is measured from; the system's clock without it
+     * @param ?ClockInterface $clock   the moment the age of a gap is measured from; Symfony's `Clock::get()` without it
      * @param DateInterval    $gapWait how long after the entry above a missing position was written the reading goes
      *                                 past it
      */
@@ -211,7 +212,7 @@ final readonly class DbalActivityLog implements ActivityLog
      */
     private function horizon(): int
     {
-        $settled = ($this->clock?->now() ?? new DateTimeImmutable())->setTimezone(new DateTimeZone('UTC'))->sub($this->gapWait);
+        $settled = ($this->clock ?? Clock::get())->now()->setTimezone(new DateTimeZone('UTC'))->sub($this->gapWait);
         $horizon = null;
         $above = null;
         $before = null;

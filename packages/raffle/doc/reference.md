@@ -27,4 +27,4 @@
 | `Exception\RaffleException` | The interface of every exception of the library |
 | `Exception\InvalidRaffle`, `RaffleRefused`, `RaffleConflict`, `BeaconUnavailable`, `BeaconRefused` | See [Exceptions](exceptions.md) |
 
-`Encoding`, `Entrants`, `Instant`, `Selection`, `SystemClock` and `Drand\DrandResponse` are internal.
+`Encoding`, `Entrants`, `Instant`, `Selection` and `Drand\DrandResponse` are internal.

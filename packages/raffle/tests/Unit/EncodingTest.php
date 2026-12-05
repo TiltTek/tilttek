@@ -12,11 +12,9 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\Raffle\Encoding;
 use Tilttek\Raffle\Exception\InvalidRaffle;
 use Tilttek\Raffle\Instant;
-use Tilttek\Raffle\SystemClock;
 
 #[CoversClass(Encoding::class)]
 #[CoversClass(Instant::class)]
-#[CoversClass(SystemClock::class)]
 #[CoversClass(InvalidRaffle::class)]
 final class EncodingTest extends TestCase
 {
@@ -113,14 +111,6 @@ final class EncodingTest extends TestCase
                 self::assertSame('A time is written in UTC to the microsecond, as 2026-11-12T20:15:03.250000Z.', $invalid->getMessage());
             }
         }
-    }
-
-    public function testTheSystemClockGivesNow(): void
-    {
-        $before = new DateTimeImmutable('-1 second');
-
-        self::assertGreaterThanOrEqual($before, new SystemClock()->now());
-        self::assertLessThanOrEqual(new DateTimeImmutable('+1 second'), new SystemClock()->now());
     }
 
     public function testHexadecimalIsCheckedFromItsFirstDigit(): void

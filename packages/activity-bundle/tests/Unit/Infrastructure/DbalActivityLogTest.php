@@ -17,6 +17,7 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\Filter;
@@ -38,6 +39,8 @@ use UnexpectedValueException;
 #[CoversClass(ActivityTables::class)]
 final class DbalActivityLogTest extends ActivityLogTestCase
 {
+    use ClockSensitiveTrait;
+
     private Connection $connection;
 
     #[Override]
@@ -209,6 +212,19 @@ final class DbalActivityLogTest extends ActivityLogTestCase
 
         self::assertSame(6, new DbalActivityLog($this->connection, $clock, new DateInterval('PT1S'))->lastPosition());
         self::assertSame(1, new DbalActivityLog($this->connection, $clock, new DateInterval('PT1M'))->lastPosition());
+    }
+
+    public function testWithoutAClockTheGapIsAgedOnTheGlobalClock(): void
+    {
+        $log = new DbalActivityLog($this->connection);
+        $this->row(1, '2026-11-07 11:00:00');
+        $this->row(3, '2026-11-07 11:59:51');
+
+        self::mockTime(new DateTimeImmutable('2026-11-07 12:00:00 UTC'));
+        self::assertSame(1, $log->lastPosition());
+
+        self::mockTime(new DateTimeImmutable('2026-11-07 12:00:01 UTC'));
+        self::assertSame(3, $log->lastPosition());
     }
 
     public function testAGapAtTheStartOfTheJournalIsWaitedFor(): void

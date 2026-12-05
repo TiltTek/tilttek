@@ -26,6 +26,7 @@ $rolls = new SecretRolls(
     $publisher,                          // Contract\JournalPublisher: Store\NoPublisher by default
     new DiceRoller(),                    // the notation, the dialects and the limits of the dice
     new Randomizer(new Secure()),        // the source of the seeds: the system's secure source by default
+    $clock,                              // a PSR-20 clock: Symfony's global clock, Clock::get(), by default
 );
 ```
 

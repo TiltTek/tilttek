@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\LogHeader;
 use Tilttek\GameEngine\Randomness;
@@ -23,6 +24,8 @@ use Tilttek\MiniGames\MiniGames;
 #[CoversClass(DailySeedDisclosure::class)]
 final class DailySeedDisclosureTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private const string SECRET = 'a secret of the site, 32 bytes or more';
 
     private DateTimeImmutable $now;
@@ -85,13 +88,17 @@ final class DailySeedDisclosureTest extends TestCase
         }
     }
 
-    public function testTheSystemClockIsTheDefault(): void
+    public function testTheGlobalClockIsTheDefault(): void
     {
-        $today = Day::of(new DateTimeImmutable(), new DateTimeZone('UTC'));
         $disclosure = new DailySeedDisclosure(new DailySeed(self::SECRET), new DateTimeZone('UTC'));
+        $header = $this->header('daily:bulls-and-cows:2026-11-24:u-1', 'bulls-and-cows', '2026-11-24');
 
-        self::assertFalse($disclosure->mayShow($this->header('daily:bulls-and-cows:'.$today->value.':u-1', 'bulls-and-cows', $today->value)));
+        self::mockTime(new DateTimeImmutable('2026-11-24T23:59:59Z'));
+        self::assertFalse($disclosure->mayShow($header));
         self::assertTrue($disclosure->mayShow($this->header('daily:bulls-and-cows:2026-01-01:u-1', 'bulls-and-cows', '2026-01-01')));
+
+        self::mockTime(new DateTimeImmutable('2026-11-25T00:00:00Z'));
+        self::assertTrue($disclosure->mayShow($header));
     }
 
     private function disclosure(): DailySeedDisclosure

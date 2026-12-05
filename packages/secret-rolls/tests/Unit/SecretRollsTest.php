@@ -10,6 +10,8 @@ use PHPUnit\Framework\TestCase;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 use RoundingMode;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Exception\InvalidExpression;
 use Tilttek\Dice\Fairness\Seed;
@@ -31,6 +33,8 @@ use Tilttek\SecretRolls\Tests\Unit\Fixture\Table;
 #[CoversClass(SecretRolls::class)]
 final class SecretRollsTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     public function testARollIsSealedAndOnlyItsCommitmentIsPublished(): void
     {
         $table = new Table();
@@ -53,6 +57,37 @@ final class SecretRollsTest extends TestCase
         self::assertNull($entry->opening);
         self::assertSame([$entry], $table->rolls->journal('cave')->entries);
         self::assertTrue(new RollVerifier()->verify($hidden->opening, RollCommitment::fromHex($hidden->commitment()->hex)));
+    }
+
+    public function testTheMomentsAreReadOnTheClockGiven(): void
+    {
+        $clock = new MockClock(Table::at());
+        $rolls = new SecretRolls(new InMemorySecretRollStore(), clock: $clock);
+
+        $hidden = $rolls->roll('cave', '1d6');
+        self::assertEquals(Table::at(), $hidden->rolledAt);
+        self::assertEquals(Table::at('2026-11-12 19:00:00'), $rolls->roll('cave', '1d6', at: Table::at('2026-11-12 19:00:00'))->rolledAt);
+
+        $clock->modify('+5 minutes');
+        [$reveal] = $rolls->reveal('cave', $hidden->roll());
+        self::assertEquals(Table::at('2026-11-12 20:05:00'), $reveal->at);
+
+        $clock->modify('+5 minutes');
+        [$closing] = $rolls->close('cave');
+        self::assertEquals(Table::at('2026-11-12 20:10:00'), $closing->at);
+    }
+
+    public function testWithoutAClockTheGlobalClockIsRead(): void
+    {
+        $rolls = new SecretRolls(new InMemorySecretRollStore());
+
+        self::mockTime(Table::at('2026-11-12 21:00:00'));
+        $hidden = $rolls->roll('cave', '1d6');
+        self::assertEquals(Table::at('2026-11-12 21:00:00'), $hidden->rolledAt);
+
+        self::mockTime(Table::at('2026-11-12 21:30:00'));
+        self::assertEquals(Table::at('2026-11-12 21:30:00'), $rolls->reveal('cave', $hidden->roll())[0]->at);
+        self::assertEquals(Table::at('2026-11-12 21:30:00'), $rolls->close('cave')[0]->at);
     }
 
     public function testTheResultIsRolledFromTheSeedWithTheRollAsClientSeed(): void

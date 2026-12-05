@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c73405fc07a1df0864538e42c1f4184c89b35fb07a234b9637569ef6e6f45486 -->
+<!-- phil-dev source-sha256=2d18fe3f564e53fbe9f003a88b47ff30a314ccfb44f520e1d6f5bf289b641534 -->
 # Référence
 
 | Type | Rôle |
@@ -28,4 +28,4 @@
 | `Exception\RaffleException` | L'interface de chaque exception de la bibliothèque |
 | `Exception\InvalidRaffle`, `RaffleRefused`, `RaffleConflict`, `BeaconUnavailable`, `BeaconRefused` | Voir [Exceptions](exceptions.md) |
 
-`Encoding`, `Entrants`, `Instant`, `Selection`, `SystemClock` et `Drand\DrandResponse` sont internes.
+`Encoding`, `Entrants`, `Instant`, `Selection` et `Drand\DrandResponse` sont internes.

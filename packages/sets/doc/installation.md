@@ -21,7 +21,7 @@ use Tilttek\Sets\Sets;
 $sets = new Sets(
     $definitions,   // Contract\DefinitionStore: every version of every set
     $completions,   // Contract\CompletionStore: the completions, one per set, tier and holder
-    $clock,         // a PSR-20 clock; UtcClock, the system's in UTC, by default
+    $clock,         // a PSR-20 clock; Symfony's global clock, Clock::get(), in UTC, by default
     $dispatcher,    // a PSR-14 dispatcher, told of each completion; null to dispatch nothing
     $backoff,       // a DeliveryBackoff for deliverPending(); one minute doubled up to a day, by default
 );

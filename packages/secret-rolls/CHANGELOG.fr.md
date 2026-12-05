@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f15e81d9923c5a90b17c24f59f40debcd08659128c4096a25b99626403af70a3 -->
+<!-- phil-dev source-sha256=3c29e7160e236b450061fc97a072ed6a51fc42588adf625ba7cd25f65cd56bf6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/secret-rolls` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Ajouté
+
+- `SecretRolls` prend une horloge PSR-20, en dernier : le moment d'un jet qui n'en reçoit pas, d'une révélation et
+  d'une clôture. L'horloge globale de Symfony, `Clock::get()`, par défaut, et non plus l'heure du système. `psr/clock`
+  et `symfony/clock` sont requis.
 
 ## 0.2.3-alpha - 2026-11-24
 

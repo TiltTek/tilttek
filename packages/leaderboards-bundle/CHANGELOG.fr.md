@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c4ea23367bdf895d29518aa2ee986764c7f91362027126346cbc9c0cd071702 -->
+<!-- phil-dev source-sha256=c667cc4bbdd07a9b360f38159361db87f6875a66d5b0125b62b17d3f90ebc8c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- `LeaderboardsExtension` sans horloge date l'écran de ligue et la célébration par l'horloge globale de Symfony,
+  `Clock::get()`, et non plus par celle du système. `symfony/clock` passe des dépendances de développement aux
+  dépendances.
+
+## 0.1.4-alpha - 2026-12-02
 
 ### Modifié
 

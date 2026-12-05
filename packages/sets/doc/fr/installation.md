@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b42f4d54d5f18be3e88b4dbc9ab0076b2815ab41ca92dfc5755101d9a1d7cce -->
+<!-- phil-dev source-sha256=f3392fd03086f5874c4bb07068e73b48cde05624ef4472b96162d4e4c9127fa0 -->
 # Installation
 
 ## Prérequis
@@ -22,7 +22,7 @@ use Tilttek\Sets\Sets;
 $sets = new Sets(
     $definitions,   // Contract\DefinitionStore: every version of every set
     $completions,   // Contract\CompletionStore: the completions, one per set, tier and holder
-    $clock,         // a PSR-20 clock; UtcClock, the system's in UTC, by default
+    $clock,         // a PSR-20 clock; Symfony's global clock, Clock::get(), in UTC, by default
     $dispatcher,    // a PSR-14 dispatcher, told of each completion; null to dispatch nothing
     $backoff,       // a DeliveryBackoff for deliverPending(); one minute doubled up to a day, by default
 );

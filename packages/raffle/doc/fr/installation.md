@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f5786ea5c2872e6afe9854b799cf0d1997451cd42cee3e50cc4bbc097d114a1 -->
+<!-- phil-dev source-sha256=af4efce4f062a093933ba643cfb6af1fbe152b7aab3d2a3884ceef3b21fc2d22 -->
 # Installation
 
 ## Prérequis
@@ -24,7 +24,7 @@ $raffles = new Raffles(
     $store,              // Contract\RaffleStore: the raffles and their entrants
     $beacon,             // Contract\RandomnessBeacon: needed for a raffle with a prize; null without one
     $dispatcher,         // a PSR-14 dispatcher, told of each draw; null to dispatch nothing
-    $clock,              // a PSR-20 clock; the system's by default
+    $clock,              // a PSR-20 clock; Symfony's global clock, Clock::get(), by default
     $randomizer,         // the source of the organisers' seeds; the system's secure source by default
     margin: 30,          // the seconds between the closing of the entries and the beacon round
 );

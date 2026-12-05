@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0afae1e50f24e6b7e43d735a66b757259e0663e80274c805affc49e5f04b489 -->
+<!-- phil-dev source-sha256=64ee6b14b8df9d3f44efd4ee46d34efe28f8d4ba3ef9fb2a55c4e9c5d3553ac3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/sets` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- `Sets` sans horloge lit l'horloge globale de Symfony, `Clock::get()`, en UTC, et non plus celle du système : un test
+  qui la fige par `ClockSensitiveTrait::mockTime()` fige aussi les complétions. `symfony/clock` est requis.
+- `UtcClock` donne l'heure de `Clock::get()` en UTC.
 
 ## 0.3.0-alpha - 2026-11-15
 

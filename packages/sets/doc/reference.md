@@ -11,7 +11,7 @@
 | `Progress` | An evaluation with the holder's completions, those kept and those the call recorded |
 | `Completion` | A set or tier completed once by a holder, with the version and the moment in UTC |
 | `Identifiers` | The shapes of codes, members and holders, which other packages reuse |
-| `UtcClock` | The system's clock in UTC, the default clock |
+| `UtcClock` | Symfony's global clock in UTC, as `Sets` reads it by default |
 | `DeliveryBackoff` | How long `Sets::deliverPending()` waits before telling again a holder whose delivery failed, and from how many failures in a row each one is reported |
 | `Contract\DefinitionStore` | Where the versions of the sets are kept |
 | `Contract\CompletionStore` | Where the completions are kept |

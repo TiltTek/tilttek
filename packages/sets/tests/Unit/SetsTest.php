@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tilttek\Sets\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\Sets\Completion;
 use Tilttek\Sets\Event\SetCompleted;
 use Tilttek\Sets\Event\TierReached;
@@ -37,6 +39,8 @@ use Tilttek\Sets\Tier;
 #[CoversClass(UnknownSet::class)]
 final class SetsTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private InMemoryDefinitionStore $definitions;
 
     private InMemoryCompletionStore $completions;
@@ -344,15 +348,15 @@ final class SetsTest extends TestCase
         $this->sets->record('starter', ResourceReference::of('member', 'a@b.c'), Holdings::none());
     }
 
-    public function testTheSystemClockAndNoDispatcherAreTheDefaults(): void
+    public function testTheGlobalClockInUtcAndNoDispatcherAreTheDefaults(): void
     {
         $sets = new Sets($this->definitions, $this->completions);
         $sets->define($this->starter());
 
-        $before = new DateTimeImmutable();
+        self::mockTime(new DateTimeImmutable('2026-12-05 08:30:00.250000', new DateTimeZone('America/Toronto')));
         $progress = $sets->record('starter', $this->holder, Holdings::of(['a', 'b', 'c']));
 
         self::assertSame('UTC', $progress->recorded[0]->at->getTimezone()->getName());
-        self::assertGreaterThanOrEqual($before->getTimestamp(), $progress->recorded[0]->at->getTimestamp());
+        self::assertSame('2026-12-05T13:30:00.250000+00:00', $progress->recorded[0]->at->format('Y-m-d\\TH:i:s.uP'));
     }
 }
