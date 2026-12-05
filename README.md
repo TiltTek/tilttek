@@ -140,6 +140,10 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Keep a table's house rules versioned, accepted by each player and re-accepted when they change, with what changed between versions; system-neutral. |
 | [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Share house rules between tables: versioned releases under a chosen licence, credited remixes, endorsements, and adoption showing what each release changes. |
 | [`tilttek/grid`](https://github.com/TiltTek/grid) | Measure, snap and align game maps exactly: square, hex and isometric grids with coordinates, distances, lines of sight and areas of effect, without floats. |
+| [`tilttek/larp-rules-quiz`](https://github.com/TiltTek/larp-rules-quiz) | Make sure every player knows the rules before their first LARP game: a drawn quiz explaining each rule, mandatory safety questions and unlimited retakes. |
+| [`tilttek/larp-crafting`](https://github.com/TiltTek/larp-crafting) | Run crafting in a LARP: skills, workshops and minutes of game time for each recipe, ingredients taken at the start, signed item cards the staff can check. |
+| [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Keep a LARP's coins in a double-entry ledger where every coin is traced, and reward the items players bring with character points. |
+| [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Date a LARP world's events to the day or only the century, tell an open end from an unknown one, and reveal each entry to its players at a set time. |
 
 ### Game collections and game nights
 
