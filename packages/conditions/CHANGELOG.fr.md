@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35a577557dc0f999d6e1f3067a0aff603f5e031766d1087bb9badd9e4dc4b615 -->
+<!-- phil-dev source-sha256=264cafd0ae7914bed0a8a3766ccdf30e876c9faab5662d33bc665de2049a2f48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/conditions` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `CharacterSheet\SheetConditions`, une intégration facultative avec `tilttek/character-sheet`, désormais suggéré et
+  requis en développement : une fiche calculée avec pour ajustement de chaque attribut l'écart qu'y font les conditions
+  du personnage, pour que les valeurs dérivées et les réserves suivent ; et chaque valeur de la fiche une fois les
+  conditions comptées, chacune avec les modificateurs qui ont fait la différence.
 
 ## 0.1.0-alpha - 2026-11-26
 

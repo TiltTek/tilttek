@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1b22257172fb7b573f6b1b1b558f1e3c85871ae2d8aa71e97fea4ae584926b4 -->
+<!-- phil-dev source-sha256=e9087c3259f82654162d3577c6b06a0b8c96889c356256840b3e7fe46d0c402e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -22,6 +22,14 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | `RandomCharacter` | Un personnage : règles, système, graine, statistiques, champs, attributions et valeurs modifiées à la main. |
 | `Contract\CharacterObserver` | Informé de chaque personnage tiré. |
 | `Event\CharacterRolled` | Un tirage, par les clés des règles et du système, et si la graine a été donnée. |
+
+## Fiches de personnage
+
+L'intégration facultative avec `tilttek/character-sheet`, que le paquet ne fait que suggérer.
+
+| Type | Rôle |
+|---|---|
+| `CharacterSheet\SheetFiller` | Crée une fiche remplie avec un personnage tiré : ses valeurs d'attributs et son nom. |
 
 ## Format
 

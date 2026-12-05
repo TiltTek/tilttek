@@ -41,6 +41,7 @@ every request of a worker.
 | `Format\RulesReader`, `Format\Syntax`: the YAML and JSON documents, each refusal at its place | Implemented and tested, fuzzed |
 | `Contract\CharacterObserver`, `Event\CharacterRolled`: each roll told by identifiers | Implemented and tested |
 | Exceptions under one `RandomCharacterException` interface | Implemented and tested |
+| `CharacterSheet\SheetFiller`: a new sheet of `tilttek/character-sheet` filled with a rolled character, an optional integration | Implemented and tested |
 | Point-buy and rerolls below a minimum total | Not started |
 | The Symfony bundle: the rules as a service, the roll button | Not started |
 
@@ -52,6 +53,7 @@ every request of a worker.
 | [Creation rules](doc/rules.md) | Stats and their methods, fields, generators named by earlier fields, and the catalogue. |
 | [The format](doc/format.md) | The YAML and JSON document of a system's creation rules, field by field. |
 | [Rolling](doc/rolling.md) | Checking rules, rolling, seeds, bounds, attributions, edits, and the observer. |
+| [Character sheets](doc/character-sheet.md) | The optional integration with `tilttek/character-sheet`: a sheet filled with a rolled character. |
 | [Extension points](doc/extension-points.md) | What an application gives the library, and where the library stops. |
 | [Exceptions](doc/exceptions.md) | `RandomCharacterException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests, its fuzz target and its benchmarks. |
@@ -89,7 +91,8 @@ $character->withField('name', 'Kestrel')->edited;                               
 
 ## Requirements
 
-PHP 8.5 or later, with the `mbstring` extension.
+PHP 8.5 or later, with the `mbstring` extension; `tilttek/character-sheet` 0.1 for the optional integration with
+character sheets.
 
 ## Contributing
 

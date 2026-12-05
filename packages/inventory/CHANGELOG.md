@@ -6,6 +6,17 @@ All notable changes to `tilttek/inventory` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `CharacterSheet\SheetGear`, an optional integration with `tilttek/character-sheet`, now suggested and required in
+  development: what a carrier has equipped in an inventory, with the bonuses the application gives each item key, as
+  equipped items of its sheet under `inventory.` then the key, which give to the stats its formulas read as
+  `gear.<stat>`; put on a sheet after its own items, in place of those an earlier call put there.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

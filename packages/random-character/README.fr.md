@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43536acbb46abe1cf599d510391622d9a20b1e2f5227c273d4c3a0eaa4e49042 -->
+<!-- phil-dev source-sha256=0ef6256b72a844087466208fdc80795eca417e16949ddde43ef2fc64c692b492 -->
 # tilttek/random-character
 
 **Un personnage prêt à jouer, tiré selon les règles de création d'un système de jeu — des attributs dans leurs bornes,
@@ -44,6 +44,7 @@ service ne garde rien entre deux appels et sert toutes les requêtes d'un *worke
 | `Format\RulesReader`, `Format\Syntax` : les documents YAML et JSON, chaque refus à son emplacement | Implémenté et testé, fuzzé |
 | `Contract\CharacterObserver`, `Event\CharacterRolled` : chaque tirage communiqué par des identifiants | Implémenté et testé |
 | Exceptions sous une seule interface `RandomCharacterException` | Implémenté et testé |
+| `CharacterSheet\SheetFiller` : une nouvelle fiche de `tilttek/character-sheet` remplie avec un personnage tiré, une intégration facultative | Implémenté et testé |
 | Achat de points et nouveaux tirages sous un total minimal | Non commencé |
 | Le bundle Symfony : les règles comme service, le bouton de tirage | Non commencé |
 
@@ -55,6 +56,7 @@ service ne garde rien entre deux appels et sert toutes les requêtes d'un *worke
 | [Règles de création](doc/fr/rules.md) | Les statistiques et leurs méthodes, les champs, les générateurs nommés par des champs précédents, et le catalogue. |
 | [Le format](doc/fr/format.md) | Le document YAML et JSON des règles de création d'un système, champ par champ. |
 | [Tirage](doc/fr/rolling.md) | La vérification des règles, le tirage, les graines, les bornes, les attributions, les modifications et l'observateur. |
+| [Fiches de personnage](doc/fr/character-sheet.md) | L'intégration facultative avec `tilttek/character-sheet` : une fiche remplie avec un personnage tiré. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application donne à la bibliothèque, et où la bibliothèque s'arrête. |
 | [Exceptions](doc/fr/exceptions.md) | `RandomCharacterException` et ses exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, sa cible de fuzzing et ses bancs d'essai. |
@@ -92,7 +94,8 @@ $character->withField('name', 'Kestrel')->edited;                               
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec l'extension `mbstring`.
+PHP 8.5 ou une version plus récente, avec l'extension `mbstring` ; `tilttek/character-sheet` 0.1 pour l'intégration
+facultative avec les fiches de personnage.
 
 ## Contribuer
 

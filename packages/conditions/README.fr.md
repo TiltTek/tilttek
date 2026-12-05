@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22f2c9885ffa9d2ce8a56e37d44929599c2db1ab6f29b0747cd6dcb274a08580 -->
+<!-- phil-dev source-sha256=5096c25188f334b2d63ee5031112ca2847a3e64dba0b0f433b6e179e6213fd1a -->
 # tilttek/conditions
 
 **Suivez les conditions des personnages pendant le jeu : leur durée en rounds ou en temps, leur cumul, leur déclin et
@@ -40,6 +40,7 @@ mémoire pour les tests.
 | `Effect\EffectCalculator` : les statistiques une fois les conditions comptées, avec l'arrondi du système | Implémenté et testé |
 | `View\ConditionsView` : les conditions à montrer à la table, et la prochaine fin en temps réel | Implémenté et testé |
 | `Store\InMemoryConditionStore` : le magasin des tests | Implémenté et testé |
+| `CharacterSheet\SheetConditions` : les conditions comptées sur une fiche de `tilttek/character-sheet`, une intégration facultative | Implémenté et testé |
 | Un bundle Symfony : le catalogue depuis la configuration, le magasin Doctrine, l'expiration planifiée et un affichage Stimulus | Non commencé |
 
 ## Documentation
@@ -48,6 +49,7 @@ mémoire pour les tests.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le raccordement. |
 | [Conditions et effets](doc/fr/conditions.md) | Le catalogue, le cumul, les valeurs et le déclin, les durées, les tours et les tics, les modificateurs et la vue. |
+| [Fiches de personnage](doc/fr/character-sheet.md) | L'intégration facultative avec `tilttek/character-sheet` : une fiche calculée avec ses conditions. |
 | [Points d'extension](doc/fr/extension-points.md) | Le magasin, l'observateur et ses événements, l'horloge, le catalogue et l'arrondi. |
 | [Exceptions](doc/fr/exceptions.md) | `ConditionsException` et ses exceptions. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque. |
@@ -89,7 +91,8 @@ $view = $conditions->view('hero-1');                              // send $view-
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `psr/clock`.
+PHP 8.5 ou une version plus récente, avec `psr/clock` ; `tilttek/character-sheet` 0.1 pour l'intégration facultative
+avec les fiches de personnage.
 
 ## Contribuer
 

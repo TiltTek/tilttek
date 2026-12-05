@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67fccbedb18243cee9d34b5c634c3b8192bacc6f87d6c506602c61af7d47da62 -->
+<!-- phil-dev source-sha256=880d3efe77d23f9cb4d69d2de950f1cc0e2b3d713412c2ca79b5faa55cf89138 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -13,6 +13,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Donner le hasard des graines tirées | Passez un `Random\Randomizer` : un moteur sécurisé en production, un moteur fixe dans les tests. |
 | Réagir à un tirage | Implémentez `Contract\CharacterObserver` et passez-le à `CharacterRoller`. |
 | Conserver les personnages | Stockez `RandomCharacter::toArray()` avec la fiche, ou seulement la clé des règles et la graine quand rien n'a été modifié. |
+| Remplir une fiche de personnage | Passez les `CharacterSheets` de `tilttek/character-sheet` à `CharacterSheet\SheetFiller`, comme le montrent les [fiches de personnage](character-sheet.md). |
 | Montrer d'où vient le texte d'un personnage | Affichez `RandomCharacter::$attributions` avec lui, comme `tilttek/generator` les décrit. |
 
 ## L'observateur et son événement

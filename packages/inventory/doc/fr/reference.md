@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ded221fae94e3e34a77fb44f50e24afda72a9d410f8cf198a649a3f12ea7562f -->
+<!-- phil-dev source-sha256=c74f5c4b18d0f69ba22746f33c89c3de2420471918de5be00368cd85bf36c197 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -28,6 +28,7 @@ Chaque type public du paquet, avec son rôle.
 | `Store\InMemoryInventoryStore` | Le dépôt en mémoire |
 | `Rules\StaticRuleBook` | Des règles de transport données par clé de système |
 | `Rules\DefaultCapacity` | La capacité par défaut des règles, pour tous les porteurs |
+| `CharacterSheet\SheetGear` | Ce qu'un porteur a équipé, comme objets de sa fiche ; demande `tilttek/character-sheet`, seulement suggéré |
 | `Exception\InventoryException` | Toute exception de la bibliothèque |
 | `Exception\InventoryRefused` | Un acte refusé, avec son `Refusal` |
 | `Exception\UnknownInventory` | Aucun inventaire sous une référence, aucun objet sous une clé |

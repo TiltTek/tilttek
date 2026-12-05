@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ed56847aca3cc57b309fd9e759154172413811180be98c59d2e9eb7b8fba34d -->
+<!-- phil-dev source-sha256=ecc401a67d0c6c960ec75e4b147eec4ee540a838d1844cc9ddd3e9feed43bd9f -->
 # Installation
 
 ```sh
@@ -32,3 +32,7 @@ Des règles qui tirent des champs de générateurs ont besoin d'un `Generator` d
 
 Lisez les documents une seule fois, au réchauffement de l'application ou à la reconstruction de son cache, et gardez le
 `RulesCatalogue`, les `Systems` et le `Generator` : ce sont des valeurs et des services que toutes les requêtes partagent.
+
+Pour remplir une fiche de personnage de `tilttek/character-sheet` avec un personnage tiré, installez-le aussi — le
+paquet ne fait que le suggérer — et employez `CharacterSheet\SheetFiller`, comme le montre la
+[page sur les fiches de personnage](character-sheet.md).

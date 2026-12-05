@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9ed4cac965bae6854d8b85d1fec00e1bc395b0b2eaff33142b63a9bae0b257f -->
+<!-- phil-dev source-sha256=93d1afc54b8f23452214ccc42cccc09619d7b86a9d2907c3c081a0b039bb551e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/inventory` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `CharacterSheet\SheetGear`, une intégration facultative avec `tilttek/character-sheet`, désormais suggéré et requis
+  en développement : ce qu'un porteur a équipé dans un inventaire, avec les bonus que l'application donne à chaque clé
+  d'objet, comme objets équipés de sa fiche sous `inventory.` suivi de la clé, qui donnent aux statistiques que ses
+  formules lisent sous `gear.<stat>` ; mis sur une fiche après ses propres objets, à la place de ceux qu'un appel
+  précédent y a mis.
 
 ## 0.1.0-alpha - 2026-11-27
 
