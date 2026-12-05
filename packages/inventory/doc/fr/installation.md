@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e531fb0fa90fbe347c2780f3ee6d89cebbe7276a19ad5400d58b029ba9b6399 -->
+<!-- phil-dev source-sha256=ad8c6d45354c7aca9966971fcab92fc51239694e1f8a838530810ad6bdad9bc5 -->
 # Installation
 
 ## Prérequis
@@ -45,3 +45,7 @@ les [points d'extension](extension-points.md).
 `Inventories` ne garde aucun état entre deux appels : une seule instance sert toutes les requêtes, en mode *worker*
 comme en requête classique. Le dépôt, le livre de règles, la capacité et les observateurs qu'il reçoit tiennent aussi
 cette promesse, à côté de leur stockage.
+
+Pour compter ce qu'un porteur a équipé sur sa fiche de personnage de `tilttek/character-sheet`, que le paquet ne fait
+que suggérer, installez-le aussi et employez `CharacterSheet\SheetGear`, comme le montre la
+[page sur les fiches de personnage](character-sheet.md).

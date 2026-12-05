@@ -25,7 +25,12 @@
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",
-        "symfony/clock": "^8.2"
+        "symfony/clock": "^8.2",
+        "tilttek/character-sheet": "^0.1@dev",
+        "tilttek/rpg-systems": "^0.1@dev"
+    },
+    "suggest": {
+        "tilttek/character-sheet": "To count a character's conditions on its sheet, the derived values following what they change on the attributes"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

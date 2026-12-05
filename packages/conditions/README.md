@@ -34,6 +34,7 @@ It is a plain PHP library: one service, a calculator, value objects, ports and a
 | `Effect\EffectCalculator`: the statistics once the conditions are counted, with the system's rounding | Implemented and tested |
 | `View\ConditionsView`: the conditions to show the table, and the next end in real time | Implemented and tested |
 | `Store\InMemoryConditionStore`: the store of the tests | Implemented and tested |
+| `CharacterSheet\SheetConditions`: the conditions counted on a sheet of `tilttek/character-sheet`, an optional integration | Implemented and tested |
 | A Symfony bundle: the catalogue from configuration, the Doctrine store, scheduled expiry and a Stimulus display | Not started |
 
 ## Documentation
@@ -42,6 +43,7 @@ It is a plain PHP library: one service, a calculator, value objects, ports and a
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
 | [Conditions and effects](doc/conditions.md) | The catalogue, stacking, values and decay, durations, turns and ticks, modifiers and the view. |
+| [Character sheets](doc/character-sheet.md) | The optional integration with `tilttek/character-sheet`: a sheet computed with its conditions. |
 | [Extension points](doc/extension-points.md) | The store, the observer and its events, the clock, the catalogue and the rounding. |
 | [Exceptions](doc/exceptions.md) | `ConditionsException` and its exceptions. |
 | [Testing](doc/testing.md) | The library's tests. |
@@ -83,7 +85,7 @@ $view = $conditions->view('hero-1');                              // send $view-
 
 ## Requirements
 
-PHP 8.5 or later, with `psr/clock`.
+PHP 8.5 or later, with `psr/clock`; `tilttek/character-sheet` 0.1 for the optional integration with character sheets.
 
 ## Contributing
 

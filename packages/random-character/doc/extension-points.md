@@ -12,6 +12,7 @@ change them, and its CHANGELOG says how.
 | Give the randomness of drawn seeds | Pass a `Random\Randomizer`: a secure engine in production, a fixed engine in tests. |
 | Act on a roll | Implement `Contract\CharacterObserver`, and pass it to `CharacterRoller`. |
 | Keep characters | Store `RandomCharacter::toArray()` with the sheet, or only the rules' key and the seed when nothing was edited. |
+| Fill a character sheet | Pass the `CharacterSheets` of `tilttek/character-sheet` to `CharacterSheet\SheetFiller`, as [character sheets](character-sheet.md) shows. |
 | Show where a character's text comes from | Show `RandomCharacter::$attributions` with it, as `tilttek/generator` describes them. |
 
 ## The observer and its event

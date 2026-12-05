@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4aee8dedca7a2b37fd7bdc77816d5c2a28a338ec5a4d78f07dda89861a811552 -->
+<!-- phil-dev source-sha256=5352a47550713ec420df78c50daff4c4f27f804b38dfa0fab6a2394d38ab12e2 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -37,6 +37,14 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | `Effect\AppliedModifier` | Un modificateur en vigueur, sa condition et son montant. |
 | `Effect\StatValue` | La base d'une statistique, sa valeur et les modificateurs qui ont fait la différence. |
 | `Rounding` | Comment une multiplication arrondit. |
+
+## Fiches de personnage
+
+L'intégration facultative avec `tilttek/character-sheet`, que le paquet ne fait que suggérer.
+
+| Type | Rôle |
+|---|---|
+| `CharacterSheet\SheetConditions` | Une fiche calculée avec les conditions du personnage, et chacune de ses valeurs avec ses modificateurs. |
 
 ## Ports et magasins
 

@@ -30,3 +30,6 @@ Rules that draw fields from generators need a `Generator` of `tilttek/generator`
 
 Read the documents once, when the application warms up or its cache is rebuilt, and keep the `RulesCatalogue`, the
 `Systems` and the `Generator`: they are values and services that every request shares.
+
+To fill a character sheet of `tilttek/character-sheet` with a rolled character, install it too — the package only
+suggests it — and use `CharacterSheet\SheetFiller`, as the [page on character sheets](character-sheet.md) shows.

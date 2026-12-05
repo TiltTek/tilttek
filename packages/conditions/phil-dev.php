@@ -7,6 +7,18 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'deptrac' => [
+        // The core is plain PHP on its requirements; the integration with tilttek/character-sheet, suggested, is a layer
+        // of its own that alone sees it.
+        'layers' => [
+            'TilttekConditions' => '^Tilttek\\\\Conditions\\\\(?!CharacterSheet\\\\).*',
+            'TilttekConditionsCharacterSheet' => '^Tilttek\\\\Conditions\\\\CharacterSheet\\\\.*',
+        ],
+        'ruleset' => [
+            'TilttekConditions' => ['DefaultAllowed'],
+            'TilttekConditionsCharacterSheet' => ['TilttekConditions', 'DefaultAllowed', 'TilttekCharacterSheet'],
+        ],
+    ],
     'docs' => ['public' => true, 'translations' => 'blocking'],
     'infection' => [
         'mutators' => [

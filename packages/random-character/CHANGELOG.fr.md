@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecadf7f2a61a66f2342fcfddce687a7fffb7ad370320fe20aa3bff61c361d2bb -->
+<!-- phil-dev source-sha256=ac15587b284e81448e6aa0942ed355b507aa3bb1734e08069ce91b04db2eb52d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/random-character` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `CharacterSheet\SheetFiller`, une intégration facultative avec `tilttek/character-sheet`, désormais suggéré et requis
+  en développement : une nouvelle fiche du système du personnage créée avec ses valeurs d'attributs, les valeurs par
+  défaut données pour les attributs que les règles de création ne remplissent pas, et le nom donné ou le texte de son
+  champ de nom.
 
 ## 0.1.1-alpha - 2026-12-01
 

@@ -27,6 +27,7 @@ Every public type of the package, with its role.
 | `Store\InMemoryInventoryStore` | The store in memory |
 | `Rules\StaticRuleBook` | Carrying rules given by system key |
 | `Rules\DefaultCapacity` | The rules' default capacity for every carrier |
+| `CharacterSheet\SheetGear` | What a carrier has equipped, as items of its sheet; needs `tilttek/character-sheet`, only suggested |
 | `Exception\InventoryException` | Every exception of the library |
 | `Exception\InventoryRefused` | An act refused, with its `Refusal` |
 | `Exception\UnknownInventory` | No inventory under a reference, no item under a key |

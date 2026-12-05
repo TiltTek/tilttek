@@ -18,3 +18,6 @@ The service, the catalogue and the calculator keep no state between calls, so on
 of a long-running worker.
 
 `Store\InMemoryConditionStore` keeps the conditions in memory, for tests.
+
+To count the conditions on the character sheets of `tilttek/character-sheet`, which the package only suggests, install
+it too and use `CharacterSheet\SheetConditions`, as the [page on character sheets](character-sheet.md) shows.

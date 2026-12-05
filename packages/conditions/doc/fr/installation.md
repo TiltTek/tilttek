@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ade74f5eec102514c7c3cb970d02988a8f7a5403e895cd981fec803b043b57a8 -->
+<!-- phil-dev source-sha256=05214ecde9a639090efd66e4ec2547b47288000da466b322448cdf71b75d1314 -->
 # Installation
 
 ```sh
@@ -19,3 +19,7 @@ Le service, le catalogue et le calculateur ne gardent aucun état entre les appe
 toutes les requêtes d'un worker de longue durée.
 
 `Store\InMemoryConditionStore` garde les conditions en mémoire, pour les tests.
+
+Pour compter les conditions sur les fiches de personnage de `tilttek/character-sheet`, que le paquet ne fait que
+suggérer, installez-le aussi et employez `CharacterSheet\SheetConditions`, comme le montre la
+[page sur les fiches de personnage](character-sheet.md).

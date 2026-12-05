@@ -37,6 +37,14 @@ Every public type of the package, with its role. The types marked internal may c
 | `Effect\StatValue` | A statistic's base, value and the modifiers that made the difference. |
 | `Rounding` | How a multiplication rounds. |
 
+## Character sheets
+
+The optional integration with `tilttek/character-sheet`, which the package only suggests.
+
+| Type | Role |
+|---|---|
+| `CharacterSheet\SheetConditions` | A sheet computed with the character's conditions, and every value of it with its modifiers. |
+
 ## Ports and stores
 
 | Type | Role |

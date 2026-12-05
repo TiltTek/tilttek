@@ -6,6 +6,16 @@ All notable changes to `tilttek/random-character` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `CharacterSheet\SheetFiller`, an optional integration with `tilttek/character-sheet`, now suggested and required in
+  development: a new sheet of the character's system created with its attribute values, the defaults given for the
+  attributes the creation rules do not fill, and the name given or the text of its name field.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

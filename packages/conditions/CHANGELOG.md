@@ -6,6 +6,17 @@ All notable changes to `tilttek/conditions` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `CharacterSheet\SheetConditions`, an optional integration with `tilttek/character-sheet`, now suggested and required
+  in development: a sheet computed with the difference the character's conditions make on each attribute as its
+  adjustment, so the derived values and the pools follow; and every value of the sheet once the conditions are counted,
+  each with the modifiers that made the difference.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

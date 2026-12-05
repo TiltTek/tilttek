@@ -22,6 +22,14 @@ Every public type of the package, with its role. The types marked internal may c
 | `Contract\CharacterObserver` | Told of each character rolled. |
 | `Event\CharacterRolled` | A roll, by the keys of the rules and of the system, and whether the seed was given. |
 
+## Character sheets
+
+The optional integration with `tilttek/character-sheet`, which the package only suggests.
+
+| Type | Role |
+|---|---|
+| `CharacterSheet\SheetFiller` | Creates a sheet filled with a rolled character: its attribute values and its name. |
+
 ## Format
 
 | Type | Role |

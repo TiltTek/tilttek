@@ -43,6 +43,7 @@ identifiers only.
 | `Contract\RuleBook`, `Contract\CarrierCapacity`, with `Rules\StaticRuleBook` and `Rules\DefaultCapacity` | Implemented and tested |
 | `Contract\InventoryObserver`, `InventoryChanged`: what is told, identifiers only | Implemented and tested |
 | `Limits`: inventories per owner, items per inventory, container depth, log entries | Implemented and tested |
+| `CharacterSheet\SheetGear`: what a carrier has equipped, seen by its sheet of `tilttek/character-sheet` as `gear.<stat>`, an optional integration | Implemented and tested |
 | A Symfony bundle: Doctrine store, services, forms and translations | Not started |
 
 ## Documentation
@@ -53,6 +54,7 @@ identifiers only.
 | [Items and places](doc/items.md) | Inventories, items, burdens, places, containers, moving, equipping and transferring. |
 | [Carrying rules and loads](doc/carrying.md) | What a system counts, load bands, capacities, loads and container fills. |
 | [The log and erasure](doc/log.md) | The log of every change, the events, and erasing a reference. |
+| [Character sheets](doc/character-sheet.md) | The optional integration with `tilttek/character-sheet`: the gear of an inventory on a sheet. |
 | [Extension points](doc/extension-points.md) | The store, the rule book, the capacity, observers, limits and the clock. |
 | [Exceptions](doc/exceptions.md) | `InventoryException` and its exceptions, with the refusals and their messages. |
 | [Testing](doc/testing.md) | The library's tests, and testing code that uses inventories. |
@@ -102,7 +104,7 @@ $inventories->load($inventory, $ada)?->band?->key;   // 'unencumbered': 5 + 10 +
 
 ## Requirements
 
-PHP 8.5 or later.
+PHP 8.5 or later; `tilttek/character-sheet` 0.1 for the optional integration with character sheets.
 
 ## Contributing
 
