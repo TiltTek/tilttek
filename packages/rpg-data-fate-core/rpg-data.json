@@ -1,0 +1,25 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-fate-core",
+    "system": "fate-core",
+    "version": "2013",
+    "source": {
+        "title": "Fate Core System and Fate Accelerated Edition",
+        "licence": "CC-BY-3.0",
+        "attribution": "This work is based on Fate Core System and Fate Accelerated Edition (found at http://www.faterpg.com/), products of Evil Hat Productions, LLC, developed, authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob Donoghue, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).",
+        "author": "Evil Hat Productions, LLC",
+        "url": "https://fate-srd.com/official-licensing-fate"
+    },
+    "documents": {
+        "system.json": "a7c03a8b00eb37bb76f9e38d50f3f8e61f73d795d50c83100deb1fbe3fb7cf56"
+    },
+    "upstream": [
+        {
+            "title": "Fate SRDs under CC BY, archive of HTML files",
+            "url": "https://fate-srd.com/downloads/CC-BY-SRDs.zip",
+            "sha256": "24b5bbdfed0a87ea17837428df72bf4e9a1784c1a8f3e683030e7ddee9ea2134",
+            "bytes": 920452,
+            "locale": "en"
+        }
+    ]
+}

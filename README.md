@@ -121,7 +121,12 @@ then split into its own **read-only** repository, from which Composer installs i
 | Package | Description |
 |---|---|
 | [`tilttek/rpg-systems`](https://github.com/TiltTek/rpg-systems) | Describe a role-playing game system once so every tool reads it: attributes, rolls, terms, translations, and the source and licence of every record. |
+| [`tilttek/rpg-data-srd-5.1`](https://github.com/TiltTek/rpg-data-srd-5.1) | Show the 5e rules of the SRD 5.1 in your app without retyping them: checked against the official PDF, each record with the CC BY 4.0 credit it requires. |
+| [`tilttek/rpg-data-srd-5.2`](https://github.com/TiltTek/rpg-data-srd-5.2) | Show the 5e rules of the SRD 5.2.1 in your app without retyping them: checked against the official PDF, each record with the CC BY 4.0 credit it requires. |
+| [`tilttek/rpg-data-fate-core`](https://github.com/TiltTek/rpg-data-fate-core) | Show the Fate Core and Fate Accelerated rules in your app without retyping them: checked against the official SRD, each with the CC BY 3.0 credit it requires. |
+| [`tilttek/rpg-data-pf2e`](https://github.com/TiltTek/rpg-data-pf2e) | Use Pathfinder 2e rolls, variant rules, DCs and encounter budgets in your app without retyping them, with the ORC License notice they require. |
 | [`tilttek/reference-tables`](https://github.com/TiltTek/reference-tables) | Look up a game system's reference tables during play, by key or by range, or roll them with their die; each table keeps its source, licence and page. |
+| [`tilttek/gm-screen`](https://github.com/TiltTek/gm-screen) | Keep a game master's screen for each campaign: panels of rules, reference tables, conditions and notes, in the order the game master places them. |
 | [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Search the rules of a game system, SRD included, in the reader's language: every result shows the source and licence it comes from. |
 | [`tilttek/flashcards`](https://github.com/TiltTek/flashcards) | Learn a game system's rules and tables by heart: review cards drawn from its rules and reference tables, shown again by spaced repetition. |
 | [`tilttek/random-character`](https://github.com/TiltTek/random-character) | Roll a ready-to-play character by the creation rules a game system declares: attributes in their bounds, names and traits from tables, replayable from a seed. |
@@ -178,6 +183,8 @@ Each package's README and `doc/` say what it requires, how to configure it and w
 
 - `packages/<name>/`: one package per folder, installable on its own, with its `composer.json`, README in English and
   in French, CHANGELOG, licence, documentation in `doc/` (French mirror in `doc/fr/`) and tests.
+- `data/`: the extracts of the open sources and the scripts that build the data packages `tilttek/rpg-data-*` from
+  them, as [its README](data/README.md) explains; nothing in it is split.
 - The root ties them together through a Composer path repository and holds the shared quality tooling, which comes
   from [`phil/dev-tools`](https://github.com/parler-haut-interagir-librement/dev-tools).
 

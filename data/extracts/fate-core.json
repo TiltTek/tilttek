@@ -1,0 +1,233 @@
+{
+    "attribution": "This work is based on Fate Core System and Fate Accelerated Edition (found at http://www.faterpg.com/), products of Evil Hat Productions, LLC, developed, authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob Donoghue, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).",
+    "tables": {
+        "skills": [
+            {
+                "key": "athletics",
+                "name": "Athletics",
+                "description": [
+                    "The Athletics skill represents your character’s general level of physical fitness, whether through training, natural gifts, or genre-specific means (like magic or genetic alteration). It’s how good you are at moving your body. As such, it is a popular choice for nearly any action-y character.",
+                    "Athletics is all but ubiquitous among every genre appropriate for Fate—it would only be unnecessary in a game that focused exclusively on interpersonal interaction and had no physical conflict."
+                ]
+            },
+            {
+                "key": "burglary",
+                "name": "Burglary",
+                "description": [
+                    "The Burglary skill covers your character’s aptitude for stealing things and getting into places that are off-limits.",
+                    "In genres that rely on the use of a lot of technology, this skill also includes a proficiency in the related tech, allowing the character to hack security systems, disable alarm systems, and whatnot."
+                ]
+            },
+            {
+                "key": "contacts",
+                "name": "Contacts",
+                "description": [
+                    "Contacts is the skill of knowing and making connections with people. It presumes proficiency with all means of networking available in the setting."
+                ]
+            },
+            {
+                "key": "crafts",
+                "name": "Crafts",
+                "description": [
+                    "Crafts is the skill of working with machinery, for good or ill.",
+                    "The default skill is called Crafts because it’s what we use in the examples, but this skill might vary a great deal depending on the setting and what kind of technology is available. In a modern or sci-fi setting, this might be Engineering or Mechanics instead."
+                ]
+            },
+            {
+                "key": "deceive",
+                "name": "Deceive",
+                "description": [
+                    "Deceive is the skill about lying to and misdirecting people."
+                ]
+            },
+            {
+                "key": "drive",
+                "name": "Drive",
+                "description": [
+                    "The Drive skill is all about operating vehicles and things that go fast.",
+                    "Like Crafts, how the Drive skill appears in your games is going to depend a lot on how much action you intend to have inside of vehicles or other forms of transportation, and what kind of technology is available in your setting.",
+                    "For example, a low-tech setting (like Hearts of Steel) might have Ride instead of Drive, because the main transportation is animal-based. A futuristic setting revolving around people in a space opera military might have Drive (for cars), Pilot (for starships), and Operate (for tanks or heavy military vehicles)."
+                ]
+            },
+            {
+                "key": "empathy",
+                "name": "Empathy",
+                "description": [
+                    "Empathy involves knowing and being able to spot changes in a person’s mood or bearing. It’s basically the emotional Notice skill."
+                ]
+            },
+            {
+                "key": "fight",
+                "name": "Fight",
+                "description": [
+                    "The Fight skill covers all forms of close-quarters combat (in other words, within the same zone), both unarmed and using weapons. For the ranged weapons counterpart, see Shoot."
+                ]
+            },
+            {
+                "key": "investigate",
+                "name": "Investigate",
+                "description": [
+                    "Investigate is the skill you use to find things out. It’s a counterpart to Notice—whereas Notice revolves around situational alertness and surface observation, Investigate revolves around concentrated effort and in-depth scrutiny."
+                ]
+            },
+            {
+                "key": "lore",
+                "name": "Lore",
+                "description": [
+                    "The Lore skill is about knowledge and education. As with some other skills, we called it Lore because that fits the particular flavor of our examples—other games might call it Scholarship, or Academics, or something like that.",
+                    "If your game has a reason to prioritize different fields of knowledge as being separate from one another, you might have several skills that follow the same basic template. For example, you might have a Lore skill that’s reserved for supernatural and arcane knowledge, and a Scholar skill for more traditional education."
+                ]
+            },
+            {
+                "key": "notice",
+                "name": "Notice",
+                "description": [
+                    "The Notice skill involves just that—noticing things. It’s a counterpart to Investigate, representing a character’s overall perception, ability to pick out details at a glance, and other powers of observation. Usually, when you use Notice, it’s very quick compared to Investigate, so the kinds of details you get from it are more superficial, but you also don’t have to expend as much effort to find them."
+                ]
+            },
+            {
+                "key": "physique",
+                "name": "Physique",
+                "description": [
+                    "The Physique skill is a counterpart to Athletics, representing the character’s natural physical aptitudes, such as raw strength and endurance. In our example game, we have this skill broken out as something separate in order to create two distinct types of physical characters—the nimble guy (represented by Athletics) and the strongman (represented by Physique).",
+                    "In your game, you might not find this distinction necessary to make with separate skills—though you might still let players make that distinction with stunts and aspects."
+                ]
+            },
+            {
+                "key": "provoke",
+                "name": "Provoke",
+                "description": [
+                    "Provoke is the skill about getting someone’s dander up and eliciting negative emotional response from them—fear, anger, shame, etc. It’s the “being a jerk” skill.",
+                    "To use Provoke, you need some kind of justification. That could come entirely from situation, or because you have an aspect that’s appropriate, or because you’ve created an advantage with another skill (like Rapport or Deceive), or because you’ve assessed your target’s aspects (see Empathy).",
+                    "This skill requires that your target can feel emotions—robots and zombies typically can’t be provoked."
+                ]
+            },
+            {
+                "key": "rapport",
+                "name": "Rapport",
+                "description": [
+                    "The Rapport skill is all about making positive connections to people and eliciting positive emotion. It’s the skill of being liked and trusted."
+                ]
+            },
+            {
+                "key": "resources",
+                "name": "Resources",
+                "description": [
+                    "Resources describes your character’s general level of material wealth in the game world and ability to apply it. This might not always reflect cash on hand, given the different ways you can represent wealth in a particular setting—in a medieval game, it might be tied to land or vassals as much as gold; in the modern day, it might mean a number of good lines of credit.",
+                    "This skill is in the default list to give you a basic, easy way to handle wealth as an abstraction without getting into minutiae or bookkeeping. Some people might consider it odd to give a static skill rating for something that we’re used to seeing as a finite resource. If that bothers you, see this sidebar for ways to limit Resources."
+                ]
+            },
+            {
+                "key": "shoot",
+                "name": "Shoot",
+                "description": [
+                    "The counterpart to Fight, Shoot is the skill of using ranged weaponry, either in a conflict or on targets that don’t actively resist your attempts to shoot them (like a bull’s-eye or the broad side of a barn).",
+                    "Again, as with Fight, if it’s important to your setting to make a distinction between different types of ranged weaponry, you might separate this out into skills like Bows, Guns, Energy Weapons, etc. Don’t go nuts with this unless it’s key to your game."
+                ]
+            },
+            {
+                "key": "stealth",
+                "name": "Stealth",
+                "description": [
+                    "The Stealth skill allows you to avoid detection, both when hiding in place and trying to move about unseen. It pairs well with the Burglary skill."
+                ]
+            },
+            {
+                "key": "will",
+                "name": "Will",
+                "description": [
+                    "The Will skill represents your character’s general level of mental fortitude, the same way that Physique represents your physical fortitude."
+                ]
+            }
+        ],
+        "approaches": [
+            {
+                "key": "careful",
+                "name": "Careful",
+                "description": "A Careful action is when you pay close attention to detail and take your time to do the job right. Lining up a long-range arrow shot. Attentively standing watch. Disarming a bank’s alarm system."
+            },
+            {
+                "key": "clever",
+                "name": "Clever",
+                "description": "A Clever action requires that you think fast, solve problems, or account for complex variables. Finding the weakness in an enemy swordsman’s style. Finding the weak point in a fortress wall. Fixing a computer."
+            },
+            {
+                "key": "flashy",
+                "name": "Flashy",
+                "description": "A Flashy action draws attention to you; it’s full of style and panache. Delivering an inspiring speech to your army. Embarrassing your opponent in a duel. Producing a magical fireworks display."
+            },
+            {
+                "key": "forceful",
+                "name": "Forceful",
+                "description": "A Forceful action isn’t subtle—it’s brute strength. Wrestling a bear. Staring down a thug. Casting a big, powerful magic spell."
+            },
+            {
+                "key": "quick",
+                "name": "Quick",
+                "description": "A Quick action requires that you move quickly and with dexterity. Dodging an arrow. Getting in the first punch. Disarming a bomb as it ticks 3… 2… 1…"
+            },
+            {
+                "key": "sneaky",
+                "name": "Sneaky",
+                "description": "A Sneaky action is done with an emphasis on misdirection, stealth, or deceit. Talking your way out of getting arrested. Picking a pocket. Feinting in a sword fight."
+            }
+        ],
+        "ladder": [
+            {
+                "key": "legendary",
+                "name": "Legendary",
+                "description": "+8"
+            },
+            {
+                "key": "epic",
+                "name": "Epic",
+                "description": "+7"
+            },
+            {
+                "key": "fantastic",
+                "name": "Fantastic",
+                "description": "+6"
+            },
+            {
+                "key": "superb",
+                "name": "Superb",
+                "description": "+5"
+            },
+            {
+                "key": "great",
+                "name": "Great",
+                "description": "+4"
+            },
+            {
+                "key": "good",
+                "name": "Good",
+                "description": "+3"
+            },
+            {
+                "key": "fair",
+                "name": "Fair",
+                "description": "+2"
+            },
+            {
+                "key": "average",
+                "name": "Average",
+                "description": "+1"
+            },
+            {
+                "key": "mediocre",
+                "name": "Mediocre",
+                "description": "0"
+            },
+            {
+                "key": "poor",
+                "name": "Poor",
+                "description": "-1"
+            },
+            {
+                "key": "terrible",
+                "name": "Terrible",
+                "description": "-2"
+            }
+        ]
+    }
+}

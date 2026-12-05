@@ -1,0 +1,260 @@
+{
+    "format": "tilttek-rpg-systems/1",
+    "system": {
+        "key": "pf2e",
+        "names": {
+            "en": "Pathfinder Second Edition"
+        },
+        "version": "2023"
+    },
+    "source": {
+        "title": "Pathfinder Player Core and Pathfinder GM Core",
+        "licence": "ORC",
+        "attribution": "This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067 and available online at various locations including https://paizo.com/orclicense and others. All warranties are disclaimed as set forth therein. This product is based on the following Licensed Material: Pathfinder Player Core © 2023 Paizo Inc., Designed by Logan Bonner, Jason Bulmahn, Stephen Radney-MacFarland, and Mark Seifter. Authors: Alexander Augunas, Kate Baker, Logan Bonner, Jason Bulmahn, Carlos Cabrera, Calder CaDavid, James Case, Eleanor Ferron, Steven Hammond, Joan Hong, Vanessa Hoskins, James Jacobs, Jenny Jarzabski, Erik Keith, Dustin Knight, Lyz Liddell, Luis Loza, Patchen Mortimer, Dennis Muldoon, Stephen Radney-MacFarland, Mikhail Rekun, David N. Ross, Michael Sayre, Mark Seifter, Kendra Leigh Speedling, Mark Thompson, Clark Valentine, Andrew White, Landon Winkler, and Linda Zayas-Palmer. Pathfinder GM Core © 2023 Paizo Inc., Designed by Logan Bonner and Mark Seifter. Authors: Amirali Attar Olyaee, Logan Bonner, Creighton Broadhurst, Jason Bulmahn, James Case, Jesse Decker, Eleanor Ferron, Fabby Garza Marroquín, Jaym Gates, Matthew Goetz, James Jacobs, Brian R. James, Jenny Jarzabski, Dustin Knight, Jason LeMaitre, Lyz Liddell, Luis Loza, Ron Lundeen, Stephen Radney-MacFarland, David N. Ross, Michael Sayre, Mark Seifter, Owen K.C. Stephens, Amber Stewart, Clark Valentine, Landon Winkler, and Linda Zayas-Palmer.",
+        "author": "Paizo Inc.",
+        "url": "https://paizo.com/pathfinder"
+    },
+    "dice": [
+        {
+            "key": "check",
+            "notation": "1d20",
+            "names": {
+                "en": "Check"
+            }
+        },
+        {
+            "key": "fortune",
+            "notation": "2d20kh1",
+            "names": {
+                "en": "Fortune"
+            }
+        },
+        {
+            "key": "misfortune",
+            "notation": "2d20kl1",
+            "names": {
+                "en": "Misfortune"
+            }
+        }
+    ],
+    "variants": [
+        {
+            "key": "automatic-bonus-progression",
+            "names": {
+                "en": "Automatic Bonus Progression"
+            }
+        },
+        {
+            "key": "dual-class",
+            "names": {
+                "en": "Dual-Class Characters"
+            }
+        },
+        {
+            "key": "free-archetype",
+            "names": {
+                "en": "Free Archetype"
+            }
+        },
+        {
+            "key": "proficiency-without-level",
+            "names": {
+                "en": "Proficiency Without Level"
+            }
+        }
+    ],
+    "difficulties": [
+        {
+            "key": "simple",
+            "names": {
+                "en": "Simple DCs"
+            },
+            "method": "check",
+            "bands": [
+                {
+                    "key": "untrained",
+                    "names": {
+                        "en": "Untrained"
+                    },
+                    "number": 10
+                },
+                {
+                    "key": "trained",
+                    "names": {
+                        "en": "Trained"
+                    },
+                    "number": 15
+                },
+                {
+                    "key": "expert",
+                    "names": {
+                        "en": "Expert"
+                    },
+                    "number": 20
+                },
+                {
+                    "key": "master",
+                    "names": {
+                        "en": "Master"
+                    },
+                    "number": 30
+                },
+                {
+                    "key": "legendary",
+                    "names": {
+                        "en": "Legendary"
+                    },
+                    "number": 40
+                }
+            ]
+        },
+        {
+            "key": "level",
+            "names": {
+                "en": "DCs by Level"
+            },
+            "method": "level-dc",
+            "bands": [
+                {
+                    "key": "incredibly-easy",
+                    "names": {
+                        "en": "Incredibly easy"
+                    },
+                    "number": -10
+                },
+                {
+                    "key": "very-easy",
+                    "names": {
+                        "en": "Very easy"
+                    },
+                    "number": -5
+                },
+                {
+                    "key": "easy",
+                    "names": {
+                        "en": "Easy"
+                    },
+                    "number": -2
+                },
+                {
+                    "key": "hard",
+                    "names": {
+                        "en": "Hard"
+                    },
+                    "number": 2
+                },
+                {
+                    "key": "very-hard",
+                    "names": {
+                        "en": "Very hard"
+                    },
+                    "number": 5
+                },
+                {
+                    "key": "incredibly-hard",
+                    "names": {
+                        "en": "Incredibly hard"
+                    },
+                    "number": 10
+                }
+            ],
+            "numbers": {
+                "levels": [
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23,
+                    24,
+                    26,
+                    27,
+                    28,
+                    30,
+                    31,
+                    32,
+                    34,
+                    35,
+                    36,
+                    38,
+                    39,
+                    40,
+                    42,
+                    44,
+                    46,
+                    48,
+                    50
+                ]
+            }
+        },
+        {
+            "key": "encounter",
+            "names": {
+                "en": "Encounter Budget"
+            },
+            "method": "level",
+            "bands": [
+                {
+                    "key": "trivial",
+                    "names": {
+                        "en": "Trivial"
+                    }
+                },
+                {
+                    "key": "low",
+                    "names": {
+                        "en": "Low"
+                    }
+                },
+                {
+                    "key": "moderate",
+                    "names": {
+                        "en": "Moderate"
+                    }
+                },
+                {
+                    "key": "severe",
+                    "names": {
+                        "en": "Severe"
+                    }
+                },
+                {
+                    "key": "extreme",
+                    "names": {
+                        "en": "Extreme"
+                    }
+                }
+            ],
+            "numbers": {
+                "party-size": 4,
+                "budgets": {
+                    "trivial": 40,
+                    "low": 60,
+                    "moderate": 80,
+                    "severe": 120,
+                    "extreme": 160
+                },
+                "adjustments": {
+                    "trivial": 10,
+                    "low": 15,
+                    "moderate": 20,
+                    "severe": 30,
+                    "extreme": 40
+                },
+                "costs": {
+                    "-4": 10,
+                    "-3": 15,
+                    "-2": 20,
+                    "-1": 30,
+                    "0": 40,
+                    "1": 60,
+                    "2": 80,
+                    "3": 120,
+                    "4": 160
+                }
+            }
+        }
+    ]
+}

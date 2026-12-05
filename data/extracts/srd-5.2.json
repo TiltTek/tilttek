@@ -1,0 +1,399 @@
+{
+    "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "tables": {
+        "ability-scores": [
+            {
+                "index": "str",
+                "name": "STR",
+                "full_name": "Strength",
+                "desc": "Physical might"
+            },
+            {
+                "index": "dex",
+                "name": "DEX",
+                "full_name": "Dexterity",
+                "desc": "Agility, reflexes, and balance"
+            },
+            {
+                "index": "con",
+                "name": "CON",
+                "full_name": "Constitution",
+                "desc": "Health and stamina"
+            },
+            {
+                "index": "int",
+                "name": "INT",
+                "full_name": "Intelligence",
+                "desc": "Reasoning and memory"
+            },
+            {
+                "index": "wis",
+                "name": "WIS",
+                "full_name": "Wisdom",
+                "desc": "Perceptiveness and mental fortitude"
+            },
+            {
+                "index": "cha",
+                "name": "CHA",
+                "full_name": "Charisma",
+                "desc": "Confidence, poise, and charm"
+            }
+        ],
+        "skills": [
+            {
+                "index": "acrobatics",
+                "name": "Acrobatics",
+                "desc": "Stay on your feet in a tricky situation, or perform an acrobatic stunt."
+            },
+            {
+                "index": "animal-handling",
+                "name": "Animal Handling",
+                "desc": "Calm or train an animal, or get an animal to behave in a certain way."
+            },
+            {
+                "index": "arcana",
+                "name": "Arcana",
+                "desc": "Recall lore about spells, magic items, and the planes of existence."
+            },
+            {
+                "index": "athletics",
+                "name": "Athletics",
+                "desc": "Jump farther than normal, stay afloat in rough water, or break something."
+            },
+            {
+                "index": "deception",
+                "name": "Deception",
+                "desc": "Tell a convincing lie, or wear a disguise convincingly."
+            },
+            {
+                "index": "history",
+                "name": "History",
+                "desc": "Recall lore about historical events, people, nations, and cultures."
+            },
+            {
+                "index": "insight",
+                "name": "Insight",
+                "desc": "Discern a person’s mood and intentions."
+            },
+            {
+                "index": "intimidation",
+                "name": "Intimidation",
+                "desc": "Awe or threaten someone into doing what you want."
+            },
+            {
+                "index": "investigation",
+                "name": "Investigation",
+                "desc": "Find obscure information in books, or deduce how something works."
+            },
+            {
+                "index": "medicine",
+                "name": "Medicine",
+                "desc": "Diagnose an illness, or determine what killed the recently slain."
+            },
+            {
+                "index": "nature",
+                "name": "Nature",
+                "desc": "Recall lore about terrain, plants, animals, and weather."
+            },
+            {
+                "index": "perception",
+                "name": "Perception",
+                "desc": "Using a combination of senses, notice something that’s easy to miss."
+            },
+            {
+                "index": "performance",
+                "name": "Performance",
+                "desc": "Act, tell a story, perform music, or dance."
+            },
+            {
+                "index": "persuasion",
+                "name": "Persuasion",
+                "desc": "Honestly and graciously convince someone of something."
+            },
+            {
+                "index": "religion",
+                "name": "Religion",
+                "desc": "Recall lore about gods, religious rituals, and holy symbols."
+            },
+            {
+                "index": "sleight-of-hand",
+                "name": "Sleight of Hand",
+                "desc": "Pick a pocket, conceal a handheld object, or perform legerdemain."
+            },
+            {
+                "index": "stealth",
+                "name": "Stealth",
+                "desc": "Escape notice by moving quietly and hiding behind things."
+            },
+            {
+                "index": "survival",
+                "name": "Survival",
+                "desc": "Follow tracks, forage, find a trail, or avoid natural hazards."
+            }
+        ],
+        "conditions": [
+            {
+                "index": "blinded",
+                "name": "Blinded",
+                "desc": [
+                    "While you have the Blinded condition, you experience the following effects.",
+                    "Can’t See. You can’t see and automatically fail any ability check that requires sight.",
+                    "Attacks Affected. Attack rolls against you have Advantage, and your attack rolls have Disadvantage."
+                ]
+            },
+            {
+                "index": "charmed",
+                "name": "Charmed",
+                "desc": [
+                    "While you have the Charmed condition, you experience the following effects.",
+                    "Can’t Harm the Charmer. You can’t attack the charmer or target the charmer with damaging abilities or magical effects.",
+                    "Social Advantage. The charmer has Advantage on any ability check to interact with you socially."
+                ]
+            },
+            {
+                "index": "deafened",
+                "name": "Deafened",
+                "desc": [
+                    "While you have the Deafened condition, you experience the following effect.",
+                    "Can’t Hear. You can’t hear and automatically fail any ability check that requires hearing."
+                ]
+            },
+            {
+                "index": "exhaustion",
+                "name": "Exhaustion",
+                "desc": [
+                    "While you have the Exhaustion condition, you experience the following effects.",
+                    "Exhaustion Levels. This condition is cumulative. Each time you receive it, you gain 1 Exhaustion level. You die if your Exhaustion level is 6.",
+                    "D20 Tests Affected. When you make a D20 Test, the roll is reduced by 2 times your Exhaustion level.",
+                    "Speed Reduced. Your Speed is reduced by a number of feet equal to 5 times your Exhaustion level.",
+                    "Removing Exhaustion Levels. Finishing a Long Rest removes 1 of your Exhaustion levels. When your Exhaustion level reaches 0, the condition ends."
+                ]
+            },
+            {
+                "index": "frightened",
+                "name": "Frightened",
+                "desc": [
+                    "While you have the Frightened condition, you experience the following effects.",
+                    "Ability Checks and Attacks Affected. You have Disadvantage on ability checks and attack rolls while the source of fear is within line of sight.",
+                    "Can’t Approach. You can’t willingly move closer to the source of fear."
+                ]
+            },
+            {
+                "index": "grappled",
+                "name": "Grappled",
+                "desc": [
+                    "While you have the Grappled condition, you experience the following effects.",
+                    "Speed 0. Your Speed is 0 and can’t increase.",
+                    "Attacks Affected. You have Disadvantage on attack rolls against any target other than the grappler.",
+                    "Movable. The grappler can drag or carry you when it moves, but every foot of movement costs it 1 extra foot unless you are Tiny or two or more sizes smaller than it."
+                ]
+            },
+            {
+                "index": "incapacitated",
+                "name": "Incapacitated",
+                "desc": [
+                    "While you have the Incapacitated condition, you experience the following effects.",
+                    "Inactive. You can’t take any action, Bonus Action, or Reaction.",
+                    "No Concentration. Your Concentration is broken.",
+                    "Speechless. You can’t speak.",
+                    "Surprised. If you’re Incapacitated when you roll Initiative, you have Disadvantage on the roll."
+                ]
+            },
+            {
+                "index": "invisible",
+                "name": "Invisible",
+                "desc": [
+                    "While you have the Invisible condition, you experience the following effects.",
+                    "Surprise. If you’re Invisible when you roll Initiative, you have Advantage on the roll.",
+                    "Concealed. You aren’t affected by any effect that requires its target to be seen unless the effect’s creator can somehow see you. Any equipment you are wearing or carrying is also concealed.",
+                    "Attacks Affected. Attack rolls against you have Disadvantage, and your attack rolls have Advantage. If a creature can somehow see you, you don’t gain this benefit against that creature."
+                ]
+            },
+            {
+                "index": "paralyzed",
+                "name": "Paralyzed",
+                "desc": [
+                    "While you have the Paralyzed condition, you experience the following effects.",
+                    "Incapacitated. You have the Incapacitated condition.",
+                    "Speed 0. Your Speed is 0 and can’t increase.",
+                    "Saving Throws Affected. You automatically fail Strength and Dexterity saving throws.",
+                    "Attacks Affected. Attack rolls against you have Advantage.",
+                    "Automatic Critical Hits. Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you."
+                ]
+            },
+            {
+                "index": "petrified",
+                "name": "Petrified",
+                "desc": [
+                    "While you have the Petrified condition, you experience the following effects.",
+                    "Turned to Inanimate Substance. You are transformed, along with any nonmagical objects you are wearing and carrying, into a solid inanimate substance (usually stone). Your weight increases by a factor of ten, and you cease aging.",
+                    "Incapacitated. You have the Incapacitated condition.",
+                    "Speed 0. Your Speed is 0 and can’t increase.",
+                    "Attacks Affected. Attack rolls against you have Advantage.",
+                    "Saving Throws Affected. You automatically fail Strength and Dexterity saving throws.",
+                    "Resist Damage. You have Resistance to all damage.",
+                    "Poison Immunity. You have Immunity to the Poisoned condition."
+                ]
+            },
+            {
+                "index": "poisoned",
+                "name": "Poisoned",
+                "desc": [
+                    "While you have the Poisoned condition, you experience the following effect.",
+                    "Ability Checks and Attacks Affected. You have Disadvantage on attack rolls and ability checks."
+                ]
+            },
+            {
+                "index": "prone",
+                "name": "Prone",
+                "desc": [
+                    "While you have the Prone condition, you experience the following effects.",
+                    "Restricted Movement. Your only movement options are to crawl or to spend an amount of movement equal to half your Speed (round down) to right yourself and thereby end the condition. If your Speed is 0, you can’t right yourself.",
+                    "Attacks Affected. You have Disadvantage on attack rolls. An attack roll against you has Advantage if the attacker is within 5 feet of you. Otherwise, that attack roll has Disadvantage."
+                ]
+            },
+            {
+                "index": "restrained",
+                "name": "Restrained",
+                "desc": [
+                    "While you have the Restrained condition, you experience the following effects.",
+                    "Speed 0. Your Speed is 0 and can’t increase.",
+                    "Attacks Affected. Attack rolls against you have Advantage, and your attack rolls have Disadvantage.",
+                    "Saving Throws Affected. You have Disadvantage on Dexterity saving throws."
+                ]
+            },
+            {
+                "index": "stunned",
+                "name": "Stunned",
+                "desc": [
+                    "While you have the Stunned condition, you experience the following effects.",
+                    "Incapacitated. You have the Incapacitated condition.",
+                    "Saving Throws Affected. You automatically fail Strength and Dexterity saving throws.",
+                    "Attacks Affected. Attack rolls against you have Advantage."
+                ]
+            },
+            {
+                "index": "unconscious",
+                "name": "Unconscious",
+                "desc": [
+                    "While you have the Unconscious condition, you experience the following effects.",
+                    "Inert. You have the Incapacitated and Prone conditions, and you drop whatever you’re holding. When this condition ends, you remain Prone.",
+                    "Speed 0. Your Speed is 0 and can’t increase.",
+                    "Attacks Affected. Attack rolls against you have Advantage.",
+                    "Saving Throws Affected. You automatically fail Strength and Dexterity saving throws.",
+                    "Automatic Critical Hits. Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you.",
+                    "Unaware. You’re unaware of your surroundings."
+                ]
+            }
+        ],
+        "damage-types": [
+            {
+                "index": "acid",
+                "name": "Acid",
+                "desc": "Corrosive liquids, digestive enzymes"
+            },
+            {
+                "index": "bludgeoning",
+                "name": "Bludgeoning",
+                "desc": "Blunt objects, constriction, falling"
+            },
+            {
+                "index": "cold",
+                "name": "Cold",
+                "desc": "Freezing water, icy blasts"
+            },
+            {
+                "index": "fire",
+                "name": "Fire",
+                "desc": "Flames, unbearable heat"
+            },
+            {
+                "index": "force",
+                "name": "Force",
+                "desc": "Pure magical energy"
+            },
+            {
+                "index": "lightning",
+                "name": "Lightning",
+                "desc": "Electricity"
+            },
+            {
+                "index": "necrotic",
+                "name": "Necrotic",
+                "desc": "Life-draining energy"
+            },
+            {
+                "index": "piercing",
+                "name": "Piercing",
+                "desc": "Fangs, puncturing objects"
+            },
+            {
+                "index": "poison",
+                "name": "Poison",
+                "desc": "Toxic gas, venom"
+            },
+            {
+                "index": "psychic",
+                "name": "Psychic",
+                "desc": "Mind-rending energy"
+            },
+            {
+                "index": "radiant",
+                "name": "Radiant",
+                "desc": "Holy energy, searing radiation"
+            },
+            {
+                "index": "slashing",
+                "name": "Slashing",
+                "desc": "Claws, cutting objects"
+            },
+            {
+                "index": "thunder",
+                "name": "Thunder",
+                "desc": "Concussive sound"
+            }
+        ],
+        "magic-schools": [
+            {
+                "index": "abjuration",
+                "name": "Abjuration",
+                "desc": "Prevents or reverses harmful effects"
+            },
+            {
+                "index": "conjuration",
+                "name": "Conjuration",
+                "desc": "Transports creatures or objects"
+            },
+            {
+                "index": "divination",
+                "name": "Divination",
+                "desc": "Reveals information"
+            },
+            {
+                "index": "enchantment",
+                "name": "Enchantment",
+                "desc": "Influences minds"
+            },
+            {
+                "index": "evocation",
+                "name": "Evocation",
+                "desc": "Channels energy to create effects that are often destructive"
+            },
+            {
+                "index": "illusion",
+                "name": "Illusion",
+                "desc": "Deceives the mind or senses"
+            },
+            {
+                "index": "necromancy",
+                "name": "Necromancy",
+                "desc": "Manipulates life and death"
+            },
+            {
+                "index": "transmutation",
+                "name": "Transmutation",
+                "desc": "Transforms creatures or objects"
+            }
+        ]
+    }
+}

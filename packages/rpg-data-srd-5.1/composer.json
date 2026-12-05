@@ -1,0 +1,37 @@
+{
+    "name": "tilttek/rpg-data-srd-5.1",
+    "description": "Show the 5e rules of the SRD 5.1 in your app without retyping them: checked against the official PDF, each record with the CC BY 4.0 credit it requires.",
+    "license": "CC-BY-4.0",
+    "type": "tilttek-rpg-data",
+    "keywords": [
+        "rpg",
+        "ttrpg",
+        "rpg-data",
+        "srd",
+        "srd-5.1",
+        "5e",
+        "creative-commons"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Maintainer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "tilttek/rpg-systems": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\RpgDataSrd51\\Tests\\": "tests/"
+        }
+    }
+}

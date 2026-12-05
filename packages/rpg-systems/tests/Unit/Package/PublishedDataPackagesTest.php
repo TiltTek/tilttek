@@ -20,8 +20,9 @@ use Tilttek\RpgSystems\Package\UpstreamFile;
 use Tilttek\RpgSystems\RuleVariant;
 
 /**
- * The data packages built from the open sources, read back with the strict reader. They live next to the packages of
- * the monorepo, in `data/`; a checkout of this package alone has none, and the tests are then skipped.
+ * The data packages built from the open sources, read back with the strict reader. They are packages of the monorepo,
+ * next to this one, and the extracts they were built from are kept in its `data/` directory; a checkout of this
+ * package alone has neither, and the tests are then skipped.
  */
 #[CoversClass(DataPackage::class)]
 #[CoversClass(DataPackageReader::class)]
@@ -29,7 +30,9 @@ use Tilttek\RpgSystems\RuleVariant;
 #[CoversClass(SystemReader::class)]
 final class PublishedDataPackagesTest extends TestCase
 {
-    private const string DATA = __DIR__.'/../../../../../data';
+    private const string PACKAGES = __DIR__.'/../../../..';
+
+    private const string EXTRACTS = __DIR__.'/../../../../../data/extracts';
 
     /**
      * @return iterable<string, array{string, string, string, Licence, non-empty-string, array<string, int>, list<string>, list<string>, list<string>}>
@@ -52,10 +55,10 @@ final class PublishedDataPackagesTest extends TestCase
     #[DataProvider('packages')]
     public function testAPublishedPackageReadsBackStrictly(string $directory, string $system, string $version, Licence $licence, string $attribution, array $terms, array $dice, array $variants, array $numbers): void
     {
-        $path = self::DATA.'/'.$directory;
+        $path = self::PACKAGES.'/'.$directory;
 
-        if (!is_dir($path)) {
-            self::markTestSkipped('The data packages are kept in the monorepo, next to its packages.');
+        if (!is_dir($path) || !is_dir(self::EXTRACTS)) {
+            self::markTestSkipped('The data packages and their extracts are kept in the monorepo.');
         }
 
         $reader = new DataPackageReader();
@@ -103,7 +106,7 @@ final class PublishedDataPackagesTest extends TestCase
             self::assertFileExists($path.'/'.$file);
         }
 
-        self::assertStringContainsString('## NEXT - YYYY-MM-DD', (string) file_get_contents($path.'/CHANGELOG.md'));
+        self::assertMatchesRegularExpression('/^## \d+\.\d+\.\d+(?:-[a-z]+(?:\.\d+)?)? - \d{4}-\d{2}-\d{2}$/m', (string) file_get_contents($path.'/CHANGELOG.md'));
         self::assertStringContainsString('('.str_replace('-', ' ', $licence->value).')', (string) file_get_contents($path.'/CONTRIBUTING.md'));
     }
 
@@ -125,7 +128,7 @@ final class PublishedDataPackagesTest extends TestCase
      */
     private function extract(string $directory): array
     {
-        $extract = json_decode((string) file_get_contents(self::DATA.'/extracts/'.substr($directory, \strlen('rpg-data-')).'.json'), true, 64, \JSON_THROW_ON_ERROR);
+        $extract = json_decode((string) file_get_contents(self::EXTRACTS.'/'.substr($directory, \strlen('rpg-data-')).'.json'), true, 64, \JSON_THROW_ON_ERROR);
         self::assertIsArray($extract);
         self::assertIsArray($extract['tables'] ?? null);
 
