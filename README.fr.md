@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f454cae84c66fb8d2c882b4fc84e67b09b3428166b74a86fd38fa7cc5ac814e3 -->
+<!-- phil-dev source-sha256=407026fbede4ab4d09b3043634597287bd4247e7f977d77f572aef07c39cbec0 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -141,6 +141,10 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Tenir les règles maison d'une table versionnées, acceptées par chaque joueur et acceptées de nouveau quand elles changent, avec ce qui a changé d'une version à l'autre ; neutre quant au système. |
 | [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Partager des règles maison entre tables : versions publiées sous une licence choisie, remix crédités, recommandations, et adoptions qui montrent ce que change chaque version. |
 | [`tilttek/grid`](https://github.com/TiltTek/grid) | Mesurer, aimanter et aligner exactement les cartes de jeu : grilles carrées, hexagonales et isométriques avec coordonnées, distances, lignes de vue et zones d'effet, sans nombres flottants. |
+| [`tilttek/larp-rules-quiz`](https://github.com/TiltTek/larp-rules-quiz) | Assurez-vous que chaque joueur connaît les règles avant sa première partie de GN : un questionnaire tiré qui explique chaque règle, des questions de sécurité obligatoires et des reprises illimitées. |
+| [`tilttek/larp-crafting`](https://github.com/TiltTek/larp-crafting) | Faire vivre l'artisanat d'un GN : compétences, ateliers et minutes de jeu pour chaque recette, ingrédients pris au départ, cartes d'objet signées que l'équipe peut vérifier. |
+| [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Tenir les pièces d'un GN dans un grand livre en partie double où chaque pièce se retrace, et récompenser en points de personnage les objets que les joueurs apportent. |
+| [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Dater les événements du monde d'un GN au jour près ou seulement au siècle, distinguer une fin ouverte d'une fin inconnue, et révéler chaque entrée à ses joueurs à une heure fixée. |
 
 ### Collections de jeux et soirées de jeux
 

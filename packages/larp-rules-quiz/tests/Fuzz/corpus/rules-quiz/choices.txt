@@ -1,0 +1,1 @@
+{"rules_version":"2","draw":2,"pass_mark":1,"questions":{"gear":{"topic":"props","prompt":"Weapons?","choices":{"foam":"Foam","steel":"Steel"},"correct":["foam"],"explanation":"Foam only."},"cut":{"topic":"safety","prompt":"Stop?","choices":{"cut":"Cut","go":"Go"},"correct":"cut","explanation":"Cut stops.","section":"safety.calls"}}}

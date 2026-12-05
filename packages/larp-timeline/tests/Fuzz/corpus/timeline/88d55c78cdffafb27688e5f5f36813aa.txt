@@ -1,0 +1,1 @@
+{"version":1,"calendar":"reckoning","entries":[{"id":"truce","title":"The truce","start":"1420-01-15","end":"..","audience":"everyone","reveal":null,"links":["plot:passes"]},{"id":"42","title":"A reign","start":"","end":"14XX?","audience":["faction:north"],"reveal":{"at":"2027-07-14T18:00:00Z","zone":"America/Toronto"},"links":[]}]}

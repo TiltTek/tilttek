@@ -1,0 +1,50 @@
+{
+    "name": "tilttek/larp-timeline",
+    "description": "Date a LARP world's events to the day or only the century, tell an open end from an unknown one, and reveal each entry to its players at a set time.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "larp",
+        "timeline",
+        "worldbuilding",
+        "fantasy-calendar",
+        "edtf",
+        "role-playing-games"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "psr/clock": "^1.0",
+        "tilttek/fantasy-calendar": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\LarpTimeline\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\LarpTimeline\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

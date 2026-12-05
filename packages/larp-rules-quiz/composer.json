@@ -1,0 +1,50 @@
+{
+    "name": "tilttek/larp-rules-quiz",
+    "description": "Make sure every player knows the rules before their first LARP game: a drawn quiz explaining each rule, mandatory safety questions and unlimited retakes.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "larp",
+        "rules",
+        "quiz",
+        "onboarding",
+        "role-playing-games"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "tilttek/quiz": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\LarpRulesQuiz\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\LarpRulesQuiz\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
