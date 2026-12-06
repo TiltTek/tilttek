@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=baa972582779f6dc7183d129e64c248909cca9b716b1fe4ce4e3bdfb15480804 -->
+<!-- phil-dev source-sha256=cacc7b2ab39a4a24cf59419aabb9f380b4a01046c917ef817ecbff3bba4ff52d -->
 # tilttek/loot-tables
 
 **Des tables de butin lancées avec n'importe quel dé : engagées avant, révélées après, et vérifiables par tous.**
@@ -58,13 +58,14 @@ $catalog = new CatalogReader()->read($decodedYaml);
 $box = $catalog->box('starter');
 
 $pending = PendingDraw::open(new Randomizer(new Secure()));
-$commitment = $pending->commitment()->hex;      // shown to the buyer before the payment
+$commitment = $pending->commitmentTo($box);     // shown to the buyer before the payment, the box's version bound
 
 // once, after the payment, with the client seed the buyer typed after seeing the commitment
 $revealed = new LootDrawer()->reveal($box, $pending, $buyerClientSeed);
 ShopCode::write($revealed->result);             // "352614"
-$proof = $revealed->proof();                    // published: anyone verifies it
+$proof = $revealed->proof();                    // published: anyone verifies it, rewards included
 new LootDrawer()->verify($box, $proof);         // true
+$proof['box_commitment'] === $commitment;       // true: the box drawn is the box shown
 ```
 
 ## Prérequis

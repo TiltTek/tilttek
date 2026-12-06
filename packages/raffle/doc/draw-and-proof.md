@@ -69,8 +69,9 @@ none; `problemsOfJson($json)` reads the published text first, a proof that does 
 
 - a raffle with a prize drew from a beacon round;
 - the entrants are each listed once, in byte order, and hash to the entrants hash;
-- the beacon round is the first published after the closing or a later one, or the seed revealed matches the
-  commitment;
+- the beacon round comes from a chain the verifier trusts, its public key the one pinned — the public chains of drand,
+  `DrandChains::pinned()`, unless other chains are given —, and is the first published after the closing or a later
+  one, or the seed revealed matches the commitment;
 - the seed of the draw is the hash of the raffle, the entrants hash and the randomness;
 - the shuffle from that seed gives the names drawn, in the same order.
 

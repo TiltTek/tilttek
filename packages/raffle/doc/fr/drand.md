@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=278a05e1452d5b46dcf600b1be5f2bdb65029b81883f85a8e99f501662e8eb36 -->
+<!-- phil-dev source-sha256=5feb32cb79d5e008b9bd267c61cee136b467eed1a9aa114fbf70ec19cd2f7297 -->
 # drand
 
 drand est la balise d'aléa distribuée de la League of Entropy : un réseau d'opérateurs indépendants qui publie, à
@@ -13,9 +13,24 @@ signature. `Drand\DrandBeacon` la lit par HTTP.
 | Le premier réseau | `mainnet()` | 30 s | 2020-07-22 | `pedersen-bls-chained` : signatures sur G2, chaque ronde signant celle d'avant |
 
 La ronde `r` d'une chaîne est publiée à `genesis + (r − 1) × period`. Toute autre chaîne est un `Beacon\BeaconChain`
-construit avec son empreinte, sa genèse, sa période et son schéma. La clé publique n'est pas écrite dans la
-bibliothèque : `chain()` la lit sur les relais, vérifie que chaque relais décrit la chaîne attendue — la même
-empreinte, la même genèse, la même période et le même schéma — et qu'ils donnent la même clé.
+construit avec son empreinte, sa genèse, sa période et son schéma, et sa clé publique quand elle est connue.
+
+## Les clés publiques
+
+Les clés de quicknet et du premier réseau sont épinglées dans la bibliothèque : `DrandChains::QUICKNET_PUBLIC_KEY` et
+`DrandChains::MAINNET_PUBLIC_KEY`, données par `quicknet()` et `mainnet()`, et `DrandChains::pinned()` liste les deux.
+`chain()` lit toujours la clé sur les relais, et ne la garde que si chaque relais :
+
+- décrit la chaîne attendue : la même empreinte, la même genèse, la même période et le même schéma ;
+- donne une clé qui a pour empreinte celle de la chaîne, telle que drand la calcule — `DrandChains::hash()` : le
+  SHA-256 de la période sur 4 octets gros-boutistes, de la genèse sur 8, de la clé, de l'empreinte du groupe
+  (`groupHash`) et de l'identifiant de la balise (`metadata.beaconID`) sauf s'il vaut `default` ;
+- donne la clé épinglée, quand la chaîne en a une.
+
+Un relais qui manque à l'une de ces conditions est `Invalid`, et la lecture est refusée par `BeaconRefused`. Pour une
+chaîne dont la clé est épinglée, `fetch()` vérifie une signature avec cette clé sans lire les informations de la
+chaîne. Une chaîne construite sans sa clé prend celle que donnent les relais, une fois qu'elle a pour empreinte celle
+de la chaîne ; épinglez-la avec `withPublicKey()` quand elle est connue.
 
 ## Les relais et le quorum
 
@@ -86,6 +101,12 @@ application qui en a une — une liaison vers une bibliothèque BLS par FFI, un 
 écrite sur 8 octets gros-boutistes, précédé, pour un schéma chaîné, des octets de la signature précédente. L'étiquette
 de séparation de domaine de quicknet est `BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_NUL_`.
 
+`RaffleVerifier` ne fait confiance qu'aux chaînes qu'on lui donne, chacune avec sa clé épinglée —
+`DrandChains::pinned()` par défaut — : une preuve qui nomme une autre chaîne, ou l'une d'elles avec une autre clé, une
+autre genèse, une autre période ou un autre schéma, a le défaut `The chain … is not one the verifier trusts`. Une
+application qui tire d'une autre chaîne la passe, sa clé épinglée :
+`new RaffleVerifier($signatures, [DrandChains::quicknet(), $chain])`.
+
 Sans vérificateur, la ronde est confirmée par au moins deux relais tenus par des opérateurs différents, et la preuve
 dit `"verification": "relay-quorum"` : n'importe qui vérifie ensuite la signature avec les clients de drand, à partir de
 la ronde, de la signature et de la chaîne contenues dans la preuve. Avec un vérificateur, elle dit `"signature"`.
@@ -94,11 +115,12 @@ la ronde, de la signature et de la chaîne contenues dans la preuve. Avec un vé
 
 Sans `BeaconSignatureVerifier`, la bibliothèque ne vérifie pas la signature BLS d'une ronde : elle compte que les relais
 configurés, tenus par des opérateurs différents, ne mentent pas tous de la même façon. Des relais qui s'accorderaient
-sur une ronde falsifiée passeraient le quorum. La preuve garde tout ce qu'il faut pour le découvrir après coup — la
-ronde, sa signature et la clé publique de la chaîne —, et un joueur qui vérifie la signature avec les outils de drand
-voit la falsification ; le tirage ne peut pas être jugé honnête tant que personne ne l'a fait. Pour combler l'écart,
-configurez des relais d'opérateurs distincts, fixez le quorum à tous pour un tirage de valeur, et branchez un
-vérificateur.
+sur une ronde falsifiée passeraient le quorum. Ils ne pourraient pas remplacer la clé d'une chaîne épinglée, en
+revanche : la clé lue doit être celle qui est épinglée. La preuve garde tout ce qu'il faut pour découvrir une ronde
+falsifiée après coup — la ronde, sa signature et la clé publique de la chaîne —, et un joueur qui vérifie la
+signature avec les outils de drand voit la falsification ; le tirage ne peut pas être jugé honnête tant que personne ne
+l'a fait. Pour combler l'écart, configurez des relais d'opérateurs distincts, fixez le quorum à tous pour un tirage de
+valeur, et branchez un vérificateur.
 
 ## Derrière un mandataire ou un pare-feu
 

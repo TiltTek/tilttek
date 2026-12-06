@@ -18,6 +18,7 @@ use Tilttek\Raffle\Drand\DrandChains;
 use Tilttek\Raffle\Exception\BeaconRefused;
 use Tilttek\Raffle\Exception\BeaconUnavailable;
 use Tilttek\Raffle\Exception\InvalidRaffle;
+use Tilttek\Raffle\Tests\Unit\Fixture\DrandInfo;
 use Tilttek\Raffle\Tests\Unit\Fixture\RecordingVerifier;
 
 #[CoversClass(DrandBeacon::class)]
@@ -125,10 +126,23 @@ final class DrandBeaconTest extends TestCase
         self::assertSame(BeaconVerification::Signature, $beacon->fetch(7)->verification);
     }
 
-    public function testASignatureVerifierVerifiesTheRoundAgainstTheKeyTheRelaysGive(): void
+    public function testASignatureVerifierVerifiesTheRoundAgainstTheKeyPinned(): void
     {
         $verifier = new RecordingVerifier(true);
-        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_ends_with($url, '/info') ? self::info() : DrandResponseTest::round(7, 96)), $verifier);
+        $beacon = $this->beacon(static fn (): MockResponse => new MockResponse(DrandResponseTest::round(7, 96)), $verifier);
+        $round = $beacon->fetch(7);
+
+        self::assertSame(BeaconVerification::Signature, $round->verification);
+        self::assertCount(1, $verifier->verified);
+        self::assertSame(DrandChains::QUICKNET_PUBLIC_KEY, $verifier->verified[0][0]->publicKey);
+        self::assertSame($round, $verifier->verified[0][1]);
+        self::assertCount(2, $this->requests);
+    }
+
+    public function testASignatureVerifierVerifiesTheRoundAgainstTheKeyTheRelaysGiveWhenNoneIsPinned(): void
+    {
+        $verifier = new RecordingVerifier(true);
+        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_ends_with($url, '/info') ? DrandInfo::of('a0') : DrandResponseTest::round(7, 96)), $verifier, chain: DrandInfo::chainOf('a0'));
         $round = $beacon->fetch(7);
 
         self::assertSame(BeaconVerification::Signature, $round->verification);
@@ -154,17 +168,28 @@ final class DrandBeaconTest extends TestCase
         $beacon = $this->beacon(static fn (): MockResponse => new MockResponse(self::info()));
         $chain = $beacon->chain();
 
-        self::assertSame(str_repeat('a0', 96), $chain->publicKey);
+        self::assertSame(DrandChains::QUICKNET_PUBLIC_KEY, $chain->publicKey);
         self::assertTrue($chain->isSame(DrandChains::quicknet()));
         self::assertSame('https://relay-a.example/'.DrandChains::quicknet()->hash.'/info', $this->requests[0][1]);
+        self::assertSame(str_repeat('a0', 96), $this->beacon(static fn (): MockResponse => new MockResponse(DrandInfo::of('a0')), chain: DrandInfo::chainOf('a0'))->chain()->publicKey);
     }
 
-    public function testRelaysThatGiveDifferentKeysAreRefused(): void
+    public function testRelaysThatGiveAnotherKeyAreRefused(): void
     {
-        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_contains($url, 'relay-a') ? self::info() : self::info(str_repeat('a1', 96))));
+        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_contains($url, 'relay-a') ? self::info() : DrandInfo::quicknet(['public_key' => str_repeat('a1', 96)])));
 
         $this->expectException(BeaconRefused::class);
-        $this->expectExceptionMessageIsOrContains('The relays give different public keys for the chain 52db');
+        $this->expectExceptionMessageIsOrContains('The public key the relay gives does not hash to the chain 52db');
+
+        $beacon->chain();
+    }
+
+    public function testRelaysThatAllGiveAKeyOtherThanTheOnePinnedAreRefused(): void
+    {
+        $beacon = $this->beacon(static fn (): MockResponse => new MockResponse(DrandInfo::of('a0')), chain: DrandInfo::chainOf('a0')->withPublicKey(str_repeat('a1', 96)));
+
+        $this->expectException(BeaconRefused::class);
+        $this->expectExceptionMessageIsOrContains('other than the one pinned');
 
         $beacon->chain();
     }
@@ -230,7 +255,7 @@ final class DrandBeaconTest extends TestCase
     /**
      * @param Closure(string): MockResponse $answer
      */
-    private function beacon(Closure $answer, ?BeaconSignatureVerifier $verifier = null, ?int $quorum = null, float $timeout = 5.0): DrandBeacon
+    private function beacon(Closure $answer, ?BeaconSignatureVerifier $verifier = null, ?int $quorum = null, float $timeout = 5.0, ?BeaconChain $chain = null): DrandBeacon
     {
         $http = new MockHttpClient(function (string $method, string $url, array $options) use ($answer): MockResponse {
             /** @var array<string, mixed> $options */
@@ -239,17 +264,11 @@ final class DrandBeaconTest extends TestCase
             return $answer($url);
         });
 
-        return new DrandBeacon($http, DrandChains::quicknet(), self::RELAYS, $verifier, $quorum, $timeout);
+        return new DrandBeacon($http, $chain ?? DrandChains::quicknet(), self::RELAYS, $verifier, $quorum, $timeout);
     }
 
-    private static function info(string $key = ''): string
+    private static function info(): string
     {
-        return json_encode([
-            'public_key' => '' === $key ? str_repeat('a0', 96) : $key,
-            'period' => 3,
-            'genesis_time' => 1692803367,
-            'hash' => DrandChains::quicknet()->hash,
-            'schemeID' => 'bls-unchained-g1-rfc9380',
-        ], \JSON_THROW_ON_ERROR);
+        return DrandInfo::quicknet();
     }
 }

@@ -56,13 +56,14 @@ $catalog = new CatalogReader()->read($decodedYaml);
 $box = $catalog->box('starter');
 
 $pending = PendingDraw::open(new Randomizer(new Secure()));
-$commitment = $pending->commitment()->hex;      // shown to the buyer before the payment
+$commitment = $pending->commitmentTo($box);     // shown to the buyer before the payment, the box's version bound
 
 // once, after the payment, with the client seed the buyer typed after seeing the commitment
 $revealed = new LootDrawer()->reveal($box, $pending, $buyerClientSeed);
 ShopCode::write($revealed->result);             // "352614"
-$proof = $revealed->proof();                    // published: anyone verifies it
+$proof = $revealed->proof();                    // published: anyone verifies it, rewards included
 new LootDrawer()->verify($box, $proof);         // true
+$proof['box_commitment'] === $commitment;       // true: the box drawn is the box shown
 ```
 
 ## Requirements

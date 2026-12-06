@@ -97,7 +97,7 @@ final class RafflesTest extends TestCase
         self::assertCount(2, $proof->winnerList());
         self::assertCount(1, $proof->alternateList());
         self::assertEquals($this->clock->now, $proof->drawnAt);
-        self::assertSame([], new RaffleVerifier()->problems($proof));
+        self::assertSame([], new RaffleVerifier(chains: [FakeBeacon::chainOfTests()])->problems($proof));
         self::assertEquals($proof, $this->raffles->proof('door-prize'));
         self::assertEquals([new RaffleDrawn('door-prize')], $this->dispatched);
         self::assertSame(RaffleStatus::Drawn, $this->raffles->raffle('door-prize')->status);
@@ -126,7 +126,7 @@ final class RafflesTest extends TestCase
         self::assertSame($raffle->seed, $proof->revealedSeed);
         self::assertSame(['seat-1', 'seat-2'], $proof->entrants);
         self::assertCount(1, $proof->drawn);
-        self::assertTrue(new RaffleVerifier()->holds($proof));
+        self::assertTrue(new RaffleVerifier(chains: [FakeBeacon::chainOfTests()])->holds($proof));
     }
 
     public function testWithoutAClockTheGlobalClockIsRead(): void

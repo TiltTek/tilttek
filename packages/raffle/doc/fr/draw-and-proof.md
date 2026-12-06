@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e72c5bbda326ce374f89d62952eb50c5aadcfcbb61f93eeff189da2276c9d208 -->
+<!-- phil-dev source-sha256=1e3d5768edfff8ed549bf6ae3f97e9b991a3824124a8de6d9a268f6c971b34a6 -->
 # Le tirage et sa preuve
 
 ## Les empreintes
@@ -73,8 +73,10 @@ défaut. Il vérifie que :
 
 - un tirage à prix a tiré d'une ronde de balise ;
 - les participants sont chacun listés une fois, dans l'ordre des octets, et ont pour empreinte celle des participants ;
-- la ronde de la balise est la première publiée après la fermeture, ou une ronde ultérieure, ou le germe révélé
-  correspond à l'engagement ;
+- la ronde de la balise vient d'une chaîne à laquelle le vérificateur fait confiance, sa clé publique celle qui est
+  épinglée — les chaînes publiques de drand, `DrandChains::pinned()`, sauf si d'autres chaînes sont données —, et
+  c'est la première publiée après la fermeture, ou une ronde ultérieure ; ou le germe révélé correspond à
+  l'engagement ;
 - le germe du tirage est l'empreinte du tirage, de l'empreinte des participants et de l'aléa ;
 - le mélange à partir de ce germe donne les noms tirés, dans le même ordre.
 

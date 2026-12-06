@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b07d6343d6f151b53b6a732eb78a030c0405f7a85bd306346e1376775f4d2a9e -->
+<!-- phil-dev source-sha256=50a67bba817ecc196ca960f3cc0fd6c061569dc7c91c3ec28569f7c938e0a1b1 -->
 # Installation
 
 ## Prérequis
@@ -34,7 +34,7 @@ $rings = new LootTable('rings', 'Rings', [
 ]);
 $box = new LootBox('ring-box', 'Ring box', [$rings, $rings]);   // 1d4, 1d4
 
-$pending = PendingDraw::open(new Randomizer(new Secure()));   // its commitment shown to the buyer
+$pending = PendingDraw::open(new Randomizer(new Secure()));   // $pending->commitmentTo($box) shown to the buyer
 $revealed = new LootDrawer()->reveal($box, $pending, $buyerClientSeed);
 $revealed->result->entries();                                   // two entries of the rings table
 ```

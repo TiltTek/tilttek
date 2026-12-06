@@ -14,6 +14,7 @@ use Tilttek\LootTables\Draw\LootDrawer;
 use Tilttek\LootTables\Draw\PendingDraw;
 use Tilttek\LootTables\Draw\RevealedDraw;
 use Tilttek\LootTables\Exception\InvalidLoot;
+use Tilttek\LootTables\LootBox;
 use Tilttek\LootTables\Tests\Unit\Fixture\Loot;
 
 #[CoversClass(LootDrawer::class)]
@@ -82,7 +83,15 @@ final class LootDrawerTest extends TestCase
         $proof = $revealed->proof();
 
         self::assertSame('box', $proof['box']);
+        self::assertSame($box->fingerprint(), $proof['box_fingerprint']);
+        self::assertSame('039db48e5fefcadd49ef357e599678e182e3d7dff6242d1082a01e10f4c54d42', $proof['box_fingerprint']);
+        self::assertSame(PendingDraw::restore(self::SEED, 4)->commitmentTo($box), $proof['box_commitment']);
         self::assertSame([9, 7], $proof['faces']);
+        self::assertSame([
+            ['table' => 't1', 'face' => 9, 'entry' => 't1-9', 'name' => 'Item 9'],
+            ['table' => 't2', 'face' => 7, 'entry' => 't2-7', 'name' => 'Item 7'],
+        ], $proof['rewards']);
+        self::assertSame(['box', 'box_fingerprint', 'box_commitment', 'faces', 'rewards', 'commitment', 'seed', 'client_seed', 'nonce', 'expression', 'rounding', 'result'], array_keys($proof));
         self::assertSame('212a7346387a3ee005f2de8ebcdae06fde52ffda33b6fe6f1b285b15795053bd', $proof['commitment']);
         self::assertSame(self::SEED, $proof['seed']);
         self::assertSame('buyer', $proof['client_seed']);
@@ -119,6 +128,14 @@ final class LootDrawerTest extends TestCase
         yield 'another rounding' => ['rounding', 'PositiveInfinity'];
         yield 'a result that is no list' => ['result', ['a' => []]];
         yield 'a result that is no array' => ['result', 'none'];
+        yield 'another fingerprint' => ['box_fingerprint', str_repeat('0', 64)];
+        yield 'no fingerprint' => ['box_fingerprint', null];
+        yield 'another commitment to the box' => ['box_commitment', str_repeat('0', 64)];
+        yield 'no commitment to the box' => ['box_commitment', null];
+        yield 'other rewards' => ['rewards', [['table' => 't1', 'face' => 9, 'entry' => 't1-9', 'name' => 'A sword'], ['table' => 't2', 'face' => 7, 'entry' => 't2-7', 'name' => 'Item 7']]];
+        yield 'rewards of other faces' => ['rewards', [['table' => 't1', 'face' => 1, 'entry' => 't1-1', 'name' => 'Item 1'], ['table' => 't2', 'face' => 7, 'entry' => 't2-7', 'name' => 'Item 7']]];
+        yield 'one reward' => ['rewards', [['table' => 't1', 'face' => 9, 'entry' => 't1-9', 'name' => 'Item 9']]];
+        yield 'no rewards' => ['rewards', null];
     }
 
     #[DataProvider('tampered')]
@@ -151,6 +168,42 @@ final class LootDrawerTest extends TestCase
 
         self::assertFalse($drawer->verify(Loot::box([20, 6]), $proof));
         self::assertFalse($drawer->verify(Loot::box([20, 8], 'other'), $proof));
+    }
+
+    public function testAProofOfAnotherVersionOfTheBoxIsRefused(): void
+    {
+        $box = Loot::box([20, 8]);
+        $drawer = new LootDrawer();
+        $proof = $drawer->reveal($box, PendingDraw::restore(self::SEED, 4), 'buyer')->proof();
+        $renamed = new LootBox('box', 'The box', [Loot::table('t1', 20, 'Cheap item'), Loot::table('t2', 8)]);
+        $redrawn = $drawer->reveal($renamed, PendingDraw::restore(self::SEED, 4), 'buyer')->proof();
+
+        self::assertSame($proof['faces'], $redrawn['faces']);
+        self::assertSame($proof['commitment'], $redrawn['commitment']);
+        self::assertFalse($drawer->verify($renamed, $proof));
+        self::assertFalse($drawer->verify($box, $redrawn));
+        self::assertNotSame($proof['box_commitment'], $redrawn['box_commitment']);
+
+        // A proof rewritten for the other version, its fingerprint and rewards with it, still names the commitment to
+        // the first version, which the buyer was shown.
+        $forged = [...$proof, 'box_fingerprint' => $renamed->fingerprint(), 'rewards' => $redrawn['rewards']];
+        self::assertFalse($drawer->verify($renamed, $forged));
+    }
+
+    public function testFacesThatAreNotThoseOfARollAreRefused(): void
+    {
+        $box = Loot::box([20, 8]);
+        $drawer = new LootDrawer();
+        $proof = $drawer->reveal($box, PendingDraw::restore(self::SEED, 4), 'buyer')->proof();
+        $proof['result'][1]['total'] = null;
+        $proof['faces'] = [9, null];
+
+        self::assertFalse($drawer->verify($box, $proof));
+
+        $proof['result'] = [['total' => 9], ['total' => 9]];
+        $proof['faces'] = [9, 9];
+
+        self::assertFalse($drawer->verify($box, $proof));
     }
 
     /**

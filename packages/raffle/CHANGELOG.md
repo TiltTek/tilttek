@@ -20,6 +20,19 @@ The next version is 0.1.2-alpha.
 
 - `SystemClock`, internal: Symfony's `Clock` replaces it.
 
+### Security
+
+- The public keys of drand's public chains are pinned: `DrandChains::quicknet()` and `mainnet()` carry them
+  (`QUICKNET_PUBLIC_KEY`, `MAINNET_PUBLIC_KEY`), and `DrandChains::pinned()` lists both. Before, the key came from the
+  relays alone, so relays that all lied the same way could give a key of their own and sign forged rounds with it.
+- `DrandBeacon::chain()` keeps a key only when it hashes, with the period, the genesis, the hash of the group and the
+  beacon's identifier, to the chain's hash, as drand computes it (`DrandChains::hash()`), and when it is the key pinned,
+  if any; a relay that gives another key is `Invalid` and the read is refused. For a chain whose key is pinned,
+  `fetch()` verifies a signature against that key without reading the chain information.
+- `RaffleVerifier` trusts only the chains it is given, each with its key pinned, `DrandChains::pinned()` by default
+  (new argument `$chains`): a proof that names another chain, or a trusted chain with another key, genesis, period or
+  scheme, no longer holds. A verifier of a raffle drawn from another chain passes that chain.
+
 ## 0.1.1-alpha - 2026-11-24
 
 ### Changed

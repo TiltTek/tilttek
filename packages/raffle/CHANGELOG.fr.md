@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef2e9f7aa36fa8c496a6d585121ecf204d14163bc24b3b29e1db9d0ac5c286d3 -->
+<!-- phil-dev source-sha256=16859509e337ffc1d6c83241515601826e0e7d20975f418aebf02b683ba2c913 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,22 @@ La prochaine version est la 0.1.2-alpha.
 ### Retiré
 
 - `SystemClock`, interne : le `Clock` de Symfony la remplace.
+
+### Sécurité
+
+- Les clés publiques des chaînes publiques de drand sont épinglées : `DrandChains::quicknet()` et `mainnet()` les
+  portent (`QUICKNET_PUBLIC_KEY`, `MAINNET_PUBLIC_KEY`), et `DrandChains::pinned()` liste les deux. Avant, la clé venait
+  des seuls relais : des relais qui mentaient tous de la même façon pouvaient donner une clé à eux et signer avec elle
+  des rondes falsifiées.
+- `DrandBeacon::chain()` ne garde une clé que si elle a pour empreinte, avec la période, la genèse, l'empreinte du
+  groupe et l'identifiant de la balise, celle de la chaîne, telle que drand la calcule (`DrandChains::hash()`), et si
+  c'est la clé épinglée, s'il y en a une ; un relais qui donne une autre clé est `Invalid` et la lecture est refusée.
+  Pour une chaîne dont la clé est épinglée, `fetch()` vérifie une signature avec cette clé sans lire les informations
+  de la chaîne.
+- `RaffleVerifier` ne fait confiance qu'aux chaînes qu'on lui donne, chacune avec sa clé épinglée,
+  `DrandChains::pinned()` par défaut (nouvel argument `$chains`) : une preuve qui nomme une autre chaîne, ou une chaîne
+  de confiance avec une autre clé, une autre genèse, une autre période ou un autre schéma, ne tient plus. Le
+  vérificateur d'un tirage fait sur une autre chaîne reçoit cette chaîne.
 
 ## 0.1.1-alpha - 2026-11-24
 

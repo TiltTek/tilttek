@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\LootTables\Exception\InvalidLoot;
 use Tilttek\LootTables\LootBox;
+use Tilttek\LootTables\LootEntry;
 use Tilttek\LootTables\LootTable;
 use Tilttek\LootTables\Tests\Unit\Fixture\Loot;
 
@@ -26,6 +27,44 @@ final class LootBoxTest extends TestCase
         self::assertSame([$headgear, $rings, $rings], $box->tables);
         self::assertSame([20, 8, 8], $box->dice());
         self::assertSame('1d20, 1d8, 1d8', $box->pool()->canonical());
+    }
+
+    public function testTheFingerprintOfABoxIsThatOfAllItGives(): void
+    {
+        $box = Loot::box([6, 4]);
+        $fingerprint = $box->fingerprint();
+        $table = Loot::table('t1', 6);
+        $entries = $table->entries;
+        $changed = static fn (int $face, LootEntry $entry): LootBox => new LootBox('box', 'The box', [new LootTable('t1', 'T1', array_replace($entries, [$face - 1 => $entry])), Loot::table('t2', 4)]);
+        $first = $entries[0];
+
+        self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/D', $fingerprint);
+        self::assertSame($fingerprint, Loot::box([6, 4])->fingerprint());
+        self::assertSame($fingerprint, $changed(1, new LootEntry($first->key, $first->name, $first->image, $first->slot))->fingerprint());
+        self::assertSame('6ec45ea0cee5906482475c3845c69fdde711e384414a230d88106c3f0e11beb8', $fingerprint);
+
+        // Text as it is written, accents and slashes unescaped, and an entry without image nor slot as two nulls.
+        $swords = new LootBox('epees', 'Boîte d’épées', [new LootTable('lames', 'Lames', [new LootEntry('courte', 'Épée courte', '/lames/courte.png', 'main'), new LootEntry('longue', 'Épée longue')])]);
+        self::assertSame('1e6f96a2c62e4ea7bd8a238aa066687c6f888d3fa41a5ee5c567def7eaca594a', $swords->fingerprint());
+
+        $others = [
+            'another key of the box' => Loot::box([6, 4], 'other'),
+            'another name of the box' => new LootBox('box', 'Another box', $box->tables),
+            'the tables in another order' => new LootBox('box', 'The box', array_reverse($box->tables)),
+            'another table' => Loot::box([6, 6]),
+            'another name of a table' => new LootBox('box', 'The box', [new LootTable('t1', 'Other', $entries), Loot::table('t2', 4)]),
+            'another key of an entry' => $changed(1, new LootEntry('other', $first->name, $first->image, $first->slot)),
+            'another name of an entry' => $changed(1, new LootEntry($first->key, 'A sword', $first->image, $first->slot)),
+            'another image of an entry' => $changed(1, new LootEntry($first->key, $first->name, '/other.png', $first->slot)),
+            'no image' => $changed(1, new LootEntry($first->key, $first->name, null, $first->slot)),
+            'another slot of an entry' => $changed(1, new LootEntry($first->key, $first->name, $first->image, 'head')),
+            'no slot' => $changed(1, new LootEntry($first->key, $first->name, $first->image)),
+            'the entries in another order' => new LootBox('box', 'The box', [new LootTable('t1', 'T1', array_reverse($entries)), Loot::table('t2', 4)]),
+        ];
+
+        foreach ($others as $case => $other) {
+            self::assertNotSame($fingerprint, $other->fingerprint(), $case);
+        }
     }
 
     public function testABoxOfOneTable(): void

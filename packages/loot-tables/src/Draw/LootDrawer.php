@@ -45,21 +45,29 @@ final readonly class LootDrawer
     }
 
     /**
-     * Whether a published proof is an honest draw of the box: the seed and the nonce match the commitment, rolling the
-     * dice of the box again gives the published roll, and the faces are those of the roll. A proof that does not read is
-     * false, and so is a proof whose client seed a reveal refuses — empty, longer than 256 bytes or not UTF-8 text —, checked
-     * before any roll is made again.
+     * Whether a published proof is an honest draw of the box as it stands: the proof names the box, its fingerprint and
+     * the commitment to it, so that a draw committed to another version of the box does not verify; the seed and the
+     * nonce match the commitment; rolling the dice of the box again gives the published roll; the faces are those of
+     * the roll, and the rewards — checked once the roll is — those the faces give in the box. A proof that does not read is false, and so is a proof
+     * whose client seed a reveal refuses — empty, longer than 256 bytes or not UTF-8 text —, checked before any roll is
+     * made again.
+     *
+     * Compare the proof's `box_commitment` with the one shown before the payment, `PendingDraw::commitmentTo()`: a
+     * proof that verifies against a box is honest for that box, not for a box the buyer was never shown.
      *
      * @param array<array-key, mixed> $proof as `RevealedDraw::proof()` wrote it
      */
     public function verify(LootBox $box, array $proof): bool
     {
         $pool = $box->pool();
+        $fingerprint = $box->fingerprint();
 
         if (($proof['box'] ?? null) !== $box->key
+            || ($proof['box_fingerprint'] ?? null) !== $fingerprint
             || ($proof['expression'] ?? null) !== $pool->canonical()
             || ($proof['rounding'] ?? null) !== RoundingMode::NegativeInfinity->name
             || !\is_string($proof['commitment'] ?? null)
+            || ($proof['box_commitment'] ?? null) !== PendingDraw::boxCommitment($proof['commitment'], $fingerprint)
             || !\is_string($proof['seed'] ?? null)
             || !\is_string($proof['client_seed'] ?? null)
             || !\is_int($proof['nonce'] ?? null)
@@ -73,7 +81,14 @@ final readonly class LootDrawer
         $claimed = $proof['result'];
 
         try {
-            return $this->roller->verify(Commitment::fromHex($proof['commitment']), Seed::fromHex($proof['seed']), PendingDraw::clientSeed($proof['client_seed']), $proof['nonce'], $pool, $claimed);
+            if (!$this->roller->verify(Commitment::fromHex($proof['commitment']), Seed::fromHex($proof['seed']), PendingDraw::clientSeed($proof['client_seed']), $proof['nonce'], $pool, $claimed)) {
+                return false;
+            }
+
+            /** @var non-empty-list<int> $faces the totals of a roll of the box's dice: one face of each table's die */
+            $faces = $proof['faces'];
+
+            return RevealedDraw::rewards(LootResult::ofFaces($box, $faces, DrawSource::Verifiable)) === ($proof['rewards'] ?? null);
         } catch (DiceException|InvalidLoot) {
             return false;
         }

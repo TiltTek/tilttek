@@ -7,6 +7,7 @@ namespace Tilttek\Raffle;
 use Tilttek\Raffle\Beacon\Beacon;
 use Tilttek\Raffle\Beacon\BeaconChain;
 use Tilttek\Raffle\Contract\BeaconSignatureVerifier;
+use Tilttek\Raffle\Drand\DrandChains;
 use Tilttek\Raffle\Exception\InvalidRaffle;
 
 /**
@@ -14,12 +15,38 @@ use Tilttek\Raffle\Exception\InvalidRaffle;
  * each listed once and hash to the hash announced, its randomness is the beacon round published after the entries
  * closed or the seed the organiser committed to, and drawing again from the seed gives the same names in the same
  * order. Given a signature verifier, it also verifies the beacon round's signature.
+ *
+ * A raffle drawn from a beacon names a chain the verifier trusts, with the public key pinned for it: by default the
+ * public chains of drand, `DrandChains::pinned()`. A proof that names another chain, or a trusted chain with another
+ * key, genesis, period or scheme, does not hold: its rounds could come from anyone.
  */
 final readonly class RaffleVerifier
 {
+    /** @var non-empty-list<BeaconChain> */
+    private array $chains;
+
+    /**
+     * @param ?list<BeaconChain> $chains the chains trusted, each with its public key; `DrandChains::pinned()` by default
+     *
+     * @throws InvalidRaffle when no chain is trusted, or a chain trusted has no public key
+     */
     public function __construct(
         private ?BeaconSignatureVerifier $signatures = null,
+        ?array $chains = null,
     ) {
+        $chains ??= DrandChains::pinned();
+
+        if ([] === $chains) {
+            throw InvalidRaffle::because('A verifier trusts one beacon chain at least.');
+        }
+
+        foreach ($chains as $chain) {
+            if (null === $chain->publicKey) {
+                throw InvalidRaffle::because(\sprintf('The chain %s is trusted with its public key pinned.', $chain->hash));
+            }
+        }
+
+        $this->chains = $chains;
     }
 
     /**
@@ -91,6 +118,10 @@ final readonly class RaffleVerifier
             return '';
         }
 
+        if (!$this->trusts($chain)) {
+            $problems[] = \sprintf('The chain %s is not one the verifier trusts, with its public key pinned.', $chain->hash);
+        }
+
         if ($beacon->round < $chain->firstRoundAfter($proof->sealedAt)) {
             $problems[] = 'The beacon round was published before the entries closed.';
         }
@@ -100,6 +131,14 @@ final readonly class RaffleVerifier
         }
 
         return $beacon->randomness;
+    }
+
+    /**
+     * Whether the chain is one of those trusted: the same hash, genesis, period and scheme, and the same public key.
+     */
+    private function trusts(BeaconChain $chain): bool
+    {
+        return array_any($this->chains, static fn (BeaconChain $trusted): bool => $trusted->isSame($chain) && $trusted->publicKey === $chain->publicKey);
     }
 
     /**

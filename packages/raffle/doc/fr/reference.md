@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d18fe3f564e53fbe9f003a88b47ff30a314ccfb44f520e1d6f5bf289b641534 -->
+<!-- phil-dev source-sha256=835eee76b5df2e11670ffd903b2ad1f840fef38fcf24f0f3fd0fbe69d6be7b7c -->
 # Référence
 
 | Type | Rôle |
@@ -10,7 +10,7 @@
 | `RaffleStatus` | `Open`, `Sealed` ou `Drawn` |
 | `Announcement` | Ce qui est publié à la fermeture des inscriptions |
 | `RaffleProof` | Tout ce qu'un joueur doit avoir pour tirer de nouveau, écrit et lu en JSON ; la place de chaque nom tiré |
-| `RaffleVerifier` | Liste les défauts d'une preuve |
+| `RaffleVerifier` | Liste les défauts d'une preuve ; fait confiance aux chaînes données, `DrandChains::pinned()` par défaut |
 | `Beacon\Beacon` | Une ronde d'une balise, son aléa vérifié avec sa signature |
 | `Beacon\BeaconChain` | Une chaîne d'une balise : empreinte, genèse, période, schéma et clé publique ; les heures de ses rondes |
 | `Beacon\BeaconVerification` | `Signature` ou `RelayQuorum` : la façon dont une ronde a été vérifiée |
@@ -20,7 +20,7 @@
 | `Contract\BeaconSignatureVerifier` | Vérifie la signature d'une ronde |
 | `Contract\RaffleStore` | Où les tirages et leurs participants sont gardés |
 | `Drand\DrandBeacon` | drand lu sur plusieurs relais par Symfony HttpClient |
-| `Drand\DrandChains` | Les chaînes publiques de drand, et ses relais |
+| `Drand\DrandChains` | Les chaînes publiques de drand avec leurs clés épinglées, ses relais, et l'empreinte d'une chaîne |
 | `Drand\DrandScheme` | Les schémas de signature de drand, et le message qu'une ronde signe |
 | `Event\RaffleDrawn` | Envoyé une fois un tirage effectué, avec son identifiant |
 | `Event\BeaconRelaysRead` | Envoyé après chaque lecture des relais de drand, avec l'empreinte de la chaîne et le rapport |

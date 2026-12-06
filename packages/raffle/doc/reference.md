@@ -9,7 +9,7 @@
 | `RaffleStatus` | `Open`, `Sealed` or `Drawn` |
 | `Announcement` | What is published when the entries close |
 | `RaffleProof` | Everything a player needs to draw again, written and read as JSON; the place of each name drawn |
-| `RaffleVerifier` | Lists the faults of a proof |
+| `RaffleVerifier` | Lists the faults of a proof; trusts the chains given, `DrandChains::pinned()` by default |
 | `Beacon\Beacon` | One round of a beacon, its randomness checked against its signature |
 | `Beacon\BeaconChain` | A chain of a beacon: hash, genesis, period, scheme and public key; the times of its rounds |
 | `Beacon\BeaconVerification` | `Signature` or `RelayQuorum`: how a round was checked |
@@ -19,7 +19,7 @@
 | `Contract\BeaconSignatureVerifier` | Verifies the signature of a round |
 | `Contract\RaffleStore` | Where the raffles and their entrants are kept |
 | `Drand\DrandBeacon` | drand read from several relays through Symfony HttpClient |
-| `Drand\DrandChains` | The public chains of drand, and its relays |
+| `Drand\DrandChains` | The public chains of drand with their keys pinned, its relays, and the hash of a chain |
 | `Drand\DrandScheme` | The signature schemes of drand, and the message a round signs |
 | `Event\RaffleDrawn` | Dispatched once a raffle is drawn, with its identifier |
 | `Event\BeaconRelaysRead` | Dispatched after each read of the drand relays, with the chain's hash and the report |

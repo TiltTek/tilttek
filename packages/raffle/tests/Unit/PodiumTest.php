@@ -31,7 +31,7 @@ final class PodiumTest extends TestCase
 
         self::assertCount(3, $proof->winnerList());
         self::assertCount(2, $proof->alternateList());
-        self::assertSame([], new RaffleVerifier()->problemsOfJson($json));
+        self::assertSame([], new RaffleVerifier(chains: [FakeBeacon::chainOfTests()])->problemsOfJson($json));
         self::assertSame($proof->drawn, RaffleProof::fromJson($json)->drawn);
 
         foreach ($proof->drawn as $index => $entrant) {
@@ -53,7 +53,7 @@ final class PodiumTest extends TestCase
         foreach ([$swapped, $dropped] as $drawn) {
             $changed = RaffleProof::fromArray([...$proof->toArray(), 'drawn' => $drawn]);
 
-            self::assertFalse(new RaffleVerifier()->holds($changed));
+            self::assertFalse(new RaffleVerifier(chains: [FakeBeacon::chainOfTests()])->holds($changed));
         }
     }
 

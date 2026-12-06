@@ -10,7 +10,7 @@ use Tilttek\Raffle\Exception\InvalidRaffle;
 
 /**
  * A chain of a public randomness beacon: its hash, the time of its first round, the seconds between two rounds, its
- * signature scheme, and its public key once read from the beacon. Round `r` is published at
+ * signature scheme, and its public key, pinned or read from the beacon. Round `r` is published at
  * `genesis + (r - 1) × period`.
  */
 final readonly class BeaconChain
@@ -23,7 +23,7 @@ final readonly class BeaconChain
      * @param int     $genesis   the time of round 1, in seconds since the Unix epoch
      * @param int     $period    the seconds between two rounds, 1 to 3 600
      * @param string  $scheme    the name of the signature scheme
-     * @param ?string $publicKey the public key the signatures verify against, in hexadecimal, once read
+     * @param ?string $publicKey the public key the signatures verify against, in hexadecimal, pinned or read
      *
      * @throws InvalidRaffle when a value is out of its range
      */

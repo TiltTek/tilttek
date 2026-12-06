@@ -18,6 +18,9 @@ final readonly class LootBox
     /** The most tables: the expressions `tilttek/dice` rolls together by default. */
     public const int MAX_TABLES = 10;
 
+    /** What the fingerprint of a box hashes before the box, so that it is never the hash of anything else. */
+    private const string FINGERPRINT = "tilttek/loot-tables box v1\n";
+
     /**
      * @var non-empty-list<LootTable>
      */
@@ -63,6 +66,22 @@ final readonly class LootBox
     public function dice(): array
     {
         return array_map(static fn (LootTable $table): int => $table->sides(), $this->tables);
+    }
+
+    /**
+     * The fingerprint of the box as it stands: the SHA-256, in hexadecimal, of its key and name, and of each table in
+     * order with its key, its name and each entry in order — key, name, image and slot. Any change to what the box gives
+     * changes it, so that a draw committed to a box is a draw of that version of the box, rewards included.
+     */
+    public function fingerprint(): string
+    {
+        $tables = array_map(static fn (LootTable $table): array => [
+            $table->key,
+            $table->name,
+            array_map(static fn (LootEntry $entry): array => [$entry->key, $entry->name, $entry->image, $entry->slot], $table->entries),
+        ], $this->tables);
+
+        return hash('sha256', self::FINGERPRINT.json_encode([$this->key, $this->name, $tables], \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR));
     }
 
     /**

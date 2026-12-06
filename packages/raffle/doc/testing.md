@@ -32,4 +32,5 @@ build: a `Beacon\Beacon` takes any signature whose SHA-256 is the randomness you
 $raffles = new Raffles(new InMemoryRaffleStore(), $fakeBeacon, clock: $clock, secure: new Randomizer(new Xoshiro256StarStar(7)));
 ```
 
-Then check the proof the application publishes: `self::assertSame([], new RaffleVerifier()->problems($proof));`.
+Then check the proof the application publishes, trusting the chain of your beacon, its key pinned:
+`self::assertSame([], new RaffleVerifier(chains: [$fakeBeacon->chain()])->problems($proof));`.
