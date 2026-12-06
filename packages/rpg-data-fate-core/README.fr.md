@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1bffccbe8a7ab5174ccc131c961cd2c308da54090e73edd710f7b8d0a3f9422c -->
+<!-- phil-dev source-sha256=f861cf395c7cd0988bd1a57295c785b2937c38b8b36cee827c842f73d4c6f56e -->
 # tilttek/rpg-data-fate-core
 
 Le système Fate Core et Fate Accelerated Edition, importés dans le format de `tilttek/rpg-systems` : les fiches qu'un
@@ -8,7 +8,13 @@ outil lit — noms, descriptions et jets —, chacune avec la source, la licence
 
 La mention que la licence demande, en anglais comme l'éditeur la donne :
 
+<!-- markdownlint-disable MD013 MD034 -->
+<!-- cspell:disable -->
+
 This work is based on Fate Core System and Fate Accelerated Edition (found at http://www.faterpg.com/), products of Evil Hat Productions, LLC, developed, authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob Donoghue, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).
+
+<!-- cspell:enable -->
+<!-- markdownlint-enable MD013 MD034 -->
 
 Une page qui montre ces fiches affiche cette mention ; `AttributionRenderer` de `tilttek/rpg-systems` la donne pour les
 fiches qu'une page montre, et `ATTRIBUTION.txt` la garde en texte.
@@ -87,7 +93,9 @@ le [code de conduite](CODE_OF_CONDUCT.fr.md). Signalez une vulnérabilité en pr
 
 ## Licence
 
-Le matériel est placé sous la licence [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/legalcode) (`CC-BY-3.0`) ; voir `LICENSE`.
+Le matériel est placé sous la licence
+[Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/legalcode)
+(`CC-BY-3.0`) ; voir `LICENSE`.
 
 Le paquet, ses tests compris, est distribué sous la même licence. © Philippe Gamache, doing business as Le Gnome
 Archiviste, pour l'empaquetage ; a Tilttek project.

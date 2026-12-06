@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c219cd8685c99e3fb4461bfa1d6c431d869d78d35cc7c208f31594a8d1136b23 -->
+<!-- phil-dev source-sha256=0e7ffbaf3b13d53ba594daf2e0f7334ed197d7d13a39116f41466673fa1be567 -->
 # Règles de transport et charges
 
 ## Ce que compte un système
@@ -48,7 +48,10 @@ règles en font.
 
 La capacité de chaque porteur vient d'un `Contract\CarrierCapacity`, selon la mesure que comptent les règles. La valeur
 par défaut, `Rules\DefaultCapacity`, donne la capacité par défaut des règles à chaque porteur ; une application la lit
-sur la fiche du personnage :
+sur la fiche du personnage. Avec `tilttek/character-sheet`, `CharacterSheet\SheetCapacity` lit la valeur dérivée `carry`
+de la fiche du porteur, comme le montre la
+[page sur les fiches de personnage](character-sheet.md#lire-la-capacité-sur-la-fiche). Une autre source est une classe
+de l'application :
 
 ```php
 use Phil\Resource\ResourceReference;
@@ -56,13 +59,13 @@ use Tilttek\Inventory\CarryRules;
 use Tilttek\Inventory\Contract\CarrierCapacity;
 use Tilttek\Inventory\Inventory;
 
-final readonly class SheetCapacity implements CarrierCapacity
+final readonly class StrengthCapacity implements CarrierCapacity
 {
-    public function __construct(private Sheets $sheets) {}
+    public function __construct(private Characters $characters) {}
 
     public function capacity(Inventory $inventory, ResourceReference $carrier, CarryRules $rules): int
     {
-        $strength = $this->sheets->score($carrier, 'strength');
+        $strength = $this->characters->score($carrier, 'strength');
 
         return null === $strength ? $rules->defaultCapacity : 15 * $strength;
     }

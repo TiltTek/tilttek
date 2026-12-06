@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fb5bc7d46a13a4c103130f4ab0c92cbbf8988a5943bbf6da1fcc166407ddfb6 -->
+<!-- phil-dev source-sha256=568f63d692de5dbf8e72e86b8c34e3b42bb9c9b47ecf808cbd707726438a9d48 -->
 # tilttek/rpg-data-pf2e
 
 Les règles de Pathfinder Second Edition qu'un outil lit comme des nombres — les jets, les variantes de règles et les
@@ -9,13 +9,25 @@ Les notices que l'ORC License demande restent en anglais, telles que la licence 
 
 ## ORC Notice
 
+<!-- markdownlint-disable MD013 MD034 -->
+<!-- cspell:disable -->
+
 This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067 and available online at various locations including https://paizo.com/orclicense and others. All warranties are disclaimed as set forth therein.
 
+<!-- cspell:enable -->
+<!-- markdownlint-enable MD013 MD034 -->
+
 ## Attribution
+
+<!-- markdownlint-disable MD013 MD034 -->
+<!-- cspell:disable -->
 
 This product is based on the following Licensed Material: Pathfinder Player Core © 2023 Paizo Inc., Designed by Logan Bonner, Jason Bulmahn, Stephen Radney-MacFarland, and Mark Seifter. Authors: Alexander Augunas, Kate Baker, Logan Bonner, Jason Bulmahn, Carlos Cabrera, Calder CaDavid, James Case, Eleanor Ferron, Steven Hammond, Joan Hong, Vanessa Hoskins, James Jacobs, Jenny Jarzabski, Erik Keith, Dustin Knight, Lyz Liddell, Luis Loza, Patchen Mortimer, Dennis Muldoon, Stephen Radney-MacFarland, Mikhail Rekun, David N. Ross, Michael Sayre, Mark Seifter, Kendra Leigh Speedling, Mark Thompson, Clark Valentine, Andrew White, Landon Winkler, and Linda Zayas-Palmer. Pathfinder GM Core © 2023 Paizo Inc., Designed by Logan Bonner and Mark Seifter. Authors: Amirali Attar Olyaee, Logan Bonner, Creighton Broadhurst, Jason Bulmahn, James Case, Jesse Decker, Eleanor Ferron, Fabby Garza Marroquín, Jaym Gates, Matthew Goetz, James Jacobs, Brian R. James, Jenny Jarzabski, Dustin Knight, Jason LeMaitre, Lyz Liddell, Luis Loza, Ron Lundeen, Stephen Radney-MacFarland, David N. Ross, Michael Sayre, Mark Seifter, Owen K.C. Stephens, Amber Stewart, Clark Valentine, Landon Winkler, and Linda Zayas-Palmer.
 
 If you use our Licensed Material in your own published works, please credit us as follows: tilttek/rpg-data-pf2e © 2026 Philippe Gamache, doing business as Le Gnome Archiviste; a Tilttek project.
+
+<!-- cspell:enable -->
+<!-- markdownlint-enable MD013 MD034 -->
 
 Une page qui montre ces fiches affiche la notice ; `AttributionRenderer` de `tilttek/rpg-systems` la donne pour les
 fiches qu'une page montre, et `ATTRIBUTION.txt` la garde en texte.

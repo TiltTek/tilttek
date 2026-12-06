@@ -7,7 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|---|
 | `Contract\InventoryStore` | Where inventories, items and logs are kept | `Store\InMemoryInventoryStore` in tests |
 | `Contract\RuleBook` | The carrying rules of each game system | `Rules\StaticRuleBook`, empty: nothing is weighed |
-| `Contract\CarrierCapacity` | The capacity of each carrier | `Rules\DefaultCapacity`: the rules' default |
+| `Contract\CarrierCapacity` | The capacity of each carrier | `Rules\DefaultCapacity`: the rules' default; `CharacterSheet\SheetCapacity` reads it from the sheet |
 | `Contract\InventoryObserver` | What to do with a change of an inventory | None |
 | `Limits` | Its bounds on inventories per owner, items per inventory, container depth and log entries | 20, 1000, 4 and 1000 |
 | `Psr\Clock\ClockInterface` | The moment of each act | — |

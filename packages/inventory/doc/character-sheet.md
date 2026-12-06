@@ -1,8 +1,9 @@
 # Character sheets
 
 `CharacterSheet\SheetGear` shows the sheet of `tilttek/character-sheet` what its carrier has equipped in an inventory,
-as items that give to the stats its formulas read as `gear.<stat>`. The integration is optional: this package only
-suggests `tilttek/character-sheet`, and an application that wants the class installs it.
+as items that give to the stats its formulas read as `gear.<stat>`; `CharacterSheet\SheetCapacity` reads each
+carrier's capacity from a value of its sheet. The integration is optional: this package only suggests
+`tilttek/character-sheet`, and an application that wants the classes installs it.
 
 ```sh
 composer require tilttek/character-sheet
@@ -51,3 +52,33 @@ The sheet given is to compute, never to keep: the items stay in the inventory, w
 moved and equipped. `items()` gives the sheet items alone, for an application that builds the sheet itself.
 
 `SheetGear` keeps no state between calls: one instance serves every request.
+
+## Reading the capacity from the sheet
+
+`SheetCapacity` is a `Contract\CarrierCapacity`: given to `Inventories` in place of `DefaultCapacity`, it reads each
+carrier's capacity from a value of its sheet, by default the derived value `carry` — `str * 15` in the rules of a system
+that counts weight. The application says which sheet is a carrier's:
+
+```php
+use Phil\Resource\ResourceReference;
+use Tilttek\Inventory\CharacterSheet\SheetCapacity;
+use Tilttek\Inventory\Inventories;
+
+$capacity = new SheetCapacity(
+    $sheets,                                                          // the CharacterSheets of the application
+    static fn (ResourceReference $carrier): ?string => $sheetOf[$carrier->toString()] ?? null,
+);
+$inventories = new Inventories($store, $clock, $rules, $capacity);
+$inventories->load($inventory, $ada)->capacity;   // 210 for a strength of 14
+```
+
+- The third argument names another value, as a formula reads it: a derived value, an attribute, the level or
+  `gear.<stat>`. A system that counts slots derives its own — `slots` from `10 + con` — and names it there.
+- A carrier the application gives no sheet, whose sheet is not found or whose system has no rules, or whose sheet
+  computes no such value, has the rules' default.
+- A formula of the sheet that divides by zero or goes beyond its bounds throws `InvalidFormula`; a value below 0, or
+  above 1,000,000,000,000, makes `Inventories` throw `InvalidInventory`.
+- The value is that of the sheet as it is kept: the gear of the inventory counts only once the application keeps it on
+  the sheet, since `SheetGear` gives a sheet to compute, never to keep.
+
+`SheetCapacity` keeps no state between calls beside what it reads: one instance serves every request.

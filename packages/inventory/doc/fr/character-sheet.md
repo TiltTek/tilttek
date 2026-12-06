@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=deff16110af1129c9a6722a188f8ec6ebb0434d7f798b92d2855b3e80618a8d0 -->
+<!-- phil-dev source-sha256=e323fa06695edaebc44431fa30522ce65f4f35fc837569c84b3f0464e2a3675a -->
 # Fiches de personnage
 
 `CharacterSheet\SheetGear` montre à la fiche de `tilttek/character-sheet` ce que son porteur a équipé dans un
-inventaire, comme des objets qui donnent aux statistiques que ses formules lisent sous `gear.<stat>`. L'intégration
-est facultative : ce paquet ne fait que suggérer `tilttek/character-sheet`, et une application qui veut la classe
+inventaire, comme des objets qui donnent aux statistiques que ses formules lisent sous `gear.<stat>` ;
+`CharacterSheet\SheetCapacity` lit la capacité de chaque porteur dans une valeur de sa fiche. L'intégration est
+facultative : ce paquet ne fait que suggérer `tilttek/character-sheet`, et une application qui veut les classes
 l'installe.
 
 ```sh
@@ -54,3 +55,35 @@ La fiche donnée sert au calcul, jamais à la conservation : les objets restent 
 déplace et les équipe. `items()` donne les objets de fiche seuls, pour une application qui construit la fiche elle-même.
 
 `SheetGear` ne garde aucun état entre les appels : une seule instance sert toutes les requêtes.
+
+## Lire la capacité sur la fiche
+
+`SheetCapacity` est un `Contract\CarrierCapacity` : donné à `Inventories` à la place de `DefaultCapacity`, il lit la
+capacité de chaque porteur dans une valeur de sa fiche, par défaut la valeur dérivée `carry` — `str * 15` dans les
+règles d'un système qui compte le poids. L'application dit quelle fiche est celle d'un porteur :
+
+```php
+use Phil\Resource\ResourceReference;
+use Tilttek\Inventory\CharacterSheet\SheetCapacity;
+use Tilttek\Inventory\Inventories;
+
+$capacity = new SheetCapacity(
+    $sheets,                                                          // the CharacterSheets of the application
+    static fn (ResourceReference $carrier): ?string => $sheetOf[$carrier->toString()] ?? null,
+);
+$inventories = new Inventories($store, $clock, $rules, $capacity);
+$inventories->load($inventory, $ada)->capacity;   // 210 for a strength of 14
+```
+
+- Le troisième argument nomme une autre valeur, comme une formule la lit : une valeur dérivée, un attribut, le niveau ou
+  `gear.<stat>`. Un système qui compte les emplacements dérive la sienne — `slots` à partir de `10 + con` — et la nomme
+  là.
+- Un porteur auquel l'application ne donne aucune fiche, dont la fiche est introuvable ou dont le système n'a pas de
+  règles, ou dont la fiche ne calcule pas cette valeur, a la capacité par défaut des règles.
+- Une formule de la fiche qui divise par zéro ou dépasse ses bornes lance `InvalidFormula` ; une valeur sous 0, ou
+  au-dessus de 1 000 000 000 000, fait lancer `InvalidInventory` par `Inventories`.
+- La valeur est celle de la fiche telle qu'elle est gardée : l'équipement de l'inventaire ne compte qu'une fois que
+  l'application le garde sur la fiche, puisque `SheetGear` donne une fiche à calculer, jamais à garder.
+
+`SheetCapacity` ne garde aucun état entre les appels, à côté de ce qu'il lit : une seule instance sert toutes les
+requêtes.
