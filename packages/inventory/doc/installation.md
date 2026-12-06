@@ -44,5 +44,6 @@ application that keeps them implements `Contract\InventoryStore` on its storage,
 store, rule book, capacity and observers it is given keep that promise too, beside their storage.
 
 To count what a carrier has equipped on its character sheet of `tilttek/character-sheet`, which the package only
-suggests, install it too and use `CharacterSheet\SheetGear`, as the [page on character sheets](character-sheet.md)
-shows.
+suggests, install it too and use `CharacterSheet\SheetGear`; to read each carrier's capacity from its sheet, use
+`CharacterSheet\SheetCapacity` in place of `DefaultCapacity`. The [page on character sheets](character-sheet.md) shows
+both.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2be9e050665658fc7de13b14c2c7127c5755cc439e227f50b7a41184ec56d7a5 -->
+<!-- phil-dev source-sha256=1c324d9a9c770a27d13628e9cef8daa1202fe4cd306e932f84fdd29304c49108 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -8,7 +8,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|---|
 | `Contract\InventoryStore` | Où sont conservés les inventaires, les objets et les journaux | `Store\InMemoryInventoryStore` dans les tests |
 | `Contract\RuleBook` | Les règles de transport de chaque système de jeu | `Rules\StaticRuleBook`, vide : rien n'est pesé |
-| `Contract\CarrierCapacity` | La capacité de chaque porteur | `Rules\DefaultCapacity` : la valeur par défaut des règles |
+| `Contract\CarrierCapacity` | La capacité de chaque porteur | `Rules\DefaultCapacity` : la valeur par défaut des règles ; `CharacterSheet\SheetCapacity` la lit sur la fiche |
 | `Contract\InventoryObserver` | Ce qu'il faut faire d'un changement d'inventaire | Aucune |
 | `Limits` | Ses limites d'inventaires par propriétaire, d'objets par inventaire, de profondeur des contenants et d'entrées du journal | 20, 1000, 4 et 1000 |
 | `Psr\Clock\ClockInterface` | Le moment de chaque acte | — |

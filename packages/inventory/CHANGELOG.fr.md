@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93d1afc54b8f23452214ccc42cccc09619d7b86a9d2907c3c081a0b039bb551e -->
+<!-- phil-dev source-sha256=a221f681ce0d5b9b54c3586763733f462729d8cd0d7fb19df01e44aebbba1d30 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,10 @@ La prochaine version est la 0.2.0-alpha.
   d'objet, comme objets équipés de sa fiche sous `inventory.` suivi de la clé, qui donnent aux statistiques que ses
   formules lisent sous `gear.<stat>` ; mis sur une fiche après ses propres objets, à la place de ceux qu'un appel
   précédent y a mis.
+- `CharacterSheet\SheetCapacity`, un `Contract\CarrierCapacity` de la même intégration : la capacité de chaque porteur
+  lue dans une valeur de sa fiche, la valeur dérivée `carry` par défaut, par la fiche que l'application donne à chaque
+  porteur ; la capacité par défaut des règles pour un porteur sans fiche, dont la fiche est introuvable ou sans règles,
+  ou ne calcule pas cette valeur.
 
 ## 0.1.0-alpha - 2026-11-27
 

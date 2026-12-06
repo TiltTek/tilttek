@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28a412f7d0b0435dfa4e3172833bad8e7d34156bc85f17f3353ea83a96811e09 -->
+<!-- phil-dev source-sha256=1e795826286d8bca710136ae695b24b76db42581167810a8d7e99139c5523d11 -->
 # tilttek/inventory
 
 **Suivez ce que les personnages et les groupes portent en jeu : quantités d'objets, contenants, qui tient quoi, poids
@@ -47,6 +47,7 @@ jamais un nom, un courriel ni un compte, et ses événements ne portent que des 
 | `Contract\InventoryObserver`, `InventoryChanged` : ce qui est communiqué, des identifiants seulement | Implémenté et testé |
 | `Limits` : inventaires par propriétaire, objets par inventaire, profondeur des contenants, entrées du journal | Implémenté et testé |
 | `CharacterSheet\SheetGear` : ce qu'un porteur a équipé, vu par sa fiche de `tilttek/character-sheet` comme `gear.<stat>`, une intégration facultative | Implémenté et testé |
+| `CharacterSheet\SheetCapacity` : la capacité d'un porteur lue sur sa fiche de `tilttek/character-sheet`, `carry` par défaut, une intégration facultative | Implémenté et testé |
 | Un bundle Symfony : dépôt Doctrine, services, formulaires et traductions | Non commencé |
 
 ## Documentation
@@ -57,7 +58,7 @@ jamais un nom, un courriel ni un compte, et ses événements ne portent que des 
 | [Objets et lieux](doc/fr/items.md) | Les inventaires, les objets, les encombrements, les lieux, les contenants, le déplacement, l'équipement et le transfert. |
 | [Règles de transport et charges](doc/fr/carrying.md) | Ce que compte un système, les paliers de charge, les capacités, les charges et le remplissage des contenants. |
 | [Le journal et l'effacement](doc/fr/log.md) | Le journal de chaque changement, les événements et l'effacement d'une référence. |
-| [Fiches de personnage](doc/fr/character-sheet.md) | L'intégration facultative avec `tilttek/character-sheet` : l'équipement d'un inventaire sur une fiche. |
+| [Fiches de personnage](doc/fr/character-sheet.md) | L'intégration facultative avec `tilttek/character-sheet` : l'équipement d'un inventaire sur une fiche, la capacité lue sur elle. |
 | [Points d'extension](doc/fr/extension-points.md) | Le dépôt, le livre de règles, la capacité, les observateurs, les limites et l'horloge. |
 | [Exceptions](doc/fr/exceptions.md) | `InventoryException` et ses exceptions, avec les refus et leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, et le test du code qui utilise des inventaires. |

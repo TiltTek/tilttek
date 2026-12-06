@@ -44,7 +44,10 @@ An inventory without a system, or whose system has no rules in the book, is neve
 ## Capacities
 
 The capacity of each carrier comes from a `Contract\CarrierCapacity`, by the measure the rules count. The default,
-`Rules\DefaultCapacity`, gives the rules' default to every carrier; an application reads it from the character's sheet:
+`Rules\DefaultCapacity`, gives the rules' default to every carrier; an application reads it from the character's sheet.
+With `tilttek/character-sheet`, `CharacterSheet\SheetCapacity` reads the derived value `carry` of the carrier's sheet,
+as the [page on character sheets](character-sheet.md#reading-the-capacity-from-the-sheet) shows. Another source is a
+class of the application:
 
 ```php
 use Phil\Resource\ResourceReference;
@@ -52,13 +55,13 @@ use Tilttek\Inventory\CarryRules;
 use Tilttek\Inventory\Contract\CarrierCapacity;
 use Tilttek\Inventory\Inventory;
 
-final readonly class SheetCapacity implements CarrierCapacity
+final readonly class StrengthCapacity implements CarrierCapacity
 {
-    public function __construct(private Sheets $sheets) {}
+    public function __construct(private Characters $characters) {}
 
     public function capacity(Inventory $inventory, ResourceReference $carrier, CarryRules $rules): int
     {
-        $strength = $this->sheets->score($carrier, 'strength');
+        $strength = $this->characters->score($carrier, 'strength');
 
         return null === $strength ? $rules->defaultCapacity : 15 * $strength;
     }

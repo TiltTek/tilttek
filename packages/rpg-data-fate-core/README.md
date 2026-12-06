@@ -6,7 +6,13 @@ material.
 
 ## Attribution
 
+<!-- markdownlint-disable MD013 MD034 -->
+<!-- cspell:disable -->
+
 This work is based on Fate Core System and Fate Accelerated Edition (found at http://www.faterpg.com/), products of Evil Hat Productions, LLC, developed, authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob Donoghue, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).
+
+<!-- cspell:enable -->
+<!-- markdownlint-enable MD013 MD034 -->
 
 A page that shows these records displays that statement; `AttributionRenderer` of `tilttek/rpg-systems` gives it for
 the records a page shows, and `ATTRIBUTION.txt` holds it as text.
@@ -84,7 +90,9 @@ explains, never in a public issue.
 
 ## License
 
-The material is licensed under the [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/legalcode) licence (`CC-BY-3.0`); see `LICENSE`.
+The material is licensed under the
+[Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/legalcode)
+licence (`CC-BY-3.0`); see `LICENSE`.
 
 The package, its tests included, is distributed under the same licence. © Philippe Gamache, doing business as Le Gnome
 Archiviste, for the packaging; a Tilttek project.

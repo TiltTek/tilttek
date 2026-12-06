@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "tilttek/conditions": "^0.1@dev",
+        "tilttek/conditions": "^0.1@dev || ^0.2@dev",
         "tilttek/reference-tables": "^0.1@dev"
     },
     "require-dev": {

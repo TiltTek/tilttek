@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad8c6d45354c7aca9966971fcab92fc51239694e1f8a838530810ad6bdad9bc5 -->
+<!-- phil-dev source-sha256=99dbc314db29a7681b36d18b91e0fc5964fb0e589de4d10018a81a21685b176c -->
 # Installation
 
 ## Prérequis
@@ -47,5 +47,6 @@ comme en requête classique. Le dépôt, le livre de règles, la capacité et le
 cette promesse, à côté de leur stockage.
 
 Pour compter ce qu'un porteur a équipé sur sa fiche de personnage de `tilttek/character-sheet`, que le paquet ne fait
-que suggérer, installez-le aussi et employez `CharacterSheet\SheetGear`, comme le montre la
-[page sur les fiches de personnage](character-sheet.md).
+que suggérer, installez-le aussi et employez `CharacterSheet\SheetGear` ; pour lire la capacité de chaque porteur sur sa
+fiche, employez `CharacterSheet\SheetCapacity` à la place de `DefaultCapacity`. La
+[page sur les fiches de personnage](character-sheet.md) montre les deux.
