@@ -6,9 +6,11 @@ namespace Tilttek\Raffle\Tests\Unit\Drand;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tilttek\Raffle\Beacon\BeaconChain;
 use Tilttek\Raffle\Drand\DrandChains;
 use Tilttek\Raffle\Drand\DrandScheme;
 use Tilttek\Raffle\Exception\InvalidRaffle;
+use Tilttek\Raffle\Tests\Unit\Fixture\DrandInfo;
 
 #[CoversClass(DrandScheme::class)]
 #[CoversClass(DrandChains::class)]
@@ -56,8 +58,14 @@ final class DrandSchemeTest extends TestCase
         $quicknet = DrandChains::quicknet();
         $mainnet = DrandChains::mainnet();
 
-        self::assertSame(['52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971', 1692803367, 3, 'bls-unchained-g1-rfc9380', null], [$quicknet->hash, $quicknet->genesis, $quicknet->period, $quicknet->scheme, $quicknet->publicKey]);
-        self::assertSame(['8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce', 1595431050, 30, 'pedersen-bls-chained', null], [$mainnet->hash, $mainnet->genesis, $mainnet->period, $mainnet->scheme, $mainnet->publicKey]);
+        self::assertSame(['52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971', 1692803367, 3, 'bls-unchained-g1-rfc9380', DrandChains::QUICKNET_PUBLIC_KEY], [$quicknet->hash, $quicknet->genesis, $quicknet->period, $quicknet->scheme, $quicknet->publicKey]);
+        self::assertSame(['8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce', 1595431050, 30, 'pedersen-bls-chained', DrandChains::MAINNET_PUBLIC_KEY], [$mainnet->hash, $mainnet->genesis, $mainnet->period, $mainnet->scheme, $mainnet->publicKey]);
+        self::assertSame([[$quicknet->hash, $quicknet->publicKey], [$mainnet->hash, $mainnet->publicKey]], array_map(static fn (BeaconChain $chain): array => [$chain->hash, $chain->publicKey], DrandChains::pinned()));
+        self::assertSame(192, \strlen(DrandChains::QUICKNET_PUBLIC_KEY));
+        self::assertSame(96, \strlen(DrandChains::MAINNET_PUBLIC_KEY));
+        self::assertSame($quicknet->hash, DrandChains::hash(3, 1692803367, DrandChains::QUICKNET_PUBLIC_KEY, DrandInfo::QUICKNET_GROUP, 'quicknet'));
+        self::assertSame($mainnet->hash, DrandChains::hash(30, 1595431050, DrandChains::MAINNET_PUBLIC_KEY, DrandInfo::MAINNET_GROUP, 'default'));
+        self::assertSame($mainnet->hash, DrandChains::hash(30, 1595431050, DrandChains::MAINNET_PUBLIC_KEY, DrandInfo::MAINNET_GROUP, ''));
         self::assertSame(['https://api.drand.sh', 'https://api2.drand.sh', 'https://api3.drand.sh', 'https://drand.cloudflare.com'], DrandChains::RELAYS);
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa104c613181fc3bedc4bc9a4d5ebc642f9f7c7229043712993310db96d26051 -->
+<!-- phil-dev source-sha256=19e955e106f397d7ec91326370f5bbfedd3e847fdb0cd98f3c854340eb0a081b -->
 # Tirer
 
 ## Un tirage vérifiable
@@ -6,20 +6,30 @@
 Un tirage est vérifiable quand le résultat n'a pas pu être choisi. La bibliothèque suit l'engagement de
 `tilttek/dice` :
 
-1. **Engager.** `PendingDraw::open($secure, $nonce)` tire un germe secret d'une source sûre. Son `commitment()`,
-   l'engagement de `tilttek/dice` au germe et au *nonce*, est montré tout de suite : avant le paiement, sur la
-   commande. Le *nonce* numérote les tirages faits à partir d'un même germe, et l'engagement vaut pour ce tirage
-   seulement : réservez chaque *nonce* d'un germe une seule fois. Le germe reste secret ; `PendingDraw::restore()`
-   reconstruit le tirage à partir du germe stocké.
+1. **Engager.** `PendingDraw::open($secure, $nonce)` tire un germe secret d'une source sûre. Son
+   `commitmentTo($box)` est montré tout de suite : avant le paiement, sur la commande. C'est le SHA-256 de
+   `commitment()`, l'engagement de `tilttek/dice` au germe et au *nonce*, et de l'empreinte de la boîte,
+   `LootBox::fingerprint()`. L'empreinte couvre tout ce que la boîte donne — sa clé et son nom, et chaque table dans
+   l'ordre avec sa clé, son nom et la clé, le nom, l'image et l'emplacement de chaque entrée —, si bien que le tirage
+   est engagé envers cette version de la boîte, récompenses comprises. Le *nonce* numérote les tirages faits à partir
+   d'un même germe, et l'engagement vaut pour ce tirage seulement : réservez chaque *nonce* d'un germe une seule fois.
+   Le germe reste secret ; `PendingDraw::restore()` reconstruit le tirage à partir du germe stocké.
 2. **Germe du client.** L'acheteur, après avoir vu l'engagement, donne un germe du client de 1 à 256 octets de texte
    UTF-8 : des mots qu'il tape, ou des octets que son propre appareil tire.
 3. **Révéler.** `LootDrawer::reveal($box, $pending, $clientSeed)` lance les dés de la boîte à partir du germe et du
    germe du client, un dé par table, et retourne un `RevealedDraw` : son `LootResult` et le jet vérifiable de
    `tilttek/dice`. Les mêmes germe, germe du client et *nonce* donnent toujours les mêmes faces.
-4. **Publier.** `RevealedDraw::proof()` est ce qui est publié une fois le tirage révélé : la boîte, les faces,
-   l'engagement, le germe, le germe du client, le *nonce*, l'expression, l'arrondi et le jet.
-5. **Vérifier.** `LootDrawer::verify($box, $proof)` est vrai quand le germe et le *nonce* correspondent à l'engagement, que l'expression
-   est celle de la boîte, que relancer les dés donne le jet publié et que les faces sont celles du jet. Une preuve
+4. **Publier.** `RevealedDraw::proof()` est ce qui est publié une fois le tirage révélé : la boîte, son empreinte
+   (`box_fingerprint`) et l'engagement envers elle (`box_commitment`), les faces, les récompenses — la table, la face,
+   et la clé et le nom de l'entrée, pour chaque table —, l'engagement, le germe, le germe du client, le *nonce*,
+   l'expression, l'arrondi et le jet.
+5. **Vérifier.** `LootDrawer::verify($box, $proof)` est vrai quand la preuve nomme la boîte, son empreinte telle
+   qu'elle est et l'engagement envers elle, que le germe et le *nonce* correspondent à l'engagement, que l'expression
+   est celle de la boîte, que relancer les dés donne le jet publié, que les faces sont celles du jet et que les
+   récompenses sont celles que les faces donnent dans la boîte. Une boîte changée après l'engagement — une entrée
+   renommée, échangée ou déplacée — ne se vérifie pas. L'acheteur compare aussi `box_commitment` à l'engagement montré
+   avant le paiement : une preuve est honnête pour la boîte qu'elle nomme, pas pour une boîte que l'acheteur n'a jamais
+   vue. Une preuve
    illisible (un champ manquant ou d'un autre type, un germe qui n'est pas hexadécimal) donne faux, jamais une
    exception. De même pour une preuve dont la graine client serait refusée à la révélation (vide, de plus de 256 octets
    ou qui n'est pas du texte UTF-8) : elle est contrôlée avant de relancer les dés, si bien qu'une preuve reçue dans une
@@ -30,7 +40,7 @@ de révéler une seconde fois.
 
 ```php
 $pending = PendingDraw::open(new Randomizer(new Secure()));
-$store->keep($pending->seed->hex(), $pending->commitment()->hex);  // the commitment is shown
+$store->keep($pending->seed->hex(), $pending->commitmentTo($box));  // the commitment is shown
 
 // the buyer gives their client seed, then pays
 $revealed = new LootDrawer()->reveal($box, PendingDraw::restore($seed), $clientSeed);

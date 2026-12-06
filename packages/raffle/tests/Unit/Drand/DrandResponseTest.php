@@ -13,6 +13,7 @@ use Tilttek\Raffle\Drand\DrandChains;
 use Tilttek\Raffle\Drand\DrandResponse;
 use Tilttek\Raffle\Drand\DrandScheme;
 use Tilttek\Raffle\Exception\BeaconRefused;
+use Tilttek\Raffle\Tests\Unit\Fixture\DrandInfo;
 
 #[CoversClass(DrandResponse::class)]
 #[CoversClass(BeaconRefused::class)]
@@ -22,10 +23,38 @@ final class DrandResponseTest extends TestCase
     {
         $chain = DrandResponse::info(self::info(), DrandChains::quicknet());
 
-        self::assertSame(str_repeat('a0', 96), $chain->publicKey);
+        self::assertSame(DrandChains::QUICKNET_PUBLIC_KEY, $chain->publicKey);
         self::assertTrue($chain->isSame(DrandChains::quicknet()));
-        self::assertSame(str_repeat('b0', 48), DrandResponse::info(self::info(['public_key' => str_repeat('b0', 48), 'hash' => DrandChains::mainnet()->hash, 'genesis_time' => 1595431050, 'period' => 30, 'schemeID' => 'pedersen-bls-chained']), DrandChains::mainnet())->publicKey);
+        self::assertSame(DrandChains::MAINNET_PUBLIC_KEY, DrandResponse::info(DrandInfo::mainnet(), DrandChains::mainnet())->publicKey);
+        self::assertSame(DrandChains::MAINNET_PUBLIC_KEY, DrandResponse::info(DrandInfo::mainnet(['metadata' => null]), DrandChains::mainnet())->publicKey);
+        self::assertSame(DrandChains::MAINNET_PUBLIC_KEY, DrandResponse::info(DrandInfo::mainnet(['metadata' => []]), DrandChains::mainnet())->publicKey);
+        self::assertSame(str_repeat('a0', 96), DrandResponse::info(DrandInfo::of('a0'), DrandInfo::chainOf('a0'))->publicKey);
         self::assertSame(4096, DrandResponse::MAX_BYTES);
+    }
+
+    public function testAKeyThatDoesNotHashToTheChainIsRefused(): void
+    {
+        foreach ([
+            'another key' => self::info(['public_key' => str_repeat('a0', 96)]),
+            'another group' => self::info(['groupHash' => str_repeat('ee', 32)]),
+            'another beacon' => self::info(['metadata' => ['beaconID' => 'default']]),
+            'no beacon named' => self::info(['metadata' => null]),
+        ] as $case => $json) {
+            try {
+                DrandResponse::info($json, DrandChains::quicknet());
+                self::fail('A key that does not hash to the chain was kept: '.$case);
+            } catch (BeaconRefused $beaconRefused) {
+                self::assertSame('The public key the relay gives does not hash to the chain 52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971.', $beaconRefused->getMessage(), $case);
+            }
+        }
+    }
+
+    public function testAKeyOtherThanTheOnePinnedIsRefused(): void
+    {
+        $this->expectException(BeaconRefused::class);
+        $this->expectExceptionMessageIsOrContains('The relay gives a public key for the chain '.DrandInfo::chainOf('a0')->hash.' other than the one pinned.');
+
+        DrandResponse::info(DrandInfo::of('a0'), DrandInfo::chainOf('a0')->withPublicKey(str_repeat('a1', 96)));
     }
 
     /**
@@ -44,6 +73,15 @@ final class DrandResponseTest extends TestCase
         yield 'a hash not text' => [self::info(['hash' => 1]), 'The relay does not describe a drand chain'];
         yield 'a scheme not text' => [self::info(['schemeID' => 1]), 'The relay does not describe a drand chain'];
         yield 'a key not hexadecimal' => [self::info(['public_key' => str_repeat('zz', 96)]), 'The relay describes a chain that does not read: The public key'];
+        yield 'no group' => [self::info(['groupHash' => null]), 'The relay does not describe a drand chain'];
+        yield 'a group not text' => [self::info(['groupHash' => 1]), 'The relay does not describe a drand chain'];
+        yield 'a group too short' => [self::info(['groupHash' => str_repeat('ee', 31)]), 'The relay does not describe a drand chain'];
+        yield 'a group in capitals' => [self::info(['groupHash' => str_repeat('EE', 32)]), 'The relay does not describe a drand chain'];
+        yield 'a group and a line feed' => [self::info(['groupHash' => DrandInfo::QUICKNET_GROUP."\n"]), 'The relay does not describe a drand chain'];
+        yield 'a group too long' => [self::info(['groupHash' => str_repeat('ee', 32).'e']), 'The relay does not describe a drand chain'];
+        yield 'metadata not an object' => [self::info(['metadata' => 'quicknet']), 'The relay does not describe a drand chain'];
+        yield 'a beacon not text' => [self::info(['metadata' => ['beaconID' => ['x' => 1]]]), 'The relay does not describe a drand chain'];
+        yield 'a beacon too long' => [self::info(['metadata' => ['beaconID' => str_repeat('q', 65)]]), 'The relay does not describe a drand chain'];
         yield 'not JSON' => ['<html>', 'An answer of a relay is a JSON object.'];
         yield 'not an object' => ['3', 'An answer of a relay is a JSON object.'];
         yield 'too deep' => ['{"a":{"b":{"c":{"d":1}}}}', 'An answer of a relay is a JSON object.'];
@@ -72,7 +110,7 @@ final class DrandResponseTest extends TestCase
         $info = self::info();
 
         self::assertNotNull(DrandResponse::info($info.str_repeat(' ', 4096 - \strlen($info)), DrandChains::quicknet())->publicKey);
-        self::assertNotNull(DrandResponse::info('{"metadata":{"beaconID":{"x":1}},'.substr($info, 1), DrandChains::quicknet())->publicKey);
+        self::assertSame(str_repeat('a0', 96), DrandResponse::info(DrandInfo::of('a0', ['metadata' => ['beaconID' => str_repeat('q', 64)], 'hash' => DrandChains::hash(3, 1692803367, str_repeat('a0', 96), str_repeat('ee', 32), str_repeat('q', 64))]), new BeaconChain(DrandChains::hash(3, 1692803367, str_repeat('a0', 96), str_repeat('ee', 32), str_repeat('q', 64)), 1692803367, 3, 'bls-unchained-g1-rfc9380'))->publicKey);
     }
 
     public function testARoundOfAnUnchainedSchemeIsRead(): void
@@ -132,16 +170,7 @@ final class DrandResponseTest extends TestCase
      */
     private static function info(array $changes = []): string
     {
-        return json_encode([
-            'public_key' => str_repeat('a0', 96),
-            'period' => 3,
-            'genesis_time' => 1692803367,
-            'hash' => '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
-            'groupHash' => str_repeat('ee', 32),
-            'schemeID' => 'bls-unchained-g1-rfc9380',
-            'metadata' => ['beaconID' => 'quicknet'],
-            ...$changes,
-        ], \JSON_THROW_ON_ERROR);
+        return DrandInfo::quicknet($changes);
     }
 
     public static function round(int $round, int $length, ?string $previous = null): string

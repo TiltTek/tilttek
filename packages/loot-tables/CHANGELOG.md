@@ -6,6 +6,26 @@ All notable changes to `tilttek/loot-tables` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `LootBox::fingerprint()`: the SHA-256 of all the box gives — its key and name, and each table in order with its key,
+  its name and each entry's key, name, image and slot.
+- `PendingDraw::commitmentTo($box)`: the commitment to show the buyer before the payment, binding the commitment of
+  `tilttek/dice` to the fingerprint of the box; `PendingDraw::boxCommitment()` computes it from both.
+- `RevealedDraw::rewards()`: what each table of a result gave — the table, the face, and the key and name of the entry.
+
+### Security
+
+- The proof binds the rewards and the version of the box: `RevealedDraw::proof()` adds `box_fingerprint`,
+  `box_commitment` and `rewards`, and `LootDrawer::verify()` is true only when they are those of the box given — its
+  fingerprint as it stands, the commitment to it, and the entries the faces give in it. Before, the proof named the box
+  by its key and the faces alone, so that a box changed after the commitment — an entry renamed or swapped, with the
+  same dice — still verified, and a proof did not say what it gave. A proof published by 0.3 no longer verifies.
+
 ## 0.3.0-alpha - 2026-11-17
 
 ### Changed

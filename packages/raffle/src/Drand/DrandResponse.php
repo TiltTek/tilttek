@@ -27,9 +27,11 @@ final class DrandResponse
     }
 
     /**
-     * The chain the relay describes, its public key read, when it is the chain expected.
+     * The chain the relay describes, its public key read, when it is the chain expected: the same hash, genesis, period
+     * and scheme, a key that hashes with them, the hash of the group and the beacon's identifier to the chain's hash,
+     * and, when the chain expected has its key pinned, that key.
      *
-     * @throws BeaconRefused when the answer does not read, or describes another chain
+     * @throws BeaconRefused when the answer does not read, describes another chain, or gives another key
      */
     public static function info(string $json, BeaconChain $expected): BeaconChain
     {
@@ -40,8 +42,12 @@ final class DrandResponse
         $period = $data['period'] ?? null;
         $hash = $data['hash'] ?? null;
         $schemeId = $data['schemeID'] ?? null;
+        $groupHash = $data['groupHash'] ?? null;
+        $metadata = $data['metadata'] ?? [];
+        $beaconId = \is_array($metadata) ? $metadata['beaconID'] ?? '' : null;
 
-        if (!$scheme instanceof DrandScheme || !\is_string($key) || \strlen($key) !== $scheme->publicKeyLength() || !\is_int($genesis) || !\is_int($period) || !\is_string($hash) || !\is_string($schemeId)) {
+        if (!$scheme instanceof DrandScheme || !\is_string($key) || \strlen($key) !== $scheme->publicKeyLength() || !\is_int($genesis) || !\is_int($period) || !\is_string($hash) || !\is_string($schemeId)
+            || !\is_string($groupHash) || 1 !== preg_match('/^[0-9a-f]{64}$/D', $groupHash) || !\is_string($beaconId) || \strlen($beaconId) > 64) {
             throw BeaconRefused::because('The relay does not describe a drand chain of the scheme expected.');
         }
 
@@ -53,6 +59,14 @@ final class DrandResponse
 
         if (!$chain->isSame($expected)) {
             throw BeaconRefused::because(\sprintf('The relay describes the chain %s, not the chain %s expected.', $hash, $expected->hash));
+        }
+
+        if (!hash_equals($hash, DrandChains::hash($period, $genesis, $key, $groupHash, $beaconId))) {
+            throw BeaconRefused::because(\sprintf('The public key the relay gives does not hash to the chain %s.', $expected->hash));
+        }
+
+        if (null !== $expected->publicKey && !hash_equals($expected->publicKey, $key)) {
+            throw BeaconRefused::because(\sprintf('The relay gives a public key for the chain %s other than the one pinned.', $expected->hash));
         }
 
         return $chain;

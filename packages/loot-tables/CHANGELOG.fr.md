@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6deaeb3088d66612491899cf4ecbe18787d9740b6e84c95d29433f0c8821b84b -->
+<!-- phil-dev source-sha256=f5ecca827f0da45656da1a5852b34c3caab0ce7923631bb13f2d1f6b04fd30a5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `tilttek/loot-tables` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `LootBox::fingerprint()` : le SHA-256 de tout ce que la boîte donne — sa clé et son nom, et chaque table dans
+  l'ordre avec sa clé, son nom et la clé, le nom, l'image et l'emplacement de chaque entrée.
+- `PendingDraw::commitmentTo($box)` : l'engagement à montrer à l'acheteur avant le paiement, qui lie l'engagement de
+  `tilttek/dice` à l'empreinte de la boîte ; `PendingDraw::boxCommitment()` le calcule à partir des deux.
+- `RevealedDraw::rewards()` : ce que chaque table d'un résultat a donné — la table, la face, et la clé et le nom de
+  l'entrée.
+
+### Sécurité
+
+- La preuve lie les récompenses et la version de la boîte : `RevealedDraw::proof()` ajoute `box_fingerprint`,
+  `box_commitment` et `rewards`, et `LootDrawer::verify()` n'est vrai que s'ils sont ceux de la boîte donnée — son
+  empreinte telle qu'elle est, l'engagement envers elle, et les entrées que les faces y donnent. Avant, la preuve ne
+  nommait la boîte que par sa clé et les faces, si bien qu'une boîte changée après l'engagement — une entrée renommée
+  ou échangée, avec les mêmes dés — se vérifiait encore, et une preuve ne disait pas ce qu'elle avait donné. Une preuve
+  publiée par la 0.3 ne se vérifie plus.
 
 ## 0.3.0-alpha - 2026-11-17
 

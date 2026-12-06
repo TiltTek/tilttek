@@ -33,7 +33,7 @@ $rings = new LootTable('rings', 'Rings', [
 ]);
 $box = new LootBox('ring-box', 'Ring box', [$rings, $rings]);   // 1d4, 1d4
 
-$pending = PendingDraw::open(new Randomizer(new Secure()));   // its commitment shown to the buyer
+$pending = PendingDraw::open(new Randomizer(new Secure()));   // $pending->commitmentTo($box) shown to the buyer
 $revealed = new LootDrawer()->reveal($box, $pending, $buyerClientSeed);
 $revealed->result->entries();                                   // two entries of the rings table
 ```

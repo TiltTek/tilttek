@@ -19,6 +19,7 @@ use Tilttek\Raffle\Drand\DrandChains;
 use Tilttek\Raffle\Event\BeaconRelaysRead;
 use Tilttek\Raffle\Exception\BeaconRefused;
 use Tilttek\Raffle\Exception\BeaconUnavailable;
+use Tilttek\Raffle\Tests\Unit\Fixture\DrandInfo;
 use Tilttek\Raffle\Tests\Unit\Fixture\RecordingDispatcher;
 use Tilttek\Raffle\Tests\Unit\Fixture\ScriptedChunk;
 use Tilttek\Raffle\Tests\Unit\Fixture\ScriptedClock;
@@ -179,24 +180,25 @@ final class DrandBeaconReportTest extends TestCase
 
     public function testTheChainInformationIsReportedToo(): void
     {
-        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_contains($url, 'relay-c') ? self::info('a1') : self::info('a0')));
+        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_contains($url, 'relay-c') ? DrandInfo::quicknet(['public_key' => str_repeat('a1', 96)]) : DrandInfo::quicknet()));
 
         try {
             $beacon->chain();
             self::fail('A chain two relays describe differently was kept.');
         } catch (BeaconRefused $beaconRefused) {
             self::assertSame('the chain information', $beaconRefused->report?->what);
-            self::assertSame([self::A => RelayOutcome::Agreed, self::B => RelayOutcome::Agreed, self::C => RelayOutcome::Disagreed], $beaconRefused->report->outcomes);
+            self::assertSame([self::A => RelayOutcome::Agreed, self::B => RelayOutcome::Agreed, self::C => RelayOutcome::Invalid], $beaconRefused->report->outcomes);
+            self::assertStringContainsString('does not hash to the chain', $beaconRefused->getMessage());
         }
 
-        $kept = $this->beacon(static fn (): MockResponse => new MockResponse(self::info('a0')));
-        self::assertSame(str_repeat('a0', 96), $kept->chain()->publicKey);
+        $kept = $this->beacon(static fn (): MockResponse => new MockResponse(DrandInfo::quicknet()));
+        self::assertSame(DrandChains::QUICKNET_PUBLIC_KEY, $kept->chain()->publicKey);
         self::assertTrue($this->report()->kept);
     }
 
     public function testAnInvalidChainInformationIsNamed(): void
     {
-        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_contains($url, 'relay-a') ? '[]' : self::info('a0')));
+        $beacon = $this->beacon(static fn (string $url): MockResponse => new MockResponse(str_contains($url, 'relay-a') ? '[]' : DrandInfo::quicknet()));
 
         try {
             $beacon->chain();
@@ -266,7 +268,7 @@ final class DrandBeaconReportTest extends TestCase
         $beacon = $this->beacon(static fn (string $url): MockResponse => match (true) {
             str_contains($url, 'relay-a') => new MockResponse('not JSON'),
             str_contains($url, 'relay-b') => new MockResponse('[]'),
-            default => new MockResponse(self::info('a0')),
+            default => new MockResponse(DrandInfo::quicknet()),
         });
 
         try {
@@ -356,16 +358,5 @@ final class DrandBeaconReportTest extends TestCase
         $signature = str_repeat('c3', 48);
 
         return json_encode(['round' => 7, 'randomness' => hash('sha256', (string) hex2bin($signature)), 'signature' => $signature], \JSON_THROW_ON_ERROR);
-    }
-
-    private static function info(string $key): string
-    {
-        return json_encode([
-            'public_key' => str_repeat($key, 96),
-            'period' => 3,
-            'genesis_time' => 1692803367,
-            'hash' => DrandChains::quicknet()->hash,
-            'schemeID' => 'bls-unchained-g1-rfc9380',
-        ], \JSON_THROW_ON_ERROR);
     }
 }

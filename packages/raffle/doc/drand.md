@@ -12,9 +12,24 @@ of that signature. `Drand\DrandBeacon` reads it over HTTP.
 | The first network | `mainnet()` | 30 s | 2020-07-22 | `pedersen-bls-chained`: signatures on G2, each round signing the one before |
 
 Round `r` of a chain is published at `genesis + (r − 1) × period`. Any other chain is a `Beacon\BeaconChain` built
-with its hash, genesis, period and scheme. The public key is not written in the library: `chain()` reads it from the
-relays, checks that every relay describes the chain expected — the same hash, genesis, period and scheme — and that
-they give the same key.
+with its hash, genesis, period and scheme, and its public key when it is known.
+
+## The public keys
+
+The keys of quicknet and of the first network are pinned in the library: `DrandChains::QUICKNET_PUBLIC_KEY` and
+`DrandChains::MAINNET_PUBLIC_KEY`, given by `quicknet()` and `mainnet()`, and `DrandChains::pinned()` lists both.
+`chain()` still reads the key from the relays, and keeps it only when every relay:
+
+- describes the chain expected: the same hash, genesis, period and scheme;
+- gives a key that hashes to the chain's hash, as drand computes it — `DrandChains::hash()`: the SHA-256 of the
+  period on 4 big-endian bytes, the genesis on 8, the key, the hash of the group (`groupHash`) and the beacon's
+  identifier (`metadata.beaconID`) unless it is `default`;
+- gives the key pinned, when the chain has one.
+
+A relay that fails one of these is `Invalid`, and the read is refused with `BeaconRefused`. For a chain whose key is
+pinned, `fetch()` verifies a signature against that key without reading the chain information. A chain built without
+its key takes the key the relays give, once it hashes to the chain's hash; pin it with `withPublicKey()` when it is
+known.
 
 ## Relays and the quorum
 
@@ -85,6 +100,11 @@ to a BLS library through FFI, a verification service — implements `Contract\Be
 signs: the SHA-256 of the round as 8 big-endian bytes, preceded, for a chained scheme, by the bytes of the previous
 signature. The domain separation tag of quicknet is `BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_NUL_`.
 
+`RaffleVerifier` trusts only the chains it is given, each with its key pinned — `DrandChains::pinned()` by default
+—: a proof that names another chain, or one of them with another key, genesis, period or scheme, has the fault
+`The chain … is not one the verifier trusts`. An application that draws from another chain passes it, its key
+pinned: `new RaffleVerifier($signatures, [DrandChains::quicknet(), $chain])`.
+
 Without a verifier, the round is confirmed by at least two relays run by different operators, and the proof says
 `"verification": "relay-quorum"`: anyone verifies the signature afterwards with drand's own clients, from the round,
 the signature and the chain in the proof. With a verifier, it says `"signature"`.
@@ -93,8 +113,9 @@ the signature and the chain in the proof. With a verifier, it says `"signature"`
 
 Without a `BeaconSignatureVerifier`, the library does not verify the BLS signature of a round: it trusts that the
 relays configured, run by different operators, do not all lie the same way. Relays that agreed on a forged round would
-pass the quorum. The proof keeps everything needed to catch it afterwards — the round, its signature and the chain's
-public key —, and a player who verifies the signature with drand's tools sees the forgery; the draw cannot be checked
+pass the quorum. They could not swap the key of a pinned chain, though: the key read must be the one pinned. The proof
+keeps everything needed to catch a forged round afterwards — the round, its signature and the chain's public key —,
+and a player who verifies the signature with drand's tools sees the forgery; the draw cannot be checked
 as honest until someone does. To close the gap, configure relays of distinct operators, set the quorum to all of them
 for a raffle of value, and plug a verifier.
 

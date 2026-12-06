@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e09f8b3d2dacc6aff9eea893f1b200e14ab7cb48fcbb7965937431e2ee7b758 -->
+<!-- phil-dev source-sha256=d03487ea9a39016236a8c5c4abe1feb6efc1d8976ea7b9dd66c0711714d5a2b5 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -34,4 +34,5 @@ signature dont le SHA-256 est l'aléa que vous donnez.
 $raffles = new Raffles(new InMemoryRaffleStore(), $fakeBeacon, clock: $clock, secure: new Randomizer(new Xoshiro256StarStar(7)));
 ```
 
-Vérifiez ensuite la preuve que l'application publie : `self::assertSame([], new RaffleVerifier()->problems($proof));`.
+Vérifiez ensuite la preuve que l'application publie, en faisant confiance à la chaîne de votre balise, sa clé
+épinglée : `self::assertSame([], new RaffleVerifier(chains: [$fakeBeacon->chain()])->problems($proof));`.
