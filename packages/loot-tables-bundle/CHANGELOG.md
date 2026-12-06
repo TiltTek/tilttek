@@ -6,6 +6,18 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- Requires `tilttek/loot-tables` 0.4, whose proof binds the rewards and the version of the box: the proof of a draw keeps
+  the fingerprint of the box, the commitment to it and what each table gave, and a draw is verified only against the box
+  as it was drawn. Before, a box changed after the draw — an entry renamed or swapped, with the same dice — still
+  verified on the buyer's page, on the production sheet and in the command that rolls a draw again. A proof kept by an
+  earlier version no longer verifies.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Security

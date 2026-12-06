@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9263d70c58153fee84d5de8eb4cbffbe7ed02cd6c2b9956b912d305dd7d6e69e -->
+<!-- phil-dev source-sha256=bf91ee91743c23c902ae904f55de91de8ad34c5c374a3774a4ff666255bcce84 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- Exige `tilttek/loot-tables` 0.4, dont la preuve lie les récompenses et la version de la boîte : la preuve d'un tirage
+  garde l'empreinte de la boîte, l'engagement envers elle et ce que chaque table a donné, et un tirage ne se vérifie que
+  contre la boîte telle qu'elle a été tirée. Avant, une boîte changée après le tirage — une entrée renommée ou échangée,
+  avec les mêmes dés — se vérifiait encore sur la page de l'acheteur, sur la feuille de production et dans la commande
+  qui refait un tirage. Une preuve gardée par une version antérieure ne se vérifie plus.
 
 ## 0.1.3-alpha - 2026-12-01
 
