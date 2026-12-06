@@ -4,6 +4,7 @@
 
 - PHP 8.5 or later, with the `mbstring` extension, which the grammars use to read accented words.
 - `twig/twig` 3.31.1 or later, whose sandbox compiles and runs the templates.
+- `symfony/string` 8.2, whose inflector makes the English plurals.
 - `symfony/yaml` 8.2, which reads the YAML documents.
 - `tilttek/dice`, which reads and rolls the dice expressions of `roll()`.
 

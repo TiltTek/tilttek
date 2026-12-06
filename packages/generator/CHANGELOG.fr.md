@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e4b0662840a5d5fa2ebb35397745395129098fd3aed0547e1ab7f0b392d71a9 -->
+<!-- phil-dev source-sha256=8e06b6affe6c04be6cf61292726692b980d4704c1add8626a7d2ba0cdc89ad6f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `tilttek/generator` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Modifié
+
+- Le `plural` anglais est formé par le fléchisseur de `symfony/string`, désormais requis, au lieu des règles du paquet
+  et de sa table de pluriels irréguliers : `children`, `cacti`, `quizzes`, `heroes` et les autres pluriels que connaît
+  le fléchisseur sont donnés ; quand il en donne plusieurs, le dernier est pris (`people`, `dwarves`, `indexes`), mais
+  `-fs` plutôt que `-ves` pour un mot qui ne le prend pas (`chiefs`, `beliefs`), et `werewolves` suit `wolves`. Les
+  pluriels qu'il rate sont intégrés : `dice`, `humans`, `shamans`, `talismans` et les autres mots en `-man`, `viruses`,
+  `bonuses` et les autres mots en `-us`, `mongooses` ; un mot qu'il ne connaît pas qui finit par `s`, `x`, `z`, `ch` ou
+  `sh` prend `-es`. Un mot en capitales dont le pluriel ne fait pas qu'ajouter une fin passe au pluriel en capitales :
+  `CITY` donne `CITIES` plutôt que `CITies`, `MAN` donne `MEN`.
 
 ## 0.2.4-alpha - 2026-11-25
 
