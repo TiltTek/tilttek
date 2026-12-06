@@ -6,6 +6,21 @@ All notable changes to `tilttek/generator` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.5-alpha.
+
+### Changed
+
+- The English `plural` is made by the inflector of `symfony/string`, now required, in place of the package's own rules
+  and its table of irregular plurals: `children`, `cacti`, `quizzes`, `heroes` and the other plurals the inflector
+  knows are given; where it gives several, the last is taken (`people`, `dwarves`, `indexes`), but `-fs` rather than
+  `-ves` for a word that does not take it (`chiefs`, `beliefs`), and `werewolves` follows `wolves`. The plurals it gets
+  wrong are built in: `dice`, `humans`, `shamans`, `talismans` and other words in `-man`, `viruses`, `bonuses` and other
+  words in `-us`, `mongooses`; a word it does not know that ends in `s`, `x`, `z`, `ch` or `sh` takes `-es`. A word in
+  capitals whose plural does not end it is pluralized in capitals: `CITY` gives `CITIES` rather than `CITies`, `MAN`
+  gives `MEN`.
+
 ## 0.2.4-alpha - 2026-11-25
 
 ### Security

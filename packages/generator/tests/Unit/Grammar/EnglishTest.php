@@ -70,11 +70,35 @@ final class EnglishTest extends TestCase
         yield ['city', 'cities'];
         yield ['day', 'days'];
         yield ['BOX', 'BOXes'];
-        yield ['CITY', 'CITies'];
+        yield ['CITY', 'CITIES'];
         yield ['pyre', 'pyres'];
         yield ['Elf', 'Elves'];
         yield ['mouse', 'mice'];
         yield ['sheep', 'sheep'];
+        yield ['die', 'dice'];
+        yield ['Die', 'Dice'];
+        yield ['child', 'children'];
+        yield ['person', 'people'];
+        yield ['dwarf', 'dwarves'];
+        yield ['werewolf', 'werewolves'];
+        yield ['belief', 'beliefs'];
+        yield ['chief', 'chiefs'];
+        yield ['knife', 'knives'];
+        yield ['index', 'indexes'];
+        yield ['human', 'humans'];
+        yield ['Shaman', 'Shamans'];
+        yield ['woman', 'women'];
+        yield ['MAN', 'MEN'];
+        yield ['NPC', 'NPCs'];
+        yield ['virus', 'viruses'];
+        yield ['cactus', 'cacti'];
+        yield ['lens', 'lenses'];
+        yield ['sphinx', 'sphinxes'];
+        yield ['fez', 'fezes'];
+        yield ['lich', 'liches'];
+        yield ['quiz', 'quizzes'];
+        yield ['hero', 'heroes'];
+        yield ['long sword', 'long swords'];
     }
 
     #[DataProvider('plurals')]

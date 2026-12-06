@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=8b35de42880345de0ff19a1737135c1a9a3d05ce7648e353ccfcde0db4c25168 -->
+<!-- phil-dev source-sha256=71679730ac3258327087afab5bc1d61397a040754cb05bac2c69c853dfdedcc2 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou plus récent, avec l'extension `mbstring`, dont les grammaires se servent pour lire les mots accentués.
 - `twig/twig` 3.31.1 ou plus récent, dont le bac à sable compile et exécute les gabarits.
+- `symfony/string` 8.2, dont le fléchisseur forme les pluriels anglais.
 - `symfony/yaml` 8.2, qui lit les documents YAML.
 - `tilttek/dice`, qui lit et lance les expressions de dés de `roll()`.
 

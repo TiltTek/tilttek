@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=020dc659135159cf3faebe4601f273ccd56c2824b401268180ea46880576dbc8 -->
+<!-- phil-dev source-sha256=792066a55948aa807a9056880f769f159043fa201f397737b6c437bfb41cb1aa -->
 # Grammaire
 
 Les filtres `elide`, `article`, `agree` et `plural` suivent la langue du générateur qui en produit le rendu : sa
@@ -84,8 +84,13 @@ lui-même quand le nombre prend le singulier, soit 0 et 1 en français :
 
 `elide` choisit `a` ou `an` selon le son du mot suivant (`an apple`, `a unicorn`, `an hour`, `a one-eyed`). `article`
 place `the`, `a`/`an` (rien au pluriel), `some`, `this` ou `these`. `agree` donne l'adjectif inchangé. `plural` forme
-le pluriel régulier (`-es` après `s`, `x`, `z`, `ch` et `sh`, `-ies` après une consonne et `y`) avec les irréguliers
-courants (`elves`, `dwarves`, `mice`, `dice`, `people`…) ; seul le nombre 1 prend le singulier.
+le pluriel par le fléchisseur de `symfony/string`, irréguliers compris (`elves`, `dwarves`, `mice`, `children`,
+`people`, `cacti`…) ; seul le nombre 1 prend le singulier. Quand le fléchisseur donne plusieurs pluriels, le dernier est
+pris (`people` plutôt que `persons`), mais `-fs` plutôt que `-ves` pour un mot qui ne le prend pas (`chiefs`,
+`beliefs`). Les pluriels qu'il rate sont intégrés (`dice`, `humans`, `shamans`, `talismans` et les autres mots en
+`-man`, `viruses`, `bonuses` et les autres mots en `-us`, `mongooses`), et un mot qu'il ne connaît pas qui finit par
+`s`, `x`, `z`, `ch` ou `sh` prend `-es` (`lenses`, `sphinxes`). Un mot en capitales les garde : `NPC` donne `NPCs`, `MAN`
+donne `MEN`.
 
 ## Espagnol
 

@@ -80,8 +80,12 @@ itself when the count takes the singular — 0 and 1 in French:
 
 `elide` chooses `a` or `an` by the sound of the next word (`an apple`, `a unicorn`, `an hour`, `a one-eyed`); `article`
 puts `the`, `a`/`an` — nothing in the plural —, `some`, `this` or `these`; `agree` gives the adjective unchanged; and
-`plural` makes the regular plural (`-es` after `s`, `x`, `z`, `ch` and `sh`, `-ies` after a consonant and `y`) with the
-common irregular ones (`elves`, `dwarves`, `mice`, `dice`, `people`…), the count 1 alone taking the singular.
+`plural` makes the plural by the inflector of `symfony/string`, irregular ones included (`elves`, `dwarves`, `mice`,
+`children`, `people`, `cacti`…), the count 1 alone taking the singular. Where the inflector gives several plurals, the
+last is taken (`people` rather than `persons`), but `-fs` rather than `-ves` for a word that does not take it (`chiefs`,
+`beliefs`). The plurals it gets wrong are built in — `dice`, `humans`, `shamans`, `talismans` and other words in `-man`,
+`viruses`, `bonuses` and other words in `-us`, `mongooses` —, and a word it does not know that ends in `s`, `x`, `z`,
+`ch` or `sh` takes `-es` (`lenses`, `sphinxes`). A word in capitals keeps them: `NPC` gives `NPCs`, `MAN` gives `MEN`.
 
 ## Spanish
 
