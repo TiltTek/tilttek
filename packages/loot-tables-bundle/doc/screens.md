@@ -16,7 +16,7 @@ the UX kit, the recipes `ux:install` puts in the application:
 - its title names the line, the option and the unit it draws;
 - a `Badge` says where it stands: sealed until the order is paid, checking out against its commitment, not checking
   out, or physical dice entered at a register;
-- its commitment, made when the order was placed and shown before the payment;
+- its commitment to the box, made when the order was placed and shown before the payment;
 - once revealed, the seed it published, the entry of each table with its face, and the shop code.
 
 | Property | What it holds |

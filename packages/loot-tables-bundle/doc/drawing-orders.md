@@ -24,8 +24,9 @@ $lifecycle->place($order, $clock->now()); // the draws of the order are committe
 ```
 
 - One draw per unit of each option left to draw here: a seed of 32 bytes drawn by `SecureSeeds` from
-  `Random\Engine\Secure`, the operating system's cryptographic generator, kept secret, and its commitment, the SHA-256
-  of the seed. Its identifier is derived from the order, the line, the option and the unit.
+  `Random\Engine\Secure`, the operating system's cryptographic generator, kept secret, and its commitment to the box,
+  `PendingDraw::commitmentTo()`: it binds the seed and every table, entry, name, image and slot of the box as it stands
+  when the order is placed. Its identifier is derived from the order, the line, the option and the unit.
 - A text keeps the entries of its option as they are at that moment, so that a list changed later does not change
   what was committed. A text option whose entries a die cannot draw from — fewer than two — is refused with
   `LootDrawRefused`, and the transition with it.
@@ -37,7 +38,7 @@ With `commit_on_place: false`, the listener is not registered, and the applicati
 
 ```php
 foreach ($commitments->commit($order) as $draw) {
-    $draw->commitment();   // shown to the buyer, on the order page and in the confirmation
+    $draw->shownCommitment();   // shown to the buyer, on the order page and in the confirmation
 }
 ```
 
@@ -63,6 +64,10 @@ Once the order's payments are `Paid`, the application calls the commerce core's 
 
 - the unit is revealed from its committed seed through the verifiable rolls of `tilttek/dice`, once; asked again, it
   gives the same draw, without rolling;
+- the box it is revealed from must be the one its commitment was shown for: the proof's `box_commitment` is compared
+  with the stored one, and a box changed since the order was placed — an entry renamed, swapped or added, a table
+  replaced — is refused with `LootDrawRefused`, the unit left undrawn, so that the buyer is never drawn a box they were
+  not shown;
 - the order line keeps, for a box, its `DrawText` — `3-6: Gold ring, Bare head` —, and for a text, the text itself;
 - the draw keeps its faces and its proof, which publishes the seed once, so that anyone may roll the draw again, as
   [the results](results.md) explain.

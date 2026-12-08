@@ -60,13 +60,16 @@ final readonly class LootResults
     }
 
     /**
-     * Whether the draw is verifiable and its proof checks out against its box and its commitment.
+     * Whether the draw is verifiable and its proof checks out against its box and the commitment shown to the buyer.
      */
     public function verify(LootDraw $draw): bool
     {
         $proof = $draw->proof();
 
-        return null !== $proof && ($proof['commitment'] ?? null) === $draw->commitment() && $this->drawer->verify($this->drawers->boxOf($draw->drawer(), $draw->texts()), $proof);
+        return null !== $proof
+            && ($proof['commitment'] ?? null) === $draw->commitment()
+            && (null === $draw->boxCommitment() || ($proof['box_commitment'] ?? null) === $draw->boxCommitment())
+            && $this->drawer->verify($this->drawers->boxOf($draw->drawer(), $draw->texts()), $proof);
     }
 
     /**

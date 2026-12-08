@@ -10,8 +10,11 @@ use Symfony\Component\Clock\MockClock;
 use Tilttek\LootTables\Code\DrawText;
 use Tilttek\LootTables\Draw\DrawSource;
 use Tilttek\LootTables\Draw\LootDrawer;
+use Tilttek\LootTables\Reading\CatalogReader;
+use Tilttek\LootTablesBundle\Application\Drawers;
 use Tilttek\LootTablesBundle\Application\LootCommitments;
 use Tilttek\LootTablesBundle\Application\LootOptionDrawer;
+use Tilttek\LootTablesBundle\Application\LootResults;
 use Tilttek\LootTablesBundle\Application\SecureSeeds;
 use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
@@ -56,6 +59,46 @@ final class LootOptionDrawerTest extends TestCase
         self::assertSame($first, $this->drawer($draws, Clock::at('2026-11-09'))->draw('loot-box:starter', $order, $line, 'loot', 1));
         self::assertSame('2026-11-08 11:00:00', $draw->revealedAt()->format('Y-m-d H:i:s'));
         self::assertMatchesRegularExpression('/^[1-6]-[1-6]: .+ ring, /', $drawer->draw('loot-box:starter', $order, $line, 'loot', 2));
+    }
+
+    public function testTheCommitmentShownBeforeThePaymentIsTheOneTheDrawProves(): void
+    {
+        $draws = new InMemoryLootDrawRepository();
+        $order = Shop::order(['shirt' => 1]);
+        $box = Shop::catalog()->box('starter');
+        [$committed] = $this->commitments($draws)->commit($order);
+        $shown = $committed->shownCommitment();
+
+        self::assertSame($committed->pending()->commitmentTo($box), $shown);
+
+        $this->drawer($draws)->draw('loot-box:starter', $order, Shop::line($order, 'shirt'), 'loot', 1);
+        $drawn = $draws->get($committed->id());
+
+        self::assertInstanceOf(LootDraw::class, $drawn);
+        self::assertTrue($drawn->isRevealed());
+        self::assertSame($shown, $drawn->shownCommitment());
+        self::assertSame($shown, $drawn->proof()['box_commitment'] ?? null);
+        self::assertTrue(new LootResults(Shop::drawers(), $draws, new LootDrawer())->verify($drawn));
+    }
+
+    public function testABoxChangedBetweenTheCommitmentAndTheDrawIsNotDrawn(): void
+    {
+        $draws = new InMemoryLootDrawRepository();
+        $order = Shop::order(['shirt' => 1]);
+        [$committed] = $this->commitments($draws)->commit($order);
+        $catalogue = Shop::CATALOGUE;
+        $catalogue['tables']['hats']['entries'][2]['name'] = 'Paper crown';
+        $changed = new Drawers(new CatalogReader()->read($catalogue));
+        $drawer = new LootOptionDrawer($changed, $this->commitments($draws), $draws, new LootDrawer(), Clock::at());
+
+        try {
+            $drawer->draw('loot-box:starter', $order, Shop::line($order, 'shirt'), 'loot', 1);
+            self::fail('A box changed since its commitment was shown was drawn.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertEquals(LootDrawRefused::boxChanged($committed->id()), $lootDrawRefused);
+        }
+
+        self::assertFalse($draws->get($committed->id())?->isRevealed());
     }
 
     public function testTheRevealIsSaved(): void

@@ -15,7 +15,7 @@ use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 
 /**
  * The draw of one unit of an option on an order line: committed when the order is placed — its secret seed kept, its
- * commitment shown —, revealed once the order is paid, or entered from physical dice at a register.
+ * commitment to the box shown —, revealed once the order is paid, or entered from physical dice at a register.
  *
  * Its identifier is derived from the order, the line, the option and the unit, so that each unit has one draw. The
  * roll comes from the seed alone: the client seed the library mixes in is this identifier, public and fixed before the
@@ -66,6 +66,9 @@ final class LootDraw
         private readonly ?string $commitment,
         #[ORM\Column(name: 'texts', type: 'json', nullable: true)]
         private readonly ?array $texts,
+        // Nullable for physical dice and for the draws committed before the column was added.
+        #[ORM\Column(name: 'box_commitment', length: 64, nullable: true)]
+        private readonly ?string $boxCommitment,
         #[ORM\Column(name: 'created_at')]
         private readonly DateTimeImmutable $createdAt,
     ) {
@@ -80,14 +83,15 @@ final class LootDraw
     }
 
     /**
-     * A draw committed: its seed kept secret until it is revealed, its commitment shown at once.
+     * A draw committed: its seed kept secret until it is revealed, its commitment to the box shown at once.
      *
      * @param PendingDraw       $pending its seed and nonce
+     * @param LootBox           $box     the box as it stands when the order is placed, the one the buyer pays for
      * @param list<string>|null $texts   the list a text is drawn from, for a text
      */
-    public static function commit(string $order, string $line, string $option, int $unit, string $drawer, PendingDraw $pending, ?array $texts, DateTimeImmutable $at): self
+    public static function commit(string $order, string $line, string $option, int $unit, string $drawer, PendingDraw $pending, LootBox $box, ?array $texts, DateTimeImmutable $at): self
     {
-        return new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, $pending->seed->hex(), $pending->commitment()->hex, $texts, $at);
+        return new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, $pending->seed->hex(), $pending->commitment()->hex, $texts, $pending->commitmentTo($box), $at);
     }
 
     /**
@@ -95,7 +99,7 @@ final class LootDraw
      */
     public static function physical(string $order, string $line, string $option, int $unit, string $drawer, LootResult $result, string $drawn, DateTimeImmutable $at): self
     {
-        $draw = new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, null, null, null, $at);
+        $draw = new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, null, null, null, null, $at);
         $draw->enter($result, $drawn, $at);
 
         return $draw;
@@ -112,8 +116,8 @@ final class LootDraw
     /**
      * Records the reveal of the committed draw, with its proof and what the order line keeps of it.
      *
-     * @throws LootDrawRefused when the draw was revealed already, was never committed, or was rolled with another
-     *                         seed or another client seed
+     * @throws LootDrawRefused when the draw was revealed already, was never committed, was rolled with another seed
+     *                         or another client seed, or from a box other than the one its commitment was shown for
      */
     public function reveal(RevealedDraw $revealed, string $drawn, DateTimeImmutable $at): void
     {
@@ -123,8 +127,14 @@ final class LootDraw
             throw LootDrawRefused::notCommitted($this->orderNumber, $this->line, $this->option, $this->unit);
         }
 
+        $proof = $revealed->proof();
+
+        if (null !== $this->boxCommitment && $proof['box_commitment'] !== $this->boxCommitment) {
+            throw LootDrawRefused::boxChanged($this->id);
+        }
+
         $this->result = ['source' => DrawSource::Verifiable->value, 'faces' => $revealed->result->faces()];
-        $this->proof = $revealed->proof();
+        $this->proof = $proof;
         $this->drawn = $drawn;
         $this->revealedAt = $at;
     }
@@ -173,11 +183,30 @@ final class LootDraw
     }
 
     /**
-     * The commitment shown before the draw, or `null` for physical dice.
+     * The commitment of `tilttek/dice` to the seed and the nonce, or `null` for physical dice.
      */
     public function commitment(): ?string
     {
         return $this->commitment;
+    }
+
+    /**
+     * The commitment to the seed, the nonce and the box, `PendingDraw::commitmentTo()`: the value shown to the buyer
+     * before the payment, which the proof's `box_commitment` must equal. `null` for physical dice, and for a draw
+     * committed before 0.1.5-alpha, which only its seed's commitment binds.
+     */
+    public function boxCommitment(): ?string
+    {
+        return $this->boxCommitment;
+    }
+
+    /**
+     * What the buyer is shown before the payment: the commitment to the box, or the seed's alone for a draw committed
+     * before 0.1.5-alpha; `null` for physical dice.
+     */
+    public function shownCommitment(): ?string
+    {
+        return $this->boxCommitment ?? $this->commitment;
     }
 
     /**

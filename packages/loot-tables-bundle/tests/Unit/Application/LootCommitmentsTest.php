@@ -67,6 +67,14 @@ final class LootCommitmentsTest extends TestCase
         self::assertSame(0, $draw->pending()->nonce);
     }
 
+    public function testEachCommitmentIsToTheBoxAsItStandsWhenTheOrderIsPlaced(): void
+    {
+        [$box, $text] = $this->commitments(new InMemoryLootDrawRepository())->commit(Shop::order(['shirt' => 1, 'epitaph' => 1]));
+
+        self::assertSame($box->pending()->commitmentTo(Shop::catalog()->box('starter')), $box->boxCommitment());
+        self::assertSame($text->pending()->commitmentTo(Shop::drawers()->boxOf('loot-text', Shop::EPITAPHS)), $text->boxCommitment());
+    }
+
     public function testOneUnitCommittedNow(): void
     {
         $draws = new InMemoryLootDrawRepository();

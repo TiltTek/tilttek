@@ -47,7 +47,7 @@ final readonly class ReplayDrawCommand
         }
 
         $io->definitionList(
-            ['Commitment' => $found->commitment() ?? ''],
+            ['Commitment' => $found->shownCommitment() ?? ''],
             ['Seed' => $found->revealedSeed() ?? ''],
             ['Client seed' => $found->clientSeedOfReveal()],
         );

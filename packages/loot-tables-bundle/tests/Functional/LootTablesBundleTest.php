@@ -141,7 +141,9 @@ final class LootTablesBundleTest extends KernelTestCase
         self::assertMatchesRegularExpression('{<h3 data-slot="card-title" class="isCardTitle">\s*Shirt, Loot, unité 1\s*</h3>}', $html);
         self::assertMatchesRegularExpression('{<span data-slot="badge" data-variant="secondary" class="isBadge isSecondary tilttek-loot-commitments__state">\s*Scellé jusqu’au paiement\s*</span>}', $html);
         self::assertStringContainsString('<dt>Engagement</dt>', $html);
-        self::assertStringContainsString('<code class="tilttek-loot-commitments__commitment">'.$draw->commitment().'</code>', $html);
+        $commitment = $draw->boxCommitment();
+        $shown = '<code class="tilttek-loot-commitments__commitment">'.$commitment.'</code>';
+        self::assertStringContainsString($shown, $html);
         self::assertStringNotContainsString('Graine révélée', $html);
 
         $payment = Payment::create($order, 'card', $order->total(), new DateTimeImmutable('2026-11-08 10:05:00'));
@@ -151,6 +153,8 @@ final class LootTablesBundleTest extends KernelTestCase
         [$draw] = $this->service(LootResults::class)->ofOrder('1044');
 
         self::assertMatchesRegularExpression('{data-variant="default" class="isBadge tilttek-loot-commitments__state">\s*Conforme à son engagement\s*</span>}', $revealed);
+        self::assertStringContainsString($shown, $revealed);
+        self::assertSame($commitment, $draw->proof()['box_commitment'] ?? null);
         self::assertStringContainsString('<dt>Graine révélée</dt>', $revealed);
         self::assertStringContainsString('<code class="tilttek-loot-commitments__seed">'.$draw->revealedSeed().'</code>', $revealed);
         self::assertStringContainsString('<dt>Code de la boutique</dt>', $revealed);

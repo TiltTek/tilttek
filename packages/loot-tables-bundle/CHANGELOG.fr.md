@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5a6b3d10d57146d9d03c883ca2fb967b6fdc103da46afad7ce57a364d27fe98 -->
+<!-- phil-dev source-sha256=63e981877d9112dae47d92712428fbb02f0568dd995d35388f072badf484bcbe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- `LootDraw` garde l'engagement envers la boîte dans une nouvelle colonne qui accepte `null`, `box_commitment` : la
+  migration de l'application l'ajoute, comme le décrit [l'installation](doc/fr/installation.md#passer-à-la-015-alpha).
+  Les tirages engagés avant gardent `null`, sont toujours révélés, et se vérifient par rapport à l'engagement de leur
+  germe.
+- `LootDraw::commit()` prend la boîte après le tirage en attente ; `LootDraw::boxCommitment()` et
+  `LootDraw::shownCommitment()`, la valeur à montrer à l'acheteur, sont nouvelles. `LootDraw::commitment()` reste
+  l'engagement du germe seul.
+
+### Sécurité
+
+- L'acheteur voit, avant le paiement, l'engagement envers la boîte, `PendingDraw::commitmentTo()` de
+  `tilttek/loot-tables`, au lieu de l'engagement du germe seul : il lie le germe et la boîte telle qu'elle est au
+  moment de la commande. Un tirage n'est révélé qu'à partir de cette boîte (une boîte changée entre la commande et le
+  paiement est refusée avec `LootDrawRefused`, l'unité restant à tirer), et `LootResults::verify()`, la page de
+  l'acheteur, la feuille de production et la commande qui refait un tirage comparent le `box_commitment` de la preuve
+  à celui qui a été montré. Avant, une boîte changée avant la révélation était tirée telle qu'elle était, et rien de ce
+  qu'on avait montré à l'acheteur ne le lui disait.
 
 ## 0.1.4-alpha - 2026-12-08
 

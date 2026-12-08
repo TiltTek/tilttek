@@ -35,7 +35,7 @@ final class ReplayDrawCommandTest extends TestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute(['draw' => $draw->id()]));
         $display = $this->display($tester);
-        self::assertStringContainsString('Commitment '.$draw->commitment(), $display);
+        self::assertStringContainsString('Commitment '.$draw->boxCommitment(), $display);
         self::assertStringContainsString('Seed '.$draw->revealedSeed(), $display);
         self::assertStringContainsString('Client seed '.$draw->id(), $display);
 

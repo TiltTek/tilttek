@@ -12,6 +12,7 @@ use Tilttek\LootTables\Draw\DrawSource;
 use Tilttek\LootTables\Draw\LootDrawer;
 use Tilttek\LootTables\Draw\LootResult;
 use Tilttek\LootTables\Draw\PendingDraw;
+use Tilttek\LootTables\Reading\CatalogReader;
 use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
 use Tilttek\LootTablesBundle\Tests\Unit\Fixture\Shop;
@@ -37,7 +38,7 @@ final class LootDrawTest extends TestCase
     {
         $at = new DateTimeImmutable('2026-11-08 10:00:00');
         $id = LootDraw::idOf('1042', 'product:shirt', 'loot', 2);
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 2, 'loot-box:starter', PendingDraw::restore(self::SEED), ['a', 'b'], $at);
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 2, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), ['a', 'b'], $at);
 
         self::assertSame($id, $draw->id());
         self::assertSame('1042', $draw->orderNumber());
@@ -46,6 +47,8 @@ final class LootDrawTest extends TestCase
         self::assertSame(2, $draw->unit());
         self::assertSame('loot-box:starter', $draw->drawer());
         self::assertSame(Seed::fromHex(self::SEED)->commitment($draw->pending()->nonce)->hex, $draw->commitment());
+        self::assertSame(PendingDraw::restore(self::SEED)->commitmentTo(Shop::catalog()->box('starter')), $draw->boxCommitment());
+        self::assertSame($draw->boxCommitment(), $draw->shownCommitment());
         self::assertSame(self::SEED, $draw->pending()->seed->hex());
         self::assertSame($id, $draw->clientSeedOfReveal());
         self::assertNull($draw->revealedSeed());
@@ -63,7 +66,7 @@ final class LootDrawTest extends TestCase
     {
         $box = Shop::catalog()->box('starter');
         $id = LootDraw::idOf('1042', 'product:shirt', 'loot', 1);
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable('2026-11-08 10:00:00'));
         $revealed = new LootDrawer()->reveal($box, $draw->pending(), $id);
         $at = new DateTimeImmutable('2026-11-08 11:00:00');
         $draw->reveal($revealed, 'drawn text', $at);
@@ -72,6 +75,7 @@ final class LootDrawTest extends TestCase
         self::assertSame($at, $draw->revealedAt());
         self::assertSame('drawn text', $draw->drawn());
         self::assertSame($revealed->proof(), $draw->proof());
+        self::assertSame($draw->boxCommitment(), $draw->proof()['box_commitment']);
         self::assertSame(self::SEED, $draw->revealedSeed());
         self::assertSame($id, $draw->proof()['client_seed']);
         self::assertNull($draw->texts());
@@ -88,7 +92,7 @@ final class LootDrawTest extends TestCase
     public function testARevealWithAnotherClientSeedIsRefused(): void
     {
         $box = Shop::catalog()->box('starter');
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), null, new DateTimeImmutable());
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable());
 
         $this->expectExceptionObject(LootDrawRefused::notCommitted('1042', 'product:shirt', 'loot', 1));
 
@@ -98,11 +102,29 @@ final class LootDrawTest extends TestCase
     public function testARevealOfAnotherSeedIsRefused(): void
     {
         $box = Shop::catalog()->box('starter');
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), null, new DateTimeImmutable());
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable());
 
         $this->expectExceptionObject(LootDrawRefused::notCommitted('1042', 'product:shirt', 'loot', 1));
 
         $draw->reveal(new LootDrawer()->reveal($box, PendingDraw::restore(str_repeat('ab', 32)), $draw->id()), 'x', new DateTimeImmutable());
+    }
+
+    public function testARevealFromAnotherVersionOfTheBoxIsRefused(): void
+    {
+        $catalogue = Shop::CATALOGUE;
+        $catalogue['tables']['rings']['entries'][2]['name'] = 'Brass ring';
+        $changed = new CatalogReader()->read($catalogue)->box('starter');
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable());
+
+        try {
+            $draw->reveal(new LootDrawer()->reveal($changed, $draw->pending(), $draw->id()), 'x', new DateTimeImmutable());
+            self::fail('A draw revealed from a box changed since its commitment was shown was recorded.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertEquals(LootDrawRefused::boxChanged($draw->id()), $lootDrawRefused);
+        }
+
+        self::assertFalse($draw->isRevealed());
+        self::assertNull($draw->proof());
     }
 
     public function testPhysicalDiceAreEnteredWithoutACommitment(): void
@@ -112,6 +134,8 @@ final class LootDrawTest extends TestCase
         $draw = LootDraw::physical('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', LootResult::ofFaces($box, [3, 6], DrawSource::Physical), '3-6: Gold ring, Bare head', $at);
 
         self::assertNull($draw->commitment());
+        self::assertNull($draw->boxCommitment());
+        self::assertNull($draw->shownCommitment());
         self::assertNull($draw->proof());
         self::assertNull($draw->revealedSeed());
         self::assertTrue($draw->isRevealed());
@@ -129,7 +153,7 @@ final class LootDrawTest extends TestCase
     public function testPhysicalDiceTakeThePlaceOfACommittedDrawNotRevealed(): void
     {
         $box = Shop::catalog()->box('starter');
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), null, new DateTimeImmutable());
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable());
         $draw->enter(LootResult::ofFaces($box, [1, 2], DrawSource::Physical), '1-2: Copper ring, Hood', new DateTimeImmutable());
 
         self::assertSame(DrawSource::Physical, $draw->result($box)?->source);

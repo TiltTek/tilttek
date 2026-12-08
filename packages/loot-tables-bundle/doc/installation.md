@@ -59,8 +59,9 @@ php bin/console doctrine:migrations:migrate
 | `id` | 32 hexadecimal digits derived from the order, the line, the option and the unit |
 | `order_number`, `line`, `option_code`, `unit` | which unit of which option the draw is for; `order_number` is indexed |
 | `drawer` | the drawer the option names |
-| `seed`, `commitment` | the secret seed, published in the proof once revealed, and its SHA-256, shown before the payment; `null` for physical dice |
+| `seed`, `commitment` | the secret seed, published in the proof once revealed, and its SHA-256; `null` for physical dice |
 | `texts` | the entries a text is drawn from, as they were when committed |
+| `box_commitment` | the commitment to the seed and to the box as it stood when the order was placed, `PendingDraw::commitmentTo()`, shown before the payment; `null` for physical dice and for the draws committed before 0.1.5-alpha |
 | `result` | the source and the faces, once revealed or entered |
 | `proof` | the published proof of a verifiable draw |
 | `drawn` | what the order line keeps |
@@ -68,3 +69,15 @@ php bin/console doctrine:migrations:migrate
 
 The seed of a draw not yet revealed is a secret: whoever reads it knows the draw before the payment. Keep the table
 out of reach of what the buyers see, as any table of the store.
+
+## Upgrading to 0.1.5-alpha
+
+The column `box_commitment` is new. `doctrine:migrations:diff` writes its migration; on MySQL and PostgreSQL it is:
+
+```sql
+ALTER TABLE tilttek_loot_draw ADD box_commitment VARCHAR(64) DEFAULT NULL;
+```
+
+The draws already in the table keep `null`: they were shown the commitment of their seed alone, and are still revealed
+and verified against it. Do not fill the column from the boxes as they stand now: a box changed since the order was
+placed would then be the one the commitment binds, not the one the buyer was shown.

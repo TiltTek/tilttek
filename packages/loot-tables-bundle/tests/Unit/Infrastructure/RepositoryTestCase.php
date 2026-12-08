@@ -25,10 +25,10 @@ abstract class RepositoryTestCase extends TestCase
     {
         $repository = $this->repository();
         $box = Shop::catalog()->box('starter');
-        $committed = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $committed = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
 
         $repository->save($committed);
-        $text = LootDraw::commit('1042', 'product:epitaph', 'epitaph', 1, 'loot-text', PendingDraw::restore(self::SEED), Shop::EPITAPHS, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $text = LootDraw::commit('1042', 'product:epitaph', 'epitaph', 1, 'loot-text', PendingDraw::restore(self::SEED), Shop::drawers()->boxOf('loot-text', Shop::EPITAPHS), Shop::EPITAPHS, new DateTimeImmutable('2026-11-08 10:00:00'));
         $repository->save($text);
         $this->clear();
 
@@ -36,6 +36,7 @@ abstract class RepositoryTestCase extends TestCase
         self::assertInstanceOf(LootDraw::class, $read);
         self::assertSame([$committed->id(), '1042', 'product:shirt', 'loot', 1, 'loot-box:starter', $committed->commitment(), null, false], [$read->id(), $read->orderNumber(), $read->line(), $read->option(), $read->unit(), $read->drawer(), $read->commitment(), $read->texts(), $read->isRevealed()]);
         self::assertSame(self::SEED, $read->pending()->seed->hex());
+        self::assertSame(PendingDraw::restore(self::SEED)->commitmentTo($box), $read->boxCommitment());
         self::assertNull($read->revealedSeed());
         self::assertSame('2026-11-08 10:00:00', $read->createdAt()->format('Y-m-d H:i:s'));
         self::assertSame(Shop::EPITAPHS, $repository->get($text->id())?->texts());
