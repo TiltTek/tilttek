@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ebf3e8ba1c550aa1bd5b6a5d2d2b2b00ab367dc8f1f1f12a70d12d1477d1275 -->
+<!-- phil-dev source-sha256=9bfd337e3060074c3f83c2eef2ea7eff58bd0f54b68cf0f990d2a96b32594472 -->
 # Projections et commandes
 
 ## Écrire une projection
@@ -66,5 +66,6 @@ une tâche planifiée.
 | `tilttek:activity:rebuild <projection> [--since=2026-11-01]` | Remet la projection à zéro à partir de la date — en entier sans elle — et rejoue cette période du journal |
 | `tilttek:activity:status` | Énumère les projections et le nombre d'entrées que chacune doit encore voir |
 
-Une projection inconnue ou une date illisible termine la commande sur une erreur et ne change rien. Lancez un seul
-rattrapage ou une seule reconstruction d'une projection à la fois.
+La date de `--since` est en UTC, quel que soit le fuseau de PHP, à moins qu'elle donne un décalage, comme
+`2026-11-01T00:00:00-05:00`. Une projection inconnue ou une date illisible termine la commande sur une erreur et ne
+change rien. Lancez un seul rattrapage ou une seule reconstruction d'une projection à la fois.

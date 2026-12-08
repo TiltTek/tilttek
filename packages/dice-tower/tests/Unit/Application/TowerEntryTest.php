@@ -35,7 +35,8 @@ final class TowerEntryTest extends TestCase
         $drop = $tower->drops->append(Tower::table(), $roll->id(), Tower::member(), $tower->clock->now());
         $entry = TowerEntry::of($drop, $roll);
 
-        self::assertSame([1, 'table:7', $roll->id(), 'member:1', $roll->rolledAt()], [$entry->position, $entry->table, $entry->roll, $entry->roller, $entry->rolledAt]);
+        self::assertSame([1, 'table:7', $roll->id(), 'member:1'], [$entry->position, $entry->table, $entry->roll, $entry->roller]);
+        self::assertEquals($roll->rolledAt(), $entry->rolledAt);
         self::assertSame('3d6', $entry->results[0]['expression']);
         self::assertCount(3, $entry->results[0]['sets'][0]['dice']);
     }

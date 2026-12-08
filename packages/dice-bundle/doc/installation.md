@@ -39,7 +39,7 @@ bin/console doctrine:migrations:migrate
 | `seed` | `varchar(64)` | The seed, in hexadecimal |
 | `result` | `json` | The result, as `PoolResult::toArray()` writes it |
 | `owner` | `varchar(320)`, null | Who rolled, as a `ResourceReference`; indexed |
-| `rolled_at` | `datetime_immutable` | When |
+| `rolled_at` | `datetime_immutable` | When, in UTC |
 | `rounding` | `varchar(32)`, `NegativeInfinity` by default | How the roll's divisions rounded, by the name of PHP's `RoundingMode` |
 | `context` | `varchar(320)`, null | Where the roll was made — a table, a game —, as a `ResourceReference`; indexed with `rolled_at` |
 

@@ -97,10 +97,8 @@ final class RaffleProofTest extends TestCase
         yield 'no winner' => [[...$prize, 'winners' => 0], 'A raffle draws 1 to 1000 winners'];
         yield 'entrants not a list' => [[...$prize, 'entrants' => ['a' => 'm-1']], 'The entrants of a proof are a list of at most 100000 entrants.'];
         yield 'entrants not an array' => [[...$prize, 'entrants' => 'm-1'], 'The entrants of a proof are a list'];
-        yield 'too many entrants' => [[...$prize, 'entrants' => array_fill(0, 100_001, 'm')], 'The entrants of a proof are a list'];
         yield 'an entrant not text' => [[...$prize, 'entrants' => [1]], 'An entrant is text.'];
         yield 'a bad entrant' => [[...$prize, 'entrants' => ['ann@example.org']], 'An entrant is an opaque reference'];
-        yield 'too many names drawn' => [[...$prize, 'drawn' => array_fill(0, 2001, 'm')], 'The names drawn of a proof are a list of at most 2000 entrants.'];
         yield 'a bad hash' => [[...$prize, 'entrants_hash' => 'x'], 'The entrants hash is 64'];
         yield 'a bad seed of the draw' => [[...$prize, 'seed' => 'x'], 'The seed of the draw is 64'];
         yield 'a bad time' => [[...$prize, 'drawn_at' => 'now'], 'A time is written in UTC'];
@@ -124,6 +122,25 @@ final class RaffleProofTest extends TestCase
         RaffleProof::fromArray($data);
     }
 
+    // The oversized payloads are built in the tests, not in a data provider: ParaTest keeps every provided value of a
+    // worker until it ends, and these would take tens of megabytes of a 128 MB limit.
+    public function testMoreEntrantsOrNamesDrawnThanAllowedAreRefused(): void
+    {
+        $prize = new Draws()->prize()->toArray();
+
+        foreach ([
+            'The entrants of a proof are a list' => [...$prize, 'entrants' => array_fill(0, 100_001, 'm')],
+            'The names drawn of a proof are a list of at most 2000 entrants.' => [...$prize, 'drawn' => array_fill(0, 2001, 'm')],
+        ] as $message => $data) {
+            try {
+                RaffleProof::fromArray($data);
+                self::fail(\sprintf('No refusal: %s', $message));
+            } catch (InvalidRaffle $invalidRaffle) {
+                self::assertStringContainsString($message, $invalidRaffle->getMessage());
+            }
+        }
+    }
+
     public function testTheMostEntrantsAndNamesDrawnStillRead(): void
     {
         $prize = new Draws()->prize()->toArray();
@@ -141,9 +158,7 @@ final class RaffleProofTest extends TestCase
         yield 'not JSON' => ['{', 'A proof is a JSON object.'];
         yield 'not an object' => ['"door-prize"', 'A proof is a JSON object.'];
         yield 'too deep' => [str_repeat('[', 8).str_repeat(']', 8), 'A proof is a JSON object.'];
-        yield 'too long' => [str_repeat(' ', RaffleProof::MAX_JSON + 1), 'A proof is at most 16777216 bytes of JSON.'];
         yield 'at the depth limit' => [str_repeat('[', 7).str_repeat(']', 7), 'A proof of version'];
-        yield 'at the longest length' => ['[]'.str_repeat(' ', RaffleProof::MAX_JSON - 2), 'A proof of version'];
     }
 
     #[DataProvider('unreadableJson')]
@@ -153,6 +168,22 @@ final class RaffleProofTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         RaffleProof::fromJson($json);
+    }
+
+    public function testJsonLongerThanTheLimitIsRefused(): void
+    {
+        $this->expectException(InvalidRaffle::class);
+        $this->expectExceptionMessageIsOrContains('A proof is at most 16777216 bytes of JSON.');
+
+        RaffleProof::fromJson(str_repeat(' ', RaffleProof::MAX_JSON + 1));
+    }
+
+    public function testJsonOfTheLongestLengthIsRead(): void
+    {
+        $this->expectException(InvalidRaffle::class);
+        $this->expectExceptionMessageIsOrContains('A proof of version');
+
+        RaffleProof::fromJson('[]'.str_repeat(' ', RaffleProof::MAX_JSON - 2));
     }
 
     public function testAnAnnouncementWithOnlyAChainOrOnlyARoundIsNeverDrawable(): void

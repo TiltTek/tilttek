@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\DiceBundle\Domain\Model;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\Resource\ResourceReference;
 use RoundingMode;
@@ -56,7 +57,7 @@ final class RecordedRoll
      */
     public static function record(ReplayableRoll $roll, ?ResourceReference $owner, DateTimeImmutable $at, ?ResourceReference $context = null): self
     {
-        return new self($roll->id, $roll->expression(), $roll->seed->hex(), $roll->result->toArray(), $owner?->toString(), $at, $roll->result->rounding->name, $context?->toString(), false);
+        return new self($roll->id, $roll->expression(), $roll->seed->hex(), $roll->result->toArray(), $owner?->toString(), $at->setTimezone(new DateTimeZone('UTC')), $roll->result->rounding->name, $context?->toString(), false);
     }
 
     /**
@@ -130,6 +131,7 @@ final class RecordedRoll
 
     public function rolledAt(): DateTimeImmutable
     {
-        return $this->rolledAt;
+        // The column keeps the wall clock in UTC, without its offset; Doctrine reads it back in PHP's time zone.
+        return new DateTimeImmutable($this->rolledAt->format('Y-m-d H:i:s.u'), new DateTimeZone('UTC'));
     }
 }

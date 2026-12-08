@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0f9f4b225e8e01aaa955e44fd4ca6044f0e0237ee33d21ca14088d26c5e7ee4 -->
+<!-- phil-dev source-sha256=e07fc7d7fdf24c9197122ae6e2c445107429dc833501d5452861595406ed289c -->
 # Installation
 
 ## Prérequis
@@ -40,7 +40,7 @@ bin/console doctrine:migrations:migrate
 | `seed` | `varchar(64)` | Le germe, en hexadécimal |
 | `result` | `json` | Le résultat, tel que l'écrit `PoolResult::toArray()` |
 | `owner` | `varchar(320)`, nul | Qui a lancé, en `ResourceReference` ; indexée |
-| `rolled_at` | `datetime_immutable` | Quand |
+| `rolled_at` | `datetime_immutable` | Quand, en UTC |
 | `rounding` | `varchar(32)`, `NegativeInfinity` par défaut | Comment les divisions du lancer ont été arrondies, par le nom du `RoundingMode` de PHP |
 | `context` | `varchar(320)`, nul | Où le lancer a été fait (une table, une partie), en `ResourceReference` ; indexée avec `rolled_at` |
 

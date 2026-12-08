@@ -80,6 +80,26 @@ final class CommandsTest extends TestCase
         self::assertSame([null, '2026-11-02'], $this->points->resets);
     }
 
+    public function testTheDateOfARebuildIsInUtcWhateverPhpsTimeZone(): void
+    {
+        $tester = $this->tester('tilttek:activity:rebuild');
+        $timezone = date_default_timezone_get();
+
+        try {
+            foreach (['America/Toronto', 'Asia/Kathmandu'] as $zone) {
+                date_default_timezone_set($zone);
+
+                self::assertSame(0, $tester->execute(['projection' => 'points', '--since' => '2026-11-02']));
+                self::assertStringContainsString('points: 2 entries applied.', $tester->getDisplay(), $zone);
+            }
+
+            self::assertSame(0, $tester->execute(['projection' => 'points', '--since' => '2026-11-02T00:00:00-05:00']));
+            self::assertStringContainsString('points: 1 entries applied.', $tester->getDisplay());
+        } finally {
+            date_default_timezone_set($timezone);
+        }
+    }
+
     public function testTheStatusListsWhatEachProjectionHasYetToRead(): void
     {
         $this->tester('tilttek:activity:catch-up')->execute(['projections' => ['games']]);

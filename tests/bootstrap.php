@@ -25,4 +25,14 @@ if (!is_dir($temporary) && !mkdir($temporary, recursive: true) && !is_dir($tempo
 putenv('TMPDIR='.$temporary); // @phpstan-ignore phil.processState (overwriting TMPDIR is the purpose of this file)
 $_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary;
 
+/*
+ * Loading the suites of every package takes more than the 128 MB php.ini gives by default, and ParaTest's processes do
+ * not inherit a -d memory_limit. A higher limit, such as Infection's, is kept.
+ */
+$memoryLimit = ini_get('memory_limit');
+
+if ('-1' !== $memoryLimit && ini_parse_quantity($memoryLimit) < 1 << 30) {
+    ini_set('memory_limit', '1G');
+}
+
 require $root.'/vendor/autoload.php';

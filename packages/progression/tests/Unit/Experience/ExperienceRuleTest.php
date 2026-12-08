@@ -106,7 +106,7 @@ final class ExperienceRuleTest extends TestCase
         self::assertSame(['2026-11-02 00:00', '2026-11-09 00:00'], $this->format(Period::Week->bounds($sunday, $toronto)));
         self::assertSame(['2026-10-01 00:00', '2026-11-01 00:00'], $this->format(Period::Month->bounds(new DateTimeImmutable('2026-11-01 03:00:00 UTC'), $toronto)));
         self::assertSame(['2026-01-01 00:00', '2027-01-01 00:00'], $this->format(Period::Year->bounds(new DateTimeImmutable('2027-01-01 03:00:00 UTC'), $toronto)));
-        self::assertSame(['2026-11-09 00:00', '2026-11-16 00:00'], $this->format(Period::Week->bounds(new DateTimeImmutable('2026-11-09 12:00:00'), $toronto)));
+        self::assertSame(['2026-11-09 00:00', '2026-11-16 00:00'], $this->format(Period::Week->bounds(new DateTimeImmutable('2026-11-09 12:00:00 UTC'), $toronto)));
         self::assertSame('America/Toronto', Period::Day->bounds($sunday, $toronto)[0]?->getTimezone()->getName());
         self::assertSame([null, null], Period::Ever->bounds($sunday, $toronto));
     }

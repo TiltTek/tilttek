@@ -15,6 +15,11 @@ The next version is 0.2.2-alpha.
 - `DbalActivityLog` given no clock ages a gap on Symfony's global clock, `Clock::get()`, no longer on the system's.
   `symfony/clock` moves from the development requirements to the requirements.
 
+### Fixed
+
+- `tilttek:activity:rebuild --since` reads a date without an offset in UTC, the time zone of the journal, no longer in
+  PHP's: under America/Toronto, `--since=2026-11-02` left out the entries of the first five hours of that day.
+
 ## 0.2.1-alpha - 2026-11-24
 
 ### Changed

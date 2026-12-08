@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc7ee9748ab4d0bca567035a0ace9062de20f54f5bb34143920d65c3d0667bc1 -->
+<!-- phil-dev source-sha256=e45c79812b29bafb5f8b16a1ee9d133f598880cf02c3a8e0e739a347330014f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.2-alpha.
 
 - `DbalActivityLog` sans horloge mesure l'âge d'un trou sur l'horloge globale de Symfony, `Clock::get()`, et non plus
   sur celle du système. `symfony/clock` passe des dépendances de développement aux dépendances.
+
+### Corrigé
+
+- `tilttek:activity:rebuild --since` lit une date sans décalage en UTC, le fuseau du journal, et non plus dans celui de
+  PHP : sous America/Toronto, `--since=2026-11-02` laissait de côté les entrées des cinq premières heures de ce jour.
 
 ## 0.2.1-alpha - 2026-11-24
 
