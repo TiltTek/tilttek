@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf91ee91743c23c902ae904f55de91de8ad34c5c374a3774a4ff666255bcce84 -->
+<!-- phil-dev source-sha256=f5a6b3d10d57146d9d03c883ca2fb967b6fdc103da46afad7ce57a364d27fe98 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-08
 
 ### Sécurité
 

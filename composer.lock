@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "22d3378740f9f966034ef359171f84a3",
+    "content-hash": "cc848fe301d0a200005556e523ee5a88",
     "packages": [],
     "packages-dev": [
         {
@@ -3012,7 +3012,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.4.x-dev"
+                    "dev-main": "0.5.x-dev"
                 }
             },
             "autoload": {
