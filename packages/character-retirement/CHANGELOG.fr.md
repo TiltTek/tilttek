@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3a012a44a1b959a7f07327c6133667ad78d7f42b415ca045167bead7b90fad6 -->
+<!-- phil-dev source-sha256=1547efee0d661dc0bf772b0f32d336b23801b4d75f797acb16c3c6cacf1ea381 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/character-retirement` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `tilttek/character-sheet` 0.1.1-alpha, qui n'accepte plus les versions de `tilttek/rpg-systems` antérieures à
+  son correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-29
 
