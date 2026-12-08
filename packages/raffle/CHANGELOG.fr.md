@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16859509e337ffc1d6c83241515601826e0e7d20975f418aebf02b683ba2c913 -->
+<!-- phil-dev source-sha256=f63abe3004e5fa4ebf6139e6afada35f360d839135c006358f24ded9e99ebfb2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,8 @@ La prochaine version est la 0.1.2-alpha.
   `DrandChains::pinned()` par défaut (nouvel argument `$chains`) : une preuve qui nomme une autre chaîne, ou une chaîne
   de confiance avec une autre clé, une autre genèse, une autre période ou un autre schéma, ne tient plus. Le
   vérificateur d'un tirage fait sur une autre chaîne reçoit cette chaîne.
+- Exige `phil/url` 0.1.6-alpha, dont `InvalidUrl` montre une adresse refusée par sa seule origine ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-24
 

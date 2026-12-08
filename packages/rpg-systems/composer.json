@@ -25,7 +25,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "composer-runtime-api": "^2.2",
-        "phil/url": "^0.1.4@dev",
+        "phil/url": "^0.1.6@dev",
         "symfony/yaml": "^8.2",
         "tilttek/dice": "^0.3@dev"
     },

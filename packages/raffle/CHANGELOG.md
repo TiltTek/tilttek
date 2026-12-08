@@ -32,6 +32,8 @@ The next version is 0.1.2-alpha.
 - `RaffleVerifier` trusts only the chains it is given, each with its key pinned, `DrandChains::pinned()` by default
   (new argument `$chains`): a proof that names another chain, or a trusted chain with another key, genesis, period or
   scheme, no longer holds. A verifier of a raffle drawn from another chain passes that chain.
+- Requires `phil/url` 0.1.6-alpha, whose `InvalidUrl` shows a refused address by its origin alone; earlier versions are
+  no longer accepted.
 
 ## 0.1.1-alpha - 2026-11-24
 

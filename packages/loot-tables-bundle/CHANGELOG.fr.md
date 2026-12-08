@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0616a749fe09433156ea4f52ae4995469b57bb057271a4c7ffec40e037fa8dfe -->
+<!-- phil-dev source-sha256=da868a20d767a7240c4e1338b666a9478c52e280b60e81ba03d8941891ff752e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,8 @@ La prochaine version est la 0.2.0-alpha.
   contre la boîte telle qu'elle a été tirée. Avant, une boîte changée après le tirage — une entrée renommée ou échangée,
   avec les mêmes dés — se vérifiait encore sur la page de l'acheteur, sur la feuille de production et dans la commande
   qui refait un tirage. Une preuve gardée par une version antérieure ne se vérifie plus.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-01
 

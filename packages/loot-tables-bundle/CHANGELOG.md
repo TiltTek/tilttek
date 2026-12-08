@@ -32,6 +32,8 @@ The next version is 0.2.0-alpha.
   as it was drawn. Before, a box changed after the draw — an entry renamed or swapped, with the same dice — still
   verified on the buyer's page, on the production sheet and in the command that rolls a draw again. A proof kept by an
   earlier version no longer verifies.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
 
 ## 0.1.3-alpha - 2026-12-01
 
