@@ -11,6 +11,7 @@ use Tilttek\LootTables\Code\ShopCode;
 use Tilttek\LootTables\Draw\LootDrawer;
 use Tilttek\LootTables\Draw\LootResult;
 use Tilttek\LootTables\Draw\PendingDraw;
+use Tilttek\LootTables\Reading\CatalogReader;
 use Tilttek\LootTablesBundle\Application\LootCommitments;
 use Tilttek\LootTablesBundle\Application\LootOptionDrawer;
 use Tilttek\LootTablesBundle\Application\LootResults;
@@ -105,6 +106,23 @@ final class LootResultsTest extends TestCase
 
         new ReflectionProperty(LootDraw::class, 'proof')->setValue($draw, ['seed' => 'none']);
         self::assertFalse($results->verify($draw));
+    }
+
+    public function testAProofOfAnotherVersionOfTheBoxThanTheOneShown(): void
+    {
+        $draws = new InMemoryLootDrawRepository();
+        $box = Shop::catalog()->box('starter');
+        $catalogue = Shop::CATALOGUE;
+        $catalogue['tables']['rings']['entries'][0]['image'] = '/loot/copper-new.png';
+        $pending = PendingDraw::restore(str_repeat('cd', 32));
+        // Committed to an earlier version of the box, then given an honest proof of the box as it stands.
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', $pending, new CatalogReader()->read($catalogue)->box('starter'), null, Clock::at()->now());
+        $proof = new LootDrawer()->reveal($box, $pending, $draw->id())->proof();
+        new ReflectionProperty(LootDraw::class, 'proof')->setValue($draw, $proof);
+
+        self::assertTrue(new LootDrawer()->verify($box, $proof));
+        self::assertSame($draw->commitment(), $proof['commitment']);
+        self::assertFalse(new LootResults(Shop::drawers(), $draws, new LootDrawer())->verify($draw));
     }
 
     public function testARevealedDrawIsRolledAgainFromTheSeedItPublished(): void

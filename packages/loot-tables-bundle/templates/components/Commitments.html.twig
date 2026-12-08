@@ -1,7 +1,7 @@
 {#
- # The draws of an order, each a card of the UX kit: the line, the option and the unit it draws, its commitment, and a
- # badge saying where it stands; once revealed, the seed it published, the entries drawn, the shop code and whether it
- # checks out against the commitment. Nothing here needs JavaScript, and nothing is asked of the buyer.
+ # The draws of an order, each a card of the UX kit: the line, the option and the unit it draws, its commitment to the
+ # box — the seed's alone for a draw committed before 0.1.5-alpha —, and a badge saying where it stands; once revealed,
+ # the seed it published, the entries drawn, the shop code and whether it checks out against the commitment. Nothing here needs JavaScript, and nothing is asked of the buyer.
  #}
 {%- set domain = 'tilttek_loot_tables' -%}
 {%- set draws = this.draws -%}
@@ -26,9 +26,9 @@
             {% endblock %}{% endcomponent %}
             {% component (kit.content) %}{% block content %}
                 <dl>
-                    {%- if draw.commitment is not null %}
+                    {%- if draw.shownCommitment is not null %}
                     <dt>{{ 'commitments.commitment'|trans({}, domain) }}</dt>
-                    <dd><code class="tilttek-loot-commitments__commitment">{{ draw.commitment }}</code></dd>
+                    <dd><code class="tilttek-loot-commitments__commitment">{{ draw.shownCommitment }}</code></dd>
                     {%- endif %}
                     {%- if draw.revealedSeed is not null %}
                     <dt>{{ 'commitments.seed'|trans({}, domain) }}</dt>

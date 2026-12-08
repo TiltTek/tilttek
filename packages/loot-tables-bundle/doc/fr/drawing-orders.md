@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3b8c9226b115a1f75750642b991387de7dfaca7ba0a636da1195700d7922a6d -->
+<!-- phil-dev source-sha256=ae5baa0105b125061489b4df25ff104d787da2797eda9276a61f02b77f8242cb -->
 # Tirer les commandes
 
 ## Les tireurs des options
@@ -25,8 +25,10 @@ $lifecycle->place($order, $clock->now()); // the draws of the order are committe
 ```
 
 - Un tirage par unité de chaque option qui reste à tirer ici : un germe de 32 octets tiré par `SecureSeeds` de
-  `Random\Engine\Secure`, le générateur cryptographique du système d'exploitation, gardé secret, et son engagement, le
-  SHA-256 du germe. Son identifiant est dérivé de la commande, de la ligne, de l'option et de l'unité.
+  `Random\Engine\Secure`, le générateur cryptographique du système d'exploitation, gardé secret, et son engagement
+  envers la boîte, `PendingDraw::commitmentTo()` : il lie le germe et chaque table, entrée, nom, image et emplacement de
+  la boîte telle qu'elle est au moment de la commande. Son identifiant est dérivé de la commande, de la ligne, de
+  l'option et de l'unité.
 - Un texte garde les entrées de son option telles qu'elles sont à ce moment, pour qu'une liste modifiée plus tard ne
   change pas ce qui a été engagé. Une option de texte dont un dé ne peut pas tirer les entrées (moins de deux) est
   refusée avec `LootDrawRefused`, et la transition avec elle.
@@ -40,7 +42,7 @@ Avec `commit_on_place: false`, l'écouteur n'est pas enregistré, et l'applicati
 
 ```php
 foreach ($commitments->commit($order) as $draw) {
-    $draw->commitment();   // shown to the buyer, on the order page and in the confirmation
+    $draw->shownCommitment();   // shown to the buyer, on the order page and in the confirmation
 }
 ```
 
@@ -67,6 +69,10 @@ interroge `LootOptionDrawer` pour chaque unité :
 
 - l'unité est révélée à partir de son germe engagé par les lancers vérifiables de `tilttek/dice`, une seule fois ;
   redemandée, elle donne le même tirage, sans lancer ;
+- la boîte d'où elle est révélée doit être celle dont l'engagement a été montré : le `box_commitment` de la preuve est
+  comparé à celui qui est gardé, et une boîte changée depuis la commande (une entrée renommée, échangée ou ajoutée, une
+  table remplacée) est refusée avec `LootDrawRefused`, l'unité restant à tirer, pour qu'on ne tire jamais à l'acheteur
+  une boîte qu'on ne lui a pas montrée ;
 - la ligne de commande garde, pour une boîte, son `DrawText` (`3-6: Gold ring, Bare head`), et pour un texte, le texte
   lui-même ;
 - le tirage garde ses faces et sa preuve, qui publie le germe une seule fois, pour que n'importe qui puisse relancer le

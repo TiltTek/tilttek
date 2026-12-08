@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Tilttek\LootTablesBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tilttek\LootTables\Draw\LootDrawer;
+use Tilttek\LootTables\Draw\PendingDraw;
+use Tilttek\LootTablesBundle\Application\LootResults;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
 use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Doctrine\DoctrineLootDrawRepository;
+use Tilttek\LootTablesBundle\Tests\Unit\Fixture\Shop;
 
 /**
  * The draws on SQLite in memory, their table created from the mapping, each draw read back with the entity manager
@@ -31,11 +36,30 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertNotNull($connection);
 
         $columns = array_column($connection->fetchAllAssociative(\sprintf('PRAGMA table_info(%s)', LootDraw::TABLE)), 'notnull', 'name');
-        self::assertSame(['result', 'proof', 'drawn', 'revealed_at', 'id', 'order_number', 'line', 'option_code', 'unit', 'drawer', 'seed', 'commitment', 'texts', 'created_at'], array_keys($columns));
-        self::assertSame([0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1], array_map(static fn (mixed $notNull): int => \is_int($notNull) ? $notNull : -1, array_values($columns)));
+        self::assertSame(['result', 'proof', 'drawn', 'revealed_at', 'id', 'order_number', 'line', 'option_code', 'unit', 'drawer', 'seed', 'commitment', 'texts', 'box_commitment', 'created_at'], array_keys($columns));
+        self::assertSame([0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1], array_map(static fn (mixed $notNull): int => \is_int($notNull) ? $notNull : -1, array_values($columns)));
         $types = array_column($connection->fetchAllAssociative(\sprintf('PRAGMA table_info(%s)', LootDraw::TABLE)), 'type', 'name');
-        self::assertSame(['VARCHAR(32)', 'VARCHAR(64)', 'VARCHAR(180)', 'VARCHAR(32)', 'INTEGER', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)'], [$types['id'], $types['order_number'], $types['line'], $types['option_code'], $types['unit'], $types['drawer'], $types['seed'], $types['commitment']]);
+        self::assertSame(['VARCHAR(32)', 'VARCHAR(64)', 'VARCHAR(180)', 'VARCHAR(32)', 'INTEGER', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)'], [$types['id'], $types['order_number'], $types['line'], $types['option_code'], $types['unit'], $types['drawer'], $types['seed'], $types['commitment'], $types['box_commitment']]);
         self::assertSame(['order_number'], array_column($connection->fetchAllAssociative("PRAGMA index_info('tilttek_loot_draw_order')"), 'name'));
+    }
+
+    public function testADrawCommittedBeforeTheBoxCommitmentIsRevealedAndVerifiedAgainstItsSeed(): void
+    {
+        $repository = $this->repository();
+        $box = Shop::catalog()->box('starter');
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(str_repeat('ef', 32)), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $repository->save($draw);
+        // A row the migration added the column to: it holds no commitment to the box.
+        $this->entityManager?->getConnection()->executeStatement(\sprintf('UPDATE %s SET box_commitment = NULL', LootDraw::TABLE));
+        $this->clear();
+
+        $earlier = $repository->get($draw->id());
+        self::assertInstanceOf(LootDraw::class, $earlier);
+        self::assertNull($earlier->boxCommitment());
+        self::assertSame($earlier->commitment(), $earlier->shownCommitment());
+
+        $earlier->reveal(new LootDrawer()->reveal($box, $earlier->pending(), $earlier->clientSeedOfReveal()), 'drawn', new DateTimeImmutable('2026-11-08 11:00:00'));
+        self::assertTrue(new LootResults(Shop::drawers(), $repository, new LootDrawer())->verify($earlier));
     }
 
     #[Override]

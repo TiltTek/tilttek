@@ -7,7 +7,7 @@ physical_dice:
 commitments:
     title: 'Your draws'
     empty: 'This order has nothing to draw.'
-    intro: 'Each draw was sealed when the order was placed, before you paid: its commitment, shown here, is the SHA-256 of a seed the shop drew and keeps secret. Once the order is paid, the dice are rolled from that seed and the seed is published: its SHA-256 is the commitment, and rolling the dice again from it gives the same entries.'
+    intro: 'Each draw was sealed when the order was placed, before you paid: its commitment, shown here, binds a seed the shop drew and keeps secret to the box as you bought it, every table and entry. Once the order is paid, the dice are rolled from that seed in that box and the seed is published: the proof gives the same commitment, and rolling the dice again from the seed gives the same entries. A box changed after the order is placed is not drawn.'
     draw: '%line%, %option%, unit %unit%'
     commitment: 'Commitment'
     seed: 'Seed revealed'

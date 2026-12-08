@@ -17,7 +17,8 @@ use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 
 /**
  * Draws the boxes and the texts of a paid order, as the commerce core asks once its payments are `Paid`: each unit is
- * revealed from the seed committed when the order was placed, once; asked again, it gives the same draw.
+ * revealed from the seed committed when the order was placed, once, and only from the box its commitment was shown
+ * for; asked again, it gives the same draw.
  *
  * What the order line keeps is the `DrawText` of a box — its faces and the names of its entries — or the text drawn.
  * Each unit rolls from its seed alone: the client seed the library mixes in is the identifier of the draw, public and

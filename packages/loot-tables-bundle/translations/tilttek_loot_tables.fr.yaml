@@ -7,7 +7,7 @@ physical_dice:
 commitments:
     title: 'Vos tirages'
     empty: 'Cette commande n’a rien à tirer.'
-    intro: 'Chaque tirage a été scellé au moment de la commande, avant votre paiement : son engagement, montré ici, est le SHA-256 d’une graine que la boutique a tirée et garde secrète. Une fois la commande payée, les dés sont lancés à partir de cette graine, puis la graine est publiée : son SHA-256 est l’engagement, et relancer les dés à partir d’elle donne les mêmes entrées.'
+    intro: 'Chaque tirage a été scellé au moment de la commande, avant votre paiement : son engagement, montré ici, lie une graine que la boutique a tirée et garde secrète à la boîte telle que vous l’avez achetée, chaque table et chaque entrée. Une fois la commande payée, les dés sont lancés à partir de cette graine dans cette boîte, puis la graine est publiée : la preuve donne le même engagement, et relancer les dés à partir de la graine donne les mêmes entrées. Une boîte changée après la commande n’est pas tirée.'
     draw: '%line%, %option%, unité %unit%'
     commitment: 'Engagement'
     seed: 'Graine révélée'

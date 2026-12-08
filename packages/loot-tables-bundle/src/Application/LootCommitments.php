@@ -16,9 +16,9 @@ use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 
 /**
  * Commits the draws of an order before it is paid: for each unit of each option left to draw here, a seed drawn from
- * the cryptographic generator of `SecureSeeds`, kept secret, and its commitment, shown to the buyer. The bundle calls
- * it when the order is placed, through `CommitOnPlace`; the draws are revealed once the order is paid, by
- * `LootOptionDrawer`.
+ * the cryptographic generator of `SecureSeeds`, kept secret, and its commitment to the box as it stands, shown to the
+ * buyer. The bundle calls it when the order is placed, through `CommitOnPlace`; the draws are revealed once the order
+ * is paid, by `LootOptionDrawer`, from that box only.
  *
  * Calling it again commits nothing more: a unit keeps its first commitment.
  */
@@ -68,7 +68,8 @@ final readonly class LootCommitments
     {
         $reference = $line->reference->value();
         $texts = $this->drawers->isText($drawer) ? $this->texts($order, $line, $option) : null;
-        $draw = LootDraw::commit($order->number, $reference, $option, $unit, $drawer, $this->seeds->open(), $texts, $this->clock->now());
+        $box = $this->drawers->boxOf($drawer, $texts);
+        $draw = LootDraw::commit($order->number, $reference, $option, $unit, $drawer, $this->seeds->open(), $box, $texts, $this->clock->now());
         $this->draws->save($draw);
 
         return $draw;

@@ -6,6 +6,28 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Changed
+
+- `LootDraw` keeps the commitment to the box in a new nullable column, `box_commitment`: the application's migration
+  adds it, as [the installation](doc/installation.md#upgrading-to-015-alpha) describes. Draws committed before keep
+  `null`, are still revealed, and verify against the commitment of their seed.
+- `LootDraw::commit()` takes the box after the pending draw; `LootDraw::boxCommitment()` and
+  `LootDraw::shownCommitment()`, the value to show the buyer, are new. `LootDraw::commitment()` is still the commitment
+  of the seed alone.
+
+### Security
+
+- The buyer is shown, before the payment, the commitment to the box, `PendingDraw::commitmentTo()` of
+  `tilttek/loot-tables`, in place of the commitment of the seed alone: it binds the seed and the box as it stands when
+  the order is placed. A draw is revealed only from that box — a box changed between the order and the payment is
+  refused with `LootDrawRefused`, the unit left undrawn — and `LootResults::verify()`, the buyer's page, the production
+  sheet and the replay command check the proof's `box_commitment` against the one shown. Before, a box changed before
+  the reveal was drawn as it stood, and nothing the buyer had been shown told them.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

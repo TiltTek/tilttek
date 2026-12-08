@@ -7,8 +7,9 @@ namespace Tilttek\LootTablesBundle\Domain\Exception;
 use DomainException;
 
 /**
- * A draw that cannot be committed, revealed or entered: it was never committed, it was revealed already, its line or
- * its option is not one to draw here, or the dice entered do not match it.
+ * A draw that cannot be committed, revealed or entered: it was never committed, it was revealed already, its box
+ * changed since its commitment was shown, its line or its option is not one to draw here, or the dice entered do not
+ * match it.
  */
 final class LootDrawRefused extends DomainException
 {
@@ -20,6 +21,11 @@ final class LootDrawRefused extends DomainException
     public static function alreadyRevealed(string $id): self
     {
         return new self(\sprintf('The draw %s was revealed already; a draw is made once.', $id));
+    }
+
+    public static function boxChanged(string $id): self
+    {
+        return new self(\sprintf('The box of the draw %s changed since its commitment was shown to the buyer; it is drawn only from the box the buyer paid for.', $id));
     }
 
     public static function unknownDraw(string $id): self

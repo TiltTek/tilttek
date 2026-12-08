@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d8a124a3f60f841b71ada796c6ef433b4e3e5a4022d174b5161ec53840341a2 -->
+<!-- phil-dev source-sha256=010a7f9f64e72c959366d023f64cbde876270fb7e95979d61989650bfe5eefd6 -->
 # Écrans
 
 Le bundle dessine deux écrans : les tirages d'une commande sur la page de l'acheteur, et le formulaire des dés
@@ -17,7 +17,7 @@ une `Card` du kit UX, les recettes que `ux:install` met dans l'application :
 - son titre nomme la ligne, l'option et l'unité qu'il tire ;
 - un `Badge` dit où il en est : scellé jusqu'au paiement de la commande, se vérifiant par rapport à son engagement, ne
   se vérifiant pas, ou dés physiques saisis à une caisse ;
-- son engagement, pris quand la commande a été passée et montré avant le paiement ;
+- son engagement envers la boîte, pris quand la commande a été passée et montré avant le paiement ;
 - une fois révélé, le germe qu'il a publié, l'entrée de chaque table avec sa face, et le code de boutique.
 
 | Propriété | Ce qu'elle contient |

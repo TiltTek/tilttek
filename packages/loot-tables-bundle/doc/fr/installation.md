@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a7a89afd69487653b254b10a395c22245d0716e75484ab9566d6972e3e1f057 -->
+<!-- phil-dev source-sha256=89a58edb51d3b820bf43136aa6680db451b698b0e5658f55bc61a59eca92c7d6 -->
 # Installation
 
 ## Prérequis
@@ -60,8 +60,9 @@ php bin/console doctrine:migrations:migrate
 | `id` | 32 chiffres hexadécimaux dérivés de la commande, de la ligne, de l'option et de l'unité |
 | `order_number`, `line`, `option_code`, `unit` | à quelle unité de quelle option correspond le tirage ; `order_number` est indexée |
 | `drawer` | le tireur que nomme l'option |
-| `seed`, `commitment` | le germe secret, publié dans la preuve une fois révélé, et son SHA-256, montré avant le paiement ; `null` pour des dés physiques |
+| `seed`, `commitment` | le germe secret, publié dans la preuve une fois révélé, et son SHA-256 ; `null` pour des dés physiques |
 | `texts` | les entrées parmi lesquelles un texte est tiré, telles qu'elles étaient à l'engagement |
+| `box_commitment` | l'engagement envers le germe et envers la boîte telle qu'elle était au moment de la commande, `PendingDraw::commitmentTo()`, montré avant le paiement ; `null` pour des dés physiques et pour les tirages engagés avant la 0.1.5-alpha |
 | `result` | la source et les faces, une fois révélées ou saisies |
 | `proof` | la preuve publiée d'un tirage vérifiable |
 | `drawn` | ce que garde la ligne de commande |
@@ -69,3 +70,17 @@ php bin/console doctrine:migrations:migrate
 
 Le germe d'un tirage pas encore révélé est un secret : quiconque le lit connaît le tirage avant le paiement. Gardez la
 table hors de portée de ce que voient les acheteurs, comme toute table du magasin.
+
+## Passer à la 0.1.5-alpha
+
+La colonne `box_commitment` est nouvelle. `doctrine:migrations:diff` écrit sa migration ; sur MySQL et PostgreSQL,
+c'est :
+
+```sql
+ALTER TABLE tilttek_loot_draw ADD box_commitment VARCHAR(64) DEFAULT NULL;
+```
+
+Les tirages déjà dans la table gardent `null` : on leur a montré l'engagement de leur germe seul, et ils sont toujours
+révélés et vérifiés par rapport à lui. Ne remplissez pas la colonne à partir des boîtes telles qu'elles sont
+maintenant : une boîte changée depuis la commande serait alors celle que lie l'engagement, et non celle qu'on a montrée
+à l'acheteur.
