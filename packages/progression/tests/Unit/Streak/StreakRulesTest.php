@@ -50,7 +50,7 @@ final class StreakRulesTest extends TestCase
         self::assertSame('2026-W45', StreakUnit::Week->label(2966));
         self::assertSame('1970-W01', StreakUnit::Week->label(0));
         self::assertSame('3119-W49', StreakUnit::Week->label(60000));
-        self::assertSame('2027-W01', StreakUnit::Week->label(StreakUnit::Week->index(new DateTimeImmutable('2027-01-04'), $utc)));
+        self::assertSame('2027-W01', StreakUnit::Week->label(StreakUnit::Week->index(new DateTimeImmutable('2027-01-04 UTC'), $utc)));
     }
 
     public function testAGrace(): void

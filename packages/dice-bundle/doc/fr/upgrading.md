@@ -1,5 +1,23 @@
-<!-- phil-dev source-sha256=8d2024b54d2ead0e5168c7c999f76768211c22f6232f1d0dc61e093dde1c2677 -->
+<!-- phil-dev source-sha256=c6cf85e2c99a3ff39f04489969e518fae9761dec339726ca37efa181562d7ee4 -->
 # Mise à niveau
+
+## De 0.2.4 à 0.2.5
+
+`rolled_at` garde le moment d'un lancer en UTC, et `RecordedRoll::rolledAt()` le lit en UTC, quel que soit le fuseau de
+PHP. Jusqu'à la 0.2.4, la colonne gardait l'heure locale de la date donnée à `RecordedRoll::record()`, que Doctrine
+relisait dans le fuseau de PHP. Une application qui tourne en UTC n'a rien à faire. Celle dont le fuseau de PHP est un
+autre, et dont l'horloge donnait des dates dans ce fuseau, convertit une fois les lignes déjà gardées, ici depuis
+America/Toronto sur PostgreSQL :
+
+```sql
+UPDATE tilttek_dice_roll SET rolled_at = (rolled_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+et sur MySQL, une fois les tables de fuseaux chargées :
+
+```sql
+UPDATE tilttek_dice_roll SET rolled_at = CONVERT_TZ(rolled_at, 'America/Toronto', 'UTC');
+```
 
 ## De 0.1 à 0.2
 

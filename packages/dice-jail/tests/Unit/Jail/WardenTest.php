@@ -41,7 +41,7 @@ final class WardenTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new MockClock('2026-11-13 20:00:00');
+        $this->clock = new MockClock('2026-11-13 20:00:00', 'UTC');
         $this->store = new InMemoryJailStore();
         $this->warden = new Warden($this->store, $this->clock);
     }
@@ -51,7 +51,7 @@ final class WardenTest extends TestCase
         $inmate = $this->warden->jail('member-7', 'd20:blue', 'Three natural ones in a row.');
 
         self::assertSame('d20:blue', $inmate->die());
-        self::assertEquals(new DateTimeImmutable('2026-11-13 20:00:00'), $inmate->since());
+        self::assertEquals(new DateTimeImmutable('2026-11-13 20:00:00 UTC'), $inmate->since());
         self::assertSame(EventKind::Jailed, $inmate->jailing->kind);
         self::assertSame('member-7', $inmate->jailing->keeper);
         self::assertSame(1, $inmate->jailing->position);
@@ -67,18 +67,18 @@ final class WardenTest extends TestCase
         self::assertSame(EventKind::Released, $release->kind);
         self::assertSame(2, $release->position);
         self::assertSame('It has learned its lesson.', $release->reason);
-        self::assertEquals(new DateTimeImmutable('2026-11-13 21:00:00'), $release->at);
+        self::assertEquals(new DateTimeImmutable('2026-11-13 21:00:00 UTC'), $release->at);
         self::assertNull($this->warden->inmate('member-7', 'd20:blue'));
         self::assertSame([$inmate->jailing, $release], $this->warden->history('member-7', 'd20:blue'));
     }
 
     public function testASentenceEndsByItself(): void
     {
-        $until = new DateTimeImmutable('2026-11-14 20:00:00');
+        $until = new DateTimeImmutable('2026-11-14 20:00:00 UTC');
         $inmate = $this->warden->jail('member-7', 'd20:blue', until: $until);
 
         self::assertSame($until, $inmate->jailing->until);
-        self::assertTrue($inmate->isServing(new DateTimeImmutable('2026-11-14 19:59:59')));
+        self::assertTrue($inmate->isServing(new DateTimeImmutable('2026-11-14 19:59:59 UTC')));
         self::assertFalse($inmate->isServing($until));
 
         $this->clock->modify('2026-11-14 19:59:59');
@@ -103,7 +103,7 @@ final class WardenTest extends TestCase
     {
         $inmate = $this->warden->jail('member-7', 'd6:green');
 
-        self::assertTrue($inmate->isServing(new DateTimeImmutable('2126-01-01')));
+        self::assertTrue($inmate->isServing(new DateTimeImmutable('2126-01-01 UTC')));
     }
 
     public function testTheEvidenceShownToTheTableIsKept(): void
@@ -123,7 +123,7 @@ final class WardenTest extends TestCase
     public function testTheKeepersDiceInJailAreListedInTheOrderTheyWentIn(): void
     {
         $this->warden->jail('member-7', 'd20:blue');
-        $this->warden->jail('member-7', 'd6:red', until: new DateTimeImmutable('2026-11-13 20:30:00'));
+        $this->warden->jail('member-7', 'd6:red', until: new DateTimeImmutable('2026-11-13 20:30:00 UTC'));
         $this->warden->jail('member-7', 'd8:black');
         $this->warden->jail('member-9', 'd4');
         $this->warden->release('member-7', 'd8:black');
@@ -171,14 +171,14 @@ final class WardenTest extends TestCase
     public function testASentenceEndsAfterItStarts(): void
     {
         try {
-            $this->warden->jail('member-7', 'd20:blue', until: new DateTimeImmutable('2026-11-13 20:00:00'));
+            $this->warden->jail('member-7', 'd20:blue', until: new DateTimeImmutable('2026-11-13 20:00:00 UTC'));
             self::fail('A sentence that ends as it starts was taken.');
         } catch (JailRefused $jailRefused) {
             self::assertSame('A sentence ends after the moment the die goes to jail.', $jailRefused->getMessage());
         }
 
         self::assertSame([], $this->warden->history('member-7', 'd20:blue'));
-        self::assertInstanceOf(Inmate::class, $this->warden->jail('member-7', 'd20:blue', until: new DateTimeImmutable('2026-11-13 20:00:01')));
+        self::assertInstanceOf(Inmate::class, $this->warden->jail('member-7', 'd20:blue', until: new DateTimeImmutable('2026-11-13 20:00:01 UTC')));
     }
 
     public function testAKeeperHoldsAtMostAThousandDice(): void

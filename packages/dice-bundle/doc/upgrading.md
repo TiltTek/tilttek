@@ -1,5 +1,22 @@
 # Upgrading
 
+## From 0.2.4 to 0.2.5
+
+`rolled_at` holds the moment of a roll in UTC, and `RecordedRoll::rolledAt()` reads it in UTC, whatever PHP's time
+zone. Until 0.2.4, the column kept the wall clock of the date given to `RecordedRoll::record()`, which Doctrine read
+back in PHP's time zone. An application that runs in UTC has nothing to do. One whose PHP time zone is another, and
+whose clock gave dates in that zone, converts the rows already kept once, here from America/Toronto on PostgreSQL:
+
+```sql
+UPDATE tilttek_dice_roll SET rolled_at = (rolled_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+and on MySQL, with the time zone tables loaded:
+
+```sql
+UPDATE tilttek_dice_roll SET rolled_at = CONVERT_TZ(rolled_at, 'America/Toronto', 'UTC');
+```
+
 ## From 0.1 to 0.2
 
 ### The journal's table

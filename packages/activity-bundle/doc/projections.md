@@ -63,5 +63,6 @@ scheduled task.
 | `tilttek:activity:rebuild <projection> [--since=2026-11-01]` | Resets the projection from the date on — entirely without it — and replays that period of the journal |
 | `tilttek:activity:status` | Lists the projections and how many entries each has yet to see |
 
-An unknown projection or a date that does not parse ends the command with an error and changes nothing. Run one
+The date of `--since` is in UTC unless it gives an offset, such as `2026-11-01T00:00:00-05:00`, whatever PHP's time
+zone. An unknown projection or a date that does not parse ends the command with an error and changes nothing. Run one
 catch-up or rebuild of a projection at a time.

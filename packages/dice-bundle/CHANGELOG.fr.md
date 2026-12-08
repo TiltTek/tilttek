@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=610bc05a081f1abe5199983a09465ca5a2d3266f21f32acef0585f043cf00587 -->
+<!-- phil-dev source-sha256=6131fffb8141f626a9a21a67ef8b7cd0edef429353d3d07e88e2dc481bba7e83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/dice-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Corrigé
+
+- Le journal garde le moment d'un lancer en UTC et le relit en UTC : sous un fuseau PHP autre qu'UTC, un lancer daté en
+  UTC revenait décalé de l'écart du fuseau. Une application dont le fuseau de PHP n'est pas UTC convertit une fois les
+  lignes déjà gardées ; voir [Mise à niveau](doc/fr/upgrading.md).
 
 ## 0.2.4-alpha - 2026-11-25
 
