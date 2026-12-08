@@ -193,7 +193,7 @@ final class LootDraw
     /**
      * The commitment to the seed, the nonce and the box, `PendingDraw::commitmentTo()`: the value shown to the buyer
      * before the payment, which the proof's `box_commitment` must equal. `null` for physical dice, and for a draw
-     * committed before 0.1.5-alpha, which only its seed's commitment binds.
+     * committed before 0.2.0-alpha, which only its seed's commitment binds.
      */
     public function boxCommitment(): ?string
     {
@@ -202,7 +202,7 @@ final class LootDraw
 
     /**
      * What the buyer is shown before the payment: the commitment to the box, or the seed's alone for a draw committed
-     * before 0.1.5-alpha; `null` for physical dice.
+     * before 0.2.0-alpha; `null` for physical dice.
      */
     public function shownCommitment(): ?string
     {

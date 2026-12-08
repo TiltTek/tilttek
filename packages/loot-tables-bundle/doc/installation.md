@@ -61,7 +61,7 @@ php bin/console doctrine:migrations:migrate
 | `drawer` | the drawer the option names |
 | `seed`, `commitment` | the secret seed, published in the proof once revealed, and its SHA-256; `null` for physical dice |
 | `texts` | the entries a text is drawn from, as they were when committed |
-| `box_commitment` | the commitment to the seed and to the box as it stood when the order was placed, `PendingDraw::commitmentTo()`, shown before the payment; `null` for physical dice and for the draws committed before 0.1.5-alpha |
+| `box_commitment` | the commitment to the seed and to the box as it stood when the order was placed, `PendingDraw::commitmentTo()`, shown before the payment; `null` for physical dice and for the draws committed before 0.2.0-alpha |
 | `result` | the source and the faces, once revealed or entered |
 | `proof` | the published proof of a verifiable draw |
 | `drawn` | what the order line keeps |
@@ -70,7 +70,7 @@ php bin/console doctrine:migrations:migrate
 The seed of a draw not yet revealed is a secret: whoever reads it knows the draw before the payment. Keep the table
 out of reach of what the buyers see, as any table of the store.
 
-## Upgrading to 0.1.5-alpha
+## Upgrading to 0.2.0-alpha
 
 The column `box_commitment` is new. `doctrine:migrations:diff` writes its migration; on MySQL and PostgreSQL it is:
 

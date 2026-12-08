@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89a58edb51d3b820bf43136aa6680db451b698b0e5658f55bc61a59eca92c7d6 -->
+<!-- phil-dev source-sha256=00a030c66b30473157062e4e91676277af312ee7df2f0887d3851e995193a264 -->
 # Installation
 
 ## Prérequis
@@ -62,7 +62,7 @@ php bin/console doctrine:migrations:migrate
 | `drawer` | le tireur que nomme l'option |
 | `seed`, `commitment` | le germe secret, publié dans la preuve une fois révélé, et son SHA-256 ; `null` pour des dés physiques |
 | `texts` | les entrées parmi lesquelles un texte est tiré, telles qu'elles étaient à l'engagement |
-| `box_commitment` | l'engagement envers le germe et envers la boîte telle qu'elle était au moment de la commande, `PendingDraw::commitmentTo()`, montré avant le paiement ; `null` pour des dés physiques et pour les tirages engagés avant la 0.1.5-alpha |
+| `box_commitment` | l'engagement envers le germe et envers la boîte telle qu'elle était au moment de la commande, `PendingDraw::commitmentTo()`, montré avant le paiement ; `null` pour des dés physiques et pour les tirages engagés avant la 0.2.0-alpha |
 | `result` | la source et les faces, une fois révélées ou saisies |
 | `proof` | la preuve publiée d'un tirage vérifiable |
 | `drawn` | ce que garde la ligne de commande |
@@ -71,7 +71,7 @@ php bin/console doctrine:migrations:migrate
 Le germe d'un tirage pas encore révélé est un secret : quiconque le lit connaît le tirage avant le paiement. Gardez la
 table hors de portée de ce que voient les acheteurs, comme toute table du magasin.
 
-## Passer à la 0.1.5-alpha
+## Passer à la 0.2.0-alpha
 
 La colonne `box_commitment` est nouvelle. `doctrine:migrations:diff` écrit sa migration ; sur MySQL et PostgreSQL,
 c'est :

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63e981877d9112dae47d92712428fbb02f0568dd995d35388f072badf484bcbe -->
+<!-- phil-dev source-sha256=0616a749fe09433156ea4f52ae4995469b57bb057271a4c7ffec40e037fa8dfe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.5-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
 - `LootDraw` garde l'engagement envers la boîte dans une nouvelle colonne qui accepte `null`, `box_commitment` : la
-  migration de l'application l'ajoute, comme le décrit [l'installation](doc/fr/installation.md#passer-à-la-015-alpha).
+  migration de l'application l'ajoute, comme le décrit [l'installation](doc/fr/installation.md#passer-à-la-020-alpha).
   Les tirages engagés avant gardent `null`, sont toujours révélés, et se vérifient par rapport à l'engagement de leur
   germe.
 - `LootDraw::commit()` prend la boîte après le tirage en attente ; `LootDraw::boxCommitment()` et
@@ -30,11 +30,6 @@ La prochaine version est la 0.1.5-alpha.
   l'acheteur, la feuille de production et la commande qui refait un tirage comparent le `box_commitment` de la preuve
   à celui qui a été montré. Avant, une boîte changée avant la révélation était tirée telle qu'elle était, et rien de ce
   qu'on avait montré à l'acheteur ne le lui disait.
-
-## 0.1.4-alpha - 2026-12-08
-
-### Sécurité
-
 - Exige `tilttek/loot-tables` 0.4, dont la preuve lie les récompenses et la version de la boîte : la preuve d'un tirage
   garde l'empreinte de la boîte, l'engagement envers elle et ce que chaque table a donné, et un tirage ne se vérifie que
   contre la boîte telle qu'elle a été tirée. Avant, une boîte changée après le tirage — une entrée renommée ou échangée,

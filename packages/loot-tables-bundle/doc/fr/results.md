@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d184a62dcc129744ffc28c23e2ac9750ac9f78a5c740e425aaaf01996b54a31a -->
+<!-- phil-dev source-sha256=78c496ca6ad566e3e91fef46c631711687d070c624aeff3c5b8cca3afb06fbd6 -->
 # Résultats
 
 `LootResults` lit les tirages des commandes :
@@ -46,8 +46,8 @@ Un `LootDraw` est le tirage d'une unité :
 | Méthode | Donne |
 |---|---|
 | `id()`, `orderNumber()`, `line()`, `option()`, `unit()`, `drawer()` | l'unité à laquelle il correspond |
-| `shownCommitment()` | l'engagement montré avant le paiement : `boxCommitment()`, ou `commitment()` pour un tirage engagé avant la 0.1.5-alpha ; `null` pour des dés physiques |
-| `boxCommitment()` | l'engagement envers le germe et la boîte, `PendingDraw::commitmentTo()` ; `null` pour des dés physiques et pour un tirage engagé avant la 0.1.5-alpha |
+| `shownCommitment()` | l'engagement montré avant le paiement : `boxCommitment()`, ou `commitment()` pour un tirage engagé avant la 0.2.0-alpha ; `null` pour des dés physiques |
+| `boxCommitment()` | l'engagement envers le germe et la boîte, `PendingDraw::commitmentTo()` ; `null` pour des dés physiques et pour un tirage engagé avant la 0.2.0-alpha |
 | `commitment()` | l'engagement du germe seul, son SHA-256, ou `null` pour des dés physiques |
 | `revealedSeed()` | le germe, une fois révélé ; `null` tant qu'il est secret et pour des dés physiques |
 | `clientSeedOfReveal()` | le germe client que prend le lancer : l'identifiant du tirage |

@@ -6,7 +6,9 @@ All notable changes to `tilttek/loot-tables` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## 0.4.0-alpha - 2026-12-08
+## Unreleased
+
+The next version is 0.4.0-alpha.
 
 ### Added
 

@@ -44,8 +44,8 @@ A `LootDraw` is the draw of one unit:
 | Method | Gives |
 |---|---|
 | `id()`, `orderNumber()`, `line()`, `option()`, `unit()`, `drawer()` | which unit it is for |
-| `shownCommitment()` | the commitment shown before the payment: `boxCommitment()`, or `commitment()` for a draw committed before 0.1.5-alpha; `null` for physical dice |
-| `boxCommitment()` | the commitment to the seed and the box, `PendingDraw::commitmentTo()`; `null` for physical dice and for a draw committed before 0.1.5-alpha |
+| `shownCommitment()` | the commitment shown before the payment: `boxCommitment()`, or `commitment()` for a draw committed before 0.2.0-alpha; `null` for physical dice |
+| `boxCommitment()` | the commitment to the seed and the box, `PendingDraw::commitmentTo()`; `null` for physical dice and for a draw committed before 0.2.0-alpha |
 | `commitment()` | the commitment of the seed alone, its SHA-256, or `null` for physical dice |
 | `revealedSeed()` | the seed, once revealed; `null` while it is secret and for physical dice |
 | `clientSeedOfReveal()` | the client seed the roll takes: the identifier of the draw |
