@@ -6,6 +6,13 @@ All notable changes to `tilttek/character-sheet` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `tilttek/rpg-systems` 0.1.1-alpha, which no longer accepts the versions of `phil/url` before its security
+  fix; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-29
 
 ### Added

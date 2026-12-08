@@ -25,7 +25,7 @@
         "ext-mbstring": "*",
         "phil/spaced-repetition": "^0.1@dev",
         "tilttek/reference-tables": "^0.1@dev",
-        "tilttek/rpg-systems": "^0.1@dev",
+        "tilttek/rpg-systems": "^0.1.1@dev",
         "tilttek/rules-lookup": "^0.1@dev"
     },
     "require-dev": {

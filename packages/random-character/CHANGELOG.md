@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Security
+
+- Requires `tilttek/rpg-systems` 0.1.1-alpha, which no longer accepts the versions of `phil/url` before its security
+  fix; earlier versions are no longer accepted.
+
 ### Added
 
 - `CharacterSheet\SheetFiller`, an optional integration with `tilttek/character-sheet`, now suggested and required in

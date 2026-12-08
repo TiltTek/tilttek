@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17a7d27fd274606bcf00f5e0e7a6ce31a960621df60229e65f7917a726a26a35 -->
+<!-- phil-dev source-sha256=869ff2529869247c1d0e381a42f8c43fc0658413c2f537e6aa810b437fa13852 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/rpg-calendar-events` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/almanac` 0.2.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7351ad8dabe7c7b1e379362617715565eb1a9154ce07e59625de5dbf86b41959 -->
+<!-- phil-dev source-sha256=ec82097b307d626dc0ff19bcb6f0b8f7f651ced737372be78e3aaa87c8af59db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/rules-lookup` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `tilttek/rpg-systems` 0.1.1-alpha, qui n'accepte plus les versions de `phil/url` antérieures à son correctif de
+  sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-27
 

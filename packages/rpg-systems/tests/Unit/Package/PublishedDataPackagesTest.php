@@ -99,7 +99,7 @@ final class PublishedDataPackagesTest extends TestCase
         $composer = json_decode((string) file_get_contents($path.'/composer.json'), true, 8, \JSON_THROW_ON_ERROR);
         self::assertIsArray($composer);
         self::assertSame(['tilttek/'.$directory, Licence::Orc === $licence ? 'LicenseRef-ORC' : $licence->value, 'tilttek-rpg-data'], [$composer['name'] ?? null, $composer['license'] ?? null, $composer['type'] ?? null]);
-        self::assertSame(['tilttek/rpg-systems' => '^0.1@dev'], $composer['require'] ?? null);
+        self::assertSame(['tilttek/rpg-systems' => '^0.1.1@dev'], $composer['require'] ?? null);
 
         // The package is split to its own repository with the files every split package shows.
         foreach (['README.md', 'LICENSE', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md'] as $file) {

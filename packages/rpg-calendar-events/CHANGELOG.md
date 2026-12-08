@@ -8,6 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- Requires `phil/almanac` 0.2.0-alpha, released beside this version; earlier versions are no longer accepted.
+
 ### Security
 
 - Requires `phil/url` 0.1.6-alpha, whose `InvalidUrl` shows a refused address by its origin alone; earlier versions are

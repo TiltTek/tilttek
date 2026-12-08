@@ -151,7 +151,7 @@ final class PathfinderSecondEditionPackageTest extends TestCase
 
         self::assertIsArray($composer);
         self::assertSame(
-            [self::NAME, 'LicenseRef-ORC', InstalledDataPackages::TYPE, ['tilttek/rpg-systems' => '^0.1@dev']],
+            [self::NAME, 'LicenseRef-ORC', InstalledDataPackages::TYPE, ['tilttek/rpg-systems' => '^0.1.1@dev']],
             [$composer['name'] ?? null, $composer['license'] ?? null, $composer['type'] ?? null, $composer['require'] ?? null],
         );
     }

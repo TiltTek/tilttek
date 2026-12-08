@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95c5506014e8031caefcea67fc46017bf3679b06b1dca46e964859f0d8a02628 -->
+<!-- phil-dev source-sha256=2653f481a0dbce7751e71a06c7b314640ab7f1b7d856db0999f2d16325548e9c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/geek-dates` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Exige `phil/almanac` 0.2.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Sécurité
 

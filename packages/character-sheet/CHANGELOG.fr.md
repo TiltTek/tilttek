@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f990c0ea199ad014f8213631d573aa6b5f0c38250c1d7a8113709c0784202442 -->
+<!-- phil-dev source-sha256=7c17312aa02d75195689f74f23b9dbf14ae49ffb17815f91f89f6710e9ce2287 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/character-sheet` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `tilttek/rpg-systems` 0.1.1-alpha, qui n'accepte plus les versions de `phil/url` antérieures à son correctif de
+  sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-29
 
