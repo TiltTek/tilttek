@@ -1,0 +1,1 @@
+{"version":1,"contest":{"id":"spring","name":"Spring masquerade","divisions":[{"id":"beginner","label":"Beginner","capacity":2,"stageSeconds":120},{"id":"master","label":"Master","capacity":null,"stageSeconds":180}],"opens":"2027-03-01T14:00:00+00:00","closes":"2027-05-01T04:00:00+00:00","entriesPerPerson":1,"changeoverSeconds":30},"entries":[]}

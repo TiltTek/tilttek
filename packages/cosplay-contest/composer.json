@@ -1,0 +1,49 @@
+{
+    "name": "tilttek/cosplay-contest",
+    "description": "A costume contest: divisions, registrations and waitlist, a running order drawn from a seed, jury scores, a public vote by badge, and the awards.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "cosplay",
+        "costume-contest",
+        "conventions",
+        "jury",
+        "voting"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/poll": "^0.1@dev",
+        "phil/proposal-review": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\CosplayContest\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\CosplayContest\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

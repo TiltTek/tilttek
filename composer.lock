@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e996ab05480bc81da0867ad5af150655",
+    "content-hash": "762d30fd6b9b3e12fa824c644d208fb1",
     "packages": [],
     "packages-dev": [
         {
@@ -2959,7 +2959,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "ef681419eb59ccee7288058c776d5f50a2ec7f26"
+                "reference": "94a5342f53707dd39b27f54ee9adf89824ff0e8c"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3022,7 +3022,7 @@
                 "symfony/twig-bundle": "^8.2"
             },
             "suggest": {
-                "doctrine/dbal": "For phil:privacy:anonymize, and the tables of the account deletions, the consent proofs, the requests without an account, the incidents and the erasure requests, and AssertsRawErasure, which reads the rows an eraser leaves",
+                "doctrine/dbal": "For phil:privacy:anonymize, and the tables of the account deletions, the consent proofs, the requests without an account, the incidents, the erasure requests and the anonymizations, and AssertsRawErasure, which reads the rows an eraser leaves",
                 "doctrine/orm": "To draw the anonymization plan from #[Anonymize] and #[PersonalData] on Doctrine entities",
                 "doctrine/persistence": "To draw the register of processing from every Doctrine entity",
                 "ext-zlib": "To compress the archives of an export, which are stored without it",
@@ -3030,10 +3030,10 @@
                 "phil/outbox-bundle": "For erasure_workflow: one message per module through the outbox, written in the transaction of the request",
                 "phpunit/phpunit": "For AssertsDeclaredCookies, which fails a functional test on a response that sets an undeclared cookie, and AssertsRawErasure, which fails the test of an eraser that leaves a personal value in its rows",
                 "symfony/asset-mapper": "To serve the Stimulus controllers of the consent and of the frames held until it without a build step",
-                "symfony/console": "For phil:privacy:export, phil:privacy:erase, phil:privacy:register, phil:privacy:anonymize, phil:privacy:retention, phil:privacy:deletions, phil:privacy:incident, phil:privacy:incidents, phil:privacy:incident-notice and phil:privacy:erasure",
-                "symfony/mailer": "To send the links of the requests made without an account",
+                "symfony/console": "For phil:privacy:export, phil:privacy:erase, phil:privacy:register, phil:privacy:anonymize, phil:privacy:retention, phil:privacy:deletions, phil:privacy:incident, phil:privacy:incidents, phil:privacy:incident-notice, phil:privacy:erasure, phil:privacy:anonymization and phil:privacy:anonymizations",
+                "symfony/mailer": "To send the links of the requests made without an account, and their rectifications to a mailbox",
                 "symfony/rate-limiter": "Required by the requests made without an account, guest_requests.enabled",
-                "symfony/scheduler": "For the schedule phil_privacy, which runs the account deletions and the retention schedule",
+                "symfony/scheduler": "For the schedule phil_privacy, which runs the account deletions and the retention schedule, and reminds of the reassessments of anonymized information",
                 "symfony/stimulus-bundle": "To register the Stimulus controllers of the consent and of the frames held until it"
             },
             "type": "symfony-bundle",
@@ -3069,6 +3069,75 @@
                 "symlink": true,
                 "relative": true
             }
+        },
+        {
+            "name": "phil/proposal-review",
+            "version": "0.1.0-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/proposal-review.git",
+                "reference": "1104ad1f7afb312cf15f2d1f43acaa3795f1b1a6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/proposal-review/zipball/1104ad1f7afb312cf15f2d1f43acaa3795f1b1a6",
+                "reference": "1104ad1f7afb312cf15f2d1f43acaa3795f1b1a6",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.5",
+                "psr/clock": "^1.0",
+                "psr/event-dispatcher": "^1.0",
+                "symfony/polyfill-php86": "^1.37"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.5",
+                "phpunit/phpunit": "^13.4",
+                "symfony/clock": "^8.2"
+            },
+            "suggest": {
+                "doctrine/dbal": "To keep campaigns, proposals, reviews, decisions and votes in a database with the stores under Dbal",
+                "symfony/event-dispatcher": "To listen to the phase changes, reviews and decisions"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\ProposalReview\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Jury review for calls for papers and contests: dated phases, weighted criteria, blind review with conflicts, batch decisions, pairwise votes, DBAL storage.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "blind-review",
+                "bradley-terry",
+                "call-for-papers",
+                "jury",
+                "pairwise",
+                "review"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/proposal-review/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/proposal-review/tree/0.1.0-alpha"
+            },
+            "time": "2026-11-20T22:00:00+00:00",
+            "published-time": "2026-11-21T03:04:14+00:00"
         },
         {
             "name": "phil/rate-limit",
@@ -11809,6 +11878,7 @@
         "phil/paged-media": 20,
         "phil/poll": 20,
         "phil/privacy-bundle": 20,
+        "phil/proposal-review": 20,
         "phil/rate-limit": 20,
         "phil/reading-progress": 20,
         "phil/recurrence": 20,
