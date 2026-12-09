@@ -6,6 +6,7 @@ namespace Tilttek\DiceProbabilityBundle\Tests\Unit\Application;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Die\StandardDie;
@@ -93,11 +94,10 @@ final class GroupSearchTest extends TestCase
         self::assertSame(\PHP_INT_MAX, $search->work([new FunctionCall(MathFunction::Repeat, $one, new Constant(intdiv(\PHP_INT_MAX, 2))), $one, $one]));
     }
 
+    #[DoesNotPerformAssertions]
     public function testGroupsOfNoDiceCostNothingToCheck(): void
     {
         $search = new GroupSearch(workLimit: 0);
-
-        $this->expectNotToPerformAssertions();
 
         $search->check(new DiceRoller()->parse('4d6'), '4d6');
         $search->check(new DiceRoller()->parse('repeat(4d6, 3)'), 'repeat(4d6, 3)');

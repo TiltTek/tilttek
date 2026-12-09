@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\JournalBundle\Tests\Unit\Infrastructure;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Journal\Event\EntryRemoved;
 use Tilttek\JournalBundle\Infrastructure\Event\DispatchingObserver;
@@ -23,10 +24,9 @@ final class DispatchingObserverTest extends TestCase
         self::assertSame([$event], $dispatcher->events);
     }
 
+    #[DoesNotPerformAssertions]
     public function testWithoutADispatcherTheEventsGoNowhere(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new DispatchingObserver()->notify(new EntryRemoved('e1', 'c1'));
     }
 }

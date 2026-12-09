@@ -9,6 +9,7 @@ use JsonException;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Leaderboards\Boards;
 use Tilttek\Leaderboards\Contribution;
@@ -177,10 +178,9 @@ final class ValkeyScoreStoreRepliesTest extends TestCase
         self::assertSame([], $store->contributions('games', '2026-11', ResourceReference::fromString('member:1')));
     }
 
+    #[DoesNotPerformAssertions]
     public function testTheBatchBoundsAreBatches(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new ValkeyScoreStore(new ScriptedConnection(), $this->boards(), 'tests', 1);
         new ValkeyScoreStore(new ScriptedConnection(), $this->boards(), 'tests', 10_000);
     }

@@ -21,7 +21,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "ergebnis/phpunit-slow-test-detector": "^2.29",
-        "phil/almanac": "^0.1@dev",
+        "phil/almanac": "^0.2@dev",
         "phil/checkin": "^0.1@dev",
         "phil/checkin-bundle": "^0.2@dev",
         "phil/commerce-bundle": "^0.5@dev",
