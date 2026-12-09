@@ -18,6 +18,23 @@ privacy module, its erasure checked in the raw rows with `AssertsRawErasure` of 
 test boots a small application, writes, publishes, withdraws and exports entries, hears their events, and exports and
 erases a member through the privacy bundle. In the monorepo, Infection holds the bundle at 100 % of covered mutants.
 
+## On MySQL and PostgreSQL
+
+`tests/Integration` passes `DbalJournalStore` through the same tests on MySQL 8.4 and PostgreSQL 17, the tables
+created again before each test so that the sequence of the entries starts at 1. A server checks what SQLite does not:
+a block of 20 000 characters of four bytes kept whole in its `MEDIUMTEXT`, a title of 150 characters, identifiers of
+128 that differ only by case kept apart, and a second new entry refused by the unique index, its transaction rolled
+back with nothing kept. A time longer than its column and a lock armed on demand stay on SQLite. The servers are those of
+`phil/dev-tools`, in Docker; the URLs are read from `TILTTEK_JOURNAL_TEST_MYSQL_URL` and
+`TILTTEK_JOURNAL_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`. Without them,
+the suite is skipped:
+
+```sh
+vendor/bin/phil-dev services up
+vendor/bin/phil-dev services test -- packages/journal-bundle/tests/Integration
+vendor/bin/phil-dev services down
+```
+
 ## The benchmark
 
 `tests/Benchmark/DbalJournalStoreBench.php` measures, on SQLite in memory, a campaign of 1 000 entries of 20 blocks:

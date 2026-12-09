@@ -37,7 +37,7 @@ The design follows the other bundles of the monorepo: an `AbstractBundle` with i
 | The readings, goals and books on DBAL, with their tables on SQLite, PostgreSQL, MySQL and MariaDB schemas | Implemented and tested |
 | The tables in the schema the ORM generates, for the migrations | Implemented and tested |
 | Export and erasure of a reader for `phil/privacy-bundle` | Implemented and tested |
-| The DBAL repositories against MySQL and PostgreSQL servers | Not started |
+| The DBAL repositories against MySQL 8.4 and PostgreSQL 17 servers | Implemented and tested |
 | A controller of positions and a component of the goal for the PHIL UX kit | Not started |
 
 ## Documentation

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3eda46d2767d587d679b4ad5a979419ede4b58731f600fc6bc03c06ec7bc8977 -->
+<!-- phil-dev source-sha256=f3db623f2e99af773ee2bae7688a583df5518302842c28ba5cc4baaf2c6a6ab9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/journal-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+Tests et documentation seulement.
+
+### Ajouté
+
+- `tests/Integration` : les tests de `DbalJournalStore` sur MySQL 8.4 et PostgreSQL 17, par `phil-dev services` ou les
+  URL de `TILTTEK_JOURNAL_TEST_MYSQL_URL` et `TILTTEK_JOURNAL_TEST_POSTGRESQL_URL`, sautés sans elles ; le titre et le
+  bloc les plus longs et des identifiants qui ne diffèrent que par la casse, gardés tels qu'ils ont été donnés.
 
 ## 0.1.0-alpha - 2026-12-02
 

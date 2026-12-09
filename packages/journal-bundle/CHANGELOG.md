@@ -6,6 +6,18 @@ All notable changes to `tilttek/journal-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+Tests and documentation only.
+
+### Added
+
+- `tests/Integration`: the tests of `DbalJournalStore` on MySQL 8.4 and PostgreSQL 17, from `phil-dev services` or the
+  URLs of `TILTTEK_JOURNAL_TEST_MYSQL_URL` and `TILTTEK_JOURNAL_TEST_POSTGRESQL_URL`, skipped without them; the longest
+  title and block and identifiers that differ only by case, kept as they were given.
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added

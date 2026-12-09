@@ -34,7 +34,7 @@ The design follows the other bundles of the monorepo: an `AbstractBundle` with i
 | The tables in the schema the ORM generates, for the migrations | Implemented and tested |
 | The events through the application's dispatcher | Implemented and tested |
 | Export and erasure of a member for `phil/privacy-bundle` | Implemented and tested |
-| The DBAL store against MySQL and PostgreSQL servers | Not started |
+| The DBAL store against MySQL 8.4 and PostgreSQL 17 servers | Implemented and tested |
 | Pages, forms and the editor of the entries | Not started |
 
 ## Documentation

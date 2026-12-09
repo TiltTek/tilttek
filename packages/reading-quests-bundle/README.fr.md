@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12d2bf4969ffae22e7f3b791175edb3274d67a501a02d433200a1693a2ac6291 -->
+<!-- phil-dev source-sha256=9da46249d12645d239a1d6febf0882d51ed5fd9d26e158ae9d0ecad5364fd5b5 -->
 # tilttek/reading-quests-bundle
 
 **Des quêtes de lecture dans votre application Symfony : la place de chaque lecteur dans un livre gardée, les pages ou
@@ -40,7 +40,7 @@ déclarés par `ReadingQuestsServices`, des dépôts sur DBAL et en mémoire pou
 | Les lectures, les objectifs et les livres sur DBAL, avec leurs tables sur les schémas SQLite, PostgreSQL, MySQL et MariaDB | Implémenté et testé |
 | Les tables dans le schéma que l'ORM génère, pour les migrations | Implémenté et testé |
 | Export et effacement d'un lecteur pour `phil/privacy-bundle` | Implémenté et testé |
-| Les dépôts DBAL sur des serveurs MySQL et PostgreSQL | Pas commencé |
+| Les dépôts DBAL sur des serveurs MySQL 8.4 et PostgreSQL 17 | Implémentés et testés |
 | Un contrôleur de positions et un composant de l'objectif pour le kit PHIL UX | Pas commencé |
 
 ## Documentation

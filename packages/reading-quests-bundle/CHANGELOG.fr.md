@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efee347bb53e881d57fbdf78d2a8f92b180f51c17d7dbc02853a2ea3619c1ff1 -->
+<!-- phil-dev source-sha256=391078efa7078f85b1f6af8d4ab8e57d74da55aa6dfca0472023830759be1122 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/reading-quests-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+Tests et documentation seulement.
+
+### Ajouté
+
+- `tests/Integration` : les contrats des lectures, des objectifs et des livres sur DBAL, sur MySQL 8.4 et PostgreSQL 17,
+  par `phil-dev services` ou les URL de `TILTTEK_READING_QUESTS_TEST_MYSQL_URL` et
+  `TILTTEK_READING_QUESTS_TEST_POSTGRESQL_URL`, sautés sans elles.
 
 ## 0.1.0-alpha - 2026-12-02
 
