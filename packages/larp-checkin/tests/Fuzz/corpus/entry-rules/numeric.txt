@@ -1,0 +1,1 @@
+{"version":1,"checkpoints":[{"checkpoint":"12","rules":{"rules_quiz":false,"waiver":false,"adult":false,"roles":["npc"],"factions":["Ravens"]}}]}

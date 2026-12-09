@@ -1,0 +1,54 @@
+{
+    "name": "tilttek/larp-checkin",
+    "description": "Let LARP players in at the gates of phil/checkin-bundle: entry rules such as the waiver and the rules quiz, who is still on site, and experience for all who came.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "larp",
+        "check-in",
+        "attendance",
+        "role-playing-games",
+        "safety"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/checkin": "^0.1@dev",
+        "phil/checkin-bundle": "^0.2@dev",
+        "psr/clock": "^1.0",
+        "tilttek/larp-rules-quiz": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/expression-language": "^8.2",
+        "tilttek/quiz": "^0.1@dev"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\LarpCheckin\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\LarpCheckin\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,1 @@
+{"version":1,"checkpoints":[{"checkpoint":"gate","rules":{"rules_quiz":true,"waiver":true,"adult":false,"roles":null,"factions":null}},{"checkpoint":"wolves-camp","rules":{"rules_quiz":true,"waiver":false,"adult":true,"roles":["player","staff"],"factions":["Wolves","L'Ordre"]}}]}

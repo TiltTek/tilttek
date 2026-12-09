@@ -1,0 +1,34 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `tilttek/larp-checkin` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-09
+
+### Added
+
+- `Participant` and `Role`: who holds a credential of the game, with identifiers of 1 to 128 printable ASCII
+  characters, a role, a faction of 1 to 40 characters without quote nor backslash or none, being of age and the
+  waiver; `Contract\Roster` and `Store\InMemoryRoster`, a credential and a participant each once.
+- `LarpAttributes`: what the entry rules read of a participant, with the clearance of tilttek/larp-rules-quiz on the
+  current rules; every key for a credential of no one. `CheckinBundle\LarpCredentialAttributes`: the
+  `CredentialAttributes` of phil/checkin-bundle, under `attributes['larp']`, the attributes of another service kept
+  beside.
+- `EntryRules`: the rules quiz, the waiver, being of age, some roles and 1 to 20 factions, written as an ExpressionLanguage
+  rule of 1 000 bytes at most; `refusals()` in agreement with it; `EntryRefusal` and its explanations.
+- `EntryRulebook`: the rules of up to 100 checkpoints; `CheckinBundle\RulebookAdmissionRules`: the bundle's
+  `AdmissionRules`; `EntryDesk`: why a credential may not pass a
+  checkpoint.
+- `SiteRegister` and `Presence`: the safety list, the attendance by role and every presence, read from the ledger of
+  phil/checkin 500 credentials at a time, for a roster of 20 000 participants at most.
+- `AttendanceAwards` and `ExperienceAward`: 1 to 10 000 points to everyone of the roles named who came, players by
+  default, with the author, a reason of 500 characters on one line and the instant in UTC; `AwardRefused` for an award
+  to no one.
+- The stored forms of the rulebook and of an award, version 1, every key exact, the place of each refusal named.
+- `Exception\LarpCheckinExceptionInterface`, `InvalidLarpCheckin` and `AwardRefused`.
+- The fuzz target `entry-rules`, and the benchmark of a game of 5 000 participants.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.
