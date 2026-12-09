@@ -43,7 +43,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/privacy-bundle": "^0.5@dev",
-        "phil/ux-kit": "^0.6@dev",
+        "phil/ux-kit": "^0.8@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2",
         "symfony/clock": "^8.2",

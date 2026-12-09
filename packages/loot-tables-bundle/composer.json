@@ -38,7 +38,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "phil/money": "^0.1@dev",
         "phil/paged-media": "^0.1@dev",
-        "phil/ux-kit": "^0.6@dev",
+        "phil/ux-kit": "^0.8@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
@@ -83,7 +83,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }
