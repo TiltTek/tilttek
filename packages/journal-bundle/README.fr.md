@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9c21bfa84c654c044ab514ee41776eb0b74b05be8ef884a815f4c0e2b0ac261 -->
+<!-- phil-dev source-sha256=0773d749dd7a13d5908163b08c62916beb984fa5dea3e6fc64dd8042a6c90829 -->
 # tilttek/journal-bundle
 
 **Le journal d'une campagne dans une application Symfony : les entrées et leurs blocs gardés en base de données à une
@@ -38,7 +38,7 @@ ajoutées par un écouteur de schéma.
 | Les tables dans le schéma que l'ORM génère, pour les migrations | Implémenté et testé |
 | Les événements par le répartiteur de l'application | Implémenté et testé |
 | Export et effacement d'un membre pour `phil/privacy-bundle` | Implémenté et testé |
-| Le magasin DBAL sur des serveurs MySQL et PostgreSQL | Pas commencé |
+| Le magasin DBAL sur des serveurs MySQL 8.4 et PostgreSQL 17 | Implémenté et testé |
 | Les pages, les formulaires et l'éditeur des entrées | Pas commencé |
 
 ## Documentation

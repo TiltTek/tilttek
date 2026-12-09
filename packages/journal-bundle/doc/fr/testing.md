@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6feb15db0b00d9a084d5bd7ea9833ea4d841c4e6cc1826de17b5bd0df6c3bec -->
+<!-- phil-dev source-sha256=0071c06a2c09fdb2a1e7ac6f2eb7a36e57e34b219fdc8810a1522017b97362eb -->
 # Tests
 
 ## Les tests du bundle
@@ -19,6 +19,23 @@ l'écouteur de schéma, la configuration et les services, l'observateur, et le m
 vérifié dans les lignes brutes avec `AssertsRawErasure` de `phil/privacy-bundle`. Le test fonctionnel démarre une petite
 application, écrit, publie, retire et exporte des entrées, entend leurs événements, et exporte et efface un membre par
 le bundle de vie privée. Dans le monodépôt, Infection tient le bundle à 100 % des mutants couverts.
+
+## Sur MySQL et PostgreSQL
+
+`tests/Integration` fait passer `DbalJournalStore` par les mêmes tests sur MySQL 8.4 et PostgreSQL 17, les tables
+recréées avant chaque test pour que la séquence des entrées reparte de 1. Un serveur vérifie ce que SQLite ne montre
+pas : un bloc de 20 000 caractères de quatre octets gardé entier dans son `MEDIUMTEXT`, un titre de 150 caractères, des
+identifiants de 128 qui ne diffèrent que par la casse tenus à part, et une seconde entrée neuve refusée par l'index
+unique, sa transaction annulée sans rien garder. Une heure plus longue que sa colonne et un verrou armé à la demande restent
+sur SQLite. Les serveurs sont ceux de `phil/dev-tools`, dans Docker ; les URL sont lues dans
+`TILTTEK_JOURNAL_TEST_MYSQL_URL` et `TILTTEK_JOURNAL_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_MYSQL_URL` et
+`PHIL_TEST_POSTGRESQL_URL`. Sans elles, la suite est sautée :
+
+```sh
+vendor/bin/phil-dev services up
+vendor/bin/phil-dev services test -- packages/journal-bundle/tests/Integration
+vendor/bin/phil-dev services down
+```
 
 ## Le banc d'essai
 

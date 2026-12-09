@@ -4,6 +4,18 @@ All notable changes to `tilttek/reading-quests-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+Tests and documentation only.
+
+### Added
+
+- `tests/Integration`: the contracts of the readings, the goals and the books on DBAL, on MySQL 8.4 and PostgreSQL 17,
+  from `phil-dev services` or the URLs of `TILTTEK_READING_QUESTS_TEST_MYSQL_URL` and
+  `TILTTEK_READING_QUESTS_TEST_POSTGRESQL_URL`, skipped without them.
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added

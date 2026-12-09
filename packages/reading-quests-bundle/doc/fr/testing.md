@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7973111947cb254ee84d46ac559f5001c0f905faab980c288995b0e9b51ae5b1 -->
+<!-- phil-dev source-sha256=20f07384831986453c549aef08ea1fe17bf5a1f46ae5a9f9cf4b0736b794d818 -->
 # Tests
 
 ## Les tests du bundle
@@ -20,6 +20,23 @@ PostgreSQL, MySQL et MariaDB et l'écouteur de schéma, la configuration et les 
 test fonctionnel démarre une petite application, lit un livre jusqu'au bout puis de nouveau, entend ses événements,
 atteint un objectif, et exporte puis efface un lecteur par le bundle de vie privée. Dans le monodépôt, Infection tient
 le bundle à 100 % des mutants couverts.
+
+## Sur MySQL et PostgreSQL
+
+`tests/Integration` fait passer les trois magasins DBAL — lectures, objectifs et livres — par les mêmes contrats sur
+MySQL 8.4 et PostgreSQL 17. Un serveur vérifie ce que SQLite ne montre pas : des lecteurs qui ne diffèrent que par la
+casse tenus à part, une seconde insertion refusée par la clé primaire, et, sur MySQL, qui compte les lignes qu'un
+`UPDATE` a changées plutôt que celles qu'il a trouvées, un objectif gardé de nouveau sans changement qui rencontre sa
+propre ligne et la met à jour. Les tests du middleware restent sur SQLite. Les serveurs sont ceux de `phil/dev-tools`,
+dans Docker ; les URL sont lues dans `TILTTEK_READING_QUESTS_TEST_MYSQL_URL` et
+`TILTTEK_READING_QUESTS_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`. Sans
+elles, la suite est sautée :
+
+```sh
+vendor/bin/phil-dev services up
+vendor/bin/phil-dev services test -- packages/reading-quests-bundle/tests/Integration
+vendor/bin/phil-dev services down
+```
 
 ## Le banc d'essai
 

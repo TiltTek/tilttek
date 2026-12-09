@@ -18,6 +18,22 @@ MySQL and MariaDB and the schema listener, the configuration and the services, a
 test boots a small application, reads a book to its end and again, hears its events, reaches a goal, and exports and
 erases a reader through the privacy bundle. In the monorepo, Infection holds the bundle at 100 % of covered mutants.
 
+## On MySQL and PostgreSQL
+
+`tests/Integration` passes the three DBAL stores — readings, goals and books — through the same contracts on MySQL 8.4
+and PostgreSQL 17. A server checks what SQLite does not: readers that differ only by case kept apart, a second
+insertion refused by the primary key, and, on MySQL, which counts the rows an `UPDATE` changed rather than those it
+matched, a goal saved again unchanged that meets its own row and is updated. The middleware tests stay on SQLite. The
+servers are those of `phil/dev-tools`, in Docker; the URLs are read from `TILTTEK_READING_QUESTS_TEST_MYSQL_URL` and
+`TILTTEK_READING_QUESTS_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`. Without
+them, the suite is skipped:
+
+```sh
+vendor/bin/phil-dev services up
+vendor/bin/phil-dev services test -- packages/reading-quests-bundle/tests/Integration
+vendor/bin/phil-dev services down
+```
+
 ## The benchmark
 
 `tests/Benchmark/ReadingTrackerBench.php` measures, on SQLite in memory, a position recorded among 10 000 readings in a
