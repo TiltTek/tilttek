@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tilttek\Stickers;
 
+use DateTimeZone;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Tilttek\Sets\UtcClock;
+use Symfony\Component\Clock\Clock;
 use Tilttek\Stickers\Contract\OwnershipStore;
 use Tilttek\Stickers\Contract\PlacementModerator;
 use Tilttek\Stickers\Contract\PlacementStore;
@@ -44,7 +45,7 @@ final readonly class Stickers
         private ?EventDispatcherInterface $events = null,
         private ?PlacementModerator $moderator = null,
     ) {
-        $this->clock = $clock ?? new UtcClock();
+        $this->clock = $clock ?? new Clock(timezone: new DateTimeZone('UTC'));
     }
 
     /**

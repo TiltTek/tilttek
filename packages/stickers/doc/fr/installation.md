@@ -1,11 +1,12 @@
-<!-- phil-dev source-sha256=bc632cccba349b64011dc87112f46148760c83e93ce1bc80b646007d4156eebe -->
+<!-- phil-dev source-sha256=20e900cf54f51881c6bdad2a43fa2cf8fb94011216b35f4218fdfee1e4a6688e -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `ext-mbstring` et `ext-sodium`.
 - `phil/resource` 0.1, dont `ResourceReference` nomme les détenteurs et les surfaces.
-- `tilttek/sets` 0.1, pour les planches et les albums d'autocollants.
+- `tilttek/sets` 0.3, pour les planches et les albums d'autocollants.
+- `symfony/clock` : l'horloge globale de Symfony, `Clock::get()`, lue en UTC quand `Stickers` ne reçoit aucune horloge.
 - `psr/clock` et `psr/event-dispatcher` : l'horloge des placements et le répartiteur des événements, tous deux
   facultatifs.
 
@@ -26,7 +27,7 @@ $stickers = new Stickers(
     $placements,    // Contract\PlacementStore: where the stickers are placed
     $surfaces,      // Contract\SurfacePolicy: which surfaces each holder may use
     new Limits(perSurface: 12, perHolder: 500, minScale: 50, maxScale: 200, maxRotation: 45),
-    $clock,         // a PSR-20 clock; the system's in UTC by default
+    $clock,         // a PSR-20 clock; Symfony's global clock in UTC by default
     $dispatcher,    // a PSR-14 dispatcher, told of each change; null to dispatch nothing
     $moderator,     // Contract\PlacementModerator, which may hide a new placement; null for none
 );

@@ -6,6 +6,15 @@ All notable changes to `tilttek/sets` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Deprecated
+
+- `UtcClock`, removed in 0.4: give `Sets`, or any service that takes a PSR-20 clock, symfony/clock's
+  `new Clock(timezone: new DateTimeZone('UTC'))`, the clock `Sets` already reads when given none.
+
 ## 0.3.1-alpha - 2026-12-08
 
 ### Changed

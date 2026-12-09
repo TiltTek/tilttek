@@ -6,6 +6,16 @@ All notable changes to `tilttek/stickers` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Changed
+
+- `Stickers` given no clock reads symfony/clock's `new Clock(timezone: new DateTimeZone('UTC'))`, Symfony's global
+  clock in UTC, instead of `UtcClock` of `tilttek/sets`, deprecated there: the time is the same. `symfony/clock` is
+  required.
+
 ## 0.1.5-alpha - 2026-11-29
 
 ### Security

@@ -73,8 +73,8 @@ foreach ($stickers->onSurface($profile, new ViewerPreferences(showStickers: true
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring` and `ext-sodium`; `phil/resource` 0.1, `psr/clock`, `psr/event-dispatcher` and
-`tilttek/sets` 0.1.
+PHP 8.5 or later with `ext-mbstring` and `ext-sodium`; `phil/resource` 0.1, `psr/clock`, `psr/event-dispatcher`,
+`symfony/clock` 8.2 and `tilttek/sets` 0.3.
 
 ## Contributing
 

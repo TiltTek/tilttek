@@ -13,6 +13,8 @@ use Symfony\Component\Clock\Clock;
 /**
  * Symfony's global clock in UTC, the time of `Clock::get()`: the same as `new Clock(timezone: new DateTimeZone('UTC'))`
  * of symfony/clock, which `Sets` takes by default.
+ *
+ * @deprecated since 0.3.2, removed in 0.4: use `new Clock(timezone: new DateTimeZone('UTC'))` of symfony/clock
  */
 final readonly class UtcClock implements ClockInterface
 {

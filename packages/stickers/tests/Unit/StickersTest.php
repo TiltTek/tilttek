@@ -10,6 +10,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Tilttek\Stickers\Event\PlacementHidden;
 use Tilttek\Stickers\Event\PlacementRemoved;
 use Tilttek\Stickers\Event\PlacementRestored;
@@ -49,6 +50,8 @@ use Tilttek\Stickers\ViewerPreferences;
 #[CoversClass(UnknownPlacement::class)]
 final class StickersTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private InMemoryOwnershipStore $ownerships;
 
     private InMemoryPlacementStore $placements;
@@ -519,12 +522,14 @@ final class StickersTest extends TestCase
         self::assertSame(['placements' => 0, 'stickers' => 0], $stickers->eraseHolder($this->holder));
     }
 
-    public function testTheDefaultsAreTheSiteLimitsTheUtcClockAndNoListener(): void
+    public function testTheDefaultsAreTheSiteLimitsTheGlobalClockInUtcAndNoListener(): void
     {
         $stickers = new Stickers(new InMemoryStickerCatalog([new Sticker('dragon', 'd.png', 'A dragon')]), $this->ownerships, $this->placements, $this->surfaces);
         $stickers->grant($this->holder, 'dragon');
 
+        self::mockTime(new DateTimeImmutable('2026-12-08 22:15:00.500000-05:00'));
         $placement = $stickers->place($this->holder, $this->request());
+        self::assertSame('2026-12-09T03:15:00.500000+00:00', $placement->placedAt->format('Y-m-d\\TH:i:s.uP'));
         self::assertSame('UTC', $placement->placedAt->getTimezone()->getName());
 
         $this->expectException(StickerRefused::class);
