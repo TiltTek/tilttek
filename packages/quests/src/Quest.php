@@ -135,9 +135,9 @@ final readonly class Quest
             throw InvalidQuest::because(\sprintf('"%s" is not an ISO 8601 duration like "P7D".', $length));
         }
 
-        $now = new DateTimeImmutable();
+        $origin = new DateTimeImmutable('@0');
 
-        if ($now->add($interval) <= $now) {
+        if ($origin->add($interval) <= $origin) {
             throw InvalidQuest::because(\sprintf('A duel lasts some time; "%s" is no time.', $length));
         }
 

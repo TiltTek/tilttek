@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2460b079d8d5247144f362b9a3fbab145b9c858365af9fde2fc63cd8f1e6f62d -->
+<!-- phil-dev source-sha256=b9a689e526c15718d249dee6ffc255f154aa8863e11de707d4785a050e505580 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- La configuration vérifie qu'une durée dure à partir d'un instant fixe plutôt que de l'horloge du système, que
+  phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
 
 ## 0.3.2-alpha - 2026-11-25
 

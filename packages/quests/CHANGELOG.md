@@ -6,6 +6,13 @@ All notable changes to `tilttek/quests` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `Quest` and `Duels` check that a length lasts from a fixed instant rather than the system clock, which phil/dev-tools
+  0.5 forbids outside a PSR-20 clock.
+
 ## 0.3.0-alpha - 2026-11-17
 
 ### Changed

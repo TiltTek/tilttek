@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dedfe62aaf40a07c3217b4ab6a3f54bfd4595842b86d770535ceb6f667d6df47 -->
+<!-- phil-dev source-sha256=256bb058013f33ded8fcdcca593f01069d840709a3d4a35ddd38ad3fd3eb0a5c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- La configuration vérifie qu'une durée dure à partir d'un instant fixe plutôt que de l'horloge du système, que
+  phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
 
 ## 0.1.3-alpha - 2026-12-01
 
