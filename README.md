@@ -97,6 +97,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/puzzle-builder`](https://github.com/TiltTek/puzzle-builder) | Puzzles for a scenario, checked on the server: normalized and partial answers, bounded guesses, tiered hints and a validated unlock graph. |
 | [`tilttek/escape-room`](https://github.com/TiltTek/escape-room) | Escape rooms on chained puzzles: a countdown, hints that cost time, a host console, bookable sessions and a leaderboard by consent. |
 | [`tilttek/escape-room-bundle`](https://github.com/TiltTek/escape-room-bundle) | Escape rooms in Symfony: rooms, bookings, a host console, live hint screens, countdowns that end on time and a leaderboard by consent. |
+| [`tilttek/cosplay-progress`](https://github.com/TiltTek/cosplay-progress) | A step-by-step log of a costume in progress: dated photos, budget and expenses, a stash of materials, the convention it is due for; private by default. |
 
 ### At the table
 
@@ -109,6 +110,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/conditions`](https://github.com/TiltTek/conditions) | Track conditions on characters during play: how long they last in rounds or time, how they stack and decay, and what they change on the sheet. |
 | [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Keep score from a sheet declared per game as data: totals, ranks and tie-breakers computed and explained at each entry, team scores, and a blank sheet to print. |
 | [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Reveal handouts to all players or some, now, at a set moment or on a cue during play, and track which revision each player has seen. |
+| [`tilttek/token-maker`](https://github.com/TiltTek/token-maker) | Make virtual tabletop tokens from an image: cropped, masked round with a coloured ring, exported at the size of a map square, and reusable as templates. |
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Prepare a game session: scenes, secrets and their clues, NPCs, places, notes and a checklist, with what the table reveals recorded and leftovers carried over. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Keep a campaign's sessions on track: recurring dates planned in batches, absences with notice, postponing, substitute game masters and reminders. |
 | [`tilttek/mini-games`](https://github.com/TiltTek/mini-games) | Small games played alone, with a daily game everyone shares, results shared without spoilers and no streak that punishes a missed day. |
@@ -149,6 +151,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/larp-crafting`](https://github.com/TiltTek/larp-crafting) | Run crafting in a LARP: skills, workshops and minutes of game time for each recipe, ingredients taken at the start, signed item cards the staff can check. |
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Keep a LARP's coins in a double-entry ledger where every coin is traced, and reward the items players bring with character points. |
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Date a LARP world's events to the day or only the century, tell an open end from an unknown one, and reveal each entry to its players at a set time. |
+| [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Let LARP players in at the gates of phil/checkin-bundle: entry rules such as the waiver and the rules quiz, who is still on site, and experience for all who came. |
 
 ### Game collections and game nights
 
