@@ -1,0 +1,1 @@
+{"version":1,"name":"Goblin","shape":"circle","ring":{"colour":"#cc2200","percent":8},"squares":1,"images":["goblin-1.png","goblin-2.png"]}

@@ -1,0 +1,1 @@
+{"version":1,"name":"Rat","shape":"circle","ring":null,"squares":1,"images":[]}
