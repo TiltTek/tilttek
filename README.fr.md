@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9e5d26eda324b41915188452d8a58acab672b9d88465ad85af0c6bc52c9c601 -->
+<!-- phil-dev source-sha256=de8ef35ab6368c1493415acb6f5cfe2d9fe2b10d0349eee9a93f025a916ba493 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -88,6 +88,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/referrals`](https://github.com/TiltTek/referrals) | Récompenser les membres qui amènent des amis, en points et jamais en argent, payés une seule fois quand le nouveau venu joue vraiment, plafonnés et protégés contre l'autoparrainage. |
 | [`tilttek/predictions`](https://github.com/TiltTek/predictions) | Laisser les membres prédire l'issue d'événements datés, comme une finale, et récompenser en points les choix justes ou bien calibrés, payés une seule fois, sans mise et sans argent. |
 | [`tilttek/fan-awards`](https://github.com/TiltTek/fan-awards) | Mener des prix du public par tours : mises en nomination ouvertes avec propositions libres, une demi-finale, une finale classée avec une option « aucun prix », des règles d'admissibilité, des comptes par phil/poll. |
+| [`tilttek/cosplay-contest`](https://github.com/TiltTek/cosplay-contest) | Un concours de costumes : divisions, inscriptions et liste d'attente, ordre de passage tiré d'une graine, notes du jury, vote du public par badge, et les prix. |
 
 ### Construction de jeux
 
