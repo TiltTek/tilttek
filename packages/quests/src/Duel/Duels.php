@@ -55,9 +55,9 @@ final readonly class Duels
             throw InvalidQuest::because(\sprintf('"%s" is not an ISO 8601 duration like "P7D".', $offerLifetime));
         }
 
-        $now = new DateTimeImmutable();
+        $origin = new DateTimeImmutable('@0');
 
-        if ($now->add($this->offerLifetime) <= $now) {
+        if ($origin->add($this->offerLifetime) <= $origin) {
             throw InvalidQuest::because(\sprintf('An offer waits for some time; "%s" is no time.', $offerLifetime));
         }
     }

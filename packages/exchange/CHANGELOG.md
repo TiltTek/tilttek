@@ -6,6 +6,13 @@ All notable changes to `tilttek/exchange` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `Redemptions` and `Trades` check that a lifetime lasts from a fixed instant rather than the system clock, which
+  phil/dev-tools 0.5 forbids outside a PSR-20 clock.
+
 ## 0.2.2-alpha - 2026-11-29
 
 ### Security

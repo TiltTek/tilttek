@@ -23,7 +23,7 @@ if (!is_dir($temporary) && !mkdir($temporary, recursive: true) && !is_dir($tempo
 }
 
 putenv('TMPDIR='.$temporary); // @phpstan-ignore phil.processState (overwriting TMPDIR is the purpose of this file)
-$_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary;
+$_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary; // @phpstan-ignore phil.processState, phil.processState (the bootstrap of the test runs, not a worker: the suites read the directory from the environment)
 
 /*
  * Loading the suites of every package takes more than the 128 MB php.ini gives by default, and ParaTest's processes do
@@ -32,7 +32,7 @@ $_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary;
 $memoryLimit = ini_get('memory_limit');
 
 if ('-1' !== $memoryLimit && ini_parse_quantity($memoryLimit) < 1 << 30) {
-    ini_set('memory_limit', '1G');
+    ini_set('memory_limit', '1G'); // @phpstan-ignore phil.processState (the bootstrap of the test runs, not a worker)
 }
 
 require $root.'/vendor/autoload.php';

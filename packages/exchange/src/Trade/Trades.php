@@ -77,9 +77,9 @@ final readonly class Trades
             throw InvalidExchange::because(\sprintf('"%s" is not an ISO 8601 duration like "P7D".', $lifetime));
         }
 
-        $now = new DateTimeImmutable();
+        $origin = new DateTimeImmutable('@0');
 
-        if ($now->add($this->lifetime) <= $now) {
+        if ($origin->add($this->lifetime) <= $origin) {
             throw InvalidExchange::because(\sprintf('An offer waits for some time; "%s" is no time.', $lifetime));
         }
     }

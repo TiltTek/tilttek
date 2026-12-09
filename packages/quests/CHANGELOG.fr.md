@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=405d72a10f25a56374828738cd728cbbab790a6237d71ca945e0f65db0b4c925 -->
+<!-- phil-dev source-sha256=5a70c4bf3475d76bea89d1943109a730689e989627bb1959c554eda19d977733 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/quests` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `Quest` et `Duels` vérifient qu'une durée dure à partir d'un instant fixe plutôt que de l'horloge du système, que
+  phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
 
 ## 0.3.0-alpha - 2026-11-17
 

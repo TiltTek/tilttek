@@ -79,9 +79,9 @@ final readonly class Redemptions
             throw InvalidExchange::because(\sprintf('"%s" is not an ISO 8601 duration like "PT30M".', $lifetime));
         }
 
-        $now = new DateTimeImmutable();
+        $origin = new DateTimeImmutable('@0');
 
-        if ($now->add($this->lifetime) <= $now) {
+        if ($origin->add($this->lifetime) <= $origin) {
             throw InvalidExchange::because(\sprintf('A reservation waits for some time; "%s" is no time.', $lifetime));
         }
     }

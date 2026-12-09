@@ -143,9 +143,9 @@ final class TilttekQuestsBundle extends AbstractBundle
         }
 
         try {
-            $now = new DateTimeImmutable();
+            $origin = new DateTimeImmutable('@0');
 
-            return $now->add(new DateInterval($value)) > $now;
+            return $origin->add(new DateInterval($value)) > $origin;
         } catch (Exception) {
             return false;
         }

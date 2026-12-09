@@ -6,6 +6,13 @@ All notable changes to `tilttek/exchange-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The configuration checks that a duration lasts from a fixed instant rather than the system clock, which phil/dev-tools
+  0.5 forbids outside a PSR-20 clock.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Changed

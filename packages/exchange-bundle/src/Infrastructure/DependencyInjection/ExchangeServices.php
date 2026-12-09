@@ -256,9 +256,9 @@ final class ExchangeServices
             throw InvalidExchange::because(\sprintf('"%s" is not an ISO 8601 duration; "%s" needs one.', $duration, $path));
         }
 
-        $now = new DateTimeImmutable();
+        $origin = new DateTimeImmutable('@0');
 
-        if ($now->add($interval) <= $now) {
+        if ($origin->add($interval) <= $origin) {
             throw InvalidExchange::because(\sprintf('"%s" is no time; "%s" needs some.', $duration, $path));
         }
     }

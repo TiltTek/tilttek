@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c6288ca3d23724c332d32e5a90f29a3f5ffe211ca57f3de00a25b66beecb1a8 -->
+<!-- phil-dev source-sha256=ebdd200507acce0d38a2fb6fc5298a536c88ee2329bd020c2f51ee777e0ae08c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/exchange` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `Redemptions` et `Trades` vérifient qu'une durée de vie dure à partir d'un instant fixe plutôt que de l'horloge du
+  système, que phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
 
 ## 0.2.2-alpha - 2026-11-29
 
