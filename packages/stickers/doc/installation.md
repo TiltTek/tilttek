@@ -4,7 +4,8 @@
 
 - PHP 8.5 or later, with `ext-mbstring` and `ext-sodium`.
 - `phil/resource` 0.1, whose `ResourceReference` names holders and surfaces.
-- `tilttek/sets` 0.1, for sticker sheets and albums.
+- `tilttek/sets` 0.3, for sticker sheets and albums.
+- `symfony/clock`: Symfony's global clock, `Clock::get()`, read in UTC when `Stickers` is given no clock.
 - `psr/clock` and `psr/event-dispatcher`: the clock of the placements and the dispatcher of the events, both optional.
 
 ## Installing
@@ -24,7 +25,7 @@ $stickers = new Stickers(
     $placements,    // Contract\PlacementStore: where the stickers are placed
     $surfaces,      // Contract\SurfacePolicy: which surfaces each holder may use
     new Limits(perSurface: 12, perHolder: 500, minScale: 50, maxScale: 200, maxRotation: 45),
-    $clock,         // a PSR-20 clock; the system's in UTC by default
+    $clock,         // a PSR-20 clock; Symfony's global clock in UTC by default
     $dispatcher,    // a PSR-14 dispatcher, told of each change; null to dispatch nothing
     $moderator,     // Contract\PlacementModerator, which may hide a new placement; null for none
 );

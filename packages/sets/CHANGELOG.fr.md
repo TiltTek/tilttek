@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64ee6b14b8df9d3f44efd4ee46d34efe28f8d4ba3ef9fb2a55c4e9c5d3553ac3 -->
+<!-- phil-dev source-sha256=01db5fccf60368c3b31db79beadb6fa41c6eea7644e594bc4e4019673ad5b31d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.3.2-alpha.
+
+### Obsolète
+
+- `UtcClock`, retirée en 0.4 : donner à `Sets`, ou à tout service qui prend une horloge PSR-20, le
+  `new Clock(timezone: new DateTimeZone('UTC'))` de symfony/clock, l'horloge que `Sets` lit déjà quand il n'en reçoit
+  aucune.
+
+## 0.3.1-alpha - 2026-12-08
 
 ### Modifié
 

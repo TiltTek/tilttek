@@ -19,6 +19,7 @@
         "phil/resource": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
         "tilttek/sets": "^0.3@dev"
     },
     "require-dev": {

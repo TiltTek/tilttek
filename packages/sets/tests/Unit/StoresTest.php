@@ -19,7 +19,7 @@ use Tilttek\Sets\UtcClock;
 #[CoversClass(InMemoryCompletionStore::class)]
 #[CoversClass(InMemoryDefinitionStore::class)]
 #[CoversClass(Completion::class)]
-#[CoversClass(UtcClock::class)]
+#[CoversClass(UtcClock::class)] // @phpstan-ignore classConstant.deprecatedClass (covered until its removal in 0.4)
 final class StoresTest extends TestCase
 {
     use ClockSensitiveTrait;
@@ -132,7 +132,7 @@ final class StoresTest extends TestCase
     public function testTheUtcClockGivesTheTimeOfTheGlobalClockInUtc(): void
     {
         self::mockTime(new DateTimeImmutable('2026-12-05 08:30:00.250000-05:00'));
-        $now = new UtcClock()->now();
+        $now = new UtcClock()->now(); // @phpstan-ignore new.deprecatedClass, method.deprecatedClass (tested until its removal in 0.4)
 
         self::assertSame('UTC', $now->getTimezone()->getName());
         self::assertSame('2026-12-05T13:30:00.250000+00:00', $now->format('Y-m-d\\TH:i:s.uP'));
