@@ -87,6 +87,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/referrals`](https://github.com/TiltTek/referrals) | Reward members who bring friends, in points and never in money, paid once when the newcomer really plays, capped and guarded against self-referral. |
 | [`tilttek/predictions`](https://github.com/TiltTek/predictions) | Let members forecast dated event outcomes, like a final, and reward right or well-calibrated picks in points, paid once, with no stakes and no money. |
 | [`tilttek/fan-awards`](https://github.com/TiltTek/fan-awards) | Run fan awards in rounds: open nominations with write-ins, a semifinal, a ranked final with a "no award" option, eligibility rules, counts by phil/poll. |
+| [`tilttek/cosplay-contest`](https://github.com/TiltTek/cosplay-contest) | A costume contest: divisions, registrations and waitlist, a running order drawn from a seed, jury scores, a public vote by badge, and the awards. |
 
 ### Game building
 
