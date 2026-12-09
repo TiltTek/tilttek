@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b901e3aaa0d09e41db0d55565c1cb670",
+    "content-hash": "e996ab05480bc81da0867ad5af150655",
     "packages": [],
     "packages-dev": [
         {
@@ -67,16 +67,16 @@
         },
         {
             "name": "brianium/paratest",
-            "version": "v7.30.0",
+            "version": "v7.31.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/paratestphp/paratest.git",
-                "reference": "1da6863b66deed9f23a0bab222e5d3c864f39e71"
+                "reference": "9b16e738c74eaf4885b8ae385e1948c0b2727f30"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/paratestphp/paratest/zipball/1da6863b66deed9f23a0bab222e5d3c864f39e71",
-                "reference": "1da6863b66deed9f23a0bab222e5d3c864f39e71",
+                "url": "https://api.github.com/repos/paratestphp/paratest/zipball/9b16e738c74eaf4885b8ae385e1948c0b2727f30",
+                "reference": "9b16e738c74eaf4885b8ae385e1948c0b2727f30",
                 "shasum": ""
             },
             "require": {
@@ -84,13 +84,13 @@
                 "ext-pcre": "*",
                 "ext-reflection": "*",
                 "ext-simplexml": "*",
-                "fidry/cpu-core-counter": "^1.4.1",
+                "fidry/cpu-core-counter": "^1.5.0",
                 "jean85/pretty-package-versions": "^2.1.1",
                 "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "phpunit/php-code-coverage": "^14.5.2",
+                "phpunit/php-code-coverage": "^14.6.0",
                 "phpunit/php-file-iterator": "^7.0.2",
                 "phpunit/php-timer": "^9",
-                "phpunit/phpunit": "^13.4.8",
+                "phpunit/phpunit": "^13.5.1",
                 "sebastian/environment": "^9.3.3",
                 "symfony/console": "^7.4.20 || ^8.1.8",
                 "symfony/process": "^7.4.19 || ^8.1.7"
@@ -100,10 +100,10 @@
                 "ext-pcntl": "*",
                 "ext-pcov": "*",
                 "ext-posix": "*",
-                "phpstan/phpstan": "^2.3.7",
-                "phpstan/phpstan-deprecation-rules": "^2.0.5",
-                "phpstan/phpstan-phpunit": "^2.1.2",
-                "phpstan/phpstan-strict-rules": "^2.1.1",
+                "phpstan/phpstan": "^2.4.0",
+                "phpstan/phpstan-deprecation-rules": "^2.0.7",
+                "phpstan/phpstan-phpunit": "^2.1.8",
+                "phpstan/phpstan-strict-rules": "^2.1.3",
                 "symfony/filesystem": "^7.4.18 || ^8.1.6"
             },
             "bin": [
@@ -144,7 +144,7 @@
             ],
             "support": {
                 "issues": "https://github.com/paratestphp/paratest/issues",
-                "source": "https://github.com/paratestphp/paratest/tree/v7.30.0"
+                "source": "https://github.com/paratestphp/paratest/tree/v7.31.0"
             },
             "funding": [
                 {
@@ -156,8 +156,8 @@
                     "type": "paypal"
                 }
             ],
-            "time": "2026-11-23T07:40:24+00:00",
-            "published-time": "2026-11-23T07:41:02+00:00"
+            "time": "2026-12-05T10:19:49+00:00",
+            "published-time": "2026-12-05T10:20:29+00:00"
         },
         {
             "name": "brick/math",
@@ -1315,16 +1315,16 @@
         },
         {
             "name": "fidry/cpu-core-counter",
-            "version": "1.4.1",
+            "version": "1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/theofidry/cpu-core-counter.git",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032"
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/theofidry/cpu-core-counter/zipball/d384a7d0d6e67aa497327260ca95023e92dc2032",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032",
+                "url": "https://api.github.com/repos/theofidry/cpu-core-counter/zipball/89ae8704b52a5a762789503878ed632fc172b3cc",
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc",
                 "shasum": ""
             },
             "require": {
@@ -1365,7 +1365,7 @@
             ],
             "support": {
                 "issues": "https://github.com/theofidry/cpu-core-counter/issues",
-                "source": "https://github.com/theofidry/cpu-core-counter/tree/1.4.1"
+                "source": "https://github.com/theofidry/cpu-core-counter/tree/1.5.0"
             },
             "funding": [
                 {
@@ -1373,8 +1373,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-29T22:11:39+00:00",
-            "published-time": "2026-09-29T22:12:43+00:00"
+            "time": "2026-12-02T09:50:32+00:00",
+            "published-time": "2026-12-02T09:53:45+00:00"
         },
         {
             "name": "jean85/pretty-package-versions",
@@ -1606,16 +1606,16 @@
         },
         {
             "name": "nikic/php-parser",
-            "version": "v5.9.0",
+            "version": "v5.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def"
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/9e33da9553fe7786f0962b35f4e4ecf01be89def",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
                 "shasum": ""
             },
             "require": {
@@ -1657,10 +1657,10 @@
             ],
             "support": {
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
-                "source": "https://github.com/nikic/PHP-Parser/tree/v5.9.0"
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2026-09-13T18:51:52+00:00",
-            "published-time": "2026-09-13T18:53:16+00:00"
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -1788,7 +1788,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/almanac",
-                "reference": "d1ce071e84aac36bddd1a30026c8c6bf42303c05"
+                "reference": "1a7245299c43e2005f4df9adad175be0ead0eca7"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -1801,7 +1801,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.1.x-dev"
+                    "dev-main": "0.2.x-dev"
                 }
             },
             "autoload": {
@@ -1846,25 +1846,27 @@
         },
         {
             "name": "phil/checkin",
-            "version": "0.1.0-alpha",
+            "version": "0.1.1-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/checkin.git",
-                "reference": "e0eb5dfbb352e2d9f13c13c5dc153dd1c376e5ff"
+                "reference": "1ae69912bca52a8a47bc2f249b64c76e63df72d7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/checkin/zipball/e0eb5dfbb352e2d9f13c13c5dc153dd1c376e5ff",
-                "reference": "e0eb5dfbb352e2d9f13c13c5dc153dd1c376e5ff",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/checkin/zipball/1ae69912bca52a8a47bc2f249b64c76e63df72d7",
+                "reference": "1ae69912bca52a8a47bc2f249b64c76e63df72d7",
                 "shasum": ""
             },
             "require": {
                 "ext-sodium": "*",
                 "php": ">=8.5",
-                "psr/clock": "^1.0"
+                "psr/clock": "^1.0",
+                "symfony/uid": "^8.2"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.4"
+                "phpunit/phpunit": "^13.4",
+                "symfony/clock": "^8.2"
             },
             "type": "library",
             "extra": {
@@ -1889,7 +1891,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "The check-in core of events and venues: a code read at a checkpoint resolved to its credential, decided by an admission policy (opening, closing, entries, anti-passback, re-entry), recorded once per scan in a ledger shared by the devices, and offline manifests of keyed fingerprints with the synchronisation of the journals kept offline",
+            "description": "Check people in at an event or a venue: a code read at the door, accepted or refused at once, recorded once, online or offline.",
             "homepage": "https://ph-il.ca",
             "keywords": [
                 "admission",
@@ -1901,27 +1903,27 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/checkin/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/checkin/tree/0.1.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/checkin/tree/0.1.1-alpha"
             },
-            "time": "2026-11-11T06:11:30+00:00",
-            "published-time": "2026-11-11T13:29:48+00:00"
+            "time": "2026-12-08T22:00:00+00:00",
+            "published-time": "2026-12-09T00:35:43+00:00"
         },
         {
             "name": "phil/checkin-bundle",
-            "version": "0.2.0-alpha",
+            "version": "0.2.1-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/checkin-bundle.git",
-                "reference": "985cc73184aaa8e22d214366ec9d5c1470963be2"
+                "reference": "10f245f540d109661daa2a0c49bf2986e2253dfa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/checkin-bundle/zipball/985cc73184aaa8e22d214366ec9d5c1470963be2",
-                "reference": "985cc73184aaa8e22d214366ec9d5c1470963be2",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/checkin-bundle/zipball/10f245f540d109661daa2a0c49bf2986e2253dfa",
+                "reference": "10f245f540d109661daa2a0c49bf2986e2253dfa",
                 "shasum": ""
             },
             "require": {
-                "doctrine/dbal": "^4.5",
+                "doctrine/dbal": "^4.6",
                 "phil/checkin": "^0.1@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
@@ -1934,8 +1936,8 @@
                 "symfony/security-csrf": "^8.2"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^3.3",
-                "doctrine/orm": "^3.7",
+                "doctrine/doctrine-bundle": "^3.4",
+                "doctrine/orm": "^3.8",
                 "php-webdriver/webdriver": "^1.16",
                 "phpunit/phpunit": "^13.4",
                 "psr/log": "^3.0",
@@ -1944,7 +1946,7 @@
                 "symfony/clock": "^8.2",
                 "symfony/console": "^8.2",
                 "symfony/event-dispatcher": "^8.2",
-                "symfony/event-dispatcher-contracts": "^3.6",
+                "symfony/event-dispatcher-contracts": "^3.8",
                 "symfony/framework-bundle": "^8.2",
                 "symfony/http-kernel": "^8.2",
                 "symfony/panther": "^2.4",
@@ -1992,23 +1994,23 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/checkin-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/checkin-bundle/tree/0.2.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/checkin-bundle/tree/0.2.1-alpha"
             },
-            "time": "2026-11-18T22:00:00+00:00",
-            "published-time": "2026-11-19T00:42:09+00:00"
+            "time": "2026-12-08T22:00:00+00:00",
+            "published-time": "2026-12-09T00:38:07+00:00"
         },
         {
             "name": "phil/commerce-bundle",
-            "version": "0.5.3-alpha",
+            "version": "0.5.5-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/commerce-bundle.git",
-                "reference": "c54d477c883f429d04614984b0ecadfb667fb2d3"
+                "reference": "ec8164b108a2e75dfcca44ad5c8f769658529536"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/commerce-bundle/zipball/c54d477c883f429d04614984b0ecadfb667fb2d3",
-                "reference": "c54d477c883f429d04614984b0ecadfb667fb2d3",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/commerce-bundle/zipball/ec8164b108a2e75dfcca44ad5c8f769658529536",
+                "reference": "ec8164b108a2e75dfcca44ad5c8f769658529536",
                 "shasum": ""
             },
             "require": {
@@ -2018,13 +2020,15 @@
                 "ext-json": "*",
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
-                "phil/ddd-bundle": "^0.1@dev || ^0.2@dev",
+                "phil/ddd-bundle": "^0.3@dev",
                 "phil/money": "^0.1@dev",
-                "phil/paged-media": "^0.1@dev",
+                "phil/paged-media": "^0.1.2@dev",
+                "phil/safe-http": "^0.3.0@dev",
                 "phil/tax": "^0.1@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "psr/log": "^3.0",
+                "symfony/clock": "^8.2",
                 "symfony/config": "^8.2",
                 "symfony/dependency-injection": "^8.2",
                 "symfony/event-dispatcher-contracts": "^3.8",
@@ -2037,7 +2041,6 @@
                 "doctrine/persistence": "^4.2",
                 "ext-zlib": "*",
                 "phpunit/phpunit": "^13.4",
-                "symfony/clock": "^8.2",
                 "symfony/console": "^8.2",
                 "symfony/event-dispatcher": "^8.2",
                 "symfony/framework-bundle": "^8.2",
@@ -2071,10 +2074,10 @@
             "homepage": "https://ph-il.ca",
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/commerce-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/commerce-bundle/tree/0.5.3-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/commerce-bundle/tree/0.5.5-alpha"
             },
-            "time": "2026-11-29T22:00:00+00:00",
-            "published-time": "2026-11-30T02:41:43+00:00"
+            "time": "2026-12-08T22:00:00+00:00",
+            "published-time": "2026-12-09T00:38:11+00:00"
         },
         {
             "name": "phil/content-warnings",
@@ -2291,16 +2294,16 @@
         },
         {
             "name": "phil/ddd-bundle",
-            "version": "0.1.1-alpha",
+            "version": "0.3.0-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/ddd-bundle.git",
-                "reference": "93c319d9b0671c607793f73ddf6cff23e29a4064"
+                "reference": "c02cea6cc19e08e9287e3ae83cc7dfc542d90515"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ddd-bundle/zipball/93c319d9b0671c607793f73ddf6cff23e29a4064",
-                "reference": "93c319d9b0671c607793f73ddf6cff23e29a4064",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ddd-bundle/zipball/c02cea6cc19e08e9287e3ae83cc7dfc542d90515",
+                "reference": "c02cea6cc19e08e9287e3ae83cc7dfc542d90515",
                 "shasum": ""
             },
             "require": {
@@ -2311,24 +2314,40 @@
                 "symfony/uid": "^8.2"
             },
             "conflict": {
-                "doctrine/dbal": "<4.2"
+                "doctrine/dbal": "<4.6",
+                "doctrine/doctrine-bundle": "<3.4",
+                "symfony/http-kernel": "<8.2",
+                "symfony/maker-bundle": "<1.68",
+                "symfony/serializer": "<8.2"
             },
             "require-dev": {
-                "doctrine/dbal": "^4.2",
+                "doctrine/dbal": "^4.6",
+                "doctrine/doctrine-bundle": "^3.4",
+                "doctrine/orm": "^3.8",
+                "ext-tokenizer": "*",
                 "phpunit/phpunit": "^13.4",
                 "psr/log": "^3.0",
                 "symfony/console": "^8.2",
                 "symfony/event-dispatcher": "^8.2",
+                "symfony/filesystem": "^8.2",
                 "symfony/framework-bundle": "^8.2",
-                "symfony/http-kernel": "^8.2"
+                "symfony/http-foundation": "^8.2",
+                "symfony/http-kernel": "^8.2",
+                "symfony/maker-bundle": "^1.68",
+                "symfony/routing": "^8.2",
+                "symfony/serializer": "^8.2"
             },
             "suggest": {
-                "doctrine/dbal": "To store identifiers in a native uuid column, or BINARY(16) where the platform has none, through Infrastructure\\Doctrine\\IdentifierType"
+                "doctrine/dbal": "To store identifiers in a native uuid column, or BINARY(16) where the platform has none, through Infrastructure\\Doctrine\\IdentifierType",
+                "doctrine/doctrine-bundle": "To register one Doctrine type per identifier class, and map a property typed with an identifier class without naming its type",
+                "symfony/http-kernel": "To turn a route placeholder into the identifier class a controller argument declares, through Infrastructure\\HttpKernel\\IdentifierValueResolver",
+                "symfony/maker-bundle": "For the make:ddd:context, make:ddd:identifier, make:ddd:command, make:ddd:query and make:ddd:event commands",
+                "symfony/serializer": "To serialise identifiers as their canonical string and build them back, through Infrastructure\\Serializer\\IdentifierNormalizer"
             },
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.1.x-dev"
+                    "dev-main": "0.3.x-dev"
                 }
             },
             "autoload": {
@@ -2352,10 +2371,10 @@
             "homepage": "https://ph-il.ca",
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/ddd-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/ddd-bundle/tree/0.1.1-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/ddd-bundle/tree/0.3.0-alpha"
             },
-            "time": "2026-11-17T22:00:00+00:00",
-            "published-time": "2026-11-18T01:36:54+00:00"
+            "time": "2026-12-01T22:00:00+00:00",
+            "published-time": "2026-12-02T03:14:04+00:00"
         },
         {
             "name": "phil/dev-tools",
@@ -2525,16 +2544,16 @@
         },
         {
             "name": "phil/enums",
-            "version": "0.3.1",
+            "version": "0.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/enums.git",
-                "reference": "e8a3bee014ec9f3c3c68fe42b087d3c31902890c"
+                "reference": "e2157ab9c93f3d9d25097b425ecbf1dec4308b6e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/enums/zipball/e8a3bee014ec9f3c3c68fe42b087d3c31902890c",
-                "reference": "e8a3bee014ec9f3c3c68fe42b087d3c31902890c",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/enums/zipball/e2157ab9c93f3d9d25097b425ecbf1dec4308b6e",
+                "reference": "e2157ab9c93f3d9d25097b425ecbf1dec4308b6e",
                 "shasum": ""
             },
             "require": {
@@ -2542,6 +2561,7 @@
                 "php": ">=8.5"
             },
             "require-dev": {
+                "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^13.4"
             },
             "type": "library",
@@ -2580,10 +2600,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/enums/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/enums/tree/0.3.1"
+                "source": "https://github.com/parler-haut-interagir-librement/enums/tree/0.3.2"
             },
-            "time": "2026-11-17T22:00:00+00:00",
-            "published-time": "2026-11-18T01:36:56+00:00"
+            "time": "2026-12-02T22:00:00+00:00",
+            "published-time": "2026-12-03T01:27:28+00:00"
         },
         {
             "name": "phil/money",
@@ -2652,7 +2672,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges",
-                "reference": "fa8acf98e45ccc0dc4acb8da4c6959f4b6ae0fc7"
+                "reference": "d086214bc4174e46096fd5fca3dbb7b9edc6a164"
             },
             "require": {
                 "ext-dom": "*",
@@ -2662,11 +2682,13 @@
                 "ext-openssl": "*",
                 "ext-sodium": "*",
                 "ext-zlib": "*",
-                "phil/safe-http": "^0.2.5@dev",
-                "phil/url": "^0.1.2@dev",
+                "phil/safe-http": "^0.3.0@dev",
+                "phil/url": "^0.1.6@dev",
                 "php": ">=8.5",
+                "psr/clock": "^1.0",
+                "symfony/clock": "^8.2",
                 "symfony/service-contracts": "^3.8",
-                "web-token/jwt-library": "^4.2.6"
+                "web-token/jwt-library": "^4.3.1"
             },
             "require-dev": {
                 "phpunit/phpunit": "^13.4",
@@ -2676,7 +2698,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.4.x-dev"
+                    "dev-main": "0.5.x-dev"
                 }
             },
             "autoload": {
@@ -2721,12 +2743,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges-bundle",
-                "reference": "be0489e9db08bb02e5628c9875cb5c658c838669"
+                "reference": "b2f04b3a2c6e9981a8dc5b620c469fd480963cc9"
             },
             "require": {
-                "phil/open-badges": "^0.4.1@dev",
-                "phil/safe-http": "^0.2.5@dev",
-                "phil/url": "^0.1.2@dev",
+                "phil/open-badges": "^0.5@dev",
+                "phil/safe-http": "^0.3.0@dev",
+                "phil/url": "^0.1.6@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "symfony/cache-contracts": "^3.8",
@@ -2799,16 +2821,16 @@
         },
         {
             "name": "phil/paged-media",
-            "version": "0.1.1-alpha",
+            "version": "0.1.3-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/paged-media.git",
-                "reference": "f6c82de2498c8f716af0a78f80d69dc69f1662ff"
+                "reference": "78f457e7e06cdfd0863158b0714751b069cb5a3d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/paged-media/zipball/f6c82de2498c8f716af0a78f80d69dc69f1662ff",
-                "reference": "f6c82de2498c8f716af0a78f80d69dc69f1662ff",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/paged-media/zipball/78f457e7e06cdfd0863158b0714751b069cb5a3d",
+                "reference": "78f457e7e06cdfd0863158b0714751b069cb5a3d",
                 "shasum": ""
             },
             "require": {
@@ -2816,8 +2838,9 @@
                 "ext-mbstring": "*",
                 "ext-uri": "*",
                 "ext-zlib": "*",
-                "phil/url": "^0.1@dev",
-                "php": ">=8.5"
+                "phil/url": "^0.1.6@dev",
+                "php": ">=8.5",
+                "symfony/mime": "^8.2"
             },
             "require-dev": {
                 "ext-openssl": "*",
@@ -2865,10 +2888,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/paged-media/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/paged-media/tree/0.1.1-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/paged-media/tree/0.1.3-alpha"
             },
-            "time": "2026-11-25T22:00:00+00:00",
-            "published-time": "2026-11-26T01:18:53+00:00"
+            "time": "2026-12-08T22:00:00+00:00",
+            "published-time": "2026-12-09T00:37:14+00:00"
         },
         {
             "name": "phil/poll",
@@ -2936,14 +2959,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "b751831747cbb31f663491baae411b99af8f2591"
+                "reference": "ef681419eb59ccee7288058c776d5f50a2ec7f26"
             },
             "require": {
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
                 "monolog/monolog": "^3.13",
                 "phil/email-address": "^0.1@dev",
-                "phil/url": "^0.1.2@dev",
+                "phil/url": "^0.1.6@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "psr/log": "^3.0",
@@ -2960,6 +2983,7 @@
                 "symfony/security-core": "^8.2",
                 "symfony/security-csrf": "^8.2",
                 "symfony/security-http": "^8.2",
+                "symfony/uid": "^8.2",
                 "symfony/workflow": "^8.2",
                 "symfony/yaml": "^8.2",
                 "twig/twig": "^3.31.1"
@@ -3048,16 +3072,16 @@
         },
         {
             "name": "phil/rate-limit",
-            "version": "0.1.1-alpha",
+            "version": "0.1.2-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/rate-limit.git",
-                "reference": "2c999ce46f78535ca6dc8abb840cced47415d9ca"
+                "reference": "741642ff016bf52a500d1609d718e5ca19886836"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/rate-limit/zipball/2c999ce46f78535ca6dc8abb840cced47415d9ca",
-                "reference": "2c999ce46f78535ca6dc8abb840cced47415d9ca",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/rate-limit/zipball/741642ff016bf52a500d1609d718e5ca19886836",
+                "reference": "741642ff016bf52a500d1609d718e5ca19886836",
                 "shasum": ""
             },
             "require": {
@@ -3109,10 +3133,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/rate-limit/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/rate-limit/tree/0.1.1-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/rate-limit/tree/0.1.2-alpha"
             },
-            "time": "2026-11-17T22:00:00+00:00",
-            "published-time": "2026-11-18T01:35:59+00:00"
+            "time": "2026-11-29T22:00:00+00:00",
+            "published-time": "2026-11-30T02:41:35+00:00"
         },
         {
             "name": "phil/reading-progress",
@@ -3353,22 +3377,22 @@
         },
         {
             "name": "phil/safe-http",
-            "version": "0.2.5-alpha",
+            "version": "0.3.0-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/safe-http.git",
-                "reference": "f71c80bd62c3d283a339df6d7a0ba9d25be0af3a"
+                "reference": "11b5d1a5420d4b787ecf9b90329204a046d34878"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/safe-http/zipball/f71c80bd62c3d283a339df6d7a0ba9d25be0af3a",
-                "reference": "f71c80bd62c3d283a339df6d7a0ba9d25be0af3a",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/safe-http/zipball/11b5d1a5420d4b787ecf9b90329204a046d34878",
+                "reference": "11b5d1a5420d4b787ecf9b90329204a046d34878",
                 "shasum": ""
             },
             "require": {
                 "ext-mbstring": "*",
                 "ext-uri": "*",
-                "phil/url": "^0.1.2@dev",
+                "phil/url": "^0.1.6@dev",
                 "php": ">=8.5",
                 "symfony/http-client": "^8.2",
                 "symfony/http-client-contracts": "^3.8",
@@ -3382,7 +3406,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.2.x-dev"
+                    "dev-main": "0.3.x-dev"
                 }
             },
             "autoload": {
@@ -3402,20 +3426,22 @@
                     "role": "Developer"
                 }
             ],
-            "description": "Fetch addresses given by users or other sites safely: an HTTP client that refuses private networks, checks each redirect, and bounds time and size.",
+            "description": "Fetch addresses given by users or other sites safely, and read the bodies they post within bounds: an HTTP client that refuses private networks, checks each redirect, and bounds time and size, and a request body reader that stops one byte past its ceiling.",
             "homepage": "https://ph-il.ca",
             "keywords": [
                 "http-client",
                 "link-preview",
+                "request-body",
                 "security",
-                "ssrf"
+                "ssrf",
+                "webhook"
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/safe-http/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/safe-http/tree/0.2.5-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/safe-http/tree/0.3.0-alpha"
             },
-            "time": "2026-12-01T22:00:00+00:00",
-            "published-time": "2026-12-02T03:13:08+00:00"
+            "time": "2026-12-08T22:00:00+00:00",
+            "published-time": "2026-12-09T00:37:15+00:00"
         },
         {
             "name": "phil/spaced-repetition",
@@ -3611,27 +3637,30 @@
         },
         {
             "name": "phil/url",
-            "version": "0.1.4-alpha",
+            "version": "0.1.6-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/url.git",
-                "reference": "a2773c4e1442183919c137361df685c112e977e4"
+                "reference": "154d2f7748520a92c96078c5d0af84c8b7147080"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/url/zipball/a2773c4e1442183919c137361df685c112e977e4",
-                "reference": "a2773c4e1442183919c137361df685c112e977e4",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/url/zipball/154d2f7748520a92c96078c5d0af84c8b7147080",
+                "reference": "154d2f7748520a92c96078c5d0af84c8b7147080",
                 "shasum": ""
             },
             "require": {
-                "ext-intl": "*",
                 "ext-mbstring": "*",
                 "ext-uri": "*",
                 "phil/enums": "^0.3@dev",
-                "php": ">=8.5"
+                "php": ">=8.5",
+                "symfony/polyfill-intl-idn": "^1.43"
             },
             "require-dev": {
                 "phpunit/phpunit": "^13.4"
+            },
+            "suggest": {
+                "ext-intl": "Faster international hosts than the polyfill, and their display in their own letters: without its spoof checker, an international host is displayed in ASCII"
             },
             "type": "library",
             "extra": {
@@ -3656,7 +3685,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "Web addresses for PHP: absolute http and https addresses normalised, kinds of address as enums that each carry their rule, international kinds included, and the kind of an address detected among enum sets",
+            "description": "Web addresses as clean, normalised values, with their kind detected: a Facebook page, a YouTube channel, a Mastodon account or a plain website.",
             "homepage": "https://ph-il.ca",
             "keywords": [
                 "enum",
@@ -3667,10 +3696,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/url/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/url/tree/0.1.4-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/url/tree/0.1.6-alpha"
             },
-            "time": "2026-11-15T22:00:00+00:00",
-            "published-time": "2026-11-16T01:14:22+00:00"
+            "time": "2026-12-08T22:00:00+00:00",
+            "published-time": "2026-12-09T00:36:52+00:00"
         },
         {
             "name": "phil/ux-kit",
@@ -3839,16 +3868,16 @@
         },
         {
             "name": "phpunit/php-code-coverage",
-            "version": "14.5.2",
+            "version": "14.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "2f122b9b48af71ad9b4448368febc26af86534c9"
+                "reference": "7fe35bb8f2c9ed84bd16f19860116f3be99d2054"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/2f122b9b48af71ad9b4448368febc26af86534c9",
-                "reference": "2f122b9b48af71ad9b4448368febc26af86534c9",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/7fe35bb8f2c9ed84bd16f19860116f3be99d2054",
+                "reference": "7fe35bb8f2c9ed84bd16f19860116f3be99d2054",
                 "shasum": ""
             },
             "require": {
@@ -3856,17 +3885,17 @@
                 "ext-libxml": "*",
                 "ext-mbstring": "*",
                 "ext-xmlwriter": "*",
-                "nikic/php-parser": "^5.9.0",
+                "nikic/php-parser": "^5.10.0",
                 "php": ">=8.4",
                 "phpunit/php-text-template": "^6.0.1",
                 "sebastian/complexity": "^6.0",
                 "sebastian/environment": "^9.3.3",
                 "sebastian/git-state": "^1.1.0",
                 "sebastian/lines-of-code": "^5.0.2",
-                "sebastian/version": "^7.0.1"
+                "sebastian/version": "^7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.4.6"
+                "phpunit/phpunit": "^13.5.1"
             },
             "suggest": {
                 "ext-pcov": "PHP extension that provides line coverage",
@@ -3875,7 +3904,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "14.5.x-dev"
+                    "dev-main": "14.6.x-dev"
                 }
             },
             "autoload": {
@@ -3904,7 +3933,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
                 "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
-                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.5.2"
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.6.1"
             },
             "funding": [
                 {
@@ -3918,14 +3947,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/phpunit/php-code-coverage",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-11-09T05:24:08+00:00",
-            "published-time": "2026-11-09T05:25:09+00:00"
+            "time": "2026-12-08T13:03:24+00:00",
+            "published-time": "2026-12-08T13:04:37+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -4226,16 +4251,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "13.4.8",
+            "version": "13.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "291e66a76eb39f2fb8f880d38edc30dbd7acd9a2"
+                "reference": "5fc75256d15540c8f5d5400e0959ddda7054c582"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/291e66a76eb39f2fb8f880d38edc30dbd7acd9a2",
-                "reference": "291e66a76eb39f2fb8f880d38edc30dbd7acd9a2",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/5fc75256d15540c8f5d5400e0959ddda7054c582",
+                "reference": "5fc75256d15540c8f5d5400e0959ddda7054c582",
                 "shasum": ""
             },
             "require": {
@@ -4249,7 +4274,7 @@
                 "phar-io/manifest": "^2.0.4",
                 "phar-io/version": "^3.2.1",
                 "php": ">=8.4.1",
-                "phpunit/php-code-coverage": "^14.5.2",
+                "phpunit/php-code-coverage": "^14.6.1",
                 "phpunit/php-file-iterator": "^7.0.2",
                 "phpunit/php-invoker": "^7.0.0",
                 "phpunit/php-text-template": "^6.0.1",
@@ -4266,6 +4291,7 @@
                 "sebastian/recursion-context": "^8.0.1",
                 "sebastian/type": "^7.0.2",
                 "sebastian/version": "^7.1.0",
+                "sebastian/version-requirement": "^1.0.0",
                 "staabm/side-effects-detector": "^1.0.5"
             },
             "bin": [
@@ -4274,7 +4300,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "13.4-dev"
+                    "dev-main": "13.5-dev"
                 }
             },
             "autoload": {
@@ -4306,7 +4332,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.4.8"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.2"
             },
             "funding": [
                 {
@@ -4314,8 +4340,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-19T12:17:15+00:00",
-            "published-time": "2026-11-19T12:18:28+00:00"
+            "time": "2026-12-08T13:06:29+00:00",
+            "published-time": "2026-12-08T13:08:53+00:00"
         },
         {
             "name": "psr/cache",
@@ -5751,6 +5777,76 @@
             "published-time": "2026-11-09T06:31:50+00:00"
         },
         {
+            "name": "sebastian/version-requirement",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/version-requirement.git",
+                "reference": "890c5d66baec71e3b3c0b9f7fdd162122b9216aa"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/version-requirement/zipball/890c5d66baec71e3b3c0b9f7fdd162122b9216aa",
+                "reference": "890c5d66baec71e3b3c0b9f7fdd162122b9216aa",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.0-dev"
+                }
+            },
+            "autoload": {
+                "classmap": [
+                    "src/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Sebastian Bergmann",
+                    "email": "sebastian@phpunit.de",
+                    "role": "lead"
+                }
+            ],
+            "description": "Library for working with version requirements",
+            "homepage": "https://github.com/sebastianbergmann/version-requirement",
+            "support": {
+                "issues": "https://github.com/sebastianbergmann/version-requirement/issues",
+                "security": "https://github.com/sebastianbergmann/version-requirement/security/policy",
+                "source": "https://github.com/sebastianbergmann/version-requirement/tree/1.0.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/sebastian/version-requirement",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-10-30T08:44:29+00:00",
+            "published-time": "2026-10-30T08:45:17+00:00"
+        },
+        {
             "name": "shipmonk/composer-dependency-analyser",
             "version": "1.8.4",
             "source": {
@@ -5819,16 +5915,16 @@
         },
         {
             "name": "spomky-labs/pki-framework",
-            "version": "1.6.3",
+            "version": "1.6.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/pki-framework.git",
-                "reference": "792e909d4e387adffe3c4f404451c7d57a3d2022"
+                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/792e909d4e387adffe3c4f404451c7d57a3d2022",
-                "reference": "792e909d4e387adffe3c4f404451c7d57a3d2022",
+                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/7768557b0dfce77f4be5fa45085fedf195b3b589",
+                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589",
                 "shasum": ""
             },
             "require": {
@@ -5837,22 +5933,11 @@
                 "php": ">=8.1"
             },
             "require-dev": {
-                "ekino/phpstan-banned-code": "^1.0|^2.0|^3.0",
                 "ext-gmp": "*",
                 "ext-openssl": "*",
-                "infection/infection": "^0.28|^0.29|^0.31",
-                "php-parallel-lint/php-parallel-lint": "^1.3",
-                "phpstan/extension-installer": "^1.3|^2.0",
-                "phpstan/phpstan": "^1.8|^2.0",
-                "phpstan/phpstan-deprecation-rules": "^1.0|^2.0",
-                "phpstan/phpstan-phpunit": "^1.1|^2.0",
-                "phpstan/phpstan-strict-rules": "^1.3|^2.0",
-                "phpunit/phpunit": "^10.1|^11.0|^12.0",
-                "rector/rector": "^1.0|^2.0",
                 "roave/security-advisories": "dev-latest",
                 "symfony/string": "^6.4|^7.0|^8.0",
-                "symfony/var-dumper": "^6.4|^7.0|^8.0",
-                "symplify/easy-coding-standard": "^12.0 || ^13.0"
+                "symfony/var-dumper": "^6.4|^7.0|^8.0"
             },
             "suggest": {
                 "ext-bcmath": "For better performance (or GMP)",
@@ -5913,7 +5998,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/pki-framework/issues",
-                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.3"
+                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.4"
             },
             "funding": [
                 {
@@ -5925,8 +6010,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-09-12T19:02:49+00:00",
-            "published-time": "2026-09-12T19:03:18+00:00"
+            "time": "2026-12-05T22:21:51+00:00",
+            "published-time": "2026-12-05T22:27:39+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
@@ -8846,16 +8931,16 @@
         },
         {
             "name": "symfony/polyfill-deepclone",
-            "version": "v1.43.2",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-deepclone.git",
-                "reference": "82274308b59f6e96f53a3fb37fc40877d843e5a5"
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/82274308b59f6e96f53a3fb37fc40877d843e5a5",
-                "reference": "82274308b59f6e96f53a3fb37fc40877d843e5a5",
+                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/cd7a13b7105f67b3a4c72fc1ba7809053804353a",
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a",
                 "shasum": ""
             },
             "require": {
@@ -8909,7 +8994,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.43.2"
+                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -8929,21 +9014,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-14T07:17:09+00:00",
-            "published-time": "2026-10-14T09:42:25+00:00"
+            "time": "2026-12-05T08:29:24+00:00",
+            "published-time": "2026-12-05T15:40:29+00:00"
         },
         {
             "name": "symfony/polyfill-php86",
-            "version": "v1.43.0",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php86.git",
-                "reference": "8840df45b24f33a49dc419fa18dc0057231ae1d8"
+                "reference": "f21550b79a9ab7aafc90c05837329890eed078af"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php86/zipball/8840df45b24f33a49dc419fa18dc0057231ae1d8",
-                "reference": "8840df45b24f33a49dc419fa18dc0057231ae1d8",
+                "url": "https://api.github.com/repos/symfony/polyfill-php86/zipball/f21550b79a9ab7aafc90c05837329890eed078af",
+                "reference": "f21550b79a9ab7aafc90c05837329890eed078af",
                 "shasum": ""
             },
             "require": {
@@ -8990,7 +9075,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php86/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-php86/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -9010,8 +9095,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:46:47+00:00",
-            "published-time": "2026-09-30T10:23:43+00:00"
+            "time": "2026-12-05T12:28:43+00:00",
+            "published-time": "2026-12-05T15:40:21+00:00"
         },
         {
             "name": "symfony/process",
@@ -11490,16 +11575,16 @@
         },
         {
             "name": "web-token/jwt-library",
-            "version": "4.2.10",
+            "version": "4.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-token/jwt-library.git",
-                "reference": "a6f266ad0591fe9a9a9a334235538cedaee3f5cb"
+                "reference": "f04599474d46d782106b9656f3d4a89aa8868794"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/a6f266ad0591fe9a9a9a334235538cedaee3f5cb",
-                "reference": "a6f266ad0591fe9a9a9a334235538cedaee3f5cb",
+                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/f04599474d46d782106b9656f3d4a89aa8868794",
+                "reference": "f04599474d46d782106b9656f3d4a89aa8868794",
                 "shasum": ""
             },
             "require": {
@@ -11507,7 +11592,9 @@
                 "php": ">=8.2",
                 "psr/clock": "^1.0",
                 "spomky-labs/pki-framework": "^1.2.1",
-                "symfony/deprecation-contracts": "^2.5|^3.0"
+                "symfony/deprecation-contracts": "^2.5|^3.0",
+                "web-token/jwt-rsa15": "^4.3",
+                "web-token/jwt-unsecured": "^4.3"
             },
             "conflict": {
                 "spomky-labs/jose": "*"
@@ -11563,7 +11650,7 @@
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/web-token/jwt-library/tree/4.2.10"
+                "source": "https://github.com/web-token/jwt-library/tree/4.3.1"
             },
             "funding": [
                 {
@@ -11575,8 +11662,136 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-04T08:34:21+00:00",
-            "published-time": "2026-12-04T09:04:00+00:00"
+            "time": "2026-12-04T08:34:22+00:00",
+            "published-time": "2026-12-04T09:05:13+00:00"
+        },
+        {
+            "name": "web-token/jwt-rsa15",
+            "version": "4.3.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/web-token/jwt-rsa15.git",
+                "reference": "a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/web-token/jwt-rsa15/zipball/a5b6ab912f9d9d775a09612e504a9d97c98bb644",
+                "reference": "a5b6ab912f9d9d775a09612e504a9d97c98bb644",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2",
+                "web-token/jwt-library": "^4.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Jose\\Rsa15\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Florent Morselli",
+                    "homepage": "https://github.com/Spomky"
+                },
+                {
+                    "name": "All contributors",
+                    "homepage": "https://github.com/web-token/jwt-framework/contributors"
+                }
+            ],
+            "description": "The RSA1_5 key encryption algorithm for the JWT Framework.",
+            "homepage": "https://github.com/web-token",
+            "keywords": [
+                "JOSE",
+                "JWE",
+                "JWK",
+                "JWKSet",
+                "JWS",
+                "Jot",
+                "RFC7515",
+                "RFC7516",
+                "RFC7517",
+                "RFC7518",
+                "RFC7519",
+                "RFC7520",
+                "bundle",
+                "jwa",
+                "jwt",
+                "symfony"
+            ],
+            "support": {
+                "source": "https://github.com/web-token/jwt-rsa15/tree/4.3.1"
+            },
+            "time": "2026-08-29T19:33:34+00:00",
+            "published-time": "2026-12-04T09:05:13+00:00"
+        },
+        {
+            "name": "web-token/jwt-unsecured",
+            "version": "4.3.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/web-token/jwt-unsecured.git",
+                "reference": "0e092afc284993f80d57f7645385c212bb04f929"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/web-token/jwt-unsecured/zipball/0e092afc284993f80d57f7645385c212bb04f929",
+                "reference": "0e092afc284993f80d57f7645385c212bb04f929",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2",
+                "web-token/jwt-library": "^4.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Jose\\Unsecured\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Florent Morselli",
+                    "homepage": "https://github.com/Spomky"
+                },
+                {
+                    "name": "All contributors",
+                    "homepage": "https://github.com/web-token/jwt-framework/contributors"
+                }
+            ],
+            "description": "Unsecured JWS (the \"none\" algorithm) for the JWT Framework.",
+            "homepage": "https://github.com/web-token",
+            "keywords": [
+                "JOSE",
+                "JWE",
+                "JWK",
+                "JWKSet",
+                "JWS",
+                "Jot",
+                "RFC7515",
+                "RFC7516",
+                "RFC7517",
+                "RFC7518",
+                "RFC7519",
+                "RFC7520",
+                "bundle",
+                "jwa",
+                "jwt",
+                "symfony"
+            ],
+            "support": {
+                "source": "https://github.com/web-token/jwt-unsecured/tree/4.3.1"
+            },
+            "time": "2026-11-08T12:30:03+00:00",
+            "published-time": "2026-12-04T09:05:13+00:00"
         }
     ],
     "aliases": [],
