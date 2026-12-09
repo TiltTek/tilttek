@@ -1,0 +1,36 @@
+<!-- phil-dev source-sha256=260d0999f8482d7d8b514c673de37bea41a77cf5ebd803bc34c4edccfd7615f4 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `tilttek/larp-checkin` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-09
+
+### Ajouté
+
+- `Participant` et `Role` : qui tient un titre d'accès de la partie, avec des identifiants de 1 à 128 caractères ASCII
+  imprimables, un rôle, une faction de 1 à 40 caractères sans guillemet ni barre oblique inverse ou aucune, la
+  majorité et la décharge ; `Contract\Roster` et `Store\InMemoryRoster`, un titre et un participant chacun une fois.
+- `LarpAttributes` : ce que les règles d'entrée lisent d'un participant, avec l'autorisation de
+  tilttek/larp-rules-quiz sur les règles en vigueur ; toutes les clés pour un titre de personne.
+  `CheckinBundle\LarpCredentialAttributes` : le `CredentialAttributes` de phil/checkin-bundle, sous
+  `attributes['larp']`, les attributs d'un autre service gardés à côté.
+- `EntryRules` : le questionnaire sur les règles, la décharge, la majorité, certains rôles et de 1 à 20 factions, écrits
+  comme une règle ExpressionLanguage de 1 000 octets au plus ; `refusals()` d'accord avec elle ; `EntryRefusal` et ses
+  explications.
+- `EntryRulebook` : les règles de jusqu'à 100 points de contrôle ; `CheckinBundle\RulebookAdmissionRules` :
+  l'`AdmissionRules` du bundle ; `EntryDesk` : pourquoi un titre ne
+  peut pas passer un point de contrôle.
+- `SiteRegister` et `Presence` : la liste de sécurité, la présence par rôle et chaque passage, lus dans le registre de
+  phil/checkin 500 titres à la fois, pour une liste de 20 000 participants au plus.
+- `AttendanceAwards` et `ExperienceAward` : de 1 à 10 000 points à tous ceux des rôles nommés qui sont venus, les
+  joueurs par défaut, avec l'auteur, une raison de 500 caractères sur une ligne et l'instant en UTC ; `AwardRefused`
+  pour un don à personne.
+- Les formes stockées des règles et d'un don, version 1, chaque clé exacte, la place de chaque refus nommée.
+- `Exception\LarpCheckinExceptionInterface`, `InvalidLarpCheckin` et `AwardRefused`.
+- La cible de fuzz `entry-rules`, et le banc d'une partie de 5 000 participants.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

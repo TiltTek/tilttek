@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ed94c05de7153793e6ea64b1a4168badb9250967bc67854cd4b2af4bc7855aa -->
+<!-- phil-dev source-sha256=c9e5d26eda324b41915188452d8a58acab672b9d88465ad85af0c6bc52c9c601 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -98,6 +98,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/puzzle-builder`](https://github.com/TiltTek/puzzle-builder) | Des énigmes pour un scénario, vérifiées sur le serveur : réponses normalisées et partielles, propositions bornées, indices par paliers et graphe de déverrouillage validé. |
 | [`tilttek/escape-room`](https://github.com/TiltTek/escape-room) | Des jeux d'évasion sur des énigmes enchaînées : un compte à rebours, des indices qui coûtent du temps, une console d'animation, des séances à réserver et un classement par consentement. |
 | [`tilttek/escape-room-bundle`](https://github.com/TiltTek/escape-room-bundle) | Les jeux d'évasion dans Symfony : salles, réservations, console d'animation, écrans d'indices en direct, comptes à rebours qui finissent à l'heure et classement par consentement. |
+| [`tilttek/cosplay-progress`](https://github.com/TiltTek/cosplay-progress) | Le journal d'un costume en cours, étape par étape : photos datées, budget et dépenses, réserve de matériaux, la convention pour laquelle il doit être prêt ; privé par défaut. |
 
 ### À la table
 
@@ -110,6 +111,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/conditions`](https://github.com/TiltTek/conditions) | Suivre les états des personnages en jeu : combien de temps ils durent en rounds ou en temps, comment ils se cumulent et s'estompent, et ce qu'ils changent sur la fiche. |
 | [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Tenir les scores à partir d'une feuille déclarée par jeu comme des données : totaux, rangs et départages calculés et expliqués à chaque saisie, scores d'équipe, et une feuille vierge à imprimer. |
 | [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Révéler des aides de jeu à tous les joueurs ou à certains, maintenant, à un moment fixé ou sur un signal en cours de partie, et suivre quelle révision chaque joueur a vue. |
+| [`tilttek/token-maker`](https://github.com/TiltTek/token-maker) | Des jetons de table virtuelle faits à partir d'une image : recadrés, masqués en rond avec un anneau de couleur, exportés à la taille d'une case de la carte, et réutilisables comme modèles. |
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
 | [`tilttek/mini-games`](https://github.com/TiltTek/mini-games) | De petits jeux joués seul, avec un jeu du jour que tous partagent, des résultats partagés sans divulgâcher et aucune série qui punit un jour manqué. |
@@ -150,6 +152,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/larp-crafting`](https://github.com/TiltTek/larp-crafting) | Faire vivre l'artisanat d'un GN : compétences, ateliers et minutes de jeu pour chaque recette, ingrédients pris au départ, cartes d'objet signées que l'équipe peut vérifier. |
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Tenir les pièces d'un GN dans un grand livre en partie double où chaque pièce se retrace, et récompenser en points de personnage les objets que les joueurs apportent. |
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Dater les événements du monde d'un GN au jour près ou seulement au siècle, distinguer une fin ouverte d'une fin inconnue, et révéler chaque entrée à ses joueurs à une heure fixée. |
+| [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Accueillir les joueurs d'un GN aux portes de phil/checkin-bundle : des règles d'entrée comme la décharge et le quiz des règles, qui est encore sur le terrain, et de l'expérience pour tous ceux qui sont venus. |
 
 ### Collections de jeux et soirées de jeux
 

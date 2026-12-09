@@ -1,0 +1,1 @@
+{"version":1,"name":"Ogre","shape":"square","ring":{"colour":"#00FF00","percent":20},"squares":4,"images":[]}
