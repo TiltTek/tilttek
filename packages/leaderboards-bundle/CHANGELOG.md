@@ -16,6 +16,11 @@ The next version is 0.1.5-alpha.
   `Clock::get()`, no longer by the system's. `symfony/clock` moves from the development requirements to the
   requirements.
 
+### Fixed
+
+- The command that runs the integration suite, in `doc/testing.md`, names `packages/leaderboards-bundle`, the
+  package's path in the monorepo, no longer `packages/tilttek-leaderboards-bundle`.
+
 ## 0.1.4-alpha - 2026-12-02
 
 ### Changed

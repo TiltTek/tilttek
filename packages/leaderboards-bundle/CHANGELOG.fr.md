@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c667cc4bbdd07a9b360f38159361db87f6875a66d5b0125b62b17d3f90ebc8c8 -->
+<!-- phil-dev source-sha256=a64c8de3b54246e660d39bd22c287ee6d9b5df8ac58cc342a6c58318f3b0f63b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.1.5-alpha.
 - `LeaderboardsExtension` sans horloge date l'écran de ligue et la célébration par l'horloge globale de Symfony,
   `Clock::get()`, et non plus par celle du système. `symfony/clock` passe des dépendances de développement aux
   dépendances.
+
+### Corrigé
+
+- La commande qui lance la suite d'intégration, dans `doc/testing.md`, nomme `packages/leaderboards-bundle`, le chemin
+  du paquet dans le monodépôt, et non plus `packages/tilttek-leaderboards-bundle`.
 
 ## 0.1.4-alpha - 2026-12-02
 
