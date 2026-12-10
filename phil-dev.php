@@ -14,6 +14,16 @@ return [
     'paths' => ['tests'],
     'packages' => ['packages/*'],
 
+    'quiet' => [
+        // The locked packages without a release for more than 24 months kept here, as phil keeps them: PHPUnit brings
+        // each of them, none is a requirement of a package.
+        'ignore' => [
+            'phar-io/manifest' => 'Development only: PHPUnit requires it to read the manifest of a PHAR; maintained with PHPUnit, which releases it when its format changes.',
+            'phar-io/version' => 'Development only: PHPUnit and phar-io/manifest require it to compare versions; finished, maintained with PHPUnit.',
+            'staabm/side-effects-detector' => 'Development only: PHPUnit requires it to tell a test file without side effects; small and finished, released when PHPUnit needs it.',
+        ],
+    ],
+
     'deptrac' => [
         // What every library and every domain may use: the default of phil/dev-tools — the Symfony components and
         // contracts, the polyfills and the PSR interfaces — and the Doctrine mapping attributes, which the domain models

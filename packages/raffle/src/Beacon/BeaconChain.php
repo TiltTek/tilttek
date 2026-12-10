@@ -18,6 +18,9 @@ final readonly class BeaconChain
     /** The highest round the library reads, so that the time of a round stays a whole number of seconds. */
     public const int MAX_ROUND = 1 << 40;
 
+    /** The chain's hash, assigned once checked so that the taint analysis sees the check. */
+    public string $hash;
+
     /**
      * @param string  $hash      the chain's hash, 64 hexadecimal digits
      * @param int     $genesis   the time of round 1, in seconds since the Unix epoch
@@ -28,13 +31,13 @@ final readonly class BeaconChain
      * @throws InvalidRaffle when a value is out of its range
      */
     public function __construct(
-        public string $hash,
+        string $hash,
         public int $genesis,
         public int $period,
         public string $scheme,
         public ?string $publicKey = null,
     ) {
-        Encoding::hex($hash, 'chain hash');
+        $this->hash = Encoding::hex($hash, 'chain hash');
 
         if ($genesis < 1 || $period < 1 || $period > 3600) {
             throw InvalidRaffle::because('A beacon chain starts after the Unix epoch and publishes a round every 1 to 3600 seconds.');
