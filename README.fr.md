@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef59cbb7dd3fca089d0615239384bf515d86da91b00b85ec50d9c2e5a4361937 -->
+<!-- phil-dev source-sha256=cdf87bc094b65e4ac4f559af7b44431e32b83ee2726cba6c71b4e53ace0a06ab -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -119,6 +119,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/tournament`](https://github.com/TiltTek/tournament) | Mener des tournois en rondes suisses, en poules ou à élimination, avec des appariements justes, des joueurs qui abandonnent et des départages déclarés dans l'ordre. |
 | [`tilttek/math-trade`](https://github.com/TiltTek/math-trade) | Des échanges mathématiques de jeux : à partir des offres de chacun et de ses souhaits classés, trouver le plus d'échanges en boucles, chacun donne un jeu et en reçoit un, reproductible à partir d'une graine. |
 | [`tilttek/tavern-games`](https://github.com/TiltTek/tavern-games) | Des jeux de dés et de cartes classiques pour une table de taverne en ligne, tour par tour : dés et mélanges justes, chaque joueur ne recevant que ses propres cartes. |
+| [`tilttek/campaign-stats`](https://github.com/TiltTek/campaign-stats) | L'histoire d'une campagne en chiffres : séances tenues et annulées, heures jouées, présences, étapes et dés de la table, lus là où la campagne est gardée, jamais stockés deux fois. |
 
 ### Jeux de rôle
 
@@ -154,6 +155,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Tenir les pièces d'un GN dans un grand livre en partie double où chaque pièce se retrace, et récompenser en points de personnage les objets que les joueurs apportent. |
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Dater les événements du monde d'un GN au jour près ou seulement au siècle, distinguer une fin ouverte d'une fin inconnue, et révéler chaque entrée à ses joueurs à une heure fixée. |
 | [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Accueillir les joueurs d'un GN aux portes de phil/checkin-bundle : des règles d'entrée comme la décharge et le quiz des règles, qui est encore sur le terrain, et de l'expérience pour tous ceux qui sont venus. |
+| [`tilttek/travel`](https://github.com/TiltTek/travel) | Planifiez des voyages par étapes : allure, fatigue, rations, coût du terrain selon le transport, aléas tirés d'une graine qui les rejoue, temps fictif gardé à part du temps réel. |
 
 ### Collections de jeux et soirées de jeux
 
