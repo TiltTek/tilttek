@@ -1,10 +1,16 @@
-<!-- phil-dev source-sha256=6e841f44dd740307a0e278c19bd0aae7f444cb03e391702c88a68ef07503a104 -->
+<!-- phil-dev source-sha256=9c688de29e7901c4d1674809acb172579e361cf1a51aabc9815bf9572dee2d71 -->
 # Planification
 
 Trois tâches attendent l'horloge : l'instantané de chaque classement à la fin de sa période, le règlement de chaque
 semaine d'une ligue, et les gestes qui sortent de chaque fenêtre glissante. Chacune est idempotente (faite une seule
 fois, peu importe qui la demande en premier) et trouve seule ce qui est dû, chaque classement dans son fuseau horaire.
 Elles s'exécutent donc à une fréquence régulière plutôt qu'au minuit d'un classement.
+
+Deux exécutions au même moment (deux *workers* sans verrou partagé, une commande à côté de la planification) annoncent
+elles aussi chaque instantané et chaque règlement une seule fois : l'instantané et la semaine sont écrits par une
+insertion qui laisse une ligne déjà là telle quelle, et seule l'exécution dont l'insertion aboutit distribue
+`SnapshotTaken`, `LeagueSettled` ou `TopReached`. Une exécution qui a perdu la course compte quand même l'instantané
+qu'elle a tenté dans ce que renvoie `TakeDueHandler`.
 
 ## Symfony Scheduler
 

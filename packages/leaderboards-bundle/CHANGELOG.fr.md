@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a64c8de3b54246e660d39bd22c287ee6d9b5df8ac58cc342a6c58318f3b0f63b -->
+<!-- phil-dev source-sha256=3bc5d880bc6c1b5e27a47ffaea8270d4a39b9a352cb5243a38e1db4916343093 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.5-alpha.
+
+### Ajouté
+
+- `doc/scheduling.md` dit que deux exécutions au même moment annoncent chaque instantané et chaque règlement une seule
+  fois, l'insertion qui aboutit décidant quelle exécution distribue les événements ; un test lance `TakeDueHandler` sur
+  ce qu'une autre exécution a pris entre-temps.
 
 ### Modifié
 

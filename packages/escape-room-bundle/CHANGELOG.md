@@ -6,6 +6,21 @@ All notable changes to `tilttek/escape-room-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `GameStore::claimExpiry()` takes the deadline away from a game whose countdown still runs, by a conditional write,
+  and says whether it did. An implementation of the application's own adds it.
+
+### Changed
+
+- `GameDesk::expire()` claims the game's deadline before it ends the game: when two runs end the same game at once —
+  two workers without a shared lock, the command beside the schedule —, only the one whose claim lands dispatches
+  `GameFinished` and tells the screens `finish`.
+
 ## 0.2.2-alpha - 2026-12-02
 
 ### Changed

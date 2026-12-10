@@ -5,6 +5,11 @@ league, and the gestures that leave each sliding window. Each is idempotent — 
 what is due on its own, each board in its timezone, so they run at a steady frequency rather than at a board's
 midnight.
 
+Two runs at the same moment — two workers without a shared lock, a command beside the schedule — tell each snapshot and
+each settlement once too: the snapshot and the week are written by an insert that leaves a row already there alone, and
+only the run whose insert lands dispatches `SnapshotTaken`, `LeagueSettled` or `TopReached`. A run that lost the race
+still counts the snapshot it tried in what `TakeDueHandler` returns.
+
 ## Symfony Scheduler
 
 ```yaml

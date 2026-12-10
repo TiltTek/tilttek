@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
+### Added
+
+- `Contract\DeliveryClaims`, optional beside the completion store: `claimDelivery()` and `releaseDelivery()`. With a
+  store that implements it, `Sets` claims each completion for `Sets::CLAIM_SECONDS` (300) before it dispatches its
+  event, passes by a completion another process claimed, and gives the claim back when a handler throws: two processes
+  delivering the same completion at once — the schedule beside a `record()`, two workers — tell it once.
+  `InMemoryCompletionStore` implements it.
+
 ### Deprecated
 
 - `UtcClock`, removed in 0.4: give `Sets`, or any service that takes a PSR-20 clock, symfony/clock's

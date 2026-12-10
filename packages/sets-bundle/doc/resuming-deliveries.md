@@ -52,8 +52,10 @@ scheduler:
 system by default, and `lock.factory` takes the store the application gives the Lock component, such as `LOCK_DSN` in
 Symfony's recipe: when the workers of the schedule run on several hosts, give them a pool and a lock store they share,
 such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
-sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time, which
-the idempotent handlers of the events absorb.
+sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time. A
+completion store that implements `Tilttek\Sets\Contract\DeliveryClaims` keeps such a run, or a `record()` at the same
+moment, from telling a completion its worker is telling; without it, the idempotent handlers of the events absorb the
+second event.
 
 ## Routing the message
 

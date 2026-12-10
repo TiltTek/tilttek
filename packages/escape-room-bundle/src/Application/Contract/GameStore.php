@@ -22,6 +22,12 @@ interface GameStore
     public function save(string $id, array $values, ?DateTimeImmutable $deadline): void;
 
     /**
+     * Takes the deadline away from a game whose countdown still runs, and says whether it did: of two runs that end
+     * the same game at once, only the one whose claim lands ends it and tells its screens.
+     */
+    public function claimExpiry(string $id): bool;
+
+    /**
      * @return ?array<array-key, mixed> the values written last, or null when there is no such game
      */
     public function find(string $id): ?array;

@@ -26,6 +26,18 @@ final class InMemoryGameStore implements GameStore, ResetInterface
     }
 
     #[Override]
+    public function claimExpiry(string $id): bool
+    {
+        if (!($this->games[$id]['deadline'] ?? null) instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        $this->games[$id]['deadline'] = null;
+
+        return true;
+    }
+
+    #[Override]
     public function find(string $id): ?array
     {
         return $this->games[$id]['values'] ?? null;

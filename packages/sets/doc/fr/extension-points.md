@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=742ced31dddadc61aa65af2d82e4c9e6094cb5e8337f9615188cf1128ec1985b -->
+<!-- phil-dev source-sha256=a158c336ed0a8f7cf2d5dbd40abd3697252be972c6f9562c28942ac8f72854ec -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -9,6 +9,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | `Contract\DefinitionStore` | Les versions des ensembles, jamais réécrites ; `Store\InMemoryDefinitionStore` les garde en mémoire | [Définir des ensembles](defining-sets.md#versions) |
 | `Contract\CompletionStore` | Les complétions, une par ensemble, palier et détenteur ; `Store\InMemoryCompletionStore` les garde en mémoire | [Progression et complétions](progress-and-completions.md#concurrence) |
 | `Contract\PendingDeliveries` | Facultatif, à côté du stockage de complétions : les détenteurs qui ont des complétions non remises et les échecs de leur remise, pour `Sets::deliverPending()` | [Progression et complétions](progress-and-completions.md#remise) |
+| `Contract\DeliveryClaims` | Facultatif, à côté du stockage de complétions : les réservations qui empêchent deux processus d'annoncer la même complétion en même temps | [Progression et complétions](progress-and-completions.md#remise) |
 | `DeliveryBackoff` | Combien de temps attend un détenteur dont la remise a échoué, et à partir de combien d'échecs de suite chacun est signalé | [Progression et complétions](progress-and-completions.md#remise) |
 | `Psr\EventDispatcher\EventDispatcherInterface` | Qui est informé de chaque complétion, par `Event\SetCompleted` et `Event\TierReached`, dans des gestionnaires idempotents, et des échecs répétés, par `Event\DeliveryKeepsFailing` | [Progression et complétions](progress-and-completions.md#remise) |
 | `Psr\Clock\ClockInterface` | Le moment des complétions, gardé en UTC | [Installation](installation.md#câbler-la-bibliothèque) |
@@ -36,4 +37,11 @@ Chaque point est passé à un constructeur ; `Sets` ne garde aucun état entre d
   répond par une seule requête, comme les détenteurs des lignes non remises groupées par détenteur et triées selon leur
   plus petit numéro de ligne, avec un index sur la colonne de remise. Un stockage qui ne l'implémente pas continue de
   fonctionner pour tout le reste.
+- Un stockage de complétions qui implémente aussi `Contract\DeliveryClaims` empêche deux processus d'annoncer une
+  complétion en même temps. `claimDelivery($completion, $now, $until)` réserve une complétion non remise jusqu'à
+  `$until` et dit s'il l'a fait : une complétion remise, inconnue, ou réservée par un autre processus jusqu'après `$now`
+  n'est pas réservée ; la marquer remise ou `releaseDelivery()` met fin à la réservation, et effacer le détenteur
+  l'oublie. Un stockage en base de données réserve par une seule mise à jour conditionnelle, comme un moment de
+  réservation posé là où la ligne n'est pas remise et sa réservation est nulle ou terminée, et compte les lignes qu'il
+  a changées.
 - `Completion::toArray()` donne les valeurs d'une ligne, avec le moment en UTC à la microseconde.

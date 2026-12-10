@@ -16,7 +16,8 @@
 | `Contract\DefinitionStore` | Where the versions of the sets are kept |
 | `Contract\CompletionStore` | Where the completions are kept |
 | `Contract\PendingDeliveries` | What a completion store adds for `Sets::deliverPending()`: the holders with undelivered completions and the failures of their delivery |
-| `Store\InMemoryDefinitionStore`, `Store\InMemoryCompletionStore` | The stores in memory; the completion store also implements `PendingDeliveries` |
+| `Contract\DeliveryClaims` | What a completion store adds so that two processes tell a completion once: the claims of the deliveries |
+| `Store\InMemoryDefinitionStore`, `Store\InMemoryCompletionStore` | The stores in memory; the completion store also implements `PendingDeliveries` and `DeliveryClaims` |
 | `Event\SetCompleted` | Dispatched once, when a holder completes a set, with its rewards |
 | `Event\TierReached` | Dispatched once, when a holder reaches a tier, with its rewards |
 | `Event\DeliveryKeepsFailing` | Dispatched when the delivery of a holder's completions failed again, from the number of failures the backoff reports |

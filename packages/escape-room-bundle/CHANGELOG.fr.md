@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=014776e75d474bafe5ecc670c518b08b3c3a0c0e3e87171b91f55254e7ffa631 -->
+<!-- phil-dev source-sha256=d686e4768361cc9eb20a24278a2d6040b5f664325bfd9563759b702de8e00cb0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `GameStore::claimExpiry()` retire l'échéance d'une partie dont la minuterie tourne encore, par une écriture
+  conditionnelle, et dit s'il l'a fait. Une implémentation propre à l'application l'ajoute.
+
+### Modifié
+
+- `GameDesk::expire()` réserve l'échéance de la partie avant d'y mettre fin : quand deux exécutions mettent fin à la
+  même partie en même temps — deux *workers* sans verrou partagé, la commande à côté de la planification —, seule celle
+  dont la réservation aboutit distribue `GameFinished` et envoie `finish` aux écrans.
+
+## 0.2.2-alpha - 2026-12-02
 
 ### Modifié
 
@@ -17,8 +30,8 @@ La prochaine version est la 0.2.2-alpha.
   `process_only_last_missed_run: true` à `scheduler.schedules.tilttek_escape_room` de Symfony 8.2, pour qu'un *worker* qui
   redémarre reprenne où le précédent s'est arrêté, envoie en une seule les exécutions manquées entre-temps et tourne
   sous le verrou `scheduler_tilttek_escape_room` de `lock.factory` quand ce service existe. La configuration
-  `scheduler.schedules.tilttek_escape_room` de l'application passe par-dessus ces options ; la doc dit comment partager le bassin et
-  le verrou entre des hôtes.
+  `scheduler.schedules.tilttek_escape_room` de l'application passe par-dessus ces options ; la doc dit comment
+  partager le bassin et le verrou entre des hôtes.
 
 ## 0.2.1-alpha - 2026-12-01
 

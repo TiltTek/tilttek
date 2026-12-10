@@ -266,6 +266,18 @@ final class GameDeskTest extends TestCase
         self::assertCount(1, array_filter($this->kit->events->events, static fn (object $event): bool => $event instanceof GameFinished));
     }
 
+    public function testAGameAnotherRunClaimedIsNotEndedTwice(): void
+    {
+        $this->kit->desk->start('g-1', 'cell', $this->team);
+        $this->kit->clock->sleep(60);
+        self::assertTrue($this->kit->games->claimExpiry('g-1'));
+
+        self::assertFalse($this->kit->desk->expire('g-1'));
+        self::assertFalse($this->kit->desk->game('g-1')->game->over());
+        self::assertSame(['g-1:start'], $this->kit->publisher->moves);
+        self::assertSame([], array_filter($this->kit->events->events, static fn (object $event): bool => $event instanceof GameFinished));
+    }
+
     public function testTheGamesDueEndTheEarliestFirst(): void
     {
         $this->kit->desk->start('late', 'cell', $this->team);
