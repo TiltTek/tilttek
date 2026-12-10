@@ -152,7 +152,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/larp-crafting`](https://github.com/TiltTek/larp-crafting) | Run crafting in a LARP: skills, workshops and minutes of game time for each recipe, ingredients taken at the start, signed item cards the staff can check. |
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Keep a LARP's coins in a double-entry ledger where every coin is traced, and reward the items players bring with character points. |
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Date a LARP world's events to the day or only the century, tell an open end from an unknown one, and reveal each entry to its players at a set time. |
-| [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Let LARP players in at the gates of phil/checkin-bundle: entry rules such as the waiver and the rules quiz, who is still on site, and experience for all who came. |
+| [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Let LARP players in at the gates of phil/checkin-bundle: entry rules like the waiver and rules quiz, who is still on site, and experience for all who came. |
 
 ### Game collections and game nights
 

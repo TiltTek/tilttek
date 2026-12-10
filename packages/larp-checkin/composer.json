@@ -1,6 +1,6 @@
 {
     "name": "tilttek/larp-checkin",
-    "description": "Let LARP players in at the gates of phil/checkin-bundle: entry rules such as the waiver and the rules quiz, who is still on site, and experience for all who came.",
+    "description": "Let LARP players in at the gates of phil/checkin-bundle: entry rules like the waiver and rules quiz, who is still on site, and experience for all who came.",
     "license": "MIT",
     "type": "library",
     "keywords": [
