@@ -9,13 +9,14 @@ use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\Sets\Completion;
 use Tilttek\Sets\Contract\CompletionStore;
+use Tilttek\Sets\Contract\DeliveryClaims;
 use Tilttek\Sets\Contract\PendingDeliveries;
 
 /**
  * The completions in memory, for tests and for an application that keeps them for one process, with the holders whose
- * completions wait to be delivered.
+ * completions wait to be delivered and the claims of their deliveries.
  */
-final class InMemoryCompletionStore implements CompletionStore, PendingDeliveries
+final class InMemoryCompletionStore implements CompletionStore, PendingDeliveries, DeliveryClaims
 {
     /** @var array<string, Completion> */
     private array $completions = [];
@@ -25,6 +26,9 @@ final class InMemoryCompletionStore implements CompletionStore, PendingDeliverie
 
     /** @var array<string, array{int, DateTimeImmutable}> by holder, the failures in a row and the next attempt */
     private array $failures = [];
+
+    /** @var array<string, DateTimeImmutable> by completion, the end of its claim */
+    private array $claims = [];
 
     #[Override]
     public function add(Completion $completion): bool
@@ -95,7 +99,27 @@ final class InMemoryCompletionStore implements CompletionStore, PendingDeliverie
     #[Override]
     public function markDelivered(Completion $completion): void
     {
-        unset($this->undelivered[$completion->key()]);
+        unset($this->undelivered[$completion->key()], $this->claims[$completion->key()]);
+    }
+
+    #[Override]
+    public function claimDelivery(Completion $completion, DateTimeImmutable $now, DateTimeImmutable $until): bool
+    {
+        $key = $completion->key();
+
+        if (!isset($this->undelivered[$key]) || (isset($this->claims[$key]) && $this->claims[$key] > $now)) {
+            return false;
+        }
+
+        $this->claims[$key] = $until;
+
+        return true;
+    }
+
+    #[Override]
+    public function releaseDelivery(Completion $completion): void
+    {
+        unset($this->claims[$completion->key()]);
     }
 
     #[Override]
@@ -125,6 +149,7 @@ final class InMemoryCompletionStore implements CompletionStore, PendingDeliverie
             static fn (Completion $completion): bool => !$completion->holder->equals($holder),
         );
         $this->undelivered = array_intersect_key($this->undelivered, $this->completions);
+        $this->claims = array_intersect_key($this->claims, $this->completions);
         unset($this->failures[$holder->toString()]);
 
         return $before - \count($this->completions);

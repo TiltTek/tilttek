@@ -73,7 +73,11 @@ new Sets($definitions, $completions, $clock, $dispatcher, new DeliveryBackoff(
 `record()` and `deliver()` tell a holder at once, postponed or not. See [Resuming deliveries](installation.md#resuming-deliveries).
 
 A completion is therefore told **at least once**, not exactly once: a handler that granted the rewards and failed
-afterwards, or two processes delivering the same completion at the same moment, tell it twice. **The handlers are
+afterwards tells it twice, and so do two processes delivering the same completion at the same moment — the schedule
+and a `record()`, two workers —, unless the completion store implements `Contract\DeliveryClaims`. With it, each
+process claims a completion before its event is dispatched, for `Sets::CLAIM_SECONDS` (five minutes): only the one
+whose claim lands tells it, the other passes it by, and a handler that throws gives the claim back. A process stopped
+while it told a completion leaves it to the next run once the claim is over. **The handlers are
 idempotent**: they grant the rewards of a completion once, keyed by `Completion::key()` — the set, the tier and the
 holder —, for instance under a unique key of the application's own store. Without a dispatcher, a completion is marked
 delivered as soon as it is recorded.

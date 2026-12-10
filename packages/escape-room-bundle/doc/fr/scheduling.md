@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa2bb12eafa4f9c4634f4e489ee1aa56183910dc7fb1a4cc29d6e12f216f9c83 -->
+<!-- phil-dev source-sha256=59bfe5a43a29748ebebfc92cf43aa109620f2dfdbea2f790c5e78dbf455b595f -->
 # Planification
 
 Une partie dont la minuterie a atteint zéro prend fin quand `GameDesk::expire()` est appelée : par le prochain coup
@@ -23,9 +23,11 @@ php bin/console messenger:consume scheduler_tilttek_escape_room
 ```
 
 Une partie déjà terminée, ou dont le temps n'est plus écoulé, est laissée telle quelle : un message traité deux fois, ou
-par deux *workers* l'un après l'autre, met fin à chaque partie une seule fois. La partie prend fin au moment où sa
-minuterie a atteint zéro, non au moment où l'horaire l'a trouvée, de sorte que le temps final est le même quelle que
-soit la fréquence.
+par deux *workers* l'un après l'autre, met fin à chaque partie une seule fois. Deux exécutions au même moment — deux
+*workers* sans verrou partagé, la commande à côté de la planification — y mettent fin une seule fois aussi : chacune
+réserve d'abord l'échéance de la partie par une écriture conditionnelle, et seule celle dont la réservation aboutit y
+met fin, distribue `GameFinished` et prévient les écrans. La partie prend fin au moment où sa minuterie a atteint zéro,
+non au moment où l'horaire l'a trouvée, de sorte que le temps final est le même quelle que soit la fréquence.
 
 ### L'état de la planification
 

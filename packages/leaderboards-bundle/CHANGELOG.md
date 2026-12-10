@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.5-alpha.
 
+### Added
+
+- `doc/scheduling.md` says that two runs at the same moment tell each snapshot and each settlement once, the insert
+  that lands deciding which run dispatches the events; a test runs `TakeDueHandler` on what another run took
+  meanwhile.
+
 ### Changed
 
 - `LeaderboardsExtension` given no clock dates the league screen and the celebration by Symfony's global clock,

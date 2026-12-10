@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0114961185e94b8f0b8fad966f989133d83f3ce6d0687b249853a4b02ade246c -->
+<!-- phil-dev source-sha256=a53b835cafa4b4947df352d5a8fe67635b33066154a34c7842cfe5af0600dd82 -->
 # Reprendre les remises
 
 Une complétion dont le gestionnaire d'événement a levé une exception reste non remise jusqu'à ce qu'elle soit annoncée
@@ -57,8 +57,10 @@ fichiers par défaut, et `lock.factory` prend le magasin que l'application donne
 la recette de Symfony : quand les *workers* du planificateur tournent sur plusieurs hôtes, donnez-leur un pool et un
 magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
 verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
-nouveau après un échec atteint quand même le *handler* une deuxième fois, ce que les gestionnaires idempotents des
-événements absorbent.
+nouveau après un échec atteint quand même le *handler* une deuxième fois. Un stockage de complétions qui implémente
+`Tilttek\Sets\Contract\DeliveryClaims` empêche une telle exécution, ou un `record()` au même moment, d'annoncer une
+complétion que son *worker* est en train d'annoncer ; sans lui, les gestionnaires idempotents des événements absorbent
+le deuxième événement.
 
 ## Router le message
 

@@ -240,7 +240,8 @@ final readonly class GameDesk
 
     /**
      * Ends the game when its time is up; a game over, or with time left, is left as it is. Calling it again changes
-     * nothing.
+     * nothing, and of two runs that end the same game at once — two workers, the command beside the schedule —, only
+     * the one that claims its deadline ends it, so that `GameFinished` and the screens are told once.
      *
      * @return bool whether the game ended now
      *
@@ -250,7 +251,7 @@ final readonly class GameDesk
     {
         $game = $this->game($id);
 
-        if ($game->game->over() || !$this->rooms->timer($game->room, $game->game)->timeUp()) {
+        if ($game->game->over() || !$this->rooms->timer($game->room, $game->game)->timeUp() || !$this->games->claimExpiry($id)) {
             return false;
         }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=891db8ae510ce8166e945aa09fee977447324a60bb4c2bcd9e671d8f9812c448 -->
+<!-- phil-dev source-sha256=4cd4e4d3a1a20e6f2ce2f5b4fa55500f7ef18ca4a765df353554d9cc45195b4f -->
 # Référence
 
 | Type | Rôle |
@@ -17,7 +17,8 @@
 | `Contract\DefinitionStore` | Où les versions des ensembles sont gardées |
 | `Contract\CompletionStore` | Où les complétions sont gardées |
 | `Contract\PendingDeliveries` | Ce qu'un stockage de complétions ajoute pour `Sets::deliverPending()` : les détenteurs qui ont des complétions non remises et les échecs de leur remise |
-| `Store\InMemoryDefinitionStore`, `Store\InMemoryCompletionStore` | Les stockages en mémoire ; le stockage de complétions implémente aussi `PendingDeliveries` |
+| `Contract\DeliveryClaims` | Ce qu'un stockage de complétions ajoute pour que deux processus annoncent une complétion une seule fois : les réservations des remises |
+| `Store\InMemoryDefinitionStore`, `Store\InMemoryCompletionStore` | Les stockages en mémoire ; le stockage de complétions implémente aussi `PendingDeliveries` et `DeliveryClaims` |
 | `Event\SetCompleted` | Réparti une seule fois, quand un détenteur complète un ensemble, avec ses récompenses |
 | `Event\TierReached` | Réparti une seule fois, quand un détenteur atteint un palier, avec ses récompenses |
 | `Event\DeliveryKeepsFailing` | Réparti quand la remise des complétions d'un détenteur a échoué de nouveau, à partir du nombre d'échecs que le recul signale |

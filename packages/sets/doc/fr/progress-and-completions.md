@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3ac9ee372d5450cac745af9d96bfee37baad9a096a8aceaf20a58fdec721f59 -->
+<!-- phil-dev source-sha256=e50dbf0df6f07b87d902749d84b2f032bd893adeaf8a12ff91627ef640651436 -->
 # Progression et complétions
 
 ## Possessions
@@ -80,7 +80,12 @@ new Sets($definitions, $completions, $clock, $dispatcher, new DeliveryBackoff(
 [Reprendre les remises](installation.md#reprendre-les-remises).
 
 Une complétion est donc annoncée **au moins une fois**, pas exactement une fois : un gestionnaire qui a accordé les
-récompenses puis a échoué, ou deux processus qui remettent la même complétion au même moment, l'annoncent deux fois.
+récompenses puis a échoué l'annonce deux fois, tout comme deux processus qui remettent la même complétion au même
+moment — la planification et un `record()`, deux *workers* —, sauf si le stockage de complétions implémente
+`Contract\DeliveryClaims`. Avec lui, chaque processus réserve une complétion avant d'en distribuer l'événement, pour
+`Sets::CLAIM_SECONDS` (cinq minutes) : seul celui dont la réservation aboutit l'annonce, l'autre la passe, et un
+gestionnaire qui lève une exception rend la réservation. Un processus arrêté pendant qu'il annonçait une complétion la
+laisse à l'exécution suivante une fois la réservation terminée.
 **Les gestionnaires sont idempotents** : ils accordent les récompenses d'une complétion une seule fois, selon
 `Completion::key()` — l'ensemble, le palier et le détenteur —, par exemple sous une clé unique du stockage de
 l'application. Sans répartiteur, une complétion est marquée remise dès qu'elle est enregistrée.

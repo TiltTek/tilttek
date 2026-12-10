@@ -20,7 +20,8 @@ A store is replaced by aliasing its contract to your own service; it passes the 
 on `kernel.reset`. For an erasure, `GameStore::forget()` and `ScreenStore::forget()` delete the rows of the games named,
 `ResultStore::forgetTeam()` deletes the results of a team, `GameStore::eraseTeam()` writes the pseudonym in the games
 left and withdraws their consent, and `ScreenStore::eraseHost()` and `PartyBookings::eraseParty()` write it in the
-screens and bookings left; see [Privacy](privacy.md).
+screens and bookings left; see [Privacy](privacy.md). `GameStore::claimExpiry()` takes the deadline away from a game
+still running only when it is there, and says whether it did: it is what keeps two runs from ending a game twice.
 
 - **The events.** `EscapeRooms` and `SessionBooker` dispatch the library's events through the application's dispatcher:
   a listener on `GameFinished` lights the exit, one on `SeatsBooked` sends the confirmation.

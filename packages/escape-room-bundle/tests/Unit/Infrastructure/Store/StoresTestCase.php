@@ -61,6 +61,22 @@ abstract class StoresTestCase extends TestCase
         self::assertSame([], $games->due(new DateTimeImmutable('2026-11-14 20:29:59 UTC'), 10));
     }
 
+    public function testTheExpiryOfARunningGameIsClaimedOnce(): void
+    {
+        $games = $this->games();
+        $values = $this->values('team:a');
+        $games->save('running', $values, new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->save('paused', $this->values('team:b'), null);
+
+        self::assertTrue($games->claimExpiry('running'));
+        self::assertFalse($games->claimExpiry('running'));
+        self::assertFalse($games->claimExpiry('paused'));
+        self::assertFalse($games->claimExpiry('none'));
+        self::assertSame($values, $games->find('running'));
+        self::assertSame([], $games->due(new DateTimeImmutable('2027-01-01 UTC'), 10));
+        self::assertNull($games->find('none'));
+    }
+
     public function testTheGamesOfATeamArePseudonymised(): void
     {
         $games = $this->games();

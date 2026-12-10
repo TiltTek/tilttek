@@ -13,6 +13,7 @@ use Symfony\Component\Clock\Clock;
 use Throwable;
 use Tilttek\Sets\Contract\CompletionStore;
 use Tilttek\Sets\Contract\DefinitionStore;
+use Tilttek\Sets\Contract\DeliveryClaims;
 use Tilttek\Sets\Contract\PendingDeliveries;
 use Tilttek\Sets\Event\DeliveryKeepsFailing;
 use Tilttek\Sets\Event\SetCompleted;
@@ -37,6 +38,12 @@ final readonly class Sets
      * The most holders one call to `deliverPending()` tells.
      */
     public const int PENDING_LIMIT = 10_000;
+
+    /**
+     * How long, in seconds, a claim of a store that implements {@see DeliveryClaims} keeps a completion from another
+     * process: a process stopped while it told a completion leaves it to the others once its claim is over.
+     */
+    public const int CLAIM_SECONDS = 300;
 
     private ClockInterface $clock;
 
@@ -266,7 +273,8 @@ final readonly class Sets
 
     /**
      * Dispatches the event of each completion and marks it delivered; a completion whose handler throws stays
-     * undelivered, and the next ones are told all the same.
+     * undelivered, and the next ones are told all the same. With a store that implements {@see DeliveryClaims}, a
+     * completion another process claimed is passed by.
      *
      * @param array<Completion> $completions
      *
@@ -276,12 +284,20 @@ final readonly class Sets
     {
         $failure = null;
         $delivered = 0;
+        $claims = $this->completions instanceof DeliveryClaims ? $this->completions : null;
 
         foreach ($completions as $completion) {
+            $now = $this->clock->now();
+
+            if ($claims instanceof DeliveryClaims && !$claims->claimDelivery($completion, $now, $now->modify(\sprintf('+%d seconds', self::CLAIM_SECONDS)))) {
+                continue;
+            }
+
             try {
                 $this->events?->dispatch($this->event($completion));
             } catch (Throwable $thrown) {
                 $failure ??= $thrown;
+                $claims?->releaseDelivery($completion);
 
                 continue;
             }

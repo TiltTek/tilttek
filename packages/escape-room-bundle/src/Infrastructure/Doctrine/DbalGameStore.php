@@ -46,6 +46,12 @@ final readonly class DbalGameStore implements GameStore
     }
 
     #[Override]
+    public function claimExpiry(string $id): bool
+    {
+        return 1 === $this->connection->executeStatement('UPDATE '.EscapeRoomTables::GAMES.' SET deadline = NULL WHERE id = ? AND deadline IS NOT NULL', [$id]);
+    }
+
+    #[Override]
     public function find(string $id): ?array
     {
         $state = $this->connection->fetchOne('SELECT state FROM '.EscapeRoomTables::GAMES.' WHERE id = ?', [$id]);

@@ -22,8 +22,10 @@ php bin/console messenger:consume scheduler_tilttek_escape_room
 ```
 
 A game ended already, or whose time is no longer up, is left as it is: a message handled twice, or by two workers one
-after the other, ends each game once. The game ends at the moment its countdown reached zero, not at the moment the
-schedule found it, so the final time is the same whatever the frequency.
+after the other, ends each game once. Two runs at the same moment — two workers without a shared lock, the command
+beside the schedule — end it once too: each first claims the game's deadline by a conditional write, and only the one
+whose claim lands ends it, dispatches `GameFinished` and tells the screens. The game ends at the moment its countdown
+reached zero, not at the moment the schedule found it, so the final time is the same whatever the frequency.
 
 ### The state of the schedule
 

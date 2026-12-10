@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01db5fccf60368c3b31db79beadb6fa41c6eea7644e594bc4e4019673ad5b31d -->
+<!-- phil-dev source-sha256=6f8d0d2e3c3d34a459e7a545ba5fcbf97e47af93fb45cfad7bc101ac801cfa79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.2-alpha.
+
+### Ajouté
+
+- `Contract\DeliveryClaims`, facultatif à côté du stockage de complétions : `claimDelivery()` et `releaseDelivery()`.
+  Avec un stockage qui l'implémente, `Sets` réserve chaque complétion pour `Sets::CLAIM_SECONDS` (300) avant d'en
+  distribuer l'événement, passe une complétion qu'un autre processus a réservée, et rend la réservation quand un
+  gestionnaire lève une exception : deux processus qui remettent la même complétion en même temps — la planification à
+  côté d'un `record()`, deux *workers* — l'annoncent une seule fois. `InMemoryCompletionStore` l'implémente.
 
 ### Obsolète
 
