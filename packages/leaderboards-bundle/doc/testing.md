@@ -30,7 +30,7 @@ them, the suite is skipped:
 
 ```sh
 vendor/bin/phil-dev services up
-vendor/bin/phil-dev services test -- packages/tilttek-leaderboards-bundle/tests/Integration
+vendor/bin/phil-dev services test -- packages/leaderboards-bundle/tests/Integration
 vendor/bin/phil-dev services down
 ```
 

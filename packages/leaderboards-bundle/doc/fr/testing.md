@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbc179f022b49bd68b4b7a21e144616f559e2ee0cd6c6d170a27802ff21da50a -->
+<!-- phil-dev source-sha256=dd13b30b1601ee381668bbac60eb4ed79631494c58d70bbf803c5252191ddf78 -->
 # Tests
 
 ## Les tests du bundle
@@ -32,7 +32,7 @@ la suite est ignorée :
 
 ```sh
 vendor/bin/phil-dev services up
-vendor/bin/phil-dev services test -- packages/tilttek-leaderboards-bundle/tests/Integration
+vendor/bin/phil-dev services test -- packages/leaderboards-bundle/tests/Integration
 vendor/bin/phil-dev services down
 ```
 
