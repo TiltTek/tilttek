@@ -118,6 +118,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/tournament`](https://github.com/TiltTek/tournament) | Run tournaments in Swiss rounds, pools or elimination, with fair pairings, players dropping out and tie-breakers declared in order. |
 | [`tilttek/math-trade`](https://github.com/TiltTek/math-trade) | Math trades for games: from everyone's offers and ranked wishes, find the most trades as loops, each gives one and receives one, reproducible from a seed. |
 | [`tilttek/tavern-games`](https://github.com/TiltTek/tavern-games) | Classic dice and card games for a tavern table online, turn by turn: fair dice and shuffles, each player sent only their own cards. |
+| [`tilttek/campaign-stats`](https://github.com/TiltTek/campaign-stats) | A campaign's story in numbers: sessions held and cancelled, hours played, attendance, milestones and the table's dice, read where the campaign is kept, never stored twice. |
 
 ### Role-playing games
 
@@ -153,6 +154,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Keep a LARP's coins in a double-entry ledger where every coin is traced, and reward the items players bring with character points. |
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Date a LARP world's events to the day or only the century, tell an open end from an unknown one, and reveal each entry to its players at a set time. |
 | [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Let LARP players in at the gates of phil/checkin-bundle: entry rules like the waiver and rules quiz, who is still on site, and experience for all who came. |
+| [`tilttek/travel`](https://github.com/TiltTek/travel) | Plan journeys in stages: pace, fatigue, rations, terrain costs by transport, hazards from a seed that replays them, fictional time kept apart from real time. |
 
 ### Game collections and game nights
 
