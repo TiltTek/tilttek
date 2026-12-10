@@ -64,7 +64,11 @@ final class Encoding
     }
 
     /**
+     * Hexadecimal digits alone cannot point a request elsewhere: the chain hash goes into the address of each relay.
+     *
      * @throws InvalidRaffle when the value is not `$length` lower-case hexadecimal digits
+     *
+     * @psalm-taint-escape ssrf
      */
     public static function hex(string $hex, string $what, int $length = 64): string
     {
