@@ -8,7 +8,8 @@ use Phil\Resource\ResourceReference;
 
 /**
  * What is kept of a member's streak between two gestures, to tell when it breaks: the run it was on — 0 once broken
- * —, the best run, the unit the run started and the last active one, and the timezone of the member's last gesture.
+ * —, the best run, the unit the run started and the last active one, and the timezone of the member's last gesture and
+ * the minutes after midnight their day started at.
  */
 final readonly class StreakState
 {
@@ -20,6 +21,7 @@ final readonly class StreakState
         public ?int $start,
         public int $lastActive,
         public string $timezone,
+        public int $dayStart = 0,
     ) {
     }
 

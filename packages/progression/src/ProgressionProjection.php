@@ -11,11 +11,13 @@ use Psr\Clock\ClockInterface;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Projection\Projection;
+use Tilttek\Progression\Contract\DayStartResolver;
 use Tilttek\Progression\Experience\Cap;
 use Tilttek\Progression\Experience\ExperienceRule;
 use Tilttek\Progression\Experience\Gain;
 use Tilttek\Progression\Store\ExperienceStore;
 use Tilttek\Progression\Store\MilestoneStore;
+use Tilttek\Progression\Streak\FixedDayStart;
 use Tilttek\Progression\Streak\FixedTimezone;
 use Tilttek\Progression\Streak\StreakKeeper;
 use Tilttek\Progression\Streak\TimezoneResolver;
@@ -24,7 +26,8 @@ use Tilttek\Progression\Streak\TimezoneResolver;
  * The projection that turns the members' activity into experience and streaks: each recorded activity a track's rule
  * rewards brings its experience to the member — or to the gesture's object —, in the season it fell in, up to the
  * rule's cap; a level crossed is told to the observer, and so is a milestone reached, once. Each activity a streak
- * reads makes the member's day — or week, in their timezone — active, and a run found over is told. A cancellation
+ * reads makes the member's day — or week, in their timezone and from the time their day starts at — active, and a
+ * run found over is told. A cancellation
  * takes back what the activity brought: a level lost is told, a milestone reached stays reached.
  *
  * When a rule changes, `Projector::rebuild()` forgets the experience and the streak days of the period and replays
@@ -63,6 +66,7 @@ final class ProgressionProjection implements Projection
         ?TimezoneResolver $timezones = null,
         private readonly ?ProgressionObserver $observer = null,
         private readonly string $name = self::NAME,
+        private readonly DayStartResolver $dayStarts = new FixedDayStart(),
     ) {
         $this->timezones = $timezones ?? new FixedTimezone($streaks->rules()->timezone);
     }
@@ -109,7 +113,7 @@ final class ProgressionProjection implements Projection
 
         foreach ($this->streaks->rules()->all() as $rule) {
             if ($rule->matches($activity)) {
-                $this->streaks->record($rule, $activity->member, $activity->key->value, $activity->occurredAt, $this->timezones->timezoneFor($activity), $entry->at, !$replaying);
+                $this->streaks->record($rule, $activity->member, $activity->key->value, $activity->occurredAt, $this->timezones->timezoneFor($activity), $entry->at, !$replaying, $this->dayStarts->dayStartFor($activity));
             }
         }
     }

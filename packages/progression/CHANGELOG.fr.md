@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a5d5646ac88c6848367604e59d473c1a19c2bdb21c33ed36ebc2ae7dc0c9188 -->
+<!-- phil-dev source-sha256=b77b39471286e2105280a993ceabee65c927a1d3802682e0b91ee603cee9e521 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/progression` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `Contract\DayStartResolver`, `Streak\FixedDayStart` et `Streak\ContextDayStart` : l'heure où commence la journée
+  d'un membre, pour tous ou lue dans le contexte de l'activité, pour qu'avec une journée qui commence à 4 h la partie
+  finie à 1 h compte pour la soirée de la veille. `ProgressionProjection` la prend en dernier argument, minuit par
+  défaut ; `StreakUnit::index()` lit la journée à partir d'elle selon l'horloge murale ; `StreakState::$dayStart` garde
+  celle du dernier geste, que lisent le statut, les jours gelés et le balayage. `StreakUnit::minutes()` lit une heure
+  écrite `HH:MM`.
+
+### Modifié
+
+- `StreakKeeper::record()` prend l'heure de début de la journée du geste en dernier argument, et `StreakState` en
+  dernière propriété ; un magasin écrit pour la 0.2 la garde avec le fuseau.
 
 ## 0.2.0-alpha - 2026-11-14
 

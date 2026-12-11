@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08f807c002e724df365a95a2b2183588bed84e1b75ae3550c9a25b24d73a3d4d -->
+<!-- phil-dev source-sha256=d8e846870d8daf49ca5bb70606184eb8eb30aa92f47fb7e8d0b44a7f61d5c5fc -->
 # Configuration
 
 ```yaml
@@ -30,8 +30,17 @@ tilttek_quests:
             kind: duel
             duel: { length: P7D }
             steps: [{ verbs: ['game.played'], count: 10 }]
+        riddle-of-the-night:
+            daily: { at: '04:00' }
+            pool: tonight
+            steps: [{ verbs: ['riddle.solved'] }]
     duels:
         offer_lifetime: P7D       # how long a duel offer waits for its answer
+    draw:
+        pools: { tonight: 2 }     # how many quests of each pool a member draws each day
+        at: '04:00'               # the time the club's day turns over at
+        timezone: ~               # the club's timezone, the quests' by default
+        salt: '%kernel.secret%'   # the site's secret the draws are computed with
     projection: quests            # the name of the projection's checkpoint
     translation_domain: tilttek_quests
     privacy:
@@ -42,6 +51,20 @@ Chaque quête est la définition que lit `QuestReader`. Consultez la documentati
 les étapes, les calendriers et les chaînes, et les genres. Une quête erronée, une chaîne brisée ou un fuseau horaire
 inconnu échoue à la compilation du conteneur, avec le message de la bibliothèque. Les quêtes sont configurées ici ou
 gardées en base de données (`catalog: doctrine`), mais pas les deux.
+
+## Les quêtes du jour
+
+Une quête avec `daily` revient chaque jour du club, à son heure de bascule `at` dans son `timezone` (celui des quêtes
+par défaut) : à `04:00`, une partie finie à 0 h 10 compte pour la soirée de la veille, et le détail montre jusqu'à
+quand dure la journée. Une quête personnelle qui nomme un `pool` est l'une des quêtes du jour : avec `draw.pools`,
+chaque membre en tire tant chaque jour, les mêmes toute la journée, à partir de l'heure de bascule `draw.at` dans
+`draw.timezone`. Une quête d'un groupe ne compte pour un membre que les jours où elle est tirée pour lui ; sans
+`draw.pools`, aucune ne compte.
+
+Les tirages sont calculés à partir du groupe, du jour, du membre, de la quête et de `draw.salt`, jamais gardés : une
+reconstruction les rejoue tels qu'ils étaient. Le sel est `%kernel.secret%` par défaut ; le changer (ou changer le
+secret) change les tirages, y compris les tirages passés qu'une reconstruction rejoue. Un groupe, une heure de bascule
+ou un fuseau mal écrit échoue à la compilation du conteneur.
 
 ## Les quêtes qui reviennent
 

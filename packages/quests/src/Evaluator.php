@@ -6,6 +6,7 @@ namespace Tilttek\Quests;
 
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
+use Tilttek\Quests\Draw\DailyDraw;
 use Tilttek\Quests\Duel\Duel;
 use Tilttek\Quests\Progress\ProgressCalculator;
 use Tilttek\Quests\Progress\QuestProgress;
@@ -15,9 +16,11 @@ use Tilttek\Quests\Store\DuelStore;
 use Tilttek\Quests\Store\EnrolmentStore;
 
 /**
- * What the projection, `Quests` and `Duels` share: the catalog, the four stores, and how they are read — whose
- * progress a member's activity advances, when a chained quest opens for a subject, whether a member's activity counts,
- * and a subject's progress over a window.
+ * What the projection, `Quests` and `Duels` share: the catalog, the four stores, the draw of the quests of the day,
+ * and how they are read — whose progress a member's activity advances, when a chained quest opens for a subject,
+ * whether a quest is drawn for a member and their activity counts, and a subject's progress over a window.
+ *
+ * Without a draw, a quest of a pool is drawn for no one.
  */
 final readonly class Evaluator
 {
@@ -27,6 +30,7 @@ final readonly class Evaluator
         public EnrolmentStore $enrolments,
         public CompletionStore $completions,
         public DuelStore $duels,
+        public ?DailyDraw $draw = null,
     ) {
     }
 
@@ -63,12 +67,25 @@ final readonly class Evaluator
     }
 
     /**
-     * Whether a member's activity at a moment counts for the quest: always for a quest followed automatically — the
-     * member's abandonment is read with the progress —, within the member's enrolment for a quest accepted, and within
-     * one of the member's accepted duels for a duel. Only the activity that counts is kept as contributions.
+     * Whether a quest is drawn for a member on the day a moment falls in: always, for a quest of no pool.
+     */
+    public function drawn(Quest $quest, ResourceReference $member, DateTimeImmutable $at): bool
+    {
+        return null === $quest->pool || true === $this->draw?->isDrawn($this->catalog, $quest, $member, $at);
+    }
+
+    /**
+     * Whether a member's activity at a moment counts for the quest: only on a day it is drawn for them, for a quest of
+     * a pool; then always for a quest followed automatically — the member's abandonment is read with the progress —,
+     * within the member's enrolment for a quest accepted, and within one of the member's accepted duels for a duel.
+     * Only the activity that counts is kept as contributions.
      */
     public function counts(Quest $quest, ResourceReference $member, DateTimeImmutable $at): bool
     {
+        if (!$this->drawn($quest, $member, $at)) {
+            return false;
+        }
+
         if (QuestKind::Duel === $quest->kind) {
             return array_any($this->duels->accepted($quest->code, $member), static fn (Duel $duel): bool => $duel->covers($at));
         }

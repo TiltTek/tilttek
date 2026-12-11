@@ -22,7 +22,7 @@ final readonly class DbalStreakStore implements StreakStore
 {
     private const string GESTURE_COLUMNS = 'streak, member, activity, unit, occurred_at';
 
-    private const string STATE_COLUMNS = 'streak, member, current_run, best_run, run_start, last_active, timezone';
+    private const string STATE_COLUMNS = 'streak, member, current_run, best_run, run_start, last_active, timezone, day_start';
 
     public function __construct(
         private Connection $connection,
@@ -101,9 +101,9 @@ final readonly class DbalStreakStore implements StreakStore
         $this->connection->transactional(static function (Connection $connection) use ($state): void {
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ?', ProgressionTables::STATES), [$state->member->toString(), $state->streak]);
             $connection->executeStatement(
-                \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?)', ProgressionTables::STATES, self::STATE_COLUMNS),
-                [$state->streak, $state->member->toString(), $state->current, $state->best, $state->start, $state->lastActive, $state->timezone],
-                [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING],
+                \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', ProgressionTables::STATES, self::STATE_COLUMNS),
+                [$state->streak, $state->member->toString(), $state->current, $state->best, $state->start, $state->lastActive, $state->timezone, $state->dayStart],
+                [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::INTEGER],
             );
         });
     }
@@ -160,6 +160,7 @@ final readonly class DbalStreakStore implements StreakStore
             null === $row['run_start'] ? null : Rows::integer($row['run_start']),
             Rows::integer($row['last_active']),
             Rows::text($row['timezone']),
+            Rows::integer($row['day_start']),
         );
     }
 }

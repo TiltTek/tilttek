@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\QuestsBundle\Tests\Unit;
 
+use DateTimeZone;
 use Phil\Almanac\Almanac;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -12,10 +13,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Quests\Catalog;
 use Tilttek\Quests\Contract\TeamMembership;
+use Tilttek\Quests\Draw\DailyDraw;
 use Tilttek\Quests\Duel\Duels;
 use Tilttek\Quests\Evaluator;
 use Tilttek\Quests\Exception\InvalidQuest;
@@ -24,6 +27,7 @@ use Tilttek\Quests\NoTeamMembership;
 use Tilttek\Quests\QuestProjection;
 use Tilttek\Quests\QuestReader;
 use Tilttek\Quests\Quests;
+use Tilttek\Quests\Schedule\Rollover;
 use Tilttek\Quests\Store\CompletionStore;
 use Tilttek\Quests\Store\ContributionStore;
 use Tilttek\Quests\Store\DuelStore;
@@ -79,7 +83,9 @@ final class TilttekQuestsBundleTest extends TestCase
         self::assertEquals([[], new Reference(QuestReader::class)], $container->getDefinition(Catalog::class)->getArguments());
         self::assertTrue($container->getDefinition(Catalog::class)->isPublic());
         self::assertEquals([new Reference(EventDispatcherInterface::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
-        self::assertEquals([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class)], $container->getDefinition(Evaluator::class)->getArguments());
+        self::assertEquals([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class), null], $container->getDefinition(Evaluator::class)->getArguments());
+        self::assertFalse($container->hasDefinition(DailyDraw::class));
+        self::assertFalse($container->hasDefinition(Rollover::class));
         self::assertEquals([new Reference(Evaluator::class), new Reference('clock'), new Reference(TeamMembership::class)], $container->getDefinition(Quests::class)->getArguments());
         self::assertSame(NoTeamMembership::class, (string) $container->getAlias(TeamMembership::class));
         self::assertTrue($container->getDefinition(Quests::class)->isPublic());
@@ -179,6 +185,41 @@ final class TilttekQuestsBundleTest extends TestCase
         self::assertTrue($this->load(['store' => 'doctrine'])->hasDefinition(DbalContributionStore::class));
     }
 
+    public function testTheQuestsOfTheDayAreDrawnWhenAPoolIsConfigured(): void
+    {
+        $container = $this->load(['timezone' => 'America/Toronto', 'draw' => ['pools' => ['tonight' => 2, 'weekend' => 1], 'at' => '04:00']]);
+
+        self::assertEquals([new Reference(Rollover::class), '%kernel.secret%', ['tonight' => 2, 'weekend' => 1]], $container->getDefinition(DailyDraw::class)->getArguments());
+        self::assertSame([Rollover::class, 'at'], $container->getDefinition(Rollover::class)->getFactory());
+        self::assertEquals(['04:00', new Definition(DateTimeZone::class, ['America/Toronto'])], $container->getDefinition(Rollover::class)->getArguments());
+        self::assertEquals(new Reference(DailyDraw::class), $container->getDefinition(Evaluator::class)->getArgument(5));
+
+        $club = $this->load(['timezone' => 'America/Toronto', 'draw' => ['pools' => ['late-night' => 50], 'timezone' => 'Europe/Paris', 'salt' => 'pepper']]);
+        self::assertSame(['late-night' => 50], $club->getDefinition(DailyDraw::class)->getArgument(2));
+        self::assertEquals(['00:00', new Definition(DateTimeZone::class, ['Europe/Paris'])], $club->getDefinition(Rollover::class)->getArguments());
+        self::assertSame('pepper', $club->getDefinition(DailyDraw::class)->getArgument(1));
+    }
+
+    public function testAWrongDrawFailsWhenTheContainerIsBuilt(): void
+    {
+        try {
+            $this->load(['draw' => ['pools' => ['tonight' => 1], 'at' => '4h']]);
+            self::fail('A rollover written wrong is refused.');
+        } catch (InvalidQuest $invalidQuest) {
+            self::assertSame('A day turns over at a time written HH:MM; "4h" is not one.', $invalidQuest->getMessage());
+        }
+
+        try {
+            $this->load(['draw' => ['pools' => ['Weekend' => 1]]]);
+            self::fail('A pool wrongly named is refused.');
+        } catch (InvalidQuest $invalidQuest) {
+            self::assertStringStartsWith('"Weekend" is not a pool code', $invalidQuest->getMessage());
+        }
+
+        $this->expectExceptionObject(InvalidQuest::because('The quests of the day are drawn in a timezone; "Mars/Olympus" is not one.'));
+        $this->load(['draw' => ['pools' => ['tonight' => 1], 'timezone' => 'Mars/Olympus']]);
+    }
+
     public function testAWrongQuestFailsWhenTheContainerIsBuilt(): void
     {
         $this->expectExceptionObject(InvalidQuest::because('The steps of "broken" are a list.'));
@@ -218,6 +259,11 @@ final class TilttekQuestsBundleTest extends TestCase
         yield 'lifetime that is no duration' => [['duels' => ['offer_lifetime' => 'soon']], '"soon" is not an ISO 8601 duration of some time, like "P7D".'];
         yield 'lifetime of no time' => [['duels' => ['offer_lifetime' => 'PT0S']], '"PT0S" is not an ISO 8601 duration of some time'];
         yield 'lifetime that is no text' => [['duels' => ['offer_lifetime' => 7]], '7 is not an ISO 8601 duration of some time'];
+        yield 'pool drawing none' => [['draw' => ['pools' => ['tonight' => 0]]], 'Should be greater than or equal to 1'];
+        yield 'pool drawing too many' => [['draw' => ['pools' => ['tonight' => 51]]], 'Should be less than or equal to 50'];
+        yield 'pool drawing a text' => [['draw' => ['pools' => ['tonight' => 'two']]], 'Invalid type for path "tilttek_quests.draw.pools.tonight"'];
+        yield 'empty rollover' => [['draw' => ['at' => '']], 'cannot contain an empty value'];
+        yield 'empty salt' => [['draw' => ['salt' => '']], 'cannot contain an empty value'];
     }
 
     /**

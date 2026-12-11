@@ -17,6 +17,19 @@ alive while acting every second day. Kept with the activity, the timezone stays 
 even after the member moves. The state of a streak remembers the timezone of the member's last gesture, which the
 sweep and the reads use.
 
+## When the member's day starts
+
+A member's day may end later than midnight: with a day that starts at 04:00, the game finished at 01:00 counts for the
+evening before. A `Contract\DayStartResolver` says when each activity's day starts, in minutes after midnight in the
+member's timezone: `FixedDayStart::at('04:00')` for every member, `ContextDayStart('day_start', $fallback)` to read a
+time written `HH:MM` from the activity's context — filled from the member's profile on the server, for the same reason
+as the timezone —, the fallback's when the context has none or one that is no time. `ProgressionProjection` takes it
+as its last argument; without it, days start at midnight.
+
+The wall clock decides, not the time elapsed since midnight: on the day the clocks go back, 03:30 is still before
+04:00. A week starts at the start of its Monday. The state of a streak remembers the day start of the member's last
+gesture with its timezone, and a rebuild reads each gesture's from the activity, as it was.
+
 ## Runs
 
 `StreakCalculator` walks the units from the member's first active one. A run goes on through each active unit, which

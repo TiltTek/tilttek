@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3434f790a02145a72dc8e5dc1fa043d346a57f510d4505d845a18ebd77369427 -->
+<!-- phil-dev source-sha256=33c1557a37e5f02c964d01880092ca31d9876551f0982ecd3fb534c940e4677e -->
 # Quêtes et étapes
 
 Une `Quest` est une liste de `Step` qu'un sujet accomplit. Chaque étape lit le journal de `tilttek/activity`.
@@ -59,4 +59,5 @@ winter-reading:
 
 Une étape sans `count` ni `total` demande une seule activité ; une étape sans `code` est nommée d'après sa place,
 `step-1`, `step-2`… Une clé qu'aucune quête n'a est refusée : une faute de frappe ne passe donc pas en silence. Un duel
-prend `duel: { length: P7D }`.
+prend `duel: { length: P7D }`. Une quête qui revient chaque jour du club prend `daily`, et une quête personnelle du jour
+tirée pour chaque membre nomme son `pool` : voir [Calendriers et enchaînements](schedules-and-chains.md).

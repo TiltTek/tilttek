@@ -6,6 +6,21 @@ All notable changes to `tilttek/progression` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Contract\DayStartResolver`, `Streak\FixedDayStart` and `Streak\ContextDayStart`: the time a member's day starts at,
+  for everyone or read from the activity's context, so that with a day that starts at 04:00 the game finished at 01:00
+  counts for the evening before. `ProgressionProjection` takes it as its last argument, midnight by default;
+  `StreakUnit::index()` reads the day from it by the wall clock; `StreakState::$dayStart` keeps the last gesture's, read
+  by the status, the frozen days and the sweep. `StreakUnit::minutes()` reads a time written `HH:MM`.
+
+### Changed
+
+- `StreakKeeper::record()` takes the gesture's day start as its last argument, and `StreakState` as its last
+  property; a store written for 0.2 keeps it with the timezone.
+
 ## 0.2.0-alpha - 2026-11-14
 
 ### Changed

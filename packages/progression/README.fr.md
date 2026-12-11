@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b6ba169d81033a851c7d0ed457053418d3046d3799a02c01403a8e5442a0e2b -->
+<!-- phil-dev source-sha256=8c42b32ea28c65118813a7d3234b6c66fea73f84a5f9d5ae6056abb77316b326 -->
 # tilttek/progression
 
 **De l'expérience qui s'accumule en niveaux, des saisons qui font recommencer une piste, et des séries comptées dans la
@@ -41,6 +41,7 @@ séries brisées et efface un membre. `StreakKeeper` et `StreakCalculator` compt
 | `Season`, `CalendarSeasons`, `NamedSeasons` : saisons par mois, trimestre ou année, ou nommées | Implémenté et testé |
 | `StreakRule`, `StreakRules`, `StreakUnit`, `Grace`, `StreakCalculator`, `StreakKeeper` : séries de jours ou de semaines, grâce, unités gelées, le balayage | Implémenté et testé |
 | `TimezoneResolver`, `FixedTimezone`, `ContextTimezone` : le fuseau horaire du membre | Implémenté et testé |
+| `DayStartResolver`, `FixedDayStart`, `ContextDayStart` : l'heure où commence la journée du membre | Implémenté et testé |
 | `ProgressionProjection` : l'activité transformée en expérience et en séries, changements de niveau, jalons, annulations et reconstructions | Implémenté et testé |
 | `Progression` : positions, saisons passées, jalons, séries, gels, balayage, effacement | Implémenté et testé |
 | Trois magasins et leurs implémentations en mémoire, avec les contrats que tout magasin respecte | Implémenté et testé |

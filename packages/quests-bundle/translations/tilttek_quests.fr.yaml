@@ -12,6 +12,7 @@ state:
     completed: 'Accomplie'
 steps_done: '%done% étape(s) sur %count%'
 closes: 'Se ferme le %date%'
+until: "Ouverte jusqu'au %date%"
 completed: 'Accomplie le %date%'
 team: 'Équipe %team%'
 no_quest: 'Aucune quête en cours.'

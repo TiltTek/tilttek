@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=841a3ddeffad00a2540bb3b35f4a3542a8e5753d3d27fe28763e413447829c3b -->
+<!-- phil-dev source-sha256=cd96576e39ef52f708db671ac4335d4eb1fb6d3601a748ae85aaf29237c790f7 -->
 # tilttek/quests-bundle
 
 **Des quêtes et des défis pour une application Symfony, tirés du journal de l'activité de ses membres.**
@@ -35,6 +35,7 @@ modifiable, `AlmanacScheduleReader` ses lecteurs de calendrier. `QuestsServices`
 | `DbalContributionStore`, `DbalEnrolmentStore`, `DbalCompletionStore`, `DbalDuelStore` et les tables, avec l'écouteur du schéma | Implémentés et testés |
 | `DbalCatalog` : quêtes gardées en base de données sous forme de définitions JSON, chaînes vérifiées à l'enregistrement et au retrait | Implémenté et testé |
 | `AlmanacSchedule` et `AlmanacScheduleReader` : quêtes qui reviennent aux dates calculées par `phil/almanac` | Implémentés et testés |
+| Quêtes du jour : quêtes quotidiennes à l'heure de bascule du club, tirées pour chaque membre des groupes que configure `draw` | Implémentées et testées |
 | La projection étiquetée pour `tilttek/activity-bundle` | Implémentée et testée |
 | Événements `QuestCompleted`, `DuelWon` et `DuelExpired` | Implémentés et testés |
 | Fonctions Twig et gabarits de la liste et du détail, en anglais et en français | Implémentés et testés |

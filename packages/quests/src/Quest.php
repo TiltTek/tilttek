@@ -26,6 +26,8 @@ use Tilttek\Quests\Schedule\Schedule;
  *   duel are always accepted.
  * - **`duelLength`**, for a duel, how long it lasts once accepted, as an ISO 8601 duration; without it, until the
  *   quest closes.
+ * - **The pool**, for a personal quest only, the quests of the day it is drawn among: it counts for a member only on
+ *   the days `DailyDraw` draws it for them.
  */
 final readonly class Quest
 {
@@ -51,6 +53,7 @@ final readonly class Quest
         public ?string $after = null,
         public array $rewards = [],
         ?string $duelLength = null,
+        public ?string $pool = null,
     ) {
         Names::check($code, 'quest');
 
@@ -70,6 +73,14 @@ final readonly class Quest
 
         $this->admission = $this->admission($admission);
         $this->duelLength = $this->duelLength($duelLength);
+
+        if (null !== $pool) {
+            Names::check($pool, 'pool');
+
+            if (QuestKind::Personal !== $kind) {
+                throw InvalidQuest::because(\sprintf('Only a personal quest is drawn for a member; "%s" is a %s quest.', $code, $kind->value));
+            }
+        }
 
         if (null !== $after) {
             Names::check($after, 'quest');

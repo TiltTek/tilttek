@@ -69,7 +69,7 @@ abstract class StreakStoreTestCase extends TestCase
     public function testStates(): void
     {
         $store = $this->store();
-        $alive = new StreakState('daily', self::ref('member:1'), 3, 5, 10, 12, 'America/Toronto');
+        $alive = new StreakState('daily', self::ref('member:1'), 3, 5, 10, 12, 'America/Toronto', 240);
         $broken = new StreakState('daily', self::ref('member:2'), 0, 4, null, 8, 'UTC');
         $recent = new StreakState('daily', self::ref('member:3'), 1, 1, 20, 20, 'UTC');
         $other = new StreakState('weekly', self::ref('member:1'), 2, 2, 1, 2, 'UTC');

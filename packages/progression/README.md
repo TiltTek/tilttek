@@ -38,6 +38,7 @@ erases a member; `StreakKeeper` and `StreakCalculator` count the runs.
 | `Season`, `CalendarSeasons`, `NamedSeasons`: seasons by month, quarter or year, or named | Implemented and tested |
 | `StreakRule`, `StreakRules`, `StreakUnit`, `Grace`, `StreakCalculator`, `StreakKeeper`: streaks of days or weeks, grace, frozen units, the sweep | Implemented and tested |
 | `TimezoneResolver`, `FixedTimezone`, `ContextTimezone`: the member's timezone | Implemented and tested |
+| `DayStartResolver`, `FixedDayStart`, `ContextDayStart`: the time the member's day starts at | Implemented and tested |
 | `ProgressionProjection`: the activity turned into experience and streaks, level changes, milestones, cancellations and rebuilds | Implemented and tested |
 | `Progression`: standings, seasons past, milestones, streaks, freezes, sweep, erasure | Implemented and tested |
 | Three stores and their in-memory implementations, with the contracts any store passes | Implemented and tested |

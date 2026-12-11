@@ -17,9 +17,9 @@ $quests->accept($member, 'raid', ResourceReference::of('team', 'red'));
 $quests->abandon($member, 'winter-reading');
 ```
 
-Accepting is refused when the quest is a duel, closed, locked behind the quest it follows, accomplished already in its
-occurrence, a team quest without a team or another quest with one. Accepting a quest followed already returns the
-enrolment as it is; a team member who wants another team abandons the quest first.
+Accepting is refused when the quest is a duel, closed, not drawn for the member today, locked behind the quest it
+follows, accomplished already in its occurrence, a team quest without a team or another quest with one. Accepting a
+quest followed already returns the enrolment as it is; a team member who wants another team abandons the quest first.
 
 ### Team membership
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9a689e526c15718d249dee6ffc255f154aa8863e11de707d4785a050e505580 -->
+<!-- phil-dev source-sha256=c7350edf6e5c3630ecc8d874563d3d52fb218b6f72ec4868380833b34cf6ce42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,15 @@ Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `draw` dans la configuration : combien de quêtes du jour chaque membre tire de chaque groupe, l'heure où bascule le
+  jour du club, son fuseau et le sel, `%kernel.secret%` par défaut ; groupes, heure de bascule et fuseau vérifiés à la
+  compilation du conteneur. Les quêtes lisent `daily` et `pool` de `tilttek/quests`, dans la configuration comme en
+  base de données.
+- `tilttek_quests_drawn(member, pool)`, les quêtes du jour d'un membre ; le détail montre jusqu'à quand l'occurrence
+  d'une quête est ouverte, dans son fuseau (`until`, en anglais et en français).
 
 ### Modifié
 

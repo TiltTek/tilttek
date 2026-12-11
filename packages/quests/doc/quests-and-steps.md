@@ -56,4 +56,6 @@ winter-reading:
 ```
 
 A step without `count` nor `total` asks for one activity; a step without `code` is named after its place, `step-1`,
-`step-2`… A key no quest has is refused, so a typo does not pass silently. A duel takes `duel: { length: P7D }`.
+`step-2`… A key no quest has is refused, so a typo does not pass silently. A duel takes `duel: { length: P7D }`. A
+quest back each day of the club takes `daily`, and a personal quest of the day drawn for each member names its `pool`:
+see [Schedules and chains](schedules-and-chains.md).

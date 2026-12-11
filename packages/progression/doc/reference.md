@@ -24,6 +24,7 @@
 | `Streak\StreakKeeper` | The gestures, the states, the frozen units and the sweep |
 | `Streak\StreakState`, `Streak\StreakGesture`, `Streak\StreakBroken` | A streak's state; an active unit; a run broken |
 | `Streak\TimezoneResolver`, `Streak\FixedTimezone`, `Streak\ContextTimezone` | The timezone of a member's day |
+| `Contract\DayStartResolver`, `Streak\FixedDayStart`, `Streak\ContextDayStart` | When a member's day starts |
 | `Store\ExperienceStore`, `Store\InMemoryExperienceStore`, `Store\Total` | Where the gains are kept; a total |
 | `Store\MilestoneStore`, `Store\InMemoryMilestoneStore` | Where the milestones reached are kept |
 | `Store\StreakStore`, `Store\InMemoryStreakStore` | Where the streaks are kept |

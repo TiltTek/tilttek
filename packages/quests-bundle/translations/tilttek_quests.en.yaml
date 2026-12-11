@@ -12,6 +12,7 @@ state:
     completed: 'Accomplished'
 steps_done: '%done% of %count% steps done'
 closes: 'Closes on %date%'
+until: 'Open until %date%'
 completed: 'Accomplished on %date%'
 team: 'Team %team%'
 no_quest: 'No quest under way.'

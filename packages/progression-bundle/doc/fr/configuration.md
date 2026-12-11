@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cbf88bf5294a7f5eb32457a1569b0f5ed6ffe281db71fdffc7948a43aa5def7 -->
+<!-- phil-dev source-sha256=b096963a6b0fccb70639dbd13e849f60a3f0ab8c5bb62e4f1ea81f2e408efe9f -->
 # Configuration
 
 ```yaml
@@ -27,6 +27,8 @@ tilttek_progression:
         daily-play: { verbs: ['game.played'], unit: day, grace: { allowed: 1, window: 7 } }
         weekly-writing: { verbs: ['page.written'], unit: week }
     timezone_context: timezone # the context key that carries the member's timezone; null for the configured one
+    day_start: '04:00'         # when members' days start: a game finished at 01:00 counts for the day before
+    day_start_context: day_start # the context key that carries the time the member's day starts at
     projection: progression
     translation_domain: tilttek_progression
     privacy:
@@ -45,6 +47,8 @@ tilttek_progression:
 | `tracks.<name>.milestones.<code>` | — | `experience` (au moins 1) ou `level` (au moins 2) |
 | `streaks.<name>` | — | `verbs` (requis), `unit` (`day` ou `week`), `grace` (`allowed` au moins 1, `window` au moins 2), `context` |
 | `timezone_context` | null | La clé du contexte de l'activité qui contient le fuseau horaire du membre |
+| `day_start` | `00:00` | L'heure, `HH:MM`, où commencent les journées des membres quand rien ne dit la leur |
+| `day_start_context` | null | La clé du contexte de l'activité qui contient l'heure où commence la journée du membre, `HH:MM` |
 | `projection` | `progression` | Le nom sous lequel le point de reprise de la projection est gardé |
 | `translation_domain` | `tilttek_progression` | Le domaine des textes des gabarits |
 | `privacy.member_kind` | `member` | Le type de la référence de membre d'une personne concernée |

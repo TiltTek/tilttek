@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=169d2dbe0ac5fc5b13440660f57030a32beec47f29dc3dc137235d3535334b01 -->
+<!-- phil-dev source-sha256=e43fa369de335a09597070a1bf96c34a0257bdda155921d6a73cd7790ee79432 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/progression-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `day_start` et `day_start_context` dans la configuration : l'heure où commencent les journées des membres, `HH:MM`,
+  vérifiée à la compilation du conteneur, et la clé du contexte de l'activité qui contient celle d'un membre ; avec
+  `04:00`, une partie finie à 1 h compte pour la veille.
+- `DbalStreakStore` garde l'heure de début de chaque état dans une colonne `day_start` de
+  `tilttek_progression_streak_state`, 0 par défaut pour les lignes déjà là. Une table existante reçoit la colonne par
+  la prochaine migration de l'application.
 
 ## 0.2.2-alpha - 2026-11-25
 

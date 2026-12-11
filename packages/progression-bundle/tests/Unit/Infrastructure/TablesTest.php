@@ -63,7 +63,9 @@ final class TablesTest extends TestCase
         self::assertSame([64, 320], $this->lengths($freezes, 'streak', 'member'));
 
         $states = $schema->getTable(ProgressionTables::STATES);
-        self::assertSame(['streak', 'member', 'current_run', 'best_run', 'run_start', 'last_active', 'timezone'], $this->columns($states));
+        self::assertSame(['streak', 'member', 'current_run', 'best_run', 'run_start', 'last_active', 'timezone', 'day_start'], $this->columns($states));
+        self::assertEquals(0, $states->getColumn('day_start')->getDefault());
+        self::assertTrue($states->getColumn('day_start')->getNotnull());
         self::assertFalse($states->getColumn('run_start')->getNotnull());
         self::assertTrue($states->getColumn('last_active')->getNotnull());
         self::assertSame(['member', 'streak'], $this->primary($states));

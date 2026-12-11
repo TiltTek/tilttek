@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adab5d83fc99bee41c9de41fa96a570ccbefde23c17929d47e11e3b3ad5013eb -->
+<!-- phil-dev source-sha256=54c1baf32a246c2957cead2fa97ade3fb5eb454ba7f56762ded260755911983f -->
 # tilttek/progression-bundle
 
 **Des niveaux, des saisons et des séries pour une application Symfony, à partir du journal de l'activité de ses
@@ -29,7 +29,7 @@ branche les services, `DispatchingObserver` transforme ce qu'annonce la biblioth
 
 | Partie | État |
 |---|---|
-| Configuration des pistes, des séries, des fuseaux horaires et des magasins, vérifiée à la compilation | Implémenté et testé |
+| Configuration des pistes, des séries, des fuseaux horaires, du début de la journée des membres et des magasins, vérifiée à la compilation | Implémenté et testé |
 | `DbalExperienceStore`, `DbalMilestoneStore`, `DbalStreakStore` et les cinq tables, avec l'écouteur de schéma | Implémenté et testé |
 | La projection étiquetée pour `tilttek/activity-bundle`, le fuseau horaire du membre tiré du contexte de l'activité | Implémenté et testé |
 | Événements `LevelUp`, `LevelDown`, `ReachedMilestone` et `StreakBroken` | Implémenté et testé |
