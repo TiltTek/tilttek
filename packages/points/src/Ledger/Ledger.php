@@ -65,6 +65,12 @@ interface Ledger
     public function balance(Account $account, string $currency): int;
 
     /**
+     * What the account holds in the currency and has not yet seen captured or released: the balances of the holds its
+     * `Held` movements funded.
+     */
+    public function held(Account $account, string $currency): int;
+
+    /**
      * What one account received from another in the currency, less what it gave back to it, counting the movements
      * whose moment is from `since`, included, to `until`, excluded; a bound left null does not limit.
      */

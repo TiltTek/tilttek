@@ -13,8 +13,8 @@ use Tilttek\Exchange\ExchangeKey;
 /**
  * A member's reservation of a reward: the units, the points they cost in a currency, when it was made and when it
  * expires unless confirmed, where it stands and when it was settled. It is written `Paying`, before its points are
- * spent, and becomes `Reserved` once they are. Its points are a spending of the ledger under
- * `spendingKey()`, given back when the reservation is cancelled or expires.
+ * held, and becomes `Reserved` once they are. Its points are a hold of the ledger under `holdKey()`, captured when the
+ * reservation is confirmed and released when it is cancelled or expires.
  */
 final readonly class Reservation
 {
@@ -77,9 +77,10 @@ final readonly class Reservation
     }
 
     /**
-     * The key of the spending of the ledger that holds the reservation's points.
+     * The key of the hold of the ledger that holds the reservation's points; a reservation made before holds spent
+     * them under the same key.
      */
-    public function spendingKey(): string
+    public function holdKey(): string
     {
         return 'exchange:reservation:'.$this->key->value;
     }

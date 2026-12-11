@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- `Redemptions` holds the points of a reservation in the ledger, with `Points::hold()`, instead of spending them: they
+  leave the member's available balance and stay in the total until the reservation is confirmed, when they are
+  captured for the reward, or cancelled or expired, when they are released into their lots. A reservation made before
+  is settled by its spending, kept on confirmation and refunded otherwise.
+- `Reservation::spendingKey()` becomes `holdKey()`, the same key.
 - `Redemptions` and `Trades` check that a lifetime lasts from a fixed instant rather than the system clock, which
   phil/dev-tools 0.5 forbids outside a PSR-20 clock.
 

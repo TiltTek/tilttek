@@ -15,6 +15,7 @@ use Tilttek\Points\LedgerEntry;
 use Tilttek\Points\LotsCheckpoint;
 use Tilttek\Points\Movement;
 use Tilttek\Points\MovementKey;
+use Tilttek\Points\MovementKind;
 use Tilttek\Points\Recorded;
 
 /**
@@ -109,6 +110,22 @@ final class InMemoryLedger implements Ledger
         }
 
         return $balance;
+    }
+
+    #[Override]
+    public function held(Account $account, string $currency): int
+    {
+        $held = 0;
+
+        foreach ($this->entries as $entry) {
+            $movement = $entry->movement;
+
+            if (MovementKind::Held === $movement->kind && $currency === $movement->currency && $movement->debit->equals($account)) {
+                $held += $this->balance($movement->credit, $currency);
+            }
+        }
+
+        return $held;
     }
 
     #[Override]

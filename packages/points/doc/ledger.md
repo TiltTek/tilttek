@@ -9,6 +9,7 @@ Every movement goes from one `Account` to another. The account's type says what 
 | `Member` | the member's reference | `member:member:44` | The member's points |
 | `Issuance` | the rule or the source that issues | `issuance:games`, `issuance:manual` | Negative by what it gave |
 | `Redemption` | what the points pay for | `redemption:reward:12` | What was spent on it |
+| `Hold` | a hash of the hold's key | `hold:0f3c…` | What is left of the hold |
 | `Expiry` | — | `expiry:expired` | What expired |
 | `Erased` | — | `erased:member` | What erased members gave or received from others |
 
@@ -24,7 +25,7 @@ Besides its key and its kind, it carries:
   lifetime for points expired, the moment it was asked for otherwise;
 - `cause`, the idempotency key of the activity that earned or reversed the points;
 - `reverses`, the key of the movement it undoes — the earning a reversal cancels, the spending a refund gives back —
-  or of the credit it expires.
+  or of the credit it expires, or the hold it settles.
 
 | Kind | From | To | Written by |
 |---|---|---|---|
@@ -36,6 +37,9 @@ Besides its key and its kind, it carries:
 | `Spent` | the member | a redemption account | `Points::spend()` |
 | `Refunded` | the redemption account | the member | `Points::refund()` |
 | `Transferred` | a member | another member | `Points::transfer()` |
+| `Held` | the member | the hold's account | `Points::hold()` |
+| `Captured` | the hold's account | a redemption account or a member | `Points::capture()`, `Points::payOut()` |
+| `Released` | the hold's account | the member | `Points::release()` |
 
 The first three are *derived*: they follow from the activity and the balances, and a rebuild recomputes them. The
 others are *decided*, and nothing recomputes them.
@@ -49,7 +53,8 @@ already there, and the same key for another movement — another kind, currency,
 The application gives the key of each operation it decides, built from what makes the operation unique —
 `order:2026-0193:redeem`, `gift:2026-11-07:44:12` — never from the time it runs. The keys the library derives start with
 `#`, which the application's keys cannot start with: `#earn:<rule>:<activity key>`, `#reverse:<earning key>`,
-`#expire:<credit key>`, `#refund:<spending key>`. A key is 1 to 400 bytes, without whitespace or control characters.
+`#expire:<credit key>`, `#refund:<spending key>`, `#capture:<hold key>`, `#release:<hold key>`. A key is 1 to 400 bytes,
+without whitespace or control characters.
 
 ## Balances and histories
 

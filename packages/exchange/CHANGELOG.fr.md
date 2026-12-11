@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ebdd200507acce0d38a2fb6fc5298a536c88ee2329bd020c2f51ee777e0ae08c -->
+<!-- phil-dev source-sha256=02e78aaa1cbdad1bfa8a8ea0a04b981a5735e900d3fe6fdd9d906697019572ca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- `Redemptions` retient les points d'une réservation dans le grand livre, par `Points::hold()`, au lieu de les
+  dépenser : ils quittent le solde disponible du membre et restent dans le total jusqu'à ce que la réservation soit
+  confirmée, et ils sont capturés pour la récompense, ou annulée ou expirée, et ils sont libérés dans leurs lots. Une
+  réservation faite avant se règle par sa dépense, gardée à la confirmation et remboursée sinon.
+- `Reservation::spendingKey()` devient `holdKey()`, la même clé.
 - `Redemptions` et `Trades` vérifient qu'une durée de vie dure à partir d'un instant fixe plutôt que de l'horloge du
   système, que phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
 

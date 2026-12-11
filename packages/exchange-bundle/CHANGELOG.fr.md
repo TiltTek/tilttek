@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ffd83b60f8bcb9a25f103a8437699858900f95061d6c5b020b9abb8c039e158 -->
+<!-- phil-dev source-sha256=8a58269141979f3270292be7d99ae369870bb51e81c241f40a8324e00010554d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- `LedgerPointsHold` remplace `SpendingPointsHold` sous l'alias `PointsHold` : les points d'une réservation sont une
+  retenue du grand livre, capturée à la confirmation et libérée sinon, et `held()` les compte.
 - La configuration vérifie qu'une durée dure à partir d'un instant fixe plutôt que de l'horloge du système, que
   phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
 

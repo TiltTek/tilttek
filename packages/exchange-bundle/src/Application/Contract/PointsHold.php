@@ -15,9 +15,8 @@ use Tilttek\Points\Exception\InsufficientPoints;
  * caller settles a reservation once, confirmed or released and never both, as the reservation store's `transition()`
  * makes sure.
  *
- * The bundle's implementation, `SpendingPointsHold`, holds by spending the points at once and gives them back by a
- * refund, the moves `Redemptions` writes in the ledger: under the same reservation key, a hold and a reservation are
- * the same spending. An implementation on pending entries of the ledger replaces it without changing the callers.
+ * The bundle's implementation, `LedgerPointsHold`, holds the points in the ledger under the reservation's hold key,
+ * as `Redemptions` does: under the same reservation key, a hold and a reservation are the same hold.
  */
 interface PointsHold
 {

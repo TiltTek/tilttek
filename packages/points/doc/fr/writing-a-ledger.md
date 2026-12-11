@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb094b7eb646b6d5b31021cdd98a8cbf692f145f5ae375b582abc37de5ca3502 -->
+<!-- phil-dev source-sha256=29520e96360217a3ad42dcb2802a4a27bc0a2b5898418493e29b8a3c995daa06 -->
 # Écrire un registre
 
 Une application qui garde ses points dans son propre stockage implémente `Tilttek\Points\Ledger\Ledger` :
@@ -11,6 +11,7 @@ Une application qui garde ses points dans son propre stockage implémente `Tiltt
 | `find(MovementKey): ?LedgerEntry` | L'entrée de la clé. |
 | `causedBy(string $cause): list<LedgerEntry>` | Les entrées d'une clé d'activité, par position. |
 | `balance(Account, string $currency): int` | Les crédits moins les débits du compte dans la devise. |
+| `held(Account, string $currency): int` | Les soldes des retenues que les mouvements `Held` du compte ont alimentées dans la devise : ce qu'il retient sans capture ni libération. |
 | `net(Account $to, Account $from, string $currency, ?since, ?until): int` | Ce que `to` a reçu de `from` moins ce qu'il lui a rendu, sur les moments de `since`, inclus, à `until`, exclu. |
 | `statement(Account, ?string $currency, int $after, int $limit): list<LedgerEntry>` | Les entrées du compte après une position, par position ; `Reading::check()` refuse une position négative ou une limite sous 1. |
 | `membersCreditedBefore(string $currency, DateTimeImmutable $cutoff): list<Account>` | Les comptes des membres crédités à la date limite ou avant, chacun une fois, triés. |

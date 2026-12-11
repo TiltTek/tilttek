@@ -88,6 +88,15 @@ final class AccountTest extends TestCase
         self::assertFalse(Account::issuance('a')->equals(Account::issuance('b')));
     }
 
+    public function testAHoldsAccount(): void
+    {
+        $hold = Account::hold('Challenge 12 prize');
+
+        self::assertSame('hold:'.hash('xxh128', 'Challenge 12 prize'), $hold->toString());
+        self::assertTrue(Account::fromString($hold->toString())->equals($hold));
+        self::assertNull($hold->memberReference());
+    }
+
     public function testAStringThatIsNoAccount(): void
     {
         foreach (['bank:x', 'games', ''] as $account) {
@@ -95,7 +104,7 @@ final class AccountTest extends TestCase
                 Account::fromString($account);
                 self::fail(\sprintf('"%s" was expected to be refused.', $account));
             } catch (InvalidPoints $invalidPoints) {
-                self::assertSame(\sprintf('"%s" is not an account: a type among member, issuance, redemption, expiry and erased, a colon and a name.', $account), $invalidPoints->getMessage());
+                self::assertSame(\sprintf('"%s" is not an account: a type among member, issuance, redemption, hold, expiry and erased, a colon and a name.', $account), $invalidPoints->getMessage());
             }
         }
 

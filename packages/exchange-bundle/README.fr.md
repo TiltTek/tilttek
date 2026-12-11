@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8c3901869de8679bf3f4ad378ea7bbbbb20f152abae6bf85e80a826110af3f4 -->
+<!-- phil-dev source-sha256=c906a64407f56e0c543705915264346805515b775c438089bb64f2f2083f029b -->
 # tilttek/exchange-bundle
 
 **Récompenses, dons de points et échanges d'objets entre les membres d'une application Symfony, gardés en base de
@@ -41,7 +41,7 @@ un écouteur de schéma.
 | Les moments stockés en UTC par le type `datetime_utc_immutable` | Implémenté et testé |
 | Les magasins DBAL sur SQLite, MySQL 8.4 et PostgreSQL 17 | Implémenté et testé |
 | Les tables dans le schéma que génère l'ORM, pour les migrations | Implémenté et testé |
-| `PointsHold`, les points d'une récompense réservée retenus, gardés ou rendus, et `SpendingPointsHold` sur `Points` | Implémenté et testé |
+| `PointsHold`, les points d'une récompense réservée retenus, gardés ou rendus, et `LedgerPointsHold` sur `Points` | Implémenté et testé |
 | Les événements par le répartiteur de l'application | Implémenté et testé |
 | Formulaires `RedeemRewardType`, `TransferPointsType` et `OfferType` | Implémenté et testé |
 | Commandes `tilttek:exchange:expire` et `tilttek:exchange:transfers` | Implémenté et testé |

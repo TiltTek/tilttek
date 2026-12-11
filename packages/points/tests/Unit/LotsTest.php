@@ -127,6 +127,64 @@ final class LotsTest extends TestCase
         self::assertSame([['b', 5, null], ['c', 10, null]], $this->open($lots));
     }
 
+    public function testAHoldReleasedGivesItsPointsBackToTheLotsItTookThemFrom(): void
+    {
+        $lots = $this->lots('P1M');
+        $lots->apply($this->entry('a', MovementKind::Granted, 'issuance:manual', 'member:member:1', 5, '2026-01-01'));
+        $lots->apply($this->entry('b', MovementKind::Granted, 'issuance:manual', 'member:member:1', 5, '2026-01-10'));
+        $lots->apply($this->entry('h', MovementKind::Held, 'member:member:1', 'hold:x', 8, '2026-01-20'));
+        self::assertSame([['b', 2, '2026-02-10']], $this->open($lots));
+        self::assertSame(['h'], $lots->holds());
+        self::assertSame(2, $lots->balance());
+
+        $resumed = Lots::resume($lots->checkpoint($this->position), new Currency('points', 'P1M'));
+        self::assertSame(['h'], $resumed->holds());
+
+        // Four of the eight were captured, from the oldest lot: the four released go back to the newest first.
+        $resumed->apply($this->entry('r', MovementKind::Released, 'hold:x', 'member:member:1', 4, '2026-01-25', reverses: 'h'));
+        self::assertSame([['a', 1, '2026-02-01'], ['b', 5, '2026-02-10']], $this->open($resumed));
+        self::assertSame([], $resumed->holds());
+        self::assertSame(6, $resumed->balance());
+    }
+
+    public function testAReleaseOfAHoldTheLotsDoNotKnowIsACredit(): void
+    {
+        $lots = $this->lots('P1M');
+        $lots->apply($this->entry('a', MovementKind::Revoked, 'member:member:1', 'issuance:manual', 3, '2026-01-01'));
+        $lots->apply($this->entry('r', MovementKind::Released, 'hold:x', 'member:member:1', 5, '2026-01-25', reverses: 'h'));
+        self::assertSame([['r', 2, '2026-02-25']], $this->open($lots));
+        self::assertSame(0, $lots->debt());
+
+        $lots->apply($this->entry('h', MovementKind::Held, 'member:member:1', 'hold:y', 2, '2026-01-26'));
+        $lots->apply($this->entry('s', MovementKind::Released, 'hold:y', 'member:member:1', 2, '2026-01-27', reverses: 'h'));
+        self::assertSame([['r', 2, '2026-02-25']], $this->open($lots));
+        self::assertSame(2, $lots->balance());
+    }
+
+    public function testOnlyAReleaseGivesBackWhatAHoldTook(): void
+    {
+        $lots = $this->lots(null);
+        $lots->apply($this->entry('a', MovementKind::Granted, 'issuance:manual', 'member:member:1', 5, '2026-01-01'));
+        $lots->apply($this->entry('123', MovementKind::Held, 'member:member:1', 'hold:x', 5, '2026-01-20'));
+        $lots->apply($this->entry('r', MovementKind::Refunded, 'redemption:x', 'member:member:1', 2, '2026-01-21', reverses: '123'));
+
+        self::assertSame([['r', 2, null]], $this->open($lots));
+        self::assertSame(['123'], $lots->holds());
+    }
+
+    public function testAHoldCapturedInFullIsForgotten(): void
+    {
+        $lots = $this->lots(null);
+        $lots->apply($this->entry('a', MovementKind::Granted, 'issuance:manual', 'member:member:1', 5, '2026-01-01'));
+        $lots->apply($this->entry('h', MovementKind::Held, 'member:member:1', 'hold:x', 5, '2026-01-20'));
+        $lots->apply($this->entry('g', MovementKind::Held, 'member:member:1', 'hold:y', 1, '2026-01-21'));
+        self::assertSame(['h', 'g'], $lots->holds());
+        self::assertSame([], $lots->checkpoint($this->position)->holds['g']);
+
+        $lots->forget('h');
+        self::assertSame(['g'], array_keys($lots->checkpoint($this->position)->holds));
+    }
+
     public function testLotsResumeFromTheirCheckpoint(): void
     {
         $lots = $this->lots('P1M');

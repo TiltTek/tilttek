@@ -35,7 +35,7 @@ The design follows the other bundles of the monorepo: an `AbstractBundle` with i
 | Moments stored in UTC by the type `datetime_utc_immutable` | Implemented and tested |
 | The DBAL stores on SQLite, MySQL 8.4 and PostgreSQL 17 | Implemented and tested |
 | The tables in the schema the ORM generates, for the migrations | Implemented and tested |
-| `PointsHold`, the points of a reserved reward held, kept or given back, and `SpendingPointsHold` on `Points` | Implemented and tested |
+| `PointsHold`, the points of a reserved reward held, kept or given back, and `LedgerPointsHold` on `Points` | Implemented and tested |
 | The events through the application's dispatcher | Implemented and tested |
 | Forms `RedeemRewardType`, `TransferPointsType` and `OfferType` | Implemented and tested |
 | Commands `tilttek:exchange:expire` and `tilttek:exchange:transfers` | Implemented and tested |

@@ -10,6 +10,7 @@ An application that keeps its points in its own storage implements `Tilttek\Poin
 | `find(MovementKey): ?LedgerEntry` | The entry of the key. |
 | `causedBy(string $cause): list<LedgerEntry>` | The entries of an activity key, by position. |
 | `balance(Account, string $currency): int` | Credits less debits of the account in the currency. |
+| `held(Account, string $currency): int` | The balances of the holds the account's `Held` movements funded in the currency: what it holds and has not seen captured or released. |
 | `net(Account $to, Account $from, string $currency, ?since, ?until): int` | What `to` received from `from` less what it gave back, over the moments from `since`, included, to `until`, excluded. |
 | `statement(Account, ?string $currency, int $after, int $limit): list<LedgerEntry>` | The account's entries after a position, by position; `Reading::check()` refuses a negative position or a limit below 1. |
 | `membersCreditedBefore(string $currency, DateTimeImmutable $cutoff): list<Account>` | The members' accounts credited at or before the cutoff, each once, sorted. |

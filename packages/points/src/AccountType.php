@@ -11,6 +11,7 @@ namespace Tilttek\Points;
  * - `Member`: a member's points, the only account a balance is shown for;
  * - `Issuance`: where points are issued from — an earning rule, a manual grant —, its balance negative by what it gave;
  * - `Redemption`: where spent points go — a reward, a discount, a reservation;
+ * - `Hold`: where held points wait until they are captured or released, one account per hold;
  * - `Expiry`: where expired points go;
  * - `Erased`: what stands for an erased member in other members' movements, a transfer they received or gave.
  */
@@ -21,6 +22,8 @@ enum AccountType: string
     case Issuance = 'issuance';
 
     case Redemption = 'redemption';
+
+    case Hold = 'hold';
 
     case Expiry = 'expiry';
 

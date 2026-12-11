@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0745d5827811fc14f88f508e8e5c478715b694ea306346b1ee25f3f6fd8fad12 -->
+<!-- phil-dev source-sha256=735eb9e2f08365ab6a788a8f6b2e9ffcb646f5ab02b32d275c22f9a4b6a049c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/bounties` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `PointsBountyEscrow` retient les points dans le grand livre, par `Points::hold()`, au lieu de les
+  dépenser : ils quittent le solde disponible du commanditaire et restent dans le total ; une confirmation verse chaque
+  paiement à même la retenue et libère le reste, une annulation la libère. Une retenue écrite avant, comme une dépense,
+  se règle comme avant.
 
 ## 0.1.1-alpha - 2026-11-20
 

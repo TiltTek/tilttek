@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b809e9243caa3a0b34e6f6276d3d26c0a54524d9239ab71ada96f25deee30e83 -->
+<!-- phil-dev source-sha256=42739ab0b02f7fb4f90d555c209af4b3851617f5735006970943fba0e2db53e5 -->
 # Séquestre
 
 Une prime est payée d'avance : ses points quittent le solde du commanditaire quand elle est offerte, et sont détenus
@@ -26,10 +26,12 @@ reçoivent la réservation entière comme ceux-ci reçoivent la détention enti�
 
 ## Les séquestres fournis
 
-- `Escrow\PointsBountyEscrow` détient les points dans le registre de `tilttek/points` : une détention est une dépense
-  des points du commanditaire sous la clé de la détention, sur le compte de rachat `bounties` ; une confirmation accorde
-  chaque paiement depuis le compte d'émission `bounties`, sous `<key>:payout:` et une empreinte du membre, et rend ce
-  que les paiements laissent sous `<key>:remainder` ; une annulation rembourse la dépense.
+- `Escrow\PointsBountyEscrow` détient les points dans le registre de `tilttek/points` : une détention est une retenue
+  du registre sous la clé de la détention, hors du solde disponible du commanditaire et toujours dans son total ; une
+  confirmation en verse chaque paiement, sous `<key>:payout:` et une empreinte du membre, et libère ce que les
+  paiements laissent ; une annulation la libère. Une détention écrite avant que le registre ait des retenues, comme une
+  dépense sur le compte de rachat `bounties`, se règle comme avant : paiements accordés depuis le compte d'émission
+  `bounties`, le reste rendu sous `<key>:remainder`, ou la dépense remboursée.
 - `Escrow\InMemoryBountyEscrow` conserve les points et les détentions en mémoire, pour les tests : `fund()` donne des
   points à un membre, `balance()` et `held()` les lisent, et il refuse avec `EscrowConflict` ce qui contredit une
   détention — une autre détention sous la même clé, des paiements supérieurs au montant, une détention réglée dans un

@@ -40,6 +40,7 @@ use Tilttek\Points\Currencies;
 use Tilttek\Points\Currency;
 use Tilttek\Points\Exception\InsufficientPoints;
 use Tilttek\Points\Ledger\InMemoryLedger;
+use Tilttek\Points\LedgerEntry;
 use Tilttek\Points\Points;
 
 #[CoversClass(Redemptions::class)]
@@ -415,6 +416,37 @@ final class RedemptionsTest extends TestCase
         self::assertSame(750, $this->points->balance($this->member(1)));
     }
 
+    public function testAReservationHoldsItsPointsUntilItIsSettled(): void
+    {
+        $this->redemptions->reserve($this->member(1), 'seat', 'order:1');
+        $this->redemptions->reserve($this->member(1), 'discount-10', 'order:2');
+        self::assertSame([650, 350, 1000], $this->balances(1));
+
+        $this->redemptions->confirm('order:1');
+        self::assertSame([650, 100, 750], $this->balances(1));
+        self::assertSame([0, 100], [$this->points->heldUnder('exchange:reservation:order:1'), $this->points->heldUnder('exchange:reservation:order:2')]);
+
+        $this->redemptions->cancel('order:2');
+        self::assertSame([750, 0, 750], $this->balances(1));
+        self::assertSame(['held', 'held', 'released'], $this->kinds(1));
+    }
+
+    public function testAReservationMadeBeforeHoldsIsSettledByItsSpending(): void
+    {
+        $at = new DateTimeImmutable('2026-11-07 12:00:00 UTC');
+
+        foreach (['old:1', 'old:2'] as $key) {
+            $reservation = new Reservation(ExchangeKey::fromString($key), $this->member(1), 'discount-10', 1, 100, 'points', $at, $at->modify('+30 minutes'));
+            $this->reservations->add($reservation, null, null);
+            $this->points->spend($this->member(1), 100, $reservation->holdKey(), $reservation->redemption());
+        }
+
+        $this->redemptions->confirm('old:1');
+        $this->redemptions->cancel('old:2');
+        self::assertSame([900, 0, 900], $this->balances(1));
+        self::assertSame(['spent', 'spent', 'refunded'], $this->kinds(1));
+    }
+
     public function testCancellingGivesThePointsBack(): void
     {
         $this->redemptions->reserve($this->member(1), 'seat', 'order:1');
@@ -575,5 +607,21 @@ final class RedemptionsTest extends TestCase
         }
 
         self::fail('A closed reservation was expected.');
+    }
+
+    /**
+     * @return array{int, int, int} the available balance, the points held and the total
+     */
+    private function balances(int $member): array
+    {
+        return [$this->points->balance($this->member($member)), $this->points->held($this->member($member)), $this->points->total($this->member($member))];
+    }
+
+    /**
+     * @return list<string> the kinds of the member's movements after the welcome
+     */
+    private function kinds(int $member): array
+    {
+        return array_map(static fn (LedgerEntry $entry): string => $entry->movement->kind->value, \array_slice($this->points->history($this->member($member), 'points'), 1));
     }
 }

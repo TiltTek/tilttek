@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=f25edc099786d4916af29ace5a22dd9e0098c10d09878d6ce9336f6e258bb060 -->
+<!-- phil-dev source-sha256=b6111e723a3bbbee5488e2d3a9880373c6f2da887839786e886f27e4f2c946f4 -->
 # Référence
 
 | Classe | Rôle |
 |---|---|
 | `TilttekExchangeBundle` | Le bundle, sa configuration et le module de vie privée |
 | `Application\Contract\PointsHold` | Les points d'une récompense réservée retenus, gardés ou rendus |
-| `Infrastructure\Points\SpendingPointsHold` | La retenue comme une dépense de `Points`, rendue par un remboursement |
+| `Infrastructure\Points\LedgerPointsHold` | La retenue comme une retenue du grand livre de `Points`, capturée ou libérée |
 | `Infrastructure\DependencyInjection\ExchangeServices` | Les services, vérifiés à la compilation du conteneur |
 | `Infrastructure\Doctrine\ExchangeTables` | Les sept tables |
 | `Infrastructure\Doctrine\ExchangeSchemaListener` | Les tables dans le schéma que génère l'ORM |

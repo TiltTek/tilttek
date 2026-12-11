@@ -36,9 +36,10 @@ use Tilttek\Points\Exception\UnknownMovement;
 use Tilttek\Points\Points;
 
 /**
- * Rewards exchanged for points, in two steps: a reservation spends the member's points and holds the units, then the
- * application confirms once it has delivered — a code sent, a discount applied — or cancels, and the points come
- * back. A reservation left unconfirmed expires after its lifetime, and its points come back too.
+ * Rewards exchanged for points, in two steps: a reservation holds the member's points in the ledger and holds the
+ * units, then the application confirms once it has delivered — a code sent, a discount applied —, and the points are
+ * captured, or cancels, and the points are released. A reservation left unconfirmed expires after its lifetime, and
+ * its points are released too. While it waits, its points leave the member's available balance and stay in the total.
  *
  * ```php
  * $reservation = $redemptions->reserve($member, 'discount-10', 'order:2026-0193:reward');
@@ -47,8 +48,8 @@ use Tilttek\Points\Points;
  * ```
  *
  * Each step is safe to run twice: the same key reserves once, a confirmed reservation stays confirmed, a cancelled one
- * gives its points back once. A reservation settled without its points — cancelled or expired — and the points given
- * back are written in one run of the transaction: both, or neither. Delivering is the application's affair, and points
+ * gives its points back once. A reservation settled and its points captured or released are written in one run of the
+ * transaction: both, or neither. Delivering is the application's affair, and points
  * are never turned into money.
  */
 final readonly class Redemptions
@@ -240,14 +241,14 @@ final readonly class Redemptions
     }
 
     /**
-     * Spends the reservation's points, once, then moves it from `Paying` to `Reserved`: a reservation whose points
-     * cannot be paid is discarded, and its units are free again; one settled or discarded meanwhile gets its points
+     * Holds the reservation's points, once, then moves it from `Paying` to `Reserved`: a reservation whose points
+     * cannot be held is discarded, and its units are free again; one settled or discarded meanwhile gets its points
      * back.
      */
     private function pay(Reservation $reservation): Reservation
     {
         try {
-            $this->points->spend($reservation->member, $reservation->amount, $reservation->spendingKey(), $reservation->redemption(), $reservation->currency);
+            $this->points->hold($reservation->member, $reservation->amount, $reservation->holdKey(), $reservation->currency);
         } catch (InsufficientPoints $insufficientPoints) {
             $this->reservations->discard($reservation->key);
 
@@ -311,8 +312,9 @@ final readonly class Redemptions
     }
 
     /**
-     * Settles the reservation if it is still in the status it was read in, gives the points back unless it is
-     * confirmed — in one run of the transaction —, and tells it; returns whether this call settled it.
+     * Settles the reservation if it is still in the status it was read in, captures its points when it is confirmed
+     * and gives them back otherwise — in one run of the transaction —, and tells it; returns whether this call settled
+     * it.
      */
     private function close(Reservation $reservation, ReservationStatus $status): bool
     {
@@ -327,7 +329,9 @@ final readonly class Redemptions
                 return false;
             }
 
-            if (ReservationStatus::Confirmed !== $status) {
+            if (ReservationStatus::Confirmed === $status) {
+                $this->capture($reservation);
+            } else {
                 $this->refund($reservation);
             }
 
@@ -350,15 +354,33 @@ final readonly class Redemptions
     }
 
     /**
-     * Gives the reservation's points back, once.
+     * Captures the reservation's points for its reward, once. A reservation made before holds was paid by a spending,
+     * already captured.
+     */
+    private function capture(Reservation $reservation): void
+    {
+        try {
+            $this->points->capture($reservation->holdKey(), $reservation->redemption());
+        } catch (UnknownMovement) {
+            // Spent when it was reserved: the points stay spent.
+        }
+    }
+
+    /**
+     * Gives the reservation's points back, once: the hold released, or the spending of a reservation made before holds
+     * refunded.
      */
     private function refund(Reservation $reservation): void
     {
         try {
-            $this->points->refund($reservation->spendingKey());
+            $this->points->release($reservation->holdKey());
         } catch (UnknownMovement) {
-            // The points of a reservation settled before its spending was written were never taken; the payment, if
-            // it still runs, gives them back itself.
+            try {
+                $this->points->refund($reservation->holdKey());
+            } catch (UnknownMovement) {
+                // The points of a reservation settled before its hold was written were never taken; the payment, if
+                // it still runs, gives them back itself.
+            }
         }
     }
 }

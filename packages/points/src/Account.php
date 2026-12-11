@@ -10,8 +10,9 @@ use Tilttek\Points\Exception\InvalidPoints;
 /**
  * An account of the ledger: its type and its name. A member's account is named by the member's opaque reference,
  * `member:44`; an issuance account by the rule or the source that issues, `games` or `manual`; a redemption account
- * by what the points pay for, `reward:12`. Written as a string, the type comes first: `member:member:44`,
- * `issuance:games`, `redemption:reward:12`, `expiry:expired`, `erased:member`.
+ * by what the points pay for, `reward:12`; a hold's account by a hash of the hold's key, which may hold any byte.
+ * Written as a string, the type comes first: `member:member:44`, `issuance:games`, `redemption:reward:12`,
+ * `hold:0f3c…`, `expiry:expired`, `erased:member`.
  */
 final readonly class Account
 {
@@ -47,6 +48,14 @@ final readonly class Account
         return new self(AccountType::Redemption, self::checked($name));
     }
 
+    /**
+     * Where the points held under the key wait.
+     */
+    public static function hold(string $key): self
+    {
+        return new self(AccountType::Hold, hash('xxh128', $key));
+    }
+
     public static function expiry(): self
     {
         return new self(AccountType::Expiry, 'expired');
@@ -68,9 +77,10 @@ final readonly class Account
             AccountType::Member => self::member(ResourceReference::fromString($name)),
             AccountType::Issuance => self::issuance($name),
             AccountType::Redemption => self::redemption($name),
+            AccountType::Hold => new self(AccountType::Hold, self::checked($name)),
             AccountType::Expiry => self::expiry(),
             AccountType::Erased => self::erased(),
-            null => throw InvalidPoints::because(\sprintf('"%s" is not an account: a type among member, issuance, redemption, expiry and erased, a colon and a name.', $account)),
+            null => throw InvalidPoints::because(\sprintf('"%s" is not an account: a type among member, issuance, redemption, hold, expiry and erased, a colon and a name.', $account)),
         };
     }
 
