@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3addcec6b5731b2f16507e35ae7109298491a1fc65707a87704458cad7f4cba -->
+<!-- phil-dev source-sha256=c3d9ede366d9c968c111e472d5ff5c2f3a7efb0397d18d5aa2e562fe449d1b36 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/pbp` seront consignés dans ce fichier
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

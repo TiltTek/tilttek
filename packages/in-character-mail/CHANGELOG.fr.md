@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04db6de5cd4780590b5573c476398c8834536e20ea59148975495e2b2a0df02a -->
+<!-- phil-dev source-sha256=2085b56cd712065ede727b3c9b6b8f4e8f6dc8fe685b44c69728fdb425668f93 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/in-character-mail` seront consignés d
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4cb74396ecac30ee8e931183ba5a1239ae574e3cbc891a19e089d4c5460c616 -->
+<!-- phil-dev source-sha256=b6b9f77c644e9f0561a7b22562c0dbaabcfe62a899a840a2c002e43d3b57ae35 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/minis-tracker` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 
