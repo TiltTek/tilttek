@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b0f9239d515377ec74191ac059e7bb6426b50f411930731e1bc60ce0d3b3929 -->
+<!-- phil-dev source-sha256=1a29c42ab44aa672cf3db889f8d63059939d4c104c0f547fd150089be8f6d022 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.0-alpha.
+
 ### Modifié
 
 - `PointsPrizeEscrow` retient les points dans le grand livre, par `Points::hold()`, au lieu de les
   dépenser : ils quittent le solde disponible du créateur et restent dans le total ; une confirmation verse chaque
   paiement à même la retenue et libère le reste, une annulation la libère. Une retenue écrite avant, comme une dépense,
   se règle comme avant.
+- Exige `tilttek/points` 0.3.0-alpha, publiée en même temps que cette version, pour ses retenues ; les versions
+  antérieures ne sont plus acceptées.
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.2 s'installent à côté de la branche principale.
 
 ## 0.1.1-alpha - 2026-11-20
 

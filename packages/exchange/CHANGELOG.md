@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Changed
 
 - `Redemptions` holds the points of a reservation in the ledger, with `Points::hold()`, instead of spending them: they
@@ -17,6 +19,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `Reservation::spendingKey()` becomes `holdKey()`, the same key.
 - `Redemptions` and `Trades` check that a lifetime lasts from a fixed instant rather than the system clock, which
   phil/dev-tools 0.5 forbids outside a PSR-20 clock.
+- Requires `tilttek/points` 0.3.0-alpha, released beside this version, for its holds; earlier versions are no longer
+  accepted.
+- The alias of the `main` branch is `0.3.x-dev`, the minor version these changes open, so that the packages that require
+  0.3 install beside the main branch.
 
 ## 0.2.2-alpha - 2026-11-29
 

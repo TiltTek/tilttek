@@ -8,12 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Changed
 
 - `LedgerPointsHold` replaces `SpendingPointsHold` under the `PointsHold` alias: the points of a reservation are a hold
   of the ledger, captured on confirmation and released otherwise, and `held()` counts them.
 - The configuration checks that a duration lasts from a fixed instant rather than the system clock, which phil/dev-tools
   0.5 forbids outside a PSR-20 clock.
+- Requires `tilttek/points` 0.3.0-alpha, released beside this version, for its holds; earlier versions are no longer
+  accepted.
+- Requires `tilttek/exchange` 0.3.0-alpha, released beside this version, for its holds; earlier versions are no longer
+  accepted.
+- The development requirements take `tilttek/points-bundle` 0.3, the minor version of its main branch and no earlier
+  one, for `DbalLedger::held()`.
+- The alias of the `main` branch is `0.2.x-dev`, the minor version these changes open, so that the packages that require
+  0.2 install beside the main branch.
 
 ## 0.1.3-alpha - 2026-12-01
 

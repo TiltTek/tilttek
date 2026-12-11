@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2c0b455684275b95c9adcd8492c2e36db78373e6dd52afea88cfe32aa50cd7d -->
+<!-- phil-dev source-sha256=3d53e571105d3fffee9848f34dcf4b175977e6126c693d5401e85efe076353aa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Ajouté
 
 - `DbalLedger::held()`, les points qu'un compte retient, lus dans les soldes des retenues que ses mouvements `Held` ont
   alimentées. Les points de reprise de `tilttek_points_lots` gardent ce que chaque retenue ouverte a pris aux lots ; un
   point de reprise gardé avant n'en a aucune.
+
+### Modifié
+
+- Exige `tilttek/points` 0.3.0-alpha, publiée en même temps que cette version, pour ses retenues ; les versions
+  antérieures ne sont plus acceptées.
+- L'alias de la branche `main` est `0.3.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.3 s'installent à côté de la branche principale.
 
 ## 0.2.1-alpha - 2026-11-24
 

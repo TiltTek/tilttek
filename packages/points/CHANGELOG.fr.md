@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7308351058444973c22c1cbe69d7d255b1f062a6b291b4b33c02946ab8878819 -->
+<!-- phil-dev source-sha256=74a6955e186eb7a67a606311ba03870f402ea45d9280bb079e5017b09115270d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/points` sont consignés dans ce fichie
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -25,6 +27,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - `Ledger` gagne `held()`, les points qu'un compte retient ; un registre de l'application l'implémente.
+- L'alias de la branche `main` est `0.3.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.3 s'installent à côté de la branche principale.
 
 ## 0.2.0-alpha - 2026-11-14
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9277865cc1a6745886e2d0353a8e96eccacba7676edc486fed4cfcb6b86ee0bf -->
+<!-- phil-dev source-sha256=057c8b5cfb31202add6421c8a41465d199a06f2006209a1f4c2670ecf9bb3e37 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,13 +13,10 @@ La prochaine version est la 0.1.3-alpha.
 
 Développement seulement.
 
-### Sécurité
-
-- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
-  répondent ; les versions antérieures ne sont plus acceptées.
-
 ### Modifié
 
+- Les dépendances de développement exigent Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des
+  requêtes auxquelles les composants répondent.
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 
