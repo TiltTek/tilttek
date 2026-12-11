@@ -44,6 +44,7 @@ by following the valley.
 | `hazards` | 0 to 200 `Hazard`s, each identifier once. |
 | `rationsPerTraveller` | 0 to 100 rations each traveller eats on a stage. |
 | `fatiguePenalty` | 0 to 10 percent of speed lost per point of fatigue. |
+| `table` | A `HazardTable` whose cells name the hazards, or `null` to draw them by weight. |
 
 A `PaceRule` gives the speed, 10 to 400 percent of the transport's; the fatigue it adds per stage, -9 to 9, below
 zero when the group recovers; and the points it adds to the chance of a hazard, -100 to 100.
@@ -74,7 +75,8 @@ minute of the departure (0 to 10^15) and the group's fatigue then (0 to 9). It c
 after stage:
 
 1. The stage draws its hazard: a roll of 1 to 100 under the chance of the rules plus that of the pace, then a hazard
-   among those of the terrain under the group, by weight.
+   among those of the terrain under the group, by weight; under a hazard table, the hazard of the cell the marker
+   lands on, if it may happen on that terrain.
 2. The hazard's delay, at most the stage's travel minutes, is taken from the minutes of moving.
 3. The group moves for the minutes left, at the transport's speed times the pace's percent times what fatigue leaves,
    each terrain slowing it by its cost. A stretch takes whole minutes, rounded up.
@@ -83,8 +85,9 @@ after stage:
 
 A `Stage` holds its number, the pace chosen, its positions `from` and `to` and its `metres`, its fictional `startsAt`
 and `endsAt`, its `travelMinutes` and `delayMinutes`, the hazard drawn or `null`, the fatigue after it, its rations,
-and whether it `arrives`. A stage lasts the rules' `stageMinutes`; the last one ends on arrival. A stage whose delay
-takes all its travel minutes leaves the group in place. A journey of more than 1 000 stages is refused.
+whether it `arrives`, and the `cell` of the hazard table it landed on, or `null` without a table. A stage lasts the
+rules' `stageMinutes`; the last one ends on arrival. A stage whose delay takes all its travel minutes leaves the group
+in place. A journey of more than 1 000 stages is refused.
 
 The way back is planned from `Route::reversed()`: on a 23 km trail at 10 km a day, the nights of the way out fall at
 kilometres 10 and 20 from the village, those of the way back at 10 and 20 from the mine, not at 3 and 13.
@@ -92,15 +95,47 @@ kilometres 10 and 20 from the village, those of the way back at 10 and 20 from t
 `Planner::continueFrom($journey, $afterStage, $pace, $transport)` plans the rest of a journey from where the group
 stands after a stage: from the end of that stage, at its fictional end, with its fatigue, with a new pace and,
 optionally, a new transport. Its stages keep counting from the stage after; their positions are metres along the rest
-of the route.
+of the route. Under a hazard table, the marker goes on from the cell it landed on at that stage.
+
+## Hazard tables
+
+A table that remembers, as the hex flower is: the hazard of a stage depends on the one before it, so a storm tends to
+follow unsettled weather and a calm stretch tends to last. A `HazardTable` holds 1 to 100 `HazardCell`s and the cell
+the marker starts on. A cell has an identifier, the identifier of a hazard of the rules or `null` for a calm cell, and
+1 to 20 moves: the cells the marker may go to next, itself included, each with a weight of 1 to 1 000. Every move leads
+to a cell of the table, and every hazard a cell names is one of the rules.
+
+```php
+use Tilttek\Travel\HazardCell;
+use Tilttek\Travel\HazardTable;
+
+$weather = new HazardTable('calm', [
+    new HazardCell('calm', null, ['calm' => 4, 'unsettled' => 2]),
+    new HazardCell('unsettled', null, ['calm' => 2, 'unsettled' => 2, 'storm' => 2]),
+    new HazardCell('storm', 'storm', ['unsettled' => 3, 'storm' => 3]),
+]);
+```
+
+Given to `TravelRules` as `table`, it replaces the draw by weight. On each stage, after the roll of the chance, the
+marker moves once from its cell, by weight; the cell it lands on names the hazard. The roll of the chance still
+decides whether the hazard strikes, and the terrain whether it may happen there: set the chance to 100 to let the table
+alone decide. The marker moves on every stage, struck or not.
+
+`Planner::plan()` takes the cell the marker stands on at the departure as its last argument, the table's start when
+`null`; a cell is refused when the rules have no table. `Journey::$startCell` keeps it, for the replay.
 
 ## The seed
 
 Each stage draws from its own generator — `Xoshiro256**` seeded by the SHA-256 of the rules' identifier, their version,
 the seed and the stage's number, joined by zero bytes. The same rules, seed, route, transport, pace and starting state
 give the same journey; a stage keeps its draw when the stages before it change. A `Journey` keeps the rules'
-identifier and version, the seed, the route, the transport, the travellers, the departure and the starting fatigue, so
-the application can store them and replay it.
+identifier and version, the seed, the route, the transport, the travellers, the departure, the starting fatigue and the
+starting cell, so the application can store them and replay it.
+
+Under a hazard table, the marker's move is drawn from the same generator, after the roll of the chance: rules without a
+table draw exactly what they drew before. The walk carries from stage to stage, yet it depends only on the seed, the
+stage numbers and the starting cell, never on the pace, the route or the hazards that struck: a change of pace in the
+middle of a journey leaves the marker where it was.
 
 ## Fictional and real time
 

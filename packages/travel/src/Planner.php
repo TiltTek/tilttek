@@ -16,7 +16,8 @@ use Tilttek\Travel\Exception\InvalidTravel;
  * way from where the group really stands, give it `Route::reversed()` or `Route::from()`, or `continueFrom()`.
  *
  * Each stage draws from its own generator, seeded by the rules, their version, the seed and the stage's number: the
- * same inputs replay the same journey, and the hazard of a stage does not shift when an earlier stage changes.
+ * same inputs replay the same journey, and the hazard of a stage does not shift when an earlier stage changes. Under a
+ * hazard table, the marker's walk carries from stage to stage, but it too depends only on the seed and the numbers.
  */
 final readonly class Planner
 {
@@ -36,22 +37,26 @@ final readonly class Planner
     }
 
     /**
-     * @param int $travellers 1 to 1 000, who eat the rations
-     * @param int $startsAt   the fictional minute of the departure, 0 to 10^15
-     * @param int $fatigue    0 to 9, the group's fatigue at the departure
+     * @param int     $travellers 1 to 1 000, who eat the rations
+     * @param int     $startsAt   the fictional minute of the departure, 0 to 10^15
+     * @param int     $fatigue    0 to 9, the group's fatigue at the departure
+     * @param ?string $cell       the cell of the hazard table the marker stands on at the departure, its start when
+     *                            null; only under a hazard table
      *
      * @throws ImpassableTerrain when the transport cannot cross a terrain of the route
-     * @throws InvalidTravel     when a number is out of its bounds, or the journey takes more than 1 000 stages
+     * @throws InvalidTravel     when a number is out of its bounds, a cell is unknown or given without a table, or the
+     *                           journey takes more than 1 000 stages
      */
-    public function plan(Route $route, Transport $transport, Pace $pace, string $seed, int $travellers = 1, int $startsAt = 0, int $fatigue = 0): Journey
+    public function plan(Route $route, Transport $transport, Pace $pace, string $seed, int $travellers = 1, int $startsAt = 0, int $fatigue = 0, ?string $cell = null): Journey
     {
-        return $this->planFrom($route, $transport, $pace, $seed, $travellers, $startsAt, $fatigue, 1);
+        return $this->planFrom($route, $transport, $pace, $seed, $travellers, $startsAt, $fatigue, 1, $cell);
     }
 
     /**
      * The rest of a journey after one of its stages, planned again from where the group stands then: a new pace, a
      * new transport, or the same ones after the table played the stage differently. The stages keep counting from the
      * stage after, so the seed still gives each number its own draw; positions are metres along the rest of the route.
+     * The marker of a hazard table goes on from the cell it landed on at that stage.
      *
      * @throws ImpassableTerrain when the transport cannot cross a terrain of the rest of the route
      * @throws InvalidTravel     when the journey has no such stage or arrives at it
@@ -73,14 +78,25 @@ final readonly class Planner
             $stage->endsAt,
             $stage->fatigue,
             $afterStage + 1,
+            $stage->cell,
         );
     }
 
-    private function planFrom(Route $route, Transport $transport, Pace $pace, string $seed, int $travellers, int $startsAt, int $fatigue, int $firstStage): Journey
+    private function planFrom(Route $route, Transport $transport, Pace $pace, string $seed, int $travellers, int $startsAt, int $fatigue, int $firstStage, ?string $cell): Journey
     {
         Guard::between($travellers, 1, self::MAX_TRAVELLERS, 'The travellers of a journey');
         Guard::between($startsAt, 0, self::MAX_MINUTE, 'The fictional minute of a departure');
         Guard::between($fatigue, 0, TravelRules::MAX_FATIGUE, 'The fatigue at a departure');
+
+        $table = $this->rules->table;
+
+        if ($table instanceof HazardTable) {
+            $cell = $table->cell($cell ?? $table->start)->id;
+        } elseif (null !== $cell) {
+            throw InvalidTravel::because('A cell is given, but the rules have no hazard table.');
+        }
+
+        $startCell = $cell;
 
         $paceRule = $this->rules->pace($pace);
         $startFatigue = $fatigue;
@@ -94,7 +110,7 @@ final readonly class Planner
                 throw InvalidTravel::because(\sprintf('The journey takes more than %d stages: the route is too long or the transport too slow.', self::MAX_STAGES));
             }
 
-            $hazard = $this->draw($seed, $number, $paceRule, $route->terrainAt($position));
+            [$hazard, $cell] = $this->draw($seed, $number, $paceRule, $route->terrainAt($position), $table, $cell);
             $delay = min($hazard->delayMinutes ?? 0, $this->rules->travelMinutes);
             $speed = $transport->metresPerHour * $paceRule->speedPercent * (100 - $fatigue * $this->rules->fatiguePenalty);
             [$to, $moving] = $this->move($route, $transport, $position, $this->rules->travelMinutes - $delay, $speed);
@@ -114,6 +130,7 @@ final readonly class Planner
                 $fatigue,
                 $travellers * $this->rules->rationsPerTraveller + ($hazard->rations ?? 0),
                 $arrives,
+                $cell,
             );
 
             $position = $to;
@@ -121,17 +138,33 @@ final readonly class Planner
             ++$number;
         } while (!$arrives);
 
-        return new Journey($this->rules->id, $this->rules->version, $seed, $route, $transport, $travellers, $startsAt, $startFatigue, $stages);
+        return new Journey($this->rules->id, $this->rules->version, $seed, $route, $transport, $travellers, $startsAt, $startFatigue, $stages, $startCell);
     }
 
-    private function draw(string $seed, int $number, PaceRule $pace, string $terrain): ?Hazard
+    /**
+     * The chance roll comes first and the table's move second, both from the stage's generator: rules without a table
+     * draw exactly what they drew before tables existed, and the marker moves on every stage, struck or not.
+     *
+     * @return array{?Hazard, ?string} the hazard of the stage and the cell the marker lands on
+     */
+    private function draw(string $seed, int $number, PaceRule $pace, string $terrain, ?HazardTable $table, ?string $cell): array
     {
         $random = new Randomizer(new Xoshiro256StarStar(hash('sha256', implode("\0", [$this->rules->id, $this->rules->version, $seed, $number]), true)));
+        $struck = $random->getInt(1, 100) <= $this->rules->hazardChance + $pace->hazardChance;
 
-        if ($random->getInt(1, 100) > $this->rules->hazardChance + $pace->hazardChance) {
-            return null;
+        if (!$table instanceof HazardTable) {
+            return [$struck ? $this->drawByWeight($random, $terrain) : null, null];
         }
 
+        $from = $table->cell($cell ?? $table->start);
+        $landing = $table->cell($from->moveFor($random->getInt(1, $from->totalWeight)));
+        $hazard = null === $landing->hazard ? null : $this->rules->hazard($landing->hazard);
+
+        return [$struck && true === $hazard?->canHappenOn($terrain) ? $hazard : null, $landing->id];
+    }
+
+    private function drawByWeight(Randomizer $random, string $terrain): ?Hazard
+    {
         $hazards = $this->rules->hazardsOn($terrain);
 
         if ([] === $hazards) {

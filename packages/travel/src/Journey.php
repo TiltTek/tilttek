@@ -7,8 +7,8 @@ namespace Tilttek\Travel;
 /**
  * A planned journey: its stages and what it needs to be planned again, stage for stage.
  *
- * The rules' identifier and version, the seed, the route, the transport, the pace and the starting state are kept, so
- * the application can store them and replay the same journey later.
+ * The rules' identifier and version, the seed, the route, the transport, the pace and the starting state, the cell of
+ * the hazard table included, are kept, so the application can store them and replay the same journey later.
  */
 final readonly class Journey
 {
@@ -27,6 +27,7 @@ final readonly class Journey
         public int $startsAt,
         public int $startFatigue,
         public array $stages,
+        public ?string $startCell = null,
     ) {
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d232e1a2911689837ff8d0fc1580677424216d22e3a0b438d42561d5da6bd922 -->
+<!-- phil-dev source-sha256=aedd7ff1c85e446d26c98e57b234b6b70fc4a60dd865d3fc08b2b24f77217c08 -->
 # tilttek/travel
 
 **Les voyages, leurs durées et leurs dangers.**
@@ -19,6 +19,9 @@ le même voyage, et le temps fictif passé sur la route reste distinct du temps 
 - **Des dangers tirés d'une graine** : chaque étape tire de son propre générateur, amorcé par les règles, leur
   version, la graine et le numéro de l'étape ; la même graine rejoue le voyage, et une étape plus loin garde son tirage
   quand une étape plus tôt change.
+- **Des tables de dangers qui se souviennent** : un marqueur va de case en case, un mouvement par étape, comme sur une
+  « hex flower », si bien qu'une tempête suit souvent un temps instable ; la graine rejoue aussi ce parcours, quelle
+  que soit l'allure.
 - **Des règles versionnées** : les règles portent un identifiant et une version, gardés par le voyage avec sa graine ;
   des règles, des terrains et des transports standard pour commencer, liés à aucun jeu publié.
 - **Temps fictif et temps réel** : les étapes commencent et finissent en minutes fictives, avec les jours dont avancer
@@ -36,6 +39,7 @@ le même voyage, et le temps fictif passé sur la route reste distinct du temps 
 | `Leg`, `Route` : les tronçons d'un voyage, inversés ou pris depuis une position | Implémenté et testé |
 | `Transport` : vitesse et coûts des terrains, le chemin le plus rapide | Implémenté et testé |
 | `Pace`, `PaceRule`, `Hazard`, `TravelRules` : les règles versionnées | Implémenté et testé |
+| `HazardTable`, `HazardCell` : les tables de dangers qui se souviennent | Implémenté et testé, passé au fuzz |
 | `Planner`, `Journey`, `Stage` : les étapes, leurs dangers et la suite d'un voyage | Implémenté et testé, passé au fuzz |
 | `TravelLog` : les étapes jouées et leur heure réelle | Implémenté et testé |
 | `StandardRules` : des règles, des terrains et des transports pour commencer | Implémenté et testé |
@@ -47,7 +51,7 @@ le même voyage, et le temps fictif passé sur la route reste distinct du temps 
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
-| [Voyages](doc/fr/journeys.md) | Itinéraires, transports, règles, étapes, dangers, la graine et les deux temps. |
+| [Voyages](doc/fr/journeys.md) | Itinéraires, transports, règles, étapes, dangers, les tables de dangers, la graine et les deux temps. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
 | [Exceptions](doc/fr/exceptions.md) | Les exceptions et leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests et la cible de fuzz. |
