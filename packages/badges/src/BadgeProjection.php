@@ -11,6 +11,7 @@ use Tilttek\Activity\Activity;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Projection\Projection;
+use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Store\AwardStore;
 use Tilttek\Badges\Store\ProgressStore;
@@ -28,6 +29,9 @@ use Tilttek\Badges\Store\ProgressStore;
  * One activity brings at most `$maxAwardsPerActivity` awards of a badge, however far past its target it goes: a single
  * large quantity cannot fill the award store nor flood the observer. The awards still due come with the member's next
  * activities for that badge, the same number at most each time.
+ *
+ * An archived badge is no longer awarded: the activity brings it nothing, and a cancellation may still withdraw it. A
+ * draft badge is earned by the members of the team only; without a team, by no one.
  *
  * The observer is told at least once. An award is kept with its notice due, and noted as delivered once the observer
  * was told; an award withdrawn stays in the store until the observer was told, and is removed then. When the observer
@@ -58,6 +62,7 @@ final class BadgeProjection implements Projection
         private readonly ?AwardObserver $observer = null,
         private readonly string $name = self::NAME,
         private readonly int $maxAwardsPerActivity = self::MAX_AWARDS_PER_ACTIVITY,
+        private readonly ?Team $team = null,
     ) {
         if ($maxAwardsPerActivity < 1) {
             throw InvalidBadge::because(\sprintf('An activity brings at least one award; %d is not a bound.', $maxAwardsPerActivity));
@@ -100,6 +105,10 @@ final class BadgeProjection implements Projection
         }
 
         foreach ($catalog->all() as $badge) {
+            if (!$this->awardable($badge, $activity->member)) {
+                continue;
+            }
+
             $accepted = false;
 
             foreach ($catalog->leaves($badge) as $path => $leaf) {
@@ -178,16 +187,18 @@ final class BadgeProjection implements Projection
 
         $number = max([0, ...array_map(static fn (Award $award): int => $award->number, $held)]);
 
-        $due = min($earned, \count($derived) + $this->maxAwardsPerActivity);
+        if ($this->awardable($badge, $member)) {
+            $due = min($earned, \count($derived) + $this->maxAwardsPerActivity);
 
-        while (\count($derived) < $due) {
-            $award = new Award($badge->code, $member, ++$number, $activity->occurredAt, $activity->key->value);
-            $derived[] = $award;
+            while (\count($derived) < $due) {
+                $award = new Award($badge->code, $member, ++$number, $activity->occurredAt, $activity->key->value);
+                $derived[] = $award;
 
-            // An award another process kept under this number is its own to announce.
-            if ($this->awards->add($award)) {
-                $this->announce($award, $badge);
-                $this->awards->markDelivered($award);
+                // An award another process kept under this number is its own to announce.
+                if ($this->awards->add($award)) {
+                    $this->announce($award, $badge);
+                    $this->awards->markDelivered($award);
+                }
             }
         }
 
@@ -201,6 +212,11 @@ final class BadgeProjection implements Projection
                 $this->awards->remove($award);
             }
         }
+    }
+
+    private function awardable(Badge $badge, ResourceReference $member): bool
+    {
+        return !$badge->archived && (!$badge->draft || true === $this->team?->includes($member));
     }
 
     private function announce(Award $award, Badge $badge): void

@@ -132,6 +132,24 @@ final class InMemoryAwardStore implements AwardStore
     }
 
     /**
+     * The members who hold the badge, each once; withdrawn awards do not count.
+     *
+     * @return list<ResourceReference>
+     */
+    public function holders(string $badge): array
+    {
+        $holders = [];
+
+        foreach ($this->awards as $award) {
+            if ($award->badge === $badge) {
+                $holders[$award->member->toString()] = $award->member;
+            }
+        }
+
+        return array_values($holders);
+    }
+
+    /**
      * Empties the store: a long-running process, such as a worker that serves one request after another, calls it
      * between two of them, so that each starts as a new process would.
      */

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1494108dc32a5c5ed6f4127ecce979576aa86eb843ccefc89d14433dd0562278 -->
+<!-- phil-dev source-sha256=1dc51a5bb12480dbaa79c92bc436402bc35fe80a413171d8397494cd694a791b -->
 # tilttek/badges
 
 **Des badges que vos membres gagnent par ce qu'ils font et qu'ils montrent quand ils le choisissent.**
@@ -9,8 +9,11 @@ première fois, des jours consécutifs, une période, une combinaison de critèr
 une attribution à la main. La progression vers lui est calculée et affichée, *7 sur 10*. Les paliers relient les badges
 d'une série — bronze, argent, or. Un badge répétable se gagne de nouveau chaque fois que sa cible est de nouveau
 atteinte. Un badge révocable est retiré quand l'activité qui l'a valu est annulée. Un succès caché n'est affiché, et
-son critère avec lui, qu'une fois gagné. Quand une règle change, les badges sont recalculés à partir du journal sur la
-période que choisit l'application.
+son critère avec lui, qu'une fois gagné. Les badges se complètent ensemble par ensembles — une saison, une convention —,
+gardés par `tilttek/sets`. Un badge retiré est archivé, gardé par ceux qui l'ont, et un nouveau est essayé par l'équipe
+en brouillon avant sa publication. La rareté de chaque badge est la part des membres actifs qui le détiennent, montrée
+seulement à partir de 20 membres et de 5 détenteurs. Quand une règle change, les badges sont recalculés à partir du
+journal sur la période que choisit l'application.
 
 Un badge gagné reste privé tant que le membre ne le montre pas. Le membre choisit un titre porté à côté de son nom, la
 vitrine de son profil et son ordre, ce qu'il partage et où, et quelles autres applications peuvent lire ses badges, un
@@ -24,8 +27,9 @@ boutique — et qui veut des badges qu'elle peut recalculer et des membres qui d
 la bibliothèque seule, avec ses stockages en mémoire ou les siens.
 
 C'est une bibliothèque PHP simple. Ses dépendances sont `tilttek/activity`, le journal que lisent les critères,
-`phil/resource`, la référence opaque d'un membre, `psr/clock`, et l'extension `mbstring`. Les membres sont des
-références que donne l'application, `member:44` : la bibliothèque ne lit jamais un nom, un courriel ou un compte.
+`tilttek/sets`, qui garde la complétion des ensembles de badges, `phil/resource`, la référence opaque d'un membre,
+`psr/clock`, et l'extension `mbstring`. Les membres sont des références que donne l'application, `member:44` : la
+bibliothèque ne lit jamais un nom, un courriel ou un compte.
 
 La conception est petite : un `Badge` avec son `Criterion`, tenu par un `Catalog`. `BadgeProjection` lit le journal en
 `Contribution` et en `Award` par quatre stockages. `Evaluator` calcule une `Progress`. `Badges` sert l'application :
@@ -36,6 +40,9 @@ attributions, progression, `Profile`, `Showcase`, partage, consentements, efface
 | Partie | État |
 |---|---|
 | `Badge`, `Tier`, `Catalog` : codes, textes, images, paliers, badges répétables, cachés et révocables, un catalogue à partir de valeurs simples | Implémenté et testé |
+| `BadgeSet`, `BadgeSets`, `SetRecorder` : ensembles de badges sur `tilttek/sets`, versions, complétions gardées, ensembles additionnels | Implémenté et testé |
+| Badges archivés, gardés et montrés par ceux qui les ont ; badges en brouillon pour l'équipe, par `Contract\Team` | Implémenté et testé |
+| `Census`, `Rarity`, `RarityScale` : rareté parmi les membres actifs, à partir de 20 membres et de 5 détenteurs, libellés ; pas de retrait d'un badge détenu | Implémenté et testé |
 | Critères : `Count` (et premières fois), `Total`, `Streak`, `Measure`, `Manual`, `AtLeast` (tous ou certains), périodes et conditions de contexte dans `Scope`, `CriterionReader` | Implémenté et testé |
 | `BadgeProjection` et `Evaluator` : contributions une seule fois par activité, attributions et répétitions, retraits, reconstructions sans nouvelle annonce | Implémenté et testé |
 | `Badges` : attributions, progression, vue d'ensemble, attributions manuelles, profil, vitrine, titre, partage, consentements des autres applications, effacement | Implémenté et testé |
@@ -49,6 +56,9 @@ attributions, progression, `Profile`, `Showcase`, partage, consentements, efface
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Badges et critères](doc/fr/criteria.md) | Les badges, les paliers, chaque sorte de critère, les périodes, les conditions de contexte, le catalogue à partir de valeurs simples. |
 | [Attribuer](doc/fr/awarding.md) | La projection, la progression, les badges répétables et révocables, les attributions manuelles, les reconstructions, les observateurs. |
+| [Ensembles de badges](doc/fr/sets.md) | Déclarer les ensembles, ce qu'ils exigent, les versions, consigner les complétions, les ensembles additionnels. |
+| [Archives et brouillons](doc/fr/archives-and-drafts.md) | Archiver plutôt que supprimer, et les badges en brouillon pour l'équipe. |
+| [Rareté](doc/fr/rarity.md) | La part des membres actifs qui détiennent un badge, ses minimums et ses libellés. |
 | [Ce que montre un membre](doc/fr/showing.md) | Les badges privés, la vitrine, le titre, le partage, le consentement des autres applications. |
 | [Effacement](doc/fr/erasure.md) | Ce qu'efface la suppression d'un membre. |
 | [Écrire un stockage](doc/fr/writing-a-store.md) | Les contrats des quatre stockages qu'implémente le stockage d'une application. |
@@ -89,7 +99,8 @@ $badges->progress($member, 'commenter'); // 7 of 10
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, avec l'extension `mbstring`.
+PHP 8.5 ou plus récent, avec l'extension `mbstring` ; `tilttek/activity`, `tilttek/sets`, `phil/resource` et
+`psr/clock`.
 
 ## Contribuer
 

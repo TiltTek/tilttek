@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=fcffebb15c6defd0b456885d6eefe889ee5afb83da998de8cff19aeb6f61b4f2 -->
+<!-- phil-dev source-sha256=e1df1645c2c044c10f35c9a1c44e24360b2f8a5a7f42cf69d6bf8b0ad5502b91 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou plus récent, avec l'extension `mbstring`.
 - `tilttek/activity`, le journal de l'activité des membres que lisent les critères.
+- `tilttek/sets`, qui garde la complétion des ensembles de badges.
 - `phil/resource`, la référence opaque d'un membre (`member:44`).
 - `psr/clock`, l'interface de l'horloge qui date une attribution manuelle ou un consentement. Toute horloge PSR-20
   convient, comme `symfony/clock`.

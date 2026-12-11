@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a0fe6d9bd79d2aa6262973a0c0ff4f096f9cc68540e114df3f54ca95d772f51 -->
+<!-- phil-dev source-sha256=0bec778bcbea35f785a8ff6778b4a5ac67ac51851e43ced4ea89e21a41b53542 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `tilttek/badges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les ensembles de badges sur `tilttek/sets`. Un badge nomme son ensemble, `set` ; le catalogue déclare chaque
+  `BadgeSet` — sa version, s'il est additionnel, et les paliers et récompenses de `tilttek/sets` —, et
+  `Catalog::definition()` en donne la définition : ses badges publiés, dans l'ordre du catalogue. `BadgeSets` définit
+  les ensembles, lit et consigne la progression d'un membre et dit s'il a complété tous les ensembles qui ne sont pas
+  additionnels. `SetRecorder`, un `AwardObserver`, consigne l'ensemble de chaque badge que la projection attribue. Une
+  complétion est consignée une fois et reste quand l'ensemble grandit ; un ensemble changé sous la même version est
+  refusé par `tilttek/sets`.
+- Les badges archivés : `Badge::$archived`. Un badge archivé n'est plus attribué, ni par l'activité ni à la main, ni
+  exigé par son ensemble ; ceux qui l'ont le gardent et peuvent encore le montrer, le mettre en vitrine et le porter ;
+  les membres qui ne l'ont pas ne le voient plus dans leur aperçu. `Census::assertRemovable()` refuse un catalogue
+  suivant qui omet un badge que quelqu'un détient : l'archiver plutôt.
+- Les badges en brouillon : `Badge::$draft`, et `Contract\Team`, donné à `BadgeProjection` et à `Badges`. Un brouillon
+  est obtenu, par l'activité ou à la main, et vu par les membres de l'équipe seulement ; pour les autres, c'est un badge
+  que le catalogue n'a pas. Il n'est dans aucune vitrine, aucun ensemble ni aucune rareté. Sans équipe, personne
+  n'obtient un brouillon.
+- La rareté : `Census`, `Rarity` et `RarityScale`. La part des membres actifs sur la période — 30 jours par défaut —
+  qui détiennent un badge, à une décimale, montrée à partir de 20 membres actifs et de 5 détenteurs, avec les libellés
+  que le site déclare sous chaque part. L'application compte par `Contract\Holders` ; `Store\InMemoryHolders` compte
+  en mémoire, à partir de `InMemoryAwardStore::holders()`.
+- `Catalog::fromArray()` lit `set`, `archived` et `draft` pour chaque badge, et les ensembles en troisième argument.
+  `Catalog::published()`, `sets()`, `set()` et `inSet()` ; `Badge::isPublished()` ; `Exception\UnknownBadgeSet`.
+- `InvalidBadge::because()` prend l'exception qui l'a causée.
 
 ## 0.2.0-alpha - 2026-11-14
 

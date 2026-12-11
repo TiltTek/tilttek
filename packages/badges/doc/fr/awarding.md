@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ef0aeb53faa0be553cb77ad64c9bd90c9804e41a1f6e9ddada47d5dd4b68143 -->
+<!-- phil-dev source-sha256=85b96b4c489b4fc55b3087ae5dcb2c3ddbd1d25df7e2c6eeaf46ab19486f8f64 -->
 # Attribuer
 
 ## La projection
@@ -26,8 +26,9 @@ qui n'est pas révocable est gardé.
 
 `Badges::progress($member, 'commenter')` lit une `Progress` : `current`, `target`, `shown()` — la valeur actuelle,
 plafonnée à la cible, *7 sur 10* —, `isReached()` et `times()`. `Badges::overview($member)` donne un `Standing` par
-badge du catalogue, dans son ordre, avec sa progression et le nombre de fois où le membre le détient. Un badge caché
-qu'il n'a pas gagné est omis.
+badge du catalogue, dans son ordre, avec sa progression et le nombre de fois où le membre le détient. Un badge caché ou
+archivé qu'il n'a pas gagné est omis, et un brouillon s'il n'est pas de l'équipe
+([Archives et brouillons](archives-and-drafts.md)).
 
 ## À la main
 

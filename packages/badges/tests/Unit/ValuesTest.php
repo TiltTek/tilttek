@@ -7,15 +7,22 @@ namespace Tilttek\Badges\Tests\Unit;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tilttek\Badges\Award;
 use Tilttek\Badges\Badge;
+use Tilttek\Badges\BadgeSet;
 use Tilttek\Badges\Criterion\Manual;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Profile;
 use Tilttek\Badges\Progress;
+use Tilttek\Badges\Rarity;
+use Tilttek\Badges\RarityScale;
 use Tilttek\Badges\Standing;
 use Tilttek\Badges\Tier;
+use Tilttek\Sets\Reward;
+use Tilttek\Sets\Tier as SetTier;
 
 #[CoversClass(Tier::class)]
 #[CoversClass(Progress::class)]
@@ -23,6 +30,9 @@ use Tilttek\Badges\Tier;
 #[CoversClass(Award::class)]
 #[CoversClass(Profile::class)]
 #[CoversClass(Standing::class)]
+#[CoversClass(BadgeSet::class)]
+#[CoversClass(Rarity::class)]
+#[CoversClass(RarityScale::class)]
 final class ValuesTest extends TestCase
 {
     public function testATier(): void
@@ -97,6 +107,10 @@ final class ValuesTest extends TestCase
         self::assertFalse($badge->hidden);
         self::assertFalse($badge->revocable);
         self::assertNull($badge->tier);
+        self::assertNull($badge->set);
+        self::assertFalse($badge->archived);
+        self::assertFalse($badge->draft);
+        self::assertTrue($badge->isPublished());
         self::assertSame(255, mb_strlen(new Badge('a', str_repeat('é', 255), new Manual(), str_repeat('é', 1020))->name));
     }
 
@@ -232,5 +246,144 @@ final class ValuesTest extends TestCase
         $badge = new Badge('gold', 'Gold', new Manual());
         self::assertFalse(new Standing($badge, new Progress(0, 1), 0)->isEarned());
         self::assertTrue(new Standing($badge, new Progress(0, 1), 1)->isEarned());
+    }
+
+    public function testABadgeInASetArchivedOrDraft(): void
+    {
+        $archived = new Badge('gold', 'Gold', new Manual(), set: 'season-1.main', archived: true);
+        self::assertSame('season-1.main', $archived->set);
+        self::assertFalse($archived->isPublished());
+        self::assertFalse(new Badge('gold', 'Gold', new Manual(), draft: true)->isPublished());
+        self::assertSame(64, \strlen((string) new Badge('gold', 'Gold', new Manual(), set: 'a'.str_repeat('b', 63))->set));
+    }
+
+    public function testABadgeIsNotBothADraftAndArchived(): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('The badge "gold" is a draft or archived, not both.'));
+        new Badge('gold', 'Gold', new Manual(), archived: true, draft: true);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidSetCodes(): iterable
+    {
+        yield 'upper case' => ['Season'];
+        yield 'a digit first' => ['1season'];
+        yield 'a line after' => ["season\n"];
+        yield 'too long' => ['a'.str_repeat('b', 64)];
+    }
+
+    #[DataProvider('invalidSetCodes')]
+    public function testABadgeSetCodeIsChecked(string $code): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because(\sprintf('"%s" is not a set code: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.', $code)));
+        new Badge('gold', 'Gold', new Manual(), set: $code);
+    }
+
+    #[DataProvider('invalidSetCodes')]
+    public function testASetCodeIsChecked(string $code): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because(\sprintf('"%s" is not a set code: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.', $code)));
+        new BadgeSet($code);
+    }
+
+    public function testASet(): void
+    {
+        $set = new BadgeSet('season-1');
+        self::assertSame([1, false, [], []], [$set->version, $set->additional, $set->tiers, $set->rewards]);
+
+        $tier = new SetTier('half', required: 2);
+        $reward = new Reward('points', 'xp', 50);
+        $dlc = new BadgeSet('convention', 3, true, [$tier], [$reward]);
+        self::assertSame(['convention', 3, true, [$tier], [$reward]], [$dlc->code, $dlc->version, $dlc->additional, $dlc->tiers, $dlc->rewards]);
+        self::assertSame(64, \strlen(new BadgeSet('a'.str_repeat('b', 63))->code));
+    }
+
+    public function testARarity(): void
+    {
+        $hidden = new Rarity('gold', 3, 40);
+        self::assertSame(['gold', 3, 40, null, null, false], [$hidden->badge, $hidden->holders, $hidden->members, $hidden->percent, $hidden->label, $hidden->isShown()]);
+
+        $shown = new Rarity('gold', 6, 40, 15.0, 'uncommon');
+        self::assertSame([15.0, 'uncommon', true], [$shown->percent, $shown->label, $shown->isShown()]);
+        self::assertTrue(new Rarity('gold', 6, 40, 0.0)->isShown());
+    }
+
+    public function testARarityScale(): void
+    {
+        $scale = new RarityScale();
+        self::assertSame([20, 5, 30, []], [$scale->minimumMembers, $scale->minimumHolders, $scale->period->d, $scale->labels]);
+        self::assertNull($scale->label(1.0));
+
+        $scale = new RarityScale(1, 1, 'PT12H', ['rare' => 10, 'legendary' => 1.5, 'uncommon' => 50.0]);
+        self::assertSame([1, 1, 12], [$scale->minimumMembers, $scale->minimumHolders, $scale->period->h]);
+        self::assertSame(['legendary' => 1.5, 'rare' => 10.0, 'uncommon' => 50.0], $scale->labels);
+        self::assertSame('legendary', $scale->label(0.0));
+        self::assertSame('legendary', $scale->label(1.4));
+        self::assertSame('rare', $scale->label(1.5));
+        self::assertSame('rare', $scale->label(9.9));
+        self::assertSame('uncommon', $scale->label(10.0));
+        self::assertNull($scale->label(50.0));
+        self::assertSame(['all' => 100.0], new RarityScale(labels: ['all' => 100])->labels);
+        self::assertSame('all', new RarityScale(labels: ['all' => 100])->label(99.9));
+    }
+
+    /**
+     * @return iterable<string, array{int, int}>
+     */
+    public static function invalidMinimums(): iterable
+    {
+        yield 'no member' => [0, 5];
+        yield 'no holder' => [20, 0];
+    }
+
+    #[DataProvider('invalidMinimums')]
+    public function testARarityShowsFromOneMemberAndOneHolder(int $members, int $holders): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because(\sprintf('A rarity is shown from at least one member and one holder; %d and %d are not minimums.', $members, $holders)));
+        new RarityScale($members, $holders);
+    }
+
+    public function testARarityPeriodIsADuration(): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('"30 days" is not a period: an ISO 8601 duration, such as "P30D".'));
+        new RarityScale(period: '30 days');
+    }
+
+    public function testARarityPeriodIsLongerThanNothing(): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('The period "PT0S" of a rarity is longer than nothing.'));
+        new RarityScale(period: 'PT0S');
+    }
+
+    /**
+     * @return iterable<string, array{array<array-key, mixed>}>
+     */
+    public static function invalidLabels(): iterable
+    {
+        yield 'by position' => [[10]];
+        yield 'blank' => [[' ' => 10]];
+        yield 'a string bound' => [['rare' => '10']];
+        yield 'no bound' => [['rare' => 0]];
+        yield 'a negative bound' => [['rare' => -1.0]];
+        yield 'over a hundred' => [['rare' => 100.1]];
+    }
+
+    /**
+     * @param array<array-key, mixed> $labels
+     */
+    #[DataProvider('invalidLabels')]
+    public function testRarityLabelsAreChecked(array $labels): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('The labels of a rarity are names, each with the share in percent it is under, above 0 and at most 100.'));
+        new RarityScale(labels: $labels);
+    }
+
+    public function testAnInvalidBadgeKeepsItsCause(): void
+    {
+        $cause = new RuntimeException('cause');
+        self::assertSame($cause, InvalidBadge::because('reason', $cause)->getPrevious());
+        self::assertNull(InvalidBadge::because('reason')->getPrevious());
     }
 }

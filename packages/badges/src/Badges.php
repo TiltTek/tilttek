@@ -6,6 +6,7 @@ namespace Tilttek\Badges;
 
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Exception\AccessDenied;
 use Tilttek\Badges\Exception\AwardConflict;
 use Tilttek\Badges\Exception\InvalidBadge;
@@ -22,7 +23,9 @@ use Tilttek\Badges\Store\ProgressStore;
  * allow to read their badges, and their erasure.
  *
  * A badge a member earned is private until they show it; a hidden badge they have not earned is left out of their
- * overview, and its criterion with it.
+ * overview, and its criterion with it. An archived badge is no longer awarded and is left out of the overview of those
+ * who do not hold it; those who hold it keep it and may still show it. A draft badge exists for the members of the
+ * team only, and is shown to no one.
  */
 final readonly class Badges
 {
@@ -41,6 +44,7 @@ final readonly class Badges
         private GrantStore $grants,
         private ClockInterface $clock,
         private int $showcaseSize = self::DEFAULT_SHOWCASE_SIZE,
+        private ?Team $team = null,
     ) {
         if ($showcaseSize < 1) {
             throw InvalidBadge::because(\sprintf('A showcase holds at least one badge; %d is not a size.', $showcaseSize));
@@ -71,16 +75,16 @@ final readonly class Badges
     }
 
     /**
-     * @throws UnknownBadge
+     * @throws UnknownBadge also for a draft badge, to a member outside the team
      */
     public function progress(ResourceReference $member, string $code): Progress
     {
-        return $this->evaluator->progress($this->catalog()->get($code), $member);
+        return $this->evaluator->progress($this->visible($member, $code), $member);
     }
 
     /**
-     * Where the member stands with every badge of the catalog, in its order; a hidden badge they have not earned is
-     * left out.
+     * Where the member stands with every badge of the catalog, in its order; a hidden or archived badge they have not
+     * earned is left out, and a draft badge unless they are on the team.
      *
      * @return list<Standing>
      */
@@ -89,9 +93,13 @@ final readonly class Badges
         $standings = [];
 
         foreach ($this->catalog()->all() as $badge) {
+            if ($badge->draft && !$this->onTeam($member)) {
+                continue;
+            }
+
             $standing = new Standing($badge, $this->evaluator->progress($badge, $member), \count($this->awards->of($member, $badge->code)));
 
-            if (!$badge->hidden || $standing->isEarned()) {
+            if ((!$badge->hidden && !$badge->archived) || $standing->isEarned()) {
                 $standings[] = $standing;
             }
         }
@@ -107,12 +115,17 @@ final readonly class Badges
      * reads the awards again: for a badge that is not repeatable, it returns the award kept; for a repeatable badge,
      * both awards are wanted, and it takes the next number, `AWARD_ATTEMPTS` times at most.
      *
-     * @throws UnknownBadge
+     * @throws UnknownBadge  also for a draft badge, to a member outside the team
+     * @throws InvalidBadge  when the badge is archived
      * @throws AwardConflict when other awards took the next number at every attempt
      */
     public function award(ResourceReference $member, string $code, ?string $reason = null): Award
     {
-        $badge = $this->catalog()->get($code);
+        $badge = $this->visible($member, $code);
+
+        if ($badge->archived) {
+            throw InvalidBadge::because(\sprintf('The badge "%s" is archived: it is no longer awarded.', $code));
+        }
 
         for ($attempt = 0; $attempt < self::AWARD_ATTEMPTS; ++$attempt) {
             $held = $this->awards->of($member, $code);
@@ -207,7 +220,8 @@ final readonly class Badges
     }
 
     /**
-     * What anyone may see of the member's badges: the badges they show and still hold, their showcase and their title.
+     * What anyone may see of the member's badges: the badges they show and still hold, their showcase and their title;
+     * archived badges with them, drafts never.
      */
     public function showcase(ResourceReference $member): Showcase
     {
@@ -293,7 +307,28 @@ final readonly class Badges
     }
 
     /**
-     * The badges of these codes that the member holds and the catalog still has.
+     * The badge, unless it is a draft and the member is not on the team.
+     *
+     * @throws UnknownBadge
+     */
+    private function visible(ResourceReference $member, string $code): Badge
+    {
+        $badge = $this->catalog()->get($code);
+
+        if ($badge->draft && !$this->onTeam($member)) {
+            throw UnknownBadge::named($code);
+        }
+
+        return $badge;
+    }
+
+    private function onTeam(ResourceReference $member): bool
+    {
+        return true === $this->team?->includes($member);
+    }
+
+    /**
+     * The badges of these codes that the member holds, that the catalog still has and that are not drafts.
      *
      * @param list<string> $codes
      * @param list<string> $held
@@ -305,7 +340,7 @@ final readonly class Badges
         $badges = [];
 
         foreach ($codes as $code) {
-            if (\in_array($code, $held, true) && $this->catalog()->has($code)) {
+            if (\in_array($code, $held, true) && $this->catalog()->has($code) && !$this->catalog()->get($code)->draft) {
                 $badges[] = $this->catalog()->get($code);
             }
         }

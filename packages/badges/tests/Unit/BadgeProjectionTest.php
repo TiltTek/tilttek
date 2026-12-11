@@ -29,6 +29,7 @@ use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Store\InMemoryAwardStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\Badges\Tests\Unit\Fixture\Clock;
+use Tilttek\Badges\Tests\Unit\Fixture\Crew;
 use Tilttek\Badges\Tests\Unit\Fixture\Measured;
 use Tilttek\Badges\Tests\Unit\Fixture\Observer;
 
@@ -416,6 +417,73 @@ final class BadgeProjectionTest extends TestCase
         $this->log->append(Activity::of('b1', 'member:1', 'b', $this->at('2026-11-02 10:00:00')), $this->at('2026-11-02 10:00:00'));
         $projector->catchUp($projection);
         self::assertSame(['awarded first member:1 #1'], $this->observer->told);
+    }
+
+    public function testAnArchivedBadgeIsNoLongerAwarded(): void
+    {
+        $catalog = [
+            'reader' => ['repeatable' => true, 'revocable' => true, 'criterion' => ['total' => ['verbs' => ['book.read'], 'amount' => 10]]],
+            'first' => ['criterion' => ['first' => ['verbs' => ['book.read']]]],
+        ];
+        $this->journal($catalog)->record(Activity::of('r1', 'member:1', 'book.read', $this->at('2026-11-01 10:00:00'), quantity: 20));
+        self::assertCount(3, $this->awardsOf('1'));
+
+        $catalog['reader']['archived'] = true;
+        $catalog['first']['archived'] = true;
+        $journal = $this->journal($catalog);
+        $journal->record(Activity::of('r2', 'member:1', 'book.read', $this->at('2026-11-02 10:00:00'), quantity: 30));
+        $journal->record(Activity::of('r3', 'member:2', 'book.read', $this->at('2026-11-02 10:00:00'), quantity: 30));
+        self::assertSame([['first', 1, '2026-11-01T10:00:00+00:00', 'r1', false], ['reader', 1, '2026-11-01T10:00:00+00:00', 'r1', false], ['reader', 2, '2026-11-01T10:00:00+00:00', 'r1', false]], $this->awardsOf('1'));
+        self::assertSame([], $this->awardsOf('2'));
+        self::assertSame(20, $this->progress->quantity('reader', 'r', ResourceReference::of('member', '1')));
+
+        // A cancellation still withdraws what is no longer earned, and awards nothing.
+        $this->observer->forget();
+        $journal->cancel('r1');
+        self::assertSame(['revoked reader member:1 #1', 'revoked reader member:1 #2'], $this->observer->told);
+        self::assertSame([['first', 1, '2026-11-01T10:00:00+00:00', 'r1', false]], $this->awardsOf('1'));
+    }
+
+    public function testACancellationDoesNotAwardAnArchivedBadgeItsDueAwards(): void
+    {
+        $catalog = ['walker' => ['repeatable' => true, 'revocable' => true, 'criterion' => ['total' => ['verbs' => ['walk.logged'], 'amount' => 10]]]];
+        $journal = $this->journal($catalog);
+        $journal->record(Activity::of('w1', 'member:1', 'walk.logged', $this->at('2026-11-01 10:00:00'), quantity: 500));
+        $journal->record(Activity::of('w2', 'member:1', 'walk.logged', $this->at('2026-11-01 11:00:00'), quantity: 10));
+        self::assertCount(20, $this->awardsOf('1'));
+
+        // Fifty-one awards are earned and twenty held: the cancellation of w2 leaves fifty earned, and brings none.
+        $catalog['walker']['archived'] = true;
+        $this->journal($catalog)->cancel('w2');
+        self::assertCount(20, $this->awardsOf('1'));
+    }
+
+    public function testADraftBadgeIsEarnedByTheTeamOnly(): void
+    {
+        $catalog = Catalog::fromArray([
+            'trial' => ['draft' => true, 'revocable' => true, 'criterion' => ['first' => ['verbs' => ['news.commented']]]],
+            'first' => ['criterion' => ['first' => ['verbs' => ['news.commented']]]],
+        ]);
+        $projector = new Projector($this->log, new InMemoryCheckpoints());
+        $projection = new BadgeProjection(new Evaluator($catalog, $this->progress), $this->progress, $this->awards, $this->observer, team: new Crew(['member:1']));
+        $journal = new Journal($this->log, new Clock(), observers: [new LiveProjections($projector, new Projections([$projection]))]);
+
+        $journal->record(Activity::of('c1', 'member:1', 'news.commented', $this->at('2026-11-01 10:00:00')));
+        $journal->record(Activity::of('c2', 'member:2', 'news.commented', $this->at('2026-11-01 10:00:00')));
+        self::assertSame(['awarded trial member:1 #1', 'awarded first member:1 #1', 'awarded first member:2 #1'], $this->observer->told);
+        self::assertSame(0, $this->progress->count('trial', 'r', ResourceReference::of('member', '2')));
+
+        $journal->cancel('c1');
+        self::assertSame(['awarded trial member:1 #1', 'awarded first member:1 #1', 'awarded first member:2 #1', 'revoked trial member:1 #1'], $this->observer->told());
+    }
+
+    public function testWithoutATeamADraftBadgeIsEarnedByNoOne(): void
+    {
+        $journal = $this->journal(['trial' => ['draft' => true, 'criterion' => ['first' => ['verbs' => ['news.commented']]]]]);
+        $journal->record(Activity::of('c1', 'member:1', 'news.commented', $this->at('2026-11-01 10:00:00')));
+
+        self::assertSame([], $this->awardsOf('1'));
+        self::assertSame([], $this->observer->told);
     }
 
     /**

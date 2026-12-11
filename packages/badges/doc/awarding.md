@@ -24,8 +24,8 @@ revocable is kept.
 
 `Badges::progress($member, 'commenter')` reads a `Progress`: `current`, `target`, `shown()` — the current value at most
 the target, *7 of 10* —, `isReached()` and `times()`. `Badges::overview($member)` gives a `Standing` per badge of the
-catalog, in its order, with its progress and how many times the member holds it; a hidden badge they have not earned is
-left out.
+catalog, in its order, with its progress and how many times the member holds it; a hidden or archived badge they have
+not earned is left out, and a draft unless they are on the team ([Archives and drafts](archives-and-drafts.md)).
 
 ## By hand
 

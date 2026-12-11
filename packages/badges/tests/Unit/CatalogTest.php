@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Badges\Badge;
+use Tilttek\Badges\BadgeSet;
 use Tilttek\Badges\Catalog;
 use Tilttek\Badges\Criterion\AtLeast;
 use Tilttek\Badges\Criterion\Count;
@@ -17,7 +18,11 @@ use Tilttek\Badges\Criterion\Scope;
 use Tilttek\Badges\Criterion\Streak;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Exception\UnknownBadge;
+use Tilttek\Badges\Exception\UnknownBadgeSet;
 use Tilttek\Badges\Tier;
+use Tilttek\Sets\Exception\InvalidSet;
+use Tilttek\Sets\Reward;
+use Tilttek\Sets\Tier as SetTier;
 
 #[CoversClass(Catalog::class)]
 final class CatalogTest extends TestCase
@@ -160,5 +165,136 @@ final class CatalogTest extends TestCase
     {
         $this->expectExceptionObject(InvalidBadge::because('"Mars/Olympus" is not a timezone.'));
         Catalog::fromArray([], 'Mars/Olympus');
+    }
+
+    public function testTheSetsOfTheCatalog(): void
+    {
+        $season = new BadgeSet('season', 2, tiers: [new SetTier('half', required: 1)], rewards: [new Reward('points', 'xp', 10)]);
+        $convention = new BadgeSet('convention', additional: true);
+        $empty = new BadgeSet('empty');
+        $first = new Badge('first', 'First', new Manual(), set: 'season');
+        $old = new Badge('old', 'Old', new Manual(), set: 'season', archived: true);
+        $trial = new Badge('trial', 'Trial', new Manual(), set: 'season', draft: true);
+        $second = new Badge('second', 'Second', new Manual(), set: 'season');
+        $booth = new Badge('booth', 'Booth', new Manual(), set: 'convention');
+        $loose = new Badge('loose', 'Loose', new Manual());
+        $gone = new Badge('gone', 'Gone', new Manual(), set: 'empty', archived: true);
+        $catalog = new Catalog([$first, $old, $trial, $booth, $second, $loose, $gone], [$empty, $season, $convention]);
+
+        self::assertSame([$empty, $season, $convention], $catalog->sets());
+        self::assertSame($convention, $catalog->set('convention'));
+        self::assertSame([$first, $old, $trial, $second], $catalog->inSet('season'));
+        self::assertSame([$gone], $catalog->inSet('empty'));
+        self::assertSame([$first, $booth, $second, $loose], $catalog->published());
+
+        $definition = $catalog->definition('season');
+        self::assertNotNull($definition);
+        self::assertSame(['code' => 'season', 'version' => 2, 'members' => ['first', 'second'], 'tiers' => [['code' => 'half', 'level' => 1, 'required' => 1, 'rewards' => []]], 'rewards' => [['kind' => 'points', 'reference' => 'xp', 'quantity' => 10]]], $definition->toArray());
+        self::assertSame(['booth'], $catalog->definition('convention')?->members);
+        self::assertSame(1, $catalog->definition('convention')->version);
+        self::assertNull($catalog->definition('empty'));
+        self::assertSame([], new Catalog([], [$season])->inSet('season'));
+        self::assertNull(new Catalog([], [$season])->definition('season'));
+    }
+
+    public function testAnUnknownSet(): void
+    {
+        $this->expectExceptionObject(UnknownBadgeSet::named('season'));
+        new Catalog()->set('season');
+    }
+
+    public function testTheBadgesOfAnUnknownSet(): void
+    {
+        $this->expectExceptionObject(UnknownBadgeSet::named('season'));
+        new Catalog()->inSet('season');
+    }
+
+    public function testTheDefinitionOfAnUnknownSet(): void
+    {
+        $this->expectExceptionObject(UnknownBadgeSet::named('season'));
+        new Catalog()->definition('season');
+    }
+
+    public function testASetIsDeclaredOnce(): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('The set "season" is in the catalog twice.'));
+        new Catalog([], [new BadgeSet('season'), new BadgeSet('season', 2)]);
+    }
+
+    public function testABadgeNamesADeclaredSet(): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('The badge "gold" is in the set "season", which the catalog does not declare.'));
+        new Catalog([new Badge('gold', 'Gold', new Manual(), set: 'season')]);
+    }
+
+    public function testASetHoldsTogether(): void
+    {
+        try {
+            new Catalog([new Badge('gold', 'Gold', new Manual(), set: 'season')], [new BadgeSet('season', tiers: [new SetTier('all-of-them', required: 2)])]);
+            self::fail('A tier requiring more badges than the set holds is refused.');
+        } catch (InvalidBadge $invalidBadge) {
+            self::assertSame('The set "season" does not hold together: The tier "all-of-them" requires 2 members; the set "season" has 1.', $invalidBadge->getMessage());
+            self::assertInstanceOf(InvalidSet::class, $invalidBadge->getPrevious());
+        }
+    }
+
+    public function testTheSetsAreReadFromPlainValues(): void
+    {
+        $catalog = Catalog::fromArray([
+            'first' => ['set' => 'season', 'criterion' => ['manual' => true]],
+            'old' => ['set' => 'season', 'archived' => true, 'criterion' => ['manual' => true]],
+            'trial' => ['draft' => true, 'criterion' => ['manual' => true]],
+            'booth' => ['set' => 'convention', 'archived' => 'yes', 'draft' => 1, 'criterion' => ['manual' => true]],
+        ], 'UTC', [
+            'season' => ['version' => 4, 'tiers' => [['code' => 'one', 'required' => 1]], 'rewards' => [['kind' => 'points', 'reference' => 'xp', 'quantity' => 5]]],
+            'convention' => ['additional' => true],
+            'plain' => [],
+            'odd' => ['additional' => 'yes'],
+        ]);
+
+        self::assertSame(['season', 'season', null, 'convention'], array_map(static fn (Badge $badge): ?string => $badge->set, $catalog->all()));
+        self::assertSame([false, true, false, false], array_map(static fn (Badge $badge): bool => $badge->archived, $catalog->all()));
+        self::assertSame([false, false, true, false], array_map(static fn (Badge $badge): bool => $badge->draft, $catalog->all()));
+        self::assertSame([['season', 4, false, 1, 1], ['convention', 1, true, 0, 0], ['plain', 1, false, 0, 0], ['odd', 1, false, 0, 0]], array_map(
+            static fn (BadgeSet $set): array => [$set->code, $set->version, $set->additional, \count($set->tiers), \count($set->rewards)],
+            $catalog->sets(),
+        ));
+        self::assertSame(['one'], array_map(static fn (SetTier $tier): string => $tier->code, $catalog->set('season')->tiers));
+        self::assertSame(['xp'], array_map(static fn (Reward $reward): string => $reward->reference, $catalog->set('season')->rewards));
+        self::assertSame(['first'], $catalog->definition('season')?->members);
+
+        $keyed = Catalog::fromArray([], 'UTC', ['season' => ['tiers' => ['half' => ['code' => 'half']], 'rewards' => ['xp' => ['kind' => 'points', 'reference' => 'xp']]]])->set('season');
+        self::assertSame([0], array_keys($keyed->tiers));
+        self::assertSame([0], array_keys($keyed->rewards));
+    }
+
+    /**
+     * @return iterable<string, array{array<array-key, mixed>, string}>
+     */
+    public static function invalidSets(): iterable
+    {
+        yield 'by position' => [[['version' => 1]], 'The sets of a catalog are values by code.'];
+        yield 'not values' => [['season' => 1], 'The sets of a catalog are values by code.'];
+        yield 'a string version' => [['season' => ['version' => '2']], 'The set "season" has an integer version, and lists of tiers and rewards.'];
+        yield 'tiers not a list' => [['season' => ['tiers' => 'half']], 'The set "season" has an integer version, and lists of tiers and rewards.'];
+        yield 'rewards not a list' => [['season' => ['rewards' => 'xp']], 'The set "season" has an integer version, and lists of tiers and rewards.'];
+        yield 'a tier refused' => [['season' => ['tiers' => [['code' => 'Half']]]], 'The set "season" does not hold together: The code of a tier is 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter or a digit; "Half" is not.'];
+        yield 'a reward refused' => [['season' => ['rewards' => [['kind' => 'points']]]], 'The set "season" does not hold together: A reward needs its "reference".'];
+    }
+
+    /**
+     * @param array<array-key, mixed> $sets
+     */
+    #[DataProvider('invalidSets')]
+    public function testAnInvalidSetIsRefused(array $sets, string $message): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because($message));
+        Catalog::fromArray([], 'UTC', $sets);
+    }
+
+    public function testASetNameIsAString(): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('The "set" of the badge "a" is a string.'));
+        Catalog::fromArray(['a' => ['set' => 3, 'criterion' => ['manual' => true]]]);
     }
 }
