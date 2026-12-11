@@ -74,7 +74,8 @@ retenue et une réservation de même clé forment donc une seule retenue, et l'u
 compte les points retenus, et `available()` est le solde disponible, qui les exclut.
 
 Une application qui retient des points hors de `Redemptions` (une récompense accordée à la main, une réservation prise
-par un autre canal) passe par l'alias. Ainsi, une autre implémentation remplace `LedgerPointsHold` sans changer son code :
+par un autre canal) passe par l'alias. Ainsi, une autre implémentation remplace `LedgerPointsHold` sans changer son
+code :
 
 ```php
 use Tilttek\ExchangeBundle\Application\Contract\PointsHold;
