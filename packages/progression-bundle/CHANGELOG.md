@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.3-alpha.
+
 ### Added
 
 - `day_start` and `day_start_context` in the configuration: the time members' days start at, `HH:MM`, checked when the

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
 ### Added
 
 - `Schedule\Rollover` and `Schedule\Daily`: a quest back each day of the club, from its rollover — `04:00` — in the
