@@ -85,11 +85,11 @@ final readonly class NumberedRanking implements CardRanking
 | `Event\CombatantHidden` | A combatant was hidden. | the combatant |
 | `Event\EncounterEnded` | The encounter was ended. | |
 
-Every event implements `Event\InitiativeEvent`, whose `encounter` is an identifier; the events of one combatant implement
-`Event\CombatantEvent`, which adds `combatant`. A change comes before the turn it passes on: `TurnEnded`, then
-`TurnStarted` or `RoundEnded`. An application sends a message from them — through Messenger, with the identifiers alone —
-and reads the rest from the store: a push of each member's view after every event, a notice to the player whose turn
-starts unless the combatant is hidden.
+Every event implements `Event\InitiativeEvent`, whose `encounter` is an identifier; the events of one combatant
+implement `Event\CombatantEvent`, which adds `combatant`. A change comes before the turn it passes on: `TurnEnded`, then
+`TurnStarted` or `RoundEnded`. An application sends a message from them — through Messenger, with the identifiers
+alone — and reads the rest from the store: a push of each member's view after every event, a notice to the player whose
+turn starts unless the combatant is hidden.
 
 ## The randomizer
 

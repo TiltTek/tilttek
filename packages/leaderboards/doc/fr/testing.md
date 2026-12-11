@@ -47,8 +47,8 @@ Chaque test vide la base de données 15 : lancez une à une les suites qui l'uti
 
 `tests/Benchmark/RankingBench.php` mesure les lectures que fait une page (les dix premières lignes, le rang d'un membre,
 combien sont classés, une division de trente) sur des classements de 1 000 et de 10 000 membres, en mémoire et, avec
-`PHIL_TEST_VALKEY_URL`, dans Valkey. Dans le monodépôt, Infection tient la bibliothèque à 100 % de mutants couverts, `ValkeyScoreStore` compris quand
-`PHIL_TEST_VALKEY_URL` est définie.
+`PHIL_TEST_VALKEY_URL`, dans Valkey. Dans le monodépôt, Infection tient la bibliothèque à 100 % de mutants couverts,
+`ValkeyScoreStore` compris quand `PHIL_TEST_VALKEY_URL` est définie.
 
 ## Tester du code qui lit les classements
 

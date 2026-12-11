@@ -40,8 +40,8 @@ noms exacts, avec `match` — ou `topic` pour un hub du protocole hérité —, 
 ## Ce qui est diffusé
 
 Le JSON de `Signal::toArray()` : l'identifiant du signal, la référence de la table, le genre, l'auditoire et les
-moments — la référence de l'auteur seulement pour un signal nominatif. Rien d'autre n'atteint le hub. Une carte X est anonyme sauf si la table a choisi les signaux
-nominatifs.
+moments — la référence de l'auteur seulement pour un signal nominatif. Rien d'autre n'atteint le hub. Une carte X est
+anonyme sauf si la table a choisi les signaux nominatifs.
 
 ## Les abonnements
 

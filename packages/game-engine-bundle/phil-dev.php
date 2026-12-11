@@ -8,7 +8,7 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests'],
     // The key-value store a shared cache pool may live on.
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Valkey']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Valkey', 'rejouable']],
     'infection' => [
         'mutators' => [
             // The count of moves, in `VerifyCommand`: the table of the definition list prints an integer and its text

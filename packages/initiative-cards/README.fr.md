@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=62e39237e64f1b39257f5ba132e0efdabb5df5d56bff39e20ffe8a061782936b -->
 # tilttek/initiative-cards
 
-**L'ordre des tours distribué d'un jeu de cartes à chaque ronde : combattants cachés, vaincus estompés et sautés, joueurs qui terminent eux-mêmes leur tour et nomment qui joue ensuite.**
+**L'ordre des tours distribué d'un jeu de cartes à chaque ronde : combattants cachés, vaincus estompés et sautés,
+joueurs qui terminent eux-mêmes leur tour et nomment qui joue ensuite.**
 
 tilttek/initiative-cards tient l'ordre des tours d'un combat de jeu de rôle comme le fait une table avec un jeu de
 cartes. À chaque ronde, le maître de jeu donne une carte à chaque combattant encore debout, et les tours suivent les

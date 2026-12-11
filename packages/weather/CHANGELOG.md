@@ -46,12 +46,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 
-- The declared climates: `Condition` with its labels, its temperature shift from -20 to 20 and its neighbours;
-  `Season`; `SeasonalClimate` with its range from -80 to 80 °C and the weights of its conditions from 1 to 1000; `Zone`
-  with its seasons in the order of the year, its persistence from 1 to 20 and its daily roll of `tilttek/dice`, read and
-  rolled once to check it gives one whole total; `Climates` with its 1 to 8 languages and 1 to 64 conditions, seasons
-  and zones, a label in every language, every neighbour, season and condition declared, the neighbours both ways, and at most
-  20 000 moves between conditions in their weather tables (`Climates::TRANSITIONS`).
+- The declared climates: `Condition` with its labels, its temperature shift from -20 to 20 and its neighbours; `Season`;
+  `SeasonalClimate` with its range from -80 to 80 °C and the weights of its conditions from 1 to 1000; `Zone` with its
+  seasons in the order of the year, its persistence from 1 to 20 and its daily roll of `tilttek/dice`, read and rolled
+  once to check it gives one whole total; `Climates` with its 1 to 8 languages and 1 to 64 conditions, seasons and
+  zones, a label in every language, every neighbour, season and condition declared, the neighbours both ways, and at
+  most 20 000 moves between conditions in their weather tables (`Climates::TRANSITIONS`).
 - `ClimateReader`: climates from YAML, a file or a decoded document of at most 1 MiB, unknown keys refused, and each
   problem with its place.
 - The shipped climates in `data/climates.yaml`, `Climates::default()`: sixteen conditions, eight seasons, and five zones

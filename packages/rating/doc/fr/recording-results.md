@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=800f17594f2fc74a55c73e656fc29de78105ada41ea63edfda3bec4043b5ec4a -->
+<!-- phil-dev source-sha256=b74719c8c44581b0fafe3318751e3722ce64cc9d7edd42f6090be5de55e1e12d -->
 # Enregistrer des résultats
 
 ## Un résultat
@@ -31,10 +31,11 @@ foreach ($changes as $change) {
 }
 ```
 
-`record()` refuse un résultat que son jeu compte déjà, lit la cote de chaque membre — la cote initiale pour la première partie cotée d'un membre à ce jeu —, cote le
-résultat avec le système, et garde d'un coup les nouvelles cotes de tous les membres. Un changement est en centièmes :
-la cote Elo, ou l'estimation prudente d'une habileté. `peak` est vrai quand le membre a dépassé le score le plus haut
-qu'il avait atteint, une fois qu'il a joué les parties cotées que demande `celebrateAfter`.
+`record()` refuse un résultat que son jeu compte déjà, lit la cote de chaque membre — la cote initiale pour la première
+partie cotée d'un membre à ce jeu —, cote le résultat avec le système, et garde d'un coup les nouvelles cotes de tous
+les membres. Un changement est en centièmes : la cote Elo, ou l'estimation prudente d'une habileté. `peak` est vrai
+quand le membre a dépassé le score le plus haut qu'il avait atteint, une fois qu'il a joué les parties cotées que
+demande `celebrateAfter`.
 
 Un résultat s'enregistre une fois. Le dépôt de stockage compte l'identifiant de chaque résultat qu'il a coté, jeu par
 jeu, dans la même écriture que les cotes : enregistrer de nouveau le même résultat — un double clic, un message livré

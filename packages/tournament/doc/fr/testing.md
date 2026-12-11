@@ -16,12 +16,12 @@ tournois écrits à la main vérifient les appariements, les côtés et le class
 `Seeding\RatingSeeding` est testé là où `tilttek/rating` est installé, et ignoré sinon. Dans le monodépôt, Infection
 maintient la bibliothèque à 100 % des mutants couverts.
 
-`tests/Unit/PropertyTest.php` joue des tournois entiers avec des résultats tirés de graines fixes, de 4 à 64 participants :
-une étape suisse ne répète jamais une rencontre ou une exemption qu'un autre appariement de la ronde évite, et ne le
-fait jamais du tout quand le champ compte deux fois plus de participants que de rondes ; la même graine joue le même
-tournoi ; chaque paire d'une poule se rencontre une fois par tour, avec les côtés échangés au match retour et les
-repos là où la poule est impaire ; et un tableau se termine avec un seul champion, ses exemptions à la première ronde
-seulement.
+`tests/Unit/PropertyTest.php` joue des tournois entiers avec des résultats tirés de graines fixes, de 4 à 64
+participants : une étape suisse ne répète jamais une rencontre ou une exemption qu'un autre appariement de la ronde
+évite, et ne le fait jamais du tout quand le champ compte deux fois plus de participants que de rondes ; la même graine
+joue le même tournoi ; chaque paire d'une poule se rencontre une fois par tour, avec les côtés échangés au match retour
+et les repos là où la poule est impaire ; et un tableau se termine avec un seul champion, ses exemptions à la première
+ronde seulement.
 
 `tests/Benchmark/PairingBench.php` mesure une ronde suisse de 16 participants appariée exactement, de 64 et de 512 par
 la recherche bornée, la table de Berger d'une poule de 20, et le classement de 512 participants avec trois bris

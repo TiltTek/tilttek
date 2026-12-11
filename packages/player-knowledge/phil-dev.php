@@ -9,7 +9,7 @@ use Tilttek\PlayerKnowledge\Knowledge;
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['retitre', 'retitrer', 'retitrés']],
     'fuzz' => [
         'targets' => [
             'knower-key' => 'tests/Fuzz/knower-key.php',

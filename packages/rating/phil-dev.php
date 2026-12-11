@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['OpenSkill', 'Plackett', 'Luce', 'Thurstone', 'Mosteller', 'Elo', 'Glicko', 'Maclaurin', 'Weng', 'Chih']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['OpenSkill', 'Plackett', 'Luce', 'Thurstone', 'Mosteller', 'Elo', 'Glicko', 'Maclaurin', 'Weng', 'Chih', 'recote', 'recoter']],
     'fuzz' => [
         'targets' => [
             'rating' => 'tests/Fuzz/rating.php',

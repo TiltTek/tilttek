@@ -10,9 +10,10 @@ the screen, pauses and resumes the countdown, skips a puzzle for a team that is 
 asked or pushed, adds its penalty to the final time, never to the countdown: the time played plus the penalties ranks a
 team.
 
-Sessions are booked through a port the application implements over its reservations, or through the adapter the
-library ships over `phil/reservation`: a private session for one party, which takes the whole room, or seats of a
-shared session, up to the room's largest team. The public leaderboard shows a team only once it agrees, and it may change its mind.
+Sessions are booked through a port the application implements over its reservations, or through the adapter the library
+ships over `phil/reservation`: a private session for one party, which takes the whole room, or seats of a shared
+session, up to the room's largest team. The public leaderboard shows a team only once it agrees, and it may change its
+mind.
 
 It is a plain PHP library and keeps nothing: each move takes the team's game and gives the game to store after it, and
 every move of the console is an event, for a bundle that pushes them to the hint screen in real time. The countdown is

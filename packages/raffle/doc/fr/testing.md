@@ -13,9 +13,9 @@ l'ouverture à la preuve, chaque refus, une chance par participant, la ronde de 
 attendue, des participants changés après la fermeture, des tirages et des preuves écrits et relus avec tout le reste
 refusé, chaque défaut qu'un vérificateur trouve, le mélange comparé à des tirages calculés par une implémentation
 distincte en Python, et l'adaptateur drand face à des relais simulés avec le `MockHttpClient` de Symfony — d'accord, en
-désaccord, en retard, silencieux, trop longs, brisés ou menteurs —, le résultat de chacun signalé, la lecture entière arrêtée par l'horloge, et un podium avec
-substituts dont les places font partie de la preuve. Dans le monodépôt, Infection maintient la
-bibliothèque à 100 % des mutants couverts.
+désaccord, en retard, silencieux, trop longs, brisés ou menteurs —, le résultat de chacun signalé, la lecture entière
+arrêtée par l'horloge, et un podium avec substituts dont les places font partie de la preuve. Dans le monodépôt,
+Infection maintient la bibliothèque à 100 % des mutants couverts.
 
 `tests/Fuzz/proof.php` est la cible de fuzzing d'une preuve publiée : n'importe quel texte donne une liste de défauts,
 jamais une exception. `tests/Fuzz/drand.php` est celle des réponses d'un relais : n'importe quel texte est refusé avec

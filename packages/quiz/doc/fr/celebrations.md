@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbe04cb616abcab196cd6ba433805599c46a5e4ecf1dd284c0207193aab15ec0 -->
+<!-- phil-dev source-sha256=955fb013c900f96f03ed551f918db64485a1c65d7f3b3ae456d0ebe06838bd49 -->
 # Célébrations
 
 La fin d'une partie est un moment à célébrer : des confettis pour un jeu-questionnaire terminé, des feux d'artifice
@@ -58,11 +58,11 @@ terminée. Avec la célébration du kit :
 ## Le contrôleur Stimulus
 
 Le gabarit porte le contrôleur `tilttek--quiz--result`, tiré du `assets/package.json` du paquet. Une fois la partie
-terminée, il envoie l'événement du DOM `quiz:completed` sur la fenêtre, puis `quiz:perfect` pour une partie parfaite, puis
-`quiz:team-won` quand l'équipe du joueur est parmi celles que nomme `TeamWon` ; leur détail contient `quiz`, `run`,
-`perfect`, `team`, vide sans équipes, et `practice`, vrai pour une partie d'entraînement. Il ne les envoie qu'une fois par partie dans un onglet du navigateur, pour que
-le retour sur la page ne les rejoue pas ; là où le navigateur refuse le stockage, il les envoie chaque fois. La
-recette du kit joue sur eux :
+terminée, il envoie l'événement du DOM `quiz:completed` sur la fenêtre, puis `quiz:perfect` pour une partie parfaite,
+puis `quiz:team-won` quand l'équipe du joueur est parmi celles que nomme `TeamWon` ; leur détail contient `quiz`, `run`,
+`perfect`, `team`, vide sans équipes, et `practice`, vrai pour une partie d'entraînement. Il ne les envoie qu'une fois
+par partie dans un onglet du navigateur, pour que le retour sur la page ne les rejoue pas ; là où le navigateur refuse
+le stockage, il les envoie chaque fois. La recette du kit joue sur eux :
 
 ```twig
 <twig:Celebration message="{{ 'quiz.perfect'|trans }}" effect="fireworks" data-action="quiz:perfect@window->celebration#play" />
@@ -70,7 +70,6 @@ recette du kit joue sur eux :
 ```
 
 La recette est celle du kit, employée telle quelle : la bibliothèque n'ajoute aucun composant à elle.
-
 
 ## Accessibilité
 

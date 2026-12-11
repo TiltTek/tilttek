@@ -7,7 +7,8 @@ La mise à jour ne porte que des identifiants et des compteurs ; la vue est lue 
 ## La publication
 
 Avec `mercure.enabled`, chaque changement d'une table — ouverte, un coup, un coup repris — est publié sur son sujet,
-`urn:tilttek-game-engine:table:{table}` sauf configuration contraire, en privé sauf si `mercure.private` est désactivée :
+`urn:tilttek-game-engine:table:{table}` sauf configuration contraire, en privé sauf si `mercure.private` est
+désactivée :
 
 ```json
 {"table":"table:42","sequence":12,"phase":"race","round":4,"to_act":["seat:2"],"over":false}
@@ -63,23 +64,24 @@ elle-même :
 }
 ```
 
-Le journal est refusé avec 409 tant que la partie continue : son germe dirait les tirages à venir. Il est refusé avec 409
-aussi quand le journal lu n'est pas celui de l'état terminé — une table rouverte sous son identifiant entre les deux
-lectures —, de sorte que le germe d'une table qui continue n'est jamais montré, et tant que le germe est retenu : quand l'application
-enregistre un service `Tilttek\GameEngine\Contract\SeedDisclosure`, le bundle le donne au `Tables` de la bibliothèque, et
-une table terminée dont d'autres tables partagent le germe — les jeux quotidiens de `tilttek/mini-games`, avec leur
-`DailySeedDisclosure` — garde son journal jusqu'à ce que la divulgation le libère. Une fois la partie terminée, et son
-germe non retenu, il répond le journal en valeurs simples avec son engagement, que chacun rejoue pour vérifier que
-chaque tirage venait du germe montré aux joueurs à l'ouverture — `tilttek:game-engine:verify` le fait sur le serveur.
+Le journal est refusé avec 409 tant que la partie continue : son germe dirait les tirages à venir. Il est refusé avec
+409 aussi quand le journal lu n'est pas celui de l'état terminé — une table rouverte sous son identifiant entre les deux
+lectures —, de sorte que le germe d'une table qui continue n'est jamais montré, et tant que le germe est retenu : quand
+l'application enregistre un service `Tilttek\GameEngine\Contract\SeedDisclosure`, le bundle le donne au `Tables` de la
+bibliothèque, et une table terminée dont d'autres tables partagent le germe — les jeux quotidiens de
+`tilttek/mini-games`, avec leur `DailySeedDisclosure` — garde son journal jusqu'à ce que la divulgation le libère. Une
+fois la partie terminée, et son germe non retenu, il répond le journal en valeurs simples avec son engagement, que
+chacun rejoue pour vérifier que chaque tirage venait du germe montré aux joueurs à l'ouverture —
+`tilttek:game-engine:verify` le fait sur le serveur.
 
 Les deux répondent 403 quand le résolveur refuse le lecteur ou nomme un siège qui n'est pas à la table, 404 pour une
 table qui n'existe pas, et 500 pour une table dont le journal ne peut pas être rejoué ; chaque réponse est du JSON,
 avec `Cache-Control: no-store, private`, et une erreur est `application/problem+json`.
 
-Faire des coups est le travail du contrôleur de l'application : il vérifie le joueur, puis appelle
-`GameTables::play()` avec le siège qu'il connaît et le nombre de coups que le joueur a vus. `GameTables::undo()` reprend le dernier coup de la même façon, et lève
-`GameOver` une fois la partie terminée : le point de terminaison du journal a alors pu montrer le germe, qui dit chaque
-tirage à venir.
+Faire des coups est le travail du contrôleur de l'application : il vérifie le joueur, puis appelle `GameTables::play()`
+avec le siège qu'il connaît et le nombre de coups que le joueur a vus. `GameTables::undo()` reprend le dernier coup de
+la même façon, et lève `GameOver` une fois la partie terminée : le point de terminaison du journal a alors pu montrer le
+germe, qui dit chaque tirage à venir.
 
 `GameTables::log()` et `GameTables::finishedLog()` ne donnent le journal d'une table, germe compris, qu'une fois sa
 partie terminée : tant qu'elle continue, les deux lèvent `GameInProgress` de `tilttek/game-engine`, si bien qu'aucun

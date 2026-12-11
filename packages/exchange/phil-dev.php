@@ -27,5 +27,5 @@ return [
             ['identifier' => 'symplify.parentMethodVisibilityOverride', 'path' => 'src/Exception/ExchangeRefused.php'],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['échangeabilité', 'ludifié', 'tradability']],
 ];

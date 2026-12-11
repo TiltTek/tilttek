@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6376732880932321a37e82f25af33d73c52ab7af49fa9a7af8aa6db73c99f2a9 -->
+<!-- phil-dev source-sha256=3836f624b470bef1c57e8efa237e23741bba8dbfb1354a541ede04b2dadce314 -->
 # Dialectes
 
 Une table virtuelle lit certaines constructions autrement que la notation de la bibliothèque. Un `Dialect` écrit un lot
@@ -15,6 +15,8 @@ sauf pour DiceParser, qui les lance en une seule commande. `commands()` place la
 chacune, et `text()` les joint ligne par ligne. Quand une construction ne peut pas être écrite, `unsupported()`
 l'énumère — dans la notation de la bibliothèque, avec la raison — et `commands()` et `text()` lèvent
 `UntranslatableExpression`.
+
+<!-- markdownlint-disable MD038 -->
 
 | Construction | Roll20 | Foundry VTT | Avrae |
 |---|---|---|---|
@@ -39,6 +41,8 @@ l'énumère — dans la notation de la bibliothèque, avec la raison — et `com
 | `min()`, `max()` | signalés | `min(a, b)`, `max(a, b)` | signalés |
 | Reste, `a%b` | `a%b` | `a%b` | `a%b` |
 | Puissance, `a^b` | `(a**b)` | `(a**b)` | signalée |
+
+<!-- markdownlint-enable MD038 -->
 
 Les points de comparaison de Roll20 incluent leur seuil (`>5` vaut 5 ou plus) : une comparaison stricte s'écrit donc
 un cran plus loin. Les sélecteurs d'Avrae excluent le leur. Une marque critique sans face s'écrit sur la face la plus

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a12ec6f76c2a01e5b31576a146df9db8b94e0afa8430f884ca1f052dc057c9bd -->
+<!-- phil-dev source-sha256=f85a82c4c4a824946f3ec122a41ddfe00b5b363b5e71fcd267a6a73b4344e4e2 -->
 # Scores et projection
 
 ## Tenus à jour, pas recomptés à chaque affichage
@@ -57,12 +57,13 @@ par défaut) et dans la période où tombe ce moment :
 $leaderboards->report('level', $member, 12);
 ```
 
-Un classement `latest` garde la dernière valeur rapportée et ignore un rapport plus ancien que celui qu'il garde ou identique ; un
-classement `highest` garde la plus haute et ignore une valeur qui ne se classe pas mieux, critères de départage compris. Le stockage compare la valeur à celle qu'il garde et l'écrit en une seule étape atomique,
+Un classement `latest` garde la dernière valeur rapportée et ignore un rapport plus ancien que celui qu'il garde ou
+identique ; un classement `highest` garde la plus haute et ignore une valeur qui ne se classe pas mieux, critères de
+départage compris. Le stockage compare la valeur à celle qu'il garde et l'écrit en une seule étape atomique,
 `ScoreStore::keep()` : de deux rapports au même moment, un plus ancien ou plus bas ne remplace jamais l'autre.
-`report()` dit si le score a changé. Un écouteur de l'événement du paquet qui garde le solde le rapporte : tilttek/leaderboards ne dépend d'aucun
-autre paquet de ludification. Une valeur rapportée n'est pas rejouée par une reconstruction ; l'application la rapporte
-de nouveau quand il le faut.
+`report()` dit si le score a changé. Un écouteur de l'événement du paquet qui garde le solde le rapporte :
+tilttek/leaderboards ne dépend d'aucun autre paquet de ludification. Une valeur rapportée n'est pas rejouée par une
+reconstruction ; l'application la rapporte de nouveau quand il le faut.
 
 Un classement dont les critères de départage sont rapportés en prend les valeurs avec le score, une pour chacun :
 

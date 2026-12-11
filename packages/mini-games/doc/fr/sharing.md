@@ -21,8 +21,8 @@ Bulls and Cows 12 4/10
 | `Miss` | Pas bon |
 | `Empty` | Non joué |
 
-Une grille contient jusqu'à 32 rangées de jusqu'à 16 cellules, et un sommaire d'au plus 32 caractères ASCII imprimables :
-`4/10`, `X/10`.
+Une grille contient jusqu'à 32 rangées de jusqu'à 16 cellules, et un sommaire d'au plus 32 caractères ASCII
+imprimables : `4/10`, `X/10`.
 
 ## Ce qu'une grille ne dit jamais
 

@@ -16,14 +16,14 @@ problème est listé.
 
 Chaque personnage porte une graine, celle de l'appelant ou une graine tirée, et la même graine avec les mêmes règles et
 les mêmes tables redonne le même personnage. Chaque partie d'un personnage tire d'une graine qui lui est propre, dérivée
-de celle du personnage : un champ ajouté aux règles laisse les statistiques et les autres champs tels quels. Un personnage
-est une valeur immuable : une modification en donne un nouveau, la graine conservée et la valeur marquée comme modifiée à
-la main, prêt à être repris par une fiche de personnage. Les attributions des tables où les champs ont tiré l'accompagnent,
-chacune une seule fois.
+de celle du personnage : un champ ajouté aux règles laisse les statistiques et les autres champs tels quels. Un
+personnage est une valeur immuable : une modification en donne un nouveau, la graine conservée et la valeur marquée
+comme modifiée à la main, prêt à être repris par une fiche de personnage. Les attributions des tables où les champs ont
+tiré l'accompagnent, chacune une seule fois.
 
-Les règles s'écrivent dans un document YAML ou JSON qui nomme un système une fois et laisse chaque jeu de règles déclarer
-le sien ; chaque refus nomme son emplacement, `rules[0].fields[2].count`. Un tirage est communiqué à un observateur par les
-clés des règles et du système, jamais par la graine ni par les valeurs.
+Les règles s'écrivent dans un document YAML ou JSON qui nomme un système une fois et laisse chaque jeu de règles
+déclarer le sien ; chaque refus nomme son emplacement, `rules[0].fields[2].count`. Un tirage est communiqué à un
+observateur par les clés des règles et du système, jamais par la graine ni par les valeurs.
 
 Le paquet sert une application qui offre un bouton « tire-moi un personnage » — un outil de campagne, un générateur de
 partie unique, un meneur de jeu qui a besoin d'un inconnu pour ce soir. Il ne conserve pas les personnages et ne les

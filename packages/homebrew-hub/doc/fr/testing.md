@@ -13,11 +13,12 @@ et les abonnements vivent dans `Store\InMemoryHomebrewStore` et `Store\InMemoryS
 dans le dépôt en mémoire de `tilttek/table-rules`, et l'heure est la `MockClock` de `symfony/clock`, avancée par chaque
 test jusqu'au moment dont il a besoin. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
-Une application teste ses propres dépôts selon les règles de [ceux-ci](extension-points.md#le-dépôt-des-créations-maison) :
-rien pour un identifiant jamais gardé, une création maison ou un abonnement neuf gardé une fois, un état périmé refusé,
-la version relevée de un à chaque écriture, une recherche qui répond comme le disent `HomebrewSearch::matches()` et
-`compare()`, et chaque version, origine et appui relu tel qu'il a été gardé. Elle teste son `Contract\Transactions` par
-une adoption dont l'abonnement est refusé : les règles de la table restent telles qu'elles étaient.
+Une application teste ses propres dépôts selon les règles de
+[ceux-ci](extension-points.md#le-dépôt-des-créations-maison) : rien pour un identifiant jamais gardé, une création
+maison ou un abonnement neuf gardé une fois, un état périmé refusé, la version relevée de un à chaque écriture, une
+recherche qui répond comme le disent `HomebrewSearch::matches()` et `compare()`, et chaque version, origine et appui
+relu tel qu'il a été gardé. Elle teste son `Contract\Transactions` par une adoption dont l'abonnement est refusé : les
+règles de la table restent telles qu'elles étaient.
 
 ## Fuzzing
 

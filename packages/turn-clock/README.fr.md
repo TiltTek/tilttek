@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=c9b1688bf079cc4ccacbe3e03bae0409dbd4ca094a6ca6f4b0e30dd2cf0adee1 -->
 # tilttek/turn-clock
 
-**Une minuterie de tour pour la table : budgets par joueur, incréments Fischer ou Bronstein, délais, jours par coup, pauses, vacances et temps supplémentaire.**
+**Une minuterie de tour pour la table : budgets par joueur, incréments Fischer ou Bronstein, délais, jours par coup,
+pauses, vacances et temps supplémentaire.**
 
 tilttek/turn-clock tient le temps d'un jeu au tour par tour, comme une pendule d'échecs le fait pour deux joueurs et une
 horloge de jeu pour une table de 20 au plus. Chaque joueur a un budget, le même pour tous ou un par joueur pour

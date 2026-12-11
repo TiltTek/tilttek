@@ -7,10 +7,10 @@ composer install
 vendor/bin/phpunit --no-configuration tests
 ```
 
-The suite covers every value and its refusals, the stores in memory through the contract test cases, `Redemptions`
-with the ledger of `tilttek/points`, the guards across timezones, `Transfers`, `Trades` with an inventory in memory,
-stores that lose a race to another process, two offers or counter-offers of one member with another written between
-the count and the opening, held to the allowance, and the erasure. In the monorepo, Infection holds the library at 100 % of
+The suite covers every value and its refusals, the stores in memory through the contract test cases, `Redemptions` with
+the ledger of `tilttek/points`, the guards across timezones, `Transfers`, `Trades` with an inventory in memory, stores
+that lose a race to another process, two offers or counter-offers of one member with another written between the count
+and the opening, held to the allowance, and the erasure. In the monorepo, Infection holds the library at 100 % of
 covered mutants.
 
 ## Testing code that exchanges

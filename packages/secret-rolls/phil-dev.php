@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['HMAC']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['HMAC', 'révélables']],
     'fuzz' => [
         'targets' => [
             'opening' => 'tests/Fuzz/opening.php',

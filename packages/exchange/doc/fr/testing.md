@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=650d320d70429fb3127bd867699a4d847b97096a00bee78964782e79b3ffa0d6 -->
+<!-- phil-dev source-sha256=d62953b47abe5b92a60caa695b8b3e6feda0fd5aa9cbbc23f557ed9e0d0f43f7 -->
 # Tests
 
 ## Les tests de la bibliothèque

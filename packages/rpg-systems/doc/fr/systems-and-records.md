@@ -96,9 +96,9 @@ d'importation lisent ces méthodes dans leurs nombres :
 | `budget` | Les paliers d'une rencontre, du plus facile | `budgets` : selon le niveau d'un personnage, un montant pour chaque palier ; `costs` : selon le défi d'un adversaire, son coût ; `multipliers` (facultatif) : selon le nombre d'adversaires, un pourcentage |
 | `level` | Les paliers d'une rencontre, du plus facile | `party-size` : le groupe standard ; `budgets` et `adjustments` : par palier, pour ce groupe et pour chaque personnage au-dessus ou en deçà ; `costs` : selon le niveau d'un adversaire comparé à celui du groupe |
 
-Un enregistrement contient jusqu'à 24 paliers et 10 000 nombres, chacun dans ±1 000 000 000 ; une étiquette compte de 1 à
-32 lettres minuscules, chiffres, `+`, `/`, `.`, `_` ou `-`. Un outil qui a des nombres propres les lit sous une méthode
-propre.
+Un enregistrement contient jusqu'à 24 paliers et 10 000 nombres, chacun dans ±1 000 000 000 ; une étiquette compte de 1
+à 32 lettres minuscules, chiffres, `+`, `/`, `.`, `_` ou `-`. Un outil qui a des nombres propres les lit sous une
+méthode propre.
 
 ## Chercher des enregistrements
 
@@ -122,10 +122,10 @@ construit à la création du système.
 
 Une `Localisation` contient les textes d'une langue de plus — le nom du système, et les textes des attributs,
 expressions de dés, termes, variantes de règles, nombres de difficulté avec les noms de leurs paliers, et rôles de
-groupe par clé — avec la provenance de la traduction. `GameSystem::localised()` donne le système
-avec ces textes superposés aux siens ; un enregistrement que la localisation ne nomme pas garde ses textes, et une clé
-que le système n'a pas — un palier de difficulté compris — est refusée avec `UnknownRecord`. La provenance de la traduction est gardée par locale dans
-`translationSources`, et montrée par l'attribution d'une page dans cette langue.
+groupe par clé — avec la provenance de la traduction. `GameSystem::localised()` donne le système avec ces textes
+superposés aux siens ; un enregistrement que la localisation ne nomme pas garde ses textes, et une clé que le système
+n'a pas — un palier de difficulté compris — est refusée avec `UnknownRecord`. La provenance de la traduction est gardée
+par locale dans `translationSources`, et montrée par l'attribution d'une page dans cette langue.
 
 ```php
 $spanish = $system->localised(new Localisation(

@@ -52,8 +52,8 @@ new GameDefinition(
 | `statistics` | Les statistiques que son issue rapporte, pour la table ou pour chaque siège |
 
 Une définition qui ne tient pas ensemble est refusée avec `InvalidGame` : deux phases, options, préférences ou
-statistiques de même nom, une transition vers une phase que le jeu n'a pas, deux transitions de même nom quittant une même phase, un coup du moteur
-déclaré hors tour.
+statistiques de même nom, une transition vers une phase que le jeu n'a pas, deux transitions de même nom quittant une
+même phase, un coup du moteur déclaré hors tour.
 
 ## Les ordres de tour
 

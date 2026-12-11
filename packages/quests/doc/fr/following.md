@@ -8,8 +8,8 @@
 - **`OnAcceptance`** : seule l'activité après l'acceptation de la quête par le membre compte, et seule l'activité des
   membres qui l'ont acceptée est gardée.
 
-Une quête d'équipe et un duel se rejoignent toujours par acceptation : la première sous une équipe dont le membre fait partie, le
-second quand un membre accepte un défi.
+Une quête d'équipe et un duel se rejoignent toujours par acceptation : la première sous une équipe dont le membre fait
+partie, le second quand un membre accepte un défi.
 
 ```php
 $quests = new Quests($evaluator, $clock, $teamMembership);

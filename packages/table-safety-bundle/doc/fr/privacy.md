@@ -8,9 +8,9 @@ souhaits d'une séance, dont aucun ne dit qui a donné quelle réponse. Les éto
 groupes entiers de `feedback_threshold` participants, 3 par défaut : en dessous, le meneur lit seulement qu'il n'y a pas
 encore assez de réponses. Les joueurs voient ce que la table a convenu et le pacte par groupes entiers du seuil de
 réponses de la bibliothèque, 3 par défaut ; le meneur voit les lignes, les voiles et la liste dès la première réponse,
-toujours sans leurs auteurs, pour les garder hors de la partie. Un signal anonyme n'a pas d'auteur dans la base de données, sur les écrans ni sur le hub. Les
-réponses d'un participant ne sont montrées qu'à lui. Les cartes imprimables sont vierges : elles listent les thèmes de
-la table et n'impriment les réponses de personne.
+toujours sans leurs auteurs, pour les garder hors de la partie. Un signal anonyme n'a pas d'auteur dans la base de
+données, sur les écrans ni sur le hub. Les réponses d'un participant ne sont montrées qu'à lui. Les cartes imprimables
+sont vierges : elles listent les thèmes de la table et n'impriment les réponses de personne.
 
 ## Export et effacement
 

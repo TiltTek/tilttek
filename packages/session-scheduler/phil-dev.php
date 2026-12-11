@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['replanifier', 'proposeur', 'replanification', 'replanifie', 'replanifiée']],
     'infection' => [
         'mutators' => [
             // The sets of seen members and of taken days are read with `isset()`, which is true for a key whose value is

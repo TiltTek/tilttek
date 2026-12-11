@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Bronstein']],
     'infection' => [
         'mutators' => [
             // The current player of a clock is one of its players, which the constructor checks: looking them up never

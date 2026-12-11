@@ -4,8 +4,8 @@
   your own service; it must pass the library's contract test case. The scores in Valkey need no code: enable `valkey`.
   With `celebrate_on: score_change`, `LeadWatch` wraps the store of scores the configuration chose; to watch your own,
   decorate `Tilttek\Leaderboards\Store\ScoreStore` with `LeadWatch` the same way.
-- **The leads.** Alias `Tilttek\LeaderboardsBundle\Infrastructure\Lead\Contract\LeadStore` to your own service; it must keep a
-  lead once per board, period and member, even when two processes claim it at the same moment.
+- **The leads.** Alias `Tilttek\LeaderboardsBundle\Infrastructure\Lead\Contract\LeadStore` to your own service; it must
+  keep a lead once per board, period and member, even when two processes claim it at the same moment.
 - **The Valkey client.** Name a client the application already has in `valkey.client`, or replace
   `Tilttek\Leaderboards\Store\Valkey\RawCommandConnection` with a `ValkeyConnection` of your own.
 - **The screens.** Override `@TilttekLeaderboards/league.html.twig` or `teams.html.twig` under

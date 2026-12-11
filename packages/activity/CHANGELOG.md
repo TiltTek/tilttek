@@ -28,8 +28,8 @@ Documentation only.
 
 ### Added
 
-- `Contract\ResumableObserver`: an observer that keeps a checkpoint, handed again, through `resume()`, an entry recorded or
-  cancelled again under its key, which it takes up if it has not processed it.
+- `Contract\ResumableObserver`: an observer that keeps a checkpoint, handed again, through `resume()`, an entry recorded
+  or cancelled again under its key, which it takes up if it has not processed it.
 - `Projector::behind()`: whether a projection's checkpoint is before a position.
 
 ## 0.1.0-alpha - 2026-11-11

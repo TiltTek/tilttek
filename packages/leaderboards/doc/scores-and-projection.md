@@ -57,9 +57,9 @@ $leaderboards->report('level', $member, 12);
 A `latest` board keeps the last value reported, ignoring a report older than the one it holds or the same; a `highest`
 board keeps the highest, ignoring a value that ranks no better, its tie-breaks included. The store compares the value
 with the one held and writes it in one atomic step, `ScoreStore::keep()`: of two reports at the same moment, an older or
-lower one never replaces the other. `report()` says whether the score changed. A listener on the event of the package that keeps the balance reports it: tilttek/leaderboards depends
-on no other gamification package. A reported value is not replayed by a rebuild; the application reports it again when
-it must.
+lower one never replaces the other. `report()` says whether the score changed. A listener on the event of the package
+that keeps the balance reports it: tilttek/leaderboards depends on no other gamification package. A reported value is
+not replayed by a rebuild; the application reports it again when it must.
 
 A board with reported tie-breaks takes their values with the score, one for each:
 

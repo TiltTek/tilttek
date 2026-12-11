@@ -14,6 +14,8 @@ DiceParser, which rolls them in one command; `commands()` puts the table's roll 
 them by lines. When a construct cannot be written, `unsupported()` lists it — in the library's notation, with the
 reason — and `commands()` and `text()` raise `UntranslatableExpression`.
 
+<!-- markdownlint-disable MD038 -->
+
 | Construct | Roll20 | Foundry VTT | Avrae |
 |---|---|---|---|
 | Command | `/r ` | `/r ` | `!r ` |
@@ -37,6 +39,8 @@ reason — and `commands()` and `text()` raise `UntranslatableExpression`.
 | `min()`, `max()` | reported | `min(a, b)`, `max(a, b)` | reported |
 | Remainder, `a%b` | `a%b` | `a%b` | `a%b` |
 | Power, `a^b` | `(a**b)` | `(a**b)` | reported |
+
+<!-- markdownlint-enable MD038 -->
 
 Roll20's comparison points include their threshold (`>5` is 5 or more), so a strict comparison is written one step
 further; Avrae's selectors exclude theirs. A critical mark without a face is written on the highest or the lowest face.

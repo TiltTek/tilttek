@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a62e4304174b581b80a3678b8c71917cfbe724266589392a39b4f6853d6b9b5 -->
+<!-- phil-dev source-sha256=459e67ecd5267b6bf10d5b7308ceb0448c798fee52bc0361bddce100f6a4bc9a -->
 # Écrire un stockage
 
 Une application qui garde ses échanges ailleurs qu'en mémoire ou dans les tables du bundle implémente les stockages.

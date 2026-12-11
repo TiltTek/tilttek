@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a787255a0bc7b41cd4eb3dd29ffb5cf58abc2d4d653bb435ff5cbb80f9d9138f -->
+<!-- phil-dev source-sha256=b8606d618c6136f87f8f0c65b687b2f4a2a46f21376cccb79ba007b72456770b -->
 # tilttek/rpg-data-srd-5.1
 
 Le System Reference Document 5.1, importé dans le format de `tilttek/rpg-systems` : les fiches qu'un outil lit — noms,
@@ -9,7 +9,13 @@ matériel.
 
 La mention que la licence demande, en anglais comme l'éditeur la donne :
 
+<!-- markdownlint-disable MD013 MD034 -->
+<!-- cspell:disable -->
+
 This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+<!-- cspell:enable -->
+<!-- markdownlint-enable MD013 MD034 -->
 
 Une page qui montre ces fiches affiche cette mention ; `AttributionRenderer` de `tilttek/rpg-systems` la donne pour les
 fiches qu'une page montre, et `ATTRIBUTION.txt` la garde en texte.
@@ -92,7 +98,8 @@ le [code de conduite](CODE_OF_CONDUCT.fr.md). Signalez une vulnérabilité en pr
 
 ## Licence
 
-Le matériel est placé sous la licence [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/legalcode) (`CC-BY-4.0`) ; voir `LICENSE`.
+Le matériel est placé sous la licence [Creative Commons Attribution 4.0
+International](https://creativecommons.org/licenses/by/4.0/legalcode) (`CC-BY-4.0`) ; voir `LICENSE`.
 
 Le paquet, ses tests compris, est distribué sous la même licence. © Philippe Gamache, doing business as Le Gnome
 Archiviste, pour l'empaquetage ; a Tilttek project.

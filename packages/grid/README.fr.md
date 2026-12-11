@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=d700a0e582266e96b9341558638c1ee4e645a93cd4f23f6f678371b3002aee95 -->
 # tilttek/grid
 
-**Mesurez, accrochez et alignez des cartes de jeu avec exactitude : grilles carrées, hexagonales et isométriques, avec coordonnées, distances, lignes de vue et zones d'effet, sans nombres à virgule flottante.**
+**Mesurez, accrochez et alignez des cartes de jeu avec exactitude : grilles carrées, hexagonales et isométriques, avec
+coordonnées, distances, lignes de vue et zones d'effet, sans nombres à virgule flottante.**
 
 tilttek/grid contient l'arithmétique des grilles dessinées sur les cartes de jeu : carrées, hexagonales avec la pointe
 ou le côté plat vers le haut, isométriques, ou absentes. Il donne aux hexagones leurs trois systèmes de coordonnées —

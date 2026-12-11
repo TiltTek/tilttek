@@ -38,5 +38,5 @@ modifié dans le dépôt, ou falsifié, ne gagne jamais. Un carton imprimé mont
 `Bingo::verifyLabel()`, qui refuse un code qui n'est pas celui du numéro de série avant la vérification de
 `Bingo::verify($game, $serial)` ; voir [Cartons imprimés](printing.md).
 
-Changer le secret change tous les cartons tirés ensuite, et tous les codes de vérification : gardez-le pendant toute la vie des jeux dont les cartons sont
-vérifiés.
+Changer le secret change tous les cartons tirés ensuite, et tous les codes de vérification : gardez-le pendant toute la
+vie des jeux dont les cartons sont vérifiés.

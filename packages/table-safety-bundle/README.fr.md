@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=022634a146c0959582c7fad5971762234e5f6e68902e95a145888084eff9b7e3 -->
 # tilttek/table-safety-bundle
 
-**Les outils de sécurité des tables de jeu de rôle dans une application Symfony : les écrans où les participants répondent et lèvent des signaux, l'écran du meneur de jeu, et les signaux en temps réel — anonymes par défaut.**
+**Les outils de sécurité des tables de jeu de rôle dans une application Symfony : les écrans où les participants
+répondent et lèvent des signaux, l'écran du meneur de jeu, et les signaux en temps réel — anonymes par défaut.**
 
 tilttek/table-safety-bundle intègre `tilttek/table-safety` à Symfony. Les réglages des tables, les lignes et voiles des
 participants, les listes de consentement, les réponses à la séance zéro, les étoiles et souhaits, et les signaux de
@@ -22,8 +23,8 @@ application sans Symfony.
 
 Il exige `tilttek/table-safety`, `phil/content-warnings-bundle` pour le catalogue de thèmes, Doctrine DBAL, les
 composants de formulaire, HTTP, de routage et CSRF de Symfony, et Twig ; l'ORM, la console, le composant Mercure,
-`phil/paged-media` et `phil/privacy-bundle` sont facultatifs, et le bundle n'enregistre ce qui les utilise que lorsqu'ils sont installés ou
-configurés.
+`phil/paged-media` et `phil/privacy-bundle` sont facultatifs, et le bundle n'enregistre ce qui les utilise que
+lorsqu'ils sont installés ou configurés.
 
 ## État
 

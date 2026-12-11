@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=676f988bb66041b8e30cd1b125c72444b0a1b469bf3868c694e6e59135c9835e -->
+<!-- phil-dev source-sha256=1660cc72f6564bb83ec5e0fd21cdcb40b452342f0c9d74a21295d30af85d752c -->
 # Lancer avec tilttek/dice-bundle
 
 `tilttek/dice-bundle` lance les dés d'une application Symfony et demande à son port `DiceAppearance` l'apparence des
@@ -7,8 +7,8 @@ calcule `DiceSkins`, de sorte que les dés qu'un membre lance portent le skin qu
 possède.
 
 L'adaptateur demande `tilttek/dice-bundle` 0.2.0-alpha ou une version plus récente, dont `DieAppearance` porte la
-couleur des chiffres et la clé de texture, et dont le port transmet l'accessibilité du spectateur. La bibliothèque n'exige pas le bundle : elle le suggère, et seule une
-application qui le déclare charge l'adaptateur.
+couleur des chiffres et la clé de texture, et dont le port transmet l'accessibilité du spectateur. La bibliothèque
+n'exige pas le bundle : elle le suggère, et seule une application qui le déclare charge l'adaptateur.
 
 ## Ce que reçoit le lanceur
 

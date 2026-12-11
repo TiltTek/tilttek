@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=76fe6271b680fdc4defc0bc611655afa99635434a702f7799361b40104fc03ad -->
 # tilttek/predictions
 
-**Des prédictions sur le résultat daté d'événements, réglées en points : rien n'est misé, et une mauvaise réponse ne coûte rien.**
+**Des prédictions sur le résultat daté d'événements, réglées en points : rien n'est misé, et une mauvaise réponse ne
+coûte rien.**
 
 tilttek/predictions permet à une application de poser à ses membres une question sur un résultat daté — qui gagne la
 finale, si la campagne se termine avant son échéance —, de recevoir leurs choix jusqu'à l'échéance, puis de verser

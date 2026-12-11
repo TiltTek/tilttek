@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d0b2f694379d8edfbeedf3bbafff738fd78eac993c60ce7e8d4fe7acbe81b9c -->
+<!-- phil-dev source-sha256=4876f63bc191ecbe4190bc4b926b67f9d43fb62a35c2ce5c88d650c979a279bd -->
 # Points d'extension
 
 - **Un stockage.** Donnez pour alias à `Tilttek\Leaderboards\Store\ScoreStore`, `SnapshotStore`, `AppearanceStore` ou

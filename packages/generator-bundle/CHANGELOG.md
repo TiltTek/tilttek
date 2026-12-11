@@ -88,9 +88,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   (`InvalidStateKey`); the `StateStore` port, public, on a PSR-6 cache pool without expiry under hashed keys
   (`CacheStateStore`, keys hashed by SHA-256), in memory reset with the kernel (`InMemoryStateStore`), or the
   application's own service; the `StateLock` port, off by default, on Symfony's lock factory that `state.lock` names
-  (`SymfonyStateLock`, a lock by a SHA-256 hash of the generator and the key, waited for and kept 30 seconds at most), which holds a draw from the load of its
-  state to the save of the new one, and a setting or a forgetting, so that two draws on the same state do not lose an
-  update; `symfony/lock` suggested.
+  (`SymfonyStateLock`, a lock by a SHA-256 hash of the generator and the key, waited for and kept 30 seconds at most),
+  which holds a draw from the load of its state to the save of the new one, and a setting or a forgetting, so that two
+  draws on the same state do not lose an update; `symfony/lock` suggested.
 - The draw API: `ApiAccess`, `Client` and `Grant`, off by default, public generators counted by address and clients by
   token compared in constant time; `DrawRequest`, which reads the state a table with a memory sent back
   (`state[name]=value`) and answers the new one, and refuses with a 400 a name, a seed or a state that is not UTF-8;

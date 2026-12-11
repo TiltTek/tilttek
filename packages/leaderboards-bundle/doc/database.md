@@ -24,21 +24,22 @@ With `valkey` enabled, the contributions and the scores are kept in Valkey inste
 sorted sets the library describes; the other tables stay. The commands sent are common ones — `EVAL` of short scripts
 that call `HSET`, `HSETNX`, `HGET`, `HDEL`, `SADD`, `SREM`, `ZADD` and `ZREM`, and `HGET`, `HMGET`, `SMEMBERS`,
 `ZRANGE`, `ZLEXCOUNT` and `ZCARD` —, through the client's `rawCommand()` or Predis's `executeRaw()`, so that the redis
-extension, Relay, Predis and `ValkeyGlide` of valkey-glide-php serve them alike. Nothing asks the server to persist:
-no `SAVE`, `BGSAVE` or `CONFIG SET` is sent, and the server's own persistence (RDB snapshots, AOF) applies as
-configured, or not at all on a managed server that forbids it or in tests. A server that loses its data loses the
-scores, never the snapshots, choices, leagues and leads kept in `store`; `tilttek:activity:rebuild leaderboards` builds again
-those the journal measures, while the values an application reports are reported again by it.
+extension, Relay, Predis and `ValkeyGlide` of valkey-glide-php serve them alike. Nothing asks the server to persist: no
+`SAVE`, `BGSAVE` or `CONFIG SET` is sent, and the server's own persistence (RDB snapshots, AOF) applies as configured,
+or not at all on a managed server that forbids it or in tests. A server that loses its data loses the scores, never the
+snapshots, choices, leagues and leads kept in `store`; `tilttek:activity:rebuild leaderboards` builds again those the
+journal measures, while the values an application reports are reported again by it.
 
 A contribution, a snapshot, a membership and a settled week are inserted by a statement that writes nothing when the row
 is there — `ON CONFLICT DO NOTHING` on PostgreSQL, `INSERT IGNORE` on MySQL and MariaDB, `INSERT OR IGNORE` on SQLite —,
 so that two processes handing the same activity count it once without aborting their transactions. A score is replaced —
-deleted and inserted — in one transaction; a reported score is inserted the same way when the member holds none, or
-else written by an `UPDATE` whose condition is the comparison — `reached_at <= ?` and other values on `latest`, a better
+deleted and inserted — in one transaction; a reported score is inserted the same way when the member holds none, or else
+written by an `UPDATE` whose condition is the comparison — `reached_at <= ?` and other values on `latest`, a better
 value or tie-break on `highest` —, so that of two reports at the same moment an older or lower one never replaces the
-other; moments are kept to the second, and two `latest` reports within one second count as reached together; a snapshot's lines are inserted in the transaction of the snapshot, and a
-member's choice is replaced the same way. A week is settled in one transaction that begins by inserting its row: a
-second settlement inserts nothing and writes nothing else. Two members joining a division at the same moment may share
-its last place, which then holds one more: a division holds *about* its size.
+other; moments are kept to the second, and two `latest` reports within one second count as reached together; a
+snapshot's lines are inserted in the transaction of the snapshot, and a member's choice is replaced the same way. A week
+is settled in one transaction that begins by inserting its row: a second settlement inserts nothing and writes nothing
+else. Two members joining a division at the same moment may share its last place, which then holds one more: a division
+holds *about* its size.
 
 These statements run on SQLite, MySQL 8.4 and PostgreSQL 17 in the bundle's tests; MariaDB shares MySQL's path.

@@ -23,8 +23,8 @@ members of the result, with a unique key on the game and the member.
 
 The results a game counts are kept beside the ratings: on a database, a table of the game and the result's identifier
 with a unique key on both, written in the same transaction as the ratings, so that a second recording of the result
-fails on the key and keeps nothing; `replace()` empties the game's rows and its events not delivered, and writes those of the replay. The
-identifiers are opaque references to the results, never a member.
+fails on the key and keeps nothing; `replace()` empties the game's rows and its events not delivered, and writes those
+of the replay. The identifiers are opaque references to the results, never a member.
 
 The events of a result not delivered yet are kept in the same transaction: on a database, a table of the game, the
 result, the event's key, the member and its kind — `changed` or `peak` —, with a unique key on the game, the result and

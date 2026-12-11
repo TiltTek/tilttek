@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6d28d3318bc9ef1baeb7dbe76a621aebf3fbe2a0477e351af77aef581a12744 -->
+<!-- phil-dev source-sha256=1499fafb205d7ba141843f90e914dc9e5b530596a98e81b4080bfd857cb41860 -->
 # Tests
 
 ## Les tests du bundle
@@ -14,8 +14,8 @@ autre processus, l'écouteur de schéma, les commandes, le module de vie privée
 configuration. La suite fonctionnelle démarre une application avec FrameworkBundle, DoctrineBundle sur SQLite,
 `phil/privacy-bundle` et `tilttek/activity-bundle`, et gagne, dépense, fait expirer, exporte et efface des points par
 leur intermédiaire. Quand `PHIL_TEST_MYSQL_URL` est défini, la suite d'intégration exécute le contrat de registre sur
-MySQL, ainsi que deux paiements à partir du même compte qui se rencontrent, le premier validé
-pendant que le second s'apprête à prendre la ligne de verrou. Dans le monodépôt, Infection maintient le bundle à 100 % des mutants couverts.
+MySQL, ainsi que deux paiements à partir du même compte qui se rencontrent, le premier validé pendant que le second
+s'apprête à prendre la ligne de verrou. Dans le monodépôt, Infection maintient le bundle à 100 % des mutants couverts.
 
 `phil/privacy-bundle` est une intégration facultative, non installée avec le bundle : ses tests, et son bundle dans
 l'application de test, sont sautés avec leur raison quand il manque, et un test vérifie qu'aucun module de vie privée

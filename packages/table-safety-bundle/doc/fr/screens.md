@@ -46,9 +46,9 @@ le meneur voit dès la première réponse, alors que les réponses de la séance
 
 `game_master.html.twig` montre chaque signal — les discrets marqués comme tels —, chacun avec un bouton pour le marquer
 comme vu ; les réponses au dernier point d'étape, avec un avertissement quand quelqu'un a demandé de ralentir ou
-d'arrêter ; ce que la table a convenu ; le pacte ; les étoiles et souhaits d'une séance ; et le formulaire des réglages —
-outils, signaux nominatifs, qui voit les signaux, thèmes de la table, gabarit de la séance zéro et questions propres au
-meneur de jeu.
+d'arrêter ; ce que la table a convenu ; le pacte ; les étoiles et souhaits d'une séance ; et le formulaire des
+réglages — outils, signaux nominatifs, qui voit les signaux, thèmes de la table, gabarit de la séance zéro et questions
+propres au meneur de jeu.
 
 ## Les cartes imprimables
 
@@ -93,9 +93,9 @@ telle que l'application l'a installée. `table_safety_tools()` énumère les out
 ## Le contrôleur Stimulus
 
 `tilttek--table-safety--signals` se pose sur la liste des signaux. Il envoie en arrière-plan les formulaires marqués
-`data-tilttek-table-safety-signal`, de sorte que lever un signal ne recharge pas la page et ne fait pas perdre sa place ;
-s'abonne au hub quand il y en a un ; lit dans le fil les signaux manqués pendant que la connexion était perdue ; ajoute
-chaque nouveau signal une seule fois, et met à jour celui qui est marqué comme vu. Sans lui, chaque formulaire
+`data-tilttek-table-safety-signal`, de sorte que lever un signal ne recharge pas la page et ne fait pas perdre sa
+place ; s'abonne au hub quand il y en a un ; lit dans le fil les signaux manqués pendant que la connexion était perdue ;
+ajoute chaque nouveau signal une seule fois, et met à jour celui qui est marqué comme vu. Sans lui, chaque formulaire
 fonctionne comme un simple formulaire.
 
 ## Accessibilité

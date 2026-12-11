@@ -4,11 +4,11 @@
 streak that punishes a missed day.**
 
 tilttek/mini-games is the base of a site's mini-games, built on `tilttek/game-engine`. A mini-game is a game of the
-engine played at a table of one seat that also declares which way its scores go — the most points or the fewest
-guesses —, the keys that play it, and how a result is shared. The daily game gives every player of a day the same
-game: its seed is an HMAC of the game and the day under a key derived from a secret of the site, so nobody can work
-out tomorrow's game, and the seed is shown, for anyone to verify the draws, once the day is over. A result is shared as a grid of text —
-coloured squares or plain characters — that tells how each step went and never what it was.
+engine played at a table of one seat that also declares which way its scores go — the most points or the fewest guesses
+—, the keys that play it, and how a result is shared. The daily game gives every player of a day the same game: its seed
+is an HMAC of the game and the day under a key derived from a secret of the site, so nobody can work out tomorrow's
+game, and the seed is shown, for anyone to verify the draws, once the day is over. A result is shared as a grid of
+text — coloured squares or plain characters — that tells how each step went and never what it was.
 
 The end of a game is told in one of two tones: a victory, which the application celebrates, or a game completed,
 told kindly and never mocked. A record is set by a better score only, never by an equal one. A player's history counts

@@ -59,7 +59,8 @@ $bounties->award('01JD4', 'award-1', 'answer-901', 100, $ana);   // the whole am
 
 ## Requirements
 
-PHP 8.5 or later with `sodium`, `phil/resource` 0.1, `tilttek/points` 0.1 or 0.2, `psr/clock`, `psr/event-dispatcher` and `symfony/clock`.
+PHP 8.5 or later with `sodium`, `phil/resource` 0.1, `tilttek/points` 0.1 or 0.2, `psr/clock`, `psr/event-dispatcher`
+and `symfony/clock`.
 
 ## Contributing
 

@@ -79,7 +79,8 @@ $roster = $rules->roster('campaign-7', ['player-3', 'player-4']);   // send $ros
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `psr/clock` et `tilttek/rpg-systems`, dont les systèmes donnent les variantes de règles.
+PHP 8.5 ou une version plus récente, avec `psr/clock` et `tilttek/rpg-systems`, dont les systèmes donnent les variantes
+de règles.
 
 ## Contribuer
 

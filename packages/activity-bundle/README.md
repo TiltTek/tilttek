@@ -6,10 +6,10 @@ tilttek/activity-bundle integrates `tilttek/activity` with Symfony. It keeps the
 checkpoints in two tables on a Doctrine DBAL connection, adds them to the schema the ORM generates so that the
 application's migrations create them, and writes each activity once per idempotency key even when two processes record
 it at the same moment. It builds the `Journal` with the application's clock and declared verbs, finds the projections
-and the observers by the interfaces they implement, keeps the projections up to date as the journal is written — in the request, or out of it
-through Symfony Messenger — or by a command, rebuilds a projection after a rule changed, and answers the export and erasure requests of
-`phil/privacy-bundle` for a member's activity. It awards nothing by itself: the packages that reward gestures, and the
-application's own projections, read the journal.
+and the observers by the interfaces they implement, keeps the projections up to date as the journal is written — in the
+request, or out of it through Symfony Messenger — or by a command, rebuilds a projection after a rule changed, and
+answers the export and erasure requests of `phil/privacy-bundle` for a member's activity. It awards nothing by itself:
+the packages that reward gestures, and the application's own projections, read the journal.
 
 It is for a Symfony application that records what its members do and rewards it with points, badges, levels, quests or
 leaderboards, from one record that can be replayed.

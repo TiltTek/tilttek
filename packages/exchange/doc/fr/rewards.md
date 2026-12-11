@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f53e424fec1869418e5834563fccb140a654676378a6a8765139a8c7ac4a4a77 -->
+<!-- phil-dev source-sha256=0a81ee45c3523e10a050e2368da53faaad52ad273030bd8fcb26a01c2de3d5d2 -->
 # Récompenses
 
 ## Le catalogue

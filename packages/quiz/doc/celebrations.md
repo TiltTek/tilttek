@@ -15,9 +15,10 @@ says when; the page plays it, with the celebration component of the PHIL UX kit 
 
 `run` is the play or the live session. `practice` is true for a play at one's own pace that does not count, the member
 having played the quiz before (see [Plays that count, and practice](playing.md#plays-that-count-and-practice)); it is
-always false live. A listener that awards points or a badge leaves practice out. Every event carries identifiers only, never a pseudonym: a listener that sends a
-Messenger message, awards points or pushes an update reads the rest from the stores. The moves of a live session —
-`PlayerJoined`, `QuestionShown`, `QuestionClosed` — are described in [Playing](playing.md#live).
+always false live. A listener that awards points or a badge leaves practice out. Every event carries identifiers only,
+never a pseudonym: a listener that sends a Messenger message, awards points or pushes an update reads the rest from the
+stores. The moves of a live session — `PlayerJoined`, `QuestionShown`, `QuestionClosed` — are described in
+[Playing](playing.md#live).
 
 ## The result template
 
@@ -54,8 +55,9 @@ over. With the kit's celebration:
 The template carries the controller `tilttek--quiz--result`, from the package's `assets/package.json`. Once the run is
 over, it dispatches the DOM event `quiz:completed` on the window, then `quiz:perfect` for a perfect run, then
 `quiz:team-won` when the player's team is among those `TeamWon` names; their detail holds `quiz`, `run`, `perfect`,
-`team`, empty without teams, and `practice`, true for a practice play. It says them once per run in a browser tab, so that coming back to the page does not
-play them again; where the browser refuses storage, it says them every time. The kit's recipe plays on them:
+`team`, empty without teams, and `practice`, true for a practice play. It says them once per run in a browser tab, so
+that coming back to the page does not play them again; where the browser refuses storage, it says them every time. The
+kit's recipe plays on them:
 
 ```twig
 <twig:Celebration message="{{ 'quiz.perfect'|trans }}" effect="fireworks" data-action="quiz:perfect@window->celebration#play" />

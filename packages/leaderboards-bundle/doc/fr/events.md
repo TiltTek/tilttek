@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b6f8bde0c292b435182f872885954cf9ea9a933d3e629719811e7a046411497 -->
+<!-- phil-dev source-sha256=fbb4d41419d924f6cc8cd8721872bee5ae98e520ae94e331b07903cabbce105b -->
 # Événements
 
 | Événement | Transmis quand | Contient |
@@ -69,9 +69,10 @@ célébration, qu'un écouteur le lui ait dit ou non.
   d'autres, dans un classement dont les égalités sont partagées) parmi au moins deux membres, et qu'il ne l'était pas
   avant, la première place est réclamée dans `tilttek_leaderboards_lead` et un `TopReached` de `Summit::Lead` est
   transmis. Un membre est informé une seule fois par classement et par période : reprendre la tête après l'avoir perdue
-  n'apprend rien de nouveau, pas plus qu'une reconstruction de la projection, qui compte de nouveau les mêmes
-  activités. Une valeur rapportée passe par `keep()` : celle que le stockage ne garde pas ne prend pas la tête. Une période terminée n'est jamais surveillée. L'instantané ne dit alors aucune première place ; un écouteur
-  de `SnapshotTaken` récompense tout de même le classement final.
+  n'apprend rien de nouveau, pas plus qu'une reconstruction de la projection, qui compte de nouveau les mêmes activités.
+  Une valeur rapportée passe par `keep()` : celle que le stockage ne garde pas ne prend pas la tête. Une période
+  terminée n'est jamais surveillée. L'instantané ne dit alors aucune première place ; un écouteur de `SnapshotTaken`
+  récompense tout de même le classement final.
 
 Chaque score gardé lit le score que le membre détenait et son rang avant et après : deux ou trois lectures indexées de
 plus par score, les participants n'étant comptés que lorsque le membre est premier. L'événement est transmis dans le

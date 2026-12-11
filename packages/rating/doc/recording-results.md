@@ -30,10 +30,10 @@ foreach ($changes as $change) {
 }
 ```
 
-`record()` refuses a result its game counts already, reads the rating of every member — the initial one for a member's first rated game of that game —, rates
-the result with the system, and keeps the new ratings of all the members at once. A change is in hundredths: the Elo
-rating, or the conservative estimate of a skill. `peak` is true when the member went above the highest score they
-reached, once they played the rated games `celebrateAfter` asks for.
+`record()` refuses a result its game counts already, reads the rating of every member — the initial one for a member's
+first rated game of that game —, rates the result with the system, and keeps the new ratings of all the members at once.
+A change is in hundredths: the Elo rating, or the conservative estimate of a skill. `peak` is true when the member went
+above the highest score they reached, once they played the rated games `celebrateAfter` asks for.
 
 A result is recorded once. The store counts the identifier of each result it rated, game by game, in the same write as
 the ratings: recording the same result again — a double click, a message delivered twice — throws

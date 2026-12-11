@@ -1,6 +1,7 @@
 # tilttek/quests
 
-**Quests and challenges with steps, read on what members do: for one member, a team, the whole community, or two members racing each other.**
+**Quests and challenges with steps, read on what members do: for one member, a team, the whole community, or two members
+racing each other.**
 
 tilttek/quests turns the members' activity, recorded by `tilttek/activity`, into quests accomplished. A quest is a
 list of steps — *play three games*, *read 300 pages of a rule book*, *publish a first sheet* — done in order or in any

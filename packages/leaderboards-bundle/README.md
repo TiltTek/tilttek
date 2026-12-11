@@ -7,18 +7,18 @@ tilttek/leaderboards-bundle integrates `tilttek/leaderboards` with Symfony. The 
 context conditions, periods and timezones, seasons and sliding windows, ties and tie-breaks, snapshot sizes, leagues,
 rankings by object, titles and the luck of teams — are written in the configuration and checked when the container is
 compiled. The contributions, the scores, the snapshots and the members' choices of appearance, the tiers and divisions
-of the leagues and the leads taken are kept in Doctrine DBAL, in nine tables the bundle adds to the schema the ORM generates, so that the
-application's migrations create them; the scores may live in the sorted sets of Valkey instead, connected by Symfony
-Cache or by the application's own client. The projection that keeps the scores up to date is tagged for `tilttek/activity-bundle`, which follows the
-journal at each gesture, catches it up and rebuilds it. A snapshot taken, a week of a league settled and a member who reached
-the top — first once the period closed, or in the lead as their score changed, as the site chooses — become events of
-the application's dispatcher, to reward the first and congratulate those who went up, each carrying how the member
-chose to appear, and the screen the member opens next celebrates the top with the PHIL UX kit's accessible
-`Celebration`; Twig functions and templates show
-a standing, a snapshot, a member's division or their league screen as one member sees it, and a ranking of teams — the
-league screen and the teams built of the recipes of a UX Toolkit kit —; commands take the snapshots due, settle the
-weeks due, slide the windows and show a board as the public sees it, and Symfony Scheduler can run the first three; and
-a member's scores, lines, choice, tiers, divisions and leads are exported and erased with their account through
+of the leagues and the leads taken are kept in Doctrine DBAL, in nine tables the bundle adds to the schema the ORM
+generates, so that the application's migrations create them; the scores may live in the sorted sets of Valkey instead,
+connected by Symfony Cache or by the application's own client. The projection that keeps the scores up to date is tagged
+for `tilttek/activity-bundle`, which follows the journal at each gesture, catches it up and rebuilds it. A snapshot
+taken, a week of a league settled and a member who reached the top — first once the period closed, or in the lead as
+their score changed, as the site chooses — become events of the application's dispatcher, to reward the first and
+congratulate those who went up, each carrying how the member chose to appear, and the screen the member opens next
+celebrates the top with the PHIL UX kit's accessible `Celebration`; Twig functions and templates show a standing, a
+snapshot, a member's division or their league screen as one member sees it, and a ranking of teams — the league screen
+and the teams built of the recipes of a UX Toolkit kit —; commands take the snapshots due, settle the weeks due, slide
+the windows and show a board as the public sees it, and Symfony Scheduler can run the first three; and a member's
+scores, lines, choice, tiers, divisions and leads are exported and erased with their account through
 `phil/privacy-bundle`.
 
 It is for a Symfony application that ranks its members on what they do and must not expose those who did not choose

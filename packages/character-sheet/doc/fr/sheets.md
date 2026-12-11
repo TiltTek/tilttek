@@ -67,8 +67,8 @@ formule lit et qu'aucun objet équipé ne donne compte pour 0.
 
 ## Charges
 
-Une réserve est une valeur dérivée : son maximum est la valeur de sa formule — `level`, `max(1, (8 + con_mod) * level)` —,
-recalculée à chaque fois. `spend()` dépense 1 à 1 000 charges à la fois, refusé au-delà de ce qui reste ; `restore()`
+Une réserve est une valeur dérivée : son maximum est la valeur de sa formule — `level`, `max(1, (8 + con_mod) * level)`
+—, recalculée à chaque fois. `spend()` dépense 1 à 1 000 charges à la fois, refusé au-delà de ce qui reste ; `restore()`
 en rend 1 à 1 000, ou toutes celles qui sont dépensées quand aucun nombre n'est donné. Un personnage qui perd un niveau
 garde ce qu'il a dépensé : une réserve n'a jamais moins de 0 charge restante.
 

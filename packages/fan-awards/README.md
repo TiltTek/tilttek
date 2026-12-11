@@ -1,6 +1,7 @@
 # tilttek/fan-awards
 
-**Fan awards voted in rounds: open nominations, a semifinal open to write-ins, a ranked final with "no award", counted by `phil/poll`.**
+**Fan awards voted in rounds: open nominations, a semifinal open to write-ins, a ranked final with "no award", counted
+by `phil/poll`.**
 
 tilttek/fan-awards runs the awards a community gives each year — best novel, best game, best stream — from the first
 nomination to the ceremony. An edition holds its categories, each with its own rules: how many nominees a nomination

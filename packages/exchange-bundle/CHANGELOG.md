@@ -77,8 +77,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `PointsHold`: the contract of the points of a reserved reward — held, confirmed at delivery, released at a
   cancellation, a refusal or the expiry — with the held points and the available balance; `SpendingPointsHold`, its
   implementation on `Points`, spends at once and refunds under the reservation's spending key, as `Redemptions` does.
-- `ExchangeServices`: `Redemptions`, the `PointsHold` alias, `Transfers` and `Trades` with their guards, the stores and their aliases, the
-  erasure, and the commands and forms when their components are installed.
+- `ExchangeServices`: `Redemptions`, the `PointsHold` alias, `Transfers` and `Trades` with their guards, the stores and
+  their aliases, the erasure, and the commands and forms when their components are installed.
 - `DispatchingAnnouncer`: the exchanges' events dispatched to the application's event dispatcher.
 - The commands `tilttek:exchange:expire` and `tilttek:exchange:transfers`.
 - `RedeemRewardType`, `TransferPointsType` and `OfferType`: the forms that reserve a reward, give points and make an

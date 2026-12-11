@@ -18,7 +18,7 @@ return [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['BoardGameGeek', 'RPGGeek', 'OpenTabletop', 'Wikidata', 'GTIN', 'sourcebooks', 'larp']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['BoardGameGeek', 'RPGGeek', 'OpenTabletop', 'Wikidata', 'GTIN', 'sourcebooks', 'larp', 'réimplémentation']],
     'infection' => [
         'mutators' => [
             // The check digit sums the digits of a string of digits: PHP multiplies a numeric string as the integer it

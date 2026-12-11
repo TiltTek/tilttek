@@ -26,9 +26,9 @@ $rule->text('fr');       // the English text: the rule has no French one
 | `category` | Son genre, une clé : `condition`, `combat` |
 | `references` | Les clés des règles auxquelles elle renvoie, dans le même système et la même version ; 64 au plus, jamais elle-même, chacune une fois |
 
-Les titres et les textes sont des `Translations` de `tilttek/rpg-systems`, lues pour une locale comme elles le sont là-bas :
-la locale, sa langue, l'anglais, puis le premier texte. Un texte contient 4 000 caractères au plus : une longue section
-d'une source est scindée en plusieurs règles qui renvoient l'une à l'autre.
+Les titres et les textes sont des `Translations` de `tilttek/rpg-systems`, lues pour une locale comme elles le sont
+là-bas : la locale, sa langue, l'anglais, puis le premier texte. Un texte contient 4 000 caractères au plus : une longue
+section d'une source est scindée en plusieurs règles qui renvoient l'une à l'autre.
 
 ## Identifiants
 

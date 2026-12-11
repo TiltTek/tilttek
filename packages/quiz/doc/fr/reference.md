@@ -23,7 +23,6 @@
 | `Team\TeamScoring` | `Total` ou `Average` |
 | `Pseudonym\WordListFilter`, `Pseudonym\ChainFilter` | Des filtres de pseudonymes : une liste de mots, et des filtres interrogés dans l'ordre |
 | `Mercure\LiveSessionPublisher` | Pousse les gestes d'une session en direct par Mercure |
-
 | `Question\SingleChoiceQuestion`, `MultipleChoiceQuestion`, `OrderingQuestion`, `TypedAnswerQuestion`, `NumericQuestion` | Les sortes de questions |
 | `Question\Choice` | Un choix, ou un élément à ordonner |
 | `Answer\ChoiceAnswer`, `OrderAnswer`, `TextAnswer`, `NumberAnswer` | Les sortes de réponses |

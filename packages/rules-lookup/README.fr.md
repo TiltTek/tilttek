@@ -8,10 +8,11 @@ tilttek/rules-lookup trouve la règle que cherche un joueur ou une meneuse de je
 langue, restreints à un système, à une version et à une catégorie. Une règle a un identifiant — son système, la version
 de ce système et sa clé, `srd-5.2@5.2.1:condition.blinded` —, des titres et des textes par locale, une catégorie, les
 règles auxquelles elle renvoie, et la source dont elle vient, avec sa licence et l'attribution que cette licence
-demande. La recherche ignore la casse et les accents — `aveugle` trouve `Aveuglé` —, normalisés par la normalisation Unicode
-(NFKD, marques sans chasse retirées, minuscules) ; elle lit le texte que voit un lecteur de la locale, le dernier mot tapé tient lieu des mots qu'il commence, et
-un mot d'un titre compte plus qu'un mot d'un texte. Un résultat porte toujours la mention de sa source, et une page de
-résultats les mentions de chaque source qu'elle montre, en texte ou en liste HTML échappée.
+demande. La recherche ignore la casse et les accents — `aveugle` trouve `Aveuglé` —, normalisés par la normalisation
+Unicode (NFKD, marques sans chasse retirées, minuscules) ; elle lit le texte que voit un lecteur de la locale, le
+dernier mot tapé tient lieu des mots qu'il commence, et un mot d'un titre compte plus qu'un mot d'un texte. Un résultat
+porte toujours la mention de sa source, et une page de résultats les mentions de chaque source qu'elle montre, en texte
+ou en liste HTML échappée.
 
 Les règles viennent des systèmes de `tilttek/rpg-systems` — chaque terme, attribut et jet nommé est une règle, quels que
 soient le paquet de données ou le document dont il a été lu — ou sont construites en code. Elles sont gardées et
@@ -73,8 +74,8 @@ echo $results->attributionHtml();
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `mbstring`. L'extension `intl` est suggérée : la normalisation est la même sans elle, par
-`symfony/polyfill-intl-normalizer`, seulement plus lente.
+PHP 8.5 ou une version plus récente, avec `mbstring`. L'extension `intl` est suggérée : la normalisation est la même
+sans elle, par `symfony/polyfill-intl-normalizer`, seulement plus lente.
 
 ## Contribuer
 

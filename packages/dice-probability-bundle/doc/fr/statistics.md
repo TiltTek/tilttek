@@ -11,11 +11,11 @@
 | `chance($event, $dice, $locale = null)` | La `Chance` d'un événement sur un ensemble de dés |
 | `canonical($expression, $locale = null)` | La forme canonique, ou l'expression telle qu'écrite quand elle ne peut pas être lue |
 
-La locale nomme la notation dans laquelle l'expression est écrite : `'de'` lit `2W6`. L'arrondi est un `Rounding` ;
-s'il est null, c'est celui de la configuration. Une expression invalide lève l'`InvalidExpression` de `tilttek/dice`,
-une limite dépassée son `LimitExceeded` (`max_dice` compris), une expression sans distribution le `CannotCompute` de
-`tilttek/dice-probability`, des groupes trop longs à chercher le `Application\Exception\GroupsTooCostly` du bundle, avant que la bibliothèque
-lance quoi que ce soit, et une distribution de plus de valeurs que `max_outcomes` le
+La locale nomme la notation dans laquelle l'expression est écrite : `'de'` lit `2W6`. L'arrondi est un `Rounding` ; s'il
+est null, c'est celui de la configuration. Une expression invalide lève l'`InvalidExpression` de `tilttek/dice`, une
+limite dépassée son `LimitExceeded` (`max_dice` compris), une expression sans distribution le `CannotCompute` de
+`tilttek/dice-probability`, des groupes trop longs à chercher le `Application\Exception\GroupsTooCostly` du bundle,
+avant que la bibliothèque lance quoi que ce soit, et une distribution de plus de valeurs que `max_outcomes` le
 `Application\Exception\TooManyOutcomes` du bundle. Les deux implémentent `Application\Exception\Refusal` : en plus de
 leur message, la clé et les paramètres de leur raison dans le domaine de traduction `tilttek_dice_probability`.
 

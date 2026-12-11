@@ -59,8 +59,9 @@ par l'horloge : une fois le délai écoulé, les relais qui répondent encore so
 - au moins le quorum de relais a répondu.
 
 Moins de réponses que le quorum lance `BeaconUnavailable` : la ronde n'est pas encore publiée, ou les relais sont
-injoignables, et le tirage est tenté de nouveau. Une réponse qui ne se vérifie pas, ou deux relais en désaccord,
-lancent `BeaconRefused` : rien n'est tiré d'une balise qui se contredit. S'accorder sur la signature, c'est s'accorder sur l'aléa, son SHA-256.
+injoignables, et le tirage est tenté de nouveau. Une réponse qui ne se vérifie pas, ou deux relais en désaccord, lancent
+`BeaconRefused` : rien n'est tiré d'une balise qui se contredit. S'accorder sur la signature, c'est s'accorder sur
+l'aléa, son SHA-256.
 
 ## Ce que chaque relais a donné
 

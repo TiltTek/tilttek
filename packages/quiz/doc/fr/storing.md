@@ -48,7 +48,8 @@ renvoie combien il y en avait.
 
 ## Ce que garde un dépôt
 
-Une partie garde l'identifiant de son jeu-questionnaire, son joueur, sa tentative, le moment où chaque question a été montrée et le
-résultat de chaque réponse. Une session garde son NIP, son état, ses équipes et leur notation, ses joueurs — dont le pseudonyme d'un invité — avec
-l'équipe de chacun, le résultat de chaque réponse, et les événements de sa fin pas encore remis. Un dépôt qui garde le pseudonyme d'un invité le garde avec la session et le supprime avec
-la session ; aucun événement ne le porte.
+Une partie garde l'identifiant de son jeu-questionnaire, son joueur, sa tentative, le moment où chaque question a été
+montrée et le résultat de chaque réponse. Une session garde son NIP, son état, ses équipes et leur notation, ses
+joueurs — dont le pseudonyme d'un invité — avec l'équipe de chacun, le résultat de chaque réponse, et les événements de
+sa fin pas encore remis. Un dépôt qui garde le pseudonyme d'un invité le garde avec la session et le supprime avec la
+session ; aucun événement ne le porte.

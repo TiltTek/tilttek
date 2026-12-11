@@ -56,8 +56,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   refuses.
 - `PendingDraw`: a secret seed drawn from a secure source, its commitment published first, and a nonce; restored from
   its stored seed.
-- `LootDrawer`: the reveal of a box from a pending draw and the buyer's client seed of 1 to 256 bytes of UTF-8 text, given after the
-  commitment, through the verifiable rolls of `tilttek/dice`, and the verification of a published proof;
+- `LootDrawer`: the reveal of a box from a pending draw and the buyer's client seed of 1 to 256 bytes of UTF-8 text,
+  given after the commitment, through the verifiable rolls of `tilttek/dice`, and the verification of a published proof;
   `RevealedDraw` and its proof.
 - `LootResult`, `Pick` and `DrawSource`: one face and one entry per table, verifiable or entered from physical dice.
 - `ShopCode`: one character per die, the digits then the hexadecimal continued to `K` for a d20, written and read back

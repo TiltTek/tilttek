@@ -11,11 +11,12 @@ vendor/bin/phpunit --no-configuration tests
 La suite vérifie chaque distribution d'un ensemble de dés contre tous ses jets, chacun jugé par le lanceur de
 `tilttek/dice` comme une liste de valeurs avec les mêmes modificateurs. Elle vérifie aussi les explosions, les relances,
 les nombres lancés d'abord et l'arithmétique contre des probabilités calculées à la main ; les événements contre
-l'exemple de référence et le décompte de leurs jets ; les estimations, leurs germes et leurs limites de dés et de travail des groupes ; et les nombres exacts.
-`AgreementPropertyTest` génère des expressions à partir de germes fixes — sommes et différences d'ensembles de dés,
-gardés, relancés, et de nombres — et vérifie que les bornes de chaque distribution sont celles que l'expression permet
-et que chaque total que le lanceur donne à partir de l'expression analysée est une valeur de sa distribution. Dans le
-monodépôt, Infection maintient la bibliothèque à 100 % des mutants couverts.
+l'exemple de référence et le décompte de leurs jets ; les estimations, leurs germes et leurs limites de dés et de
+travail des groupes ; et les nombres exacts. `AgreementPropertyTest` génère des expressions à partir de germes fixes —
+sommes et différences d'ensembles de dés, gardés, relancés, et de nombres — et vérifie que les bornes de chaque
+distribution sont celles que l'expression permet et que chaque total que le lanceur donne à partir de l'expression
+analysée est une valeur de sa distribution. Dans le monodépôt, Infection maintient la bibliothèque à 100 % des mutants
+couverts.
 
 ## Tester du code qui utilise les probabilités
 

@@ -81,4 +81,3 @@ $hold->hold($reservation);
 // … the application delivers …
 $hold->confirm($reservation);
 ```
-

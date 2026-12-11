@@ -1,6 +1,7 @@
 # tilttek/guilds
 
-**Guilds of members: open or on request, run by a founder and administrators, with a capacity and a group goal their members reach together.**
+**Guilds of members: open or on request, run by a founder and administrators, with a capacity and a group goal their
+members reach together.**
 
 tilttek/guilds keeps the lasting communities of an application — a guild, a club, a company of players. A member
 founds a guild under a reference the application gives, `guild:44`; others enter it at once when it is open, or by a

@@ -32,11 +32,12 @@ La case libre du centre compte comme cochée dans chaque motif.
 
 ## La distribution
 
-`Bingo::deal($game, $player)` donne son carton à un joueur : distribué au premier appel, le même ensuite. Chaque carton a
-un numéro de série dans son jeu, à partir de 1, et une disposition tirée du secret du serveur ; un numéro de série dont
-la disposition est déjà celle d'un autre carton du jeu est sauté, si bien que deux cartons d'un jeu ne sont jamais
-pareils. Un jeu distribue jusqu'à 100 000 cartons ; voir [Les cartons et leur germe](cards-and-seeds.md). Dans un jeu dont les cases sont appelées, `Bingo::print()`
-distribue aussi des lots de cartons qu'aucun joueur ne détient, à imprimer ; voir [Cartons imprimés](printing.md).
+`Bingo::deal($game, $player)` donne son carton à un joueur : distribué au premier appel, le même ensuite. Chaque carton
+a un numéro de série dans son jeu, à partir de 1, et une disposition tirée du secret du serveur ; un numéro de série
+dont la disposition est déjà celle d'un autre carton du jeu est sauté, si bien que deux cartons d'un jeu ne sont jamais
+pareils. Un jeu distribue jusqu'à 100 000 cartons ; voir [Les cartons et leur germe](cards-and-seeds.md). Dans un jeu
+dont les cases sont appelées, `Bingo::print()` distribue aussi des lots de cartons qu'aucun joueur ne détient, à
+imprimer ; voir [Cartons imprimés](printing.md).
 
 ## Cocher par l'activité
 
@@ -64,7 +65,8 @@ quand on le lit : un appel coûte donc la même chose quel que soit le nombre de
 autre joueur. Le serveur tire de nouveau la disposition du carton à partir de son germe et refuse un carton qui ne lui
 correspond pas, puis lit ses cases cochées — les cases appelées, ou les gestes enregistrés — et fait gagner le carton
 quand elles complètent un motif. `Bingo::verify()` est la même vérification par numéro de série seul, pour
-l'organisateur ; `Bingo::verifyLabel()` vérifie d'abord un carton imprimé par son étiquette. Un carton d'un jeu fermé est vérifié, jamais gagnant.
+l'organisateur ; `Bingo::verifyLabel()` vérifie d'abord un carton imprimé par son étiquette. Un carton d'un jeu fermé
+est vérifié, jamais gagnant.
 
 La réponse est un `Claim` : les cellules cochées, case libre du centre comprise, et le motif avec lequel le carton a
 gagné, ou null. Un carton gagne une seule fois : `BingoWon` est envoyé une fois, le jeu garde son numéro de série dans

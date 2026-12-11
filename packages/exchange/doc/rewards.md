@@ -44,8 +44,9 @@ reservation as it stands.
 
 The application then delivers — from the `RewardReserved` event or right away — and calls `confirm($key)`: the points
 stay spent. Or it calls `cancel($key)`: the points come back to the member by a refund of the ledger, and the units to
-the stock. The reservation settled and its refund are written in one run of the `Transaction` given as the last
-argument of the constructor — a database transaction with the bundle —, so that a failure between them leaves neither. A confirmed reservation cannot be cancelled, nor a cancelled one confirmed.
+the stock. The reservation settled and its refund are written in one run of the `Transaction` given as the last argument
+of the constructor — a database transaction with the bundle —, so that a failure between them leaves neither. A
+confirmed reservation cannot be cancelled, nor a cancelled one confirmed.
 
 ```php
 $reservation = $redemptions->reserve($member, 'seat', 'order:2026-0193:seat');

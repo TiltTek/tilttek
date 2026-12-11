@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbfd8163483c224285203f45368829a8cb638d2e018045f6115f747a8e3d1773 -->
+<!-- phil-dev source-sha256=02a5ca22d7f638ce075a01a66dcb03ce9b1eb901dd9b6b8ed28b67e6fbdf5cbd -->
 # Stockage
 
 `Contract\RatingStore` garde un `MemberRating` par membre et par jeu :
@@ -26,7 +26,8 @@ jeu et le membre.
 Les résultats qu'un jeu compte sont gardés à côté des cotes : dans une base de données, une table du jeu et de
 l'identifiant du résultat avec une clé unique sur les deux, écrite dans la même transaction que les cotes, pour qu'un
 second enregistrement du résultat échoue sur la clé et ne garde rien ; `replace()` vide les lignes du jeu et ses
-événements pas encore remis, et écrit celles de la relecture. Les identifiants sont des références opaques aux résultats, jamais un membre.
+événements pas encore remis, et écrit celles de la relecture. Les identifiants sont des références opaques aux
+résultats, jamais un membre.
 
 Les événements d'un résultat pas encore remis sont gardés dans la même transaction : dans une base de données, une
 table du jeu, du résultat, de la clé de l'événement, du membre et de son genre (`changed` ou `peak`), avec une clé

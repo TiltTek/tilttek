@@ -46,12 +46,13 @@ zones:
 
 Un identifiant est une lettre minuscule, suivie d'au plus 31 lettres minuscules, chiffres, `_` ou `-`. Les climats
 déclarent de 1 à 64 conditions, saisons et zones ; une zone a de 1 à 16 saisons, dans l'ordre de l'année, la première
-étant celle où commence un état sans saison. Les tables météo de toutes les zones et saisons réunies tiennent au plus
-20 000 passages d'une condition à une autre (`Climates::TRANSITIONS`), comptés avant toute construction : pour chaque
-condition d'une saison, un passage vers chaque condition qu'elle peut devenir. Chaque condition, saison et zone a un libellé dans chaque langue ; chaque
-voisin, saison et condition nommé est déclaré. `ClimateReader` lit un document d'au plus 1 Mio et nomme l'endroit de
-chaque problème : `zones.highlands.seasons.winter.high: -20 is not a whole number from -12 to 80`. Les mêmes
-vérifications s'appliquent aux climats construits en PHP avec `Condition`, `Season`, `SeasonalClimate` et `Zone`.
+étant celle où commence un état sans saison. Les tables météo de toutes les zones et saisons réunies tiennent au plus 20
+000 passages d'une condition à une autre (`Climates::TRANSITIONS`), comptés avant toute construction : pour chaque
+condition d'une saison, un passage vers chaque condition qu'elle peut devenir. Chaque condition, saison et zone a un
+libellé dans chaque langue ; chaque voisin, saison et condition nommé est déclaré. `ClimateReader` lit un document d'au
+plus 1 Mio et nomme l'endroit de chaque problème :
+`zones.highlands.seasons.winter.high: -20 is not a whole number from -12 to 80`. Les mêmes vérifications s'appliquent
+aux climats construits en PHP avec `Condition`, `Season`, `SeasonalClimate` et `Zone`.
 
 ## Comment un jour suit le jour d'avant
 

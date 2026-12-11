@@ -9,7 +9,7 @@ use Tilttek\HomebrewHub\Draft;
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['homebrews']],
     'fuzz' => [
         'targets' => [
             'draft-json' => 'tests/Fuzz/draft-json.php',

@@ -35,6 +35,7 @@ contract is also a test case in the library's tests — `ReservationStoreTestCas
 
 ## `Transaction` and `Inventory`
 
-A `Transaction` runs the steps of an acceptance, a counter-offer, a transfer, and a reservation settled with its
-refund as one unit; with a database, one of its transactions, where the ledger of points and the inventory write too. An `Inventory` tells an item's owner and whether it may change hands, and moves the items of an accepted
-trade all together, refusing with `Refusal::NotOwned` an item that no longer belongs to its giver.
+A `Transaction` runs the steps of an acceptance, a counter-offer, a transfer, and a reservation settled with its refund
+as one unit; with a database, one of its transactions, where the ledger of points and the inventory write too. An
+`Inventory` tells an item's owner and whether it may change hands, and moves the items of an accepted trade all
+together, refusing with `Refusal::NotOwned` an item that no longer belongs to its giver.

@@ -14,7 +14,7 @@ use Tilttek\Crafting\Recipe;
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['craftable', 'Craftable', 'larp', 'larps']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['craftable', 'Craftable', 'larp', 'larps', 'fabricable', 'fabricables']],
     'fuzz' => [
         'targets' => [
             'recipe-book' => 'tests/Fuzz/recipe-book.php',

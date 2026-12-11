@@ -12,11 +12,11 @@ La suite unitaire, sous `tests/Unit`, s'exécute sans noyau, sans base de donné
 révélations vivent dans `Store\InMemoryKnowledgeStore`. Les tests prennent chaque borne à sa dernière valeur permise et
 à la première refusée. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
-Une application teste son propre `KnowledgeStoreInterface` contre les règles du [magasin](extension-points.md#le-magasin) :
-rien pour un identifiant jamais gardé, un nouveau secret gardé une fois, un secret périmé refusé à l'enregistrement et à
-la suppression, la version augmentée de un à chaque écriture, un secret effacé avec ses révélations, des révélations
-gardées toutes ou aucune et refusées deux fois pour le même connaisseur, et chaque liste dans l'ordre où elle a été
-gardée.
+Une application teste son propre `KnowledgeStoreInterface` contre les règles du
+[magasin](extension-points.md#le-magasin) : rien pour un identifiant jamais gardé, un nouveau secret gardé une fois, un
+secret périmé refusé à l'enregistrement et à la suppression, la version augmentée de un à chaque écriture, un secret
+effacé avec ses révélations, des révélations gardées toutes ou aucune et refusées deux fois pour le même connaisseur, et
+chaque liste dans l'ordre où elle a été gardée.
 
 ## La cible de fuzzing
 

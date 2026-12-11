@@ -9,7 +9,7 @@ use Tilttek\Leaderboards\Store\Valkey\ValkeyScoreStore;
  * What phil/dev-tools reads of this package: its paths and its exceptions to the shared configurations.
  */
 return [
-    'docs' => ['public' => true, 'words' => ['HMAC', 'Predis', 'Valkey']],
+    'docs' => ['public' => true, 'words' => ['HMAC', 'Predis', 'Valkey', 'HKDF']],
     'paths' => ['src', 'tests'],
     'infection' => [
         'mutators' => [

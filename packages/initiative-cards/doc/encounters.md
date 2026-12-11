@@ -44,9 +44,9 @@ A deck of the application's own — cards of a game's art, a tarot — comes wit
 
 ## Turns
 
-The combatant holding the turn, `Encounter::current()`, is the first one, in order, who holds a card, has not acted and is
-not defeated. `endTurn()` ends it, by its controller or the game master; the turn passes to the next card. Ending the turn
-of a combatant who does not hold it is refused, so that two clicks never end two turns.
+The combatant holding the turn, `Encounter::current()`, is the first one, in order, who holds a card, has not acted and
+is not defeated. `endTurn()` ends it, by its controller or the game master; the turn passes to the next card. Ending the
+turn of a combatant who does not hold it is refused, so that two clicks never end two turns.
 
 The one ending the turn may name the next one, among the combatants who have not acted and are not defeated: the
 combatant named moves right after the one ending, and the order of the others stays. When every combatant standing has

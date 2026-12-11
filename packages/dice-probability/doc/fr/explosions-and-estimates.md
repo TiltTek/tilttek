@@ -17,8 +17,8 @@ new Settings(int $explosionDepth = 10, int $workLimit = 500_000, int $samples = 
 | `groupWorkLimit` | Combien d'étapes une estimation fait au plus sur tous ses échantillons pour chercher les groupes qui atteignent une somme, `10d10g10` |
 
 Chaque borne vaut au moins 1. Ensemble, la limite de travail, la limite de dés et la limite de travail des groupes
-bornent le travail de toute expression : aux valeurs par défaut, environ une seconde de processeur pour le calcul exact, et autant pour une
-estimation.
+bornent le travail de toute expression : aux valeurs par défaut, environ une seconde de processeur pour le calcul exact,
+et autant pour une estimation.
 
 ## Explosions
 
@@ -54,8 +54,8 @@ Le coût d'un calcul exact, à titre indicatif : `30d6` demande environ 7 200 op
 sélection parmi de nombreux dés à nombreuses faces croît le plus vite, et `50d20kh10` dépasse la limite par défaut. Les
 poids de nombreux dés sont des nombres de nombreux membres : une opération sur eux compte une de plus par tranche de
 seize produits de membres, et une fraction ramenée à sa plus simple expression (la probabilité qu'une explosion ait été
-coupée, par exemple) le cube de sa taille en membres. Une sélection ou un événement sur les multiensembles de `n` dés construit d'abord les
-coefficients binomiaux jusqu'à `n`, environ `n²/2` additions, comptées de la même façon.
+coupée, par exemple) le cube de sa taille en membres. Une sélection ou un événement sur les multiensembles de `n` dés
+construit d'abord les coefficients binomiaux jusqu'à `n`, environ `n²/2` additions, comptées de la même façon.
 
 ## La limite de dés
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5cd7f19355dc42c50b379a5477a3606dfd8c5cf5d7fbb62ba0d7fb7772aa186 -->
+<!-- phil-dev source-sha256=70be8a0a7d843978b98643a0668acf139f38c6587a0748f9e3059e8723378b4d -->
 # tilttek/quiz
 
 **Jeux-questionnaires : des questions de six sortes, une minuterie sur une horloge injectée, un score avec bonus de
@@ -16,19 +16,19 @@ classement et passe à la suite, chaque écran suivant par Mercure. Un invité n
 d'abord une liste de mots, et une fois la session terminée, l'application lui propose de devenir membre, et sa place
 et son score le suivent s'il accepte.
 
-Chaque réponse est corrigée sur le serveur, en millièmes pour que le crédit partiel reste exact, et notée selon la
-règle du jeu-questionnaire : la justesse par défaut, ou la vitesse, où une bonne réponse rapporte un bonus qui tombe à
-rien à la fin du temps. Le temps est lu sur l'horloge PSR-20 que donne l'application, jamais sur le navigateur. La fin
-d'une partie envoie `QuizCompleted`, puis `PerfectScore` pour une partie parfaite qui compte et `TeamWon` pour les équipes gagnantes ; le gabarit du
-résultat et son contrôleur Stimulus les transforment en événements du DOM `quiz:completed`, `quiz:perfect` et
-`quiz:team-won`, sur lesquels joue la célébration du kit PHIL UX.
+Chaque réponse est corrigée sur le serveur, en millièmes pour que le crédit partiel reste exact, et notée selon la règle
+du jeu-questionnaire : la justesse par défaut, ou la vitesse, où une bonne réponse rapporte un bonus qui tombe à rien à
+la fin du temps. Le temps est lu sur l'horloge PSR-20 que donne l'application, jamais sur le navigateur. La fin d'une
+partie envoie `QuizCompleted`, puis `PerfectScore` pour une partie parfaite qui compte et `TeamWon` pour les équipes
+gagnantes ; le gabarit du résultat et son contrôleur Stimulus les transforment en événements du DOM `quiz:completed`,
+`quiz:perfect` et `quiz:team-won`, sur lesquels joue la célébration du kit PHIL UX.
 
 Il convient à une application qui organise des soirées de questions, des jeux-questionnaires sur l'univers ou les règles
 d'un jeu, ou une ronde rapide entre deux conférences. Ce qui se demande sans bonne réponse — un sondage, un vote —
 relève d'une bibliothèque de sondages ; une banque de questions tenue ailleurs se branche par `Contract\QuestionSource`.
 C'est une bibliothèque PHP ordinaire dont les seules dépendances sont `psr/clock` et `psr/event-dispatcher`, avec
-`ext-intl` et `ext-mbstring` pour comparer les réponses saisies ; `symfony/mercure` n'est nécessaire que pour les mises à jour en direct.
-
+`ext-intl` et `ext-mbstring` pour comparer les réponses saisies ; `symfony/mercure` n'est nécessaire que pour les mises
+à jour en direct.
 
 ## État
 
@@ -41,7 +41,6 @@ C'est une bibliothèque PHP ordinaire dont les seules dépendances sont `psr/clo
 | `SelfPaced\Replays`, `SelfPaced\Feedback`, `SelfPaced\PerfectScoreRule` | Implémentés et testés |
 | `LiveQuizzes`, `Live\LiveSession`, `Live\LiveState` : sessions en direct, NIP, invités et leur reprise par un membre | Implémentés et testés |
 | `Pin` : le NIP que saisit un joueur | Implémenté et testé |
-
 | `Player`, `Leaderboard`, `Standing` | Implémentés et testés |
 | Équipes : `Team\TeamLeaderboard`, `Team\TeamStanding`, `Team\TeamScoring` | Implémentées et testées |
 | `Pseudonym\WordListFilter` avec la courte liste de la bibliothèque, `Pseudonym\ChainFilter` | Implémentés et testés |
@@ -58,7 +57,6 @@ C'est une bibliothèque PHP ordinaire dont les seules dépendances sont `psr/clo
 | [Questions et score](doc/fr/questions-and-scoring.md) | Les sortes de questions, les notes, la minuterie, la justesse et la vitesse. |
 | [Jouer](doc/fr/playing.md) | Les parties à son rythme, les sessions en direct, les invités et leurs pseudonymes, les équipes et les classements. |
 | [Mises à jour en direct](doc/fr/live-updates.md) | Les gestes d'une session en direct poussés par Mercure. |
-
 | [Célébrations](doc/fr/celebrations.md) | Les événements, le gabarit du résultat et son contrôleur Stimulus. |
 | [Stockage](doc/fr/storing.md) | Les contrats de stockage, les versions et les réponses simultanées. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application donne à la bibliothèque. |
@@ -89,7 +87,8 @@ $quizzes->results('play-7', 'member:44');                           // every Ans
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, avec `ext-intl` et `ext-mbstring` ; `psr/clock` et `psr/event-dispatcher`. Le
-gabarit exige Twig, et son contrôleur Stimulus, seulement là où l'application les emploie ; les mises à jour en direct exigent `symfony/mercure`.
+gabarit exige Twig, et son contrôleur Stimulus, seulement là où l'application les emploie ; les mises à jour en direct
+exigent `symfony/mercure`.
 
 ## Contribuer
 

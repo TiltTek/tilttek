@@ -67,11 +67,12 @@ rules:
 
 ## Refus et bornes
 
-Chaque refus est une `InvalidDocument` dont le message commence par l'emplacement du champ : `rules[0].fields[2].count: a
-whole number is expected.`, `rules[1].stats: the stats of a fixed array have no roll, and one value per attribute.`
-Un dictionnaire ne contient que les champs de son tableau ; les étiquettes YAML qui construisent des objets et le JSON
-imbriqué sur 64 niveaux sont refusés. Un document est lu jusqu'à 1 Mio par défaut, `RulesReader::MAX_BYTES` ; le
-constructeur accepte une autre borne.
+Chaque refus est une `InvalidDocument` dont le message commence par l'emplacement du champ :
+`rules[0].fields[2].count: a whole number is expected.`,
+`rules[1].stats: the stats of a fixed array have no roll, and one value per attribute.` Un dictionnaire ne contient que
+les champs de son tableau ; les étiquettes YAML qui construisent des objets et le JSON imbriqué sur 64 niveaux sont
+refusés. Un document est lu jusqu'à 1 Mio par défaut, `RulesReader::MAX_BYTES` ; le constructeur accepte une autre
+borne.
 
 Le lecteur vérifie ce que dit un document, pas ce qu'il nomme : si le système a les attributs, et si les générateurs
 existent, c'est `CharacterRoller::check()` qui le vérifie contre les systèmes et les générateurs de l'application.

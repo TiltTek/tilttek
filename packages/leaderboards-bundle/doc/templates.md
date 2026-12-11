@@ -88,13 +88,13 @@ added up, the roll of luck when the board enables it, and the total.
 }) }}
 ```
 
-On the screen a member opens after reaching the top — the board's page, the page a notification of `TopReached` links
-to —, it plays the `Celebration` recipe of the PHIL UX kit: "You finished first on …!", "You took the lead on …!" or
-"You reached …, the highest tier of …!", and the configured effect. With `celebrate_on: period_close`, a first place is
+On the screen a member opens after reaching the top — the board's page, the page a notification of `TopReached` links to
+—, it plays the `Celebration` recipe of the PHIL UX kit: "You finished first on …!", "You took the lead on …!" or "You
+reached …, the highest tier of …!", and the configured effect. With `celebrate_on: period_close`, a first place is
 celebrated during the period that follows the snapshot; with `celebrate_on: score_change`, a lead is celebrated while
-the member holds it, in the period under way, once they took it among at least two members. A promotion into the
-highest tier is celebrated during the week that follows either way. The celebration is the member's own: it says
-"You", and shows nothing of them to anyone else. It renders nothing when `celebration` is null. With `autoplay: false`, it waits
+the member holds it, in the period under way, once they took it among at least two members. A promotion into the highest
+tier is celebrated during the week that follows either way. The celebration is the member's own: it says "You", and
+shows nothing of them to anyone else. It renders nothing when `celebration` is null. With `autoplay: false`, it waits
 for a `celebrate` DOM event or a button with `data-action="celebration#play"`, as the recipe describes. A template of
 the application draws it where it likes with the block alone:
 
@@ -104,19 +104,20 @@ the application draws it where it likes with the block alone:
 {{ block('tilttek_leaderboards_celebration') }}
 ```
 
-The recipe makes it accessible: the message is said in a polite live region (`role="status"`, `aria-live="polite"`)
-and stays shown; the confetti or fireworks are drawn only where motion is not reduced — `prefers-reduced-motion`, or
+The recipe makes it accessible: the message is said in a polite live region (`role="status"`, `aria-live="polite"`) and
+stays shown; the confetti or fireworks are drawn only where motion is not reduced — `prefers-reduced-motion`, or
 `data-motion="reduce"` on an ancestor —; their canvas is hidden from screen readers and lets every click through; there
-is no sound. The celebration plays each time the screen is shown while it holds: an application that wants it once
-keeps what the member saw — the board, the period and the summit — and passes `celebration: null` afterwards. `CelebrationView` holds the
-`Board`, the period's code, the `Summit`, the effect and, for a league, the tier reached. Its root carries
-`data-board`, `data-period` and `data-summit`.
+is no sound. The celebration plays each time the screen is shown while it holds: an application that wants it once keeps
+what the member saw — the board, the period and the summit — and passes `celebration: null` afterwards.
+`CelebrationView` holds the `Board`, the period's code, the `Summit`, the effect and, for a league, the tier reached.
+Its root carries `data-board`, `data-period` and `data-summit`.
 
 ## The recipes of the kit
 
 The league screen and the ranking of teams are built of the recipes `Card`, `Badge` and `Empty`, and the celebration of
-the recipe `Celebration`, of a kit of the Symfony UX Toolkit — the PHIL UX kit, styled by phil-ux, or the Shadcn kit, whose recipes bear the same names and props —, which
-the application installs, then renders through `symfony/ux-twig-component`:
+the recipe `Celebration`, of a kit of the Symfony UX Toolkit — the PHIL UX kit, styled by phil-ux, or the Shadcn kit,
+whose recipes bear the same names and props —, which the application installs, then renders through
+`symfony/ux-twig-component`:
 
 ```sh
 bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit
@@ -124,9 +125,8 @@ bin/console ux:install card badge empty celebration --kit=github.com/parler-haut
 
 The templates name the recipes after the subdirectory of the application's `ux_toolkit` configuration —
 `tilttek_leaderboards_kit('Card')` is `ui:Card` with `ui` —, or after `kit_subdirectory` when it is set. The
-`Celebration` recipe is the PHIL UX kit's own, from its version 0.5.0-alpha; with another kit, override `celebration.html.twig` or disable
-`celebration`. The standing,
-snapshot and division templates need no recipe.
+`Celebration` recipe is the PHIL UX kit's own, from its version 0.5.0-alpha; with another kit, override
+`celebration.html.twig` or disable `celebration`. The standing, snapshot and division templates need no recipe.
 
 ## Translations
 

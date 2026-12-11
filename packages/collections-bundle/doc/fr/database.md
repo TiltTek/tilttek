@@ -16,15 +16,15 @@ Les dates sont écrites en UTC, à la seconde près.
 
 ## Concurrence
 
-Un exemplaire, une complétion et une ouverture sont insérés par une instruction qui n'écrit rien quand la ligne est
-déjà présente (`ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, `INSERT OR IGNORE` sur
-SQLite ; ailleurs, une insertion simple dont la violation d'unicité atteint l'appelant) : deux processus qui remettent
-la même clé remettent un seul exemplaire. Une ouverture est insérée sans exemplaires, ce qui réserve sa clé avant
-qu'aucun exemplaire soit remis, et ses exemplaires sont écrits par une mise à jour une fois remis : de deux processus
-qui ouvrent la même clé, seul celui dont l'insertion a écrit remet des exemplaires. Un exemplaire change de mains par une mise à jour qui nomme son propriétaire
-attendu : deux échanges du même exemplaire ne peuvent donc pas réussir tous les deux. Exécutez un échange dans une
-transaction de la connexion, comme le fait `tilttek/exchange-bundle`, pour qu'un exemplaire refusé annule tout
-l'échange.
+Un exemplaire, une complétion et une ouverture sont insérés par une instruction qui n'écrit rien quand la ligne est déjà
+présente (`ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, `INSERT OR IGNORE` sur SQLite ;
+ailleurs, une insertion simple dont la violation d'unicité atteint l'appelant) : deux processus qui remettent la même
+clé remettent un seul exemplaire. Une ouverture est insérée sans exemplaires, ce qui réserve sa clé avant qu'aucun
+exemplaire soit remis, et ses exemplaires sont écrits par une mise à jour une fois remis : de deux processus qui ouvrent
+la même clé, seul celui dont l'insertion a écrit remet des exemplaires. Un exemplaire change de mains par une mise à
+jour qui nomme son propriétaire attendu : deux échanges du même exemplaire ne peuvent donc pas réussir tous les deux.
+Exécutez un échange dans une transaction de la connexion, comme le fait `tilttek/exchange-bundle`, pour qu'un exemplaire
+refusé annule tout l'échange.
 
 ## Le catalogue dans la base de données
 

@@ -47,10 +47,10 @@ refusée.
 
 ## Replanifier et reporter
 
-`reschedule($session, $startsAt, $by)` déplace une séance planifiée qui n'a pas commencé vers un autre début postérieur à
-maintenant. Les réponses données pour l'ancien début sont abandonnées : les membres répondent de nouveau. La séance est
-marquée hors calendrier quand le nouveau début n'est pas une occurrence de la règle ; la déplacer à son début actuel ne
-change rien.
+`reschedule($session, $startsAt, $by)` déplace une séance planifiée qui n'a pas commencé vers un autre début postérieur
+à maintenant. Les réponses données pour l'ancien début sont abandonnées : les membres répondent de nouveau. La séance
+est marquée hors calendrier quand le nouveau début n'est pas une occurrence de la règle ; la déplacer à son début actuel
+ne change rien.
 
 `postpone($session, $days, $by)` déplace une séance planifiée et chaque séance planifiée suivante de sa série de 1 à 366
 jours, sur l'horloge murale du fuseau horaire de chaque séance : leur espacement reste. Au plus 100 séances bougent en

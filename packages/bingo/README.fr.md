@@ -23,8 +23,8 @@ vérification tiré du secret, que l'organisateur saisit pour vérifier le carto
 
 Les motifs sont une ligne, une colonne, une diagonale, le carton plein, les quatre coins, ou ceux de l'application. Une
 victoire envoie `BingoWon` ; le gabarit du carton et son contrôleur Stimulus la transforment en événement du DOM
-`bingo:won`, sur lequel joue la célébration du kit PHIL UX ; les appels, les victoires et les cases cochées parviennent aux écrans
-des joueurs par Mercure. C'est une bibliothèque PHP ordinaire dont les dépendances sont `tilttek/activity`,
+`bingo:won`, sur lequel joue la célébration du kit PHIL UX ; les appels, les victoires et les cases cochées parviennent
+aux écrans des joueurs par Mercure. C'est une bibliothèque PHP ordinaire dont les dépendances sont `tilttek/activity`,
 `psr/clock` et `psr/event-dispatcher` ; `symfony/mercure` n'est nécessaire que pour les mises à jour en direct.
 
 ## État

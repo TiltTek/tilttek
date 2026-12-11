@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3bc5d880bc6c1b5e27a47ffaea8270d4a39b9a352cb5243a38e1db4916343093 -->
+<!-- phil-dev source-sha256=b14ab9a63a58e09510fb224bdf350f2cd197938b9e77e275e3d2e7bf3d506e10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,11 +33,11 @@ La prochaine version est la 0.1.5-alpha.
 ### Modifié
 
 - La planification `tilttek_leaderboards` a un état par défaut : le bundle ajoute en tête `stateful: true` et
-  `process_only_last_missed_run: true` à `scheduler.schedules.tilttek_leaderboards` de Symfony 8.2, pour qu'un *worker* qui
-  redémarre reprenne où le précédent s'est arrêté, envoie en une seule les exécutions manquées entre-temps et tourne
+  `process_only_last_missed_run: true` à `scheduler.schedules.tilttek_leaderboards` de Symfony 8.2, pour qu'un *worker*
+  qui redémarre reprenne où le précédent s'est arrêté, envoie en une seule les exécutions manquées entre-temps et tourne
   sous le verrou `scheduler_tilttek_leaderboards` de `lock.factory` quand ce service existe. La configuration
-  `scheduler.schedules.tilttek_leaderboards` de l'application passe par-dessus ces options ; la doc dit comment partager le bassin et
-  le verrou entre des hôtes.
+  `scheduler.schedules.tilttek_leaderboards` de l'application passe par-dessus ces options ; la doc dit comment partager
+  le bassin et le verrou entre des hôtes.
 
 ## 0.1.3-alpha - 2026-12-01
 

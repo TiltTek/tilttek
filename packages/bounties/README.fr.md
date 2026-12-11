@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c4c41a46662d74767e716e48b4cb18d92a07130316154a2f8629966a257e291 -->
+<!-- phil-dev source-sha256=f659ba403586daba3c1e072247f5f77891fe788388bd89290225fd0098c1159b -->
 # tilttek/bounties
 
 **Des primes ludiques prépayées en points, détenues en séquestre, réclamées et attribuées dans un temps borné ; jamais de

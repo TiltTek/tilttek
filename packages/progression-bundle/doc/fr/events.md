@@ -25,9 +25,9 @@ final readonly class RewardMilestones
 }
 ```
 
-La clé fait que l'attribution n'est écrite qu'une fois, même si l'écouteur s'exécute deux fois — et cela peut
-arriver : `LevelUp`, `ReachedMilestone` et `StreakBroken` sont répartis au moins une fois. Un écouteur qui échoue laisse
-son annonce due, gardée dans la colonne `delivered` des gains et des jalons, et l'événement est réparti de nouveau
-quand l'entrée est remise de nouveau, avec la prochaine activité du sujet, ou par `ProgressionProjection::deliver()`. Pendant une
-reconstruction, seuls les niveaux au-dessus de ceux atteints avant sont annoncés ; ni un niveau perdu ni une série
+La clé fait que l'attribution n'est écrite qu'une fois, même si l'écouteur s'exécute deux fois — et cela peut arriver :
+`LevelUp`, `ReachedMilestone` et `StreakBroken` sont répartis au moins une fois. Un écouteur qui échoue laisse son
+annonce due, gardée dans la colonne `delivered` des gains et des jalons, et l'événement est réparti de nouveau quand
+l'entrée est remise de nouveau, avec la prochaine activité du sujet, ou par `ProgressionProjection::deliver()`. Pendant
+une reconstruction, seuls les niveaux au-dessus de ceux atteints avant sont annoncés ; ni un niveau perdu ni une série
 brisée ne le sont, et les jalons ne sont jamais annoncés de nouveau.

@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Buchholz', 'Sonneborn', 'Berger', 'pairer']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Buchholz', 'Sonneborn', 'Berger', 'pairer', 'apparieur']],
     'deptrac' => [
         // The core is plain PHP on its requirements; `Seeding\RatingSeeding`, the adapter on tilttek/rating, which the
         // package suggests and requires in development only, alone sees it.

@@ -27,8 +27,8 @@ fait chaque implémentation :
   prime ouverte sur le même sujet, est déjà conservée. Dans une base de données, une clé unique sur l'identifiant et un
   index partiel unique sur le sujet des primes ouvertes donnent exactement cela.
 - `update($bounty, $expected)` conserve la prime à sa version suivante si et seulement si celle qui est conservée est
-  encore à la version `$expected`, sinon lance `BountyConflict` et n'écrit rien : un `UPDATE … WHERE id = ? AND version =
-  ?` qui compte les lignes qu'il a changées.
+  encore à la version `$expected`, sinon lance `BountyConflict` et n'écrit rien : un
+  `UPDATE … WHERE id = ? AND version = ?` qui compte les lignes qu'il a changées.
 - `due($at, $limit)` liste les identifiants des primes ouvertes dont `grace_ends_at` est à `$at` ou avant, les plus
   anciennes d'abord, `$limit` au plus ; un index sur l'état et `grace_ends_at` y répond.
 - `involving($member, $limit)` liste les identifiants des primes qui nomment le membre — voir `Bounty::involves()` : le

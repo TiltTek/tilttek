@@ -19,7 +19,8 @@ composer require tilttek/rpg-systems
 
 La bibliothèque n'a aucun service à configurer : `SystemReader` lit des documents, `SystemWriter` en écrit,
 `AttributionRenderer` produit des mentions, `Importer` importe des extraits et `InstalledDataPackages` charge les
-paquets de données que Composer a installés. Chacun est une valeur sans état entre deux appels, qu'une seule instance par application sert, dans un *worker* comme dans une requête.
+paquets de données que Composer a installés. Chacun est une valeur sans état entre deux appels, qu'une seule instance
+par application sert, dans un *worker* comme dans une requête.
 
 ```php
 $reader = new SystemReader();

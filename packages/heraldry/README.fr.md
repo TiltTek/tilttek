@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=5c9641e3e342faaf284972a423c5fa516a1dcc3c97ba3baeb70fad22020b246b -->
 # tilttek/heraldry
 
-**Des armoiries d'abord comme modèle : générées à partir d'un germe, blasonnées en anglais et en français, dessinées en SVG.**
+**Des armoiries d'abord comme modèle : générées à partir d'un germe, blasonnées en anglais et en français, dessinées en
+SVG.**
 
 Des armoiries sont tenues comme une structure — un champ uni ou divisé, au plus une pièce honorable, au plus un groupe
 de meubles sur le champ ou sur la pièce, et au plus une brisure — et tout le reste s'écrit à partir d'elle.

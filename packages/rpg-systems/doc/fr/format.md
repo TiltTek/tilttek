@@ -113,8 +113,8 @@ terms:
   range.near: { name: Cerca, description: A pocos pasos. }
 ```
 
-`system`, `locale` et `source` sont obligatoires. Un attribut accepte `name`, `abbreviation` et `description`, un terme, une
-variante de règles et un rôle de groupe `name` et `description`, une expression de dés son nom, des nombres de
+`system`, `locale` et `source` sont obligatoires. Un attribut accepte `name`, `abbreviation` et `description`, un terme,
+une variante de règles et un rôle de groupe `name` et `description`, une expression de dés son nom, des nombres de
 difficulté `name`, `description` et `bands`, les noms de leurs paliers par clé :
 
 ```yaml
@@ -145,7 +145,8 @@ manifeste d'un [paquet de données](data-packages.md) le contient.
 
 Le lecteur est strict, pour qu'une faute de frappe soit signalée plutôt qu'abandonnée en silence :
 
-- un champ qu'il ne connaît pas est refusé, avec l'endroit où il a été trouvé : `attributes[0]: "rank" is not one of key, names, …` ;
+- un champ qu'il ne connaît pas est refusé, avec l'endroit où il a été trouvé :
+  `attributes[0]: "rank" is not one of key, names, …` ;
 - une licence hors de la liste fermée est refusée ([Sources et attribution](attribution.md)) ;
 - YAML est lu sans objets et sans balises, JSON jusqu'à une profondeur de 64 ;
 - un document de plus de 2 000 000 octets est refusé avant d'être décodé — la limite est l'argument du lecteur —, une

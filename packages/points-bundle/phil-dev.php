@@ -63,5 +63,5 @@ return [
             ['identifier' => 'method.internal', 'path' => 'tests/Unit/Infrastructure/PointsSchemaListenerTest.php', 'count' => 2],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['autowirable', 'verrouillantes']],
 ];

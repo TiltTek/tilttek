@@ -13,7 +13,9 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | La méthode des nombres de difficulté | Des nombres propres sous une méthode que lisent ses outils, à côté de `check`, `level-dc`, `budget` et `level` | [Systèmes et enregistrements](systems-and-records.md#les-nombres-de-difficulté) |
 | La limite de `Format\SystemReader` | Le document le plus long qu'il lit, en octets | [Le format](format.md#la-lecture) |
 
-La limite de `Package\DataPackageReader`, le manifeste le plus long qu'il lit, est aussi son argument. `Package\InstalledDataPackages` prend ce lecteur, et les paquets et leurs répertoires par nom à la place de ceux que Composer a installés.
+La limite de `Package\DataPackageReader`, le manifeste le plus long qu'il lit, est aussi son argument.
+`Package\InstalledDataPackages` prend ce lecteur, et les paquets et leurs répertoires par nom à la place de ceux que
+Composer a installés.
 
 Les enregistrements sont des valeurs que l'application peut aussi construire en code. Les services ne gardent aucun
 état propre entre deux appels.

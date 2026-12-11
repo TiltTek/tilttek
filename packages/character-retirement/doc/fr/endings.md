@@ -74,7 +74,8 @@ lit en tout.
 
 ## Le retour
 
-`bringBack()` ramène un personnage — ressuscité, sorti de sa retraite, retrouvé — à une date qui n'est pas avant sa fin :
+`bringBack()` ramène un personnage — ressuscité, sorti de sa retraite, retrouvé — à une date qui n'est pas avant sa
+fin :
 
 - sa fin quitte le mémorial, et reste dans `history()`, toutes les fins de la fiche selon la date où elles sont
   venues ;
