@@ -119,6 +119,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/math-trade`](https://github.com/TiltTek/math-trade) | Math trades for games: from everyone's offers and ranked wishes, find the most trades as loops, each gives one and receives one, reproducible from a seed. |
 | [`tilttek/tavern-games`](https://github.com/TiltTek/tavern-games) | Classic dice and card games for a tavern table online, turn by turn: fair dice and shuffles, each player sent only their own cards. |
 | [`tilttek/campaign-stats`](https://github.com/TiltTek/campaign-stats) | A campaign's story in numbers: sessions held and cancelled, hours played, attendance, milestones and the table's dice, read where the campaign is kept, never stored twice. |
+| [`tilttek/pbp`](https://github.com/TiltTek/pbp) | Play by post for tabletop games: scene threads by invitation, posts in and out of character, whispers, dice rolled on sending, turns, pace and absences. |
 
 ### Role-playing games
 
@@ -155,6 +156,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Date a LARP world's events to the day or only the century, tell an open end from an unknown one, and reveal each entry to its players at a set time. |
 | [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Let LARP players in at the gates of phil/checkin-bundle: entry rules like the waiver and rules quiz, who is still on site, and experience for all who came. |
 | [`tilttek/travel`](https://github.com/TiltTek/travel) | Plan journeys in stages: pace, fatigue, rations, terrain costs by transport, hazards from a seed that replays them, fictional time kept apart from real time. |
+| [`tilttek/in-character-mail`](https://github.com/TiltTek/in-character-mail) | In-character mail between sessions: letters that take days of the campaign to arrive, sealed or in cipher, intercepted or lost, read by the game master. |
 
 ### Game collections and game nights
 
@@ -164,6 +166,8 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Know which games each member owns, trades and wants: copies with their statuses, a wishlist in their own order, private notes, collection import and CSV export. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Log who played which game, when, how long, with scores and winners; players stay anonymous until they confirm, and statistics per member or group. |
 | [`tilttek/game-night`](https://github.com/TiltTek/game-night) | Run the game nights of a club or store: tables and seats, sign-ups with a guest and a waiting list, games picked for the players and the time, a vote. |
+| [`tilttek/murder-mystery`](https://github.com/TiltTek/murder-mystery) | Murder mystery parties: roles cast from the guests' wishes, booklets opened round by round, clues handed out on cue, then accusations and the reveal. |
+| [`tilttek/minis-tracker`](https://github.com/TiltTek/minis-tracker) | Miniatures from the box to the shelf: models bought, assembled, primed, painted and based, with photos of each stage and the pile shown as progress. |
 
 ### Calendars
 

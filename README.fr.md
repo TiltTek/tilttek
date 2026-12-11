@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cdf87bc094b65e4ac4f559af7b44431e32b83ee2726cba6c71b4e53ace0a06ab -->
+<!-- phil-dev source-sha256=e8b21f4f2fad4d24638d8d4e3e6376eea8420f27add79a3e17386aa87a3c096a -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -120,6 +120,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/math-trade`](https://github.com/TiltTek/math-trade) | Des échanges mathématiques de jeux : à partir des offres de chacun et de ses souhaits classés, trouver le plus d'échanges en boucles, chacun donne un jeu et en reçoit un, reproductible à partir d'une graine. |
 | [`tilttek/tavern-games`](https://github.com/TiltTek/tavern-games) | Des jeux de dés et de cartes classiques pour une table de taverne en ligne, tour par tour : dés et mélanges justes, chaque joueur ne recevant que ses propres cartes. |
 | [`tilttek/campaign-stats`](https://github.com/TiltTek/campaign-stats) | L'histoire d'une campagne en chiffres : séances tenues et annulées, heures jouées, présences, étapes et dés de la table, lus là où la campagne est gardée, jamais stockés deux fois. |
+| [`tilttek/pbp`](https://github.com/TiltTek/pbp) | Le jeu par messages pour les jeux de table : fils de scène sur invitation, messages en et hors personnage, chuchotements, dés lancés à l'envoi, tours, rythme et absences. |
 
 ### Jeux de rôle
 
@@ -156,6 +157,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Dater les événements du monde d'un GN au jour près ou seulement au siècle, distinguer une fin ouverte d'une fin inconnue, et révéler chaque entrée à ses joueurs à une heure fixée. |
 | [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Accueillir les joueurs d'un GN aux portes de phil/checkin-bundle : des règles d'entrée comme la décharge et le quiz des règles, qui est encore sur le terrain, et de l'expérience pour tous ceux qui sont venus. |
 | [`tilttek/travel`](https://github.com/TiltTek/travel) | Planifiez des voyages par étapes : allure, fatigue, rations, coût du terrain selon le transport, aléas tirés d'une graine qui les rejoue, temps fictif gardé à part du temps réel. |
+| [`tilttek/in-character-mail`](https://github.com/TiltTek/in-character-mail) | Du courrier en personnage entre les séances : des lettres qui prennent des jours de campagne à arriver, scellées ou chiffrées, interceptées ou perdues, lues par le meneur. |
 
 ### Collections de jeux et soirées de jeux
 
@@ -165,6 +167,8 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Savoir quels jeux chaque membre possède, échange et désire : exemplaires avec leurs statuts, une liste de souhaits dans son propre ordre, notes privées, import de collection et export CSV. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Noter qui a joué à quel jeu, quand, combien de temps, avec scores et gagnants ; les joueurs restent anonymes jusqu'à ce qu'ils confirment, et des statistiques par membre ou par groupe. |
 | [`tilttek/game-night`](https://github.com/TiltTek/game-night) | Mener les soirées de jeux d'un club ou d'une boutique : tables et places, inscriptions avec un invité et une liste d'attente, jeux choisis selon les joueurs et le temps, un vote. |
+| [`tilttek/murder-mystery`](https://github.com/TiltTek/murder-mystery) | Les soirées de meurtre et mystère : rôles distribués selon les souhaits des invités, livrets ouverts tour par tour, indices remis au signal, puis accusations et dénouement. |
+| [`tilttek/minis-tracker`](https://github.com/TiltTek/minis-tracker) | Des figurines, de la boîte à l'étagère : achetées, montées, sous-couchées, peintes et soclées, avec des photos de chaque étape et la pile montrée comme un progrès. |
 
 ### Calendriers
 
