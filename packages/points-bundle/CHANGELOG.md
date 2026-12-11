@@ -8,11 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - `DbalLedger::held()`, the points an account holds, read from the balances of the holds its `Held` movements funded.
   The checkpoints of `tilttek_points_lots` keep what each open hold took from the lots; a checkpoint kept before has
   none.
+
+### Changed
+
+- Requires `tilttek/points` 0.3.0-alpha, released beside this version, for its holds; earlier versions are no longer
+  accepted.
+- The alias of the `main` branch is `0.3.x-dev`, the minor version these changes open, so that the packages that require
+  0.3 install beside the main branch.
 
 ## 0.2.1-alpha - 2026-11-24
 

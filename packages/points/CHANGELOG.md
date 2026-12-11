@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - Holds, after TigerBeetle's two-phase transfers: `Points::hold()` sets points aside under a key, out of the available
@@ -22,6 +24,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - `Ledger` gains `held()`, the points an account holds; a ledger of the application implements it.
+- The alias of the `main` branch is `0.3.x-dev`, the minor version these changes open, so that the packages that require
+  0.3 install beside the main branch.
 
 ## 0.2.0-alpha - 2026-11-14
 

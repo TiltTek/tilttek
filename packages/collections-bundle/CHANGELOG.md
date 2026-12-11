@@ -6,6 +6,14 @@ All notable changes to `tilttek/collections-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+Development only.
+
+### Changed
+
+- The development requirements accept `tilttek/exchange` 0.3, the minor version of its main branch, as well as 0.2.
+
 ## 0.2.3-alpha - 2026-11-29
 
 ### Security

@@ -6,6 +6,14 @@ All notable changes to `tilttek/larp-economy` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Accepts `tilttek/points` 0.3, released beside this version, as well as 0.2.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added
