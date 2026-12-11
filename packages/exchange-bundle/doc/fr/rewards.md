@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f2a59dc3d2c5c734a6950799a6714bc1eb2cc30a37f110557c68d111795b044 -->
+<!-- phil-dev source-sha256=61b1bfece0d2606a42d220c198b0a087d6c2335894e26b7b2497fc92b3a19dc5 -->
 # Récompenses
 
 ## Le catalogue
@@ -59,24 +59,23 @@ les points du membre, chacun identifié par la réservation et sans danger s'il 
 | Méthode | Quand | Effet |
 |---|---|---|
 | `hold(Reservation)` | La récompense est réservée | Le montant quitte le solde disponible ; `InsufficientPoints` quand le solde ne le couvre pas, et rien n'est retenu. Retourne si cet appel l'a retenu. |
-| `confirm(Reservation)` | La récompense est livrée | Les points retenus restent dépensés. |
-| `release(Reservation)` | La réservation est annulée, refusée ou expire | Les points retenus reviennent au membre. |
+| `confirm(Reservation)` | La récompense est livrée | Les points retenus sont capturés pour la récompense. |
+| `release(Reservation)` | La réservation est annulée, refusée ou expire | Les points retenus reviennent au membre, dans leurs lots. |
 | `held(member, currency)` | — | Les points retenus, ni confirmés ni rendus. |
 | `available(member, currency)` | — | Le solde moins les points retenus : ce qu'une nouvelle réservation peut dépenser. |
 
 Une réservation est réglée une seule fois, confirmée ou rendue et jamais les deux, comme le garantit le `transition()`
 du magasin.
 
-Le bundle enregistre `SpendingPointsHold` sous l'alias `PointsHold`. Il retient en dépensant les points aussitôt et les
-rend par un remboursement, par le service `Points` : la dépense est écrite sous la clé de dépense de la réservation,
-`exchange:reservation:` suivi de sa clé, sur le compte `reward:` suivi du code de la récompense, soit les mouvements
-mêmes qu'écrit `Redemptions`. Une retenue et une réservation de même clé forment donc une seule dépense, et l'un ou
-l'autre peut la rendre. Comme les points quittent le solde dès qu'ils sont retenus, `held()` vaut toujours 0 et
-`available()` est le solde.
+Le bundle enregistre `LedgerPointsHold` sous l'alias `PointsHold`. Il retient les points dans le grand livre par le
+service `Points`, sous la clé de retenue de la réservation, `exchange:reservation:` suivi de sa clé, les capture vers le
+compte `reward:` suivi du code de la récompense, ou les libère, soit les mouvements mêmes qu'écrit `Redemptions`. Une
+retenue et une réservation de même clé forment donc une seule retenue, et l'un ou l'autre peut la régler. `held()`
+compte les points retenus, et `available()` est le solde disponible, qui les exclut.
 
 Une application qui retient des points hors de `Redemptions` (une récompense accordée à la main, une réservation prise
-par un autre canal) passe par l'alias. Ainsi, une retenue gardée comme une écriture en attente du registre remplace
-`SpendingPointsHold` sans changer son code :
+par un autre canal) passe par l'alias. Ainsi, une autre implémentation remplace `LedgerPointsHold` sans changer son
+code :
 
 ```php
 use Tilttek\ExchangeBundle\Application\Contract\PointsHold;

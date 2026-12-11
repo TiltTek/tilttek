@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6392bdc92e7b89e563c4aa6223fb417cba0596f576f14bae53eceff8a8783867 -->
+<!-- phil-dev source-sha256=e45fc10655d6f53b37cbb44252de919fb3a7bf73d809a6a6d678168ce00430a6 -->
 # tilttek/points
 
 **Les points que vos membres gagnent, dépensent et donnent, gardés dans un registre où chaque point vient de quelque
@@ -34,8 +34,8 @@ lit le journal d'activité par des `EarningRule`. `Lots` suit ce qui reste de ch
 | Partie | État |
 |---|---|
 | `Account`, `Currency`, `Currencies`, `MovementKey`, `Movement`, `LedgerEntry` : les valeurs du registre, vérifiées | Implémenté et testé |
-| `Ledger` et `InMemoryLedger` : écrits une fois par clé, paiements couverts, soldes, net entre deux comptes, relevés, reconstructions, effacement | Implémenté et testé |
-| `Points` : soldes, historiques, attributions, révocations, dépenses, remboursements, transferts, expiration, effacement | Implémenté et testé |
+| `Ledger` et `InMemoryLedger` : écrits une fois par clé, paiements couverts, soldes, points retenus, net entre deux comptes, relevés, reconstructions, effacement | Implémenté et testé |
+| `Points` : soldes disponible, retenu et total, historiques, attributions, révocations, dépenses, remboursements, transferts, retenues capturées, versées ou libérées, expiration, effacement | Implémenté et testé |
 | `EarningRule`, `Cap`, `Period`, `Rules` : points par geste, plafonds par membre et par période dans un fuseau horaire, conditions de contexte | Implémenté et testé |
 | `PointsProjection` : l'activité transformée en points, annulations renversées, reconstructions | Implémenté et testé |
 | `Lots` et `Lot` : expiration premiers entrés, premiers sortis, dettes payées par les crédits suivants | Implémenté et testé |
@@ -48,7 +48,7 @@ lit le journal d'activité par des `EarningRule`. `Lots` suit ce qui reste de ch
 | [Installation](doc/fr/installation.md) | Prérequis et installation. |
 | [Le registre](doc/fr/ledger.md) | Comptes, mouvements, clés, soldes et historiques. |
 | [Gagner des points](doc/fr/earning.md) | Règles de gain, plafonds, conditions, la projection, les annulations et les reconstructions. |
-| [Dépenser et donner](doc/fr/spending.md) | Attributions, révocations, dépenses, remboursements, transferts et le solde qui ne devient jamais négatif. |
+| [Dépenser et donner](doc/fr/spending.md) | Attributions, révocations, dépenses, remboursements, transferts, retenues et le solde qui ne devient jamais négatif. |
 | [Expiration](doc/fr/expiry.md) | Durées de vie, premiers entrés, premiers sortis, dettes, et la tâche qui fait expirer les points de chaque membre. |
 | [Effacement](doc/fr/erasure.md) | Ce qu'effacer un membre retire et ce que cela garde. |
 | [Écrire un registre](doc/fr/writing-a-ledger.md) | Le contrat `Ledger` que le stockage d'une application implémente. |

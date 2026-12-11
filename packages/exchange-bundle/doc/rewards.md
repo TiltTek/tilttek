@@ -57,22 +57,22 @@ member's points, each keyed by the reservation and safe to run twice:
 | Method | When | Effect |
 |---|---|---|
 | `hold(Reservation)` | The reward is reserved | The amount leaves the available balance; `InsufficientPoints` when it does not cover it, and nothing is held. Returns whether this call held it. |
-| `confirm(Reservation)` | The reward is delivered | The held points stay spent. |
-| `release(Reservation)` | The reservation is cancelled, refused or expires | The held points come back to the member. |
+| `confirm(Reservation)` | The reward is delivered | The held points are captured for the reward. |
+| `release(Reservation)` | The reservation is cancelled, refused or expires | The held points come back to the member, into their lots. |
 | `held(member, currency)` | — | The points held and not yet confirmed or released. |
 | `available(member, currency)` | — | The balance less the points held: what a new reservation may spend. |
 
 A reservation is settled once, confirmed or released and never both, as the store's `transition()` makes sure.
 
-The bundle registers `SpendingPointsHold` under the `PointsHold` alias. It holds by spending the points at once and
-gives them back by a refund, through the `Points` service: the spending is written under the reservation's spending
-key, `exchange:reservation:` and its key, on the account `reward:` and the reward's code — the very movements
-`Redemptions` writes. A hold and a reservation of the same key are therefore one spending, and either side may give it
-back. Since the points leave the balance when they are held, `held()` is always 0 and `available()` is the balance.
+The bundle registers `LedgerPointsHold` under the `PointsHold` alias. It holds the points in the ledger through the
+`Points` service, under the reservation's hold key, `exchange:reservation:` and its key, captures them for the account
+`reward:` and the reward's code, or releases them — the very movements `Redemptions` writes. A hold and a reservation
+of the same key are therefore one hold, and either side may settle it. `held()` counts the points held, and
+`available()` is the available balance, which leaves them out.
 
 An application that holds points outside `Redemptions` — a reward granted by hand, a reservation taken by another
-channel — goes through the alias, so that a hold kept as a pending entry of the ledger replaces `SpendingPointsHold`
-without changing its code:
+channel — goes through the alias, so that another implementation replaces `LedgerPointsHold` without changing its
+code:
 
 ```php
 use Tilttek\ExchangeBundle\Application\Contract\PointsHold;

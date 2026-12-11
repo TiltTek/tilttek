@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=afdd1450a8922fdc358830ed9b613378f54969572ab636355e3392a6c214d858 -->
+<!-- phil-dev source-sha256=92834397b5eed64581abc3f45aa69f7fde07292e7b4d0dc613fa8196bf880a72 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `Points` | Soldes, historiques, attributions, révocations, dépenses, remboursements, transferts, expiration, effacement |
+| `Points` | Soldes disponible, retenu et total, historiques, attributions, révocations, dépenses, remboursements, transferts, retenues, expiration, effacement |
 | `PointsProjection` | L'activité transformée en points, annulations renversées, reconstructions |
 | `Account`, `AccountType` | Un compte du registre et son type |
 | `Currency`, `Currencies` | Une devise de points et sa durée de vie ; les devises d'une application |

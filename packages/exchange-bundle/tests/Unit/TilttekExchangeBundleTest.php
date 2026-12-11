@@ -47,7 +47,7 @@ use Tilttek\ExchangeBundle\Infrastructure\Event\DispatchingAnnouncer;
 use Tilttek\ExchangeBundle\Infrastructure\Form\OfferType;
 use Tilttek\ExchangeBundle\Infrastructure\Form\RedeemRewardType;
 use Tilttek\ExchangeBundle\Infrastructure\Form\TransferPointsType;
-use Tilttek\ExchangeBundle\Infrastructure\Points\SpendingPointsHold;
+use Tilttek\ExchangeBundle\Infrastructure\Points\LedgerPointsHold;
 use Tilttek\ExchangeBundle\Infrastructure\Privacy\ExchangePrivacy;
 use Tilttek\ExchangeBundle\TilttekExchangeBundle;
 use Tilttek\Points\Currencies;
@@ -74,7 +74,7 @@ final class TilttekExchangeBundleTest extends TestCase
             ExchangeSchemaListener::class,
             DispatchingAnnouncer::class,
             Redemptions::class,
-            SpendingPointsHold::class,
+            LedgerPointsHold::class,
             ExchangeErasure::class,
             ExpireCommand::class,
             RedeemRewardType::class,
@@ -112,8 +112,8 @@ final class TilttekExchangeBundleTest extends TestCase
             new Reference(Transaction::class),
         ], $container->getDefinition(Redemptions::class)->getArguments());
         self::assertTrue($container->getDefinition(Redemptions::class)->isPublic());
-        self::assertEquals([new Reference(Points::class)], $container->getDefinition(SpendingPointsHold::class)->getArguments());
-        self::assertSame(SpendingPointsHold::class, (string) $container->getAlias(PointsHold::class));
+        self::assertEquals([new Reference(Points::class)], $container->getDefinition(LedgerPointsHold::class)->getArguments());
+        self::assertSame(LedgerPointsHold::class, (string) $container->getAlias(PointsHold::class));
         self::assertTrue($container->getAlias(PointsHold::class)->isPublic());
         self::assertEquals([new Reference(ReservationStore::class), new Reference('clock'), null, null], $container->getDefinition(ExchangeErasure::class)->getArguments());
         self::assertTrue($container->getDefinition(ExchangeErasure::class)->isPublic());
@@ -152,7 +152,7 @@ final class TilttekExchangeBundleTest extends TestCase
             InMemoryCatalog::class,
             DispatchingAnnouncer::class,
             Redemptions::class,
-            SpendingPointsHold::class,
+            LedgerPointsHold::class,
             Transfers::class,
             Trades::class,
             ExchangeErasure::class,

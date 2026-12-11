@@ -47,6 +47,7 @@ abstract class PointsHoldTestCase extends TestCase
         self::assertTrue($hold->hold(self::reservation('a', 30)));
         self::assertFalse($hold->hold(self::reservation('a', 30)));
         self::assertSame(70, $hold->available(self::member(1), 'points'));
+        self::assertSame(30, $hold->held(self::member(1), 'points'));
         self::assertSame(7, $hold->available(self::member(1), 'gems'));
         self::assertSame(0, $hold->available(self::member(2), 'points'));
     }
@@ -91,7 +92,7 @@ abstract class PointsHoldTestCase extends TestCase
         $hold->release(self::reservation('a', 30));
         $hold->release(self::reservation('never', 5));
 
-        self::assertSame(0, $hold->held(self::member(1), 'points'));
+        self::assertSame(10, $hold->held(self::member(1), 'points'));
         self::assertSame(90, $hold->available(self::member(1), 'points'));
         self::assertSame(90, $this->points->balance(self::member(1)));
     }

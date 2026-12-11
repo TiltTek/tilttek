@@ -31,22 +31,24 @@ by no one until the application gives its own.
 ## Reserving, confirming, cancelling
 
 `Redemptions::reserve($member, $code, $key, $quantity)` checks the period and the conditions, then writes the
-reservation, whose units the store checks against the stock and the member's limit in the same step, and spends the
-points on the ledger under `exchange:reservation:` and the key, to the redemption account `reward:` and the code. When
-the points cannot be paid, the reservation is deleted, its units are free again, and `InsufficientPoints` reaches the
-caller.
+reservation, whose units the store checks against the stock and the member's limit in the same step, and holds the
+points on the ledger under `exchange:reservation:` and the key: they leave the member's available balance and stay in
+the total. When the points cannot be held, the reservation is deleted, its units are free again, and
+`InsufficientPoints` reaches the caller.
 
-The reservation is written `paying` and becomes `reserved` once its points are spent, by a compare-and-set of the
+The reservation is written `paying` and becomes `reserved` once its points are held, by a compare-and-set of the
 store. While it is paying, nothing confirms nor cancels it — `confirm()` and `cancel()` throw `ReservationPending`, to
 be asked again a moment later — and nothing expires it before its lifetime ends. A payment that outlives the
-lifetime finds the reservation expired: it gives the points it just spent back, and `reserve()` returns the
+lifetime finds the reservation expired: it releases the points it just held, and `reserve()` returns the
 reservation as it stands.
 
 The application then delivers — from the `RewardReserved` event or right away — and calls `confirm($key)`: the points
-stay spent. Or it calls `cancel($key)`: the points come back to the member by a refund of the ledger, and the units to
-the stock. The reservation settled and its refund are written in one run of the `Transaction` given as the last argument
-of the constructor — a database transaction with the bundle —, so that a failure between them leaves neither. A
-confirmed reservation cannot be cancelled, nor a cancelled one confirmed.
+are captured for the redemption account `reward:` and the code. Or it calls `cancel($key)`: the hold is released, the
+points come back to the member into the lots they came from, with their lifetime, and the units to the stock. A
+reservation made before holds was paid by a spending: it stays spent on confirmation and is refunded otherwise. The
+reservation settled and its points captured or released are written in one run of the `Transaction` given as the last
+argument of the constructor — a database transaction with the bundle —, so that a failure between them leaves
+neither. A confirmed reservation cannot be cancelled, nor a cancelled one confirmed.
 
 ```php
 $reservation = $redemptions->reserve($member, 'seat', 'order:2026-0193:seat');
@@ -62,7 +64,7 @@ try {
 ## The same call twice
 
 The key makes each step safe to run twice. The same key reserves once and returns the reservation, even when its
-reward has left the catalogue since; a reservation interrupted before its spending was written is paid when asked
+reward has left the catalogue since; a reservation interrupted before its hold was written is paid when asked
 again, and `RewardReserved` is told once, by the call that made it reserved. The same key for another member, reward
 or quantity is an `ExchangeConflict`. A confirmed reservation confirmed
 again, a cancelled one cancelled again, are returned as they are.

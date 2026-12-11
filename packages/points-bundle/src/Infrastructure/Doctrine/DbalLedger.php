@@ -129,6 +129,18 @@ final readonly class DbalLedger implements Ledger
     }
 
     #[Override]
+    public function held(Account $account, string $currency): int
+    {
+        $table = PointsTables::MOVEMENTS;
+
+        // Each hold has an account of its own, which its `Held` movement funds: its balance is what is left of it.
+        return $this->integer($this->connection->fetchOne(
+            \sprintf('SELECT COALESCE(SUM(CASE WHEN m.credit = h.credit THEN m.amount ELSE 0 - m.amount END), 0) FROM %s h INNER JOIN %s m ON m.currency = h.currency AND (m.credit = h.credit OR m.debit = h.credit) WHERE h.kind = ? AND h.debit = ? AND h.currency = ?', $table, $table),
+            [MovementKind::Held->value, $account->toString(), $currency],
+        ));
+    }
+
+    #[Override]
     public function net(Account $to, Account $from, string $currency, ?DateTimeImmutable $since = null, ?DateTimeImmutable $until = null): int
     {
         $query = $this->connection->createQueryBuilder();

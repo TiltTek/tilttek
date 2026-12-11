@@ -12,14 +12,10 @@ use Tilttek\Points\Exception\UnknownMovement;
 use Tilttek\Points\Points;
 
 /**
- * The points of a reservation held by spending them at once and given back by a refund, through `Points`: the
- * spending is written under the reservation's spending key on its redemption account, exactly as `Redemptions` writes
- * it, so a hold and a reservation of the same key are one spending, and either side may give it back.
- *
- * The points leave the balance when they are held, so none stays pending: `held()` is always 0 and `available()` is
- * the balance.
+ * The points of a reservation held in the ledger of `Points`, under the reservation's hold key — the hold `Redemptions`
+ * writes, so that either side may settle it —, captured for its reward on confirmation and released otherwise.
  */
-final readonly class SpendingPointsHold implements PointsHold
+final readonly class LedgerPointsHold implements PointsHold
 {
     public function __construct(
         private Points $points,
@@ -29,20 +25,24 @@ final readonly class SpendingPointsHold implements PointsHold
     #[Override]
     public function hold(Reservation $reservation): bool
     {
-        return $this->points->spend($reservation->member, $reservation->amount, $reservation->spendingKey(), $reservation->redemption(), $reservation->currency)->new;
+        return $this->points->hold($reservation->member, $reservation->amount, $reservation->holdKey(), $reservation->currency)->new;
     }
 
     #[Override]
     public function confirm(Reservation $reservation): void
     {
-        // The points were spent when they were held: they stay spent.
+        try {
+            $this->points->capture($reservation->holdKey(), $reservation->redemption());
+        } catch (UnknownMovement) {
+            // Points never held have nothing to capture.
+        }
     }
 
     #[Override]
     public function release(Reservation $reservation): void
     {
         try {
-            $this->points->refund($reservation->spendingKey());
+            $this->points->release($reservation->holdKey());
         } catch (UnknownMovement) {
             // Points never held have nothing to give back.
         }
@@ -51,7 +51,7 @@ final readonly class SpendingPointsHold implements PointsHold
     #[Override]
     public function held(ResourceReference $member, string $currency): int
     {
-        return 0;
+        return $this->points->held($member, $currency);
     }
 
     #[Override]

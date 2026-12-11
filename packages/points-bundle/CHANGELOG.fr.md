@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe8f564e1112f34bea06027d4487a580a91492d2dd5e627b73b17632427dc532 -->
+<!-- phil-dev source-sha256=f2c0b455684275b95c9adcd8492c2e36db78373e6dd52afea88cfe32aa50cd7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `DbalLedger::held()`, les points qu'un compte retient, lus dans les soldes des retenues que ses mouvements `Held` ont
+  alimentées. Les points de reprise de `tilttek_points_lots` gardent ce que chaque retenue ouverte a pris aux lots ; un
+  point de reprise gardé avant n'en a aucune.
 
 ## 0.2.1-alpha - 2026-11-24
 

@@ -6,6 +6,14 @@ All notable changes to `tilttek/friend-challenges` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `PointsPrizeEscrow` holds the points in the ledger, with `Points::hold()`, instead of spending them: they
+  leave the creator's available balance and stay in the total; a confirmation pays each payout out of the hold and
+  releases the rest, a cancellation releases it. A hold written before, as a spending, is settled as it was.
+
 ## 0.1.1-alpha - 2026-11-20
 
 ### Changed

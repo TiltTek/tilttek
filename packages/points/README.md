@@ -31,8 +31,8 @@ of activity through `EarningRule`s; `Lots` follows what is left of each credit f
 | Part | State |
 |---|---|
 | `Account`, `Currency`, `Currencies`, `MovementKey`, `Movement`, `LedgerEntry`: the ledger's values, checked | Implemented and tested |
-| `Ledger` and `InMemoryLedger`: written once by key, covered payments, balances, net between two accounts, statements, rebuilds, erasure | Implemented and tested |
-| `Points`: balances, histories, grants, revocations, spendings, refunds, transfers, expiry, erasure | Implemented and tested |
+| `Ledger` and `InMemoryLedger`: written once by key, covered payments, balances, points held, net between two accounts, statements, rebuilds, erasure | Implemented and tested |
+| `Points`: available, held and total balances, histories, grants, revocations, spendings, refunds, transfers, holds captured, paid out or released, expiry, erasure | Implemented and tested |
 | `EarningRule`, `Cap`, `Period`, `Rules`: points per gesture, caps per member and period in a timezone, context conditions | Implemented and tested |
 | `PointsProjection`: the activity turned into points, cancellations reversed, rebuilds | Implemented and tested |
 | `Lots` and `Lot`: expiry first in first out, debts paid by the next credits | Implemented and tested |
@@ -45,7 +45,7 @@ of activity through `EarningRule`s; `Lots` follows what is left of each credit f
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [The ledger](doc/ledger.md) | Accounts, movements, keys, balances and histories. |
 | [Earning points](doc/earning.md) | Earning rules, caps, conditions, the projection, cancellations and rebuilds. |
-| [Spending and giving](doc/spending.md) | Grants, revocations, spendings, refunds, transfers and the balance that never goes negative. |
+| [Spending and giving](doc/spending.md) | Grants, revocations, spendings, refunds, transfers, holds and the balance that never goes negative. |
 | [Expiry](doc/expiry.md) | Lifetimes, first in first out, debts, and the task that expires every member. |
 | [Erasure](doc/erasure.md) | What erasing a member removes and what it keeps. |
 | [Writing a ledger](doc/writing-a-ledger.md) | The `Ledger` contract an application's storage implements. |

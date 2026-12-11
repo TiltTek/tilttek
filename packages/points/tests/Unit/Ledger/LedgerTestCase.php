@@ -148,16 +148,16 @@ abstract class LedgerTestCase extends TestCase
         $ledger->keepLots(new LotsCheckpoint($member, 'stars', 2, [], 3));
         $ledger->keepLots(new LotsCheckpoint($other, 'points', 9));
 
-        self::assertSame([4, ['debt' => 0, 'lots' => [['key' => 'a', 'credited_at' => '2026-11-01T10:00:00.250000+00:00', 'remaining' => 7]]]], self::kept($ledger, $member, 'points'));
-        self::assertSame([2, ['debt' => 3, 'lots' => []]], self::kept($ledger, $member, 'stars'));
+        self::assertSame([4, ['debt' => 0, 'lots' => [['key' => 'a', 'credited_at' => '2026-11-01T10:00:00.250000+00:00', 'remaining' => 7]], 'holds' => []]], self::kept($ledger, $member, 'points'));
+        self::assertSame([2, ['debt' => 3, 'lots' => [], 'holds' => []]], self::kept($ledger, $member, 'stars'));
 
         $ledger->keepLots(new LotsCheckpoint($member, 'points', 4, [], 1));
         $ledger->keepLots(new LotsCheckpoint($member, 'points', 3, [], 2));
         self::assertSame(4, self::kept($ledger, $member, 'points')[0]);
         self::assertSame(0, self::kept($ledger, $member, 'points')[1]['debt']);
 
-        $ledger->keepLots(new LotsCheckpoint($member, 'points', 5, [], 5));
-        self::assertSame([5, ['debt' => 5, 'lots' => []]], self::kept($ledger, $member, 'points'));
+        $ledger->keepLots(new LotsCheckpoint($member, 'points', 5, [], 5, ['h' => [$lot->take(5)]]));
+        self::assertSame([5, ['debt' => 5, 'lots' => [], 'holds' => ['h' => [['key' => 'a', 'credited_at' => '2026-11-01T10:00:00.250000+00:00', 'remaining' => 2]]]]], self::kept($ledger, $member, 'points'));
 
         $ledger->eraseMember(ResourceReference::of('member', '1'));
         self::assertNull($ledger->keptLots($member, 'points'));
@@ -197,6 +197,29 @@ abstract class LedgerTestCase extends TestCase
         self::assertSame(-30, $ledger->balance(Account::issuance('manual'), 'points'));
         self::assertSame(0, $ledger->balance(Account::fromString('member:member:3'), 'points'));
         self::assertSame(0, $ledger->balance($one, 'crowns'));
+    }
+
+    public function testWhatAMemberHolds(): void
+    {
+        $ledger = $this->ledger();
+        $one = Account::fromString('member:member:1');
+        $first = Account::hold('a');
+        $second = Account::hold('b');
+        $ledger->append(self::movement('a', MovementKind::Held, 'member:member:1', $first->toString(), 30), self::at());
+        $ledger->append(self::movement('b', MovementKind::Held, 'member:member:1', $second->toString(), 20), self::at());
+        $ledger->append(self::movement('c', MovementKind::Held, 'member:member:2', Account::hold('c')->toString(), 9), self::at());
+        $ledger->append(self::movement('d', MovementKind::Held, 'member:member:1', Account::hold('d')->toString(), 4, currency: 'stars'), self::at());
+        $ledger->append(self::movement('e', MovementKind::Transferred, 'member:member:1', 'member:member:3', 6), self::at());
+        self::assertSame(50, $ledger->held($one, 'points'));
+
+        $ledger->append(self::movement('f', MovementKind::Captured, $first->toString(), 'redemption:reward:1', 10), self::at());
+        $ledger->append(self::movement('g', MovementKind::Released, $second->toString(), 'member:member:1', 20), self::at());
+
+        self::assertSame(20, $ledger->held($one, 'points'));
+        self::assertSame(4, $ledger->held($one, 'stars'));
+        self::assertSame(9, $ledger->held(Account::fromString('member:member:2'), 'points'));
+        self::assertSame(0, $ledger->held(Account::fromString('member:member:3'), 'points'));
+        self::assertSame(-36, $ledger->balance($one, 'points'));
     }
 
     public function testNetBetweenTwoAccountsOverAPeriod(): void
@@ -288,11 +311,11 @@ abstract class LedgerTestCase extends TestCase
         self::assertNull($ledger->find(MovementKey::fromString('expired-new')));
         self::assertNotNull($ledger->find(MovementKey::fromString('earned-old')));
         self::assertNotNull($ledger->find(MovementKey::fromString('granted-new')));
-        self::assertSame(13, $ledger->balance(Account::fromString('member:member:1'), 'points'));
+        self::assertSame(\count(MovementKind::cases()) * 2 - 3, $ledger->balance(Account::fromString('member:member:1'), 'points'));
 
         self::assertSame(3, $ledger->forgetDerived(null));
         self::assertNull($ledger->find(MovementKey::fromString('earned-old')));
-        self::assertSame(10, $ledger->balance(Account::fromString('member:member:1'), 'points'));
+        self::assertSame(\count(MovementKind::cases()) * 2 - 6, $ledger->balance(Account::fromString('member:member:1'), 'points'));
         self::assertSame(0, $ledger->forgetDerived(null));
     }
 
@@ -342,7 +365,7 @@ abstract class LedgerTestCase extends TestCase
     /**
      * The position and the plain values of the checkpoint kept, which the test expects.
      *
-     * @return array{int, array{debt: int, lots: list<array{key: string, credited_at: string, remaining: int}>}}
+     * @return array{int, array{debt: int, lots: list<array{key: string, credited_at: string, remaining: int}>, holds: array<array-key, list<array{key: string, credited_at: string, remaining: int}>>}}
      */
     protected static function kept(Ledger $ledger, Account $account, string $currency): array
     {

@@ -18,13 +18,15 @@ use Tilttek\Points\Ledger\Ledger;
 
 /**
  * The points of the members, in one object: balances and histories, the movements the application decides — grants,
- * revocations, spendings, refunds, transfers —, the expiry, and the erasure of a member. The points earned from the
- * activity are written by `PointsProjection`.
+ * revocations, spendings, refunds, transfers, holds —, the expiry, and the erasure of a member. The points earned from
+ * the activity are written by `PointsProjection`.
  *
  * ```php
  * $points->balance($member);                                        // 120
  * $points->spend($member, 100, 'order:2026-0193:redeem', 'order:2026-0193');
  * $points->transfer($member, $friend, 10, 'gift:2026-11-07:44');
+ * $points->hold($member, 50, 'challenge:12:prize');                // available 120 → 70, total stays 120
+ * $points->capture('challenge:12:prize', 'challenge:12');           // or payOut() to members, or release()
  * ```
  *
  * Each operation the application decides takes its key: the same call made twice moves the points once. A spending and
@@ -53,13 +55,34 @@ final readonly class Points
     }
 
     /**
-     * The member's balance in the currency, the default one when none is named.
+     * The member's available balance in the currency, the default one when none is named: what a spending, a transfer
+     * or a hold may take. The points held are left out until they are released.
      *
      * @throws UnknownCurrency
      */
     public function balance(ResourceReference $member, ?string $currency = null): int
     {
         return $this->ledger->balance(Account::member($member), $this->currencies->get($currency)->code);
+    }
+
+    /**
+     * The member's points held in the currency and not yet captured or released.
+     *
+     * @throws UnknownCurrency
+     */
+    public function held(ResourceReference $member, ?string $currency = null): int
+    {
+        return $this->ledger->held(Account::member($member), $this->currencies->get($currency)->code);
+    }
+
+    /**
+     * The member's total balance in the currency: the available balance and the points held.
+     *
+     * @throws UnknownCurrency
+     */
+    public function total(ResourceReference $member, ?string $currency = null): int
+    {
+        return $this->balance($member, $currency) + $this->held($member, $currency);
     }
 
     /**
@@ -151,6 +174,75 @@ final readonly class Points
         $this->expire($from, $movement->currency);
 
         return $this->ledger->appendCovered($movement, $this->clock->now());
+    }
+
+    /**
+     * Holds points out of the member's available balance, under the key — a reservation, a prize in escrow —, until
+     * they are captured or released. The points stay in the total balance, and in their lots: released, they keep
+     * their lifetime.
+     *
+     * @throws InsufficientPoints when the available balance, once the credits due have expired, does not cover the amount
+     * @throws MovementConflict
+     */
+    public function hold(ResourceReference $member, int $amount, string $key, ?string $currency = null): Recorded
+    {
+        $movement = $this->decided($key, MovementKind::Held, $currency, Account::member($member), Account::hold($key), $amount);
+        $this->expire($member, $movement->currency);
+
+        return $this->ledger->appendCovered($movement, $this->clock->now());
+    }
+
+    /**
+     * What is left of the hold: what it held, less what was captured or released.
+     *
+     * @throws UnknownMovement when no hold is written under the key
+     */
+    public function heldUnder(string $holdKey): int
+    {
+        $held = $this->heldMovement($holdKey);
+
+        return $this->ledger->balance($held->credit, $held->currency);
+    }
+
+    /**
+     * Captures what is left of the hold for a redemption, named like `reward:12`: the points are spent. Capturing
+     * again returns the same entry; null when nothing is left, the hold released or paid out.
+     *
+     * @throws UnknownMovement    when no hold is written under the key
+     * @throws InsufficientPoints when a payout written meanwhile left less than was read
+     */
+    public function capture(string $holdKey, string $redemption): ?Recorded
+    {
+        return $this->settle($holdKey, 'capture', MovementKind::Captured, Account::redemption($redemption));
+    }
+
+    /**
+     * Pays part of the hold to a member — the winner of a challenge, the hunter of a bounty —, under a key of its own.
+     *
+     * @throws UnknownMovement    when no hold is written under the hold key
+     * @throws InsufficientPoints when what is left of the hold does not cover the amount
+     * @throws MovementConflict
+     */
+    public function payOut(string $holdKey, ResourceReference $member, int $amount, string $key): Recorded
+    {
+        $held = $this->heldMovement($holdKey);
+        $now = $this->clock->now();
+
+        return $this->ledger->appendCovered(new Movement(MovementKey::decided($key), MovementKind::Captured, $held->currency, $held->credit, Account::member($member), $amount, $now, reverses: $held->key), $now);
+    }
+
+    /**
+     * Gives what is left of the hold back to the member, into the lots it was taken from. Releasing again returns the
+     * same entry; null when nothing is left, the hold captured or paid out in full.
+     *
+     * @throws UnknownMovement    when no hold is written under the key
+     * @throws InsufficientPoints when a payout written meanwhile left less than was read
+     */
+    public function release(string $holdKey): ?Recorded
+    {
+        $held = $this->heldMovement($holdKey);
+
+        return $this->settle($holdKey, 'release', MovementKind::Released, $held->debit);
     }
 
     /**
@@ -265,6 +357,8 @@ final readonly class Points
             }
         }
 
+        $this->forgetSettled($lots, $currency);
+
         if ($after > ($kept->position ?? 0)) {
             $this->ledger->keepLots($lots->checkpoint($after));
         }
@@ -302,6 +396,54 @@ final readonly class Points
     private function holds(Lots $lots, Account $account, Currency $currency): bool
     {
         return $lots->balance() === $this->ledger->balance($account, $currency->code);
+    }
+
+    /**
+     * Forgets the takings of the holds captured in full, which no release will give back, before the lots are kept.
+     */
+    private function forgetSettled(Lots $lots, Currency $currency): void
+    {
+        foreach ($lots->holds() as $heldKey) {
+            if (0 === $this->ledger->balance(Account::hold($heldKey), $currency->code)) {
+                $lots->forget($heldKey);
+            }
+        }
+    }
+
+    /**
+     * Moves what is left of the hold to the account, under a key derived from the hold's; returns the entry already
+     * written under that key, or null when nothing is left.
+     */
+    private function settle(string $holdKey, string $reason, MovementKind $kind, Account $to): ?Recorded
+    {
+        $held = $this->heldMovement($holdKey);
+        $key = MovementKey::derived($reason, $holdKey);
+        $settled = $this->ledger->find($key);
+
+        if ($settled instanceof LedgerEntry) {
+            return new Recorded($settled, false);
+        }
+
+        $left = $this->ledger->balance($held->credit, $held->currency);
+
+        if ($left < 1) {
+            return null;
+        }
+
+        $now = $this->clock->now();
+
+        return $this->ledger->appendCovered(new Movement($key, $kind, $held->currency, $held->credit, $to, $left, $now, reverses: $held->key), $now);
+    }
+
+    private function heldMovement(string $holdKey): Movement
+    {
+        $held = $this->ledger->find(MovementKey::decided($holdKey))?->movement;
+
+        if (!$held instanceof Movement || MovementKind::Held !== $held->kind) {
+            throw UnknownMovement::because(\sprintf('No hold is written under the key "%s".', $holdKey));
+        }
+
+        return $held;
     }
 
     private function decided(string $key, MovementKind $kind, ?string $currency, Account $debit, Account $credit, int $amount): Movement

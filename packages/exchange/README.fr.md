@@ -1,17 +1,17 @@
-<!-- phil-dev source-sha256=246c20f28ca08c959b2c17de1a46e9d9373675b278a99478763a96c7d3b65643 -->
+<!-- phil-dev source-sha256=614358a7df366d03265bfe441f34a7f9f73e2dcf330762c926594a53756eca86 -->
 # tilttek/exchange
 
 **Des récompenses que vos membres achètent avec des points, des points qu'ils se donnent et des objets qu'ils
 échangent, en toute sûreté et une seule fois.**
 
 tilttek/exchange gère les trois échanges d'un site ludifié. Un membre échange des points contre une récompense du
-catalogue (un rabais, un objet numérique, un accès, une place à un événement) en deux étapes. Une réservation dépense
-les points dans le grand livre de `tilttek/points` et retient l'unité. L'application confirme ensuite une fois la
-livraison faite, ou elle annule et les points reviennent ; une réservation laissée sans confirmation expire. Une
-récompense a son prix dans une devise de points, son stock, sa période de disponibilité, une limite par membre et des
-conditions, comme un badge ou un niveau, que l'application vérifie. Les membres peuvent se donner des points et
-échanger des objets de leurs collections (des cartes virtuelles, les dés d'un jeu) par offres, contre-offres et
-acceptation. Les objets offerts sont retenus dès l'offre ; à l'acceptation, les deux côtés changent de mains dans une
+catalogue (un rabais, un objet numérique, un accès, une place à un événement) en deux étapes. Une réservation retient
+les points dans le grand livre de `tilttek/points` et l'unité. L'application confirme ensuite une fois la livraison
+faite, et les points sont capturés, ou elle annule et ils sont libérés ; une réservation laissée sans confirmation
+expire. Une récompense a son prix dans une devise de points, son stock, sa période de disponibilité, une limite par
+membre et des conditions, comme un badge ou un niveau, que l'application vérifie. Les membres peuvent se donner des
+points et échanger des objets de leurs collections (des cartes virtuelles, les dés d'un jeu) par offres, contre-offres
+et acceptation. Les objets offerts sont retenus dès l'offre ; à l'acceptation, les deux côtés changent de mains dans une
 seule transaction, ou rien ne bouge. Des gardes assurent l'équité : aucun échange avec soi-même, un délai pour un
 nouveau compte, une allocation par période et un journal des transferts que l'application examine. Chaque étape peut
 s'exécuter deux fois sans danger, et les points ne sont jamais convertis en argent.
@@ -80,10 +80,9 @@ use Tilttek\Points\Currency;
 use Tilttek\Points\Ledger\InMemoryLedger;
 use Tilttek\Points\Points;
 
-$clock = new NativeClock();
-$currencies = new Currencies(new Currency('points'));
-$points = new Points(new InMemoryLedger(), $clock, $currencies);
-$redemptions = new Redemptions(new InMemoryCatalog(new Reward('discount-10', 100, stock: 50)), new InMemoryReservationStore(), $points, $currencies, $clock);
+$clock = new NativeClock(); $currencies = new Currencies(new Currency('points')); $points = new Points(new
+InMemoryLedger(), $clock, $currencies); $redemptions = new Redemptions(new InMemoryCatalog(new Reward('discount-10',
+100, stock: 50)), new InMemoryReservationStore(), $points, $currencies, $clock);
 
 $member = ResourceReference::of('member', '44');
 $points->grant($member, 150, 'welcome:44');
