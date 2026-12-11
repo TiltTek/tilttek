@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2aa4350de525257c16ba7500421386fec4c937a2384cb95f19267fcc1b319b33 -->
+<!-- phil-dev source-sha256=b293d90f868dc31aae36f96b8fc1b46f41e2066e32fa613dd5580a6fad6ca823 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/game-engine-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.3-alpha - 2026-11-29
 

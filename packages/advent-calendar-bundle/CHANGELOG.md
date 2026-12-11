@@ -12,6 +12,11 @@ The next version is 0.1.3-alpha.
 
 Development only.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
+  earlier versions are no longer accepted.
+
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier

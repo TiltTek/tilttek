@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b14ab9a63a58e09510fb224bdf350f2cd197938b9e77e275e3d2e7bf3d506e10 -->
+<!-- phil-dev source-sha256=7c6326afc26bb249352554d2be07d8cb296358a48ae50fab6894ccbecf299dfa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté
 
