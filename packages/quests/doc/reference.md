@@ -19,6 +19,8 @@
 | `Names` | The codes of quests, steps and reward kinds |
 | `Schedule\Schedule`, `Schedule\Occurrence` | When a quest is open; one time it is |
 | `Schedule\Permanent`, `Schedule\Dated` | Open always; open between two dates |
+| `Schedule\Daily`, `Schedule\Rollover` | Back each day of the club; when the club's day turns over |
+| `Draw\DailyDraw`, `Draw\DrawnQuests` | The quests of the day drawn for each member; a member's draw of a day |
 | `Schedule\ScheduleReader` | A schedule of the application's own, read from a definition |
 | `Progress\ProgressCalculator`, `Progress\QuestProgress`, `Progress\StepProgress`, `Progress\Finish` | Reading progress; a quest's; a step's; when it was accomplished |
 | `Duel\Duels`, `Duel\Duel`, `Duel\DuelStatus`, `Duel\DuelStanding` | Challenges between members; a duel; where it stands; how far each side is |

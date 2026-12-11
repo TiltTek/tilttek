@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a70c4bf3475d76bea89d1943109a730689e989627bb1959c554eda19d977733 -->
+<!-- phil-dev source-sha256=f080ac77e669d5a84affc4357e8976d896041226382a52747dd92d23c4e74d03 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `tilttek/quests` sont consignés dans ce fichie
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `Schedule\Rollover` et `Schedule\Daily` : une quête de retour chaque jour du club, à son heure de bascule (`04:00`)
+  dans le fuseau du club, pour qu'une partie finie à 0 h 10 compte pour la soirée de la veille ; chaque occurrence
+  porte le nom de son jour et se ferme quand la quête revient. `QuestReader` lit `daily: { at, timezone }`, ou
+  `daily: true` pour minuit dans son fuseau, bornée par `opens` et `closes`.
+- `Draw\DailyDraw` et `Draw\DrawnQuests` : les quêtes du jour tirées d'un groupe pour chaque membre (`pool` d'une
+  quête personnelle, lu par `QuestReader`), selon le groupe, le jour, le membre et le sel du site ; `Evaluator` prend
+  le tirage en sixième argument, une quête d'un groupe ne comptant pour un membre que les jours où elle est tirée pour
+  lui, et `Quests::drawnToday()` lit le tirage d'un membre. Un tirage vide distingue un groupe sans quête d'un jour où
+  aucune n'est ouverte.
 
 ### Modifié
 

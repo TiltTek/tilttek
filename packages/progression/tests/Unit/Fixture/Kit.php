@@ -12,11 +12,13 @@ use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\LiveProjections;
 use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
+use Tilttek\Progression\Contract\DayStartResolver;
 use Tilttek\Progression\Progression;
 use Tilttek\Progression\ProgressionProjection;
 use Tilttek\Progression\Store\InMemoryExperienceStore;
 use Tilttek\Progression\Store\InMemoryMilestoneStore;
 use Tilttek\Progression\Store\InMemoryStreakStore;
+use Tilttek\Progression\Streak\FixedDayStart;
 use Tilttek\Progression\Streak\StreakKeeper;
 use Tilttek\Progression\Streak\StreakRules;
 use Tilttek\Progression\Streak\TimezoneResolver;
@@ -55,6 +57,7 @@ final readonly class Kit
         public StreakRules $streaks,
         ?TimezoneResolver $timezones = null,
         string $now = '2026-11-07 12:00:00 UTC',
+        DayStartResolver $dayStarts = new FixedDayStart(),
     ) {
         $this->clock = new Clock($now);
         $this->recorder = new Recorder();
@@ -62,7 +65,7 @@ final readonly class Kit
         $this->milestones = new InMemoryMilestoneStore();
         $this->streakStore = new InMemoryStreakStore();
         $this->keeper = new StreakKeeper($streaks, $this->streakStore, $this->recorder);
-        $this->projection = new ProgressionProjection($tracks, $this->keeper, $this->experience, $this->milestones, $this->clock, $timezones, $this->recorder);
+        $this->projection = new ProgressionProjection($tracks, $this->keeper, $this->experience, $this->milestones, $this->clock, $timezones, $this->recorder, ProgressionProjection::NAME, $dayStarts);
         $this->progression = new Progression($tracks, $this->keeper, $this->experience, $this->milestones, $this->streakStore, $this->clock);
         $this->log = new InMemoryActivityLog();
         $this->projector = new Projector($this->log, new InMemoryCheckpoints());

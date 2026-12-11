@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `draw` in the configuration: how many quests of the day each member draws from each pool, the time the club's day
+  turns over at, its timezone and the salt, `%kernel.secret%` by default; pools, rollover and timezone checked when
+  the container is compiled. The quests read `daily` and `pool` from `tilttek/quests`, in the configuration and in the
+  database alike.
+- `tilttek_quests_drawn(member, pool)`, a member's quests of the day; the detail shows until when a quest's occurrence
+  is open, in its timezone (`until`, in English and French).
+
 ### Changed
 
 - The configuration checks that a duration lasts from a fixed instant rather than the system clock, which phil/dev-tools

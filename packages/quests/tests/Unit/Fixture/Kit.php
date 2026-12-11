@@ -15,6 +15,7 @@ use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
 use Tilttek\Quests\Catalog;
 use Tilttek\Quests\Contract\TeamMembership;
+use Tilttek\Quests\Draw\DailyDraw;
 use Tilttek\Quests\Duel\Duels;
 use Tilttek\Quests\Evaluator;
 use Tilttek\Quests\InMemoryCatalog;
@@ -62,13 +63,14 @@ final readonly class Kit
         string $now = '2026-11-07 12:00:00 UTC',
         public DuelStore $duels = new InMemoryDuelStore(),
         TeamMembership $teams = new Teams(),
+        ?DailyDraw $draw = null,
     ) {
         $this->clock = new Clock($now);
         $this->recorder = new Recorder();
         $this->contributions = new InMemoryContributionStore();
         $this->enrolments = new InMemoryEnrolmentStore();
         $this->completions = new InMemoryCompletionStore();
-        $this->evaluator = new Evaluator($catalog, $this->contributions, $this->enrolments, $this->completions, $this->duels);
+        $this->evaluator = new Evaluator($catalog, $this->contributions, $this->enrolments, $this->completions, $this->duels, $draw);
         $this->projection = new QuestProjection($this->evaluator, $this->recorder);
         $this->quests = new Quests($this->evaluator, $this->clock, $teams);
         $this->duelService = new Duels($this->evaluator, $this->clock, $this->recorder);
@@ -82,9 +84,9 @@ final readonly class Kit
      *
      * @param array<string, array<string, mixed>> $definitions
      */
-    public static function of(array $definitions, string $now = '2026-11-07 12:00:00 UTC', DuelStore $duels = new InMemoryDuelStore(), TeamMembership $teams = new Teams()): self
+    public static function of(array $definitions, string $now = '2026-11-07 12:00:00 UTC', DuelStore $duels = new InMemoryDuelStore(), TeamMembership $teams = new Teams(), ?DailyDraw $draw = null): self
     {
-        return new self(InMemoryCatalog::fromArray($definitions, new QuestReader('UTC')), $now, $duels, $teams);
+        return new self(InMemoryCatalog::fromArray($definitions, new QuestReader('UTC')), $now, $duels, $teams, $draw);
     }
 
     /**

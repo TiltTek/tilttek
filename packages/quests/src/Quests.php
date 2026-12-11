@@ -7,6 +7,7 @@ namespace Tilttek\Quests;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Quests\Contract\TeamMembership;
+use Tilttek\Quests\Draw\DrawnQuests;
 use Tilttek\Quests\Duel\Duel;
 use Tilttek\Quests\Exception\QuestRefused;
 use Tilttek\Quests\Exception\UnknownQuest;
@@ -24,7 +25,8 @@ use Tilttek\Quests\Schedule\Occurrence;
  * ```
  *
  * Duels are sent and answered through `Duels`. Without a `TeamMembership`, no member belongs to any team and every
- * team quest is refused.
+ * team quest is refused. A quest of a pool is seen and accepted only on the days it is drawn for the member; on the
+ * others it is closed to them, and the board leaves it out.
  */
 final readonly class Quests
 {
@@ -45,7 +47,8 @@ final readonly class Quests
      * Accepting a quest followed already returns the member's enrolment as it is.
      *
      * @throws UnknownQuest
-     * @throws QuestRefused when the quest is a duel, closed, locked, accomplished already in this occurrence, a team
+     * @throws QuestRefused when the quest is a duel, closed, not drawn for the member today, locked, accomplished
+     *                      already in this occurrence, a team
      *                      quest without a team, under a team the member does not belong to — as `TeamMembership`
      *                      tells — or under another team than the one the member follows it with, or another quest
      *                      with a team
@@ -58,6 +61,7 @@ final readonly class Quests
         $subject = $this->subject($quest, $member, $team);
         $this->refuseOutsider($member, $team);
         $occurrence = $this->open($quest);
+        $this->refuseUndrawn($quest, $member);
         $this->refuseCompleted($quest, $occurrence, $subject);
 
         if (!$this->evaluator->chain($quest, $subject) instanceof Window) {
@@ -85,13 +89,15 @@ final readonly class Quests
      * the enrolment as it is.
      *
      * @throws UnknownQuest
-     * @throws QuestRefused when the quest is a duel, closed, accomplished in this occurrence, or never accepted
+     * @throws QuestRefused when the quest is a duel, closed, not drawn for the member today, accomplished in this
+     *                      occurrence, or never accepted
      */
     public function abandon(ResourceReference $member, string $code): Enrolment
     {
         $quest = $this->evaluator->catalog->get($code);
         $this->refuseDuel($quest);
         $occurrence = $this->open($quest);
+        $this->refuseUndrawn($quest, $member);
         $subject = $this->evaluator->subjectOf($quest, $member);
 
         if ($subject instanceof ResourceReference) {
@@ -126,21 +132,31 @@ final readonly class Quests
     }
 
     /**
-     * Where every quest but the duels stands for the member, by code.
+     * Where every quest but the duels and the quests of a pool not drawn for the member today stands for them, by
+     * code.
      *
      * @return list<QuestStatus>
      */
     public function board(ResourceReference $member): array
     {
         $statuses = [];
+        $now = $this->clock->now();
 
         foreach ($this->evaluator->catalog->all() as $quest) {
-            if (QuestKind::Duel !== $quest->kind) {
+            if (QuestKind::Duel !== $quest->kind && $this->evaluator->drawn($quest, $member, $now)) {
                 $statuses[] = $this->statusOf($member, $quest);
             }
         }
 
         return $statuses;
+    }
+
+    /**
+     * The member's quests of the day from a pool, until the club's next rollover; none without a draw.
+     */
+    public function drawnToday(ResourceReference $member, string $pool): ?DrawnQuests
+    {
+        return $this->evaluator->draw?->draw($this->evaluator->catalog, $pool, $member, $this->clock->now());
     }
 
     /**
@@ -184,7 +200,13 @@ final readonly class Quests
 
     private function statusOf(ResourceReference $member, Quest $quest): QuestStatus
     {
-        $occurrence = $quest->schedule->occurrenceAt($this->clock->now());
+        $now = $this->clock->now();
+
+        if (!$this->evaluator->drawn($quest, $member, $now)) {
+            return new QuestStatus($quest, QuestState::Closed, QuestProgress::none($quest));
+        }
+
+        $occurrence = $quest->schedule->occurrenceAt($now);
 
         $enrolment = $this->evaluator->enrolments->find($quest->code, $member);
         $subject = $this->evaluator->subjectOf($quest, $member);
@@ -234,6 +256,13 @@ final readonly class Quests
     {
         if ($team instanceof ResourceReference && !$this->teams->isMember($member, $team)) {
             throw QuestRefused::because(\sprintf('The member does not belong to the team "%s"; a team quest is joined under a team of the member\'s.', $team->toString()));
+        }
+    }
+
+    private function refuseUndrawn(Quest $quest, ResourceReference $member): void
+    {
+        if (!$this->evaluator->drawn($quest, $member, $this->clock->now())) {
+            throw QuestRefused::because(\sprintf('"%s" is not among the member\'s quests of the day.', $quest->code));
         }
     }
 

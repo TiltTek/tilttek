@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cd8213b812c9f0e5d03831185a9258a133b2a77e87e5ebad007d7df4b8fe3dc -->
+<!-- phil-dev source-sha256=90d487eab5a1342a6aa0ecba7d326491413103fc88e219e313c8e5f4ca005133 -->
 # Suivre une quête
 
 ## Admission
@@ -18,9 +18,10 @@ $quests->accept($member, 'raid', ResourceReference::of('team', 'red'));
 $quests->abandon($member, 'winter-reading');
 ```
 
-L'acceptation est refusée quand la quête est un duel, fermée, verrouillée derrière la quête qu'elle suit, déjà accomplie
-dans son occurrence, une quête d'équipe sans équipe ou une autre quête avec une équipe. Accepter une quête déjà suivie
-retourne l'inscription telle quelle ; un membre d'équipe qui veut une autre équipe abandonne d'abord la quête.
+L'acceptation est refusée quand la quête est un duel, fermée, non tirée pour le membre aujourd'hui, verrouillée derrière
+la quête qu'elle suit, déjà accomplie dans son occurrence, une quête d'équipe sans équipe ou une autre quête avec une
+équipe. Accepter une quête déjà suivie retourne l'inscription telle quelle ; un membre d'équipe qui veut une autre
+équipe abandonne d'abord la quête.
 
 ### Appartenance à l'équipe
 

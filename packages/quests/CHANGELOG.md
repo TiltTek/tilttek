@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `Schedule\Rollover` and `Schedule\Daily`: a quest back each day of the club, from its rollover — `04:00` — in the
+  club's timezone, so that a game finished at 00:10 counts for the evening before; each occurrence is named by its day
+  and closes when the quest comes back. `QuestReader` reads `daily: { at, timezone }`, or `daily: true` for midnight
+  in its timezone, bounded by `opens` and `closes`.
+- `Draw\DailyDraw` and `Draw\DrawnQuests`: the quests of the day drawn for each member from a pool — `pool` of a
+  personal quest, read by `QuestReader` —, by the pool, the day, the member and the site's salt; `Evaluator` takes the
+  draw as its sixth argument, a quest of a pool counting for a member only on the days it is drawn for them, and
+  `Quests::drawnToday()` reads a member's draw. An empty draw tells a pool without quests from a day none is open.
+
 ### Changed
 
 - `Quest` and `Duels` check that a length lasts from a fixed instant rather than the system clock, which phil/dev-tools

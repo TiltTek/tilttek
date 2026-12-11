@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0d4951af9ddda655285d402d29997914f552f24da823958e33d8490c0707471 -->
+<!-- phil-dev source-sha256=c655f37abffef4ce3ea842376e74ca46833278b10efe70b3987cb80d7f169485 -->
 # Séries
 
 Une `StreakRule` compte les jours (ou les semaines ISO, avec `StreakUnit::Week`) consécutifs où un membre fait l'un des
@@ -18,6 +18,20 @@ chaque geste peut le placer dans une plage de 26 heures et garder une série quo
 deux. Gardé avec
 l'activité, le fuseau horaire reste le même lors d'une reconstruction, même après un déménagement du membre. L'état
 d'une série retient le fuseau horaire du dernier geste du membre, qu'utilisent le balayage et les lectures.
+
+## Quand commence la journée du membre
+
+La journée d'un membre peut finir après minuit : avec une journée qui commence à 4 h, la partie finie à 1 h compte pour
+la soirée de la veille. Un `Contract\DayStartResolver` dit quand commence la journée de chaque activité, en minutes
+après minuit dans le fuseau du membre : `FixedDayStart::at('04:00')` pour tous les membres,
+`ContextDayStart('day_start', $fallback)` pour lire une heure écrite `HH:MM` dans le contexte de l'activité (remplie à
+partir du profil du membre sur le serveur, pour la même raison que le fuseau), celle du repli quand le contexte n'en a
+pas ou en a une qui n'est pas une heure. `ProgressionProjection` le prend en dernier argument ; sans lui, les journées
+commencent à minuit.
+
+L'horloge murale décide, pas le temps écoulé depuis minuit : le jour où l'on recule l'heure, 3 h 30 est encore avant
+4 h. Une semaine commence au début de son lundi. L'état d'une série retient l'heure de début du dernier geste du membre
+avec son fuseau, et une reconstruction relit celle de chaque geste dans l'activité, telle qu'elle était.
 
 ## Séries en cours
 

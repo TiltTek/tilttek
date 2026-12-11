@@ -31,11 +31,14 @@ use Tilttek\ProgressionBundle\Infrastructure\Privacy\ProgressionPrivacy;
  *     streaks:
  *         daily-play: { verbs: ['game.played'], grace: { allowed: 1, window: 7 } }
  *     timezone_context: timezone
+ *     day_start: '04:00'
+ *     day_start_context: day_start
  * ```
  *
  * The configuration says where the progression is kept — a Doctrine DBAL connection, or memory for tests —, the
  * tracks with their curves, rules, seasons and milestones, the streaks, the timezone of caps, seasons and members' days
- * — and the context key that carries a member's own —, the name of the projection that `tilttek/activity-bundle`
+ * — and the context key that carries a member's own —, the time members' days start at — and the context key that
+ * carries a member's own —, the name of the projection that `tilttek/activity-bundle`
  * catches up, the translation domain of the templates, and under which kind a data subject is a member.
  */
 final class TilttekProgressionBundle extends AbstractBundle
@@ -164,6 +167,15 @@ final class TilttekProgressionBundle extends AbstractBundle
                     ->info("The key of the activity's context that holds the member's timezone, such as \"timezone\"; null to read every member's days in the configured timezone.")
                     ->defaultNull()
                 ->end()
+                ->scalarNode('day_start')
+                    ->info("The time, HH:MM, members' days start at when nothing says theirs: with 04:00, a game finished at 01:00 counts for the day before.")
+                    ->cannotBeEmpty()
+                    ->defaultValue('00:00')
+                ->end()
+                ->scalarNode('day_start_context')
+                    ->info("The key of the activity's context that holds the time the member's day starts at, such as \"day_start\"; null to start every member's days at day_start.")
+                    ->defaultNull()
+                ->end()
                 ->scalarNode('projection')
                     ->info('The name of the projection that turns the activity into experience and streaks.')
                     ->cannotBeEmpty()
@@ -207,7 +219,7 @@ final class TilttekProgressionBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>}>, timezone_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config */
+        /** @var array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>}>, timezone_context: ?string, day_start: string, day_start_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config */
         ProgressionServices::register($builder, $config);
 
         // The privacy module, when `phil/privacy-bundle` is installed: a member's progression leaves with their account.

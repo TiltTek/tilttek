@@ -122,6 +122,7 @@ final class ProgressionTables
                 ->addColumn(Column::editor()->setUnquotedName('run_start')->setTypeName(Types::INTEGER)->setNotNull(false)->create())
                 ->addColumn(self::integer('last_active'))
                 ->addColumn(self::string('timezone', 64))
+                ->addColumn(Column::editor()->setUnquotedName('day_start')->setTypeName(Types::SMALLINT)->setDefaultValue(0)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'streak')->create())
                 ->addIndex(self::index(self::STATES.'_alive', 'streak', 'current_run', 'last_active'))
                 ->create());

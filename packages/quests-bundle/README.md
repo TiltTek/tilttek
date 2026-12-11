@@ -33,6 +33,7 @@ library tells into events, `QuestsExtension` is the Twig side.
 | `DbalContributionStore`, `DbalEnrolmentStore`, `DbalCompletionStore`, `DbalDuelStore` and the tables, with the schema listener | Implemented and tested |
 | `DbalCatalog`: quests kept in the database as JSON definitions, chains checked on save and removal | Implemented and tested |
 | `AlmanacSchedule` and `AlmanacScheduleReader`: quests that come back at dates `phil/almanac` computes | Implemented and tested |
+| Quests of the day: daily quests at the club's rollover, drawn for each member from the pools `draw` configures | Implemented and tested |
 | The projection tagged for `tilttek/activity-bundle` | Implemented and tested |
 | Events `QuestCompleted`, `DuelWon` and `DuelExpired` | Implemented and tested |
 | Twig functions and the templates of the list and the detail, in English and French | Implemented and tested |

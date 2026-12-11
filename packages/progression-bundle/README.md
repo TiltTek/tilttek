@@ -26,7 +26,7 @@ The design follows the library: the stores implement its three contracts, `Progr
 
 | Part | State |
 |---|---|
-| Configuration of the tracks, streaks, timezones and stores, checked at compile time | Implemented and tested |
+| Configuration of the tracks, streaks, timezones, members' day start and stores, checked at compile time | Implemented and tested |
 | `DbalExperienceStore`, `DbalMilestoneStore`, `DbalStreakStore` and the five tables, with the schema listener | Implemented and tested |
 | The projection tagged for `tilttek/activity-bundle`, the member's timezone from the activity's context | Implemented and tested |
 | Events `LevelUp`, `LevelDown`, `ReachedMilestone` and `StreakBroken` | Implemented and tested |

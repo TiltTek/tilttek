@@ -16,6 +16,14 @@ return [
                     '\\$unit = \\$next < \\$count \\? \\$active\\[\\$next\\] : \\$end \\+ 1;',
                 ],
             ],
+            // The hours and minutes `StreakUnit` reads are digits, from `format('G')`, `format('i')` or a pattern that
+            // admits only digits: PHP multiplies and adds them as integers with or without the cast.
+            'CastInt' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\(int\\) \\$local->format\\(\'G\'\\) \\* 60 \\+ \\(int\\) \\$local->format\\(\'i\'\\).*',
+                    'return \\(int\\) \\$parts\\[\'hour\'\\] \\* 60 \\+ \\(int\\) \\$parts\\[\'minute\'\\];',
+                ],
+            ],
         ],
     ],
     'phpstan' => [

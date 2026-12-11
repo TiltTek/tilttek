@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19c89707adff5cf6d974f2fa74a0ae98e0b4eb419843e0d0eb2413614827ac3f -->
+<!-- phil-dev source-sha256=50f76694862dfe08ff8b6f1c8cd6bf6ab993ca3f9853b1af97111aee6a2e815e -->
 # Gabarits
 
 ## Fonctions Twig
@@ -8,6 +8,7 @@
 | `tilttek_quests_board('member:44')` | L'état de chaque quête, sauf les duels, pour le membre : une liste de `QuestStatus` |
 | `tilttek_quests_status('member:44', 'winter-reading')` | Le `QuestStatus` d'une quête |
 | `tilttek_quests_duel('duel:812')` | Un duel et l'avancement de chaque camp : un `DuelStanding` |
+| `tilttek_quests_drawn('member:44', 'tonight')` | Les quêtes du jour du membre tirées d'un groupe : un `DrawnQuests` ; null sans tirage |
 | `tilttek_quests_domain()` | Le domaine de traduction des gabarits |
 
 ## La liste
@@ -26,7 +27,8 @@ quêtes fermées sans avoir été accomplies et les quêtes verrouillées sont o
 ```
 
 Le nom et la description de la quête, son état, son équipe, chaque étape avec une barre de progression (dans une liste
-numérotée quand les étapes sont ordonnées), ses récompenses et le moment où elle a été accomplie.
+numérotée quand les étapes sont ordonnées), ses récompenses, jusqu'à quand son occurrence est ouverte (l'heure où une
+quête quotidienne revient, dans son fuseau) et le moment où elle a été accomplie.
 
 ## Traductions
 

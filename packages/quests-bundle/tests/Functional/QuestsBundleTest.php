@@ -24,6 +24,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Journal;
 use Tilttek\Quests\Completion;
+use Tilttek\Quests\Draw\DrawnQuests;
 use Tilttek\Quests\Duel\Duels;
 use Tilttek\Quests\Quests;
 use Tilttek\Quests\QuestState;
@@ -36,8 +37,9 @@ use Twig\Environment;
 /**
  * The bundle in an application: the tables in the schema the ORM generates, the activity turned into progress live by
  * the journal's projections, the quests accomplished and the duels won announced as events, a quest that comes back
- * at the dates the almanac computes when it is installed, the list and the detail rendered by their templates, the
- * commands, and a member exported and erased through the privacy bundle when it is installed.
+ * at the dates the almanac computes when it is installed, the quests of the day drawn for each member, the list and
+ * the detail rendered by their templates, the commands, and a member exported and erased through the privacy bundle
+ * when it is installed.
  */
 #[CoversClass(TilttekQuestsBundle::class)]
 final class QuestsBundleTest extends KernelTestCase
@@ -157,6 +159,29 @@ final class QuestsBundleTest extends KernelTestCase
         $quests = $this->service(Quests::class, Quests::class);
         self::assertSame(0, $quests->status(ResourceReference::of('member', '7'), 'first-steps')->progress->steps[0]->value);
         self::assertSame(1, $quests->status(ResourceReference::of('member', '8'), 'first-steps')->progress->steps[0]->value);
+    }
+
+    public function testEachMemberDrawsTheirRiddleOfTheNight(): void
+    {
+        $journal = $this->service(Journal::class, Journal::class);
+        $quests = $this->service(Quests::class, Quests::class);
+        $member = ResourceReference::of('member', '5');
+
+        $drawn = $quests->drawnToday($member, 'tonight');
+        self::assertInstanceOf(DrawnQuests::class, $drawn);
+        self::assertSame('2026-11-06', $drawn->day);
+        self::assertCount(1, $drawn->quests);
+        self::assertSame('2026-11-07T04:00:00-05:00', $drawn->until->format(\DATE_ATOM));
+
+        // 23:30 in Toronto, the evening before the rollover at 04:00.
+        $journal->record(Activity::of('r1', 'member:5', 'riddle.solved', new DateTimeImmutable('2026-11-07 04:30:00 UTC')));
+        self::assertSame([\sprintf('completed %s for member:5: ', $drawn->quests[0])], $this->service(Recorder::class, Recorder::class)->events());
+
+        $twig = $this->service('twig', Environment::class);
+        self::assertSame($drawn->quests[0], $twig->createTemplate("{{ tilttek_quests_drawn('member:5', 'tonight').quests|join(',') }}")->render());
+        $detail = $twig->render('@TilttekQuests/detail.html.twig', ['status' => $quests->status($member, $drawn->quests[0])]);
+        self::assertStringContainsString('Open until 2026-11-07 04:00', $detail);
+        self::assertStringContainsString('datetime="2026-11-07T04:00:00-05:00"', $detail);
     }
 
     /**

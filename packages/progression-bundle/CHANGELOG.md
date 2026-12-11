@@ -6,6 +6,16 @@ All notable changes to `tilttek/progression-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `day_start` and `day_start_context` in the configuration: the time members' days start at, `HH:MM`, checked when the
+  container is compiled, and the key of the activity's context that holds a member's own; with `04:00`, a game finished
+  at 01:00 counts for the day before.
+- `DbalStreakStore` keeps the day start of each state in a `day_start` column of `tilttek_progression_streak_state`, 0
+  by default for the rows already there. An existing table gains the column through the application's next migration.
+
 ## 0.2.2-alpha - 2026-11-25
 
 ### Security

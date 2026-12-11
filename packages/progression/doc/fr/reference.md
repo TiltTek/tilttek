@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2f071fa63fa21fcec4589e7340cb8926983cec70e350a11122bbda259de8a55 -->
+<!-- phil-dev source-sha256=3791c25f614e487d9e4cdd4aaf7ddd7d10832e4da3fd484194cf1a2a3bba5476 -->
 # Référence
 
 | Type | Rôle |
@@ -25,6 +25,7 @@
 | `Streak\StreakKeeper` | Les gestes, les états, les unités gelées et le balayage |
 | `Streak\StreakState`, `Streak\StreakGesture`, `Streak\StreakBroken` | L'état d'une série ; une unité active ; une série brisée |
 | `Streak\TimezoneResolver`, `Streak\FixedTimezone`, `Streak\ContextTimezone` | Le fuseau horaire de la journée d'un membre |
+| `Contract\DayStartResolver`, `Streak\FixedDayStart`, `Streak\ContextDayStart` | Quand commence la journée d'un membre |
 | `Store\ExperienceStore`, `Store\InMemoryExperienceStore`, `Store\Total` | Où les gains sont gardés ; un total |
 | `Store\MilestoneStore`, `Store\InMemoryMilestoneStore` | Où les jalons atteints sont gardés |
 | `Store\StreakStore`, `Store\InMemoryStreakStore` | Où les séries sont gardées |

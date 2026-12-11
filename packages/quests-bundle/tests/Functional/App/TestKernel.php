@@ -47,7 +47,7 @@ final class TestKernel extends Kernel
         $container->extension('framework', ['secret' => 'test', 'test' => true, 'http_method_override' => false, 'php_errors' => ['log' => true], 'translator' => ['default_path' => '%kernel.project_dir%/translations', 'fallbacks' => ['en']], 'default_locale' => 'en']);
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
         $container->extension('twig', ['strict_variables' => true]);
-        $container->extension('tilttek_activity', ['verbs' => ['game.*', 'egg.*'], 'dates' => ['past' => null, 'ahead' => 'P1Y']]);
+        $container->extension('tilttek_activity', ['verbs' => ['game.*', 'egg.*', 'riddle.*'], 'dates' => ['past' => null, 'ahead' => 'P1Y']]);
         $container->extension('tilttek_quests', [
             'timezone' => 'America/Toronto',
             'quests' => [
@@ -61,7 +61,10 @@ final class TestKernel extends Kernel
                     'steps' => [['code' => 'find', 'verbs' => ['egg.found'], 'count' => 3]],
                 ],
                 'race' => ['kind' => 'duel', 'duel' => ['length' => 'P1D'], 'steps' => [['code' => 'play', 'verbs' => ['game.played'], 'count' => 2]]],
+                'riddle-a' => ['daily' => ['at' => '04:00'], 'pool' => 'tonight', 'steps' => [['code' => 'solve', 'verbs' => ['riddle.solved']]]],
+                'riddle-b' => ['daily' => ['at' => '04:00'], 'pool' => 'tonight', 'steps' => [['code' => 'solve', 'verbs' => ['riddle.solved']]]],
             ],
+            'draw' => ['pools' => ['tonight' => 1], 'at' => '04:00'],
         ]);
 
         $container->services()->set('clock', MockClock::class)->args(['2026-11-07 03:00:00 UTC'])->public();

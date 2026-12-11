@@ -9,8 +9,10 @@ use DateMalformedStringException;
 use DateTimeImmutable;
 use DateTimeZone;
 use Tilttek\Quests\Exception\InvalidQuest;
+use Tilttek\Quests\Schedule\Daily;
 use Tilttek\Quests\Schedule\Dated;
 use Tilttek\Quests\Schedule\Permanent;
+use Tilttek\Quests\Schedule\Rollover;
 use Tilttek\Quests\Schedule\Schedule;
 use Tilttek\Quests\Schedule\ScheduleReader;
 
@@ -26,17 +28,21 @@ use Tilttek\Quests\Schedule\ScheduleReader;
  * admission: accept         # or automatic, for a personal or community quest
  * opens: '2026-12-01'       # and closes, read in the reader's timezone
  * closes: '2027-01-01'
+ * daily: { at: '04:00', timezone: America/Toronto }   # or true: back each day at midnight in the reader's timezone
+ * pool: daily               # a personal quest drawn among the quests of the day
  * after: first-steps
  * rewards: [{ kind: points, code: xp, amount: 50 }, { kind: badge, code: explorer }]
  * duel: { length: P7D }     # for a duel
  * ```
  *
  * A step without `count` nor `total` asks for one activity; a step without `code` is named `step-1`, `step-2`… after
- * its place. Schedule readers given to the reader add keys of their own, such as dates that come back each year.
+ * its place. A daily quest comes back at the club's rollover, `at`, in its `timezone` — the reader's by default —,
+ * between its `opens` and `closes` when it has them. Schedule readers given to the reader add keys of their own, such
+ * as dates that come back each year.
  */
 final readonly class QuestReader
 {
-    private const array KEYS = ['kind', 'steps', 'ordered', 'admission', 'opens', 'closes', 'after', 'rewards', 'duel'];
+    private const array KEYS = ['kind', 'steps', 'ordered', 'admission', 'opens', 'closes', 'after', 'rewards', 'duel', 'daily', 'pool'];
 
     private const array STEP_KEYS = ['code', 'verbs', 'context', 'count', 'total'];
 
@@ -94,6 +100,7 @@ final readonly class QuestReader
             $this->string($definition, 'after', $code),
             $this->rewards($definition['rewards'] ?? [], $code),
             $this->string($duel, 'length', $code),
+            $this->string($definition, 'pool', $code),
         );
     }
 
@@ -178,7 +185,34 @@ final readonly class QuestReader
         $opens = $this->date($definition, 'opens', $code);
         $closes = $this->date($definition, 'closes', $code);
 
+        $daily = $definition['daily'] ?? false;
+
+        if (false !== $daily) {
+            return new Daily($this->rollover($daily, $code), $opens, $closes);
+        }
+
         return !$opens instanceof DateTimeImmutable && !$closes instanceof DateTimeImmutable ? new Permanent() : new Dated($opens, $closes);
+    }
+
+    private function rollover(mixed $daily, string $code): Rollover
+    {
+        if (true === $daily) {
+            return new Rollover($this->timezone);
+        }
+
+        if (!\is_array($daily) || [] !== array_diff(array_keys($daily), ['at', 'timezone'])) {
+            throw InvalidQuest::because(\sprintf('The "daily" of "%s" is true or false, or holds the time its day turns over at and its timezone.', $code));
+        }
+
+        $timezone = $this->string($daily, 'timezone', $code);
+
+        try {
+            $zone = null === $timezone ? $this->timezone : new DateTimeZone($timezone);
+        } catch (DateInvalidTimeZoneException) {
+            throw InvalidQuest::because(\sprintf('The day of "%s" turns over in a timezone; "%s" is not one.', $code, $timezone));
+        }
+
+        return Rollover::at($this->string($daily, 'at', $code) ?? '00:00', $zone);
     }
 
     /**

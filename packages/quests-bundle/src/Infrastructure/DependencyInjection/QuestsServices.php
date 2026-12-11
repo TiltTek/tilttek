@@ -4,21 +4,27 @@ declare(strict_types=1);
 
 namespace Tilttek\QuestsBundle\Infrastructure\DependencyInjection;
 
+use DateInvalidTimeZoneException;
+use DateTimeZone;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\Almanac\Almanac;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Quests\Catalog;
 use Tilttek\Quests\Contract\TeamMembership;
+use Tilttek\Quests\Draw\DailyDraw;
 use Tilttek\Quests\Duel\Duels;
 use Tilttek\Quests\Evaluator;
+use Tilttek\Quests\Exception\InvalidQuest;
 use Tilttek\Quests\InMemoryCatalog;
 use Tilttek\Quests\NoTeamMembership;
 use Tilttek\Quests\QuestProjection;
 use Tilttek\Quests\QuestReader;
 use Tilttek\Quests\Quests;
+use Tilttek\Quests\Schedule\Rollover;
 use Tilttek\Quests\Store\CompletionStore;
 use Tilttek\Quests\Store\ContributionStore;
 use Tilttek\Quests\Store\DuelStore;
@@ -45,10 +51,10 @@ use Twig\Attribute\AsTwigFunction;
 /**
  * The bundle's services: the four stores on Doctrine DBAL or in memory, the reader of the quests — with the dates
  * `phil/almanac` computes when it is installed —, the catalog from the configuration — checked when the container is
- * compiled — or from the database, the membership of the teams — none until the application aliases `TeamMembership`
- * to its own service —, `Quests` and `Duels`, the projection tagged for `tilttek/activity-bundle` and
- * telling the event dispatcher, and — when their components are installed — the schema listener, the commands and
- * the Twig functions.
+ * compiled — or from the database, the draw of the quests of the day when a pool is configured, the membership of the
+ * teams — none until the application aliases `TeamMembership` to its own service —, `Quests` and `Duels`, the
+ * projection tagged for `tilttek/activity-bundle` and telling the event dispatcher, and — when their components are
+ * installed — the schema listener, the commands and the Twig functions.
  */
 final class QuestsServices
 {
@@ -79,7 +85,36 @@ final class QuestsServices
     }
 
     /**
-     * @param array{store: string, connection: string, timezone: string, catalog: string, quests: array<string, array<array-key, mixed>>, duels: array{offer_lifetime: string}, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config
+     * The draw of the quests of the day, when the configuration names a pool, in the quests' timezone unless it names
+     * another: its pools and its rollover are checked when the container is compiled.
+     *
+     * @param array{pools: array<string, int>, at: string, timezone: ?string, salt: string} $draw
+     */
+    private static function draw(ContainerBuilder $container, array $draw, string $questsTimezone): ?Reference
+    {
+        if ([] === $draw['pools']) {
+            return null;
+        }
+
+        $timezone = $draw['timezone'] ?? $questsTimezone;
+
+        try {
+            new DailyDraw(Rollover::at($draw['at'], new DateTimeZone($timezone)), $draw['salt'], $draw['pools']);
+        } catch (DateInvalidTimeZoneException) {
+            throw InvalidQuest::because(\sprintf('The quests of the day are drawn in a timezone; "%s" is not one.', $timezone));
+        }
+
+        $container->register(Rollover::class, Rollover::class)
+            ->setFactory([Rollover::class, 'at'])
+            ->setArguments([$draw['at'], new Definition(DateTimeZone::class, [$timezone])]);
+        $container->register(DailyDraw::class, DailyDraw::class)
+            ->setArguments([new Reference(Rollover::class), $draw['salt'], $draw['pools']]);
+
+        return new Reference(DailyDraw::class);
+    }
+
+    /**
+     * @param array{store: string, connection: string, timezone: string, catalog: string, quests: array<string, array<array-key, mixed>>, duels: array{offer_lifetime: string}, draw: array{pools: array<string, int>, at: string, timezone: ?string, salt: string}, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -127,7 +162,7 @@ final class QuestsServices
         $container->register(DispatchingObserver::class, DispatchingObserver::class)
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
         $container->register(Evaluator::class, Evaluator::class)
-            ->setArguments([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class)]);
+            ->setArguments([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class), self::draw($container, $config['draw'], $config['timezone'])]);
         $container->register(NoTeamMembership::class, NoTeamMembership::class);
         $container->setAlias(TeamMembership::class, NoTeamMembership::class);
         $container->register(Quests::class, Quests::class)

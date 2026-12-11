@@ -26,6 +26,8 @@ tilttek_progression:
         daily-play: { verbs: ['game.played'], unit: day, grace: { allowed: 1, window: 7 } }
         weekly-writing: { verbs: ['page.written'], unit: week }
     timezone_context: timezone # the context key that carries the member's timezone; null for the configured one
+    day_start: '04:00'         # when members' days start: a game finished at 01:00 counts for the day before
+    day_start_context: day_start # the context key that carries the time the member's day starts at
     projection: progression
     translation_domain: tilttek_progression
     privacy:
@@ -44,6 +46,8 @@ tilttek_progression:
 | `tracks.<name>.milestones.<code>` | — | `experience` (at least 1) or `level` (at least 2) |
 | `streaks.<name>` | — | `verbs` (required), `unit` (`day` or `week`), `grace` (`allowed` at least 1, `window` at least 2), `context` |
 | `timezone_context` | null | The key of the activity's context holding the member's timezone |
+| `day_start` | `00:00` | The time, `HH:MM`, members' days start at when nothing says theirs |
+| `day_start_context` | null | The key of the activity's context holding the time the member's day starts at, `HH:MM` |
 | `projection` | `progression` | The name the projection's checkpoint is kept under |
 | `translation_domain` | `tilttek_progression` | The domain of the templates' texts |
 | `privacy.member_kind` | `member` | The kind of a data subject's member reference |

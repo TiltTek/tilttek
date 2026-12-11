@@ -1,7 +1,8 @@
 {#
- # One quest as a member sees it: its state, each step with what counted towards it, the team that follows it and the
- # rewards it declares. The texts are translation keys — `quests.<code>.name`, `quests.<code>.description`,
- # `quests.<code>.steps.<step>` and `rewards.<kind>` —:
+ # One quest as a member sees it: its state, each step with what counted towards it, the team that follows it, the
+ # rewards it declares, and until when its occurrence is open — the hour a daily quest comes back, in its timezone.
+ # The texts are translation keys — `quests.<code>.name`, `quests.<code>.description`, `quests.<code>.steps.<step>`
+ # and `rewards.<kind>` —:
  #
  #     {{ include('@TilttekQuests/detail.html.twig', {status: tilttek_quests_status('member:44', 'winter-reading')}) }}
  #}
@@ -27,6 +28,9 @@
                 <li>{{ ('rewards.' ~ reward.kind)|trans({'%code%': reward.code, '%amount%': reward.amount}, domain) }}</li>
             {% endfor %}
         </ul>
+    {% endif %}
+    {% if status.occurrence and status.occurrence.closesAt %}
+        <time class="tilttek-quests-detail__until" datetime="{{ status.occurrence.closesAt|date('c', false) }}">{{ 'until'|trans({'%date%': status.occurrence.closesAt|date('Y-m-d H:i', false)}, domain) }}</time>
     {% endif %}
     {% if status.completion %}
         <time class="tilttek-quests-detail__completed" datetime="{{ status.completion.completedAt|date('c') }}">{{ 'completed'|trans({'%date%': status.completion.completedAt|date('Y-m-d')}, domain) }}</time>

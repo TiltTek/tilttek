@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4ec175b7aa0ec93f0770b875ef9d0a4cd7a675c404e3279836c52faa9003a63 -->
+<!-- phil-dev source-sha256=e006553c4ed5951472cccb49605d388a898fbb5d4ae52ce71cc35fa8787a0a82 -->
 # Référence
 
 | Type | Rôle |
@@ -20,6 +20,8 @@
 | `Names` | Les codes des quêtes, des étapes et des genres de récompenses |
 | `Schedule\Schedule`, `Schedule\Occurrence` | Quand une quête est ouverte ; une de ses ouvertures |
 | `Schedule\Permanent`, `Schedule\Dated` | Ouverte en tout temps ; ouverte entre deux dates |
+| `Schedule\Daily`, `Schedule\Rollover` | De retour chaque jour du club ; l'heure où bascule le jour du club |
+| `Draw\DailyDraw`, `Draw\DrawnQuests` | Les quêtes du jour tirées pour chaque membre ; le tirage d'un membre pour un jour |
 | `Schedule\ScheduleReader` | Un calendrier propre à l'application, lu dans une définition |
 | `Progress\ProgressCalculator`, `Progress\QuestProgress`, `Progress\StepProgress`, `Progress\Finish` | Lire la progression ; celle d'une quête ; celle d'une étape ; quand elle a été accomplie |
 | `Duel\Duels`, `Duel\Duel`, `Duel\DuelStatus`, `Duel\DuelStanding` | Les défis entre membres ; un duel ; où il en est ; où en est chaque côté |
