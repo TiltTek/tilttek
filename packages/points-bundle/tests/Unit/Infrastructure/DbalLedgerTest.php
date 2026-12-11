@@ -252,7 +252,7 @@ final class DbalLedgerTest extends LedgerTestCase
         $ledger = $this->ledger();
         $member = Account::fromString('member:member:1');
         $ledger->keepLots(new LotsCheckpoint($member, 'points', 3, [], 2));
-        self::assertSame([['member:member:1', 'points', 3, '{"debt":2,"lots":[]}']], $this->connection->fetchAllNumeric('SELECT account, currency, position, lots FROM tilttek_points_lots'));
+        self::assertSame([['member:member:1', 'points', 3, '{"debt":2,"lots":[],"holds":[]}']], $this->connection->fetchAllNumeric('SELECT account, currency, position, lots FROM tilttek_points_lots'));
 
         foreach (['{' => 'The lots of "member:member:1" in points are not JSON.', '[[[[[[[[]]]]]]]]' => 'The lots of "member:member:1" in points are not JSON.', '3' => 'The lots of "member:member:1" in points are not a JSON object.'] as $lots => $message) {
             $this->connection->executeStatement('UPDATE tilttek_points_lots SET lots = ?', [$lots]);
@@ -266,7 +266,7 @@ final class DbalLedgerTest extends LedgerTestCase
         }
 
         $this->connection->executeStatement('UPDATE tilttek_points_lots SET lots = ?', ['[[[[[[[]]]]]]]']);
-        $this->expectExceptionObject(InvalidPoints::because('A checkpoint holds its debt and its lots.'));
+        $this->expectExceptionObject(InvalidPoints::because('A checkpoint holds its debt, its lots and its holds.'));
         $ledger->keptLots($member, 'points');
     }
 

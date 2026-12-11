@@ -2,7 +2,7 @@
 
 | Type | Role |
 |---|---|
-| `Points` | Balances, histories, grants, revocations, spendings, refunds, transfers, expiry, erasure |
+| `Points` | Available, held and total balances, histories, grants, revocations, spendings, refunds, transfers, holds, expiry, erasure |
 | `PointsProjection` | The activity turned into points, cancellations reversed, rebuilds |
 | `Account`, `AccountType` | An account of the ledger and its type |
 | `Currency`, `Currencies` | A currency of points and its lifetime; the currencies of an application |

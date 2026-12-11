@@ -23,8 +23,32 @@ A spending moves points to a redemption account named by what they pay for. **It
 member's credits due to expire are expired first, then the balance is checked and the movement written as one step
 that another process cannot slip between; a balance that does not cover the amount raises `InsufficientPoints`.
 
-A refund gives back the points of a spending, once, as a new credit whose lifetime starts at the refund. A reservation
-is a spending refunded when it is cancelled.
+A refund gives back the points of a spending, once, as a new credit whose lifetime starts at the refund.
+
+## Holds
+
+```php
+$points->hold($member, 50, 'challenge:12:prize');           // available 120 → 70, held 50, total 120
+$points->payOut('challenge:12:prize', $winner, 30, 'challenge:12:prize:winner');
+$points->release('challenge:12:prize');                     // the 20 left go back to the member
+// or, for a reward delivered:
+$points->capture('reservation:7', 'reward:12');
+```
+
+A hold sets points aside — a reservation that waits for its delivery, a prize or a bounty in escrow — until it is
+settled. It is checked like a spending, and the points leave the **available balance**, `balance()`, which every
+spending, transfer and hold is checked against; they stay in the **total balance**, `total()`, and `held()` counts them.
+
+The hold is settled by later movements, the first one never rewritten:
+
+- `capture()` spends what is left of it on a redemption account;
+- `payOut()` pays part of it to a member, under a key of its own, refused with `InsufficientPoints` beyond what is left;
+- `release()` gives what is left back to the member, into the lots it was taken from: points released keep the
+  lifetime of their credits, so a hold never renews them.
+
+`heldUnder()` reads what is left of a hold. Capturing or releasing again returns the same entry, and null once nothing
+is left. A key that names no hold raises `UnknownMovement`. A hold has no end of its own: the application releases it
+when its reservation or its challenge ends.
 
 ## Transfers
 

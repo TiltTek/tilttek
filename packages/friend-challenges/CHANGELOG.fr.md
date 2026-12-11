@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4998e071cbb80ebd4d7784741b33229f84fe8cdbe3aab5015db54a3f3c965934 -->
+<!-- phil-dev source-sha256=3b0f9239d515377ec74191ac059e7bb6426b50f411930731e1bc60ce0d3b3929 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/friend-challenges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `PointsPrizeEscrow` retient les points dans le grand livre, par `Points::hold()`, au lieu de les
+  dépenser : ils quittent le solde disponible du créateur et restent dans le total ; une confirmation verse chaque
+  paiement à même la retenue et libère le reste, une annulation la libère. Une retenue écrite avant, comme une dépense,
+  se règle comme avant.
 
 ## 0.1.1-alpha - 2026-11-20
 

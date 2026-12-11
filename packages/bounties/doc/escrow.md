@@ -23,10 +23,12 @@ take the whole reservation as these take the whole hold.
 
 ## The escrows shipped
 
-- `Escrow\PointsBountyEscrow` holds the points in the ledger of `tilttek/points`: a hold is a spending of the
-  sponsor's points under the hold's key, on the redemption account `bounties`; a confirmation grants each payout from
-  the issuance account `bounties`, under `<key>:payout:` and a digest of the member, and grants back what the payouts
-  leave under `<key>:remainder`; a cancellation refunds the spending.
+- `Escrow\PointsBountyEscrow` holds the points in the ledger of `tilttek/points`: a hold is a hold of the ledger under
+  the hold's key, out of the sponsor's available balance and still in their total; a confirmation pays each payout out
+  of it, under `<key>:payout:` and a digest of the member, and releases what the payouts leave; a cancellation
+  releases it. A hold written before the ledger had holds, as a spending on the redemption account `bounties`, is
+  settled as it was: payouts granted from the issuance account `bounties`, the rest granted back under
+  `<key>:remainder`, or the spending refunded.
 - `Escrow\InMemoryBountyEscrow` keeps the points and the holds in memory, for tests: `fund()` gives a member points,
   `balance()` and `held()` read them, and it refuses with `EscrowConflict` what contradicts a hold — another hold under
   the same key, payouts over the amount, a hold settled one way and then the other.

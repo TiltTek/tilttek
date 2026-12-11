@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1838a84b04b9f15b5d7532e35acbd929b53eac73aa3c0e19992f70ab1901a82f -->
+<!-- phil-dev source-sha256=14aa1bf7b2802bc463008765704d789b2ef559b1e04993e5c28c0a61d0d3ee8d -->
 # Le registre
 
 ## Comptes
@@ -10,6 +10,7 @@ Chaque mouvement va d'un `Account` à un autre. Le type du compte dit ce qu'il r
 | `Member` | la référence du membre | `member:member:44` | Les points du membre |
 | `Issuance` | la règle ou la source qui émet | `issuance:games`, `issuance:manual` | Négatif de ce qu'il a donné |
 | `Redemption` | ce que les points paient | `redemption:reward:12` | Ce qui y a été dépensé |
+| `Hold` | une empreinte de la clé de la retenue | `hold:0f3c…` | Ce qui reste de la retenue |
 | `Expiry` | — | `expiry:expired` | Ce qui a expiré |
 | `Erased` | — | `erased:member` | Ce que les membres effacés ont donné à d'autres ou reçu d'eux |
 
@@ -25,7 +26,7 @@ différents. Outre sa clé et son genre, il porte :
   de vie d'un crédit pour les points expirés, et sinon le moment où il a été demandé ;
 - `cause`, la clé d'idempotence de l'activité qui a rapporté ou renversé les points ;
 - `reverses`, la clé du mouvement qu'il défait (le gain qu'un renversement annule, la dépense qu'un remboursement
-  rend), ou du crédit qu'il fait expirer.
+  rend), ou du crédit qu'il fait expirer, ou de la retenue qu'il règle.
 
 | Genre | De | Vers | Écrit par |
 |---|---|---|---|
@@ -37,6 +38,9 @@ différents. Outre sa clé et son genre, il porte :
 | `Spent` | le membre | un compte de récompense | `Points::spend()` |
 | `Refunded` | le compte de récompense | le membre | `Points::refund()` |
 | `Transferred` | un membre | un autre membre | `Points::transfer()` |
+| `Held` | le membre | le compte de la retenue | `Points::hold()` |
+| `Captured` | le compte de la retenue | un compte de récompense ou un membre | `Points::capture()`, `Points::payOut()` |
+| `Released` | le compte de la retenue | le membre | `Points::release()` |
 
 Les trois premiers sont *dérivés* : ils découlent de l'activité et des soldes, et une reconstruction les recalcule. Les
 autres sont *décidés*, et rien ne les recalcule.
@@ -51,8 +55,9 @@ doublon.
 L'application donne la clé de chaque opération qu'elle décide, construite à partir de ce qui rend l'opération unique
 (`order:2026-0193:redeem`, `gift:2026-11-07:44:12`), jamais à partir du moment où elle s'exécute. Les clés que la
 bibliothèque dérive commencent par `#`, par quoi les clés de l'application ne peuvent pas commencer :
-`#earn:<rule>:<activity key>`, `#reverse:<earning key>`, `#expire:<credit key>`, `#refund:<spending key>`. Une clé
-compte de 1 à 400 octets, sans espace blanc ni caractère de contrôle.
+`#earn:<rule>:<activity key>`, `#reverse:<earning key>`, `#expire:<credit key>`, `#refund:<spending key>`,
+`#capture:<hold key>`, `#release:<hold key>`. Une clé compte de 1 à 400 octets, sans espace blanc ni caractère de
+contrôle.
 
 ## Soldes et historiques
 

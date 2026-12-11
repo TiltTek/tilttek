@@ -6,6 +6,14 @@ All notable changes to `tilttek/points-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `DbalLedger::held()`, the points an account holds, read from the balances of the holds its `Held` movements funded.
+  The checkpoints of `tilttek_points_lots` keep what each open hold took from the lots; a checkpoint kept before has
+  none.
+
 ## 0.2.1-alpha - 2026-11-24
 
 ### Changed

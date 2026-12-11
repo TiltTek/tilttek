@@ -28,7 +28,7 @@ final class ReservationTest extends TestCase
         self::assertFalse($reservation->asksFor(ResourceReference::of('member', '1'), 'other', 2));
         self::assertFalse($reservation->asksFor(ResourceReference::of('member', '1'), 'seat', 1));
         self::assertSame('reward:seat', $reservation->redemption());
-        self::assertSame('exchange:reservation:order:1', $reservation->spendingKey());
+        self::assertSame('exchange:reservation:order:1', $reservation->holdKey());
 
         self::assertFalse($reservation->isDue(new DateTimeImmutable('2026-11-07 12:29:59 UTC')));
         self::assertTrue($reservation->isDue(new DateTimeImmutable('2026-11-07 12:30:00 UTC')));

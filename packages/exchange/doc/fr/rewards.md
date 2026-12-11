@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a81ee45c3523e10a050e2368da53faaad52ad273030bd8fcb26a01c2de3d5d2 -->
+<!-- phil-dev source-sha256=42cf5113c158d4e1dac3c4707d57ec0831fa56bb0cfece32d6de4d325150e0e4 -->
 # Récompenses
 
 ## Le catalogue
@@ -33,22 +33,24 @@ personne n'obtient une récompense dotée de conditions tant que l'application n
 ## Réserver, confirmer, annuler
 
 `Redemptions::reserve($member, $code, $key, $quantity)` vérifie la période et les conditions, puis écrit la
-réservation ; le stockage vérifie ses unités selon le stock et la limite du membre dans la même étape. Elle dépense
-ensuite les points dans le grand livre sous `exchange:reservation:` et la clé, vers le compte de rachat `reward:` et le
-code. Quand les points ne peuvent pas être payés, la réservation est supprimée, ses unités redeviennent libres et
-`InsufficientPoints` parvient à l'appelant.
+réservation ; le stockage vérifie ses unités selon le stock et la limite du membre dans la même étape. Elle retient
+ensuite les points dans le grand livre sous `exchange:reservation:` et la clé : ils quittent le solde disponible du
+membre et restent dans le total. Quand les points ne peuvent pas être retenus, la réservation est supprimée, ses unités
+redeviennent libres et `InsufficientPoints` parvient à l'appelant.
 
-La réservation est écrite `paying` et devient `reserved` une fois ses points dépensés, par un compare-et-écrit du
+La réservation est écrite `paying` et devient `reserved` une fois ses points retenus, par un compare-et-écrit du
 stockage. Pendant son paiement, rien ne la confirme ni ne l'annule (`confirm()` et `cancel()` lèvent
 `ReservationPending`, à redemander un moment plus tard) et rien ne la fait expirer avant la fin de sa durée de vie. Un
-paiement qui dépasse la durée de vie trouve la réservation expirée : il rend les points qu'il vient de dépenser, et
+paiement qui dépasse la durée de vie trouve la réservation expirée : il libère les points qu'il vient de retenir, et
 `reserve()` retourne la réservation telle qu'elle est.
 
 L'application livre ensuite, à partir de l'événement `RewardReserved` ou tout de suite, et appelle `confirm($key)` :
-les points restent dépensés. Ou elle appelle `cancel($key)` : les points reviennent au membre par un remboursement du
-grand livre, et les unités au stock. La réservation réglée et son remboursement sont écrits en un seul passage de la `Transaction`
-reçue en dernier argument du constructeur (une transaction de base de données avec le bundle) : une panne entre les deux
-ne laisse ni l'un ni l'autre. Une réservation confirmée ne peut pas être annulée, ni une réservation annulée
+les points sont capturés vers le compte de rachat `reward:` et le code. Ou elle appelle `cancel($key)` : la retenue
+est libérée, les points reviennent au membre dans les lots d'où ils venaient, avec leur durée de vie, et les unités au
+stock. Une réservation faite avant les retenues a été payée par une dépense : elle reste dépensée à la confirmation et
+est remboursée sinon. La réservation réglée et ses points capturés ou libérés sont écrits en un seul passage de la
+`Transaction` reçue en dernier argument du constructeur (une transaction de base de données avec le bundle) : une panne
+entre les deux ne laisse ni l'un ni l'autre. Une réservation confirmée ne peut pas être annulée, ni une réservation annulée
 confirmée.
 
 ```php
@@ -66,7 +68,7 @@ try {
 
 La clé permet d'exécuter chaque étape deux fois sans danger. La même clé ne réserve qu'une fois et retourne la
 réservation, même si sa récompense a quitté le catalogue depuis ; une réservation interrompue avant l'écriture de sa
-dépense est payée quand on la redemande, et `RewardReserved` n'est annoncé qu'une fois, par l'appel qui l'a rendue
+retenue est payée quand on la redemande, et `RewardReserved` n'est annoncé qu'une fois, par l'appel qui l'a rendue
 réservée. La même clé pour un autre membre, une autre récompense ou une autre quantité
 est un `ExchangeConflict`. Une réservation confirmée confirmée de nouveau, une réservation annulée annulée de nouveau,
 sont retournées telles quelles.

@@ -2,16 +2,16 @@
 
 **Rewards your members buy with points, points they give each other, and items they trade, safely and once.**
 
-tilttek/exchange handles the three exchanges of a gamified site. A member exchanges points for a reward of the
-catalogue — a discount, a digital item, an access, a seat at an event — in two steps: a reservation spends the points
-on the ledger of `tilttek/points` and holds the unit, then the application confirms once it has delivered, or cancels
-and the points come back; a reservation left unconfirmed expires. A reward has its price in a currency of points, its
-stock, its period of availability, a limit per member and conditions, like a badge or a level, that the application
-checks. Members may give each other points, and trade items of their collections — virtual cards, the dice of a set
-— by offers, counter-offers and acceptance: the items offered are held from the offer on, and on acceptance both
-sides change hands in one transaction, or nothing moves. Guards keep it fair: no exchange with oneself, a delay for a
-new account, an allowance per period, and a journal of transfers the application examines. Every step is safe to run
-twice, and points are never turned into money.
+tilttek/exchange handles the three exchanges of a gamified site. A member exchanges points for a reward of the catalogue
+— a discount, a digital item, an access, a seat at an event — in two steps: a reservation holds the points on the ledger
+of `tilttek/points` and the unit, then the application confirms once it has delivered, and the points are captured, or
+cancels and they are released; a reservation left unconfirmed expires. A reward has its price in a currency of points,
+its stock, its period of availability, a limit per member and conditions, like a badge or a level, that the application
+checks. Members may give each other points, and trade items of their collections — virtual cards, the dice of a set — by
+offers, counter-offers and acceptance: the items offered are held from the offer on, and on acceptance both sides change
+hands in one transaction, or nothing moves. Guards keep it fair: no exchange with oneself, a delay for a new account, an
+allowance per period, and a journal of transfers the application examines. Every step is safe to run twice, and points
+are never turned into money.
 
 It is for an application that lets its members spend and share what they earn — a store's loyalty programme, a
 community site, a game site — and wants exchanges that never lose a point or an item. `tilttek/exchange-bundle`
@@ -76,10 +76,9 @@ use Tilttek\Points\Currency;
 use Tilttek\Points\Ledger\InMemoryLedger;
 use Tilttek\Points\Points;
 
-$clock = new NativeClock();
-$currencies = new Currencies(new Currency('points'));
-$points = new Points(new InMemoryLedger(), $clock, $currencies);
-$redemptions = new Redemptions(new InMemoryCatalog(new Reward('discount-10', 100, stock: 50)), new InMemoryReservationStore(), $points, $currencies, $clock);
+$clock = new NativeClock(); $currencies = new Currencies(new Currency('points')); $points = new Points(new
+InMemoryLedger(), $clock, $currencies); $redemptions = new Redemptions(new InMemoryCatalog(new Reward('discount-10',
+100, stock: 50)), new InMemoryReservationStore(), $points, $currencies, $clock);
 
 $member = ResourceReference::of('member', '44');
 $points->grant($member, 150, 'welcome:44');

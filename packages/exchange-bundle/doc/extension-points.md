@@ -8,7 +8,7 @@
 | `Tilttek\Exchange\ExchangeErasure` | Yes | Erase a member's exchanges |
 | `Tilttek\Exchange\Reward\Catalog` | Yes | The catalogue, a `WritableCatalog` with `catalog: doctrine` |
 | `Tilttek\Exchange\Reservation\ReservationStore`, `…\Transfer\TransferLog`, `…\Trade\OfferStore`, `…\Transaction` | Yes | The stores and the transaction |
-| `Tilttek\ExchangeBundle\Application\Contract\PointsHold` | Yes | The points of a reserved reward held, kept or given back; `SpendingPointsHold` by default |
+| `Tilttek\ExchangeBundle\Application\Contract\PointsHold` | Yes | The points of a reserved reward held, kept or given back; `LedgerPointsHold` by default |
 | `Tilttek\Exchange\Announcer` | No | `DispatchingAnnouncer`, to the event dispatcher |
 
 The application provides, by service id in the configuration: the `Requirements` of the rewards' conditions, the

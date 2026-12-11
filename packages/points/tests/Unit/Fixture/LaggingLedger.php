@@ -59,6 +59,12 @@ final readonly class LaggingLedger implements Ledger
     }
 
     #[Override]
+    public function held(Account $account, string $currency): int
+    {
+        return $this->ledger->held($account, $currency);
+    }
+
+    #[Override]
     public function balance(Account $account, string $currency): int
     {
         return $this->ledger->balance($account, $currency);

@@ -95,7 +95,7 @@ final class AccountTest extends TestCase
                 Account::fromString($account);
                 self::fail(\sprintf('"%s" was expected to be refused.', $account));
             } catch (InvalidPoints $invalidPoints) {
-                self::assertSame(\sprintf('"%s" is not an account: a type among member, issuance, redemption, expiry and erased, a colon and a name.', $account), $invalidPoints->getMessage());
+                self::assertSame(\sprintf('"%s" is not an account: a type among member, issuance, redemption, hold, expiry and erased, a colon and a name.', $account), $invalidPoints->getMessage());
             }
         }
 

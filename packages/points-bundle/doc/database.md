@@ -11,8 +11,9 @@
 The ledger has no balance column: a balance is the sum of an account's movements, computed in SQL. A lock row holds
 no amount either: it counts the payments and the expiries made from the account, and exists so that each one can lock
 it. A row of `tilttek_points_lots` is the checkpoint of an account's lots that the expiry kept: the position it stands
-at and, as JSON, the lots with points left and the debt; it is replaced only by a checkpoint at a later position,
-deleted with the member's movements, and deleted for every account when the derived movements are forgotten.
+at and, as JSON, the lots with points left, the debt and what each open hold took from the lots; it is replaced only by
+a checkpoint at a later position, deleted with the member's movements, and deleted for every account when the derived
+movements are forgotten.
 
 ## Written once
 

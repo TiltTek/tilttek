@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec6dc6df27f5614950833bcf511c05bee9d72261a1be976eb93df24f2cdd47d7 -->
+<!-- phil-dev source-sha256=49abb5fc68caf02be6509e27327f7a102227d957fded4fc0dc1d55469ed093e8 -->
 # Points d'extension
 
 | Service ou alias | Public | Ce que c'est |
@@ -9,7 +9,7 @@
 | `Tilttek\Exchange\ExchangeErasure` | Oui | Effacer les échanges d'un membre |
 | `Tilttek\Exchange\Reward\Catalog` | Oui | Le catalogue, un `WritableCatalog` avec `catalog: doctrine` |
 | `Tilttek\Exchange\Reservation\ReservationStore`, `…\Transfer\TransferLog`, `…\Trade\OfferStore`, `…\Transaction` | Oui | Les magasins et la transaction |
-| `Tilttek\ExchangeBundle\Application\Contract\PointsHold` | Oui | Les points d'une récompense réservée retenus, gardés ou rendus ; `SpendingPointsHold` par défaut |
+| `Tilttek\ExchangeBundle\Application\Contract\PointsHold` | Oui | Les points d'une récompense réservée retenus, gardés ou rendus ; `LedgerPointsHold` par défaut |
 | `Tilttek\Exchange\Announcer` | Non | `DispatchingAnnouncer`, vers le répartiteur d'événements |
 
 L'application fournit, par identifiant de service dans la configuration : les `Requirements` des conditions des

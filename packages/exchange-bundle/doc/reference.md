@@ -4,7 +4,7 @@
 |---|---|
 | `TilttekExchangeBundle` | The bundle, its configuration and the privacy module |
 | `Application\Contract\PointsHold` | The points of a reserved reward held, kept or given back |
-| `Infrastructure\Points\SpendingPointsHold` | The hold as a spending of `Points`, given back by a refund |
+| `Infrastructure\Points\LedgerPointsHold` | The hold as a hold of the ledger of `Points`, captured or released |
 | `Infrastructure\DependencyInjection\ExchangeServices` | The services, checked when the container is compiled |
 | `Infrastructure\Doctrine\ExchangeTables` | The seven tables |
 | `Infrastructure\Doctrine\ExchangeSchemaListener` | The tables in the schema the ORM generates |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f392fe01e222e14250419bd5408e0eccc36f249b526d5ac048422d3332af2832 -->
+<!-- phil-dev source-sha256=60edbd37d2a79dda41e41b8c3a1308ae9bea88dad7909c2766e3f7087ca85599 -->
 # Le registre en base de données
 
 ## Les tables
@@ -12,9 +12,10 @@
 Le registre n'a pas de colonne de solde : un solde est la somme des mouvements d'un compte, calculée en SQL. Une ligne
 de verrou ne contient pas non plus de montant : elle compte les paiements et les expirations faits à partir du compte,
 et existe pour que chacun puisse la verrouiller. Une ligne de `tilttek_points_lots` est le point de reprise des lots
-d'un compte que l'expiration a gardé : la position où il en est et, en JSON, les lots auxquels il reste des points et
-la dette. Il n'est remplacé que par un point de reprise à une position plus loin, supprimé avec les mouvements du
-membre, et supprimé pour tous les comptes quand les mouvements dérivés sont oubliés.
+d'un compte que l'expiration a gardé : la position où il en est et, en JSON, les lots auxquels il reste des points, la
+dette et ce que chaque retenue ouverte a pris aux lots. Il n'est remplacé que par un point de reprise à une position
+plus loin, supprimé avec les mouvements du membre, et supprimé pour tous les comptes quand les mouvements dérivés sont
+oubliés.
 
 ## Écrit une seule fois
 

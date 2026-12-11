@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b898486190c36f5397f0f465017d405965476b2ef6d68c840ef3e82a35187906 -->
+<!-- phil-dev source-sha256=7308351058444973c22c1cbe69d7d255b1f062a6b291b4b33c02946ab8878819 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/points` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les retenues, d'après les transferts en deux temps de TigerBeetle : `Points::hold()` met des points de côté sous une
+  clé, hors du solde disponible et toujours dans le total ; `capture()` dépense ce qui reste de la retenue pour une
+  récompense, `payOut()` en verse une part à un membre, `release()` rend le reste. Chaque règlement est un mouvement
+  propre — les genres `Held`, `Captured` et `Released`, le type de compte `Hold` — et le mouvement de la retenue n'est
+  jamais réécrit.
+- `Points::held()` et `Points::total()`, à côté de `balance()`, le solde disponible ; `Points::heldUnder()`, ce qui
+  reste d'une retenue.
+- Les points libérés reviennent dans les lots d'où la retenue les avait pris, du plus récent au plus ancien, et gardent
+  leur durée de vie : `Lots` retient ce que chaque retenue ouverte a pris, `LotsCheckpoint` le garde sous `holds`, et
+  l'expiration oublie les retenues capturées en entier.
+
+### Modifié
+
+- `Ledger` gagne `held()`, les points qu'un compte retient ; un registre de l'application l'implémente.
 
 ## 0.2.0-alpha - 2026-11-14
 
