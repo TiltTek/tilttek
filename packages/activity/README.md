@@ -32,6 +32,8 @@ it has not seen, with a checkpoint kept in `Checkpoints`.
 | `Journal`: record once by key, cancel once, declared verbs, observers told of new entries | Implemented and tested |
 | `ActivityLog` and `InMemoryActivityLog`: append, cancel, read through a filter, totals, erasure | Implemented and tested |
 | `Filter`: member, verbs by pattern, object, period | Implemented and tested |
+| `VerbRule` and `Source`: who may record a verb, the bounds of its quantity, measures that only go up | Implemented and tested |
+| `OutOfPlay` and `OutOfPlayMembers`: members recorded but told to no observer nor projection | Implemented and tested |
 | Projections: `Projector` with checkpoints and batches, rebuild of a period, `LiveProjections`, `Projections` | Implemented and tested |
 | Exceptions under one `ActivityException` interface | Implemented and tested |
 

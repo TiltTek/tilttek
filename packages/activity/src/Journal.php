@@ -10,9 +10,11 @@ use DateTimeInterface;
 use DateTimeZone;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Tilttek\Activity\Contract\OutOfPlay;
 use Tilttek\Activity\Contract\ResumableObserver;
 use Tilttek\Activity\Exception\IdempotencyConflict;
 use Tilttek\Activity\Exception\InvalidActivity;
+use Tilttek\Activity\Exception\RefusedActivity;
 use Tilttek\Activity\Exception\UnknownVerb;
 use Tilttek\Activity\Log\ActivityLog;
 
@@ -26,13 +28,16 @@ use Tilttek\Activity\Log\ActivityLog;
  * $journal->totals(Filter::all()->member($member)->verbs('game.*'));
  * ```
  *
- * The journal stamps each entry with its clock, checks the verb against the declared verbs, and tells its observers
+ * The journal stamps each entry with its clock, checks the verb against the declared verbs and the gesture against
+ * its verb's rule — who may record it, the bounds of its quantity —, and tells its observers
  * of each new entry. The entry is written before the observers are told: when one of them fails, the request repeated
  * under the same key finds the entry there, and hands it again to the observers that keep a checkpoint
- * (`ResumableObserver`), which take it up if they have not processed it. It records a gesture dated within its window: at most `$past` before its clock — thirty days by
- * default, no bound when null — and at most `$ahead` after it — five minutes by default. A moment the client gave,
- * from an action made offline, cannot reach far into the past to collect the caps of days gone by, nor far from now
- * to make the streaks and periods count units by the billion.
+ * (`ResumableObserver`), which take it up if they have not processed it. It records a gesture dated within its
+ * window: at most `$past` before its clock — thirty days by default, no bound when null — and at most `$ahead` after
+ * it — five minutes by default. A moment the client gave, from an action made offline, cannot reach far into the past
+ * to collect the caps of days gone by, nor far from now to make the streaks and periods count units by the billion.
+ *
+ * The gestures of a member out of play — staff, test accounts, robots — are recorded, but no observer is told of them.
  */
 final readonly class Journal
 {
@@ -61,6 +66,7 @@ final readonly class Journal
         iterable $observers = [],
         private ?DateInterval $past = new DateInterval(self::DEFAULT_PAST),
         private DateInterval $ahead = new DateInterval(self::DEFAULT_AHEAD),
+        private ?OutOfPlay $outOfPlay = null,
     ) {
         $list = [];
 
@@ -73,17 +79,27 @@ final readonly class Journal
 
     /**
      * Records the activity once: recorded again under the same key, it returns the entry already there, and hands it
-     * to the observers that keep a checkpoint, in case one of them failed on it.
+     * to the observers that keep a checkpoint, in case one of them failed on it. The source says who asks: the
+     * application's code, by default, or a client its verb must trust.
      *
      * @throws UnknownVerb         when the verbs are declared and this one is not
+     * @throws RefusedActivity     when the verb's rule refuses the source or the quantity
      * @throws InvalidActivity     when the gesture is dated outside the journal's window
      * @throws IdempotencyConflict when the key is recorded for another gesture
      */
-    public function record(Activity $activity): Appended
+    public function record(Activity $activity, Source $source = Source::Server): Appended
     {
         $this->verbs->check($activity->verb);
+        $rule = $this->verbs->ruleFor($activity->verb);
+        $rule->admit($activity, $source);
+
         $now = $this->clock->now();
         $this->checkMoment($activity, $now);
+
+        // A gesture already recorded is not a new reading: it was checked when it was written.
+        if ($rule->measure && !$this->log->find($activity->key) instanceof Entry) {
+            $rule->admitReading($activity, $this->log->highestQuantity(Filter::all()->member($activity->member)->verbs($activity->verb->value)));
+        }
 
         return $this->told($this->log->append($activity, $now));
     }
@@ -145,6 +161,10 @@ final readonly class Journal
 
     private function told(Appended $appended): Appended
     {
+        if ($this->outOfPlay?->excludes($appended->entry->activity->member) ?? false) {
+            return new Appended($appended->entry, $appended->new, inPlay: false);
+        }
+
         foreach ($this->observers as $observer) {
             if ($appended->new) {
                 $observer->appended($appended->entry);

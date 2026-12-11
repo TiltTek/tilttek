@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e45c79812b29bafb5f8b16a1ee9d133f598880cf02c3a8e0e739a347330014f6 -->
+<!-- phil-dev source-sha256=9277b301cad050a811536a53716c7c3f3861ea568f74f5196b75e862df2f6f9e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,30 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.2.3-alpha.
+
+### Ajouté
+
+- `rules` : ce que le journal croit de chaque verbe, par motif — `source`, `min`, `max`, `measure`, `max_step` —,
+  vérifié à la compilation du conteneur.
+- `out_of_play` et l'étiquette `tilttek_activity.out_of_play` : les membres qui ne gagnent rien et n'apparaissent dans
+  aucun classement, donnés au `Journal` et au `Projector` par le service public `OutOfPlay`.
+- `webhooks` : des abonnements avertis des gestes des verbes choisis, envoyés par
+  `Infrastructure\Webhook\ActivityWebhooks` en `SendWebhookMessage` signés du composant Webhook de Symfony sur un bus
+  Messenger, avec un corps d'identifiants qui suit Standard Webhooks ; l'accord de chaque membre demandé par
+  `WebhookConsent`, que personne ne donne par défaut.
+- `tilttek:activity:export-configuration` et `tilttek:activity:import-configuration` : les verbes, les règles et les
+  abonnements portés d'un site d'essai au site en ligne en JSON ; l'import liste les différences, donne le YAML qui
+  déclare la même chose, et échoue sur une différence avec `--check`.
+- `DbalActivityLog::highestQuantity()`.
+- `symfony/remote-event`, `symfony/webhook` et `symfony/yaml` dans les dépendances de développement, les deux derniers
+  suggérés.
+
+### Modifié
+
+- Exige `tilttek/activity` 0.1.2.
+
+## 0.2.2-alpha - 2026-12-08
 
 ### Modifié
 

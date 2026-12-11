@@ -6,6 +6,29 @@ All notable changes to `tilttek/activity-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Added
+
+- `rules`: what the journal trusts of each verb, by pattern — `source`, `min`, `max`, `measure`, `max_step` —, checked
+  when the container is compiled.
+- `out_of_play` and the tag `tilttek_activity.out_of_play`: the members who earn nothing and appear in no ranking,
+  given to the `Journal` and the `Projector` through the public `OutOfPlay` service.
+- `webhooks`: subscriptions told of the gestures of chosen verbs, sent by `Infrastructure\Webhook\ActivityWebhooks` as
+  signed `SendWebhookMessage`s of Symfony's Webhook component on a Messenger bus, with a body of identifiers that
+  follows Standard Webhooks; each member's consent asked through `WebhookConsent`, which no one gives by default.
+- `tilttek:activity:export-configuration` and `tilttek:activity:import-configuration`: the verbs, rules and
+  subscriptions carried from a test site to the live one as JSON; the import lists the differences, gives the YAML
+  that declares the same, and fails on a difference with `--check`.
+- `DbalActivityLog::highestQuantity()`.
+- `symfony/remote-event`, `symfony/webhook` and `symfony/yaml` in the development requirements, the last two suggested.
+
+### Changed
+
+- Requires `tilttek/activity` 0.1.2.
+
 ## 0.2.2-alpha - 2026-12-08
 
 ### Changed

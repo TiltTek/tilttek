@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=508844863451b7c3f1f5593e05ffb50859045d0e53f79044122ca8db56858cf5 -->
+<!-- phil-dev source-sha256=c2ff91ab0df29a26f0275e21c520d7aab7e0a839a241849f6c358dd68047ba98 -->
 # Projections
 
 Une projection est un lecteur du journal qui tient son propre état — les points d'un membre, la progression d'un badge,
@@ -51,6 +51,8 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
 - **Rattraper** remet à la projection les entrées situées après son point de reprise, par lots. Le point de reprise
   avance après chaque lot : un échec perd au plus un lot, que l'exécution suivante remet. Les entrées que le filtre
   exclut font aussi avancer le point de reprise, jusqu'à la fin du journal tel qu'il était au début de l'exécution.
+- **Membres hors jeu** : un projecteur qui reçoit `outOfPlay` ne remet aucune de leurs entrées à une projection, quand il
+  rattrape ou reconstruit ; le point de reprise avance au-delà ([Enregistrer l'activité](recording.md#membres-hors-jeu)).
 - **Reconstruire** remet la projection à zéro à partir de `since` — en entier sans lui — et lui remet de nouveau les
   activités de cette période, depuis le début du journal. Quand le filtre de la projection commence plus tard, le début
   le plus tardif l'emporte.

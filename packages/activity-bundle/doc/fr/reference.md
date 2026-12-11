@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=337cded298bfe8988a51b3fdbb6a1e81f6ad4e638462a4e1bb956225217c86e8 -->
+<!-- phil-dev source-sha256=5c6a7c2ba6cdff0dd48f602bbd13f8a2fca111996fbd866cd870858acb34a496 -->
 # Référence
 
 | Classe | Rôle |
@@ -15,4 +15,10 @@
 | `Infrastructure\Console\CatchUpCommand` | `tilttek:activity:catch-up` |
 | `Infrastructure\Console\RebuildCommand` | `tilttek:activity:rebuild` |
 | `Infrastructure\Console\StatusCommand` | `tilttek:activity:status` |
+| `Infrastructure\Console\ExportConfigurationCommand` | `tilttek:activity:export-configuration` |
+| `Infrastructure\Console\ImportConfigurationCommand` | `tilttek:activity:import-configuration` |
+| `Infrastructure\Configuration\ActivityConfiguration` | Les verbes, les règles et les abonnements portés d'un site à un autre |
+| `Infrastructure\Webhook\ActivityWebhooks` | L'observateur qui envoie les nouvelles entrées aux abonnements |
+| `Infrastructure\Webhook\WebhookSubscription` | Un destinataire, son adresse, son secret, ses verbes et son accord |
+| `Infrastructure\Webhook\WebhookConsent`, `NoWebhookConsent` | Si un membre a donné son accord ; personne, par défaut |
 | `Infrastructure\Privacy\ActivityPrivacy` | L'export et l'effacement d'un membre |

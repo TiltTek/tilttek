@@ -16,6 +16,7 @@ use Tilttek\Activity\Filter;
 use Tilttek\Activity\IdempotencyKey;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
+use Tilttek\Activity\OutOfPlayMembers;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\LiveProjections;
 use Tilttek\Activity\Projection\Projections;
@@ -65,6 +66,30 @@ final class ProjectorTest extends TestCase
         self::assertSame(2, $projector->catchUp($counter));
         self::assertSame([1, 2, 3, 4, 5, 6, 7], $counter->applied);
         self::assertSame(['member:1' => 8, 'member:0' => 12], $counter->totals);
+    }
+
+    public function testTheEntriesOfAMemberOutOfPlayAreNotHandedToProjections(): void
+    {
+        $this->append('k1', 'member:1', 'game.played', 2);
+        $this->append('k2', 'member:staff', 'game.played', 3);
+        $this->append('k3', 'member:1', 'game.played', 4);
+        $this->append('k4', 'member:staff', 'game.played', 5);
+
+        $counter = new Counter();
+        $projector = new Projector($this->log, $this->checkpoints, 1, OutOfPlayMembers::of(['member:staff']));
+        self::assertSame(2, $projector->catchUp($counter));
+        self::assertSame([1, 3], $counter->applied);
+        self::assertSame(['member:1' => 6], $counter->totals);
+        self::assertSame(4, $this->checkpoints->position('counter'));
+
+        $rebuilt = new Counter('rebuilt');
+        self::assertSame(2, $projector->rebuild($rebuilt));
+        self::assertSame([1, 3], $rebuilt->applied);
+
+        // In one batch, an entry out of play does not stop the next ones.
+        $batched = new Counter('batched');
+        self::assertSame(2, new Projector($this->log, $this->checkpoints, 10, OutOfPlayMembers::of(['member:staff']))->rebuild($batched));
+        self::assertSame([1, 3], $batched->applied);
     }
 
     public function testABatchThatEndsTheJournalExactlyIsFollowedByAnEmptyOne(): void

@@ -1,0 +1,1 @@
+{"format":"tilttek/activity-configuration","version":1,"verbs":["news.*"],"rules":{"game.scored":{"source":"client","max":100},"level.reached":{"measure":true,"max_step":3}},"webhooks":{"discord":{"verbs":["game.*"],"consent":true}}}

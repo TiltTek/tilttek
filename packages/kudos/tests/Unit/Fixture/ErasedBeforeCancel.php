@@ -71,6 +71,12 @@ final readonly class ErasedBeforeCancel implements ActivityLog
     }
 
     #[Override]
+    public function highestQuantity(Filter $filter): ?int
+    {
+        return $this->log->highestQuantity($filter);
+    }
+
+    #[Override]
     public function eraseMember(ResourceReference $member): Erasure
     {
         return $this->log->eraseMember($member);

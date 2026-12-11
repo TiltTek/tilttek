@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79213edf60aa8736f0ef1895d88f1edc21c087a4e56e6637246b520212470d67 -->
+<!-- phil-dev source-sha256=125c5e0d5e146664998d3a06ed368da0e43b280eca03b97d74d8207ba779c51a -->
 # tilttek/activity-bundle
 
 **L'activité des membres d'une application Symfony, enregistrée une seule fois dans la base de données, pour que chaque
@@ -11,15 +11,18 @@ processus l'enregistrent au même moment. Il construit le `Journal` avec l'horlo
 l'application, et trouve les projections et les observateurs par les interfaces qu'ils implémentent. Il tient les
 projections à jour à mesure que le journal s'écrit — dans la requête, ou hors de celle-ci par Symfony Messenger — ou
 par une commande. Il reconstruit une projection après le changement d'une règle, et répond aux demandes d'export et
-d'effacement de `phil/privacy-bundle` pour l'activité d'un membre. Il n'attribue rien de lui-même : les paquets qui
+d'effacement de `phil/privacy-bundle` pour l'activité d'un membre. Il déclare ce qu'il croit de chaque verbe et les
+membres hors jeu, envoie les nouvelles entrées aux abonnements de webhooks signés par le composant Webhook de Symfony,
+et porte sa configuration d'un site d'essai au site en ligne. Il n'attribue rien de lui-même : les paquets qui
 récompensent les gestes, et les projections propres à l'application, lisent le journal.
 
 Il s'adresse à une application Symfony qui enregistre ce que font ses membres et le récompense par des points, des
 badges, des niveaux, des quêtes ou des classements, à partir d'un seul registre que l'on peut rejouer.
 
 Il exige DependencyInjection et Config de Symfony, Doctrine DBAL, `tilttek/activity`, `phil/resource` et `psr/clock`.
-L'ORM, la Console, Messenger et `phil/privacy-bundle` sont facultatifs : l'écouteur du schéma, les commandes, les
-messages des projections et le module de vie privée ne sont enregistrés que s'ils sont installés.
+L'ORM, la Console, Messenger, le composant Webhook, YAML et `phil/privacy-bundle` sont facultatifs : l'écouteur du
+schéma, les commandes, les messages des projections, les webhooks, l'import d'une configuration et le module de vie
+privée ne sont enregistrés que s'ils sont installés.
 
 La conception suit celle des autres bundles du monodépôt : un `AbstractBundle` avec sa configuration, des services
 déclarés par `ActivityServices`, un stockage DBAL et un stockage en mémoire pour les tests, des tables ajoutées par un
@@ -36,15 +39,19 @@ déclarés par `ActivityServices`, un stockage DBAL et un stockage en mémoire p
 | Projections par Messenger : un message par projection et par entrée, le journal comme boîte d'envoi, les points de reprise comme boîte de réception | Implémenté et testé |
 | Commandes `tilttek:activity:catch-up`, `tilttek:activity:rebuild`, `tilttek:activity:status` | Implémenté et testé |
 | Export et effacement d'un membre pour `phil/privacy-bundle` | Implémenté et testé |
+| Règles des verbes et membres hors jeu, depuis la configuration | Implémenté et testé |
+| Webhooks signés des nouvelles entrées, par verbe, avec l'accord des membres | Implémenté et testé |
+| Commandes `tilttek:activity:export-configuration` et `tilttek:activity:import-configuration` | Implémenté et testé |
 
 ## Documentation
 
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'activation du bundle, la migration. |
-| [Configuration](doc/fr/configuration.md) | Chaque clé de `tilttek_activity`, avec sa valeur par défaut. |
+| [Configuration](doc/fr/configuration.md) | Chaque clé de `tilttek_activity`, avec sa valeur par défaut ; la porter sur un autre site. |
 | [Le journal dans la base de données](doc/fr/database.md) | Les deux tables, l'insertion idempotente selon la plateforme, les dates, les positions. |
-| [Enregistrer l'activité](doc/fr/recording.md) | Enregistrer depuis un écouteur ou un *handler*, annuler, déclarer les verbes. |
+| [Enregistrer l'activité](doc/fr/recording.md) | Enregistrer depuis un écouteur ou un *handler*, annuler, déclarer les verbes, leurs règles, les membres hors jeu. |
+| [Webhooks](doc/fr/webhooks.md) | Les abonnements signés par verbe, l'accord des membres, Standard Webhooks. |
 | [Projections et commandes](doc/fr/projections.md) | Écrire une projection, les projections en direct, les projections par Messenger, le rattrapage, la reconstruction et l'état. |
 | [Vie privée](doc/fr/privacy.md) | L'export et l'effacement de l'activité d'un membre. |
 | [Points d'extension](doc/fr/extension-points.md) | Les interfaces et les étiquettes qu'implémente l'application. |

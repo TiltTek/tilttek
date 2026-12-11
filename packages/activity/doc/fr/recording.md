@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1e20af25e5d35740e61298fc6cc3d7591b5bae0dd31ca9f2bb2cb6a779c7d5c -->
+<!-- phil-dev source-sha256=94bf025637bcbf2e83171764ff1428d8a37bbb866ebdd5896fafeea1d2bfdafa -->
 # Enregistrer l'activité
 
 ## Une activité
@@ -89,11 +89,76 @@ Avec des verbes déclarés, une activité dont le verbe ne correspond à aucun m
 écriture. Le plus souvent, c'est une faute de frappe qui enregistrerait un geste qu'aucune règle ne lit jamais. Sans
 motifs, tous les verbes sont acceptés.
 
+## Qui peut enregistrer un verbe, et combien
+
+Chaque verbe suit une `VerbRule` : qui peut l'enregistrer, et les bornes de sa quantité. Un geste hors de celles-ci lève
+`RefusedActivity` avant toute écriture, comme un verbe non déclaré.
+
+```php
+use Tilttek\Activity\{Source, VerbPattern, VerbRule, Verbs};
+
+$journal = new Journal($log, $clock, new Verbs(
+    VerbPattern::fromString('news.*'),
+    new VerbRule(VerbPattern::fromString('game.scored'), Source::Client, min: 1, max: 100),
+    new VerbRule(VerbPattern::fromString('level.reached'), Source::Client, measure: true, maxStep: 5),
+));
+
+$journal->record($activity);                 // the application's code saw the gesture
+$journal->record($activity, Source::Client); // a browser game, through a token endpoint
+```
+
+| Réglage | Par défaut | Règle |
+|---|---|---|
+| `source` | `Source::Server` | `Server` : le code de l'application seulement. `Client` : aussi un client authentifié par un jeton |
+| `min`, `max` | 1 et 1 000 000 000 | La quantité d'un geste, bornes comprises |
+| `measure` | faux | La quantité est un relevé — le plus haut niveau atteint, les pages lues d'un livre — qui ne fait que monter |
+| `maxStep` | aucun | Pour une mesure : de combien un relevé peut dépasser le plus haut du membre, ou zéro pour le premier |
+
+`Verbs::of()` lit la même chose depuis des valeurs simples : `Verbs::of(['news.*'], ['game.scored' => ['source' =>
+'client', 'max' => 100]])`, avec les clés `source`, `min`, `max`, `measure` et `max_step` ; `Verbs::toArray()` les
+réécrit, pour un export.
+
+- **Chaque verbe a une règle.** Un verbe qu'aucune règle ne nomme est enregistré par le serveur seulement, en toute
+  quantité : un client n'enregistre que ce qu'une règle lui confie. La règle la plus précise s'applique : le verbe
+  exact, puis le plus long préfixe, puis `*`.
+- **Une règle déclare son motif.** Déclarer une seule règle rend tout autre verbe non déclaré, à moins que `*` ou son
+  motif soit aussi déclaré.
+- **Un relevé d'une mesure** sous le plus haut du membre est refusé, comme celui qui monte de plus de `maxStep`. Un
+  relevé annulé ne compte plus. Le même geste enregistré de nouveau sous sa clé est retrouvé, pas vérifié de nouveau.
+  Deux relevés enregistrés au même instant sont chacun vérifiés contre ceux déjà écrits : les bornes tiennent contre un
+  client falsifié, pas entre deux requêtes de l'application qui se croisent.
+
+La source, c'est à l'application de la dire : un client ne se dit jamais serveur. Enregistrez le geste d'un client par
+un point d'accès qui authentifie le membre par un jeton court, jamais par la clé propre à l'application, et passez
+`Source::Client`.
+
+## Membres hors jeu
+
+Le personnel, les comptes de test et les robots ne prennent part à aucun jeu. Un `Contract\OutOfPlay` dit qui ils sont ;
+`OutOfPlayMembers` les nomme, avec les réponses propres à l'application :
+
+```php
+use Tilttek\Activity\OutOfPlayMembers;
+
+$outOfPlay = OutOfPlayMembers::of(['member:1', 'member:2'], [$staffByRole]);
+$journal = new Journal($log, $clock, outOfPlay: $outOfPlay);
+$projector = new Projector($log, $checkpoints, outOfPlay: $outOfPlay);
+```
+
+Leurs gestes sont enregistrés — le journal reste le registre de ce qui s'est passé, et un paquet qui y garde ses
+propres faits, comme kudos, les retrouve —, mais **aucun observateur n'en est averti** : aucune projection, aucune
+récompense ni aucun webhook ne suit, et `Appended::$inPlay` est faux. Le `Projector` qui reçoit la même réponse ne les
+remet à aucune projection quand il rattrape ou reconstruit. La réponse est lue à chaque enregistrement et à chaque
+lecture : un membre mis hors jeu garde ce que les projections en ont tiré jusqu'à leur reconstruction, et un membre
+remis en jeu y prend part dès lors. `Journal::totals()` lit le journal lui-même et les compte : une récompense lit une
+projection.
+
 ## Observateurs
 
 Un `JournalObserver` est averti de chaque **nouvelle** entrée, enregistrée ou annulée, juste après son écriture, dans
-le même processus. Un doublon ne l'avertit pas. Un observateur qui échoue laisse passer son exception, une fois
-l'entrée écrite. `LiveProjections` est l'observateur qui tient les projections à jour ([Projections](projections.md)).
+le même processus. Un doublon ne l'avertit pas, ni une entrée d'un membre hors jeu. Un observateur qui échoue laisse
+passer son exception, une fois l'entrée écrite. `LiveProjections` est l'observateur qui tient les projections à jour
+([Projections](projections.md)).
 
 L'entrée est écrite avant que les observateurs soient avertis : un échec la laisse donc enregistrée, et la requête
 répétée sous la même clé la trouve. Un observateur qui garde un point de reprise implémente `Contract\ResumableObserver`

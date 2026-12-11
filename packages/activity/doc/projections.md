@@ -49,6 +49,8 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
 - **Catching up** hands the projection the entries after its checkpoint, in batches; the checkpoint moves after each
   batch, so a failure loses at most one batch, which the next run hands again. Entries the filter leaves out move the
   checkpoint too, to the end of the journal as it was when the run began.
+- **Members out of play**: a projector given `outOfPlay` hands none of their entries to a projection, when it catches
+  up or rebuilds; the checkpoint moves past them ([Recording activity](recording.md#members-out-of-play)).
 - **Rebuilding** resets the projection from `since` on — entirely without it — and hands it the activities of that
   period again, from the start of the journal. When the projection's own filter starts later, the later start wins.
 - **One run at a time.** Two runs of the same projection at the same moment would apply the same entries twice: run

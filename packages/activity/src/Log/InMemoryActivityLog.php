@@ -122,6 +122,20 @@ final class InMemoryActivityLog implements ActivityLog
     }
 
     #[Override]
+    public function highestQuantity(Filter $filter): ?int
+    {
+        $quantities = [];
+
+        foreach ($this->entries as $entry) {
+            if (!$entry->isCancellation() && $filter->matches($entry->activity) && !$this->isCancelled($entry->activity->key)) {
+                $quantities[] = $entry->activity->quantity;
+            }
+        }
+
+        return [] === $quantities ? null : max($quantities);
+    }
+
+    #[Override]
     public function eraseMember(ResourceReference $member): Erasure
     {
         $deleted = 0;

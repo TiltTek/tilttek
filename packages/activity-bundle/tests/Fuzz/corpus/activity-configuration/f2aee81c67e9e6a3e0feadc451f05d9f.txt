@@ -1,0 +1,1 @@
+{"format":"tilttek/activity-configuration","version":1}
