@@ -65,6 +65,12 @@ interface ActivityLog
     public function totals(Filter $filter): Totals;
 
     /**
+     * The highest quantity among the activities recorded that match the filter and are not cancelled; null when there
+     * is none. It is the last reading of a measure, which only goes up.
+     */
+    public function highestQuantity(Filter $filter): ?int;
+
+    /**
      * Deletes the entries of the member's gestures, and forgets the member as the object of other members' gestures.
      */
     public function eraseMember(ResourceReference $member): Erasure;

@@ -181,6 +181,20 @@ final readonly class DbalActivityLog implements ActivityLog
     }
 
     #[Override]
+    public function highestQuantity(Filter $filter): ?int
+    {
+        $query = $this->connection->createQueryBuilder()
+            ->select('MAX(e.quantity)')
+            ->from(ActivityTables::ENTRIES, 'e')
+            ->where(\sprintf("e.kind = '%s'", EntryKind::Recorded->value))
+            ->andWhere(\sprintf("NOT EXISTS (SELECT 1 FROM %s c WHERE c.idempotency_key = e.idempotency_key AND c.kind = '%s')", ActivityTables::ENTRIES, EntryKind::Cancelled->value));
+        $this->filter($query, $filter);
+        $highest = $query->fetchOne();
+
+        return null === $highest ? null : $this->integer($highest);
+    }
+
+    #[Override]
     public function eraseMember(ResourceReference $member): Erasure
     {
         return $this->connection->transactional(fn (Connection $connection): Erasure => new Erasure(

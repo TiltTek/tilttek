@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb15724495593b59342e836e6c351acb28ff1cbee89ab420c1df971341729527 -->
+<!-- phil-dev source-sha256=65733440cfc8e20f1a1b77abd939c2c24725ac8e72f707672b744a6a1d054afd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
-Documentation seulement.
+### Ajouté
+
+- `VerbRule` et `Source` : ce que le journal croit d'un verbe — enregistré par le serveur seulement, le défaut de tout
+  verbe, ou aussi par un client authentifié —, les bornes `min` et `max` de sa quantité et, pour une `measure` dont les
+  relevés ne font que monter, le `maxStep` dont un relevé peut monter. `Verbs` prend des règles à côté des motifs,
+  trouve la plus précise par `ruleFor()`, les lit depuis des valeurs simples dans `of()` et les réécrit par `toArray()`.
+- `Exception\RefusedActivity` : un geste que la règle de son verbe refuse, avant qu'il soit écrit.
+- `Contract\OutOfPlay` et `OutOfPlayMembers` : les membres qui ne prennent pas part au jeu — personnel, comptes de
+  test, robots —, nommés par l'application ou donnés par ses propres réponses.
+- `Log\ActivityLog::highestQuantity()`, implémentée par `InMemoryActivityLog` : la plus haute quantité des activités
+  retenues et non annulées, le dernier relevé d'une mesure.
+- `Appended::$inPlay` : si le membre de l'entrée est en jeu.
 
 ### Modifié
+
+- `Journal::record()` prend la `Source` du geste, `Server` par défaut, et la vérifie avec la quantité contre la règle
+  du verbe ; un client n'enregistre que les verbes qu'une règle lui confie.
+- `Journal` et `Projector` prennent un `OutOfPlay` : les gestes d'un membre hors jeu sont enregistrés, mais aucun
+  observateur n'en est averti et aucune projection ne les reçoit.
+- `Log\ActivityLog` a une nouvelle méthode, `highestQuantity()` : un journal propre à l'application l'implémente.
+- `Verbs` ne garde qu'une fois un motif déclaré deux fois.
 
 - La documentation : la page sur l'enregistrement se termine par un saut de ligne, et les lignes de la page française
   sur les projections tiennent en 120 colonnes.

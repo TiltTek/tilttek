@@ -14,7 +14,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Tilttek\Activity\Activity;
 use Tilttek\Activity\Journal;
+use Tilttek\Activity\Source;
 use Tilttek\ActivityBundle\Infrastructure\DependencyInjection\ActivityServices;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalActivityLog;
 use Tilttek\ActivityBundle\Infrastructure\Privacy\ActivityPrivacy;
@@ -28,7 +30,8 @@ use Tilttek\ActivityBundle\Infrastructure\Privacy\ActivityPrivacy;
  * ```
  *
  * The configuration says where the journal is kept — a Doctrine DBAL connection, or memory for tests —, which verbs
- * the application declares, how many entries a projection reads at a time, how the projections follow the journal —
+ * the application declares and what it trusts of them, the members out of play, the receivers of signed webhooks,
+ * how many entries a projection reads at a time, how the projections follow the journal —
  * in the request, through Symfony Messenger, or by a command only —, the window a gesture's moment must fall in, and
  * under which kind a data subject is a member.
  * Projections and observers are found by the interfaces they implement.
@@ -56,6 +59,46 @@ final class TilttekActivityBundle extends AbstractBundle
                 ->arrayNode('verbs')
                     ->info('The verbs the application records, as patterns such as "game.played" or "game.*"; empty lets every verb through.')
                     ->scalarPrototype()->end()
+                ->end()
+                ->arrayNode('rules')
+                    ->info('What the journal trusts of a verb, by pattern: "source", "server" or "client" too; the bounds "min" and "max" of the quantity; "measure", a reading that only goes up, by "max_step" at most. A rule declares its pattern as a verb.')
+                    ->useAttributeAsKey('pattern')
+                    ->arrayPrototype()
+                        ->children()
+                            ->enumNode('source')->values([Source::Server->value, Source::Client->value])->defaultValue(Source::Server->value)->end()
+                            ->integerNode('min')->defaultValue(1)->end()
+                            ->integerNode('max')->defaultValue(Activity::MAX_QUANTITY)->end()
+                            ->booleanNode('measure')->defaultFalse()->end()
+                            ->integerNode('max_step')->defaultNull()->end()
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('out_of_play')
+                    ->info('The members who earn nothing and appear in no ranking — staff, test accounts, robots —, as references such as "member:44"; services implementing OutOfPlay answer for the others.')
+                    ->scalarPrototype()->end()
+                ->end()
+                ->arrayNode('webhooks')
+                    ->info("The receivers told of the gestures of chosen verbs, through Symfony's Webhook component.")
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('bus')
+                            ->info('The Messenger bus the deliveries are sent on.')
+                            ->cannotBeEmpty()
+                            ->defaultValue('messenger.bus.default')
+                        ->end()
+                        ->arrayNode('subscriptions')
+                            ->useAttributeAsKey('name')
+                            ->normalizeKeys(false)
+                            ->arrayPrototype()
+                                ->children()
+                                    ->scalarNode('url')->info("The receiver's https address.")->isRequired()->cannotBeEmpty()->end()
+                                    ->scalarNode('secret')->info('The secret the deliveries are signed with; "phil_standard_webhooks.signing_keys" when phil/standard-webhooks-bundle signs them.')->isRequired()->cannotBeEmpty()->end()
+                                    ->arrayNode('verbs')->info('The verbs it receives, as patterns.')->isRequired()->requiresAtLeastOneElement()->scalarPrototype()->end()->end()
+                                    ->booleanNode('consent')->info('Whether each member must have agreed, by the WebhookConsent service, before their gestures are sent.')->defaultTrue()->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
                 ->end()
                 ->scalarNode('gap_wait')
                     ->info('How long a reading of the journal in the database waits for a position missing below a visible entry — taken by a transaction not yet committed —, from the moment that entry was written, before it reads past it; an ISO 8601 duration.')
@@ -121,7 +164,7 @@ final class TilttekActivityBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, verbs: list<string>, gap_wait: string, batch_size: int, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config */
+        /** @var array{store: string, connection: string, verbs: list<string>, rules: array<array-key, array{source: string, min: int, max: int, measure: bool, max_step: ?int}>, out_of_play: list<string>, webhooks: array{bus: string, subscriptions: array<array-key, array{url: string, secret: string, verbs: list<string>, consent: bool}>}, gap_wait: string, batch_size: int, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config */
         ActivityServices::register($builder, $config);
 
         // The privacy module, when `phil/privacy-bundle` is installed: a member's activity leaves with their account.

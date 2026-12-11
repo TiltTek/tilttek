@@ -6,11 +6,13 @@
 | `JournalObserver` | Told of each new entry |
 | `Contract\ResumableObserver` | An observer that keeps a checkpoint, handed again an entry recorded or cancelled again |
 | `Activity` | A fact: member, verb, moment, object, quantity, context, idempotency key |
-| `Verb`, `VerbPattern`, `Verbs` | A verb, a pattern of verbs, the declared verbs |
+| `Verb`, `VerbPattern`, `Verbs` | A verb, a pattern of verbs, the declared verbs and their rules |
+| `VerbRule`, `Source` | Who may record a verb, and the bounds of its quantity |
+| `Contract\OutOfPlay`, `OutOfPlayMembers` | The members who take no part in the game |
 | `IdempotencyKey` | What makes a gesture count once |
 | `Context` | A few named facts about a gesture |
 | `Entry`, `EntryKind` | A line of the journal, recorded or cancelled, at its position |
-| `Appended` | An entry and whether this call wrote it |
+| `Appended` | An entry, whether this call wrote it, and whether its member is in play |
 | `Filter` | Activities by member, verbs, object and period |
 | `Totals` | A count and a sum of quantities |
 | `Erasure` | What erasing a member deleted and detached |
@@ -22,4 +24,4 @@
 | `Projection\Checkpoints`, `InMemoryCheckpoints` | Where each projection stopped |
 | `Projection\Projections` | The projections by name |
 | `Projection\LiveProjections` | The observer that keeps projections up to date |
-| `Exception\ActivityException` and its five exceptions | [Exceptions](exceptions.md) |
+| `Exception\ActivityException` and its six exceptions | [Exceptions](exceptions.md) |

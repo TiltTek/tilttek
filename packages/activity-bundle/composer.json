@@ -23,11 +23,12 @@
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
         "phil/resource": "^0.1@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/activity": "^0.1.1@dev"
+        "tilttek/activity": "^0.1.2@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
@@ -37,13 +38,18 @@
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2",
-        "symfony/messenger": "^8.2"
+        "symfony/messenger": "^8.2",
+        "symfony/remote-event": "^8.2",
+        "symfony/webhook": "^8.2",
+        "symfony/yaml": "^8.2"
     },
     "suggest": {
         "doctrine/orm": "To add the journal's tables to the schema the ORM generates, and so to the migrations",
         "phil/privacy-bundle": "To export and erase a member's activity with the rest of their account",
         "symfony/console": "For the commands that catch up, rebuild and list the projections",
-        "symfony/messenger": "To keep the projections up to date out of the request, by a message for each new entry"
+        "symfony/messenger": "To keep the projections up to date out of the request, by a message for each new entry",
+        "symfony/webhook": "To send signed webhooks of the new entries to the subscriptions, through Messenger",
+        "symfony/yaml": "For tilttek:activity:import-configuration, which gives the configuration of an export as YAML"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

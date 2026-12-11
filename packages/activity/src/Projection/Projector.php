@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Activity\Projection;
 
 use DateTimeImmutable;
+use Tilttek\Activity\Contract\OutOfPlay;
 use Tilttek\Activity\Exception\InvalidActivity;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Log\ActivityLog;
@@ -17,6 +18,8 @@ use Tilttek\Activity\Log\ActivityLog;
  * the projection's filter leaves out move the checkpoint too: a projection that reads one verb does not scan the
  * same thousand entries of another verb on every run.
  *
+ * The entries of a member out of play are not handed to it; the checkpoint moves past them.
+ *
  * Two runs of the same projection at the same time would apply the same entries twice: the application runs one at a
  * time, by a lock or a single worker.
  */
@@ -26,6 +29,7 @@ final readonly class Projector
         private ActivityLog $log,
         private Checkpoints $checkpoints,
         private int $batchSize = 500,
+        private ?OutOfPlay $outOfPlay = null,
     ) {
         if ($batchSize < 1) {
             throw InvalidActivity::because(\sprintf('A batch holds at least one entry; %d is not a batch size.', $batchSize));
@@ -87,8 +91,13 @@ final readonly class Projector
             $entries = $this->log->read($after, $this->batchSize, $filter);
 
             foreach ($entries as $entry) {
-                $projection->apply($entry);
                 $after = $entry->position;
+
+                if ($this->outOfPlay?->excludes($entry->activity->member) ?? false) {
+                    continue;
+                }
+
+                $projection->apply($entry);
                 ++$applied;
             }
 

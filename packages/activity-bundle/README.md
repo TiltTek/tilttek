@@ -8,15 +8,18 @@ application's migrations create them, and writes each activity once per idempote
 it at the same moment. It builds the `Journal` with the application's clock and declared verbs, finds the projections
 and the observers by the interfaces they implement, keeps the projections up to date as the journal is written — in the
 request, or out of it through Symfony Messenger — or by a command, rebuilds a projection after a rule changed, and
-answers the export and erasure requests of `phil/privacy-bundle` for a member's activity. It awards nothing by itself:
+answers the export and erasure requests of `phil/privacy-bundle` for a member's activity. It declares what it trusts of
+each verb and the members out of play, sends the new entries to signed webhook subscriptions through Symfony's Webhook
+component, and carries its configuration from a test site to the live one. It awards nothing by itself:
 the packages that reward gestures, and the application's own projections, read the journal.
 
 It is for a Symfony application that records what its members do and rewards it with points, badges, levels, quests or
 leaderboards, from one record that can be replayed.
 
 It requires Symfony's DependencyInjection and Config, Doctrine DBAL, `tilttek/activity`, `phil/resource` and
-`psr/clock`. The ORM, the Console, Messenger and `phil/privacy-bundle` are optional: the schema listener, the commands,
-the projections' messages and the privacy module are registered only when they are installed.
+`psr/clock`. The ORM, the Console, Messenger, the Webhook component, YAML and `phil/privacy-bundle` are optional: the
+schema listener, the commands, the projections' messages, the webhooks, the import of a configuration and the privacy
+module are registered only when they are installed.
 
 The design follows the other bundles of the monorepo: an `AbstractBundle` with its configuration, services declared by
 `ActivityServices`, a DBAL store and a store in memory for tests, tables added by a schema listener.
@@ -32,15 +35,19 @@ The design follows the other bundles of the monorepo: an `AbstractBundle` with i
 | Projections through Messenger: a message per projection and entry, the journal as outbox, the checkpoints as inbox | Implemented and tested |
 | Commands `tilttek:activity:catch-up`, `tilttek:activity:rebuild`, `tilttek:activity:status` | Implemented and tested |
 | Export and erasure of a member for `phil/privacy-bundle` | Implemented and tested |
+| Rules of the verbs and members out of play, from the configuration | Implemented and tested |
+| Signed webhooks of the new entries, by verb, with the members' consent | Implemented and tested |
+| Commands `tilttek:activity:export-configuration` and `tilttek:activity:import-configuration` | Implemented and tested |
 
 ## Documentation
 
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, enabling the bundle, the migration. |
-| [Configuration](doc/configuration.md) | Every key of `tilttek_activity`, with its default. |
+| [Configuration](doc/configuration.md) | Every key of `tilttek_activity`, with its default; carrying it to another site. |
 | [The journal in the database](doc/database.md) | The two tables, the idempotent insertion per platform, dates, positions. |
-| [Recording activity](doc/recording.md) | Recording from a listener or a handler, cancelling, declared verbs. |
+| [Recording activity](doc/recording.md) | Recording from a listener or a handler, cancelling, declared verbs, their rules, members out of play. |
+| [Webhooks](doc/webhooks.md) | Subscriptions signed by verb, the members' consent, Standard Webhooks. |
 | [Projections and commands](doc/projections.md) | Writing a projection, live projections, projections through Messenger, catch-up, rebuild and status. |
 | [Privacy](doc/privacy.md) | The export and the erasure of a member's activity. |
 | [Extension points](doc/extension-points.md) | The interfaces and tags the application implements. |

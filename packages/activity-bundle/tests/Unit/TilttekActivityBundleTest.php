@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tilttek\ActivityBundle\Tests\Unit;
 
 use DateInterval;
+use InvalidArgumentException;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
+use Phil\Resource\InvalidResource;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -15,11 +17,15 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Throwable;
+use Tilttek\Activity\Activity;
+use Tilttek\Activity\Contract\OutOfPlay;
 use Tilttek\Activity\Exception\InvalidActivity;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\JournalObserver;
 use Tilttek\Activity\Log\ActivityLog;
 use Tilttek\Activity\Log\InMemoryActivityLog;
+use Tilttek\Activity\OutOfPlayMembers;
 use Tilttek\Activity\Projection\Checkpoints;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\LiveProjections;
@@ -28,6 +34,8 @@ use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
 use Tilttek\Activity\Verbs;
 use Tilttek\ActivityBundle\Infrastructure\Console\CatchUpCommand;
+use Tilttek\ActivityBundle\Infrastructure\Console\ExportConfigurationCommand;
+use Tilttek\ActivityBundle\Infrastructure\Console\ImportConfigurationCommand;
 use Tilttek\ActivityBundle\Infrastructure\Console\RebuildCommand;
 use Tilttek\ActivityBundle\Infrastructure\Console\StatusCommand;
 use Tilttek\ActivityBundle\Infrastructure\DependencyInjection\ActivityServices;
@@ -38,6 +46,10 @@ use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjection;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjectionHandler;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\MessengerProjections;
 use Tilttek\ActivityBundle\Infrastructure\Privacy\ActivityPrivacy;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\ActivityWebhooks;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\NoWebhookConsent;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\WebhookConsent;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\WebhookSubscription;
 use Tilttek\ActivityBundle\TilttekActivityBundle;
 
 #[CoversClass(TilttekActivityBundle::class)]
@@ -50,7 +62,7 @@ final class TilttekActivityBundleTest extends TestCase
         $connection = new Reference('doctrine.dbal.default_connection');
 
         self::assertSame('tilttek_activity', $this->extension()->getAlias());
-        self::assertSame(['service_container', DbalActivityLog::class, DbalCheckpoints::class, ActivitySchemaListener::class, Verbs::class, Projections::class, Projector::class, Journal::class, LiveProjections::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DbalActivityLog::class, DbalCheckpoints::class, ActivitySchemaListener::class, Verbs::class, OutOfPlayMembers::class, Projections::class, Projector::class, Journal::class, LiveProjections::class, NoWebhookConsent::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ExportConfigurationCommand::class, ImportConfigurationCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
         self::assertEquals([$connection, new Reference('clock'), new Definition(DateInterval::class, ['PT10S'])], $container->getDefinition(DbalActivityLog::class)->getArguments());
         self::assertSame([DbalActivityLog::class, true], [(string) $container->getAlias(ActivityLog::class), $container->getAlias(ActivityLog::class)->isPublic()]);
         self::assertEquals([$connection, new Reference('clock')], $container->getDefinition(DbalCheckpoints::class)->getArguments());
@@ -60,18 +72,30 @@ final class TilttekActivityBundleTest extends TestCase
         self::assertSame(['tilttek_activity.projection' => [[]]], $container->getAutoconfiguredInstanceof()[Projection::class]->getTags());
         self::assertSame(['tilttek_activity.observer' => [[]]], $container->getAutoconfiguredInstanceof()[JournalObserver::class]->getTags());
         self::assertSame([Verbs::class, 'of'], $container->getDefinition(Verbs::class)->getFactory());
-        self::assertSame([[]], $container->getDefinition(Verbs::class)->getArguments());
+        self::assertSame([[], []], $container->getDefinition(Verbs::class)->getArguments());
+        self::assertSame(['tilttek_activity.out_of_play' => [[]]], $container->getAutoconfiguredInstanceof()[OutOfPlay::class]->getTags());
+        self::assertSame([OutOfPlayMembers::class, 'of'], $container->getDefinition(OutOfPlayMembers::class)->getFactory());
+        self::assertEquals([[], new TaggedIteratorArgument('tilttek_activity.out_of_play')], $container->getDefinition(OutOfPlayMembers::class)->getArguments());
+        self::assertFalse($container->getDefinition(OutOfPlayMembers::class)->isAutoconfigured());
+        self::assertSame([OutOfPlayMembers::class, true], [(string) $container->getAlias(OutOfPlay::class), $container->getAlias(OutOfPlay::class)->isPublic()]);
+        self::assertSame(NoWebhookConsent::class, (string) $container->getAlias(WebhookConsent::class));
+        self::assertFalse($container->hasDefinition(ActivityWebhooks::class));
         self::assertEquals([new TaggedIteratorArgument('tilttek_activity.projection')], $container->getDefinition(Projections::class)->getArguments());
         self::assertTrue($container->getDefinition(Projections::class)->isPublic());
-        self::assertEquals([new Reference(ActivityLog::class), new Reference(Checkpoints::class), 500], $container->getDefinition(Projector::class)->getArguments());
+        self::assertEquals([new Reference(ActivityLog::class), new Reference(Checkpoints::class), 500, new Reference(OutOfPlay::class)], $container->getDefinition(Projector::class)->getArguments());
         self::assertTrue($container->getDefinition(Projector::class)->isPublic());
-        self::assertEquals([new Reference(ActivityLog::class), new Reference('clock'), new Reference(Verbs::class), new TaggedIteratorArgument('tilttek_activity.observer'), new Definition(DateInterval::class, ['P30D']), new Definition(DateInterval::class, ['PT5M'])], $container->getDefinition(Journal::class)->getArguments());
+        self::assertEquals([new Reference(ActivityLog::class), new Reference('clock'), new Reference(Verbs::class), new TaggedIteratorArgument('tilttek_activity.observer'), new Definition(DateInterval::class, ['P30D']), new Definition(DateInterval::class, ['PT5M']), new Reference(OutOfPlay::class)], $container->getDefinition(Journal::class)->getArguments());
         self::assertTrue($container->getDefinition(Journal::class)->isPublic());
         self::assertEquals([new Reference(Projector::class), new Reference(Projections::class)], $container->getDefinition(LiveProjections::class)->getArguments());
         self::assertSame(['tilttek_activity.observer' => [[]]], $container->getDefinition(LiveProjections::class)->getTags());
 
         foreach ([CatchUpCommand::class, RebuildCommand::class, StatusCommand::class] as $command) {
             self::assertEquals([new Reference(Projector::class), new Reference(Projections::class)], $container->getDefinition($command)->getArguments());
+            self::assertSame(['console.command' => [[]]], $container->getDefinition($command)->getTags());
+        }
+
+        foreach ([ExportConfigurationCommand::class, ImportConfigurationCommand::class] as $command) {
+            self::assertEquals([new Reference(Verbs::class), []], $container->getDefinition($command)->getArguments());
             self::assertSame(['console.command' => [[]]], $container->getDefinition($command)->getTags());
         }
 
@@ -104,12 +128,12 @@ final class TilttekActivityBundleTest extends TestCase
     {
         $container = $this->load(['store' => 'memory', 'verbs' => ['game.*', 'news.commented'], 'batch_size' => 50, 'projections' => 'manual']);
 
-        self::assertSame(['service_container', InMemoryActivityLog::class, InMemoryCheckpoints::class, Verbs::class, Projections::class, Projector::class, Journal::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', InMemoryActivityLog::class, InMemoryCheckpoints::class, Verbs::class, OutOfPlayMembers::class, Projections::class, Projector::class, Journal::class, NoWebhookConsent::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ExportConfigurationCommand::class, ImportConfigurationCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
         self::assertSame([InMemoryActivityLog::class, true], [(string) $container->getAlias(ActivityLog::class), $container->getAlias(ActivityLog::class)->isPublic()]);
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryActivityLog::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryCheckpoints::class)->getTags());
         self::assertSame([InMemoryCheckpoints::class, true], [(string) $container->getAlias(Checkpoints::class), $container->getAlias(Checkpoints::class)->isPublic()]);
-        self::assertSame([['game.*', 'news.commented']], $container->getDefinition(Verbs::class)->getArguments());
+        self::assertSame([['game.*', 'news.commented'], []], $container->getDefinition(Verbs::class)->getArguments());
         self::assertSame(50, $container->getDefinition(Projector::class)->getArgument(2));
 
         self::assertSame(1, $this->load(['batch_size' => 1])->getDefinition(Projector::class)->getArgument(2));
@@ -143,6 +167,100 @@ final class TilttekActivityBundleTest extends TestCase
         self::assertFalse($this->load([])->hasDefinition(MessengerProjections::class));
         self::assertFalse($this->load(['projections' => 'live'])->hasDefinition(CatchUpProjectionHandler::class));
         self::assertTrue($this->load(['projections' => 'live'])->hasDefinition(LiveProjections::class));
+    }
+
+    public function testTheRulesAndTheMembersOutOfPlayReachTheServices(): void
+    {
+        $container = $this->load([
+            'verbs' => ['news.*'],
+            'rules' => ['game.scored' => ['source' => 'client', 'max' => 100], 'level.reached' => ['measure' => true, 'max_step' => 2, 'source' => 'server']],
+            'out_of_play' => ['member:staff', 'member:robot'],
+        ]);
+
+        self::assertSame([['news.*'], [
+            'game.scored' => ['source' => 'client', 'max' => 100, 'min' => 1, 'measure' => false, 'max_step' => null],
+            'level.reached' => ['measure' => true, 'max_step' => 2, 'source' => 'server', 'min' => 1, 'max' => Activity::MAX_QUANTITY],
+        ]], $container->getDefinition(Verbs::class)->getArguments());
+        self::assertSame(['member:staff', 'member:robot'], $container->getDefinition(OutOfPlayMembers::class)->getArgument(0));
+    }
+
+    public function testAWrongRuleFailsWhenTheContainerIsBuilt(): void
+    {
+        $this->expectException(InvalidActivity::class);
+        $this->expectExceptionMessageIsOrContains('A maximal step bounds the rise of a measure');
+
+        $this->load(['rules' => ['game.scored' => ['max_step' => 2]]]);
+    }
+
+    public function testARuleTakesAKnownSource(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['rules' => ['game.scored' => ['source' => 'browser']]]);
+    }
+
+    public function testAMemberOutOfPlayIsAReference(): void
+    {
+        $this->expectException(InvalidResource::class);
+
+        $this->load(['out_of_play' => ['staff']]);
+    }
+
+    public function testTheWebhookSubscriptionsReachTheirObserver(): void
+    {
+        $container = $this->load(['privacy' => ['member_kind' => 'user'], 'webhooks' => ['bus' => 'webhooks.bus', 'subscriptions' => [
+            'discord' => ['url' => '%env(DISCORD_URL)%', 'secret' => '%env(DISCORD_SECRET)%', 'verbs' => ['game.*']],
+            'stats-2' => ['url' => 'https://stats.example/hooks', 'secret' => 's3cret', 'verbs' => ['game.won', 'quest.*'], 'consent' => false],
+        ]]]);
+        $subscriptions = [
+            new Definition(WebhookSubscription::class, ['discord', '%env(DISCORD_URL)%', '%env(DISCORD_SECRET)%', ['game.*'], true]),
+            new Definition(WebhookSubscription::class, ['stats-2', 'https://stats.example/hooks', 's3cret', ['game.won', 'quest.*'], false]),
+        ];
+
+        self::assertEquals([new Reference('webhooks.bus'), $subscriptions, new Reference(WebhookConsent::class), 'user'], $container->getDefinition(ActivityWebhooks::class)->getArguments());
+        self::assertSame(['tilttek_activity.observer' => [[]]], $container->getDefinition(ActivityWebhooks::class)->getTags());
+        self::assertEquals([new Reference(Verbs::class), $subscriptions], $container->getDefinition(ExportConfigurationCommand::class)->getArguments());
+        self::assertEquals([new Reference(Verbs::class), $subscriptions], $container->getDefinition(ImportConfigurationCommand::class)->getArguments());
+        self::assertEquals(new Reference('messenger.bus.default'), $this->load(['webhooks' => ['subscriptions' => ['a' => ['url' => 'https://a.example/', 'secret' => 's', 'verbs' => ['*']]]]])->getDefinition(ActivityWebhooks::class)->getArgument(0));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, class-string<Throwable>}>
+     */
+    public static function wrongSubscriptions(): iterable
+    {
+        yield 'no verb' => [['url' => 'https://a.example/', 'secret' => 's', 'verbs' => []], InvalidConfigurationException::class];
+        yield 'no url' => [['secret' => 's', 'verbs' => ['*']], InvalidConfigurationException::class];
+        yield 'no secret' => [['url' => 'https://a.example/', 'verbs' => ['*']], InvalidConfigurationException::class];
+        yield 'wrong verb' => [['url' => 'https://a.example/', 'secret' => 's', 'verbs' => ['Game']], InvalidActivity::class];
+    }
+
+    /**
+     * @param array<string, mixed>    $subscription
+     * @param class-string<Throwable> $exception
+     */
+    #[DataProvider('wrongSubscriptions')]
+    public function testAWrongSubscriptionFailsWhenTheContainerIsBuilt(array $subscription, string $exception): void
+    {
+        $this->expectException($exception);
+
+        $this->load(['webhooks' => ['subscriptions' => ['a' => $subscription]]]);
+    }
+
+    public function testASubscriptionNameIsChecked(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('"Discord" is not a subscription name');
+
+        $this->load(['webhooks' => ['subscriptions' => ['Discord' => ['url' => 'https://a.example/', 'secret' => 's', 'verbs' => ['*']]]]]);
+    }
+
+    public function testASubscriptionNamedByANumberIsChecked(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('"1" is not a subscription name');
+
+        $this->load(['webhooks' => ['subscriptions' => [1 => ['url' => 'https://a.example/', 'secret' => 's', 'verbs' => ['*']]]]]);
     }
 
     public function testTheProjectionsFollowTheJournalOneWayOfThree(): void

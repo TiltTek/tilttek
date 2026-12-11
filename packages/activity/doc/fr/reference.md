@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=787bece345136e02e37ea2b33ed153bc82d191089a39d06110e367e6f65b8580 -->
+<!-- phil-dev source-sha256=67efad861cc40dc8d4caa55f3217a7df33933e667d7c41df4e2947c6027823d4 -->
 # Référence
 
 | Type | Rôle |
@@ -7,11 +7,13 @@
 | `JournalObserver` | Averti de chaque nouvelle entrée |
 | `Contract\ResumableObserver` | Un observateur qui garde un point de reprise, à qui une entrée enregistrée ou annulée de nouveau est remise |
 | `Activity` | Un fait : membre, verbe, moment, objet, quantité, contexte, clé d'idempotence |
-| `Verb`, `VerbPattern`, `Verbs` | Un verbe, un motif de verbes, les verbes déclarés |
+| `Verb`, `VerbPattern`, `Verbs` | Un verbe, un motif de verbes, les verbes déclarés et leurs règles |
+| `VerbRule`, `Source` | Qui peut enregistrer un verbe, et les bornes de sa quantité |
+| `Contract\OutOfPlay`, `OutOfPlayMembers` | Les membres qui ne prennent pas part au jeu |
 | `IdempotencyKey` | Ce qui fait compter un geste une seule fois |
 | `Context` | Quelques faits nommés sur un geste |
 | `Entry`, `EntryKind` | Une ligne du journal, enregistrée ou annulée, à sa position |
-| `Appended` | Une entrée, et si cet appel l'a écrite |
+| `Appended` | Une entrée, si cet appel l'a écrite, et si son membre est en jeu |
 | `Filter` | Des activités par membre, verbes, objet et période |
 | `Totals` | Un compte et une somme de quantités |
 | `Erasure` | Ce que l'effacement d'un membre a supprimé et détaché |
@@ -23,4 +25,4 @@
 | `Projection\Checkpoints`, `InMemoryCheckpoints` | L'endroit où chaque projection s'est arrêtée |
 | `Projection\Projections` | Les projections par nom |
 | `Projection\LiveProjections` | L'observateur qui tient les projections à jour |
-| `Exception\ActivityException` et ses cinq exceptions | [Exceptions](exceptions.md) |
+| `Exception\ActivityException` et ses six exceptions | [Exceptions](exceptions.md) |

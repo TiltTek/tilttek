@@ -150,6 +150,26 @@ abstract class ActivityLogTestCase extends TestCase
         self::assertSame([0, 0], $this->totals($log, Filter::all()->verbs('quest.*')));
     }
 
+    public function testTheHighestQuantityLeavesCancelledActivitiesOut(): void
+    {
+        $log = $this->log();
+        self::assertNull($log->highestQuantity(Filter::all()));
+
+        $log->append($this->activity('a', 'member:1', 'level.reached', quantity: 4), $this->at());
+        $log->append($this->activity('b', 'member:1', 'level.reached', quantity: 9), $this->at());
+        $log->append($this->activity('c', 'member:1', 'level.reached', quantity: 6), $this->at());
+        $log->append($this->activity('d', 'member:2', 'level.reached', quantity: 30), $this->at());
+        $log->append($this->activity('e', 'member:1', 'news.read', quantity: 50), $this->at());
+        $log->cancel(IdempotencyKey::fromString('b'), $this->at());
+        $this->clear();
+
+        $member = Filter::all()->member(ResourceReference::of('member', '1'));
+        self::assertSame(6, $log->highestQuantity($member->verbs('level.reached')));
+        self::assertSame(50, $log->highestQuantity($member));
+        self::assertSame(50, $log->highestQuantity(Filter::all()));
+        self::assertNull($log->highestQuantity($member->verbs('quest.*')));
+    }
+
     public function testAMemberIsErased(): void
     {
         $log = $this->log();

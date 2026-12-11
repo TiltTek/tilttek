@@ -11,6 +11,7 @@ storage. The contract:
 | `read($after, $limit, $filter)` | Return the matching entries after a position, in order, at most `limit`; check the bounds with `Reading::check()` |
 | `lastPosition()` | Return the position of the last entry kept, 0 when there is none |
 | `totals($filter)` | Count the matching recorded activities that are not cancelled, and sum their quantities |
+| `highestQuantity($filter)` | Return the highest quantity of the matching recorded activities that are not cancelled, null when there is none: the last reading of a measure |
 | `eraseMember($member)` | Delete the member's entries, forget the member as the object of others', and say how many of each |
 
 Positions only grow and are never given twice. The library's own test case, `ActivityLogTestCase` in its `tests/`,

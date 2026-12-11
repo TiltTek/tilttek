@@ -87,11 +87,73 @@ $journal = new Journal($log, $clock, Verbs::of(['news.commented', 'game.*', 'ord
 With declared verbs, an activity whose verb no pattern matches raises `UnknownVerb` before anything is written: most
 often a typing error that would record a gesture no rule ever reads. Without patterns, every verb is accepted.
 
+## Who may record a verb, and how much
+
+Each verb follows a `VerbRule`: who may record it, and the bounds of its quantity. A gesture outside them raises
+`RefusedActivity` before anything is written, as an undeclared verb does.
+
+```php
+use Tilttek\Activity\{Source, VerbPattern, VerbRule, Verbs};
+
+$journal = new Journal($log, $clock, new Verbs(
+    VerbPattern::fromString('news.*'),
+    new VerbRule(VerbPattern::fromString('game.scored'), Source::Client, min: 1, max: 100),
+    new VerbRule(VerbPattern::fromString('level.reached'), Source::Client, measure: true, maxStep: 5),
+));
+
+$journal->record($activity);                 // the application's code saw the gesture
+$journal->record($activity, Source::Client); // a browser game, through a token endpoint
+```
+
+| Setting | Default | Rule |
+|---|---|---|
+| `source` | `Source::Server` | `Server`: the application's code only. `Client`: a client authenticated by a token as well |
+| `min`, `max` | 1 and 1 000 000 000 | The quantity of one gesture, bounds included |
+| `measure` | false | The quantity is a reading — the highest level reached, the pages read in a book — which only goes up |
+| `maxStep` | none | For a measure: how much a reading may rise above the member's highest one, or above zero for the first |
+
+`Verbs::of()` reads the same from plain values: `Verbs::of(['news.*'], ['game.scored' => ['source' => 'client', 'max'
+=> 100]])`, with the keys `source`, `min`, `max`, `measure` and `max_step`; `Verbs::toArray()` writes them back, for
+an export.
+
+- **Every verb has a rule.** A verb no rule names is recorded by the server only, in any quantity: a client records only
+  what a rule entrusts it with. The most specific rule applies: the exact verb, then the longest prefix, then `*`.
+- **A rule declares its pattern.** Declaring a single rule makes every other verb undeclared, unless `*` or its pattern
+  is declared as well.
+- **A reading of a measure** below the member's highest one is refused, and so is one that rises more than `maxStep`.
+  A cancelled reading no longer counts. The same gesture recorded again under its key is found, not checked again.
+  Two readings recorded at the very same moment are each checked against those already written: the bounds hold
+  against a forged client, not between two requests of the application racing each other.
+
+The source is the application's to tell: a client never says it is the server. Record a client's gesture through an
+endpoint that authenticates the member by a short token, never by the application's own key, and pass
+`Source::Client`.
+
+## Members out of play
+
+The staff, the test accounts and the robots take part in no game. A `Contract\OutOfPlay` says who they are;
+`OutOfPlayMembers` names them, with the application's own answers:
+
+```php
+use Tilttek\Activity\OutOfPlayMembers;
+
+$outOfPlay = OutOfPlayMembers::of(['member:1', 'member:2'], [$staffByRole]);
+$journal = new Journal($log, $clock, outOfPlay: $outOfPlay);
+$projector = new Projector($log, $checkpoints, outOfPlay: $outOfPlay);
+```
+
+Their gestures are recorded — the journal stays the record of what happened, and a package that keeps its own facts
+in it, such as kudos, still finds them —, but **no observer is told of them**, so no projection, reward or webhook
+follows, and `Appended::$inPlay` is false. The `Projector` given the same answer hands them to no projection when it
+catches up or rebuilds. The answer is read at each recording and each reading: a member taken out of play keeps what
+the projections derived until they are rebuilt, and a member put back in play takes part from then on.
+`Journal::totals()` reads the journal itself and counts them: a reward reads a projection.
+
 ## Observers
 
 A `JournalObserver` is told of each **new** entry, recorded or cancelled, right after it is written, in the same
-process; a duplicate is not told. An observer that fails lets its exception through, after the entry is written.
-`LiveProjections` is the observer that keeps the projections up to date ([Projections](projections.md)).
+process; a duplicate is not told, nor an entry of a member out of play. An observer that fails lets its exception
+through, after the entry is written. `LiveProjections` is the observer that keeps the projections up to date ([Projections](projections.md)).
 
 The entry is written before the observers are told, so a failure leaves it recorded: the request repeated under the same
 key finds it there. An observer that keeps a checkpoint implements `Contract\ResumableObserver`: the journal hands it

@@ -18,6 +18,7 @@ return [
                 'DefaultAllowed',
                 'Forbidden',
                 'PhilResource',
+                'PhilUrl',
                 'TilttekActivity',
                 'PhilPrivacyBundleDomain',
                 'PhilPrivacyBundleApplication',
@@ -39,7 +40,21 @@ return [
             ],
         ],
     ],
+    'fuzz' => [
+        'targets' => [
+            'activity-configuration' => 'tests/Fuzz/configuration.php',
+        ],
+    ],
+    'infection' => [
+        'mutators' => [
+            // The import reads one byte past the limit so that ActivityConfiguration::fromJson() sees a file too large;
+            // two bytes past it are refused all the same.
+            'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['.*file_get_contents\\(\\$file, length: ActivityConfiguration::MAX_BYTES \\+ 1\\).*']],
+        ],
+    ],
     'phpstan' => [
+        // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config` and its classes.
+        'excludePaths' => ['tests/Fuzz/*'],
         'ignoreErrors' => [
             // à corriger : new Schema() est interne à DBAL, les tests de schéma doivent passer par un SchemaManager ou une SchemaConfig.
             ['identifier' => 'method.internal', 'path' => 'tests/Unit/Infrastructure/ActivitySchemaListenerTest.php', 'count' => 2],

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9417d8ffaa8a7f2bcd99b8a3054848280533950caa551155a8ea2cd00ae271c6 -->
+<!-- phil-dev source-sha256=db789deff3f0f8d416c74688d2e0982e89f14bf0e1101d50cb726c3517980195 -->
 # Enregistrer l'activité
 
 Injectez `Tilttek\Activity\Journal` là où un geste se produit — un écouteur d'événements, un *handler* de Messenger, un
@@ -24,3 +24,24 @@ $this->journal->cancel('order:'.$order->number.':paid');
 
 Les verbes de `tilttek_activity.verbs` sont vérifiés avant toute écriture. Consultez la documentation de la
 bibliothèque pour l'activité, la clé, le contexte et les observateurs.
+
+## Règles et membres hors jeu
+
+```yaml
+tilttek_activity:
+    verbs: ['game.*', 'news.commented']
+    rules:
+        game.scored: { source: client, max: 100 }               # a browser game may send it, 100 at most
+        level.reached: { source: client, measure: true, max_step: 5 }
+    out_of_play: ['member:1', 'member:2']                         # the staff, the test accounts
+```
+
+Une règle dit qui peut enregistrer un verbe — `server`, le code de l'application seulement, le défaut de tout verbe, ou
+`client`, aussi un client authentifié par un jeton — et les bornes de sa quantité ; un geste hors de celles-ci lève
+`RefusedActivity` avant toute écriture. L'application dit qui enregistre : `$journal->record($activity,
+Source::Client)` dans le point d'accès qu'appelle un jeu dans le navigateur. Une règle déclare son motif comme verbe.
+
+Les membres hors jeu — `out_of_play`, et les réponses des services qui implémentent
+`Tilttek\Activity\Contract\OutOfPlay`, comme celui qui lit le rôle du personnel — sont enregistrés, mais ni les
+projections ni les webhooks n'en entendent parler. La documentation de la bibliothèque, *Enregistrer l'activité*,
+donne les mesures et les détails.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7402a0a9fb1bac0e0d891bc8dc9484f081cebc29df7c7091282a5592d447ec92 -->
+<!-- phil-dev source-sha256=aa15fd8e52e825485de50c3372d766417d2e9f88c99a23fb1e565b6b023c284a -->
 # tilttek/activity
 
 **Ce que vos membres ont fait, enregistré une seule fois, pour que les points, les badges et les quêtes le comptent tous
@@ -34,6 +34,8 @@ remet les entrées qu'elle n'a pas vues, avec un point de reprise gardé dans `C
 | `Journal` : enregistrement unique par clé, annulation unique, verbes déclarés, observateurs avertis des nouvelles entrées | Implémenté et testé |
 | `ActivityLog` et `InMemoryActivityLog` : ajout, annulation, lecture par un filtre, totaux, effacement | Implémenté et testé |
 | `Filter` : membre, verbes par motif, objet, période | Implémenté et testé |
+| `VerbRule` et `Source` : qui peut enregistrer un verbe, les bornes de sa quantité, les mesures qui ne font que monter | Implémenté et testé |
+| `OutOfPlay` et `OutOfPlayMembers` : des membres enregistrés, mais signalés à aucun observateur ni aucune projection | Implémenté et testé |
 | Projections : `Projector` avec points de reprise et lots, reconstruction d'une période, `LiveProjections`, `Projections` | Implémenté et testé |
 | Exceptions sous une seule interface `ActivityException` | Implémenté et testé |
 
