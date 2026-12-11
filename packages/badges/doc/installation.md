@@ -4,6 +4,7 @@
 
 - PHP 8.5 or later, with the `mbstring` extension.
 - `tilttek/activity`, the journal of the members' activity that the criteria read.
+- `tilttek/sets`, which keeps the completion of the sets of badges.
 - `phil/resource`, the opaque reference of a member (`member:44`).
 - `psr/clock`, the interface of the clock that stamps a manual award or a consent; any PSR-20 clock does, such as
   `symfony/clock`.

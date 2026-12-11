@@ -14,6 +14,9 @@
 | `hidden` | A secret achievement: left out of a member's overview, criterion included, until they earn it |
 | `revocable` | Withdrawn when the activity that earned it is cancelled |
 | `tier` | Its series and rank: bronze is rank 1 of the series `commenter`, silver rank 2 |
+| `set` | The code of the set it is completed with, which the catalog declares ([Sets of badges](sets.md)) |
+| `archived` | No longer awarded; kept, and shown if they choose, by those who hold it ([Archives and drafts](archives-and-drafts.md)) |
+| `draft` | Seen and earned by the team only, until it is published ([Archives and drafts](archives-and-drafts.md)) |
 
 Each badge of a tier has its own criterion and threshold; `Catalog::series('commenter')` lists them by rank.
 

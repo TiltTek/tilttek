@@ -6,6 +6,31 @@ All notable changes to `tilttek/badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Sets of badges on `tilttek/sets`. A badge names its `set`; the catalog declares each `BadgeSet` — its version,
+  whether it is additional, and the tiers and rewards of `tilttek/sets` —, and `Catalog::definition()` gives its
+  definition: its published badges, in the catalog's order. `BadgeSets` defines the sets, reads and records a member's
+  progress in them, and says whether the member completed every set that is not additional. `SetRecorder`, an
+  `AwardObserver`, records the set of each badge the projection awards. A completion is recorded once and stays when
+  the set grows; a set changed under the same version is refused by `tilttek/sets`.
+- Archived badges: `Badge::$archived`. An archived badge is no longer awarded, by the activity or by hand, nor required
+  by its set; those who hold it keep it and may still show it, feature it and wear it; the members who do not hold it no
+  longer see it in their overview. `Census::assertRemovable()` refuses a next catalog that leaves out a badge someone
+  holds: archive it instead.
+- Draft badges: `Badge::$draft`, and `Contract\Team`, given to `BadgeProjection` and `Badges`. A draft is earned, by
+  the activity or by hand, and seen by the members of the team only; to anyone else it is a badge the catalog does not
+  hold. It is in no showcase, no set and no rarity. Without a team, no one earns a draft.
+- Rarity: `Census`, `Rarity` and `RarityScale`. The share of the members active over the period — 30 days by default —
+  who hold a badge, to one decimal, shown from 20 active members and 5 holders on, with the labels the site declares
+  under each share. The application counts through `Contract\Holders`; `Store\InMemoryHolders` counts in memory, from
+  `InMemoryAwardStore::holders()`.
+- `Catalog::fromArray()` reads `set`, `archived` and `draft` for each badge, and the sets as a third argument.
+  `Catalog::published()`, `sets()`, `set()` and `inSet()`; `Badge::isPublished()`; `Exception\UnknownBadgeSet`.
+- `InvalidBadge::because()` takes the exception that caused it.
+
 ## 0.2.0-alpha - 2026-11-14
 
 ### Changed

@@ -11,10 +11,16 @@ use Tilttek\Badges\Criterion\Leaf;
 use Tilttek\Badges\Criterion\Measure;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Exception\UnknownBadge;
+use Tilttek\Badges\Exception\UnknownBadgeSet;
+use Tilttek\Sets\Exception\InvalidSet;
+use Tilttek\Sets\Reward;
+use Tilttek\Sets\SetDefinition;
+use Tilttek\Sets\Tier as SetTier;
 
 /**
- * The badges of an application, in the order it lists them: each code once, each rank of a series once, and the
- * paths of their criteria at most 64 bytes long.
+ * The badges of an application, in the order it lists them: each code once, each rank of a series once, the paths of
+ * their criteria at most 64 bytes long, and each set they name declared. The definition of a set holds its published
+ * badges: an archived badge is no longer required, a draft not yet.
  */
 final readonly class Catalog
 {
@@ -36,10 +42,31 @@ final readonly class Catalog
     private array $series;
 
     /**
-     * @param list<Badge> $badges
+     * @var array<string, BadgeSet>
      */
-    public function __construct(array $badges = [])
+    private array $sets;
+
+    /**
+     * @var array<string, SetDefinition>
+     */
+    private array $definitions;
+
+    /**
+     * @param list<Badge>    $badges
+     * @param list<BadgeSet> $sets
+     */
+    public function __construct(array $badges = [], array $sets = [])
     {
+        $declared = [];
+
+        foreach ($sets as $set) {
+            if (isset($declared[$set->code])) {
+                throw InvalidBadge::because(\sprintf('The set "%s" is in the catalog twice.', $set->code));
+            }
+
+            $declared[$set->code] = $set;
+        }
+
         $byCode = [];
         $leaves = [];
         $tiers = [];
@@ -59,6 +86,10 @@ final readonly class Catalog
                 $tiers[$badge->tier->series][$badge->tier->rank] = $badge;
             }
 
+            if (null !== $badge->set && !isset($declared[$badge->set])) {
+                throw InvalidBadge::because(\sprintf('The badge "%s" is in the set "%s", which the catalog does not declare.', $badge->code, $badge->set));
+            }
+
             $leaves[$badge->code] = $badge->criterion->leaves(Badge::ROOT);
 
             foreach (array_keys($leaves[$badge->code]) as $path) {
@@ -73,15 +104,20 @@ final readonly class Catalog
         $this->badges = $byCode;
         $this->leaves = $leaves;
         $this->series = $tiers;
+        $this->sets = $declared;
+        $this->definitions = $this->define($declared, $byCode);
     }
 
     /**
      * The catalog from plain values, as a configuration holds them: by code, a name, a description, an image, whether
-     * the badge is repeatable, hidden or revocable, its tier, and its criterion as `CriterionReader` reads it.
+     * the badge is repeatable, hidden, revocable, archived or a draft, its tier, its set, and its criterion as
+     * `CriterionReader` reads it; the sets by code, with their version, whether they are additional, and their tiers and
+     * rewards as `tilttek/sets` reads them.
      *
      * @param array<array-key, mixed> $badges
+     * @param array<array-key, mixed> $sets
      */
-    public static function fromArray(array $badges, string $timezone = 'UTC'): self
+    public static function fromArray(array $badges, string $timezone = 'UTC', array $sets = []): self
     {
         try {
             $reader = new CriterionReader(new DateTimeZone($timezone));
@@ -113,10 +149,13 @@ final readonly class Catalog
                 true === ($values['hidden'] ?? false),
                 true === ($values['revocable'] ?? false),
                 \is_array($tier) ? new Tier(self::text($tier, 'series', $code) ?? '', \is_int($tier['rank'] ?? null) ? $tier['rank'] : 0) : null,
+                self::text($values, 'set', $code),
+                true === ($values['archived'] ?? false),
+                true === ($values['draft'] ?? false),
             );
         }
 
-        return new self($list);
+        return new self($list, self::readSets($sets));
     }
 
     /**
@@ -164,6 +203,58 @@ final readonly class Catalog
     }
 
     /**
+     * The badges of the catalog for everyone, neither drafts nor archived, in its order.
+     *
+     * @return list<Badge>
+     */
+    public function published(): array
+    {
+        return array_values(array_filter($this->badges, static fn (Badge $badge): bool => $badge->isPublished()));
+    }
+
+    /**
+     * The sets of badges, in the order the catalog declares them.
+     *
+     * @return list<BadgeSet>
+     */
+    public function sets(): array
+    {
+        return array_values($this->sets);
+    }
+
+    /**
+     * @throws UnknownBadgeSet
+     */
+    public function set(string $code): BadgeSet
+    {
+        return $this->sets[$code] ?? throw UnknownBadgeSet::named($code);
+    }
+
+    /**
+     * Every badge of a set, archived and drafts with them, in the catalog's order.
+     *
+     * @return list<Badge>
+     *
+     * @throws UnknownBadgeSet
+     */
+    public function inSet(string $code): array
+    {
+        $set = $this->set($code)->code;
+
+        return array_values(array_filter($this->badges, static fn (Badge $badge): bool => $set === $badge->set));
+    }
+
+    /**
+     * The definition of a set for `tilttek/sets`: its published badges, at its version; null when it has none.
+     *
+     * @throws UnknownBadgeSet
+     */
+    public function definition(string $code): ?SetDefinition
+    {
+        return $this->definitions[$this->set($code)->code] ?? null;
+    }
+
+    /**
      * Every verb pattern a leaf reads, each once.
      *
      * @return list<string>
@@ -201,5 +292,78 @@ final readonly class Catalog
         }
 
         return $value;
+    }
+
+    /**
+     * The definitions of the sets that hold at least one published badge.
+     *
+     * @param array<string, BadgeSet> $sets
+     * @param array<string, Badge>    $badges
+     *
+     * @return array<string, SetDefinition>
+     */
+    private function define(array $sets, array $badges): array
+    {
+        $definitions = [];
+
+        foreach ($sets as $code => $set) {
+            $members = [];
+
+            foreach ($badges as $badge) {
+                if ($code === $badge->set && $badge->isPublished()) {
+                    $members[] = $badge->code;
+                }
+            }
+
+            if ([] === $members) {
+                continue;
+            }
+
+            try {
+                $definitions[$code] = new SetDefinition($code, $set->version, $members, $set->tiers, $set->rewards);
+            } catch (InvalidSet $invalidSet) {
+                throw InvalidBadge::because(\sprintf('The set "%s" does not hold together: %s', $code, $invalidSet->getMessage()), $invalidSet);
+            }
+        }
+
+        return $definitions;
+    }
+
+    /**
+     * @param array<array-key, mixed> $sets
+     *
+     * @return list<BadgeSet>
+     */
+    private static function readSets(array $sets): array
+    {
+        $list = [];
+
+        foreach ($sets as $code => $values) {
+            if (!\is_string($code) || !\is_array($values)) {
+                throw InvalidBadge::because('The sets of a catalog are values by code.');
+            }
+
+            $version = $values['version'] ?? 1;
+            $tiers = $values['tiers'] ?? [];
+            $rewards = $values['rewards'] ?? [];
+
+            if (!\is_int($version) || !\is_array($tiers) || !\is_array($rewards)) {
+                throw InvalidBadge::because(\sprintf('The set "%s" has an integer version, and lists of tiers and rewards.', $code));
+            }
+
+            try {
+                $list[] = new BadgeSet(
+                    $code,
+                    $version,
+                    true === ($values['additional'] ?? false),
+                    array_values(array_map(SetTier::fromArray(...), $tiers)),
+                    array_values(array_map(Reward::fromArray(...), $rewards)),
+                );
+            } catch (InvalidSet $invalidSet) {
+                throw InvalidBadge::because(\sprintf('The set "%s" does not hold together: %s', $code, $invalidSet->getMessage()), $invalidSet);
+            }
+        }
+
+        return $list;
     }
 }

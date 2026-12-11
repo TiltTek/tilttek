@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ae2b0903ea1306bb6a5b2fb5d90981e16f7d861d2f7268268b1f7cfe3288fc3 -->
+<!-- phil-dev source-sha256=2df5daa9350b7c56ea7920f6969c05177fc7c110a93440e45e86b5d2087fdc01 -->
 # Badges et critères
 
 ## Un badge
@@ -15,6 +15,9 @@
 | `hidden` | Un succès secret : absent de la vue d'ensemble d'un membre, critère compris, jusqu'à ce qu'il le gagne |
 | `revocable` | Retiré quand l'activité qui l'a valu est annulée |
 | `tier` | Sa série et son rang : le bronze est le rang 1 de la série `commenter`, l'argent le rang 2 |
+| `set` | Le code de l'ensemble avec lequel il se complète, que déclare le catalogue ([Ensembles de badges](sets.md)) |
+| `archived` | N'est plus attribué ; gardé, et montré s'ils le choisissent, par ceux qui l'ont ([Archives et brouillons](archives-and-drafts.md)) |
+| `draft` | Vu et obtenu par l'équipe seulement, jusqu'à sa publication ([Archives et brouillons](archives-and-drafts.md)) |
 
 Chaque badge d'un palier a son propre critère et son propre seuil ; `Catalog::series('commenter')` les énumère par
 rang.

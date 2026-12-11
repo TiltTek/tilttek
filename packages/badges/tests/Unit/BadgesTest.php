@@ -30,6 +30,7 @@ use Tilttek\Badges\Store\InMemoryProfileStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\Badges\Tests\Unit\Fixture\Channel;
 use Tilttek\Badges\Tests\Unit\Fixture\Clock;
+use Tilttek\Badges\Tests\Unit\Fixture\Crew;
 use Tilttek\Badges\Tests\Unit\Fixture\RacingAwardStore;
 
 #[CoversClass(Badges::class)]
@@ -327,6 +328,90 @@ final class BadgesTest extends TestCase
         self::assertSame([], $this->badges->awards($this->member));
         $again = $this->badges->erase($this->member);
         self::assertSame([0, 0, 0, false], [$again->awards, $again->contributions, $again->grants, $again->profile]);
+    }
+
+    public function testAnArchivedBadgeStaysWithThoseWhoHoldIt(): void
+    {
+        $badges = $this->lifecycle();
+        $holder = ResourceReference::of('member', '2');
+        $this->awards->add(new Award('old', $holder, 1, $this->at('2026-11-01 10:00:00')));
+
+        self::assertSame(['open'], $this->codes($badges->overview($this->member)));
+        self::assertSame(['old', 'open'], $this->codes($badges->overview($holder)));
+
+        // Those who hold it may still show it, feature it and wear it.
+        $badges->show($holder, 'old');
+        $badges->feature($holder, ['old']);
+        $badges->entitle($holder, 'old');
+
+        $showcase = $badges->showcase($holder);
+        self::assertSame(['old', ['old'], ['old']], [$showcase->title?->code, array_map(static fn (Badge $badge): string => $badge->code, $showcase->featured), array_map(static fn (Badge $badge): string => $badge->code, $showcase->shown)]);
+        self::assertSame([0, 1], [$badges->progress($this->member, 'old')->current, $badges->progress($this->member, 'old')->target]);
+    }
+
+    public function testAnArchivedBadgeIsNoLongerAwardedByHand(): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because('The badge "old" is archived: it is no longer awarded.'));
+        $this->lifecycle()->award($this->member, 'old');
+    }
+
+    public function testADraftBadgeExistsForTheTeamOnly(): void
+    {
+        $badges = $this->lifecycle();
+        $tester = ResourceReference::of('member', '9');
+
+        self::assertSame(['open'], $this->codes($badges->overview($this->member)));
+        self::assertSame(['trial', 'open'], $this->codes($badges->overview($tester)));
+        self::assertSame(1, $badges->progress($tester, 'trial')->target);
+
+        $award = $badges->award($tester, 'trial', 'Trying it.');
+        self::assertSame(['trial', 1, true], [$award->badge, $award->number, $award->manual]);
+        self::assertSame(['trial', 'open'], $this->codes($badges->overview($tester)));
+
+        // Shown by a member of the team, a draft is still seen by no one.
+        $badges->show($tester, 'trial');
+        $badges->feature($tester, ['trial']);
+        $badges->entitle($tester, 'trial');
+        self::assertEquals(new Showcase(), $badges->showcase($tester));
+    }
+
+    public function testADraftBadgeIsUnknownOutsideTheTeam(): void
+    {
+        $this->expectExceptionObject(UnknownBadge::named('trial'));
+        $this->lifecycle()->progress($this->member, 'trial');
+    }
+
+    public function testADraftBadgeIsAwardedToTheTeamOnly(): void
+    {
+        $this->expectExceptionObject(UnknownBadge::named('trial'));
+        $this->lifecycle()->award($this->member, 'trial');
+    }
+
+    public function testWithoutATeamADraftBadgeExistsForNoOne(): void
+    {
+        $this->expectExceptionObject(UnknownBadge::named('trial'));
+        $this->lifecycle(withTeam: false)->award(ResourceReference::of('member', '9'), 'trial');
+    }
+
+    /**
+     * @param list<Standing> $standings
+     *
+     * @return list<string>
+     */
+    private function codes(array $standings): array
+    {
+        return array_map(static fn (Standing $standing): string => $standing->badge->code, $standings);
+    }
+
+    private function lifecycle(bool $withTeam = true): Badges
+    {
+        $catalog = Catalog::fromArray([
+            'trial' => ['draft' => true, 'criterion' => ['manual' => true]],
+            'old' => ['archived' => true, 'criterion' => ['first' => ['verbs' => ['news.commented']]]],
+            'open' => ['criterion' => ['manual' => true]],
+        ]);
+
+        return new Badges(new Evaluator($catalog, $this->progress), $this->progress, $this->awards, $this->profiles, $this->grants, new Clock(), team: $withTeam ? new Crew(['member:9']) : null);
     }
 
     private function badges(?AwardStore $awards = null, int $showcase = Badges::DEFAULT_SHOWCASE_SIZE): Badges

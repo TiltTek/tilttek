@@ -11,7 +11,8 @@
 | `profile($member)` | What the member chose |
 | `showcase($member)` | What anyone may see: the title, the showcase and every badge shown, those the member no longer holds left out |
 
-Showing, featuring or wearing a badge the member has not earned raises `NotEarned`.
+Showing, featuring or wearing a badge the member has not earned raises `NotEarned`. An archived badge the member holds
+is shown like any other; a draft is in no showcase, even when a member of the team shows it.
 
 ## Sharing
 

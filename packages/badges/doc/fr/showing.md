@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7a9d3ec43b36d13c9c19d188f20957c59b4ddcd0075d631e3ccc2712c5ec6fd -->
+<!-- phil-dev source-sha256=74d87eda100f672192ba17e1d24047690bb463a8f85d44b7db9f9552424b9d35 -->
 # Ce que montre un membre
 
 **Un badge gagné reste privé tant que le membre ne le montre pas.** `Badges` garde les choix de chaque membre dans un
@@ -13,7 +13,9 @@
 | `profile($member)` | Ce que le membre a choisi |
 | `showcase($member)` | Ce que tout le monde peut voir : le titre, la vitrine et chaque badge montré, sans ceux que le membre ne détient plus |
 
-Montrer, mettre en vitrine ou porter un badge que le membre n'a pas gagné lève `NotEarned`.
+Montrer, mettre en vitrine ou porter un badge que le membre n'a pas gagné lève `NotEarned`. Un badge archivé que le
+membre détient se montre comme les autres ; un brouillon n'est dans aucune vitrine, même quand un membre de l'équipe le
+montre.
 
 ## Partage
 
