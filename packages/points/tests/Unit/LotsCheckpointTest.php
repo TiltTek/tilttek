@@ -58,6 +58,16 @@ final class LotsCheckpointTest extends TestCase
         new LotsCheckpoint(Account::fromString('member:member:1'), 'stars', $position, [new Lot(MovementKey::fromString('a'), new DateTimeImmutable(), $remaining, null)], $debt);
     }
 
+    public function testTheDefaultsAndTheListsReadBack(): void
+    {
+        $empty = new LotsCheckpoint(Account::fromString('member:member:1'), 'stars', 1);
+        self::assertSame(['debt' => 0, 'lots' => [], 'holds' => []], $empty->toArray());
+
+        $lot = ['key' => 'a', 'credited_at' => '2026-01-10T00:00:00.000000+00:00', 'remaining' => 1];
+        $read = LotsCheckpoint::fromArray(Account::fromString('member:member:1'), 'stars', 1, ['debt' => 0, 'lots' => ['x' => $lot], 'holds' => ['h' => ['y' => $lot]]]);
+        self::assertSame(['debt' => 0, 'lots' => [$lot], 'holds' => ['h' => [$lot]]], $read->toArray());
+    }
+
     public function testAHoldThatTookNothing(): void
     {
         $this->expectExceptionObject(InvalidPoints::because('A checkpoint keeps what a hold took; the hold "h" took nothing from "a".'));

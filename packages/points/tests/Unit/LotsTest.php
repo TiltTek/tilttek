@@ -161,6 +161,17 @@ final class LotsTest extends TestCase
         self::assertSame(2, $lots->balance());
     }
 
+    public function testOnlyAReleaseGivesBackWhatAHoldTook(): void
+    {
+        $lots = $this->lots(null);
+        $lots->apply($this->entry('a', MovementKind::Granted, 'issuance:manual', 'member:member:1', 5, '2026-01-01'));
+        $lots->apply($this->entry('123', MovementKind::Held, 'member:member:1', 'hold:x', 5, '2026-01-20'));
+        $lots->apply($this->entry('r', MovementKind::Refunded, 'redemption:x', 'member:member:1', 2, '2026-01-21', reverses: '123'));
+
+        self::assertSame([['r', 2, null]], $this->open($lots));
+        self::assertSame(['123'], $lots->holds());
+    }
+
     public function testAHoldCapturedInFullIsForgotten(): void
     {
         $lots = $this->lots(null);

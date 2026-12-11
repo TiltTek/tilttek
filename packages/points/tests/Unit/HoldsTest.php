@@ -91,13 +91,14 @@ final class HoldsTest extends TestCase
             self::assertSame(30, $this->points->heldUnder('bounty:3'));
         }
 
+        $this->points->payOut('bounty:3', $this->member(3), 29, 'bounty:3:payout:3');
         $released = $this->points->release('bounty:3');
         self::assertInstanceOf(Recorded::class, $released);
-        self::assertSame(['#release:bounty:3', 'released', 'points', Account::hold('bounty:3')->toString(), 'member:member:1', 30, 'bounty:3'], $this->values($released));
-        self::assertSame([80, 0, 80], $this->balances(1));
+        self::assertSame(['#release:bounty:3', 'released', 'points', Account::hold('bounty:3')->toString(), 'member:member:1', 1, 'bounty:3'], $this->values($released));
+        self::assertSame([51, 0, 51], $this->balances(1));
         self::assertFalse($this->points->release('bounty:3')?->new);
         self::assertNull($this->points->capture('bounty:3', 'reward:1'));
-        self::assertSame([80, 0, 80], $this->balances(1));
+        self::assertSame([51, 0, 51], $this->balances(1));
     }
 
     public function testOnlyAHoldCanBeSettled(): void

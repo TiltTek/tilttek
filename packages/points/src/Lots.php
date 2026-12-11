@@ -141,10 +141,6 @@ final class Lots
             $amount = $this->restore($movement->reverses->value, $amount);
         }
 
-        if ($amount < 1) {
-            return;
-        }
-
         $paid = min($this->debt, $amount);
         $this->debt -= $paid;
         $this->lots[] = new Lot($movement->key, $movement->occurredAt, $amount - $paid, $this->currency->expiresAt($movement->occurredAt));
