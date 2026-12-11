@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
+  earlier versions are no longer accepted.
+
 ### Added
 
 - `GameStore::claimExpiry()` takes the deadline away from a game whose countdown still runs, by a conditional write,

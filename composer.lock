@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "762d30fd6b9b3e12fa824c644d208fb1",
+    "content-hash": "c078f9d9f7feebe490fd8657202d48e4",
     "packages": [],
     "packages-dev": [
         {
@@ -2672,7 +2672,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges",
-                "reference": "d086214bc4174e46096fd5fca3dbb7b9edc6a164"
+                "reference": "01be334de068d8c3984f1dc4f9f843fea5b567cc"
             },
             "require": {
                 "ext-dom": "*",
@@ -2682,7 +2682,7 @@
                 "ext-openssl": "*",
                 "ext-sodium": "*",
                 "ext-zlib": "*",
-                "phil/safe-http": "^0.3.0@dev",
+                "phil/safe-http": "^0.3.0@dev || ^0.4@dev",
                 "phil/url": "^0.1.6@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
@@ -2743,11 +2743,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges-bundle",
-                "reference": "b2f04b3a2c6e9981a8dc5b620c469fd480963cc9"
+                "reference": "29c06928ebed298748abb54b6b3262667cd4501f"
             },
             "require": {
                 "phil/open-badges": "^0.5@dev",
-                "phil/safe-http": "^0.3.0@dev",
+                "phil/safe-http": "^0.3.0@dev || ^0.4@dev",
                 "phil/url": "^0.1.6@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
@@ -2761,7 +2761,7 @@
             },
             "require-dev": {
                 "ext-openssl": "*",
-                "phil/rate-limit-bundle": "^0.2@dev",
+                "phil/rate-limit-bundle": "^0.2@dev || ^0.3@dev",
                 "phpunit/phpunit": "^13.4",
                 "psr/cache": "^3.0",
                 "psr/log": "^3.0",
@@ -2959,7 +2959,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "94a5342f53707dd39b27f54ee9adf89824ff0e8c"
+                "reference": "08e8c056965f083c8fb133e953a300c9122771e4"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -2994,7 +2994,7 @@
                 "doctrine/persistence": "^4.2",
                 "ext-pdo": "*",
                 "ext-zip": "*",
-                "phil/legal-notices": "^0.1@dev",
+                "phil/legal-notices": "^0.1@dev || ^0.2@dev",
                 "phil/outbox": "^0.3@dev",
                 "phil/outbox-bundle": "^0.2@dev",
                 "phpunit/phpunit": "^13.4",
@@ -10036,16 +10036,16 @@
         },
         {
             "name": "symfony/stimulus-bundle",
-            "version": "v3.8.0",
+            "version": "v3.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/stimulus-bundle.git",
-                "reference": "73b7f7dd24fc7d0f103ec1f03e48452f70792772"
+                "reference": "dde5cb42fedf8e0496ef7e29c73dc831f50b651e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/stimulus-bundle/zipball/73b7f7dd24fc7d0f103ec1f03e48452f70792772",
-                "reference": "73b7f7dd24fc7d0f103ec1f03e48452f70792772",
+                "url": "https://api.github.com/repos/symfony/stimulus-bundle/zipball/dde5cb42fedf8e0496ef7e29c73dc831f50b651e",
+                "reference": "dde5cb42fedf8e0496ef7e29c73dc831f50b651e",
                 "shasum": ""
             },
             "require": {
@@ -10088,7 +10088,7 @@
                 "symfony-ux"
             ],
             "support": {
-                "source": "https://github.com/symfony/stimulus-bundle/tree/v3.8.0"
+                "source": "https://github.com/symfony/stimulus-bundle/tree/v3.9.0"
             },
             "funding": [
                 {
@@ -10108,8 +10108,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-22T06:49:09+00:00",
-            "published-time": "2026-11-22T06:52:37+00:00"
+            "time": "2026-12-11T10:40:37+00:00",
+            "published-time": "2026-12-11T10:41:23+00:00"
         },
         {
             "name": "symfony/string",
@@ -10760,16 +10760,16 @@
         },
         {
             "name": "symfony/ux-live-component",
-            "version": "v3.8.1",
+            "version": "v3.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ux-live-component.git",
-                "reference": "e49210a05005317b9a6c885b0d9953e77909fd3e"
+                "reference": "285fe90e9a95f6c5c8a9601d57115d1bc242a04e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ux-live-component/zipball/e49210a05005317b9a6c885b0d9953e77909fd3e",
-                "reference": "e49210a05005317b9a6c885b0d9953e77909fd3e",
+                "url": "https://api.github.com/repos/symfony/ux-live-component/zipball/285fe90e9a95f6c5c8a9601d57115d1bc242a04e",
+                "reference": "285fe90e9a95f6c5c8a9601d57115d1bc242a04e",
                 "shasum": ""
             },
             "require": {
@@ -10838,7 +10838,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/symfony/ux-live-component/tree/v3.8.1"
+                "source": "https://github.com/symfony/ux-live-component/tree/v3.9.0"
             },
             "funding": [
                 {
@@ -10858,21 +10858,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T07:24:53+00:00",
-            "published-time": "2026-11-24T07:25:38+00:00"
+            "time": "2026-12-11T10:40:37+00:00",
+            "published-time": "2026-12-11T10:41:08+00:00"
         },
         {
             "name": "symfony/ux-twig-component",
-            "version": "v3.8.0",
+            "version": "v3.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ux-twig-component.git",
-                "reference": "0b048c39484349759c0f5881e689ca5a78c459ae"
+                "reference": "5307c52d0d36c0f8386db73a28af578eed16601f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ux-twig-component/zipball/0b048c39484349759c0f5881e689ca5a78c459ae",
-                "reference": "0b048c39484349759c0f5881e689ca5a78c459ae",
+                "url": "https://api.github.com/repos/symfony/ux-twig-component/zipball/5307c52d0d36c0f8386db73a28af578eed16601f",
+                "reference": "5307c52d0d36c0f8386db73a28af578eed16601f",
                 "shasum": ""
             },
             "require": {
@@ -10928,7 +10928,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/symfony/ux-twig-component/tree/v3.8.0"
+                "source": "https://github.com/symfony/ux-twig-component/tree/v3.9.0"
             },
             "funding": [
                 {
@@ -10948,8 +10948,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-20T06:32:46+00:00",
-            "published-time": "2026-11-22T06:50:51+00:00"
+            "time": "2026-11-27T17:01:02+00:00",
+            "published-time": "2026-12-11T10:41:04+00:00"
         },
         {
             "name": "symfony/validator",

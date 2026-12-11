@@ -7,6 +7,13 @@ Tous les changements notables de `tilttek/accessible-dice` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
 ## 0.1.6-alpha - 2026-12-01
 
 ### Modifié

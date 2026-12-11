@@ -23,6 +23,8 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 - L'acheteur voit, avant le paiement, l'engagement envers la boîte, `PendingDraw::commitmentTo()` de
   `tilttek/loot-tables`, au lieu de l'engagement du germe seul : il lie le germe et la boîte telle qu'elle est au
   moment de la commande. Un tirage n'est révélé qu'à partir de cette boîte (une boîte changée entre la commande et le

@@ -53,7 +53,7 @@
         "symfony/translation-contracts": "^3.8",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-twig-component": "^3.8",
+        "symfony/ux-twig-component": "^3.9",
         "symfony/yaml": "^8.2",
         "tilttek/dice": "^0.3@dev",
         "twig/twig": "^3.31.1"

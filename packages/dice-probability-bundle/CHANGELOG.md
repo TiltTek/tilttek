@@ -6,6 +6,14 @@ All notable changes to `tilttek/dice-probability-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), for its
+  hardening of the requests the components answer; earlier versions are no longer accepted, even where they are
+  optional: the conflict rises from 3.8.1 to 3.9.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Security
