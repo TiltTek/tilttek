@@ -9,7 +9,7 @@ namespace Tilttek\Travel;
  *
  * What the group chose (its pace) and what chance brought (the hazard) are kept apart, so the table can tell one from
  * the other. Positions are metres along the journey's route; times are fictional minutes in the world, counted from
- * a midnight the application chooses.
+ * a midnight the application chooses. Under a hazard table, `cell` is the cell the marker landed on this stage.
  */
 final readonly class Stage
 {
@@ -28,6 +28,7 @@ final readonly class Stage
         public int $fatigue,
         public int $rations,
         public bool $arrives,
+        public ?string $cell = null,
     ) {
         $this->metres = $to - $from;
     }

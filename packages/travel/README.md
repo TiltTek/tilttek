@@ -17,6 +17,8 @@ time the table takes to play it.
 - **Hazards drawn from a seed**: each stage draws from its own generator, seeded by the rules, their version, the seed
   and the stage's number; the same seed replays the journey, and a later stage keeps its draw when an earlier one
   changes.
+- **Hazard tables that remember**: a marker walks from cell to cell, one move a stage, as on a hex flower, so a storm
+  tends to follow unsettled weather; the walk too is replayed by the seed, whatever the pace.
 - **Versioned rules**: the rules carry an identifier and a version, kept by the journey with its seed; standard rules,
   terrains and transports to start with, tied to no published game.
 - **Fictional and real time**: stages start and end in fictional minutes, with the days to move a calendar forward by;
@@ -33,6 +35,7 @@ time the table takes to play it.
 | `Leg`, `Route`: a journey's stretches, reversed or taken from a position | Implemented and tested |
 | `Transport`: speed and terrain costs, the quickest way | Implemented and tested |
 | `Pace`, `PaceRule`, `Hazard`, `TravelRules`: the versioned rules | Implemented and tested |
+| `HazardTable`, `HazardCell`: hazard tables that remember | Implemented and tested, fuzzed |
 | `Planner`, `Journey`, `Stage`: the stages, their hazards and the rest of a journey | Implemented and tested, fuzzed |
 | `TravelLog`: the stages played and their real time | Implemented and tested |
 | `StandardRules`: rules, terrains and transports to start with | Implemented and tested |
@@ -44,7 +47,7 @@ time the table takes to play it.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements and installing. |
-| [Journeys](doc/journeys.md) | Routes, transports, rules, stages, hazards, the seed and the two times. |
+| [Journeys](doc/journeys.md) | Routes, transports, rules, stages, hazards, hazard tables, the seed and the two times. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and when it is stable. |
 | [Exceptions](doc/exceptions.md) | The exceptions and their messages. |
 | [Testing](doc/testing.md) | The tests and the fuzz target. |

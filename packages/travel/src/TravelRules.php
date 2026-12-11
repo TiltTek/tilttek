@@ -51,6 +51,8 @@ final readonly class TravelRules
      * @param int                        $rationsPerTraveller 0 to 100 rations each traveller eats on a stage
      * @param int                        $fatiguePenalty      0 to 10 percent of speed lost per point of fatigue: at
      *                                                        most 9 points, so a group keeps a tenth of its speed
+     * @param ?HazardTable               $table               a table that remembers, whose cells name the hazards
+     *                                                        in place of the draw by weight; null for that draw
      */
     public function __construct(
         string $id,
@@ -62,6 +64,7 @@ final readonly class TravelRules
         array $hazards = [],
         int $rationsPerTraveller = 1,
         int $fatiguePenalty = 10,
+        public ?HazardTable $table = null,
     ) {
         $this->id = Guard::slug($id, 'A rule set');
 
@@ -103,11 +106,28 @@ final readonly class TravelRules
         $this->hazards = array_values($byId);
         $this->rationsPerTraveller = Guard::between($rationsPerTraveller, 0, 100, 'The rations of a traveller per stage');
         $this->fatiguePenalty = Guard::between($fatiguePenalty, 0, 10, 'The speed lost per point of fatigue, in percent');
+
+        foreach ($table->cells ?? [] as $cell) {
+            if (null !== $cell->hazard && !isset($byId[$cell->hazard])) {
+                throw InvalidTravel::because(\sprintf('The cell "%s" names the hazard "%s", which the rules do not hold.', $cell->id, $cell->hazard));
+            }
+        }
     }
 
     public function pace(Pace $pace): PaceRule
     {
         return $this->paces[$pace->value];
+    }
+
+    public function hazard(string $id): ?Hazard
+    {
+        foreach ($this->hazards as $hazard) {
+            if ($hazard->id === $id) {
+                return $hazard;
+            }
+        }
+
+        return null;
     }
 
     /**

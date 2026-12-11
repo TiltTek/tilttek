@@ -6,6 +6,17 @@ All notable changes to `tilttek/travel` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `HazardTable` and `HazardCell`: hazard tables that remember, as the hex flower: a marker moves from cell to cell once
+  a stage, by weight, and the cell it lands on names the hazard. `TravelRules` takes one as its last argument, in place
+  of the draw by weight, and `hazard()` finds a hazard by its identifier; `Planner::plan()` takes the starting cell,
+  `Journey::$startCell` and `Stage::$cell` keep the walk, and `continueFrom()` goes on from the cell reached. The move
+  is drawn after the roll of the chance, from the stage's own generator: rules without a table plan the same journeys
+  as before, and the walk depends only on the seed, the stage numbers and the starting cell.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

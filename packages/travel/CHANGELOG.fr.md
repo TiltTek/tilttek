@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d0809ce34b296bac07dd3ac33b0c10b3602dcaf1607e503abdc988726ab0467 -->
+<!-- phil-dev source-sha256=64274b630e19dbfa94761e2412e94114949068ab74a41b5405fd34bb62029f99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/travel` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `HazardTable` et `HazardCell` : des tables de dangers qui se souviennent, comme la « hex flower » : un marqueur va
+  d'une case à l'autre une fois par étape, selon les poids, et la case où il arrive nomme le danger. `TravelRules` en
+  prend une en dernier argument, à la place du tirage selon le poids, et `hazard()` trouve un danger par son
+  identifiant ; `Planner::plan()` prend la case de départ, `Journey::$startCell` et `Stage::$cell` gardent le
+  parcours, et `continueFrom()` repart de la case atteinte. Le mouvement est tiré après le jet de chance, du générateur
+  propre à l'étape : des règles sans table planifient les mêmes voyages qu'avant, et le parcours ne dépend que de la
+  graine, des numéros des étapes et de la case de départ.
 
 ## 0.1.0-alpha - 2026-12-11
 
