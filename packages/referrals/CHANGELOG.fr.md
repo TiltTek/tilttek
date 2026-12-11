@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32027757a541a4eb62caa5717ce0dac724739112a4e10211dabdaf73db0b9f13 -->
+<!-- phil-dev source-sha256=21e4aa65e213f9d6d1070b04b05394281dd06da52458b9abbfc87260c694d430 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/referrals` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Accepte `tilttek/points` 0.3, publiée en même temps que cette version, en plus de la 0.2.
+- Accepte `tilttek/exchange` 0.3, publiée en même temps que cette version, en plus de la 0.2.
 
 ## 0.1.1-alpha - 2026-12-01
 

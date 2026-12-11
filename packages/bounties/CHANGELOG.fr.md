@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=735eb9e2f08365ab6a788a8f6b2e9ffcb646f5ab02b32d275c22f9a4b6a049c4 -->
+<!-- phil-dev source-sha256=56144d9cc4302cfcd102599971dab1119bd37788a5ac7d77e9775ed187670be3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.0-alpha.
+
 ### Modifié
 
 - `PointsBountyEscrow` retient les points dans le grand livre, par `Points::hold()`, au lieu de les
   dépenser : ils quittent le solde disponible du commanditaire et restent dans le total ; une confirmation verse chaque
   paiement à même la retenue et libère le reste, une annulation la libère. Une retenue écrite avant, comme une dépense,
   se règle comme avant.
+- Exige `tilttek/points` 0.3.0-alpha, publiée en même temps que cette version, pour ses retenues ; les versions
+  antérieures ne sont plus acceptées.
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.2 s'installent à côté de la branche principale.
 
 ## 0.1.1-alpha - 2026-11-20
 

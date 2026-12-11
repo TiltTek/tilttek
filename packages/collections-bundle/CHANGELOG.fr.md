@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92c13a97b20826866b294c903412658bf7283f12def9311ee342a5633d65e317 -->
+<!-- phil-dev source-sha256=da226eb637cae6bca2deb419fee4aa0037222873c7f230ada2b8ad0e2c6f9dd4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/collections-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+Développement seulement.
+
+### Modifié
+
+- Les dépendances de développement acceptent `tilttek/exchange` 0.3, la version mineure de sa branche principale, en
+  plus de la 0.2.
 
 ## 0.2.3-alpha - 2026-11-29
 

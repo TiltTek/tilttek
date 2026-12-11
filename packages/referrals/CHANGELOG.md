@@ -6,6 +6,15 @@ All notable changes to `tilttek/referrals` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- Accepts `tilttek/points` 0.3, released beside this version, as well as 0.2.
+- Accepts `tilttek/exchange` 0.3, released beside this version, as well as 0.2.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

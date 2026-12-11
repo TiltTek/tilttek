@@ -25,7 +25,7 @@
         "phil/resource": "^0.1@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/points": "^0.2@dev"
+        "tilttek/points": "^0.3@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
@@ -60,7 +60,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

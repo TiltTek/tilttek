@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02e78aaa1cbdad1bfa8a8ea0a04b981a5735e900d3fe6fdd9d906697019572ca -->
+<!-- phil-dev source-sha256=0ffa4f732f432ecb17650060b22d5057c9f4c684afb98bf6933e6ebd53726cb9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Modifié
 
 - `Redemptions` retient les points d'une réservation dans le grand livre, par `Points::hold()`, au lieu de les
@@ -18,6 +20,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - `Reservation::spendingKey()` devient `holdKey()`, la même clé.
 - `Redemptions` et `Trades` vérifient qu'une durée de vie dure à partir d'un instant fixe plutôt que de l'horloge du
   système, que phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
+- Exige `tilttek/points` 0.3.0-alpha, publiée en même temps que cette version, pour ses retenues ; les versions
+  antérieures ne sont plus acceptées.
+- L'alias de la branche `main` est `0.3.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.3 s'installent à côté de la branche principale.
 
 ## 0.2.2-alpha - 2026-11-29
 
