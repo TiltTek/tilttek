@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['NFKC', 'Orlo', 'entretemps', 'orlo']],
     'infection' => [
         'mutators' => [
             // The names, the blocks and the mentions of a page are only looked up with isset() and keys: a false value

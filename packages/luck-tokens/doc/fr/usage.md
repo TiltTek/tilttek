@@ -82,8 +82,8 @@ $tokens->log($table, $ana);                // the entries of one holder
 ```
 
 Une `LedgerEntry` donne sa position, l'opération qui l'a écrite, son `EntryType`, la sorte et le détenteur, le
-changement et le solde qu'elle a laissé, l'acteur, l'heure en UTC, la raison et la session. `toArray()` l'écrit pour la page de
-vérification ou le stockage, et `fromArray()` la relit.
+changement et le solde qu'elle a laissé, l'acteur, l'heure en UTC, la raison et la session. `toArray()` l'écrit pour la
+page de vérification ou le stockage, et `fromArray()` la relit.
 
 ## Effacer un membre
 

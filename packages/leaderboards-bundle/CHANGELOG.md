@@ -81,11 +81,11 @@ The next version is 0.1.5-alpha.
 - `DbalScoreStore::keep()`: a reported score inserted when the member holds none, or else written by an `UPDATE`
   whose condition is the comparison of `tilttek/leaderboards`, so that two reports at the same moment never let the
   older or lower one win.
-- `DbalScoreStore`, `DbalSnapshotStore`, `DbalAppearanceStore`, `DbalLeagueStore`, `DbalLeadStore` and `Rows`: the
-  five stores on Doctrine DBAL, a contribution, a snapshot, a membership and a lead written once by a statement that writes nothing on a
-  duplicate, a score and its tie-breaks replaced in one transaction, the first scores read in the order of the board's
-  ranking among everyone or a circle, the contributions older than a window taken out, a member placed among their
-  cohort, a week settled once in one transaction, the moments in columns of the type `datetime_utc_immutable`, the
+- `DbalScoreStore`, `DbalSnapshotStore`, `DbalAppearanceStore`, `DbalLeagueStore`, `DbalLeadStore` and `Rows`: the five
+  stores on Doctrine DBAL, a contribution, a snapshot, a membership and a lead written once by a statement that writes
+  nothing on a duplicate, a score and its tie-breaks replaced in one transaction, the first scores read in the order of
+  the board's ranking among everyone or a circle, the contributions older than a window taken out, a member placed among
+  their cohort, a week settled once in one transaction, the moments in columns of the type `datetime_utc_immutable`, the
   column `placing` quoted by the platform; tested on SQLite, MySQL 8.4 and PostgreSQL 17.
 - `TilttekLeaderboardsBundle`: the `tilttek_leaderboards` configuration — the store, the scores in Valkey, the
   connection, the timezone, the boards with their measures, verbs, context conditions, periods, sliding windows,
@@ -95,9 +95,9 @@ The next version is 0.1.5-alpha.
   `score_change` —, the translation domain and the kind of a member —, the boards' names
   kept as written, checked when the container is compiled.
 - `LeaderboardsServices`: the stores on Doctrine DBAL or in memory, the scores in Valkey on a client Symfony Cache
-  connects from a DSN or on the application's own client named by `valkey.client` — the redis extension, Relay,
-  Predis or valkey-glide-php —, with common commands only and no persistence command, the boards, `Leagues`, `Leaderboards` and the projection tagged `tilttek_activity.projection`, given the
-  clock. The stores in memory are tagged `kernel.reset`.
+  connects from a DSN or on the application's own client named by `valkey.client` — the redis extension, Relay, Predis
+  or valkey-glide-php —, with common commands only and no persistence command, the boards, `Leagues`, `Leaderboards` and
+  the projection tagged `tilttek_activity.projection`, given the clock. The stores in memory are tagged `kernel.reset`.
 - `DispatchingObserver`, `SnapshotTaken`, `LeagueSettled`, `TopReached`, `Summit` and `CelebrateOn`: a snapshot
   taken, a week of a league settled and a member who reached the top — first of a snapshot once the period closed, in
   the lead of the period under way as their score changed, or promoted into the highest tier — as events of the

@@ -33,12 +33,12 @@ composer bench -- packages/tilttek-dice/tests/Benchmark
 
 ## Fuzzing
 
-`tests/Fuzz/dice-parser.php` hands the parser inputs nobody wrote: each one parses or is refused with a
-`DiceException`, the canonical form of what parses parses back to itself, and the pool rolls with a seeded randomizer
-or is refused. Its seeds are in `tests/Fuzz/corpus/dice-parser`. `tests/Fuzz/rolisteam-reader.php` does the same for
-the reader of DiceParser's notation: each command reads or is refused with a `DiceException` placed within the command,
-what the `diceparser` dialect writes whole reads back to the same text, and the pool rolls or is refused; its seeds are
-in `tests/Fuzz/corpus/rolisteam-reader`. From the monorepo root:
+`tests/Fuzz/dice-parser.php` hands the parser inputs nobody wrote: each one parses or is refused with a `DiceException`,
+the canonical form of an accepted input parses back to itself, and the pool rolls with a seeded randomizer or is
+refused. Its seeds are in `tests/Fuzz/corpus/dice-parser`. `tests/Fuzz/rolisteam-reader.php` does the same for the
+reader of DiceParser's notation: each command reads or is refused with a `DiceException` placed within the command, what
+the `diceparser` dialect writes whole reads back to the same text, and the pool rolls or is refused; its seeds are in
+`tests/Fuzz/corpus/rolisteam-reader`. From the monorepo root:
 
 ```sh
 composer fuzz -- dice-parser

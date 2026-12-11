@@ -5,11 +5,11 @@
 comparaison de sa composition avec les rôles que déclare le système de jeu.**
 
 tilttek/party garde le groupe de personnages qui joue une campagne ensemble. L'application forme un groupe pour une
-campagne sous une référence qu'elle donne, `party:7`, avec la clé de son système de jeu, `srd-5.2` ; les personnages
-le rejoignent sous leurs propres références, `character:12`, chacun avec les rôles qu'il remplit — soins, défense,
-dégâts — par les clés sous lesquelles le système les déclare, ou sans aucun : les rôles sont facultatifs, et un jeu sans classes
-ni métiers se joue sans rôle. Un membre qui manque quelques séances est mis en
-absence : il garde sa place, ses rôles et le butin qu'il porte, et ne compte nulle part jusqu'à son retour.
+campagne sous une référence qu'elle donne, `party:7`, avec la clé de son système de jeu, `srd-5.2` ; les personnages le
+rejoignent sous leurs propres références, `character:12`, chacun avec les rôles qu'il remplit — soins, défense, dégâts —
+par les clés sous lesquelles le système les déclare, ou sans aucun : les rôles sont facultatifs, et un jeu sans classes
+ni métiers se joue sans rôle. Un membre qui manque quelques séances est mis en absence : il garde sa place, ses rôles et
+le butin qu'il porte, et ne compte nulle part jusqu'à son retour.
 
 Ce que le groupe détient en commun vit à côté de ses membres. Sa **bourse** contient des pièces entières par devise —
 `gp`, `sp`, `credits` —, jamais de l'argent réel ; un dépôt ou un retrait ne la rend jamais négative, et un
@@ -18,9 +18,10 @@ la bourse. Son **butin** est une liste d'entrées sous des clés, chacune avec u
 déposée dans la réserve. Ses **notes** sont les pistes, les noms et les plans que ses membres écrivent pour les
 autres.
 
-Sa **composition** est lue d'après les rôles d'un système — un `RoleCatalogue` construit à partir des rôles de groupe d'un
-système de `tilttek/rpg-systems`, ou fourni par l'application — et présentée comme un conseil, jamais comme un refus : quels rôles manquent, lesquels sont surchargés au-delà de leur juste part, quels membres ne remplissent
-aucun rôle du système, et quels rôles remplis par des membres le système ne déclare pas.
+Sa **composition** est lue d'après les rôles d'un système — un `RoleCatalogue` construit à partir des rôles de groupe
+d'un système de `tilttek/rpg-systems`, ou fourni par l'application — et présentée comme un conseil, jamais comme un
+refus : quels rôles manquent, lesquels sont surchargés au-delà de leur juste part, quels membres ne remplissent aucun
+rôle du système, et quels rôles remplis par des membres le système ne déclare pas.
 
 Le paquet s'adresse à un gestionnaire de campagne, à une table virtuelle ou à un site de jeu. C'est une bibliothèque
 PHP simple dont les dépendances sont `phil/resource`, la référence opaque d'un groupe, d'une campagne ou d'un membre,

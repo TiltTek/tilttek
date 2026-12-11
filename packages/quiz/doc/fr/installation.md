@@ -11,7 +11,6 @@
 - `symfony/mercure` seulement pour pousser les gestes d'une session en direct ; voir
   [Mises à jour en direct](live-updates.md).
 
-
 ## Installer
 
 ```sh

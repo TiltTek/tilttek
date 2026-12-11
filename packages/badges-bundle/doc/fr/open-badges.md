@@ -52,13 +52,14 @@ $credential->filename(); // credential.jwt, or credential.json
 `BadgeCredentials::issue()` prend l'attribution du badge au numéro le plus élevé — `NotEarned` quand le membre n'en a
 aucune. Pour un badge répétable, c'est la dernière attribution que le membre a gagnée, quels que soient les moments des
 attributions : deux attributions peuvent partager un moment, et un badge attribué à la main peut porter un moment
-antérieur à celui d'une attribution de l'activité. Il traduit le nom et la description du badge dans la langue du
-membre quand le composant Translation est installé. Il utilise la description comme récit des critères (le nom quand il n'y en a pas), l'image du badge quand c'est une URL
-absolue, un nouvel `urn:uuid:` comme identifiant, et le moment de l'attribution comme début de validité. Il renvoie
-l'attestation sécurisée comme l'indique `phil_open_badges.securing`, sous la forme d'un
-`Phil\OpenBadgesBundle\Application\SecuredCredential` : un JSON Web Token compact, ou le JSON du document avec sa
-preuve `eddsa-rdfc-2022`, avec son type de média et un nom de fichier, pour un téléchargement. Le membre demande
-l'attestation ; l'application la lui remet, et peut l'intégrer à l'image du badge avec `phil/open-badges`.
+antérieur à celui d'une attribution de l'activité. Il traduit le nom et la description du badge dans la langue du membre
+quand le composant Translation est installé. Il utilise la description comme récit des critères (le nom quand il n'y en
+a pas), l'image du badge quand c'est une URL absolue, un nouvel `urn:uuid:` comme identifiant, et le moment de
+l'attribution comme début de validité. Il renvoie l'attestation sécurisée comme l'indique `phil_open_badges.securing`,
+sous la forme d'un `Phil\OpenBadgesBundle\Application\SecuredCredential` : un JSON Web Token compact, ou le JSON du
+document avec sa preuve `eddsa-rdfc-2022`, avec son type de média et un nom de fichier, pour un téléchargement. Le
+membre demande l'attestation ; l'application la lui remet, et peut l'intégrer à l'image du badge avec
+`phil/open-badges`.
 
 `Phil\OpenBadges\CredentialIssuer` et `Phil\OpenBadgesBundle\Application\Securing`, enregistrés par
 `phil/open-badges-bundle`, servent une application qui construit ses propres réalisations.

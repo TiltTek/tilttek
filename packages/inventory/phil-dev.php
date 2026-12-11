@@ -19,5 +19,5 @@ return [
             'TilttekInventoryCharacterSheet' => ['TilttekInventory', 'DefaultAllowed', 'PhilResource', 'TilttekCharacterSheet'],
         ],
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['nullables']],
 ];

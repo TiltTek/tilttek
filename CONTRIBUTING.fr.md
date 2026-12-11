@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b0815329d8b1999384d80afac73f30e1c815a01b61e34510074e87026ce276d -->
+<!-- phil-dev source-sha256=a33c25ad22a0368ee73026d05195b7d63aea75748cfd503332fb5ac1f915d4d7 -->
 # Contribuer
 
 [English](CONTRIBUTING.md)
@@ -36,8 +36,9 @@ Ouvrez un ticket avant un changement important, pour en convenir d'abord de la c
    tirage ultérieure.
 6. **Passez les vérifications.** Depuis la racine du monodépôt, après `composer install` et `composer hooks`, les
    vérifications de qualité s'exécutent sur chaque paquet — PHP-CS-Fixer, Rector, PHPStan à son niveau maximal, deptrac,
-   Arkitect, PHPUnit et Infection — et `composer packages` installe chaque paquet seul, vérifie ses dépendances
-   déclarées et exécute ses tests. Une demande de tirage est fusionnée quand toutes les vérifications passent.
+   Arkitect, cspell, markdownlint et Vale sur la documentation, PHPUnit et Infection — et `composer packages` installe
+   chaque paquet seul, vérifie ses dépendances déclarées et exécute ses tests. Une demande de tirage est fusionnée quand
+   toutes les vérifications passent.
 
 Les vérifications sont des scripts Composer de la racine : `composer gates` les exécute dans l'ordre, et chacune
 s'exécute seule, par exemple `composer phpstan` ou `composer test`. Les suites qui pilotent un vrai navigateur

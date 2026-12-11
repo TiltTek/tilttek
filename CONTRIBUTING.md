@@ -32,9 +32,9 @@ Open an issue before a large change, so that its design can be agreed first. The
 5. **Document it, in English.** Update the package's `doc/` and, when a topic is added, the documentation table of
    its README. The French mirrors (`README.fr.md`, `doc/fr/`) may follow in a later pull request.
 6. **Pass the checks.** From the root of the monorepo, after `composer install` and `composer hooks`, the quality
-   checks run on every package — PHP-CS-Fixer, Rector, PHPStan at its maximum level, deptrac, Arkitect, PHPUnit and
-   Infection — and `composer packages` installs each package on its own, checks its declared dependencies and runs
-   its tests. A pull request is merged when every check passes.
+   checks run on every package — PHP-CS-Fixer, Rector, PHPStan at its maximum level, deptrac, Arkitect, cspell,
+   markdownlint and Vale on the documentation, PHPUnit and Infection — and `composer packages` installs each package on
+   its own, checks its declared dependencies and runs its tests. A pull request is merged when every check passes.
 
 The checks are Composer scripts of the root: `composer gates` runs them in order, and each one runs alone, for
 instance `composer phpstan` or `composer test`. The suites that drive a real browser run apart, before a release, with

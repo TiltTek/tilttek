@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed45b8f48b4a7665438bf338cd1235b5641052080b8bc8ad41e1564ff78adbb5 -->
+<!-- phil-dev source-sha256=79213edf60aa8736f0ef1895d88f1edc21c087a4e56e6637246b520212470d67 -->
 # tilttek/activity-bundle
 
 **L'activité des membres d'une application Symfony, enregistrée une seule fois dans la base de données, pour que chaque

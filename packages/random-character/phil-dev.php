@@ -19,7 +19,7 @@ return [
             'TilttekRandomCharacterCharacterSheet' => ['TilttekRandomCharacter', 'DefaultAllowed', 'TilttekCharacterSheet'],
         ],
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['fuzzé', 'rejouable']],
     'fuzz' => [
         'targets' => [
             'random-character-document' => 'tests/Fuzz/document.php',

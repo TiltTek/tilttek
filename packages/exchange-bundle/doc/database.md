@@ -42,11 +42,11 @@ zone is stored in UTC, to the second, compared in UTC, and read back in UTC.
 ## One transaction
 
 `DbalTransaction` runs in one transaction of the connection the steps that write on more than one store, or that count
-under a lock: an offer — the proposer locked, the allowance counted again, the offer opened —, an acceptance — the offer closed, the points moved, the items changed hands — and a counter-offer; a transfer — the points
-moved and the line of the journal, with the allowance counted again once the ledger holds the giver's lock —; a
-reservation cancelled or expired and its points given back. The ledger of `tilttek/points-bundle` and the inventory of
-the trades take part only on that same connection, so the bundle checks it when the container is compiled
-(`OneConnectionPass`), and refuses:
+under a lock: an offer — the proposer locked, the allowance counted again, the offer opened —, an acceptance — the offer
+closed, the points moved, the items changed hands — and a counter-offer; a transfer — the points moved and the line of
+the journal, with the allowance counted again once the ledger holds the giver's lock —; a reservation cancelled or
+expired and its points given back. The ledger of `tilttek/points-bundle` and the inventory of the trades take part only
+on that same connection, so the bundle checks it when the container is compiled (`OneConnectionPass`), and refuses:
 
 - a ledger of points on another connection, or in memory (`store: memory`), while the exchanges are kept on a
   connection;

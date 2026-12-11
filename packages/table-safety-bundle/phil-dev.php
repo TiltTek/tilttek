@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['pseudonymisée']],
     'infection' => [
         'mutators' => [
             // The prompts of the written questions, in `TableSettingsType::data()`: only a question with a prompt is

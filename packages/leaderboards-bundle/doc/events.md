@@ -67,8 +67,9 @@ celebration whether or not a listener told them.
   are shared — among at least two members, and they were not first before, the lead is claimed in
   `tilttek_leaderboards_lead` and a `TopReached` of `Summit::Lead` is dispatched. A member is told once per board and
   period: taking the lead back after losing it tells nothing new, and neither does a rebuild of the projection, which
-  counts the same activities again. A reported value goes through `keep()`: one the store does not keep takes no lead. A period over is never watched. The snapshot then tells no first place; a listener
-  of `SnapshotTaken` still rewards the final standing.
+  counts the same activities again. A reported value goes through `keep()`: one the store does not keep takes no lead. A
+  period over is never watched. The snapshot then tells no first place; a listener of `SnapshotTaken` still rewards the
+  final standing.
 
 Each score kept reads the member's score held and its rank before and after it: two or three indexed reads more per
 score, the participants counted only when the member is first. The event is dispatched in the process that keeps the

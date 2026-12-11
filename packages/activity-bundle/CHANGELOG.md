@@ -62,8 +62,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   connection.
 - `TilttekActivityBundle`, alias `tilttek_activity`: the store (`doctrine` or `memory`), the DBAL connection, the
   declared verbs, checked when the container is compiled, the batch size, how the projections follow the journal —
-  `live` in the request by default, `messenger` or `manual` —, the bus of their messages, the window a gesture's
-  moment must fall in (`dates.past`, `dates.ahead`) and the kind of a member reference. The journal and the checkpoints in memory are tagged `kernel.reset`.
+  `live` in the request by default, `messenger` or `manual` —, the bus of their messages, the window a gesture's moment
+  must fall in (`dates.past`, `dates.ahead`) and the kind of a member reference. The journal and the checkpoints in
+  memory are tagged `kernel.reset`.
 - Services: `Journal` with the application's clock, the declared verbs and the observers tagged
   `tilttek_activity.observer`; `Projections` from the services tagged `tilttek_activity.projection`; `Projector`;
   `LiveProjections`; projections and observers autoconfigured by their interfaces.

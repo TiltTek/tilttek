@@ -12,13 +12,13 @@ payés au gagnant, ou rendus au créateur. La bibliothèque les déplace par `Co
 | `confirm($hold, $payouts)` | Le défi est gagné | Paie chaque paiement, et rend au créateur ce que les paiements laissent |
 | `cancel($hold)` | Le défi est annulé, expire ou est retiré | Rend le lot au créateur |
 
-Chaque mouvement reçoit la `PrizeHold` entière : sa clé, `friend-challenge:` suivi de l'identifiant du défi ; le payeur ;
-le montant et son unité de points ; depuis quand elle est détenue et jusqu'à quand, la fin de l'examen. Chaque
-mouvement est indexé par la détention, donc le même mouvement fait deux fois a l'effet d'un seul : une requête
-retentée, ou `settle()` après un séquestre qui a échoué, ne déplace aucun point deux fois. Confirmer une détention qui
-n'a jamais été détenue la détient d'abord, pour qu'aucun point ne soit payé sans que le payeur l'ait donné ; annuler une
-détention qui n'a jamais été détenue ne fait rien. La bibliothèque règle une détention une seule fois, confirmée ou
-annulée, comme s'en assure la machine à états du défi.
+Chaque mouvement reçoit la `PrizeHold` entière : sa clé, `friend-challenge:` suivi de l'identifiant du défi ; le
+payeur ; le montant et son unité de points ; depuis quand elle est détenue et jusqu'à quand, la fin de l'examen. Chaque
+mouvement est indexé par la détention, donc le même mouvement fait deux fois a l'effet d'un seul : une requête retentée,
+ou `settle()` après un séquestre qui a échoué, ne déplace aucun point deux fois. Confirmer une détention qui n'a jamais
+été détenue la détient d'abord, pour qu'aucun point ne soit payé sans que le payeur l'ait donné ; annuler une détention
+qui n'a jamais été détenue ne fait rien. La bibliothèque règle une détention une seule fois, confirmée ou annulée, comme
+s'en assure la machine à états du défi.
 
 Les mouvements suivent ceux du contrat `PointsHold` de `tilttek/exchange-bundle` — détenir, confirmer, libérer —, qui
 reçoivent la réservation entière comme ceux-ci reçoivent la détention entière.

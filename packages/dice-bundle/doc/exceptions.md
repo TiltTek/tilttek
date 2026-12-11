@@ -11,5 +11,5 @@ The bundle raises the library's exceptions, which implement `Tilttek\Dice\Except
 | `Tilttek\Dice\Exception\CannotRoll` | An unknown die, faces without value in arithmetic, a division by zero | `No die named "bone" is declared.` |
 | `Tilttek\Dice\Exception\InvalidDefinition` | A configured face, die or notation is invalid, when the container is compiled; an unknown dialect; a `DieAppearance` whose colour, ink or texture fails its check | `Two faces of the die "coin" share an identifier.` |
 
-`UnknownRoll` and `InvalidMacro` implement `DiceException` too. The Twig filters catch the library's exceptions: `dice_notation` gives
-the input back, `dice_dialect` gives null.
+`UnknownRoll` and `InvalidMacro` implement `DiceException` too. The Twig filters catch the library's exceptions:
+`dice_notation` gives the input back, `dice_dialect` gives null.

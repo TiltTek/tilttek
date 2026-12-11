@@ -82,5 +82,5 @@ return [
             ['identifier' => 'symplify.parentMethodVisibilityOverride', 'path' => 'src/Exception/InvalidExpression.php'],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['Avrae', 'Rolisteam', 'replayable', 'rejouable', 'rejouables', 'Würfel', 'terning']],
 ];

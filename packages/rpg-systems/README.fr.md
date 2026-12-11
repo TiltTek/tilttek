@@ -8,30 +8,32 @@ tilttek/rpg-systems décrit un système de jeu de rôle comme les autres outils 
 personnage lit ses attributs et leurs bornes, un lanceur de dés ses jets nommés, une consultation de règles ou un
 générateur ses termes par catégorie, chacun dans la langue du lecteur. Un système contient ses noms et sa version, ses
 attributs — Force, `STR`, de 1 à 30 —, ses expressions de dés dans la notation canonique de `tilttek/dice` — le test
-`1d20`, l'avantage `2d20kh1` —, vérifiées et normalisées à leur lecture, ses termes — états, compétences, types de dégâts,
-traits —, les variantes de règles qu'une table peut choisir, ses nombres de difficulté — les classes d'un test, le
-budget d'une rencontre — et les rôles qu'il déclare pour un groupe, chacun avec des noms et des descriptions par locale. Chaque enregistrement porte sa provenance : le
-titre de sa source, qui la détient, où elle est publiée, sa licence et l'attribution que la licence demande ; une
-traduction porte la sienne, puisqu'une traduction est une œuvre à part.
+`1d20`, l'avantage `2d20kh1` —, vérifiées et normalisées à leur lecture, ses termes — états, compétences, types de
+dégâts, traits —, les variantes de règles qu'une table peut choisir, ses nombres de difficulté — les classes d'un test,
+le budget d'une rencontre — et les rôles qu'il déclare pour un groupe, chacun avec des noms et des descriptions par
+locale. Chaque enregistrement porte sa provenance : le titre de sa source, qui la détient, où elle est publiée, sa
+licence et l'attribution que la licence demande ; une traduction porte la sienne, puisqu'une traduction est une œuvre à
+part.
 
 Les systèmes sont écrits dans le format de la bibliothèque, un document YAML ou JSON qui fixe une source une fois pour
 tout le document et laisse un enregistrement énoncer la sienne ; un document de localisation superpose les textes d'une
 langue de plus à un système. Le moteur d'attribution donne les mentions qu'une page affiche — chaque source dont la
 licence en demande une, une seule fois, avec la licence et son adresse —, en texte ou en liste HTML sûre à imprimer.
 L'importateur transforme un extrait d'une source ouverte en système du format : les System Reference Documents 5.1 et
-5.2 sous CC BY 4.0, Pathfinder Second Edition sous la licence ORC et Fate Core sous CC BY 3.0 ont chacun un profil — avec les variantes de règles et les nombres de difficulté que
-donne chaque source —, et un profil propre à l'application lit un extrait de forme différente. Un paquet de données porte une source dans une
-version, déjà importée, avec un manifeste qui nomme sa source, sa licence et son attribution, l'empreinte de chaque
-document et les fichiers de l'éditeur dont il vient ; le lecteur refuse un paquet dont les documents ont changé ou dont
-le système n'est pas celui que son manifeste nomme ; les paquets que Composer a installés se chargent par leur nom. La
-bibliothèque ne contient aucune donnée de jeu : le SRD 5.1, le SRD 5.2.1 et Fate Core sont publiés comme des paquets de
-données à part. La liste des licences est fermée : un contenu sous toute autre
-licence est refusé plutôt que repris sans être lu.
+5.2 sous CC BY 4.0, Pathfinder Second Edition sous la licence ORC et Fate Core sous CC BY 3.0 ont chacun un profil —
+avec les variantes de règles et les nombres de difficulté que donne chaque source —, et un profil propre à l'application
+lit un extrait de forme différente. Un paquet de données porte une source dans une version, déjà importée, avec un
+manifeste qui nomme sa source, sa licence et son attribution, l'empreinte de chaque document et les fichiers de
+l'éditeur dont il vient ; le lecteur refuse un paquet dont les documents ont changé ou dont le système n'est pas celui
+que son manifeste nomme ; les paquets que Composer a installés se chargent par leur nom. La bibliothèque ne contient
+aucune donnée de jeu : le SRD 5.1, le SRD 5.2.1 et Fate Core sont publiés comme des paquets de données à part. La liste
+des licences est fermée : un contenu sous toute autre licence est refusé plutôt que repris sans être lu.
 
 Il s'adresse à une application dont les outils partagent des systèmes de jeu — un site communautaire, un outil de
 campagne, une plateforme d'édition — et qui doit montrer d'où vient chaque morceau de texte de règles. C'est une
 bibliothèque PHP simple dont les dépendances sont `tilttek/dice`, qui lit les jets, `symfony/yaml`, qui lit les
-documents YAML, et `phil/url`, qui lit l'adresse d'une source ; l'API d'exécution de Composer donne la liste des paquets de données qu'il a installés.
+documents YAML, et `phil/url`, qui lit l'adresse d'une source ; l'API d'exécution de Composer donne la liste des paquets
+de données qu'il a installés.
 
 ## État
 

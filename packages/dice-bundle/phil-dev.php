@@ -43,5 +43,5 @@ return [
             ],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['Rolisteam', 'replayable', 'rejouable', 'rejouables', 'WCAG']],
 ];

@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=3512d20a83ba7919d54535ea4fe931971f18b4e2446bb99586839a767730faab -->
 # tilttek/geek-dates
 
-**Les jours de la culture geek à la bonne date chaque année — Towel Day, Jour du Pi, Jour d'Ada Lovelace —, chacun avec sa source.**
+**Les jours de la culture geek à la bonne date chaque année — Towel Day, Jour du Pi, Jour d'Ada Lovelace —, chacun avec
+sa source.**
 
 tilttek/geek-dates est un catalogue des jours que garde la culture geek : jours des sciences et des mathématiques,
 jours de l'informatique, jours des lecteurs de Tolkien ou de Douglas Adams. Chaque entrée est une règle de

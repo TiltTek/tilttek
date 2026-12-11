@@ -89,9 +89,10 @@ empreinte de ce réseau, jamais l'adresse, sous une clé que HKDF-SHA256 dérive
 Une défaillance du limiteur ou de son stockage refuse le calcul.
 
 Les comptes sont gardés dans `cache_pool` : sur plusieurs serveurs, nommez un pool qu'ils partagent (Redis, Memcached,
-une base de données), sinon un client pourrait dépenser la limite une fois par serveur. Dans l'environnement `prod`, le conteneur refuse de
-compiler avec un pool local à chaque serveur — les adaptateurs de système de fichiers, APCu, tableau ou système,
-`cache.app` par défaut —, par le `RateLimitGuard` de `phil/rate-limit`. Une application sur un seul serveur le dit :
+une base de données), sinon un client pourrait dépenser la limite une fois par serveur. Dans l'environnement `prod`, le
+conteneur refuse de compiler avec un pool local à chaque serveur — les adaptateurs de système de fichiers, APCu, tableau
+ou système, `cache.app` par défaut —, par le `RateLimitGuard` de `phil/rate-limit`. Une application sur un seul serveur
+le dit :
 
 ```yaml
 tilttek_dice_probability:

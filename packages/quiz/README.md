@@ -6,18 +6,18 @@ Mercure, and the events and Stimulus hook of a celebration.**
 
 A quiz is a list of questions, each worth points and maybe timed. A member plays it at their own pace: each question
 comes when the previous one is answered, and the run ends after the last; the play is the member's alone, its results
-show once it is over, and only the member's first play of a quiz counts, the later ones being practice. A host plays it live: players join a session
-by its six-digit PIN, members or guests under a pseudonym, alone or in teams, and the host shows each question to all
-at once, closes it, shows the standings and moves on, every screen following through Mercure. A guest has no account;
-the pseudonym passes a word list first, and once the session is over, the application offers the guest to become a
-member, and their place and score follow them if they do.
+show once it is over, and only the member's first play of a quiz counts, the later ones being practice. A host plays it
+live: players join a session by its six-digit PIN, members or guests under a pseudonym, alone or in teams, and the host
+shows each question to all at once, closes it, shows the standings and moves on, every screen following through Mercure.
+A guest has no account; the pseudonym passes a word list first, and once the session is over, the application offers the
+guest to become a member, and their place and score follow them if they do.
 
-Every answer is graded on the server, in thousandths so that partial credit stays exact, and scored by the quiz's
-rule: accuracy by default, or speed, where a right answer earns a bonus that falls to nothing at the end of the time.
-The time is read from the PSR-20 clock the application gives, never from the browser. The end of a run dispatches
-`QuizCompleted`, then `PerfectScore` for a perfect one that counts and `TeamWon` for the winning teams; the result template and its
-Stimulus controller turn them into the DOM events `quiz:completed`, `quiz:perfect` and `quiz:team-won`, which the
-celebration of the PHIL UX kit plays on.
+Every answer is graded on the server, in thousandths so that partial credit stays exact, and scored by the quiz's rule:
+accuracy by default, or speed, where a right answer earns a bonus that falls to nothing at the end of the time. The time
+is read from the PSR-20 clock the application gives, never from the browser. The end of a run dispatches
+`QuizCompleted`, then `PerfectScore` for a perfect one that counts and `TeamWon` for the winning teams; the result
+template and its Stimulus controller turn them into the DOM events `quiz:completed`, `quiz:perfect` and `quiz:team-won`,
+which the celebration of the PHIL UX kit plays on.
 
 It is for an application that runs trivia nights, quizzes on a game's lore or rules, or a quick round between talks.
 What is asked without a right answer — a poll, a vote — belongs to a poll library; a question bank kept elsewhere plugs

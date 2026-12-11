@@ -73,6 +73,6 @@ sienne, ou avant son score et ses critères de départage seuls pour un rang par
 `ZCARD`, chacun en un logarithme de la taille du classement. Un classement parmi un cercle, ou demandé dans d'autres
 sens que ceux du classement, est ordonné en mémoire à partir des scores de ses membres. Chaque écriture qui touche
 plusieurs clés s'exécute en un seul script Lua (`keep()` compare les clés de tri du score rapporté et de celui qui est
-gardé dans le script qui écrit, puisque chaque clé a le score 0 et que `ZADD GT` ou `LT` ne comparerait rien) ; chaque clé commence par le préfixe entre accolades, une étiquette de
-hachage qui les garde sur un seul nœud d'une grappe. Les instantanés, les choix et les ligues restent dans un autre
-stockage.
+gardé dans le script qui écrit, puisque chaque clé a le score 0 et que `ZADD GT` ou `LT` ne comparerait rien) ; chaque
+clé commence par le préfixe entre accolades, une étiquette de hachage qui les garde sur un seul nœud d'une grappe. Les
+instantanés, les choix et les ligues restent dans un autre stockage.

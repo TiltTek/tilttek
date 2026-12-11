@@ -7,15 +7,16 @@ données.**
 tilttek/exchange-bundle intègre `tilttek/exchange` à Symfony, sur les points de `tilttek/points-bundle`. Il garde les
 réservations, le journal des transferts et les offres avec leurs objets dans des tables d'une connexion Doctrine DBAL.
 Ces tables sont ajoutées au schéma que génère l'ORM, pour que les migrations de l'application les créent. Le catalogue
-des récompenses vit dans la configuration ou dans une table que l'application modifie. Le bundle construit
-`Redemptions` à partir de la configuration, le contrat `PointsHold` qui retient, garde et rend les points d'une
-récompense réservée, ainsi que `Transfers` et `Trades` quand l'application les active, avec
-leurs garde-fous (une allocation par période, un délai pour les nouveaux comptes), vérifiés à la compilation du
-conteneur. Les étapes d'un échange, d'un transfert et d'un remboursement s'exécutent dans une seule transaction de la connexion,
-et le conteneur refuse de se compiler quand le registre des points ou un inventaire étiqueté est gardé ailleurs. Les événements parviennent au répartiteur d'événements de l'application, où un écouteur
-livre les récompenses. Trois formulaires réservent une récompense, donnent des points et font une offre. Une commande
-fait expirer les réservations et les offres, une autre montre le journal des transferts. Un module répond aux demandes
-d'exportation et d'effacement de `phil/privacy-bundle` pour les échanges d'un membre.
+des récompenses vit dans la configuration ou dans une table que l'application modifie. Le bundle construit `Redemptions`
+à partir de la configuration, le contrat `PointsHold` qui retient, garde et rend les points d'une récompense réservée,
+ainsi que `Transfers` et `Trades` quand l'application les active, avec leurs garde-fous (une allocation par période, un
+délai pour les nouveaux comptes), vérifiés à la compilation du conteneur. Les étapes d'un échange, d'un transfert et
+d'un remboursement s'exécutent dans une seule transaction de la connexion, et le conteneur refuse de se compiler quand
+le registre des points ou un inventaire étiqueté est gardé ailleurs. Les événements parviennent au répartiteur
+d'événements de l'application, où un écouteur livre les récompenses. Trois formulaires réservent une récompense, donnent
+des points et font une offre. Une commande fait expirer les réservations et les offres, une autre montre le journal des
+transferts. Un module répond aux demandes d'exportation et d'effacement de `phil/privacy-bundle` pour les échanges d'un
+membre.
 
 Il s'adresse à une application Symfony dont les membres dépensent leurs points en récompenses, se les donnent ou
 échangent les objets de leurs collections, et qui veut que chaque échange soit écrit une seule fois, en entier ou pas

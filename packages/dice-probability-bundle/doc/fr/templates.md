@@ -39,8 +39,8 @@ lui. Le pourcentage à côté dit la probabilité dans les deux cas.
   à sa profondeur, la part des jets qui auraient explosé plus loin ;
 - un graphique à barres de la probabilité de chaque valeur, ou d'au moins cette valeur, ou d'au plus cette valeur, en
   pourcentage, dessiné en SVG sans script par le `Chart` du kit ;
-- un tableau du kit, `Table`, de chaque valeur avec sa probabilité, au moins et au plus, chacune en pourcentage et, quand elle est assez
-  courte, en fraction irréductible.
+- un tableau du kit, `Table`, de chaque valeur avec sa probabilité, au moins et au plus, chacune en pourcentage et,
+  quand elle est assez courte, en fraction irréductible.
 
 Avec une seconde expression, il montre d'abord à quelle fréquence chacune est plus haute et à quelle fréquence les deux
 sont égales, puis les deux tableaux.

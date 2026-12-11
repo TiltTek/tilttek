@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=8303c8d6276e3f42b32b88235a86cac929d6d5231694df0a2e1cfade44e84378 -->
+<!-- phil-dev source-sha256=91cf42b20a078eaef6b5d01ebf946ea1d20862af5bbe30b28cb9271340d99830 -->
 # tilttek/quests
 
-**Des quêtes et des défis par étapes, lus dans ce que font les membres : pour un membre, une équipe, toute la communauté, ou deux membres qui s'affrontent.**
+**Des quêtes et des défis par étapes, lus dans ce que font les membres : pour un membre, une équipe, toute la
+communauté, ou deux membres qui s'affrontent.**
 
 tilttek/quests transforme l'activité des membres, enregistrée par `tilttek/activity`, en quêtes accomplies. Une quête
 est une liste d'étapes (*jouer trois parties*, *lire 300 pages d'un livre de règles*, *publier une première fiche*)

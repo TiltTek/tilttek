@@ -68,10 +68,10 @@ personnage est tiré :
 
 `names.{lineage}` tire de `names.river` quand la lignée est sortie `river`. Un marqueur nomme un champ qui précède celui
 qui le contient, et un champ qui donne une seule valeur ; tout autre cas est refusé à la construction des règles. Une
-fois remplacé, le nom doit être celui d'un générateur — lettres, chiffres, `_` et `-` en parties jointes par des points —
-et d'un générateur du catalogue ; une valeur qui ne donne aucun texte, qui contient une espace ou qui nomme un générateur
-inexistant fait échouer le tirage. Écrivez le générateur qu'un marqueur lit de sorte qu'il donne des clés, `river`, ou des
-résultats structurés avec une clé, plutôt que le texte qu'un joueur lit.
+fois remplacé, le nom doit être celui d'un générateur — lettres, chiffres, `_` et `-` en parties jointes par des
+points — et d'un générateur du catalogue ; une valeur qui ne donne aucun texte, qui contient une espace ou qui nomme un
+générateur inexistant fait échouer le tirage. Écrivez le générateur qu'un marqueur lit de sorte qu'il donne des clés,
+`river`, ou des résultats structurés avec une clé, plutôt que le texte qu'un joueur lit.
 
 ## Le catalogue
 

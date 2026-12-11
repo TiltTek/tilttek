@@ -12,8 +12,8 @@ game played to its escape with hints asked and pushed, a skip, and the final tim
 up refused then expired, pauses counted in the end; the hint screen; consent and results; every move of a game over
 refused; games written and read back, and refused field by field; sessions booked private and shared, every reason of
 refusal, the reservations refusing last; the same scenarios of `Contract\SessionReservations` run against the memory
-store and against `Reservation\BookableSessionReservations`, whose rules of `phil/reservation` are told as refusals; the leaderboard by consent, ties and limits. In the monorepo, Infection holds
-the library at 100 % of covered mutants.
+store and against `Reservation\BookableSessionReservations`, whose rules of `phil/reservation` are told as refusals; the
+leaderboard by consent, ties and limits. In the monorepo, Infection holds the library at 100 % of covered mutants.
 
 `tests/Fuzz/game.php` is the fuzz target of a stored game: any JSON gives a game of the room that writes back as it was
 read, or is refused with `InvalidRoom`, never another exception. `composer fuzz` runs it.

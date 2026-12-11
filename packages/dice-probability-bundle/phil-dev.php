@@ -6,7 +6,7 @@ declare(strict_types=1);
  * What phil/dev-tools reads of this package: its paths and its exceptions to the shared configurations.
  */
 return [
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['HKDF']],
     'paths' => ['src', 'tests'],
     // The mutants no test can tell from the original, each with its reason.
     'infection' => [

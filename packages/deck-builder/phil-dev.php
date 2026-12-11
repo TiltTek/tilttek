@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['importeur']],
     'fuzz' => [
         'targets' => [
             'deck-format' => 'tests/Fuzz/deck-format.php',

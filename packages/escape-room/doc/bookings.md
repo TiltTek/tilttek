@@ -13,8 +13,9 @@ and ends — kept in UTC, the end after the start — and how its seats are sold
 
 ## Booking
 
-`Booking\SessionBooker::book()` books a session for a party — a member or a team, by a stable identifier, never an
-email address nor a reference of the kind `erased`, which only an erasure writes — with its seats, private or not, under an identifier the application chooses:
+`Booking\SessionBooker::book()` books a session for a party — a member or a team, by a stable identifier, never an email
+address nor a reference of the kind `erased`, which only an erasure writes — with its seats, private or not, under an
+identifier the application chooses:
 
 ```php
 $booking = $booker->book($room, $session, ResourceReference::of('member', '42'), seats: 4, private: false, booking: 'b-01J8');
@@ -93,10 +94,10 @@ $booker = new SessionBooker($reservations, $dispatcher, $clock);
 
 ### The rules of a room
 
-`Reservation\Contract\RoomBookables::bookable($session, $capacity)` gives the `Bookable` of the room of a session, with the rules
-of `phil/reservation`: its opening hours, the notice it asks, how far ahead it takes bookings, the lengths and the starts
-of its sessions. The `Bookable` holds the capacity it is given — the seats of the room —, or `InvalidRoom` is thrown.
-Without `RoomBookables`, each room is a `Bookable` with its capacity alone:
+`Reservation\Contract\RoomBookables::bookable($session, $capacity)` gives the `Bookable` of the room of a session, with
+the rules of `phil/reservation`: its opening hours, the notice it asks, how far ahead it takes bookings, the lengths and
+the starts of its sessions. The `Bookable` holds the capacity it is given — the seats of the room —, or `InvalidRoom` is
+thrown. Without `RoomBookables`, each room is a `Bookable` with its capacity alone:
 
 ```php
 use Phil\Reservation\Availability\WeeklyAvailability;

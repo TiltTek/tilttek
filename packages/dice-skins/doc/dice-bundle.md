@@ -5,8 +5,8 @@ look. `DiceBundle\DiceSkinsAppearance` is that port's adapter: it gives the roll
 so the dice a member rolls wear the skin they chose or the die of a set they own.
 
 The adapter needs `tilttek/dice-bundle` 0.2.0-alpha or later, whose `DieAppearance` carries the colour of the numbers
-and the texture key, and whose port passes the viewer's accessibility. The library does not require the bundle: it suggests it, and the adapter is loaded only by an
-application that declares it.
+and the texture key, and whose port passes the viewer's accessibility. The library does not require the bundle: it
+suggests it, and the adapter is loaded only by an application that declares it.
 
 ## What the roller receives
 

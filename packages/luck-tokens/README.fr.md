@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=48d708581b01913faa9c29fc1a5d0e002cfc1124785d6f118fad0a90ae8359a1 -->
 # tilttek/luck-tokens
 
-**Jetons de chance, d'inspiration ou de destin qu'une table distribue et dépense, chaque mouvement dans un registre en ajout seulement.**
+**Jetons de chance, d'inspiration ou de destin qu'une table distribue et dépense, chaque mouvement dans un registre en
+ajout seulement.**
 
 Un meneur de jeu distribue un jeton pour un plan astucieux ; un joueur le dépense pour relancer ; un autre passe un
 bonus à un ami en difficulté ; au début de la session suivante, les points de destin remontent jusqu'à leur

@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=fe7a3e2fcb006e87ac4e0afd3b9088c7aba4a38fde046107fca5b38a6fe7ddf2 -->
 # tilttek/rpg-calendar-events
 
-**Les événements de la communauté du jeu de rôle à la bonne date chaque année, et le jour d'un mois d'invites quotidiennes, chacun avec sa source.**
+**Les événements de la communauté du jeu de rôle à la bonne date chaque année, et le jour d'un mois d'invites
+quotidiennes, chacun avec sa source.**
 
 tilttek/rpg-calendar-events est un catalogue des événements annuels de la communauté du jeu de rôle : le Jour du MJ,
 le mois d'invites quotidiennes de RPGaDAY, le Mois national de la conception de jeux. Chaque entrée est une règle de

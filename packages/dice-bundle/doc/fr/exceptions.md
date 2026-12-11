@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd84bae396e94e23658448fd353fa3bbd709fce04c64afa4425093dd749542d7 -->
+<!-- phil-dev source-sha256=33a9abc93a7b8dc4b84af2f4d80f4df59f62518c7a56fd43499091636302bc65 -->
 # Exceptions
 
 Le bundle lève les exceptions de la bibliothèque, qui implémentent `Tilttek\Dice\Exception\DiceException`, et deux

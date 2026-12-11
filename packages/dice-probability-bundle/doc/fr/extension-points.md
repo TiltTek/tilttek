@@ -12,8 +12,8 @@ Remplacez les gabarits comme pour tout bundle, sous `templates/bundles/TilttekDi
 | `_probability.html.twig` | Une probabilité : son pourcentage et sa fraction |
 | `components/Distribution.html.twig` | Le composant : ses champs, puis les résultats |
 
-Un gabarit de remplacement garde le tableau : c'est la forme accessible du graphique. Il nomme les composants du kit par `tilttek_dice_probability_kit()`, afin de
-suivre le sous-répertoire de l'application.
+Un gabarit de remplacement garde le tableau : c'est la forme accessible du graphique. Il nomme les composants du kit par
+`tilttek_dice_probability_kit()`, afin de suivre le sous-répertoire de l'application.
 
 ## Les recettes du kit UX
 
@@ -24,8 +24,8 @@ bundle a besoin de `Alert`, `Card`, `Chart`, `Field`, `Input`, `RadioGroup` et `
 ## Traductions
 
 Les mots sont dans le domaine `tilttek_dice_probability`, en anglais et en français. Pour une autre langue, ajoutez un
-fichier `translations/tilttek_dice_probability.<locale>.yaml` avec les clés des fichiers du bundle. Les raisons des refus du bundle sont sous `refusal` : `groups`, `outcomes` avec
-`%outcomes%` et `%limit%`, et `throttled`.
+fichier `translations/tilttek_dice_probability.<locale>.yaml` avec les clés des fichiers du bundle. Les raisons des
+refus du bundle sont sous `refusal` : `groups`, `outcomes` avec `%outcomes%` et `%limit%`, et `throttled`.
 
 ## La limite de débit
 

@@ -11,7 +11,7 @@ use Tilttek\WargameArmy\Detachment;
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['importeur']],
     'fuzz' => [
         'targets' => [
             'army-catalogue' => 'tests/Fuzz/army-catalogue.php',

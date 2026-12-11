@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb8db0e1498ffb14ba9dde81a1bd9dff8a6d53e04aecbe680a6ba34500e1b85b -->
+<!-- phil-dev source-sha256=d16da75486c86b53c87eb9cf784943ab0d7bfcf1bdbb51a03d8bb7041dc32679 -->
 # tilttek/mini-games
 
 **De petits jeux joués seul sur un site, avec un jeu quotidien que tout le monde partage, des résultats partagés sans
@@ -7,10 +7,10 @@ divulgâcher, et aucune série qui punit une journée manquée.**
 tilttek/mini-games est la base des mini-jeux d'un site, construite sur `tilttek/game-engine`. Un mini-jeu est un jeu du
 moteur joué à une table d'un seul siège, qui déclare aussi dans quel sens vont ses scores — le plus de points ou le
 moins d'essais —, les touches qui le jouent et la façon de partager un résultat. Le jeu quotidien donne à tous les
-joueurs d'une journée le même jeu : sa graine est un HMAC du jeu et de la journée sous une clé dérivée d'un secret du site,
-de sorte que personne ne peut deviner le jeu de demain, et la graine est montrée, pour que chacun vérifie les tirages,
-une fois la journée terminée. Un résultat est partagé sous forme de grille de texte — carrés colorés ou caractères simples — qui
-dit comment chaque étape s'est passée et jamais ce qu'elle était.
+joueurs d'une journée le même jeu : sa graine est un HMAC du jeu et de la journée sous une clé dérivée d'un secret du
+site, de sorte que personne ne peut deviner le jeu de demain, et la graine est montrée, pour que chacun vérifie les
+tirages, une fois la journée terminée. Un résultat est partagé sous forme de grille de texte — carrés colorés ou
+caractères simples — qui dit comment chaque étape s'est passée et jamais ce qu'elle était.
 
 La fin d'une partie se raconte sur l'un de deux tons : une victoire, que l'application célèbre, ou une partie terminée,
 racontée avec bienveillance et jamais moquée. Un record est établi par un meilleur score seulement, jamais par un score

@@ -25,9 +25,9 @@ $roles = RoleCatalogue::none();                                      // a game w
 ```
 
 `fromSystem()` nomme chaque rôle dans la locale donnée, en revenant au nom anglais du rôle à défaut, et donne à chaque
-rôle le même minimum ; un système sans rôles de groupe donne un catalogue vide, que dit `isEmpty()`. Les sources ouvertes que
-lisent les profils d'importation de `tilttek/rpg-systems` ne déclarent aucun rôle de groupe, et la bibliothèque n'en
-invente aucun : une application qui veut des rôles pour un tel système déclare les siens, à la main.
+rôle le même minimum ; un système sans rôles de groupe donne un catalogue vide, que dit `isEmpty()`. Les sources
+ouvertes que lisent les profils d'importation de `tilttek/rpg-systems` ne déclarent aucun rôle de groupe, et la
+bibliothèque n'en invente aucun : une application qui veut des rôles pour un tel système déclare les siens, à la main.
 
 ## Un jeu sans rôles
 

@@ -11,9 +11,9 @@ node --test tests/js
 
 La suite unitaire, sous `tests/Unit`, s'exécute sans noyau, sans base de données et sans réseau : dispositions fixées
 pour un secret, cartons uniques, gestes enregistrés et annulés, appels, réclamations sur un carton falsifié ou sur celui
-d'un autre joueur, conflits dans le dépôt, et gabarit du carton et d'un lot imprimé dont le rendu est produit avec Twig. Les tests de
-scripts, sous `tests/js`, font tourner avec Node.js la fonction d'aide du contrôleur Stimulus. Dans le monodépôt,
-Infection maintient le paquet à 100 % des mutants couverts.
+d'un autre joueur, conflits dans le dépôt, et gabarit du carton et d'un lot imprimé dont le rendu est produit avec Twig.
+Les tests de scripts, sous `tests/js`, font tourner avec Node.js la fonction d'aide du contrôleur Stimulus. Dans le
+monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
 ## Fuzzing
 

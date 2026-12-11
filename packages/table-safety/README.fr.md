@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=857bee0342633a99b64feac9810d70545fecd99630633164c29fbbacfde8434d -->
 # tilttek/table-safety
 
-**Les outils de sécurité d'une table de jeu de rôle : ce que la table convient avant la partie, les signaux qui arrêtent ou changent une scène pendant la partie, et ce qu'elle a aimé après — anonymes par défaut.**
+**Les outils de sécurité d'une table de jeu de rôle : ce que la table convient avant la partie, les signaux qui arrêtent
+ou changent une scène pendant la partie, et ce qu'elle a aimé après — anonymes par défaut.**
 
 tilttek/table-safety garde les réponses et les signaux des outils de sécurité qu'utilisent les communautés du jeu de
 rôle sur table et du jeu de rôle grandeur nature, autour d'une table ou en ligne ; l'application en dessine les écrans.
@@ -13,12 +14,12 @@ porte ouverte, sans expliquer pourquoi ; le meneur de jeu demande un point d'ét
 la partie, chacun donne ses étoiles et ses souhaits pour la séance.
 
 Les sommaires ne disent jamais qui a donné quelle réponse : une table voit, pour chaque thème, la réponse la plus
-restrictive que quiconque a donnée, les décomptes de sa séance zéro, ses étoiles et ses souhaits en ordre alphabétique
-— et les sommaires montrés aux gens ne contiennent des réponses que par groupes entiers d'un seuil de participants, 3
-par défaut, pour qu'un petit groupe ou une réponse de plus ne dise pas qui a répondu quoi. Une ligne ou un voile
-protège tout de même la table dès la première réponse : les préférences d'avertissement de la table appliquent chaque
-réponse. Un signal est anonyme à moins que la table n'ait choisi des signaux nominatifs, et rien — stocké ou diffusé —
-ne garde l'auteur d'un signal anonyme. Les réponses sont sensibles : elles ne sont gardées que pour leur table, et celles d'un
+restrictive que quiconque a donnée, les décomptes de sa séance zéro, ses étoiles et ses souhaits en ordre alphabétique —
+et les sommaires montrés aux gens ne contiennent des réponses que par groupes entiers d'un seuil de participants, 3 par
+défaut, pour qu'un petit groupe ou une réponse de plus ne dise pas qui a répondu quoi. Une ligne ou un voile protège
+tout de même la table dès la première réponse : les préférences d'avertissement de la table appliquent chaque réponse.
+Un signal est anonyme à moins que la table n'ait choisi des signaux nominatifs, et rien — stocké ou diffusé — ne garde
+l'auteur d'un signal anonyme. Les réponses sont sensibles : elles ne sont gardées que pour leur table, et celles d'un
 participant sont exportées et effacées avec son compte.
 
 C'est une bibliothèque PHP simple, pour toute application qui fait tourner des tables : un club, un congrès, un site de

@@ -24,5 +24,5 @@ return [
             ]],
         ],
     ],
-    'docs' => ['public' => true, 'words' => ['Fediverse']],
+    'docs' => ['public' => true, 'words' => ['Fediverse', 'Fédivers']],
 ];

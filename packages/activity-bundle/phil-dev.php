@@ -53,5 +53,5 @@ return [
             ['identifier' => 'method.internal', 'path' => 'tests/Unit/Infrastructure/DbalActivityLogTest.php', 'count' => 1],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['InnoDB', 'autoconfigurés']],
 ];

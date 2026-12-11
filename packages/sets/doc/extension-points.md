@@ -24,14 +24,14 @@ Every point is passed to a constructor; `Sets` keeps no state between two calls.
 - A completion is added undelivered. `CompletionStore::undelivered()` lists a holder's undelivered completions in every
   set, in the order of adding; `markDelivered()` marks one delivered, and does nothing for a completion the store does
   not hold. A database store keeps a column of its own for it, such as a nullable moment of delivery.
-- A completion store that also implements `Contract\PendingDeliveries` lets `Sets::deliverPending()` find the
-  holders waiting. `holdersWithUndelivered($limit, $now)` gives each holder with an undelivered completion and no
-  attempt postponed after `$now` once, at most `$limit` of them, in the order their oldest undelivered completion was
-  added, and none when `$limit` is below 1. `failedDeliveries()` gives a holder's failures in a row, 0 for none;
-  `postpone()` keeps them with the moment before which the holder is not listed; `forgetFailures()` forgets both, and
-  erasing a holder forgets them too. A database store keeps them in a table of its own, by holder. A database store answers it with one query, such as the holders of the undelivered rows
-  grouped by holder and ordered by their smallest row number, with an index on the column of delivery. A store that
-  does not implement it keeps working with everything else.
+- A completion store that also implements `Contract\PendingDeliveries` lets `Sets::deliverPending()` find the holders
+  waiting. `holdersWithUndelivered($limit, $now)` gives each holder with an undelivered completion and no attempt
+  postponed after `$now` once, at most `$limit` of them, in the order their oldest undelivered completion was added, and
+  none when `$limit` is below 1. `failedDeliveries()` gives a holder's failures in a row, 0 for none; `postpone()` keeps
+  them with the moment before which the holder is not listed; `forgetFailures()` forgets both, and erasing a holder
+  forgets them too. A database store keeps them in a table of its own, by holder. A database store answers it with one
+  query, such as the holders of the undelivered rows grouped by holder and ordered by their smallest row number, with an
+  index on the column of delivery. A store that does not implement it keeps working with everything else.
 - A completion store that also implements `Contract\DeliveryClaims` keeps two processes from telling a completion at
   once. `claimDelivery($completion, $now, $until)` claims an undelivered completion until `$until` and says whether it
   did: a completion delivered, unknown, or claimed by another process until after `$now` is not claimed; marking it

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51043f8085b22d64638af8f79f7e679193451f233205e5010e26165f0b319f31 -->
+<!-- phil-dev source-sha256=39e25c5f7e9457a8149bc31299601d380ae5f41371801b502294488c7f13fbc5 -->
 # tilttek/collections
 
 **Des objets à collectionner — cartes, dés, figurines, costumes —, leur rareté et leurs ensembles, l'objet du jour et
@@ -32,8 +32,8 @@ remet, et `tilttek/exchange` atteint les exemplaires par l'inventaire que fourni
 La conception est petite : un `Catalog` contient des définitions `Rarity`, `Item`, `ItemSet` et `Pack`, lues par
 `CatalogReader` à partir de valeurs simples et fournies par un `CatalogProvider`. `Collections` remet des objets `Copy`
 sous une `CollectionKey`, les déplace, les reprend et construit l'`Album`. `Packs` engage un `Pack` en une
-`PendingOpening`, puis l'ouvre en une `PackOpening` à partir des `Odds`. `DailyCalendar`, `Daily` et `DailyProjection` remettent l'objet du jour.
-`DiceShelf` garde les dés qu'a choisis un membre. `MemberData` exporte et efface un membre.
+`PendingOpening`, puis l'ouvre en une `PackOpening` à partir des `Odds`. `DailyCalendar`, `Daily` et `DailyProjection`
+remettent l'objet du jour. `DiceShelf` garde les dés qu'a choisis un membre. `MemberData` exporte et efface un membre.
 
 ## État
 

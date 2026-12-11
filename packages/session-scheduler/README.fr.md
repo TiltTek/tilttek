@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=12215389e94ecdc71cc78763c6562c184825dd6545c1ca592fe4e54934511b04 -->
 # tilttek/session-scheduler
 
-**Gardez les séances d'une campagne sur la bonne voie : dates récurrentes planifiées par lots, absences avec préavis, reports, maîtres de jeu remplaçants et rappels.**
+**Gardez les séances d'une campagne sur la bonne voie : dates récurrentes planifiées par lots, absences avec préavis,
+reports, maîtres de jeu remplaçants et rappels.**
 
 tilttek/session-scheduler tient les séances d'une campagne de jeu de rôle. Une **série** contient :
 

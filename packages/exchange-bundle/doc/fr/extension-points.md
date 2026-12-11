@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f10622aeee30ade3ac7d86b8d96d17c1b8b699f784a4ee2735c03806d35c56db -->
+<!-- phil-dev source-sha256=ec6dc6df27f5614950833bcf511c05bee9d72261a1be976eb93df24f2cdd47d7 -->
 # Points d'extension
 
 | Service ou alias | Public | Ce que c'est |

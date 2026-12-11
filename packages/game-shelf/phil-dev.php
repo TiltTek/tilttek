@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['bringable', 'preordered']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['bringable', 'preordered', 'apportable']],
     'infection' => [
         'mutators' => [
             // The cells go through `array_map()`, which calls `cell()` without strict types: an integer reaches its

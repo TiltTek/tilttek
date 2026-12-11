@@ -9,7 +9,7 @@ use Tilttek\RulesLookup\Store\InMemoryRuleStore;
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['NFKD', 'hangeul', 'nonspacing', 'precomposed']],
     'fuzz' => [
         'targets' => [
             'query' => 'tests/Fuzz/query.php',

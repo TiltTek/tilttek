@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac7109e91360af18173b8edc0cb5af4afec90b13c7421d408f227cfc142b0122 -->
+<!-- phil-dev source-sha256=b0909c41d2d65ee932b327626d1829871bab6611243c2169f0e89da82a846e5b -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -14,8 +14,9 @@ des pauses, une pause à la fin, le temps écoulé refusé puis expiré, les pau
 d'indices ; le consentement et les résultats ; chaque coup d'une partie terminée refusé ; des parties écrites et relues,
 et refusées champ par champ ; des séances réservées privées et partagées, chaque raison de refus, les réservations qui
 refusent en dernier ; les mêmes scénarios de `Contract\SessionReservations` exécutés sur le magasin en mémoire et sur
-`Reservation\BookableSessionReservations`, dont les règles de `phil/reservation` sont dites comme des refus ; le classement par consentement, les égalités et les limites. Dans le monodépôt, Infection
-maintient la bibliothèque à 100 % des mutants couverts.
+`Reservation\BookableSessionReservations`, dont les règles de `phil/reservation` sont dites comme des refus ; le
+classement par consentement, les égalités et les limites. Dans le monodépôt, Infection maintient la bibliothèque à 100 %
+des mutants couverts.
 
 `tests/Fuzz/game.php` est la cible de fuzzing d'une partie stockée : tout JSON donne une partie de la salle qui s'écrit
 comme elle a été lue, ou est refusé avec `InvalidRoom`, jamais une autre exception. `composer fuzz` l'exécute.

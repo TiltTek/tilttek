@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=96846f7defe70e8731dbb10035757f1c87ec8792ce5a2113be0fe7ae4ea2d69c -->
+<!-- phil-dev source-sha256=0b5b8f88278c866d0570ce44b973145aae1d8ea75fdab7c6793d415411f88ce0 -->
 # tilttek/guilds
 
-**Guildes de membres, ouvertes ou sur demande, menées par un fondateur et des administrateurs, avec une capacité et un objectif de groupe que leurs membres atteignent ensemble.**
+**Guildes de membres, ouvertes ou sur demande, menées par un fondateur et des administrateurs, avec une capacité et un
+objectif de groupe que leurs membres atteignent ensemble.**
 
 tilttek/guilds garde les communautés durables d'une application : une guilde, un club, une compagnie de joueurs. Un
 membre fonde une guilde sous une référence que l'application donne, `guild:44` ; les autres y entrent aussitôt quand

@@ -37,8 +37,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `Store\InMemorySessionReservations`.
 - `Reservation\BookableSessionReservations`: the reservations on `phil/reservation` (suggested), a room a `Bookable`
   whose capacity is its largest team and a session an interval of it, a private booking the whole capacity, the
-  violations of the `Bookable` told as refusals; `Reservation\Contract\RoomBookables` for the opening hours and rules of each
-  room; `Contract\SeatLedger`, deciding and writing under one lock per session, with `Store\InMemorySeatLedger`.
+  violations of the `Bookable` told as refusals; `Reservation\Contract\RoomBookables` for the opening hours and rules of
+  each room; `Contract\SeatLedger`, deciding and writing under one lock per session, with `Store\InMemorySeatLedger`.
 - `EscapeRooms::ERASED_KIND`: a team, a party or a host of the kind `erased` given by the caller refused with
   `InvalidRoom::erased()`; only an erasure writes one.
 - `Event\GameStarted`, `Event\GamePaused`, `Event\GameResumed`, `Event\HintRequested`, `Event\HintPushed`,

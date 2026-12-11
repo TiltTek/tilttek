@@ -196,6 +196,7 @@
             "@rector",
             "@deptrac",
             "@arkitect",
+            "@docs:lint",
             "@test",
             "@infection"
         ],
@@ -241,7 +242,7 @@
         "deps:unused": "The required packages the code never uses, with composer-unused.",
         "deptrac": "The layers, generated from the composer.json and phil-dev.php of each package.",
         "docs": "The documentation checks of each package.",
-        "docs:lint": "The prose of the documentation, with cspell, markdownlint and Vale; a script of its own.",
+        "docs:lint": "The prose of the documentation, with cspell, markdownlint and Vale.",
         "fuzz": "The fuzz targets of the packages, each for its time budget; a script of its own.",
         "gates": "Every quality gate, in order: the slow checks are scripts of their own.",
         "hooks": "Installs the git hooks of captainhook.json: the fast gates on the staged files before each commit.",

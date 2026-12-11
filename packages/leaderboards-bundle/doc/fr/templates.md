@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92afdfc28c7207b84442db5a3b8a5a0a77ab2fc0c794a8604ce2e4ff46269fa5 -->
+<!-- phil-dev source-sha256=6dff7fbd6a67ceca89bda9da4841fbdd3c09ef285ea2efee2df0611c0b52a599 -->
 # Gabarits
 
 ## Fonctions Twig
@@ -97,12 +97,12 @@ Sur l'écran qu'un membre ouvre après avoir atteint le sommet (la page du class
 notification de `TopReached`), il joue la recette `Celebration` du kit PHIL UX : « Vous avez fini premier de … ! »,
 « Vous avez pris la tête de … ! » ou « Vous avez atteint …, le palier le plus haut de … ! », et l'effet configuré. Avec
 `celebrate_on: period_close`, une première place est célébrée pendant la période qui suit l'instantané ; avec
-`celebrate_on: score_change`, une première place est célébrée tant que le membre la tient, dans la période en cours,
-une fois qu'il l'a prise parmi au moins deux membres. Une promotion dans le palier le plus haut est célébrée pendant la
+`celebrate_on: score_change`, une première place est célébrée tant que le membre la tient, dans la période en cours, une
+fois qu'il l'a prise parmi au moins deux membres. Une promotion dans le palier le plus haut est célébrée pendant la
 semaine qui suit dans les deux cas. La célébration est celle du membre : elle dit « Vous » et ne montre rien de lui à
-personne d'autre. Elle ne produit aucun rendu quand `celebration` est null. Avec `autoplay: false`, il attend un événement DOM `celebrate` ou un bouton portant
-`data-action="celebration#play"`, comme le décrit la recette. Un gabarit de l'application le dessine où elle veut avec le
-seul bloc :
+personne d'autre. Elle ne produit aucun rendu quand `celebration` est null. Avec `autoplay: false`, il attend un
+événement DOM `celebrate` ou un bouton portant `data-action="celebration#play"`, comme le décrit la recette. Un gabarit
+de l'application le dessine où elle veut avec le seul bloc :
 
 ```twig
 {% use '@TilttekLeaderboards/celebration.html.twig' %}
@@ -113,16 +113,17 @@ seul bloc :
 La recette le rend accessible : le message est dit dans une région vivante polie (`role="status"`, `aria-live="polite"`)
 et reste affiché ; les confettis ou les feux d'artifice ne sont dessinés que là où le mouvement n'est pas réduit
 (`prefers-reduced-motion`, ou `data-motion="reduce"` sur un ancêtre) ; leur canevas est caché aux lecteurs d'écran et
-laisse passer chaque clic ; il n'y a aucun son. La célébration joue chaque fois que l'écran est affiché tant qu'elle tient :
-une application qui la veut une seule fois garde ce que le membre a vu (le classement, la période et le sommet) et
-passe ensuite `celebration: null`. `CelebrationView` contient le `Board`, le code de la période, le `Summit`, l'effet et, pour une
-ligue, le palier atteint. Sa racine porte `data-board`, `data-period` et `data-summit`.
+laisse passer chaque clic ; il n'y a aucun son. La célébration joue chaque fois que l'écran est affiché tant qu'elle
+tient : une application qui la veut une seule fois garde ce que le membre a vu (le classement, la période et le sommet)
+et passe ensuite `celebration: null`. `CelebrationView` contient le `Board`, le code de la période, le `Summit`, l'effet
+et, pour une ligue, le palier atteint. Sa racine porte `data-board`, `data-period` et `data-summit`.
 
 ## Les recettes du kit
 
-L'écran de ligue et le classement d'équipes sont construits des recettes `Card`, `Badge` et `Empty`, et la célébration de
-la recette `Celebration`, d'un kit de Symfony UX Toolkit (le kit PHIL UX, mis en forme par phil-ux, ou le kit Shadcn, dont les recettes portent les mêmes noms et les
-mêmes propriétés), que l'application installe, puis dont elle produit le rendu par `symfony/ux-twig-component` :
+L'écran de ligue et le classement d'équipes sont construits des recettes `Card`, `Badge` et `Empty`, et la célébration
+de la recette `Celebration`, d'un kit de Symfony UX Toolkit (le kit PHIL UX, mis en forme par phil-ux, ou le kit Shadcn,
+dont les recettes portent les mêmes noms et les mêmes propriétés), que l'application installe, puis dont elle produit le
+rendu par `symfony/ux-twig-component` :
 
 ```sh
 bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit
@@ -131,7 +132,8 @@ bin/console ux:install card badge empty celebration --kit=github.com/parler-haut
 Les gabarits nomment les recettes d'après le sous-répertoire de la configuration `ux_toolkit` de l'application
 (`tilttek_leaderboards_kit('Card')` vaut `ui:Card` avec `ui`), ou d'après `kit_subdirectory` quand il est défini. La
 recette `Celebration` est celle du kit PHIL UX lui-même, à partir de sa version 0.5.0-alpha ; avec un autre kit,
-remplacez `celebration.html.twig` ou désactivez `celebration`. Les gabarits de classement, d'instantané et de division n'exigent aucune recette.
+remplacez `celebration.html.twig` ou désactivez `celebration`. Les gabarits de classement, d'instantané et de division
+n'exigent aucune recette.
 
 ## Traductions
 

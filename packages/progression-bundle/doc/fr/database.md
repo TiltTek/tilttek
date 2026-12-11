@@ -15,8 +15,8 @@
 Les gains, les jalons, les gestes et les unités gelées sont insérés par une instruction qui n'écrit rien quand la ligne
 existe : `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, `INSERT OR IGNORE` sur SQLite ;
 ailleurs, une insertion simple, dont la violation d'unicité parvient à l'appelant. Une activité compte ainsi une seule
-fois, même quand deux processus l'écrivent. Les totaux sont des sommes, jamais des champs. La colonne `delivered` des gains et
-des jalons est vraie par défaut, pour les lignes écrites avant elle, fausse à l'insertion, et passée à vraie par une
-mise à jour conditionnelle une fois l'événement réparti. La colonne `day_start` des états, en minutes après minuit,
-vaut 0 par défaut, pour les lignes écrites avant elle. Les dates sont écrites en
-UTC, à la seconde ; les unités sont des numéros de jour ou de semaine.
+fois, même quand deux processus l'écrivent. Les totaux sont des sommes, jamais des champs. La colonne `delivered` des
+gains et des jalons est vraie par défaut, pour les lignes écrites avant elle, fausse à l'insertion, et passée à vraie
+par une mise à jour conditionnelle une fois l'événement réparti. La colonne `day_start` des états, en minutes après
+minuit, vaut 0 par défaut, pour les lignes écrites avant elle. Les dates sont écrites en UTC, à la seconde ; les unités
+sont des numéros de jour ou de semaine.

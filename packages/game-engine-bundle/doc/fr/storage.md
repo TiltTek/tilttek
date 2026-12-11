@@ -25,10 +25,10 @@ calculé avant qu'un coup soit repris et un autre fait à sa place, ce qui a lai
 plus tardive. La clé primaire des coups écarte un second coup d'un même numéro quoi qu'il arrive. Reprendre un coup
 abaisse le nombre, augmente la révision de la même façon et supprime le coup.
 
-Les coups sont lus fenêtre par fenêtre, `DbalLogStore::WINDOW` (256) à la fois, à mesure que la bibliothèque les demande :
-un rejeu garde donc une fenêtre en mémoire plutôt que le journal entier. Un journal entier, pour son point de terminaison
-ou sa vérification, est relu jusqu'au nombre de coups de sa table, lu de nouveau si sa révision a changé entre-temps,
-chaque champ vérifié par la bibliothèque, une colonne qui n'est pas du JSON refusée avec `InvalidGame`.
+Les coups sont lus fenêtre par fenêtre, `DbalLogStore::WINDOW` (256) à la fois, à mesure que la bibliothèque les
+demande : un rejeu garde donc une fenêtre en mémoire plutôt que le journal entier. Un journal entier, pour son point de
+terminaison ou sa vérification, est relu jusqu'au nombre de coups de sa table, lu de nouveau si sa révision a changé
+entre-temps, chaque champ vérifié par la bibliothèque, une colonne qui n'est pas du JSON refusée avec `InvalidGame`.
 
 `DbalLogStore::delete()` oublie une table et ses coups, quand l'application purge les tables qu'elle ne garde plus.
 
@@ -49,12 +49,12 @@ objet :
 
 La bibliothèque n'emploie un état en cache que si sa révision et son germe sont ceux du journal, et met à jour un état
 antérieur de la même filiation avec les coups faits depuis ; ce que le cache perd, le journal le reconstruit, quelques
-microsecondes par coup. PSR-6 n'a pas de comparaison et échange. Avec `lock.factory`, le cache lit l'instantané qu'il détient et écrit
-le nouveau en tenant le verrou de la clé, 5 secondes au plus, et ne l'attend jamais : un écrivain qui trouve le verrou
-pris laisse le cache tel quel, de sorte qu'un état périmé n'atterrit jamais sur un plus récent, et un état laissé de
-côté est reconstruit par la lecture suivante. Sans fabrique de verrous, une écriture périmée peut encore atterrir entre
-la lecture et l'écriture d'un autre processus ; elle n'est jamais servie, puisque sa révision n'est pas celle du
-journal, et la lecture suivante met l'état du journal en cache à sa place.
+microsecondes par coup. PSR-6 n'a pas de comparaison et échange. Avec `lock.factory`, le cache lit l'instantané qu'il
+détient et écrit le nouveau en tenant le verrou de la clé, 5 secondes au plus, et ne l'attend jamais : un écrivain qui
+trouve le verrou pris laisse le cache tel quel, de sorte qu'un état périmé n'atterrit jamais sur un plus récent, et un
+état laissé de côté est reconstruit par la lecture suivante. Sans fabrique de verrous, une écriture périmée peut encore
+atterrir entre la lecture et l'écriture d'un autre processus ; elle n'est jamais servie, puisque sa révision n'est pas
+celle du journal, et la lecture suivante met l'état du journal en cache à sa place.
 
 ## Une lecture par requête
 

@@ -1,7 +1,8 @@
 <!-- phil-dev source-sha256=2b3f7f020cf37a959c8439fd08a7c7f06c15b1447b8ef242c475fb5899a14f16 -->
 # tilttek/fantasy-calendar
 
-**Tenez le temps d'un monde imaginaire : ses propres mois, semaines, années bissextiles, lunes, ères et saisons, des calendriers liés, des âges, des rappels et une date qui avance.**
+**Tenez le temps d'un monde imaginaire : ses propres mois, semaines, années bissextiles, lunes, ères et saisons, des
+calendriers liés, des âges, des rappels et une date qui avance.**
 
 tilttek/fantasy-calendar décrit les calendriers des mondes imaginaires et le temps qui s'y écoule. Un calendrier a ses
 propres mois — certains hors de la semaine, comme une fête entre deux mois —, sa propre semaine, des années bissextiles

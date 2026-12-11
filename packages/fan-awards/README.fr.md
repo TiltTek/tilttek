@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=b7ebc55fe6e361e4cc297ff742b5b0d283bdd9459e09056bea60754a70cf2b36 -->
+<!-- phil-dev source-sha256=bee9b42c378867c8ca300c686f4b37d275f3458439241888021c8d3d9d020af3 -->
 # tilttek/fan-awards
 
-**Prix des fans votés en tours : candidatures ouvertes, demi-finale ouverte aux ajouts, finale classée avec « aucun prix », dépouillés par `phil/poll`.**
+**Prix des fans votés en tours : candidatures ouvertes, demi-finale ouverte aux ajouts, finale classée avec « aucun prix
+», dépouillés par `phil/poll`.**
 
 tilttek/fan-awards gère les prix qu'une communauté remet chaque année — meilleur roman, meilleur jeu, meilleure
 diffusion — de la première candidature à la cérémonie. Une édition compte ses catégories, chacune avec ses propres

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8948a11581e76d9984a65f1bbfe07b623f7262f8ba55b9778851660da8851869 -->
+<!-- phil-dev source-sha256=995bf9be4b1af109cf9bf4155270a8d6b1f12bcc9cf605bc80aee51416e82a18 -->
 # tilttek/loot-tables-bundle
 
 **Des tables de butin pour Symfony et ses commandes de commerce : engagées au moment de la commande, tirées une fois

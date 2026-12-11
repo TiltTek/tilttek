@@ -6,8 +6,8 @@
 - `tilttek/puzzle-builder` 0.1, the puzzle engine of the rooms, with its own requirements.
 - `phil/resource` 0.1, whose `ResourceReference` names a team, a party and a host.
 - `psr/clock` and `symfony/clock`, for the countdown; `psr/event-dispatcher`, for the events.
-- `phil/reservation` 0.1, suggested, for `Reservation\BookableSessionReservations`: the sessions booked as intervals of a
-  bookable resource, with its opening hours, notice and booking window.
+- `phil/reservation` 0.1, suggested, for `Reservation\BookableSessionReservations`: the sessions booked as intervals of
+  a bookable resource, with its opening hours, notice and booking window.
 
 ## Installing
 

@@ -129,8 +129,8 @@ new DataPackageWriter()->write('build/rpg-data-srd-5.2', 'vendor/rpg-data-srd-5.
 
 `write()` écrit `system.json`, `rpg-data.json` et `ATTRIBUTION.txt` dans un répertoire existant, en les remplaçant ;
 `manifest()` donne le manifeste sans rien écrire, et `json()` son texte. Un système sans version est refusé : un paquet
-de données contient une version de sa source, et `ImportProfile::withVersion()` donne au système la version des
-fichiers dont il est importé — `5.2.1` pour le SRD 5.2. Le `composer.json` et le `LICENSE` sont écrits par le mainteneur du
+de données contient une version de sa source, et `ImportProfile::withVersion()` donne au système la version des fichiers
+dont il est importé — `5.2.1` pour le SRD 5.2. Le `composer.json` et le `LICENSE` sont écrits par le mainteneur du
 paquet.
 
 ## Charger les paquets installés

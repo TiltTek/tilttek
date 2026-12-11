@@ -3,19 +3,19 @@
 **Loot tables for Symfony and its commerce orders: committed when the order is placed, drawn once it is paid.**
 
 tilttek/loot-tables-bundle integrates `tilttek/loot-tables` with a Symfony application and with the options of
-`phil/commerce-bundle`. The tables and the boxes are declared in the configuration; a product declares the box it
-rolls through the drawer of a draw option, `loot-box:<key>`, and a text option drawn among its entries names
-`loot-text`. When the order workflow places the order, `LootCommitments` commits one draw per unit — a seed drawn from
-the cryptographic generator, kept secret, its commitment shown to the buyer before the payment. Once the order is
-paid, the commerce core asks `LootOptionDrawer`, which reveals each draw once from the server's seed alone, without
-JavaScript: the order line keeps its faces and the names of its entries, or the text drawn, and the bundle keeps its
-proof, which publishes the seed, in Doctrine. At a convention, `PhysicalDice` enters the dice a buyer rolled in front of the cashier, one shop code per
-unit, through the form `PhysicalDiceType` that the register's page draws with `<twig:TilttekLootTables:PhysicalDice>`.
-On the buyer's page, `<twig:TilttekLootTables:Commitments>` shows the commitments, then the seeds revealed and the
-entries, drawn with the recipes of the UX kit. `LootResults` gives production, receipts and buyers the entries with
-their images and slots, the shop code, whether a draw checks out, and the draw rolled again from its seed, which
-`tilttek:loot-tables:replay` does from the console; `LootPrint` composes what is printed of each unit, and
-`LootSheetPdf` prints it as a production sheet.
+`phil/commerce-bundle`. The tables and the boxes are declared in the configuration; a product declares the box it rolls
+through the drawer of a draw option, `loot-box:<key>`, and a text option drawn among its entries names `loot-text`. When
+the order workflow places the order, `LootCommitments` commits one draw per unit — a seed drawn from the cryptographic
+generator, kept secret, its commitment shown to the buyer before the payment. Once the order is paid, the commerce core
+asks `LootOptionDrawer`, which reveals each draw once from the server's seed alone, without JavaScript: the order line
+keeps its faces and the names of its entries, or the text drawn, and the bundle keeps its proof, which publishes the
+seed, in Doctrine. At a convention, `PhysicalDice` enters the dice a buyer rolled in front of the cashier, one shop code
+per unit, through the form `PhysicalDiceType` that the register's page draws with
+`<twig:TilttekLootTables:PhysicalDice>`. On the buyer's page, `<twig:TilttekLootTables:Commitments>` shows the
+commitments, then the seeds revealed and the entries, drawn with the recipes of the UX kit. `LootResults` gives
+production, receipts and buyers the entries with their images and slots, the shop code, whether a draw checks out, and
+the draw rolled again from its seed, which `tilttek:loot-tables:replay` does from the console; `LootPrint` composes what
+is printed of each unit, and `LootSheetPdf` prints it as a production sheet.
 
 ## Status
 

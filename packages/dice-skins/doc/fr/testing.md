@@ -12,9 +12,9 @@ La suite unitaire, sous `tests/Unit`, s'exécute sans réseau ni base de donnée
 et leur contraste comparés à des valeurs connues, de chaque côté du seuil linéaire de sRGB ; des skins refusés champ par
 champ et relus tels qu'ils ont été écrits ; les skins de base tous lisibles ; l'ordre dans lequel une apparence est
 trouvée, un skin que le catalogue n'offre plus écarté, l'aspect à contraste élevé à chacune de ses trois étapes, et les
-dés possédés lus dans une vraie étagère de `tilttek/collections` ; l'adaptateur de `tilttek/dice-bundle`, du skin par défaut au
-contraste élevé et aux nombres de faces qu'il laisse sans apparence. Les tests de l'adaptateur sont ignorés, avec un
-message qui le dit, quand le `tilttek/dice-bundle` installé est plus ancien que 0.2.0-alpha. Dans le monodépôt,
+dés possédés lus dans une vraie étagère de `tilttek/collections` ; l'adaptateur de `tilttek/dice-bundle`, du skin par
+défaut au contraste élevé et aux nombres de faces qu'il laisse sans apparence. Les tests de l'adaptateur sont ignorés,
+avec un message qui le dit, quand le `tilttek/dice-bundle` installé est plus ancien que 0.2.0-alpha. Dans le monodépôt,
 Infection maintient la bibliothèque à 100 % des mutants couverts.
 
 `tests/Fuzz/definitions.php` est la cible de fuzzing des définitions de skins : n'importe quel texte donne des skins

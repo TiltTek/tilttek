@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Fatland', 'Germain', 'Jágr', 'Kienna', 'Quade', 'Stavropoulos', 'TTRPG']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Fatland', 'Germain', 'Jágr', 'Kienna', 'Quade', 'Stavropoulos', 'TTRPG', 'Eirik', 'briebeau', 'montecookgames', 'scriptchange', 'larp']],
     'infection' => [
         'mutators' => [
             // The keys of stored answers, options, questions and added themes: PHP turns a numeric key into an integer

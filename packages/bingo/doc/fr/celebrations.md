@@ -13,7 +13,8 @@ de célébration du kit PHIL UX ou tout autre.
 | `Event\SquareCalled` | L'animateur appelle une case, la première fois | `game`, `square` |
 
 Chaque événement ne porte que des identifiants : un écouteur qui pousse de nouveau le carton, remet un prix ou envoie un
-message de Messenger lit le reste dans le dépôt. Les [mises à jour en direct](live-updates.md) les poussent vers les écrans des joueurs.
+message de Messenger lit le reste dans le dépôt. Les [mises à jour en direct](live-updates.md) les poussent vers les
+écrans des joueurs.
 
 Un événement est envoyé au moins une fois : un écouteur qui a échoué l'entend de nouveau, et deux processus peuvent le
 remettre au même moment ; voir [La remise des événements](running-a-game.md#la-remise-des-événements). La `key()` de

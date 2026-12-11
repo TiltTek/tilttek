@@ -1,17 +1,18 @@
 # tilttek/collections
 
-**Items to collect — cards, dice, figurines, costumes —, their rarity and sets, the item of the day and packs whose odds are published.**
+**Items to collect — cards, dice, figurines, costumes —, their rarity and sets, the item of the day and packs whose odds
+are published.**
 
 tilttek/collections keeps what the members of a site collect. A catalog declares rarities — `common`, `rare`,
 `legendary` — with their weights, items with a translated name and description, an image, a rarity and the sets they
 belong to, sets worth their declared rewards once a member owns every item of them, and packs. A member's copies come
-under a key that makes each one count once: the base sets on arrival, a set earned for points or bought whole, a
-reward, a gift, the item of the day — one item a day, from a calendar computed of fixed dates, dates of the
-application's own rules and a draw weighted by rarity on the free days, given on the members' activity recorded by
-`tilttek/activity` —, or a pack, several items drawn by rarity with published odds, from a seed committed by the site
-and a client seed given by the member, which let anyone replay the draw. Doubles are counted, the album shows *12 of 20*, a set completed for the first time is told with its
-rewards, a member chooses which of their dice the dice roller shows, copies move between members for a trade, and
-erasing a member removes what the collections kept of them.
+under a key that makes each one count once: the base sets on arrival, a set earned for points or bought whole, a reward,
+a gift, the item of the day — one item a day, from a calendar computed of fixed dates, dates of the application's own
+rules and a draw weighted by rarity on the free days, given on the members' activity recorded by `tilttek/activity` —,
+or a pack, several items drawn by rarity with published odds, from a seed committed by the site and a client seed given
+by the member, which let anyone replay the draw. Doubles are counted, the album shows *12 of 20*, a set completed for
+the first time is told with its rewards, a member chooses which of their dice the dice roller shows, copies move between
+members for a trade, and erasing a member removes what the collections kept of them.
 
 It is for a site that gives its members something to collect — a community site's mascots in costume, virtual trading
 cards, the dice of a set. `tilttek/collections-bundle` integrates it with Symfony and keeps everything in Doctrine
@@ -23,11 +24,11 @@ references the application gives, `member:44`: the library never reads a name, a
 no other gamification package: rewards are declared and the application gives them, and `tilttek/exchange` reaches the
 copies through the inventory the bundle provides.
 
-The design is small: a `Catalog` holds `Rarity`, `Item`, `ItemSet` and `Pack` definitions, read by `CatalogReader`
-from plain values and provided by a `CatalogProvider`; `Collections` gives `Copy` objects under a `CollectionKey`,
-moves them, takes them back and builds the `Album`; `Packs` commits a `Pack` into a `PendingOpening`, then opens it into a `PackOpening` from the `Odds`;
-`DailyCalendar`, `Daily` and `DailyProjection` give the item of the day; `DiceShelf` keeps the dice a member chose;
-`MemberData` exports and erases a member.
+The design is small: a `Catalog` holds `Rarity`, `Item`, `ItemSet` and `Pack` definitions, read by `CatalogReader` from
+plain values and provided by a `CatalogProvider`; `Collections` gives `Copy` objects under a `CollectionKey`, moves
+them, takes them back and builds the `Album`; `Packs` commits a `Pack` into a `PendingOpening`, then opens it into a
+`PackOpening` from the `Odds`; `DailyCalendar`, `Daily` and `DailyProjection` give the item of the day; `DiceShelf`
+keeps the dice a member chose; `MemberData` exports and erases a member.
 
 ## Status
 

@@ -39,8 +39,9 @@ avec son fuseau, et une reconstruction relit celle de chaque geste dans l'activi
 chaque unité active, qui ajoute un ; à travers chaque unité gelée et chaque unité manquée que la grâce pardonne, qui
 n'ajoutent rien ; et se brise sur toute autre unité manquée. L'unité en cours n'est pas terminée : la manquer ne brise
 encore rien. Les unités où rien ne peut changer — avant qu'une série reprenne, et à partir de l'unité en cours — sont
-sautées : le travail croît avec les unités actives, gelées et pardonnées, pas avec l'étendue du temps qui les sépare. `StreakStatus` donne la série en cours, `current` (0 une fois brisée), la meilleure série de tous les
-temps, `best`, l'unité où la série a commencé et la dernière unité active, ainsi que `graceLeft`.
+sautées : le travail croît avec les unités actives, gelées et pardonnées, pas avec l'étendue du temps qui les sépare.
+`StreakStatus` donne la série en cours, `current` (0 une fois brisée), la meilleure série de tous les temps, `best`,
+l'unité où la série a commencé et la dernière unité active, ainsi que `graceLeft`.
 
 ## Grâce
 

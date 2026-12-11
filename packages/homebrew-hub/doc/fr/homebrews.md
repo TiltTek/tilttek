@@ -20,19 +20,19 @@ la trouver, et une licence.
 | La note | Ce qui a changé depuis la dernière version, facultative. |
 | La licence | Une `Licence`. |
 
-Un brouillon contient au moins une règle ou une variante. Tout texte est de l'UTF-8 valide, sans caractères de contrôle ni
-caractères qui réordonnent le texte affiché. `Draft::fromRelease()` démarre un brouillon à partir d'une version publiée :
-le début d'un remix, ou de la version suivante.
+Un brouillon contient au moins une règle ou une variante. Tout texte est de l'UTF-8 valide, sans caractères de contrôle
+ni caractères qui réordonnent le texte affiché. `Draft::fromRelease()` démarre un brouillon à partir d'une version
+publiée : le début d'un remix, ou de la version suivante.
 
 ## Versions
 
 `HomebrewHub::publish()` crée la création maison avec sa version 1 quand aucune création n'a l'identifiant — un
 identifiant de 48 caractères au plus — et publie sinon la version suivante. Seul son auteur la publie. Une version n'est
 jamais modifiée une fois publiée ; la création prend le titre, le résumé et les étiquettes du dernier brouillon. Les
-mêmes règles, variantes, système et licence que la dernière version sont refusés, quelle que soit la note ; un changement
-de licence seul est une version. Une création maison contient 50 versions au plus. `HomebrewHub::release()` en lit une, et
-`HomebrewHub::diff()` dit ce qui a changé entre deux, dans un sens ou dans l'autre : les règles ajoutées, retirées,
-déplacées et modifiées, ligne par ligne, les variantes et le système.
+mêmes règles, variantes, système et licence que la dernière version sont refusés, quelle que soit la note ; un
+changement de licence seul est une version. Une création maison contient 50 versions au plus. `HomebrewHub::release()`
+en lit une, et `HomebrewHub::diff()` dit ce qui a changé entre deux, dans un sens ou dans l'autre : les règles ajoutées,
+retirées, déplacées et modifiées, ligne par ligne, les variantes et le système.
 
 ## Licences
 
@@ -128,7 +128,8 @@ variante est refusée.
 
 ## Paquets de contenu
 
-`Codec\DraftJson` écrit un brouillon dans un document JSON et le relit, pour exporter une version et l'importer ailleurs :
+`Codec\DraftJson` écrit un brouillon dans un document JSON et le relit, pour exporter une version et l'importer
+ailleurs :
 
 ```json
 {

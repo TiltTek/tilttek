@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=389524042c5ca189b3d122b98699cd72315aaa40e32c43960c5081baeedcff68 -->
+<!-- phil-dev source-sha256=7894a6bb62d6abf07fa5b4d769a41df89cfaf614123cf87c5693c4f87e5cd6bf -->
 # tilttek/escape-room
 
 **Les escape games sur des énigmes enchaînées : une minuterie, des indices comptés dans le temps final, une console de
@@ -13,8 +13,8 @@ final, jamais à la minuterie : le temps joué plus les pénalités classe une �
 
 Les séances se réservent par un port que l'application implémente sur ses réservations, ou par l'adaptateur que la
 bibliothèque fournit sur `phil/reservation` : une séance privée pour un groupe, qui prend toute la salle, ou des places
-d'une séance partagée, jusqu'à la plus grande équipe de la salle. Le classement public ne montre une équipe qu'une fois qu'elle y consent, et elle peut
-changer d'avis.
+d'une séance partagée, jusqu'à la plus grande équipe de la salle. Le classement public ne montre une équipe qu'une fois
+qu'elle y consent, et elle peut changer d'avis.
 
 C'est une bibliothèque PHP ordinaire qui ne garde rien : chaque coup prend la partie de l'équipe et donne la partie à
 stocker ensuite, et chaque coup de la console est un événement, pour un bundle qui les pousse en temps réel vers l'écran
