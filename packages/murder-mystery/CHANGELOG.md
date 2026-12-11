@@ -1,0 +1,31 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `tilttek/murder-mystery` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-15
+
+### Added
+
+- `Character`: a role of the script, what every guest knows of it, its booklet by round, whether optional.
+- `Clue`: a clue handed out as its round opens or by the host, to every guest or to one character.
+- `Accusation`: the culprit, and the weapon and the motive when the script asks; as the solution, the
+  tilttek/puzzle-builder check of the guesses, compared in constant time.
+- `Mystery`: the script, checked as a whole, and the puzzle-builder scenario whose finale is the accusation, opened by
+  the host, with the riddles of the evening.
+- `Party` and `PartyStage`: an evening, from the casting through the rounds and the accusations to the reveal.
+- `Booklet` and `Reveal`: what a player reads, and the solution with whose accusation was right.
+- `MurderMystery`: plan a party; hand out, take back and suggest roles from the guests' wishes; start, open the rounds,
+  hand out clues; read a booklet, print them all, read the clues received; accuse, reveal and read the result; each guest
+  sees only their own.
+- `Contract\MysteryStoreInterface`, which saves a party only over the revision it was read at, and
+  `Store\InMemoryMysteryStore`.
+- `Exception\MysteryExceptionInterface`, `Exception\InvalidMystery`, `Exception\MysteryConflict`,
+  `Exception\NotAllowed`, `Exception\MysteryNotFound` and `Exception\PartyNotFound`.
+- A fuzz target, `party`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.

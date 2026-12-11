@@ -1,0 +1,32 @@
+<!-- phil-dev source-sha256=917b94221ea740edb133bde066265a33afce801eb2bce4979b7df802e814ab43 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `tilttek/murder-mystery` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `Character` : un rôle du scénario, ce que tous les invités en savent, son livret par tour, s'il est facultatif.
+- `Clue` : un indice remis à l'ouverture de son tour ou par l'hôte, à tous les invités ou à un personnage.
+- `Accusation` : le coupable, et l'arme et le mobile quand le scénario les demande ; comme solution, la vérification
+  tilttek/puzzle-builder des propositions, comparées en temps constant.
+- `Mystery` : le scénario, vérifié comme un tout, et le scénario puzzle-builder dont la finale est l'accusation, ouverte
+  par l'hôte, avec les énigmes de la soirée.
+- `Party` et `PartyStage` : une soirée, de la distribution des rôles aux tours, aux accusations et au dénouement.
+- `Booklet` et `Reveal` : ce qu'un joueur lit, et la solution avec qui avait vu juste.
+- `MurderMystery` : prévoir une soirée ; distribuer, reprendre et proposer les rôles selon les souhaits des invités ;
+  commencer, ouvrir les tours, remettre des indices ; lire un livret, les imprimer tous, lire les indices reçus ; accuser,
+  révéler et lire le résultat ; chaque invité ne voit que les siens.
+- `Contract\MysteryStoreInterface`, qui n'enregistre une soirée que par-dessus la révision lue, et
+  `Store\InMemoryMysteryStore`.
+- `Exception\MysteryExceptionInterface`, `Exception\InvalidMystery`, `Exception\MysteryConflict`,
+  `Exception\NotAllowed`, `Exception\MysteryNotFound` et `Exception\PartyNotFound`.
+- Une cible de fuzz, `party`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
