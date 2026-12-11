@@ -6,17 +6,6 @@ All notable changes to `tilttek/travel` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-### Added
-
-- `HazardTable` and `HazardCell`: hazard tables that remember, as the hex flower: a marker moves from cell to cell once
-  a stage, by weight, and the cell it lands on names the hazard. `TravelRules` takes one as its last argument, in place
-  of the draw by weight, and `hazard()` finds a hazard by its identifier; `Planner::plan()` takes the starting cell,
-  `Journey::$startCell` and `Stage::$cell` keep the walk, and `continueFrom()` goes on from the cell reached. The move
-  is drawn after the roll of the chance, from the stage's own generator: rules without a table plan the same journeys
-  as before, and the walk depends only on the seed, the stage numbers and the starting cell.
-
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added
@@ -28,6 +17,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `Pace`, `PaceRule`, `Hazard` and `TravelRules`: versioned rules with the travel and fictional length of a stage, the
   hazard chance, what each pace does to speed, fatigue and hazards, weighted hazards by terrain with their delay,
   fatigue and rations, the rations of a traveller and the speed lost to fatigue.
+- `HazardTable` and `HazardCell`: hazard tables that remember, as the hex flower: a marker moves from cell to cell once
+  a stage, by weight, and the cell it lands on names the hazard. `TravelRules` takes one as its last argument, in place
+  of the draw by weight, and `hazard()` finds a hazard by its identifier; `Planner::plan()` takes the starting cell,
+  `Journey::$startCell` and `Stage::$cell` keep the walk, and `continueFrom()` goes on from the cell reached. The move
+  is drawn after the roll of the chance, from the stage's own generator: rules without a table draw by weight, and the
+  walk depends only on the seed, the stage numbers and the starting cell.
 - `Planner`, `Journey` and `Stage`: the stages cut from the start of the route given, in integer arithmetic; each
   stage's hazard drawn from its own generator, seeded by the rules, their version, the seed and the stage's number;
   `continueFrom()` the rest of a journey from where the group stands; fictional minutes and the days crossed; a fuzz
