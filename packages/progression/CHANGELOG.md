@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.1-alpha.
+
 ### Added
 
 - `Contract\DayStartResolver`, `Streak\FixedDayStart` and `Streak\ContextDayStart`: the time a member's day starts at,

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.3-alpha.
+
 ### Added
 
 - `draw` in the configuration: how many quests of the day each member draws from each pool, the time the club's day
