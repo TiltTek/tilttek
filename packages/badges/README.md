@@ -41,6 +41,9 @@ awards, progress, `Profile`, `Showcase`, sharing, consents, erasure.
 | `BadgeSet`, `BadgeSets`, `SetRecorder`: sets of badges on `tilttek/sets`, versions, completions kept, additional sets | Implemented and tested |
 | Archived badges, kept and shown by their holders; draft badges for the team, through `Contract\Team` | Implemented and tested |
 | `Census`, `Rarity`, `RarityScale`: rarity among the active members, from 20 members and 5 holders, labels; no removal of a held badge | Implemented and tested |
+| `Claims`: requests with a justification and nominations by peers in one review queue, approved by hand, capped, no nomination after a refusal | Implemented and tested |
+| `Unlocks`: badges against earned points, by a gesture or automatically; limits for the first members, through `Contract\Holders` | Implemented and tested |
+| `Gallery`, `Comparisons`: the public catalog, the members who show a badge, comparing shown badges with a friend | Implemented and tested |
 | Criteria: `Count` (and first times), `Total`, `Streak`, `Measure`, `Manual`, `AtLeast` (all or some), periods and context conditions in `Scope`, `CriterionReader` | Implemented and tested |
 | `BadgeProjection` and `Evaluator`: contributions once per activity, awards and repeats, withdrawals, rebuilds without announcing again | Implemented and tested |
 | `Badges`: awards, progress, overview, manual awards, profile, showcase, title, sharing, consents of other applications, erasure | Implemented and tested |
@@ -57,6 +60,9 @@ awards, progress, `Profile`, `Showcase`, sharing, consents, erasure.
 | [Sets of badges](doc/sets.md) | Declaring sets, what they require, versions, recording completions, additional sets. |
 | [Archives and drafts](doc/archives-and-drafts.md) | Archiving rather than removing, and draft badges for the team. |
 | [Rarity](doc/rarity.md) | The share of active members who hold a badge, its minimums and labels. |
+| [Requests and nominations](doc/claims.md) | The review queue, its rules and its caps. |
+| [Points and founders](doc/points-and-founders.md) | Badges against earned points, and badges kept for the first members. |
+| [The public side](doc/public.md) | The public catalog, *they have it too*, comparing with a friend. |
 | [What a member shows](doc/showing.md) | Private badges, the showcase, the title, sharing, the consent of other applications. |
 | [Erasure](doc/erasure.md) | What erasing a member removes. |
 | [Writing a store](doc/writing-a-store.md) | The contracts of the four stores an application's storage implements. |

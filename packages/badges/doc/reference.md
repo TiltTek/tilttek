@@ -19,7 +19,15 @@
 | `BadgeSets` | The sets of badges defined in `tilttek/sets`, a member's progress in them, the completion of the catalog |
 | `SetRecorder` | The observer that records the set of each badge the projection awards |
 | `Census`, `Rarity`, `RarityScale` | The rarity of each badge among the active members, and the check before a badge leaves the catalog |
+| `Claims`, `Claim`, `ClaimKind`, `ClaimStatus` | The review queue of requests and nominations, and its claims |
+| `Unlocks`, `PointsPrice`, `Unlock` | Badges against earned points, by a gesture or automatically |
+| `Gallery` | The public catalog and the members who show a badge |
+| `Comparisons`, `Comparison` | Comparing the badges two friends show |
 | `Contract\Team` | Who tries the draft badges |
+| `Contract\ClaimStore` | Where the claims wait for a decision |
+| `Contract\Wallet` | The points a member earned, and their spending |
+| `Contract\Friends` | The site's circle of friends |
+| `Contract\Earners` | The members who show a badge |
 | `Contract\Holders` | How many members are active, and how many hold a badge |
 | `AwardObserver` | Told when a badge is earned or withdrawn |
 | `Measures` | The values the application measures for its members |

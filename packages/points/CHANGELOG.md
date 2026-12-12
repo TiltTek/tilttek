@@ -10,6 +10,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 
+- What a member earned: `Points::earned()` adds the points the member earned from the sources named — earning rules,
+  manual grants that count —, net of reversals and deductions, spent or not; transfers, refunds and resets never
+  count. It is what `tilttek/badges` reads for a badge opened by earned points.
 - Expiry notices (GP3): `Points::expiring()` returns an `ExpiryNotice` — the member's credits with points left whose
   lifetime ends within a period, their exact amount and the first date —, and `Points::expiryNotices()` those of every
   member, the task a scheduler runs before the expiry.

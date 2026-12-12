@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23ce3d3d18fa5f54b82aca662d2f5ce0abf4ad68b810e2b4505e9fcf85460cf2 -->
+<!-- phil-dev source-sha256=0e9f46e799dae53c4d574d3aa6f3cdc3ec2422f29e463cd4e6c99d526c72bcdb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `tilttek/badges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Demandes et nominations (GP1, GP2, v1-125) : `Claims`, une file d'examen pour les deux. Un membre demande un badge
+  `requestable` avec une justification et, au besoin, la référence d'un fichier ; un pair nomine un autre membre pour un
+  badge `nominable` avec une note. Une personne approuve — le badge est alors décerné à la main, avec la cause
+  `claim:<id>` — ou refuse en disant pourquoi ; jamais un compte de votes. Une demande en attente par membre et par
+  badge, pas de nomination de soi-même, pas de nouvelle nomination après un refus, au plus 3 nominations en attente par
+  membre et 20 par badge par défaut. `Claim`, `ClaimKind`, `ClaimStatus`, `Contract\ClaimStore`,
+  `Store\InMemoryClaimStore` et son contrat en tests, `ClaimRefused`, `UnknownClaim`.
+- Badges contre des points gagnés (v1-123) : le `price` d'un badge — un montant, une monnaie, `gesture` ou
+  `automatic` —, lu par `Unlocks` par un `Contract\Wallet`. Par un geste, `unlock()` dépense les points une fois par
+  badge et par membre et décerne le badge ; automatiquement, `sweep()` décerne chaque badge dont les points gagnés
+  atteignent le prix, sans les dépenser. Un badge à prix n'est pas répétable.
+- Badges des premiers membres (v1-124) : la `limit` d'un badge, au choix du site. Dès qu'autant de membres le
+  détiennent, une attribution à la main lève `LimitReached` et l'activité ne le décerne plus à personne d'autre.
+  `Badges` et `BadgeProjection` comptent par `Contract\Holders`, un nouvel argument facultatif ; `Badges::awardable()`
+  dit si un badge peut être décerné maintenant.
+- Le catalogue public (SX15, v1-122) : `Gallery::catalog()`, les badges publiés qui ne sont pas cachés, visible sans
+  compte sauf si le site le ferme.
+- Ils l'ont aussi (GP18) : `Gallery::alsoHeldBy()`, par page, les membres qui détiennent un badge et le montrent, lus
+  par `Contract\Earners`, que `Store\InMemoryProfileStore` implémente.
+- Comparer avec un ami (SX9, v1-121) : `Comparisons::compare()`, les badges que les deux montrent, que seul le membre
+  montre, que seul l'ami montre ; les amis viennent de `Contract\Friends`.
+- `Catalog::fromArray()` lit `limit`, `price`, `requestable` et `nominable`.
 
 ## 0.3.0-alpha - 2026-12-11
 

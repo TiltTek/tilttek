@@ -6,6 +6,32 @@ All notable changes to `tilttek/badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Requests and nominations (GP1, GP2, v1-125): `Claims`, a review queue for both. A member requests a `requestable`
+  badge with a justification and, at need, the reference of a file; a peer nominates another member for a `nominable`
+  badge with a note. A person approves — the badge is then awarded by hand, its cause `claim:<id>` — or refuses, saying
+  why; never a count of votes. One pending claim per member and badge, no self-nomination, no nomination again after a
+  refusal, at most 3 pending nominations per nominator and 20 per badge by default. `Claim`, `ClaimKind`,
+  `ClaimStatus`, `Contract\ClaimStore`, `Store\InMemoryClaimStore` and its contract in tests, `ClaimRefused`,
+  `UnknownClaim`.
+- Badges against earned points (v1-123): a badge's `price` — an amount, a currency, `gesture` or `automatic` —, read by
+  `Unlocks` through `Contract\Wallet`. By a gesture, `unlock()` spends the points once per badge and member and awards
+  the badge; automatically, `sweep()` awards each badge whose price the points earned reach, without spending them. A
+  badge with a price is not repeatable.
+- Badges for the first members (v1-124): a badge's `limit`, the site's choice. Once as many members hold it, an award by
+  hand raises `LimitReached` and the activity awards it to no one else. `Badges` and `BadgeProjection` count through
+  `Contract\Holders`, a new optional argument; `Badges::awardable()` says whether a badge may be awarded now.
+- The public catalog (SX15, v1-122): `Gallery::catalog()`, the published badges that are not hidden, visible without an
+  account unless the site closes it.
+- They have it too (GP18): `Gallery::alsoHeldBy()`, by page, the members who hold a badge and show it, read through
+  `Contract\Earners`, which `Store\InMemoryProfileStore` implements.
+- Comparing with a friend (SX9, v1-121): `Comparisons::compare()`, the badges both show, only the member shows, only the
+  friend shows; the friends come from `Contract\Friends`.
+- `Catalog::fromArray()` reads `limit`, `price`, `requestable` and `nominable`.
+
 ## 0.3.0-alpha - 2026-12-11
 
 ### Added

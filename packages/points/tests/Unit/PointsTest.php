@@ -48,6 +48,23 @@ final class PointsTest extends TestCase
         $this->points = new Points($this->ledger, $this->clock, new Currencies(new Currency('points'), new Currency('stars', 'P1M')));
     }
 
+    public function testWhatAMemberEarnedFromTheSourcesThatCount(): void
+    {
+        $this->points->grant($this->member(1), 30, 'g1', 'quest');
+        $this->points->grant($this->member(1), 20, 'g2', 'contest');
+        $this->points->grant($this->member(1), 7, 'g3', 'quest', 'stars');
+        $this->points->grant($this->member(2), 100, 'g4', 'quest');
+        $this->points->transfer($this->member(2), $this->member(1), 50, 't1');
+        $this->points->revoke($this->member(1), 5, 'r1', 'quest');
+        $this->points->spend($this->member(1), 40, 's1', 'shop');
+
+        self::assertSame(25, $this->points->earned($this->member(1), ['quest']));
+        self::assertSame(45, $this->points->earned($this->member(1), ['quest', 'contest', 'quest']));
+        self::assertSame(7, $this->points->earned($this->member(1), ['quest'], 'stars'));
+        self::assertSame(0, $this->points->earned($this->member(1), []));
+        self::assertSame(100, $this->points->earned($this->member(2), ['quest']));
+    }
+
     public function testGrantingAndRevoking(): void
     {
         $granted = $this->points->grant($this->member(1), 30, 'welcome:1');

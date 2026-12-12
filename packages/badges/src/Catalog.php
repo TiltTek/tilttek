@@ -110,8 +110,9 @@ final readonly class Catalog
 
     /**
      * The catalog from plain values, as a configuration holds them: by code, a name, a description, an image, whether
-     * the badge is repeatable, hidden, revocable, archived or a draft, its tier, its set, and its criterion as
-     * `CriterionReader` reads it; the sets by code, with their version, whether they are additional, and their tiers and
+     * the badge is repeatable, hidden, revocable, archived or a draft, its tier, its set, its limit, its price —
+     * `amount`, `unlock` and `currency` —, whether it is requestable or nominable, and its criterion as `CriterionReader`
+     * reads it; the sets by code, with their version, whether they are additional, and their tiers and
      * rewards as `tilttek/sets` reads them.
      *
      * @param array<array-key, mixed> $badges
@@ -152,6 +153,10 @@ final readonly class Catalog
                 self::text($values, 'set', $code),
                 true === ($values['archived'] ?? false),
                 true === ($values['draft'] ?? false),
+                self::limit($values, $code),
+                self::price($values, $code),
+                true === ($values['requestable'] ?? false),
+                true === ($values['nominable'] ?? false),
             );
         }
 
@@ -292,6 +297,40 @@ final readonly class Catalog
         }
 
         return $value;
+    }
+
+    /**
+     * @param array<array-key, mixed> $values
+     */
+    private static function limit(array $values, string $code): ?int
+    {
+        $limit = $values['limit'] ?? null;
+
+        if (null !== $limit && !\is_int($limit)) {
+            throw InvalidBadge::because(\sprintf('The limit of the badge "%s" is an integer.', $code));
+        }
+
+        return $limit;
+    }
+
+    /**
+     * @param array<array-key, mixed> $values
+     */
+    private static function price(array $values, string $code): ?PointsPrice
+    {
+        $price = $values['price'] ?? null;
+
+        if (null === $price) {
+            return null;
+        }
+
+        $unlock = \is_array($price) ? $price['unlock'] ?? Unlock::Gesture->value : null;
+
+        if (!\is_array($price) || !\is_int($price['amount'] ?? null) || !\is_string($unlock) || !Unlock::tryFrom($unlock) instanceof Unlock) {
+            throw InvalidBadge::because(\sprintf('The price of the badge "%s" is an amount, and "gesture" or "automatic".', $code));
+        }
+
+        return new PointsPrice($price['amount'], Unlock::from($unlock), self::text($price, 'currency', $code));
     }
 
     /**

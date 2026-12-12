@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4613b8ba59162b5200fff8b4768fa11199c2a3e1068b9257176d6d61ad274590 -->
+<!-- phil-dev source-sha256=5ee2d3188224e8fe66b815ebe7baf2d08c25e2107b0f8d6e1cd9491b9096a969 -->
 # Gagner des points
 
 ## Règles de gain
@@ -68,6 +68,13 @@ $projector = new Projector($activityLog, $checkpoints);
 $projector->catchUp($projection);            // by a scheduled task
 new LiveProjections($projector, new Projections([$projection]));   // or as each entry is written
 ```
+
+## Ce qu'un membre a gagné
+
+`Points::earned($member, ['quest', 'comment'])` additionne ce que le membre a gagné de ces sources — les noms des
+règles de gain, ou des attributions à la main qui comptent —, net de ce qui a été annulé ou retenu, dépensé ou non. Un
+transfert reçu d'un autre membre, un remboursement et une remise à zéro ne comptent jamais : c'est le jalon que lit un
+badge ouvert par des points gagnés, jamais des points achetés.
 
 ## Quand une règle change
 
