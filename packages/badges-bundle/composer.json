@@ -26,7 +26,7 @@
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/badges": "^0.2@dev"
+        "tilttek/badges": "^0.3@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
