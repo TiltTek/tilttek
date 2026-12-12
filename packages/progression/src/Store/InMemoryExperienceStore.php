@@ -129,7 +129,7 @@ final class InMemoryExperienceStore implements ExperienceStore
     public function forget(?DateTimeImmutable $since): int
     {
         $count = \count($this->gains);
-        $this->gains = array_filter($this->gains, static fn (Gain $gain): bool => $since instanceof DateTimeImmutable && $gain->occurredAt < $since);
+        $this->gains = array_filter($this->gains, static fn (Gain $gain): bool => $gain->isReset() || ($since instanceof DateTimeImmutable && $gain->occurredAt < $since));
 
         return $count - \count($this->gains);
     }

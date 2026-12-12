@@ -107,9 +107,11 @@ final class ExchangeTables
             ->addColumn(self::date('reserved_at'))
             ->addColumn(self::date('expires_at'))
             ->addColumn(self::date('settled_at', true))
+            ->addColumn(self::string('recipient', self::REFERENCE_LENGTH, true))
             ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('reservation_key')->create())
             ->addIndex(self::index(self::RESERVATIONS.'_reward', 'reward', 'status'))
             ->addIndex(self::index(self::RESERVATIONS.'_member', 'member'))
+            ->addIndex(self::index(self::RESERVATIONS.'_recipient', 'recipient'))
             ->addIndex(self::index(self::RESERVATIONS.'_due', 'status', 'expires_at'))
             ->create();
 

@@ -24,6 +24,21 @@ Each credit whose lifetime has ended with points left is expired by a movement `
 task a scheduler runs; it looks at the members credited before the cutoff of each currency, one by one. A spending and
 a transfer expire the payer's credits first, so a member never spends points that have already expired.
 
+## Expiry notices
+
+```php
+$notice = $points->expiring($member, new DateInterval('P7D'), 'stars');   // null when nothing expires within a week
+$notice?->amount();                                                       // 15
+$notice?->firstExpiresAt;                                                 // 2026-02-04
+$points->expiryNotices(new DateInterval('P7D'));                           // every member, every currency with a lifetime
+```
+
+An `ExpiryNotice` lists the member's credits with points left whose lifetime ends after now and within the period,
+the first due first; the credits already due are left to the expiry. `expiryNotices()` is the task a scheduler runs
+before `expireAll()`, and the application sends each notice — through `phil/notifications-bundle` —, once per credit:
+the same points come back at each run until they expire or are spent. A notice tells the exact amount and date, and
+never a vaguer urgency.
+
 ## Spendings at the same moment
 
 Each expiry is written by `Ledger::appendAfter()`: only if the account has no entry newer than the ones its lots were

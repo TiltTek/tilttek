@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\TestCase;
+use Tilttek\Exchange\Erasure;
 use Tilttek\Exchange\Exception\ExchangeRefused;
 use Tilttek\Exchange\ExchangeKey;
 use Tilttek\Exchange\Refusal;
@@ -141,6 +142,26 @@ abstract class ReservationStoreTestCase extends TestCase
         self::assertSame([], $store->ofMember(self::member(1)));
         self::assertSame(['b'], $this->keys($store->ofMember(self::member(2))));
         self::assertSame(1, $store->held('seat'));
+    }
+
+    public function testAGiftIsHeldByItsRecipientAndOutlivesTheirErasure(): void
+    {
+        $store = $this->store();
+        $gift = self::reservation('gift', 1, 'freeze', 1)->withRecipient(self::member(2));
+        self::assertTrue($store->add($gift, null, 2));
+        self::assertTrue($store->add(self::reservation('own', 2, 'freeze', 1), null, 2));
+
+        self::assertSame(Refusal::MemberLimitReached, $this->refusal(static fn (): bool => $store->add(self::reservation('third', 3, 'freeze', 1)->withRecipient(self::member(2)), null, 2))->refusal);
+        self::assertTrue($store->add(self::reservation('mine', 1, 'freeze', 2), null, 2));
+        self::assertSame([0, 2, 2], [$store->held('freeze', self::member(3)), $store->held('freeze', self::member(2)), $store->held('freeze', self::member(1))]);
+        self::assertSame('member:2', $store->find(ExchangeKey::fromString('gift'))?->recipient?->toString());
+        self::assertSame(['gift', 'own'], $this->keys($store->ofMember(self::member(2))));
+
+        self::assertSame(1, $store->eraseMember(self::member(2)));
+        self::assertSame([], $store->ofMember(self::member(2)));
+        self::assertSame(Erasure::ERASED, $store->find(ExchangeKey::fromString('gift'))->recipient->toString());
+        self::assertSame(['gift', 'mine'], $this->keys($store->ofMember(self::member(1))));
+        self::assertSame(3, $store->held('freeze'));
     }
 
     protected static function reservation(string $key, int $member, string $reward, int $quantity, string $expiresAt = '12:30', string $reservedAt = '12:00'): Reservation

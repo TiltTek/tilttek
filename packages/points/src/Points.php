@@ -18,7 +18,7 @@ use Tilttek\Points\Ledger\Ledger;
 
 /**
  * The points of the members, in one object: balances and histories, the movements the application decides — grants,
- * revocations, spendings, refunds, transfers, holds —, the expiry, and the erasure of a member. The points earned from
+ * revocations, spendings, refunds, transfers, holds, resets —, the expiry and its notices, and the erasure of a member. The points earned from
  * the activity are written by `PointsProjection`.
  *
  * ```php
@@ -27,6 +27,8 @@ use Tilttek\Points\Ledger\Ledger;
  * $points->transfer($member, $friend, 10, 'gift:2026-11-07:44');
  * $points->hold($member, 50, 'challenge:12:prize');                // available 120 → 70, total stays 120
  * $points->capture('challenge:12:prize', 'challenge:12');           // or payOut() to members, or release()
+ * $points->expiring($member, new DateInterval('P7D'))?->amount();    // what expires within a week, for a notice
+ * $points->reset($member, 'reset:2026-12-11');                       // back to zero, the history kept
  * ```
  *
  * Each operation the application decides takes its key: the same call made twice moves the points once. A spending and
@@ -42,6 +44,11 @@ final readonly class Points
      * How many times the expiry reads the lots again when another movement of the account is written meanwhile.
      */
     public const int EXPIRY_ATTEMPTS = 5;
+
+    /**
+     * The issuance a reset gives the points back to, and clears a debt from.
+     */
+    public const string RESET_SOURCE = 'reset';
 
     public function __construct(
         private Ledger $ledger,
@@ -277,6 +284,97 @@ final readonly class Points
     }
 
     /**
+     * The member's points in the currency that expire after now and within the period, for a notice; null when none
+     * do, or the currency has no lifetime. The credits already due are left to the expiry.
+     *
+     * @throws InvalidPoints when the period is not after now
+     */
+    public function expiring(ResourceReference $member, DateInterval $within, ?string $currency = null): ?ExpiryNotice
+    {
+        $currency = $this->currencies->get($currency);
+        $now = $this->clock->now();
+        $until = $this->noticeEnd($now, $within);
+
+        if (!$currency->lifetime instanceof DateInterval) {
+            return null;
+        }
+
+        $account = Account::member($member);
+        [$lots] = $this->replay($account, $currency, $this->ledger->keptLots($account, $currency->code));
+
+        if (!$this->holds($lots, $account, $currency)) {
+            [$lots] = $this->replay($account, $currency, null);
+        }
+
+        $due = array_values(array_filter($lots->open(), static fn (Lot $lot): bool => $lot->expiresAt > $now && $lot->expiresAt <= $until));
+
+        return [] === $due ? null : new ExpiryNotice($member, $currency->code, $due);
+    }
+
+    /**
+     * The notices of every member whose points expire within the period, in every currency with a lifetime: the task
+     * a scheduler runs before the expiry, the notice sent by the application. Each run finds the same points again
+     * until they expire or are spent: the application tells a member once per credit.
+     *
+     * @return list<ExpiryNotice>
+     *
+     * @throws InvalidPoints when the period is not after now
+     */
+    public function expiryNotices(DateInterval $within): array
+    {
+        $now = $this->clock->now();
+        $until = $this->noticeEnd($now, $within);
+        $notices = [];
+
+        foreach ($this->currencies->all() as $currency) {
+            if (!$currency->lifetime instanceof DateInterval) {
+                continue;
+            }
+
+            foreach ($this->ledger->membersCreditedBefore($currency->code, $until->sub($currency->lifetime)) as $account) {
+                $member = $account->memberReference();
+                $notice = $member instanceof ResourceReference ? $this->expiring($member, $within, $currency->code) : null;
+
+                if ($notice instanceof ExpiryNotice) {
+                    $notices[] = $notice;
+                }
+            }
+        }
+
+        return $notices;
+    }
+
+    /**
+     * Brings the member's available balance in the currency back to zero by one movement, the history kept — a new
+     * start, a personal season, at the member's request —: the points left go back to the `reset` issuance, and a
+     * debt is cleared from it. The credits due expire first; the points held stay with their hold. Resetting again
+     * under the key returns the same entry; null when the balance is zero already.
+     *
+     * @throws InsufficientPoints when a spending written meanwhile left less than was read
+     * @throws MovementConflict   when the key is written for another movement
+     */
+    public function reset(ResourceReference $member, string $key, ?string $currency = null): ?Recorded
+    {
+        $code = $this->currencies->get($currency)->code;
+        $written = $this->ledger->find(MovementKey::decided($key));
+
+        if ($written instanceof LedgerEntry) {
+            return MovementKind::Reset === $written->movement->kind ? new Recorded($written, false) : throw MovementConflict::on($written->movement->key);
+        }
+
+        $this->expire($member, $code);
+        $balance = $this->balance($member, $code);
+        $account = Account::member($member);
+        $issuance = Account::issuance(self::RESET_SOURCE);
+
+        return match (true) {
+            $balance > 0 => $this->ledger->appendCovered($this->decided($key, MovementKind::Reset, $code, $account, $issuance, $balance), $this->clock->now()),
+            $balance < 0 => $this->ledger->append($this->decided($key, MovementKind::Reset, $code, $issuance, $account, -$balance), $this->clock->now()),
+            default => null,
+        };
+    }
+
+    /**
      * Expires the credits due of every member, in every currency with a lifetime: the task a scheduler runs. Returns
      * how many points expired.
      */
@@ -308,6 +406,17 @@ final readonly class Points
     public function erase(ResourceReference $member): Erasure
     {
         return $this->ledger->eraseMember($member);
+    }
+
+    private function noticeEnd(DateTimeImmutable $now, DateInterval $within): DateTimeImmutable
+    {
+        $until = $now->add($within);
+
+        if ($until <= $now) {
+            throw InvalidPoints::because('An expiry notice looks ahead: its period is after now.');
+        }
+
+        return $until;
     }
 
     /**

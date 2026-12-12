@@ -447,6 +447,37 @@ final class RedemptionsTest extends TestCase
         self::assertSame(['spent', 'spent', 'refunded'], $this->kinds(1));
     }
 
+    public function testAGiftIsPaidByTheGiverAndHeldByTheRecipient(): void
+    {
+        $gift = $this->redemptions->reserve($this->member(3), 'vip', 'gift:1', for: $this->member(1));
+
+        self::assertSame(['member:3', 'member:1'], [$gift->member->toString(), $gift->recipient?->toString()]);
+        self::assertSame([990, 10, 1000], $this->balances(3));
+        self::assertSame([1000, 0, 1000], $this->balances(1));
+        $reserved = $this->announcer->events[0] ?? null;
+        self::assertInstanceOf(RewardReserved::class, $reserved);
+        self::assertSame('member:1', $reserved->reservation->recipient?->toString());
+        self::assertEquals($gift, $this->redemptions->reserve($this->member(3), 'vip', 'gift:1', for: $this->member(1)));
+        self::assertSame(['gift:1'], array_map(static fn (Reservation $reservation): string => $reservation->key->value, $this->redemptions->ofMember($this->member(1))));
+
+        $this->expectException(ExchangeConflict::class);
+        $this->redemptions->reserve($this->member(3), 'vip', 'gift:1');
+    }
+
+    public function testAGiftMeetsTheRecipientsConditionsAndLimit(): void
+    {
+        self::assertSame(Refusal::RequirementUnmet, $this->redemptions->refusal($this->member(1), 'vip', for: $this->member(2)));
+        self::assertNull($this->redemptions->refusal($this->member(2), 'vip', for: $this->member(1)));
+        self::assertSame('"member:2" does not meet "level:5", which the reward "vip" requires.', $this->refusal(fn (): Reservation => $this->redemptions->reserve($this->member(1), 'vip', 'gift:1', for: $this->member(2)))->getMessage());
+
+        $this->redemptions->reserve($this->member(1), 'seat', 'gift:2', for: $this->member(2));
+        self::assertSame(Refusal::MemberLimitReached, $this->redemptions->refusal($this->member(3), 'seat', for: $this->member(2)));
+        self::assertNull($this->redemptions->refusal($this->member(1), 'seat'));
+        self::assertSame(Refusal::MemberLimitReached, $this->refusal(fn (): Reservation => $this->redemptions->reserve($this->member(3), 'seat', 'gift:3', for: $this->member(2)))->refusal);
+
+        self::assertNull($this->redemptions->reserve($this->member(1), 'discount-10', 'self:1', for: $this->member(1))->recipient);
+    }
+
     public function testCancellingGivesThePointsBack(): void
     {
         $this->redemptions->reserve($this->member(1), 'seat', 'order:1');

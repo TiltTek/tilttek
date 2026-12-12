@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c194f4a30d55999ca84e39f00ba63dd8bfc984f74b6fb93f46b238f7ca474723 -->
+<!-- phil-dev source-sha256=7aebc60c3100275c8e123f0a365daedb93b550e00663d0b3eee1599520068a7b -->
 # Référence
 
 | Type | Rôle |
@@ -11,7 +11,7 @@
 | `Reward\Requirements`, `Reward\NoRequirements` | Les conditions des récompenses, vérifiées par l'application ; aucune remplie |
 | `Reservation\Reservation`, `Reservation\ReservationStatus` | Une réservation et où elle en est |
 | `Reservation\ReservationStore`, `Reservation\InMemoryReservationStore` | Où sont gardées les réservations |
-| `Reservation\Redemptions` | Réserver, confirmer, annuler, faire expirer ; refus et unités restantes |
+| `Reservation\Redemptions` | Réserver, pour soi ou en cadeau, confirmer, annuler, faire expirer ; refus et unités restantes |
 | `Transfer\Transfer` | Des points qu'un membre a donnés à un autre |
 | `Transfer\TransferLog`, `Transfer\InMemoryTransferLog` | Le journal des transferts |
 | `Transfer\Transfers` | Donner des points dans les limites des gardes ; le journal |

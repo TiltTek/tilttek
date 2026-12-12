@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2d654f9cfbaf733074bd80d4e50a41ec7679f34855a6d1192423d5884c21e9c -->
+<!-- phil-dev source-sha256=c0b74a10359a902d9a12d61a1dcc0f058a09503e659639a59a0a8b274630ede4 -->
 # Expiration
 
 Une devise créée avec une durée de vie (`new Currency('stars', 'P1Y')`) fait expirer chaque crédit à un membre ce temps
@@ -26,6 +26,21 @@ Chaque crédit dont la durée de vie est terminée et à qui il reste des points
 rien à faire expirer. `expireAll()` est la tâche que lance un planificateur ; elle examine un par un les membres
 crédités avant la date limite de chaque devise. Une dépense et un transfert font d'abord expirer les crédits du payeur :
 un membre ne dépense ainsi jamais des points déjà expirés.
+
+## Avis d'expiration
+
+```php
+$notice = $points->expiring($member, new DateInterval('P7D'), 'stars');   // null when nothing expires within a week
+$notice?->amount();                                                       // 15
+$notice?->firstExpiresAt;                                                 // 2026-02-04
+$points->expiryNotices(new DateInterval('P7D'));                           // every member, every currency with a lifetime
+```
+
+Un `ExpiryNotice` liste les crédits du membre qui ont encore des points et dont la durée de vie finit après maintenant
+et dans la période, le premier dû d'abord ; les crédits déjà dus sont laissés à l'expiration. `expiryNotices()` est la
+tâche qu'un planificateur lance avant `expireAll()`, et l'application envoie chaque avis (par
+`phil/notifications-bundle`), une fois par crédit : les mêmes points reviennent à chaque passage jusqu'à ce qu'ils
+expirent ou soient dépensés. Un avis donne le montant et la date exacts, jamais une urgence plus vague.
 
 ## Dépenses au même moment
 

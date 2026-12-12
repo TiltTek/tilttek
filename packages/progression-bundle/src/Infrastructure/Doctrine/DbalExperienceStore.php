@@ -134,10 +134,10 @@ final readonly class DbalExperienceStore implements ExperienceStore
     public function forget(?DateTimeImmutable $since): int
     {
         if (!$since instanceof DateTimeImmutable) {
-            return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s', ProgressionTables::GAINS)));
+            return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE rule_name <> ?', ProgressionTables::GAINS), [Gain::RESET_RULE]));
         }
 
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE occurred_at >= ?', ProgressionTables::GAINS), [Rows::utc($since)], [Types::DATETIME_IMMUTABLE]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE occurred_at >= ? AND rule_name <> ?', ProgressionTables::GAINS), [Rows::utc($since), Gain::RESET_RULE], [Types::DATETIME_IMMUTABLE, ParameterType::STRING]));
     }
 
     #[Override]

@@ -85,7 +85,8 @@ interface ExperienceStore
     public function ofMember(ResourceReference $member): array;
 
     /**
-     * Forgets the gains of the activities from `since` on — all of them when `since` is null —, before a rebuild.
+     * Forgets the gains of the activities from `since` on — all of them when `since` is null —, before a rebuild; the
+     * gains of a reset are kept, since no activity brings them back.
      *
      * @return int how many were forgotten
      */

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a41d98eef715078bfc4278e76fdc84d50fd89a3e0c523e4a15a0d59742cfd2bc -->
+<!-- phil-dev source-sha256=a6e71700ed0560742c93a8d2874690dbac578e5df9f239c19e2f9ffa6536d703 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/progression-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `DbalExperienceStore::forget()` garde les gains d'une remise à zéro de `tilttek/progression`.
 
 ## 0.2.3-alpha - 2026-12-11
 

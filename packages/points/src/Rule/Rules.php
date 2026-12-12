@@ -40,7 +40,7 @@ final readonly class Rules
     /**
      * The rules from plain values, as a configuration gives them.
      *
-     * @param array<string, array{verbs: list<string>, points: int, currency?: ?string, per_quantity?: bool, cap?: ?array{amount: int, period: string}, context?: array<string, bool|int|string>}> $rules
+     * @param array<string, array{verbs: list<string>, points: int, currency?: ?string, per_quantity?: bool, deducts?: bool, cap?: ?array{amount: int, period: string}, context?: array<string, bool|int|string>}> $rules
      */
     public static function fromArray(array $rules, string $timezone = 'UTC'): self
     {
@@ -62,6 +62,7 @@ final readonly class Rules
                 null === $cap ? null : new Cap($cap['amount'], Period::tryFrom($cap['period']) ?? throw InvalidPoints::because(\sprintf('"%s" is not a period: day, week, month, year or ever.', $cap['period']))),
                 $rule['context'] ?? [],
                 $rule['per_quantity'] ?? true,
+                $rule['deducts'] ?? false,
             );
         }
 

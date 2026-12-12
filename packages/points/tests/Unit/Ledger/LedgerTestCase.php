@@ -305,17 +305,19 @@ abstract class LedgerTestCase extends TestCase
             self::assertSame(($index + 1) * 2, $ledger->balance(Account::fromString('member:member:1'), 'points'));
         }
 
-        self::assertSame(3, $ledger->forgetDerived(self::at('2026-11-05 00:00:00')));
+        self::assertSame(4, $ledger->forgetDerived(self::at('2026-11-05 00:00:00')));
         self::assertNull($ledger->find(MovementKey::fromString('earned-new')));
+        self::assertNull($ledger->find(MovementKey::fromString('deducted-new')));
         self::assertNull($ledger->find(MovementKey::fromString('reversed-new')));
         self::assertNull($ledger->find(MovementKey::fromString('expired-new')));
         self::assertNotNull($ledger->find(MovementKey::fromString('earned-old')));
         self::assertNotNull($ledger->find(MovementKey::fromString('granted-new')));
-        self::assertSame(\count(MovementKind::cases()) * 2 - 3, $ledger->balance(Account::fromString('member:member:1'), 'points'));
+        self::assertNotNull($ledger->find(MovementKey::fromString('reset-new')));
+        self::assertSame(\count(MovementKind::cases()) * 2 - 4, $ledger->balance(Account::fromString('member:member:1'), 'points'));
 
-        self::assertSame(3, $ledger->forgetDerived(null));
+        self::assertSame(4, $ledger->forgetDerived(null));
         self::assertNull($ledger->find(MovementKey::fromString('earned-old')));
-        self::assertSame(\count(MovementKind::cases()) * 2 - 6, $ledger->balance(Account::fromString('member:member:1'), 'points'));
+        self::assertSame(\count(MovementKind::cases()) * 2 - 8, $ledger->balance(Account::fromString('member:member:1'), 'points'));
         self::assertSame(0, $ledger->forgetDerived(null));
     }
 

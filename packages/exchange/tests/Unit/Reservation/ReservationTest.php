@@ -46,6 +46,7 @@ final class ReservationTest extends TestCase
             'reserved_at' => '2026-11-07T12:00:00+00:00',
             'expires_at' => '2026-11-07T12:30:00+00:00',
             'settled_at' => '2026-11-07T12:31:00+00:00',
+            'recipient' => null,
         ], $confirmed->toArray());
         self::assertNull($reservation->toArray()['settled_at']);
         self::assertSame([ReservationStatus::Paying, ReservationStatus::Reserved, ReservationStatus::Confirmed], ReservationStatus::holding());
@@ -58,6 +59,24 @@ final class ReservationTest extends TestCase
         self::assertFalse($paying->isDue(new DateTimeImmutable('2026-11-07 12:29:59 UTC')));
         $reserved = $paying->settled(ReservationStatus::Reserved, new DateTimeImmutable('2026-11-07 12:01:00 UTC'));
         self::assertSame([ReservationStatus::Reserved, null], [$reserved->status, $reserved->settledAt]);
+    }
+
+    public function testAGiftToAnotherMember(): void
+    {
+        $gift = $this->reservation()->withRecipient(ResourceReference::of('member', '2'));
+
+        self::assertSame(['member:1', 'member:2'], [$gift->member->toString(), $gift->holder()->toString()]);
+        self::assertSame('member:1', $this->reservation()->holder()->toString());
+        self::assertTrue($gift->asksFor(ResourceReference::of('member', '1'), 'seat', 2, ResourceReference::of('member', '2')));
+        self::assertFalse($gift->asksFor(ResourceReference::of('member', '1'), 'seat', 2));
+        self::assertFalse($gift->asksFor(ResourceReference::of('member', '1'), 'seat', 2, ResourceReference::of('member', '3')));
+        self::assertFalse($this->reservation()->asksFor(ResourceReference::of('member', '1'), 'seat', 2, ResourceReference::of('member', '2')));
+        self::assertSame('member:2', $gift->settled(ReservationStatus::Confirmed, new DateTimeImmutable('2026-11-07 12:31:00 UTC'))->recipient?->toString());
+        self::assertSame('member:2', $gift->toArray()['recipient']);
+        self::assertNull($gift->withRecipient(null)->recipient);
+
+        $this->expectExceptionObject(InvalidExchange::because('The reservation "order:1" is a gift to another member, not to the one who pays.'));
+        $gift->withRecipient(ResourceReference::of('member', '1'));
     }
 
     public function testAReservationHoldsAUnit(): void

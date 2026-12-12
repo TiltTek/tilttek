@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42cf5113c158d4e1dac3c4707d57ec0831fa56bb0cfece32d6de4d325150e0e4 -->
+<!-- phil-dev source-sha256=afedb86ab40e66216c269b5c70cb2ee906ee1ff0b6241cadcd682bda7ce8362e -->
 # Récompenses
 
 ## Le catalogue
@@ -85,3 +85,21 @@ vie fait d'abord expirer la réservation, puis est refusée avec `ExchangeClosed
 `refusal($member, $code, $quantity)` dit pourquoi un membre ne peut pas réserver maintenant (la période, une condition,
 le stock, la limite), ou null, le solde mis à part ; `remaining($code)` donne les unités restantes, ou null pour une
 récompense illimitée. Une page de récompenses les affiche ; la réservation vérifie de nouveau au moment d'écrire.
+
+## Cadeaux
+
+```php
+$gift = $redemptions->reserve($giver, 'streak-freeze', 'gift:2026-12-11:44', for: $friend);
+
+if ($progression->freeze($gift->holder(), 'daily-play', $clock->now())) {
+    $redemptions->confirm('gift:2026-12-11:44');
+} else {
+    $redemptions->cancel('gift:2026-12-11:44');
+}
+```
+
+Une réservation faite `for` un autre membre est un cadeau : les points de celui qui l'offre la paient, et celui qui la
+reçoit tient les unités ; il remplit les conditions de la récompense et compte dans sa limite par membre, et
+l'application lui livre. La réservation garde celui qui offre comme `member` et l'ami comme `recipient` ; `holder()`
+retourne qui la tient. `refusal()` prend le même `for`. Chacun voit le cadeau dans `ofMember()` ; l'effacement de celui
+qui le reçoit écrit `erased:member` à sa place, et la réservation reste celle de celui qui l'a offert.

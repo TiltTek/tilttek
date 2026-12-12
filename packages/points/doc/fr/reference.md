@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=92834397b5eed64581abc3f45aa69f7fde07292e7b4d0dc613fa8196bf880a72 -->
+<!-- phil-dev source-sha256=fa56b9fc8237404f890c2f0d13a6fa78d0ef4607ff3d036be9ecceab98ae5b9f -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `Points` | Soldes disponible, retenu et total, historiques, attributions, révocations, dépenses, remboursements, transferts, retenues, expiration, effacement |
+| `Points` | Soldes disponible, retenu et total, historiques, attributions, révocations, dépenses, remboursements, transferts, retenues, remises à zéro, expiration et ses avis, effacement |
+| `ExpiryNotice` | Les points d'un membre qui expirent dans une période, crédit par crédit |
 | `PointsProjection` | L'activité transformée en points, annulations renversées, reconstructions |
 | `Account`, `AccountType` | Un compte du registre et son type |
 | `Currency`, `Currencies` | Une devise de points et sa durée de vie ; les devises d'une application |
@@ -18,7 +19,7 @@
 | `Ledger\Ledger` | Où le registre est gardé |
 | `Ledger\InMemoryLedger` | Le registre en mémoire |
 | `Ledger\Reading` | Les bornes d'une lecture |
-| `Rule\EarningRule` | Des points pour un geste |
+| `Rule\EarningRule` | Des points pour un geste, ou retirés pour un geste |
 | `Rule\Cap`, `Rule\Period` | Le plus qu'une règle donne à un membre sur une période |
 | `Rule\Rules` | Les règles par nom et leur fuseau horaire |
 | `Exception\PointsException` et ses six exceptions | [Exceptions](exceptions.md) |

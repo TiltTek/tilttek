@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07f08bb99a5c066536b242ea4d123ff20c59ad801564014182e86b26654959be -->
+<!-- phil-dev source-sha256=1ed53ea0658fdf80cbaf01d4cb6fcd47518a6d3df0794c2a64d845e7c29d14e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les cadeaux de `tilttek/exchange` : la table `tilttek_exchange_reservation` gagne la colonne `recipient`, qui peut
+  être nulle, et son index ; la migration de l'application les ajoute. `DbalReservationStore` compte un cadeau comme
+  celui de celui qui le reçoit, liste les cadeaux qu'un membre a reçus et écrit `erased:member` à la place de celui qui
+  le reçoit quand il est effacé.
 
 ## 0.2.0-alpha - 2026-12-11
 

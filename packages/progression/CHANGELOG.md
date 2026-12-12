@@ -6,6 +6,19 @@ All notable changes to `tilttek/progression` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Resets (GP22): `Progression::reset()` brings a subject back to zero on a track, the history and the milestones kept,
+  by gains of the rule `#reset` (`Gain::RESET_RULE`, `Gain::isReset()`) that take back each season's experience; a key
+  resets once.
+
+### Changed
+
+- `ExperienceStore::forget()` keeps the gains of a reset, which no activity brings back: a store of the application
+  does the same.
+
 ## 0.2.1-alpha - 2026-12-11
 
 ### Added

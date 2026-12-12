@@ -16,6 +16,9 @@ use Tilttek\Points\Exception\InvalidPoints;
  *
  * *Ten points per game, fifty at most a week*: `new EarningRule('games', ['game.played'], 10, cap: new Cap(50,
  * Period::Week))`.
+ *
+ * A rule that `deducts` takes the points instead, for a gesture the site names — *five points when the moderation
+ * removes a post*: `new EarningRule('removed', ['post.removed'], 5, deducts: true)`. Its cap bounds what it takes.
  */
 final readonly class EarningRule
 {
@@ -37,6 +40,7 @@ final readonly class EarningRule
         public ?Cap $cap = null,
         array $context = [],
         public bool $perQuantity = true,
+        public bool $deducts = false,
     ) {
         if (1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $name)) {
             throw InvalidPoints::because(\sprintf('"%s" is not a rule name: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.', $name));

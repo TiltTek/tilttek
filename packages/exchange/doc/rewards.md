@@ -81,3 +81,21 @@ runs. A confirmation or a cancellation that comes after the lifetime expires the
 `refusal($member, $code, $quantity)` tells why a member cannot reserve now — the period, a condition, the stock, the
 limit —, or null, the balance aside; `remaining($code)` tells the units left, or null for an unlimited reward. A page
 of rewards shows them; the reservation checks again as it writes.
+
+## Gifts
+
+```php
+$gift = $redemptions->reserve($giver, 'streak-freeze', 'gift:2026-12-11:44', for: $friend);
+
+if ($progression->freeze($gift->holder(), 'daily-play', $clock->now())) {
+    $redemptions->confirm('gift:2026-12-11:44');
+} else {
+    $redemptions->cancel('gift:2026-12-11:44');
+}
+```
+
+A reservation made `for` another member is a gift: the giver's points pay it, and the recipient holds the units — they
+meet the reward's conditions and count against its limit per member, and the application delivers to them. The
+reservation keeps the giver as its `member` and the friend as its `recipient`; `holder()` returns who holds it.
+`refusal()` takes the same `for`. Each side sees the gift in `ofMember()`; erasing the recipient writes
+`erased:member` in their place, and the reservation stays the giver's.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a3021940fc48adf1a3d42fcdf7018599eee1d4c2bb16507dff658293717297b -->
+<!-- phil-dev source-sha256=bdbe29f8e9f659bcf17ccfd6d780759989a9bafdfd96d961da0689919f15f557 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `tilttek/points` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Avis d'expiration (GP3) : `Points::expiring()` retourne un `ExpiryNotice` (les crédits du membre qui ont encore des
+  points et dont la durée de vie finit dans une période, leur montant exact et la première date), et
+  `Points::expiryNotices()` ceux de chaque membre, la tâche qu'un planificateur lance avant l'expiration.
+- Règles de retrait (GP24) : une `EarningRule` déclarée avec `deducts: true` (`deducts` dans `Rules::fromArray()`)
+  retire ses points pour un geste que le site nomme, par un mouvement dérivé `#deduct:<rule>:<activity key>` du nouveau
+  genre `Deducted`, plafonné comme un gain, écrit tel quel sous zéro et renversé par l'annulation de l'activité.
+- Remises à zéro (GP22) : `Points::reset()` ramène le solde disponible à zéro par un mouvement décidé du nouveau genre
+  `Reset`, vers le compte d'émission `reset` ou depuis lui, l'historique et les retenues gardés.
+
+### Modifié
+
+- `MovementKind::derived()` comprend `Deducted` : un registre de l'application l'oublie avant une reconstruction,
+  comme les autres genres dérivés.
 
 ## 0.3.0-alpha - 2026-12-11
 

@@ -6,6 +6,20 @@ All notable changes to `tilttek/exchange` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Gifts (HD25): `Redemptions::reserve()` and `refusal()` take `for`, another member who receives the reward — a streak
+  freeze offered to a friend —, paid by the giver; the recipient meets the conditions and counts against the limit per
+  member. `Reservation::$recipient`, `holder()` and `withRecipient()`; `recipient` in `toArray()`.
+
+### Changed
+
+- `ReservationStore`: `held()` counts the units of a gift as its recipient's, `ofMember()` returns the gifts received
+  too, and `eraseMember()` writes `erased:member` in place of an erased recipient. A store of the application does the
+  same.
+
 ## 0.3.0-alpha - 2026-12-11
 
 ### Changed

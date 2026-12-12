@@ -9,6 +9,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Progression\Erasure;
+use Tilttek\Progression\Exception\InvalidProgression;
 use Tilttek\Progression\Exception\UnknownStreak;
 use Tilttek\Progression\Exception\UnknownTrack;
 use Tilttek\Progression\Experience\Gain;
@@ -140,6 +141,50 @@ final class ProgressionTest extends TestCase
     {
         $this->expectExceptionObject(UnknownTrack::named('author'));
         $this->kit()->progression->history($this->ref('member:1'), 'author');
+    }
+
+    public function testAResetBringsTheSubjectBackToZeroOnTheTrackOnce(): void
+    {
+        $kit = $this->kit();
+        $kit->record('k1', 'member:1', 'game.played', '2026-10-30 10:00', quantity: 3);
+        $kit->record('k2', 'member:1', 'game.played', '2026-11-02 10:00', quantity: 2);
+        $kit->clock->set('2026-11-07 12:00:00 UTC');
+
+        self::assertSame(50, $kit->progression->reset($this->ref('member:1'), 'monthly', 'restart:1'));
+        self::assertSame(0, $kit->progression->standing($this->ref('member:1'), 'monthly')->lifetime);
+        self::assertEquals(new Level(1, 0, 0, 50), $kit->progression->standing($this->ref('member:1'), 'monthly')->level);
+        self::assertSame(250, $kit->progression->standing($this->ref('member:1'), 'player')->lifetime);
+        self::assertSame([], $kit->experience->undelivered($this->ref('member:1')));
+        self::assertSame(['first', 'veteran'], array_map(static fn (ReachedMilestone $reached): string => $reached->milestone, $kit->progression->milestones($this->ref('member:1'))));
+
+        $resets = array_values(array_filter($kit->progression->gains($this->ref('member:1')), static fn (Gain $gain): bool => $gain->isReset()));
+        self::assertSame([['#reset:restart:1@2026-10', -30, '2026-10', 'member:1'], ['#reset:restart:1@2026-11', -20, '2026-11', 'member:1']], array_map(static fn (Gain $gain): array => [$gain->activity, $gain->amount, $gain->season, $gain->member->toString()], $resets));
+
+        $kit->record('k3', 'member:1', 'game.played', '2026-11-07 13:00');
+        self::assertSame(0, $kit->progression->reset($this->ref('member:1'), 'monthly', 'restart:1'));
+        self::assertSame(10, $kit->progression->standing($this->ref('member:1'), 'monthly')->lifetime);
+
+        self::assertSame(300, $kit->progression->reset($this->ref('member:1'), 'player', 'restart:2', $this->ref('member:9')));
+        self::assertSame([['player', '#reset:restart:2', -300, '']], array_map(static fn (Gain $gain): array => [$gain->track, $gain->activity, $gain->amount, $gain->season], $kit->experience->ofMember($this->ref('member:9'))));
+        self::assertSame(0, $kit->progression->reset($this->ref('member:1'), 'player', 'restart:3'));
+    }
+
+    public function testAResetKeyIsOneTo180Bytes(): void
+    {
+        $kit = $this->kit();
+        self::assertSame(0, $kit->progression->reset($this->ref('member:1'), 'player', str_repeat('k', 180)));
+
+        foreach (['', str_repeat('k', 181)] as $key) {
+            try {
+                $kit->progression->reset($this->ref('member:1'), 'player', $key);
+                self::fail('A reset key out of bounds was expected to be refused.');
+            } catch (InvalidProgression $invalid) {
+                self::assertSame('A reset key is 1 to 180 bytes.', $invalid->getMessage());
+            }
+        }
+
+        $this->expectException(UnknownTrack::class);
+        $kit->progression->reset($this->ref('member:1'), 'nowhere', 'k');
     }
 
     public function testAMemberIsErased(): void

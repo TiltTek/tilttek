@@ -18,7 +18,7 @@ use Tilttek\Exchange\ExchangeKey;
 interface ReservationStore
 {
     /**
-     * Adds the reservation, as it is given — `Paying` —, if its units fit in the stock and in the member's limit,
+     * Adds the reservation, as it is given — `Paying` —, if its units fit in the stock and in its holder's limit,
      * counting the units of the reward's paying, reserved and confirmed reservations; returns false, writing nothing,
      * when the key is already there.
      *
@@ -41,7 +41,8 @@ interface ReservationStore
     public function discard(ExchangeKey $key): void;
 
     /**
-     * The units of the reward that its paying, reserved and confirmed reservations hold, of every member or of one.
+     * The units of the reward that its paying, reserved and confirmed reservations hold, of every member or of one:
+     * the units of a gift are its recipient's.
      */
     public function held(string $reward, ?ResourceReference $member = null): int;
 
@@ -54,14 +55,15 @@ interface ReservationStore
     public function due(DateTimeImmutable $now, int $limit): array;
 
     /**
-     * The member's reservations, in the order they were made.
+     * The member's reservations and the gifts they received, in the order they were made.
      *
      * @return list<Reservation>
      */
     public function ofMember(ResourceReference $member): array;
 
     /**
-     * Deletes the member's reservations; returns how many it deleted.
+     * Deletes the member's reservations, and writes `erased:member` in place of the member in the gifts they
+     * received, which stay the givers' reservations; returns how many it deleted.
      */
     public function eraseMember(ResourceReference $member): int;
 }

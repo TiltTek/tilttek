@@ -25,7 +25,7 @@ final class RulesTest extends TestCase
     {
         $rule = new EarningRule('games', ['game.played', 'game.won'], 10, 'stars', new Cap(50, Period::Week), ['system' => 'dnd5e', 'ranked' => true]);
 
-        self::assertSame(['games', 10, 'stars', 50, true], [$rule->name, $rule->points, $rule->currency, $rule->cap?->amount, $rule->perQuantity]);
+        self::assertSame(['games', 10, 'stars', 50, true, false], [$rule->name, $rule->points, $rule->currency, $rule->cap?->amount, $rule->perQuantity, $rule->deducts]);
         self::assertSame(['game.played', 'game.won'], array_map(static fn (VerbPattern $pattern): string => $pattern->value, $rule->verbs->patterns));
         self::assertSame(['ranked' => true, 'system' => 'dnd5e'], $rule->conditions->values);
 
@@ -99,10 +99,12 @@ final class RulesTest extends TestCase
         $rules = Rules::fromArray([
             'games' => ['verbs' => ['game.played'], 'points' => 10, 'cap' => ['amount' => 50, 'period' => 'week']],
             'orders' => ['verbs' => ['order.paid'], 'points' => 1, 'currency' => 'stars', 'per_quantity' => false, 'cap' => null, 'context' => ['online' => true]],
+            'removed' => ['verbs' => ['post.removed'], 'points' => 5, 'deducts' => true],
         ], 'Europe/Paris');
 
         self::assertSame('Europe/Paris', $rules->timezone->getName());
-        [$games, $orders] = $rules->all();
+        [$games, $orders, $removed] = $rules->all();
+        self::assertSame([false, false, true], [$games->deducts, $orders->deducts, $removed->deducts]);
         self::assertSame(['games', 10, null, 50, Period::Week, true, []], [$games->name, $games->points, $games->currency, $games->cap?->amount, $games->cap?->period, $games->perQuantity, $games->conditions->values]);
         self::assertSame(['orders', 1, 'stars', null, false, ['online' => true]], [$orders->name, $orders->points, $orders->currency, $orders->cap, $orders->perQuantity, $orders->conditions->values]);
         self::assertSame('UTC', Rules::fromArray([])->timezone->getName());

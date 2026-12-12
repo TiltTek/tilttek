@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=3791c25f614e487d9e4cdd4aaf7ddd7d10832e4da3fd484194cf1a2a3bba5476 -->
+<!-- phil-dev source-sha256=e64e6058e983bc7ef4e2e40f6238529be795eea373fde31829e70b581ff0f325 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `Progression` | Positions, saisons passées, jalons, gains, séries, gels, balayage, effacement |
+| `Progression` | Positions, saisons passées, jalons, gains, remises à zéro, séries, gels, balayage, effacement |
 | `ProgressionProjection` | L'activité transformée en expérience et en séries, annulations, reconstructions |
 | `ProgressionObserver` | Averti des changements de niveau, des jalons et des séries brisées |
 | `Curve`, `Level` | L'expérience à partir de laquelle commence chaque niveau ; où en est l'expérience |

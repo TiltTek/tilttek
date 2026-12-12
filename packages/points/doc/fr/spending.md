@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4560efc2ec56937a2b0cb8b08609ea401cc0bb83ce70bd077ea8c49afab9e76b -->
+<!-- phil-dev source-sha256=d1373bd39a129289929a99ffb73fe559642f6caa50c6c9c3c1ce7b6db18117a4 -->
 # Dépenser et donner
 
 Chaque opération prend la clé que lui donne l'application ; le même appel fait deux fois ne déplace les points qu'une
@@ -14,6 +14,20 @@ $points->revoke($member, 20, 'fix:2026-11-07:44');
 Une attribution émet des points à partir du compte d'émission d'une source (`manual` par défaut) ; une révocation les y
 renvoie. Une révocation est une correction, pas un échange : elle est écrite telle quelle, même quand le solde passe
 sous zéro.
+
+## Remises à zéro
+
+```php
+$points->reset($member, 'reset:2026-12-11:44');            // the default currency
+$points->reset($member, 'reset:2026-12-11:45', 'stars');
+```
+
+Une remise à zéro ramène le solde disponible à zéro, à la demande du membre (un nouveau départ, une saison
+personnelle), sans rien effacer : un mouvement du genre `Reset` rend ce qui reste au compte d'émission `reset`, ou en
+efface une dette. Les crédits dus expirent d'abord ; les points retenus restent dans leur retenue, et reviennent quand
+elle est libérée. La même clé retourne la même écriture ; la remise à zéro d'un solde déjà nul n'écrit rien et retourne
+null. Une reconstruction garde la remise à zéro telle qu'elle a été écrite, comme tout mouvement que l'application
+décide.
 
 ## Dépenses et remboursements
 

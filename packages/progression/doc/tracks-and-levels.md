@@ -68,3 +68,16 @@ or thresholds, raises `InvalidProgression`.
 without seasons or between two named seasons —, the `Level` of the experience that counts — the season's, or all of it
 on a track without seasons — and the `lifetime` experience of every season together. `standings($subject)` returns one
 per track, by name.
+
+## Resets
+
+```php
+$progression->reset($member, 'player', 'restart:2026-12-11:44');               // 300: the experience taken back
+$progression->reset($character, 'character', 'restart:9', $owner);              // asked by the character's owner
+```
+
+A reset brings the subject back to zero on a track — a new character, a personal season — and keeps the history: each
+season's experience, and the experience outside any season, is taken back by a gain of the rule `#reset` under the
+activity `#reset:<key>`, followed by `@<season>` for a season. Nothing is told to the observer, and the milestones
+reached stay. A key resets once: called again after new gains, it takes nothing. A rebuild keeps the reset gains as
+they were written; a store implements this in `forget()`.
