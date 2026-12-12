@@ -18,7 +18,8 @@ publisher's agreement, or for a game in the public domain.
         {"key": "coins", "label": "Coins", "counted": false, "min": 0}
     ],
     "tiebreakers": [{"category": "coins", "prefer": "most"}, {"category": "boats", "prefer": "fewest"}],
-    "teams": "sum"
+    "teams": "sum",
+    "ranking": "competition"
 }
 ```
 
@@ -55,16 +56,28 @@ twice.
 | Product | `{"type": "product", "of": ["sets"], "factor": 4}` | The product of 1 to 16 categories and the factor, 1 by default |
 | Majority | `{"type": "majority", "of": "boats", "points": [6, 3], "prefer": "most", "at_least": 1}` | The points of the participant's place: the most — or the fewest — takes the first points, the next value the second, up to 8 places |
 | Bonus | `{"type": "bonus", "of": "lanterns", "at_least": 10, "points": 5}` | The points when the category is `at_least`, `at_most` or `equals` the threshold, 0 otherwise |
+| Trimmed mean | `{"type": "trimmed_mean", "of": ["j1", "j2", "j3", "j4", "j5"], "drop": 1, "scale": 100}` | The mean of the marks left once `drop` marks — 1 by default — are set aside at each end, times the `scale` — 1, 10, 100, 1000 or 10000, 1 by default — and rounded half away from zero |
 
 In a majority, tied participants all take the points of their place, and the places they fill are skipped: two
 first, then a third. A participant below `at_least`, when it is given, takes no place. Constants — factors, points,
 thresholds — lie between -1 000 000 and 1 000 000; a value too large to compute is refused with `InvalidEntry` rather
 than turned into a float.
 
+A trimmed mean is the score of a jury: with five marks of 4, 7, 8, 8 and 10, one set aside at each end and a scale of
+100, it sets aside 4 and 10 and gives 767, the 23/3 shown as 7.67. Among equal marks, the first declared is set aside
+at the low end and the last at the high end, so that 7, 7, 8, 8 and 10 set aside only one of the 7s. It reads each mark
+once, from 1 to 16, and keeps at least one.
+
 ## Tie-breakers
 
 Up to 8 tie-breakers, read in order among participants of the same total: the most — `"prefer": "most"`, the default
 — or the fewest of one declared category. Participants still equal share their rank.
+
+## Ranking
+
+`"ranking"` says which rank follows a tie. With 14, 12, 12 and 9 points, the two at 12 are second either way; the one
+at 9 is fourth by `"competition"` — the default, 1, 2, 2, 4 — and third by `"dense"` — 1, 2, 2, 3. Teams follow the same
+ranking. Swapping two tied participants on the sheet leaves every rank as it is.
 
 ## Teams
 
@@ -77,5 +90,5 @@ them.
 $sheet = new SheetDefinition('lantern-harbor', [
     new Category('boats', 'Boats moored', counted: false, min: 0, max: 12),
     new Category('fleet', 'Largest fleet', new Majority('boats', [6, 3])),
-], [new Tiebreaker('boats', Direction::Fewest)]);
+], [new Tiebreaker('boats', Direction::Fewest)], ranking: Ranking::Dense);
 ```

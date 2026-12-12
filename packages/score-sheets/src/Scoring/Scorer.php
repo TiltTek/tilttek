@@ -9,13 +9,14 @@ use Tilttek\ScoreSheets\Direction;
 use Tilttek\ScoreSheets\Entries;
 use Tilttek\ScoreSheets\Exception\InvalidEntry;
 use Tilttek\ScoreSheets\ParticipantId;
+use Tilttek\ScoreSheets\Ranking;
 use Tilttek\ScoreSheets\SheetDefinition;
 use Tilttek\ScoreSheets\TeamCombine;
 
 /**
  * Computes a scoreboard from a sheet and its entries: each category in the declared order, entered or computed, the
- * total of the categories that count, the ranks — total first, then the tie-breakers in order, then a shared rank —,
- * and the score of each team. It keeps no state: call it at every entry.
+ * total of the categories that count, the ranks — total first, then the tie-breakers in order, then a shared rank
+ * followed as the sheet's ranking says —, and the score of each team. It keeps no state: call it at every entry.
  */
 final readonly class Scorer
 {
@@ -66,7 +67,7 @@ final readonly class Scorer
         };
         $scores = [];
 
-        foreach ($this->ranked(array_keys($totals), $compare) as $index => $rank) {
+        foreach ($this->ranked(array_keys($totals), $compare, $sheet->ranking) as $index => $rank) {
             $scores[] = new ParticipantScore($entries->participants[$index], $table[$index], $totals[$index], $rank, $steps[$index]);
         }
 
@@ -92,7 +93,7 @@ final readonly class Scorer
 
         $scores = [];
 
-        foreach ($this->ranked(array_keys($byTeam), static fn (int $left, int $right): int => $byTeam[$right] <=> $byTeam[$left]) as $index => $rank) {
+        foreach ($this->ranked(array_keys($byTeam), static fn (int $left, int $right): int => $byTeam[$right] <=> $byTeam[$left], $sheet->ranking) as $index => $rank) {
             $scores[] = new TeamScore($entries->teams[$index]->id, $members[$index], $sheet->teams, $byTeam[$index], $rank);
         }
 
@@ -100,14 +101,14 @@ final readonly class Scorer
     }
 
     /**
-     * Sorts the keys, then ranks them from 1: equal neighbours share the rank, and the ranks they fill are skipped.
+     * Sorts the keys, then ranks them from 1: equal neighbours share the rank, and the next one follows the ranking.
      *
      * @param list<int>               $keys
      * @param callable(int, int): int $compare
      *
      * @return array<int, int> the rank of each key, in rank order
      */
-    private function ranked(array $keys, callable $compare): array
+    private function ranked(array $keys, callable $compare, Ranking $ranking): array
     {
         usort($keys, $compare);
         $ranks = [];
@@ -115,7 +116,7 @@ final readonly class Scorer
 
         foreach ($keys as $index => $key) {
             if (0 === $index || 0 !== $compare($keys[$index - 1], $key)) {
-                $rank = $index + 1;
+                $rank = Ranking::Dense === $ranking ? $rank + 1 : $index + 1;
             }
 
             $ranks[$key] = $rank;

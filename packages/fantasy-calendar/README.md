@@ -26,7 +26,7 @@ licensed world is shipped.
 |---|---|
 | `Calendar`, `Month`, `LeapRule`, `LeapCycle`: months, weeks, leap years, days outside the week | Implemented and tested |
 | `Day`, `Date`: days as whole numbers, dates, weekdays, negative years | Implemented and tested |
-| `Moon`, `Phase`, `Era`, `EraYear`, `Season`, `SeasonAt`, `Contract\SeasonSource`: moons, eras, seasons and climate | Implemented and tested |
+| `Moon`, `Phase`, `Conjunctions`, `Era`, `EraYear`, `Season`, `SeasonAt`, `Contract\SeasonSource`: moons and their shared phases, eras, seasons and climate | Implemented and tested |
 | `CalendarCodec`, `Template\Gregorian`: calendars written to arrays and read back, the model to copy | Implemented and tested |
 | `Calendars`, `Link`: linked calendars, parents and children, conversions | Implemented and tested |
 | `Reminder`, `Recurrence`, `Agenda`, `Contract\ReminderSource`, `Store\InMemoryReminders` | Implemented and tested |
@@ -41,7 +41,7 @@ licensed world is shipped.
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Defining a calendar](doc/defining-a-calendar.md) | Months, weeks, leap years, moons, eras, seasons, the array form and the Gregorian model. |
 | [Days and dates](doc/days-and-dates.md) | Day numbers, dates, weekdays, comparing days, negative years and bounds. |
-| [Moons, eras and seasons](doc/moons-eras-seasons.md) | Moon phases, years in eras, seasons, climate zones and the season port. |
+| [Moons, eras and seasons](doc/moons-eras-seasons.md) | Moon phases, two moons together, years in eras, seasons, climate zones and the season port. |
 | [Linked calendars](doc/linked-calendars.md) | Calendars joined by a common day, parents and children, conversions. |
 | [Reminders](doc/reminders.md) | Reminders once or recurring, the agenda and the reminder port. |
 | [Time and ages](doc/time-and-ages.md) | The current date and its pace, ages and lifespans. |

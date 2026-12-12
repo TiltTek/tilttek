@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=660468f2239678072cbbbee6ea896ce94675558919821790af00a404ecc32988 -->
+<!-- phil-dev source-sha256=a661ffe339757b031fcfc7e35b182764c508e3fa216b4310876d523e0c051a85 -->
 # Lunes, ères et saisons
 
 ## Lunes
@@ -25,6 +25,26 @@ $moon->nextPhase($day->number, Phase::Full); // the first day from this one with
 
 `nextPhase()` donne null quand le cycle est si court qu'il saute la phase : un cycle de deux jours ne montre que des
 nouvelles lunes et des pleines lunes.
+
+### Deux lunes ensemble
+
+`nextTogether()` trouve les prochains jours où deux lunes montrent la même phase — deux pleines lunes par défaut —,
+jusqu'à 100 à la fois :
+
+```php
+$white = new Moon('white', 'White', 6, 1, 1);   // full on day 4, then every 6 days
+$red = new Moon('red', 'Red', 8, 1, -2);        // full on day 2, then every 8 days
+$white->nextTogether($red, 0, count: 2)->days;  // [10, 34]
+$white->nextTogether($red, 0, Phase::New);      // the next day both are new
+```
+
+Ensemble, deux lunes montrent de nouveau les phases d'un jour après le plus petit commun multiple des numérateurs de
+leurs cycles. Quand cette période tient dans un million de jours, la recherche la couvre, et `never` est vrai quand elle
+ne trouve aucun jour : une lune rouge pleine au jour 3, puis tous les 8 jours, n'est pleine que les jours impairs, la
+blanche que les jours pairs. Au-delà de cette période, la recherche s'arrête après un million de jours ; elle trouve les
+jours de la plupart des paires bien avant, et sinon ne donne aucun jour, avec `never` faux et `until`, le dernier jour
+cherché. Les jours sont calculés avec des entiers, cycle par cycle, pour tout cycle fractionnaire ; le jour donné se
+situe à moins de 200 000 000 000 du jour 0.
 
 ## Ères
 

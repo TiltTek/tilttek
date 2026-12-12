@@ -144,8 +144,8 @@ final class OperationsTest extends TestCase
         $field = static fn (string $name): string => \sprintf('The field "%s" of the operation is missing or of the wrong type.', $name);
 
         yield 'not an array' => ['sum', 'An operation is an object.'];
-        yield 'no type' => [[], 'An operation is sum, product, majority or bonus.'];
-        yield 'unknown type' => [['type' => 'average'], 'An operation is sum, product, majority or bonus.'];
+        yield 'no type' => [[], 'An operation is sum, product, majority, bonus or trimmed_mean.'];
+        yield 'unknown type' => [['type' => 'average'], 'An operation is sum, product, majority, bonus or trimmed_mean.'];
         yield 'no categories' => [['type' => 'sum'], $field('of')];
         yield 'categories not a list' => [['type' => 'sum', 'of' => ['x' => 'a']], $field('of')];
         yield 'category not a string' => [['type' => 'sum', 'of' => [1]], $field('of')];

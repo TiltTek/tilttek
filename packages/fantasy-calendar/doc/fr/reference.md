@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48c1c7cd92b6804fbac5cb897d2eaac61f641cebe0f24856c31b09809b922fa0 -->
+<!-- phil-dev source-sha256=4ec5998cc5dc616fe10848137d235e04296673d80b593bd413ce1ada87782f59 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -9,6 +9,7 @@ Chaque type public du paquet, avec son rôle.
 | `Month` | Un mois : ses jours, ses jours bissextiles, et s'il compte dans la semaine |
 | `LeapRule`, `LeapCycle` | Quelles années sont bissextiles, par cycles et exceptions |
 | `Moon`, `Phase` | Une lune avec son propre cycle, et ses huit phases |
+| `Conjunctions` | Les jours où deux lunes montrent la même phase, ou la preuve qu'elles ne le font jamais |
 | `Era`, `EraYear` | Une ère qui numérote de nouveau les années, et une année telle qu'une ère la numérote |
 | `Season`, `SeasonAt` | Une saison, et la saison d'un jour avec sa zone climatique |
 | `Day` | Un jour d'un calendrier comme nombre entier, comparé par ses méthodes |

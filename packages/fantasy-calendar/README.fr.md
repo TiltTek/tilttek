@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b3f7f020cf37a959c8439fd08a7c7f06c15b1447b8ef242c475fb5899a14f16 -->
+<!-- phil-dev source-sha256=ec7dcca25972db67ce672b7b0e8d99de750a6b34a8a604b96f5a7527d705e6e8 -->
 # tilttek/fantasy-calendar
 
 **Tenez le temps d'un monde imaginaire : ses propres mois, semaines, années bissextiles, lunes, ères et saisons, des
@@ -28,7 +28,7 @@ copier ; aucun calendrier d'un monde sous licence n'est livré.
 |---|---|
 | `Calendar`, `Month`, `LeapRule`, `LeapCycle` : mois, semaines, années bissextiles, jours hors de la semaine | Implémenté et testé |
 | `Day`, `Date` : jours comme nombres entiers, dates, jours de la semaine, années négatives | Implémenté et testé |
-| `Moon`, `Phase`, `Era`, `EraYear`, `Season`, `SeasonAt`, `Contract\SeasonSource` : lunes, ères, saisons et climat | Implémenté et testé |
+| `Moon`, `Phase`, `Conjunctions`, `Era`, `EraYear`, `Season`, `SeasonAt`, `Contract\SeasonSource` : lunes et leurs phases communes, ères, saisons et climat | Implémenté et testé |
 | `CalendarCodec`, `Template\Gregorian` : calendriers écrits dans des tableaux et relus, le modèle à copier | Implémenté et testé |
 | `Calendars`, `Link` : calendriers liés, parents et enfants, conversions | Implémenté et testé |
 | `Reminder`, `Recurrence`, `Agenda`, `Contract\ReminderSource`, `Store\InMemoryReminders` | Implémenté et testé |
@@ -43,7 +43,7 @@ copier ; aucun calendrier d'un monde sous licence n'est livré.
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Définir un calendrier](doc/fr/defining-a-calendar.md) | Mois, semaines, années bissextiles, lunes, ères, saisons, la forme en tableau et le modèle grégorien. |
 | [Jours et dates](doc/fr/days-and-dates.md) | Numéros de jour, dates, jours de la semaine, comparaison de jours, années négatives et bornes. |
-| [Lunes, ères et saisons](doc/fr/moons-eras-seasons.md) | Phases de lune, années dans les ères, saisons, zones climatiques et port des saisons. |
+| [Lunes, ères et saisons](doc/fr/moons-eras-seasons.md) | Phases de lune, deux lunes ensemble, années dans les ères, saisons, zones climatiques et port des saisons. |
 | [Calendriers liés](doc/fr/linked-calendars.md) | Calendriers joints par un jour commun, parents et enfants, conversions. |
 | [Rappels](doc/fr/reminders.md) | Rappels uniques ou récurrents, l'agenda et le port des rappels. |
 | [Temps et âges](doc/fr/time-and-ages.md) | La date courante et son rythme, les âges et les durées de vie. |

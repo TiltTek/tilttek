@@ -25,7 +25,7 @@ starting with a letter or a digit. They map to the application's accounts and ne
 1. Each category in the declared order: an entered value, or the operation over the values computed before it.
 2. The total of each participant: the sum of the categories that count.
 3. The ranks: the highest total first, then the tie-breakers in order; participants still equal share their rank,
-   and the ranks they fill are skipped — 1, 1, 3.
+   and the next rank skips the places they fill — 1, 1, 3 — or, by dense ranking, follows — 1, 1, 2.
 4. The score of each team, ranked the same way by its total.
 
 ```php
@@ -42,12 +42,15 @@ random entries.
 ## Explanations
 
 Each `ParticipantScore` carries one `Step` by category: the operation, what it read, and the value. Categories are
-named by their key; the constants of the declaration by a name starting with `#`, which no key can take.
+named by their key; the constants of the declaration and the figures in between by a name starting with `#`, which no
+key can take. A trimmed mean keeps every mark it read and names, under `dropped`, those it set aside; the other steps
+write no `dropped`.
 
 ```php
 ['category' => 'set_points', 'operation' => 'product', 'operands' => ['sets' => 2, '#factor' => 4], 'value' => 8]
 ['category' => 'fleet', 'operation' => 'majority', 'operands' => ['boats' => 5, '#place' => 2], 'value' => 3]
 ['category' => 'lighthouse', 'operation' => 'bonus', 'operands' => ['lanterns' => 12, '#threshold' => 10], 'value' => 5]
+['category' => 'costume', 'operation' => 'trimmed_mean', 'operands' => ['j1' => 4, 'j2' => 7, 'j3' => 8, 'j4' => 8, 'j5' => 10, '#sum' => 23, '#count' => 3, '#scale' => 100], 'value' => 767, 'dropped' => ['j1', 'j5']]
 ```
 
 The application turns the steps into the sentence it shows, in the player's language.
