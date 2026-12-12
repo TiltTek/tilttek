@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3db623f2e99af773ee2bae7688a583df5518302842c28ba5cc4baaf2c6a6ab9 -->
+<!-- phil-dev source-sha256=1f60b29178899b1d4149b0ec2c9510609d9068af01643ac98a3a27938fa09680 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/journal-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-11
 
 Tests et documentation seulement.
 

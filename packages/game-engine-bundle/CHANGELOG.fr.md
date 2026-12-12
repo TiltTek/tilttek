@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b293d90f868dc31aae36f96b8fc1b46f41e2066e32fa613dd5580a6fad6ca823 -->
+<!-- phil-dev source-sha256=0e07c902baf03c665c26c0af281605ab0c29fcf5aeadb563a26ed815bc21bd28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/game-engine-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.4-alpha - 2026-12-11
 
 ### Sécurité
 

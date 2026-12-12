@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f3e884a3f84950f0327a4f9b3e7c3939b32989f75fe16060c60fc18b2043b02 -->
+<!-- phil-dev source-sha256=e70fe9fa468bc83de1488385da3f01381e8bec801b4c390bb5fd8bcabf64917b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/cosplay-progress` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

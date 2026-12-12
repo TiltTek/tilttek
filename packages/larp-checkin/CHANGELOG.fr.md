@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=260d0999f8482d7d8b514c673de37bea41a77cf5ebd803bc34c4edccfd7615f4 -->
+<!-- phil-dev source-sha256=d0056becc8f0c56bd2a199a666dfa1c298ec7d968b87bbb9d81f93192b05b2b9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/larp-checkin` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

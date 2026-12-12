@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a5cdfb8a9d103b4406343b66748830d927bf54e2f65d636e688b46b9459af6 -->
+<!-- phil-dev source-sha256=b14d71a2a60defaa54b33f2a771d8cb60e3b1a8288cb3768b986e77c9f9e8899 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/stickers` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2026-12-11
 
 ### Modifié
 

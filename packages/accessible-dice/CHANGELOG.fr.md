@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a8b4ecd68c676fa2b2a9bc4e0af54fe243d7ef5497380b9d0ae42042d3c0f81 -->
+<!-- phil-dev source-sha256=7ce9afc608a6b0757c6d3bd1655c3df50b4f326e00cafb1e4d9e68495dc0d4a5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/accessible-dice` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.7-alpha - 2026-12-11
 
 ### Sécurité
 

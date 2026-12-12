@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56144d9cc4302cfcd102599971dab1119bd37788a5ac7d77e9775ed187670be3 -->
+<!-- phil-dev source-sha256=b05ddf3318f729f821e24b969085e600c4387004f43d706f5bba37137d38f602 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/bounties` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-11
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7151ca25454e33d169c2925554dce8f51ff9d9d0546511dd9f67a676de908d88 -->
+<!-- phil-dev source-sha256=11d8d8b689593eab29b2059208cf5c4ca753dbe859bb487dcae0cc2e3f7d1e83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/predictions` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-11
 
 ### Modifié
 

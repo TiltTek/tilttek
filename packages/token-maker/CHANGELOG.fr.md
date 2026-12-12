@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=345c1884e0823555635ed4d3459a541363ea2919449e8b453276e97d4aa37545 -->
+<!-- phil-dev source-sha256=8d1f1b90173a3050eab07f15487e4132375ff19e021dd3c5c75559f1f48eb1c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/token-maker` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 
