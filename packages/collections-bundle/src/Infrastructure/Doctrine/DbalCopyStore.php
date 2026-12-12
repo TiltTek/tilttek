@@ -76,7 +76,6 @@ final readonly class DbalCopyStore implements CopyStore
         return 0 < $this->connection->executeStatement(
             \sprintf('DELETE FROM %s WHERE id = ? AND owner = ?', CollectionsTables::COPIES),
             [$id, $member->toString()],
-            [ParameterType::STRING, ParameterType::STRING],
         );
     }
 

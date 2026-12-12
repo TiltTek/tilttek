@@ -6,9 +6,12 @@ namespace Tilttek\Collections\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Xoshiro256StarStar;
+use Random\Randomizer;
 use Tilttek\Collections\Collections;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\CopyMove;
+use Tilttek\Collections\Exception\CollectionRefused;
 use Tilttek\Collections\FixedCatalog;
 use Tilttek\Collections\Holding;
 use Tilttek\Collections\Pack\PackOpening;
@@ -17,6 +20,7 @@ use Tilttek\Collections\SetCompleted;
 use Tilttek\Collections\Source;
 use Tilttek\Collections\Tests\Unit\Fixture\FixedSeeds;
 use Tilttek\Collections\Tests\Unit\Fixture\Kit;
+use Tilttek\Collections\Tests\Unit\Fixture\RacingCopyStore;
 
 /**
  * The foil variant: a rare copy that counts as its item, and towards a foil set worth rewards of its own.
@@ -138,5 +142,74 @@ final class FoilTest extends TestCase
         $definition['packs']['twin'] = ['name' => 'Twin', 'size' => 20, 'sets' => ['crew']];
 
         return new Kit(FixedCatalog::fromArray($definition), seeds: $seeds);
+    }
+
+    public function testAPlainCompletionLeavesTheFoilSetToComplete(): void
+    {
+        $kit = $this->kit();
+        $one = Kit::ref('member:1');
+        $kit->collections->grant($one, 'deckhand', Source::Granted, 'k1', foil: true);
+        $kit->collections->grant($one, 'pirate', Source::Granted, 'k2');
+        $kit->collections->grant($one, 'captain', Source::Granted, 'k3');
+
+        $album = $kit->collections->album($one);
+        $crew = $album->set('crew') ?? self::fail('No crew.');
+        self::assertSame([true, false], [$crew->completedOnce, $crew->foilCompletedOnce]);
+        $pirate = array_find($album->holdings, static fn (Holding $holding): bool => 'pirate' === $holding->item->code) ?? self::fail('No pirate.');
+        $medal = array_find($album->holdings, static fn (Holding $holding): bool => 'medal' === $holding->item->code) ?? self::fail('No medal.');
+        self::assertSame([1, 0, 0, 0], [$pirate->count, $pirate->foils, $medal->count, $medal->foils]);
+    }
+
+    public function testCopiesAreConsumedAllOrNone(): void
+    {
+        $kit = $this->kit();
+        $one = Kit::ref('member:1');
+        $mine = $kit->collections->grant($one, 'deckhand', Source::Granted, 'k1');
+        $theirs = $kit->collections->grant(Kit::ref('member:2'), 'pirate', Source::Granted, 'k2');
+
+        foreach ([[$mine->id, $theirs->id], [$mine->id, 'nowhere']] as $copies) {
+            try {
+                $kit->collections->consume($one, $copies);
+                self::fail('Consumed.');
+            } catch (CollectionRefused $refused) {
+                self::assertSame(\sprintf('The copy "%s" does not belong to "member:1".', $copies[1]), $refused->getMessage());
+            }
+        }
+
+        self::assertCount(1, $kit->collections->copiesOf($one));
+        $kit->collections->consume($one, [$mine->id]);
+        self::assertSame([], $kit->collections->copiesOf($one));
+    }
+
+    public function testACopyThatChangedHandsMeanwhileIsRefused(): void
+    {
+        $kit = $this->kit();
+        $one = Kit::ref('member:1');
+        $collections = new Collections($kit->catalog, new RacingCopyStore(), $kit->completions, $kit->clock);
+        $copy = $collections->grant($one, 'deckhand', Source::Granted, 'k1');
+
+        $this->expectException(CollectionRefused::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('The copy "%s" changed hands meanwhile.', $copy->id));
+
+        $collections->consume($one, [$copy->id]);
+    }
+
+    public function testTheFoilsOfAnOpeningAreTheDocumentedDraw(): void
+    {
+        $seed = str_repeat('b', 16);
+        $draws = [];
+        $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', "mine\nshop:1\nfoil", $seed, true)));
+
+        for ($place = 0; $place < 20; ++$place) {
+            $draws[] = $randomizer->getInt(1, 10_000);
+        }
+
+        $definition = Kit::definition();
+        $definition['packs']['shiny'] = ['name' => 'Shiny', 'size' => 20, 'sets' => ['crew'], 'foil_chance' => $draws[0]];
+        $kit = new Kit(FixedCatalog::fromArray($definition), seeds: new FixedSeeds([$seed]));
+        $opened = $kit->packs->open($kit->packs->commit(Kit::ref('member:1'), 'shiny', 'shop:1'), 'mine');
+
+        self::assertSame(array_map(static fn (int $draw): bool => $draw <= $draws[0], $draws), $kit->packs->foils($opened));
+        self::assertTrue($kit->packs->foils($opened)[0]);
     }
 }

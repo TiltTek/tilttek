@@ -49,9 +49,10 @@ abstract class CompletionStoreTestCase extends TestCase
         self::assertFalse($store->add(new SetCompletion('crew', $one, $at->modify('+1 day'), foil: true)));
         self::assertTrue($store->add(new SetCompletion('crew', $one, $at)));
         self::assertFalse($store->add(new SetCompletion('crew', $one, $at)));
+        self::assertTrue($store->add(new SetCompletion('ember', $one, $at->modify('+1 day'), foil: true)));
 
         $completions = $store->ofMember($one);
-        self::assertSame([false, true], array_map(static fn (SetCompletion $completion): bool => $completion->foil, $completions));
-        self::assertSame(2, $store->eraseMember($one));
+        self::assertSame([false, true, true], array_map(static fn (SetCompletion $completion): bool => $completion->foil, $completions));
+        self::assertSame(3, $store->eraseMember($one));
     }
 }

@@ -191,19 +191,14 @@ final readonly class Collections
         $copies = $this->copies->ofMember($member);
         $counts = array_count_values(array_map(static fn (Copy $copy): string => $copy->item, $copies));
         $foils = array_count_values(array_map(static fn (Copy $copy): string => $copy->item, array_filter($copies, static fn (Copy $copy): bool => $copy->foil)));
-        $completed = [];
-
-        foreach ($this->completions->ofMember($member) as $completion) {
-            $completed[$completion->set][(int) $completion->foil] = true;
-        }
-
+        $completed = array_map(static fn (SetCompletion $completion): string => $completion->set.($completion->foil ? "\0foil" : ''), $this->completions->ofMember($member));
         $sets = [];
 
         foreach ($catalog->sets() as $set) {
             $items = $catalog->itemsOf($set->code);
             $owned = array_values(array_filter($items, static fn (Item $item): bool => isset($counts[$item->code])));
             $missing = array_values(array_filter($items, static fn (Item $item): bool => !isset($counts[$item->code])));
-            $sets[] = new SetProgress($set, $owned, $missing, isset($completed[$set->code][0]), isset($completed[$set->code][1]));
+            $sets[] = new SetProgress($set, $owned, $missing, \in_array($set->code, $completed, true), \in_array($set->code."\0foil", $completed, true));
         }
 
         return new Album(

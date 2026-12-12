@@ -10,6 +10,8 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Xoshiro256StarStar;
+use Random\Randomizer;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\EntryKind;
@@ -223,5 +225,58 @@ final class ActivityLootTest extends TestCase
     private function activity(string $key, string $member, string $verb, string $at): Activity
     {
         return Activity::of($key, $member, $verb, new DateTimeImmutable($at));
+    }
+
+    public function testADropIsAtTheChanceBoundOfItsDraw(): void
+    {
+        $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', 'a1', self::SALT, true)));
+        $draw = $randomizer->getInt(1, 10_000);
+        $activity = $this->activity('a1', 'member:1', 'quest.completed', '2026-12-12 12:00:00 UTC');
+
+        if ($draw > 1) {
+            self::assertNull($this->loot([new LootRule('quest.completed', $draw - 1)])->roll($activity));
+        }
+
+        $drop = $this->loot([new LootRule('quest.completed', $draw)])->roll($activity) ?? self::fail('Nothing dropped.');
+        $odds = $this->kit->collections->catalog->catalog()->odds();
+        self::assertSame($odds->draw($randomizer)->code, $drop->item);
+        self::assertSame('#loot/'.hash('sha256', 'a1'), $this->kit->collections->copy($drop->copy)->key);
+    }
+
+    public function testTheOddsOfARuleAreThoseOfItsSetsAndWeights(): void
+    {
+        $rule = new LootRule('quest.completed', 1, ['crew'], ['common' => 1, 'rare' => 1]);
+
+        self::assertSame(['deckhand' => 0.5, 'pirate' => 0.5], $this->loot([$rule])->odds($rule)->itemOdds());
+    }
+
+    public function testADropMadeIsReturnedEvenOnceTheCapIsReached(): void
+    {
+        $loot = $this->loot([new LootRule('quest.completed', 10_000)], cap: 1);
+        $activity = $this->activity('a1', 'member:1', 'quest.completed', '2026-12-12 12:00:00 UTC');
+        $drop = $loot->roll($activity);
+
+        self::assertNotNull($drop);
+        self::assertEquals($drop, $loot->roll($activity));
+    }
+
+    public function testForgettingRemovesTheDropsAndTheirCopies(): void
+    {
+        $loot = $this->loot([new LootRule('quest.completed', 10_000)]);
+        $drop = $loot->roll($this->activity('a1', 'member:1', 'quest.completed', '2026-12-12 12:00:00 UTC')) ?? self::fail('Nothing dropped.');
+
+        self::assertSame(1, $loot->forget(null));
+        self::assertNull($this->drops->find('a1'));
+        self::assertNull($this->kit->copies->find($drop->copy));
+    }
+
+    public function testTheCancellationOfAnActivityThatNeverDroppedGivesNothing(): void
+    {
+        $activity = $this->activity('a1', 'member:1', 'quest.completed', '2026-12-12 12:00:00 UTC');
+
+        new LootProjection($this->loot([new LootRule('quest.completed', 10_000)]))->apply(new Entry(1, EntryKind::Cancelled, $activity, $activity->occurredAt));
+
+        self::assertSame([], $this->kit->collections->copiesOf($activity->member));
+        self::assertNull($this->drops->find('a1'));
     }
 }

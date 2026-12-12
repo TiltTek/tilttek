@@ -66,8 +66,7 @@ final readonly class Packs
     /**
      * Whether each copy of an opening is foil, in the order of its items, replayed from its seeds: `Xoshiro256**`
      * seeded with the HMAC-SHA256, under the seed, of the client seed, a line feed, the key, a line feed and `foil`,
-     * then for each place a number from 1 to 10 000, foil when at most the pack's chance. A pack without a foil chance
-     * draws nothing.
+     * then for each place a number from 1 to 10 000, foil when at most the pack's chance.
      *
      * @return list<bool>
      *
@@ -76,11 +75,6 @@ final readonly class Packs
     public function foils(PackOpening $opening): array
     {
         $chance = $this->collections->catalog->catalog()->pack($opening->pack)->foilChance;
-
-        if (0 === $chance) {
-            return array_fill(0, \count($opening->items), false);
-        }
-
         $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', $opening->clientSeed."\n".$opening->key."\nfoil", sodium_hex2bin($opening->seed), true)));
 
         return array_map(static fn (string $item): bool => $randomizer->getInt(1, Pack::FOIL_SCALE) <= $chance, $opening->items);

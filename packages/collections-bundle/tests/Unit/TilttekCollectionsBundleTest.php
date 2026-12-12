@@ -206,7 +206,7 @@ final class TilttekCollectionsBundleTest extends TestCase
             'locale' => 'fr',
             ...$catalog,
             'daily' => ['enabled' => true, 'verbs' => ['page.viewed'], 'salt' => str_repeat('p', 32), 'sets' => ['ember-set'], 'dates' => ['10-31' => 'ember-d6', '2026-12-25' => 'ember-d6'], 'projection' => 'daily-gift'],
-            'loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.*', 'chance' => 2500, 'sets' => ['ember-set'], 'weights' => ['common' => 2]], ['verb' => 'forum.posted', 'chance' => 10]], 'daily_cap' => 5, 'salt' => str_repeat('l', 32), 'projection' => 'loot-drops'],
+            'loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.*', 'chance' => 2500, 'sets' => ['ember-set'], 'weights' => ['very-common' => 2]], ['verb' => 'forum.posted', 'chance' => 10]], 'daily_cap' => 5, 'salt' => str_repeat('l', 32), 'projection' => 'loot-drops'],
             'translation_domain' => 'gallery',
         ]);
 
@@ -226,7 +226,7 @@ final class TilttekCollectionsBundleTest extends TestCase
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryLootStore::class)->getTags());
         self::assertEquals([
             new Reference(Collections::class), new Reference(LootStore::class),
-            [new Definition(LootRule::class, ['quest.*', 2500, ['ember-set'], ['common' => 2]]), new Definition(LootRule::class, ['forum.posted', 10, [], []])],
+            [new Definition(LootRule::class, ['quest.*', 2500, ['ember-set'], ['very-common' => 2]]), new Definition(LootRule::class, ['forum.posted', 10, [], []])],
             5, str_repeat('l', 32), new Definition(DateTimeZone::class, ['America/Toronto']),
         ], $container->getDefinition(ActivityLoot::class)->getArguments());
         self::assertEquals([new Reference(ActivityLoot::class), 'loot-drops'], $container->getDefinition(LootProjection::class)->getArguments());

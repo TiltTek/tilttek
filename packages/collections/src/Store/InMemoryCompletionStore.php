@@ -14,20 +14,20 @@ use Tilttek\Collections\SetCompletion;
 final class InMemoryCompletionStore implements CompletionStore
 {
     /**
-     * @var array<string, array<string, SetCompletion>> by member, then by set and foil or not
+     * @var array<string, list<SetCompletion>> by member
      */
     private array $completions = [];
 
     #[Override]
     public function add(SetCompletion $completion): bool
     {
-        $key = $completion->set.($completion->foil ? "\0foil" : '');
+        $member = $completion->member->toString();
 
-        if (isset($this->completions[$completion->member->toString()][$key])) {
+        if (array_any($this->completions[$member] ?? [], static fn (SetCompletion $kept): bool => $kept->set === $completion->set && $kept->foil === $completion->foil)) {
             return false;
         }
 
-        $this->completions[$completion->member->toString()][$key] = $completion;
+        $this->completions[$member][] = $completion;
 
         return true;
     }

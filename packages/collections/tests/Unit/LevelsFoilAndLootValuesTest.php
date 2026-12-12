@@ -12,6 +12,8 @@ use Tilttek\Activity\Exception\InvalidActivity;
 use Tilttek\Activity\Verb;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\Exception\InvalidCollection;
+use Tilttek\Collections\Holding;
+use Tilttek\Collections\Item;
 use Tilttek\Collections\ItemSet;
 use Tilttek\Collections\Loot\LootDrop;
 use Tilttek\Collections\Loot\LootRule;
@@ -20,6 +22,7 @@ use Tilttek\Collections\Reward;
 use Tilttek\Collections\SetCompleted;
 use Tilttek\Collections\SetCompletion;
 use Tilttek\Collections\SetLevel;
+use Tilttek\Collections\SetProgress;
 use Tilttek\Collections\Source;
 use Tilttek\Collections\Tests\Unit\Fixture\Kit;
 use Tilttek\Collections\Texts;
@@ -35,6 +38,8 @@ use Tilttek\Collections\Texts;
 #[CoversClass(SetCompleted::class)]
 #[CoversClass(SetCompletion::class)]
 #[CoversClass(Copy::class)]
+#[CoversClass(Holding::class)]
+#[CoversClass(SetProgress::class)]
 final class LevelsFoilAndLootValuesTest extends TestCase
 {
     public function testASetIsRedoneAtUpToFiveLevelsFromOneOn(): void
@@ -77,6 +82,12 @@ final class LevelsFoilAndLootValuesTest extends TestCase
         yield 'loot from a wrong set' => [static fn (): LootRule => new LootRule('quest.completed', 1, ['Crew']), '"Crew" is not a set code: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.'];
         yield 'loot of a wrong weight' => [static fn (): LootRule => new LootRule('quest.completed', 1, [], ['common' => 0]), 'The weight of a rarity is 1 to 1000000; "common" weighs 0.'];
         yield 'a drop on a wrong day' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), '12/12/2026', 'quest.completed', 'pirate', hash('sha256', 'a1'), 'c1', new DateTimeImmutable()), 'The day of a drop is written YYYY-MM-DD; "12/12/2026" is not.'];
+        yield 'a drop on a day with more before' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), 'x2026-12-12', 'quest.completed', 'pirate', hash('sha256', 'a1'), 'c1', new DateTimeImmutable()), 'The day of a drop is written YYYY-MM-DD; "x2026-12-12" is not.'];
+        yield 'a drop on a day with more after' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), '2026-12-12x', 'quest.completed', 'pirate', hash('sha256', 'a1'), 'c1', new DateTimeImmutable()), 'The day of a drop is written YYYY-MM-DD; "2026-12-12x" is not.'];
+        yield 'a drop on a day and a line' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), "2026-12-12\n", 'quest.completed', 'pirate', hash('sha256', 'a1'), 'c1', new DateTimeImmutable()), 'The day of a drop is written YYYY-MM-DD'];
+        yield 'a seed with more before' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), '2026-12-12', 'quest.completed', 'pirate', '0'.hash('sha256', 'a1'), 'c1', new DateTimeImmutable()), 'The seed of a drop is a SHA-256 in lower-case hexadecimal.'];
+        yield 'a seed with more after' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), '2026-12-12', 'quest.completed', 'pirate', hash('sha256', 'a1').'0', 'c1', new DateTimeImmutable()), 'The seed of a drop is a SHA-256 in lower-case hexadecimal.'];
+        yield 'a seed and a line' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), '2026-12-12', 'quest.completed', 'pirate', hash('sha256', 'a1')."\n", 'c1', new DateTimeImmutable()), 'The seed of a drop is a SHA-256 in lower-case hexadecimal.'];
         yield 'a drop of a wrong seed' => [static fn (): LootDrop => new LootDrop('a1', Kit::ref('member:1'), '2026-12-12', 'quest.completed', 'pirate', strtoupper(hash('sha256', 'a1')), 'c1', new DateTimeImmutable()), 'The seed of a drop is a SHA-256 in lower-case hexadecimal.'];
     }
 
@@ -137,5 +148,15 @@ final class LevelsFoilAndLootValuesTest extends TestCase
             ['activity' => 'a1', 'member' => 'member:1', 'day' => '2026-12-12', 'verb' => 'quest.completed', 'item' => 'pirate', 'seed' => $seed, 'copy' => 'c1', 'dropped_at' => '2026-12-12T12:00:00+00:00'],
             new LootDrop('a1', Kit::ref('member:1'), '2026-12-12', 'quest.completed', 'pirate', $seed, 'c1', new DateTimeImmutable('2026-12-12 12:00:00 UTC'))->toArray(),
         );
+    }
+
+    public function testTheDefaultsOfASetAHoldingAndAProgress(): void
+    {
+        $crew = new ItemSet('crew', Texts::of('Crew'));
+        $item = new Item('pirate', Texts::of('Pirate'), 'rare');
+
+        self::assertSame([1, [], []], [$crew->version, $crew->levels, $crew->foilRewards]);
+        self::assertSame(0, new Holding($item, 2)->foils);
+        self::assertFalse(new SetProgress($crew, [$item], [], true)->foilCompletedOnce);
     }
 }
