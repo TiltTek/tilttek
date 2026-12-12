@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Quests;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Phil\Resource\ResourceReference;
@@ -43,11 +44,37 @@ final readonly class Enrolment
 
     /**
      * The time the member's activity counts for the quest: from their acceptance — from always, for a quest followed
-     * automatically — until they abandoned it.
+     * automatically — until they abandoned it or its time limit ran out, whichever came first.
      */
     public function window(Quest $quest): Window
     {
-        return new Window($quest->needsAcceptance() ? $this->acceptedAt : null, $this->abandonedAt);
+        $deadline = $this->deadline($quest);
+        $until = match (true) {
+            !$deadline instanceof DateTimeImmutable => $this->abandonedAt,
+            !$this->abandonedAt instanceof DateTimeImmutable => $deadline,
+            default => min($deadline, $this->abandonedAt),
+        };
+
+        return new Window($quest->needsAcceptance() ? $this->acceptedAt : null, $until);
+    }
+
+    /**
+     * When the member's time to accomplish the quest runs out: its time limit after their acceptance; null without a
+     * time limit.
+     */
+    public function deadline(Quest $quest): ?DateTimeImmutable
+    {
+        return $quest->timeLimit instanceof DateInterval ? $this->acceptedAt->add($quest->timeLimit) : null;
+    }
+
+    /**
+     * Whether the member's time ran out at that moment, without their abandoning the quest first.
+     */
+    public function hasExpired(Quest $quest, DateTimeImmutable $at): bool
+    {
+        $deadline = $this->deadline($quest);
+
+        return !$this->isAbandoned() && $deadline instanceof DateTimeImmutable && $deadline <= $at;
     }
 
     /**

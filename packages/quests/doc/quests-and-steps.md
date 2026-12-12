@@ -35,7 +35,19 @@ new Reward('item', 'die:crystal-d20');
 
 They are never executed. When the quest is accomplished, `QuestCompleted` carries them with the members they go to,
 and the application gives them — a movement of `tilttek/points`, a manual award of `tilttek/badges`, an item of a
-collection — through the packages it has.
+collection — through the packages it has, each member their `QuestCompleted::shares($reward)`.
+
+Each member receives the amount, unless the reward is **split**: then the amount is one pot of whole units shared among
+the members it goes to in proportion to what their activity brought to the steps, by the largest remainder. Each
+receives the whole part of their exact share, then the units left go one each to the largest remainders, ties broken
+as the club announced: `Split::Earliest`, the member who contributed first, or `Split::Reference`, by reference. Seven
+tokens for activity of five, three and two make exact shares of 3.5, 2.1 and 1.4: 3, 2 and 1, and the seventh to the
+largest remainder, 4, 2 and 1. Each `Reward\Share` keeps the exact share, `numerator / denominator`, and whether a unit
+came from a remainder, to explain it. A member whose activity brought nothing receives nothing, unless nobody's did.
+
+```php
+new Reward('points', 'tokens', 7, Split::Earliest);
+```
 
 ## A definition from plain values
 
@@ -52,7 +64,7 @@ winter-reading:
     steps:
         - { code: start, verbs: ['book.opened'] }
         - { code: read, verbs: ['book.read'], total: 300, context: { genre: rpg } }
-    rewards: [{ kind: points, code: xp, amount: 50 }]
+    rewards: [{ kind: points, code: xp, amount: 50 }, { kind: points, code: tokens, amount: 7, split: earliest }]
 ```
 
 A step without `count` nor `total` asks for one activity; a step without `code` is named after its place, `step-1`,

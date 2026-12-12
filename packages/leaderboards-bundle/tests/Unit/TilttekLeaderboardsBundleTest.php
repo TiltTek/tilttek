@@ -19,7 +19,9 @@ use Tilttek\Leaderboards\LeaderboardProjection;
 use Tilttek\Leaderboards\Leaderboards;
 use Tilttek\Leaderboards\League\Leagues;
 use Tilttek\Leaderboards\Store\AppearanceStore;
+use Tilttek\Leaderboards\Store\ExclusionStore;
 use Tilttek\Leaderboards\Store\InMemoryAppearanceStore;
+use Tilttek\Leaderboards\Store\InMemoryExclusionStore;
 use Tilttek\Leaderboards\Store\InMemoryLeagueStore;
 use Tilttek\Leaderboards\Store\InMemoryScoreStore;
 use Tilttek\Leaderboards\Store\InMemorySnapshotStore;
@@ -35,6 +37,7 @@ use Tilttek\LeaderboardsBundle\Infrastructure\Console\SnapshotCommand;
 use Tilttek\LeaderboardsBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Tilttek\LeaderboardsBundle\Infrastructure\DependencyInjection\LeaderboardsServices;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalAppearanceStore;
+use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalExclusionStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalLeadStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalLeagueStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalScoreStore;
@@ -64,12 +67,12 @@ final class TilttekLeaderboardsBundleTest extends TestCase
 
         self::assertSame('tilttek_leaderboards', $this->extension()->getAlias());
         self::assertSame([
-            'service_container', DbalScoreStore::class, DbalSnapshotStore::class, DbalAppearanceStore::class, DbalLeagueStore::class, DbalLeadStore::class, LeaderboardsSchemaListener::class,
+            'service_container', DbalScoreStore::class, DbalSnapshotStore::class, DbalAppearanceStore::class, DbalLeagueStore::class, DbalLeadStore::class, DbalExclusionStore::class, LeaderboardsSchemaListener::class,
             Boards::class, DispatchingObserver::class, Leagues::class, Leaderboards::class, LeaderboardProjection::class, SnapshotCommand::class, ShowCommand::class,
             SettleCommand::class, SlideCommand::class, KitComponents::class, LeaderboardsExtension::class, LeaderboardsPrivacy::class,
         ], array_keys($container->getDefinitions()));
 
-        foreach ([ScoreStore::class => DbalScoreStore::class, SnapshotStore::class => DbalSnapshotStore::class, AppearanceStore::class => DbalAppearanceStore::class, LeagueStore::class => DbalLeagueStore::class, LeadStore::class => DbalLeadStore::class] as $port => $store) {
+        foreach ([ScoreStore::class => DbalScoreStore::class, SnapshotStore::class => DbalSnapshotStore::class, AppearanceStore::class => DbalAppearanceStore::class, LeagueStore::class => DbalLeagueStore::class, LeadStore::class => DbalLeadStore::class, ExclusionStore::class => DbalExclusionStore::class] as $port => $store) {
             self::assertEquals([$connection], $container->getDefinition($store)->getArguments());
             self::assertFalse($container->getDefinition($store)->isPublic());
             self::assertSame([$store, true], [(string) $container->getAlias($port), $container->getAlias($port)->isPublic()]);
@@ -84,7 +87,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(LeadWatch::class));
         self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(LeagueStore::class), new Reference('clock'), new Reference(DispatchingObserver::class)], $container->getDefinition(Leagues::class)->getArguments());
         self::assertTrue($container->getDefinition(Leagues::class)->isPublic());
-        self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), '%kernel.secret%'], $container->getDefinition(Leaderboards::class)->getArguments());
+        self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), '%kernel.secret%', new Reference(ExclusionStore::class)], $container->getDefinition(Leaderboards::class)->getArguments());
         self::assertTrue($container->getDefinition(Leaderboards::class)->isPublic());
         self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), 'leaderboards', new Reference(Leagues::class), new Reference('clock')], $container->getDefinition(LeaderboardProjection::class)->getArguments());
         self::assertSame(['tilttek_activity.projection' => [[]]], $container->getDefinition(LeaderboardProjection::class)->getTags());
@@ -164,7 +167,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         ]);
 
         self::assertSame([
-            'service_container', InMemoryScoreStore::class, InMemorySnapshotStore::class, InMemoryAppearanceStore::class, InMemoryLeagueStore::class, InMemoryLeadStore::class,
+            'service_container', InMemoryScoreStore::class, InMemorySnapshotStore::class, InMemoryAppearanceStore::class, InMemoryLeagueStore::class, InMemoryLeadStore::class, InMemoryExclusionStore::class,
             Boards::class, DispatchingObserver::class, Leagues::class, Leaderboards::class, LeaderboardProjection::class, SnapshotCommand::class, ShowCommand::class,
             SettleCommand::class, SlideCommand::class, KitComponents::class, LeaderboardsExtension::class, LeaderboardsPrivacy::class,
         ], array_keys($container->getDefinitions()));
@@ -174,6 +177,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryAppearanceStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryLeagueStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryLeadStore::class)->getTags());
+        self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryExclusionStore::class)->getTags());
         self::assertSame([InMemoryAppearanceStore::class, true], [(string) $container->getAlias(AppearanceStore::class), $container->getAlias(AppearanceStore::class)->isPublic()]);
         self::assertEquals([
             'games-month' => ['measure' => 'count', 'verbs' => ['game.played'], 'context' => ['ranked' => true], 'period' => 'month', 'window' => 0, 'timezone' => null, 'seasons' => [], 'ties' => 'shared', 'tie_breaks' => [], 'per_object' => false, 'snapshot_size' => 10],

@@ -14,9 +14,11 @@ use Tilttek\Quests\Store\CompletionStore;
 use Tilttek\Quests\Store\ContributionStore;
 use Tilttek\Quests\Store\DuelStore;
 use Tilttek\Quests\Store\EnrolmentStore;
+use Tilttek\Quests\Store\InMemoryInvitationStore;
+use Tilttek\Quests\Store\InvitationStore;
 
 /**
- * What the projection, `Quests` and `Duels` share: the catalog, the four stores, the draw of the quests of the day,
+ * What the projection, `Quests` and `Duels` share: the catalog, the five stores, the draw of the quests of the day,
  * and how they are read — whose progress a member's activity advances, when a chained quest opens for a subject,
  * whether a quest is drawn for a member and their activity counts, and a subject's progress over a window.
  *
@@ -31,7 +33,18 @@ final readonly class Evaluator
         public CompletionStore $completions,
         public DuelStore $duels,
         public ?DailyDraw $draw = null,
+        public InvitationStore $invitations = new InMemoryInvitationStore(),
     ) {
+    }
+
+    /**
+     * When a team quest started for the team: the first acceptance of a member under it; null before.
+     */
+    public function startedAt(Quest $quest, ResourceReference $team): ?DateTimeImmutable
+    {
+        $accepted = array_map(static fn (Enrolment $enrolment): DateTimeImmutable => $enrolment->acceptedAt, $this->enrolmentsOf($quest, $team));
+
+        return [] === $accepted ? null : min($accepted);
     }
 
     /**

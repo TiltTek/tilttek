@@ -225,6 +225,7 @@ final class IntegrationsTest extends TestCase
             'tilttek_leaderboards_league_tier' => ErasureEffect::Deleted,
             'tilttek_leaderboards_league_membership' => ErasureEffect::Deleted,
             'tilttek_leaderboards_lead' => ErasureEffect::Deleted,
+            'tilttek_leaderboards_exclusion' => ErasureEffect::Deleted,
         ], $report->effects);
         self::assertSame(1, $kit->leaderboards->standing('games', period: '2026-11')->participants);
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('1')), 'An erasure replayed reports the same effects.');
@@ -247,6 +248,18 @@ final class IntegrationsTest extends TestCase
         self::assertSame([], $privacy->export(DataSubject::fromString('8')));
         self::assertSame([], $leads->leads(ResourceReference::fromString('member:8')));
         self::assertCount(1, $leads->leads(ResourceReference::fromString('member:1')));
+    }
+
+    public function testAMemberWhoHoldsNothingButAnExclusionIsExported(): void
+    {
+        $kit = $this->kit();
+        $privacy = new LeaderboardsPrivacy($kit->leaderboards, 'member');
+        $kit->leaderboards->exclude(ResourceReference::fromString('member:8'), 'Shared account', new DateTimeImmutable('2026-12-01 UTC'));
+
+        self::assertSame('Shared account', $privacy->export(DataSubject::fromString('8'))['exclusions'][0]['reason'] ?? null);
+
+        $privacy->erase(DataSubject::fromString('8'));
+        self::assertSame([], $privacy->export(DataSubject::fromString('8')));
     }
 
     private function kit(): Kit

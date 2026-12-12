@@ -9,6 +9,7 @@ use DateMalformedStringException;
 use DateTimeImmutable;
 use DateTimeZone;
 use Tilttek\Quests\Exception\InvalidQuest;
+use Tilttek\Quests\Reward\Split;
 use Tilttek\Quests\Schedule\Daily;
 use Tilttek\Quests\Schedule\Dated;
 use Tilttek\Quests\Schedule\Permanent;
@@ -26,23 +27,25 @@ use Tilttek\Quests\Schedule\ScheduleReader;
  *     - { code: read, verbs: ['book.read'], total: 300, context: { system: dnd5e } }
  * ordered: true
  * admission: accept         # or automatic, for a personal or community quest
+ * time_limit: P7D           # for a quest accepted: seven days from the acceptance
+ * together: true            # for a team quest: starts once every invitee has answered
  * opens: '2026-12-01'       # and closes, read in the reader's timezone
  * closes: '2027-01-01'
  * daily: { at: '04:00', timezone: America/Toronto }   # or true: back each day at midnight in the reader's timezone
  * pool: daily               # a personal quest drawn among the quests of the day
  * after: first-steps
- * rewards: [{ kind: points, code: xp, amount: 50 }, { kind: badge, code: explorer }]
+ * rewards: [{ kind: points, code: xp, amount: 50 }, { kind: badge, code: explorer }, { kind: points, code: tokens, amount: 7, split: earliest }]
  * duel: { length: P7D }     # for a duel
  * ```
  *
  * A step without `count` nor `total` asks for one activity; a step without `code` is named `step-1`, `step-2`… after
- * its place. A daily quest comes back at the club's rollover, `at`, in its `timezone` — the reader's by default —,
- * between its `opens` and `closes` when it has them. Schedule readers given to the reader add keys of their own, such
- * as dates that come back each year.
+ * its place. A split reward shares its amount among the members it goes to, as `Reward` says. A daily quest comes back
+ * at the club's rollover, `at`, in its `timezone` — the reader's by default —, between its `opens` and `closes` when it
+ * has them. Schedule readers given to the reader add keys of their own, such as dates that come back each year.
  */
 final readonly class QuestReader
 {
-    private const array KEYS = ['kind', 'steps', 'ordered', 'admission', 'opens', 'closes', 'after', 'rewards', 'duel', 'daily', 'pool'];
+    private const array KEYS = ['kind', 'steps', 'ordered', 'admission', 'opens', 'closes', 'after', 'rewards', 'duel', 'daily', 'pool', 'time_limit', 'together'];
 
     private const array STEP_KEYS = ['code', 'verbs', 'context', 'count', 'total'];
 
@@ -101,6 +104,8 @@ final readonly class QuestReader
             $this->rewards($definition['rewards'] ?? [], $code),
             $this->string($duel, 'length', $code),
             $this->string($definition, 'pool', $code),
+            $this->string($definition, 'time_limit', $code),
+            $this->boolean($definition, 'together', $code),
         );
     }
 
@@ -228,13 +233,15 @@ final readonly class QuestReader
 
         foreach ($values as $reward) {
             if (!\is_array($reward)) {
-                throw InvalidQuest::because(\sprintf('A reward of "%s" holds its kind, code and amount.', $code));
+                throw InvalidQuest::because(\sprintf('A reward of "%s" holds its kind, code, amount and split.', $code));
             }
 
+            $split = $this->string($reward, 'split', $code);
             $rewards[] = new Reward(
                 $this->string($reward, 'kind', $code) ?? '',
                 $this->string($reward, 'code', $code) ?? '',
                 $this->integer($reward, 'amount', $code) ?? 1,
+                null === $split ? null : (Split::tryFrom($split) ?? throw InvalidQuest::because(\sprintf('A reward of "%s" is split by earliest or reference.', $code))),
             );
         }
 

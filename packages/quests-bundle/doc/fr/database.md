@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=7d3860495310a4a9c160fe139715e4b0d4f8933081107a9430b2d1bbbee22089 -->
+<!-- phil-dev source-sha256=6e8dd78e7a16ef29d1c523408032af212229227681bd494c7cffbac3f3e5e00a -->
 # Base de données
 
-Le bundle ajoute cinq tables au schéma de sa connexion :
+Le bundle ajoute six tables au schéma de sa connexion :
 
 | Table | Clé primaire | Contenu |
 |---|---|---|
@@ -9,15 +9,16 @@ Le bundle ajoute cinq tables au schéma de sa connexion :
 | `tilttek_quests_enrolment` | quête, membre | L'acceptation d'un membre, sous une équipe, et son abandon |
 | `tilttek_quests_completion` | quête, occurrence, sujet | Le journal des quêtes accomplies |
 | `tilttek_quests_duel` | duel_key | Les duels : camps, statut, acceptation, fin, gagnant |
+| `tilttek_quests_invitation` | quest, member | Les invitations à une quête d'équipe qui démarre ensemble : équipe, meneur, réponse |
 | `tilttek_quests_definition` | code | Les définitions des quêtes en JSON, pour `catalog: doctrine` |
 
 Les membres, les équipes et les sujets s'écrivent `kind:identifier`, jusqu'à 320 octets. Les dates sont en UTC, à la
 seconde près.
 
-**Une contribution et un accomplissement ne s'écrivent qu'une fois.** Leur clé primaire en décide : l'insertion
-n'écrit rien quand la ligne existe déjà. C'est `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et
-MariaDB, et `INSERT OR IGNORE` sur SQLite. Sur une autre plateforme, c'est une simple insertion, dont la violation
-d'unicité remonte à l'appelant. Une inscription, un duel et une définition sont remplacés dans une seule transaction.
+**Une contribution et un accomplissement ne s'écrivent qu'une fois.** Leur clé primaire en décide : l'insertion n'écrit
+rien quand la ligne existe déjà. C'est `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, et
+`INSERT OR IGNORE` sur SQLite. Sur une autre plateforme, c'est une simple insertion, dont la violation d'unicité remonte
+à l'appelant. Une inscription, un duel, une invitation et une définition sont remplacés dans une seule transaction.
 
 **Un duel ne change d'état qu'une fois.** Une réponse, une expiration ou une victoire est un `UPDATE … WHERE duel_key
 = ? AND status = ?` qui nomme l'état dans lequel le duel a été lu : de deux réponses à la même offre, la seconde ne

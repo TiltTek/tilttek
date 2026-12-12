@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c87caf6430c714bb465d7306fef2407030eec9f36fe9acc1c988ec453a6ac388 -->
+<!-- phil-dev source-sha256=979191dc098508a1dc7669f7c0344bcbdfb42fedeb8e4cb8dc66f74f63121791 -->
 # tilttek/leaderboards
 
 **Des membres classés selon ce qu'ils font, par période, et personne n'est montré aux autres sans l'avoir choisi.**
@@ -71,8 +71,9 @@ semaines.
 | [Instantanés](doc/fr/snapshots.md) | Figer une période, récompenser les premiers et montrer le classement final. |
 | [Ligues](doc/fr/leagues.md) | Divisions hebdomadaires par paliers, entrée dans une division, divisions formées par volume, promotion et relégation à la fin de la semaine. |
 | [Équipes et titres](doc/fr/teams-and-titles.md) | Titres détenus à partir d'un seuil, équipes classées et chance qu'un classement ajoute à leurs scores. |
+| [Exclusions](doc/fr/exclusions.md) | Tenir à l'écart d'un classement, pour un temps, un membre aux gains irréguliers, le motif consigné, et lever l'exclusion. |
 | [Effacement](doc/fr/erasure.md) | Ce que contient l'exportation d'un membre et ce que retire son effacement. |
-| [Écrire un stockage](doc/fr/writing-a-store.md) | Les quatre contrats de stockage qu'implémente le support d'une application, et les scores dans Valkey. |
+| [Écrire un stockage](doc/fr/writing-a-store.md) | Les cinq contrats de stockage qu'implémente le support d'une application, et les scores dans Valkey. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application donne à la bibliothèque : stockages, observateurs, horloge. |
 | [Exceptions](doc/fr/exceptions.md) | `LeaderboardsException` et ses exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque et son seuil de mutation, et comment tester du code qui lit les classements. |

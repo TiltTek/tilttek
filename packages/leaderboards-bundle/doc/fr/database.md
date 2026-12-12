@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d025910326582d8dba0c990c3039cab978844c64ef16b5b910112c42e539dbc4 -->
+<!-- phil-dev source-sha256=942b4f5238e657c1b09bc42e0969772e72803341db27015581e32d79a9e0d093 -->
 # Base de données
 
 | Table | Clé | Contient |
@@ -11,6 +11,7 @@
 | `tilttek_leaderboards_league_tier` | classement, membre | Le palier que chaque membre a atteint dans chaque classement doté d'une ligue |
 | `tilttek_leaderboards_league_membership` | classement, semaine, membre | Le palier, la division et la cohorte de chaque membre dans chaque semaine où il a pris part, quand il est arrivé et où il est allé à la fin ; indexée sur le classement, la semaine, le palier et la division ; la clé place un membre une fois par semaine |
 | `tilttek_leaderboards_league_week` | classement, semaine | Les semaines réglées, et quand ; la clé règle une semaine une seule fois |
+| `tilttek_leaderboards_exclusion` | membre, classement, début | Les membres exclus d'un classement (`*` pour tous) de `starts_at` à `ends_at`, avec le motif, le moment où l'exclusion a été consignée et celui où elle a été levée |
 | `tilttek_leaderboards_lead` | classement, période, membre | Les premières places prises à mesure que les scores changent, avec `celebrate_on: score_change`, et quand ; indexée sur le membre ; la clé dit une seule fois à un membre, par classement et par période, qu'il a pris la tête |
 
 La référence d'un membre compte 320 octets au plus (un genre de 64, un deux-points et un identifiant de 255), le code

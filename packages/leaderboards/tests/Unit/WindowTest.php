@@ -15,6 +15,7 @@ use Tilttek\Leaderboards\Boards;
 use Tilttek\Leaderboards\Contribution;
 use Tilttek\Leaderboards\Exception\InvalidLeaderboard;
 use Tilttek\Leaderboards\LeaderboardProjection;
+use Tilttek\Leaderboards\Leaderboards;
 use Tilttek\Leaderboards\Measure;
 use Tilttek\Leaderboards\Period\Period;
 use Tilttek\Leaderboards\Period\PeriodKind;
@@ -27,6 +28,7 @@ use Tilttek\Leaderboards\Title;
 #[CoversClass(Measure::class)]
 #[CoversClass(Title::class)]
 #[CoversClass(LeaderboardProjection::class)]
+#[CoversClass(Leaderboards::class)]
 final class WindowTest extends TestCase
 {
     public function testTheDaysCountEachDayOnceInTheBoardsTimezone(): void

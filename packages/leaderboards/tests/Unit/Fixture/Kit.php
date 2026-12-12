@@ -17,6 +17,7 @@ use Tilttek\Leaderboards\LeaderboardProjection;
 use Tilttek\Leaderboards\Leaderboards;
 use Tilttek\Leaderboards\League\Leagues;
 use Tilttek\Leaderboards\Store\InMemoryAppearanceStore;
+use Tilttek\Leaderboards\Store\InMemoryExclusionStore;
 use Tilttek\Leaderboards\Store\InMemoryLeagueStore;
 use Tilttek\Leaderboards\Store\InMemoryScoreStore;
 use Tilttek\Leaderboards\Store\InMemorySnapshotStore;
@@ -38,6 +39,8 @@ final readonly class Kit
     public InMemoryAppearanceStore $appearances;
 
     public InMemoryLeagueStore $leagueStore;
+
+    public InMemoryExclusionStore $exclusions;
 
     public Leagues $leagues;
 
@@ -62,9 +65,10 @@ final readonly class Kit
         $this->snapshots = new InMemorySnapshotStore();
         $this->appearances = new InMemoryAppearanceStore();
         $this->leagueStore = new InMemoryLeagueStore();
+        $this->exclusions = new InMemoryExclusionStore();
         $this->leagues = new Leagues($boards, $this->scores, $this->leagueStore, $this->clock, $this->recorder);
         $this->projection = new LeaderboardProjection($boards, $this->scores, leagues: $this->leagues, clock: $this->clock);
-        $this->leaderboards = new Leaderboards($boards, $this->scores, $this->snapshots, $this->appearances, $this->clock, $this->recorder, $this->leagues, $secret);
+        $this->leaderboards = new Leaderboards($boards, $this->scores, $this->snapshots, $this->appearances, $this->clock, $this->recorder, $this->leagues, $secret, $this->exclusions);
         $this->log = new InMemoryActivityLog();
         $this->projector = new Projector($this->log, new InMemoryCheckpoints());
         $this->journal = new Journal($this->log, $this->clock, observers: [new LiveProjections($this->projector, new Projections([$this->projection]))], past: null);

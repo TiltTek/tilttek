@@ -17,6 +17,7 @@ use Tilttek\Leaderboards\Boards;
 use Tilttek\Leaderboards\Chance;
 use Tilttek\Leaderboards\Circle;
 use Tilttek\Leaderboards\Exception\InvalidLeaderboard;
+use Tilttek\Leaderboards\Leaderboards;
 use Tilttek\Leaderboards\League\League;
 use Tilttek\Leaderboards\Measure;
 use Tilttek\Leaderboards\Period\PeriodKind;
@@ -31,6 +32,7 @@ use Tilttek\Leaderboards\Tests\Unit\Fixture\Kit;
 #[CoversClass(Chance::class)]
 #[CoversClass(Team::class)]
 #[CoversClass(TeamRow::class)]
+#[CoversClass(Leaderboards::class)]
 final class ObjectsAndTeamsTest extends TestCase
 {
     public function testTheKeyOfABoardRankedByObject(): void

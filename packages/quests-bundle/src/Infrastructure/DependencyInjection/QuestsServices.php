@@ -33,6 +33,8 @@ use Tilttek\Quests\Store\InMemoryCompletionStore;
 use Tilttek\Quests\Store\InMemoryContributionStore;
 use Tilttek\Quests\Store\InMemoryDuelStore;
 use Tilttek\Quests\Store\InMemoryEnrolmentStore;
+use Tilttek\Quests\Store\InMemoryInvitationStore;
+use Tilttek\Quests\Store\InvitationStore;
 use Tilttek\Quests\WritableCatalog;
 use Tilttek\QuestsBundle\Infrastructure\Almanac\AlmanacScheduleReader;
 use Tilttek\QuestsBundle\Infrastructure\Console\ExpireCommand;
@@ -43,13 +45,14 @@ use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalCompletionStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalContributionStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalDuelStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalEnrolmentStore;
+use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalInvitationStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\QuestsSchemaListener;
 use Tilttek\QuestsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\QuestsBundle\Infrastructure\Twig\QuestsExtension;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * The bundle's services: the four stores on Doctrine DBAL or in memory, the reader of the quests — with the dates
+ * The bundle's services: the five stores on Doctrine DBAL or in memory, the reader of the quests — with the dates
  * `phil/almanac` computes when it is installed —, the catalog from the configuration — checked when the container is
  * compiled — or from the database, the draw of the quests of the day when a pool is configured, the membership of the
  * teams — none until the application aliases `TeamMembership` to its own service —, `Quests` and `Duels`, the
@@ -78,6 +81,7 @@ final class QuestsServices
         EnrolmentStore::class => [InMemoryEnrolmentStore::class, DbalEnrolmentStore::class],
         CompletionStore::class => [InMemoryCompletionStore::class, DbalCompletionStore::class],
         DuelStore::class => [InMemoryDuelStore::class, DbalDuelStore::class],
+        InvitationStore::class => [InMemoryInvitationStore::class, DbalInvitationStore::class],
     ];
 
     private function __construct()
@@ -162,7 +166,7 @@ final class QuestsServices
         $container->register(DispatchingObserver::class, DispatchingObserver::class)
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
         $container->register(Evaluator::class, Evaluator::class)
-            ->setArguments([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class), self::draw($container, $config['draw'], $config['timezone'])]);
+            ->setArguments([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class), self::draw($container, $config['draw'], $config['timezone']), new Reference(InvitationStore::class)]);
         $container->register(NoTeamMembership::class, NoTeamMembership::class);
         $container->setAlias(TeamMembership::class, NoTeamMembership::class);
         $container->register(Quests::class, Quests::class)

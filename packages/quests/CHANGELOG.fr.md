@@ -7,6 +7,35 @@ Tous les changements notables de `tilttek/quests` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est 0.4.0-alpha.
+
+### Ajouté
+
+- Délai depuis l'acceptation (GP10) : `time_limit`, une durée ISO 8601, donne à chaque membre d'une quête acceptée un
+  délai depuis son acceptation (*trois parties en sept jours*) ; son activité après le délai ne compte plus.
+  `Enrolment::deadline()` et `Enrolment::hasExpired()` le lisent, l'état `QuestState::Expired` le montre, et accepter
+  la quête de nouveau recommence à partir de ce moment. Une quête suivie d'office et un duel n'en prennent pas.
+- Quêtes d'équipe qui démarrent ensemble (HD14) : `together: true` sur une quête d'équipe. `Quests::invite()` (le
+  meneur accepte en invitant des membres de l'équipe), `Quests::respond()` (chaque invité répond une fois),
+  `Quests::start()` (le meneur la démarre sans attendre) et `Quests::gathering()` ; la quête démarre pour l'équipe quand
+  chaque invité a répondu, ceux qui ont accepté la suivant à partir du même moment, et un invité voit
+  `QuestState::Gathering` d'ici là. `Gathering\Gathering`, `Gathering\Invitation`, `Gathering\Answer`,
+  `Store\InvitationStore` et `Store\InMemoryInvitationStore`, donné à `Evaluator` en septième argument ; les
+  invitations sont exportées et effacées avec le membre (`Erasure::$invitations`).
+- Récompenses partagées (VB22) : un `Reward` avec un `Reward\Split`, `split: earliest` ou `split: reference`, forme un
+  lot d'unités entières réparti entre les membres à qui il va au prorata de ce que leur activité a apporté, par les plus
+  forts restes (`Reward\LargestRemainder`), les égalités départagées comme le club l'a annoncé.
+  `QuestCompleted::shares()` donne à chaque membre sa `Reward\Share` (les unités, la part exacte et si une unité vient
+  d'un reste), pour une récompense partagée ou non ; `QuestProgress::$contributors` et `QuestCompleted::$contributors`
+  gardent ce que l'activité de chaque membre a apporté et le moment où elle a compté pour la première fois.
+
+### Modifié
+
+- `QuestState` a deux cas de plus, `Gathering` et `Expired` : un `match` exhaustif sur lui les traite.
+- `Quests::export()` contient les `invitations` du membre.
+
 ## 0.3.1-alpha - 2026-12-11
 
 ### Ajouté

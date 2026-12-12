@@ -5,9 +5,9 @@
 tilttek/quests-bundle integrates `tilttek/quests` with Symfony. The quests — their steps, genres, dates, chains and
 rewards — are written in the configuration and checked when the container is compiled, or kept in the database and
 edited by the application. A quest that comes back at computed dates — a week from Easter, the days around a solstice —
-is read by `phil/almanac`. The progress, the members' acceptances, the journal of accomplished quests and the duels are
-kept in Doctrine DBAL, in five tables the bundle adds to the schema the ORM generates, so that the application's
-migrations create them. The projection that turns the members' activity into progress is tagged for
+is read by `phil/almanac`. The progress, the members' acceptances and invitations, the journal of accomplished quests
+and the duels are kept in Doctrine DBAL, in six tables the bundle adds to the schema the ORM generates, so that the
+application's migrations create them. The projection that turns the members' activity into progress is tagged for
 `tilttek/activity-bundle`, which keeps it up to date at each gesture, catches it up and rebuilds it. A quest
 accomplished becomes an event of the application's dispatcher carrying its rewards and the members they go to, and so
 do a duel won and a duel expired; Twig functions and two templates show the list and the detail of the quests; commands
@@ -21,7 +21,7 @@ It requires `tilttek/quests`, Doctrine DBAL, the PSR event dispatcher and Symfon
 `phil/almanac`, the ORM, the console, Twig, the translator and `phil/privacy-bundle` are optional, and the bundle
 registers what uses them only when they are installed.
 
-The design follows the library: the stores implement its four contracts, `DbalCatalog` its writable catalog,
+The design follows the library: the stores implement its five contracts, `DbalCatalog` its writable catalog,
 `AlmanacScheduleReader` its schedule readers, `QuestsServices` wires the services, `DispatchingObserver` turns what the
 library tells into events, `QuestsExtension` is the Twig side.
 
@@ -46,7 +46,7 @@ library tells into events, `QuestsExtension` is the Twig side.
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, the tables and the projection. |
 | [Configuration](doc/configuration.md) | Every option, with an example, and the quests that come back. |
-| [Database](doc/database.md) | The five tables, their keys, and the catalog kept in the database. |
+| [Database](doc/database.md) | The six tables, their keys, and the catalog kept in the database. |
 | [Events](doc/events.md) | The events the bundle dispatches and how to give a quest's rewards. |
 | [Templates](doc/templates.md) | The Twig functions, the list and the detail, and their translations. |
 | [Commands](doc/commands.md) | Listing the quests, showing a member's, expiring the duels. |

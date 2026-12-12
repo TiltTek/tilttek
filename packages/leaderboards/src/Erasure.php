@@ -6,7 +6,7 @@ namespace Tilttek\Leaderboards;
 
 /**
  * What erasing a member removed: their contributions and scores, their lines in the snapshots, their choice of
- * appearance, and their tiers and memberships in the leagues.
+ * appearance, their tiers and memberships in the leagues, and their exclusions.
  */
 final readonly class Erasure
 {
@@ -15,6 +15,7 @@ final readonly class Erasure
         public int $placings = 0,
         public int $appearances = 0,
         public int $leagues = 0,
+        public int $exclusions = 0,
     ) {
     }
 }

@@ -150,7 +150,7 @@ final class QuestReaderTest extends TestCase
         yield 'context holding a list' => [['steps' => [['verbs' => ['a.b'], 'context' => ['x' => []]]]], 'The context of a step of "q" holds integers, booleans and strings by name.'];
         yield 'rewards by name' => [['steps' => $step, 'rewards' => ['a' => []]], 'The rewards of "q" are a list.'];
         yield 'rewards not a list' => [['steps' => $step, 'rewards' => 'xp'], 'The rewards of "q" are a list.'];
-        yield 'reward not a list' => [['steps' => $step, 'rewards' => ['xp']], 'A reward of "q" holds its kind, code and amount.'];
+        yield 'reward not a list' => [['steps' => $step, 'rewards' => ['xp']], 'A reward of "q" holds its kind, code, amount and split.'];
         yield 'reward without kind' => [['steps' => $step, 'rewards' => [['code' => 'xp']]], '"" is not a reward kind code: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.'];
         yield 'reward without code' => [['steps' => $step, 'rewards' => [['kind' => 'points']]], 'What a reward names is 1 to 255 bytes without whitespace or control characters; "" is not.'];
         yield 'ordered not a boolean' => [['steps' => $step, 'ordered' => 'yes'], 'The "ordered" of "q" is true or false.'];

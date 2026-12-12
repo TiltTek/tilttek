@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f892f9aef0989f131f7f60fb2f5694a0e5c739c515fbf4cf39de3a09474c328f -->
+<!-- phil-dev source-sha256=4a25a5e00db78dc6484eab41bbf96ae66adcdf97416c5f70846e875b5b15d26b -->
 # tilttek/leaderboards-bundle
 
 **Des classements pour une application Symfony, tenus à jour à partir de l'activité de ses membres, chaque membre
@@ -9,20 +9,21 @@ leurs conditions de contexte, leurs périodes et leurs fuseaux horaires, leurs s
 leurs égalités et leurs critères de départage, la taille de leurs instantanés, leurs ligues, leurs classements par
 objet, leurs titres et la chance des équipes) s'écrivent dans la configuration et sont vérifiés à la compilation du
 conteneur. Les contributions, les scores, les instantanés, les choix d'apparence des membres, ainsi que les paliers et
-les divisions des ligues et les premières places prises sont gardés dans Doctrine DBAL, dans neuf tables que le bundle
-ajoute au schéma que génère l'ORM, pour que les migrations de l'application les créent ; les scores peuvent plutôt vivre
-dans les ensembles triés de Valkey, connecté par Symfony Cache ou par le client de l'application. La projection qui
-tient les scores à jour porte l'étiquette de `tilttek/activity-bundle`, qui suit le journal à chaque geste, la rattrape
-et la reconstruit. Un instantané pris, une semaine de ligue réglée et un membre qui a atteint le sommet (premier une
-fois la période close, ou en tête à mesure que son score change, selon le choix du site) deviennent des événements du
-répartiteur de l'application, pour récompenser les premiers et féliciter ceux qui sont montés, chacun portant la façon
-dont le membre a choisi de paraître ; l'écran que le membre ouvre ensuite célèbre le sommet par la recette `Celebration`
-accessible du kit PHIL UX. Des fonctions et des gabarits Twig affichent un classement, un instantané, la division d'un
-membre ou son écran de ligue tels qu'un membre les voit, et un classement d'équipes (l'écran de ligue et les équipes
-sont construits des recettes d'un kit de l'UX Toolkit). Des commandes prennent les instantanés dus, règlent les semaines
-dues, font glisser les fenêtres et affichent un classement tel que le public le voit ; Symfony Scheduler peut exécuter
-les trois premières. Enfin, les scores, les lignes, le choix, les paliers, les divisions et les premières places d'un
-membre sont exportés et effacés avec son compte par `phil/privacy-bundle`.
+les divisions des ligues, les premières places prises et les exclusions sont gardés dans Doctrine DBAL, dans dix tables
+que le bundle ajoute au schéma que génère l'ORM, pour que les migrations de l'application les créent ; les scores
+peuvent plutôt vivre dans les ensembles triés de Valkey, connecté par Symfony Cache ou par le client de l'application.
+La projection qui tient les scores à jour porte l'étiquette de `tilttek/activity-bundle`, qui suit le journal à chaque
+geste, la rattrape et la reconstruit. Un instantané pris, une semaine de ligue réglée et un membre qui a atteint le
+sommet (premier une fois la période close, ou en tête à mesure que son score change, selon le choix du site) deviennent
+des événements du répartiteur de l'application, pour récompenser les premiers et féliciter ceux qui sont montés, chacun
+portant la façon dont le membre a choisi de paraître ; l'écran que le membre ouvre ensuite célèbre le sommet par la
+recette `Celebration` accessible du kit PHIL UX. Des fonctions et des gabarits Twig affichent un classement, un
+instantané, la division d'un membre ou son écran de ligue tels qu'un membre les voit, et un classement d'équipes
+(l'écran de ligue et les équipes sont construits des recettes d'un kit de l'UX Toolkit). Des commandes prennent les
+instantanés dus, règlent les semaines dues, font glisser les fenêtres et affichent un classement tel que le public le
+voit ; Symfony Scheduler peut exécuter les trois premières. Enfin, les scores, les lignes, le choix, les paliers, les
+divisions, les exclusions et les premières places d'un membre sont exportés et effacés avec son compte par
+`phil/privacy-bundle`.
 
 Il s'adresse à une application Symfony qui classe ses membres selon ce qu'ils font et qui ne doit pas exposer ceux qui
 n'ont pas choisi d'être montrés. La bibliothèque seule convient à une application sans Symfony.
@@ -43,7 +44,7 @@ un changement de score, `LeaderboardsExtension` est le côté Twig et `Leaderboa
 | Configuration des classements, des fuseaux horaires et des stockages, vérifiée à la compilation | Implémentée et testée |
 | Critères de départage, fenêtres glissantes, classements par objet, titres et chance des équipes dans la configuration | Implémentés et testés |
 | Les scores dans Valkey par la connexion de Symfony Cache ou par le client de l'application | Implémentés et testés |
-| `DbalScoreStore`, `DbalSnapshotStore`, `DbalAppearanceStore`, `DbalLeagueStore`, `DbalLeadStore` et les neuf tables, avec l'écouteur du schéma, sur SQLite, MySQL et PostgreSQL | Implémentés et testés |
+| `DbalScoreStore`, `DbalSnapshotStore`, `DbalAppearanceStore`, `DbalLeagueStore`, `DbalLeadStore`, `DbalExclusionStore` et les dix tables, avec l'écouteur du schéma, sur SQLite, MySQL et PostgreSQL | Implémentés et testés |
 | La projection étiquetée pour `tilttek/activity-bundle` | Implémentée et testée |
 | Les ligues hebdomadaires des classements qui en déclarent une | Implémentées et testées |
 | Les événements `SnapshotTaken`, `LeagueSettled` et `TopReached` | Implémentés et testés |
@@ -60,7 +61,7 @@ un changement de score, `LeaderboardsExtension` est le côté Twig et `Leaderboa
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, installation, les tables, la projection et les instantanés planifiés. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
-| [Base de données](doc/fr/database.md) | Les neuf tables, leurs clés, l'insertion écrite une seule fois et les scores dans Valkey. |
+| [Base de données](doc/fr/database.md) | Les dix tables, leurs clés, l'insertion écrite une seule fois et les scores dans Valkey. |
 | [Événements](doc/fr/events.md) | Les événements que transmettent un instantané, une semaine réglée et un sommet atteint, et comment récompenser les premiers. |
 | [Gabarits](doc/fr/templates.md) | Les fonctions Twig, les gabarits de classement, de division, de ligue, d'équipes et de célébration, les recettes du kit, les noms des membres nommés et les traductions. |
 | [Commandes](doc/fr/commands.md) | Prendre les instantanés dus, régler les semaines dues, faire glisser les fenêtres et afficher un classement. |

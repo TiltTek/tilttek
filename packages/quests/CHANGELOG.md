@@ -6,6 +6,35 @@ All notable changes to `tilttek/quests` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- Time limit from the acceptance (GP10): `time_limit`, an ISO 8601 duration, gives each member of a quest accepted a
+  time from their acceptance — *three games in seven days* —; their activity after it no longer counts.
+  `Enrolment::deadline()` and `Enrolment::hasExpired()` read it, the state `QuestState::Expired` shows it, and
+  accepting the quest again starts over from that moment. A quest followed automatically and a duel take none.
+- Team quests that start together (HD14): `together: true` on a team quest. `Quests::invite()` — the leader accepts by
+  inviting members of the team —, `Quests::respond()` — each invitee answers once —, `Quests::start()` — the leader
+  starts it without waiting — and `Quests::gathering()`; the quest starts for the team once every invitee has
+  answered, those who accepted following it from the same moment, and an invitee sees `QuestState::Gathering` until
+  then. `Gathering\Gathering`, `Gathering\Invitation`, `Gathering\Answer`, `Store\InvitationStore` and
+  `Store\InMemoryInvitationStore`, given to `Evaluator` as its seventh argument; the invitations are exported and
+  erased with the member (`Erasure::$invitations`).
+- Split rewards (VB22): a `Reward` with a `Reward\Split`, `split: earliest` or `split: reference`, is one pot of whole
+  units shared among the members it goes to in proportion to what their activity brought, by the largest remainder
+  (`Reward\LargestRemainder`), ties broken as the club announced. `QuestCompleted::shares()` gives each member their
+  `Reward\Share` — the units, the exact share and whether a unit came from a remainder —, for a reward split or not;
+  `QuestProgress::$contributors` and `QuestCompleted::$contributors` keep what each member's activity brought and when
+  it first counted.
+
+### Changed
+
+- `QuestState` has two more cases, `Gathering` and `Expired`: an exhaustive `match` over it handles them.
+- `Quests::export()` holds the member's `invitations`.
+
 ## 0.3.1-alpha - 2026-12-11
 
 ### Added

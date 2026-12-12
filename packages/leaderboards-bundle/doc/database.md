@@ -10,6 +10,7 @@
 | `tilttek_leaderboards_league_tier` | board, member | The tier each member reached on each board with a league |
 | `tilttek_leaderboards_league_membership` | board, week, member | Each member's tier, division and cohort in each week they took part in, when they joined, and where they went at its end; indexed on board, week, tier and division — the key places a member once a week |
 | `tilttek_leaderboards_league_week` | board, week | The weeks settled, and when — the key settles a week once |
+| `tilttek_leaderboards_exclusion` | member, board, starts_at | The members excluded from a board — `*` for every board — from `starts_at` to `ends_at`, with the reason, when it was recorded and when it was lifted |
 | `tilttek_leaderboards_lead` | board, period, member | The leads taken as scores changed, with `celebrate_on: score_change`, and when; indexed on member — the key tells a member once per board and period that they took the lead |
 
 A member's reference is 320 bytes at most — a kind of 64, a colon and an identifier of 255 —, a period's code 64, and

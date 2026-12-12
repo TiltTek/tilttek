@@ -65,8 +65,9 @@ places members in the divisions of a board's `League` and settles its weeks.
 | [Snapshots](doc/snapshots.md) | Freezing a period, rewarding the first, and showing the final standing. |
 | [Leagues](doc/leagues.md) | Weekly divisions in tiers, entering a division, divisions formed by volume, promotion and relegation at the end of the week. |
 | [Teams and titles](doc/teams-and-titles.md) | Titles held from a threshold, teams ranked, and the luck a board adds to their scores. |
+| [Exclusions](doc/exclusions.md) | Keeping a member with irregular gains out of a board for a time, the reason logged, and lifting it. |
 | [Erasure](doc/erasure.md) | What a member's export holds and what erasing them removes. |
-| [Writing a store](doc/writing-a-store.md) | The four store contracts an application's storage implements, and the scores in Valkey. |
+| [Writing a store](doc/writing-a-store.md) | The five store contracts an application's storage implements, and the scores in Valkey. |
 | [Extension points](doc/extension-points.md) | What an application gives the library: stores, observers, the clock. |
 | [Exceptions](doc/exceptions.md) | `LeaderboardsException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests and mutation bar, and how to test code that reads the boards. |

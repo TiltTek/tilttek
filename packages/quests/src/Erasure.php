@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Quests;
 
 /**
- * What erasing a member removed: their contributions, enrolments, completions and duels.
+ * What erasing a member removed: their contributions, enrolments, completions, duels and invitations.
  */
 final readonly class Erasure
 {
@@ -14,6 +14,7 @@ final readonly class Erasure
         public int $enrolments,
         public int $completions,
         public int $duels,
+        public int $invitations = 0,
     ) {
     }
 }

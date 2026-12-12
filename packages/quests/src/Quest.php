@@ -28,6 +28,10 @@ use Tilttek\Quests\Schedule\Schedule;
  *   quest closes.
  * - **The pool**, for a personal quest only, the quests of the day it is drawn among: it counts for a member only on
  *   the days `DailyDraw` draws it for them.
+ * - **`timeLimit`**, for a quest accepted, how long a member has from their acceptance, as an ISO 8601 duration —
+ *   *three games in seven days* —: their activity after it no longer counts. A duel lasts its `duelLength` instead.
+ * - **`together`**, for a team quest only, starts it once every member its leader invited has answered, or when the
+ *   leader starts it: the members join it by invitation, all from the same moment.
  */
 final readonly class Quest
 {
@@ -38,6 +42,8 @@ final readonly class Quest
     public Admission $admission;
 
     public ?DateInterval $duelLength;
+
+    public ?DateInterval $timeLimit;
 
     /**
      * @param list<Step>   $steps
@@ -54,6 +60,8 @@ final readonly class Quest
         public array $rewards = [],
         ?string $duelLength = null,
         public ?string $pool = null,
+        ?string $timeLimit = null,
+        public bool $together = false,
     ) {
         Names::check($code, 'quest');
 
@@ -73,6 +81,11 @@ final readonly class Quest
 
         $this->admission = $this->admission($admission);
         $this->duelLength = $this->duelLength($duelLength);
+        $this->timeLimit = $this->timeLimit($timeLimit);
+
+        if ($together && QuestKind::Team !== $kind) {
+            throw InvalidQuest::because(\sprintf('Only a team quest starts together; "%s" is a %s quest.', $code, $kind->value));
+        }
 
         if (null !== $pool) {
             Names::check($pool, 'pool');
@@ -140,6 +153,24 @@ final readonly class Quest
             throw InvalidQuest::because(\sprintf('Only a duel lasts for a length; "%s" is a %s quest.', $this->code, $this->kind->value));
         }
 
+        return $this->interval($length, 'A duel lasts');
+    }
+
+    private function timeLimit(?string $limit): ?DateInterval
+    {
+        if (null === $limit) {
+            return null;
+        }
+
+        if (QuestKind::Duel === $this->kind || !$this->needsAcceptance()) {
+            throw InvalidQuest::because(\sprintf('Only a quest accepted, and no duel, has a time limit; "%s" is not one.', $this->code));
+        }
+
+        return $this->interval($limit, 'A time limit lasts');
+    }
+
+    private function interval(string $length, string $what): DateInterval
+    {
         try {
             $interval = new DateInterval($length);
         } catch (Exception) {
@@ -149,7 +180,7 @@ final readonly class Quest
         $origin = new DateTimeImmutable('@0');
 
         if ($origin->add($interval) <= $origin) {
-            throw InvalidQuest::because(\sprintf('A duel lasts some time; "%s" is no time.', $length));
+            throw InvalidQuest::because(\sprintf('%s some time; "%s" is no time.', $what, $length));
         }
 
         return $interval;

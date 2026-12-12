@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab84677f6899302417574202be4c9535a211d41402d7169eab37f075d9043765 -->
+<!-- phil-dev source-sha256=8e6dc8348212ac5ef694e79dba5cada9e0f1b9421f0c1af64eb4d8c0462457ed -->
 # Effacement
 
 ## L'exportation
@@ -14,15 +14,16 @@
         'tiers' => ['weekly-xp' => 'silver'],
         'memberships' => [['board' => 'weekly-xp', 'week' => '2026-w45', 'tier' => 'bronze', 'division' => 3, 'joined_at' => '2026-11-03T10:00:00+00:00', 'movement' => 'promoted']],
     ],
+    'exclusions' => [['board' => 'games-month', 'from' => '2026-11-07T12:00:00+00:00', 'until' => '2026-11-30T00:00:00+00:00', 'reason' => 'Parties enregistrées deux fois', 'recorded_at' => '2026-11-07T12:00:00+00:00', 'lifted_at' => null]],
 ]
 ```
 
 ## L'effacement
 
 `Leaderboards::erase($member)` retire les contributions et les scores du membre, ses lignes dans chaque instantané, son
-choix d'apparence, et ses paliers et ses appartenances dans les ligues, puis retourne un `Erasure` qui les compte. Les
-autres membres gardent leurs rangs dans les instantanés et leurs divisions ; les classements en cours remontent, puisque
-le membre n'a plus de score.
+choix d'apparence, ses paliers et ses appartenances dans les ligues, et ses exclusions, puis retourne un `Erasure` qui
+les compte. Les autres membres gardent leurs rangs dans les instantanés et leurs divisions ; les classements en cours
+remontent, puisque le membre n'a plus de score.
 
 `leagues` est vide quand `Leaderboards` ne reçoit aucun `Leagues`.
 

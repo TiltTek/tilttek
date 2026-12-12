@@ -100,7 +100,15 @@ final class TablesTest extends TestCase
         self::assertSame(['board', 'period', 'member'], $this->primary($leads));
         self::assertSame(['tilttek_leaderboards_lead_member', 'primary'], $this->indexes($leads));
 
-        foreach ([[$contributions, 'occurred_at'], [$scores, 'reached_at'], [$snapshots, 'taken_at'], [$placings, 'reached_at'], [$memberships, 'joined_at'], [$weeks, 'settled_at']] as [$table, $column]) {
+        $exclusions = $schema->getTable(LeaderboardsTables::EXCLUSIONS);
+        self::assertSame(['member', 'board', 'starts_at', 'ends_at', 'reason', 'recorded_at', 'lifted_at'], $this->columns($exclusions));
+        self::assertSame([320, 64], $this->lengths($exclusions, 'member', 'board'));
+        self::assertSame([true, true, true, true, true, true, false], array_map(static fn (Column $column): bool => $column->getNotnull(), $exclusions->getColumns()));
+        self::assertSame(Types::TEXT, $exclusions->getColumn('reason')->getTypeName());
+        self::assertSame(['member', 'board', 'starts_at'], $this->primary($exclusions));
+        self::assertSame(['tilttek_leaderboards_exclusion_board', 'primary'], $this->indexes($exclusions));
+
+        foreach ([[$contributions, 'occurred_at'], [$scores, 'reached_at'], [$snapshots, 'taken_at'], [$placings, 'reached_at'], [$memberships, 'joined_at'], [$weeks, 'settled_at'], [$exclusions, 'starts_at'], [$exclusions, 'ends_at'], [$exclusions, 'recorded_at'], [$exclusions, 'lifted_at']] as [$table, $column]) {
             self::assertSame(Types::DATETIME_UTC_IMMUTABLE, $table->getColumn($column)->getTypeName());
         }
     }
@@ -117,7 +125,7 @@ final class TablesTest extends TestCase
     public function testTablesAlreadyThereAreLeftAsTheyAre(): void
     {
         $schema = LeaderboardsTables::configure(Schema::editor()->create());
-        self::assertCount(9, LeaderboardsTables::configure($schema)->getTables());
+        self::assertCount(10, LeaderboardsTables::configure($schema)->getTables());
     }
 
     public function testTheTablesJoinTheSchemaOfTheirConnectionOnly(): void

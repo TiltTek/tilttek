@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90d487eab5a1342a6aa0ecba7d326491413103fc88e219e313c8e5f4ca005133 -->
+<!-- phil-dev source-sha256=43beaae3aff22c40bd0e4e83555b96259c260ca26b61555ee38cede6a3b5517b -->
 # Suivre une quête
 
 ## Admission
@@ -20,8 +20,38 @@ $quests->abandon($member, 'winter-reading');
 
 L'acceptation est refusée quand la quête est un duel, fermée, non tirée pour le membre aujourd'hui, verrouillée derrière
 la quête qu'elle suit, déjà accomplie dans son occurrence, une quête d'équipe sans équipe ou une autre quête avec une
-équipe. Accepter une quête déjà suivie retourne l'inscription telle quelle ; un membre d'équipe qui veut une autre
-équipe abandonne d'abord la quête.
+équipe, ou une quête d'équipe qui démarre ensemble avant son démarrage. Accepter une quête déjà suivie retourne
+l'inscription telle quelle ; un membre d'équipe qui veut une autre équipe abandonne d'abord la quête.
+
+### Délai
+
+Une quête acceptée peut donner à chaque membre un délai depuis son acceptation (*trois parties en sept jours*), en durée
+ISO 8601, `time_limit: P7D` : son activité après le délai ne compte plus, et `Enrolment::deadline()` dit quand il
+expire. Un membre dont le délai est écoulé voit la quête `Expired` ; l'accepter de nouveau recommence à partir de ce
+moment, sans ce que la tentative précédente avait compté. Sur une quête d'équipe, le délai de chaque membre court depuis
+sa propre acceptation ; sur une quête qui démarre ensemble, depuis le démarrage, le même pour tous. Une quête suivie
+d'office, et un duel (qui dure sa propre durée), ne prennent pas de délai.
+
+### Démarrer ensemble
+
+Une quête d'équipe déclarée `together: true` démarre quand chaque membre invité par son meneur a répondu :
+
+```php
+$quests->invite($leader, 'raid', $red, [$ada, $bea]); // le meneur accepte en invitant
+$quests->respond($ada, 'raid', true);
+$quests->respond($bea, 'raid', false);                 // chaque invité a répondu : le raid démarre maintenant
+$quests->start($leader, 'raid');                       // ou le meneur la démarre sans attendre
+$quests->gathering('raid', $red);                      // les invitations et le moment du démarrage
+```
+
+Au démarrage, les membres qui ont accepté suivent la quête à partir du même moment ; d'ici là, l'activité de personne ne
+compte et un invité la voit `Gathering`. Inviter de nouveau ajoute des membres et garde les réponses données ; un invité
+répond une fois. Après le démarrage, un invité qui accepte en retard, ou un membre de l'équipe qui n'était pas invité,
+la rejoint à partir de ce moment, le second en l'acceptant. L'invitation est refusée pour une quête qui ne démarre pas
+ensemble, fermée, verrouillée ou déjà accomplie pour l'équipe, quand le meneur ou un invité ne fait pas partie de
+l'équipe, quand un autre membre la mène, quand elle a démarré, et pour un invité invité sous une autre équipe ou qui la
+suit déjà ; rien n'est alors gardé. Le démarrage de l'équipe est sa première acceptation : une quête qui revient le
+garde d'une occurrence à l'autre.
 
 ### Appartenance à l'équipe
 
@@ -69,6 +99,8 @@ l'équipe.
 | `Locked` | Ouverte, mais la quête qu'elle suit n'est pas encore accomplie |
 | `Available` | Ouverte, en attente de l'acceptation du membre, ou de son arrivée sous une équipe ; un duel ouvert maintenant |
 | `UnderWay` | Suivie, ses étapes avancent |
+| `Gathering` | Invité à une quête d'équipe qui démarre ensemble, qui attend une réponse ou son meneur |
+| `Expired` | Le délai du membre s'est écoulé avant qu'il l'accomplisse |
 | `Abandoned` | Le membre l'a abandonnée |
 | `Completed` | Accomplie dans son occurrence en cours, ou dans sa dernière une fois fermée |
 

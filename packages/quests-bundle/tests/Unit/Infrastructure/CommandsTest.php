@@ -28,7 +28,7 @@ final class CommandsTest extends TestCase
             'Quest    Kind             Steps           After   Rewards',
             'path     personal         one 1 → two 3   —       points xp ×50, badge walker ×1',
             'race     duel, accepted   play 2          —',
-            'raid     team, accepted   play 3          —',
+            'raid     team, accepted   play 3          —       points tokens ×7 split',
             'second   personal         play 1          path',
         ], $this->lines($tester, '/^(Quest|path|race|raid|second)\b/'));
     }
@@ -96,7 +96,7 @@ final class CommandsTest extends TestCase
                 'rewards' => [['kind' => 'points', 'code' => 'xp', 'amount' => 50], ['kind' => 'badge', 'code' => 'walker']],
             ],
             'second' => ['after' => 'path', 'steps' => [['code' => 'play', 'verbs' => ['game.played']]]],
-            'raid' => ['kind' => 'team', 'steps' => [['code' => 'play', 'verbs' => ['game.played'], 'count' => 3]]],
+            'raid' => ['kind' => 'team', 'steps' => [['code' => 'play', 'verbs' => ['game.played'], 'count' => 3]], 'rewards' => [['kind' => 'points', 'code' => 'tokens', 'amount' => 7, 'split' => 'earliest']]],
             'race' => ['kind' => 'duel', 'steps' => [['code' => 'play', 'verbs' => ['game.played'], 'count' => 2]]],
         ]);
     }

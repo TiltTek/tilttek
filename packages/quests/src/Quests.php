@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Quests;
 
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Quests\Contract\TeamMembership;
@@ -11,6 +12,9 @@ use Tilttek\Quests\Draw\DrawnQuests;
 use Tilttek\Quests\Duel\Duel;
 use Tilttek\Quests\Exception\QuestRefused;
 use Tilttek\Quests\Exception\UnknownQuest;
+use Tilttek\Quests\Gathering\Answer;
+use Tilttek\Quests\Gathering\Gathering;
+use Tilttek\Quests\Gathering\Invitation;
 use Tilttek\Quests\Progress\QuestProgress;
 use Tilttek\Quests\Schedule\Occurrence;
 
@@ -30,6 +34,8 @@ use Tilttek\Quests\Schedule\Occurrence;
  */
 final readonly class Quests
 {
+    public const int MAX_INVITEES = 100;
+
     public function __construct(
         private Evaluator $evaluator,
         private ClockInterface $clock,
@@ -43,15 +49,16 @@ final readonly class Quests
     }
 
     /**
-     * The member accepts the quest, from now on — or takes up again a quest followed automatically they abandoned.
-     * Accepting a quest followed already returns the member's enrolment as it is.
+     * The member accepts the quest, from now on — or takes up again a quest followed automatically they abandoned, or
+     * starts over a quest whose time limit ran out. Accepting a quest followed already returns the member's enrolment
+     * as it is. A team quest that starts together is joined this way only once it started.
      *
      * @throws UnknownQuest
      * @throws QuestRefused when the quest is a duel, closed, not drawn for the member today, locked, accomplished
      *                      already in this occurrence, a team
      *                      quest without a team, under a team the member does not belong to — as `TeamMembership`
-     *                      tells — or under another team than the one the member follows it with, or another quest
-     *                      with a team
+     *                      tells — or under another team than the one the member follows it with, another quest
+     *                      with a team, or a team quest that starts together before it started
      */
     public function accept(ResourceReference $member, string $code, ?ResourceReference $team = null): Enrolment
     {
@@ -68,9 +75,13 @@ final readonly class Quests
             throw QuestRefused::because(\sprintf('"%s" opens once "%s" is accomplished.', $code, $quest->after ?? ''));
         }
 
+        if ($quest->together && !$this->evaluator->startedAt($quest, $subject) instanceof DateTimeImmutable) {
+            throw QuestRefused::because(\sprintf('"%s" starts together: its leader invites the team, and it starts once every invitee has answered.', $code));
+        }
+
         $enrolment = $this->evaluator->enrolments->find($code, $member);
 
-        if ($enrolment instanceof Enrolment && !$enrolment->isAbandoned()) {
+        if ($enrolment instanceof Enrolment && !$enrolment->isAbandoned() && !$enrolment->hasExpired($quest, $this->clock->now())) {
             if ($team instanceof ResourceReference && !$enrolment->isUnder($team)) {
                 throw QuestRefused::because(\sprintf('The member follows "%s" with another team; they abandon it before joining another.', $code));
             }
@@ -122,6 +133,128 @@ final readonly class Quests
     }
 
     /**
+     * The leader invites members of their team to a team quest that starts together, and accepts it themselves by
+     * inviting; inviting again adds members, the answers given kept. The quest starts as soon as every invitee has
+     * answered — at once, when the leader invites nobody else.
+     *
+     * @param list<ResourceReference> $members 0 to 100 members of the team
+     *
+     * @throws UnknownQuest
+     * @throws QuestRefused when the quest does not start together, is closed or locked, the team holds the leader or an
+     *                      invitee not, another member leads the team's gathering, the quest started for the team, or
+     *                      an invitee is invited under another team or follows the quest already
+     */
+    public function invite(ResourceReference $leader, string $code, ResourceReference $team, array $members): Gathering
+    {
+        $quest = $this->gathered($code);
+
+        if (\count($members) > self::MAX_INVITEES) {
+            throw QuestRefused::because(\sprintf('A leader invites at most %d members at once; %d is too many.', self::MAX_INVITEES, \count($members)));
+        }
+
+        $this->refuseOutsider($leader, $team);
+        $occurrence = $this->open($quest);
+        $this->refuseCompleted($quest, $occurrence, $team);
+
+        if (!$this->evaluator->chain($quest, $team) instanceof Window) {
+            throw QuestRefused::because(\sprintf('"%s" opens once "%s" is accomplished.', $code, $quest->after ?? ''));
+        }
+
+        $gathering = $this->gathering($code, $team);
+
+        if ($gathering->isStarted()) {
+            throw QuestRefused::because(\sprintf('"%s" started for the team "%s": its members join it by accepting it.', $code, $team->toString()));
+        }
+
+        $leads = $gathering->leader();
+
+        if ($leads instanceof ResourceReference && !$leads->equals($leader)) {
+            throw QuestRefused::because(\sprintf('Another member leads the team "%s" to "%s".', $team->toString(), $code));
+        }
+
+        $now = $this->clock->now();
+        $invitations = [new Invitation($code, $team, $leader, $now, true, Answer::Accepted, $now)];
+
+        foreach ($members as $member) {
+            $this->refuseOutsider($member, $team);
+            $invitations[] = new Invitation($code, $team, $member, $now);
+        }
+
+        // Every invitation is checked before any is kept: a refusal leaves the gathering as it was.
+        foreach (array_filter(array_map(fn (Invitation $invitation): ?Invitation => $this->invitation($quest, $invitation), $invitations)) as $invitation) {
+            $this->evaluator->invitations->save($invitation);
+        }
+
+        return $this->startIfAnswered($quest, $team);
+    }
+
+    /**
+     * The invitee answers their invitation, once. Accepting after the quest started joins it from now on.
+     *
+     * @throws UnknownQuest
+     * @throws QuestRefused when the quest does not start together, is closed, or the member is not invited or answered
+     *                      already
+     */
+    public function respond(ResourceReference $member, string $code, bool $accept): Gathering
+    {
+        $quest = $this->gathered($code);
+        $this->open($quest);
+        $invitation = $this->evaluator->invitations->find($code, $member);
+
+        if (!$invitation instanceof Invitation || $invitation->isAnswered()) {
+            throw QuestRefused::because(\sprintf('The member has no invitation to "%s" waiting for an answer.', $code));
+        }
+
+        $now = $this->clock->now();
+        $this->evaluator->invitations->save($invitation->answer($accept ? Answer::Accepted : Answer::Declined, $now));
+
+        if ($accept && $this->evaluator->startedAt($quest, $invitation->team) instanceof DateTimeImmutable) {
+            $this->evaluator->enrolments->save(new Enrolment($code, $member, $now, $invitation->team));
+        }
+
+        return $this->startIfAnswered($quest, $invitation->team);
+    }
+
+    /**
+     * The leader starts the quest for the team without waiting for the other answers: the members who accepted follow
+     * it from now on, and an invitee who accepts later joins it then.
+     *
+     * @throws UnknownQuest
+     * @throws QuestRefused when the quest does not start together, is closed, the member leads no gathering of it, or
+     *                      it started already
+     */
+    public function start(ResourceReference $leader, string $code): Gathering
+    {
+        $quest = $this->gathered($code);
+        $this->open($quest);
+        $invitation = $this->evaluator->invitations->find($code, $leader);
+
+        if (!$invitation instanceof Invitation || !$invitation->leads) {
+            throw QuestRefused::because(\sprintf('The member leads no team to "%s".', $code));
+        }
+
+        if ($this->evaluator->startedAt($quest, $invitation->team) instanceof DateTimeImmutable) {
+            throw QuestRefused::because(\sprintf('"%s" started for the team "%s" already.', $code, $invitation->team->toString()));
+        }
+
+        $this->begin($quest, $invitation->team);
+
+        return $this->gathering($code, $invitation->team);
+    }
+
+    /**
+     * The team's gathering for a quest: its invitations and when the quest started for it.
+     *
+     * @throws UnknownQuest
+     */
+    public function gathering(string $code, ResourceReference $team): Gathering
+    {
+        $quest = $this->evaluator->catalog->get($code);
+
+        return new Gathering($code, $team, $this->evaluator->invitations->ofTeam($code, $team), $this->evaluator->startedAt($quest, $team));
+    }
+
+    /**
      * Where the quest stands for the member, with the progress of its subject.
      *
      * @throws UnknownQuest
@@ -170,9 +303,10 @@ final readonly class Quests
     }
 
     /**
-     * What the quests keep of a member, for an access request: their contributions, enrolments, completions and duels.
+     * What the quests keep of a member, for an access request: their contributions, enrolments, completions, duels and
+     * invitations.
      *
-     * @return array{contributions: list<Contribution>, enrolments: list<Enrolment>, completions: list<Completion>, duels: list<Duel>}
+     * @return array{contributions: list<Contribution>, enrolments: list<Enrolment>, completions: list<Completion>, duels: list<Duel>, invitations: list<Invitation>}
      */
     public function export(ResourceReference $member): array
     {
@@ -181,12 +315,14 @@ final readonly class Quests
             'enrolments' => $this->evaluator->enrolments->ofMember($member),
             'completions' => $this->evaluator->completions->ofSubject($member),
             'duels' => $this->evaluator->duels->ofMember($member),
+            'invitations' => $this->evaluator->invitations->ofMember($member),
         ];
     }
 
     /**
-     * Erases a member: their contributions, enrolments, the quests they accomplished themselves and their duels. What
-     * a team or the community accomplished stays, its rewards given.
+     * Erases a member: their contributions, enrolments, the quests they accomplished themselves, their duels and their
+     * invitations. What a team or the community accomplished stays, its rewards given; a gathering they led waits for
+     * its other answers, without a leader to start it early.
      */
     public function erase(ResourceReference $member): Erasure
     {
@@ -195,6 +331,7 @@ final readonly class Quests
             $this->evaluator->enrolments->eraseMember($member),
             $this->evaluator->completions->eraseSubject($member),
             $this->evaluator->duels->eraseMember($member),
+            $this->evaluator->invitations->eraseMember($member),
         );
     }
 
@@ -213,7 +350,14 @@ final readonly class Quests
         $team = QuestKind::Team === $quest->kind ? $subject : null;
 
         if (!$subject instanceof ResourceReference) {
-            return new QuestStatus($quest, $occurrence instanceof Occurrence ? QuestState::Available : QuestState::Closed, QuestProgress::none($quest), $occurrence);
+            $invitation = $quest->together ? $this->evaluator->invitations->find($quest->code, $member) : null;
+            $state = match (true) {
+                !$occurrence instanceof Occurrence => QuestState::Closed,
+                $invitation instanceof Invitation && !$this->evaluator->startedAt($quest, $invitation->team) instanceof DateTimeImmutable => QuestState::Gathering,
+                default => QuestState::Available,
+            };
+
+            return new QuestStatus($quest, $state, QuestProgress::none($quest), $occurrence, null, $invitation?->team);
         }
 
         $completion = $occurrence instanceof Occurrence
@@ -232,6 +376,7 @@ final readonly class Quests
 
         $state = match (true) {
             true === $enrolment?->isAbandoned() => QuestState::Abandoned,
+            true === $enrolment?->hasExpired($quest, $now) => QuestState::Expired,
             $quest->needsAcceptance() && !$enrolment instanceof Enrolment => QuestState::Available,
             default => QuestState::UnderWay,
         };
@@ -282,6 +427,63 @@ final readonly class Quests
     {
         if ($this->evaluator->completions->find($quest->code, $occurrence->code, $subject) instanceof Completion) {
             throw QuestRefused::because(\sprintf('"%s" is accomplished already.', $quest->code));
+        }
+    }
+
+    private function gathered(string $code): Quest
+    {
+        $quest = $this->evaluator->catalog->get($code);
+
+        if (!$quest->together) {
+            throw QuestRefused::because(\sprintf('"%s" does not start together: its members accept it each on their own.', $code));
+        }
+
+        return $quest;
+    }
+
+    /**
+     * The invitation to keep: a new one, or the inviter's as leader; null for an invitee invited already, who keeps
+     * theirs and their answer.
+     */
+    private function invitation(Quest $quest, Invitation $invitation): ?Invitation
+    {
+        $held = $this->evaluator->invitations->find($quest->code, $invitation->member);
+
+        if ($held instanceof Invitation && !$held->team->equals($invitation->team)) {
+            throw QuestRefused::because(\sprintf('The member "%s" is invited to "%s" under another team.', $invitation->member->toString(), $quest->code));
+        }
+
+        if ($this->evaluator->enrolments->find($quest->code, $invitation->member) instanceof Enrolment) {
+            throw QuestRefused::because(\sprintf('The member "%s" follows "%s" already.', $invitation->member->toString(), $quest->code));
+        }
+
+        return !$held instanceof Invitation || ($invitation->leads && !$held->leads) ? $invitation : null;
+    }
+
+    private function startIfAnswered(Quest $quest, ResourceReference $team): Gathering
+    {
+        $gathering = $this->gathering($quest->code, $team);
+
+        if ($gathering->isStarted() || [] !== $gathering->pending()) {
+            return $gathering;
+        }
+
+        $this->begin($quest, $team);
+
+        return $this->gathering($quest->code, $team);
+    }
+
+    /**
+     * Starts the quest for the team now: each invitee who accepted follows it from this moment.
+     */
+    private function begin(Quest $quest, ResourceReference $team): void
+    {
+        $now = $this->clock->now();
+
+        foreach ($this->evaluator->invitations->ofTeam($quest->code, $team) as $invitation) {
+            if ($invitation->isAccepted()) {
+                $this->evaluator->enrolments->save(new Enrolment($quest->code, $invitation->member, $now, $team));
+            }
         }
     }
 }

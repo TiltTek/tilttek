@@ -10,6 +10,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Tilttek\Quests\Catalog;
 use Tilttek\Quests\Quest;
 use Tilttek\Quests\Reward;
+use Tilttek\Quests\Reward\Split;
 use Tilttek\Quests\Step;
 
 /**
@@ -31,7 +32,7 @@ final readonly class ListCommand
                 $quest->kind->value.($quest->needsAcceptance() ? ', accepted' : ''),
                 implode($quest->ordered ? ' → ' : ', ', array_map(static fn (Step $step): string => \sprintf('%s %s', $step->code, $step->target), $quest->steps)),
                 $quest->after ?? '—',
-                implode(', ', array_map(static fn (Reward $reward): string => \sprintf('%s %s ×%d', $reward->kind, $reward->code, $reward->amount), $quest->rewards)),
+                implode(', ', array_map(static fn (Reward $reward): string => \sprintf('%s %s ×%d%s', $reward->kind, $reward->code, $reward->amount, $reward->split instanceof Split ? ' split' : ''), $quest->rewards)),
             ],
             $this->catalog->all(),
         ));

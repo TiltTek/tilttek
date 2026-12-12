@@ -36,6 +36,8 @@ use Tilttek\Quests\Store\InMemoryCompletionStore;
 use Tilttek\Quests\Store\InMemoryContributionStore;
 use Tilttek\Quests\Store\InMemoryDuelStore;
 use Tilttek\Quests\Store\InMemoryEnrolmentStore;
+use Tilttek\Quests\Store\InMemoryInvitationStore;
+use Tilttek\Quests\Store\InvitationStore;
 use Tilttek\Quests\WritableCatalog;
 use Tilttek\QuestsBundle\Infrastructure\Almanac\AlmanacScheduleReader;
 use Tilttek\QuestsBundle\Infrastructure\Console\ExpireCommand;
@@ -47,6 +49,7 @@ use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalCompletionStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalContributionStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalDuelStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalEnrolmentStore;
+use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalInvitationStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\QuestsSchemaListener;
 use Tilttek\QuestsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\QuestsBundle\Infrastructure\Privacy\QuestsPrivacy;
@@ -64,12 +67,12 @@ final class TilttekQuestsBundleTest extends TestCase
 
         self::assertSame('tilttek_quests', $this->extension()->getAlias());
         self::assertSame([
-            'service_container', DbalContributionStore::class, DbalEnrolmentStore::class, DbalCompletionStore::class, DbalDuelStore::class, QuestsSchemaListener::class,
+            'service_container', DbalContributionStore::class, DbalEnrolmentStore::class, DbalCompletionStore::class, DbalDuelStore::class, DbalInvitationStore::class, QuestsSchemaListener::class,
             QuestReader::class, ...$this->almanac(), Catalog::class, DispatchingObserver::class, Evaluator::class, NoTeamMembership::class, Quests::class, Duels::class, QuestProjection::class,
             ListCommand::class, ShowCommand::class, ExpireCommand::class, QuestsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
-        foreach ([ContributionStore::class => DbalContributionStore::class, EnrolmentStore::class => DbalEnrolmentStore::class, CompletionStore::class => DbalCompletionStore::class, DuelStore::class => DbalDuelStore::class] as $port => $store) {
+        foreach ([ContributionStore::class => DbalContributionStore::class, EnrolmentStore::class => DbalEnrolmentStore::class, CompletionStore::class => DbalCompletionStore::class, DuelStore::class => DbalDuelStore::class, InvitationStore::class => DbalInvitationStore::class] as $port => $store) {
             self::assertEquals([$connection], $container->getDefinition($store)->getArguments());
             self::assertFalse($container->getDefinition($store)->isPublic());
             self::assertSame([$store, true], [(string) $container->getAlias($port), $container->getAlias($port)->isPublic()]);
@@ -83,7 +86,7 @@ final class TilttekQuestsBundleTest extends TestCase
         self::assertEquals([[], new Reference(QuestReader::class)], $container->getDefinition(Catalog::class)->getArguments());
         self::assertTrue($container->getDefinition(Catalog::class)->isPublic());
         self::assertEquals([new Reference(EventDispatcherInterface::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
-        self::assertEquals([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class), null], $container->getDefinition(Evaluator::class)->getArguments());
+        self::assertEquals([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class), null, new Reference(InvitationStore::class)], $container->getDefinition(Evaluator::class)->getArguments());
         self::assertFalse($container->hasDefinition(DailyDraw::class));
         self::assertFalse($container->hasDefinition(Rollover::class));
         self::assertEquals([new Reference(Evaluator::class), new Reference('clock'), new Reference(TeamMembership::class)], $container->getDefinition(Quests::class)->getArguments());
@@ -159,7 +162,7 @@ final class TilttekQuestsBundleTest extends TestCase
         ]);
 
         self::assertSame([
-            'service_container', InMemoryContributionStore::class, InMemoryEnrolmentStore::class, InMemoryCompletionStore::class, InMemoryDuelStore::class,
+            'service_container', InMemoryContributionStore::class, InMemoryEnrolmentStore::class, InMemoryCompletionStore::class, InMemoryDuelStore::class, InMemoryInvitationStore::class,
             QuestReader::class, ...$this->almanac(), Catalog::class, DispatchingObserver::class, Evaluator::class, NoTeamMembership::class, Quests::class, Duels::class, QuestProjection::class,
             ListCommand::class, ShowCommand::class, ExpireCommand::class, QuestsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
@@ -168,6 +171,7 @@ final class TilttekQuestsBundleTest extends TestCase
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryEnrolmentStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryCompletionStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryDuelStore::class)->getTags());
+        self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryInvitationStore::class)->getTags());
         self::assertSame([InMemoryDuelStore::class, true], [(string) $container->getAlias(DuelStore::class), $container->getAlias(DuelStore::class)->isPublic()]);
         self::assertSame('America/Toronto', $container->getDefinition(QuestReader::class)->getArgument(0));
         self::assertSame(['first-steps' => $quests['first-steps'], 'weekly-hunt' => $quests['Weekly_Hunt']], $container->getDefinition(Catalog::class)->getArgument(0));
