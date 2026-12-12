@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49572cb004cc022bb00c84bb6b6bc2e95e1c0f9e27912208fd3f0488f48758bd -->
+<!-- phil-dev source-sha256=34bde387f9cc3faf26444fc779d437e92780ae29c2cc7a28c263c2d2d1f56b24 -->
 # Référence
 
 | Type | Rôle |
@@ -24,4 +24,7 @@
 | `Dice\ChoiceStore`, `Dice\InMemoryChoiceStore` | L'endroit où les choix sont gardés |
 | `Store\CopyStore`, `Store\InMemoryCopyStore` | L'endroit où les exemplaires sont gardés |
 | `Store\CompletionStore`, `Store\InMemoryCompletionStore` | L'endroit où les ensembles complétés sont gardés |
+| `SetLevel`, `Level\SetLevels` | Un niveau auquel un ensemble est refait ; les niveaux gardés par `tilttek/sets` |
+| `Loot\LootRule`, `Loot\ActivityLoot`, `Loot\LootDrop`, `Loot\LootProjection` | La chance d'un verbe ; le butin tiré, vérifié et oublié ; un objet tombé ; sur l'activité |
+| `Loot\LootStore`, `Loot\InMemoryLootStore` | L'endroit où les objets tombés sont gardés |
 | `Exception\CollectionsException` et ses trois exceptions | [Exceptions](exceptions.md) |

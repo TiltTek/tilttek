@@ -32,6 +32,11 @@ member chooses theirs without knowing the site's: the site cannot keep only the 
 member cannot try seeds until one gives a legendary. A client seed the site chooses for the member gives no such
 guarantee.
 
+## Foil copies
+
+A pack with a foil chance draws, for each copy, whether it is foil, from the same seeds in a stream of its own: see
+[Levels and foil copies](levels-and-foil.md). `foils(opening)` replays it.
+
 ## Checking a draw
 
 The `PackOpening` keeps the seed in hexadecimal, its commitment and the client seed. The member checks afterwards that

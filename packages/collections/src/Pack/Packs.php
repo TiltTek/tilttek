@@ -23,7 +23,8 @@ use Tilttek\Collections\Source;
  * from the injected source and gives its commitment, which the site shows the member; the member then gives a client
  * seed of their own, and `open()` draws the items from both and the key. Since the site's seed was fixed before the
  * member's was known, and the member's chosen without knowing the site's, neither could choose the draw; the opening
- * keeps both seeds so that it can be replayed.
+ * keeps both seeds so that it can be replayed. A pack that publishes a foil chance draws, from the same seeds but a
+ * stream of its own, whether each copy is foil: the items an opening drew never depend on it.
  */
 final readonly class Packs
 {
@@ -50,6 +51,33 @@ final readonly class Packs
     public function odds(string $pack): Odds
     {
         return $this->oddsOf($this->collections->catalog->catalog()->pack($pack));
+    }
+
+    /**
+     * The chance, from 0 to 1, that each copy a pack gives is foil.
+     *
+     * @throws NotFound when the catalog has no such pack
+     */
+    public function foilChance(string $pack): float
+    {
+        return $this->collections->catalog->catalog()->pack($pack)->foilChance / Pack::FOIL_SCALE;
+    }
+
+    /**
+     * Whether each copy of an opening is foil, in the order of its items, replayed from its seeds: `Xoshiro256**`
+     * seeded with the HMAC-SHA256, under the seed, of the client seed, a line feed, the key, a line feed and `foil`,
+     * then for each place a number from 1 to 10 000, foil when at most the pack's chance.
+     *
+     * @return list<bool>
+     *
+     * @throws NotFound when the catalog has no such pack
+     */
+    public function foils(PackOpening $opening): array
+    {
+        $chance = $this->collections->catalog->catalog()->pack($opening->pack)->foilChance;
+        $randomizer = new Randomizer(new Xoshiro256StarStar(hash_hmac('sha256', $opening->clientSeed."\n".$opening->key."\nfoil", sodium_hex2bin($opening->seed), true)));
+
+        return array_map(static fn (string $item): bool => $randomizer->getInt(1, Pack::FOIL_SCALE) <= $chance, $opening->items);
     }
 
     /**
@@ -183,14 +211,15 @@ final readonly class Packs
     }
 
     /**
-     * Gives a copy of each item of the opening reserved, at the moment it was opened, and records them.
+     * Gives a copy of each item of the opening reserved, foil or not, at the moment it was opened, and records them.
      */
     private function give(PackOpening $opening, CollectionKey $key): PackOpening
     {
         $copies = [];
+        $foils = $this->foils($opening);
 
         foreach ($opening->items as $place => $item) {
-            $copies[] = $this->collections->grant($opening->member, $item, Source::Pack, $key->derive(\sprintf('%d', $place + 1)), $opening->openedAt)->id;
+            $copies[] = $this->collections->grant($opening->member, $item, Source::Pack, $key->derive(\sprintf('%d', $place + 1)), $opening->openedAt, foil: $foils[$place])->id;
         }
 
         $this->openings->complete($opening->key, $copies);

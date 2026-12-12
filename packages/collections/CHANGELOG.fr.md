@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4edc30594103fd9ba494f6b32bc8b684eabc4c372371ba002f6f5e36b85922bc -->
+<!-- phil-dev source-sha256=d3e023992392b82c9d60937bb9f6212e5f9cdbc88c64a1e2a45e3f63c8a8c6ac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `tilttek/collections` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `Store\CopyStore::consume()` et `Store\CompletionStore` qui garde l'ensemble brillant à part : un stockage écrit
+  pour la 0.2 implémente `consume()` et garde une complétion par ensemble, membre et brillant ou non.
+- `tilttek/sets` est désormais requis, pour les ensembles refaits à niveaux.
+
+### Ajouté
+
+- Ensembles refaits à niveaux (SX14, v1-134, cl-v1-119) : `SetLevel`, `ItemSet::$levels` et `$version`, cinq niveaux
+  au plus ; `Level\SetLevels` les définit dans `tilttek/sets` sous `collections.<code>`, annonce chaque niveau par son
+  `TierReached` avec ses récompenses, et refait un ensemble en cédant un exemplaire de chaque objet, sur décision du
+  membre ; `Collections::consume()`.
+- Exemplaires brillants (SX13, v1-134) : `Copy::$foil`, `grant(..., foil: true)` ; `Pack::$foilChance` en
+  dix-millièmes, tirée des germes de l'ouverture dans un flux à part, pour que les objets tirés ne changent jamais,
+  `Packs::foilChance()` et `Packs::foils()` ; l'ensemble brillant complété une fois à part, `SetCompletion::$foil`,
+  `ItemSet::$foilRewards`, `SetCompleted::rewards()` ; `Holding::$foils` et `SetProgress::$foilCompletedOnce` dans
+  l'album.
+- Le butin de l'activité (HD19) : `Loot\LootRule`, une chance publiée par motif de verbe en dix-millièmes ;
+  `Loot\ActivityLoot`, plafonné par membre et par jour, son tirage amorcé par le HMAC-SHA256 de la clé de l'activité
+  sous un sel dont le site publie l'engagement, `verify()` ; `Loot\LootDrop`, `Loot\LootStore`,
+  `Loot\InMemoryLootStore`, `Loot\LootProjection` ; `Source::Loot` ; `MemberData` exporte et efface les objets
+  tombés, `Erasure::$drops`.
+- `CatalogReader` lit `levels`, `foil_rewards` et `version` d'un ensemble et `foil_chance` d'un paquet.
 
 ## 0.2.0-alpha - 2026-11-14
 

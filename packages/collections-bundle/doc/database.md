@@ -4,14 +4,19 @@
 
 | Table | One row per | Holds |
 |---|---|---|
-| `tilttek_collections_copy` | Copy identifier | The item, the owner, the source, the key, when, whether tradable and whether moved |
-| `tilttek_collections_completion` | Set and member | When the member completed the set first |
+| `tilttek_collections_copy` | Copy identifier | The item, the owner, the source, the key, when, whether tradable, whether moved and whether foil |
+| `tilttek_collections_completion` | Set, member and foil or not | When the member completed the set, or its foil set, first |
 | `tilttek_collections_opening` | Opening key | The member, the pack, the seed, its commitment, the client seed, the items and the copies as JSON lists, when |
 | `tilttek_collections_choice` | Member and number of sides | The copy the member rolls |
 | `tilttek_collections_daily` | Day (`Y-m-d`) | The item and why: `rule`, `drawn` or `chosen` |
 | `tilttek_collections_definition` | Kind and code | The definition as JSON, and its position among those of its kind |
+| `tilttek_collections_loot` | Activity | The member, the day counted against the cap, the verb, the item, the seed of the draw, the copy, when |
 
 Dates are written in UTC, to the second.
+
+This version adds the `foil` columns of `tilttek_collections_copy` and `tilttek_collections_completion`, false for the
+rows already there, puts `foil` in the primary key of the completions, and adds `tilttek_collections_loot`: generate
+the migration with `doctrine:migrations:diff` and run it before deploying.
 
 ## Concurrency
 

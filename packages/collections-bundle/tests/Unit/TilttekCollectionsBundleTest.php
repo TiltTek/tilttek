@@ -33,6 +33,11 @@ use Tilttek\Collections\Dice\InMemoryChoiceStore;
 use Tilttek\Collections\Exception\InvalidCollection;
 use Tilttek\Collections\Exception\NotFound;
 use Tilttek\Collections\FixedCatalog;
+use Tilttek\Collections\Loot\ActivityLoot;
+use Tilttek\Collections\Loot\InMemoryLootStore;
+use Tilttek\Collections\Loot\LootProjection;
+use Tilttek\Collections\Loot\LootRule;
+use Tilttek\Collections\Loot\LootStore;
 use Tilttek\Collections\MemberData;
 use Tilttek\Collections\Pack\InMemoryOpeningStore;
 use Tilttek\Collections\Pack\OpeningStore;
@@ -56,6 +61,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalChoiceStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalCompletionStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalCopyStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalDailyStore;
+use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalLootStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalOpeningStore;
 use Tilttek\CollectionsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\CollectionsBundle\Infrastructure\Exchange\CollectionsInventory;
@@ -74,12 +80,12 @@ final class TilttekCollectionsBundleTest extends TestCase
 
         self::assertSame('tilttek_collections', $this->extension()->getAlias());
         self::assertSame([
-            'service_container', DbalCopyStore::class, DbalCompletionStore::class, DbalOpeningStore::class, DbalChoiceStore::class, DbalDailyStore::class, CollectionsSchemaListener::class,
+            'service_container', DbalCopyStore::class, DbalCompletionStore::class, DbalOpeningStore::class, DbalChoiceStore::class, DbalDailyStore::class, DbalLootStore::class, CollectionsSchemaListener::class,
             CatalogProvider::class, DispatchingObserver::class, Collections::class, SecureSeeds::class, Packs::class, DiceShelf::class, DailyCalendar::class, Daily::class, MemberData::class,
             CollectionsInventory::class, CollectionDiceAppearance::class, DailyCommand::class, GrantCommand::class, AlbumCommand::class, CollectionsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
-        foreach ([CopyStore::class => DbalCopyStore::class, CompletionStore::class => DbalCompletionStore::class, OpeningStore::class => DbalOpeningStore::class, ChoiceStore::class => DbalChoiceStore::class, DailyStore::class => DbalDailyStore::class] as $port => $store) {
+        foreach ([CopyStore::class => DbalCopyStore::class, CompletionStore::class => DbalCompletionStore::class, OpeningStore::class => DbalOpeningStore::class, ChoiceStore::class => DbalChoiceStore::class, DailyStore::class => DbalDailyStore::class, LootStore::class => DbalLootStore::class] as $port => $store) {
             self::assertEquals([$connection], $container->getDefinition($store)->getArguments());
             self::assertFalse($container->getDefinition($store)->isPublic());
             self::assertSame([$store, true], [(string) $container->getAlias($port), $container->getAlias($port)->isPublic()]);
@@ -99,7 +105,9 @@ final class TilttekCollectionsBundleTest extends TestCase
         self::assertEquals([new Reference(Collections::class), new Reference(ChoiceStore::class)], $container->getDefinition(DiceShelf::class)->getArguments());
         self::assertEquals([new Reference(CatalogProvider::class), new Reference(DailyStore::class), new Definition(DateTimeZone::class, ['UTC']), 'tilttek_collections.daily:%kernel.secret%', [], []], $container->getDefinition(DailyCalendar::class)->getArguments());
         self::assertEquals([new Reference(DailyCalendar::class), new Reference(Collections::class), new Reference('clock')], $container->getDefinition(Daily::class)->getArguments());
-        self::assertEquals([new Reference(CopyStore::class), new Reference(CompletionStore::class), new Reference(OpeningStore::class), new Reference(ChoiceStore::class)], $container->getDefinition(MemberData::class)->getArguments());
+        self::assertEquals([new Reference(CopyStore::class), new Reference(CompletionStore::class), new Reference(OpeningStore::class), new Reference(ChoiceStore::class), new Reference(LootStore::class)], $container->getDefinition(MemberData::class)->getArguments());
+        self::assertFalse($container->hasDefinition(ActivityLoot::class));
+        self::assertFalse($container->hasDefinition(LootProjection::class));
 
         foreach ([Collections::class, Packs::class, DiceShelf::class, DailyCalendar::class, Daily::class, MemberData::class, CollectionsInventory::class, CollectionDiceAppearance::class, CollectionsExtension::class] as $public) {
             self::assertTrue($container->getDefinition($public)->isPublic(), $public);
@@ -198,12 +206,14 @@ final class TilttekCollectionsBundleTest extends TestCase
             'locale' => 'fr',
             ...$catalog,
             'daily' => ['enabled' => true, 'verbs' => ['page.viewed'], 'salt' => str_repeat('p', 32), 'sets' => ['ember-set'], 'dates' => ['10-31' => 'ember-d6', '2026-12-25' => 'ember-d6'], 'projection' => 'daily-gift'],
+            'loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.*', 'chance' => 2500, 'sets' => ['ember-set'], 'weights' => ['very-common' => 2]], ['verb' => 'forum.posted', 'chance' => 10]], 'daily_cap' => 5, 'salt' => str_repeat('l', 32), 'projection' => 'loot-drops'],
             'translation_domain' => 'gallery',
         ]);
 
         self::assertSame([
-            'service_container', InMemoryCopyStore::class, InMemoryCompletionStore::class, InMemoryOpeningStore::class, InMemoryChoiceStore::class, InMemoryDailyStore::class,
+            'service_container', InMemoryCopyStore::class, InMemoryCompletionStore::class, InMemoryOpeningStore::class, InMemoryChoiceStore::class, InMemoryDailyStore::class, InMemoryLootStore::class,
             CatalogProvider::class, DispatchingObserver::class, Collections::class, SecureSeeds::class, Packs::class, DiceShelf::class, DailyCalendar::class, Daily::class, MemberData::class, DailyProjection::class,
+            ActivityLoot::class, LootProjection::class,
             CollectionsInventory::class, CollectionDiceAppearance::class, DailyCommand::class, GrantCommand::class, AlbumCommand::class, CollectionsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryCopyStore::class)->getArguments());
@@ -213,6 +223,19 @@ final class TilttekCollectionsBundleTest extends TestCase
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryOpeningStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryChoiceStore::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryDailyStore::class)->getTags());
+        self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryLootStore::class)->getTags());
+        self::assertEquals([
+            new Reference(Collections::class), new Reference(LootStore::class),
+            [new Definition(LootRule::class, ['quest.*', 2500, ['ember-set'], ['very-common' => 2]]), new Definition(LootRule::class, ['forum.posted', 10, [], []])],
+            5, str_repeat('l', 32), new Definition(DateTimeZone::class, ['America/Toronto']),
+        ], $container->getDefinition(ActivityLoot::class)->getArguments());
+        self::assertEquals([new Reference(ActivityLoot::class), 'loot-drops'], $container->getDefinition(LootProjection::class)->getArguments());
+        self::assertSame(['tilttek_activity.projection' => [[]]], $container->getDefinition(LootProjection::class)->getTags());
+        self::assertTrue($container->getDefinition(ActivityLoot::class)->isPublic());
+        self::assertTrue($container->getDefinition(LootProjection::class)->isPublic());
+        self::assertSame(CollectionsServices::DERIVED_LOOT_SALT, $this->load(['loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.completed', 'chance' => 1]]]])->getDefinition(ActivityLoot::class)->getArgument(4));
+        self::assertSame(3, $this->load(['loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.completed', 'chance' => 1]]]])->getDefinition(ActivityLoot::class)->getArgument(3));
+        self::assertSame(LootProjection::NAME, $this->load(['loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.completed', 'chance' => 1]]]])->getDefinition(LootProjection::class)->getArgument(1));
         self::assertSame([InMemoryDailyStore::class, true], [(string) $container->getAlias(DailyStore::class), $container->getAlias(DailyStore::class)->isPublic()]);
         self::assertSame([$catalog], $container->getDefinition(CatalogProvider::class)->getArguments());
         self::assertEquals([
@@ -244,6 +267,7 @@ final class TilttekCollectionsBundleTest extends TestCase
     {
         yield 'an item of an unknown rarity' => [['rarities' => ['common' => 1], 'items' => ['a' => ['name' => 'A', 'rarity' => 'rare']]], 'No rarity is named "rare".'];
         yield 'a timezone that is none' => [['timezone' => 'Mars/Olympus'], '"Mars/Olympus" is not a timezone.'];
+        yield 'a loot rule of a wrong set' => [['loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.completed', 'chance' => 1, 'sets' => ['Crew']]]]], '"Crew" is not a set code: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.'];
         yield 'a fixed date that is none' => [['daily' => ['dates' => ['13-01' => 'a']]], '"13-01" is not a date: a month and a day, such as "10-31", or a full date, such as "2026-12-25".'];
     }
 
@@ -273,6 +297,15 @@ final class TilttekCollectionsBundleTest extends TestCase
         yield 'both catalogs by a set' => [['catalog' => 'doctrine', 'sets' => ['a' => []]], 'The catalog is configured here or kept in the database, not both.'];
         yield 'both catalogs by a pack' => [['catalog' => 'doctrine', 'packs' => ['a' => []]], 'The catalog is configured here or kept in the database, not both.'];
         yield 'a daily item without verbs' => [['daily' => ['enabled' => true]], 'The item of the day is claimed on at least one verb.'];
+        yield 'a loot without rules' => [['loot' => ['enabled' => true]], 'The loot of the activity has at least one rule.'];
+        yield 'a loot rule without chance' => [['loot' => ['rules' => [['verb' => 'quest.completed']]]], 'The child config "chance" under "tilttek_collections.loot.rules.0" must be configured'];
+        yield 'a loot rule of no chance' => [['loot' => ['rules' => [['verb' => 'quest.completed', 'chance' => 0]]]], 'Should be greater than or equal to 1'];
+        yield 'a loot rule of too high a chance' => [['loot' => ['rules' => [['verb' => 'quest.completed', 'chance' => 10_001]]]], 'Should be less than or equal to 10000'];
+        yield 'a loot rule without verb' => [['loot' => ['rules' => [['chance' => 1]]]], 'The child config "verb" under "tilttek_collections.loot.rules.0" must be configured'];
+        yield 'a loot cap of 0' => [['loot' => ['daily_cap' => 0]], 'Should be greater than or equal to 1'];
+        yield 'a loot cap above 100' => [['loot' => ['daily_cap' => 101]], 'Should be less than or equal to 100'];
+        yield 'a short loot salt' => [['loot' => ['salt' => str_repeat('l', 31)]], 'The salt of the loot is a secret of at least 32 bytes'];
+        yield 'an empty loot projection' => [['loot' => ['projection' => '']], 'cannot contain an empty value'];
         yield 'empty connection' => [['connection' => ''], 'cannot contain an empty value'];
         yield 'empty timezone' => [['timezone' => ''], 'cannot contain an empty value'];
         yield 'empty locale' => [['locale' => ''], 'cannot contain an empty value'];

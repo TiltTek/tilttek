@@ -215,7 +215,7 @@ final class ValuesTest extends TestCase
             new ItemSet('crew', Texts::of('Crew'), rewards: [...$rewards, new Reward('points', 'xp')]);
             self::fail('Passed.');
         } catch (InvalidCollection $invalidCollection) {
-            self::assertSame('The set "crew" declares at most 20 rewards.', $invalidCollection->getMessage());
+            self::assertSame('The set "crew" declares at most 20 rewards, and as many for its foil set.', $invalidCollection->getMessage());
         }
 
         $this->expectExceptionObject(InvalidCollection::name('set', 'Crew'));
@@ -269,7 +269,7 @@ final class ValuesTest extends TestCase
         self::assertFalse($copy->moved);
 
         $moved = $copy->movedTo(Kit::ref('member:2'));
-        self::assertSame(['id' => $id, 'item' => 'pirate', 'owner' => 'member:2', 'source' => 'purchase', 'key' => 'order:12', 'acquired_at' => '2026-11-07T12:00:00-05:00', 'tradable' => true, 'moved' => true], $moved->toArray());
+        self::assertSame(['id' => $id, 'item' => 'pirate', 'owner' => 'member:2', 'source' => 'purchase', 'key' => 'order:12', 'acquired_at' => '2026-11-07T12:00:00-05:00', 'tradable' => true, 'moved' => true, 'foil' => false], $moved->toArray());
         self::assertFalse(new Copy($id, 'medal', Kit::ref('member:1'), Source::Reward, 'k', new DateTimeImmutable(), false)->movedTo(Kit::ref('member:2'))->tradable);
     }
 
@@ -277,7 +277,7 @@ final class ValuesTest extends TestCase
     {
         $at = new DateTimeImmutable('2026-11-07 12:00:00 UTC');
 
-        self::assertSame(['set' => 'crew', 'member' => 'member:1', 'completed_at' => '2026-11-07T12:00:00+00:00'], new SetCompletion('crew', Kit::ref('member:1'), $at)->toArray());
+        self::assertSame(['set' => 'crew', 'member' => 'member:1', 'completed_at' => '2026-11-07T12:00:00+00:00', 'foil' => false], new SetCompletion('crew', Kit::ref('member:1'), $at)->toArray());
         self::assertSame(['member' => 'member:1', 'sides' => 6, 'copy' => 'c1'], new DieChoice(Kit::ref('member:1'), 6, 'c1')->toArray());
 
         $opening = new PackOpening('k', Kit::ref('member:1'), 'booster', str_repeat('ab', 16), str_repeat('0', 64), 'mine', ['pirate'], ['c1'], $at);

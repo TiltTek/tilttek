@@ -13,8 +13,8 @@ use Tilttek\Collections\SetCompletion;
 use Tilttek\Collections\Store\CompletionStore;
 
 /**
- * The sets completed in `tilttek_collections_completion`, through a DBAL connection: one row per set and member,
- * inserted by a statement that writes nothing when the row is already there.
+ * The sets completed in `tilttek_collections_completion`, through a DBAL connection: one row per set, member and foil
+ * or not, inserted by a statement that writes nothing when the row is already there.
  */
 final readonly class DbalCompletionStore implements CompletionStore
 {
@@ -27,9 +27,9 @@ final readonly class DbalCompletionStore implements CompletionStore
     public function add(SetCompletion $completion): bool
     {
         return 0 < $this->connection->executeStatement(
-            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (set_code, member, completed_at) VALUES (?, ?, ?)', CollectionsTables::COMPLETIONS), 'set_code, member'),
-            [$completion->set, $completion->member->toString(), Rows::utc($completion->completedAt)],
-            [ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE],
+            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (set_code, member, completed_at, foil) VALUES (?, ?, ?, ?)', CollectionsTables::COMPLETIONS), 'set_code, member, foil'),
+            [$completion->set, $completion->member->toString(), Rows::utc($completion->completedAt), $completion->foil],
+            [ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::BOOLEAN],
         );
     }
 
@@ -37,8 +37,8 @@ final readonly class DbalCompletionStore implements CompletionStore
     public function ofMember(ResourceReference $member): array
     {
         return array_map(
-            static fn (array $row): SetCompletion => new SetCompletion(Rows::text($row['set_code']), Rows::reference($row['member']), Rows::date($row['completed_at'])),
-            $this->connection->fetchAllAssociative(\sprintf('SELECT set_code, member, completed_at FROM %s WHERE member = ? ORDER BY completed_at, set_code', CollectionsTables::COMPLETIONS), [$member->toString()]),
+            static fn (array $row): SetCompletion => new SetCompletion(Rows::text($row['set_code']), Rows::reference($row['member']), Rows::date($row['completed_at']), Rows::boolean($row['foil'])),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT set_code, member, completed_at, foil FROM %s WHERE member = ? ORDER BY completed_at, set_code, foil', CollectionsTables::COMPLETIONS), [$member->toString()]),
         );
     }
 

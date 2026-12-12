@@ -18,7 +18,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Doctrine\CollectionsTables;
 /**
  * The collections' part of an access or erasure request. The data subject is a member, referenced under the kind the
  * configuration names (`member` by default). The export lists the member's copies, the sets they completed, the packs
- * they opened and the dice they chose; the erasure deletes all of it. The copies the member traded away belong to
+ * they opened, the dice they chose and the items their activity dropped; the erasure deletes all of it. The copies the member traded away belong to
  * other members and stay theirs.
  */
 final readonly class CollectionsPrivacy implements PersonalDataExporter, PersonalDataEraser
@@ -38,7 +38,7 @@ final readonly class CollectionsPrivacy implements PersonalDataExporter, Persona
     }
 
     /**
-     * @return array{}|array{copies: list<array{id: string, item: string, owner: string, source: string, key: string, acquired_at: string, tradable: bool, moved: bool}>, completions: list<array{set: string, member: string, completed_at: string}>, openings: list<array{key: string, member: string, pack: string, seed: string, commitment: string, client_seed: string, items: list<string>, copies: list<string>, opened_at: string}>, choices: list<array{member: string, sides: int, copy: string}>}
+     * @return array{}|array{copies: list<array{id: string, item: string, owner: string, source: string, key: string, acquired_at: string, tradable: bool, moved: bool, foil: bool}>, completions: list<array{set: string, member: string, completed_at: string, foil: bool}>, openings: list<array{key: string, member: string, pack: string, seed: string, commitment: string, client_seed: string, items: list<string>, copies: list<string>, opened_at: string}>, choices: list<array{member: string, sides: int, copy: string}>, drops: list<array{activity: string, member: string, day: string, verb: string, item: string, seed: string, copy: string, dropped_at: string}>}
      */
     #[Override]
     public function export(DataSubject $subject): array
@@ -58,6 +58,7 @@ final readonly class CollectionsPrivacy implements PersonalDataExporter, Persona
             CollectionsTables::COMPLETIONS => ErasureEffect::Deleted,
             CollectionsTables::OPENINGS => ErasureEffect::Deleted,
             CollectionsTables::CHOICES => ErasureEffect::Deleted,
+            CollectionsTables::LOOT => ErasureEffect::Deleted,
         ]);
     }
 

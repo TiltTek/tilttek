@@ -32,11 +32,11 @@ final class CatalogReader
 
     private const array DIE_KEYS = ['sides', 'color', 'material'];
 
-    private const array SET_KEYS = ['name', 'kind', 'rewards'];
+    private const array SET_KEYS = ['name', 'kind', 'rewards', 'levels', 'foil_rewards', 'version'];
 
     private const array REWARD_KEYS = ['kind', 'code', 'amount'];
 
-    private const array PACK_KEYS = ['name', 'size', 'sets', 'weights'];
+    private const array PACK_KEYS = ['name', 'size', 'sets', 'weights', 'foil_chance'];
 
     private function __construct()
     {
@@ -95,18 +95,49 @@ final class CatalogReader
         $definition = self::keys(self::map($definition, \sprintf('The set "%s"', $code)), self::SET_KEYS, \sprintf('the set "%s"', $code));
         $kind = SetKind::tryFrom(self::string($definition['kind'] ?? SetKind::Plain->value, \sprintf('The kind of "%s"', $code)))
             ?? throw InvalidCollection::because(\sprintf('The kind of "%s" is "plain", "base", "earned" or "paid".', $code));
-        $rewards = $definition['rewards'] ?? [];
+        $version = $definition['version'] ?? 1;
 
-        if (!\is_array($rewards) || !array_is_list($rewards)) {
-            throw InvalidCollection::because(\sprintf('The rewards of "%s" are a list.', $code));
+        if (!\is_int($version)) {
+            throw InvalidCollection::because(\sprintf('The version of "%s" is a whole number.', $code));
+        }
+
+        $levels = [];
+
+        foreach (self::list($definition['levels'] ?? [], \sprintf('The levels of "%s"', $code)) as $place => $level) {
+            $levels[] = new SetLevel($place + 1, self::rewards($code, self::list($level, \sprintf('The rewards of the level %d of "%s"', $place + 1, $code))));
         }
 
         return new ItemSet(
             $code,
             self::texts($definition['name'] ?? null, \sprintf('The name of "%s"', $code)),
             $kind,
-            array_map(static fn (mixed $reward): Reward => self::reward($code, $reward), $rewards),
+            self::rewards($code, self::list($definition['rewards'] ?? [], \sprintf('The rewards of "%s"', $code))),
+            $levels,
+            self::rewards($code, self::list($definition['foil_rewards'] ?? [], \sprintf('The foil rewards of "%s"', $code))),
+            $version,
         );
+    }
+
+    /**
+     * @param list<mixed> $definitions
+     *
+     * @return list<Reward>
+     */
+    private static function rewards(string $set, array $definitions): array
+    {
+        return array_map(static fn (mixed $reward): Reward => self::reward($set, $reward), $definitions);
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private static function list(mixed $value, string $what): array
+    {
+        if (!\is_array($value) || !array_is_list($value)) {
+            throw InvalidCollection::because(\sprintf('%s are a list.', $what));
+        }
+
+        return $value;
     }
 
     private static function pack(string $code, mixed $definition): Pack
@@ -127,12 +158,19 @@ final class CatalogReader
             throw InvalidCollection::because(\sprintf('The size of "%s" is a whole number.', $code));
         }
 
+        $foilChance = $definition['foil_chance'] ?? 0;
+
+        if (!\is_int($foilChance)) {
+            throw InvalidCollection::because(\sprintf('The foil chance of "%s" is a whole number of ten-thousandths.', $code));
+        }
+
         return new Pack(
             $code,
             self::texts($definition['name'] ?? null, \sprintf('The name of "%s"', $code)),
             $size,
             self::strings($definition['sets'] ?? [], \sprintf('The sets of "%s"', $code)),
             $weights,
+            $foilChance,
         );
     }
 

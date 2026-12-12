@@ -12,16 +12,18 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
 /**
- * The six tables of the collections, added to the schema Doctrine generates so that the application's migrations
- * create them:
+ * The seven tables of the collections, added to the schema Doctrine generates so that the application's migrations
+ * create them — and add, to the tables of an earlier version, the columns this one has:
  *
  * - `tilttek_collections_copy`: the copies, one row per identifier — the primary key is what makes a key give one
  *   copy, even when two processes give it;
- * - `tilttek_collections_completion`: the sets completed, one row per set and member;
+ * - `tilttek_collections_completion`: the sets completed, one row per set, member and foil or not;
  * - `tilttek_collections_opening`: the packs opened, by key, with their seed, commitment, client seed, items and copies;
  * - `tilttek_collections_choice`: the dice the members chose, one row per member and number of sides;
  * - `tilttek_collections_daily`: the calendar of the item of the day once generated or chosen, one row per day;
- * - `tilttek_collections_definition`: the catalog itself, for a catalog kept in the database, each definition as JSON.
+ * - `tilttek_collections_definition`: the catalog itself, for a catalog kept in the database, each definition as JSON;
+ * - `tilttek_collections_loot`: the items the activity dropped, one row per activity — the primary key is what makes
+ *   an activity drop once —, counted per member and day against the cap.
  */
 final class CollectionsTables
 {
@@ -36,6 +38,8 @@ final class CollectionsTables
     public const string DAILY = 'tilttek_collections_daily';
 
     public const string DEFINITIONS = 'tilttek_collections_definition';
+
+    public const string LOOT = 'tilttek_collections_loot';
 
     /**
      * A resource reference: a kind of 64 bytes, a colon and an identifier of 255.
@@ -52,7 +56,7 @@ final class CollectionsTables
     }
 
     /**
-     * The schema with the six tables added, those it already has left as they are.
+     * The schema with the seven tables added, those it already has left as they are.
      */
     public static function configure(Schema $schema): Schema
     {
@@ -69,6 +73,7 @@ final class CollectionsTables
                 ->addColumn(self::date('acquired_at'))
                 ->addColumn(self::boolean('tradable'))
                 ->addColumn(self::boolean('moved'))
+                ->addColumn(self::boolean('foil', false))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->addIndex(self::index(self::COPIES.'_owner', 'owner', 'acquired_at'))
                 ->addIndex(self::index(self::COPIES.'_source', 'source', 'acquired_at'))
@@ -81,7 +86,8 @@ final class CollectionsTables
                 ->addColumn(self::string('set_code', 64))
                 ->addColumn(self::string('member', self::REFERENCE_LENGTH))
                 ->addColumn(self::date('completed_at'))
-                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('set_code', 'member')->create())
+                ->addColumn(self::boolean('foil', false))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('set_code', 'member', 'foil')->create())
                 ->addIndex(self::index(self::COMPLETIONS.'_member', 'member'))
                 ->create());
         }
@@ -134,6 +140,23 @@ final class CollectionsTables
                 ->create());
         }
 
+        if (!$schema->hasTable(self::LOOT)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::LOOT)
+                ->addColumn(self::string('activity', 255))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('day', 10))
+                ->addColumn(self::string('verb', 128))
+                ->addColumn(self::string('item', 64))
+                ->addColumn(self::string('seed', 64))
+                ->addColumn(self::string('copy_id', 32))
+                ->addColumn(self::date('dropped_at'))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('activity')->create())
+                ->addIndex(self::index(self::LOOT.'_member_day', 'member', 'day'))
+                ->addIndex(self::index(self::LOOT.'_dropped_at', 'dropped_at'))
+                ->create());
+        }
+
         return $editor->create();
     }
 
@@ -156,9 +179,10 @@ final class CollectionsTables
     /**
      * @param non-empty-string $name
      */
-    private static function boolean(string $name): Column
+    private static function boolean(string $name, ?bool $default = null): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::BOOLEAN)->create();
+        // A default lets a migration add the column to the rows an earlier version wrote.
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::BOOLEAN)->setDefaultValue($default)->create();
     }
 
     /**

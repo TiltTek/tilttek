@@ -1,18 +1,23 @@
-<!-- phil-dev source-sha256=b7471d069e42eda62b2b7da7eef96dabe7b8b6f2151100401b21d5f17cb2422f -->
+<!-- phil-dev source-sha256=aedb912f2a8ab49d26dd4aa91f4d2e9e6435f5eb71c6d005d4dbedf6738c1df1 -->
 # La base de données
 
 ## Les tables
 
 | Table | Une ligne par | Contient |
 |---|---|---|
-| `tilttek_collections_copy` | Identifiant d'exemplaire | L'objet, le propriétaire, la source, la clé, le moment, s'il est échangeable et s'il a été déplacé |
-| `tilttek_collections_completion` | Ensemble et membre | Le moment où le membre a complété l'ensemble pour la première fois |
+| `tilttek_collections_copy` | Identifiant d'exemplaire | L'objet, le propriétaire, la source, la clé, le moment, s'il est échangeable, s'il a été déplacé et s'il est brillant |
+| `tilttek_collections_completion` | Ensemble, membre et brillant ou non | Le moment où le membre a complété l'ensemble, ou son ensemble brillant, pour la première fois |
 | `tilttek_collections_opening` | Clé d'ouverture | Le membre, le paquet, le germe, son engagement, le germe du client, les objets et les exemplaires sous forme de listes JSON, le moment |
 | `tilttek_collections_choice` | Membre et nombre de faces | L'exemplaire que lance le membre |
 | `tilttek_collections_daily` | Jour (`Y-m-d`) | L'objet et pourquoi : `rule`, `drawn` ou `chosen` |
 | `tilttek_collections_definition` | Sorte et code | La définition en JSON, et sa position parmi celles de sa sorte |
+| `tilttek_collections_loot` | Activité | Le membre, le jour compté pour le plafond, le verbe, l'objet, le germe du tirage, l'exemplaire, le moment |
 
 Les dates sont écrites en UTC, à la seconde près.
+
+Cette version ajoute les colonnes `foil` de `tilttek_collections_copy` et de `tilttek_collections_completion`, fausses
+pour les lignes déjà là, met `foil` dans la clé primaire des complétions, et ajoute `tilttek_collections_loot` :
+générez la migration par `doctrine:migrations:diff` et lancez-la avant de déployer.
 
 ## Concurrence
 

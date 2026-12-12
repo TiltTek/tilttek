@@ -12,7 +12,19 @@ Development only.
 
 ### Changed
 
+- The `foil` columns of `tilttek_collections_copy` and `tilttek_collections_completion`, false by default, `foil` in
+  the primary key of the completions, and the table `tilttek_collections_loot`: generate the migration with
+  `doctrine:migrations:diff`. `DbalCopyStore::consume()`, for the sets redone at levels of `tilttek/collections`.
+
 - The development requirements accept `tilttek/exchange` 0.3, the minor version of its main branch, as well as 0.2.
+
+### Added
+
+- The loot of the activity: `loot` in the configuration — `enabled`, `rules` with `verb`, `chance` in ten-thousandths,
+  `sets` and `weights`, `daily_cap`, `salt`, `projection` —, `ActivityLoot` and `LootProjection` tagged for
+  `tilttek/activity-bundle`, `DbalLootStore` and `InMemoryLootStore`; the privacy module exports and erases the
+  drops.
+- `levels`, `foil_rewards` and `version` of a set and `foil_chance` of a pack in the configured catalog.
 
 ## 0.2.3-alpha - 2026-11-29
 

@@ -14,18 +14,20 @@ use Tilttek\Collections\SetCompletion;
 final class InMemoryCompletionStore implements CompletionStore
 {
     /**
-     * @var array<string, array<string, SetCompletion>> by member, then by set
+     * @var array<string, list<SetCompletion>> by member
      */
     private array $completions = [];
 
     #[Override]
     public function add(SetCompletion $completion): bool
     {
-        if (isset($this->completions[$completion->member->toString()][$completion->set])) {
+        $member = $completion->member->toString();
+
+        if (array_any($this->completions[$member] ?? [], static fn (SetCompletion $kept): bool => $kept->set === $completion->set && $kept->foil === $completion->foil)) {
             return false;
         }
 
-        $this->completions[$completion->member->toString()][$completion->set] = $completion;
+        $this->completions[$member][] = $completion;
 
         return true;
     }
@@ -34,7 +36,7 @@ final class InMemoryCompletionStore implements CompletionStore
     public function ofMember(ResourceReference $member): array
     {
         $completions = $this->completions[$member->toString()] ?? [];
-        usort($completions, static fn (SetCompletion $a, SetCompletion $b): int => [$a->completedAt->getTimestamp(), $a->set] <=> [$b->completedAt->getTimestamp(), $b->set]);
+        usort($completions, static fn (SetCompletion $a, SetCompletion $b): int => [$a->completedAt->getTimestamp(), $a->set, $a->foil] <=> [$b->completedAt->getTimestamp(), $b->set, $b->foil]);
 
         return $completions;
     }

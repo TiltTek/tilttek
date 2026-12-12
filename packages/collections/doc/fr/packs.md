@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab21b4ad91c496b354f83503fa939565b36621704fa794953365be6f718273ec -->
+<!-- phil-dev source-sha256=5c4ada4fefe94d0c5f9f9f83a4dca6b7fce7fc0696728165966ffe1d3fd92440 -->
 # Paquets
 
 ## Chances publiées
@@ -34,6 +34,11 @@ le germe du site, du germe du client, d'un saut de ligne et de la clé. Le germe
 client soit connu, et le membre choisit le sien sans connaître celui du site : le site ne peut pas garder seulement les
 germes dont le tirage lui convient, et le membre ne peut pas essayer des germes jusqu'à ce que l'un donne un objet
 légendaire. Un germe du client que le site choisit à la place du membre n'offre pas cette garantie.
+
+## Exemplaires brillants
+
+Un paquet qui a une chance de brillant tire, pour chaque exemplaire, s'il est brillant, à partir des mêmes germes dans
+un flux à part : voir [Niveaux et exemplaires brillants](levels-and-foil.md). `foils(opening)` le rejoue.
 
 ## Vérifier un tirage
 

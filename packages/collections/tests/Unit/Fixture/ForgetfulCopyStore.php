@@ -48,6 +48,12 @@ final class ForgetfulCopyStore implements CopyStore
     }
 
     #[Override]
+    public function consume(string $id, ResourceReference $member): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public function forget(Source $source, ?DateTimeImmutable $since): int
     {
         return 0;

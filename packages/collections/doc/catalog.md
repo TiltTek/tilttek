@@ -29,11 +29,14 @@ An `ItemSet` has a code, a name, a `SetKind` and up to 20 `Reward`s. The kind sa
 A reward is declared, never executed: its kind — `points`, `badge`, `item`, or any the application branches —, what
 it names in that kind, and how many. A set may hold no item yet; it is never complete.
 
+A set may also declare up to 20 rewards for its foil set, the levels it is redone at, five at most, and a version, 1
+by default, which `tilttek/sets` keeps for the levels: see [Levels and foil copies](levels-and-foil.md).
+
 ## Packs
 
 A `Pack` has a code, a name, a size of 1 to 50, the sets it draws from — every item when none is named — and the
 weights of its rarities when they differ from the catalog's. A rarity left out of a pack's weights is never drawn from
-it.
+it. Its foil chance, 0 to 10 000 ten-thousandths, is the chance that each copy it gives is foil.
 
 ## From plain values
 

@@ -13,7 +13,7 @@ use Tilttek\Collections\Store\CopyStore;
 use Tilttek\Collections\Store\InMemoryCopyStore;
 
 /**
- * Copies in memory that another process moves between the check and the move: every reassignment fails.
+ * Copies in memory that another process moves between the check and the move: every reassignment and every consumption fails.
  */
 final readonly class RacingCopyStore implements CopyStore
 {
@@ -50,6 +50,12 @@ final readonly class RacingCopyStore implements CopyStore
     public function takeBack(string $id, ResourceReference $member): bool
     {
         return $this->inner->takeBack($id, $member);
+    }
+
+    #[Override]
+    public function consume(string $id, ResourceReference $member): bool
+    {
+        return false;
     }
 
     #[Override]

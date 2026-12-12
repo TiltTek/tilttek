@@ -38,11 +38,12 @@ final class Recorder implements CollectionObserver
     public function setCompleted(SetCompleted $completed): void
     {
         $this->events[] = \sprintf(
-            'completed %s by %s at %s: %s',
+            'completed %s%s by %s at %s: %s',
             $completed->set->code,
+            $completed->completion->foil ? ' foil' : '',
             $completed->completion->member->toString(),
             $completed->completion->completedAt->format('Y-m-d H:i'),
-            implode(', ', array_map(static fn (Reward $reward): string => \sprintf('%s %s %d', $reward->kind, $reward->code, $reward->amount), $completed->set->rewards)),
+            implode(', ', array_map(static fn (Reward $reward): string => \sprintf('%s %s %d', $reward->kind, $reward->code, $reward->amount), $completed->rewards())),
         );
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1067e8c8251df7d633ff760918ebbc18fb20f96cd846a5798b5119758dd27a36 -->
+<!-- phil-dev source-sha256=e35aa78fff7b0e8a96a5aaf099d58b6900cd246a4a95481962562bc3f98d410b -->
 # Le catalogue
 
 Un `Catalog` contient ce dont est faite la collection d'un site, chaque définition sous son code : de 1 à 64 lettres
@@ -34,11 +34,16 @@ Une récompense est déclarée, jamais exécutée : sa sorte — `points`, `badg
 prend en charge —, ce qu'elle nomme dans cette sorte, et combien. Un ensemble peut ne contenir encore aucun objet ; il
 n'est alors jamais complet.
 
+Un ensemble peut aussi déclarer jusqu'à 20 récompenses pour son ensemble brillant, les niveaux auxquels il est refait,
+cinq au plus, et une version, 1 par défaut, que `tilttek/sets` garde pour les niveaux : voir
+[Niveaux et exemplaires brillants](levels-and-foil.md).
+
 ## Paquets
 
 Un `Pack` a un code, un nom, une taille de 1 à 50, les ensembles dans lesquels il tire — tous les objets quand aucun
 n'est nommé — et les poids de ses raretés quand ils diffèrent de ceux du catalogue. Une rareté absente des poids d'un
-paquet n'y est jamais tirée.
+paquet n'y est jamais tirée. Sa chance de brillant, de 0 à 10 000 dix-millièmes, est la chance que chaque exemplaire
+qu'il donne soit brillant.
 
 ## À partir de valeurs simples
 

@@ -38,4 +38,21 @@ abstract class CompletionStoreTestCase extends TestCase
         self::assertSame([], $store->ofMember($one));
         self::assertCount(1, $store->ofMember(ResourceReference::fromString('member:2')));
     }
+
+    public function testTheFoilSetIsCompletedApartFromThePlainOne(): void
+    {
+        $store = $this->store();
+        $one = ResourceReference::fromString('member:1');
+        $at = new DateTimeImmutable('2026-12-12 12:00:00 UTC');
+
+        self::assertTrue($store->add(new SetCompletion('crew', $one, $at, foil: true)));
+        self::assertFalse($store->add(new SetCompletion('crew', $one, $at->modify('+1 day'), foil: true)));
+        self::assertTrue($store->add(new SetCompletion('crew', $one, $at)));
+        self::assertFalse($store->add(new SetCompletion('crew', $one, $at)));
+        self::assertTrue($store->add(new SetCompletion('ember', $one, $at->modify('+1 day'), foil: true)));
+
+        $completions = $store->ofMember($one);
+        self::assertSame([false, true, true], array_map(static fn (SetCompletion $completion): bool => $completion->foil, $completions));
+        self::assertSame(3, $store->eraseMember($one));
+    }
 }

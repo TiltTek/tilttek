@@ -6,7 +6,7 @@ namespace Tilttek\Collections;
 
 /**
  * How far a member is in a set: the items of it they own, out of all its items — *12 of 20* —, those missing, and
- * whether they completed it once.
+ * whether they completed it, and its foil set, once.
  */
 final readonly class SetProgress
 {
@@ -19,6 +19,7 @@ final readonly class SetProgress
         public array $owned,
         public array $missing,
         public bool $completedOnce,
+        public bool $foilCompletedOnce = false,
     ) {
     }
 
