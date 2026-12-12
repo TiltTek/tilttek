@@ -2,7 +2,7 @@
 
 | Type | Role |
 |---|---|
-| `Progression` | Standings, seasons past, milestones, gains, streaks, freezes, sweep, erasure |
+| `Progression` | Standings, seasons past, milestones, gains, resets, streaks, freezes, sweep, erasure |
 | `ProgressionProjection` | The activity turned into experience and streaks, cancellations, rebuilds |
 | `ProgressionObserver` | Told of the level changes, milestones and broken streaks |
 | `Curve`, `Level` | The experience each level starts at; where experience stands |

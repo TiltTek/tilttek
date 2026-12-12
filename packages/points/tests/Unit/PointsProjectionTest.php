@@ -155,6 +155,33 @@ final class PointsProjectionTest extends TestCase
         self::assertSame(['grant', '#earn:games:a', '#reverse:#earn:games:a'], array_map(static fn (array $movement): int|string|null => $movement[0], $this->movements()));
     }
 
+    public function testADeductionRuleTakesPointsUpToItsCapAndItsCancellationGivesThemBack(): void
+    {
+        $journal = $this->journal(new EarningRule('games', ['game.played'], 10), new EarningRule('removed', ['post.removed'], 4, cap: new Cap(6, Period::Day), deducts: true));
+        $journal->record(Activity::of('g', 'member:1', 'game.played', $this->at('2026-11-02 08:00:00')));
+        $journal->record(Activity::of('r1', 'member:1', 'post.removed', $this->at('2026-11-02 09:00:00')));
+        $journal->record(Activity::of('r2', 'member:1', 'post.removed', $this->at('2026-11-02 10:00:00')));
+        $journal->record(Activity::of('r3', 'member:1', 'post.removed', $this->at('2026-11-02 11:00:00')));
+
+        self::assertSame([
+            ['#deduct:removed:r1', 'deducted', 'points', 'member:member:1', 'issuance:removed', 4, '2026-11-02 09:00:00', '2026-11-07 12:00:00', 'r1', null],
+            ['#deduct:removed:r2', 'deducted', 'points', 'member:member:1', 'issuance:removed', 2, '2026-11-02 10:00:00', '2026-11-07 12:00:00', 'r2', null],
+        ], \array_slice($this->movements(), 1));
+        self::assertSame(4, $this->points()->balance(ResourceReference::of('member', '1')));
+
+        $journal->cancel('r1');
+        self::assertSame(['#reverse:#deduct:removed:r1', 'reversed', 'points', 'issuance:removed', 'member:member:1', 4, '2026-11-02 09:00:00', '2026-11-07 12:00:00', 'r1', '#deduct:removed:r1'], $this->movements()[3]);
+        self::assertSame(8, $this->points()->balance(ResourceReference::of('member', '1')));
+    }
+
+    public function testADeductionIsRecordedAsItIsBelowZero(): void
+    {
+        $journal = $this->journal(new EarningRule('removed', ['post.removed'], 5, deducts: true));
+        $journal->record(Activity::of('r', 'member:1', 'post.removed', $this->at('2026-11-02 09:00:00')));
+
+        self::assertSame(-5, $this->points()->balance(ResourceReference::of('member', '1')));
+    }
+
     public function testARebuildRecomputesTheDerivedMovementsAndKeepsTheDecidedOnes(): void
     {
         $checkpoints = new InMemoryCheckpoints();

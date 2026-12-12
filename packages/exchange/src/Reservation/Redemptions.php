@@ -89,19 +89,22 @@ final readonly class Redemptions
 
     /**
      * Why the member cannot reserve the units of the reward now — its period, a condition, the stock, the member's
-     * limit —; null when they can, the balance aside.
+     * limit —, for themselves or as a gift `for` another member, who must meet the conditions and the limit; null
+     * when they can, the balance aside.
      *
      * @throws UnknownReward
      */
-    public function refusal(ResourceReference $member, string $code, int $quantity = 1): ?Refusal
+    public function refusal(ResourceReference $member, string $code, int $quantity = 1, ?ResourceReference $for = null): ?Refusal
     {
         $reward = $this->catalog->get($code);
         $reward->cost($quantity);
 
+        $holder = $for ?? $member;
+
         return $reward->availability($this->clock->now()) ?? match (true) {
-            null !== $this->unmet($member, $reward) => Refusal::RequirementUnmet,
+            null !== $this->unmet($holder, $reward) => Refusal::RequirementUnmet,
             null !== $reward->stock && $this->reservations->held($code) + $quantity > $reward->stock => Refusal::OutOfStock,
-            null !== $reward->perMember && $this->reservations->held($code, $member) + $quantity > $reward->perMember => Refusal::MemberLimitReached,
+            null !== $reward->perMember && $this->reservations->held($code, $holder) + $quantity > $reward->perMember => Refusal::MemberLimitReached,
             default => null,
         };
     }
@@ -119,8 +122,10 @@ final readonly class Redemptions
     }
 
     /**
-     * Reserves units of the reward for the member: the points are spent and the units held until the application
-     * confirms or cancels, or the reservation expires. The same key given again returns the same reservation.
+     * Reserves units of the reward for the member, or as a gift `for` another member — a streak freeze for a friend
+     * —: the member's points are spent and the units held, by the recipient when there is one, until the application
+     * confirms or cancels, or the reservation expires. The recipient meets the reward's conditions and limit, and the
+     * application delivers to them. The same key given again returns the same reservation.
      *
      * The reservation is written `Paying`, which nothing confirms, cancels or expires before its lifetime ends, then
      * becomes `Reserved` once its points are spent. When it was settled meanwhile — its lifetime ended while the
@@ -132,13 +137,14 @@ final readonly class Redemptions
      * @throws InsufficientPoints when the member's balance does not cover the cost; nothing is held
      * @throws ExchangeConflict   when the key is written for another reservation
      */
-    public function reserve(ResourceReference $member, string $code, string $key, int $quantity = 1): Reservation
+    public function reserve(ResourceReference $member, string $code, string $key, int $quantity = 1, ?ResourceReference $for = null): Reservation
     {
         $key = ExchangeKey::fromString($key);
+        $recipient = true === $for?->equals($member) ? null : $for;
         $existing = $this->reservations->find($key);
 
         if ($existing instanceof Reservation) {
-            return $this->resume($existing, $member, $code, $quantity);
+            return $this->resume($existing, $member, $code, $quantity, $recipient);
         }
 
         $reward = $this->catalog->get($code);
@@ -149,16 +155,17 @@ final readonly class Redemptions
             throw ExchangeRefused::because($availability, \sprintf('The reward "%s" is not available at this moment.', $code));
         }
 
-        $unmet = $this->unmet($member, $reward);
+        $holder = $recipient ?? $member;
+        $unmet = $this->unmet($holder, $reward);
 
         if (null !== $unmet) {
-            throw ExchangeRefused::because(Refusal::RequirementUnmet, \sprintf('"%s" does not meet "%s", which the reward "%s" requires.', $member->toString(), $unmet, $code));
+            throw ExchangeRefused::because(Refusal::RequirementUnmet, \sprintf('"%s" does not meet "%s", which the reward "%s" requires.', $holder->toString(), $unmet, $code));
         }
 
-        $reservation = new Reservation($key, $member, $code, $quantity, $reward->cost($quantity), $this->currencies->get($reward->currency)->code, $now, $now->add($this->lifetime), ReservationStatus::Paying);
+        $reservation = new Reservation($key, $member, $code, $quantity, $reward->cost($quantity), $this->currencies->get($reward->currency)->code, $now, $now->add($this->lifetime), ReservationStatus::Paying, recipient: $recipient);
 
         if (!$this->reservations->add($reservation, $reward->stock, $reward->perMember)) {
-            return $this->resume($this->reservations->find($key) ?? $reservation, $member, $code, $quantity);
+            return $this->resume($this->reservations->find($key) ?? $reservation, $member, $code, $quantity, $recipient);
         }
 
         return $this->pay($reservation);
@@ -222,7 +229,7 @@ final readonly class Redemptions
     }
 
     /**
-     * The member's reservations, in the order they were made.
+     * The member's reservations, the gifts they received included, in the order they were made.
      *
      * @return list<Reservation>
      */
@@ -231,9 +238,9 @@ final readonly class Redemptions
         return $this->reservations->ofMember($member);
     }
 
-    private function resume(Reservation $existing, ResourceReference $member, string $code, int $quantity): Reservation
+    private function resume(Reservation $existing, ResourceReference $member, string $code, int $quantity, ?ResourceReference $recipient): Reservation
     {
-        if (!$existing->asksFor($member, $code, $quantity)) {
+        if (!$existing->asksFor($member, $code, $quantity, $recipient)) {
             throw ExchangeConflict::on('reservation', $existing->key->value);
         }
 

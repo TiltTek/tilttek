@@ -24,6 +24,21 @@ new EarningRule('campaigns', ['game.*'], 2, 'stars', context: ['system' => 'dnd5
   and nothing once it is reached.
 - **The context conditions** must all be in the activity's context, with the same value and type.
 
+### Deduction rules
+
+A rule declared with `deducts: true` takes its points instead, for a gesture the site names — a post removed by the
+moderation, a report upheld:
+
+```php
+new EarningRule('removed', ['post.removed'], 5, deducts: true, cap: new Cap(20, Period::Week));
+```
+
+The movement `#deduct:<rule>:<activity key>`, of the kind `Deducted`, goes from the member to the rule's issuance
+account. Its cap bounds what the rule takes in the period. Like a cancellation, a deduction is written as it is, even
+when the balance falls below zero: the points earned next pay the debt first, and a spending, a transfer or a hold is
+refused until the balance covers it. The cancellation of the activity gives the points back, and a rebuild recomputes
+deductions with the other derived movements.
+
 `Rules` holds the rules of an application, by unique name, and the timezone of their periods;
 `Rules::fromArray()` builds them from a configuration:
 
@@ -31,6 +46,7 @@ new EarningRule('campaigns', ['game.*'], 2, 'stars', context: ['system' => 'dnd5
 Rules::fromArray([
     'games' => ['verbs' => ['game.played'], 'points' => 10, 'cap' => ['amount' => 50, 'period' => 'week']],
     'orders' => ['verbs' => ['order.paid'], 'points' => 1, 'currency' => 'stars', 'per_quantity' => true, 'context' => ['online' => true]],
+    'removed' => ['verbs' => ['post.removed'], 'points' => 5, 'deducts' => true],
 ], 'America/Toronto');
 ```
 

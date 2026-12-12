@@ -50,6 +50,10 @@ once broken —, the `best` run ever, the unit the run started and the last acti
 timezone: a frozen day missed keeps the run alive without adding to it. The application decides who may freeze and
 what it costs — a reward bought with points, a few a month — and `thaw()` undoes it, for a refund.
 
+A friend may offer the freeze: `tilttek/exchange` reserves a reward as a gift, paid by the giver and held by the
+recipient, and the application freezes the recipient's day before it confirms the reservation — or cancels it, the
+points back with the giver, when `freeze()` returns false.
+
 ## A streak broken
 
 A streak breaks once, and `ProgressionObserver::streakBroken()` is told: by the member's next gesture, when it finds

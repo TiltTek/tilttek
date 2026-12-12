@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c655f37abffef4ce3ea842376e74ca46833278b10efe70b3987cb80d7f169485 -->
+<!-- phil-dev source-sha256=a6e3a2411c5cb076a2071aabd2137711b438e006f65bc370545369f1ac240a7f -->
 # Séries
 
 Une `StreakRule` compte les jours (ou les semaines ISO, avec `StreakUnit::Week`) consécutifs où un membre fait l'un des
@@ -54,6 +54,10 @@ l'unité où la série a commencé et la dernière unité active, ainsi que `gra
 fuseau horaire : un jour gelé manqué garde la série en vie sans l'allonger. L'application décide qui peut geler et ce
 que cela coûte (une récompense achetée avec des points, quelques-uns par mois), et `thaw()` l'annule, pour un
 remboursement.
+
+Un ami peut offrir le gel : `tilttek/exchange` réserve une récompense en cadeau, payée par celui qui l'offre et tenue
+par celui qui la reçoit, et l'application gèle le jour de ce dernier avant de confirmer la réservation, ou l'annule,
+les points rendus à celui qui l'offrait, quand `freeze()` retourne faux.
 
 ## Une série brisée
 

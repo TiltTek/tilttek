@@ -64,9 +64,9 @@ final class MovementTest extends TestCase
 
     public function testKinds(): void
     {
-        self::assertSame([MovementKind::Earned, MovementKind::Reversed, MovementKind::Expired], MovementKind::derived());
+        self::assertSame([MovementKind::Earned, MovementKind::Deducted, MovementKind::Reversed, MovementKind::Expired], MovementKind::derived());
         self::assertSame(
-            ['earned' => true, 'reversed' => true, 'expired' => true, 'granted' => false, 'revoked' => false, 'spent' => false, 'refunded' => false, 'transferred' => false, 'held' => false, 'captured' => false, 'released' => false],
+            ['earned' => true, 'deducted' => true, 'reversed' => true, 'expired' => true, 'granted' => false, 'revoked' => false, 'spent' => false, 'refunded' => false, 'transferred' => false, 'held' => false, 'captured' => false, 'released' => false, 'reset' => false],
             array_combine(array_map(static fn (MovementKind $kind): string => $kind->value, MovementKind::cases()), array_map(static fn (MovementKind $kind): bool => $kind->isDerived(), MovementKind::cases())),
         );
     }

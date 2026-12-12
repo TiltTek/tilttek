@@ -7,6 +7,7 @@ namespace Tilttek\Exchange\Reservation;
 use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\Exchange\Erasure;
 use Tilttek\Exchange\Exception\ExchangeRefused;
 use Tilttek\Exchange\ExchangeKey;
 use Tilttek\Exchange\Refusal;
@@ -32,7 +33,7 @@ final class InMemoryReservationStore implements ReservationStore
             throw ExchangeRefused::because(Refusal::OutOfStock, \sprintf('The reward "%s" has not %d units left.', $reservation->reward, $reservation->quantity));
         }
 
-        if (null !== $perMember && $this->held($reservation->reward, $reservation->member) + $reservation->quantity > $perMember) {
+        if (null !== $perMember && $this->held($reservation->reward, $reservation->holder()) + $reservation->quantity > $perMember) {
             throw ExchangeRefused::because(Refusal::MemberLimitReached, \sprintf('A member holds at most %d units of "%s".', $perMember, $reservation->reward));
         }
 
@@ -77,7 +78,7 @@ final class InMemoryReservationStore implements ReservationStore
         foreach ($this->reservations as $reservation) {
             if ($reservation->reward === $reward
                 && \in_array($reservation->status, ReservationStatus::holding(), true)
-                && (!$member instanceof ResourceReference || $reservation->member->equals($member))) {
+                && (!$member instanceof ResourceReference || $reservation->holder()->equals($member))) {
                 $held += $reservation->quantity;
             }
         }
@@ -101,7 +102,7 @@ final class InMemoryReservationStore implements ReservationStore
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return array_values(array_filter($this->reservations, static fn (Reservation $reservation): bool => $reservation->member->equals($member)));
+        return array_values(array_filter($this->reservations, static fn (Reservation $reservation): bool => $reservation->member->equals($member) || true === $reservation->recipient?->equals($member)));
     }
 
     #[Override]
@@ -109,8 +110,15 @@ final class InMemoryReservationStore implements ReservationStore
     {
         $before = \count($this->reservations);
         $this->reservations = array_filter($this->reservations, static fn (Reservation $reservation): bool => !$reservation->member->equals($member));
+        $deleted = $before - \count($this->reservations);
 
-        return $before - \count($this->reservations);
+        foreach ($this->reservations as $key => $reservation) {
+            if (true === $reservation->recipient?->equals($member)) {
+                $this->reservations[$key] = $reservation->withRecipient(Erasure::erasedMember());
+            }
+        }
+
+        return $deleted;
     }
 
     /**

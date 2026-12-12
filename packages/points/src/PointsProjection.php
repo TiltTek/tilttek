@@ -17,8 +17,8 @@ use Tilttek\Points\Rule\Rules;
 
 /**
  * The projection that turns the members' activity into points: each recorded activity a rule rewards earns its
- * points, issued from the rule's account, up to the rule's cap in the activity's period; each cancellation reverses
- * what the activity earned. The movements are keyed by the rule and the activity's idempotency key, so an entry handed
+ * points, issued from the rule's account, up to the rule's cap in the activity's period — or loses them to that
+ * account, when the rule deducts —; each cancellation reverses what the activity earned or lost. The movements are keyed by the rule and the activity's idempotency key, so an entry handed
  * twice earns once.
  *
  * When a rule changes, `Projector::rebuild()` forgets the derived movements of the period — earned, reversed, expired
@@ -76,7 +76,7 @@ final readonly class PointsProjection implements Projection
     private function earn(EarningRule $rule, Entry $entry): void
     {
         $activity = $entry->activity;
-        $key = MovementKey::derived('earn', $rule->name.':'.$activity->key->value);
+        $key = MovementKey::derived($rule->deducts ? 'deduct' : 'earn', $rule->name.':'.$activity->key->value);
 
         if ($this->ledger->find($key) instanceof LedgerEntry) {
             return;
@@ -85,18 +85,20 @@ final readonly class PointsProjection implements Projection
         $currency = $this->currencies->get($rule->currency)->code;
         $member = Account::member($activity->member);
         $issuance = Account::issuance($rule->name);
+        [$from, $to] = $rule->deducts ? [$member, $issuance] : [$issuance, $member];
         $amount = $rule->pointsFor($activity);
 
         if ($rule->cap instanceof Cap) {
             [$since, $until] = $rule->cap->period->bounds($activity->occurredAt, $this->rules->timezone);
-            $amount = min($amount, $rule->cap->amount - $this->ledger->net($member, $issuance, $currency, $since, $until));
+            $amount = min($amount, $rule->cap->amount - $this->ledger->net($to, $from, $currency, $since, $until));
         }
 
         if ($amount < 1) {
             return;
         }
 
-        $this->ledger->append(new Movement($key, MovementKind::Earned, $currency, $issuance, $member, $amount, $activity->occurredAt, $activity->key->value), $this->clock->now());
+        // A deduction is recorded as it is, like a cancellation: it may leave the balance below zero.
+        $this->ledger->append(new Movement($key, $rule->deducts ? MovementKind::Deducted : MovementKind::Earned, $currency, $from, $to, $amount, $activity->occurredAt, $activity->key->value), $this->clock->now());
     }
 
     private function reverse(Entry $entry): void
@@ -104,7 +106,7 @@ final readonly class PointsProjection implements Projection
         foreach ($this->ledger->causedBy($entry->activity->key->value) as $earned) {
             $movement = $earned->movement;
 
-            if (MovementKind::Earned !== $movement->kind) {
+            if (MovementKind::Earned !== $movement->kind && MovementKind::Deducted !== $movement->kind) {
                 continue;
             }
 

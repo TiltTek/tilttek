@@ -112,12 +112,13 @@ abstract class ExperienceStoreTestCase extends TestCase
         $store->add(self::gain('player', 'games', 'member:1', 'k1', 10, '2026-10-01 10:00'));
         $store->add(self::gain('player', 'games', 'member:1', 'k2', 20, '2026-11-01 10:00'));
         $store->add(self::gain('player', 'games', 'member:1', 'k3', 30, '2026-11-02 10:00'));
+        $store->add(self::gain('player', Gain::RESET_RULE, 'member:1', '#reset:r1', -60, '2026-11-03 10:00'));
 
         self::assertSame(2, $store->forget(self::at('2026-11-01 10:00')));
-        self::assertSame(10, $store->lifetime('player', self::ref('member:1')));
+        self::assertSame(-50, $store->lifetime('player', self::ref('member:1')));
         self::assertTrue($store->add(self::gain('player', 'games', 'member:1', 'k2', 20, '2026-11-01 10:00')));
         self::assertSame(2, $store->forget(null));
-        self::assertSame(0, $store->lifetime('player', self::ref('member:1')));
+        self::assertSame(-60, $store->lifetime('player', self::ref('member:1')));
     }
 
     public function testTheGainsOfASubject(): void

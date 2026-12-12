@@ -12,6 +12,19 @@ $points->revoke($member, 20, 'fix:2026-11-07:44');
 A grant issues points from a source's issuance account — `manual` by default —; a revocation takes them back to it. A
 revocation is a correction, not an exchange: it is written as it is, even when the balance falls below zero.
 
+## Resets
+
+```php
+$points->reset($member, 'reset:2026-12-11:44');            // the default currency
+$points->reset($member, 'reset:2026-12-11:45', 'stars');
+```
+
+A reset brings the available balance back to zero, at the member's request — a new start, a personal season —,
+without erasing anything: one movement of the kind `Reset` takes what is left back to the `reset` issuance account,
+or clears a debt from it. The credits due expire first; the points held stay with their hold, and come back when it is
+released. The same key returns the same entry; a reset of a balance already at zero writes nothing and returns null.
+A rebuild keeps the reset as it was written, like every movement the application decides.
+
 ## Spendings and refunds
 
 ```php

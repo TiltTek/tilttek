@@ -6,6 +6,12 @@ All notable changes to `tilttek/progression-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `DbalExperienceStore::forget()` keeps the gains of a reset of `tilttek/progression`.
+
 ## 0.2.3-alpha - 2026-12-11
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7df604205ea560ed373b9529553d4517ad9c8c2f0ef8015f8bdf57340c5675bb -->
+<!-- phil-dev source-sha256=4613b8ba59162b5200fff8b4768fa11199c2a3e1068b9257176d6d61ad274590 -->
 # Gagner des points
 
 ## Règles de gain
@@ -26,6 +26,21 @@ new EarningRule('campaigns', ['game.*'], 2, 'stars', context: ['system' => 'dnd5
 - **Les conditions de contexte** doivent toutes se trouver dans le contexte de l'activité, avec la même valeur et le
   même type.
 
+### Règles de retrait
+
+Une règle déclarée avec `deducts: true` retire ses points au lieu de les donner, pour un geste que le site nomme : un
+message retiré par la modération, un signalement retenu :
+
+```php
+new EarningRule('removed', ['post.removed'], 5, deducts: true, cap: new Cap(20, Period::Week));
+```
+
+Le mouvement `#deduct:<rule>:<activity key>`, du genre `Deducted`, va du membre au compte d'émission de la règle. Son
+plafond borne ce que la règle retire sur la période. Comme une annulation, un retrait est écrit tel quel, même quand le
+solde passe sous zéro : les points gagnés ensuite paient d'abord la dette, et une dépense, un transfert ou une retenue
+est refusé tant que le solde ne la couvre pas. L'annulation de l'activité rend les points, et une reconstruction
+recalcule les retraits avec les autres mouvements dérivés.
+
 `Rules` contient les règles d'une application, par nom unique, et le fuseau horaire de leurs périodes ;
 `Rules::fromArray()` les construit à partir d'une configuration :
 
@@ -33,6 +48,7 @@ new EarningRule('campaigns', ['game.*'], 2, 'stars', context: ['system' => 'dnd5
 Rules::fromArray([
     'games' => ['verbs' => ['game.played'], 'points' => 10, 'cap' => ['amount' => 50, 'period' => 'week']],
     'orders' => ['verbs' => ['order.paid'], 'points' => 1, 'currency' => 'stars', 'per_quantity' => true, 'context' => ['online' => true]],
+    'removed' => ['verbs' => ['post.removed'], 'points' => 5, 'deducts' => true],
 ], 'America/Toronto');
 ```
 

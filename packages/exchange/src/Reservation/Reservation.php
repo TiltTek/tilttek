@@ -12,7 +12,8 @@ use Tilttek\Exchange\ExchangeKey;
 
 /**
  * A member's reservation of a reward: the units, the points they cost in a currency, when it was made and when it
- * expires unless confirmed, where it stands and when it was settled. It is written `Paying`, before its points are
+ * expires unless confirmed, where it stands and when it was settled, and the member it is a gift to — a streak freeze
+ * offered to a friend —, who holds the units while the member pays. It is written `Paying`, before its points are
  * held, and becomes `Reserved` once they are. Its points are a hold of the ledger under `holdKey()`, captured when the
  * reservation is confirmed and released when it is cancelled or expires.
  */
@@ -29,7 +30,12 @@ final readonly class Reservation
         public DateTimeImmutable $expiresAt,
         public ReservationStatus $status = ReservationStatus::Reserved,
         public ?DateTimeImmutable $settledAt = null,
+        public ?ResourceReference $recipient = null,
     ) {
+        if (true === $recipient?->equals($member)) {
+            throw InvalidExchange::because(\sprintf('The reservation "%s" is a gift to another member, not to the one who pays.', $key->value));
+        }
+
         if ($quantity < 1 || $amount < 1) {
             throw InvalidExchange::because(\sprintf('A reservation holds at least one unit for at least one point; "%s" holds %d for %d.', $key->value, $quantity, $amount));
         }
@@ -44,11 +50,27 @@ final readonly class Reservation
     }
 
     /**
-     * Whether the reservation is the one asked for: the same member, reward and quantity.
+     * Whether the reservation is the one asked for: the same member, reward, quantity and recipient.
      */
-    public function asksFor(ResourceReference $member, string $reward, int $quantity): bool
+    public function asksFor(ResourceReference $member, string $reward, int $quantity, ?ResourceReference $recipient = null): bool
     {
-        return $this->member->equals($member) && $this->reward === $reward && $this->quantity === $quantity;
+        return $this->member->equals($member) && $this->reward === $reward && $this->quantity === $quantity && $this->holder()->equals($recipient ?? $member);
+    }
+
+    /**
+     * Who holds the units: the recipient of a gift, otherwise the member who pays.
+     */
+    public function holder(): ResourceReference
+    {
+        return $this->recipient ?? $this->member;
+    }
+
+    /**
+     * The reservation given to another recipient — `erased:member` in place of one erased —, or to none.
+     */
+    public function withRecipient(?ResourceReference $recipient): self
+    {
+        return new self($this->key, $this->member, $this->reward, $this->quantity, $this->amount, $this->currency, $this->reservedAt, $this->expiresAt, $this->status, $this->settledAt, $recipient);
     }
 
     /**
@@ -65,7 +87,7 @@ final readonly class Reservation
      */
     public function settled(ReservationStatus $status, DateTimeImmutable $at): self
     {
-        return new self($this->key, $this->member, $this->reward, $this->quantity, $this->amount, $this->currency, $this->reservedAt, $this->expiresAt, $status, $status->isOpen() ? null : $at);
+        return new self($this->key, $this->member, $this->reward, $this->quantity, $this->amount, $this->currency, $this->reservedAt, $this->expiresAt, $status, $status->isOpen() ? null : $at, $this->recipient);
     }
 
     /**
@@ -88,7 +110,7 @@ final readonly class Reservation
     /**
      * The reservation as plain values, for an export or a log.
      *
-     * @return array{key: string, member: string, reward: string, quantity: int, amount: int, currency: string, status: string, reserved_at: string, expires_at: string, settled_at: ?string}
+     * @return array{key: string, member: string, reward: string, quantity: int, amount: int, currency: string, status: string, reserved_at: string, expires_at: string, settled_at: ?string, recipient: ?string}
      */
     public function toArray(): array
     {
@@ -103,6 +125,7 @@ final readonly class Reservation
             'reserved_at' => $this->reservedAt->format(DateTimeInterface::ATOM),
             'expires_at' => $this->expiresAt->format(DateTimeInterface::ATOM),
             'settled_at' => $this->settledAt?->format(DateTimeInterface::ATOM),
+            'recipient' => $this->recipient?->toString(),
         ];
     }
 }

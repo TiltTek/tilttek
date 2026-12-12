@@ -12,6 +12,7 @@ use Doctrine\DBAL\Types\Types;
 use LogicException;
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\Exchange\Erasure;
 use Tilttek\Exchange\Exception\ExchangeRefused;
 use Tilttek\Exchange\ExchangeKey;
 use Tilttek\Exchange\Refusal;
@@ -30,7 +31,7 @@ use Tilttek\Exchange\Reservation\ReservationStore;
  */
 final readonly class DbalReservationStore implements ReservationStore
 {
-    private const string COLUMNS = 'reservation_key, member, reward, quantity, amount, currency, status, reserved_at, expires_at, settled_at';
+    private const string COLUMNS = 'reservation_key, member, reward, quantity, amount, currency, status, reserved_at, expires_at, settled_at, recipient';
 
     public function __construct(
         private Connection $connection,
@@ -53,12 +54,12 @@ final readonly class DbalReservationStore implements ReservationStore
                 throw ExchangeRefused::because(Refusal::OutOfStock, \sprintf('The reward "%s" has not %d units left.', $reservation->reward, $reservation->quantity));
             }
 
-            if (null !== $perMember && $this->held($reservation->reward, $reservation->member) + $reservation->quantity > $perMember) {
+            if (null !== $perMember && $this->held($reservation->reward, $reservation->holder()) + $reservation->quantity > $perMember) {
                 throw ExchangeRefused::because(Refusal::MemberLimitReached, \sprintf('A member holds at most %d units of "%s".', $perMember, $reservation->reward));
             }
 
             return 1 === $connection->executeStatement(
-                Rows::ignoring($connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ExchangeTables::RESERVATIONS, self::COLUMNS), 'reservation_key'),
+                Rows::ignoring($connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ExchangeTables::RESERVATIONS, self::COLUMNS), 'reservation_key'),
                 [
                     $reservation->key->value,
                     $reservation->member->toString(),
@@ -70,8 +71,9 @@ final readonly class DbalReservationStore implements ReservationStore
                     $reservation->reservedAt,
                     $reservation->expiresAt,
                     null,
+                    $reservation->recipient?->toString(),
                 ],
-                [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_UTC_IMMUTABLE, Types::DATETIME_UTC_IMMUTABLE, ParameterType::NULL],
+                [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_UTC_IMMUTABLE, Types::DATETIME_UTC_IMMUTABLE, ParameterType::NULL, ParameterType::STRING],
             );
         });
     }
@@ -113,7 +115,7 @@ final readonly class DbalReservationStore implements ReservationStore
             ->andWhere('status IN ('.$query->createNamedParameter(array_map(static fn (ReservationStatus $status): string => $status->value, ReservationStatus::holding()), ArrayParameterType::STRING).')');
 
         if ($member instanceof ResourceReference) {
-            $query->andWhere('member = '.$query->createNamedParameter($member->toString()));
+            $query->andWhere('COALESCE(recipient, member) = '.$query->createNamedParameter($member->toString()));
         }
 
         return Rows::integer($query->fetchOne());
@@ -139,15 +141,18 @@ final readonly class DbalReservationStore implements ReservationStore
     public function ofMember(ResourceReference $member): array
     {
         return $this->hydrateAll($this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE member = ? ORDER BY reserved_at, reservation_key', self::COLUMNS, ExchangeTables::RESERVATIONS),
-            [$member->toString()],
+            \sprintf('SELECT %s FROM %s WHERE member = ? OR recipient = ? ORDER BY reserved_at, reservation_key', self::COLUMNS, ExchangeTables::RESERVATIONS),
+            [$member->toString(), $member->toString()],
         ));
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', ExchangeTables::RESERVATIONS), [$member->toString()]));
+        $deleted = Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', ExchangeTables::RESERVATIONS), [$member->toString()]));
+        $this->connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE recipient = ?', ExchangeTables::RESERVATIONS), [Erasure::ERASED, $member->toString()]);
+
+        return $deleted;
     }
 
     private function lock(Connection $connection, string $reward): void
@@ -191,6 +196,7 @@ final readonly class DbalReservationStore implements ReservationStore
             Rows::date($row['expires_at']),
             ReservationStatus::from(Rows::text($row['status'])),
             Rows::nullableDate($row['settled_at']),
+            null === $row['recipient'] ? null : Rows::reference($row['recipient']),
         );
     }
 }

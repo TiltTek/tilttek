@@ -10,7 +10,7 @@
 | `Reward\Requirements`, `Reward\NoRequirements` | The conditions of the rewards, checked by the application; none met |
 | `Reservation\Reservation`, `Reservation\ReservationStatus` | A reservation and where it stands |
 | `Reservation\ReservationStore`, `Reservation\InMemoryReservationStore` | Where the reservations are kept |
-| `Reservation\Redemptions` | Reserve, confirm, cancel, expire; refusals and units left |
+| `Reservation\Redemptions` | Reserve, for oneself or as a gift, confirm, cancel, expire; refusals and units left |
 | `Transfer\Transfer` | Points one member gave another |
 | `Transfer\TransferLog`, `Transfer\InMemoryTransferLog` | The journal of transfers |
 | `Transfer\Transfers` | Give points within the guards; the journal |

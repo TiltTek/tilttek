@@ -6,6 +6,24 @@ All notable changes to `tilttek/points` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Expiry notices (GP3): `Points::expiring()` returns an `ExpiryNotice` — the member's credits with points left whose
+  lifetime ends within a period, their exact amount and the first date —, and `Points::expiryNotices()` those of every
+  member, the task a scheduler runs before the expiry.
+- Deduction rules (GP24): an `EarningRule` declared with `deducts: true` — `deducts` in `Rules::fromArray()` — takes
+  its points for a gesture the site names, by a derived movement `#deduct:<rule>:<activity key>` of the new kind
+  `Deducted`, capped like a gain, written as it is below zero and reversed by the activity's cancellation.
+- Resets (GP22): `Points::reset()` brings the available balance back to zero by one decided movement of the new kind
+  `Reset`, to or from the `reset` issuance account, the history and the holds kept.
+
+### Changed
+
+- `MovementKind::derived()` includes `Deducted`: a ledger of the application forgets it before a rebuild, as it does
+  the other derived kinds.
+
 ## 0.3.0-alpha - 2026-12-11
 
 ### Added

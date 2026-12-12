@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82a464955862318cb911d5869c4896202d5049fdce236424d4a5a61fcf1d4d82 -->
+<!-- phil-dev source-sha256=f981dbdc0c5d45f9752dd0728895eb4b1e5b69b204ca9e10beaa889d6f66c0d7 -->
 # Pistes et niveaux
 
 ## Courbes
@@ -70,3 +70,16 @@ manque son palier, sa base, son facteur ou ses seuils, lève `InvalidProgression
 piste sans saisons ou entre deux saisons nommées) ; le `Level` de l'expérience qui compte, celle de la saison, ou toute
 l'expérience sur une piste sans saisons ; et l'expérience `lifetime` de toutes les saisons ensemble.
 `standings($subject)` en retourne un par piste, par nom.
+
+## Remises à zéro
+
+```php
+$progression->reset($member, 'player', 'restart:2026-12-11:44');               // 300: the experience taken back
+$progression->reset($character, 'character', 'restart:9', $owner);              // asked by the character's owner
+```
+
+Une remise à zéro ramène le sujet à zéro sur une piste (un nouveau personnage, une saison personnelle) et garde
+l'historique : l'expérience de chaque saison, et celle hors saison, est reprise par un gain de la règle `#reset` sous
+l'activité `#reset:<key>`, suivie de `@<season>` pour une saison. Rien n'est annoncé à l'observateur, et les jalons
+atteints restent. Une clé remet à zéro une fois : rappelée après de nouveaux gains, elle ne reprend rien. Une
+reconstruction garde les gains de remise à zéro tels qu'ils ont été écrits ; un magasin le fait dans `forget()`.

@@ -12,9 +12,14 @@ use Phil\Resource\ResourceReference;
  * Experience an activity brought a subject on a track, by one rule: the subject is the member who made the gesture —
  * or its object, a character, on a track that follows objects —, the member is who made it, and the season is the code
  * of the season the activity fell in, empty outside any season. One gain per track, rule and activity.
+ *
+ * A reset is written as gains of the rule `#reset`, which take the experience back in each season: no activity brings
+ * them, and a rebuild keeps them.
  */
 final readonly class Gain
 {
+    public const string RESET_RULE = '#reset';
+
     public function __construct(
         public string $track,
         public string $rule,
@@ -25,6 +30,11 @@ final readonly class Gain
         public DateTimeImmutable $occurredAt,
         public string $season = '',
     ) {
+    }
+
+    public function isReset(): bool
+    {
+        return self::RESET_RULE === $this->rule;
     }
 
     /**
