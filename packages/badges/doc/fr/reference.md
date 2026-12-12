@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56f8c0feafd7b2deca7930f2ade8b99dc3f7729718dd8dff8243a386c498f235 -->
+<!-- phil-dev source-sha256=2dc8e8b365600219910a27ee730f53babefb40830f0f0c2c51fa97d5d7f81e2d -->
 # Référence
 
 | Type | Rôle |
@@ -22,6 +22,14 @@
 | `Census`, `Rarity`, `RarityScale` | La rareté de chaque badge parmi les membres actifs, et la vérification avant qu'un badge quitte le catalogue |
 | `Contract\Team` | Qui essaie les badges en brouillon |
 | `Contract\Holders` | Combien de membres sont actifs, et combien détiennent un badge |
+| `Claims`, `Claim`, `ClaimKind`, `ClaimStatus` | La file d'examen des demandes et des nominations, et ses demandes |
+| `Unlocks`, `PointsPrice`, `Unlock` | Les badges contre des points gagnés, par un geste ou automatiquement |
+| `Gallery` | Le catalogue public et les membres qui montrent un badge |
+| `Comparisons`, `Comparison` | La comparaison des badges que montrent deux amis |
+| `Contract\ClaimStore` | Où les demandes attendent une décision |
+| `Contract\Wallet` | Les points qu'un membre a gagnés, et leur dépense |
+| `Contract\Friends` | Le cercle d'amis du site |
+| `Contract\Earners` | Les membres qui montrent un badge |
 | `AwardObserver` | Averti quand un badge est gagné ou retiré |
 | `Measures` | Les valeurs que l'application mesure pour ses membres |
 | `ShareChannel` | L'endroit où un membre partage un succès |

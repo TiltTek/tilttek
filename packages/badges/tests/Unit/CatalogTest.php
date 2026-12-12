@@ -19,12 +19,16 @@ use Tilttek\Badges\Criterion\Streak;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Exception\UnknownBadge;
 use Tilttek\Badges\Exception\UnknownBadgeSet;
+use Tilttek\Badges\PointsPrice;
 use Tilttek\Badges\Tier;
+use Tilttek\Badges\Unlock;
 use Tilttek\Sets\Exception\InvalidSet;
 use Tilttek\Sets\Reward;
 use Tilttek\Sets\Tier as SetTier;
 
 #[CoversClass(Catalog::class)]
+#[CoversClass(PointsPrice::class)]
+#[CoversClass(Badge::class)]
 final class CatalogTest extends TestCase
 {
     public function testTheCatalogHoldsItsBadges(): void
@@ -130,6 +134,29 @@ final class CatalogTest extends TestCase
         self::assertFalse(Catalog::fromArray(['a' => ['repeatable' => 'yes', 'criterion' => ['manual' => true]]])->get('a')->repeatable);
     }
 
+    public function testTheLimitPriceAndClaimsAreReadFromPlainValues(): void
+    {
+        $catalog = Catalog::fromArray([
+            'founder' => ['limit' => 1, 'requestable' => true, 'nominable' => true, 'criterion' => ['manual' => true]],
+            'patron' => ['price' => ['amount' => 500], 'criterion' => ['manual' => true]],
+            'veteran' => ['price' => ['amount' => 1, 'unlock' => 'automatic', 'currency' => 'c'.str_repeat('x', 31)], 'criterion' => ['manual' => true]],
+            'plain' => ['criterion' => ['manual' => true]],
+            'games' => ['repeatable' => true, 'criterion' => ['manual' => true]],
+        ]);
+
+        $founder = $catalog->get('founder');
+        self::assertSame([1, null, true, true], [$founder->limit, $founder->price, $founder->requestable, $founder->nominable]);
+        self::assertEquals(new PointsPrice(500), $catalog->get('patron')->price);
+        self::assertSame([Unlock::Gesture, null], [$catalog->get('patron')->price?->unlock, $catalog->get('patron')->price?->currency]);
+        self::assertEquals(new PointsPrice(1, Unlock::Automatic, 'c'.str_repeat('x', 31)), $catalog->get('veteran')->price);
+        $plain = $catalog->get('plain');
+        self::assertSame([null, null, false, false], [$plain->limit, $plain->price, $plain->requestable, $plain->nominable]);
+        self::assertTrue($catalog->get('games')->repeatable);
+
+        $default = new Badge('a', 'A', new Manual());
+        self::assertSame([null, null, false, false], [$default->limit, $default->price, $default->requestable, $default->nominable]);
+    }
+
     public function testTheDefaultTimezoneIsUtc(): void
     {
         $criterion = Catalog::fromArray(['s' => ['criterion' => ['streak' => ['verbs' => ['a'], 'days' => 2]]]])->get('s')->criterion;
@@ -148,6 +175,19 @@ final class CatalogTest extends TestCase
         yield 'name not a string' => [['a' => ['name' => 3, 'criterion' => ['manual' => true]]], 'The "name" of the badge "a" is a string.'];
         yield 'tier without series' => [['a' => ['tier' => ['rank' => 1], 'criterion' => ['manual' => true]]], '"" is not a series name: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.'];
         yield 'tier without rank' => [['a' => ['tier' => ['series' => 's'], 'criterion' => ['manual' => true]]], 'The rank of a tier starts at 1; 0 is not one.'];
+        yield 'a limit as a string' => [['a' => ['limit' => '100', 'criterion' => ['manual' => true]]], 'The limit of the badge "a" is an integer.'];
+        yield 'a limit of none' => [['a' => ['limit' => 0, 'criterion' => ['manual' => true]]], 'The badge "a" goes to at least one member; 0 is not a limit.'];
+        yield 'a price as a number' => [['a' => ['price' => 100, 'criterion' => ['manual' => true]]], 'The price of the badge "a" is an amount, and "gesture" or "automatic".'];
+        yield 'a price without its amount' => [['a' => ['price' => ['unlock' => 'gesture'], 'criterion' => ['manual' => true]]], 'The price of the badge "a" is an amount, and "gesture" or "automatic".'];
+        yield 'a price with an amount as a string' => [['a' => ['price' => ['amount' => '100'], 'criterion' => ['manual' => true]]], 'The price of the badge "a" is an amount'];
+        yield 'a price opened otherwise' => [['a' => ['price' => ['amount' => 100, 'unlock' => 'vote'], 'criterion' => ['manual' => true]]], 'The price of the badge "a" is an amount'];
+        yield 'a price opened by a number' => [['a' => ['price' => ['amount' => 100, 'unlock' => 1], 'criterion' => ['manual' => true]]], 'The price of the badge "a" is an amount'];
+        yield 'a price in a currency not a string' => [['a' => ['price' => ['amount' => 100, 'currency' => 3], 'criterion' => ['manual' => true]]], 'The "currency" of the badge "a" is a string.'];
+        yield 'a price of nothing' => [['a' => ['price' => ['amount' => 0], 'criterion' => ['manual' => true]]], 'A badge opens against at least one point; 0 is not a price.'];
+        yield 'a price in an odd currency' => [['a' => ['price' => ['amount' => 1, 'currency' => 'Crowns'], 'criterion' => ['manual' => true]]], '"Crowns" is not a currency code: 1 to 32 lower-case letters, digits and "_", starting with a letter.'];
+        yield 'a currency ending in a new line' => [['a' => ['price' => ['amount' => 1, 'currency' => "crowns\n"], 'criterion' => ['manual' => true]]], 'is not a currency code'];
+        yield 'a price in a currency too long' => [['a' => ['price' => ['amount' => 1, 'currency' => 'c'.str_repeat('x', 32)], 'criterion' => ['manual' => true]]], 'is not a currency code'];
+        yield 'a repeatable badge with a price' => [['a' => ['repeatable' => true, 'price' => ['amount' => 1], 'criterion' => ['manual' => true]]], 'The badge "a" opens against points once: it is not repeatable.'];
         yield 'tier rank a string' => [['a' => ['tier' => ['series' => 's', 'rank' => '2'], 'criterion' => ['manual' => true]]], 'The rank of a tier starts at 1; 0 is not one.'];
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdbe29f8e9f659bcf17ccfd6d780759989a9bafdfd96d961da0689919f15f557 -->
+<!-- phil-dev source-sha256=9b38894b4b6a120bffc44ef642237f0fe2dda5b5dd4a0db3f5452747d6faccec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Ajouté
 
+- Ce qu'un membre a gagné : `Points::earned()` additionne les points que le membre a gagnés des sources nommées —
+  règles de gain, attributions à la main qui comptent —, nets des annulations et des retenues, dépensés ou non ; les
+  transferts, les remboursements et les remises à zéro ne comptent jamais. C'est ce que lit `tilttek/badges` pour un
+  badge ouvert par des points gagnés.
 - Avis d'expiration (GP3) : `Points::expiring()` retourne un `ExpiryNotice` (les crédits du membre qui ont encore des
   points et dont la durée de vie finit dans une période, leur montant exact et la première date), et
   `Points::expiryNotices()` ceux de chaque membre, la tâche qu'un planificateur lance avant l'expiration.

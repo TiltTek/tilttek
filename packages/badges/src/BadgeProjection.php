@@ -11,6 +11,7 @@ use Tilttek\Activity\Activity;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Projection\Projection;
+use Tilttek\Badges\Contract\Holders;
 use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Store\AwardStore;
@@ -31,7 +32,8 @@ use Tilttek\Badges\Store\ProgressStore;
  * activities for that badge, the same number at most each time.
  *
  * An archived badge is no longer awarded: the activity brings it nothing, and a cancellation may still withdraw it. A
- * draft badge is earned by the members of the team only; without a team, by no one.
+ * draft badge is earned by the members of the team only; without a team, by no one. A badge kept for its first members
+ * goes to no one else once they hold it, counted by the holders; without them, to no one.
  *
  * The observer is told at least once. An award is kept with its notice due, and noted as delivered once the observer
  * was told; an award withdrawn stays in the store until the observer was told, and is removed then. When the observer
@@ -63,6 +65,7 @@ final class BadgeProjection implements Projection
         private readonly string $name = self::NAME,
         private readonly int $maxAwardsPerActivity = self::MAX_AWARDS_PER_ACTIVITY,
         private readonly ?Team $team = null,
+        private readonly ?Holders $holders = null,
     ) {
         if ($maxAwardsPerActivity < 1) {
             throw InvalidBadge::because(\sprintf('An activity brings at least one award; %d is not a bound.', $maxAwardsPerActivity));
@@ -216,7 +219,20 @@ final class BadgeProjection implements Projection
 
     private function awardable(Badge $badge, ResourceReference $member): bool
     {
-        return !$badge->archived && (!$badge->draft || true === $this->team?->includes($member));
+        if ($badge->archived || ($badge->draft && true !== $this->team?->includes($member))) {
+            return false;
+        }
+
+        return null === $badge->limit || $this->hasPlace($badge, $badge->limit, $member);
+    }
+
+    /**
+     * Whether a badge kept for its first members may still go to this one: they hold it already, or fewer hold it than
+     * its limit. Without the holders to count, it goes to no one rather than to too many.
+     */
+    private function hasPlace(Badge $badge, int $limit, ResourceReference $member): bool
+    {
+        return [] !== $this->awards->of($member, $badge->code) || ($this->holders?->holding($badge->code) ?? $limit) < $limit;
     }
 
     private function announce(Award $award, Badge $badge): void

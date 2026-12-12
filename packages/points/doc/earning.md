@@ -66,6 +66,13 @@ $projector->catchUp($projection);            // by a scheduled task
 new LiveProjections($projector, new Projections([$projection]));   // or as each entry is written
 ```
 
+## What a member earned
+
+`Points::earned($member, ['quest', 'comment'])` adds what the member earned from these sources — the names of the
+earning rules, or of the manual grants that count —, net of what was reversed or deducted, spent or not. A transfer
+from another member, a refund and a reset never count: it is the milestone a badge opened by earned points reads, never
+points bought.
+
 ## When a rule changes
 
 The journal of activity is never rewritten; the points derived from it are recomputed from it:

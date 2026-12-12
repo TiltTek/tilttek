@@ -6,12 +6,13 @@ namespace Tilttek\Badges\Store;
 
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\Badges\Contract\Earners;
 use Tilttek\Badges\Profile;
 
 /**
  * The profiles in memory, forgotten with the process: for tests, scripts and examples.
  */
-final class InMemoryProfileStore implements ProfileStore
+final class InMemoryProfileStore implements ProfileStore, Earners
 {
     /**
      * @var array<string, Profile>
@@ -43,6 +44,22 @@ final class InMemoryProfileStore implements ProfileStore
         unset($this->profiles[$member->toString()]);
 
         return $known;
+    }
+
+    #[Override]
+    public function showing(string $badge, int $limit, ?ResourceReference $after = null): array
+    {
+        $members = [];
+
+        foreach ($this->profiles as $key => $profile) {
+            if ($profile->shows($badge) && (!$after instanceof ResourceReference || strcmp($key, $after->toString()) > 0)) {
+                $members[$key] = $profile->member;
+            }
+        }
+
+        ksort($members, \SORT_STRING);
+
+        return \array_slice(array_values($members), 0, $limit);
     }
 
     /**

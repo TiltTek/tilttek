@@ -93,6 +93,23 @@ final readonly class Points
     }
 
     /**
+     * What the member earned in the currency from these sources — the names of the earning rules, of the manual grants
+     * that count —, net of what was reversed or deducted, spent or not: the milestone a badge opened by earned points
+     * reads, where a transfer from another member, a refund or a reset never counts.
+     *
+     * @param list<string> $sources
+     *
+     * @throws UnknownCurrency
+     */
+    public function earned(ResourceReference $member, array $sources, ?string $currency = null): int
+    {
+        $code = $this->currencies->get($currency)->code;
+        $account = Account::member($member);
+
+        return array_sum(array_map(fn (string $source): int => $this->ledger->net($account, Account::issuance($source), $code), array_unique($sources)));
+    }
+
+    /**
      * The member's movements after a position, in the currency or in all of them, oldest first.
      *
      * @return list<LedgerEntry>

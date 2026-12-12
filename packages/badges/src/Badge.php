@@ -18,6 +18,10 @@ use Tilttek\Badges\Exception\InvalidBadge;
  *
  * An archived badge is no longer awarded nor required by its set; those who hold it keep it and may still show it. A
  * draft badge is seen and earned by the team only, and counts in no set and no rarity.
+ *
+ * A limit keeps the badge for the first members who earn it — founders, as the site announces it. A price opens it
+ * against earned points, by the member's gesture or as soon as they have earned enough. A requestable badge is asked
+ * for, a nominable one proposed by a peer; both wait for a person to approve them.
  */
 final readonly class Badge
 {
@@ -42,6 +46,10 @@ final readonly class Badge
         public ?string $set = null,
         public bool $archived = false,
         public bool $draft = false,
+        public ?int $limit = null,
+        public ?PointsPrice $price = null,
+        public bool $requestable = false,
+        public bool $nominable = false,
     ) {
         if (1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $code)) {
             throw InvalidBadge::because(\sprintf('"%s" is not a badge code: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.', $code));
@@ -62,6 +70,15 @@ final readonly class Badge
         // A draft was never published, so there is nothing yet to archive.
         if ($archived && $draft) {
             throw InvalidBadge::because(\sprintf('The badge "%s" is a draft or archived, not both.', $code));
+        }
+
+        // A badge is bought once: the key of its spending names the badge and the member, not an award number.
+        if ($price instanceof PointsPrice && $repeatable) {
+            throw InvalidBadge::because(\sprintf('The badge "%s" opens against points once: it is not repeatable.', $code));
+        }
+
+        if (null !== $limit && $limit < 1) {
+            throw InvalidBadge::because(\sprintf('The badge "%s" goes to at least one member; %d is not a limit.', $code, $limit));
         }
     }
 

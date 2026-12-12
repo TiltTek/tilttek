@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dc51a5bb12480dbaa79c92bc436402bc35fe80a413171d8397494cd694a791b -->
+<!-- phil-dev source-sha256=43b5ea6699fc6c35ce28f01c5698ee8bcc4a501573ebda40d3028eb8e95f3de0 -->
 # tilttek/badges
 
 **Des badges que vos membres gagnent par ce qu'ils font et qu'ils montrent quand ils le choisissent.**
@@ -43,6 +43,9 @@ attributions, progression, `Profile`, `Showcase`, partage, consentements, efface
 | `BadgeSet`, `BadgeSets`, `SetRecorder` : ensembles de badges sur `tilttek/sets`, versions, complétions gardées, ensembles additionnels | Implémenté et testé |
 | Badges archivés, gardés et montrés par ceux qui les ont ; badges en brouillon pour l'équipe, par `Contract\Team` | Implémenté et testé |
 | `Census`, `Rarity`, `RarityScale` : rareté parmi les membres actifs, à partir de 20 membres et de 5 détenteurs, libellés ; pas de retrait d'un badge détenu | Implémenté et testé |
+| `Claims` : demandes justifiées et nominations par les pairs dans une même file d'examen, approuvées à la main, plafonnées, sans nomination après un refus | Implémenté et testé |
+| `Unlocks` : badges contre des points gagnés, par un geste ou automatiquement ; limites pour les premiers membres, par `Contract\Holders` | Implémenté et testé |
+| `Gallery`, `Comparisons` : le catalogue public, les membres qui montrent un badge, la comparaison des badges montrés avec un ami | Implémenté et testé |
 | Critères : `Count` (et premières fois), `Total`, `Streak`, `Measure`, `Manual`, `AtLeast` (tous ou certains), périodes et conditions de contexte dans `Scope`, `CriterionReader` | Implémenté et testé |
 | `BadgeProjection` et `Evaluator` : contributions une seule fois par activité, attributions et répétitions, retraits, reconstructions sans nouvelle annonce | Implémenté et testé |
 | `Badges` : attributions, progression, vue d'ensemble, attributions manuelles, profil, vitrine, titre, partage, consentements des autres applications, effacement | Implémenté et testé |
@@ -59,6 +62,9 @@ attributions, progression, `Profile`, `Showcase`, partage, consentements, efface
 | [Ensembles de badges](doc/fr/sets.md) | Déclarer les ensembles, ce qu'ils exigent, les versions, consigner les complétions, les ensembles additionnels. |
 | [Archives et brouillons](doc/fr/archives-and-drafts.md) | Archiver plutôt que supprimer, et les badges en brouillon pour l'équipe. |
 | [Rareté](doc/fr/rarity.md) | La part des membres actifs qui détiennent un badge, ses minimums et ses libellés. |
+| [Demandes et nominations](doc/fr/claims.md) | La file d'examen, ses règles et ses plafonds. |
+| [Points et fondateurs](doc/fr/points-and-founders.md) | Les badges contre des points gagnés, et les badges réservés aux premiers membres. |
+| [Le côté public](doc/fr/public.md) | Le catalogue public, *ils l'ont aussi*, comparer avec un ami. |
 | [Ce que montre un membre](doc/fr/showing.md) | Les badges privés, la vitrine, le titre, le partage, le consentement des autres applications. |
 | [Effacement](doc/fr/erasure.md) | Ce qu'efface la suppression d'un membre. |
 | [Écrire un stockage](doc/fr/writing-a-store.md) | Les contrats des quatre stockages qu'implémente le stockage d'une application. |

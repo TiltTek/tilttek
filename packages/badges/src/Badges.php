@@ -6,10 +6,12 @@ namespace Tilttek\Badges;
 
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Tilttek\Badges\Contract\Holders;
 use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Exception\AccessDenied;
 use Tilttek\Badges\Exception\AwardConflict;
 use Tilttek\Badges\Exception\InvalidBadge;
+use Tilttek\Badges\Exception\LimitReached;
 use Tilttek\Badges\Exception\NotEarned;
 use Tilttek\Badges\Exception\UnknownBadge;
 use Tilttek\Badges\Store\AwardStore;
@@ -45,6 +47,7 @@ final readonly class Badges
         private ClockInterface $clock,
         private int $showcaseSize = self::DEFAULT_SHOWCASE_SIZE,
         private ?Team $team = null,
+        private ?Holders $holders = null,
     ) {
         if ($showcaseSize < 1) {
             throw InvalidBadge::because(\sprintf('A showcase holds at least one badge; %d is not a size.', $showcaseSize));
@@ -117,15 +120,12 @@ final readonly class Badges
      *
      * @throws UnknownBadge  also for a draft badge, to a member outside the team
      * @throws InvalidBadge  when the badge is archived
+     * @throws LimitReached  when the badge went to its first members, and not to this one
      * @throws AwardConflict when other awards took the next number at every attempt
      */
     public function award(ResourceReference $member, string $code, ?string $reason = null): Award
     {
-        $badge = $this->visible($member, $code);
-
-        if ($badge->archived) {
-            throw InvalidBadge::because(\sprintf('The badge "%s" is archived: it is no longer awarded.', $code));
-        }
+        $badge = $this->awardable($member, $code);
 
         for ($attempt = 0; $attempt < self::AWARD_ATTEMPTS; ++$attempt) {
             $held = $this->awards->of($member, $code);
@@ -143,6 +143,39 @@ final readonly class Badges
         }
 
         throw AwardConflict::after($code, $member->toString(), self::AWARD_ATTEMPTS);
+    }
+
+    /**
+     * The badge, if it may be awarded to the member now: visible to them, not archived, and — when it is kept for its
+     * first members — held by fewer than its limit, or already by them.
+     *
+     * Two awards made at the same time may both see one place left: a limit is kept to the award or two.
+     *
+     * @throws UnknownBadge also for a draft badge, to a member outside the team
+     * @throws InvalidBadge when the badge is archived, or limited without the holders to count
+     * @throws LimitReached
+     */
+    public function awardable(ResourceReference $member, string $code): Badge
+    {
+        $badge = $this->visible($member, $code);
+
+        if ($badge->archived) {
+            throw InvalidBadge::because(\sprintf('The badge "%s" is archived: it is no longer awarded.', $code));
+        }
+
+        if (null === $badge->limit || [] !== $this->awards->of($member, $code)) {
+            return $badge;
+        }
+
+        if (!$this->holders instanceof Holders) {
+            throw InvalidBadge::because(\sprintf('The badge "%s" is kept for its first members: counting them takes the holders.', $code));
+        }
+
+        if ($this->holders->holding($code) >= $badge->limit) {
+            throw LimitReached::badge($code, $badge->limit);
+        }
+
+        return $badge;
     }
 
     /**
