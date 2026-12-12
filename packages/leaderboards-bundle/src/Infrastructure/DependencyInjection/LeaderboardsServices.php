@@ -17,7 +17,9 @@ use Tilttek\Leaderboards\LeaderboardProjection;
 use Tilttek\Leaderboards\Leaderboards;
 use Tilttek\Leaderboards\League\Leagues;
 use Tilttek\Leaderboards\Store\AppearanceStore;
+use Tilttek\Leaderboards\Store\ExclusionStore;
 use Tilttek\Leaderboards\Store\InMemoryAppearanceStore;
+use Tilttek\Leaderboards\Store\InMemoryExclusionStore;
 use Tilttek\Leaderboards\Store\InMemoryLeagueStore;
 use Tilttek\Leaderboards\Store\InMemoryScoreStore;
 use Tilttek\Leaderboards\Store\InMemorySnapshotStore;
@@ -31,6 +33,7 @@ use Tilttek\LeaderboardsBundle\Infrastructure\Console\ShowCommand;
 use Tilttek\LeaderboardsBundle\Infrastructure\Console\SlideCommand;
 use Tilttek\LeaderboardsBundle\Infrastructure\Console\SnapshotCommand;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalAppearanceStore;
+use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalExclusionStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalLeadStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalLeagueStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalScoreStore;
@@ -80,6 +83,7 @@ final class LeaderboardsServices
         AppearanceStore::class => [InMemoryAppearanceStore::class, DbalAppearanceStore::class],
         LeagueStore::class => [InMemoryLeagueStore::class, DbalLeagueStore::class],
         LeadStore::class => [InMemoryLeadStore::class, DbalLeadStore::class],
+        ExclusionStore::class => [InMemoryExclusionStore::class, DbalExclusionStore::class],
     ];
 
     /**
@@ -162,7 +166,7 @@ final class LeaderboardsServices
             ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(LeagueStore::class), new Reference('clock'), new Reference(DispatchingObserver::class)])
             ->setPublic(true);
         $container->register(Leaderboards::class, Leaderboards::class)
-            ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), $config['secret']])
+            ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), $config['secret'], new Reference(ExclusionStore::class)])
             ->setPublic(true);
         $container->register(LeaderboardProjection::class, LeaderboardProjection::class)
             ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), $config['projection'], new Reference(Leagues::class), new Reference('clock')])

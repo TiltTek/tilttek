@@ -66,6 +66,14 @@ final class TablesTest extends TestCase
         self::assertSame(['duel_key'], $this->primary($duels));
         self::assertSame(['tilttek_quests_duel_challenger', 'tilttek_quests_duel_opponent', 'tilttek_quests_duel_status', 'primary'], $this->indexes($duels));
 
+        $invitations = $schema->getTable(QuestsTables::INVITATIONS);
+        self::assertSame(['quest', 'member', 'team', 'invited_at', 'leads', 'answer', 'answered_at'], $this->columns($invitations));
+        self::assertSame([64, 320, 320, 16], $this->lengths($invitations, 'quest', 'member', 'team', 'answer'));
+        self::assertSame([true, true, true, true, true, false, false], array_map(static fn (Column $column): bool => $column->getNotnull(), $invitations->getColumns()));
+        self::assertSame(Types::BOOLEAN, $invitations->getColumn('leads')->getTypeName());
+        self::assertSame(['quest', 'member'], $this->primary($invitations));
+        self::assertSame(['tilttek_quests_invitation_team', 'tilttek_quests_invitation_member', 'primary'], $this->indexes($invitations));
+
         $definitions = $schema->getTable(QuestsTables::DEFINITIONS);
         self::assertSame(['code', 'definition'], $this->columns($definitions));
         self::assertSame([64], $this->lengths($definitions, 'code'));
@@ -75,7 +83,7 @@ final class TablesTest extends TestCase
     public function testTablesAlreadyThereAreLeftAsTheyAre(): void
     {
         $schema = QuestsTables::configure(new Schema());
-        self::assertCount(5, QuestsTables::configure($schema)->getTables());
+        self::assertCount(6, QuestsTables::configure($schema)->getTables());
     }
 
     public function testTheTablesJoinTheSchemaOfTheirConnectionOnly(): void

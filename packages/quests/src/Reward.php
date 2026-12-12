@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tilttek\Quests;
 
 use Tilttek\Quests\Exception\InvalidQuest;
+use Tilttek\Quests\Reward\Split;
 
 /**
  * A reward a quest declares, never executes: its kind — `points`, `badge`, `item`, or any the application branches —,
  * what it names in that kind — a currency, a badge's code, an item's reference — and how many. The application gives
  * it when the quest is accomplished, through the packages it has.
+ *
+ * Each member it goes to receives the amount, unless it is split: then the amount is one pot of whole units shared
+ * among them in proportion to what their activity brought, by the largest remainder, ties broken as the split says.
  */
 final readonly class Reward
 {
@@ -21,6 +25,7 @@ final readonly class Reward
         public string $kind,
         public string $code,
         public int $amount = 1,
+        public ?Split $split = null,
     ) {
         Names::check($kind, 'reward kind');
 
@@ -34,10 +39,16 @@ final readonly class Reward
     }
 
     /**
-     * @return array{kind: string, code: string, amount: int}
+     * @return array{kind: string, code: string, amount: int, split?: string}
      */
     public function toArray(): array
     {
-        return ['kind' => $this->kind, 'code' => $this->code, 'amount' => $this->amount];
+        $reward = ['kind' => $this->kind, 'code' => $this->code, 'amount' => $this->amount];
+
+        if ($this->split instanceof Split) {
+            $reward['split'] = $this->split->value;
+        }
+
+        return $reward;
     }
 }

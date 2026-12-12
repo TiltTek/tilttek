@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33c1557a37e5f02c964d01880092ca31d9876551f0982ecd3fb534c940e4677e -->
+<!-- phil-dev source-sha256=2caef0f7038e2fc40205b9e18decf36fb0f0e1e11d0cdb34c1a40b26d2acd188 -->
 # Quêtes et étapes
 
 Une `Quest` est une liste de `Step` qu'un sujet accomplit. Chaque étape lit le journal de `tilttek/activity`.
@@ -37,7 +37,20 @@ new Reward('item', 'die:crystal-d20');
 
 Elles ne sont jamais exécutées. Quand la quête est accomplie, `QuestCompleted` les porte avec les membres à qui elles
 vont, et l'application les donne (un mouvement de `tilttek/points`, une attribution manuelle de `tilttek/badges`, un
-objet d'une collection) par les paquets qu'elle a.
+objet d'une collection) par les paquets qu'elle a, à chaque membre ses `QuestCompleted::shares($reward)`.
+
+Chaque membre reçoit la quantité, sauf si la récompense est **partagée** : la quantité forme alors un lot d'unités
+entières réparti entre les membres à qui elle va au prorata de ce que leur activité a apporté aux étapes, par les plus
+forts restes. Chacun reçoit la partie entière de sa part exacte, puis les unités restantes vont une à une aux plus
+grands restes, les égalités départagées comme le club l'a annoncé : `Split::Earliest`, le membre qui a contribué le
+premier, ou `Split::Reference`, par référence. Sept jetons pour des activités de cinq, trois et deux donnent des parts
+exactes de 3,5, 2,1 et 1,4 : 3, 2 et 1, et le septième au plus grand reste, soit 4, 2 et 1. Chaque `Reward\Share`
+garde la part exacte, `numerator / denominator`, et dit si une unité vient d'un reste, pour l'expliquer. Un membre dont
+l'activité n'a rien apporté ne reçoit rien, sauf si personne n'a rien apporté.
+
+```php
+new Reward('points', 'tokens', 7, Split::Earliest);
+```
 
 ## Une définition à partir de valeurs simples
 
@@ -54,7 +67,7 @@ winter-reading:
     steps:
         - { code: start, verbs: ['book.opened'] }
         - { code: read, verbs: ['book.read'], total: 300, context: { genre: rpg } }
-    rewards: [{ kind: points, code: xp, amount: 50 }]
+    rewards: [{ kind: points, code: xp, amount: 50 }, { kind: points, code: tokens, amount: 7, split: earliest }]
 ```
 
 Une étape sans `count` ni `total` demande une seule activité ; une étape sans `code` est nommée d'après sa place,

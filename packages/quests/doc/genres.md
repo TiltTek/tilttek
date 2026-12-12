@@ -18,7 +18,8 @@ Members join it under a team the application names â€” `team:red`, `guild:44` â€
 application says they belong to, and their activity adds up towards a
 goal they share. The team is the subject; the rewards go to **the members of the team who still follow it** when it is
 accomplished. A member is in one team per quest at a time, and their activity counts from their own acceptance until
-their own abandonment.
+their own abandonment. A team quest declared `together` starts for the whole team once every invitee has answered, or
+when its leader starts it: see [Following a quest](following.md#starting-together).
 
 ## Duel
 

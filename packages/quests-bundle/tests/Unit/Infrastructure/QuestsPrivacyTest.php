@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Quests\Completion;
 use Tilttek\Quests\Contribution;
+use Tilttek\Quests\Gathering\Invitation;
 use Tilttek\QuestsBundle\Infrastructure\Privacy\QuestsPrivacy;
 use Tilttek\QuestsBundle\Tests\Unit\Fixture\Kit;
 
@@ -52,6 +53,7 @@ final class QuestsPrivacyTest extends TestCase
                 'key' => 'd1', 'quest' => 'race', 'challenger' => 'member:7', 'opponent' => 'member:8', 'offered_at' => '2026-11-06T09:00:00+00:00',
                 'status' => 'offered', 'accepted_at' => null, 'ends_at' => null, 'winner' => null, 'decided_at' => null,
             ]],
+            'invitations' => [],
         ], $privacy->export(DataSubject::fromString('7')));
 
         $report = $privacy->erase(DataSubject::fromString('7'));
@@ -61,6 +63,7 @@ final class QuestsPrivacyTest extends TestCase
             'tilttek_quests_enrolment' => ErasureEffect::Deleted,
             'tilttek_quests_completion' => ErasureEffect::Deleted,
             'tilttek_quests_duel' => ErasureEffect::Deleted,
+            'tilttek_quests_invitation' => ErasureEffect::Deleted,
         ], $report->effects);
         self::assertSame([], $privacy->export(DataSubject::fromString('7')));
         self::assertCount(1, $kit->quests->completions(ResourceReference::fromString('member:8')));
@@ -82,6 +85,9 @@ final class QuestsPrivacyTest extends TestCase
         self::assertCount(1, $privacy->export(DataSubject::fromString('3'))['duels'] ?? []);
         self::assertCount(1, $privacy->export(DataSubject::fromString('4'))['completions'] ?? []);
         self::assertCount(1, $privacy->export(DataSubject::fromString('5'))['contributions'] ?? []);
+
+        $kit->evaluator->invitations->save(new Invitation('two', ResourceReference::fromString('team:red'), ResourceReference::fromString('member:6'), new DateTimeImmutable('2026-11-06 UTC')));
+        self::assertSame([['quest' => 'two', 'team' => 'team:red', 'member' => 'member:6', 'invited_at' => '2026-11-06T00:00:00+00:00', 'leads' => false, 'answer' => null, 'answered_at' => null]], $privacy->export(DataSubject::fromString('6'))['invitations'] ?? []);
     }
 
     private function kit(): Kit

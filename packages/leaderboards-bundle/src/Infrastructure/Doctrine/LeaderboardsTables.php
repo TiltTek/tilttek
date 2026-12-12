@@ -12,7 +12,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
 /**
- * The nine tables of the leaderboards, added to the schema Doctrine generates so that the application's migrations
+ * The ten tables of the leaderboards, added to the schema Doctrine generates so that the application's migrations
  * create them:
  *
  * - `tilttek_leaderboards_contribution`: what each activity brought to each board and its tie-breaks, one row per board
@@ -27,7 +27,9 @@ use Doctrine\DBAL\Types\Types;
  *   where they went at its end — the primary key places a member once a week, even when two processes place them;
  * - `tilttek_leaderboards_league_week`: the weeks settled, one row each — the primary key is what settles a week once;
  * - `tilttek_leaderboards_lead`: the leads taken as scores changed, one row per board, period and member — the primary
- *   key is what tells a member once that they took the lead.
+ *   key is what tells a member once that they took the lead;
+ * - `tilttek_leaderboards_exclusion`: the members excluded from a board — or from every board, `*` — for a time, with
+ *   the reason, one row per member, board and start.
  */
 final class LeaderboardsTables
 {
@@ -49,6 +51,8 @@ final class LeaderboardsTables
 
     public const string LEADS = 'tilttek_leaderboards_lead';
 
+    public const string EXCLUSIONS = 'tilttek_leaderboards_exclusion';
+
     /**
      * A resource reference: a kind of 64 bytes, a colon and an identifier of 255.
      */
@@ -65,7 +69,7 @@ final class LeaderboardsTables
     }
 
     /**
-     * The schema with the nine tables added, those it already has left as they are.
+     * The schema with the ten tables added, those it already has left as they are.
      */
     public static function configure(Schema $schema): Schema
     {
@@ -190,6 +194,21 @@ final class LeaderboardsTables
                 ->addColumn(self::date('taken_at'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('board', 'period', 'member')->create())
                 ->addIndex(self::index(self::LEADS.'_member', 'member'))
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::EXCLUSIONS)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::EXCLUSIONS)
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('board', 64))
+                ->addColumn(self::date('starts_at'))
+                ->addColumn(self::date('ends_at'))
+                ->addColumn(Column::editor()->setUnquotedName('reason')->setTypeName(Types::TEXT)->create())
+                ->addColumn(self::date('recorded_at'))
+                ->addColumn(self::date('lifted_at')->edit()->setNotNull(false)->create())
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'board', 'starts_at')->create())
+                ->addIndex(self::index(self::EXCLUSIONS.'_board', 'board'))
                 ->create());
         }
 

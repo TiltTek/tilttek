@@ -1,7 +1,7 @@
 # Erasure
 
 `Quests::export($member)` reads what the quests keep of a member: their contributions, their enrolments, the quests
-they accomplished themselves and their duels.
+they accomplished themselves, their duels and their invitations.
 
 `Quests::erase($member)` deletes all of it, and returns an `Erasure` with the count of each:
 
@@ -9,7 +9,9 @@ they accomplished themselves and their duels.
   brought;
 - **their enrolments**, under whatever team;
 - **the quests they accomplished themselves**, duels won included;
-- **their duels**, as challenger or as the member challenged — the other side's duel goes with them.
+- **their duels**, as challenger or as the member challenged — the other side's duel goes with them;
+- **their invitations** to the team quests that start together — a gathering they led waits for the other answers,
+  without a leader to start it early.
 
 What a team or the community accomplished stays in the journal of accomplished quests: it is not the member's, and its
 rewards were given. The journal of activity is erased by `tilttek/activity`.

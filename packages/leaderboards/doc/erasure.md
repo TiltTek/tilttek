@@ -13,15 +13,16 @@
         'tiers' => ['weekly-xp' => 'silver'],
         'memberships' => [['board' => 'weekly-xp', 'week' => '2026-w45', 'tier' => 'bronze', 'division' => 3, 'joined_at' => '2026-11-03T10:00:00+00:00', 'movement' => 'promoted']],
     ],
+    'exclusions' => [['board' => 'games-month', 'from' => '2026-11-07T12:00:00+00:00', 'until' => '2026-11-30T00:00:00+00:00', 'reason' => 'Games recorded twice', 'recorded_at' => '2026-11-07T12:00:00+00:00', 'lifted_at' => null]],
 ]
 ```
 
 ## The erasure
 
 `Leaderboards::erase($member)` removes the member's contributions and scores, their lines in every snapshot, their
-choice of appearance, and their tiers and memberships in the leagues, and returns an `Erasure` counting them. The other
-members keep their ranks in the snapshots and their divisions; the current standings move up, since the member no
-longer holds a score.
+choice of appearance, their tiers and memberships in the leagues, and their exclusions, and returns an `Erasure`
+counting them. The other members keep their ranks in the snapshots and their divisions; the current standings move up,
+since the member no longer holds a score.
 
 `leagues` is empty when `Leaderboards` is given no `Leagues`.
 

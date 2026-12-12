@@ -61,7 +61,7 @@ final class QuestsBundleTest extends KernelTestCase
         $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
         $schema = new SchemaTool($entityManager)->getSchemaFromMetadata([]);
 
-        foreach ([QuestsTables::CONTRIBUTIONS, QuestsTables::ENROLMENTS, QuestsTables::COMPLETIONS, QuestsTables::DUELS, QuestsTables::DEFINITIONS] as $table) {
+        foreach ([QuestsTables::CONTRIBUTIONS, QuestsTables::ENROLMENTS, QuestsTables::COMPLETIONS, QuestsTables::DUELS, QuestsTables::INVITATIONS, QuestsTables::DEFINITIONS] as $table) {
             self::assertTrue($schema->hasTable($table));
         }
 

@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=7e2dae39552254045469df898dd9b32b38e96a1840b936ad68baddf3d354617b -->
+<!-- phil-dev source-sha256=38c52555b6682442844f4cd4857f84c887b1814a577ed90f8ddcf18b17359e89 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `Leaderboards` | Classements, rangs, divisions, valeurs rapportées, titres, équipes, apparences, instantanés, exportation et effacement |
+| `Leaderboards` | Classements, rangs, divisions, valeurs rapportées, titres, équipes, apparences, instantanés, exclusions, exportation et effacement |
+| `Exclusion` | Un membre tenu à l'écart d'un classement pour un temps, avec le motif |
 | `LeaderboardProjection` | Les scores tenus à jour à partir du journal, les annulations, les reconstructions, fenêtres glissantes |
 | `LeaderboardObserver` | Informé des instantanés pris |
 | `Board`, `Boards` | Un classement ; les classements d'une application |
@@ -26,6 +27,7 @@
 | `Contract\ValkeyConnection`, `Store\Valkey\RawCommandConnection` | Une connexion à Valkey ; une par l'extension redis, Relay ou Predis |
 | `Store\SnapshotStore`, `Store\InMemorySnapshotStore` | Où sont gardés les instantanés |
 | `Store\AppearanceStore`, `Store\InMemoryAppearanceStore` | Où sont gardés les choix des membres |
+| `Store\ExclusionStore`, `Store\InMemoryExclusionStore` | Où sont gardées les exclusions |
 | `League\League`, `League\Formation` | Les paliers d'un classement hebdomadaire, la taille d'une division, combien montent et descendent ; comment ses divisions sont formées |
 | `League\Leagues` | Divisions occupées, semaines réglées, paliers, exportation et effacement |
 | `League\Membership`, `League\Movement` | La division d'un membre dans une semaine ; où il est allé à la fin |

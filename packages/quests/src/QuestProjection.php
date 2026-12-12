@@ -143,7 +143,7 @@ final class QuestProjection implements Projection
 
         $completion = new Completion($quest->code, $occurrence->code, $subject, $progress->finish->at, $progress->finish->activity);
         $this->evaluator->completions->add($completion);
-        $this->announce($completion, new QuestCompleted($quest, $completion, $this->evaluator->beneficiaries($quest, $subject, $progress)));
+        $this->announce($completion, new QuestCompleted($quest, $completion, $this->evaluator->beneficiaries($quest, $subject, $progress), $progress->contributors));
 
         foreach ($this->evaluator->catalog->all() as $next) {
             $opened = $next->schedule->occurrenceAt($completion->completedAt);
@@ -173,7 +173,7 @@ final class QuestProjection implements Projection
         $completion = new Completion($quest->code, $duel->key, $activity->member, $progress->finish->at, $progress->finish->activity);
         $this->evaluator->completions->add($completion);
 
-        if ($this->announce($completion, new QuestCompleted($quest, $completion, [$activity->member]))) {
+        if ($this->announce($completion, new QuestCompleted($quest, $completion, [$activity->member], $progress->contributors))) {
             $this->observer?->duelWon($won);
         }
     }

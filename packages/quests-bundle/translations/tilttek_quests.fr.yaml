@@ -8,6 +8,8 @@ state:
     locked: 'Verrouillée'
     available: 'Disponible'
     under_way: 'En cours'
+    gathering: "En attente de l'équipe"
+    expired: 'Temps écoulé'
     abandoned: 'Abandonnée'
     completed: 'Accomplie'
 steps_done: '%done% étape(s) sur %count%'

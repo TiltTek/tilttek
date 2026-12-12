@@ -1,6 +1,6 @@
 # Writing a store
 
-An application keeps the boards in its own storage by implementing four contracts — or keeps the scores in Valkey with
+An application keeps the boards in its own storage by implementing five contracts — or keeps the scores in Valkey with
 `ValkeyScoreStore`, below. Each contract comes with an abstract test case in `tests/Unit/Store/` that any
 implementation passes: extend it and return your store from `store()`.
 
@@ -37,6 +37,12 @@ lines in rank order; `placings()` reads a member's lines; `eraseMember()` remove
 
 `choose()` keeps a member's choice — choosing to be hidden forgets it —; `of()` reads the choices of those of the given
 members who appear, by reference; `eraseMember()` forgets one.
+
+## `ExclusionStore`
+
+`save()` keeps an exclusion in place of the one of the same member, board — or every board — and start; `of()` reads a
+member's by start, then board, every board first; `concerning()` reads those of a board and those of every board;
+`eraseMember()` removes a member's.
 
 ## `LeagueStore`
 

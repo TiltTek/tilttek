@@ -2,7 +2,8 @@
 
 | Type | Role |
 |---|---|
-| `Leaderboards` | Standings, ranks, divisions, reported values, titles, teams, appearances, snapshots, export and erasure |
+| `Leaderboards` | Standings, ranks, divisions, reported values, titles, teams, appearances, snapshots, exclusions, export and erasure |
+| `Exclusion` | A member kept out of a board for a time, with the reason |
 | `LeaderboardProjection` | The scores kept up to date from the journal, cancellations, rebuilds, sliding windows |
 | `LeaderboardObserver` | Told of the snapshots taken |
 | `Board`, `Boards` | A leaderboard; the boards of an application |
@@ -25,6 +26,7 @@
 | `Contract\ValkeyConnection`, `Store\Valkey\RawCommandConnection` | A connection to Valkey; one through the redis extension, Relay or Predis |
 | `Store\SnapshotStore`, `Store\InMemorySnapshotStore` | Where the snapshots are kept |
 | `Store\AppearanceStore`, `Store\InMemoryAppearanceStore` | Where the members' choices are kept |
+| `Store\ExclusionStore`, `Store\InMemoryExclusionStore` | Where the exclusions are kept |
 | `League\League`, `League\Formation` | The tiers of a weekly board, the size of a division, how many go up and down; how its divisions are formed |
 | `League\Leagues` | Divisions entered, weeks settled, tiers, export and erasure |
 | `League\Membership`, `League\Movement` | A member's division in a week; where they went at its end |

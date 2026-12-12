@@ -400,12 +400,13 @@ final class LeaderboardsTest extends TestCase
             ],
             'placings' => [['board' => 'games', 'period' => '2026-11', 'rank' => 2, 'value' => 7, 'reached_at' => '2026-11-02T10:00:00+00:00']],
             'leagues' => ['tiers' => [], 'memberships' => []],
+            'exclusions' => [],
         ], $kit->leaderboards->export($member));
 
         $erasure = $kit->leaderboards->erase($member);
 
         self::assertSame([11, 1, 1, 0], [$erasure->scores, $erasure->placings, $erasure->appearances, $erasure->leagues]);
-        self::assertSame(['appearance' => ['visibility' => 'hidden', 'pseudonym' => null], 'scores' => [], 'placings' => [], 'leagues' => ['tiers' => [], 'memberships' => []]], $kit->leaderboards->export($member));
+        self::assertSame(['appearance' => ['visibility' => 'hidden', 'pseudonym' => null], 'scores' => [], 'placings' => [], 'leagues' => ['tiers' => [], 'memberships' => []], 'exclusions' => []], $kit->leaderboards->export($member));
     }
 
     private function kit(): Kit

@@ -12,7 +12,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
 /**
- * The five tables of the quests, added to the schema Doctrine generates so that the application's migrations create
+ * The six tables of the quests, added to the schema Doctrine generates so that the application's migrations create
  * them:
  *
  * - `tilttek_quests_contribution`: what each activity brought to a step, one row per quest, step and activity — the
@@ -20,6 +20,7 @@ use Doctrine\DBAL\Types\Types;
  * - `tilttek_quests_enrolment`: the members' acceptances and abandonments, one row per quest and member;
  * - `tilttek_quests_completion`: the journal of accomplished quests, one row per quest, occurrence and subject;
  * - `tilttek_quests_duel`: the duels, by key;
+ * - `tilttek_quests_invitation`: the invitations to the team quests that start together, one row per quest and member;
  * - `tilttek_quests_definition`: the quests themselves, for a catalog kept in the database, each definition as JSON.
  */
 final class QuestsTables
@@ -34,6 +35,8 @@ final class QuestsTables
 
     public const string DEFINITIONS = 'tilttek_quests_definition';
 
+    public const string INVITATIONS = 'tilttek_quests_invitation';
+
     /**
      * A resource reference: a kind of 64 bytes, a colon and an identifier of 255.
      */
@@ -44,7 +47,7 @@ final class QuestsTables
     }
 
     /**
-     * The schema with the five tables added, those it already has left as they are.
+     * The schema with the six tables added, those it already has left as they are.
      */
     public static function configure(Schema $schema): Schema
     {
@@ -111,6 +114,22 @@ final class QuestsTables
                 ->addIndex(self::index(self::DUELS.'_challenger', 'challenger'))
                 ->addIndex(self::index(self::DUELS.'_opponent', 'opponent'))
                 ->addIndex(self::index(self::DUELS.'_status', 'status', 'quest'))
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::INVITATIONS)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::INVITATIONS)
+                ->addColumn(self::string('quest', 64))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('team', self::REFERENCE_LENGTH))
+                ->addColumn(self::date('invited_at'))
+                ->addColumn(Column::editor()->setUnquotedName('leads')->setTypeName(Types::BOOLEAN)->create())
+                ->addColumn(self::nullable(self::string('answer', 16)))
+                ->addColumn(self::nullable(self::date('answered_at')))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('quest', 'member')->create())
+                ->addIndex(self::index(self::INVITATIONS.'_team', 'quest', 'team'))
+                ->addIndex(self::index(self::INVITATIONS.'_member', 'member'))
                 ->create());
         }
 

@@ -80,7 +80,7 @@ final class TilttekQuestsBundle extends AbstractBundle
                     ->defaultValue('configuration')
                 ->end()
                 ->arrayNode('quests')
-                    ->info('The quests by code: kind, steps, ordered, admission, opens and closes, daily {at, timezone} or recurs, pool, after, rewards, duel {length}.')
+                    ->info('The quests by code: kind, steps, ordered, admission, time_limit, together, opens and closes, daily {at, timezone} or recurs, pool, after, rewards, duel {length}.')
                     ->useAttributeAsKey('code')
                     ->normalizeKeys(false)
                     ->variablePrototype()->end()

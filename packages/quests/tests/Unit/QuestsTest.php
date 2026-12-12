@@ -385,7 +385,7 @@ final class QuestsTest extends TestCase
         self::assertCount(1, $export['duels']);
 
         self::assertEquals(new Erasure(2, 1, 1, 1), $kit->quests->erase($member));
-        self::assertSame(['contributions' => [], 'enrolments' => [], 'completions' => [], 'duels' => []], $kit->quests->export($member));
+        self::assertSame(['contributions' => [], 'enrolments' => [], 'completions' => [], 'duels' => [], 'invitations' => []], $kit->quests->export($member));
         self::assertCount(1, $kit->quests->completions(Kit::ref('team:red')));
         self::assertCount(1, $kit->quests->export(Kit::ref('member:2'))['completions']);
     }

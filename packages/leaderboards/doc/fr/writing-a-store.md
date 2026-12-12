@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=e5787378c71388601e474addd66a5e5e7d6cb59408053ab57eb28c89b80c28f9 -->
+<!-- phil-dev source-sha256=e7d232327b414dc22a559066b3cff07f8b3f85f1dc2463a7a8fabe8fa7f3cef4 -->
 # Écrire un stockage
 
-Une application garde les classements sur son propre support en implémentant quatre contrats, ou garde les scores dans
+Une application garde les classements sur son propre support en implémentant cinq contrats, ou garde les scores dans
 Valkey avec `ValkeyScoreStore`, plus bas. Chacun est fourni avec un cas de test abstrait dans `tests/Unit/Store/` que
 toute implémentation doit réussir : étendez-le et retournez votre stockage depuis `store()`.
 
@@ -39,6 +39,12 @@ le lit avec ses lignes dans l'ordre des rangs ; `placings()` lit les lignes d'un
 
 `choose()` garde le choix d'un membre (choisir d'être caché l'oublie) ; `of()` lit les choix des membres donnés qui
 paraissent, par référence ; `eraseMember()` en oublie un.
+
+## `ExclusionStore`
+
+`save()` garde une exclusion à la place de celle du même membre, du même classement (ou de tous) et du même début ;
+`of()` lit celles d'un membre par début, puis par classement, celles de tous les classements d'abord ; `concerning()`
+lit celles d'un classement et celles de tous les classements ; `eraseMember()` retire celles d'un membre.
 
 ## `LeagueStore`
 

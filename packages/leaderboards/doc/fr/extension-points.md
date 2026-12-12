@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=9840d5cdd8385fabe430911370b6c88560a5ee8adb93af27c67e84f4ef10ab58 -->
+<!-- phil-dev source-sha256=a9634d9e5340ab25ca18e269ffe03f96f7c341787e859799358df54b29cc1347 -->
 # Points d'extension
 
 | Point | Ce que donne une application | Où |
 |---|---|---|
-| `Store\ScoreStore`, `Store\SnapshotStore`, `Store\AppearanceStore`, `Store\LeagueStore` | Le stockage des scores, des instantanés, des choix d'apparence et des ligues, à la place des stockages en mémoire | [Écrire un stockage](writing-a-store.md) |
+| `Store\ScoreStore`, `Store\SnapshotStore`, `Store\AppearanceStore`, `Store\LeagueStore`, `Store\ExclusionStore` | Le stockage des scores, des instantanés, des choix d'apparence, des ligues et des exclusions, à la place des stockages en mémoire | [Écrire un stockage](writing-a-store.md) |
 | `Contract\ValkeyConnection` | La connexion à Valkey de `ValkeyScoreStore`, quand le client n'est aucun de ceux qu'enveloppe `RawCommandConnection` | [Écrire un stockage](writing-a-store.md#scores-in-valkey) |
 | `LeaderboardObserver` | Ce qui est fait quand un instantané est pris : récompenser les premiers membres | [Instantanés](snapshots.md) |
 | `League\LeagueObserver` | Ce qui est fait quand une semaine est réglée : féliciter les membres qui sont montés | [Ligues](leagues.md) |

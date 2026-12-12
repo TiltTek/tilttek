@@ -8,6 +8,8 @@ state:
     locked: 'Locked'
     available: 'Available'
     under_way: 'Under way'
+    gathering: 'Waiting for the team'
+    expired: 'Time is up'
     abandoned: 'Abandoned'
     completed: 'Accomplished'
 steps_done: '%done% of %count% steps done'

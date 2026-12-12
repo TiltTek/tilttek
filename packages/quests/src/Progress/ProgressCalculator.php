@@ -26,7 +26,7 @@ final class ProgressCalculator
     public static function calculate(Quest $quest, array $contributions): QuestProgress
     {
         $steps = [];
-        $members = [];
+        $contributors = [];
         $finish = null;
         $previous = null;
         $blocked = false;
@@ -41,7 +41,9 @@ final class ProgressCalculator
                 }
 
                 $value += $contribution->value;
-                $members[] = $contribution->member->toString();
+                $member = $contribution->member->toString();
+                $held = $contributors[$member] ?? ['value' => 0, 'since' => $contribution->occurredAt];
+                $contributors[$member] = ['value' => $held['value'] + $contribution->value, 'since' => min($held['since'], $contribution->occurredAt)];
 
                 if (null === $doneAt && $value >= $step->target) {
                     $doneAt = $contribution->occurredAt;
@@ -61,9 +63,8 @@ final class ProgressCalculator
         }
 
         $complete = array_all($steps, static fn (StepProgress $step): bool => $step->isDone());
-        $names = array_unique($members);
-        sort($names, \SORT_STRING);
+        ksort($contributors, \SORT_STRING);
 
-        return new QuestProgress($quest, $steps, $complete ? $finish : null, $names);
+        return new QuestProgress($quest, $steps, $complete ? $finish : null, array_keys($contributors), $contributors);
     }
 }

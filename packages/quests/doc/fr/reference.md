@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=e006553c4ed5951472cccb49605d388a898fbb5d4ae52ce71cc35fa8787a0a82 -->
+<!-- phil-dev source-sha256=c435f33bfbbcfe3ca8a369d3a7ac058f39af9e02c34d1dfaee8e7df31d0f3441 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `Quests` | Acceptation, abandon, état, tableau, journal des quêtes accomplies, exportation, effacement |
+| `Quests` | Acceptation, abandon, invitations, état, tableau, journal des quêtes accomplies, exportation, effacement |
 | `Contract\TeamMembership`, `NoTeamMembership` | Si un membre fait partie d'une équipe ; le défaut, sous lequel personne n'en fait partie |
 | `QuestProjection` | L'activité transformée en progression, quêtes accomplies, enchaînements, duels départagés, annulations, reconstructions |
 | `QuestObserver`, `QuestCompleted` | Averti des quêtes accomplies avec leurs récompenses, des duels gagnés et expirés |
@@ -11,6 +11,8 @@
 | `Quest`, `QuestKind`, `Admission` | Une quête ; son genre ; comment un membre en vient à la suivre |
 | `Step`, `Scope`, `StepMeasure` | Une étape ; les activités qu'elle lit ; ce qu'elle compte |
 | `Reward` | Une récompense déclarée |
+| `Reward\Split`, `Reward\Share`, `Reward\LargestRemainder` | Le départage d'une récompense partagée ; la part d'un membre ; la méthode des plus forts restes |
+| `Gathering\Gathering`, `Gathering\Invitation`, `Gathering\Answer` | Le rassemblement d'une équipe pour une quête qui démarre ensemble ; une invitation ; sa réponse |
 | `QuestReader` | Une quête à partir de valeurs simples |
 | `Catalog`, `WritableCatalog`, `InMemoryCatalog`, `Chains` | Les quêtes d'une application ; leurs enchaînements vérifiés |
 | `Contribution`, `Enrolment`, `Completion` | Ce qu'une activité a apporté ; la décision d'un membre ; une quête accomplie |
@@ -29,4 +31,5 @@
 | `Store\EnrolmentStore`, `Store\InMemoryEnrolmentStore` | Où les inscriptions sont gardées |
 | `Store\CompletionStore`, `Store\InMemoryCompletionStore` | Où le journal des quêtes accomplies est gardé |
 | `Store\DuelStore`, `Store\InMemoryDuelStore` | Où les duels sont gardés |
+| `Store\InvitationStore`, `Store\InMemoryInvitationStore` | Où les invitations sont gardées |
 | `Exception\QuestsException` et ses quatre exceptions | [Exceptions](exceptions.md) |

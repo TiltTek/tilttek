@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd96576e39ef52f708db671ac4335d4eb1fb6d3601a748ae85aaf29237c790f7 -->
+<!-- phil-dev source-sha256=3f70a12e42e04f1fdcbffff412aad5065a96470f34f92a17e190775bbea2577d -->
 # tilttek/quests-bundle
 
 **Des quêtes et des défis pour une application Symfony, tirés du journal de l'activité de ses membres.**
@@ -7,14 +7,14 @@ tilttek/quests-bundle intègre `tilttek/quests` à Symfony. Les quêtes, avec le
 leurs chaînes et leurs récompenses, sont écrites dans la configuration et vérifiées à la compilation du conteneur. Elles
 peuvent aussi être gardées en base de données et modifiées par l'application. Une quête qui revient à des dates
 calculées, comme une semaine à partir de Pâques ou les jours autour d'un solstice, est lue par `phil/almanac`. La
-progression, les acceptations des membres, le journal des quêtes accomplies et les duels sont gardés dans Doctrine DBAL.
-Ils occupent cinq tables que le bundle ajoute au schéma généré par l'ORM : les migrations de l'application les créent
-donc. La projection qui transforme l'activité des membres en progression porte l'étiquette de
+progression, les acceptations et les invitations des membres, le journal des quêtes accomplies et les duels sont gardés
+dans Doctrine DBAL. Ils occupent six tables que le bundle ajoute au schéma généré par l'ORM : les migrations de
+l'application les créent donc. La projection qui transforme l'activité des membres en progression porte l'étiquette de
 `tilttek/activity-bundle`. Celui-ci la tient à jour à chaque geste, la rattrape et la reconstruit. Une quête accomplie
 devient un événement du répartiteur de l'application, avec ses récompenses et les membres qui les reçoivent ; il en va
 de même d'un duel gagné et d'un duel expiré. Des fonctions Twig et deux gabarits affichent la liste et le détail des
-quêtes. Des commandes listent les quêtes, affichent celles d'un membre et font expirer les duels. Enfin, les quêtes
-d'un membre sont exportées et effacées avec son compte par `phil/privacy-bundle`.
+quêtes. Des commandes listent les quêtes, affichent celles d'un membre et font expirer les duels. Enfin, les quêtes d'un
+membre sont exportées et effacées avec son compte par `phil/privacy-bundle`.
 
 Il s'adresse à une application Symfony qui donne à ses membres des objectifs à atteindre, seuls, en équipe, en
 communauté ou les uns contre les autres. La bibliothèque seule convient à une application sans Symfony.
@@ -23,7 +23,7 @@ Il exige `tilttek/quests`, Doctrine DBAL, le répartiteur d'événements PSR ain
 Symfony. `phil/almanac`, l'ORM, la console, Twig, le traducteur et `phil/privacy-bundle` sont facultatifs : le bundle
 n'enregistre ce qui les utilise que s'ils sont installés.
 
-La conception suit celle de la bibliothèque : les dépôts implémentent ses quatre contrats, `DbalCatalog` son catalogue
+La conception suit celle de la bibliothèque : les dépôts implémentent ses cinq contrats, `DbalCatalog` son catalogue
 modifiable, `AlmanacScheduleReader` ses lecteurs de calendrier. `QuestsServices` relie les services,
 `DispatchingObserver` transforme en événements ce que la bibliothèque annonce, et `QuestsExtension` en est le côté Twig.
 
@@ -48,7 +48,7 @@ modifiable, `AlmanacScheduleReader` ses lecteurs de calendrier. `QuestsServices`
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, installation, les tables et la projection. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple, et les quêtes qui reviennent. |
-| [Base de données](doc/fr/database.md) | Les cinq tables, leurs clés et le catalogue gardé en base de données. |
+| [Base de données](doc/fr/database.md) | Les six tables, leurs clés et le catalogue gardé en base de données. |
 | [Événements](doc/fr/events.md) | Les événements que le bundle répartit et la façon de donner les récompenses d'une quête. |
 | [Gabarits](doc/fr/templates.md) | Les fonctions Twig, la liste et le détail, et leurs traductions. |
 | [Commandes](doc/fr/commands.md) | Lister les quêtes, afficher celles d'un membre, faire expirer les duels. |
