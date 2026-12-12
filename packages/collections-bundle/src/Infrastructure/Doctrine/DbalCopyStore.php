@@ -21,7 +21,7 @@ use Tilttek\Collections\Store\CopyStore;
  */
 final readonly class DbalCopyStore implements CopyStore
 {
-    private const string COLUMNS = 'id, item, owner, source, copy_key, acquired_at, tradable, moved';
+    private const string COLUMNS = 'id, item, owner, source, copy_key, acquired_at, tradable, moved, foil';
 
     public function __construct(
         private Connection $connection,
@@ -32,9 +32,9 @@ final readonly class DbalCopyStore implements CopyStore
     public function add(Copy $copy): bool
     {
         return 0 < $this->connection->executeStatement(
-            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', CollectionsTables::COPIES, self::COLUMNS), 'id'),
-            [$copy->id, $copy->item, $copy->owner->toString(), $copy->source->value, $copy->key, Rows::utc($copy->acquiredAt), $copy->tradable, $copy->moved],
-            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::BOOLEAN, ParameterType::BOOLEAN],
+            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', CollectionsTables::COPIES, self::COLUMNS), 'id'),
+            [$copy->id, $copy->item, $copy->owner->toString(), $copy->source->value, $copy->key, Rows::utc($copy->acquiredAt), $copy->tradable, $copy->moved, $copy->foil],
+            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::BOOLEAN, ParameterType::BOOLEAN, ParameterType::BOOLEAN],
         );
     }
 
@@ -67,6 +67,16 @@ final readonly class DbalCopyStore implements CopyStore
             \sprintf('DELETE FROM %s WHERE id = ? AND owner = ? AND moved = ?', CollectionsTables::COPIES),
             [$id, $member->toString(), false],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN],
+        );
+    }
+
+    #[Override]
+    public function consume(string $id, ResourceReference $member): bool
+    {
+        return 0 < $this->connection->executeStatement(
+            \sprintf('DELETE FROM %s WHERE id = ? AND owner = ?', CollectionsTables::COPIES),
+            [$id, $member->toString()],
+            [ParameterType::STRING, ParameterType::STRING],
         );
     }
 
@@ -111,6 +121,7 @@ final readonly class DbalCopyStore implements CopyStore
                 Rows::date($row['acquired_at']),
                 Rows::boolean($row['tradable']),
                 Rows::boolean($row['moved']),
+                Rows::boolean($row['foil']),
             ),
             $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s %s ORDER BY acquired_at, id', self::COLUMNS, CollectionsTables::COPIES, $where), $parameters),
         );

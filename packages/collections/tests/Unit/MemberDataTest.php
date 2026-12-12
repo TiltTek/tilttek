@@ -33,13 +33,13 @@ final class MemberDataTest extends TestCase
 
         $export = $kit->data->export($one);
         self::assertSame(['exchange:1#frost-d6', 'shop:1#1', 'shop:1#2', 'k1'], array_column($export['copies'], 'key'));
-        self::assertSame([['set' => 'frost', 'member' => 'member:1', 'completed_at' => '2026-11-07T12:00:00+00:00']], $export['completions']);
+        self::assertSame([['set' => 'frost', 'member' => 'member:1', 'completed_at' => '2026-11-07T12:00:00+00:00', 'foil' => false]], $export['completions']);
         self::assertSame([$opening->toArray()], $export['openings']);
         self::assertSame([['member' => 'member:1', 'sides' => 6, 'copy' => $frost->id]], $export['choices']);
         self::assertSame($kept->toArray(), $export['copies'][3]);
 
         self::assertEquals(new Erasure(4, 1, 1, 1), $kit->data->erase($one));
-        self::assertSame(['copies' => [], 'completions' => [], 'openings' => [], 'choices' => []], $kit->data->export($one));
+        self::assertSame(['copies' => [], 'completions' => [], 'openings' => [], 'choices' => [], 'drops' => []], $kit->data->export($one));
         self::assertCount(2, $kit->collections->copiesOf($two));
     }
 }

@@ -53,6 +53,12 @@ final readonly class RacingCopyStore implements CopyStore
     }
 
     #[Override]
+    public function consume(string $id, ResourceReference $member): bool
+    {
+        return $this->inner->consume($id, $member);
+    }
+
+    #[Override]
     public function forget(Source $source, ?DateTimeImmutable $since): int
     {
         return $this->inner->forget($source, $since);

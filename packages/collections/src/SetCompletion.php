@@ -9,8 +9,8 @@ use DateTimeInterface;
 use Phil\Resource\ResourceReference;
 
 /**
- * The first time a member owned every item of a set: written once, so that the set's rewards are told once, even when
- * the member trades an item away and gets it back.
+ * The first time a member owned every item of a set — or, for the foil set, a foil copy of every item —: written once,
+ * so that the set's rewards are told once, even when the member trades an item away and gets it back.
  */
 final readonly class SetCompletion
 {
@@ -18,14 +18,15 @@ final readonly class SetCompletion
         public string $set,
         public ResourceReference $member,
         public DateTimeImmutable $completedAt,
+        public bool $foil = false,
     ) {
     }
 
     /**
-     * @return array{set: string, member: string, completed_at: string}
+     * @return array{set: string, member: string, completed_at: string, foil: bool}
      */
     public function toArray(): array
     {
-        return ['set' => $this->set, 'member' => $this->member->toString(), 'completed_at' => $this->completedAt->format(DateTimeInterface::ATOM)];
+        return ['set' => $this->set, 'member' => $this->member->toString(), 'completed_at' => $this->completedAt->format(DateTimeInterface::ATOM), 'foil' => $this->foil];
     }
 }

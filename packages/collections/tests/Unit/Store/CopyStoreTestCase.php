@@ -28,8 +28,36 @@ abstract class CopyStoreTestCase extends TestCase
         self::assertNull($store->find('c2'));
 
         $found = $store->find('c1') ?? self::fail('Not found.');
-        self::assertSame(['c1', 'pirate', 'member:1', Source::Gift, 'key:c1', false, false], [$found->id, $found->item, $found->owner->toString(), $found->source, $found->key, $found->tradable, $found->moved]);
+        self::assertSame(['c1', 'pirate', 'member:1', Source::Gift, 'key:c1', false, false, false], [$found->id, $found->item, $found->owner->toString(), $found->source, $found->key, $found->tradable, $found->moved, $found->foil]);
         self::assertSame($copy->acquiredAt->getTimestamp(), $found->acquiredAt->getTimestamp());
+    }
+
+    public function testAFoilCopyStaysFoilWhenItMoves(): void
+    {
+        $store = $this->store();
+        $store->add(new Copy('f1', 'pirate', ResourceReference::fromString('member:1'), Source::Loot, 'key:f1', new DateTimeImmutable('2026-12-12 12:00:00 UTC'), foil: true));
+        $store->reassign('f1', ResourceReference::fromString('member:1'), ResourceReference::fromString('member:2'));
+
+        $found = $store->find('f1') ?? self::fail('Not found.');
+        self::assertSame([true, true, Source::Loot], [$found->foil, $found->moved, $found->source]);
+    }
+
+    public function testACopyIsConsumedByItsOwnerEvenAfterATrade(): void
+    {
+        $store = $this->store();
+        $one = ResourceReference::fromString('member:1');
+        $two = ResourceReference::fromString('member:2');
+        $store->add($this->copy('c1', 'member:1', '2026-11-07 12:00:00'));
+        $store->add($this->copy('c2', 'member:1', '2026-11-07 12:00:00'));
+        $store->reassign('c2', $one, $two);
+
+        self::assertFalse($store->consume('c1', $two));
+        self::assertFalse($store->consume('c9', $one));
+        self::assertTrue($store->consume('c2', $two));
+        self::assertTrue($store->consume('c1', $one));
+        self::assertFalse($store->consume('c1', $one));
+        self::assertNull($store->find('c1'));
+        self::assertNull($store->find('c2'));
     }
 
     public function testAMembersCopiesComeInOrder(): void

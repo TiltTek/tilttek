@@ -21,6 +21,7 @@ use Tilttek\Collections\Pack;
 use Tilttek\Collections\Rarity;
 use Tilttek\Collections\Reward;
 use Tilttek\Collections\SetKind;
+use Tilttek\Collections\SetLevel;
 use Tilttek\Collections\Tests\Unit\Fixture\Kit;
 use Tilttek\Collections\Texts;
 
@@ -122,7 +123,7 @@ final class CatalogTest extends TestCase
         yield 'a die of a numbered colour' => [['rarities' => $rarities, 'items' => ['a' => ['name' => 'A', 'rarity' => 'common', 'die' => ['sides' => 6, 'color' => 3]]]], 'The colour of the die of "a" is a text.'];
         yield 'a die of a numbered material' => [['rarities' => $rarities, 'items' => ['a' => ['name' => 'A', 'rarity' => 'common', 'die' => ['sides' => 6, 'material' => 3]]]], 'The material of the die of "a" is a text.'];
         yield 'a set not a map' => [['rarities' => $rarities, 'sets' => ['crew' => 'Crew']], 'The set "crew" is a map of values.'];
-        yield 'a set with an unknown key' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'size' => 3]]], 'Unknown key "size" in the set "crew"; the keys are name, kind, rewards.'];
+        yield 'a set with an unknown key' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'size' => 3]]], 'Unknown key "size" in the set "crew"; the keys are name, kind, rewards, levels, foil_rewards, version.'];
         yield 'a set of an unknown kind' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'kind' => 'bought']]], 'The kind of "crew" is "plain", "base", "earned" or "paid".'];
         yield 'a set of a numbered kind' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'kind' => 1]]], 'The kind of "crew" is a text.'];
         yield 'rewards not a list' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'rewards' => ['a' => []]]]], 'The rewards of "crew" are a list.'];
@@ -132,8 +133,14 @@ final class CatalogTest extends TestCase
         yield 'a reward without kind' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'rewards' => [['code' => 'xp']]]]], 'The kind of a reward of "crew" is a text.'];
         yield 'a reward without code' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'rewards' => [['kind' => 'points']]]]], 'What a reward of "crew" names is a text.'];
         yield 'a reward of a text amount' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'rewards' => [['kind' => 'points', 'code' => 'xp', 'amount' => '5']]]]], 'A reward of "crew" gives a whole amount.'];
+        yield 'levels not a list' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'levels' => ['a' => []]]]], 'The levels of "crew" are a list.'];
+        yield 'a level not a list' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'levels' => [[], 'xp']]]], 'The rewards of the level 2 of "crew" are a list.'];
+        yield 'too many levels' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'levels' => [[], [], [], [], [], []]]]], 'A set is redone at levels 1 to 5; 6 is not.'];
+        yield 'foil rewards a text' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'foil_rewards' => 'xp']]], 'The foil rewards of "crew" are a list.'];
+        yield 'a text version' => [['rarities' => $rarities, 'sets' => ['crew' => ['name' => 'Crew', 'version' => '2']]], 'The version of "crew" is a whole number.'];
+        yield 'a text foil chance' => [['rarities' => $rarities, 'packs' => ['p' => ['name' => 'P', 'foil_chance' => '1']]], 'The foil chance of "p" is a whole number of ten-thousandths.'];
         yield 'a pack not a map' => [['rarities' => $rarities, 'packs' => ['p' => 'P']], 'The pack "p" is a map of values.'];
-        yield 'a pack with an unknown key' => [['rarities' => $rarities, 'packs' => ['p' => ['name' => 'P', 'odds' => []]]], 'Unknown key "odds" in the pack "p"; the keys are name, size, sets, weights.'];
+        yield 'a pack with an unknown key' => [['rarities' => $rarities, 'packs' => ['p' => ['name' => 'P', 'odds' => []]]], 'Unknown key "odds" in the pack "p"; the keys are name, size, sets, weights, foil_chance.'];
         yield 'a pack of a text size' => [['rarities' => $rarities, 'packs' => ['p' => ['name' => 'P', 'size' => '3']]], 'The size of "p" is a whole number.'];
         yield 'a pack of text weights' => [['rarities' => $rarities, 'packs' => ['p' => ['name' => 'P', 'weights' => ['common' => '3']]]], 'The weights of "p" are whole numbers by rarity.'];
         yield 'weights by number' => [['rarities' => $rarities, 'packs' => ['p' => ['name' => 'P', 'weights' => [1 => 3]]]], 'The weights of "p" are whole numbers by rarity.'];
@@ -223,5 +230,25 @@ final class CatalogTest extends TestCase
         self::assertSame(['common' => 1], $odds->weights);
         self::assertSame(['common'], array_keys(new Odds([new Item('a', Texts::of('A'), 'common'), new Item('b', Texts::of('B'), 'rare')], ['common' => 1])->items));
         self::assertSame('a', $odds->draw(new Randomizer())->code);
+    }
+
+    public function testASetReadsItsLevelsFoilRewardsAndVersionAndAPackItsFoilChance(): void
+    {
+        $catalog = CatalogReader::read([
+            'rarities' => ['common' => 1],
+            'items' => ['a' => ['name' => 'A', 'rarity' => 'common', 'sets' => ['crew']]],
+            'sets' => ['crew' => ['name' => 'Crew', 'levels' => [[['kind' => 'points', 'code' => 'xp', 'amount' => 5]], []], 'foil_rewards' => [['kind' => 'badge', 'code' => 'shiny']], 'version' => 3], 'plain' => ['name' => 'Plain']],
+            'packs' => ['p' => ['name' => 'P', 'foil_chance' => 125], 'q' => ['name' => 'Q']],
+        ]);
+        $crew = $catalog->set('crew');
+
+        self::assertSame([1, 2], array_map(static fn (SetLevel $level): int => $level->number, $crew->levels));
+        self::assertSame([['kind' => 'points', 'code' => 'xp', 'amount' => 5]], array_map(static fn (Reward $reward): array => $reward->toArray(), $crew->levels[0]->rewards));
+        self::assertSame([], $crew->levels[1]->rewards);
+        self::assertSame([['kind' => 'badge', 'code' => 'shiny', 'amount' => 1]], array_map(static fn (Reward $reward): array => $reward->toArray(), $crew->foilRewards));
+        self::assertSame([3, true], [$crew->version, $crew->isRedoable()]);
+        $plain = $catalog->set('plain');
+        self::assertSame([[], [], 1, false], [$plain->levels, $plain->foilRewards, $plain->version, $plain->isRedoable()]);
+        self::assertSame([125, 0], [$catalog->pack('p')->foilChance, $catalog->pack('q')->foilChance]);
     }
 }

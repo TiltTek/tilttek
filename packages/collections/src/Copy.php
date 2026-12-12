@@ -11,7 +11,8 @@ use Phil\Resource\ResourceReference;
 /**
  * One copy of an item, owned by a member: a member with two copies of an item has a double. Its identifier derives from
  * the key it was given under, so that giving it again — a task run twice, a rebuild — finds it rather than adding
- * another. It remembers how it came, when, whether it may change hands, and whether it has changed hands already.
+ * another. It remembers how it came, when, whether it may change hands, whether it has changed hands already, and
+ * whether it is the foil variant of its item, a rare draw that counts as the item and also towards the foil set.
  */
 final readonly class Copy
 {
@@ -29,6 +30,7 @@ final readonly class Copy
         public DateTimeImmutable $acquiredAt,
         public bool $tradable = true,
         public bool $moved = false,
+        public bool $foil = false,
     ) {
     }
 
@@ -50,11 +52,11 @@ final readonly class Copy
      */
     public function movedTo(ResourceReference $owner): self
     {
-        return new self($this->id, $this->item, $owner, $this->source, $this->key, $this->acquiredAt, $this->tradable, true);
+        return new self($this->id, $this->item, $owner, $this->source, $this->key, $this->acquiredAt, $this->tradable, true, $this->foil);
     }
 
     /**
-     * @return array{id: string, item: string, owner: string, source: string, key: string, acquired_at: string, tradable: bool, moved: bool}
+     * @return array{id: string, item: string, owner: string, source: string, key: string, acquired_at: string, tradable: bool, moved: bool, foil: bool}
      */
     public function toArray(): array
     {
@@ -67,6 +69,7 @@ final readonly class Copy
             'acquired_at' => $this->acquiredAt->format(DateTimeInterface::ATOM),
             'tradable' => $this->tradable,
             'moved' => $this->moved,
+            'foil' => $this->foil,
         ];
     }
 }

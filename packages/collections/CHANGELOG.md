@@ -6,6 +6,31 @@ All notable changes to `tilttek/collections` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `Store\CopyStore::consume()` and `Store\CompletionStore` keeping the foil set apart: a store written for 0.2
+  implements `consume()` and keeps a completion per set, member and foil or not.
+- `tilttek/sets` is now required, for the sets redone at levels.
+
+### Added
+
+- Sets redone at levels (SX14, v1-134, cl-v1-119): `SetLevel`, `ItemSet::$levels` and `$version`, five levels at
+  most; `Level\SetLevels` defines them in `tilttek/sets` under `collections.<code>`, tells each level by its
+  `TierReached` with its rewards, and redoes a set by giving up one copy of every item, the member's decision;
+  `Collections::consume()`.
+- Foil copies (SX13, v1-134): `Copy::$foil`, `grant(..., foil: true)`; `Pack::$foilChance` in ten-thousandths, drawn
+  from the opening's seeds in a stream of its own, so that the items drawn never change, `Packs::foilChance()` and
+  `Packs::foils()`; the foil set completed once apart, `SetCompletion::$foil`, `ItemSet::$foilRewards`,
+  `SetCompleted::rewards()`; `Holding::$foils` and `SetProgress::$foilCompletedOnce` in the album.
+- The loot of the activity (HD19): `Loot\LootRule`, a published chance per verb pattern in ten-thousandths;
+  `Loot\ActivityLoot`, capped per member and day, its draw seeded by the HMAC-SHA256 of the activity's key under a
+  salt whose commitment the site publishes, `verify()`; `Loot\LootDrop`, `Loot\LootStore`,
+  `Loot\InMemoryLootStore`, `Loot\LootProjection`; `Source::Loot`; `MemberData` exports and erases the drops,
+  `Erasure::$drops`.
+- `CatalogReader` reads `levels`, `foil_rewards` and `version` of a set and `foil_chance` of a pack.
+
 ## 0.2.0-alpha - 2026-11-14
 
 ### Changed

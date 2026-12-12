@@ -76,6 +76,18 @@ final class InMemoryCopyStore implements CopyStore
     }
 
     #[Override]
+    public function consume(string $id, ResourceReference $member): bool
+    {
+        if (true !== $this->find($id)?->owner->equals($member)) {
+            return false;
+        }
+
+        unset($this->copies[$id]);
+
+        return true;
+    }
+
+    #[Override]
     public function forget(Source $source, ?DateTimeImmutable $since): int
     {
         $forgotten = array_filter(

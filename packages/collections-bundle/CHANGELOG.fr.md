@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da226eb637cae6bca2deb419fee4aa0037222873c7f230ada2b8ad0e2c6f9dd4 -->
+<!-- phil-dev source-sha256=6658a94b98a148d1a59bf352125c413ad43c2b5ac818fbebfb64662033890bb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,21 @@ Développement seulement.
 
 ### Modifié
 
+- Les colonnes `foil` de `tilttek_collections_copy` et de `tilttek_collections_completion`, fausses par défaut, `foil`
+  dans la clé primaire des complétions, et la table `tilttek_collections_loot` : générez la migration par
+  `doctrine:migrations:diff`. `DbalCopyStore::consume()`, pour les ensembles refaits à niveaux de
+  `tilttek/collections`.
+
 - Les dépendances de développement acceptent `tilttek/exchange` 0.3, la version mineure de sa branche principale, en
   plus de la 0.2.
+
+### Ajouté
+
+- Le butin de l'activité : `loot` dans la configuration — `enabled`, `rules` avec `verb`, `chance` en dix-millièmes,
+  `sets` et `weights`, `daily_cap`, `salt`, `projection` —, `ActivityLoot` et `LootProjection` étiquetées pour
+  `tilttek/activity-bundle`, `DbalLootStore` et `InMemoryLootStore` ; le module de vie privée exporte et efface les
+  objets tombés.
+- `levels`, `foil_rewards` et `version` d'un ensemble et `foil_chance` d'un paquet dans le catalogue configuré.
 
 ## 0.2.3-alpha - 2026-11-29
 

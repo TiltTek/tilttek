@@ -41,6 +41,12 @@ interface CopyStore
     public function takeBack(string $id, ResourceReference $member): bool;
 
     /**
+     * Removes a copy if it still belongs to the member, whether it changed hands or not — the member gave it up to
+     * redo a set —; returns whether it did.
+     */
+    public function consume(string $id, ResourceReference $member): bool;
+
+    /**
      * Removes the copies of a source that came from `$since` on — all of them when null — and never changed hands;
      * returns how many.
      */

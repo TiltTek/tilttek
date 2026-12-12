@@ -27,6 +27,11 @@ use Tilttek\Collections\Dice\DiceShelf;
 use Tilttek\Collections\Dice\InMemoryChoiceStore;
 use Tilttek\Collections\Exception\InvalidCollection;
 use Tilttek\Collections\FixedCatalog;
+use Tilttek\Collections\Loot\ActivityLoot;
+use Tilttek\Collections\Loot\InMemoryLootStore;
+use Tilttek\Collections\Loot\LootProjection;
+use Tilttek\Collections\Loot\LootRule;
+use Tilttek\Collections\Loot\LootStore;
 use Tilttek\Collections\MemberData;
 use Tilttek\Collections\Pack\InMemoryOpeningStore;
 use Tilttek\Collections\Pack\OpeningStore;
@@ -49,6 +54,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalChoiceStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalCompletionStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalCopyStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalDailyStore;
+use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalLootStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalOpeningStore;
 use Tilttek\CollectionsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\CollectionsBundle\Infrastructure\Exchange\CollectionsInventory;
@@ -58,14 +64,14 @@ use Tilttek\Exchange\Trade\Inventory;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * The bundle's services: the five stores on Doctrine DBAL or in memory, the catalog from the configuration — checked
+ * The bundle's services: the six stores on Doctrine DBAL or in memory, the catalog from the configuration — checked
  * when the container is compiled — or from the database, `Collections`, `Packs` with secure seeds, `DiceShelf`, the
  * calendar of the item of the day with its fixed and computed dates, `Daily` and its projection tagged for
- * `tilttek/activity-bundle`, `MemberData`, the observer telling the event dispatcher, and — when their packages are
+ * `tilttek/activity-bundle`, the loot of the activity and its projection when it is enabled, `MemberData`, the observer telling the event dispatcher, and — when their packages are
  * installed — the inventory of `tilttek/exchange`, the dice appearance of `tilttek/dice-bundle`, the schema listener,
  * the commands and the Twig functions.
  *
- * @phpstan-type Config array{store: string, connection: string, timezone: string, locale: string, catalog: string, rarities: array<string, mixed>, items: array<string, mixed>, sets: array<string, mixed>, packs: array<string, mixed>, daily: array{enabled: bool, verbs: list<string>, salt: ?string, sets: list<string>, dates: array<string, string>, computed: list<array{rule: string, item: string, days: int}>, projection: string}, translation_domain: string, privacy: array{member_kind: string}}
+ * @phpstan-type Config array{store: string, connection: string, timezone: string, locale: string, catalog: string, rarities: array<string, mixed>, items: array<string, mixed>, sets: array<string, mixed>, packs: array<string, mixed>, daily: array{enabled: bool, verbs: list<string>, salt: ?string, sets: list<string>, dates: array<string, string>, computed: list<array{rule: string, item: string, days: int}>, projection: string}, loot: array{enabled: bool, rules: list<array{verb: string, chance: int, sets: list<string>, weights: array<string, int>}>, daily_cap: int, salt: ?string, projection: string}, translation_domain: string, privacy: array{member_kind: string}}
  */
 final class CollectionsServices
 {
@@ -95,12 +101,18 @@ final class CollectionsServices
      */
     public const string DERIVED_SALT = 'tilttek_collections.daily:%kernel.secret%';
 
+    /**
+     * The salt of the loot when the configuration gives none, derived from the kernel's secret as that of the day.
+     */
+    public const string DERIVED_LOOT_SALT = 'tilttek_collections.loot:%kernel.secret%';
+
     private const array STORES = [
         CopyStore::class => [InMemoryCopyStore::class, DbalCopyStore::class],
         CompletionStore::class => [InMemoryCompletionStore::class, DbalCompletionStore::class],
         OpeningStore::class => [InMemoryOpeningStore::class, DbalOpeningStore::class],
         ChoiceStore::class => [InMemoryChoiceStore::class, DbalChoiceStore::class],
         DailyStore::class => [InMemoryDailyStore::class, DbalDailyStore::class],
+        LootStore::class => [InMemoryLootStore::class, DbalLootStore::class],
     ];
 
     private function __construct()
@@ -172,12 +184,22 @@ final class CollectionsServices
             ->setArguments([new Reference(DailyCalendar::class), new Reference(Collections::class), new Reference('clock')])
             ->setPublic(true);
         $container->register(MemberData::class, MemberData::class)
-            ->setArguments([new Reference(CopyStore::class), new Reference(CompletionStore::class), new Reference(OpeningStore::class), new Reference(ChoiceStore::class)])
+            ->setArguments([new Reference(CopyStore::class), new Reference(CompletionStore::class), new Reference(OpeningStore::class), new Reference(ChoiceStore::class), new Reference(LootStore::class)])
             ->setPublic(true);
 
         if ($config['daily']['enabled']) {
             $container->register(DailyProjection::class, DailyProjection::class)
                 ->setArguments([new Reference(Daily::class), $config['daily']['verbs'], $config['daily']['projection']])
+                ->addTag(self::PROJECTION_TAG)
+                ->setPublic(true);
+        }
+
+        if ($config['loot']['enabled']) {
+            $container->register(ActivityLoot::class, ActivityLoot::class)
+                ->setArguments([new Reference(Collections::class), new Reference(LootStore::class), self::lootRules($config['loot']['rules']), $config['loot']['daily_cap'], $config['loot']['salt'] ?? self::DERIVED_LOOT_SALT, new Definition(DateTimeZone::class, [$config['timezone']])])
+                ->setPublic(true);
+            $container->register(LootProjection::class, LootProjection::class)
+                ->setArguments([new Reference(ActivityLoot::class), $config['loot']['projection']])
                 ->addTag(self::PROJECTION_TAG)
                 ->setPublic(true);
         }
@@ -209,6 +231,22 @@ final class CollectionsServices
                 ->addTag('twig.runtime')
                 ->setPublic(true);
         }
+    }
+
+    /**
+     * The rules of the loot, each checked when the container is compiled.
+     *
+     * @param list<array{verb: string, chance: int, sets: list<string>, weights: array<string, int>}> $rules
+     *
+     * @return list<Definition>
+     */
+    private static function lootRules(array $rules): array
+    {
+        return array_map(static function (array $rule): Definition {
+            new LootRule($rule['verb'], $rule['chance'], $rule['sets'], $rule['weights']);
+
+            return new Definition(LootRule::class, [$rule['verb'], $rule['chance'], $rule['sets'], $rule['weights']]);
+        }, $rules);
     }
 
     /**

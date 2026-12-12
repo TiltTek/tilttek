@@ -23,4 +23,7 @@
 | `Dice\ChoiceStore`, `Dice\InMemoryChoiceStore` | Where the choices are kept |
 | `Store\CopyStore`, `Store\InMemoryCopyStore` | Where the copies are kept |
 | `Store\CompletionStore`, `Store\InMemoryCompletionStore` | Where the sets completed are kept |
+| `SetLevel`, `Level\SetLevels` | A level a set is redone at; the levels kept by `tilttek/sets` |
+| `Loot\LootRule`, `Loot\ActivityLoot`, `Loot\LootDrop`, `Loot\LootProjection` | The chance of a verb; the loot rolled, checked and forgotten; a drop; on the activity |
+| `Loot\LootStore`, `Loot\InMemoryLootStore` | Where the drops are kept |
 | `Exception\CollectionsException` and its three exceptions | [Exceptions](exceptions.md) |

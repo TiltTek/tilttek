@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=2cbbf54e5f3fa3a074c0133714a2bd8e8426dbc7228bd6ffe7daaec2ce9771aa -->
+<!-- phil-dev source-sha256=57349f6ab3ea84a0c2ed469f933dcf64f1dadaa950f6973c219f8aba06d1c8f7 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou plus récent, avec les extensions `mbstring` et `sodium`.
-- `tilttek/activity`, `phil/resource` et `psr/clock`, installés avec la bibliothèque.
+- `tilttek/activity`, `tilttek/sets`, `phil/resource` et `psr/clock`, installés avec la bibliothèque.
 
 ## Installer
 
@@ -22,4 +22,6 @@ $packs = new Packs($collections, $openings, new SecureSeeds(), $clock);
 $calendar = new DailyCalendar($catalog, $picks, new DateTimeZone('America/Toronto'), 'a salt of the site', [new FixedDate('10-31', 'pumpkin')], ['crew']);
 $daily = new Daily($calendar, $collections, $clock);
 $projection = new DailyProjection($daily, ['page.viewed']); // hand it to the Projector of tilttek/activity
+$levels = new SetLevels($collections, $sets);                // $sets: the Sets of tilttek/sets
+$loot = new ActivityLoot($collections, $drops, [new LootRule('quest.completed', 2_500)], 3, 'a secret of the site');
 ```

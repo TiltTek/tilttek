@@ -41,16 +41,18 @@ final class TablesTest extends TestCase
         $schema = CollectionsTables::configure(new Schema());
 
         $copies = $schema->getTable(CollectionsTables::COPIES);
-        self::assertSame(['id', 'item', 'owner', 'source', 'copy_key', 'acquired_at', 'tradable', 'moved'], $this->columns($copies));
+        self::assertSame(['id', 'item', 'owner', 'source', 'copy_key', 'acquired_at', 'tradable', 'moved', 'foil'], $this->columns($copies));
         self::assertSame([32, 64, 320, 16, 300], $this->lengths($copies, 'id', 'item', 'owner', 'source', 'copy_key'));
-        self::assertSame([Types::DATETIME_IMMUTABLE, Types::BOOLEAN, Types::BOOLEAN], $this->types($copies, 'acquired_at', 'tradable', 'moved'));
+        self::assertSame([Types::DATETIME_IMMUTABLE, Types::BOOLEAN, Types::BOOLEAN, Types::BOOLEAN], $this->types($copies, 'acquired_at', 'tradable', 'moved', 'foil'));
+        self::assertSame([null, null, false], [$copies->getColumn('tradable')->getDefault(), $copies->getColumn('moved')->getDefault(), $copies->getColumn('foil')->getDefault()]);
         self::assertSame(['id'], $this->primary($copies));
         self::assertSame(['tilttek_collections_copy_owner', 'tilttek_collections_copy_source', 'primary'], $this->indexes($copies));
 
         $completions = $schema->getTable(CollectionsTables::COMPLETIONS);
-        self::assertSame(['set_code', 'member', 'completed_at'], $this->columns($completions));
+        self::assertSame(['set_code', 'member', 'completed_at', 'foil'], $this->columns($completions));
         self::assertSame([64, 320], $this->lengths($completions, 'set_code', 'member'));
-        self::assertSame(['set_code', 'member'], $this->primary($completions));
+        self::assertSame(['set_code', 'member', 'foil'], $this->primary($completions));
+        self::assertFalse($completions->getColumn('foil')->getDefault());
         self::assertSame(['tilttek_collections_completion_member', 'primary'], $this->indexes($completions));
 
         $openings = $schema->getTable(CollectionsTables::OPENINGS);
@@ -76,13 +78,20 @@ final class TablesTest extends TestCase
         self::assertSame([16, 64], $this->lengths($definitions, 'kind', 'code'));
         self::assertSame([Types::INTEGER, Types::TEXT], $this->types($definitions, 'position', 'definition'));
         self::assertSame(['kind', 'code'], $this->primary($definitions));
+
+        $loot = $schema->getTable(CollectionsTables::LOOT);
+        self::assertSame(['activity', 'member', 'day', 'verb', 'item', 'seed', 'copy_id', 'dropped_at'], $this->columns($loot));
+        self::assertSame([255, 320, 10, 128, 64, 64, 32], $this->lengths($loot, 'activity', 'member', 'day', 'verb', 'item', 'seed', 'copy_id'));
+        self::assertSame([Types::DATETIME_IMMUTABLE], $this->types($loot, 'dropped_at'));
+        self::assertSame(['activity'], $this->primary($loot));
+        self::assertSame(['tilttek_collections_loot_member_day', 'tilttek_collections_loot_dropped_at', 'primary'], $this->indexes($loot));
     }
 
     public function testTablesAlreadyThereAreLeftAsTheyAre(): void
     {
         $schema = CollectionsTables::configure(new Schema());
 
-        self::assertCount(6, CollectionsTables::configure($schema)->getTables());
+        self::assertCount(7, CollectionsTables::configure($schema)->getTables());
     }
 
     public function testTheTablesJoinTheSchemaOfTheirConnectionOnly(): void

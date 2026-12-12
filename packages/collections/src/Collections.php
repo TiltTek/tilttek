@@ -15,7 +15,8 @@ use Tilttek\Collections\Store\CopyStore;
 /**
  * The members' collections: copies given under a key — one item, a set whole, the base sets on arrival —, the album
  * of a member with their doubles and the progress of each set, the owner of a copy and whether it may change hands,
- * the moves of a trade, and a copy taken back. A set completed for the first time is told with its rewards.
+ * the moves of a trade, a copy taken back, and the copies a member gives up to redo a set. A set completed for the
+ * first time is told with its rewards, and its foil set — a foil copy of every item — with its foil rewards.
  */
 final readonly class Collections
 {
@@ -31,16 +32,16 @@ final readonly class Collections
     /**
      * Gives a member a copy of an item under a key; the same key given again returns the copy it gave. A copy given
      * with `$tradable` false stays bound to its member — an item earned by a quest, for instance —; an item the
-     * catalog marks as not tradable is bound whatever is asked.
+     * catalog marks as not tradable is bound whatever is asked. A foil copy counts as the item, and towards the foil set.
      *
      * @throws NotFound          when the catalog has no such item
      * @throws CollectionRefused when the key gave a copy of another item, or to another member
      */
-    public function grant(ResourceReference $member, string $item, Source $source, string|CollectionKey $key, ?DateTimeImmutable $at = null, bool $tradable = true): Copy
+    public function grant(ResourceReference $member, string $item, Source $source, string|CollectionKey $key, ?DateTimeImmutable $at = null, bool $tradable = true, bool $foil = false): Copy
     {
         $definition = $this->catalog->catalog()->item($item);
         $key = \is_string($key) ? CollectionKey::fromString($key) : $key;
-        $copy = new Copy(Copy::idFor($key), $item, $member, $source, $key->value, $at ?? $this->clock->now(), $definition->tradable && $tradable);
+        $copy = new Copy(Copy::idFor($key), $item, $member, $source, $key->value, $at ?? $this->clock->now(), $definition->tradable && $tradable, foil: $foil);
 
         if (!$this->copies->add($copy)) {
             $given = $this->copies->find($copy->id);
@@ -159,37 +160,69 @@ final readonly class Collections
     }
 
     /**
-     * A member's album: every item with the copies they own, and every set with its progress.
+     * Removes the copies a member gives up — to redo a set at its next level —, all of them or none: every copy is
+     * checked before any is removed. Run it in a transaction of the store when two processes may move the same copies.
+     *
+     * @param list<string> $copies
+     *
+     * @throws CollectionRefused when a copy does not belong to the member
+     */
+    public function consume(ResourceReference $member, array $copies): void
+    {
+        foreach ($copies as $copy) {
+            if (true !== $this->ownerOf($copy)?->equals($member)) {
+                throw CollectionRefused::because(\sprintf('The copy "%s" does not belong to "%s".', $copy, $member->toString()));
+            }
+        }
+
+        foreach ($copies as $copy) {
+            if (!$this->copies->consume($copy, $member)) {
+                throw CollectionRefused::because(\sprintf('The copy "%s" changed hands meanwhile.', $copy));
+            }
+        }
+    }
+
+    /**
+     * A member's album: every item with the copies they own, foil ones among them, and every set with its progress.
      */
     public function album(ResourceReference $member): Album
     {
         $catalog = $this->catalog->catalog();
-        $counts = array_count_values(array_map(static fn (Copy $copy): string => $copy->item, $this->copies->ofMember($member)));
-        $completed = array_map(static fn (SetCompletion $completion): string => $completion->set, $this->completions->ofMember($member));
+        $copies = $this->copies->ofMember($member);
+        $counts = array_count_values(array_map(static fn (Copy $copy): string => $copy->item, $copies));
+        $foils = array_count_values(array_map(static fn (Copy $copy): string => $copy->item, array_filter($copies, static fn (Copy $copy): bool => $copy->foil)));
+        $completed = [];
+
+        foreach ($this->completions->ofMember($member) as $completion) {
+            $completed[$completion->set][(int) $completion->foil] = true;
+        }
+
         $sets = [];
 
         foreach ($catalog->sets() as $set) {
             $items = $catalog->itemsOf($set->code);
             $owned = array_values(array_filter($items, static fn (Item $item): bool => isset($counts[$item->code])));
             $missing = array_values(array_filter($items, static fn (Item $item): bool => !isset($counts[$item->code])));
-            $sets[] = new SetProgress($set, $owned, $missing, \in_array($set->code, $completed, true));
+            $sets[] = new SetProgress($set, $owned, $missing, isset($completed[$set->code][0]), isset($completed[$set->code][1]));
         }
 
         return new Album(
-            array_map(static fn (Item $item): Holding => new Holding($item, $counts[$item->code] ?? 0), $catalog->items()),
+            array_map(static fn (Item $item): Holding => new Holding($item, $counts[$item->code] ?? 0, $foils[$item->code] ?? 0), $catalog->items()),
             $sets,
         );
     }
 
     /**
-     * Writes and tells the sets the member completes for the first time with these items.
+     * Writes and tells the sets, and the foil sets, the member completes for the first time with these items.
      *
      * @param list<string> $items
      */
     private function complete(ResourceReference $member, array $items, DateTimeImmutable $at): void
     {
         $catalog = $this->catalog->catalog();
-        $owned = array_map(static fn (Copy $copy): string => $copy->item, $this->copies->ofMember($member));
+        $copies = $this->copies->ofMember($member);
+        $owned = array_map(static fn (Copy $copy): string => $copy->item, $copies);
+        $foil = array_map(static fn (Copy $copy): string => $copy->item, array_filter($copies, static fn (Copy $copy): bool => $copy->foil));
 
         foreach ($catalog->sets() as $set) {
             $needed = array_map(static fn (Item $item): string => $item->code, $catalog->itemsOf($set->code));
@@ -198,11 +231,18 @@ final readonly class Collections
                 continue;
             }
 
-            $completion = new SetCompletion($set->code, $member, $at);
+            $this->tell($set, new SetCompletion($set->code, $member, $at));
 
-            if ($this->completions->add($completion)) {
-                $this->observer?->setCompleted(new SetCompleted($set, $completion));
+            if ([] === array_diff($needed, $foil)) {
+                $this->tell($set, new SetCompletion($set->code, $member, $at, foil: true));
             }
+        }
+    }
+
+    private function tell(ItemSet $set, SetCompletion $completion): void
+    {
+        if ($this->completions->add($completion)) {
+            $this->observer?->setCompleted(new SetCompleted($set, $completion));
         }
     }
 }

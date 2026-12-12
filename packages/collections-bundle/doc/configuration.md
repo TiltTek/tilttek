@@ -13,10 +13,10 @@ tilttek_collections:
         ember-d6: { name: Ember d6, rarity: common, sets: [ember], die: { sides: 6, color: '#c0392b', material: resin } }
         medal: { name: Medal, rarity: rare, tradable: false }
     sets:
-        crew: { name: The crew, kind: plain, rewards: [{ kind: points, code: xp, amount: 50 }] }
+        crew: { name: The crew, kind: plain, rewards: [{ kind: points, code: xp, amount: 50 }], foil_rewards: [{ kind: badge, code: shiny-crew }], levels: [[{ kind: points, code: xp, amount: 10 }], []], version: 1 }
         ember: { name: Ember dice, kind: base }
     packs:
-        booster: { name: Booster, size: 5, sets: [crew], weights: { common: 80, rare: 20 } }
+        booster: { name: Booster, size: 5, sets: [crew], weights: { common: 80, rare: 20 }, foil_chance: 100 }
     daily:
         enabled: false           # whether the activity gives the item of the day
         verbs: []                # the verb patterns of the activity that counts as coming by
@@ -25,6 +25,12 @@ tilttek_collections:
         dates: { '10-31': pumpkin, '2026-12-25': star }
         computed: [{ rule: easter, item: egg }, { rule: 'fourth thursday of november', item: turkey, days: 4 }]
         projection: collections.daily
+    loot:
+        enabled: false           # whether the activity drops items
+        rules: [{ verb: 'quest.completed', chance: 2500, sets: [crew], weights: { common: 3, rare: 1 } }] # chance in ten-thousandths
+        daily_cap: 3             # the most items the activity drops per member and day, 1 to 100
+        salt: '%env(COLLECTIONS_LOOT_SALT)%' # a secret of 32 bytes or more; derived from kernel.secret when left out
+        projection: collections.loot
     translation_domain: tilttek_collections
     privacy:
         member_kind: member      # the kind of the member a data subject of phil/privacy-bundle stands for
@@ -33,14 +39,22 @@ tilttek_collections:
 The keys of `rarities`, `items`, `sets`, `packs` and `daily.dates` are kept as written, dashes included. The
 definitions are those `CatalogReader` reads, as the catalog page of `tilttek/collections` describes them.
 
-**What fails when the container is compiled:** a wrong definition or reference in the catalog, a timezone that is
-none, a fixed date that is none, a computed date `phil/almanac` cannot read — or any computed date without
-`phil/almanac` —, a catalog configured here with `catalog: doctrine`, and an item of the day enabled without verbs.
+**What fails when the container is compiled:** a wrong definition or reference in the catalog, a timezone that is none,
+a fixed date that is none, a computed date `phil/almanac` cannot read — or any computed date without `phil/almanac` —, a
+catalog configured here with `catalog: doctrine`, an item of the day enabled without verbs, a loot enabled without
+rules, and a loot rule whose verb, sets or weights are refused.
 
 The `salt` is a secret: whoever knows it, with the catalog, computes the item of every day to come. Give it at least
 32 random bytes from an environment variable or a secret, or leave it out: the salt is then a label and
 `kernel.secret`. A salt shorter than 32 bytes is refused. Change the `salt` and the free days of the calendar draw
 other items; the days already generated keep theirs.
+
+The loot's `salt` is a secret too: whoever knows it computes which activity drops what. Publish its SHA-256,
+`ActivityLoot::commitment()`, before using it, and reveal it when you change it, so that the members can check their
+drops; its rules, cap and draw are those of the loot page of `tilttek/collections`. With the loot enabled,
+`ActivityLoot` and `LootProjection` are services, the projection tagged for `tilttek/activity-bundle`. The sets redone
+at levels need `tilttek/sets-bundle`: register `Tilttek\Collections\Level\SetLevels` with `Collections` and its
+`Sets`, and call `define()` once the catalog changed.
 
 The services keep no state between requests: they are safe in a worker. The stores in memory, for tests, empty
 themselves when the kernel resets.
