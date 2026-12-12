@@ -1,0 +1,1 @@
+{"game": "costumes", "categories": [{"key": "j1", "max": 10}, {"key": "j2", "max": 10}, {"key": "j3", "max": 10}, {"key": "j4", "max": 10}, {"key": "j5", "max": 10}, {"key": "score", "operation": {"type": "trimmed_mean", "of": ["j1", "j2", "j3", "j4", "j5"], "drop": 1, "scale": 100}}], "teams": "sum", "ranking": "dense"}

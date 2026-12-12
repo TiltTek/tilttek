@@ -12,6 +12,7 @@ use Tilttek\ScoreSheets\Entries;
 use Tilttek\ScoreSheets\Exception\InvalidEntry;
 use Tilttek\ScoreSheets\Operation\Product;
 use Tilttek\ScoreSheets\ParticipantId;
+use Tilttek\ScoreSheets\Ranking;
 use Tilttek\ScoreSheets\Scoring\ParticipantScore;
 use Tilttek\ScoreSheets\Scoring\Scoreboard;
 use Tilttek\ScoreSheets\Scoring\Scorer;
@@ -162,6 +163,63 @@ final class ScorerTest extends TestCase
 
         self::assertSame(['boats' => 1, 'lanterns' => 0, 'harbor' => 1, 'sets' => 0, 'set_points' => 0, 'fleet' => 6, 'lighthouse' => 0, 'coins' => 0], $array['participants'][0]['values']);
         self::assertSame([['team' => 'red', 'members' => [['participant' => 'ada', 'total' => 7]], 'combine' => 'sum', 'total' => 7, 'rank' => 1]], $array['teams']);
+    }
+
+    /**
+     * @param list<string> $order
+     *
+     * @return array<string, int> the rank of each participant
+     */
+    private function ranks(Ranking $ranking, array $order = ['lea', 'sam', 'jo', 'max']): array
+    {
+        $points = ['lea' => 14, 'sam' => 12, 'jo' => 12, 'max' => 9];
+        $sheet = new SheetDefinition('convention', [new Category('points')], ranking: $ranking);
+        $entries = new Entries(array_map(static fn (string $id): ParticipantId => new ParticipantId($id), $order));
+
+        foreach ($order as $id) {
+            $entries = $entries->with($sheet, new ParticipantId($id), 'points', $points[$id]);
+        }
+
+        $ranks = [];
+
+        foreach (new Scorer()->score($sheet, $entries)->participants as $score) {
+            $ranks[$score->participant->value] = $score->rank;
+        }
+
+        ksort($ranks);
+
+        return $ranks;
+    }
+
+    public function testTheRankAfterATieSkipsTheTiedPlacesByCompetition(): void
+    {
+        self::assertSame(['jo' => 2, 'lea' => 1, 'max' => 4, 'sam' => 2], $this->ranks(Ranking::Competition));
+    }
+
+    public function testTheRankAfterATieFollowsTheSharedOneByDenseRanking(): void
+    {
+        self::assertSame(['jo' => 2, 'lea' => 1, 'max' => 3, 'sam' => 2], $this->ranks(Ranking::Dense));
+    }
+
+    public function testSwappingTheTiedLeavesEveryRank(): void
+    {
+        foreach (Ranking::cases() as $ranking) {
+            self::assertSame($this->ranks($ranking), $this->ranks($ranking, ['lea', 'jo', 'sam', 'max']));
+            self::assertSame($this->ranks($ranking), $this->ranks($ranking, ['max', 'jo', 'lea', 'sam']));
+        }
+    }
+
+    public function testTeamsFollowTheRankingToo(): void
+    {
+        $sheet = new SheetDefinition('convention', [new Category('points')], ranking: Ranking::Dense);
+        $ids = ['a' => 5, 'b' => 5, 'c' => 1];
+        $entries = new Entries(array_map(static fn (string $id): ParticipantId => new ParticipantId($id), array_keys($ids)), array_map(static fn (string $id): Team => new Team(new TeamId('t'.$id), [new ParticipantId($id)]), array_keys($ids)));
+
+        foreach ($ids as $id => $points) {
+            $entries = $entries->with($sheet, new ParticipantId($id), 'points', $points);
+        }
+
+        self::assertSame([['ta', 1], ['tb', 1], ['tc', 2]], array_map(static fn (TeamScore $team): array => [$team->team->value, $team->rank], new Scorer()->score($sheet, $entries)->teams));
     }
 
     public function testATotalTooLargeIsRefused(): void

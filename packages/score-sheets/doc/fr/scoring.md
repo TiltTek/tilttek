@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=488e3a5a55c27da6589819b6c354757608d9a4b8130591355af6f34467cb7ee7 -->
+<!-- phil-dev source-sha256=c430ccf70a7cbc1aa739261bbc2aa0cb26c983e1efc7d8a7a6a75d0b99849afc -->
 # Pointage
 
 ## Saisies
@@ -28,7 +28,8 @@ ne contiennent jamais un nom.
 1. Chaque catégorie dans l'ordre déclaré : une valeur saisie, ou l'opération sur les valeurs calculées avant elle.
 2. Le total de chaque participant : la somme des catégories qui comptent.
 3. Les rangs : le total le plus élevé d'abord, puis les bris d'égalité dans l'ordre ; les participants encore à égalité
-   partagent leur rang, et les rangs qu'ils occupent sont sautés — 1, 1, 3.
+   partagent leur rang, et le rang suivant saute les places qu'ils occupent — 1, 1, 3 — ou, en classement dense, les
+   suit — 1, 1, 2.
 4. Le score de chaque équipe, classé de la même façon par son total.
 
 ```php
@@ -45,13 +46,15 @@ saisies au hasard.
 ## Explications
 
 Chaque `ParticipantScore` porte une `Step` par catégorie : l'opération, ce qu'elle a lu, et la valeur. Les catégories
-sont nommées par leur clé ; les constantes de la déclaration, par un nom qui commence par `#`, qu'aucune clé ne peut
-prendre.
+sont nommées par leur clé ; les constantes de la déclaration et les chiffres intermédiaires, par un nom qui commence
+par `#`, qu'aucune clé ne peut prendre. Une moyenne réduite garde toutes les notes lues et nomme, sous `dropped`, celles
+qu'elle a écartées ; les autres étapes n'écrivent pas de `dropped`.
 
 ```php
 ['category' => 'set_points', 'operation' => 'product', 'operands' => ['sets' => 2, '#factor' => 4], 'value' => 8]
 ['category' => 'fleet', 'operation' => 'majority', 'operands' => ['boats' => 5, '#place' => 2], 'value' => 3]
 ['category' => 'lighthouse', 'operation' => 'bonus', 'operands' => ['lanterns' => 12, '#threshold' => 10], 'value' => 5]
+['category' => 'costume', 'operation' => 'trimmed_mean', 'operands' => ['j1' => 4, 'j2' => 7, 'j3' => 8, 'j4' => 8, 'j5' => 10, '#sum' => 23, '#count' => 3, '#scale' => 100], 'value' => 767, 'dropped' => ['j1', 'j5']]
 ```
 
 L'application transforme les étapes en la phrase qu'elle affiche, dans la langue du joueur.

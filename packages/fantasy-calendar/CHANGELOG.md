@@ -6,6 +6,18 @@ All notable changes to `tilttek/fantasy-calendar` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- `Moon::nextTogether()` and `Conjunctions`: the next days, up to 100, on which two moons show the same phase — two
+  full moons by default —, computed cycle by cycle with integers for any fractional cycle; `never` when a search over
+  their whole period, if it lies within a million days, finds none, and otherwise the last day searched.
+- `Limits::DAY`, `Limits::CONJUNCTION_SEARCH` and `Limits::CONJUNCTIONS`: the farthest day a search starts from, how far
+  it goes and how many days it gives.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

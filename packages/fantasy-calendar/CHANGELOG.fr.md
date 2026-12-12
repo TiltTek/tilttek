@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c94184849439b88cb7a50d052d19fa7545fee09f5bb3ced73c08a19ad6b87afc -->
+<!-- phil-dev source-sha256=669b016296966819ef30b441ac956646544ecfcc0e70fb6499d0459ed9dfcefe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/fantasy-calendar` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- `Moon::nextTogether()` et `Conjunctions` : les prochains jours, jusqu'à 100, où deux lunes montrent la même phase —
+  deux pleines lunes par défaut —, calculés cycle par cycle avec des entiers pour tout cycle fractionnaire ; `never`
+  quand une recherche sur toute leur période, si elle tient dans un million de jours, n'en trouve aucun, et sinon le
+  dernier jour cherché.
+- `Limits::DAY`, `Limits::CONJUNCTION_SEARCH` et `Limits::CONJUNCTIONS` : le jour le plus lointain d'où part une
+  recherche, jusqu'où elle va et combien de jours elle donne.
 
 ## 0.1.0-alpha - 2026-11-27
 

@@ -8,6 +8,7 @@ Every public type of the package, with its role.
 | `Month` | A month: its days, its leap days, and whether it counts in the week |
 | `LeapRule`, `LeapCycle` | Which years are leap, by cycles and exceptions |
 | `Moon`, `Phase` | A moon with its own cycle, and its eight phases |
+| `Conjunctions` | The days two moons show the same phase, or the proof that they never do |
 | `Era`, `EraYear` | An era that numbers the years again, and a year as an era numbers it |
 | `Season`, `SeasonAt` | A season, and the season of a day with its climate zone |
 | `Day` | A day of a calendar as a whole number, compared by its methods |

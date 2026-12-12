@@ -22,6 +22,11 @@ return [
             ],
             // A rank is set from the first key of the loop, whatever the value it starts from: the loop always runs
             // its `0 === $index` or first-value branch before the variable is read.
+            // `TrimmedMean::apply()`: sorted the other way, the marks set aside at each end are the same ones — the
+            // highest, last declared among equals, and the lowest, first declared among equals.
+            'Spaceship' => [
+                'ignoreSourceCodeByRegex' => ['.*usort\\(\\$order, .*'],
+            ],
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$(place|rank) = 0;'],
             ],

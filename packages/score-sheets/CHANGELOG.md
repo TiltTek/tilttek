@@ -6,6 +6,22 @@ All notable changes to `tilttek/score-sheets` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- `Operation\TrimmedMean`, declared as `trimmed_mean`: a jury's mean once 0 or more marks are set aside at each end,
+  times a scale of 1 to 10000 and rounded half away from zero; among equal marks only as many as asked are set aside.
+  Its `Step` keeps every mark, the kept sum and count, and names those set aside under `dropped`.
+- `Ranking` and `SheetDefinition::$ranking`, declared as `ranking`: the rank after a tie, `competition` — 1, 2, 2, 4,
+  the default — or `dense` — 1, 2, 2, 3 —, for participants and teams alike.
+
+### Changed
+
+- `Scoring\Step` takes the operands it set aside, written under `dropped` only when there are some.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

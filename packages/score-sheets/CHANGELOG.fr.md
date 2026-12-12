@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfd18fdd420f197e92bf80edc8da32b3c4acbac2d13ded2d5196f3ea09dfcd6b -->
+<!-- phil-dev source-sha256=a75c9b58eb1be8d4bef652cb12673aa916ce5610363dc1c786603998347de56a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/score-sheets` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- `Operation\TrimmedMean`, déclarée `trimmed_mean` : la moyenne d'un jury une fois 0 note ou plus écartée à chaque
+  extrémité, multipliée par une échelle de 1 à 10000 et arrondie à la demie en s'éloignant de zéro ; entre notes
+  égales, seules autant qu'il en est demandé sont écartées. Son `Step` garde toutes les notes, la somme et le nombre des
+  notes gardées, et nomme les notes écartées sous `dropped`.
+- `Ranking` et `SheetDefinition::$ranking`, déclaré `ranking` : le rang après une égalité, `competition` — 1, 2, 2, 4,
+  la valeur par défaut — ou `dense` — 1, 2, 2, 3 —, pour les participants comme pour les équipes.
+
+### Modifié
+
+- `Scoring\Step` prend les opérandes qu'elle a écartés, écrits sous `dropped` seulement quand il y en a.
 
 ## 0.1.0-alpha - 2026-11-26
 

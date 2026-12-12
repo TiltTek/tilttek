@@ -53,6 +53,19 @@ final class Limits
     public const int MOON_PRECISION = 1_000_000;
 
     /**
+     * The farthest day number from day 0, before or after it: a million years of a hundred months of a thousand days,
+     * twice over for the leap days.
+     */
+    public const int DAY = 2 * self::YEAR * self::MONTHS * self::MONTH_DAYS;
+
+    /**
+     * How far ahead the days on which two moons show the same phase are sought, in days, and how many at once.
+     */
+    public const int CONJUNCTION_SEARCH = 1_000_000;
+
+    public const int CONJUNCTIONS = 100;
+
+    /**
      * The longest range of days an agenda lists at once.
      */
     public const int RANGE = 3660;

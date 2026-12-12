@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b05cfa40775abfd8df12f984ca165db452d496bd3321db3cdc4d2964044f515 -->
+<!-- phil-dev source-sha256=805c7ba01bc48d199f0dc8754ce834f7cd19618a5e8493b5dc437792f1b3f277 -->
 # tilttek/score-sheets
 
 **Des feuilles de pointage déclarées par jeu, avec des catégories, des totaux calculés en direct et des bris d'égalité,
@@ -7,9 +7,10 @@ une feuille vierge à imprimer, et des résultats transmis au journal de jeu.**
 tilttek/score-sheets tient le pointage d'un jeu de société comme le fait sa feuille, à partir d'une déclaration qui est
 une donnée, pas du code : les catégories dans l'ordre, chacune saisie par le pointeur entre ses bornes ou calculée à
 partir de celles qui la précèdent — une somme, un produit, des points selon la place pour une majorité, une prime
-conditionnelle simple —, lesquelles comptent dans le total, et les bris d'égalité. Le tableau des scores est recalculé à
-chaque saisie : chaque valeur, chaque total, les rangs, et les étapes qui expliquent chaque valeur ; les scores
-d'équipe se composent des totaux de leurs membres, avec le détail de la somme.
+conditionnelle simple, la moyenne d'un jury sans ses notes extrêmes —, lesquelles comptent dans le total, les bris
+d'égalité, et le rang qui suit une égalité. Le tableau des scores est recalculé à chaque saisie : chaque valeur,
+chaque total, les rangs, et les étapes qui expliquent chaque valeur ; les scores d'équipe se composent des totaux de
+leurs membres, avec le détail de la somme.
 
 La feuille d'une partie est préparée avant que les joueurs la voient, publiée, remplie, puis fermée ; une feuille
 fermée trop tôt est rouverte, corrigée et fermée de nouveau, comme une nouvelle révision. Une partie fermée donne un
@@ -25,9 +26,9 @@ club. C'est une bibliothèque PHP simple, sans dépendance.
 | Partie | État |
 |---|---|
 | `SheetDefinition`, `Category`, `Tiebreaker` : des déclarations en données, lues depuis JSON et réécrites | Implémenté et testé |
-| `Operation\*` : somme, produit, majorité et prime, et leur codec | Implémenté et testé |
+| `Operation\*` : somme, produit, majorité, prime et moyenne réduite, et leur codec | Implémenté et testé |
 | `Entries`, `Team` : les participants, les équipes, et les valeurs saisies, corrigées ou effacées | Implémenté et testé |
-| `Scoring\*` : totaux, rangs avec bris d'égalité, explications et scores d'équipe | Implémenté et testé |
+| `Scoring\*` : totaux, rangs en compétition ou denses avec bris d'égalité, explications et scores d'équipe | Implémenté et testé |
 | `ScoreKeeper`, `MatchSheet`, `SheetStatus` : préparer, publier, saisir, fermer et rouvrir la feuille d'une partie | Implémenté et testé |
 | `MatchResult`, `Placement`, `Message\MatchResultRecorded` : le résultat transmis | Implémenté et testé |
 | `BlankSheet` : la feuille vierge à imprimer, en données neutres | Implémenté et testé |
@@ -39,7 +40,7 @@ club. C'est une bibliothèque PHP simple, sans dépendance.
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le branchement. |
-| [Déclarer une feuille](doc/fr/declaring-sheets.md) | Les catégories, les opérations, les bris d'égalité et les équipes, en JSON ou en code. |
+| [Déclarer une feuille](doc/fr/declaring-sheets.md) | Les catégories, les opérations, les bris d'égalité, les équipes et le classement, en JSON ou en code. |
 | [Pointage](doc/fr/scoring.md) | Les saisies, les totaux, les rangs, les explications et les scores d'équipe. |
 | [Feuilles de partie](doc/fr/match-sheets.md) | Préparer, publier, fermer et rouvrir une feuille ; les versions ; le magasin. |
 | [Transmettre les résultats](doc/fr/results.md) | Le résultat neutre et son message, pour un journal de jeu ou un classement. |

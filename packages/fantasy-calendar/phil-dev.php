@@ -77,6 +77,8 @@ return [
                     '.*\\(int\\) \\$next->startYear.*',
                     '.*\\(int\\) \\$dated\\[0\\]->startYear.*',
                     '.*\\(int\\) \\$match\\[1\\] \\* \\$denominator.*',
+                    // `Moon::nextTogether()`: `array_search()` always finds a case among the cases of its enum.
+                    '.*\\$eighth = \\(int\\) array_search\\(.*',
                 ],
             ],
             'ConcatOperandRemoval' => [

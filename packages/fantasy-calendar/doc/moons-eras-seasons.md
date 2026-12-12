@@ -25,6 +25,25 @@ $moon->nextPhase($day->number, Phase::Full); // the first day from this one with
 `nextPhase()` gives null when the cycle is so short that it skips the phase: a cycle of two days shows only new and
 full moons.
 
+### Two moons together
+
+`nextTogether()` finds the next days on which two moons show the same phase — two full moons by default —, up to 100
+at once:
+
+```php
+$white = new Moon('white', 'White', 6, 1, 1);   // full on day 4, then every 6 days
+$red = new Moon('red', 'Red', 8, 1, -2);        // full on day 2, then every 8 days
+$white->nextTogether($red, 0, count: 2)->days;  // [10, 34]
+$white->nextTogether($red, 0, Phase::New);      // the next day both are new
+```
+
+Together, two moons show again the phases of a day after the least common multiple of the numerators of their cycles.
+When that period lies within a million days, the search covers it, and `never` is true when it finds no day: a red moon
+full on day 3, then every 8 days, is full only on odd days, the white one only on even days. Beyond that period, the
+search stops after a million days; it finds the days of most pairs long before, and otherwise gives no day with `never`
+false and `until`, the last day searched. The days are computed with integers, cycle by cycle, for any fractional cycle;
+the day given lies within 200 000 000 000 of day 0.
+
 ## Eras
 
 An `Era` numbers the years from its first year, which it calls 1, until the next era. An era without a first year

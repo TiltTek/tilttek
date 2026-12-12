@@ -27,7 +27,7 @@ final readonly class ParticipantScore
     }
 
     /**
-     * @return array{participant: string, values: array<string, int>, total: int, rank: int, steps: list<array{category: string, operation: string, operands: array<string, int>, value: int}>}
+     * @return array{participant: string, values: array<string, int>, total: int, rank: int, steps: list<array{category: string, operation: string, operands: array<string, int>, value: int, dropped?: list<string>}>}
      */
     public function toArray(): array
     {

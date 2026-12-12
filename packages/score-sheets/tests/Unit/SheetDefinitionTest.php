@@ -12,6 +12,7 @@ use Tilttek\ScoreSheets\Direction;
 use Tilttek\ScoreSheets\Exception\InvalidSheet;
 use Tilttek\ScoreSheets\Name;
 use Tilttek\ScoreSheets\Operation\Sum;
+use Tilttek\ScoreSheets\Ranking;
 use Tilttek\ScoreSheets\SheetDefinition;
 use Tilttek\ScoreSheets\TeamCombine;
 use Tilttek\ScoreSheets\Tiebreaker;
@@ -46,6 +47,7 @@ final class SheetDefinitionTest extends TestCase
         self::assertSame(['key' => 'harbor', 'label' => 'Harbour', 'counted' => true, 'operation' => ['type' => 'sum', 'of' => ['boats', 'lanterns']]], $array['categories'][2]);
         self::assertSame([['category' => 'coins', 'prefer' => 'most'], ['category' => 'boats', 'prefer' => 'fewest']], $array['tiebreakers']);
         self::assertSame('sum', $array['teams']);
+        self::assertSame('competition', $array['ranking']);
         self::assertEquals($sheet, SheetDefinition::fromArray($array));
         self::assertEquals($sheet, SheetDefinition::fromJson(json_encode($array, \JSON_THROW_ON_ERROR)));
     }
@@ -62,6 +64,8 @@ final class SheetDefinitionTest extends TestCase
         self::assertSame([], $sheet->tiebreakers);
         self::assertSame(TeamCombine::Sum, $sheet->teams);
         self::assertSame(TeamCombine::Best, SheetDefinition::fromArray(['game' => 'g', 'categories' => [['key' => 'p']], 'teams' => 'best'])->teams);
+        self::assertSame(Ranking::Competition, $sheet->ranking);
+        self::assertSame(Ranking::Dense, SheetDefinition::fromArray(['game' => 'g', 'categories' => [['key' => 'p']], 'ranking' => 'dense'])->ranking);
         self::assertSame(Direction::Most, SheetDefinition::fromArray(['game' => 'g', 'categories' => [['key' => 'p']], 'tiebreakers' => [['category' => 'p']]])->tiebreakers[0]->prefer);
         self::assertSame(-1_000_000, new Category('c', operation: new Sum(['a']))->min);
         self::assertSame(1_000_000, new Category('c', operation: new Sum(['a']))->max);
@@ -151,6 +155,7 @@ final class SheetDefinitionTest extends TestCase
         yield 'tie-breaker not an object' => [['game' => 'g', 'categories' => [['key' => 'a']], 'tiebreakers' => ['a']], 'A tie-breaker has a category.'];
         yield 'tie-breaker preference' => [['game' => 'g', 'categories' => [['key' => 'a']], 'tiebreakers' => [['category' => 'a', 'prefer' => 'more']]], 'A tie-breaker prefers the most or the fewest.'];
         yield 'teams' => [['game' => 'g', 'categories' => [['key' => 'a']], 'teams' => 'average'], 'The teams combine by sum or best.'];
+        yield 'ranking' => [['game' => 'g', 'categories' => [['key' => 'a']], 'ranking' => 'modified'], 'The ranking after a tie is competition or dense.'];
         yield 'category not an object' => [['game' => 'g', 'categories' => ['a']], 'A category has a key.'];
         yield 'category without key' => [['game' => 'g', 'categories' => [['label' => 'a']]], 'A category has a key.'];
         yield 'label not a string' => [['game' => 'g', 'categories' => [['key' => 'a', 'label' => 1]]], 'The label, counted, min or max of the category "a" is of the wrong type.'];

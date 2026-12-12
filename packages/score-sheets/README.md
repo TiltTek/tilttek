@@ -5,9 +5,10 @@ passed on to the play log.**
 
 tilttek/score-sheets keeps the score of a board game the way its sheet does, from a declaration that is data, not
 code: the categories in order, each entered by the scorer between its bounds or computed from those before it — a
-sum, a product, points by place for a majority, a simple conditional bonus —, which of them count in the total, and
-the tie-breakers. The scoreboard is computed again at each entry: every value, every total, the ranks, and the steps
-that explain each value; team scores are composed of their members' totals, with the detail of the sum.
+sum, a product, points by place for a majority, a simple conditional bonus, a jury's mean without its extreme
+marks —, which of them count in the total, the tie-breakers, and the rank that follows a tie. The scoreboard is
+computed again at each entry: every value, every total, the ranks, and the steps that explain each value; team scores
+are composed of their members' totals, with the detail of the sum.
 
 The sheet of a match is prepared before the players see it, published, filled, and closed; a sheet closed too early
 is reopened, corrected and closed again, as a new revision. A closed match gives a neutral result — places, totals,
@@ -22,9 +23,9 @@ PHP library with no dependency.
 | Part | State |
 |---|---|
 | `SheetDefinition`, `Category`, `Tiebreaker`: declarations as data, read from JSON and written back | Implemented and tested |
-| `Operation\*`: sum, product, majority and bonus, and their codec | Implemented and tested |
+| `Operation\*`: sum, product, majority, bonus and trimmed mean, and their codec | Implemented and tested |
 | `Entries`, `Team`: participants, teams, and values entered, corrected or erased | Implemented and tested |
-| `Scoring\*`: totals, ranks with tie-breakers, explanations and team scores | Implemented and tested |
+| `Scoring\*`: totals, competition or dense ranks with tie-breakers, explanations and team scores | Implemented and tested |
 | `ScoreKeeper`, `MatchSheet`, `SheetStatus`: prepare, publish, enter, close and reopen a match's sheet | Implemented and tested |
 | `MatchResult`, `Placement`, `Message\MatchResultRecorded`: the result passed on | Implemented and tested |
 | `BlankSheet`: the blank sheet to print, as neutral data | Implemented and tested |
@@ -36,7 +37,7 @@ PHP library with no dependency.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
-| [Declaring a sheet](doc/declaring-sheets.md) | Categories, operations, tie-breakers and teams, in JSON or in code. |
+| [Declaring a sheet](doc/declaring-sheets.md) | Categories, operations, tie-breakers, teams and ranking, in JSON or in code. |
 | [Scoring](doc/scoring.md) | Entries, totals, ranks, explanations and team scores. |
 | [Match sheets](doc/match-sheets.md) | Preparing, publishing, closing and reopening a sheet; versions; the store. |
 | [Passing results on](doc/results.md) | The neutral result and its message, for a play log or a rating. |

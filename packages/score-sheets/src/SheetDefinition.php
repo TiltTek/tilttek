@@ -10,8 +10,8 @@ use Tilttek\ScoreSheets\Operation\Operations;
 
 /**
  * The sheet of one game, declared as data: its categories in order, each entered or computed from those before it,
- * the tie-breakers in order, and how the scores of members make the score of a team. The total of a participant is
- * the sum of the categories that count.
+ * the tie-breakers in order, how the scores of members make the score of a team, and the rank that follows a tie. The
+ * total of a participant is the sum of the categories that count.
  */
 final readonly class SheetDefinition
 {
@@ -39,6 +39,7 @@ final readonly class SheetDefinition
         array $categories,
         array $tiebreakers = [],
         public TeamCombine $teams = TeamCombine::Sum,
+        public Ranking $ranking = Ranking::Competition,
     ) {
         Name::key($game, 'A game key');
 
@@ -90,7 +91,7 @@ final readonly class SheetDefinition
     }
 
     /**
-     * @return array{game: string, categories: list<array<string, mixed>>, tiebreakers: list<array{category: string, prefer: string}>, teams: string}
+     * @return array{game: string, categories: list<array<string, mixed>>, tiebreakers: list<array{category: string, prefer: string}>, teams: string, ranking: string}
      */
     public function toArray(): array
     {
@@ -99,6 +100,7 @@ final readonly class SheetDefinition
             'categories' => array_map(static fn (Category $category): array => $category->toArray(), $this->categories()),
             'tiebreakers' => array_map(static fn (Tiebreaker $tiebreaker): array => $tiebreaker->toArray(), $this->tiebreakers),
             'teams' => $this->teams->value,
+            'ranking' => $this->ranking->value,
         ];
     }
 
@@ -138,6 +140,7 @@ final readonly class SheetDefinition
             array_map(self::readCategory(...), $data['categories']),
             array_map(self::readTiebreaker(...), $tiebreakers),
             TeamCombine::tryFrom(\is_string($data['teams'] ?? null) ? $data['teams'] : 'sum') ?? throw InvalidSheet::because('The teams combine by sum or best.'),
+            Ranking::tryFrom(\is_string($data['ranking'] ?? null) ? $data['ranking'] : 'competition') ?? throw InvalidSheet::because('The ranking after a tie is competition or dense.'),
         );
     }
 

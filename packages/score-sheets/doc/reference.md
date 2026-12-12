@@ -4,13 +4,14 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `SheetDefinition` | The sheet of a game: categories, tie-breakers and teams, read from JSON and written back |
+| `SheetDefinition` | The sheet of a game: categories, tie-breakers, teams and ranking, read from JSON and written back |
 | `Category` | One line of a sheet: entered between its bounds, or computed |
 | `Tiebreaker`, `Direction` | A tie-breaker, and which value wins |
 | `TeamCombine` | How members' totals make a team's score: sum or best |
 | `Comparison` | The condition of a bonus |
+| `Ranking` | The rank that follows a tie: competition or dense |
 | `Operation\Operation` | How a computed category gets its value |
-| `Operation\Sum`, `Product`, `Majority`, `Bonus` | The operations |
+| `Operation\Sum`, `Product`, `Majority`, `Bonus`, `TrimmedMean` | The operations |
 | `Operation\Operations` | Reads back the operations written to arrays |
 | `ParticipantId`, `TeamId`, `MatchId` | Opaque identifiers |
 | `Team` | A team and its members |

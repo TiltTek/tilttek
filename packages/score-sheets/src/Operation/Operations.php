@@ -36,7 +36,8 @@ final class Operations
                 null === ($data['at_least'] ?? null) ? null : self::int($data, 'at_least'),
             ),
             'bonus' => self::bonus($data),
-            default => throw InvalidSheet::because('An operation is sum, product, majority or bonus.'),
+            'trimmed_mean' => new TrimmedMean(self::keys($data), self::int($data, 'drop', 1), self::int($data, 'scale', 1)),
+            default => throw InvalidSheet::because('An operation is sum, product, majority, bonus or trimmed_mean.'),
         };
     }
 
