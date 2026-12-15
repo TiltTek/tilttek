@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Changed
 
 - `Store\CopyStore::consume()` and `Store\CompletionStore` keeping the foil set apart: a store written for 0.2

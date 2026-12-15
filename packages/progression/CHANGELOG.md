@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - Resets (GP22): `Progression::reset()` brings a subject back to zero on a track, the history and the milestones kept,

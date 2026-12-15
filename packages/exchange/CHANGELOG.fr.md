@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63360ea453d6bcb1a8258f9c926f1a630517c35a755debc4a736fe7f347fcae2 -->
+<!-- phil-dev source-sha256=25dcf7f2afac0034a46f3a7d61bcad88dff2160085d17753c047490ae28b2280 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/exchange` sont consignés dans ce fich
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 

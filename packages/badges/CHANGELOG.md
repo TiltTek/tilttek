@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - Requests and nominations (GP1, GP2, v1-125): `Claims`, a review queue for both. A member requests a `requestable`

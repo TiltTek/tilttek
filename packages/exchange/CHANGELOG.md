@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - Gifts (HD25): `Redemptions::reserve()` and `refusal()` take `for`, another member who receives the reward — a streak
