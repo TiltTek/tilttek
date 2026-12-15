@@ -16,6 +16,11 @@ The next version is 0.2.0-alpha.
   and start, given to `Leaderboards` in memory and in DBAL alike; the exclusions are exported and erased with the
   member through `phil/privacy-bundle`.
 
+### Changed
+
+- Requires `tilttek/leaderboards` 0.3.0-alpha, released beside this version, for the exclusions; earlier versions are no
+  longer accepted.
+
 ## 0.1.5-alpha - 2026-12-11
 
 ### Security

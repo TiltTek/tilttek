@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=914284b40a5dabe753ad95dff78396d09fdc19d5f0451e9e620e5d65815f6e9a -->
+<!-- phil-dev source-sha256=f7ed2274b5325edd386f7d603ec95bd34dfff1736483881c9569bc7c9bb7751f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est 0.4.0-alpha.
 - `DbalInvitationStore` et la table `tilttek_quests_invitation`, de clé quête et membre, pour les invitations aux
   quêtes d'équipe qui démarrent ensemble ; exportées et effacées avec le membre par `phil/privacy-bundle`.
 - Les états `gathering` et `expired`, en anglais et en français.
+
+### Modifié
+
+- Exige `tilttek/quests` 0.4.0-alpha, publiée en même temps que cette version, pour `time_limit`, `together` et `split`
+  ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-11
 

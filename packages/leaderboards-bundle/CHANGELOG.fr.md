@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de8c31c086170efbb4ad590b4aabc52c350bc591e1876c8b57d2cc61750f89af -->
+<!-- phil-dev source-sha256=c285098d0e1aaec7f0684d3a81ceb6f30a51644e93773fb1f8b4aba27d2791c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est 0.2.0-alpha.
 - `DbalExclusionStore` et la table `tilttek_leaderboards_exclusion`, de clé membre, classement (`*` pour tous) et
   début, donné à `Leaderboards` en mémoire comme en DBAL ; les exclusions sont exportées et effacées avec le membre par
   `phil/privacy-bundle`.
+
+### Modifié
+
+- Exige `tilttek/leaderboards` 0.3.0-alpha, publiée en même temps que cette version, pour les exclusions ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.1.5-alpha - 2026-12-11
 

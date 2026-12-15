@@ -18,6 +18,11 @@ The next version is 0.4.0-alpha.
   the team quests that start together; exported and erased with the member through `phil/privacy-bundle`.
 - The states `gathering` and `expired`, in English and French.
 
+### Changed
+
+- Requires `tilttek/quests` 0.4.0-alpha, released beside this version, for `time_limit`, `together` and `split`; earlier
+  versions are no longer accepted.
+
 ## 0.3.3-alpha - 2026-12-11
 
 ### Added
