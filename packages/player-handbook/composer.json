@@ -1,0 +1,44 @@
+{
+    "name": "tilttek/player-handbook",
+    "description": "Put together a campaign's player handbook from its house rules, revealed setting pages and character options, versioned so players see what changed.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "campaign",
+        "handbook",
+        "tabletop-rpg",
+        "versioning"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\PlayerHandbook\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\PlayerHandbook\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8b21f4f2fad4d24638d8d4e3e6376eea8420f27add79a3e17386aa87a3c096a -->
+<!-- phil-dev source-sha256=58892e5518393db26830b038ef05c31b775da2cf4a92ad071a85d8350d475478 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -150,6 +150,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/journal-bundle`](https://github.com/TiltTek/journal-bundle) | Conservez le journal d'une campagne en sûreté dans Symfony : entrées et blocs enregistrés sous version, évènements émis, entrées d'un joueur exportées et effacées sur demande. |
 | [`tilttek/table-rules`](https://github.com/TiltTek/table-rules) | Tenir les règles maison d'une table versionnées, acceptées par chaque joueur et acceptées de nouveau quand elles changent, avec ce qui a changé d'une version à l'autre ; neutre quant au système. |
 | [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Partager des règles maison entre tables : versions publiées sous une licence choisie, remix crédités, recommandations, et adoptions qui montrent ce que change chaque version. |
+| [`tilttek/player-handbook`](https://github.com/TiltTek/player-handbook) | Assemblez le manuel du joueur d'une campagne à partir de ses règles maison, des pages d'univers révélées et des options de personnage, versionné pour que chaque joueur voie ce qui a changé. |
 | [`tilttek/grid`](https://github.com/TiltTek/grid) | Mesurer, aimanter et aligner exactement les cartes de jeu : grilles carrées, hexagonales et isométriques avec coordonnées, distances, lignes de vue et zones d'effet, sans nombres flottants. |
 | [`tilttek/larp-rules-quiz`](https://github.com/TiltTek/larp-rules-quiz) | Assurez-vous que chaque joueur connaît les règles avant sa première partie de GN : un questionnaire tiré qui explique chaque règle, des questions de sécurité obligatoires et des reprises illimitées. |
 | [`tilttek/larp-crafting`](https://github.com/TiltTek/larp-crafting) | Faire vivre l'artisanat d'un GN : compétences, ateliers et minutes de jeu pour chaque recette, ingrédients pris au départ, cartes d'objet signées que l'équipe peut vérifier. |
