@@ -15,6 +15,9 @@ The next version is 0.3.0-alpha.
 - The gifts of `tilttek/exchange`: the table `tilttek_exchange_reservation` gains the nullable column `recipient` and
   its index; the application's migration adds them. `DbalReservationStore` counts a gift as its recipient's, lists the
   gifts a member received and writes `erased:member` in place of an erased recipient.
+- Requires `tilttek/exchange` 0.4.0-alpha, released beside this version, whose changes it follows; earlier versions are
+  no longer accepted.
+- Accepts `tilttek/points` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.2.0-alpha - 2026-12-11
 

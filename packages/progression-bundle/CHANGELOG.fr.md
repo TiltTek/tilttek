@@ -14,6 +14,8 @@ La prochaine version est la 0.3.0-alpha.
 ### Modifié
 
 - `DbalExperienceStore::forget()` garde les gains d'une remise à zéro de `tilttek/progression`.
+- Exige `tilttek/progression` 0.3.0-alpha, publiée en même temps que cette version, dont elle suit les changements ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.2.3-alpha - 2026-12-11
 

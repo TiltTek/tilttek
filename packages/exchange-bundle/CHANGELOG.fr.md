@@ -17,6 +17,9 @@ La prochaine version est la 0.3.0-alpha.
   être nulle, et son index ; la migration de l'application les ajoute. `DbalReservationStore` compte un cadeau comme
   celui de celui qui le reçoit, liste les cadeaux qu'un membre a reçus et écrit `erased:member` à la place de celui qui
   le reçoit quand il est effacé.
+- Exige `tilttek/exchange` 0.4.0-alpha, publiée en même temps que cette version, dont elle suit les changements ; les
+  versions antérieures ne sont plus acceptées.
+- Accepte `tilttek/points` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.2.0-alpha - 2026-12-11
 

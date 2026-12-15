@@ -21,6 +21,7 @@ The next version is 0.4.0-alpha.
 - `ReservationStore`: `held()` counts the units of a gift as its recipient's, `ofMember()` returns the gifts received
   too, and `eraseMember()` writes `erased:member` in place of an erased recipient. A store of the application does the
   same.
+- Accepts `tilttek/points` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.3.0-alpha - 2026-12-11
 

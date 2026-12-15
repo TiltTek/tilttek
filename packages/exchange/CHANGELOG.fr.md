@@ -22,6 +22,7 @@ La prochaine version est la 0.4.0-alpha.
 - `ReservationStore` : `held()` compte les unités d'un cadeau comme celles de celui qui le reçoit, `ofMember()`
   retourne aussi les cadeaux reçus, et `eraseMember()` écrit `erased:member` à la place de celui qui le reçoit quand il
   est effacé. Un magasin de l'application fait de même.
+- Accepte `tilttek/points` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.3.0-alpha - 2026-12-11
 
