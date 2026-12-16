@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94d6cd0d094f03e13749b7eb773ecf80a133d547e69eca1a041b78c6aa903728 -->
+<!-- phil-dev source-sha256=9a3ee5df20e612379e32ee2a853ba40ea09c1662e28c5de872f67844fdedf0b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/rpg-systems` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-16
 
 ### Modifié
 

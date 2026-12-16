@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1f4b8541bea9f69ae9ad11fe3b2af277d0ff3e0bb2d6087c525d026d94f87a2 -->
+<!-- phil-dev source-sha256=1267b5123e4a534495163b1b545d333ebabdbf8da6a76520b4eb263e8d7f41ad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/quests` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-16
 
 ### Ajouté
 

@@ -6,9 +6,9 @@ All notable changes to `tilttek/journal` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: `Journal::assemble()` leaves out the events outside the writer's audience, and a
+`Journal::assemble()` leaves out the events outside the writer's audience, and a
 store may refuse a read with `JournalConflict`.
 
 ### Security

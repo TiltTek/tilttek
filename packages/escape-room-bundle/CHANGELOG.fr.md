@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fb6bfcf8fab112e2a93181aa87b9c2cfc60d3f8f1a6c9ac2200a86133ef128b -->
+<!-- phil-dev source-sha256=c914acee07399d2f49acc652616d3259df0d86ca716c9daa45e000cd456cc13f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/escape-room-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.0-alpha - 2026-12-16
 
-La prochaine version est la 0.4.0-alpha : `GameStore` et `ResultStore` changent, `tilttek_escape_room_game` gagne une
+`GameStore` et `ResultStore` changent, `tilttek_escape_room_game` gagne une
 colonne, et les sujets Mercure changent de nom à chaque période ; voyez [Mettre à niveau](doc/fr/upgrading.md).
 
 ### Sécurité

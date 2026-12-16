@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=789408a6cd4cc1e96ea9a3961e7be95eeaa78f1fe9dfa3ab268b8f3f486f711e -->
+<!-- phil-dev source-sha256=ff8a800a96de068c773a23280d83bc4c33aaa30161b3d139e097f0224702af04 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/journal` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est la 0.2.0-alpha : `Journal::assemble()` laisse de côté les événements hors du public du
+`Journal::assemble()` laisse de côté les événements hors du public du
 rédacteur, et un magasin peut refuser une lecture par `JournalConflict`.
 
 ### Sécurité

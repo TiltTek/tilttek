@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90053c49dedda1eb26c9a1bd636c91a34867f2201a2071ce8ffeb7ad293db89c -->
+<!-- phil-dev source-sha256=8dc44608d1e9b1a36269e0ea97c86fd6ec2398dafb013b981802a2e9d5e834dd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/game-engine` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-16
 
 ### Sécurité
 

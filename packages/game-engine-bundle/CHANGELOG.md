@@ -6,7 +6,7 @@ All notable changes to `tilttek/game-engine-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.5-alpha - 2026-12-16
 
 ### Security
 

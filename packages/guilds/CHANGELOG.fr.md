@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8317788587db96fa4e495a38419fdb59ce64b5188d0a8f11e915e1a485d39689 -->
+<!-- phil-dev source-sha256=c2e7ad530c3febede576bfb855d71f6d2f39d8e6427e8a5f050ba3577719b261 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/guilds` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

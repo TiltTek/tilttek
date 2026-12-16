@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae8c30532cbdb5881192601f42f4f90ece3c85486311be72d45a735949512ecb -->
+<!-- phil-dev source-sha256=069a43f2bb4f35a85ff30ebbfb7d433080b41d76b65d832b687fe53f40b805d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/reading-quests` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

@@ -6,9 +6,9 @@ All notable changes to `tilttek/murder-mystery` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: `accuse()` returns an `Accusation` instead of a `Party`.
+`accuse()` returns an `Accusation` instead of a `Party`.
 
 ### Security
 

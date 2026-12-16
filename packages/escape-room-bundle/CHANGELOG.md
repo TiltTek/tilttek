@@ -6,9 +6,9 @@ All notable changes to `tilttek/escape-room-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.4.0-alpha - 2026-12-16
 
-The next version is 0.4.0-alpha: `GameStore` and `ResultStore` change, `tilttek_escape_room_game` gains a column, and
+`GameStore` and `ResultStore` change, `tilttek_escape_room_game` gains a column, and
 the Mercure topics change name at each period; see [Upgrading](doc/upgrading.md).
 
 ### Security

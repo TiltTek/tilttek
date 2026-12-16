@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53a45b4b47bcf16198dd4107b92c356614e6d45cbfc816782c0a0d35b7df149e -->
+<!-- phil-dev source-sha256=e15398ef0010b48687afe684b6c6b69b1a331276c90d352a95aa2f6792d403d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est la 0.2.0-alpha : les sujets Mercure changent de nom à chaque période,
+Les sujets Mercure changent de nom à chaque période,
 `tilttek_table_safety_feedback` gagne une colonne, et le bundle exige `tilttek/table-safety` 0.4.
 
 ### Sécurité

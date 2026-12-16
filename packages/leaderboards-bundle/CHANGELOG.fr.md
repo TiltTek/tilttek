@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8181d3fade8a18a870b83b564adbc1cf9cf7e953e5dbe2e8af6bd373ba8dd75f -->
+<!-- phil-dev source-sha256=15c3dc1d2847911bdea5526d5aff89115f0471a5d95978cd1c7feb99ee557ee8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/leaderboards-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-16
 
 ### Ajouté
 

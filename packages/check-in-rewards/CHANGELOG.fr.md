@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61cdb1b958697a9adc7aa4febf67e955006209664112aec8257ad66b34ccf07d -->
+<!-- phil-dev source-sha256=b32ff2e0c6b4ab03830ac472ae6686c2397018ab96bf17cd940c993241b08716 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/check-in-rewards` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Modifié
 

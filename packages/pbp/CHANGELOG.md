@@ -6,9 +6,9 @@ All notable changes to `tilttek/pbp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: `PlayByPost::declareAbsence()` takes the moment of the declaration,
+`PlayByPost::declareAbsence()` takes the moment of the declaration,
 `PlayByPost::MAX_ABSENCES` gives way to `PlayByPost::MAX_ABSENCES_AHEAD`, and `Scene::reopened()` takes the
 participants.
 

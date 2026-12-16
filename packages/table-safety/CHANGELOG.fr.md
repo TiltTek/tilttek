@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85a229479518c5fcd8c43c043da153b9461a5955578b1ccd34f2c3be36bc2e52 -->
+<!-- phil-dev source-sha256=9b0eb5d6ef1f0fdff4134f9a08e56e4b116cfc6d6f395e8ab167aaf3a19bd7a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/table-safety` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.0-alpha - 2026-12-16
 
-La prochaine version est la 0.4.0-alpha : `SignalStore` gagne des méthodes et un argument, `Feedback` un moment, et le
+`SignalStore` gagne des méthodes et un argument, `Feedback` un moment, et le
 sommaire des étoiles et des souhaits change.
 
 ### Sécurité

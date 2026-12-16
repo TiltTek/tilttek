@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae1712c1f0e2f75c8fe180da54ae98ed3dd8e72596920e2161d829531666dd23 -->
+<!-- phil-dev source-sha256=145bdcb3c48b87b099660e59dc4eb88221920df6f59fa2d90577867f6532bab1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.1-alpha - 2026-12-16
 
 ### Sécurité
 

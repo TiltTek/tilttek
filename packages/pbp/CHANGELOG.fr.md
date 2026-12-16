@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35c7d23e25e0bfa564ee09e4f4cd618cb316f2f3d2920009e05b7bc0e72ea4ce -->
+<!-- phil-dev source-sha256=f798d29efa6034ca632e6e6bab54f16ee8f99d0b0c5486a5c462bf2810c0c4c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/pbp` seront consignés dans ce fichier
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est la 0.2.0-alpha : `PlayByPost::declareAbsence()` prend le moment de la déclaration,
+`PlayByPost::declareAbsence()` prend le moment de la déclaration,
 `PlayByPost::MAX_ABSENCES` cède la place à `PlayByPost::MAX_ABSENCES_AHEAD`, et `Scene::reopened()` prend les
 participants.
 

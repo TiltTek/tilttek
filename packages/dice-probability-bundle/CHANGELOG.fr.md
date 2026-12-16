@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ddbc31b413c48d85a84ff45175ecbc1915c1e61cfca348b8aeb3f497ceb46bc -->
+<!-- phil-dev source-sha256=1303b7cb4408544eb87da46904c36a1a961d890e7efc4429e5a717ed86be529a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-probability-bundle` sont consign�
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-16
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83401504001e6f1d59e2beb838802bd2cd5bbe65f3a034ca7321536b6def7550 -->
+<!-- phil-dev source-sha256=44b738e5dc0e5541d76701d8fdbd90df101f8648454364874f8f4d424308efe4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/leaderboards` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-16
 
 ### Ajouté
 

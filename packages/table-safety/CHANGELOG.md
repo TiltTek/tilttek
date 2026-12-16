@@ -6,9 +6,9 @@ All notable changes to `tilttek/table-safety` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.4.0-alpha - 2026-12-16
 
-The next version is 0.4.0-alpha: `SignalStore` gains methods and an argument, `Feedback` a moment, and the summary of
+`SignalStore` gains methods and an argument, `Feedback` a moment, and the summary of
 the stars and wishes changes.
 
 ### Security

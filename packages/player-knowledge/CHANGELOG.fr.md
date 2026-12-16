@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80f6b5be5f80f92e832cfceea61e3fc7d4f70a4d2286f60676107b397388439c -->
+<!-- phil-dev source-sha256=034a09e19b7258008afbc7f1ec77a28c6bc1fc2abc39274b137b8f451c9b36f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/player-knowledge` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est la 0.2.0-alpha : `share()` ne renvoie rien.
+`share()` ne renvoie rien.
 
 ### Sécurité
 

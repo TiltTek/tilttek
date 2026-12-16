@@ -6,9 +6,9 @@ All notable changes to `tilttek/table-safety-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: the topics of Mercure change name at each period, `tilttek_table_safety_feedback`
+The topics of Mercure change name at each period, `tilttek_table_safety_feedback`
 gains a column, and the bundle requires `tilttek/table-safety` 0.4.
 
 ### Security

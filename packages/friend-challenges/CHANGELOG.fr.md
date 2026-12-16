@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fd16578f6a2810b84af3dddf2c8ea9b7adeb5c62e090ab98616d6b8772de8a0 -->
+<!-- phil-dev source-sha256=050a49088a5f0fda9b018aab31d5c6a91e2558d434c51fd3d98f54458555f16a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/friend-challenges` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-16
 
 ### Modifié
 

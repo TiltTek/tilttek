@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=408eb3d8c9044a1e1afe21ad36f81b21daf9697d3ccfb376fa7cbf0568061dd1 -->
+<!-- phil-dev source-sha256=7a85bb026a76f85a202359d135d6ef8f4c5e581724352e1debe1f2a781d0f176 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-16
 
 ### Sécurité
 

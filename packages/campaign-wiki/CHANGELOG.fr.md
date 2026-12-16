@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eca6873e0468f41a2c3c7cbfbc1c7626c319fabf75a1bbda2d7697b47195ae3e -->
+<!-- phil-dev source-sha256=66301e1a551d1959f0c4e387a18c018569623e489adb891e22a53586db878e43 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -8,7 +8,7 @@ Tous les changements notables de `tilttek/campaign-wiki` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-16
 
 ### Sécurité
 

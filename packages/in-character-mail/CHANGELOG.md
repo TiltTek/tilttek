@@ -6,9 +6,9 @@ All notable changes to `tilttek/in-character-mail` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: a store of the application keeps `Letter::$withdrawnRecipients`.
+A store of the application keeps `Letter::$withdrawnRecipients`.
 
 ### Security
 

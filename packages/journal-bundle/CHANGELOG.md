@@ -6,9 +6,9 @@ All notable changes to `tilttek/journal-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-16
 
-The next version is 0.2.0-alpha: the export of `JournalPrivacy` leaves out the blocks behind a secret and their
+The export of `JournalPrivacy` leaves out the blocks behind a secret and their
 `secret` field, and `DbalJournalStore` may refuse a read with `JournalConflict`. It requires `tilttek/journal`
 0.2.0-alpha.
 

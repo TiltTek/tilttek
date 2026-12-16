@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85495a26e73046443074ec00c6024310753b6c6ec47cea9b24b3efcc793e87d8 -->
+<!-- phil-dev source-sha256=9c11641d057279a121110cbb94a17841c021d16e34528aa9be42a0a2b032b92c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/journal-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est la 0.2.0-alpha : l'export de `JournalPrivacy` laisse de côté les blocs derrière un secret et
+L'export de `JournalPrivacy` laisse de côté les blocs derrière un secret et
 leur champ `secret`, et `DbalJournalStore` peut refuser une lecture par `JournalConflict`. Elle exige `tilttek/journal`
 0.2.0-alpha.
 

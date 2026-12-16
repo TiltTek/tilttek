@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3590ef803277ecc9696c421d1af7de202574f682df705134cd08daba4a360dd4 -->
+<!-- phil-dev source-sha256=97b162b29abc18f7944e37fd5b9212b1dbde2986f96605dfed082cfb62876214 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-tower` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-16
 
 ### Sécurité
 

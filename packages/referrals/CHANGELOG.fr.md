@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f10737b9e8b9894836477c1962f038c182b2fef0b59300a52da995b7d398d7cc -->
+<!-- phil-dev source-sha256=10fbfd7455990b7e313ca7850ecd156d7642590f754423a688e8643a5dccacbe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/referrals` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0237e584fe6ca9541b876bc9033aa46ca06d65e469ed812b0f99ff72cea8cee0 -->
+<!-- phil-dev source-sha256=e9f2c63e47145cdc11eb7990d8ff96f9c4f27ee36d2bae1e6a3a2cf999502e5b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/tavern-games` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-16
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca08e580ce388ae0a09c5d290845be3ecc92fb97eda03bf645eb29764ef8a70b -->
+<!-- phil-dev source-sha256=eda0c25e083e53be3454bbaf9a9407dc12f797c46a2eb7408505920b47cfce1a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/mini-games` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-16
 
 ### Sécurité
 

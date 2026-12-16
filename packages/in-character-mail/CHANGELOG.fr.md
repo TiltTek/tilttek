@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=947bde3bfd38aece02ad3fc88732cb3bf1a9e9973637b11863ad383632f1f51a -->
+<!-- phil-dev source-sha256=d1649d46a31e612d97f3910ddcb93ca0bbc999c788f0fd41e06af40e13be2c47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/in-character-mail` seront consignés d
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-16
 
-La prochaine version est la 0.2.0-alpha : un magasin de l'application garde `Letter::$withdrawnRecipients`.
+Un magasin de l'application garde `Letter::$withdrawnRecipients`.
 
 ### Sécurité
 
