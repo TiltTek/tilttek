@@ -14,6 +14,7 @@ The next version is 0.4.1-alpha.
 
 - `Trades::accept()` checks the member before giving back an offer already accepted: another member asking again
   under its key is refused (`Refusal::NotParty`), and no longer reads the offer (audit T-7).
+- Requires `tilttek/points` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.4.0-alpha - 2026-12-15
 

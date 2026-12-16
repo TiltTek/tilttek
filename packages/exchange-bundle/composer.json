@@ -26,8 +26,8 @@
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/exchange": "^0.4@dev",
-        "tilttek/points": "^0.3@dev || ^0.4@dev"
+        "tilttek/exchange": "^0.4.1@dev",
+        "tilttek/points": "^0.4.1@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",

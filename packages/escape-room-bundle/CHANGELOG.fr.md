@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d0469fc1fe75cc69b6e3c70ea56c3eff544946a5e2ca26421e95869d9e5751e -->
+<!-- phil-dev source-sha256=5fb6bfcf8fab112e2a93181aa87b9c2cfc60d3f8f1a6c9ac2200a86133ef128b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -59,6 +59,8 @@ colonne, et les sujets Mercure changent de nom à chaque période ; voyez [Mettr
 - `ResultStore::record()` prend la révision de la partie ; `InMemoryResultStore` prend le magasin des parties.
 - `EscapeRoomTopics::topic()` prend le moment ; `MercureScreenPublisher` et `ScreenSubscriptions` prennent une horloge.
 - `ConsentController` répond 409 à un choix envoyé pendant qu'un autre coup écrivait la partie.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Retiré
 

@@ -11,11 +11,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - The development requirements take `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/ux-kit` 0.9, the minor version published on 2026-12-11, and no earlier one.
 
 ### Security
 
 - Requires `symfony/workflow` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
   versions, which are no longer accepted. The advisories fixed: `symfony/workflow` `CVE-2026-151742`.
+- Requires `phil/commerce-bundle` 0.5.8-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.1-alpha - 2026-12-11
 

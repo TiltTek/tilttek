@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=334a33119805f64567b46e0b3f685eb1ce39f24d1975a4224915ed5a540e607e -->
+<!-- phil-dev source-sha256=ca08e580ce388ae0a09c5d290845be3ecc92fb97eda03bf645eb29764ef8a70b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+### Sécurité
+
+- Exige `tilttek/game-engine` 0.1.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Modifié
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - Exclusions in the leagues (Q116 of the round 118): given the `ExclusionStore` as its last argument, `Leagues`

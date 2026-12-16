@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78eb8d16ba4b0d46d7f72acec62c98440382376fce0729500ec41882dd963105 -->
+<!-- phil-dev source-sha256=8181d3fade8a18a870b83b564adbc1cf9cf7e953e5dbe2e8af6bd373ba8dd75f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Ajouté
 
 - `league_exclusions`, faux par défaut : vrai donne l'`ExclusionStore` à `Leagues`, dont les ligues appliquent alors
@@ -17,6 +19,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige la version de `tilttek/leaderboards` publiée à côté de celle-ci, pour les exclusions dans les ligues.
+- Accepte `tilttek/leaderboards` 0.4, la version mineure publiée le 2026-12-16, comme la 0.3.
 
 ## 0.2.0-alpha - 2026-12-15
 

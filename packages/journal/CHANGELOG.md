@@ -21,6 +21,7 @@ store may refuse a read with `JournalConflict`.
 - `JournalStoreInterface::entry()` and `entries()` give each entry with its blocks as they stood at its version, and may
   throw `JournalConflict::unsettled()` when the store could not read them at one version; `Journal::entry()`,
   `entries()`, `read()` and `timeline()` let it through (audit T-65).
+- Requires `tilttek/player-knowledge` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-12-02
 

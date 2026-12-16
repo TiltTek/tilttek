@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be92e93c8879467281edaea28260f0b13adc9b179adb29500fdd3f1b4dae6175 -->
+<!-- phil-dev source-sha256=eea10a7e14d555aa00b9c1a219ce56a63e55e3cb30675da283bd1881ef11c392 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.4.1-alpha.
 
 - `Trades::accept()` vérifie le membre avant de rendre une offre déjà acceptée : un autre membre qui la redemande par
   sa clé est refusé (`Refusal::NotParty`) et ne lit plus l'offre (audit T-7).
+- Exige `tilttek/points` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.4.0-alpha - 2026-12-15
 

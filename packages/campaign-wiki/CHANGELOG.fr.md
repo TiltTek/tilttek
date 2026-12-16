@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3cfd5285a48d644207e8bda8412a0e79ee5a7ca21d3b4e8679a528af24bad672 -->
+<!-- phil-dev source-sha256=eca6873e0468f41a2c3c7cbfbc1c7626c319fabf75a1bbda2d7697b47195ae3e -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -7,6 +7,13 @@
 Tous les changements notables de `tilttek/campaign-wiki` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `tilttek/player-knowledge` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-08
 

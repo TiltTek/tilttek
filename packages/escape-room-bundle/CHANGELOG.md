@@ -58,6 +58,8 @@ the Mercure topics change name at each period; see [Upgrading](doc/upgrading.md)
 - `ResultStore::record()` takes the revision of the game; `InMemoryResultStore` takes the store of the games.
 - `EscapeRoomTopics::topic()` takes the moment; `MercureScreenPublisher` and `ScreenSubscriptions` take a clock.
 - `ConsentController` answers 409 to a choice sent while another move wrote the game.
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
 
 ### Removed
 

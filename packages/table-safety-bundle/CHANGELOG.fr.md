@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=720a8cc9a5e35e3c1a0459d026f8547589ab5941c9408e3cb599f05a2e6b038a -->
+<!-- phil-dev source-sha256=b0e222c8b4f56fd716d2a6874a5830120249b56b7dd48fea2014c0c2f03cb135 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,10 @@ La prochaine version est la 0.2.0-alpha : les sujets Mercure changent de nom à 
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé),
   `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
   `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
+- Exige `phil/content-warnings-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
+- Exige `tilttek/table-safety` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Ajouté
 

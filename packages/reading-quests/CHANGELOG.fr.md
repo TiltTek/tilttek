@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5be80c07f18631490b03cfaa3fb5048664fc706d47cfd125bc71a76df0b88d9 -->
+<!-- phil-dev source-sha256=ae8c30532cbdb5881192601f42f4f90ece3c85486311be72d45a735949512ecb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Modifié
 
 - Exige `tilttek/quests` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `tilttek/quests` 0.5.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-02
 

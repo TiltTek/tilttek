@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=555daeddba4b33aab16ae306a68f38ad3a999e7308b44935f3fc4e12fdaff024 -->
+<!-- phil-dev source-sha256=6b64675bf73b1b48e3e59d3255f2f43071524bb3c160209b73f12f2febe958e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `tilttek/points` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `tilttek/points` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-11
 
