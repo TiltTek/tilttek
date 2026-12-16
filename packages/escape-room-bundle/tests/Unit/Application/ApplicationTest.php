@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\EscapeRoomBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use InvalidArgumentException;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -37,10 +38,30 @@ final class ApplicationTest extends TestCase
         self::assertSame([], new ConfiguredRoomCatalog()->ids());
     }
 
-    public function testTheTopicOfAGameNamesItsPrefixAndIdentifier(): void
+    public function testTheTopicOfAGameNamesItsPrefixIdentifierAndPeriod(): void
     {
-        self::assertSame('tilttek-escape-room/games/g-1', new EscapeRoomTopics()->topic('g-1'));
-        self::assertSame('rooms/games/a%20b', new EscapeRoomTopics('rooms')->topic('a b'));
+        $at = new DateTimeImmutable('@1000');
+
+        self::assertSame('tilttek-escape-room/games/g-1/3', new EscapeRoomTopics()->topic('g-1', $at));
+        self::assertSame('rooms/games/a%20b/100', new EscapeRoomTopics('rooms', 10)->topic('a b', $at));
+        self::assertSame('rooms/games/a/1000', new EscapeRoomTopics('rooms', 1)->topic('a', $at));
+        self::assertSame('tilttek-escape-room/games/g-1/3', new EscapeRoomTopics()->topic('g-1', new DateTimeImmutable('@1199')));
+        self::assertSame('tilttek-escape-room/games/g-1/4', new EscapeRoomTopics()->topic('g-1', new DateTimeImmutable('@1200')));
+    }
+
+    public function testATopicExpiresAtTheEndOfItsPeriod(): void
+    {
+        self::assertSame(1200, new EscapeRoomTopics()->expiresAt(new DateTimeImmutable('@1000'))->getTimestamp());
+        self::assertSame(1500, new EscapeRoomTopics()->expiresAt(new DateTimeImmutable('@1200'))->getTimestamp());
+        self::assertSame(1001, new EscapeRoomTopics('p', 1)->expiresAt(new DateTimeImmutable('@1000'))->getTimestamp());
+    }
+
+    public function testASubscriptionLastsOneSecondAtLeast(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('A subscription lasts at least 1 second, not 0.');
+
+        new EscapeRoomTopics('p', 0);
     }
 
     public function testWithoutAccessNobodyRunsWatchesOrSpeaksForAGame(): void

@@ -9,15 +9,18 @@ use Tilttek\EscapeRoom\RoomResult;
 
 /**
  * Where the results of the teams that escaped are kept, by game, for the public leaderboard.
+ *
+ * A result is a copy of its game at one revision, the consent of the team included: it is written only while the
+ * store of the games still holds the game at that revision, so that a move that lost the race, or a game erased in
+ * between, never writes over what the last move wrote, nor brings a result back.
  */
 interface ResultStore
 {
-    public function record(string $game, RoomResult $result): void;
-
     /**
-     * Records whether the team agrees to show the result of a game; nothing when the game has no result.
+     * Writes the result of a game as of a revision; nothing when the game is no longer at that revision, or no longer
+     * kept.
      */
-    public function consent(string $game, bool $public): void;
+    public function record(string $game, int $revision, RoomResult $result): void;
 
     /**
      * The results the teams agreed to show, by final time, then by fewer hints, then by who escaped first.

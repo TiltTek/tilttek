@@ -8,12 +8,13 @@ The routes of `config/routes.php`:
 | `tilttek_escape_room_console_act` | `POST /escape-room/console/{game}/{action}` | The host |
 | `tilttek_escape_room_screen` | `GET /escape-room/screen/{game}` | Who watches the game |
 | `tilttek_escape_room_screen_state` | `GET /escape-room/screen/{game}/state` | Who watches the game |
+| `tilttek_escape_room_screen_subscription` | `GET /escape-room/screen/{game}/subscription` | Who watches or runs the game |
 | `tilttek_escape_room_consent` | `POST /escape-room/games/{game}/consent` | The team, or the host |
 | `tilttek_escape_room_leaderboard` | `GET /escape-room/leaderboard/{room}` | Everyone |
 
-`EscapeRoomAccess` answers who is who; a viewer it refuses gets a 403, an unknown game a 404. Every answer but the
-leaderboard is private and never stored by a cache; the leaderboard is public for a minute. Each form carries a CSRF
-token — `tilttek_escape_room_console` or `tilttek_escape_room_consent` — and is refused without it.
+`EscapeRoomAccess` answers who is who; a viewer it refuses gets a 403, an unknown game a 404. No answer is ever stored
+by a cache, the leaderboard included: a team that withdraws its consent leaves it at the next reading. Each form
+carries a CSRF token — `tilttek_escape_room_console` or `tilttek_escape_room_consent` — and is refused without it.
 
 ## The console
 

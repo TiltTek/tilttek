@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11f45af85c47ea51dff01619fde687e13669a2bad080864e18da9fa6efb85ab0 -->
+<!-- phil-dev source-sha256=e0f3e0428b796a1337f1feda4287f2a480f3bceea2b74b812e9bd6403b694cd1 -->
 # Écrans
 
 Les routes de `config/routes.php` :
@@ -9,11 +9,13 @@ Les routes de `config/routes.php` :
 | `tilttek_escape_room_console_act` | `POST /escape-room/console/{game}/{action}` | L'animateur |
 | `tilttek_escape_room_screen` | `GET /escape-room/screen/{game}` | Qui regarde la partie |
 | `tilttek_escape_room_screen_state` | `GET /escape-room/screen/{game}/state` | Qui regarde la partie |
+| `tilttek_escape_room_screen_subscription` | `GET /escape-room/screen/{game}/subscription` | Qui regarde ou anime la partie |
 | `tilttek_escape_room_consent` | `POST /escape-room/games/{game}/consent` | L'équipe, ou l'animateur |
 | `tilttek_escape_room_leaderboard` | `GET /escape-room/leaderboard/{room}` | Tout le monde |
 
-`EscapeRoomAccess` dit qui est qui ; un spectateur qu'il refuse reçoit un 403, une partie inconnue un 404. Chaque
-réponse sauf celle du classement est privée et jamais stockée par un cache ; le classement est public pendant une minute.
+`EscapeRoomAccess` dit qui est qui ; un spectateur qu'il refuse reçoit un 403, une partie inconnue un 404. Aucune
+réponse n'est stockée par un cache, pas même le classement : une équipe qui retire son consentement le quitte à la
+lecture suivante.
 Chaque formulaire porte un jeton CSRF — `tilttek_escape_room_console` ou `tilttek_escape_room_consent` — et est refusé
 sans lui.
 

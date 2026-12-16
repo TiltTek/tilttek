@@ -139,9 +139,9 @@ final readonly class EscapeRoomPrivacy implements PersonalDataExporter, Personal
      */
     private function isGone(string $game): bool
     {
-        $values = $this->games->find($game);
+        $record = $this->games->find($game);
 
-        return null === $values || self::isOver($values);
+        return null === $record || self::isOver($record->values);
     }
 
     /**

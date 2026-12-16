@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tilttek\EscapeRoom\Room;
+use Tilttek\EscapeRoomBundle\Application\EscapeRoomTopics;
 use Tilttek\EscapeRoomBundle\Infrastructure\DependencyInjection\EscapeRoomServices;
 use Tilttek\EscapeRoomBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Tilttek\EscapeRoomBundle\Infrastructure\DependencyInjection\MercureHubPass;
@@ -153,6 +154,12 @@ final class TilttekEscapeRoomBundle extends AbstractBundle
                             ->info('The prefix of the topic of each game.')
                             ->cannotBeEmpty()
                             ->defaultValue('tilttek-escape-room')
+                        ->end()
+                        ->integerNode('subscription_lifetime')
+                            ->info("How many seconds a viewer's subscription lasts before the screen renews it, which asks the access again.")
+                            ->min(1)
+                            ->max(86_400)
+                            ->defaultValue(EscapeRoomTopics::LIFETIME)
                         ->end()
                         ->integerNode('poll')
                             ->info('The seconds between two readings of a screen when no hub tells it of the moves.')

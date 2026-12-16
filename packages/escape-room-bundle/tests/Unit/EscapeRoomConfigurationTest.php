@@ -36,6 +36,7 @@ final class EscapeRoomConfigurationTest extends TestCase
         yield 'guess window' => [['guesses', 'seconds'], 1, 86_400, 60];
         yield 'batch' => [['schedule', 'batch'], 1, 1_000, 100];
         yield 'poll' => [['mercure', 'poll'], 1, 300, 5];
+        yield 'subscription lifetime' => [['mercure', 'subscription_lifetime'], 1, 86_400, 300];
         yield 'leaderboard' => [['leaderboard_size'], 1, 1_000, 10];
     }
 

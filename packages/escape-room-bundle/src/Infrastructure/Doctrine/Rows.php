@@ -10,11 +10,12 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\DBAL\Query\QueryBuilder;
 use UnexpectedValueException;
 
 /**
- * What the stores share: the insertion that writes nothing when its row is already there, and the reading of the
- * values a row holds. Moments are written by the type `datetime_utc_immutable`, which stores them in UTC, to the second,
+ * What the stores share: the insertion that writes nothing when its row is already there, the reading that locks its
+ * rows, and the reading of the values a row holds. Moments are written by the type `datetime_utc_immutable`, which stores them in UTC, to the second,
  * and are read back in UTC.
  */
 final class Rows
@@ -36,6 +37,15 @@ final class Rows
             $platform instanceof SQLitePlatform => 'INSERT OR IGNORE '.$into,
             default => 'INSERT '.$into,
         };
+    }
+
+    /**
+     * The query, made to lock the rows it reads until the end of the transaction; as it is on SQLite, which has no such
+     * clause and lets one transaction write at a time.
+     */
+    public static function locking(QueryBuilder $query, AbstractPlatform $platform): QueryBuilder
+    {
+        return $platform instanceof SQLitePlatform ? $query : $query->forUpdate();
     }
 
     /**

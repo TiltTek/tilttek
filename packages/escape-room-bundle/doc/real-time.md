@@ -16,8 +16,9 @@ tilttek_escape_room:
 
 ## The updates
 
-Each move publishes a private update on the topic of its game — `tilttek-escape-room/games/{game}`, the prefix set by
-`mercure.topic_prefix` — whose data names the move only:
+Each move publishes a private update on the topic of its game in the current period —
+`tilttek-escape-room/games/{game}/{period}`, the prefix set by `mercure.topic_prefix`, the period the number of
+`mercure.subscription_lifetime` seconds since 1970, 300 by default — whose data names the move only:
 
 ```json
 {"move": "hint"}
@@ -30,8 +31,15 @@ the application. A hub that cannot be reached is logged and fails nothing.
 ## The subscription
 
 When it renders the console or the hint screen, the bundle gives the viewer the authorization cookie of the game's topic
-— through `Symfony\Component\Mercure\Authorization` — and the URL to subscribe to, which the Stimulus controllers open
-with `EventSource`. The hub and the application share the same second-level domain, as Mercure's cookies require.
+of the current period — through `Symfony\Component\Mercure\Authorization`, its token expiring with the period — and the
+URL to subscribe to, which the Stimulus controllers open with `EventSource`. The hub and the application share the same
+second-level domain, as Mercure's cookies require.
+
+One second past the end of the period, the controllers renew the subscription through
+`GET /escape-room/screen/{game}/subscription`, which asks `EscapeRoomAccess` again whether the viewer watches or runs the
+game, and answers `{"hub": "…", "renew_in": 300}`, or 403. A viewer who lost the right to watch stops hearing of the
+moves within one lifetime, whatever the hub does with a connection already open: the moves go to the topic of the new
+period, which only a renewal names. The screens read the game again when the new subscription opens.
 
 ## Without a hub
 

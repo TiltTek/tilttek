@@ -32,12 +32,12 @@ final class InMemoryStoresTest extends StoresTestCase
     public function testAResetForgetsEverything(): void
     {
         $games = new InMemoryGameStore();
-        $results = new InMemoryResultStore();
+        $results = new InMemoryResultStore($games);
         $screens = new InMemoryScreenStore();
         $ledger = new InMemorySeatLedger();
         $at = new DateTimeImmutable('2026-11-14 20:00 UTC');
-        $games->save('g-1', ['room' => 'crypt', 'team' => 'team:a'], $at);
-        $results->record('g-1', new RoomResult('crypt', ResourceReference::of('team', 'a'), null, 1, 1, 0, 0, 0, $at, true));
+        $games->create('g-1', ['room' => 'crypt', 'team' => 'team:a'], $at);
+        $results->record('g-1', 0, new RoomResult('crypt', ResourceReference::of('team', 'a'), null, 1, 1, 0, 0, 0, $at, true));
         $screens->show('g-1', new Screen(ScreenKind::Cleared, ResourceReference::of('member', '3'), $at));
         $ledger->hold(self::session('s-1'), new SeatBooking('a', 's-1', ResourceReference::of('member', 'ana'), 1, false), static fn (array $held): ?BookingRefusal => null);
 
@@ -59,9 +59,9 @@ final class InMemoryStoresTest extends StoresTestCase
     }
 
     #[Override]
-    protected function results(): ResultStore
+    protected function results(GameStore $games): ResultStore
     {
-        return new InMemoryResultStore();
+        return new InMemoryResultStore($games);
     }
 
     #[Override]

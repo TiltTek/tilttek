@@ -47,11 +47,11 @@ final readonly class MercureHubPass implements CompilerPassInterface
 
         $reference = new Reference($hub);
         $container->register(MercureScreenPublisher::class, MercureScreenPublisher::class)
-            ->setArguments([$reference, new Reference(EscapeRoomTopics::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+            ->setArguments([$reference, new Reference(EscapeRoomTopics::class), new Reference('clock'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->setAlias(ScreenPublisher::class, MercureScreenPublisher::class);
         $container->getDefinition(GameDesk::class)->replaceArgument(7, new Reference(ScreenPublisher::class));
         $container->getDefinition(ScreenSubscriptions::class)
-            ->replaceArgument(1, $reference)
-            ->replaceArgument(2, class_exists(Authorization::class) ? new Reference(Authorization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE) : null);
+            ->replaceArgument(2, $reference)
+            ->replaceArgument(3, class_exists(Authorization::class) ? new Reference(Authorization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE) : null);
     }
 }

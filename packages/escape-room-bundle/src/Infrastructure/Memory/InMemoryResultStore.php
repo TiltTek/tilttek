@@ -8,30 +8,28 @@ use Override;
 use Phil\Resource\ResourceReference;
 use Symfony\Contracts\Service\ResetInterface;
 use Tilttek\EscapeRoom\RoomResult;
+use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
 use Tilttek\EscapeRoomBundle\Application\Contract\ResultStore;
 
 /**
  * The results in the memory of the process, for tests; `reset()`, tagged `kernel.reset`, forgets them between two
- * requests of a worker.
+ * requests of a worker. A result is written only while the games beside it hold its game at the revision given.
  */
 final class InMemoryResultStore implements ResultStore, ResetInterface
 {
     /** @var array<string, RoomResult> */
     private array $results = [];
 
-    #[Override]
-    public function record(string $game, RoomResult $result): void
-    {
-        $this->results[$game] = $result;
+    public function __construct(
+        private readonly GameStore $games,
+    ) {
     }
 
     #[Override]
-    public function consent(string $game, bool $public): void
+    public function record(string $game, int $revision, RoomResult $result): void
     {
-        $result = $this->results[$game] ?? null;
-
-        if ($result instanceof RoomResult) {
-            $this->results[$game] = $this->with($result, $public);
+        if ($this->games->find($game)?->revision === $revision) {
+            $this->results[$game] = $result;
         }
     }
 
@@ -63,10 +61,5 @@ final class InMemoryResultStore implements ResultStore, ResetInterface
     public function reset(): void
     {
         $this->results = [];
-    }
-
-    private function with(RoomResult $result, bool $public): RoomResult
-    {
-        return new RoomResult($result->room, $result->team, $result->session, $result->finalSeconds, $result->playedSeconds, $result->penaltySeconds, $result->hints, $result->skips, $result->escapedAt, $public);
     }
 }

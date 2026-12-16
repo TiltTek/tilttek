@@ -27,6 +27,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([ScreenController::class, 'show'])->methods(['GET'])->requirements($game);
     $routes->add(ScreenController::STATE, '/escape-room/screen/{game}/state')
         ->controller([ScreenController::class, 'state'])->methods(['GET'])->requirements($game);
+    $routes->add(ScreenController::SUBSCRIPTION, '/escape-room/screen/{game}/subscription')
+        ->controller([ScreenController::class, 'subscription'])->methods(['GET'])->requirements($game);
     $routes->add(ConsentController::CONSENT, '/escape-room/games/{game}/consent')
         ->controller(ConsentController::class)->methods(['POST'])->requirements($game);
     $routes->add(LeaderboardController::LEADERBOARD, '/escape-room/leaderboard/{room}')

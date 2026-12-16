@@ -16,6 +16,9 @@ use Tilttek\EscapeRoomBundle\Application\Contract\ResultStore;
 /**
  * The results in `tilttek_escape_room_result`, one row per game a team escaped; the moment of the escape to the second,
  * and its microseconds beside it, which order two teams that escaped within the same second.
+ *
+ * A result is written in a transaction that first locks the row of its game in `tilttek_escape_room_game` and reads
+ * its revision: a write of the game, or its deletion, waits for it, and it writes nothing once the game moved on.
  */
 final readonly class DbalResultStore implements ResultStore
 {
@@ -27,7 +30,7 @@ final readonly class DbalResultStore implements ResultStore
     }
 
     #[Override]
-    public function record(string $game, RoomResult $result): void
+    public function record(string $game, int $revision, RoomResult $result): void
     {
         $row = [
             'room' => $result->room,
@@ -43,19 +46,24 @@ final readonly class DbalResultStore implements ResultStore
             'public' => $result->public,
         ];
 
-        $this->connection->transactional(static function (Connection $connection) use ($game, $row): void {
+        $this->connection->transactional(static function (Connection $connection) use ($game, $revision, $row): void {
+            $kept = Rows::locking($connection->createQueryBuilder()
+                ->select('revision')
+                ->from(EscapeRoomTables::GAMES)
+                ->where('id = :game')
+                ->setParameter('game', $game), $connection->getDatabasePlatform())
+                ->fetchOne();
+
+            if (false === $kept || Rows::integer($kept) !== $revision) {
+                return;
+            }
+
             if (false === $connection->fetchOne('SELECT 1 FROM '.EscapeRoomTables::RESULTS.' WHERE game = ?', [$game])) {
                 $connection->insert(EscapeRoomTables::RESULTS, ['game' => $game, ...$row], self::TYPES);
             } else {
                 $connection->update(EscapeRoomTables::RESULTS, $row, ['game' => $game], self::TYPES);
             }
         });
-    }
-
-    #[Override]
-    public function consent(string $game, bool $public): void
-    {
-        $this->connection->update(EscapeRoomTables::RESULTS, ['public' => $public], ['game' => $game], ['public' => Types::BOOLEAN]);
     }
 
     #[Override]

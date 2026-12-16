@@ -1,15 +1,19 @@
 import { Controller } from '@hotwired/stimulus';
 import { Countdown } from './countdown.js';
+import { Subscription } from './lib/subscription.js';
 
 /**
  * The host's console. Its forms, marked `data-action="tilttek--escape-room--console#send"`, are sent in the
  * background: what was done, or why it was refused, is said in the live region, and the console is read again in
  * place. Without this controller they still work as plain forms. The countdown runs between two readings, and the
  * console is read again when the hub tells it the game moved — a hint the players asked —, or every few seconds
- * without a hub; it is replaced only when the game or its screen changed.
+ * without a hub; it is replaced only when the game or its screen changed. Its subscription to the hub is renewed from
+ * `renew-url` before it expires.
  *
  *     <main data-controller="tilttek--escape-room--console"
- *           data-tilttek--escape-room--console-hub-value="https://hub.example/.well-known/mercure?match=…">
+ *           data-tilttek--escape-room--console-hub-value="https://hub.example/.well-known/mercure?match=…"
+ *           data-tilttek--escape-room--console-renew-url-value="/escape-room/screen/g-1/subscription"
+ *           data-tilttek--escape-room--console-renew-in-value="300">
  *         <div data-tilttek--escape-room--console-target="panel">…</div>
  *         <p role="status" aria-live="polite" data-tilttek--escape-room--console-target="status"></p>
  *     </main>
@@ -19,6 +23,8 @@ export default class extends Controller {
     static values = {
         hub: String,
         poll: { type: Number, default: 5 },
+        renewUrl: { type: String, default: '' },
+        renewIn: { type: Number, default: 0 },
         doneText: { type: String, default: '' },
     };
 
@@ -27,8 +33,12 @@ export default class extends Controller {
         this.countdown.start();
 
         if ('' !== this.hubValue && 'undefined' !== typeof EventSource) {
-            this.source = new EventSource(this.hubValue, { withCredentials: true });
-            this.source.addEventListener('message', () => this.reload());
+            this.subscription = new Subscription(
+                this.renewUrlValue,
+                () => this.reload(),
+                () => {},
+            );
+            this.subscription.start(this.hubValue, this.renewInValue);
 
             return;
         }
@@ -38,8 +48,8 @@ export default class extends Controller {
 
     disconnect() {
         this.countdown?.stop();
-        this.source?.close();
-        this.source = null;
+        this.subscription?.stop();
+        this.subscription = null;
         clearInterval(this.poller);
     }
 

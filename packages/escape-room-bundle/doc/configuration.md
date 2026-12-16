@@ -35,6 +35,7 @@ tilttek_escape_room:
         hub: ~                      # the default hub when Mercure is installed
         hub_name: ~                 # the hub of MercureBundle whose cookie the viewers are given
         topic_prefix: tilttek-escape-room
+        subscription_lifetime: 300  # seconds a viewer's subscription lasts before the screen renews it
         poll: 5                     # seconds between two readings of a screen without a hub
     layout: base.html.twig          # the application's template the screens extend, with a block "body"
     leaderboard_size: 10
@@ -57,10 +58,10 @@ tilttek_escape_room:
 | `team_names` | null | A service of `TeamNames`, the names the leaderboard shows. |
 | `reservations` | null | A service of `Tilttek\EscapeRoom\Contract\SessionReservations`; otherwise those on `phil/reservation` when it is installed, else the memory store. |
 | `room_bookables` | null | A service of `Tilttek\EscapeRoom\Reservation\Contract\RoomBookables`. |
-| `guesses` | 10 in 60 seconds | The guesses a team makes on a puzzle in a window, on Symfony Rate Limiter over `cache.app` when it is installed, in memory otherwise. |
+| `guesses` | 10 in 60 seconds | The guesses a team makes on a puzzle in a window, on Symfony Rate Limiter over `cache.app` when it is installed. Without it, games kept in Doctrine need `guess_limiter`, and only games in memory count in memory. |
 | `guess_limiter` | null | A service of `Tilttek\PuzzleBuilder\Contract\GuessLimiter`. |
 | `schedule` | disabled | The schedule `tilttek_escape_room`, its frequency and batch. |
-| `mercure` | enabled | The hub the screens are told of the moves through. |
+| `mercure` | enabled | The hub the screens are told of the moves through, and `subscription_lifetime`, the seconds a viewer's subscription lasts, 1 to 86 400. |
 | `layout` | `base.html.twig` | The template the screens extend. |
 | `leaderboard_size` | 10 | The places of the public leaderboard, 1 to 1 000. |
 | `kit_subdirectory` | null | Where the recipes of the kit are installed. |

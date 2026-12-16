@@ -71,6 +71,16 @@ final readonly class Screens
     }
 
     /**
+     * Refused unless the viewer watches the game or runs it: who hears of its moves.
+     */
+    public function assertFollows(StoredGame $game): void
+    {
+        if (!$this->access->watches($game) && !$this->access->host($game) instanceof ResourceReference) {
+            throw new AccessDeniedHttpException('This game is not yours to follow.');
+        }
+    }
+
+    /**
      * Whether the viewer speaks for the team, or runs the game: who records the team's consent.
      */
     public function speaksForTeam(StoredGame $game): bool

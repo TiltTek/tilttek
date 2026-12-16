@@ -12,6 +12,7 @@ use Tilttek\EscapeRoom\Booking\SeatBooking;
 use Tilttek\EscapeRoom\Booking\Session;
 use Tilttek\EscapeRoom\Contract\SeatLedger;
 use Tilttek\EscapeRoom\RoomResult;
+use Tilttek\EscapeRoomBundle\Application\Contract\GameRecord;
 use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
 use Tilttek\EscapeRoomBundle\Application\Contract\PartyBookings;
 use Tilttek\EscapeRoomBundle\Application\Contract\ResultStore;
@@ -26,7 +27,10 @@ abstract class StoresTestCase extends TestCase
 {
     abstract protected function games(): GameStore;
 
-    abstract protected function results(): ResultStore;
+    /**
+     * The results beside the games given, which a result's revision is read from.
+     */
+    abstract protected function results(GameStore $games): ResultStore;
 
     abstract protected function screens(): ScreenStore;
 
@@ -38,22 +42,83 @@ abstract class StoresTestCase extends TestCase
         $values = $this->values('team:owls');
 
         self::assertNull($games->find('g-1'));
-        $games->save('g-1', $values, new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
-        self::assertSame($values, $games->find('g-1'));
+        self::assertTrue($games->create('g-1', $values, new DateTimeImmutable('2026-11-14 21:00:00 UTC')));
+        self::assertEquals(new GameRecord($values, 0), $games->find('g-1'));
 
         $ended = [...$values, 'ended_at' => '2026-11-14T20:30:00.000000Z', 'outcome' => 'escaped'];
-        $games->save('g-1', $ended, null);
-        self::assertSame($ended, $games->find('g-1'));
+        self::assertTrue($games->update('g-1', 0, $ended, null));
+        self::assertEquals(new GameRecord($ended, 1), $games->find('g-1'));
         self::assertSame([], $games->due(new DateTimeImmutable('2027-01-01 UTC'), 10));
+    }
+
+    public function testAGameIsCreatedOnce(): void
+    {
+        $games = $this->games();
+
+        self::assertTrue($games->create('g-1', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC')));
+        self::assertFalse($games->create('g-1', $this->values('team:b'), null));
+        self::assertEquals(new GameRecord($this->values('team:a'), 0), $games->find('g-1'));
+        self::assertSame(['g-1'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 10));
+    }
+
+    public function testAGameIsWrittenOnlyAtTheRevisionItWasRead(): void
+    {
+        $games = $this->games();
+        $games->create('g-1', $this->values('team:a'), null);
+
+        $withdrawn = [...$this->values('team:a'), 'public' => false];
+        $agreed = [...$this->values('team:a'), 'public' => true];
+
+        self::assertTrue($games->update('g-1', 0, $withdrawn, null));
+        self::assertFalse($games->update('g-1', 0, $agreed, new DateTimeImmutable('2026-11-14 21:00:00 UTC')));
+        self::assertFalse($games->update('g-1', 2, $agreed, null));
+        self::assertEquals(new GameRecord($withdrawn, 1), $games->find('g-1'));
+        self::assertSame([], $games->due(new DateTimeImmutable('2027-01-01 UTC'), 10));
+
+        self::assertTrue($games->update('g-1', 1, $agreed, null));
+        self::assertSame(2, $games->find('g-1')?->revision);
+    }
+
+    public function testAGameForgottenIsNotWrittenAgain(): void
+    {
+        $games = $this->games();
+        $games->create('g-1', $this->values('member:7'), null);
+        $games->forget('g-1');
+
+        self::assertFalse($games->update('g-1', 0, $this->values('member:7'), null));
+        self::assertNull($games->find('g-1'));
+        self::assertSame([], $games->ofTeam(ResourceReference::of('member', '7')));
+    }
+
+    public function testAResultIsWrittenOnlyWhileItsGameIsAtItsRevision(): void
+    {
+        $games = $this->games();
+        $results = $this->results($games);
+        $games->create('g-1', $this->values('team:a'), null);
+        $games->update('g-1', 0, $this->values('team:a'), null);
+
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.000000', true));
+        $results->record('g-9', 0, $this->escape('team:b', 600, 2, '20:10:00.000000', true));
+        self::assertSame([], $results->shown('crypt', 10));
+
+        $results->record('g-1', 1, $this->escape('team:a', 600, 2, '20:10:00.000000', false));
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.000000', true));
+        self::assertSame([], $results->shown('crypt', 10));
+        self::assertFalse($results->ofTeam(ResourceReference::of('team', 'a'))['g-1']->public);
+
+        $games->forget('g-1');
+        $results->forgetTeam(ResourceReference::of('team', 'a'));
+        $results->record('g-1', 1, $this->escape('team:a', 600, 2, '20:10:00.000000', true));
+        self::assertSame([], $results->ofTeam(ResourceReference::of('team', 'a')));
     }
 
     public function testTheGamesDueAreTheEarliestFirst(): void
     {
         $games = $this->games();
-        $games->save('late', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
-        $games->save('early', $this->values('team:b'), new DateTimeImmutable('2026-11-14 20:30:00 UTC'));
-        $games->save('paused', $this->values('team:c'), null);
-        $games->save('later', $this->values('team:d'), new DateTimeImmutable('2026-11-14 22:00:00 UTC'));
+        $games->create('late', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->create('early', $this->values('team:b'), new DateTimeImmutable('2026-11-14 20:30:00 UTC'));
+        $games->create('paused', $this->values('team:c'), null);
+        $games->create('later', $this->values('team:d'), new DateTimeImmutable('2026-11-14 22:00:00 UTC'));
 
         self::assertSame(['early', 'late'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 10));
         self::assertSame(['early'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 1));
@@ -65,14 +130,14 @@ abstract class StoresTestCase extends TestCase
     {
         $games = $this->games();
         $values = $this->values('team:a');
-        $games->save('running', $values, new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
-        $games->save('paused', $this->values('team:b'), null);
+        $games->create('running', $values, new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->create('paused', $this->values('team:b'), null);
 
         self::assertTrue($games->claimExpiry('running'));
         self::assertFalse($games->claimExpiry('running'));
         self::assertFalse($games->claimExpiry('paused'));
         self::assertFalse($games->claimExpiry('none'));
-        self::assertSame($values, $games->find('running'));
+        self::assertEquals(new GameRecord($values, 0), $games->find('running'));
         self::assertSame([], $games->due(new DateTimeImmutable('2027-01-01 UTC'), 10));
         self::assertNull($games->find('none'));
     }
@@ -80,9 +145,9 @@ abstract class StoresTestCase extends TestCase
     public function testTheGamesOfATeamArePseudonymised(): void
     {
         $games = $this->games();
-        $games->save('g-1', $this->values('member:7'), null);
-        $games->save('g-2', $this->values('team:owls'), null);
-        $games->save('g-3', $this->values('member:7'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->create('g-1', $this->values('member:7'), null);
+        $games->create('g-2', $this->values('team:owls'), null);
+        $games->create('g-3', $this->values('member:7'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
 
         $member = ResourceReference::of('member', '7');
         $erased = ResourceReference::of('erased', 'abc');
@@ -90,9 +155,10 @@ abstract class StoresTestCase extends TestCase
         self::assertSame(['g-1' => $this->values('member:7'), 'g-3' => $this->values('member:7')], $games->ofTeam($member));
         self::assertSame(2, $games->eraseTeam($member, $erased));
         self::assertSame([], $games->ofTeam($member));
-        self::assertSame('erased:abc', $games->find('g-1')['team'] ?? null);
+        self::assertEquals(new GameRecord([...$this->values('member:7'), 'team' => 'erased:abc'], 1), $games->find('g-1'));
         self::assertSame(['g-1', 'g-3'], array_keys($games->ofTeam($erased)));
-        self::assertSame('team:owls', $games->find('g-2')['team'] ?? null);
+        self::assertEquals(new GameRecord($this->values('team:owls'), 0), $games->find('g-2'));
+        self::assertFalse($games->update('g-3', 0, $this->values('member:7'), null));
         self::assertSame(['g-3'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 10));
         self::assertSame(0, $games->eraseTeam($member, $erased));
     }
@@ -100,46 +166,46 @@ abstract class StoresTestCase extends TestCase
     public function testGamesAreForgotten(): void
     {
         $games = $this->games();
-        $games->save('g-1', $this->values('member:7'), null);
-        $games->save('g-2', $this->values('team:owls'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
-        $games->save('g-3', $this->values('team:bats'), null);
+        $games->create('g-1', $this->values('member:7'), null);
+        $games->create('g-2', $this->values('team:owls'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->create('g-3', $this->values('team:bats'), null);
 
         self::assertSame(0, $games->forget());
         self::assertSame(2, $games->forget('g-1', 'g-2', 'g-1', 'g-9'));
         self::assertNull($games->find('g-1'));
         self::assertNull($games->find('g-2'));
         self::assertSame([], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 10));
-        self::assertSame('team:bats', $games->find('g-3')['team'] ?? null);
+        self::assertSame('team:bats', $games->find('g-3')?->values['team']);
         self::assertSame(0, $games->forget('g-1'));
     }
 
     public function testTheResultsShownAreThoseTheTeamsAgreedToShow(): void
     {
-        $results = $this->results();
-        $results->record('g-1', $this->escape('team:a', 600, 2, '20:10:00.250000', true));
-        $results->record('g-2', $this->escape('team:b', 600, 1, '20:20:00.000000', true));
-        $results->record('g-3', $this->escape('team:c', 500, 5, '20:30:00.000000', false));
-        $results->record('g-4', $this->escape('team:d', 600, 2, '20:10:00.125000', true));
-        $results->record('g-5', $this->escape('team:e', 100, 0, '20:00:00.000000', true, 'cell'));
+        $games = $this->kept('g-1', 'g-2', 'g-3', 'g-4', 'g-5');
+        $results = $this->results($games);
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.250000', true));
+        $results->record('g-2', 0, $this->escape('team:b', 600, 1, '20:20:00.000000', true));
+        $results->record('g-3', 0, $this->escape('team:c', 500, 5, '20:30:00.000000', false));
+        $results->record('g-4', 0, $this->escape('team:d', 600, 2, '20:10:00.125000', true));
+        $results->record('g-5', 0, $this->escape('team:e', 100, 0, '20:00:00.000000', true, 'cell'));
 
         self::assertSame(['team:b', 'team:d', 'team:a'], $this->teams($results->shown('crypt', 10)));
         self::assertSame(['team:b', 'team:d'], $this->teams($results->shown('crypt', 2)));
         self::assertEquals($this->escape('team:d', 600, 2, '20:10:00.125000', true), $results->shown('crypt', 2)[1]);
 
-        $results->consent('g-3', true);
-        $results->consent('g-1', false);
-        $results->consent('g-9', true);
+        $results->record('g-3', 0, $this->escape('team:c', 500, 5, '20:30:00.000000', true));
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.250000', false));
         self::assertSame(['team:c', 'team:b', 'team:d'], $this->teams($results->shown('crypt', 10)));
 
-        $results->record('g-2', $this->escape('team:b', 700, 1, '20:20:00.000000', true));
+        $results->record('g-2', 0, $this->escape('team:b', 700, 1, '20:20:00.000000', true));
         self::assertSame(['team:c', 'team:d', 'team:b'], $this->teams($results->shown('crypt', 10)));
     }
 
     public function testTheResultsOfATeamAreDeletedAndWithdrawn(): void
     {
-        $results = $this->results();
-        $results->record('g-1', $this->escape('member:7', 600, 2, '20:10:00.000000', true));
-        $results->record('g-2', $this->escape('team:b', 700, 1, '20:20:00.000000', true));
+        $results = $this->results($this->kept('g-1', 'g-2'));
+        $results->record('g-1', 0, $this->escape('member:7', 600, 2, '20:10:00.000000', true));
+        $results->record('g-2', 0, $this->escape('team:b', 700, 1, '20:20:00.000000', true));
 
         $member = ResourceReference::of('member', '7');
 
@@ -149,8 +215,6 @@ abstract class StoresTestCase extends TestCase
         self::assertSame(['team:b'], $this->teams($results->shown('crypt', 10)));
         self::assertCount(1, $results->ofTeam(ResourceReference::of('team', 'b')));
         self::assertSame(0, $results->forgetTeam($member));
-        $results->consent('g-1', true);
-        self::assertSame(['team:b'], $this->teams($results->shown('crypt', 10)));
     }
 
     public function testAScreenShowsWhatTheHostShowedLast(): void
@@ -244,19 +308,19 @@ abstract class StoresTestCase extends TestCase
     public function testSavingAGameLeavesTheOthersAlone(): void
     {
         $games = $this->games();
-        $games->save('g-1', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
-        $games->save('g-2', $this->values('team:b'), new DateTimeImmutable('2026-11-14 22:00:00 UTC'));
-        $games->save('g-1', [...$this->values('team:a'), 'paused_seconds' => 5], new DateTimeImmutable('2026-11-14 23:00:00 UTC'));
+        $games->create('g-1', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->create('g-2', $this->values('team:b'), new DateTimeImmutable('2026-11-14 22:00:00 UTC'));
+        $games->update('g-1', 0, [...$this->values('team:a'), 'paused_seconds' => 5], new DateTimeImmutable('2026-11-14 23:00:00 UTC'));
 
-        self::assertSame($this->values('team:b'), $games->find('g-2'));
+        self::assertEquals(new GameRecord($this->values('team:b'), 0), $games->find('g-2'));
         self::assertSame(['g-2'], $games->due(new DateTimeImmutable('2026-11-14 22:30:00 UTC'), 10));
-        self::assertSame(5, $games->find('g-1')['paused_seconds'] ?? null);
+        self::assertSame(5, $games->find('g-1')?->values['paused_seconds']);
     }
 
     public function testTheGamesDueAreNamedByStrings(): void
     {
         $games = $this->games();
-        $games->save('42', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->create('42', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
 
         self::assertSame(['42'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 10));
     }
@@ -264,8 +328,8 @@ abstract class StoresTestCase extends TestCase
     public function testAtLeastOneGameDueIsGivenWhateverTheLimit(): void
     {
         $games = $this->games();
-        $games->save('late', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
-        $games->save('early', $this->values('team:b'), new DateTimeImmutable('2026-11-14 20:30:00 UTC'));
+        $games->create('late', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC'));
+        $games->create('early', $this->values('team:b'), new DateTimeImmutable('2026-11-14 20:30:00 UTC'));
 
         self::assertSame(['early'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 0));
         self::assertSame(['early'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), -3));
@@ -274,32 +338,29 @@ abstract class StoresTestCase extends TestCase
     public function testErasingATeamKeepsTheRestOfItsGames(): void
     {
         $games = $this->games();
-        $games->save('g-1', $this->values('member:7'), null);
+        $games->create('g-1', $this->values('member:7'), null);
         $games->eraseTeam(ResourceReference::of('member', '7'), ResourceReference::of('erased', 'abc'));
 
-        self::assertSame([...$this->values('member:7'), 'team' => 'erased:abc'], $games->find('g-1'));
-        $games->save('g-2', [...$this->values('member:8'), 'public' => true], null);
+        self::assertSame([...$this->values('member:7'), 'team' => 'erased:abc'], $games->find('g-1')?->values);
+        $games->create('g-2', [...$this->values('member:8'), 'public' => true], null);
         $games->eraseTeam(ResourceReference::of('member', '8'), ResourceReference::of('erased', 'def'));
-        self::assertSame([...$this->values('member:8'), 'team' => 'erased:def', 'public' => false], $games->find('g-2'));
+        self::assertSame([...$this->values('member:8'), 'team' => 'erased:def', 'public' => false], $games->find('g-2')?->values);
     }
 
     public function testTheResultsOfATeamAreAllGiven(): void
     {
-        $results = $this->results();
-        $results->record('g-1', $this->escape('team:a', 600, 2, '20:10:00.000000', true));
-        $results->record('g-2', $this->escape('team:a', 500, 1, '20:20:00.000000', false, 'cell'));
+        $results = $this->results($this->kept('g-1', 'g-2'));
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.000000', true));
+        $results->record('g-2', 0, $this->escape('team:a', 500, 1, '20:20:00.000000', false, 'cell'));
 
         self::assertSame(['g-1', 'g-2'], array_keys($results->ofTeam(ResourceReference::of('team', 'a'))));
     }
 
     public function testTheConsentOfAResultIsReadBack(): void
     {
-        $results = $this->results();
-        $results->record('g-1', $this->escape('team:a', 600, 2, '20:10:00.000000', true));
-        $results->record('g-2', $this->escape('team:b', 600, 2, '20:10:00.000000', false));
-
-        $results->consent('g-1', false);
-        $results->consent('g-2', true);
+        $results = $this->results($this->kept('g-1', 'g-2'));
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.000000', false));
+        $results->record('g-2', 0, $this->escape('team:b', 600, 2, '20:10:00.000000', true));
 
         self::assertFalse($results->ofTeam(ResourceReference::of('team', 'a'))['g-1']->public);
         self::assertTrue($results->ofTeam(ResourceReference::of('team', 'b'))['g-2']->public);
@@ -307,9 +368,9 @@ abstract class StoresTestCase extends TestCase
 
     public function testAtLeastOneResultIsShownWhateverTheLimit(): void
     {
-        $results = $this->results();
-        $results->record('g-1', $this->escape('team:a', 600, 2, '20:10:00.000000', true));
-        $results->record('g-2', $this->escape('team:b', 700, 2, '20:10:00.000000', true));
+        $results = $this->results($this->kept('g-1', 'g-2'));
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.000000', true));
+        $results->record('g-2', 0, $this->escape('team:b', 700, 2, '20:10:00.000000', true));
 
         self::assertSame(['team:a'], $this->teams($results->shown('crypt', 0)));
         self::assertSame(['team:a', 'team:b'], $this->teams($results->shown('crypt', 2)));
@@ -318,8 +379,8 @@ abstract class StoresTestCase extends TestCase
 
     public function testTheMicrosecondsOfAnEscapeAreKept(): void
     {
-        $results = $this->results();
-        $results->record('g-1', $this->escape('team:a', 600, 2, '20:10:00.000125', true));
+        $results = $this->results($this->kept('g-1'));
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.000125', true));
 
         self::assertEquals($this->escape('team:a', 600, 2, '20:10:00.000125', true), $results->shown('crypt', 1)[0]);
     }
@@ -342,13 +403,27 @@ abstract class StoresTestCase extends TestCase
 
     public function testASavedResultLeavesTheOthersAlone(): void
     {
-        $results = $this->results();
-        $results->record('g-1', $this->escape('team:a', 600, 2, '20:10:00.000000', true));
-        $results->record('g-2', $this->escape('team:b', 500, 1, '20:20:00.000000', true));
-        $results->record('g-1', $this->escape('team:a', 700, 2, '20:10:00.000000', true));
+        $results = $this->results($this->kept('g-1', 'g-2'));
+        $results->record('g-1', 0, $this->escape('team:a', 600, 2, '20:10:00.000000', true));
+        $results->record('g-2', 0, $this->escape('team:b', 500, 1, '20:20:00.000000', true));
+        $results->record('g-1', 0, $this->escape('team:a', 700, 2, '20:10:00.000000', true));
 
         self::assertSame(['team:b', 'team:a'], $this->teams($results->shown('crypt', 10)));
         self::assertSame(500, $results->ofTeam(ResourceReference::of('team', 'b'))['g-2']->finalSeconds);
+    }
+
+    /**
+     * Games kept at revision 0, which results are written for.
+     */
+    protected function kept(string ...$ids): GameStore
+    {
+        $games = $this->games();
+
+        foreach ($ids as $id) {
+            $games->create($id, $this->values('team:a'), null);
+        }
+
+        return $games;
     }
 
     protected static function session(string $id): Session

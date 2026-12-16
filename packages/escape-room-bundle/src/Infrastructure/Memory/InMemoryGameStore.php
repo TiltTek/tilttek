@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
 use Symfony\Contracts\Service\ResetInterface;
+use Tilttek\EscapeRoomBundle\Application\Contract\GameRecord;
 use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
 
 /**
@@ -16,13 +17,31 @@ use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
  */
 final class InMemoryGameStore implements GameStore, ResetInterface
 {
-    /** @var array<string, array{values: array<array-key, mixed>, deadline: ?DateTimeImmutable}> */
+    /** @var array<string, array{values: array<array-key, mixed>, deadline: ?DateTimeImmutable, revision: int}> */
     private array $games = [];
 
     #[Override]
-    public function save(string $id, array $values, ?DateTimeImmutable $deadline): void
+    public function create(string $id, array $values, ?DateTimeImmutable $deadline): bool
     {
-        $this->games[$id] = ['values' => $values, 'deadline' => $deadline];
+        if (isset($this->games[$id])) {
+            return false;
+        }
+
+        $this->games[$id] = ['values' => $values, 'deadline' => $deadline, 'revision' => 0];
+
+        return true;
+    }
+
+    #[Override]
+    public function update(string $id, int $revision, array $values, ?DateTimeImmutable $deadline): bool
+    {
+        if (($this->games[$id]['revision'] ?? null) !== $revision) {
+            return false;
+        }
+
+        $this->games[$id] = ['values' => $values, 'deadline' => $deadline, 'revision' => $revision + 1];
+
+        return true;
     }
 
     #[Override]
@@ -38,9 +57,11 @@ final class InMemoryGameStore implements GameStore, ResetInterface
     }
 
     #[Override]
-    public function find(string $id): ?array
+    public function find(string $id): ?GameRecord
     {
-        return $this->games[$id]['values'] ?? null;
+        $game = $this->games[$id] ?? null;
+
+        return null === $game ? null : new GameRecord($game['values'], $game['revision']);
     }
 
     #[Override]
@@ -78,9 +99,15 @@ final class InMemoryGameStore implements GameStore, ResetInterface
     {
         $erased = 0;
 
-        foreach ($this->ofTeam($team) as $id => $values) {
-            $this->games[$id]['values'] = [...$values, 'team' => $pseudonym->toString(), 'public' => false];
-            ++$erased;
+        foreach ($this->games as $id => $game) {
+            if (($game['values']['team'] ?? null) === $team->toString()) {
+                $this->games[$id] = [
+                    'values' => [...$game['values'], 'team' => $pseudonym->toString(), 'public' => false],
+                    'deadline' => $game['deadline'],
+                    'revision' => $game['revision'] + 1,
+                ];
+                ++$erased;
+            }
         }
 
         return $erased;

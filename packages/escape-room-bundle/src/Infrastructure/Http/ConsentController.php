@@ -8,12 +8,15 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Tilttek\EscapeRoomBundle\Application\Exception\DeskRefused;
 use Tilttek\EscapeRoomBundle\Application\GameDesk;
 
 /**
  * `POST /escape-room/games/{game}/consent`: the team agrees, or no longer agrees, to show its result on the public
- * leaderboard — `public=1` or `public=0` —; the host may record it for the team. It changes at any time.
+ * leaderboard — `public=1` or `public=0` —; the host may record it for the team. It changes at any time; a choice sent
+ * while another move wrote the game is answered 409, to be sent again.
  */
 final readonly class ConsentController
 {
@@ -33,7 +36,12 @@ final readonly class ConsentController
         $this->screens->assertToken($request, Screens::CONSENT_TOKEN);
 
         $public = $request->request->getBoolean('public');
-        $this->desk->consent($game, $public);
+
+        try {
+            $this->desk->consent($game, $public);
+        } catch (DeskRefused $deskRefused) {
+            throw new ConflictHttpException($deskRefused->getMessage(), $deskRefused);
+        }
 
         if (Screens::wantsJson($request)) {
             return Screens::private(new JsonResponse(['public' => $public]));

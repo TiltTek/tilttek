@@ -30,12 +30,15 @@ final readonly class Desk
 
     public GameDesk $desk;
 
+    public ResultStore $results;
+
     public function __construct(
         public GameStore $games = new InMemoryGameStore(),
-        public ResultStore $results = new InMemoryResultStore(),
+        ?ResultStore $results = null,
         public ScreenStore $screens = new InMemoryScreenStore(),
         bool $publishing = true,
     ) {
+        $this->results = $results ?? new InMemoryResultStore($games);
         $this->clock = new MockClock('2026-11-14 20:00:00 UTC');
         $this->events = new Recorder();
         $this->publisher = new RecordingPublisher();

@@ -112,6 +112,8 @@ final class TilttekEscapeRoomBundleTest extends TestCase
             self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition($store)->getTags());
         }
 
+        self::assertEquals([new Reference(GameStore::class)], $container->getDefinition(InMemoryResultStore::class)->getArguments());
+        self::assertSame([], $container->getDefinition(InMemoryGameStore::class)->getArguments());
         self::assertFalse($container->hasDefinition(EscapeRoomSchemaListener::class));
         self::assertNull($container->getDefinition(Views::class)->getArgument(3));
         self::assertSame(9, $container->getDefinition(Views::class)->getArgument(4));
@@ -170,8 +172,9 @@ final class TilttekEscapeRoomBundleTest extends TestCase
         self::assertSame(MercureScreenPublisher::class, (string) $container->getAlias(ScreenPublisher::class));
         self::assertEquals(new Reference(HubInterface::class), $container->getDefinition(MercureScreenPublisher::class)->getArgument(0));
         self::assertEquals(new Reference(ScreenPublisher::class), $container->getDefinition(GameDesk::class)->getArgument(7));
-        self::assertEquals(new Reference(HubInterface::class), $container->getDefinition(ScreenSubscriptions::class)->getArgument(1));
-        self::assertNotNull($container->getDefinition(ScreenSubscriptions::class)->getArgument(2));
+        self::assertEquals(new Reference(HubInterface::class), $container->getDefinition(ScreenSubscriptions::class)->getArgument(2));
+        self::assertNotNull($container->getDefinition(ScreenSubscriptions::class)->getArgument(3));
+        self::assertEquals(new Reference('clock'), $container->getDefinition(MercureScreenPublisher::class)->getArgument(2));
     }
 
     public function testWithoutAHubTheScreensReadTheGameAtIntervals(): void
@@ -181,7 +184,7 @@ final class TilttekEscapeRoomBundleTest extends TestCase
 
         self::assertFalse($container->hasAlias(ScreenPublisher::class));
         self::assertNull($container->getDefinition(GameDesk::class)->getArgument(7));
-        self::assertNull($container->getDefinition(ScreenSubscriptions::class)->getArgument(1));
+        self::assertNull($container->getDefinition(ScreenSubscriptions::class)->getArgument(2));
 
         $disabled = $this->load(['mercure' => false]);
         $disabled->register(HubInterface::class, RecordingHub::class);
@@ -201,7 +204,7 @@ final class TilttekEscapeRoomBundleTest extends TestCase
 
         self::assertTrue($container->getParameter(MercureHubPass::NAMED));
         self::assertEquals(new Reference('mercure.hub.rooms'), $container->getDefinition(MercureScreenPublisher::class)->getArgument(0));
-        self::assertSame('rooms', $container->getDefinition(ScreenSubscriptions::class)->getArgument(4));
+        self::assertSame('rooms', $container->getDefinition(ScreenSubscriptions::class)->getArgument(5));
     }
 
     public function testTheKitIsNamedAfterTheToolkit(): void
