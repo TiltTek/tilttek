@@ -32,4 +32,9 @@
 | `Store\ExperienceStore`, `Store\InMemoryExperienceStore`, `Store\Total` | Where the gains are kept; a total |
 | `Store\MilestoneStore`, `Store\InMemoryMilestoneStore` | Where the milestones reached are kept |
 | `Store\StreakStore`, `Store\InMemoryStreakStore` | Where the streaks are kept |
-| `Exception\ProgressionException` and its four exceptions | [Exceptions](exceptions.md) |
+| `Build\Purchase`, `Build\Catalog` | What the experience of a track buys in a game |
+| `Build\Build` | The ranks a character holds, or would hold |
+| `Build\Drafts`, `Build\Draft`, `Build\Application` | The drafts and trial characters of a character; the draft applied |
+| `Build\Problem`, `Build\Flaw` | Why a draft does not hold together |
+| `Build\DraftsCodec` | The stored form of the drafts |
+| `Exception\ProgressionException` and its five exceptions | [Exceptions](exceptions.md) |

@@ -6,6 +6,19 @@ All notable changes to `tilttek/progression` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Drafts and trial characters (cat. 13, live role-play): `Build\Purchase` and `Build\Catalog` say what the experience of
+  a track buys in a game — up to 500 purchases at a cost per rank, 1 to 100 ranks, requiring only purchases declared
+  before them, refunded or not —; `Build\Build` holds the ranks of a character; `Build\Drafts` keeps up to 10 drafts
+  over the same experience, each save of a name its next version, checks one with `problems()` (`Build\Problem`,
+  `Build\Flaw`: unknown, too many ranks, unmet requirement, refund, over budget) and lets the game master `apply()` it,
+  recorded in a `Build\Application`; a draft saved with a `trialBudget` is a trial character, from nothing, never
+  applied. `Build\DraftsCodec` keeps them in a JSON column. `Exception\DraftRefused` carries the problems of a draft
+  refused.
+
 ## 0.4.0-alpha - 2026-12-16
 
 ### Added
