@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12215389e94ecdc71cc78763c6562c184825dd6545c1ca592fe4e54934511b04 -->
+<!-- phil-dev source-sha256=1eeb34c02190b6260742fdf228d65a06e5b96c47a66f0529129647b8bffbc594 -->
 # tilttek/session-scheduler
 
 **Gardez les séances d'une campagne sur la bonne voie : dates récurrentes planifiées par lots, absences avec préavis,
@@ -88,9 +88,15 @@ $scheduler->absent($sessions[0]->id, 'member-3');                 // late after 
 $scheduler->postpone($sessions[1]->id, 7, 'member-1');            // this session and every later one, a week later
 $scheduler->proposeReplacement($sessions[2]->id, new DateTimeImmutable('2027-04-15'), 'member-1');
 
-foreach ($scheduler->reminders($previousRun, $now) as $reminder) {
-    // send a message to $reminder->members for $reminder->session
-}
+$cursor = null;
+
+do {                                                              // every page of the window before the next window
+    $page = $scheduler->reminders($previousRun, $now, $cursor);
+
+    foreach ($page->reminders as $reminder) {
+        // send a message to $reminder->members for $reminder->session
+    }
+} while (null !== $cursor = $page->next);
 ```
 
 ## Prérequis

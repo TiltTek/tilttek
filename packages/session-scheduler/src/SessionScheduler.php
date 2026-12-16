@@ -133,7 +133,7 @@ final readonly class SessionScheduler
      *
      * @throws ScheduleNotFound when no series has the identifier
      * @throws ScheduleRefused  when the member is not the series' game master, or the change moves it to another campaign
-     * @throws ScheduleConflict when the series changed since it was read
+     * @throws ScheduleConflict when the series changed since it was read, or the change is not on the version read
      */
     public function changeSeries(Series $series, string $by): Series
     {
@@ -142,6 +142,12 @@ final readonly class SessionScheduler
 
         if ($series->campaign !== $before->campaign) {
             throw ScheduleRefused::because('A series stays in its campaign.');
+        }
+
+        // The game master was checked on the version read: a change claiming any other could overwrite a hand-over
+        // made in between.
+        if ($series->version !== $before->version) {
+            throw ScheduleConflict::changed('The series '.$series->id);
         }
 
         $kept = $this->store->saveSeries($series);
@@ -490,15 +496,15 @@ final readonly class SessionScheduler
     }
 
     /**
-     * The reminders due after one moment through another, the earliest due first: the application's scheduled task
-     * passes the end of its previous call as the start of the next, so that each reminder is due once. A reminder is due
-     * the series' reminder hours before a planned session; a series without one has none.
-     *
-     * @return list<Reminder>
+     * A page of the reminders due after one moment through another, the earliest due first, read from at most 1000
+     * planned sessions. The application's scheduled task reads the window page by page, passing each page's `next`
+     * back, until a page has none; only then does it pass the end of the window as the start of the next one, so that
+     * each reminder is due once and the sessions of one series never push those of another out of the window. A
+     * reminder is due the series' reminder hours before a planned session; a series without one has none.
      *
      * @throws InvalidSchedule when the window ends before it starts, or is longer than 31 days
      */
-    public function reminders(DateTimeInterface $after, DateTimeInterface $through): array
+    public function reminders(DateTimeInterface $after, DateTimeInterface $through, ?ReminderCursor $cursor = null): ReminderPage
     {
         if ($through < $after || DateTimeImmutable::createFromInterface($after)->modify(\sprintf('+%d days', self::MAX_REMINDER_WINDOW)) < $through) {
             throw InvalidSchedule::because(\sprintf('A window of reminders ends after it starts, at most %d days later.', self::MAX_REMINDER_WINDOW));
@@ -508,7 +514,26 @@ final readonly class SessionScheduler
         $reminders = [];
         $query = SessionQuery::starting($after, DateTimeImmutable::createFromInterface($through)->modify(\sprintf('+%d hours', Series::MAX_REMINDER)), SessionStatus::Planned);
 
-        foreach ($this->store->sessions($query, self::MAX_READ) as $session) {
+        if ($cursor instanceof ReminderCursor) {
+            $query = $query->after($cursor->startsAt, $cursor->session);
+        }
+
+        // One session more than a page tells whether the window holds another.
+        $sessions = [];
+
+        foreach ($this->store->sessions($query, self::MAX_READ + 1) as $session) {
+            $sessions[] = $session;
+        }
+
+        $page = \array_slice($sessions, 0, self::MAX_READ);
+        $next = null;
+
+        if (\count($sessions) > self::MAX_READ) {
+            $last = $page[self::MAX_READ - 1];
+            $next = new ReminderCursor($last->startsAt, $last->id);
+        }
+
+        foreach ($page as $session) {
             $of = $series[$session->series] ??= $this->store->series($session->series);
 
             if (null === $of?->reminder) {
@@ -524,7 +549,7 @@ final readonly class SessionScheduler
 
         usort($reminders, static fn (Reminder $one, Reminder $other): int => [$one->dueAt, $one->session] <=> [$other->dueAt, $other->session]);
 
-        return $reminders;
+        return new ReminderPage($reminders, $next);
     }
 
     /**

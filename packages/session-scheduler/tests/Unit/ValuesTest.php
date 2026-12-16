@@ -14,6 +14,7 @@ use Tilttek\SessionScheduler\DateProposal;
 use Tilttek\SessionScheduler\Exception\InvalidSchedule;
 use Tilttek\SessionScheduler\Internal\Identifier;
 use Tilttek\SessionScheduler\Internal\Moment;
+use Tilttek\SessionScheduler\ReminderCursor;
 use Tilttek\SessionScheduler\Reply;
 use Tilttek\SessionScheduler\Series;
 use Tilttek\SessionScheduler\Session;
@@ -24,6 +25,7 @@ use Tilttek\SessionScheduler\SessionStatus;
 #[CoversClass(Session::class)]
 #[CoversClass(SessionQuery::class)]
 #[CoversClass(DateProposal::class)]
+#[CoversClass(ReminderCursor::class)]
 #[CoversClass(Reply::class)]
 #[CoversClass(SessionStatus::class)]
 #[CoversClass(Identifier::class)]
@@ -269,6 +271,50 @@ final class ValuesTest extends TestCase
 
         self::assertSame('2027-03-05 19:00', new SessionQuery(null, $moment)->from?->format('Y-m-d H:i'));
         self::assertSame('2027-03-05 19:00', new SessionQuery(null, null, $moment)->through?->format('Y-m-d H:i'));
+    }
+
+    public function testAQueryGoesOnAfterASessionByStartThenByIdentifier(): void
+    {
+        $from = new DateTimeImmutable('2027-03-05 19:00');
+        $through = new DateTimeImmutable('2027-03-12 19:00');
+        $query = SessionQuery::ofSeries('s1', $from, $through, SessionStatus::Planned)->after($from, 's1:1');
+
+        self::assertSame(['s1', '2027-03-05 19:00', '2027-03-12 19:00', SessionStatus::Planned, '2027-03-05 19:00', 's1:1'], [$query->series, $query->from?->format('Y-m-d H:i'), $query->through?->format('Y-m-d H:i'), $query->status, $query->afterStart?->format('Y-m-d H:i'), $query->afterSession]);
+        self::assertFalse($query->matches($this->session('s1', $from)));
+        self::assertTrue($query->matches(new Session('s1:2', 's1', $from, 60)));
+        self::assertFalse($query->matches(new Session('s1:0', 's1', $from->modify('+1 second'), 60)->withStatus(SessionStatus::Held)));
+        self::assertTrue($query->matches(new Session('s1:0', 's1', $from->modify('+1 second'), 60)));
+        self::assertNull(new SessionQuery()->afterStart);
+        self::assertNull(new SessionQuery()->afterSession);
+    }
+
+    /**
+     * @return iterable<string, array{callable(): mixed, string}>
+     */
+    public static function badCursors(): iterable
+    {
+        $moment = new DateTimeImmutable('2027-03-05 19:00');
+
+        yield 'session without start' => [static fn (): SessionQuery => new SessionQuery(afterSession: 's1:1'), 'A read goes on after a session given with its start.'];
+        yield 'start without session' => [static fn (): SessionQuery => new SessionQuery(afterStart: $moment), 'A read goes on after a session given with its start.'];
+        yield 'bad session' => [static fn (): SessionQuery => new SessionQuery()->after($moment, '9'), 'The identifier of a session is'];
+        yield 'bad cursor' => [static fn (): ReminderCursor => new ReminderCursor($moment, '9'), 'The identifier of a session is'];
+    }
+
+    #[DataProvider('badCursors')]
+    public function testAReadGoesOnOnlyAfterASessionGivenWithItsStart(callable $make, string $message): void
+    {
+        $this->expectException(InvalidSchedule::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $make();
+    }
+
+    public function testAReminderCursorKeepsItsSession(): void
+    {
+        $cursor = new ReminderCursor(new DateTimeImmutable('2027-03-05 19:00', new DateTimeZone('America/Toronto')), 's1:1');
+
+        self::assertSame(['2027-03-05 19:00', 's1:1'], [$cursor->startsAt->format('Y-m-d H:i'), $cursor->session]);
     }
 
     public function testAQueryRefusesABadSeries(): void

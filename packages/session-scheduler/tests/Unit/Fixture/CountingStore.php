@@ -12,12 +12,16 @@ use Tilttek\SessionScheduler\Session;
 use Tilttek\SessionScheduler\SessionQuery;
 
 /**
- * A store that counts the series it reads, by identifier, and leaves the rest to another.
+ * A store that counts the series it reads, by identifier, records the limits of its reads of sessions, and leaves the
+ * rest to another.
  */
 final class CountingStore implements SessionStore
 {
     /** @var array<string, int> */
     public array $seriesRead = [];
+
+    /** @var list<int> */
+    public array $limits = [];
 
     public function __construct(private readonly SessionStore $store)
     {
@@ -52,6 +56,8 @@ final class CountingStore implements SessionStore
     #[Override]
     public function sessions(SessionQuery $query, int $limit): iterable
     {
+        $this->limits[] = $limit;
+
         return $this->store->sessions($query, $limit);
     }
 

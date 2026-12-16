@@ -35,6 +35,7 @@ use Tilttek\SessionPrep\SceneStatus;
 use Tilttek\SessionPrep\Secret;
 use Tilttek\SessionPrep\SessionPreparer;
 use Tilttek\SessionPrep\Store\InMemoryPreparationStore;
+use Tilttek\SessionPrep\Tests\Unit\Fixture\Interleaved;
 use Tilttek\SessionPrep\Tests\Unit\Fixture\Observed;
 
 #[CoversClass(SessionPreparer::class)]
@@ -167,6 +168,26 @@ final class SessionPreparerTest extends TestCase
         $this->expectException(PreparationConflict::class);
 
         $this->preparer->change($kept->withTitle('Two'), self::GM);
+    }
+
+    public function testAChangeIsKeptOnlyAtTheVersionItsGameMasterWasCheckedOn(): void
+    {
+        $store = new Interleaved($this->store);
+        $preparer = new SessionPreparer($store);
+        $kept = $preparer->create($this->draft());
+
+        // The game master hands the preparation over while their own change is under way; the change claims the
+        // version the hand-over will leave.
+        $store->afterNextRead(fn (): Preparation => $this->preparer->change($kept->withGameMaster('member-2'), self::GM));
+
+        try {
+            $preparer->change($kept->withTitle('Taken back')->withVersion($kept->version + 1), self::GM);
+            self::fail('A change on a version other than the one read is kept.');
+        } catch (PreparationConflict $preparationConflict) {
+            self::assertSame('The preparation prep-1 changed since it was read.', $preparationConflict->getMessage());
+        }
+
+        self::assertSame(['member-2', 'The drowned bell'], [$this->store->preparation('prep-1')?->gameMaster, $this->store->preparation('prep-1')?->title]);
     }
 
     public function testOnlyTheGameMasterChangesAPreparation(): void

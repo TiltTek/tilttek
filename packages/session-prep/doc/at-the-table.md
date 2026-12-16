@@ -17,7 +17,8 @@ preparation given says.
 may hand it to another member; it stays in its campaign. The session, the status and the facts of the table stay as
 they were, and a part added starts as it does in `create()`: each is changed by its own method, so that the observer
 hears of it. A change made on a version that is no longer the store's raises `PreparationConflict`: read it again and
-make the change anew.
+make the change anew. So does a change at any version other than the one its game master was checked on, even when the
+store holds the preparation at that version: a hand-over made meanwhile is never overwritten.
 
 ```php
 $preparation = $preparer->preparation('prep-12');

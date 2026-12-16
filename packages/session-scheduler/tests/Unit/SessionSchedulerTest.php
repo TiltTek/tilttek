@@ -26,9 +26,12 @@ use Tilttek\SessionScheduler\Event\SessionPlanned;
 use Tilttek\SessionScheduler\Event\SessionRescheduled;
 use Tilttek\SessionScheduler\Event\SubstituteAssigned;
 use Tilttek\SessionScheduler\Exception\InvalidSchedule;
+use Tilttek\SessionScheduler\Exception\ScheduleConflict;
 use Tilttek\SessionScheduler\Exception\ScheduleNotFound;
 use Tilttek\SessionScheduler\Exception\ScheduleRefused;
 use Tilttek\SessionScheduler\Reminder;
+use Tilttek\SessionScheduler\ReminderCursor;
+use Tilttek\SessionScheduler\ReminderPage;
 use Tilttek\SessionScheduler\Reply;
 use Tilttek\SessionScheduler\Series;
 use Tilttek\SessionScheduler\Session;
@@ -37,10 +40,13 @@ use Tilttek\SessionScheduler\SessionScheduler;
 use Tilttek\SessionScheduler\SessionStatus;
 use Tilttek\SessionScheduler\Store\InMemorySessionStore;
 use Tilttek\SessionScheduler\Tests\Unit\Fixture\CountingStore;
+use Tilttek\SessionScheduler\Tests\Unit\Fixture\Interleaved;
 use Tilttek\SessionScheduler\Tests\Unit\Fixture\Observed;
 
 #[CoversClass(SessionScheduler::class)]
 #[CoversClass(Reminder::class)]
+#[CoversClass(ReminderCursor::class)]
+#[CoversClass(ReminderPage::class)]
 #[CoversClass(ScheduleNotFound::class)]
 #[CoversClass(ScheduleRefused::class)]
 #[CoversClass(SeriesCreated::class)]
@@ -117,6 +123,26 @@ final class SessionSchedulerTest extends TestCase
         self::assertSame(['gm2', 2], [$changed->gameMaster, $changed->version]);
         self::assertEquals([new SeriesChanged('s1')], $this->observed->take());
         self::assertSame(3, $this->scheduler->changeSeries($this->series(gameMaster: 'gm2', version: 2), 'gm2')->version);
+    }
+
+    public function testASeriesChangeIsKeptOnlyAtTheVersionItsGameMasterWasCheckedOn(): void
+    {
+        $store = new Interleaved($this->store);
+        $scheduler = new SessionScheduler($store, $this->clock);
+        $kept = $scheduler->createSeries($this->series());
+
+        // The game master hands the series over while their own change is under way; the change claims the version
+        // the hand-over will leave.
+        $store->afterNextRead(fn (): Series => $this->scheduler->changeSeries($this->series(gameMaster: 'gm2', version: $kept->version), 'gm'));
+
+        try {
+            $scheduler->changeSeries($this->series(reminder: 2, version: $kept->version + 1), 'gm');
+            self::fail('A change on a version other than the one read is kept.');
+        } catch (ScheduleConflict $scheduleConflict) {
+            self::assertSame('The series s1 changed since it was read.', $scheduleConflict->getMessage());
+        }
+
+        self::assertSame(['gm2', null], [$this->store->series('s1')?->gameMaster, $this->store->series('s1')?->reminder]);
     }
 
     public function testOnlyTheGameMasterChangesTheSeries(): void
@@ -612,6 +638,33 @@ final class SessionSchedulerTest extends TestCase
         self::assertSame(Reply::Coming, $scheduler->confirm(self::SECOND, 'p1')->reply('p1'));
     }
 
+    public function testAFormerPlayerNoLongerHasTheSessionsOfTheSeriesHeldAgainstTheirCap(): void
+    {
+        $this->planned();
+        $scheduler = new SessionScheduler($this->store, $this->clock, maxComing: 1);
+        $scheduler->confirm(self::FIRST, 'p1');
+        $scheduler->changeSeries(new Series('s1', 'c1', 'gm', $this->at('2027-03-05 19:00'), RecurrenceRule::parse('FREQ=WEEKLY'), ['p2', 'p3'], version: 1), 'gm');
+        $scheduler->createSeries(new Series('s2', 'c2', 'gm2', $this->at('2027-03-06 19:00'), RecurrenceRule::parse('FREQ=WEEKLY'), ['p1']));
+        $scheduler->plan('s2', $this->at('2027-03-07'), 'gm2');
+
+        self::assertSame(Reply::Coming, $scheduler->confirm('s2:20270307T000000Z', 'p1')->reply('p1'));
+    }
+
+    public function testASubstituteHasTheSessionTheyRunHeldAgainstTheirCap(): void
+    {
+        $this->planned();
+        $scheduler = new SessionScheduler($this->store, $this->clock, maxComing: 1);
+        $scheduler->substitute(self::FIRST, 'sub', 'gm');
+        $scheduler->confirm(self::FIRST, 'sub');
+        $scheduler->createSeries(new Series('s2', 'c2', 'gm2', $this->at('2027-03-06 19:00'), RecurrenceRule::parse('FREQ=WEEKLY'), ['sub']));
+        $scheduler->plan('s2', $this->at('2027-03-07'), 'gm2');
+
+        $this->expectException(ScheduleRefused::class);
+        $this->expectExceptionMessageIsOrContains('A member comes to at most 1 upcoming sessions.');
+
+        $scheduler->confirm('s2:20270307T000000Z', 'sub');
+    }
+
     /**
      * @return iterable<string, array{int}>
      */
@@ -849,31 +902,31 @@ final class SessionSchedulerTest extends TestCase
         $this->scheduler->substitute(self::FIRST, 'sub', 'gm');
         $this->scheduler->cancel(self::THIRD, 'gm');
 
-        $reminders = $this->scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'));
+        $reminders = $this->scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'))->reminders;
 
         self::assertCount(1, $reminders);
         self::assertSame(['s1', self::FIRST, ['sub', 'p1', 'p3']], [$reminders[0]->series, $reminders[0]->session, $reminders[0]->members]);
         self::assertSame('2027-03-05 19:00', $reminders[0]->startsAt->format('Y-m-d H:i'));
         self::assertSame('2027-03-05 13:00', $reminders[0]->dueAt->format('Y-m-d H:i'));
-        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-05 13:00'), $this->at('2027-03-05 14:00')));
-        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 12:59:59')));
-        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-05 13:00'), $this->at('2027-03-05 13:00')));
-        self::assertSame([self::FIRST, self::SECOND], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-01 00:00'), $this->at('2027-04-01 00:00'))));
-        self::assertSame(['gm', 'p1', 'p2', 'p3'], $this->scheduler->reminders($this->at('2027-03-12 12:00'), $this->at('2027-03-12 13:00'))[0]->members);
+        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-05 13:00'), $this->at('2027-03-05 14:00'))->reminders);
+        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 12:59:59'))->reminders);
+        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-05 13:00'), $this->at('2027-03-05 13:00'))->reminders);
+        self::assertSame([self::FIRST, self::SECOND], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-01 00:00'), $this->at('2027-04-01 00:00'))->reminders));
+        self::assertSame(['gm', 'p1', 'p2', 'p3'], $this->scheduler->reminders($this->at('2027-03-12 12:00'), $this->at('2027-03-12 13:00'))->reminders[0]->members);
     }
 
     public function testRemindersReachAsFarAsTheirEarliestHours(): void
     {
         $this->planned(reminder: 168);
 
-        self::assertSame([self::SECOND], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-05 18:00'), $this->at('2027-03-05 19:00'))));
+        self::assertSame([self::SECOND], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-05 18:00'), $this->at('2027-03-05 19:00'))->reminders));
     }
 
     public function testASeriesWithoutReminderHasNone(): void
     {
         $this->planned();
 
-        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-01 00:00'), $this->at('2027-03-31 00:00')));
+        self::assertSame([], $this->scheduler->reminders($this->at('2027-03-01 00:00'), $this->at('2027-03-31 00:00'))->reminders);
     }
 
     public function testRemindersOfSeveralSeriesAreInOrder(): void
@@ -882,7 +935,7 @@ final class SessionSchedulerTest extends TestCase
         $this->scheduler->createSeries(new Series('s2', 'c2', 'gm', $this->at('2027-03-05 18:00'), RecurrenceRule::parse('FREQ=WEEKLY'), [], reminder: 1));
         $this->scheduler->plan('s2', $this->at('2027-03-06'), 'gm');
 
-        self::assertSame([self::FIRST, 's2:20270305T230000Z'], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-05 00:00'), $this->at('2027-03-06 00:00'))));
+        self::assertSame([self::FIRST, 's2:20270305T230000Z'], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-05 00:00'), $this->at('2027-03-06 00:00'))->reminders));
     }
 
     public function testRemindersDueTogetherAreOrderedBySession(): void
@@ -892,7 +945,7 @@ final class SessionSchedulerTest extends TestCase
         $this->scheduler->plan('z1', $this->at('2027-03-06'), 'gm');
         $this->scheduler->plan('a1', $this->at('2027-03-06'), 'gm');
 
-        self::assertSame(['a1:20270306T010000Z', 'z1:20270306T000000Z'], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-05 17:00'), $this->at('2027-03-05 18:00'))));
+        self::assertSame(['a1:20270306T010000Z', 'z1:20270306T000000Z'], array_map(static fn (Reminder $reminder): string => $reminder->session, $this->scheduler->reminders($this->at('2027-03-05 17:00'), $this->at('2027-03-05 18:00'))->reminders));
     }
 
     public function testRemindersReadEachSeriesOnceAndSkipASeriesGone(): void
@@ -901,10 +954,47 @@ final class SessionSchedulerTest extends TestCase
         $this->store->save(new Session('ghost:1', 'ghost', $this->at('2027-03-05 19:30'), 60));
         $store = new CountingStore($this->store);
 
-        $reminders = new SessionScheduler($store, $this->clock)->reminders($this->at('2027-03-01 00:00'), $this->at('2027-03-31 00:00'));
+        $reminders = new SessionScheduler($store, $this->clock)->reminders($this->at('2027-03-01 00:00'), $this->at('2027-03-31 00:00'))->reminders;
 
         self::assertSame([self::FIRST, self::SECOND, self::THIRD], array_map(static fn (Reminder $reminder): string => $reminder->session, $reminders));
         self::assertSame(['s1' => 1, 'ghost' => 1], $store->seriesRead);
+    }
+
+    public function testTheSessionsOfOneSeriesNoLongerPushTheRemindersOfAnotherOutOfTheWindow(): void
+    {
+        $this->planned(reminder: 6);
+
+        for ($index = 0; $index < SessionScheduler::MAX_READ; ++$index) {
+            $this->store->save(new Session(\sprintf('crowd:%04d', $index), 'crowd', $this->at('2027-03-05 12:00')->modify(\sprintf('+%d seconds', $index)), 60));
+        }
+
+        $store = new CountingStore($this->store);
+        $scheduler = new SessionScheduler($store, $this->clock);
+
+        $first = $scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'));
+
+        self::assertSame([], $first->reminders);
+        self::assertSame(['crowd:0999', '2027-03-05 12:16:39'], [$first->next?->session, $first->next?->startsAt->format('Y-m-d H:i:s')]);
+
+        $second = $scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'), $first->next);
+
+        self::assertSame([self::FIRST], array_map(static fn (Reminder $reminder): string => $reminder->session, $second->reminders));
+        self::assertNull($second->next);
+        self::assertSame([SessionScheduler::MAX_READ + 1, SessionScheduler::MAX_READ + 1], $store->limits);
+    }
+
+    public function testAPageOfRemindersFillingTheReadHasNoNextPage(): void
+    {
+        $this->planned(reminder: 6);
+
+        for ($index = 1; $index < SessionScheduler::MAX_READ; ++$index) {
+            $this->store->save(new Session(\sprintf('crowd:%04d', $index), 'crowd', $this->at('2027-03-05 18:00'), 60));
+        }
+
+        $page = $this->scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'));
+
+        self::assertSame([self::FIRST], array_map(static fn (Reminder $reminder): string => $reminder->session, $page->reminders));
+        self::assertNull($page->next);
     }
 
     /**

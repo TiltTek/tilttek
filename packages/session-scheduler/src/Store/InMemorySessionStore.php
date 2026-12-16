@@ -76,7 +76,17 @@ final class InMemorySessionStore implements SessionStore
     {
         return \count(array_filter(
             $this->sessions,
-            static fn (Session $session): bool => SessionStatus::Planned === $session->status && $session->startsAt > $after && Reply::Coming === $session->reply($member),
+            fn (Session $session): bool => SessionStatus::Planned === $session->status && $session->startsAt > $after && Reply::Coming === $session->reply($member) && $this->takesPart($member, $session),
         ));
+    }
+
+    /**
+     * Whether the member still plays in the session's series or runs the session.
+     */
+    private function takesPart(string $member, Session $session): bool
+    {
+        $series = $this->series[$session->series] ?? null;
+
+        return $series instanceof Series && ($member === ($session->gameMaster ?? $series->gameMaster) || \in_array($member, $series->players, true));
     }
 }

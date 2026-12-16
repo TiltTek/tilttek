@@ -84,9 +84,15 @@ $scheduler->absent($sessions[0]->id, 'member-3');                 // late after 
 $scheduler->postpone($sessions[1]->id, 7, 'member-1');            // this session and every later one, a week later
 $scheduler->proposeReplacement($sessions[2]->id, new DateTimeImmutable('2027-04-15'), 'member-1');
 
-foreach ($scheduler->reminders($previousRun, $now) as $reminder) {
-    // send a message to $reminder->members for $reminder->session
-}
+$cursor = null;
+
+do {                                                              // every page of the window before the next window
+    $page = $scheduler->reminders($previousRun, $now, $cursor);
+
+    foreach ($page->reminders as $reminder) {
+        // send a message to $reminder->members for $reminder->session
+    }
+} while (null !== $cursor = $page->next);
 ```
 
 ## Requirements

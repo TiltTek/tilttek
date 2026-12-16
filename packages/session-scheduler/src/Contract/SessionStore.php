@@ -44,7 +44,8 @@ interface SessionStore
     public function save(Session $session): Session;
 
     /**
-     * The sessions the query matches, the earliest first, then by identifier; at most the limit.
+     * The sessions the query matches, the earliest first, then by identifier; at most the limit. A query going on after
+     * a session reads only those after it in that order.
      *
      * @param int $limit 1 or more
      *
@@ -55,7 +56,9 @@ interface SessionStore
     public function sessions(SessionQuery $query, int $limit): iterable;
 
     /**
-     * How many planned sessions starting after the moment the member said they are coming to, in every series.
+     * How many planned sessions starting after the moment the member said they are coming to, in every series, counting
+     * only those the member still plays in or runs: a player removed from a series, or a game master who handed it
+     * over, no longer has its sessions held against their cap. A substitute counts the sessions they run.
      */
     public function countComing(string $member, DateTimeInterface $after): int;
 }

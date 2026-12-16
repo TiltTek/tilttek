@@ -27,7 +27,9 @@ the change. The session is never cancelled on its own: the game master decides.
 
 `SessionScheduler` takes `maxComing`, 1 to 100: the most planned sessions starting after now a member may say they are
 coming to, in every series. A member at the cap is refused; confirming a session they already come to is not counted
-again. Without it, there is no cap.
+again. Only the sessions the member still plays in or runs count: a player removed from a series, or a game master who
+handed it over, no longer has its sessions held against the cap; a substitute has those they run. Without it, there is
+no cap.
 
 ## Proposing dates
 
@@ -42,10 +44,16 @@ answer comes back later: the application calls `add()` or `reschedule()` with th
 
 ## Reminders
 
-`reminders($after, $through)` lists the reminders due after one moment through another, a window of at most 31 days,
-the earliest due first. A reminder is due the series' `reminder` hours before a planned session; a series without one
-has none. Each `Reminder` names the series, the session, its start, when the reminder is due, and the members to
-remind: the game master who runs the session, then the players, without those who said they are absent.
+`reminders($after, $through, $cursor = null)` gives a `ReminderPage` of the reminders due after one moment through
+another, a window of at most 31 days, the earliest due first. A reminder is due the series' `reminder` hours before a
+planned session; a series without one has none. Each `Reminder` names the series, the session, its start, when the
+reminder is due, and the members to remind: the game master who runs the session, then the players, without those who
+said they are absent.
 
-The scheduler keeps nothing between calls: the application's scheduled task passes the end of its previous call as
-the start of the next, so that each reminder is due once.
+A page is read from at most 1000 planned sessions of every series, by start then by identifier. When the window holds
+more, the page's `next` is a `ReminderCursor`, the session the read stopped at: passed back with the same window, it
+gives the next page; on the last page, it is null. A page may hold no reminder and still have a `next`.
+
+The scheduler keeps nothing between calls: the application's scheduled task reads every page of its window, then passes
+the end of the window as the start of the next one, so that each reminder is due once and the sessions of one series
+never push the reminders of another out of a window.

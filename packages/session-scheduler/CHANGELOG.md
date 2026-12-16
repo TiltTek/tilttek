@@ -6,6 +6,38 @@ All notable changes to `tilttek/session-scheduler` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ReminderPage` and `ReminderCursor`: a page of the reminders due in a window, and the session the read stopped at,
+  where the next page starts.
+- `SessionQuery::after()`, with `afterStart` and `afterSession`: a read that goes on after a session, by start then by
+  identifier.
+
+### Changed
+
+- `SessionScheduler::reminders()` takes a last argument, a `ReminderCursor` or null, and returns a `ReminderPage`
+  instead of a list: the scheduled task reads every page of its window, passing `next` back until it is null, before it
+  moves to the next window.
+- `Contract\SessionStore::sessions()` honours `afterStart` and `afterSession`, and `countComing()` counts only the
+  sessions the member still plays in or runs: a store of the application does both.
+
+### Security
+
+- The sessions of one series no longer push the reminders of another out of a window: `reminders()` read at most 1000
+  planned sessions of every series, by start, before keeping those due, and the window then moved on without them. A
+  game master planning many sessions in a shared store could silence the reminders of the other series. The reminders
+  are now read in pages, with a cursor that the task exhausts before it moves its window (audit T-52).
+- A former player's confirmations no longer take up their cap of upcoming sessions: once removed from a series, they
+  could not answer its sessions any more, yet those still counted against `maxComing` in every other series. The
+  sessions the member still plays in or runs are counted; a substitute keeps those they run (audit T-90).
+- `changeSeries()` refuses a change whose version is not the one its game master was checked on, with
+  `ScheduleConflict`: a change claiming the version a concurrent hand-over left could overwrite it, giving the series
+  back to its former game master.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

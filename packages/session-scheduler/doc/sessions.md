@@ -21,8 +21,10 @@ An identifier is 1 to 128 letters, digits, `_`, `.`, `:` or `-`, starting with a
 name or an address.
 
 `SessionScheduler::createSeries()` keeps a new series at version 0. `changeSeries()` replaces it with a change made on
-the version read, by its game master, who may hand the series to another member; the series stays in its campaign. The
-sessions already planned keep their dates and their replies.
+the version read, by its game master, who may hand the series to another member; the series stays in its campaign. A
+change at a version other than the one the game master was checked on is a `ScheduleConflict`, even when the store
+holds the series at that version: a hand-over made meanwhile is never overwritten. The sessions already planned keep
+their dates and their replies.
 
 ## Planning
 
