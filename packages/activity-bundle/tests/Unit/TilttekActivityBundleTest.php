@@ -46,7 +46,10 @@ use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjection;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjectionHandler;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\MessengerProjections;
 use Tilttek\ActivityBundle\Infrastructure\Privacy\ActivityPrivacy;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\ActivityWebhookEvents;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\ActivityWebhooks;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhook;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhookHandler;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\NoWebhookConsent;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\WebhookConsent;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\WebhookSubscription;
@@ -217,8 +220,11 @@ final class TilttekActivityBundleTest extends TestCase
             new Definition(WebhookSubscription::class, ['stats-2', 'https://stats.example/hooks', 's3cret', ['game.won', 'quest.*'], false]),
         ];
 
-        self::assertEquals([new Reference('webhooks.bus'), $subscriptions, new Reference(WebhookConsent::class), 'user'], $container->getDefinition(ActivityWebhooks::class)->getArguments());
+        self::assertEquals([new Reference(WebhookConsent::class), 'user', new Reference(OutOfPlay::class)], $container->getDefinition(ActivityWebhookEvents::class)->getArguments());
+        self::assertEquals([new Reference('webhooks.bus'), $subscriptions, new Reference(ActivityWebhookEvents::class)], $container->getDefinition(ActivityWebhooks::class)->getArguments());
         self::assertSame(['tilttek_activity.observer' => [[]]], $container->getDefinition(ActivityWebhooks::class)->getTags());
+        self::assertEquals([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport')], $container->getDefinition(DeliverActivityWebhookHandler::class)->getArguments());
+        self::assertSame(['messenger.message_handler' => [['handles' => DeliverActivityWebhook::class, 'bus' => 'webhooks.bus']]], $container->getDefinition(DeliverActivityWebhookHandler::class)->getTags());
         self::assertEquals([new Reference(Verbs::class), $subscriptions], $container->getDefinition(ExportConfigurationCommand::class)->getArguments());
         self::assertEquals([new Reference(Verbs::class), $subscriptions], $container->getDefinition(ImportConfigurationCommand::class)->getArguments());
         self::assertEquals(new Reference('messenger.bus.default'), $this->load(['webhooks' => ['subscriptions' => ['a' => ['url' => 'https://a.example/', 'secret' => 's', 'verbs' => ['*']]]]])->getDefinition(ActivityWebhooks::class)->getArgument(0));

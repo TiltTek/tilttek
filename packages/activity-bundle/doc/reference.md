@@ -17,7 +17,9 @@
 | `Infrastructure\Console\ExportConfigurationCommand` | `tilttek:activity:export-configuration` |
 | `Infrastructure\Console\ImportConfigurationCommand` | `tilttek:activity:import-configuration` |
 | `Infrastructure\Configuration\ActivityConfiguration` | The verbs, rules and subscriptions carried from one site to another |
-| `Infrastructure\Webhook\ActivityWebhooks` | The observer that sends the new entries to the subscriptions |
+| `Infrastructure\Webhook\ActivityWebhooks` | The observer that queues a delivery of each new entry to the subscriptions |
+| `Infrastructure\Webhook\DeliverActivityWebhook`, `DeliverActivityWebhookHandler` | A delivery queued, and its sending, decided again |
+| `Infrastructure\Webhook\ActivityWebhookEvents` | What a subscription may be told of an entry |
 | `Infrastructure\Webhook\WebhookSubscription` | A receiver, its address, its secret, its verbs and its consent |
 | `Infrastructure\Webhook\WebhookConsent`, `NoWebhookConsent` | Whether a member agreed; no one, by default |
 | `Infrastructure\Privacy\ActivityPrivacy` | The export and the erasure of a member |

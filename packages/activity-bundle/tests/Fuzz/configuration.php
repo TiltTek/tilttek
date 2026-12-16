@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * The fuzz target of an imported configuration, run by `phil-dev fuzz`: any text gives a configuration that writes back
- * as it was read, or is refused with an `InvalidArgumentException`, never another exception.
+ * as it was read, or is refused with an `InvalidArgumentException`, never another exception; so is its YAML.
  */
 
 use Tilttek\ActivityBundle\Infrastructure\Configuration\ActivityConfiguration;
@@ -25,6 +25,10 @@ $config->setTarget(static function (string $input): void {
         throw new LogicException('The configuration written does not read back the same.');
     }
 
-    $configuration->toYaml();
+    try {
+        $configuration->toYaml();
+    } catch (InvalidArgumentException) {
+        // Two subscriptions whose names give the same environment variables.
+    }
 });
 $config->setMaxLen(4096);

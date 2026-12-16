@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Points;
 
+use DateInterval;
 use DateTimeImmutable;
 use Override;
 use Psr\Clock\ClockInterface;
@@ -18,8 +19,13 @@ use Tilttek\Points\Rule\Rules;
 /**
  * The projection that turns the members' activity into points: each recorded activity a rule rewards earns its
  * points, issued from the rule's account, up to the rule's cap in the activity's period — or loses them to that
- * account, when the rule deducts —; each cancellation reverses what the activity earned or lost. The movements are keyed by the rule and the activity's idempotency key, so an entry handed
- * twice earns once.
+ * account, when the rule deducts —; each cancellation reverses what the activity earned or lost. The movements are
+ * keyed by the rule and the activity's idempotency key, so an entry handed twice earns once.
+ *
+ * The moment of an activity is the one its author declared, which a client may set back to a day whose cap it did not
+ * use. A capped rule therefore gives nothing for an activity the journal wrote more than `$lateness` after the end of
+ * the period it is dated in: a period over stays closed, and only the uncapped rules reward a late gesture. A
+ * deduction, which no member gains by, still takes its points.
  *
  * When a rule changes, `Projector::rebuild()` forgets the derived movements of the period — earned, reversed, expired
  * — and replays its activity under the new rules: the journal, never rewritten, is what the points are recomputed
@@ -29,12 +35,19 @@ final readonly class PointsProjection implements Projection
 {
     public const string NAME = 'points';
 
+    /**
+     * How long after the end of its cap's period an activity may be written and still count in it, by default, as an
+     * ISO 8601 duration: the same leeway the journal gives a moment ahead of its clock.
+     */
+    public const string DEFAULT_LATENESS = 'PT5M';
+
     public function __construct(
         private Ledger $ledger,
         private Currencies $currencies,
         private Rules $rules,
         private ClockInterface $clock,
         private string $name = self::NAME,
+        private DateInterval $lateness = new DateInterval(self::DEFAULT_LATENESS),
     ) {
         foreach ($rules->all() as $rule) {
             $currencies->get($rule->currency);
@@ -90,6 +103,11 @@ final readonly class PointsProjection implements Projection
 
         if ($rule->cap instanceof Cap) {
             [$since, $until] = $rule->cap->period->bounds($activity->occurredAt, $this->rules->timezone);
+
+            if (!$rule->deducts && $until instanceof DateTimeImmutable && $entry->at >= $until->add($this->lateness)) {
+                return;
+            }
+
             $amount = min($amount, $rule->cap->amount - $this->ledger->net($to, $from, $currency, $since, $until));
         }
 

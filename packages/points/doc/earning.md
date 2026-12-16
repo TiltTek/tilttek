@@ -21,7 +21,10 @@ new EarningRule('campaigns', ['game.*'], 2, 'stars', context: ['system' => 'dnd5
   know.
 - **The cap** limits what the rule gives one member over a period: a day, an ISO week from Monday, a calendar month or
   year — counted in the timezone of the `Rules` —, or ever. An activity that would pass the cap earns what is left,
-  and nothing once it is reached.
+  and nothing once it is reached. A period over stays closed: an activity the journal wrote more than five minutes
+  after the end of the period it is dated in earns nothing from the cap, so that a client cannot set its gesture back
+  to a day whose cap it did not use. `PointsProjection`'s `$lateness` sets that leeway; a deduction is not bound by
+  it.
 - **The context conditions** must all be in the activity's context, with the same value and type.
 
 ### Deduction rules

@@ -9,14 +9,15 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
-use Symfony\Component\Webhook\Messenger\SendWebhookMessage;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjection;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhook;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle, DoctrineBundle on SQLite, the privacy bundle, the
  * bundle with declared verbs, and one projection found by its interface. In the `async` environment, the projections
  * follow the journal through Messenger, whose messages go to a transport in memory; in the `webhooks` environment, a
- * subscription's deliveries go to such a transport, with a rule and a member out of play.
+ * subscription's deliveries go to such a transport, with a rule and a member out of play, and are sent to a Webhook
+ * transport that keeps them.
  */
 final class TestKernel extends Kernel
 {
@@ -48,7 +49,7 @@ final class TestKernel extends Kernel
             $container->extension('framework', ['messenger' => ['transports' => ['async' => 'in-memory://'], 'routing' => [CatchUpProjection::class => 'async']]]);
             $container->extension('tilttek_activity', ['verbs' => ['game.*', 'news.commented'], 'projections' => 'messenger']);
         } elseif ('webhooks' === $this->environment) {
-            $container->extension('framework', ['messenger' => ['transports' => ['webhooks' => 'in-memory://'], 'routing' => [SendWebhookMessage::class => 'webhooks']]]);
+            $container->extension('framework', ['messenger' => ['transports' => ['webhooks' => 'in-memory://'], 'routing' => [DeliverActivityWebhook::class => 'webhooks']]]);
             $container->extension('tilttek_activity', [
                 'verbs' => ['game.*'],
                 'rules' => ['game.scored' => ['source' => 'client', 'max' => 100]],
@@ -62,5 +63,10 @@ final class TestKernel extends Kernel
         $services = $container->services()->defaults()->autowire()->autoconfigure();
         $services->set('clock', MockClock::class)->args(['2026-11-07 03:00:00 UTC'])->public();
         $services->set(GamesPlayed::class)->public();
+
+        if ('webhooks' === $this->environment) {
+            $services->set(SilentWebhookTransport::class)->public();
+            $services->alias('webhook.transport', SilentWebhookTransport::class)->public();
+        }
     }
 }

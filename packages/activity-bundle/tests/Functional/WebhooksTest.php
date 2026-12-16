@@ -17,17 +17,20 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Webhook\Messenger\SendWebhookMessage;
+use Symfony\Component\Webhook\Server\TraceableTransport;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Exception\RefusedActivity;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Source;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhook;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhookHandler;
 use Tilttek\ActivityBundle\Tests\Functional\App\GamesPlayed;
 use Tilttek\ActivityBundle\Tests\Functional\App\TestKernel;
 
 /**
  * The rules, the members out of play and the webhooks in an application: a subscription's deliveries reach the
- * Messenger transport they are routed to, a member out of play reaches neither the projection nor the receiver, and a
- * client may record only the verbs its rule trusts it with.
+ * Messenger transport they are routed to and are sent through the Webhook component's transport, a member out of play
+ * reaches neither the projection nor the receiver, and a client may record only the verbs its rule trusts it with.
  */
 #[CoversNothing]
 final class WebhooksTest extends KernelTestCase
@@ -64,10 +67,17 @@ final class WebhooksTest extends KernelTestCase
         $journal->record(Activity::of('game:1:score:1', 'member:1', 'game.scored', new DateTimeImmutable('2026-11-06 20:00:00 UTC'), 'game:1', 80), Source::Client);
 
         self::assertSame(['member:1' => 1], $games->games);
-        $sent = array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), $transport->getSent());
-        self::assertCount(2, $sent);
-        self::assertContainsOnlyInstancesOf(SendWebhookMessage::class, $sent);
-        self::assertSame(['activity-1', 'activity-3'], array_map(static fn (SendWebhookMessage $message): string => $message->getEvent()->getId(), $sent));
+        $queued = array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), $transport->getSent());
+        self::assertEquals([new DeliverActivityWebhook('stats', 1), new DeliverActivityWebhook('stats', 3)], $queued);
+
+        $deliver = $this->service(DeliverActivityWebhookHandler::class, DeliverActivityWebhookHandler::class);
+        foreach ($queued as $delivery) {
+            self::assertInstanceOf(DeliverActivityWebhook::class, $delivery);
+            $deliver($delivery);
+        }
+
+        $sent = $this->service('webhook.transport', TraceableTransport::class)->getSentWebhooks();
+        self::assertSame([['https://stats.example/hooks', 's3cret', 'activity-1'], ['https://stats.example/hooks', 's3cret', 'activity-3']], array_map(static fn (SendWebhookMessage $delivery): array => [$delivery->getSubscriber()->getUrl(), $delivery->getSubscriber()->getSecret(), $delivery->getEvent()->getId()], $sent));
 
         $this->expectException(RefusedActivity::class);
         $journal->record(Activity::of('game:2:member:1', 'member:1', 'game.played', new DateTimeImmutable('2026-11-06 20:00:00 UTC'), 'game:2'), Source::Client);

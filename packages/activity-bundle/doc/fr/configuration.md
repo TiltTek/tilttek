@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4856d5837aa5a7ed1ec9c98825c9058d3396f839b64ddfc12e40f30b745659d0 -->
+<!-- phil-dev source-sha256=31f5b620e93008ba9e646766de5f0868fe92947a00379ab7ab55e4d0014842c6 -->
 # Configuration
 
 ```yaml
@@ -58,4 +58,5 @@ Le fichier est du JSON — `format` `tilttek/activity-configuration`, `version` 
 contient ni adresse, ni secret, ni membre : ils restent propres à chaque site. L'import le lit strictement, liste en
 quoi il diffère de la configuration de ce site, et donne le YAML qui déclare la même chose, l'adresse et le secret de
 chaque abonnement lus dans des variables d'environnement nommées d'après lui (`TILTTEK_ACTIVITY_WEBHOOK_DISCORD_URL`).
+Deux abonnements dont les noms donnent les mêmes variables, comme `a-b` et `a_b`, sont refusés : renommez l'un d'eux.
 Il n'écrit aucun fichier : la configuration, c'est du code. Il a besoin de `symfony/yaml`.

@@ -43,6 +43,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   and excused ones.
 - `StreakRule` takes a schedule, a catch-up and a yearly pause allowance as its last arguments.
 
+### Security
+
+- A capped experience rule gives nothing for an activity the journal wrote more than five minutes after the end of the
+  period it is dated in: a client that set its gesture back to a day whose cap it had not used no longer collects that
+  cap. The period stays the one of the declared moment; the leeway is `ProgressionProjection`'s new last argument,
+  `$lateness` (audit T-60).
+
 ## 0.3.0-alpha - 2026-12-15
 
 ### Added

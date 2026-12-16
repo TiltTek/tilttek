@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Points\Tests\Unit;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
@@ -11,6 +12,8 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Activity\Activity;
+use Tilttek\Activity\Entry;
+use Tilttek\Activity\EntryKind;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
@@ -110,10 +113,44 @@ final class PointsProjectionTest extends TestCase
     public function testAPeriodIsCountedInTheRulesTimezone(): void
     {
         $journal = $this->journal(new EarningRule('daily', ['login'], 5, cap: new Cap(5, Period::Day)));
+        $this->clock->set('2026-11-07 03:00:00 UTC');
         $journal->record(Activity::of('a', 'member:1', 'login', $this->at('2026-11-07 03:00:00')));
+        $this->clock->set('2026-11-07 06:00:00 UTC');
         $journal->record(Activity::of('b', 'member:1', 'login', $this->at('2026-11-07 06:00:00')));
 
         self::assertSame(['#earn:daily:a' => 5, '#earn:daily:b' => 5], $this->amounts('daily'));
+    }
+
+    public function testAnActivitySetBackToAPeriodOverEarnsNothingFromItsCap(): void
+    {
+        $journal = $this->journal(
+            new EarningRule('daily', ['login'], 5, cap: new Cap(5, Period::Day)),
+            new EarningRule('uncapped', ['login'], 1),
+            new EarningRule('removed', ['login'], 2, cap: new Cap(2, Period::Day), deducts: true),
+        );
+
+        // In Toronto, 2026-11-06 ends at 2026-11-07 05:00 UTC; a gesture written five minutes later is too late.
+        $this->clock->set('2026-11-07 05:04:59 UTC');
+        $journal->record(Activity::of('in-time', 'member:1', 'login', $this->at('2026-11-06 12:00:00')));
+        $this->clock->set('2026-11-07 05:05:00 UTC');
+        $journal->record(Activity::of('late', 'member:2', 'login', $this->at('2026-11-06 12:00:00')));
+        $this->clock->set('2026-11-07 12:00:00 UTC');
+        $journal->record(Activity::of('set-back', 'member:1', 'login', $this->at('2026-11-03 12:00:00')));
+        $journal->record(Activity::of('today', 'member:1', 'login', $this->at('2026-11-07 06:00:00')));
+
+        self::assertSame(['#earn:daily:in-time' => 5, '#earn:daily:today' => 5], $this->amounts('daily'));
+        self::assertCount(4, $this->amounts('uncapped'));
+        self::assertCount(4, $this->ledger->statement(Account::issuance('removed'), null, 0, 100));
+    }
+
+    public function testTheLatenessACapAllowsIsChosen(): void
+    {
+        $projection = new PointsProjection($this->ledger, $this->currencies, new Rules(new DateTimeZone('UTC'), new EarningRule('daily', ['login'], 5, cap: new Cap(5, Period::Day))), $this->clock, lateness: new DateInterval('P1D'));
+        $this->clock->set('2026-11-07 23:59:59 UTC');
+        $projection->apply(new Entry(1, EntryKind::Recorded, Activity::of('a', 'member:1', 'login', $this->at('2026-11-06 10:00:00')), $this->clock->now()));
+        $projection->apply(new Entry(2, EntryKind::Recorded, Activity::of('b', 'member:1', 'login', $this->at('2026-11-05 10:00:00')), $this->clock->now()));
+
+        self::assertSame(['#earn:daily:a' => 5], $this->amounts('daily'));
     }
 
     public function testACancellationReversesWhatTheActivityEarned(): void

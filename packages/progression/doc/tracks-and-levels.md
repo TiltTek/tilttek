@@ -28,7 +28,10 @@ new ExperienceRule('runs', ['game.ran'], 50, new Cap(200, Period::Day), ['role' 
 ```
 
 The periods of a cap are read in the timezone of `Tracks`. A cap that leaves less than the rule gives earns what is
-left; a cap reached earns nothing, and the gesture still counts for the streaks.
+left; a cap reached earns nothing, and the gesture still counts for the streaks. A period over stays closed: an
+activity the journal wrote more than five minutes after the end of the period it is dated in earns nothing from the
+cap, so that a client cannot set its gesture back to a day whose cap it did not use. `ProgressionProjection`'s
+`$lateness` sets that leeway.
 
 ## Tracks
 

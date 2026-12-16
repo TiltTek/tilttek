@@ -39,7 +39,10 @@ use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalCheckpoints;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjection;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjectionHandler;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\MessengerProjections;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\ActivityWebhookEvents;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\ActivityWebhooks;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhook;
+use Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhookHandler;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\NoWebhookConsent;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\WebhookConsent;
 use Tilttek\ActivityBundle\Infrastructure\Webhook\WebhookSubscription;
@@ -204,9 +207,15 @@ final class ActivityServices
             throw new LogicException('Webhook subscriptions are sent by the Webhook component through Messenger: composer require symfony/webhook.');
         }
 
+        $container->register(ActivityWebhookEvents::class, ActivityWebhookEvents::class)
+            ->setArguments([new Reference(WebhookConsent::class), $memberKind, new Reference(OutOfPlay::class)]);
         $container->register(ActivityWebhooks::class, ActivityWebhooks::class)
-            ->setArguments([new Reference($webhooks['bus']), $subscriptions, new Reference(WebhookConsent::class), $memberKind])
+            ->setArguments([new Reference($webhooks['bus']), $subscriptions, new Reference(ActivityWebhookEvents::class)])
             ->addTag(self::OBSERVER_TAG);
+        // The transport phil/standard-webhooks-bundle decorates, when it signs the deliveries.
+        $container->register(DeliverActivityWebhookHandler::class, DeliverActivityWebhookHandler::class)
+            ->setArguments([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport')])
+            ->addTag('messenger.message_handler', ['handles' => DeliverActivityWebhook::class, 'bus' => $webhooks['bus']]);
 
         return $subscriptions;
     }

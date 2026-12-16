@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f14e588f38059afefaec29feebacd9ff5a9868f519bdd2787af30791e094bb3 -->
+<!-- phil-dev source-sha256=43302b20ea5ad274a179dd335fa06a7dc24611f6c7be9ea55311ccfc7aa89de4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `tilttek/activity-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Modifié
+
+- `ActivityWebhooks` met sur le bus un `Infrastructure\Webhook\DeliverActivityWebhook` — le nom de l'abonnement et
+  la position de l'entrée — au lieu d'un `SendWebhookMessage` ; `DeliverActivityWebhookHandler` l'envoie par le
+  `webhook.transport` du composant Webhook. Routez `DeliverActivityWebhook` vers le transport asynchrone à la place
+  de `SendWebhookMessage`. `ActivityWebhookEvents` décide de ce qu'un abonnement peut apprendre ; `ActivityWebhooks`
+  le reçoit à la place de l'accord et de la sorte des membres.
+
+### Sécurité
+
+- Une livraison en attente dans la file ne part plus après le retrait de l'accord de son membre : le gestionnaire relit
+  l'entrée et redemande les accords, les membres hors jeu et les effacements juste avant l'envoi, et le message en
+  file ne contient ni le membre ni le secret. Une entrée que le journal ne peut pas encore lire fait échouer le
+  message, que Messenger réessaie (audit T-19).
+- `tilttek:activity:import-configuration` refuse deux abonnements dont les noms donnent les mêmes variables
+  d'environnement, comme `a-b` et `a_b`, au lieu de donner un YAML qui les envoie tous deux au même destinataire avec
+  le même secret ; `ActivityConfiguration::toYaml()` lève une `InvalidArgumentException` (audit T-25).
+- Un membre hors jeu n'est plus envoyé comme objet du geste d'un autre membre : l'objet est envoyé à null, comme pour
+  un membre qui n'a pas donné son accord, quel que soit l'accord demandé par l'abonnement (audit T-78).
 
 ## 0.2.3-alpha - 2026-12-11
 
