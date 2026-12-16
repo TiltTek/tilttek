@@ -79,6 +79,7 @@ $state->turn->toAct();                       // ['seat:ann']
 $tables->view('scene:12', 'seat:bob');       // what Bob sees
 $tables->commitment('scene:12');             // shown to the players from the opening
 $tables->finishedLog('scene:12');            // seed included, once the game is over, to verify every draw
+$tables->finishedLogPage('scene:12', 1);     // the same, 256 moves at a time
 ```
 
 ## Requirements

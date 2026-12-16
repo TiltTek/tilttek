@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be2f42f2dfe728800cb118a8483a4b801b35f84337e20e0d0482c8e7ae999a0e -->
+<!-- phil-dev source-sha256=f46add892b47d2ddf91d1e18d802c507bbc2de4bae0ad9c1b5f8239835af2531 -->
 # Le journal et le rejeu
 
 ## Le journal est la vérité
@@ -89,6 +89,18 @@ tout coup à une table terminée avec `IllegalMove`.
 `ConcurrentMove` quand le journal qu'elle lit n'est pas celui de l'état terminé — un autre germe ou un autre nombre de
 coups, comme lorsqu'une table est rouverte sous le même identifiant entre les deux lectures —, de sorte que le germe
 d'une table qui continue n'est jamais montré.
+
+`Tables::finishedLogPage()` montre le même journal une page à la fois, pour un point d'accès qui ne doit pas tenir un
+long journal en entier : une `LogPage` contient l'en-tête, germe compris, et au plus `LogPage::MAX_MOVES` coups — 256,
+environ 4 Mio de JSON aux charges les plus grosses — à partir de la place demandée, lus fenêtre par fenêtre dans le
+magasin. Elle est refusée comme `finishedLog()`, et avec `ConcurrentMove` quand le journal a changé pendant la lecture
+de la page. Le lecteur suit `next()` depuis le coup 1 jusqu'à ce qu'il soit nul, vérifie que chaque page porte le même
+engagement, met les coups bout à bout et les relit avec `GameLog::fromArray()` :
+
+```php
+$page = $tables->finishedLogPage('table:42');          // moves 1 to 256
+$page = $tables->finishedLogPage('table:42', $page->next());
+```
 
 ### Germes que des tables partagent
 

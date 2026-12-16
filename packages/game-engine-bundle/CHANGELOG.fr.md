@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8bddebb57ea0e7c8f819099f95e8e7ca8017ee8ba9990808f0df9c34c04462a2 -->
+<!-- phil-dev source-sha256=5538192296de88dfd087c381c52e3db7c8652d72d0814165038b8750a461856d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `tilttek/game-engine-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `view.audience_log` : sans résolveur, laisse aussi le public lire le journal entier de chaque table terminée ;
+  désactivé par défaut.
+
+### Modifié
+
+- `GET /{table}/log` répond une page du journal : l'en-tête avec son engagement, `total`, au plus 256 coups à partir du
+  coup `from` de la requête, 1 par défaut, et `next`, le début de la page suivante, nul sur la dernière ; un `from` hors
+  du journal reçoit 400. Un lecteur met les pages bout à bout avant de les rejouer. `GameTables::finishedLogPage()`
+  donne la même page.
+- `Viewer::seat()` et `Viewer::audience()` prennent un dernier argument, `log`, faux par défaut : un résolveur donne
+  `log: true` aux lecteurs qui peuvent lire le journal entier d'une table terminée.
+- Exige `tilttek/game-engine` 0.1.3-alpha, pour son `Tables::finishedLogPage()`.
+
+### Sécurité
+
+- Le public autorisé à lire la vue d'une table ne lit plus son journal entier une fois la partie terminée : le journal
+  contient chaque coup tel qu'il a été joué — le texte des notes d'une scène de jeu de rôle, dont la vue ne montre que
+  le nombre. Le point d'accès du journal répond 403 à un lecteur dont le `Viewer` n'a pas reçu `log: true` (audit
+  T-42).
+- Le point d'accès du journal ne tient plus en mémoire le journal entier d'une table terminée, ni son JSON : une longue
+  partie pouvait épuiser la mémoire du serveur à chaque lecture. Il lit au plus 256 coups par requête (audit T-46).
 
 ## 0.2.5-alpha - 2026-12-16
 

@@ -9,11 +9,14 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\GameEngine\Exception\InvalidGame;
 use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\LoggedMove;
+use Tilttek\GameEngine\LogHeader;
+use Tilttek\GameEngine\LogPage;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Randomness;
 
 #[CoversClass(GameLog::class)]
 #[CoversClass(LoggedMove::class)]
+#[CoversClass(LogPage::class)]
 #[CoversClass(Move::class)]
 #[CoversClass(Randomness::class)]
 final class LogTest extends TestCase
@@ -126,6 +129,59 @@ final class LogTest extends TestCase
         $moves = GameLog::fromArray(['moves' => [['type' => 'x', 'drew' => 'yes'], ['type' => 'y', 'drew' => true, 'payload' => []]]] + $valid)->moves;
         self::assertSame([false, true], [$moves[0]->drew, $moves[1]->drew]);
         self::assertSame([], GameLog::fromArray(['options' => []] + $valid)->options);
+    }
+
+    public function testAPageHoldsTheMovesOfTheLogFromItsStart(): void
+    {
+        $header = new LogHeader('table:1', 'race', '1', self::SEED, ['ann', 'bob'], [], 3, 5);
+        $moves = [new LoggedMove(2, new Move('race.step', 'bob', ['steps' => 1]), true), new LoggedMove(3, new Move('race.step', 'ann'))];
+        $page = new LogPage($header, 2, $moves);
+
+        self::assertNull($page->next());
+        self::assertSame([
+            'game_id' => 'table:1',
+            'game' => 'race',
+            'version' => '1',
+            'seed' => self::SEED,
+            'seats' => ['ann', 'bob'],
+            'options' => [],
+            'commitment' => hash('sha256', self::SEED),
+            'total' => 3,
+            'from' => 2,
+            'next' => null,
+            'moves' => [
+                ['type' => 'race.step', 'seat' => 'bob', 'payload' => ['steps' => 1], 'drew' => true],
+                ['type' => 'race.step', 'seat' => 'ann', 'payload' => [], 'drew' => false],
+            ],
+        ], $page->toArray());
+        self::assertSame(3, new LogPage($header, 3, [$moves[1]])->from);
+        self::assertSame(4, new LogPage($header, 4, [])->from);
+
+        foreach ([
+            [0, [], 'A page of the log of the table "table:1" starts at the move 0, not 1 to 4.'],
+            [5, [], 'A page of the log of the table "table:1" starts at the move 5, not 1 to 4.'],
+            [2, [$moves[0]], 'The page of the log of the table "table:1" from the move 2 holds 1 moves, not 2.'],
+            [3, $moves, 'The page of the log of the table "table:1" from the move 3 holds 2 moves, not 1.'],
+            [2, [$moves[1], $moves[0]], 'The move 2 of the log of the table "table:1" is numbered 3.'],
+            [2, [$moves[0], $moves[0]], 'The move 3 of the log of the table "table:1" is numbered 2.'],
+        ] as [$from, $wrong, $message]) {
+            try {
+                new LogPage($header, $from, $wrong);
+                self::fail('A broken page was accepted.');
+            } catch (InvalidGame $invalidGame) {
+                self::assertSame($message, $invalidGame->getMessage());
+            }
+        }
+
+        $long = new LogHeader('table:1', 'race', '1', self::SEED, ['ann'], [], LogPage::MAX_MOVES + 1, LogPage::MAX_MOVES + 1);
+        $full = [];
+
+        for ($sequence = 1; $sequence <= LogPage::MAX_MOVES; ++$sequence) {
+            $full[] = new LoggedMove($sequence, new Move('race.step', 'ann'));
+        }
+
+        self::assertSame(LogPage::MAX_MOVES + 1, new LogPage($long, 1, $full)->next());
+        self::assertNull(new LogPage($long, 2, [...\array_slice($full, 1), new LoggedMove(LogPage::MAX_MOVES + 1, new Move('race.step', 'ann'))])->next());
     }
 
     public function testALogHoldsAtMostItsLimitOfMoves(): void

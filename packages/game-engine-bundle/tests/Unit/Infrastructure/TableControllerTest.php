@@ -8,6 +8,7 @@ use Closure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Tilttek\GameEngine\Contract\LogStore;
 use Tilttek\GameEngine\Contract\SeedDisclosure;
 use Tilttek\GameEngine\GameLog;
@@ -15,7 +16,9 @@ use Tilttek\GameEngine\Games;
 use Tilttek\GameEngine\GameState;
 use Tilttek\GameEngine\LoggedMove;
 use Tilttek\GameEngine\LogHeader;
+use Tilttek\GameEngine\LogPage;
 use Tilttek\GameEngine\Move;
+use Tilttek\GameEngine\Scene\RoleplayingScene;
 use Tilttek\GameEngine\Store\InMemoryLogStore;
 use Tilttek\GameEngine\Tables;
 use Tilttek\GameEngineBundle\Application\GameTables;
@@ -73,7 +76,7 @@ final class TableControllerTest extends TestCase
     public function testAFinishedTableShowsItsOutcomeAndItsLog(): void
     {
         $this->finish();
-        $controller = new TableController($this->tables, new Seats(Viewer::seat('ann')));
+        $controller = new TableController($this->tables, new Seats(Viewer::seat('ann', log: true)));
         $view = $this->body($controller->view('table:1'));
 
         self::assertTrue($view['over']);
@@ -81,19 +84,22 @@ final class TableControllerTest extends TestCase
         self::assertIsArray($view['outcome']);
         self::assertSame('target-reached', $view['outcome']['reason']);
 
-        $response = $controller->log('table:1');
+        $response = $controller->log('table:1', new Request());
         $log = $this->body($response);
+        $whole = $this->tables->log('table:1');
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('no-store, private', $response->headers->get('Cache-Control'));
         self::assertSame(hash('sha256', self::SEED), $log['commitment']);
-        self::assertSame(['commitment' => hash('sha256', self::SEED)] + $this->tables->log('table:1')->toArray(), $log);
+        self::assertSame($this->tables->finishedLogPage('table:1')->toArray(), $log);
+        self::assertSame([$whole->sequence(), 1, null], [$log['total'], $log['from'], $log['next']]);
+        self::assertSame($whole->toArray()['moves'], $log['moves']);
     }
 
     public function testTheLogOfATableOpenedAgainMeanwhileIsNotShown(): void
     {
         $inner = new InMemoryLogStore();
         $logs = new class($inner) implements LogStore {
-            public ?Closure $beforeLoading = null;
+            public ?Closure $beforeReading = null;
 
             public function __construct(
                 private readonly InMemoryLogStore $inner,
@@ -107,10 +113,6 @@ final class TableControllerTest extends TestCase
 
             public function load(string $gameId): ?GameLog
             {
-                if ($this->beforeLoading instanceof Closure) {
-                    ($this->beforeLoading)();
-                }
-
                 return $this->inner->load($gameId);
             }
 
@@ -121,6 +123,13 @@ final class TableControllerTest extends TestCase
 
             public function moves(string $gameId, int $from, int $to): iterable
             {
+                $change = $this->beforeReading;
+                $this->beforeReading = null;
+
+                if ($change instanceof Closure) {
+                    $change();
+                }
+
                 return $this->inner->moves($gameId, $from, $to);
             }
 
@@ -137,12 +146,12 @@ final class TableControllerTest extends TestCase
         $this->tables = new GameTables(new Tables(new Games(new RollRace()), $logs));
         $this->tables->open('roll-race', 'table:1', ['ann', 'bob'], ['target' => 2], self::SEED);
         $this->finish();
-        $logs->beforeLoading = static function () use ($inner): void {
+        $logs->beforeReading = static function () use ($inner): void {
             $inner->reset();
             new Tables(new Games(new RollRace()), $inner)->open('roll-race', 'table:1', ['ann', 'bob'], ['target' => 2], str_repeat('ab', 32));
         };
 
-        $response = new TableController($this->tables, new Seats(Viewer::seat('ann')))->log('table:1');
+        $response = new TableController($this->tables, new Seats(Viewer::seat('ann', log: true)))->log('table:1', new Request());
 
         self::assertSame(409, $response->getStatusCode());
         self::assertSame(['status' => 409, 'detail' => 'The table changed while its log was read: read it again.'], $this->body($response));
@@ -151,7 +160,7 @@ final class TableControllerTest extends TestCase
 
     public function testTheLogOfAGameThatGoesOnStaysSecret(): void
     {
-        $response = new TableController($this->tables, new Seats(Viewer::seat('ann')))->log('table:1');
+        $response = new TableController($this->tables, new Seats(Viewer::seat('ann', log: true)))->log('table:1', new Request());
 
         self::assertSame(409, $response->getStatusCode());
         self::assertSame(['status' => 409, 'detail' => 'The game at this table is not over: its log, which holds the seed, stays secret until it is.'], $this->body($response));
@@ -172,7 +181,7 @@ final class TableControllerTest extends TestCase
         $this->tables->open('roll-race', 'table:1', ['ann', 'bob'], ['target' => 2], self::SEED);
         $this->finish();
 
-        $response = new TableController($this->tables, new Seats(Viewer::seat('ann')))->log('table:1');
+        $response = new TableController($this->tables, new Seats(Viewer::seat('ann', log: true)))->log('table:1', new Request());
 
         self::assertSame(409, $response->getStatusCode());
         self::assertSame(['status' => 409, 'detail' => 'The seed of this table is shared with tables that may still be played: its log stays secret for now.'], $this->body($response));
@@ -184,7 +193,7 @@ final class TableControllerTest extends TestCase
         foreach ([Viewer::denied(), Viewer::seat('cy')] as $viewer) {
             $controller = new TableController($this->tables, new Seats($viewer));
 
-            foreach ([$controller->view('table:1'), $controller->log('table:1')] as $response) {
+            foreach ([$controller->view('table:1'), $controller->log('table:1', new Request())] as $response) {
                 self::assertSame(403, $response->getStatusCode());
                 self::assertSame(['status' => 403, 'detail' => 'This table is not yours to read.'], $this->body($response));
             }
@@ -193,6 +202,57 @@ final class TableControllerTest extends TestCase
         $response = new TableController($this->tables, new Seats(Viewer::audience()))->view('table:9');
         self::assertSame(404, $response->getStatusCode());
         self::assertSame(['status' => 404, 'detail' => 'No table has this identifier.'], $this->body($response));
+    }
+
+    public function testOnlyAReaderAllowedTheLogReadsIt(): void
+    {
+        $this->finish();
+
+        foreach ([Viewer::audience(), Viewer::seat('ann')] as $viewer) {
+            $controller = new TableController($this->tables, new Seats($viewer));
+            $response = $controller->log('table:1', new Request());
+
+            self::assertSame(403, $response->getStatusCode());
+            self::assertSame(['status' => 403, 'detail' => 'The log of this table is not yours to read.'], $this->body($response));
+            self::assertStringNotContainsString(self::SEED, (string) $response->getContent());
+            self::assertSame(200, $controller->view('table:1')->getStatusCode());
+        }
+
+        $response = new TableController($this->tables, new Seats(Viewer::audience(log: true)))->log('table:1', new Request());
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(self::SEED, $this->body($response)['seed']);
+    }
+
+    public function testTheLogOfALongGameIsReadPageByPage(): void
+    {
+        $this->tables = new GameTables(new Tables(new Games(new RollRace(), new RoleplayingScene()), new InMemoryLogStore()));
+        $this->tables->open('roleplaying-scene', 'scene:1', ['gm', 'ann'], [], self::SEED);
+
+        for ($move = 1; $move <= LogPage::MAX_MOVES + 4; ++$move) {
+            $this->tables->play('scene:1', new Move('scene.note', 'ann', ['text' => 'Note '.$move]));
+        }
+
+        $this->tables->play('scene:1', new Move('scene.end', 'gm'));
+        $controller = new TableController($this->tables, new Seats(Viewer::seat('ann', log: true)));
+
+        $first = $this->body($controller->log('scene:1', new Request()));
+        $last = $this->body($controller->log('scene:1', new Request(['from' => '257'])));
+        $past = $this->body($controller->log('scene:1', new Request(['from' => '262'])));
+
+        self::assertSame([261, 1, 257], [$first['total'], $first['from'], $first['next']]);
+        self::assertIsArray($first['moves']);
+        self::assertCount(256, $first['moves']);
+        self::assertSame([257, null], [$last['from'], $last['next']]);
+        self::assertIsArray($last['moves']);
+        self::assertSame(['type' => 'scene.end', 'seat' => 'gm', 'payload' => [], 'drew' => false], $last['moves'][4]);
+        self::assertSame([262, null, []], [$past['from'], $past['next'], $past['moves']]);
+
+        foreach (['', '0', '01', 'x1', '1x', "1\n", '263', '1000000', '-1'] as $from) {
+            $response = $controller->log('scene:1', new Request(['from' => $from]));
+
+            self::assertSame(400, $response->getStatusCode(), $from);
+            self::assertSame(['status' => 400, 'detail' => 'A page of this log starts at a move from 1 to 262.'], $this->body($response));
+        }
     }
 
     public function testATableThatCannotBeReadIsAServerError(): void

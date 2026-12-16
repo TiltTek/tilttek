@@ -121,12 +121,7 @@ final readonly class GameLog
             'seed' => $this->seed,
             'seats' => $this->seats,
             'options' => $this->options,
-            'moves' => array_map(static fn (LoggedMove $logged): array => [
-                'type' => $logged->move->type,
-                'seat' => $logged->move->seat,
-                'payload' => $logged->move->payload,
-                'drew' => $logged->drew,
-            ], $this->moves),
+            'moves' => array_map(static fn (LoggedMove $logged): array => $logged->toArray(), $this->moves),
         ];
     }
 

@@ -21,6 +21,7 @@
 | `Move` | A move: type, seat and payload; the engine's moves |
 | `LoggedMove` | A move as the log keeps it, numbered, with whether it drew at random |
 | `GameLog` | The truth of a table, written and read back as plain values, with the commitment to its seed |
+| `LogPage` | A page of the log of a finished table: its header and at most 256 moves, with where the next page starts |
 | `LogHeader` | What a log holds besides its moves: seed, seats, options, number of moves, revision and lineage |
 | `Snapshot` | A state as a cache keeps it, with the revision and the commitment it was built from |
 | `Randomness` | The chance of one step, seeded by the table's seed and the step's place; the commitment to a seed |

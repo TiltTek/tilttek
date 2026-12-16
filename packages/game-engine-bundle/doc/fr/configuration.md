@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=756aad4acdf0d61a665c232e71a4be7696a668a2bdf85d110e07fafa7a196521 -->
+<!-- phil-dev source-sha256=b462640cc0d91e878f8a813369bd2dd46fad88553ca174b5db37c8686385600d -->
 # Configuration
 
 La configuration du bundle se trouve sous `tilttek_game_engine` ; chaque option a une valeur par défaut :
@@ -22,6 +22,7 @@ tilttek_game_engine:
     view:
         resolver: App\Game\SeatOfTheMember
         audience: false
+        audience_log: false
     roleplaying_scene: false
     translation_domain: tilttek_game_engine
     kit_subdirectory: ~
@@ -41,6 +42,7 @@ tilttek_game_engine:
 | `mercure.private` | `true` | Publie en privé, aux seuls abonnés que le concentrateur a autorisés pour le sujet. |
 | `view.resolver` | `null` | Le service qui implémente `ViewerResolver` et nomme le siège du joueur courant. |
 | `view.audience` | `false` | Sans résolveur, laisse n'importe qui lire la vue du public de chaque table ; sinon, personne ne lit une table. |
+| `view.audience_log` | `false` | Sans résolveur, laisse aussi ce public lire le journal entier de chaque table terminée, chaque coup tel qu'il a été joué. |
 | `roleplaying_scene` | `false` | Enregistre le jeu prêt à l'emploi de la bibliothèque pour les phases d'une scène de jeu de rôle. |
 | `translation_domain` | `tilttek_game_engine` | Le domaine de traduction des textes du gabarit. |
 | `kit_subdirectory` | `null` | Le sous-répertoire des composants où les recettes du kit sont installées ; celui du Toolkit de Symfony UX quand c'est `null`. |

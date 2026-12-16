@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=30022c452ee233fe51fc0956805865b7f2a1ca8961ecad10dbcc6563b9a5c32e -->
+<!-- phil-dev source-sha256=fd50d9d317f0de5177d6daf5bebc25f8ddedec90de3805d2a18c5d56c1b29ba6 -->
 # Référence
 
 | Classe ou fichier | Rôle |
 |---|---|
 | `TilttekGameEngineBundle` | Le bundle et sa configuration `tilttek_game_engine` |
 | `Application\GameTables` | Les tables de l'application : ouvertes, jouées, reprises et lues, sous le verrou de chaque table, et le journal d'une table terminée |
-| `Application\Viewer` | Qui lit une table : un siège avec ses préférences, le public, ou personne |
+| `Application\Viewer` | Qui lit une table : un siège avec ses préférences, le public, ou personne ; et s'il lit le journal entier |
 | `Application\Contract\ViewerResolver` | La réponse de l'application à la question de qui lit une table |
 | `Application\AudienceViewerResolver` | Le lecteur quand l'application n'en nomme aucun : le public, ou personne |
 | `Application\Contract\TableLock` | Sépare deux coups à une même table |
@@ -18,7 +18,7 @@
 | `Infrastructure\Lock\SymfonyTableLock` | Le verrou d'une table sur la fabrique de verrous de Symfony |
 | `Infrastructure\Mercure\MercureTablePublisher` | Chaque changement sur le sujet Mercure de sa table, avec des identifiants seulement |
 | `Infrastructure\Mercure\TableTopic` | Le sujet de chaque table, à partir de son modèle |
-| `Infrastructure\Http\TableController` | Les points de terminaison de la vue d'un siège et du journal d'une table terminée |
+| `Infrastructure\Http\TableController` | Les points de terminaison de la vue d'un siège et du journal d'une table terminée, une page à la fois |
 | `Infrastructure\Console\SetupCommand` | `tilttek:game-engine:setup` |
 | `Infrastructure\Console\VerifyCommand` | `tilttek:game-engine:verify` |
 | `Infrastructure\Twig\GameEngineExtension` | `tilttek_game_table()`, `tilttek_game_engine_kit()`, `tilttek_game_engine_domain()` |

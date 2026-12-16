@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=018fa256fefb0abbc626792aed2f144f0f58285ecca2ddd83f39723a3808d90c -->
+<!-- phil-dev source-sha256=280a87f39152df541f0482cd8f40ad6f234f477907a34cc0474af60ef2d1c685 -->
 # Référence
 
 | Type | Rôle |
@@ -22,6 +22,7 @@
 | `Move` | Un coup : type, siège et charge utile ; les coups du moteur |
 | `LoggedMove` | Un coup tel que le journal le garde, numéroté, avec la mention qu'il a tiré au hasard ou non |
 | `GameLog` | La vérité d'une table, écrite et relue sous forme de valeurs simples, avec l'engagement sur son germe |
+| `LogPage` | Une page du journal d'une table terminée : son en-tête et au plus 256 coups, avec le début de la page suivante |
 | `LogHeader` | Ce qu'un journal contient en plus de ses coups : germe, sièges, options, nombre de coups, révision et filiation |
 | `Snapshot` | Un état tel qu'un cache le garde, avec la révision et l'engagement dont il est construit |
 | `Randomness` | Le hasard d'une étape, tiré du germe de la table et de la place de l'étape ; l'engagement sur un germe |

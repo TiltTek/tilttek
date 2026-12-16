@@ -6,6 +6,33 @@ All notable changes to `tilttek/game-engine-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `view.audience_log`: without a resolver, lets the audience read the whole log of every finished table too; off by
+  default.
+
+### Changed
+
+- `GET /{table}/log` answers a page of the log: the header with its commitment, `total`, at most 256 moves from the
+  move `from` of the query, 1 by default, and `next`, where the next page starts, null on the last; a `from` out of the
+  log is answered 400. A reader puts the pages end to end before replaying them. `GameTables::finishedLogPage()` gives
+  the same page.
+- `Viewer::seat()` and `Viewer::audience()` take a last argument, `log`, false by default: a resolver gives
+  `log: true` to the readers who may read the whole log of a finished table.
+- Requires `tilttek/game-engine` 0.1.3-alpha, for its `Tables::finishedLogPage()`.
+
+### Security
+
+- The audience allowed to read the view of a table no longer reads its whole log once the game is over: the log holds
+  every move as it was made — the text of a role-playing scene's notes, where the view shows their number. The log
+  endpoint answers 403 to a reader whose `Viewer` was not given `log: true` (audit T-42).
+- The log endpoint no longer holds the whole log of a finished table, nor its JSON, in memory: a long game could
+  exhaust the memory of the server at each read. It reads at most 256 moves per request (audit T-46).
+
 ## 0.2.5-alpha - 2026-12-16
 
 ### Security

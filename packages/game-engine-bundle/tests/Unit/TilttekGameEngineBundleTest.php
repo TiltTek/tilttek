@@ -77,7 +77,7 @@ final class TilttekGameEngineBundleTest extends TestCase
         self::assertEquals([new Reference(Tables::class), null], $container->getDefinition(GameTables::class)->getArguments());
         self::assertTrue($container->getDefinition(GameTables::class)->isPublic());
         self::assertFalse($container->hasAlias(TableLock::class));
-        self::assertSame([false], $container->getDefinition(AudienceViewerResolver::class)->getArguments());
+        self::assertSame([false, false], $container->getDefinition(AudienceViewerResolver::class)->getArguments());
         self::assertSame(AudienceViewerResolver::class, (string) $container->getAlias(ViewerResolver::class));
         self::assertEquals([new Reference(GameTables::class), new Reference(ViewerResolver::class), null], $container->getDefinition(TableController::class)->getArguments());
         self::assertTrue($container->getDefinition(TableController::class)->hasTag('controller.service_arguments'));
@@ -132,14 +132,14 @@ final class TilttekGameEngineBundleTest extends TestCase
         self::assertSame(['ui'], $container->getDefinition(KitComponents::class)->getArguments());
         self::assertEquals([new Reference(GameTables::class), 'games', new Reference(KitComponents::class), new Reference(TableTopic::class)], $container->getDefinition(GameEngineExtension::class)->getArguments());
 
-        $doctrine = $this->load([['connection' => 'games', 'cache' => ['pool' => null], 'mercure' => true, 'view' => ['audience' => true]]]);
+        $doctrine = $this->load([['connection' => 'games', 'cache' => ['pool' => null], 'mercure' => true, 'view' => ['audience' => true, 'audience_log' => true]]]);
         self::assertEquals([new Reference('doctrine.dbal.games_connection')], $doctrine->getDefinition(DbalLogStore::class)->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'games']], $doctrine->getDefinition(GameEngineSchemaListener::class)->getTag('doctrine.event_listener'));
         self::assertSame(NullStateCache::class, (string) $doctrine->getAlias(StateCache::class));
         self::assertTrue($doctrine->getAlias(StateCache::class)->isPublic());
         self::assertFalse($doctrine->hasDefinition(CacheStateCache::class));
         self::assertTrue($doctrine->hasDefinition(NullStateCache::class));
-        self::assertSame([true], $doctrine->getDefinition(AudienceViewerResolver::class)->getArguments());
+        self::assertSame([true, true], $doctrine->getDefinition(AudienceViewerResolver::class)->getArguments());
         self::assertEquals([new Reference(HubInterface::class), new Reference(TableTopic::class), true, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $doctrine->getDefinition(MercureTablePublisher::class)->getArguments());
         self::assertSame([TableTopic::DEFAULT], $doctrine->getDefinition(TableTopic::class)->getArguments());
         self::assertFalse($doctrine->hasDefinition(RoleplayingScene::class));

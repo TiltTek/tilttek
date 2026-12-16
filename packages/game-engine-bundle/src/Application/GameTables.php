@@ -14,6 +14,7 @@ use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\Exception\UnknownTable;
 use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\GameState;
+use Tilttek\GameEngine\LogPage;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Tables;
 use Tilttek\GameEngineBundle\Application\Contract\TableLock;
@@ -128,6 +129,21 @@ final readonly class GameTables
     public function finishedLog(string $gameId): GameLog
     {
         return $this->tables->finishedLog($gameId);
+    }
+
+    /**
+     * A page of the log of a table whose game is over, seed included: at most `LogPage::MAX_MOVES` moves from `$from`,
+     * never the whole log held at once.
+     *
+     * @throws GameInProgress when the game goes on
+     * @throws SeedWithheld   when the disclosure of the tables withholds its seed
+     * @throws ConcurrentMove when the log changed while the page was read
+     * @throws InvalidGame    when the page starts out of the log
+     * @throws UnknownTable
+     */
+    public function finishedLogPage(string $gameId, int $from = 1): LogPage
+    {
+        return $this->tables->finishedLogPage($gameId, $from);
     }
 
     /**

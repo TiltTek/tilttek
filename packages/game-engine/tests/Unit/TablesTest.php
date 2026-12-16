@@ -14,10 +14,12 @@ use Tilttek\GameEngine\Exception\IllegalMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
 use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\Exception\UnknownTable;
+use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\Games;
 use Tilttek\GameEngine\GameState;
 use Tilttek\GameEngine\LoggedMove;
 use Tilttek\GameEngine\LogHeader;
+use Tilttek\GameEngine\LogPage;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Scene\RoleplayingScene;
 use Tilttek\GameEngine\Snapshot;
@@ -32,6 +34,7 @@ use Tilttek\GameEngine\Tests\Unit\Fixture\Race;
 use Tilttek\GameEngine\Tests\Unit\Fixture\RecordingPublisher;
 
 #[CoversClass(Tables::class)]
+#[CoversClass(LogPage::class)]
 #[CoversClass(Games::class)]
 #[CoversClass(TableUpdate::class)]
 #[CoversClass(InMemoryLogStore::class)]
@@ -551,6 +554,90 @@ final class TablesTest extends TestCase
         $this->tables->open('race', 'table:2', ['ann', 'bob'], ['target' => 10], self::SEED);
         $this->finishRace('table:2');
         self::assertSame(self::SEED, $this->tables->finishedLog('table:2')->seed);
+
+        try {
+            $this->tables->finishedLogPage('table:1');
+            self::fail('A page of the log of a table whose seed is withheld was shown.');
+        } catch (SeedWithheld) {
+            self::assertSame(self::SEED, $this->tables->finishedLogPage('table:2')->header->seed);
+        }
+    }
+
+    public function testTheLogOfALongGameIsShownPageByPageWithoutLoadingItWhole(): void
+    {
+        $this->tables->open('roleplaying-scene', 'scene:1', ['gm', 'ann'], [], self::SEED);
+
+        for ($move = 1; $move <= LogPage::MAX_MOVES + 40; ++$move) {
+            $this->tables->play('scene:1', new Move('scene.act', 'ann', ['summary' => 'Act '.$move]));
+        }
+
+        try {
+            $this->tables->finishedLogPage('scene:1');
+            self::fail('A page of the log of a game that goes on was shown.');
+        } catch (GameInProgress $gameInProgress) {
+            self::assertSame('The game at the table "scene:1" is not over: its log, which holds the seed, stays secret until it is.', $gameInProgress->getMessage());
+        }
+
+        $this->tables->play('scene:1', new Move('scene.end', 'gm'));
+        $this->logs->loads = 0;
+        $this->logs->windows = [];
+
+        $first = $this->tables->finishedLogPage('scene:1');
+        $last = $this->tables->finishedLogPage('scene:1', LogPage::MAX_MOVES + 1);
+        $past = $this->tables->finishedLogPage('scene:1', LogPage::MAX_MOVES + 42);
+
+        self::assertSame(0, $this->logs->loads);
+        self::assertSame([[1, 256], [257, 297], [298, 297]], $this->logs->windows);
+        self::assertSame([1, 256, 257, 297], [$first->from, \count($first->moves), $first->next(), $first->header->sequence]);
+        self::assertSame([257, 41, null], [$last->from, \count($last->moves), $last->next()]);
+        self::assertSame([298, [], null], [$past->from, $past->moves, $past->next()]);
+
+        $log = $this->logs->inner->load('scene:1');
+        self::assertInstanceOf(GameLog::class, $log);
+        $pages = $first->toArray();
+        self::assertSame(hash('sha256', self::SEED), $pages['commitment']);
+        self::assertSame([297, 1, 257], [$pages['total'], $pages['from'], $pages['next']]);
+        $pages['moves'] = [...$pages['moves'], ...$last->toArray()['moves']];
+        self::assertEquals($log, GameLog::fromArray($pages));
+
+        foreach ([0, 299] as $from) {
+            try {
+                $this->tables->finishedLogPage('scene:1', $from);
+                self::fail('A page out of the log was shown.');
+            } catch (InvalidGame $invalidGame) {
+                self::assertSame(\sprintf('A page of the log of the table "scene:1" starts at the move %d, not 1 to 298.', $from), $invalidGame->getMessage());
+            }
+        }
+    }
+
+    public function testAPageOfALogThatChangedWhileItWasReadIsNotShown(): void
+    {
+        $this->tables->open('race', 'table:1', ['ann', 'bob'], ['target' => 10], self::SEED);
+        $this->finishRace();
+        $finished = $this->logs->inner->load('table:1');
+        self::assertInstanceOf(GameLog::class, $finished);
+        $other = 'ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100';
+
+        // Opened again under its identifier: with no move, then with as many moves as the finished one and another seed,
+        // the same number of moves and the same revision.
+        foreach ([[], $finished->moves] as $moves) {
+            $this->logs->whileReading = function () use ($finished, $other, $moves): void {
+                $this->logs->inner->reset();
+                $this->logs->inner->create(new GameLog('table:1', 'race', $finished->version, $other, ['ann', 'bob'], $finished->options, $moves));
+            };
+
+            try {
+                $this->tables->finishedLogPage('table:1');
+                self::fail('A page of the log of a table opened again was shown.');
+            } catch (ConcurrentMove $concurrentMove) {
+                self::assertSame('The log of the table "table:1" changed during each of 1 reads.', $concurrentMove->getMessage());
+            }
+
+            $this->logs->inner->reset();
+            $this->logs->inner->create($finished);
+        }
+
+        self::assertSame(self::SEED, $this->tables->finishedLogPage('table:1')->header->seed);
     }
 
     private function finishRace(string $table = 'table:1'): void

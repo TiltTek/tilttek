@@ -85,6 +85,18 @@ when the log it reads is not the one of the finished state — another seed or a
 is opened again under the same identifier between the two reads —, so that the seed of a table that goes on is never
 shown.
 
+`Tables::finishedLogPage()` shows the same log a page at a time, for an endpoint that must not hold a long log whole:
+a `LogPage` holds the header, seed included, and at most `LogPage::MAX_MOVES` moves — 256, about 4 MiB of JSON at the
+largest payloads — from the place it is asked for, read window by window from the store. It is refused as
+`finishedLog()` is, and with `ConcurrentMove` when the log changed while the page was read. The reader follows
+`next()` from the move 1 until it is null, checks that every page holds the same commitment, puts the moves end to end
+and reads them back with `GameLog::fromArray()`:
+
+```php
+$page = $tables->finishedLogPage('table:42');          // moves 1 to 256
+$page = $tables->finishedLogPage('table:42', $page->next());
+```
+
 ### Seeds that tables share
 
 A table is given its seed when it opens, and several tables may be given the same one: the same game dealt to every

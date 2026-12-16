@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6fdc03ba376a4f13b38892b6e303da991ec27a314c33663739c942983e5c90f -->
+<!-- phil-dev source-sha256=cd39c7b836404de565333c2d9421e841a6545b80ddfa51c02a1b08b78267fb66 -->
 # Tables en direct
 
 La page d'un joueur montre la table, s'abonne à son sujet Mercure, et relit la vue de son siège à chaque mise à jour.
@@ -35,7 +35,7 @@ final readonly class SeatOfTheMember implements ViewerResolver
         $member = $this->security->getUser();
         $seat = null === $member ? null : $this->seating->seatOf($gameId, $member);
 
-        return null === $seat ? Viewer::denied() : Viewer::seat($seat, $this->seating->preferences($member));
+        return null === $seat ? Viewer::denied() : Viewer::seat($seat, $this->seating->preferences($member), log: true);
     }
 }
 ```
@@ -44,12 +44,17 @@ final readonly class SeatOfTheMember implements ViewerResolver
 ce que le jeu montre à un siège null, et `Viewer::denied()` personne. Sans résolveur, `view.audience` ouvre la vue du
 public de chaque table à tous ; sinon, personne ne lit une table.
 
+Lire le journal entier d'une table terminée est une permission à part, `log: true`, qu'aucune des deux fabriques ne
+donne par défaut : le journal contient chaque coup tel qu'il a été joué — le texte des notes d'une scène de jeu de rôle,
+dont la vue ne montre que le nombre. Le résolveur ci-dessus laisse les joueurs de la table le lire ; une application ne
+la donne au public que lorsque chaque coup de ses jeux peut être public, et `view.audience_log` le fait sans résolveur.
+
 ## Les points de terminaison
 
 | Route | Chemin | Ce qu'elle répond |
 |---|---|---|
 | `tilttek_game_engine_view` | `GET /{table}` | La vue du siège du lecteur et ce que tous ceux de la table peuvent savoir |
-| `tilttek_game_engine_log` | `GET /{table}/log` | Le journal d'une table dont la partie est terminée, germe compris |
+| `tilttek_game_engine_log` | `GET /{table}/log?from=1` | Une page du journal d'une table dont la partie est terminée, germe compris |
 
 La vue répond la table, son jeu, le nombre de coups, la phase, la ronde, les sièges qui peuvent agir, l'issue et ses
 statistiques une fois la partie terminée, le siège du lecteur, l'engagement sur le germe, le sujet Mercure et la vue
@@ -70,9 +75,13 @@ lectures —, de sorte que le germe d'une table qui continue n'est jamais montr�
 l'application enregistre un service `Tilttek\GameEngine\Contract\SeedDisclosure`, le bundle le donne au `Tables` de la
 bibliothèque, et une table terminée dont d'autres tables partagent le germe — les jeux quotidiens de
 `tilttek/mini-games`, avec leur `DailySeedDisclosure` — garde son journal jusqu'à ce que la divulgation le libère. Une
-fois la partie terminée, et son germe non retenu, il répond le journal en valeurs simples avec son engagement, que
-chacun rejoue pour vérifier que chaque tirage venait du germe montré aux joueurs à l'ouverture —
-`tilttek:game-engine:verify` le fait sur le serveur.
+fois la partie terminée, et son germe non retenu, il répond le journal une page à la fois — jamais tenu en entier, pour
+qu'une longue partie ne puisse pas épuiser la mémoire du serveur : l'en-tête en valeurs simples avec son engagement,
+`total` le nombre de coups, et au plus 256 coups à partir du coup `from`, 1 par défaut, avec `next`, le début de la
+page suivante, nul sur la dernière. Le lecteur suit `next`, vérifie que chaque page porte le même engagement, met les
+coups bout à bout et les rejoue pour vérifier que chaque tirage venait du germe montré aux joueurs à l'ouverture —
+`tilttek:game-engine:verify` le fait sur le serveur. Un `from` qui n'est pas un coup du journal, ni celui qui suit le
+dernier, reçoit 400, et un lecteur à qui le résolveur n'a pas donné `log: true` reçoit 403.
 
 Les deux répondent 403 quand le résolveur refuse le lecteur ou nomme un siège qui n'est pas à la table, 404 pour une
 table qui n'existe pas, et 500 pour une table dont le journal ne peut pas être rejoué ; chaque réponse est du JSON,
