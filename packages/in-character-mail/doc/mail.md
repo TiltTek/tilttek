@@ -9,8 +9,9 @@ many days of the campaign a letter takes to arrive: three by default, from 0, wh
 
 The game master enrols each `Correspondent` with the character they play: the identifier of the character's sheet,
 kept on each of their letters, and its name, which signs them. A campaign has 50 correspondents, each member and each
-character once. `withdraw()` takes a correspondent out: they write and receive no more letters, and keep reading those
-they wrote or received.
+character once. `withdraw()` takes a correspondent out: they write and receive no more letters, not even those already on
+their way to them, which `Letter::$withdrawnRecipients` lists; they keep reading those they wrote and those that had
+reached them. Enrolled again, they receive the letters written from then on.
 
 ## Sending a letter
 
@@ -42,6 +43,12 @@ is on its way, with `reschedule()`, from the day the campaign has reached up to 
 
 `open()` gives the letter as `view()` does, and counts it read for a recipient: `LetterView::$read`. A letter held or
 lost never reaches its recipients.
+
+A member who may not read a letter gets `Exception\LetterNotFound` from `view()`, `open()` and `solve()`, as for a
+letter that does not exist, and `send()` refuses an answer to either with the same `Exception\NotAllowed`; the
+methods of the game master answer anyone else as they answer a letter that does not exist. A refusal never tells a
+member that a letter is there. `letter()` gives any letter to whoever asks: it is for the application and the tools of
+the game master, never to answer a member's request.
 
 ## Seals
 

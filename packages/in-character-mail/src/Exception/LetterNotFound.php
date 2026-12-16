@@ -7,7 +7,8 @@ namespace Tilttek\InCharacterMail\Exception;
 use DomainException;
 
 /**
- * No letter has the identifier.
+ * No letter has the identifier, or none the member may see: one refusal for both, so that it never tells a letter
+ * exists.
  */
 final class LetterNotFound extends DomainException implements MailExceptionInterface
 {

@@ -108,6 +108,60 @@ final class InCharacterMailTest extends TestCase
         $this->conflict(fn (): mixed => $this->send('l2', 'a', ['b']), '"b" is not a correspondent of the campaign "c".');
     }
 
+    public function testALetterOnItsWayNeverReachesARecipientWithdrawnBeforeItArrives(): void
+    {
+        $this->send('arrived', 'a', ['b']);
+        $this->mail->advanceTo('c', 13, 'gm');
+        $this->mail->open('arrived', 'b');
+        $this->send('on-its-way', 'a', ['b', 'd']);
+        $this->send('held', 'a', ['b']);
+        $this->mail->intercept('held', 'gm');
+        $this->send('to-another', 'a', ['d']);
+
+        $this->mail->withdraw('c', 'b', 'gm');
+        $this->mail->release('held', 'gm', 14);
+        $this->mail->advanceTo('c', 16, 'gm');
+
+        self::assertSame(['arrived'], $this->ids($this->mail->inbox('c', 'b')));
+        self::assertTrue($this->mail->view('arrived', 'b')->read);
+        $this->notFound(fn (): mixed => $this->mail->view('on-its-way', 'b'), 'on-its-way');
+        $this->notFound(fn (): mixed => $this->mail->open('held', 'b'), 'held');
+        $this->notFound(fn (): mixed => $this->mail->solve('held', 'b', 'Dear friend'), 'held');
+        self::assertSame(['on-its-way', 'to-another'], $this->ids($this->mail->inbox('c', 'd')));
+        self::assertSame([['b'], 2], [$this->mail->letter('on-its-way')->withdrawnRecipients, $this->mail->letter('on-its-way')->revision]);
+        self::assertSame([[], 2], [$this->mail->letter('arrived')->withdrawnRecipients, $this->mail->letter('arrived')->revision]);
+        self::assertSame([[], 1], [$this->mail->letter('to-another')->withdrawnRecipients, $this->mail->letter('to-another')->revision]);
+
+        $this->mail->enrol(new Correspondent('c', 'b', 'sheet-b', 'Hero b'), 'gm');
+        self::assertSame(['arrived'], $this->ids($this->mail->inbox('c', 'b')));
+        $this->denied(fn (): mixed => $this->send('reply', 'b', ['a'], inReplyTo: 'on-its-way'), '"b" answers only a letter they received.');
+        self::assertSame('arrived', $this->send('reply', 'b', ['a'], inReplyTo: 'arrived')->inReplyTo);
+    }
+
+    public function testARefusalNeverTellsWhetherALetterExists(): void
+    {
+        $this->send('l1', 'a', ['b']);
+        $this->mail->createCampaign(new Campaign('other', 'gm2', 'Elsewhere'));
+        $this->mail->enrol(new Correspondent('other', 'd', 'sheet-d', 'Dee'), 'gm2');
+
+        foreach (['l1', 'none'] as $letter) {
+            $this->notFound(fn (): mixed => $this->mail->view($letter, 'd'), $letter);
+            $this->notFound(fn (): mixed => $this->mail->open($letter, 'd'), $letter);
+            $this->notFound(fn (): mixed => $this->mail->solve($letter, 'd', 'x'), $letter);
+            $this->denied(fn (): mixed => $this->send('r1', 'd', ['a'], inReplyTo: $letter), '"d" answers only a letter they received.');
+            $this->denied(fn (): mixed => $this->mail->send('r1', 'other', 'gm2', 'S', 'B', $this->at(), true, ['d'], npc: 'X', inReplyTo: $letter), '"gm2" answers only a letter they received.');
+
+            foreach (['a', 'gm2'] as $member) {
+                $this->notFound(fn (): mixed => $this->mail->intercept($letter, $member), $letter);
+                $this->notFound(fn (): mixed => $this->mail->reschedule($letter, $member, 12), $letter);
+                $this->notFound(fn (): mixed => $this->mail->release($letter, $member, 12), $letter);
+                $this->notFound(fn (): mixed => $this->mail->lose($letter, $member), $letter);
+            }
+        }
+
+        self::assertSame(1, $this->mail->letter('l1')->revision);
+    }
+
     public function testALetterTakesTheDaysOfTheCampaignToArrive(): void
     {
         $at = new DateTimeImmutable('2026-12-10 20:00 UTC');
@@ -116,7 +170,7 @@ final class InCharacterMailTest extends TestCase
         self::assertEquals(new Letter('l1', 'c', 'a', 'sheet-a', 'Hero a', ['b', 'd'], ['The duke'], 'News', "Dear friend,\nthe pass is closed.", $at, 10, 13, 13, false, revision: 1), $letter);
         self::assertEquals($letter, $this->mail->letter('l1'));
         self::assertSame([], $this->mail->inbox('c', 'b'));
-        $this->denied(fn (): mixed => $this->mail->view('l1', 'b'), '"b" does not read the letter "l1".');
+        $this->notFound(fn (): mixed => $this->mail->view('l1', 'b'), 'l1');
 
         $this->mail->advanceTo('c', 12, 'gm');
         self::assertSame([], $this->mail->inbox('c', 'b'));
@@ -216,7 +270,7 @@ final class InCharacterMailTest extends TestCase
         $this->denied(fn (): mixed => $this->send('r1', 'b', ['a'], inReplyTo: 'l1'), '"b" answers only a letter they received.');
         $this->mail->advanceTo('c', 13, 'gm');
         $this->denied(fn (): mixed => $this->send('r1', 'd', ['a'], inReplyTo: 'l1'), '"d" answers only a letter they received.');
-        $this->fails(fn (): mixed => $this->send('r1', 'b', ['a'], inReplyTo: 'none'), LetterNotFound::class, 'No letter "none".');
+        $this->denied(fn (): mixed => $this->send('r1', 'b', ['a'], inReplyTo: 'none'), '"b" answers only a letter they received.');
 
         self::assertSame('l1', $this->send('r1', 'b', ['a'], inReplyTo: 'l1')->inReplyTo);
         self::assertSame('l1', $this->mail->send('r2', 'c', 'gm', 'S', 'B', $this->at(), true, ['a'], npc: 'The duke', inReplyTo: 'l1')->inReplyTo);
@@ -239,7 +293,7 @@ final class InCharacterMailTest extends TestCase
         self::assertEquals([$writer], $this->mail->outbox('c', 'a'));
         self::assertSame([], $this->mail->outbox('c', 'b'));
         $this->fails(fn (): mixed => $this->mail->outbox('none', 'a'), CampaignNotFound::class, 'No campaign "none".');
-        $this->denied(fn (): mixed => $this->mail->view('l1', 'd'), '"d" does not read the letter "l1".');
+        $this->notFound(fn (): mixed => $this->mail->view('l1', 'd'), 'l1');
         $this->fails(fn (): mixed => $this->mail->view('none', 'a'), LetterNotFound::class, 'No letter "none".');
 
         $this->mail->advanceTo('c', 11, 'gm');
@@ -257,7 +311,7 @@ final class InCharacterMailTest extends TestCase
         self::assertFalse($this->mail->open('l1', 'gm')->read);
         self::assertFalse($this->mail->view('l1', 'd')->read);
         self::assertSame([['b'], 2], [$this->mail->letter('l1')->readBy, $this->mail->letter('l1')->revision]);
-        $this->denied(fn (): mixed => $this->mail->open('l1', 'stranger'), '"stranger" does not read the letter "l1".');
+        $this->notFound(fn (): mixed => $this->mail->open('l1', 'stranger'), 'l1');
         $this->fails(fn (): mixed => $this->mail->open('none', 'b'), LetterNotFound::class, 'No letter "none".');
     }
 
@@ -286,7 +340,7 @@ final class InCharacterMailTest extends TestCase
         $this->mail->advanceTo('c', 16, 'gm');
         self::assertTrue($this->mail->solve('accents', 'b', 'écrit à ørsted'));
 
-        $this->denied(fn (): mixed => $this->mail->solve('l1', 'stranger', 'x'), '"stranger" does not read the letter "l1".');
+        $this->notFound(fn (): mixed => $this->mail->solve('l1', 'stranger', 'x'), 'l1');
         $this->invalid(fn (): mixed => $this->mail->solve('l1', 'd', ' '), 'An attempt at a cipher is UTF-8 text without control characters, 20000 bytes at most, not blank.');
         $this->send('plain', 'a', ['b']);
         $this->conflict(fn (): mixed => $this->mail->solve('plain', 'a', 'x'), 'The letter "plain" is not in cipher.');
@@ -309,7 +363,7 @@ final class InCharacterMailTest extends TestCase
     public function testTheGameMasterInterceptsALetterOnItsWay(): void
     {
         $this->send('l1', 'a', ['b']);
-        $this->denied(fn (): mixed => $this->mail->intercept('l1', 'a'), 'Only the game master of "c" does this.');
+        $this->notFound(fn (): mixed => $this->mail->intercept('l1', 'a'), 'l1');
         $this->conflict(fn (): mixed => $this->mail->intercept('l1', 'gm', 'a'), '"a" writes or receives the letter "l1": another character intercepts it.');
         $this->conflict(fn (): mixed => $this->mail->intercept('l1', 'gm', 'b'), '"b" writes or receives the letter "l1": another character intercepts it.');
         $this->conflict(fn (): mixed => $this->mail->intercept('l1', 'gm', 'stranger'), '"stranger" is not a correspondent of the campaign "c".');
@@ -337,7 +391,7 @@ final class InCharacterMailTest extends TestCase
     {
         $this->send('l1', 'a', ['b'], cipher: 'caesar', key: 'k');
         $this->mail->intercept('l1', 'gm', 'd', false);
-        $this->denied(fn (): mixed => $this->mail->view('l1', 'd'), '"d" does not read the letter "l1".');
+        $this->notFound(fn (): mixed => $this->mail->view('l1', 'd'), 'l1');
 
         $this->mail->release('l1', 'gm', 10);
         self::assertFalse($this->mail->view('l1', 'b')->sealBroken);
@@ -362,7 +416,7 @@ final class InCharacterMailTest extends TestCase
         $this->mail->intercept('l1', 'gm');
         self::assertEquals(new Interception(null, true, 10), $this->mail->letter('l1')->interception);
 
-        $this->denied(fn (): mixed => $this->mail->release('l1', 'a', 12), 'Only the game master of "c" does this.');
+        $this->notFound(fn (): mixed => $this->mail->release('l1', 'a', 12), 'l1');
         $this->invalid(fn (): mixed => $this->mail->release('l1', 'gm', 9), 'The day a letter arrives is between 10 and 375.');
         $this->invalid(fn (): mixed => $this->mail->release('l1', 'gm', 376), 'The day a letter arrives is between 10 and 375.');
         $this->fails(fn (): mixed => $this->mail->release('none', 'gm', 12), LetterNotFound::class, 'No letter "none".');
@@ -392,8 +446,8 @@ final class InCharacterMailTest extends TestCase
         self::assertSame(['l1'], array_map(static fn (Letter $letter): string => $letter->id, $this->mail->inTransit('c', 'gm')));
         $this->conflict(fn (): mixed => $this->mail->reschedule('l2', 'gm', 20), 'The letter "l2" is no longer on its way.');
         $this->conflict(fn (): mixed => $this->mail->lose('l2', 'gm'), 'The letter "l2" has arrived or is lost already.');
-        $this->denied(fn (): mixed => $this->mail->reschedule('l1', 'a', 20), 'Only the game master of "c" does this.');
-        $this->denied(fn (): mixed => $this->mail->lose('l1', 'a'), 'Only the game master of "c" does this.');
+        $this->notFound(fn (): mixed => $this->mail->reschedule('l1', 'a', 20), 'l1');
+        $this->notFound(fn (): mixed => $this->mail->lose('l1', 'a'), 'l1');
         $this->fails(fn (): mixed => $this->mail->lose('none', 'gm'), LetterNotFound::class, 'No letter "none".');
 
         self::assertSame(13, $this->mail->reschedule('l1', 'gm', 13)->arrivesOn);
@@ -405,7 +459,7 @@ final class InCharacterMailTest extends TestCase
         self::assertSame([LetterStatus::Lost, 16], [$lost->status, $this->mail->view('l3', 'a')->arrivesOn]);
         $this->conflict(fn (): mixed => $this->mail->lose('l3', 'gm'), 'The letter "l3" has arrived or is lost already.');
         $this->mail->advanceTo('c', 16, 'gm');
-        $this->denied(fn (): mixed => $this->mail->view('l3', 'b'), '"b" does not read the letter "l3".');
+        $this->notFound(fn (): mixed => $this->mail->view('l3', 'b'), 'l3');
     }
 
     public function testALetterChangedByAnotherWriterIsRefused(): void
@@ -454,6 +508,14 @@ final class InCharacterMailTest extends TestCase
     private function denied(Closure $action, string $message): void
     {
         $this->fails($action, NotAllowed::class, $message);
+    }
+
+    /**
+     * @param Closure(): mixed $action
+     */
+    private function notFound(Closure $action, string $letter): void
+    {
+        $this->fails($action, LetterNotFound::class, \sprintf('No letter "%s".', $letter));
     }
 
     /**

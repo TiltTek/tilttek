@@ -6,7 +6,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Campaign` | A campaign: game master, the day it has reached, the days a letter takes; `savedOn()`. |
 | `Correspondent` | A member who writes as their character, with the identifier of its sheet and its name. |
-| `Letter` | A letter as the game master reads it: its plain text, its cipher, its status, its readers: `isRecipient()`, `isDeliveredOn()`, `isInTransitOn()`, `isSealBroken()`, `savedFirst()`, `intercepted()`, `sentOn()`, `lost()`, `openedBy()`, `solvedByMember()`. |
+| `Letter` | A letter as the game master reads it: its plain text, its cipher, its status, its readers: `isRecipient()`, `reaches()`, `isDeliveredOn()`, `isInTransitOn()`, `isSealBroken()`, `savedFirst()`, `intercepted()`, `sentOn()`, `lost()`, `openedBy()`, `solvedByMember()`, `withdrawnFrom()`. |
 | `LetterStatus` | Posted, intercepted or lost. |
 | `Interception` | By whose hand a letter was stopped, whether it was opened, and on which day. |
 | `LetterView` | A letter as one member reads it. |

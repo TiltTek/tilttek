@@ -6,6 +6,21 @@ All notable changes to `tilttek/in-character-mail` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: a store of the application keeps `Letter::$withdrawnRecipients`.
+
+### Security
+
+- `withdraw()` takes the correspondent off the letters still on their way to them, held ones included: such a letter
+  no longer reaches them once its day comes, even if they are enrolled again. `Letter::$withdrawnRecipients`,
+  `reaches()` and `withdrawnFrom()`; the inbox, `view()`, `open()`, `solve()` and answers share the check (audit T-17).
+- A refusal no longer tells a member that a letter exists: `view()`, `open()` and `solve()` throw
+  `Exception\LetterNotFound` for a letter the member does not read, as for one that does not exist; `send()` refuses an
+  answer to either with the same `Exception\NotAllowed`; `intercept()`, `release()`, `reschedule()` and `lose()` answer
+  a member other than the game master of the letter's campaign with `Exception\LetterNotFound`, without naming the
+  campaign. `letter()` stays the lookup of the application (audit T-75).
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

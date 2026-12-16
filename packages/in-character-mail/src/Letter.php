@@ -28,18 +28,20 @@ final readonly class Letter
     public const int MAX_RECIPIENTS = 20;
 
     /**
-     * @param string|null  $character     the sheet of the writer's character; null when the game master voices
-     *                                    another character
-     * @param string       $signature     the name the letter is signed with
-     * @param list<string> $recipients    the correspondents it goes to
-     * @param list<string> $npcRecipients the characters of the game master it goes to, by name
-     * @param int          $expectedOn    the day it was due to arrive when written, the only one its writer knows
-     * @param int          $arrivesOn     the day it arrives, once the game master delays, holds or hastens it
-     * @param string|null  $cipher        the name of the game cipher it is written in, with its key and the text
-     *                                    its readers see until they solve it
-     * @param list<string> $readBy        the recipients who opened it
-     * @param list<string> $solvedBy      the readers who solved its cipher
-     * @param int          $revision      how many times the store has saved it: 0 for a letter not kept yet
+     * @param string|null  $character           the sheet of the writer's character; null when the game master voices
+     *                                          another character
+     * @param string       $signature           the name the letter is signed with
+     * @param list<string> $recipients          the correspondents it goes to
+     * @param list<string> $npcRecipients       the characters of the game master it goes to, by name
+     * @param int          $expectedOn          the day it was due to arrive when written, the only one its writer knows
+     * @param int          $arrivesOn           the day it arrives, once the game master delays, holds or hastens it
+     * @param string|null  $cipher              the name of the game cipher it is written in, with its key and the text
+     *                                          its readers see until they solve it
+     * @param list<string> $readBy              the recipients who opened it
+     * @param list<string> $solvedBy            the readers who solved its cipher
+     * @param int          $revision            how many times the store has saved it: 0 for a letter not kept yet
+     * @param list<string> $withdrawnRecipients the recipients withdrawn from the campaign before it reached them: it
+     *                                          never reaches them, even if they are enrolled again
      *
      * @throws InvalidMail when a value is out of its shape, or the letter does not hold together
      */
@@ -67,6 +69,7 @@ final readonly class Letter
         public array $readBy = [],
         public array $solvedBy = [],
         public int $revision = 0,
+        public array $withdrawnRecipients = [],
     ) {
         Guard::identifier($id, 'a letter');
         Guard::identifier($campaign, 'a campaign');
@@ -84,7 +87,7 @@ final readonly class Letter
             Guard::identifier($character, 'a character');
         }
 
-        foreach ([...$recipients, ...$readBy, ...$solvedBy] as $member) {
+        foreach ([...$recipients, ...$readBy, ...$solvedBy, ...$withdrawnRecipients] as $member) {
             Guard::identifier($member, 'a recipient');
         }
 
@@ -96,6 +99,11 @@ final readonly class Letter
         Guard::distinct($npcRecipients, 'A letter');
         Guard::distinct($readBy, 'The readers of a letter');
         Guard::distinct($solvedBy, 'The solvers of a letter');
+        Guard::distinct($withdrawnRecipients, 'The withdrawn recipients of a letter');
+
+        if ([] !== array_diff($withdrawnRecipients, $recipients)) {
+            throw InvalidMail::because('A letter withdraws only its own recipients.');
+        }
 
         if (\in_array($author, $recipients, true)) {
             throw InvalidMail::because('A letter goes to someone other than its writer.');
@@ -123,6 +131,12 @@ final readonly class Letter
     public function isRecipient(string $member): bool
     {
         return \in_array($member, $this->recipients, true);
+    }
+
+    /** Whether it reached the member as one of its recipients by this day of the campaign. */
+    public function reaches(string $member, int $today): bool
+    {
+        return $this->isRecipient($member) && !\in_array($member, $this->withdrawnRecipients, true) && $this->isDeliveredOn($today);
     }
 
     /** Whether it reached its recipients by this day of the campaign. */
@@ -173,11 +187,18 @@ final readonly class Letter
         return $this->with(solvedBy: [...$this->solvedBy, $member]);
     }
 
+    /** The letter for a recipient withdrawn from the campaign before it reached them. */
+    public function withdrawnFrom(string $member): self
+    {
+        return $this->with(withdrawnRecipients: [...$this->withdrawnRecipients, $member]);
+    }
+
     /**
      * The saved form of a letter, one revision on.
      *
      * @param list<string>|null $readBy
      * @param list<string>|null $solvedBy
+     * @param list<string>|null $withdrawnRecipients
      */
     private function with(
         ?LetterStatus $status = null,
@@ -185,6 +206,7 @@ final readonly class Letter
         ?int $arrivesOn = null,
         ?array $readBy = null,
         ?array $solvedBy = null,
+        ?array $withdrawnRecipients = null,
     ): self {
         return new self(
             $this->id,
@@ -210,6 +232,7 @@ final readonly class Letter
             $readBy ?? $this->readBy,
             $solvedBy ?? $this->solvedBy,
             $this->revision + 1,
+            $withdrawnRecipients ?? $this->withdrawnRecipients,
         );
     }
 }

@@ -135,17 +135,24 @@ final readonly class InCharacterMail
     }
 
     /**
-     * Takes a correspondent out of the campaign: they write and receive no more letters, and keep reading those they
-     * wrote or received.
+     * Takes a correspondent out of the campaign: they write and receive no more letters, those on their way to them
+     * included, and keep reading those they wrote or that reached them.
      *
      * @throws CampaignNotFound when no campaign has the identifier
      * @throws NotAllowed       when the member is not the game master
-     * @throws MailConflict     when the member is not a correspondent
+     * @throws MailConflict     when the member is not a correspondent, or a letter was saved by another writer first
      */
     public function withdraw(string $campaign, string $member, string $by): void
     {
-        $this->gameMaster($campaign, $by);
+        $kept = $this->gameMaster($campaign, $by);
         $this->correspondent($campaign, $member);
+
+        foreach ($this->store->letters($campaign) as $letter) {
+            if ($letter->isRecipient($member) && !$letter->isDeliveredOn($kept->today)) {
+                $this->store->saveLetter($letter->withdrawnFrom($member));
+            }
+        }
+
         $this->store->removeCorrespondent($campaign, $member);
     }
 
@@ -171,9 +178,8 @@ final readonly class InCharacterMail
      * @param string|null  $cipher              the name of a game cipher given to the service, with $cipherKey
      *
      * @throws CampaignNotFound when no campaign has the identifier
-     * @throws LetterNotFound   when the letter answered does not exist
      * @throws NotAllowed       when the writer was not told the game master reads it, is not a correspondent, or answers
-     *                          a letter they did not receive
+     *                          a letter they did not receive or that does not exist: one refusal for both
      * @throws MailConflict     when a letter already has the identifier, or a recipient is not a correspondent
      * @throws InvalidMail      when the letter does not hold together, the cipher is unknown, or the campaign already
      *                          holds its 10,000 letters
@@ -215,9 +221,9 @@ final readonly class InCharacterMail
         }
 
         if (null !== $inReplyTo) {
-            $answered = $this->letter($inReplyTo);
+            $answered = $this->store->letter($inReplyTo);
 
-            if ($answered->campaign !== $campaign || ($author !== $kept->gameMaster && (!$answered->isRecipient($author) || !$answered->isDeliveredOn($kept->today)))) {
+            if (!$answered instanceof Letter || $answered->campaign !== $campaign || ($author !== $kept->gameMaster && !$answered->reaches($author, $kept->today))) {
                 throw NotAllowed::because(\sprintf('"%s" answers only a letter they received.', $author));
             }
         }
@@ -250,6 +256,9 @@ final readonly class InCharacterMail
     }
 
     /**
+     * The letter as it truly stands, whoever asks: for the application and the game master's own tools, never for a
+     * member's request, which goes through view().
+     *
      * @throws LetterNotFound when no letter has the identifier
      */
     public function letter(string $id): Letter
@@ -299,7 +308,7 @@ final readonly class InCharacterMail
         $kept = $this->campaign($campaign);
         $received = array_filter(
             $this->store->letters($campaign),
-            static fn (Letter $letter): bool => $letter->isRecipient($member) && $letter->isDeliveredOn($kept->today),
+            static fn (Letter $letter): bool => $letter->reaches($member, $kept->today),
         );
         // usort() numbers the list again from 0.
         usort($received, static fn (Letter $a, Letter $b): int => $a->arrivesOn <=> $b->arrivesOn);
@@ -327,9 +336,8 @@ final readonly class InCharacterMail
     /**
      * The letter as the member reads it, without marking it read.
      *
-     * @throws LetterNotFound when no letter has the identifier
-     * @throws NotAllowed     when the member does not read it: not its writer, not a recipient it reached, not the
-     *                        interceptor who opened it, nor the game master
+     * @throws LetterNotFound when no letter has the identifier, or the member does not read it: not its writer, not a
+     *                        recipient it reached, not the interceptor who opened it, nor the game master
      */
     public function view(string $letter, string $member): LetterView
     {
@@ -341,8 +349,7 @@ final readonly class InCharacterMail
     /**
      * Opens the letter: a recipient who opens it counts as having read it.
      *
-     * @throws LetterNotFound when no letter has the identifier
-     * @throws NotAllowed     when the member does not read it
+     * @throws LetterNotFound when no letter has the identifier, or the member does not read it
      */
     public function open(string $letter, string $member): LetterView
     {
@@ -363,8 +370,7 @@ final readonly class InCharacterMail
      * Tries to solve the cipher of a letter. Letters, digits and their case are compared, nothing else: "Meet at dawn"
      * solves "MEET AT DAWN!". A reader who solves it then reads the plain text.
      *
-     * @throws LetterNotFound when no letter has the identifier
-     * @throws NotAllowed     when the member does not read it
+     * @throws LetterNotFound when no letter has the identifier, or the member does not read it
      * @throws MailConflict   when the letter is not in cipher
      * @throws InvalidMail    when the attempt is blank or too long
      */
@@ -396,8 +402,7 @@ final readonly class InCharacterMail
      * @param string|null $interceptor the correspondent whose character takes it; null for a hand of the game master's
      *                                 world
      *
-     * @throws LetterNotFound when no letter has the identifier
-     * @throws NotAllowed     when the member is not the game master
+     * @throws LetterNotFound when no letter has the identifier, or the member is not the game master of its campaign
      * @throws MailConflict   when the letter is no longer on its way or was intercepted before, or the interceptor is
      *                        not a correspondent or writes or receives it
      */
@@ -426,15 +431,13 @@ final readonly class InCharacterMail
     /**
      * Lets an intercepted letter go on, to arrive on a day from the one the campaign has reached up to a year after it.
      *
-     * @throws LetterNotFound when no letter has the identifier
-     * @throws NotAllowed     when the member is not the game master
+     * @throws LetterNotFound when no letter has the identifier, or the member is not the game master of its campaign
      * @throws MailConflict   when the letter is not held
      * @throws InvalidMail    when the day is out of range
      */
     public function release(string $letter, string $by, int $arrivesOn): Letter
     {
-        $kept = $this->letter($letter);
-        $campaign = $this->gameMaster($kept->campaign, $by);
+        [$kept, $campaign] = $this->handledBy($letter, $by);
 
         if (LetterStatus::Intercepted !== $kept->status) {
             throw MailConflict::because(\sprintf('The letter "%s" is not held.', $letter));
@@ -447,8 +450,7 @@ final readonly class InCharacterMail
      * Delays or hastens a letter on its way, to arrive on a day from the one the campaign has reached up to a year
      * after it; its writer keeps the day it was due.
      *
-     * @throws LetterNotFound when no letter has the identifier
-     * @throws NotAllowed     when the member is not the game master
+     * @throws LetterNotFound when no letter has the identifier, or the member is not the game master of its campaign
      * @throws MailConflict   when the letter is no longer on its way
      * @throws InvalidMail    when the day is out of range
      */
@@ -462,14 +464,12 @@ final readonly class InCharacterMail
     /**
      * Loses a letter on its way or held: it never arrives, and its writer is not told.
      *
-     * @throws LetterNotFound when no letter has the identifier
-     * @throws NotAllowed     when the member is not the game master
+     * @throws LetterNotFound when no letter has the identifier, or the member is not the game master of its campaign
      * @throws MailConflict   when the letter has arrived or is lost already
      */
     public function lose(string $letter, string $by): Letter
     {
-        $kept = $this->letter($letter);
-        $campaign = $this->gameMaster($kept->campaign, $by);
+        [$kept, $campaign] = $this->handledBy($letter, $by);
 
         if (!$kept->isInTransitOn($campaign->today) && LetterStatus::Intercepted !== $kept->status) {
             throw MailConflict::because(\sprintf('The letter "%s" has arrived or is lost already.', $letter));
@@ -532,12 +532,13 @@ final readonly class InCharacterMail
         $gameMaster = $member === $campaign->gameMaster;
         // The game master reads its own letters as it reads all others: as they truly stand.
         $writer = $member === $letter->author && !$gameMaster;
-        $recipient = $letter->isRecipient($member) && $letter->isDeliveredOn($campaign->today);
+        $recipient = $letter->reaches($member, $campaign->today);
         $interception = $letter->interception;
         $interceptor = $interception instanceof Interception && $interception->opened && $interception->by === $member;
 
         if (!$gameMaster && !$writer && !$recipient && !$interceptor) {
-            throw NotAllowed::because(\sprintf('"%s" does not read the letter "%s".', $member, $letter->id));
+            // The refusal of a letter that does not exist: it never tells the member a letter is there.
+            throw LetterNotFound::withId($letter->id);
         }
 
         $enciphered = null !== $letter->cipherText && !$gameMaster && !$writer && !\in_array($member, $letter->solvedBy, true);
@@ -563,12 +564,29 @@ final readonly class InCharacterMail
     }
 
     /**
+     * The letter and its campaign for its game master. Anyone else gets the refusal of a letter that does not exist,
+     * which never tells them a letter is there, nor its campaign.
+     *
+     * @return array{Letter, Campaign}
+     */
+    private function handledBy(string $id, string $by): array
+    {
+        $kept = $this->letter($id);
+        $campaign = $this->campaign($kept->campaign);
+
+        if ($by !== $campaign->gameMaster) {
+            throw LetterNotFound::withId($id);
+        }
+
+        return [$kept, $campaign];
+    }
+
+    /**
      * @return array{Letter, Campaign}
      */
     private function onItsWay(string $letter, string $by): array
     {
-        $kept = $this->letter($letter);
-        $campaign = $this->gameMaster($kept->campaign, $by);
+        [$kept, $campaign] = $this->handledBy($letter, $by);
 
         if (!$kept->isInTransitOn($campaign->today)) {
             throw MailConflict::because(\sprintf('The letter "%s" is no longer on its way.', $letter));
