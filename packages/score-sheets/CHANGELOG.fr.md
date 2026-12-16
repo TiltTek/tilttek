@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a75c9b58eb1be8d4bef652cb12673aa916ce5610363dc1c786603998347de56a -->
+<!-- phil-dev source-sha256=108737c8e410b6619affa5ed4dd015fd82cdf2552fa3487c3675fe54c33c598f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/score-sheets` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-15
 
 ### Ajouté
 

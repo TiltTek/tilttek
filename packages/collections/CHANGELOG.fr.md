@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d24fc9ed1d63888dafb22e398901944db20c1b9dd26681780fe28a9c3bd40e8 -->
+<!-- phil-dev source-sha256=095cd822403a09e9ea4c3f0cf4fbdfae910de9f473bee8375faec8af1795e4c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/collections` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-15
 
 ### Modifié
 

@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/leaderboards` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-15
 
 ### Ajouté
 

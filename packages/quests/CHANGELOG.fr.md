@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/quests` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-15
 
 ### Ajouté
 

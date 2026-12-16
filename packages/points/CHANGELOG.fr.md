@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9ce7696f566c35f899000500158694b3a89b54579e6491cd9f2548eaddb0b7d -->
+<!-- phil-dev source-sha256=03a8094cbc3012aa3178ceafc50898ae4bec4a28f6d1d9a3d799ce874572466d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/points` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-15
 
 ### Ajouté
 

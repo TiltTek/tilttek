@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/exchange` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-15
 
 ### Ajouté
 
