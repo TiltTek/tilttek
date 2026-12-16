@@ -24,6 +24,6 @@ final readonly class SeatHeader implements ViewerResolver
     {
         $seat = $this->requests->getCurrentRequest()?->headers->get('X-Seat');
 
-        return null === $seat ? Viewer::audience() : Viewer::seat($seat, ['leader-first' => true]);
+        return null === $seat ? Viewer::audience() : Viewer::seat($seat, ['leader-first' => true], log: true);
     }
 }

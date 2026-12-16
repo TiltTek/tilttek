@@ -187,6 +187,46 @@ final class Tables
     }
 
     /**
+     * A page of the log of a table whose game is over: the header, seed included, and at most `LogPage::MAX_MOVES`
+     * moves from `$from`, read window by window from the store, never the whole log. Refused as `finishedLog()` is, and
+     * with `ConcurrentMove` when the log changed while the page was read, so that each page is one of the finished log.
+     *
+     * @param int $from the place of the first move, from 1 to the number of moves plus 1
+     *
+     * @throws GameInProgress when the game goes on: the seed would tell the draws to come
+     * @throws SeedWithheld   when the disclosure withholds the seed of the table
+     * @throws ConcurrentMove when the log changed while the page was read
+     * @throws InvalidGame    when the page starts out of the log, or the log cannot be replayed
+     * @throws UnknownTable
+     */
+    public function finishedLogPage(string $gameId, int $from = 1): LogPage
+    {
+        [$header, $state] = $this->current($gameId);
+
+        if (!$state->isOver()) {
+            throw GameInProgress::table($gameId);
+        }
+
+        if ($this->disclosure instanceof SeedDisclosure && !$this->disclosure->mayShow($header)) {
+            throw SeedWithheld::table($gameId);
+        }
+
+        $moves = [];
+
+        foreach ($this->logs->moves($gameId, $from, min($header->sequence, $from + LogPage::MAX_MOVES - 1)) as $move) {
+            $moves[] = $move;
+        }
+
+        $now = $this->header($gameId);
+
+        if ($now->revision !== $header->revision || !hash_equals($header->commitment(), $now->commitment())) {
+            throw ConcurrentMove::unsettled($gameId, 1);
+        }
+
+        return new LogPage($header, $from, $moves);
+    }
+
+    /**
      * What the log of a table holds besides its moves: its seed, seats and options, its number of moves and revision.
      *
      * @throws UnknownTable

@@ -99,7 +99,7 @@ final class GameEngineBundleTest extends KernelTestCase
         self::assertNull($audience['body']['view']['secret']);
         self::assertSame(403, $this->get('/game-tables/table%3A1', ['HTTP_X_SEAT' => 'cy'])['status']);
         self::assertSame(404, $this->get('/game-tables/table%3A9')['status']);
-        self::assertSame(409, $this->get('/game-tables/table%3A1/log')['status']);
+        self::assertSame(409, $this->get('/game-tables/table%3A1/log', ['HTTP_X_SEAT' => 'ann'])['status']);
 
         $html = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $html);
@@ -120,6 +120,12 @@ final class GameEngineBundleTest extends KernelTestCase
         $log = $this->get('/game-tables/table%3A1/log', ['HTTP_X_SEAT' => 'ann']);
         self::assertSame(200, $log['status']);
         self::assertSame(self::SEED, $log['body']['seed']);
+        self::assertSame(1, $log['body']['from']);
+        self::assertNull($log['body']['next']);
+        self::assertSame(400, $this->get('/game-tables/table%3A1/log?from=0', ['HTTP_X_SEAT' => 'ann'])['status']);
+        // The audience reads the view of a finished table, never its log.
+        self::assertSame(200, $this->get('/game-tables/table%3A1')['status']);
+        self::assertSame(403, $this->get('/game-tables/table%3A1/log')['status']);
 
         // Once the log has shown the seed, which tells every draw to come, no move is taken back.
         $moves = $tables->state('table:1')->sequence;

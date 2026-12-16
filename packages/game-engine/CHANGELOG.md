@@ -6,6 +6,22 @@ All notable changes to `tilttek/game-engine` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Added
+
+- `LogPage` and `Tables::finishedLogPage()`: the log of a finished table a page at a time — its header, seed included,
+  and at most `LogPage::MAX_MOVES` (256) moves from a given place, read window by window from the store —, refused as
+  `finishedLog()` is and with `ConcurrentMove` when the log changed while the page was read; `LoggedMove::toArray()`.
+
+### Security
+
+- Showing the log of a finished table no longer needs to hold it whole: a long game, up to 100,000 moves of 16 KiB,
+  could exhaust the memory of the process that showed it. `finishedLogPage()` gives a bounded page that keeps the
+  checks of `finishedLog()` (audit T-46).
+
 ## 0.1.2-alpha - 2026-12-16
 
 ### Security

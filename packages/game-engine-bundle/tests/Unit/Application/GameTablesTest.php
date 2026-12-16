@@ -67,6 +67,8 @@ final class GameTablesTest extends TestCase
         self::assertTrue($tables->state('table:1')->isOver());
         self::assertSame(self::SEED, $tables->log('table:1')->seed);
         self::assertEquals($tables->finishedLog('table:1'), $tables->log('table:1'));
+        self::assertEquals($tables->log('table:1')->moves, $tables->finishedLogPage('table:1')->moves);
+        self::assertSame([], $tables->finishedLogPage('table:1', 2)->moves);
     }
 
     public function testATableIsNeverOpenedForSeatsThatIdentifyAPerson(): void
@@ -101,7 +103,15 @@ final class GameTablesTest extends TestCase
         self::assertSame([], Viewer::audience()->preferences);
         self::assertEquals([false, null, []], [Viewer::denied()->allowed, Viewer::denied()->seat, Viewer::denied()->preferences]);
 
+        self::assertFalse(Viewer::seat('ann')->log);
+        self::assertFalse(Viewer::audience()->log);
+        self::assertFalse(Viewer::denied()->log);
+        self::assertTrue(Viewer::seat('ann', log: true)->log);
+        self::assertTrue(Viewer::audience(log: true)->log);
+
         self::assertEquals(Viewer::audience(), new AudienceViewerResolver(true)->resolve('table:1'));
+        self::assertEquals(Viewer::audience(log: true), new AudienceViewerResolver(true, true)->resolve('table:1'));
+        self::assertEquals(Viewer::denied(), new AudienceViewerResolver(false, true)->resolve('table:1'));
         self::assertEquals(Viewer::denied(), new AudienceViewerResolver()->resolve('table:1'));
         self::assertEquals(Viewer::denied(), new AudienceViewerResolver(false)->resolve('table:1'));
     }

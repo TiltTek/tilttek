@@ -13,10 +13,11 @@ is never served.
 
 The server checks every move and Mercure pushes: each change is published privately on the topic of its table with
 identifiers and counters only, and each player's page reads the view of its seat from an endpoint that asks the
-application who the reader is. The log of a table, seed included, is given only once its game is over, for anyone to
-verify every draw against the commitment shown at the opening, and no move is taken back after that. Seats are opaque
-identifiers of the table: one that looks like an email address or a reference to a member is refused. A template built
-of the recipes of the PHIL UX kit and a Stimulus controller show the table and read the view again at each update.
+application who the reader is. The log of a table, seed included, is given only once its game is over, a page at a time,
+to the readers the application lets read it, to verify every draw against the commitment shown at the opening, and no
+move is taken back after that. Seats are opaque identifiers of the table: one that looks like an email address or a
+reference to a member is refused. A template built of the recipes of the PHIL UX kit and a Stimulus controller show the
+table and read the view again at each update.
 
 The library alone suits an application without Symfony.
 

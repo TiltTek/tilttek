@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29a6390564ea735b442831cabc08ce0fd249d39d237eac4cd155b9ec6a3243bf -->
+<!-- phil-dev source-sha256=2bbcde9d501c4da47394b50355809c5b4572bb7a767fe67fa8e1877bee50f888 -->
 # tilttek/game-engine-bundle
 
 **Des tables en ligne pour Symfony sur tilttek/game-engine : des journaux sur Doctrine DBAL, des états dans un cache
@@ -15,10 +15,11 @@ fenêtre et au plus une fois par requête ; un état construit avant qu'un coup 
 Le serveur vérifie chaque coup et Mercure pousse : chaque changement est publié en privé sur le sujet de sa table, avec
 des identifiants et des compteurs seulement, et la page de chaque joueur lit la vue de son siège depuis un point de
 terminaison qui demande à l'application qui est le lecteur. Le journal d'une table, germe compris, n'est donné qu'une
-fois sa partie terminée, pour que chacun vérifie chaque tirage contre l'engagement montré à l'ouverture, et aucun coup
-n'est repris après cela. Les sièges sont des identifiants opaques de la table : un identifiant qui ressemble à une
-adresse courriel ou à une référence à un membre est refusé. Un gabarit construit avec les recettes du kit PHIL UX et un
-contrôleur Stimulus affichent la table et relisent la vue à chaque mise à jour.
+fois sa partie terminée, une page à la fois, aux lecteurs que l'application laisse le lire, pour vérifier chaque tirage
+contre l'engagement montré à l'ouverture, et aucun coup n'est repris après cela. Les sièges sont des identifiants
+opaques de la table : un identifiant qui ressemble à une adresse courriel ou à une référence à un membre est refusé. Un
+gabarit construit avec les recettes du kit PHIL UX et un contrôleur Stimulus affichent la table et relisent la vue à
+chaque mise à jour.
 
 La bibliothèque seule convient à une application sans Symfony.
 

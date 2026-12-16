@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dc44608d1e9b1a36269e0ea97c86fd6ec2398dafb013b981802a2e9d5e834dd -->
+<!-- phil-dev source-sha256=23d40faa917f786673962a7f1bdeb81b9b880700f48d6eaa80506d126b98a86c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/game-engine` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Ajouté
+
+- `LogPage` et `Tables::finishedLogPage()` : le journal d'une table terminée une page à la fois — son en-tête, germe
+  compris, et au plus `LogPage::MAX_MOVES` (256) coups à partir d'une place donnée, lus fenêtre par fenêtre dans le
+  magasin —, refusé comme `finishedLog()` et avec `ConcurrentMove` quand le journal a changé pendant la lecture de la
+  page ; `LoggedMove::toArray()`.
+
+### Sécurité
+
+- Montrer le journal d'une table terminée n'oblige plus à le tenir en entier : une longue partie, jusqu'à 100 000 coups
+  de 16 Kio, pouvait épuiser la mémoire du processus qui le montrait. `finishedLogPage()` donne une page bornée qui
+  garde les vérifications de `finishedLog()` (audit T-46).
 
 ## 0.1.2-alpha - 2026-12-16
 

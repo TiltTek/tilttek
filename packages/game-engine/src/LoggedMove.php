@@ -16,4 +16,19 @@ final readonly class LoggedMove
         public bool $drew = false,
     ) {
     }
+
+    /**
+     * The move as plain values, as a log writes each of its moves.
+     *
+     * @return array{type: string, seat: ?string, payload: array<string, mixed>, drew: bool}
+     */
+    public function toArray(): array
+    {
+        return [
+            'type' => $this->move->type,
+            'seat' => $this->move->seat,
+            'payload' => $this->move->payload,
+            'drew' => $this->drew,
+        ];
+    }
 }
