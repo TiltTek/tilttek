@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=459e67ecd5267b6bf10d5b7308ceb0448c798fee52bc0361bddce100f6a4bc9a -->
+<!-- phil-dev source-sha256=ae142d47eda81e4dfd610f293e6dd98e9711019f8ff559e57d8ac88c97a8d2ec -->
 # Écrire un stockage
 
 Une application qui garde ses échanges ailleurs qu'en mémoire ou dans les tables du bundle implémente les stockages.
@@ -10,7 +10,8 @@ Chaque contrat est aussi un cas de test dans les tests de la bibliothèque (`Res
 - `add()` écrit une réservation, `paying`, une fois par clé (false quand la clé existe déjà). Elle vérifie les unités
   des réservations en paiement, réservées et confirmées de la récompense selon le stock et la limite du membre **dans
   la même étape**, pour que deux membres n'obtiennent jamais la dernière unité : sous un verrou, ou en une seule
-  instruction.
+  instruction. Sous un verrou, le compte lit l'état courant, pas un instantané pris avant le verrou (une lecture
+  qui verrouille sur MySQL en `REPEATABLE READ`).
 - `transition()` fait passer une réservation d'un statut à un autre seulement tant qu'elle est dans le premier (un
   compare-et-écrit, comme `UPDATE … SET status = ? WHERE key = ? AND status = ?`) et dit si cet appel l'a fait :
   de `paying` à `reserved` une fois ses points payés, d'un statut ouvert à `confirmed`, `cancelled` ou `expired`, avec

@@ -113,6 +113,8 @@ final class TradesTest extends TestCase
 
         self::assertEquals($accepted, $trades->accept('trade:1', self::member(2)));
         self::assertSame([], $this->announcer->told());
+        self::assertSame(Refusal::NotParty, $this->refusal(static fn (): Offer => $trades->accept('trade:1', self::member(3)))->refusal);
+        self::assertSame(Refusal::NotParty, $this->refusal(static fn (): Offer => $trades->accept('trade:1', self::member(1)))->refusal);
         self::assertSame(['trade:1'], array_map(static fn (Offer $offer): string => $offer->key->value, $trades->ofMember(self::member(2))));
     }
 
