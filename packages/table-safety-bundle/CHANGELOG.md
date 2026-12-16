@@ -53,6 +53,7 @@ gains a column, and the bundle requires `tilttek/table-safety` 0.4.
   the components answer.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+- The development requirements take `phil/ux-kit` 0.9, the minor version published on 2026-12-11, and no earlier one.
 
 ## 0.1.2-alpha - 2026-11-25
 
