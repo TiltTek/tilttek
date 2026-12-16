@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d4658d8aa3a25e6786ba733fc2a16f115428ede23acb080348aa68c8c505da2 -->
+<!-- phil-dev source-sha256=720a8cc9a5e35e3c1a0459d026f8547589ab5941c9408e3cb599f05a2e6b038a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,13 @@ La prochaine version est la 0.2.0-alpha : les sujets Mercure changent de nom à 
 - `DbalFeedbackStore` garde le moment des premières étoiles et des premiers souhaits de chaque participant,
   `first_given_at`, pour que le sommaire d'une séance garde la place de chacun quand il change ou retire ses réponses
   (audit T-40) ; sa migration est dans [Mettre à niveau](doc/fr/upgrading.md).
+- Exige `symfony/form`, `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` en 8.2.2 : les versions de
+  sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les
+  avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
+  `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ### Ajouté
 

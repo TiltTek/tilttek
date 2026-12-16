@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5024650cfe7625814ff9f1069417824c50ade350b11d4180ef6a4cf0b12c6868 -->
+<!-- phil-dev source-sha256=97811b93774cd55ca098d552445d9662fbbf7ab2801af291a21f7a92d90d7c35 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/workflow` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.2.1-alpha - 2026-12-11
 

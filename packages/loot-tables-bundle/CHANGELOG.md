@@ -6,6 +6,13 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `symfony/workflow` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
+  versions, which are no longer accepted. The advisories fixed: `symfony/workflow` `CVE-2026-151742`.
+
 ## 0.2.1-alpha - 2026-12-11
 
 ### Security

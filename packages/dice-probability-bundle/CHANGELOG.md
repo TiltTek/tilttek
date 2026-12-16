@@ -6,6 +6,15 @@ All notable changes to `tilttek/dice-probability-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Refuses `symfony/ux-live-component` before 3.9.1 when installed: the security releases of Symfony UX of 2026-12-16 fix
+  the advisories on the earlier versions, which are no longer accepted. The advisories fixed:
+  `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`,
+  `CVE-2026-152733`, `CVE-2026-152734` and `CVE-2026-153407`.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security

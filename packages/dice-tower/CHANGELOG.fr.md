@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=745f155c3d845e3ff1cccd05d2b393e4b72bafc4a4c6b50bce480af708f7b6a0 -->
+<!-- phil-dev source-sha256=2671bf41329eb243e260e6fb450ea0ddb853a71b5066e70c6b37d477900f2835 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   spectateur continuaient de recevoir chaque jet de la table. L'ancien sujet en est averti une fois,
   `{"renewed": true}` ; la route des entrées manquées donne à un spectateur autorisé l'adresse du nouveau sujet et son
   autorisation, et le contrôleur de la surcouche s'y abonne de nouveau (T-33).
+- Exige `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
 
 ### Modifié
 

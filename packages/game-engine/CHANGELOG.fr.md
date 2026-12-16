@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b757b61f73e2bc20bc0a1eb21eb65d0b02db3dc55b100db004f39b9825ba4d91 -->
+<!-- phil-dev source-sha256=90053c49dedda1eb26c9a1bd636c91a34867f2201a2071ce8ffeb7ad293db89c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/game-engine` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `symfony/workflow` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/workflow` `CVE-2026-151742`.
 
 ## 0.1.1-alpha - 2026-11-29
 

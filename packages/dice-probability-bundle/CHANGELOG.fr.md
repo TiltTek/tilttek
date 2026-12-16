@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8f398ac4b7c47071c6f913649b03972c2ccc404460aaa7a39b9293bd661339a -->
+<!-- phil-dev source-sha256=e834ed31ed57541f86826c05ac118f0eadecd80720deec46749a0324c7b0f75a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/dice-probability-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/ux-live-component` avant la 3.9.1 quand il est installé : les versions de sécurité de Symfony UX du
+  2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/ux-live-component` `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`,
+  `CVE-2026-152733`, `CVE-2026-152734` et `CVE-2026-153407`.
 
 ## 0.1.4-alpha - 2026-12-11
 
