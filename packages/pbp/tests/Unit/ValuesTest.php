@@ -6,6 +6,7 @@ namespace Tilttek\Pbp\Tests\Unit;
 
 use Closure;
 use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -63,6 +64,18 @@ final class ValuesTest extends TestCase
         $this->invalid(fn (): Player => new Player('g', '', 'c', 'Ana', $this->minutes(0)), 'The identifier of a member is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.');
         $this->invalid(fn (): Player => new Player('g', 'p1', '', 'Ana', $this->minutes(0)), 'The identifier of a character is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.');
         $this->invalid(fn (): Player => new Player('g', 'p1', 'c', str_repeat('n', 101), $this->minutes(0)), 'The name of a character is UTF-8 text without control characters, 100 bytes at most, not blank.');
+    }
+
+    public function testTheSameAbsenceIsTheSameMemberSpanAndReason(): void
+    {
+        $absence = new Absence('g', 'p1', $this->minutes(10), $this->minutes(20), 'Away');
+
+        self::assertTrue($absence->sameAs(new Absence('g', 'p1', $this->minutes(10)->setTimezone(new DateTimeZone('America/Montreal')), $this->minutes(20), 'Away')));
+        self::assertFalse($absence->sameAs(new Absence('h', 'p1', $this->minutes(10), $this->minutes(20), 'Away')));
+        self::assertFalse($absence->sameAs(new Absence('g', 'p2', $this->minutes(10), $this->minutes(20), 'Away')));
+        self::assertFalse($absence->sameAs(new Absence('g', 'p1', $this->minutes(9), $this->minutes(20), 'Away')));
+        self::assertFalse($absence->sameAs(new Absence('g', 'p1', $this->minutes(10), $this->minutes(21), 'Away')));
+        self::assertFalse($absence->sameAs(new Absence('g', 'p1', $this->minutes(10), $this->minutes(20), 'Gone')));
     }
 
     public function testAnAbsenceCoversFromItsStartToBeforeItsEnd(): void
@@ -140,8 +153,14 @@ final class ValuesTest extends TestCase
         self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'b', 'c'], TurnMode::Ordered, turnIndex: 2, turnSince: $this->minutes(5), lastActivityAt: $this->minutes(5), posts: 1, revision: 4), $scene->afterPost($this->minutes(5), 2, $this->minutes(5)));
         self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'b', 'c'], TurnMode::Ordered, turnIndex: 0, turnSince: $this->minutes(7), revision: 4), $scene->turnPassed(0, $this->minutes(7)));
         self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'b', 'c'], TurnMode::Ordered, SceneStatus::Archived, 1, $this->minutes(1), revision: 4), $scene->archived());
-        self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'b', 'c'], TurnMode::Ordered, SceneStatus::Open, 1, $this->minutes(9), $this->minutes(9), revision: 5), $scene->archived()->reopened($this->minutes(9)));
-        self::assertEquals($this->minutes(9), $scene->archived()->reopened($this->minutes(9))->lastActivity());
+        self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'b', 'c'], TurnMode::Ordered, SceneStatus::Open, 1, $this->minutes(9), $this->minutes(9), revision: 5), $scene->archived()->reopened($this->minutes(9), ['a', 'b', 'c']));
+        self::assertEquals($this->minutes(9), $scene->archived()->reopened($this->minutes(9), ['a', 'b', 'c'])->lastActivity());
+        self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['b', 'c'], TurnMode::Ordered, SceneStatus::Open, 0, $this->minutes(9), $this->minutes(9), revision: 5), $scene->archived()->reopened($this->minutes(9), ['b', 'c']));
+        self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'c'], TurnMode::Ordered, SceneStatus::Open, 1, $this->minutes(9), $this->minutes(9), revision: 5), $scene->archived()->reopened($this->minutes(9), ['a', 'c']));
+
+        // As a player reads it: the counters they are given, and no revision.
+        self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'b', 'c'], TurnMode::Ordered, turnIndex: 1, turnSince: $this->minutes(1), lastActivityAt: $this->minutes(3), posts: 2), $scene->afterPost($this->minutes(4), 1, $this->minutes(1))->readAs(2, $this->minutes(3)));
+        self::assertEquals(new Scene('s', 'g', 'Title', $this->minutes(0), ['a', 'b', 'c'], TurnMode::Ordered, SceneStatus::Archived, 1, $this->minutes(1)), $scene->archived()->readAs(0, null));
         self::assertEquals($this->minutes(12), $scene->afterPost($this->minutes(11), 0, $this->minutes(11))->afterPost($this->minutes(12), 0, $this->minutes(12))->lastActivityAt);
 
         // The turn stays with "b" wherever "b" now stands; it passes to whoever takes the place of a participant who leaves.

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 /*
  * The fuzz target of a game played by post, run by `phil-dev fuzz`. The first byte chooses whether the game takes links;
- * each group of three bytes after it posts, edits, hides, invites, uninvites, skips a turn, archives, reopens or declares
- * an absence, with bodies that may write rolls and links. Any input gives results or the library's own exception, never
- * another error, and the game keeps its promises: posts are numbered without gaps and dated in order, a post that rolled
- * dice is never edited, a player never reads a whisper not theirs nor a hidden post, the turn rests with a participant,
+ * each group of three bytes after it posts, edits, hides, invites, uninvites, skips a turn, archives, reopens, declares
+ * an absence, or seats or unseats a player, with bodies that may write rolls and links. Any input gives results or the
+ * library's own exception, never another error, and the game keeps its promises: posts are numbered without gaps and
+ * dated in order, a post that rolled dice is never edited, a player never reads a whisper not theirs nor a hidden post,
+ * nor a scene once unseated, the scene they read counts the posts of their thread, the turn rests with a participant,
  * and a game that takes no link holds none.
  */
 use Random\Engine\Mt19937;
@@ -68,7 +69,11 @@ $config->setTarget(static function (string $input): void {
                 5 => $pbp->uninvite($scene, $member, 'gm'),
                 6 => $pbp->skipTurn($scene, 'gm', $at),
                 7 => 0 === $b % 2 ? $pbp->archive($scene, 'gm') : $pbp->reopen($scene, 'gm', $at),
-                default => $pbp->declareAbsence(new Absence('g', $member, $at, $at->modify('+'.(1 + $b % 90).' minutes'))),
+                default => match ($b % 3) {
+                    0 => $pbp->unseat('g', $member, 'gm'),
+                    1 => $pbp->seat(new Player('g', $member, 'sheet-'.$member, 'Hero', $at), 'gm'),
+                    default => $pbp->declareAbsence(new Absence('g', $member, $at, $at->modify('+'.(1 + $c % 90).' minutes')), $at),
+                },
             };
         } catch (PbpExceptionInterface) {
             continue;
@@ -96,11 +101,29 @@ $config->setTarget(static function (string $input): void {
                 $previous = $post->postedAt;
             }
 
+            $seated = array_map(static fn (Player $player): string => $player->member, $pbp->players('g'));
+
             foreach ($kept->participants as $participant) {
-                foreach ($pbp->thread($id, $participant) as $post) {
+                if (!in_array($participant, $seated, true)) {
+                    if ($kept->isOpen() || [] !== array_filter($pbp->scenes('g', $participant), static fn (Scene $scene): bool => $scene->id === $id)) {
+                        throw new LogicException('A player unseated takes part in an open scene, or still reads one.');
+                    }
+
+                    continue;
+                }
+
+                $thread = $pbp->thread($id, $participant);
+
+                foreach ($thread as $post) {
                     if ($post->isHidden() || (PostKind::Whisper === $post->kind && $post->author !== $participant && !in_array($participant, $post->recipients, true))) {
                         throw new LogicException('A player reads a hidden post or a whisper not theirs.');
                     }
+                }
+
+                $read = array_values(array_filter($pbp->scenes('g', $participant), static fn (Scene $scene): bool => $scene->id === $id));
+
+                if (1 !== count($read) || count($thread) !== $read[0]->posts || 0 !== $read[0]->revision) {
+                    throw new LogicException('The scene a player reads counts other posts than their thread.');
                 }
             }
         }

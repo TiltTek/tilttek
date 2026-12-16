@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f1dd348fb88e70cb7a4ab83d00291c57b3c84e2ab232cdb579e8df054003b58 -->
+<!-- phil-dev source-sha256=41e803c651609909111afd3a45aefbaee90c9410589e4555770fb4b18881d054 -->
 # tilttek/pbp
 
 **Le jeu par messages, en fils de scène.**
@@ -22,8 +22,9 @@ les dés écrits dans un message roulent à l'envoi.
   archivée avec son fil ; le meneur la rouvre, et le tour repart de ce moment.
 - **Modération** : le meneur cache un message aux joueurs, avec sa raison ; une partie peut refuser tout message qui
   porte un lien ; un message peut partir en silence, sans notifier personne.
-- **Borné et vérifié** : 50 joueurs, 1 000 scènes et 1 000 absences par partie, 20 participants et 10 000 messages par
-  scène, 20 jets par message ; un magasin qui enregistre une scène par-dessus la révision lue ; passé au fuzz.
+- **Borné et vérifié** : 50 joueurs et 1 000 scènes par partie, 20 absences à venir par membre, 20 participants et
+  10 000 messages par scène, 20 jets par message ; un magasin qui enregistre une scène par-dessus la révision lue ;
+  passé au fuzz.
 
 ## État
 

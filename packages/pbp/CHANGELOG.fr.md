@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3d9ede366d9c968c111e472d5ff5c2f3a7efb0397d18d5aa2e562fe449d1b36 -->
+<!-- phil-dev source-sha256=35c7d23e25e0bfa564ee09e4f4cd618cb316f2f3d2920009e05b7bc0e72ea4ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,39 @@
 Tous les changements notables de `tilttek/pbp` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `PlayByPost::declareAbsence()` prend le moment de la déclaration,
+`PlayByPost::MAX_ABSENCES` cède la place à `PlayByPost::MAX_ABSENCES_AHEAD`, et `Scene::reopened()` prend les
+participants.
+
+### Sécurité
+
+- Un membre retiré d'une scène, ou de la partie, ne modifie plus ses messages dans cette scène : `PlayByPost::edit()`
+  vérifie que l'auteur est le meneur ou un joueur assis dans la scène avant de lire le message (audit T-11).
+- Un joueur retiré de la partie pendant qu'une scène était archivée ne revient plus avec elle : `PlayByPost::reopen()`
+  ne garde que les participants toujours assis, le tour passant à celui qui tient la place d'un participant parti, et
+  `post()`, `edit()`, `thread()` et `scenes()` refusent un membre qui n'est plus assis, comme un chuchotement ne le
+  nomme plus comme destinataire (audit T-12).
+- `PlayByPost::post()` et `PlayByPost::edit()` bornent le corps à 20 000 octets avant d'en lire les dés, et la lecture
+  s'arrête au 21e jet au lieu de relever d'abord chaque balise du corps (audit T-55).
+- `PlayByPost::scenes()` donne à un joueur chaque scène telle qu'il la lit, par `Scene::readAs()` : le nombre de
+  messages de son fil, le dernier message qu'il lit ou la dernière réouverture, et aucune révision. Un chuchotement
+  entre d'autres ne se voit plus dans ses compteurs (audit T-88).
+- Les absences ne remplissent plus une partie : chaque membre en garde 20 pas encore finies, le meneur aussi, une
+  absence déjà finie est refusée, et déclarer de nouveau une absence que le membre garde donne celle gardée, au lieu
+  d'un quota commun de 1 000 qu'un seul joueur pouvait épuiser pour tous les autres (audit T-91).
+
+### Ajouté
+
+- `Absence::sameAs()` et `Scene::readAs()`.
+
+### Modifié
+
+- `PlayByPost::declareAbsence()` prend le moment de la déclaration, et `PlayByPost::MAX_ABSENCES_AHEAD` (20 par
+  membre) remplace `PlayByPost::MAX_ABSENCES` (1 000 par partie).
+- `Scene::reopened()` prend les participants de la scène reprise.
 
 ## 0.1.0-alpha - 2026-12-11
 

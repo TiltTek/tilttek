@@ -22,6 +22,7 @@ use Tilttek\Pbp\Exception\PbpConflict;
 use Tilttek\Pbp\Exception\PostNotFound;
 use Tilttek\Pbp\Exception\SceneNotFound;
 use Tilttek\Pbp\Game;
+use Tilttek\Pbp\Internal\DiceTags;
 use Tilttek\Pbp\PaceStatus;
 use Tilttek\Pbp\PlayByPost;
 use Tilttek\Pbp\Player;
@@ -41,6 +42,7 @@ use Tilttek\Pbp\TurnMode;
 #[CoversClass(GameNotFound::class)]
 #[CoversClass(SceneNotFound::class)]
 #[CoversClass(PostNotFound::class)]
+#[CoversClass(DiceTags::class)]
 final class PlayByPostTest extends TestCase
 {
     private InMemoryPbpStore $store;
@@ -103,25 +105,56 @@ final class PlayByPostTest extends TestCase
     {
         $absence = new Absence('g', 'a', $this->minutes(100), $this->minutes(200), 'Holidays');
 
-        self::assertSame($absence, $this->pbp->declareAbsence($absence));
-        self::assertSame($absence, $this->pbp->declareAbsence($absence)); // a second declaration is kept alongside
-        $this->pbp->declareAbsence(new Absence('g', 'gm', $this->minutes(0), $this->minutes(1)));
-        self::assertCount(3, $this->pbp->absences('g'));
+        self::assertSame($absence, $this->pbp->declareAbsence($absence, $this->minutes(0)));
+        $this->pbp->declareAbsence(new Absence('g', 'gm', $this->minutes(0), $this->minutes(1)), $this->minutes(0));
+        self::assertCount(2, $this->pbp->absences('g'));
         self::assertSame([], $this->pbp->absences('other'));
-        $this->denied(fn (): mixed => $this->pbp->declareAbsence(new Absence('g', 'stranger', $this->minutes(0), $this->minutes(1))), '"stranger" is not at the game "g".');
-        $this->fails(fn (): mixed => $this->pbp->declareAbsence(new Absence('none', 'a', $this->minutes(0), $this->minutes(1))), GameNotFound::class, 'No game "none".');
+        $this->denied(fn (): mixed => $this->pbp->declareAbsence(new Absence('g', 'stranger', $this->minutes(0), $this->minutes(1)), $this->minutes(0)), '"stranger" is not at the game "g".');
+        $this->fails(fn (): mixed => $this->pbp->declareAbsence(new Absence('none', 'a', $this->minutes(0), $this->minutes(1)), $this->minutes(0)), GameNotFound::class, 'No game "none".');
 
         self::assertFalse($this->pbp->isAbsent('g', 'a', $this->minutes(99)));
         self::assertTrue($this->pbp->isAbsent('g', 'a', $this->minutes(100)));
         self::assertFalse($this->pbp->isAbsent('g', 'b', $this->minutes(150)));
         self::assertFalse($this->pbp->isAbsent('g', 'a', $this->minutes(200)));
+    }
 
-        foreach (range(4, 1_000) as $index) {
-            $this->store->saveAbsence(new Absence('g', 'b', $this->minutes($index), $this->minutes($index + 1)));
+    public function testDeclaringTheSameAbsenceAgainGivesTheOneKept(): void
+    {
+        $absence = new Absence('g', 'a', $this->minutes(100), $this->minutes(200), 'Holidays');
+        $this->pbp->declareAbsence($absence, $this->minutes(0));
+
+        self::assertSame($absence, $this->pbp->declareAbsence(new Absence('g', 'a', $this->minutes(100), $this->minutes(200), 'Holidays'), $this->minutes(50)));
+        self::assertCount(1, $this->pbp->absences('g'));
+
+        foreach ([
+            new Absence('g', 'b', $this->minutes(100), $this->minutes(200), 'Holidays'),
+            new Absence('g', 'a', $this->minutes(101), $this->minutes(200), 'Holidays'),
+            new Absence('g', 'a', $this->minutes(100), $this->minutes(201), 'Holidays'),
+            new Absence('g', 'a', $this->minutes(100), $this->minutes(200), 'Work'),
+        ] as $count => $other) {
+            self::assertSame($other, $this->pbp->declareAbsence($other, $this->minutes(0)));
+            self::assertCount($count + 2, $this->pbp->absences('g'));
         }
 
-        self::assertCount(1_000, $this->pbp->absences('g'));
-        $this->invalid(fn (): mixed => $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(0), $this->minutes(1))), 'A game keeps 1000 absences at most.');
+        // An absence is declared while it is not over yet.
+        $this->invalid(fn (): mixed => $this->pbp->declareAbsence($absence, $this->minutes(200)), 'An absence is declared before it is over.');
+        self::assertSame($absence, $this->pbp->declareAbsence($absence, $this->minutes(199)));
+    }
+
+    public function testEachMemberKeepsTwentyAbsencesAhead(): void
+    {
+        foreach (range(1, 20) as $index) {
+            $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(10 * $index), $this->minutes(10 * $index + 5)), $this->minutes(0));
+        }
+
+        $this->invalid(fn (): mixed => $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(500), $this->minutes(501)), $this->minutes(0)), 'A member keeps 20 absences ahead at most.');
+
+        // The others still declare theirs, and an absence over no longer counts.
+        $this->pbp->declareAbsence(new Absence('g', 'a', $this->minutes(500), $this->minutes(501)), $this->minutes(0));
+        $this->pbp->declareAbsence(new Absence('g', 'gm', $this->minutes(500), $this->minutes(501)), $this->minutes(0));
+        $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(500), $this->minutes(501)), $this->minutes(15));
+        $this->invalid(fn (): mixed => $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(600), $this->minutes(601)), $this->minutes(15)), 'A member keeps 20 absences ahead at most.');
+        self::assertCount(23, $this->pbp->absences('g'));
     }
 
     public function testTheGameMasterOpensNewScenesWithPlayersOfTheGame(): void
@@ -337,8 +370,8 @@ final class PlayByPostTest extends TestCase
 
     public function testTheTurnPassesOverAnAbsentPlayer(): void
     {
-        $this->pbp->declareAbsence(new Absence('g', 'a', $this->minutes(0), $this->minutes(100)));
-        $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(0), $this->minutes(50)));
+        $this->pbp->declareAbsence(new Absence('g', 'a', $this->minutes(0), $this->minutes(100)), $this->minutes(0));
+        $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(0), $this->minutes(50)), $this->minutes(0));
 
         self::assertEquals(new Turn('c', $this->minutes(10), $this->minutes(10 + 24 * 60)), $this->pbp->turn('turns', $this->minutes(20)));
         self::assertSame('b', $this->pbp->turn('turns', $this->minutes(60))?->member);
@@ -349,14 +382,14 @@ final class PlayByPostTest extends TestCase
         self::assertSame('a', $this->pbp->scene('turns')->participants[$this->pbp->scene('turns')->turnIndex]);
         self::assertSame('b', $this->pbp->turn('turns', $this->minutes(60))?->member);
 
-        $this->pbp->declareAbsence(new Absence('g', 'c', $this->minutes(0), $this->minutes(50)));
+        $this->pbp->declareAbsence(new Absence('g', 'c', $this->minutes(0), $this->minutes(50)), $this->minutes(0));
         self::assertNull($this->pbp->turn('turns', $this->minutes(30)));
         $this->conflict(fn (): mixed => $this->pbp->skipTurn('turns', 'gm', $this->minutes(30)), 'Nobody holds a turn in the scene "turns".');
     }
 
     public function testTheGameMasterSkipsALateTurn(): void
     {
-        $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(0), $this->minutes(100)));
+        $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(0), $this->minutes(100)), $this->minutes(0));
 
         self::assertEquals(new Scene('turns', 'g', 'The fight', $this->minutes(10), ['a', 'b', 'c'], TurnMode::Ordered, turnIndex: 1, turnSince: $this->minutes(40), revision: 2), $this->pbp->skipTurn('turns', 'gm', $this->minutes(40)));
         self::assertEquals(new Turn('c', $this->minutes(40), $this->minutes(40 + 24 * 60)), $this->pbp->turn('turns', $this->minutes(41)));
@@ -458,7 +491,7 @@ final class PlayByPostTest extends TestCase
         self::assertEquals($this->minutes(40 + $day), $this->pbp->pace('g', $this->minutes(71))[1]->dueAt);
 
         // An absent player is never late, and their turn passes to the next player; an archived scene waits for nobody.
-        $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(0), $this->minutes(5 * $day)));
+        $this->pbp->declareAbsence(new Absence('g', 'b', $this->minutes(0), $this->minutes(5 * $day)), $this->minutes(0));
         self::assertEquals([['a', '50', $this->minutes(70 + $day), false, true], ['b', '10', null, true, false], ['c', null, $this->minutes(40 + $day), false, true]], $statuses($this->pbp->pace('g', $this->minutes(3 * $day))));
         $this->pbp->archive('turns', 'gm');
         $this->pbp->archive('free', 'gm');
@@ -490,7 +523,7 @@ final class PlayByPostTest extends TestCase
     public function testNobodyHoldsTheTurnWhileEveryParticipantIsAway(): void
     {
         foreach (['a', 'b', 'c'] as $member) {
-            $this->pbp->declareAbsence(new Absence('g', $member, $this->minutes(0), $this->minutes(100)));
+            $this->pbp->declareAbsence(new Absence('g', $member, $this->minutes(0), $this->minutes(100)), $this->minutes(0));
         }
 
         $this->conflict(fn (): mixed => $this->pbp->post('turns', 'a', PostKind::InCharacter, 'Still here', $this->minutes(20)), 'It is not the turn of "a" in the scene "turns".');
@@ -530,6 +563,105 @@ final class PlayByPostTest extends TestCase
         self::assertSame([$absence], $this->store->absences('later'));
         self::assertSame([$scene], $this->store->scenes('later'));
         self::assertSame([], $this->store->scenes('none'));
+    }
+
+    public function testAPlayerTakenOutOfASceneNoLongerEditsTheirPosts(): void
+    {
+        $this->pbp->post('free', 'b', PostKind::OutOfCharacter, 'Mine.', $this->minutes(20));
+        $this->pbp->uninvite('free', 'b', 'gm');
+
+        $this->denied(fn (): mixed => $this->pbp->edit('free', 1, 'b', 'Changed.', $this->minutes(30)), '"b" is not in the scene "free".');
+        $this->denied(fn (): mixed => $this->pbp->edit('free', 9, 'b', 'Where?', $this->minutes(30)), '"b" is not in the scene "free".');
+        self::assertSame('Mine.', $this->store->post('free', 1)?->body);
+
+        // The game master still edits their own posts.
+        $this->pbp->post('free', 'gm', PostKind::OutOfCharacter, 'Typo.', $this->minutes(31));
+        self::assertSame('Fixed.', $this->pbp->edit('free', 2, 'gm', 'Fixed.', $this->minutes(32))->body);
+    }
+
+    public function testAPlayerUnseatedLeavesTheScenesTakenUpAgain(): void
+    {
+        $this->pbp->post('turns', 'a', PostKind::InCharacter, 'Go.', $this->minutes(20));
+        $this->pbp->post('turns', 'b', PostKind::InCharacter, 'Go.', $this->minutes(21));
+        $this->pbp->archive('turns', 'gm');
+        $this->pbp->unseat('g', 'c', 'gm');
+
+        // Archived, the scene still names "c", who no longer reads it.
+        self::assertSame(['a', 'b', 'c'], $this->pbp->scene('turns')->participants);
+        $this->denied(fn (): mixed => $this->pbp->thread('turns', 'c'), '"c" is not in the scene "turns".');
+        self::assertSame([], $this->pbp->scenes('g', 'c'));
+
+        // The turn rested with "c": it passes to whoever now holds their place.
+        $reopened = $this->pbp->reopen('turns', 'gm', $this->minutes(30));
+        self::assertSame(['a', 'b'], $reopened->participants);
+        self::assertSame(0, $reopened->turnIndex);
+        self::assertSame(['a', 'b'], $this->pbp->scene('turns')->participants);
+        $this->denied(fn (): mixed => $this->pbp->post('turns', 'c', PostKind::OutOfCharacter, 'Back?', $this->minutes(31)), '"c" is not in the scene "turns".');
+        $this->denied(fn (): mixed => $this->pbp->thread('turns', 'c'), '"c" is not in the scene "turns".');
+        $this->conflict(fn (): mixed => $this->pbp->post('turns', 'a', PostKind::Whisper, 'Psst.', $this->minutes(31), ['c']), '"c" is not in the scene "turns".');
+
+        // Seated again, they come back by invitation only.
+        $this->pbp->seat(new Player('g', 'c', 'sheet-c', 'Hero c', $this->minutes(31)), 'gm');
+        $this->denied(fn (): mixed => $this->pbp->thread('turns', 'c'), '"c" is not in the scene "turns".');
+        self::assertSame(['a', 'b', 'c'], $this->pbp->invite('turns', 'c', 'gm')->participants);
+    }
+
+    public function testAnArchivedSceneKeepsTheTurnOfItsSeatedPlayers(): void
+    {
+        $this->pbp->post('turns', 'a', PostKind::InCharacter, 'Go.', $this->minutes(20));
+        $this->pbp->archive('turns', 'gm');
+        $this->pbp->uninvite('free', 'a', 'gm');
+        $this->pbp->unseat('g', 'a', 'gm');
+
+        $reopened = $this->pbp->reopen('turns', 'gm', $this->minutes(30));
+        self::assertSame(['b', 'c'], $reopened->participants);
+        self::assertSame(0, $reopened->turnIndex);
+        self::assertSame('b', $this->pbp->turn('turns', $this->minutes(31))?->member);
+    }
+
+    public function testThePostIsBoundedBeforeItsDiceAreRead(): void
+    {
+        $tooLong = str_repeat('[roll]1d4[/roll]', 1_251);
+        $shape = 'The body of a post is UTF-8 text without control characters, 20000 bytes at most, not blank.';
+
+        $this->invalid(fn (): mixed => $this->pbp->post('free', 'a', PostKind::OutOfCharacter, $tooLong, $this->minutes(20)), $shape);
+        $this->invalid(fn (): mixed => $this->pbp->post('none', 'a', PostKind::OutOfCharacter, "Bell\x07", $this->minutes(20)), $shape);
+        $this->pbp->post('free', 'a', PostKind::OutOfCharacter, 'Short.', $this->minutes(20));
+        $this->invalid(fn (): mixed => $this->pbp->edit('free', 1, 'a', $tooLong, $this->minutes(30)), $shape);
+        $this->invalid(fn (): mixed => $this->pbp->edit('none', 1, 'a', '', $this->minutes(30)), $shape);
+
+        // The 21st roll stops the reading, before an expression that would not roll.
+        $this->invalid(fn (): mixed => $this->pbp->post('free', 'a', PostKind::OutOfCharacter, str_repeat('[roll]1d4[/roll]', 20).'[roll]2d[/roll]', $this->minutes(30)), 'A post rolls 20 dice expressions at most.');
+        self::assertCount(2, $this->pbp->post('free', 'a', PostKind::OutOfCharacter, '[roll]1d4[/roll] and [roll]1d6[/roll]', $this->minutes(30))->rolls);
+
+        // A tag opened inside another belongs to it: the reading goes on after the whole tag, which counts once.
+        $this->invalid(fn (): mixed => $this->pbp->post('free', 'a', PostKind::OutOfCharacter, str_repeat('[roll]d[roll][/roll]', 11), $this->minutes(30)), 'The dice expression "d[roll]" does not roll: '.$this->diceError('d[roll]'));
+    }
+
+    public function testAPlayerReadsTheCountersOfTheScenesAsTheyReadTheThread(): void
+    {
+        $this->pbp->post('free', 'a', PostKind::OutOfCharacter, 'Hello.', $this->minutes(20));
+        $this->pbp->post('free', 'gm', PostKind::Whisper, 'For a.', $this->minutes(30), ['a']);
+
+        $before = $this->pbp->scenes('g', 'b')[0];
+
+        self::assertEquals(new Scene('free', 'g', 'The inn', $this->minutes(10), ['a', 'b'], turnSince: $this->minutes(10), lastActivityAt: $this->minutes(20), posts: 1), $before);
+        self::assertEquals(new Scene('free', 'g', 'The inn', $this->minutes(10), ['a', 'b'], turnSince: $this->minutes(10), lastActivityAt: $this->minutes(30), posts: 2), $this->pbp->scenes('g', 'a')[0]);
+        self::assertEquals($this->pbp->scene('free'), $this->pbp->scenes('g', 'gm')[0]);
+
+        // Whispers to others leave what "b" reads unchanged; a hidden post too.
+        $this->pbp->post('free', 'a', PostKind::Whisper, 'Back.', $this->minutes(40), ['gm']);
+        $this->pbp->post('free', 'a', PostKind::OutOfCharacter, 'Spam', $this->minutes(41));
+        $this->pbp->hide('free', 4, 'gm');
+        self::assertEquals($before, $this->pbp->scenes('g', 'b')[0]);
+        self::assertSame(5, $this->pbp->scene('free')->revision);
+
+        // A reopening after the whispers shows, and so does a scene with no post read.
+        $this->pbp->archive('free', 'gm');
+        $this->pbp->reopen('free', 'gm', $this->minutes(50));
+        self::assertEquals($this->minutes(50), $this->pbp->scenes('g', 'b')[0]->lastActivityAt);
+        $this->pbp->post('turns', 'a', PostKind::Whisper, 'Only gm.', $this->minutes(20), ['gm']);
+        self::assertEquals(new Scene('turns', 'g', 'The fight', $this->minutes(10), ['a', 'b', 'c'], TurnMode::Ordered, turnSince: $this->minutes(10)), $this->pbp->scenes('g', 'c')[0]);
     }
 
     private function diceError(string $notation): string

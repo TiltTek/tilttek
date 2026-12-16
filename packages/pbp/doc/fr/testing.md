@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93dfb76f5d0b4a60b0ee68b840c817c8dad95a1aadddc23f248c0e784a7cf421 -->
+<!-- phil-dev source-sha256=0e1bac16ed10ea7dd6d2ad8cb92f78d7630bddfa601f17350a594a52c08a7110 -->
 # Tests
 
 ## Les tests du paquet
@@ -21,7 +21,9 @@ donnez à chaque message une date fixe.
 ## La cible de fuzz
 
 `tests/Fuzz/pbp.php` tire du premier octet de son entrée si la partie prend les liens, puis une action de chaque groupe
-de trois octets qui suit : des résultats ou l'exception de la bibliothèque, jamais une autre erreur. Les messages sont
-numérotés sans trou et datés dans l'ordre, un message qui a lancé des dés n'est jamais modifié, un joueur ne lit jamais
-un chuchotement qui n'est pas le sien ni un message caché, le tour reste chez un participant, et une partie qui ne prend
-pas de liens n'en garde aucun. `composer fuzz` la lance à partir du corpus sous `tests/Fuzz/corpus`.
+de trois octets qui suit, dont asseoir et retirer des joueurs : des résultats ou l'exception de la bibliothèque, jamais
+une autre erreur. Les messages sont numérotés sans trou et datés dans l'ordre, un message qui a lancé des dés n'est
+jamais modifié, un joueur ne lit jamais un chuchotement qui n'est pas le sien ni un message caché, ni une scène une fois
+retiré de la partie, la scène que lit un joueur compte les messages de son fil, le tour reste chez un participant, et
+une partie qui ne prend pas de liens n'en garde aucun. `composer fuzz` la lance à partir du corpus sous
+`tests/Fuzz/corpus`.

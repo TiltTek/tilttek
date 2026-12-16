@@ -20,8 +20,8 @@ the dice written in a post roll when it is sent.
   thread; the game master reopens it, and the turn starts over from then.
 - **Moderation**: the game master hides a post from the players with its reason; a game may refuse every post that
   carries a link; a post may be sent silent, to notify nobody.
-- **Bounded and checked**: 50 players, 1,000 scenes and 1,000 absences per game, 20 participants and 10,000 posts per
-  scene, 20 rolls per post; a store that saves a scene over the revision it read; fuzzed.
+- **Bounded and checked**: 50 players and 1,000 scenes per game, 20 absences ahead per member, 20 participants and
+  10,000 posts per scene, 20 rolls per post; a store that saves a scene over the revision it read; fuzzed.
 
 ## Status
 
