@@ -6,6 +6,18 @@ All notable changes to `tilttek/reference-tables` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: a document is refused past a new bound on what its tables hold.
+
+### Security
+
+- `Format\TableReader` built every table of a document before `TableCatalogue` refused a key given twice, and bounded
+  the document in bytes only: YAML aliases repeated tables and lists of rows for a few bytes each, and the reader built
+  them all. A table whose key an earlier table has is now refused before it is built, at `tables[N].key`, and the rows
+  of a document's tables and the fields of each are counted, before each table is built, against
+  `TableReader::MAX_CELLS`, 100,000 by default, or the `maxCells` given to the constructor (audit T-37).
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Security

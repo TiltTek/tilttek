@@ -30,8 +30,10 @@ use Tilttek\TableRules\TableRules;
  * it, sees when a later release is out and what it changes, adopts that one in turn, or drops the homebrew.
  *
  * The rules of a homebrew join the table's rules under the identifier of the homebrew, a dot, then their own: the
- * rules of the table and those of other homebrews stay as they are. A release adopted again in place of another takes
- * the place of the rules it brought; the variants it brings join those the table chose, and its game system is the
+ * rules of the table and those of other homebrews stay as they are. The subscription keeps the identifiers of the rules
+ * it brought, and only those are replaced or taken out: an identifier alone would mix the homebrew `grit` up with
+ * `grit.ty`, or with a rule the table named `grit.rest` itself. A release adopted again in place of another takes the
+ * place of the rules it brought; the variants it brings join those the table chose, and its game system is the
  * table's when the table names none. Every adoption publishes a version of the table's rules that each player accepts
  * anew.
  *
@@ -65,7 +67,8 @@ final readonly class Adoption
      * @throws InvalidHomebrew     when an identifier is not one
      * @throws HomebrewNotFound    when no homebrew has the identifier, or it has no release of the number
      * @throws HomebrewRefused     when the homebrew is retired, the table holds that release already, follows the most
-     *                             homebrews, or plays another game system than the release
+     *                             homebrews, plays another game system than the release, or holds a rule of the
+     *                             identifier of one the release brings that the subscription did not bring
      * @throws HomebrewConflict    when the subscription changed since it was read
      * @throws TableRulesException when the table's rules refuse the new version: too many rules, a variant the game
      *                             system does not offer, a rulebook changed meanwhile
@@ -95,14 +98,21 @@ final readonly class Adoption
             throw HomebrewRefused::because(\sprintf('The table %s plays %s, the homebrew %s plays %s.', $table, $system, $homebrew, $adopted->system()));
         }
 
-        $prefix = $homebrew.'.';
-        $brought = array_map(static fn (Rule $rule): Rule => new Rule($prefix.$rule->id, $rule->title, $rule->text, $rule->category), $adopted->rules());
-        $rules = $this->merged($current->rules ?? [], $prefix, $brought);
-        $held = $current->variants ?? [];
-        $variants = [...$held, ...array_diff($adopted->variants(), $held)];
+        $held = $subscription->rules ?? [];
+        $brought = array_map(static fn (Rule $rule): Rule => new Rule($homebrew.'.'.$rule->id, $rule->title, $rule->text, $rule->category), $adopted->rules());
+        foreach ($current->rules ?? [] as $rule) {
+            if (!\in_array($rule->id, $held, true) && array_any($brought, static fn (Rule $new): bool => $new->id === $rule->id)) {
+                throw HomebrewRefused::because(\sprintf('The rule %s of the table %s did not come from the homebrew %s.', $rule->id, $table, $homebrew));
+            }
+        }
+
+        $rules = $this->merged($current->rules ?? [], $held, $brought);
+        $chosen = $current->variants ?? [];
+        $variants = [...$chosen, ...array_diff($adopted->variants(), $chosen)];
         $note = \sprintf('Adopted the release %d of the homebrew %s (%s).', $adopted->number(), $found->title, $homebrew);
         $now = $this->clock->now();
-        $next = $subscription instanceof Subscription ? $subscription->adopting($adopted->number(), $now, $by) : new Subscription($table, $homebrew, $adopted->number(), $now, $by);
+        $ids = array_map(static fn (Rule $rule): string => $rule->id, $brought);
+        $next = $subscription instanceof Subscription ? $subscription->adopting($adopted->number(), $now, $by, $ids) : new Subscription($table, $homebrew, $adopted->number(), $now, $by, rules: $ids);
 
         $system ??= $adopted->system();
         $kept = $this->transactions->run(function () use ($table, $by, $rules, $variants, $system, $note, $current, $next): Subscription {
@@ -137,7 +147,7 @@ final readonly class Adoption
         $subscription = $this->subscriptions->subscription($table, $homebrew) ?? throw HomebrewNotFound::subscription($table, $homebrew);
         $current = $this->rules->rulebook($table)->current;
         $system = $current?->system;
-        $rules = $this->merged($current->rules ?? [], $homebrew.'.', []);
+        $rules = $this->merged($current->rules ?? [], $subscription->rules, []);
         $variants = $current->variants ?? [];
         if ([] === $rules && [] === $variants) {
             throw HomebrewRefused::because(\sprintf('The table %s would hold no rule once the homebrew %s is dropped.', $table, $homebrew));
@@ -205,18 +215,18 @@ final readonly class Adoption
      * The table's rules with those of the homebrew in place of the ones it brought before: where the first of those
      * stood, or after the others when it brought none.
      *
-     * @param list<Rule> $rules   the table's rules
-     * @param string     $prefix  the identifier of the homebrew and a dot
-     * @param list<Rule> $brought the rules of the release, under the prefix
+     * @param list<Rule>   $rules   the table's rules
+     * @param list<string> $held    the identifiers of the rules the subscription brought before
+     * @param list<Rule>   $brought the rules of the release, under the identifier of the homebrew
      *
      * @return list<Rule>
      */
-    private function merged(array $rules, string $prefix, array $brought): array
+    private function merged(array $rules, array $held, array $brought): array
     {
         $merged = [];
         $placed = false;
         foreach ($rules as $rule) {
-            if (!str_starts_with($rule->id, $prefix)) {
+            if (!\in_array($rule->id, $held, true)) {
                 $merged[] = $rule;
             } elseif (!$placed) {
                 array_push($merged, ...$brought);

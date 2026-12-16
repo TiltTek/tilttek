@@ -13,6 +13,11 @@ A site declares its tables in documents of the format `tilttek-reference-tables/
 A document is at most 2 MiB, or the size given to the reader's constructor. YAML is read by `symfony/yaml` with objects
 and other PHP types refused; JSON is read to a depth of 64 at most.
 
+A YAML alias repeats a whole list of rows for a few bytes, so the bound in bytes does not bound what the tables hold.
+The reader counts, before it builds each table, its rows and the fields of each row, and refuses a document whose
+tables hold more than 100,000 together, `TableReader::MAX_CELLS`, or the number given to its constructor as `maxCells`.
+A table whose key an earlier table of the document has is refused before it is built.
+
 ## The document
 
 ```yaml

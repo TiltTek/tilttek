@@ -34,6 +34,12 @@ final readonly class TableReader
     /** The largest document read by default, in bytes. */
     public const int MAX_BYTES = 2_097_152;
 
+    /**
+     * The most rows and cells the tables of one document hold together, by default. The bound in bytes does not bound
+     * them: a YAML alias repeats a whole list of rows for a few bytes.
+     */
+    public const int MAX_CELLS = 100_000;
+
     private const array DOCUMENT = ['format', 'locale', 'system', 'source', 'tables'];
 
     private const array TABLE = ['key', 'names', 'description', 'system', 'category', 'page', 'source', 'lookup', 'die', 'columns', 'rows'];
@@ -44,8 +50,9 @@ final readonly class TableReader
 
     /**
      * @param int $maxBytes the largest document read, in bytes
+     * @param int $maxCells the most rows and cells the tables of a document hold together
      */
-    public function __construct(private int $maxBytes = self::MAX_BYTES)
+    public function __construct(private int $maxBytes = self::MAX_BYTES, private int $maxCells = self::MAX_CELLS)
     {
     }
 
@@ -127,12 +134,45 @@ final readonly class TableReader
         $system = $fields->optionalString('system');
         $source = $fields->has('source') ? $this->source($fields->data['source'], 'source') : null;
         $tables = [];
+        $keys = [];
+        $cells = 0;
 
+        // Both refusals come before a table is built, so that what a document repeats is never materialised.
         foreach ($fields->list('tables', TableCatalogue::MAX_TABLES) as $index => $table) {
-            $tables[] = $this->table($table, \sprintf('tables[%d]', $index), $locale, $system, $source);
+            $path = \sprintf('tables[%d]', $index);
+            $key = \is_array($table) ? $table['key'] ?? null : null;
+
+            if ((\is_string($key) || \is_int($key)) && isset($keys[$key])) {
+                throw InvalidDocument::at($path.'.key', \sprintf('the catalogue has the table "%s" twice.', $key));
+            }
+
+            $cells += $this->cells($table);
+
+            if ($cells > $this->maxCells) {
+                throw InvalidDocument::at($path, \sprintf('the tables hold more than %d rows and cells together.', $this->maxCells));
+            }
+
+            $tables[] = $built = $this->table($table, $path, $locale, $system, $source);
+            $keys[$built->key] = $index;
         }
 
         return $this->build($fields->at('tables'), static fn (): TableCatalogue => new TableCatalogue(...$tables));
+    }
+
+    /**
+     * The rows of a table and the cells of each, as its document holds them. A list longer than the table allows is
+     * counted whole: its own text bounds it, and the table refuses it once built.
+     */
+    private function cells(mixed $table): int
+    {
+        $rows = \is_array($table) && \is_array($table['rows'] ?? null) ? $table['rows'] : [];
+        $cells = 0;
+
+        foreach ($rows as $row) {
+            $cells += 1 + (\is_array($row) ? \count($row) : 0);
+        }
+
+        return $cells;
     }
 
     /**

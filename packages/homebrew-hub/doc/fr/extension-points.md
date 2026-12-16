@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0dd36a5716164ddff4cb1a757158e0edb9ce01f19715d9fcb6237ed6e982719c -->
+<!-- phil-dev source-sha256=25eb537d8ec5a27ba49906613d5c5bbbe6b602521e6444bfd83b5396baa78fc0 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -39,7 +39,8 @@ table, une ligne par version, et les appuis dans une autre : le dépôt les lit 
 
 ## Le dépôt des abonnements
 
-`Contract\SubscriptionStore` garde les créations maison que suit chaque table, chaque abonnement à une version :
+`Contract\SubscriptionStore` garde les créations maison que suit chaque table, chaque abonnement à une version et avec
+les identifiants des règles qu'il a apportées, `Subscription::$rules`, qu'il redonne tels qu'ils ont été gardés :
 
 - `subscription()` donne l'abonnement d'une table à une création, ou null ;
 - `subscriptions()` donne ceux d'une table, par identifiant de la création ;

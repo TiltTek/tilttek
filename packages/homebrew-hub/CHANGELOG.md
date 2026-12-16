@@ -6,6 +6,25 @@ All notable changes to `tilttek/homebrew-hub` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `Subscription::adopting()` takes the rules the release brought, and a store of
+subscriptions keeps them.
+
+### Security
+
+- `Adoption` replaced or took out, on an adoption or a drop, every rule whose identifier started with that of the
+  homebrew and a dot: the rules the table named so itself, and those of a homebrew whose identifier extends it — `grit`
+  and `grit.ty` —, were lost. `Subscription::$rules` now keeps the identifiers of the rules the adopted release brought,
+  and only those are replaced or taken out; a release that brings a rule of the identifier of one the table holds and
+  the subscription did not bring is refused with `HomebrewRefused` (audit T-35).
+
+### Changed
+
+- `Subscription` takes and gives `rules`, up to 200 identifiers, and `toArray()` holds them;
+  `Subscription::adopting()` takes them as its fourth argument. A `Contract\SubscriptionStore` keeps them with the
+  subscription.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Security

@@ -38,7 +38,8 @@ store reads them with the homebrew.
 
 ## The subscription store
 
-`Contract\SubscriptionStore` keeps which homebrews each table follows, each subscription at a version:
+`Contract\SubscriptionStore` keeps which homebrews each table follows, each subscription at a version and with the
+identifiers of the rules it brought, `Subscription::$rules`, which it gives back as they were kept:
 
 - `subscription()` gives the subscription of a table to a homebrew, or null;
 - `subscriptions()` gives those of a table, by identifier of the homebrew;
