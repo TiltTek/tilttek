@@ -17,12 +17,13 @@ exported and erased. In the monorepo, Infection holds the bundle at 100 % of cov
 
 ## On MySQL and PostgreSQL
 
-`tests/Integration` passes the reservations, the offers and the journal of transfers through the same contracts on
-MySQL 8.4 and PostgreSQL 17, and checks what SQLite does not show: the index of the due reservations as the server reads
-it back, moments of another zone kept in UTC, the catalogue kept and read back, and a row already there ignored without
-aborting the transaction around it. The servers are those of `phil/dev-tools`, in Docker; the URLs are read from
-`TILTTEK_EXCHANGE_TEST_MYSQL_URL` and `TILTTEK_EXCHANGE_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL` and
-`PHIL_TEST_POSTGRESQL_URL`. Without them, the suite is skipped:
+`tests/Integration` passes the reservations, the offers and the journal of transfers through the same contracts on MySQL
+8.4 and PostgreSQL 17, and checks what SQLite does not show: the index of the due reservations as the server reads it
+back, moments of another zone kept in UTC, the catalogue kept and read back, a row already there ignored without
+aborting the transaction around it, and, on MySQL, a reservation written by another connection after a transaction's
+first read still counted against the stock and the limit. The servers are those of `phil/dev-tools`, in Docker; the URLs
+are read from `TILTTEK_EXCHANGE_TEST_MYSQL_URL` and `TILTTEK_EXCHANGE_TEST_POSTGRESQL_URL`, else from
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`. Without them, the suite is skipped:
 
 ```sh
 vendor/bin/phil-dev services up

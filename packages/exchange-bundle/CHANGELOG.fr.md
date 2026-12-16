@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b4f18f52ee3a9109574f6f9796f27fcd5192ef59b25abf969fb831f122ae96c -->
+<!-- phil-dev source-sha256=83a67864a53997d784ac10ae9c8d1b98a8720e06784b4f31fdf615d5f258e523 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- `DbalReservationStore::add()` compte les unités retenues par une lecture qui verrouille sur MySQL et MariaDB, une fois
+  le verrou de la récompense pris : en `REPEATABLE READ`, la lecture simple voyait l'instantané de la première lecture
+  de la transaction, ou d'une transaction englobante, et manquait une réservation écrite entre-temps ; deux
+  réservations côte à côte pouvaient ainsi dépasser le stock ou la limite par membre (audit T-68).
 
 ## 0.3.0-alpha - 2026-12-15
 

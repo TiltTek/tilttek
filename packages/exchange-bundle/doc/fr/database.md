@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1a9aa4840ace7d10331acdcc45cafe5a80a16123147b1c57df99141871ac9b6 -->
+<!-- phil-dev source-sha256=978b400c2919935e815d9ed3f7d08c306a3fcdf32456c605bc6687ad5668c253 -->
 # Les échanges en base de données
 
 ## Les tables
@@ -23,7 +23,9 @@ pas de les supprimer.
 - La réservation d'une récompense avec un stock ou une limite s'exécute dans une transaction qui met d'abord à jour la
   ligne de verrou de la récompense. Elle tient ainsi le verrou en écriture de la ligne (ou, sur SQLite, le verrou de
   toute la base) jusqu'à la fin de la transaction : deux réservations de la même récompense comptent les unités
-  retenues l'une après l'autre.
+  retenues l'une après l'autre. Sur MySQL et MariaDB, le compte est une lecture qui verrouille (`FOR UPDATE`) : en
+  `REPEATABLE READ`, une lecture simple voit l'instantané de la première lecture de la transaction, pris avant le
+  verrou ou par une transaction englobante, et manquerait une réservation écrite entre-temps.
 - Les lignes qui doivent être écrites une seule fois sont insérées par une instruction qui n'écrit rien quand la clé
   existe : `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, `INSERT OR IGNORE` sur
   SQLite. Ailleurs, c'est une insertion simple, dont la violation d'unicité parvient à l'appelant.
