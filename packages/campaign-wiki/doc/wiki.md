@@ -30,7 +30,8 @@ the same names, the same blocks, the same secret — keeps nothing and tells not
 The names of a page are unique in its campaign, so that each mention leads to one page. Names are compared by a key:
 the name in Unicode compatibility form (NFKC), case-folded, its runs of spaces made one. "Duke  Orlo", "duke orlo" and
 "DUKE ORLO" are the same name; so are "Café" typed with a composed or a combining accent. A name another page holds
-raises `WikiRefused`; a name the page held already, moved from an alias to its title, is allowed.
+raises `WikiRefused`, whose message gives the name but not the page, which may be a secret one; a name the page held
+already, moved from an alias to its title, is allowed.
 
 `Wiki::resolve()` gives the page a name leads to, as a `PageLink`, when the reader sees it, and null otherwise —
 whether no page holds the name or the reader may not know the page.

@@ -107,12 +107,24 @@ final class WikiTest extends TestCase
             $this->wiki->create('count', 'c1', 'Count Ash', aliases: ['the  duke']);
             self::fail('The name was taken.');
         } catch (WikiRefused $wikiRefused) {
-            self::assertSame('The page duke holds the name "the duke" already.', $wikiRefused->getMessage());
+            self::assertSame('Another page of the campaign holds the name "the duke" already.', $wikiRefused->getMessage());
         }
 
         self::assertNull($this->store->page('count'));
         self::assertSame([], $this->observed->events);
         self::assertSame('ash', $this->wiki->create('ash', 'c2', 'Duke Orlo')->id, 'Another campaign may hold the name.');
+    }
+
+    public function testANameASecretPageHoldsIsRefusedWithoutItsIdentifier(): void
+    {
+        $this->wiki->create('traitor-7f3a', 'c1', 'The Masked One', secret: 'cult');
+
+        try {
+            $this->wiki->create('guess', 'c1', 'The Masked One');
+            self::fail('The name was taken.');
+        } catch (WikiRefused $wikiRefused) {
+            self::assertStringNotContainsString('traitor-7f3a', $wikiRefused->getMessage());
+        }
     }
 
     public function testASecretNotOfTheCampaignIsRefused(): void
@@ -225,7 +237,7 @@ final class WikiTest extends TestCase
         $this->wiki->create('ash', 'c1', 'Ash');
 
         $this->expectException(WikiRefused::class);
-        $this->expectExceptionMessageIsOrContains('The page duke holds the name "duke" already.');
+        $this->expectExceptionMessageIsOrContains('Another page of the campaign holds the name "duke" already.');
 
         $this->wiki->rename('ash', 1, 'DUKE');
     }

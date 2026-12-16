@@ -6,6 +6,17 @@ All notable changes to `tilttek/handouts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `cue()` and `releaseDue()` check the limit of audiences again before revealing: staged reveals and disclosures were
+  bounded apart, so a handout could end up revealed to twice `Limits::$audiencePerHandout` audiences. A staged reveal
+  that would overflow the limit is withdrawn, told as `Change::Unstaged`, and leaves its place in the batch to the next
+  one; revealing again to an audience already revealed to stays allowed (audit T-53).
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

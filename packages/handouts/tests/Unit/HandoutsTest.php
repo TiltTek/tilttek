@@ -304,6 +304,93 @@ final class HandoutsTest extends TestCase
         self::assertSame(['b'], array_map(static fn (StagedReveal $s): ?string => $s->trigger->cue, $handouts->staged($this->letter)));
     }
 
+    public function testAReleaseDoesNotRevealBeyondTheLimitOfAudiences(): void
+    {
+        $handouts = new Handouts($this->store, $this->clock, new Limits(audiencePerHandout: 1), new MediaTypes(), [$this->recorder]);
+        $handouts->create($this->letter, $this->table, 'Letter', 'x');
+
+        $map = ResourceReference::of('handout', '5');
+        $handouts->create($map, $this->table, 'Map', 'x');
+        $handouts->stage($this->letter, Audience::players($this->bo), Trigger::cue('crypt'), $this->gm);
+
+        $this->clock->modify('+1 minute');
+        $handouts->stage($map, Audience::everyone(), Trigger::cue('crypt'));
+        $handouts->reveal($this->letter, Audience::players($this->ada));
+
+        $this->recorder->clear();
+
+        self::assertSame(['handout:5 *'], array_map(static fn (Disclosure $d): string => $d->handout->toString().' '.$d->key(), $handouts->cue($this->table, 'crypt')));
+        self::assertFalse($handouts->canSee($this->letter, $this->bo));
+        self::assertSame(['player:12'], array_map(static fn (Disclosure $d): string => $d->key(), $handouts->audience($this->letter)));
+        self::assertSame([], $handouts->staged($this->letter));
+        self::assertSame(['handout:4 campaign:3 unstaged player:13 player:1', 'handout:5 campaign:3 revealed - -'], $this->recorder->summary());
+    }
+
+    public function testAReleaseRevealsAgainToAnAudienceAlreadyHeldAtTheLimit(): void
+    {
+        $handouts = new Handouts($this->store, $this->clock, new Limits(audiencePerHandout: 1));
+        $handouts->create($this->letter, $this->table, 'Letter', 'x');
+        $handouts->reveal($this->letter, Audience::players($this->ada));
+        $handouts->stage($this->letter, Audience::players($this->ada), Trigger::at($this->clock->now()));
+        $handouts->edit($this->letter, 'Letter', 'y');
+
+        $released = $handouts->releaseDue();
+
+        self::assertSame(['player:12 2'], array_map(static fn (Disclosure $d): string => $d->key().' '.$d->revision, $released));
+    }
+
+    public function testAWithdrawnReleaseLeavesItsPlaceInTheBatch(): void
+    {
+        $handouts = new Handouts($this->store, $this->clock, new Limits(audiencePerHandout: 1, releaseBatch: 1));
+        $handouts->create($this->letter, $this->table, 'Letter', 'x');
+
+        $map = ResourceReference::of('handout', '5');
+        $handouts->create($map, $this->table, 'Map', 'x');
+        $handouts->stage($this->letter, Audience::players($this->bo), Trigger::at($this->clock->now()));
+
+        $this->clock->modify('+1 minute');
+        $handouts->stage($map, Audience::everyone(), Trigger::at($this->clock->now()));
+        $handouts->reveal($this->letter, Audience::players($this->ada));
+
+        self::assertSame(['handout:5 *'], array_map(static fn (Disclosure $d): string => $d->handout->toString().' '.$d->key(), $handouts->releaseDue()));
+        self::assertSame([], $handouts->staged($this->letter));
+    }
+
+    public function testARefilledBatchTakesOnlyThePlacesLeft(): void
+    {
+        $handouts = new Handouts($this->store, $this->clock, new Limits(audiencePerHandout: 1, releaseBatch: 2));
+        $handouts->create($this->letter, $this->table, 'Letter', 'x');
+        $handouts->stage($this->letter, Audience::players($this->bo), Trigger::cue('crypt'));
+
+        foreach (['5', '6', '7'] as $id) {
+            $this->clock->modify('+1 minute');
+            $handouts->create(ResourceReference::of('handout', $id), $this->table, 'Handout '.$id, 'x');
+            $handouts->stage(ResourceReference::of('handout', $id), Audience::everyone(), Trigger::cue('crypt'));
+        }
+
+        $handouts->reveal($this->letter, Audience::players($this->ada));
+
+        self::assertSame(['handout:5', 'handout:6'], array_map(static fn (Disclosure $d): string => $d->handout->toString(), $handouts->cue($this->table, 'crypt')));
+        self::assertSame(['handout:7'], array_map(static fn (Disclosure $d): string => $d->handout->toString(), $handouts->cue($this->table, 'crypt')));
+    }
+
+    public function testAWithdrawnCueLeavesItsPlaceInTheBatch(): void
+    {
+        $handouts = new Handouts($this->store, $this->clock, new Limits(audiencePerHandout: 1, releaseBatch: 1));
+        $handouts->create($this->letter, $this->table, 'Letter', 'x');
+
+        $map = ResourceReference::of('handout', '5');
+        $handouts->create($map, $this->table, 'Map', 'x');
+        $handouts->stage($this->letter, Audience::players($this->bo), Trigger::cue('crypt'));
+
+        $this->clock->modify('+1 minute');
+        $handouts->stage($map, Audience::everyone(), Trigger::cue('crypt'));
+        $handouts->reveal($this->letter, Audience::players($this->ada));
+
+        self::assertSame(['handout:5 *'], array_map(static fn (Disclosure $d): string => $d->handout->toString().' '.$d->key(), $handouts->cue($this->table, 'crypt')));
+        self::assertSame([], $handouts->cue($this->table, 'crypt'));
+    }
+
     public function testAHandoutIsConcealedFromEveryone(): void
     {
         $this->create();

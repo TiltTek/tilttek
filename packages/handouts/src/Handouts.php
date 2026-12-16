@@ -275,7 +275,8 @@ final readonly class Handouts
 
     /**
      * Reveals the staged reveals of every table whose moment has come, the earliest first, at most the limit's release
-     * batch: the application's scheduler calls it again while it reveals as many.
+     * batch: the application's scheduler calls it again while it reveals as many. A reveal that would take the handout
+     * beyond its limit of audiences is withdrawn instead, told as unstaged.
      *
      * @return list<Disclosure>
      *
@@ -283,12 +284,15 @@ final readonly class Handouts
      */
     public function releaseDue(?ResourceReference $by = null): array
     {
-        return $this->release($this->store->due($this->clock->now(), $this->limits->releaseBatch), $by);
+        $now = $this->clock->now();
+
+        return $this->release(fn (int $limit): array => $this->store->due($now, $limit), $by);
     }
 
     /**
      * Reveals what was staged on the cue for the table's handouts, the earliest staged first, at most the limit's
-     * release batch: what remains stays staged for the next call.
+     * release batch: what remains stays staged for the next call. A reveal that would take the handout beyond its limit
+     * of audiences is withdrawn instead, told as unstaged.
      *
      * @return list<Disclosure>
      *
@@ -298,7 +302,9 @@ final readonly class Handouts
      */
     public function cue(ResourceReference $table, string $cue, ?ResourceReference $by = null): array
     {
-        return $this->release($this->store->onCue($table->toString(), Text::key($cue, 'a cue'), $this->limits->releaseBatch), $by);
+        $key = Text::key($cue, 'a cue');
+
+        return $this->release(fn (int $limit): array => $this->store->onCue($table->toString(), $key, $limit), $by);
     }
 
     /**
@@ -403,17 +409,37 @@ final readonly class Handouts
     }
 
     /**
-     * @param list<StagedReveal> $due
+     * Reveals up to the release batch. A withdrawn reveal leaves its place in the batch to the next one due, so that a
+     * call revealing fewer than the batch still means nothing more is due.
+     *
+     * @param callable(int): list<StagedReveal> $due the next reveals due, at most the number given
      *
      * @return list<Disclosure>
      */
-    private function release(array $due, ?ResourceReference $by): array
+    private function release(callable $due, ?ResourceReference $by): array
     {
         $disclosures = [];
 
-        foreach ($due as $staged) {
-            array_push($disclosures, ...$this->disclose($this->stored($staged->handout->toString()), [$staged->player], $by ?? $staged->by));
-        }
+        do {
+            $wanted = $this->limits->releaseBatch - \count($disclosures);
+            $batch = $due($wanted);
+
+            foreach ($batch as $staged) {
+                $handout = $this->stored($staged->handout->toString());
+                $actor = $by ?? $staged->by;
+
+                // Staged and revealed audiences are bounded apart: a reveal that would overflow the revealed bound is
+                // withdrawn, so that it does not stay due ahead of the others.
+                if (!$this->canDiscloseTo($handout, $staged->key())) {
+                    $this->store->removeStaged($staged->handout->toString(), $staged->key());
+                    $this->tell($handout, Change::Unstaged, $staged->player, $actor);
+
+                    continue;
+                }
+
+                array_push($disclosures, ...$this->disclose($handout, [$staged->player], $actor));
+            }
+        } while (\count($batch) === $wanted && \count($disclosures) < $this->limits->releaseBatch);
 
         return $disclosures;
     }
@@ -487,6 +513,17 @@ final readonly class Handouts
         if (\count($keys) > $this->limits->audiencePerHandout) {
             throw HandoutRefused::because($refusal);
         }
+    }
+
+    /**
+     * Whether a disclosure under the key fits the handout's limit of audiences: it replaces one, or there is room left.
+     */
+    private function canDiscloseTo(Handout $handout, string $key): bool
+    {
+        $reference = $handout->reference->toString();
+
+        return $this->store->disclosure($reference, $key) instanceof Disclosure
+            || \count($this->store->disclosures($reference)) < $this->limits->audiencePerHandout;
     }
 
     private function freshness(Handout $handout, ?Sighting $sighting): Freshness
