@@ -18,6 +18,8 @@
     data-{{ controller }}-hub-value="{{ live.hub ?? '' }}"
     data-{{ controller }}-feed-url-value="{{ live.feed }}"
     data-{{ controller }}-last-value="{{ live.last }}"
+    data-{{ controller }}-renew-url-value="{{ live.renew }}"
+    data-{{ controller }}-renew-in-value="{{ live.renew_in }}"
     data-{{ controller }}-kinds-value="{{ kinds|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}"
     data-{{ controller }}-seen-value="{{ 'signals.seen'|trans({}, domain) }}"
     data-{{ controller }}-sent-value="{{ 'signals.sent'|trans({}, domain) }}"

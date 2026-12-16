@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f923440878d09dab1b41501feeef0414380f42c24b5cb9a29d23d9fab837d14 -->
+<!-- phil-dev source-sha256=1e64cfb911fdec5af393ee156c8478ab2ca96e8e569f35c64f5a3d050899fc28 -->
 # Écrire un stockage
 
 `TableSafety` garde ses données par quatre contrats, sous `Tilttek\TableSafety\Contract`. La bibliothèque fournit un
@@ -20,8 +20,14 @@ Ce que fait chaque implémentation :
   tous deux : les sommaires montrés aux gens prennent les participations dans l'ordre de leur première réponse.
 - `ofTable()` et `ofSession()` listent les enregistrements dans un ordre qui ne dit pas qui a répondu en premier, comme
   l'ordre des références des participants.
+- Un `FeedbackStore` garde `Feedback::$firstGivenAt` et `$givenAt` tels qu'on les lui donne et les rend tous deux : le
+  sommaire prend les participants dans l'ordre de leurs premières étoiles ou premiers souhaits.
 - `SignalStore::recent()` liste les signaux dans l'ordre où ils ont été levés, les derniers dans la limite, ou ceux qui
-  ont été levés strictement après un moment ; deux signaux de la même seconde gardent leur ordre.
+  ont été levés strictement après un moment ; deux signaux de la même seconde gardent leur ordre. Avec un auditoire, il
+  écarte les signaux de l'autre avant la limite, dans sa requête, pour qu'ils ne chassent jamais un de ceux de
+  l'auditoire.
+- `SignalStore::unacknowledged()` liste les alertes de la table — les genres de `SignalKind::alerts()` — pas encore
+  vues, la plus ancienne d'abord, à partir d'un décalage et dans une limite ; `countUnacknowledged()` les compte toutes.
 - `SignalStore::lastCheckIn()` donne le dernier point d'étape de la table suivi de chaque réponse levée après lui,
   dans le même ordre, sans limite : le décompte d'un point d'étape a besoin de toutes, quel que soit le nombre de
   signaux levés depuis. Il ne donne rien pour une table sans point d'étape.

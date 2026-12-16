@@ -4,7 +4,7 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `TableSafety` | The service: settings, answers, agreement, pact, signals, check-ins, stars and wishes, export and erasure. |
+| `TableSafety` | The service: settings, answers, agreement, pact, signals, alerts waiting to be seen, check-ins, stars and wishes, export and erasure. |
 | `TableSettings` | What a table chose: tools, named signals, who sees the signals, added themes, session zero. |
 | `TableThemes` | The themes a table answers about: a catalogue's and its own. |
 | `SafetyTool` | The tools, with their credits and their signals. |

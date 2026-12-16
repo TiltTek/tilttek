@@ -39,6 +39,9 @@ final readonly class TableSafety
     /** How many signals a screen reads at most; a check-in's tally reads every answer. */
     public const int SIGNALS_LIMIT = 100;
 
+    /** How many of the alerts not seen yet a page of the game master's screen lists. */
+    public const int UNACKNOWLEDGED_PAGE = 50;
+
     public function __construct(
         private Catalogue $catalogue,
         private TableStore $tables,
@@ -189,15 +192,35 @@ final readonly class TableSafety
 
     /**
      * The table's last signals, or those after a moment, in the order they were raised: all of them for the game
-     * master, those the whole table sees for the others.
+     * master, those the whole table sees for the others — the last ones of these, so that a discreet signal never
+     * pushes one of them out of a participant's screen.
      *
      * @return list<Signal>
      */
     public function signals(ResourceReference $table, bool $gameMaster, ?DateTimeImmutable $after = null): array
     {
-        $signals = $this->signals->recent($table, $after, self::SIGNALS_LIMIT);
+        return $this->signals->recent($table, $after, self::SIGNALS_LIMIT, $gameMaster ? null : Audience::Table);
+    }
 
-        return $gameMaster ? $signals : array_values(array_filter($signals, static fn (Signal $signal): bool => Audience::Table === $signal->audience));
+    /**
+     * For the game master: a page of the table's alerts they have not seen yet, oldest first, from the `$offset`-th.
+     * However many signals follow an alert, it stays here until it is seen.
+     *
+     * @param non-negative-int $offset
+     *
+     * @return list<Signal>
+     */
+    public function unacknowledged(ResourceReference $table, int $offset = 0): array
+    {
+        return $this->signals->unacknowledged($table, self::UNACKNOWLEDGED_PAGE, $offset);
+    }
+
+    /**
+     * For the game master: how many of the table's alerts they have not seen yet.
+     */
+    public function countUnacknowledged(ResourceReference $table): int
+    {
+        return $this->signals->countUnacknowledged($table);
     }
 
     /**
@@ -208,34 +231,45 @@ final readonly class TableSafety
         return CheckInTally::of($this->signals->lastCheckIn($table));
     }
 
+    /**
+     * Keeps the participant's stars and wishes for the session. A participant who changes them, or takes them back by
+     * giving none, keeps the place of their first ones; empty ones from a participant who gave none before take no
+     * place and are not kept.
+     */
     public function giveFeedback(ResourceReference $table, string $session, ResourceReference $participant, StarsAndWishes $starsAndWishes, DateTimeImmutable $at): Feedback
     {
         $this->assertUses($table, SafetyTool::StarsAndWishes);
-        $feedback = new Feedback($table, $session, $participant, $starsAndWishes, $at);
-        $this->feedback->save($feedback);
+        $previous = array_find($this->feedback->ofSession($table, $session), static fn (Feedback $given): bool => $given->participant->equals($participant));
+        $feedback = new Feedback($table, $session, $participant, $starsAndWishes, $at, $previous?->firstGivenAt);
+
+        if ($previous instanceof Feedback || !$starsAndWishes->isEmpty()) {
+            $this->feedback->save($feedback);
+        }
 
         return $feedback;
     }
 
     /**
-     * The session's stars and wishes, without saying who gave which: those of the first participants who gave them, in
-     * whole groups of the feedback threshold given to the constructor, 3 by default.
+     * The session's stars and wishes, without saying who gave which: the participants taken in the order of their first
+     * ones, in whole groups of the feedback threshold given to the constructor, 3 by default. A group is held only while
+     * none of its participants took theirs back, so that a change or a withdrawal never shows the stars and wishes of a
+     * participant still waiting for their group.
      */
     public function feedback(ResourceReference $table, string $session): FeedbackSummary
     {
         Feedback::assertSession($session);
 
         $given = $this->feedback->ofSession($table, $session);
-        usort($given, static fn (Feedback $a, Feedback $b): int => $a->givenAt <=> $b->givenAt);
+        usort($given, Feedback::inOrderOfFirstAnswer(...));
 
-        return FeedbackSummary::of(array_map(static fn (Feedback $feedback): StarsAndWishes => $feedback->starsAndWishes, $given), $this->feedbackThreshold);
+        return FeedbackSummary::inPlaces(array_map(static fn (Feedback $feedback): StarsAndWishes => $feedback->starsAndWishes, $given), $this->feedbackThreshold);
     }
 
     /**
      * Everything kept about the participant: their answers at each table, the named signals they raised and their
      * stars and wishes.
      *
-     * @return array{participations: list<array{table: string, lines_and_veils: array<string, string>, consent: array<string, string>, session_zero: array<string, string|list<string>>, first_answered_at: string, updated_at: string}>, signals: list<array{id: string, table: string, kind: string, audience: string, raised_at: string, raised_by: ?string, acknowledged_at: ?string}>, feedback: list<array{table: string, session: string, stars: list<string>, wishes: list<string>, given_at: string}>}
+     * @return array{participations: list<array{table: string, lines_and_veils: array<string, string>, consent: array<string, string>, session_zero: array<string, string|list<string>>, first_answered_at: string, updated_at: string}>, signals: list<array{id: string, table: string, kind: string, audience: string, raised_at: string, raised_by: ?string, acknowledged_at: ?string}>, feedback: list<array{table: string, session: string, stars: list<string>, wishes: list<string>, first_given_at: string, given_at: string}>}
      */
     public function export(ResourceReference $participant): array
     {
@@ -253,6 +287,7 @@ final readonly class TableSafety
                 'table' => $feedback->table->toString(),
                 'session' => $feedback->session,
                 ...$feedback->starsAndWishes->toArray(),
+                'first_given_at' => $feedback->firstGivenAt->format(\DATE_ATOM),
                 'given_at' => $feedback->givenAt->format(\DATE_ATOM),
             ], $this->feedback->ofParticipant($participant)),
         ];

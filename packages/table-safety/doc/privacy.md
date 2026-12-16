@@ -51,18 +51,20 @@ threshold. Safety comes first, and it has a cost:
 
 Stars and wishes are free text: in a small group, a summary of one or two answers would say who wrote them. The summary
 of a session therefore holds answers only in whole groups of a threshold of participants — 3 by default, chosen by the
-application through `TableSafety`'s `feedbackThreshold`, never by a table —, taken in the order they were given. Under
-the threshold it holds nothing and says only that there are not enough answers; past it, the answers of a group that
-is not full wait for the group to fill, so that one more answer never adds the answers of one person alone.
+application through `TableSafety`'s `feedbackThreshold`, never by a table —, taken in the order of their first stars or
+wishes. Under the threshold it holds nothing and says only that there are not enough answers; past it, the answers of a
+group that is not full wait for the group to fill, so that one more answer never adds the answers of one person alone.
 
 What the threshold does not hide:
 
 - Free text can name its author or be recognised by its style, whatever the number of answers.
 - A participant who gave feedback knows their own answers and can set them aside: with a threshold of 3, each of the
   first three learns the answers of the other two together, not which of them wrote what.
-- Giving feedback again moves the participant to the end of the order. Past the threshold, when the last group is not
-  full, an edit can swap one participant's answers for another's between two readings of the summary; so can an
-  erasure. A table that wants none of this reads the summary once, after everyone has answered.
+- Giving feedback again keeps the participant's place, and taking it back hides their whole group: neither lets the
+  answers of a participant still waiting into the summary. A change by a participant of a group shown changes the
+  summary by their change alone. An erasure, which deletes the place too, can still swap one participant's answers for
+  another's between two readings of the summary. A table that wants none of this reads the summary once, after everyone
+  has answered.
 - The number of answers waiting is not shown, but an application that shows who gave feedback tells it.
 
 ## What is kept

@@ -6,6 +6,40 @@ All notable changes to `tilttek/table-safety` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha: `SignalStore` gains methods and an argument, `Feedback` a moment, and the summary of
+the stars and wishes changes.
+
+### Security
+
+- `TableSafety::signals()` for a participant reads the last signals the whole table sees, filtered by
+  `SignalStore::recent()` before its limit: discreet signals no longer push the table's out of a participant's screen,
+  nor tell them by their absence that one was raised (audit T-70, T-71).
+- An alert the game master has not seen yet is no longer lost behind a hundred later signals:
+  `TableSafety::unacknowledged()` lists them, oldest first, by pages of `TableSafety::UNACKNOWLEDGED_PAGE`, and
+  `TableSafety::countUnacknowledged()` counts them (audit T-38).
+- The summary of a session's stars and wishes takes the participants in the order of their first ones, kept when they
+  change them: a change no longer lets the stars and wishes of a participant still waiting for their group into the
+  summary. A participant who takes theirs back keeps their place empty and hides their group until they answer again,
+  rather than letting the next participant's answers take it (audit T-40).
+
+### Added
+
+- `SignalKind::isAlert()` and `SignalKind::alerts()`: every signal but the check-in and the answer that all is good.
+- `SignalStore::unacknowledged()` and `SignalStore::countUnacknowledged()`, in `InMemorySignalStore` too.
+- `Feedback::$firstGivenAt`, an optional argument of its constructor, and `Feedback::inOrderOfFirstAnswer()`.
+- `FeedbackSummary::inPlaces()`: the summary of the participants' places, a full group held only while none of its
+  participants took theirs back.
+
+### Changed
+
+- `SignalStore::recent()` takes an audience, whose signals alone it reads; a store written for 0.3 adds the argument.
+- `TableSafety::giveFeedback()` keeps the moment of the participant's first stars and wishes, and keeps nothing for
+  empty ones from a participant who gave none before.
+- `TableSafety::feedback()` builds its summary with `FeedbackSummary::inPlaces()`.
+- `TableSafety::export()` gives each feedback's `first_given_at`.
+
 ## 0.3.0-alpha - 2026-11-15
 
 What the pact and the agreement show to people changes.

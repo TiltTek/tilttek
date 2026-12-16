@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5e9205d0f97adb021dd659acdb01156068657ff8af2d57ad4893f9f73ba47b1 -->
+<!-- phil-dev source-sha256=752dd36ffd2f138694d7ff1720650e70e4b8167561c841b4c3eef237fea99dfb -->
 # Vie privée
 
 Les réponses des outils de sécurité disent ce qui blesse une personne. La bibliothèque en garde le minimum, pour leur
@@ -58,18 +58,20 @@ appliquent donc chaque réponse, quel que soit le seuil. La sécurité passe d'a
 Les étoiles et les souhaits sont du texte libre : dans un petit groupe, un sommaire d'une ou deux réponses dirait qui les
 a écrites. Le sommaire d'une séance ne contient donc des réponses que par groupes entiers d'un seuil de participants — 3
 par défaut, choisi par l'application par le `feedbackThreshold` de `TableSafety`, jamais par une table —, pris dans
-l'ordre où ils les ont données. Sous le seuil, il ne contient rien et dit seulement qu'il n'y a pas assez de réponses ;
-au-delà, les réponses d'un groupe incomplet attendent qu'il se remplisse, pour qu'une réponse de plus n'ajoute jamais
-les seules réponses d'une personne.
+l'ordre de leurs premières étoiles ou premiers souhaits. Sous le seuil, il ne contient rien et dit seulement qu'il n'y
+a pas assez de réponses ; au-delà, les réponses d'un groupe incomplet attendent qu'il se remplisse, pour qu'une réponse
+de plus n'ajoute jamais les seules réponses d'une personne.
 
 Ce que le seuil ne cache pas :
 
 - Un texte libre peut nommer son auteur ou se reconnaître à son style, quel que soit le nombre de réponses.
 - Un participant qui a répondu connaît ses propres réponses et peut les mettre de côté : avec un seuil de 3, chacun des
   trois premiers apprend les réponses des deux autres ensemble, pas qui a écrit quoi.
-- Répondre de nouveau place le participant à la fin de l'ordre. Au-delà du seuil, quand le dernier groupe est incomplet,
-  une modification peut échanger les réponses d'un participant contre celles d'un autre entre deux lectures ; un
-  effacement aussi. Une table qui ne veut rien de cela lit le sommaire une fois, quand tout le monde a répondu.
+- Répondre de nouveau garde la place du participant, et retirer ses réponses cache tout son groupe : ni l'un ni l'autre
+  ne fait entrer dans le sommaire les réponses d'un participant qui attend encore. Une modification par un participant
+  d'un groupe montré change le sommaire par sa seule modification. Un effacement, qui supprime aussi la place, peut
+  encore échanger les réponses d'un participant contre celles d'un autre entre deux lectures du sommaire. Une table qui
+  ne veut rien de cela lit le sommaire une fois, quand tout le monde a répondu.
 - Le nombre de réponses en attente n'est pas montré, mais une application qui montre qui a répondu le dit.
 
 ## Ce qui est gardé

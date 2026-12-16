@@ -162,6 +162,57 @@ abstract class StoresTestCase extends TestCase
         self::assertCount(1, $store->lastCheckIn(ResourceReference::of('table', '8')));
     }
 
+    public function testTheRecentSignalsOfAnAudienceAreLeftOutBeforeTheLimit(): void
+    {
+        $store = $this->signals();
+        $table = ResourceReference::of('table', '7');
+        $public = $this->signal('7', SignalKind::XCard, '20:00');
+        $discreet = [];
+
+        foreach (['20:01', '20:02', '20:03'] as $at) {
+            $discreet[] = new Signal(Signal::newId(), $table, SignalKind::OpenDoor, Audience::GameMaster, new DateTimeImmutable('2026-11-12 '.$at.':00 UTC'));
+        }
+
+        foreach ([$public, ...$discreet] as $signal) {
+            $store->add($signal);
+        }
+
+        $store->add($this->signal('8', SignalKind::Pause, '20:04'));
+
+        self::assertEquals([$public], $store->recent($table, null, 2, Audience::Table));
+        self::assertEquals([$public], $store->recent($table, new DateTimeImmutable('2026-11-12 19:59:00 UTC'), 1, Audience::Table));
+        self::assertSame([], $store->recent($table, new DateTimeImmutable('2026-11-12 20:00:00 UTC'), 5, Audience::Table));
+        self::assertEquals(\array_slice($discreet, 1), $store->recent($table, null, 2));
+        self::assertEquals($discreet, $store->recent($table, null, 5, Audience::GameMaster));
+    }
+
+    public function testTheAlertsNotSeenAreReadOldestFirst(): void
+    {
+        $store = $this->signals();
+        $table = ResourceReference::of('table', '7');
+        $first = $this->signal('7', SignalKind::XCard, '20:00');
+        $seen = $this->signal('7', SignalKind::Pause, '20:01');
+        $second = new Signal(Signal::newId(), $table, SignalKind::NotOkay, Audience::GameMaster, new DateTimeImmutable('2026-11-12 20:02:00 UTC'));
+        $third = $this->signal('7', SignalKind::OpenDoor, '20:05');
+
+        foreach ([$third, $seen, $first, $second] as $signal) {
+            $store->add($signal);
+        }
+
+        $store->add($this->signal('7', SignalKind::CheckIn, '20:03'));
+        $store->add($this->signal('7', SignalKind::AllGood, '20:04'));
+        $store->add($this->signal('8', SignalKind::XCard, '20:00'));
+        $store->acknowledge($table, $seen->id, new DateTimeImmutable('2026-11-12 20:06:00 UTC'));
+
+        self::assertEquals([$first, $second, $third], $store->unacknowledged($table, 10));
+        self::assertEquals([$first], $store->unacknowledged($table, 1));
+        self::assertEquals([$second, $third], $store->unacknowledged($table, 5, 1));
+        self::assertSame([], $store->unacknowledged($table, 5, 3));
+        self::assertSame(3, $store->countUnacknowledged($table));
+        self::assertSame([], $store->unacknowledged(ResourceReference::of('table', '9'), 5));
+        self::assertSame(0, $store->countUnacknowledged(ResourceReference::of('table', '9')));
+    }
+
     public function testASignalIsAcknowledgedOnce(): void
     {
         $store = $this->signals();
@@ -240,6 +291,16 @@ abstract class StoresTestCase extends TestCase
 
         self::assertEquals([$ana, $replaced], $store->ofSession($table, 's1'));
         self::assertSame([], $store->ofSession($table, 's3'));
+    }
+
+    public function testFeedbackKeepsTheMomentOfItsFirstStarsAndWishes(): void
+    {
+        $store = $this->feedback();
+        $feedback = new Feedback(ResourceReference::of('table', '7'), 's1', ResourceReference::of('member', 'ana'), new StarsAndWishes(['a']), new DateTimeImmutable('2026-11-12 20:05:00 UTC'), new DateTimeImmutable('2026-11-12 20:00:00 UTC'));
+        $store->save($feedback);
+
+        self::assertEquals([$feedback], $store->ofSession(ResourceReference::of('table', '7'), 's1'));
+        self::assertEquals([$feedback], $store->ofParticipant(ResourceReference::of('member', 'ana')));
     }
 
     public function testAParticipantsFeedbackIsFoundAndErased(): void

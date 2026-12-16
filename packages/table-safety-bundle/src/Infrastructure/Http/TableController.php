@@ -6,6 +6,7 @@ namespace Tilttek\TableSafetyBundle\Infrastructure\Http;
 
 use DateMalformedStringException;
 use DateTimeImmutable;
+use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -14,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Tilttek\TableSafety\Exception\NotGameMaster;
 use Tilttek\TableSafety\Exception\ToolNotEnabled;
@@ -28,9 +31,11 @@ use Tilttek\TableSafetyBundle\Infrastructure\Mercure\SignalSubscriptions;
  * - `GET /table-safety/{table}`: what the table agreed, its tools, the signals the table sees, and a button per
  *   signal — plain forms that work without JavaScript;
  * - `POST /table-safety/{table}/signals`: raises a signal, then returns to the screen, or answers the JSON of the signal
- *   to a script;
+ *   to a script; a participant who raises more than the cadence allows is answered 429;
  * - `GET /table-safety/{table}/signals?after=…`: the signals the viewer sees, after a moment, as JSON;
- * - `POST /table-safety/{table}/signals/{id}/acknowledge`: the game master marks a signal as seen.
+ * - `POST /table-safety/{table}/signals/{id}/acknowledge`: the game master marks a signal as seen;
+ * - `GET /table-safety/{table}/subscription[?game-master=1]`: renews the viewer's subscription to the hub, their role
+ *   checked again, and answers the hub's URL and how many seconds it lasts, as JSON.
  */
 final readonly class TableController
 {
@@ -42,6 +47,8 @@ final readonly class TableController
 
     public const string ACKNOWLEDGE = 'tilttek_table_safety_acknowledge';
 
+    public const string SUBSCRIPTION = 'tilttek_table_safety_subscription';
+
     public function __construct(
         private Screens $screens,
         private TableSafety $safety,
@@ -49,6 +56,7 @@ final readonly class TableController
         private UrlGeneratorInterface $urls,
         private Views $views,
         private SignalSubscriptions $subscriptions,
+        private ?RateLimiterFactoryInterface $cadence = null,
     ) {
     }
 
@@ -65,7 +73,7 @@ final readonly class TableController
             'signal_kinds' => $this->views->signalKinds($reference, $gameMaster),
             'agreement' => $this->views->agreement($reference, $request->getLocale(), $gameMaster),
             'signals' => $this->safety->signals($reference, false),
-            'live' => $this->views->live($reference, false, $this->subscriptions->subscribe($reference, false)),
+            'live' => $this->views->live($reference, false, $this->subscriptions->subscribe($reference, false), $this->subscriptions->renewIn()),
         ]);
     }
 
@@ -74,6 +82,7 @@ final readonly class TableController
         $reference = $this->screens->table($table);
         $participant = $this->screens->participant($reference);
         $this->screens->assertToken($request, Screens::SIGNAL_TOKEN);
+        $this->assertCadence($reference, $participant);
         $kind = SignalKind::tryFrom($request->request->getString('kind')) ?? throw new BadRequestHttpException('No such signal.');
 
         try {
@@ -110,6 +119,18 @@ final readonly class TableController
         return Screens::private(new JsonResponse(['signals' => array_map(static fn (Signal $signal): array => $signal->toArray(), $signals)]));
     }
 
+    public function subscription(Request $request, string $table): Response
+    {
+        $reference = $this->screens->table($table);
+        $this->screens->participant($reference);
+        $gameMaster = $request->query->getBoolean('game-master') && $this->screens->isGameMaster($reference);
+
+        return Screens::private(new JsonResponse([
+            'hub' => $this->subscriptions->subscribe($reference, $gameMaster),
+            'renew_in' => $this->subscriptions->renewIn(),
+        ]));
+    }
+
     public function acknowledge(Request $request, string $table, string $id): Response
     {
         $reference = $this->screens->table($table);
@@ -125,5 +146,22 @@ final readonly class TableController
         }
 
         return new RedirectResponse($this->urls->generate(GameMasterController::SCREEN, ['table' => $reference->toString()]), Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * So that one participant cannot flood the screens, and push an alert out of the last signals, with signals of
+     * their own.
+     */
+    private function assertCadence(ResourceReference $table, ResourceReference $participant): void
+    {
+        if (!$this->cadence instanceof RateLimiterFactoryInterface) {
+            return;
+        }
+
+        $limit = $this->cadence->create($table->toString().' '.$participant->toString())->consume();
+
+        if (!$limit->isAccepted()) {
+            throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp()), 'Too many signals: wait a moment before raising another.');
+        }
     }
 }

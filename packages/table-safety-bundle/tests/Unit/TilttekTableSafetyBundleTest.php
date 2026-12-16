@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -66,6 +67,8 @@ final class TilttekTableSafetyBundleTest extends TestCase
         self::assertInstanceOf(Definition::class, $template);
         self::assertSame(['campaign'], $template->getArguments());
         self::assertSame(3, $container->getDefinition(TableSafety::class)->getArgument(7));
+        self::assertSame(SignalTopics::LIFETIME, $container->getDefinition(SignalTopics::class)->getArgument(1));
+        self::assertSame(['id' => TableSafetyServices::CADENCE, 'policy' => 'sliding_window', 'limit' => 10, 'interval' => '60 seconds'], $container->getDefinition(TableSafetyServices::CADENCE)->getArgument(0));
     }
 
     public function testTheConfigurationIsTaken(): void
@@ -77,7 +80,8 @@ final class TilttekTableSafetyBundleTest extends TestCase
             'table_access' => 'app.tables',
             'layout' => 'layout.html.twig',
             'defaults' => ['tools' => ['x-card', 'open-door'], 'named_signals' => true, 'signals_seen_by' => 'game-master', 'template' => 'online'],
-            'mercure' => ['hub' => 'mercure.hub.default', 'hub_name' => 'default', 'topic_prefix' => 'urn:x:'],
+            'mercure' => ['hub' => 'mercure.hub.default', 'hub_name' => 'default', 'topic_prefix' => 'urn:x:', 'subscription_lifetime' => 60],
+            'cadence' => ['limit' => 3, 'seconds' => 20],
             'retention' => '2 weeks',
             'feedback_threshold' => 5,
             'kit_subdirectory' => 'kit',
@@ -92,6 +96,10 @@ final class TilttekTableSafetyBundleTest extends TestCase
         self::assertEquals(new Reference('mercure.hub.default'), $container->getDefinition(MercureSignalObserver::class)->getArgument(0));
         self::assertEquals(new Reference(SignalObserver::class), $container->getDefinition(TableSafety::class)->getArgument(5));
         self::assertSame('urn:x:', $container->getDefinition(SignalTopics::class)->getArgument(0));
+        self::assertSame(60, $container->getDefinition(SignalTopics::class)->getArgument(1));
+        self::assertEquals([new Reference('mercure.hub.default'), new Reference(SignalTopics::class), new Reference('clock'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MercureSignalObserver::class)->getArguments());
+        self::assertSame(['id' => TableSafetyServices::CADENCE, 'policy' => 'sliding_window', 'limit' => 3, 'interval' => '20 seconds'], $container->getDefinition(TableSafetyServices::CADENCE)->getArgument(0));
+        self::assertEquals([new Reference('cache.app')], $container->getDefinition(TableSafetyServices::CADENCE.'.storage')->getArguments());
         self::assertSame('layout.html.twig', $container->getDefinition(Screens::class)->getArgument(3));
         self::assertSame('2 weeks', $container->getDefinition(PurgeSignalsCommand::class)->getArgument(2));
         self::assertSame(5, $container->getDefinition(TableSafety::class)->getArgument(7));
@@ -131,6 +139,40 @@ final class TilttekTableSafetyBundleTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
 
         $this->load([['feedback_threshold' => 0]]);
+    }
+
+    public function testTheLifetimeOfASubscriptionAndTheCadenceAreBounded(): void
+    {
+        $accepted = [
+            [['mercure' => ['subscription_lifetime' => 30]]],
+            [['mercure' => ['subscription_lifetime' => 3_600]]],
+            [['cadence' => ['limit' => 1, 'seconds' => 1]]],
+            [['cadence' => ['limit' => 1_000, 'seconds' => 3_600]]],
+        ];
+        $refused = [
+            ['mercure' => ['subscription_lifetime' => 29]],
+            ['mercure' => ['subscription_lifetime' => 3_601]],
+            ['cadence' => ['limit' => 0]],
+            ['cadence' => ['limit' => 1_001]],
+            ['cadence' => ['seconds' => 0]],
+            ['cadence' => ['seconds' => 3_601]],
+        ];
+
+        foreach ($accepted as $config) {
+            self::assertTrue($this->load($config)->hasDefinition(TableSafetyServices::CADENCE), json_encode($config, \JSON_THROW_ON_ERROR));
+        }
+
+        $accepting = [];
+
+        foreach ($refused as $config) {
+            try {
+                $this->load([$config]);
+                $accepting[] = $config;
+            } catch (InvalidConfigurationException) {
+            }
+        }
+
+        self::assertSame([], $accepting);
     }
 
     public function testTheKitIsNamedAfterTheToolkit(): void

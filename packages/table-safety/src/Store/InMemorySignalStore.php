@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\TableSafety\Contract\SignalStore;
+use Tilttek\TableSafety\Signal\Audience;
 use Tilttek\TableSafety\Signal\Signal;
 use Tilttek\TableSafety\Signal\SignalKind;
 
@@ -54,14 +55,26 @@ final class InMemorySignalStore implements SignalStore
     }
 
     #[Override]
-    public function recent(ResourceReference $table, ?DateTimeImmutable $after = null, int $limit = 100): array
+    public function recent(ResourceReference $table, ?DateTimeImmutable $after = null, int $limit = 100, ?Audience $audience = null): array
     {
         $signals = array_values(array_filter(
             $this->ordered($table),
-            static fn (Signal $signal): bool => !$after instanceof DateTimeImmutable || $signal->raisedAt > $after,
+            static fn (Signal $signal): bool => (!$after instanceof DateTimeImmutable || $signal->raisedAt > $after) && (!$audience instanceof Audience || $audience === $signal->audience),
         ));
 
         return \array_slice($signals, -$limit);
+    }
+
+    #[Override]
+    public function unacknowledged(ResourceReference $table, int $limit, int $offset = 0): array
+    {
+        return \array_slice($this->waiting($table), $offset, $limit);
+    }
+
+    #[Override]
+    public function countUnacknowledged(ResourceReference $table): int
+    {
+        return \count($this->waiting($table));
     }
 
     #[Override]
@@ -105,6 +118,14 @@ final class InMemorySignalStore implements SignalStore
         }
 
         return $purged;
+    }
+
+    /**
+     * @return array<int, Signal> the table's alerts not seen yet, in the order they were raised
+     */
+    private function waiting(ResourceReference $table): array
+    {
+        return array_filter($this->ordered($table), static fn (Signal $signal): bool => $signal->kind->isAlert() && !$signal->isAcknowledged());
     }
 
     /**

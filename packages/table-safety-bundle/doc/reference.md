@@ -7,7 +7,7 @@ Every class of the bundle, with its role.
 | `TilttekTableSafetyBundle` | The bundle and its configuration. |
 | `Application\Contract\TableAccess` | Who takes part in a table and who runs it, from the application. |
 | `Application\NoTableAccess` | The access of an application that named none: nobody. |
-| `Application\SignalTopics` | The topics of a table's signals. |
+| `Application\SignalTopics` | The topics of a table's signals, renamed at each period of the subscriptions' lifetime. |
 | `Infrastructure\DependencyInjection\TableSafetyServices` | The services the configuration wires. |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Names the kit's recipes after the Toolkit's subdirectory. |
 | `Infrastructure\Doctrine\TableSafetyTables` | The four tables. |
@@ -27,7 +27,7 @@ Every class of the bundle, with its role.
 | `Infrastructure\Http\Views` | The arrays the templates draw from. |
 | `Infrastructure\Print\SafetyCardsPdf` | The printable cards as a PDF, on `phil/paged-media`. |
 | `Infrastructure\Mercure\MercureSignalObserver` | Pushes the signals to the hub. |
-| `Infrastructure\Mercure\SignalSubscriptions` | The subscription of a viewer. |
+| `Infrastructure\Mercure\SignalSubscriptions` | The subscription of a viewer, until the end of its period. |
 | `Infrastructure\Privacy\TableSafetyPrivacy` | A participant's export and erasure for `phil/privacy-bundle`. |
 | `Infrastructure\Console\PurgeSignalsCommand` | `tilttek:table-safety:purge-signals`. |
 | `Infrastructure\Twig\TableSafetyExtension` | `table_safety_kit()` and `table_safety_tools()`. |

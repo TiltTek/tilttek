@@ -57,4 +57,12 @@ final class SafetyToolTest extends TestCase
 
         self::assertSame([SignalKind::AllGood, SignalKind::Unsure, SignalKind::NotOkay], $answers);
     }
+
+    public function testEverySignalButTheCheckInAndAllGoodWaitsToBeSeen(): void
+    {
+        self::assertSame([SignalKind::XCard, SignalKind::Pause, SignalKind::Rewind, SignalKind::FastForward, SignalKind::OpenDoor, SignalKind::Unsure, SignalKind::NotOkay], SignalKind::alerts());
+        self::assertFalse(SignalKind::CheckIn->isAlert());
+        self::assertFalse(SignalKind::AllGood->isAlert());
+        self::assertTrue(SignalKind::NotOkay->isAlert());
+    }
 }

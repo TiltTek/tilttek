@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd07d4e87908f088ffe13dfeeed7b64db5bb49c597488882f8068177d7161624 -->
+<!-- phil-dev source-sha256=6234e9f7ca263f07e691bfcd67d04ffc5ffd873d775ef132b1f816fbbca00c81 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -8,7 +8,7 @@ Chaque classe du bundle, avec son rôle.
 | `TilttekTableSafetyBundle` | Le bundle et sa configuration. |
 | `Application\Contract\TableAccess` | Qui participe à une table et qui la mène, fourni par l'application. |
 | `Application\NoTableAccess` | L'accès d'une application qui n'en a nommé aucun : personne. |
-| `Application\SignalTopics` | Les sujets des signaux d'une table. |
+| `Application\SignalTopics` | Les sujets des signaux d'une table, renommés à chaque période de la durée des abonnements. |
 | `Infrastructure\DependencyInjection\TableSafetyServices` | Les services que câble la configuration. |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Nomme les recettes du kit d'après le sous-répertoire du Toolkit. |
 | `Infrastructure\Doctrine\TableSafetyTables` | Les quatre tables. |
@@ -28,7 +28,7 @@ Chaque classe du bundle, avec son rôle.
 | `Infrastructure\Http\Views` | Les tableaux où puisent les gabarits. |
 | `Infrastructure\Print\SafetyCardsPdf` | Les cartes imprimables en PDF, sur `phil/paged-media`. |
 | `Infrastructure\Mercure\MercureSignalObserver` | Diffuse les signaux au hub. |
-| `Infrastructure\Mercure\SignalSubscriptions` | L'abonnement d'un lecteur. |
+| `Infrastructure\Mercure\SignalSubscriptions` | L'abonnement d'un lecteur, jusqu'à la fin de sa période. |
 | `Infrastructure\Privacy\TableSafetyPrivacy` | L'export et l'effacement d'un participant pour `phil/privacy-bundle`. |
 | `Infrastructure\Console\PurgeSignalsCommand` | `tilttek:table-safety:purge-signals`. |
 | `Infrastructure\Twig\TableSafetyExtension` | `table_safety_kit()` et `table_safety_tools()`. |

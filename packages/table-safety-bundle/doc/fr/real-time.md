@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d71de68888162f28bedefa04a0f25531416bc6e8d4c9f63b669f608400485af8 -->
+<!-- phil-dev source-sha256=5aee17b57001a296aa96499960b42eb51fa13fe1f346583561ec099ff863e0ec -->
 # Temps réel
 
 Les signaux parviennent aux autres écrans d'une table par un hub Mercure et le contrôleur Stimulus des signaux. Mercure
@@ -27,15 +27,17 @@ URL ; MercureBundle déclare plusieurs hubs.
 
 ## Les sujets
 
-Chaque table a deux sujets privés :
+Chaque table a deux sujets privés par période de `mercure.subscription_lifetime`, 300 secondes par défaut :
 
 | Sujet | Signaux | Lu par |
 |---|---|---|
-| `urn:tilttek:table-safety:<table>` | ceux que voit toute la table | chaque participant et le meneur de jeu |
-| `urn:tilttek:table-safety:<table>/game-master` | les discrets : la porte ouverte, les réponses à un point d'étape, et la carte X et Script Change à une table qui l'a choisi | le meneur de jeu |
+| `urn:tilttek:table-safety:<table>/<period>` | ceux que voit toute la table | chaque participant et le meneur de jeu |
+| `urn:tilttek:table-safety:<table>/game-master/<period>` | les discrets : la porte ouverte, les réponses à un point d'étape, et la carte X et Script Change à une table qui l'a choisi | le meneur de jeu |
 
-La référence de la table est encodée de sorte qu'elle reste un seul segment. Un écran s'abonne à ses sujets par leurs
-noms exacts, avec `match` — ou `topic` pour un hub du protocole hérité —, jamais par un motif.
+La référence de la table est encodée de sorte qu'elle reste un seul segment ; la période est le nombre de durées
+entières écoulées depuis l'époque Unix, de sorte que les sujets changent de nom à la fin de chaque période. Un signal va
+aux sujets de la période où il est diffusé. Un écran s'abonne à ses sujets par leurs noms exacts, avec `match` — ou
+`topic` pour un hub du protocole hérité —, jamais par un motif.
 
 ## Ce qui est diffusé
 
@@ -45,8 +47,20 @@ anonyme sauf si la table a choisi les signaux nominatifs.
 
 ## Les abonnements
 
-Quand un écran se charge, `SignalSubscriptions` donne au témoin d'autorisation du lecteur les sujets qu'il lit — celui
-de la table, et celui du meneur de jeu pour le meneur de jeu —, et l'écran passe l'URL du hub au contrôleur Stimulus.
+Quand un écran se charge, `SignalSubscriptions` donne au témoin d'autorisation du lecteur les sujets qu'il lit pendant
+la période en cours — celui de la table, et celui du meneur de jeu pour le meneur de jeu —, avec un jeton qui expire à
+la fin de la période, et l'écran passe l'URL du hub au contrôleur Stimulus.
+
+Une seconde après la fin de la période, le contrôleur demande la suivante à `GET /table-safety/{table}/subscription` :
+la requête vérifie de nouveau que le lecteur est assis à la table, et qu'il la mène pour le sujet du meneur de jeu,
+puis donne au témoin les sujets de la nouvelle période et répond l'URL du hub et le nombre de secondes qu'elle dure. Le
+contrôleur écoute les nouveaux sujets et lit dans le fil les signaux qu'il a manqués. Un lecteur que l'application
+n'assoit plus est refusé, et celui qui ne mène plus la table reçoit le seul sujet de la table.
+
+Un abonnement est ainsi révoqué en une durée au plus, quoi que fasse le hub d'une connexion déjà ouverte : les sujets
+auxquels un ancien meneur de jeu avait droit ne reçoivent plus aucun signal une fois leur période finie. La durée
+arbitre entre la rapidité avec laquelle un rôle perdu coupe les signaux et la fréquence à laquelle chaque écran
+renouvelle son abonnement.
 
 ## Quand le hub échoue
 

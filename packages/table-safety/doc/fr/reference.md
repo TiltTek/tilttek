@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=3b074b2f4a864b87d1251bf99b6315ff926adc128f7ce078478eeb8f0dff024d -->
+<!-- phil-dev source-sha256=cbfa28d677a3f316d4950b74136a6275afd5dd40b0e6d9b89760b1805f62b19e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
 
 | Type | Rôle |
 |---|---|
-| `TableSafety` | Le service : réglages, réponses, entente, pacte, signaux, points d'étape, étoiles et souhaits, export et effacement. |
+| `TableSafety` | Le service : réglages, réponses, entente, pacte, signaux, alertes en attente d'être vues, points d'étape, étoiles et souhaits, export et effacement. |
 | `TableSettings` | Ce qu'une table a choisi : outils, signaux nominatifs, qui voit les signaux, thèmes ajoutés, séance zéro. |
 | `TableThemes` | Les thèmes sur lesquels une table répond : ceux d'un catalogue et les siens. |
 | `SafetyTool` | Les outils, avec leurs crédits et leurs signaux. |

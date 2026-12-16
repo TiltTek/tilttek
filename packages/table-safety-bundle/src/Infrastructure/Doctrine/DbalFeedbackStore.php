@@ -15,11 +15,11 @@ use Tilttek\TableSafety\Feedback\StarsAndWishes;
 
 /**
  * The stars and wishes in `tilttek_table_safety_feedback`, through a DBAL connection: one row per table, session and
- * participant. A session's feedback is read in the order of the participants' references, not of their answers.
+ * participant, with the moment of their first stars or wishes. A session's feedback is read in the order of the participants' references, not of their answers.
  */
 final readonly class DbalFeedbackStore implements FeedbackStore
 {
-    private const string COLUMNS = 'table_ref, session, participant, feedback, given_at';
+    private const string COLUMNS = 'table_ref, session, participant, feedback, first_given_at, given_at';
 
     public function __construct(
         private Connection $connection,
@@ -36,8 +36,9 @@ final readonly class DbalFeedbackStore implements FeedbackStore
                 'session' => $feedback->session,
                 'participant' => $feedback->participant->toString(),
                 'feedback' => Rows::json($feedback->starsAndWishes->toArray()),
+                'first_given_at' => Rows::utc($feedback->firstGivenAt),
                 'given_at' => Rows::utc($feedback->givenAt),
-            ], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE]);
+            ], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE]);
         });
     }
 
@@ -75,6 +76,7 @@ final readonly class DbalFeedbackStore implements FeedbackStore
                 ResourceReference::fromString(Rows::text($row['participant'])),
                 StarsAndWishes::fromArray(Rows::decode($row['feedback'])),
                 Rows::date($row['given_at']),
+                Rows::date($row['first_given_at']),
             );
         }
 

@@ -1,5 +1,31 @@
-<!-- phil-dev source-sha256=85b35eab50a5fea0e6759f836c4a72d41b79f6660a7a56c9754f22ce50706737 -->
+<!-- phil-dev source-sha256=afe6647dc31cc607868dc1b7945d10c0fbee0f5b4ba98e628c5caf9117f7a4d4 -->
 # Mettre à niveau
+
+## Les abonnements renouvelés à chaque période
+
+Les sujets d'une table finissent désormais par le numéro de leur période (voir [Temps réel](real-time.md#les-sujets)),
+et le jeton d'un abonnement expire avec elle. Une application qui s'abonne elle-même aux sujets, plutôt que par les
+écrans, les prend de `SignalTopics::readBy()`, qui prend désormais le moment, et les renouvelle avant
+`SignalTopics::expiresAt()`. Le contrôleur Stimulus du bundle renouvelle l'abonnement de ses écrans.
+
+## Le moment des premières étoiles et des premiers souhaits
+
+`tilttek_table_safety_feedback` gagne une colonne, `first_given_at` : le moment où un participant a donné des étoiles
+ou des souhaits pour la première fois pour une séance, que `tilttek/table-safety` 0.4 garde quand il les change ou les
+retire. Le sommaire prend les participants dans son ordre, pour que changer ses étoiles et ses souhaits ne fasse plus
+passer une personne d'un groupe à un autre.
+
+Une migration l'ajoute à une table existante et la remplit à partir de `given_at`, le meilleur moment connu pour les
+étoiles et souhaits déjà donnés, comme pour `first_answered_at` plus bas :
+
+```php
+public function up(Schema $schema): void
+{
+    $this->addSql('ALTER TABLE tilttek_table_safety_feedback ADD first_given_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
+    $this->addSql('UPDATE tilttek_table_safety_feedback SET first_given_at = given_at');
+    $this->addSql('ALTER TABLE tilttek_table_safety_feedback ALTER first_given_at SET NOT NULL');
+}
+```
 
 ## Le moment de la première réponse
 

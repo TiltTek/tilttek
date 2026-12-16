@@ -7,10 +7,14 @@ namespace Tilttek\TableSafetyBundle\Tests\Functional\App;
 use Override;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Tilttek\TableSafetyBundle\Infrastructure\DependencyInjection\TableSafetyServices;
 use Tilttek\TableSafetyBundle\Tests\Unit\Fixture\RecordingHub;
 use Tilttek\TableSafetyBundle\Tests\Unit\Fixture\Tables;
 
@@ -20,7 +24,7 @@ use Tilttek\TableSafetyBundle\Tests\Unit\Fixture\Tables;
  * what it is given, the test's tables, and the bundle with its routes; the recipes of the PHIL UX kit are copied where
  * `ux:install` would put them, in the subdirectory `ui` of the Toolkit, which its parameter stands for.
  */
-final class TestKernel extends Kernel
+final class TestKernel extends Kernel implements CompilerPassInterface
 {
     use MicroKernelTrait;
 
@@ -58,6 +62,18 @@ final class TestKernel extends Kernel
         }
 
         return null;
+    }
+
+    /**
+     * The cadence of the signals counted in memory: the application's cache is emptied after each request, and one on
+     * disk would carry the count of a test into the next.
+     */
+    #[Override]
+    public function process(ContainerBuilder $container): void
+    {
+        if ($container->hasDefinition(TableSafetyServices::CADENCE.'.storage')) {
+            $container->getDefinition(TableSafetyServices::CADENCE.'.storage')->setClass(InMemoryStorage::class)->setArguments([]);
+        }
     }
 
     #[Override]

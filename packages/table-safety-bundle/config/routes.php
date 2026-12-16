@@ -25,6 +25,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([TableController::class, 'raise'])->methods(['POST'])->requirements($table);
     $routes->add(TableController::FEED, '/table-safety/{table}/signals')
         ->controller([TableController::class, 'feed'])->methods(['GET'])->requirements($table);
+    $routes->add(TableController::SUBSCRIPTION, '/table-safety/{table}/subscription')
+        ->controller([TableController::class, 'subscription'])->methods(['GET'])->requirements($table);
     $routes->add(TableController::ACKNOWLEDGE, '/table-safety/{table}/signals/{id}/acknowledge')
         ->controller([TableController::class, 'acknowledge'])->methods(['POST'])->requirements([...$table, 'id' => '[0-9a-f]{32}']);
     $routes->add(AnswersController::ANSWERS, '/table-safety/{table}/answers')

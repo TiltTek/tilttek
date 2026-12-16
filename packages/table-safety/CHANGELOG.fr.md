@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f8683dd3ccb39134eb86d684bc4c9303d3786432adb8c154a27517afc1046d0 -->
+<!-- phil-dev source-sha256=85a229479518c5fcd8c43c043da153b9461a5955578b1ccd34f2c3be36bc2e52 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,41 @@
 Tous les changements notables de `tilttek/table-safety` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha : `SignalStore` gagne des méthodes et un argument, `Feedback` un moment, et le
+sommaire des étoiles et des souhaits change.
+
+### Sécurité
+
+- `TableSafety::signals()` lit pour un participant les derniers signaux que voit toute la table, filtrés par
+  `SignalStore::recent()` avant sa limite : les signaux discrets ne chassent plus ceux de la table de l'écran d'un
+  participant, ni ne lui apprennent par leur absence qu'un signal a été levé (audit T-70, T-71).
+- Une alerte que le meneur de jeu n'a pas encore vue ne se perd plus derrière cent signaux plus récents :
+  `TableSafety::unacknowledged()` les liste, la plus ancienne d'abord, par pages de `TableSafety::UNACKNOWLEDGED_PAGE`,
+  et `TableSafety::countUnacknowledged()` les compte (audit T-38).
+- Le sommaire des étoiles et des souhaits d'une séance prend les participants dans l'ordre de leurs premiers, gardé
+  quand ils les changent : une modification ne fait plus entrer dans le sommaire les étoiles et les souhaits d'un
+  participant qui attend encore son groupe. Un participant qui retire les siens garde sa place vide et cache son groupe
+  jusqu'à ce qu'il réponde de nouveau, au lieu de laisser les réponses du participant suivant la prendre (audit T-40).
+
+### Ajouté
+
+- `SignalKind::isAlert()` et `SignalKind::alerts()` : chaque signal sauf le point d'étape et la réponse que tout va bien.
+- `SignalStore::unacknowledged()` et `SignalStore::countUnacknowledged()`, dans `InMemorySignalStore` aussi.
+- `Feedback::$firstGivenAt`, un argument facultatif de son constructeur, et `Feedback::inOrderOfFirstAnswer()`.
+- `FeedbackSummary::inPlaces()` : le sommaire des places des participants, un groupe complet n'étant retenu que tant
+  qu'aucun de ses participants n'a retiré ses réponses.
+
+### Modifié
+
+- `SignalStore::recent()` prend un auditoire, dont il lit seulement les signaux ; un stockage écrit pour la 0.3 ajoute
+  l'argument.
+- `TableSafety::giveFeedback()` garde le moment des premières étoiles et des premiers souhaits du participant, et ne
+  garde rien pour des réponses vides d'un participant qui n'en avait donné aucune.
+- `TableSafety::feedback()` construit son sommaire avec `FeedbackSummary::inPlaces()`.
+- `TableSafety::export()` donne le `first_given_at` de chaque retour.
 
 ## 0.3.0-alpha - 2026-11-15
 

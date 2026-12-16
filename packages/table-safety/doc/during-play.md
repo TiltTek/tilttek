@@ -36,12 +36,26 @@ random, so that it tells nothing of who raised it or when.
 | the X-card and Script Change | the whole table, or the game master alone when the table chose the discreet signal |
 
 `TableSafety::signals()` gives the game master every signal of the table, and the others those the whole table sees,
-the last 100 or those after a moment, in the order they were raised.
+the last 100 or those after a moment, in the order they were raised. The participants' list is drawn from the signals
+the whole table sees alone: a discreet signal never pushes one of theirs out of it, nor tells them by its absence that
+one was raised.
 
 ## Seen by the game master
 
 The game master marks a signal as seen with `TableSafety::acknowledge()`; it answers false for a signal the table does
 not have, or one already seen.
+
+Every signal but the check-in and the answer that all is good is an alert — `SignalKind::isAlert()`,
+`SignalKind::alerts()` — and waits for the game master to see it, however many signals follow it:
+
+```php
+$safety->countUnacknowledged($table);  // 2
+$safety->unacknowledged($table);       // the first page, oldest first
+$safety->unacknowledged($table, 50);   // the next page
+```
+
+A page holds `TableSafety::UNACKNOWLEDGED_PAGE`, 50, alerts. An X-card raised before a hundred other signals is out of
+the list of `TableSafety::signals()`, but still at the head of the alerts not seen yet.
 
 ## The observer
 

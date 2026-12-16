@@ -11,7 +11,8 @@ $safety->giveFeedback($table, '2026-11-12', $participant, new StarsAndWishes(['T
 
 Each text is trimmed and has at most 500 characters; empty texts are left out; at most 10 stars and 10 wishes are
 given. A session is named by a key the application chooses — a date, `session-3` —, written like a theme key. Giving
-them again replaces the participant's earlier stars and wishes for that session.
+them again replaces the participant's earlier stars and wishes for that session, and keeps the moment of the first
+ones, `Feedback::$firstGivenAt`. Giving none after some takes them back; giving none first keeps nothing.
 
 ## The summary of a session
 
@@ -30,14 +31,18 @@ $summary->respondents;         // 3
 ## The threshold
 
 In a small group, a summary of one or two answers says who wrote them. A summary therefore holds answers only in whole
-groups of a **threshold** of participants, 3 by default, taken in the order they were given:
+groups of a **threshold** of participants, 3 by default, taken in the order of their first stars or wishes:
 
 - under the threshold, it holds nothing: `hasEnoughAnswers()` is false, `stars` and `wishes` are empty and
   `respondents` is 0, whatever the number of answers;
 - past it, the answers of a group that is not full wait: with a threshold of 3, four or five answers give the summary of
-  the first three, six give all six.
+  the first three, six give all six;
+- a participant who changes their stars and wishes keeps their place, and one who takes them back keeps it empty: their
+  group leaves the summary until they answer again, and nobody else's answers take its place.
 
-One more answer thus never changes the summary by the answers of one person alone. The application chooses the
+One more answer, a change or a withdrawal thus never shows the answers of a participant still waiting for their group.
+`FeedbackSummary::inPlaces()` builds such a summary from each participant's place, an empty one standing for a
+withdrawal; `FeedbackSummary::of()` from the answers given, leaving the empty ones out. The application chooses the
 threshold — never a table, whose game master reads the summary:
 
 ```php

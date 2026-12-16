@@ -63,4 +63,21 @@ enum SignalKind: string
     {
         return \in_array($this, [self::AllGood, self::Unsure, self::NotOkay], true);
     }
+
+    /**
+     * Whether the signal waits for the game master to see it: every one but the check-in, which they raise, and the
+     * answer that all is good.
+     */
+    public function isAlert(): bool
+    {
+        return self::CheckIn !== $this && self::AllGood !== $this;
+    }
+
+    /**
+     * @return list<self> the signals that wait for the game master to see them
+     */
+    public static function alerts(): array
+    {
+        return array_values(array_filter(self::cases(), static fn (self $kind): bool => $kind->isAlert()));
+    }
 }

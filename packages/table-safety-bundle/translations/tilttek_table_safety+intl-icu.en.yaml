@@ -39,6 +39,12 @@ signals:
         all-good: Go on.
         unsure: Slow down.
         not-okay: Stop.
+waiting:
+    title: Waiting to be seen
+    count: '{count, plural, =0 {No alert waits to be seen.} one {# alert waits to be seen, the oldest first.} other {# alerts wait to be seen, the oldest first.}}'
+    page: 'Page {page} of {pages}'
+    previous: Previous page
+    next: Next page
 agreement:
     title: What the table agreed
     respondents: '{count, plural, =0 {Nobody has answered yet.} one {# participant answered.} other {# participants answered.}}'
