@@ -17,6 +17,9 @@ Development only.
   `doctrine:migrations:diff`. `DbalCopyStore::consume()`, for the sets redone at levels of `tilttek/collections`.
 
 - The development requirements accept `tilttek/exchange` 0.3, the minor version of its main branch, as well as 0.2.
+- Requires `tilttek/collections` 0.3, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `tilttek/exchange` 0.4, the minor version published on 2026-12-15, and no earlier
+  one.
 
 ### Added
 

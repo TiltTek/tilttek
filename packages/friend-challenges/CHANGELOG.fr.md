@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ba802debc5fd4e7b8f2d323ba90240a34712a9cfda0ab9e9932f84d73ae3c4b -->
+<!-- phil-dev source-sha256=d6fc0afaef8b16b21653e2392997348ed4afd666bf56fb400300e4aeb0a5030f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/friend-challenges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `tilttek/points` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-11
 

@@ -6,6 +6,13 @@ All notable changes to `tilttek/larp-checkin` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `phil/checkin` 0.2 and `phil/checkin-bundle` 0.3, the minor versions published on 2026-12-15, and no earlier
+  ones.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

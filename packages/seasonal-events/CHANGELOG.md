@@ -6,6 +6,13 @@ All notable changes to `tilttek/seasonal-events` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `tilttek/collections` 0.3 and `tilttek/quests` 0.4, the minor versions published on
+  2026-12-15, and no earlier ones.
+
 ## 0.1.1-alpha - 2026-11-20
 
 ### Fixed

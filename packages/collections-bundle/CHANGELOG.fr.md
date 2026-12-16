@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6658a94b98a148d1a59bf352125c413ad43c2b5ac818fbebfb64662033890bb7 -->
+<!-- phil-dev source-sha256=d8641ade8167348391417a45ecd94d55e57c3ccb0bef0e36b43dca7a508d743c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,9 @@ Développement seulement.
 
 - Les dépendances de développement acceptent `tilttek/exchange` 0.3, la version mineure de sa branche principale, en
   plus de la 0.2.
+- Exige `tilttek/collections` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `tilttek/exchange` 0.4, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
 
 ### Ajouté
 

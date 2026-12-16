@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af1fb1f3cbbb6cba1df03b2dfa5aa1c8f29ac7ba6ebba76d0505034fe52fcc29 -->
+<!-- phil-dev source-sha256=872d59238bb542ca3b8fca503f23a1d493ef2fef3a1103d66c9ad5d0e8265d21 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/seasonal-events` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `tilttek/collections` 0.3 et `tilttek/quests` 0.4, les versions mineures
+  publiées le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-11-20
 

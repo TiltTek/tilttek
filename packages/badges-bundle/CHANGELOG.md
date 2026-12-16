@@ -6,6 +6,12 @@ All notable changes to `tilttek/badges-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `tilttek/badges` 0.4, the minor version published on 2026-12-15, and no earlier one.
+
 ## 0.3.2-alpha - 2026-11-25
 
 ### Security

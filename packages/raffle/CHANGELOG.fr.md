@@ -16,6 +16,7 @@ La prochaine version est la 0.1.2-alpha.
 - `Raffles` et `Drand\DrandBeacon` lisent l'horloge globale de Symfony, `Clock::get()`, quand on ne leur donne pas
   d'horloge, et non plus celle du système : un test qui la fige par `ClockSensitiveTrait::mockTime()` fige aussi les
   tirages. `symfony/clock` est requis.
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Retiré
 

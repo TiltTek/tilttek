@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43302b20ea5ad274a179dd335fa06a7dc24611f6c7be9ea55311ccfc7aa89de4 -->
+<!-- phil-dev source-sha256=8feb8fafb59ae25bae2cecf373aff7eff1ab5c59702aaada899ba457a7ede23c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ La prochaine version est la 0.2.4-alpha.
   `webhook.transport` du composant Webhook. Routez `DeliverActivityWebhook` vers le transport asynchrone à la place
   de `SendWebhookMessage`. `ActivityWebhookEvents` décide de ce qu'un abonnement peut apprendre ; `ActivityWebhooks`
   le reçoit à la place de l'accord et de la sorte des membres.
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 

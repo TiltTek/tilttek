@@ -6,6 +6,15 @@ All notable changes to `tilttek/check-in-rewards` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `tilttek/quests` 0.4, the minor version published on 2026-12-15, and no earlier one.
+- Requires `phil/checkin` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/checkin-bundle` 0.3, the minor version published on 2026-12-15, and no earlier
+  one.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

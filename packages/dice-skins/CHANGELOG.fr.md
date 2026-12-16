@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b263cb3d3f049a4ef0fa299f832d5660bab88008541362269716aba579553693 -->
+<!-- phil-dev source-sha256=4d019dea7bcf5c678e663570630ced8db2aae829fc869f06db125bc8a5edf18b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/dice-skins` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `tilttek/collections` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-11-20
 
