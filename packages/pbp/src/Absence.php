@@ -40,4 +40,14 @@ final readonly class Absence
     {
         return $this->from <= $at && $at < $this->until;
     }
+
+    /** Whether the other declares the same absence: the same member, game, span and reason. */
+    public function sameAs(self $other): bool
+    {
+        return $this->game === $other->game
+            && $this->member === $other->member
+            && 0 === ($this->from <=> $other->from)
+            && 0 === ($this->until <=> $other->until)
+            && $this->reason === $other->reason;
+    }
 }

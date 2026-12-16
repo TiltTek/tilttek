@@ -6,6 +6,38 @@ All notable changes to `tilttek/pbp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `PlayByPost::declareAbsence()` takes the moment of the declaration,
+`PlayByPost::MAX_ABSENCES` gives way to `PlayByPost::MAX_ABSENCES_AHEAD`, and `Scene::reopened()` takes the
+participants.
+
+### Security
+
+- A member taken out of a scene, or unseated from the game, no longer edits their posts in it: `PlayByPost::edit()`
+  checks that the author is the game master or a seated player in the scene before it reads the post (audit T-11).
+- A player unseated while a scene was archived no longer comes back with it: `PlayByPost::reopen()` keeps only the
+  participants still seated, the turn passing to whoever holds the place of one who left, and `post()`, `edit()`,
+  `thread()` and `scenes()` refuse a member no longer seated, as a whisper names no such recipient (audit T-12).
+- `PlayByPost::post()` and `PlayByPost::edit()` bound the body to 20,000 bytes before they read its dice, and the
+  reading stops at the 21st roll instead of matching every tag of the body first (audit T-55).
+- `PlayByPost::scenes()` gives a player each scene as they read it, through `Scene::readAs()`: the count of posts of
+  their thread, the last post they read or the last reopening, and no revision. A whisper to others no longer shows in
+  their counters (audit T-88).
+- Absences no longer fill a game: each member keeps 20 not over yet, the game master too, an absence already over is
+  refused, and declaring again an absence the member keeps gives the one kept, rather than a shared quota of 1,000 that
+  one player could use up for every other (audit T-91).
+
+### Added
+
+- `Absence::sameAs()` and `Scene::readAs()`.
+
+### Changed
+
+- `PlayByPost::declareAbsence()` takes the moment of the declaration, and `PlayByPost::MAX_ABSENCES_AHEAD` (20 per
+  member) replaces `PlayByPost::MAX_ABSENCES` (1,000 per game).
+- `Scene::reopened()` takes the participants of the scene taken up again.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

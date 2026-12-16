@@ -86,11 +86,7 @@ final readonly class Scene
      */
     public function withParticipants(array $participants): self
     {
-        $current = $this->participants[$this->turnIndex] ?? null;
-        $kept = null === $current ? false : array_search($current, $participants, true);
-        $turnIndex = false === $kept ? $this->turnIndex % max(1, \count($participants)) : $kept;
-
-        return $this->with(participants: $participants, turnIndex: $turnIndex);
+        return $this->with(participants: $participants, turnIndex: $this->turnIndexAmong($participants));
     }
 
     /**
@@ -113,11 +109,37 @@ final readonly class Scene
     }
 
     /**
-     * The scene taken up again: open, the turn starting over from $at, and the quiet counted from then.
+     * The scene taken up again: open, the turn starting over from $at, and the quiet counted from then. Its
+     * participants are those still seated at the game, the turn following them as in withParticipants().
+     *
+     * @param list<string> $participants
      */
-    public function reopened(DateTimeImmutable $at): self
+    public function reopened(DateTimeImmutable $at, array $participants): self
     {
-        return $this->with(status: SceneStatus::Open, turnSince: $at, lastActivityAt: $at);
+        return $this->with(participants: $participants, status: SceneStatus::Open, turnIndex: $this->turnIndexAmong($participants), turnSince: $at, lastActivityAt: $at);
+    }
+
+    /**
+     * The scene as a member who is not its game master reads it: the posts they read, the last of them or the last
+     * reopening, and no revision. The other counters move with whispers the member does not read; they stay in the
+     * kept scene, and this one is never saved.
+     */
+    public function readAs(int $posts, ?DateTimeImmutable $lastActivityAt): self
+    {
+        return new self($this->id, $this->game, $this->title, $this->openedAt, $this->participants, $this->turnMode, $this->status, $this->turnIndex, $this->turnSince, $lastActivityAt, $posts);
+    }
+
+    /**
+     * The turn stays with the same participant when they remain, and otherwise passes to whoever now holds their place.
+     *
+     * @param list<string> $participants
+     */
+    private function turnIndexAmong(array $participants): int
+    {
+        $current = $this->participants[$this->turnIndex] ?? null;
+        $kept = null === $current ? false : array_search($current, $participants, true);
+
+        return false === $kept ? $this->turnIndex % max(1, \count($participants)) : $kept;
     }
 
     /**

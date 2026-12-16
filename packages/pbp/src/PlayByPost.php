@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use Random\Engine\Secure;
 use Random\Randomizer;
 use Tilttek\Dice\DiceRoller;
-use Tilttek\Dice\Exception\DiceException;
 use Tilttek\Pbp\Contract\PbpStoreInterface;
 use Tilttek\Pbp\Exception\GameNotFound;
 use Tilttek\Pbp\Exception\InvalidPbp;
@@ -16,6 +15,7 @@ use Tilttek\Pbp\Exception\NotAllowed;
 use Tilttek\Pbp\Exception\PbpConflict;
 use Tilttek\Pbp\Exception\PostNotFound;
 use Tilttek\Pbp\Exception\SceneNotFound;
+use Tilttek\Pbp\Internal\DiceTags;
 use Tilttek\Pbp\Internal\Guard;
 
 /**
@@ -29,22 +29,23 @@ final readonly class PlayByPost
 
     public const int MAX_SCENES = 1_000;
 
-    public const int MAX_ABSENCES = 1_000;
-
-    /** The tag forum games use for a roll: `[roll]1d20+5[/roll]`. Brackets stay free for the notation itself. */
-    private const string ROLL = '~\[roll\]([^\n]*?)\[/roll\]~i';
+    /** The absences a member keeps declared and not over yet, so that no one member fills the game with them. */
+    public const int MAX_ABSENCES_AHEAD = 20;
 
     /** A web address, written with its scheme or from `www.`. */
     private const string LINK = '~\b[a-z][a-z0-9+.-]*://|\bwww\.~i';
+
+    private DiceTags $diceTags;
 
     /**
      * @param Randomizer $randomizer a secure engine in production; a seeded one in tests
      */
     public function __construct(
         private PbpStoreInterface $store,
-        private DiceRoller $dice = new DiceRoller(),
-        private Randomizer $randomizer = new Randomizer(new Secure()),
+        DiceRoller $dice = new DiceRoller(),
+        Randomizer $randomizer = new Randomizer(new Secure()),
     ) {
+        $this->diceTags = new DiceTags($dice, $randomizer);
     }
 
     /**
@@ -131,13 +132,14 @@ final readonly class PlayByPost
     }
 
     /**
-     * Declares an absence ahead, for the game master or a player.
+     * Declares an absence ahead, for the game master or a player, at $at. Declaring again an absence the member keeps
+     * gives the one kept.
      *
      * @throws GameNotFound when no game has the identifier
      * @throws NotAllowed   when the member is neither the game master nor a player of the game
-     * @throws InvalidPbp   when the game already holds its 1,000 absences
+     * @throws InvalidPbp   when the absence is over at $at, or the member already keeps 20 absences not over yet
      */
-    public function declareAbsence(Absence $absence): Absence
+    public function declareAbsence(Absence $absence, DateTimeImmutable $at): Absence
     {
         $game = $this->game($absence->game);
 
@@ -145,8 +147,20 @@ final readonly class PlayByPost
             throw NotAllowed::because(\sprintf('"%s" is not at the game "%s".', $absence->member, $game->id));
         }
 
-        if (\count($this->store->absences($game->id)) >= self::MAX_ABSENCES) {
-            throw InvalidPbp::because(\sprintf('A game keeps %d absences at most.', self::MAX_ABSENCES));
+        if ($absence->until <= $at) {
+            throw InvalidPbp::because('An absence is declared before it is over.');
+        }
+
+        $ahead = array_filter($this->store->absences($game->id), static fn (Absence $kept): bool => $kept->member === $absence->member && $kept->until > $at);
+
+        foreach ($ahead as $kept) {
+            if ($kept->sameAs($absence)) {
+                return $kept;
+            }
+        }
+
+        if (\count($ahead) >= self::MAX_ABSENCES_AHEAD) {
+            throw InvalidPbp::because(\sprintf('A member keeps %d absences ahead at most.', self::MAX_ABSENCES_AHEAD));
         }
 
         $this->store->saveAbsence($absence);
@@ -210,7 +224,8 @@ final readonly class PlayByPost
     }
 
     /**
-     * The scenes the member reads: every scene for the game master, the scenes they are invited to for a player.
+     * The scenes the member reads: every scene as kept for the game master; for a player still seated, the scenes they
+     * are invited to as they read them (Scene::readAs()), so that their counters say nothing of the whispers of others.
      *
      * @return list<Scene> in the order they were opened
      *
@@ -218,12 +233,21 @@ final readonly class PlayByPost
      */
     public function scenes(string $game, string $member): array
     {
-        $gameMaster = $this->game($game)->gameMaster;
+        $kept = $this->game($game);
 
-        return array_values(array_filter(
-            $this->store->scenes($game),
-            static fn (Scene $scene): bool => $member === $gameMaster || $scene->isParticipant($member),
-        ));
+        if ($member === $kept->gameMaster) {
+            return $this->store->scenes($game);
+        }
+
+        $scenes = [];
+
+        foreach ($this->store->scenes($game) as $scene) {
+            if ($this->takesPart($scene, $kept, $member)) {
+                $scenes[] = $this->readAs($scene, $member, $kept->gameMaster);
+            }
+        }
+
+        return $scenes;
     }
 
     /**
@@ -280,7 +304,7 @@ final readonly class PlayByPost
      * @param string|null  $npc        who the game master speaks for, in character
      *
      * @throws SceneNotFound when no scene has the identifier
-     * @throws NotAllowed    when the author is neither the game master nor in the scene
+     * @throws NotAllowed    when the author is neither the game master nor a seated player in the scene
      * @throws PbpConflict   when the scene is archived, the post is dated before the last one, a recipient is not in
      *                       the scene, or it is another player's turn
      * @throws InvalidPbp    when a value is out of its shape, a player names a non-player character, the game master
@@ -297,11 +321,12 @@ final readonly class PlayByPost
         bool $silent = false,
         ?string $npc = null,
     ): Post {
+        $this->body($body);
         $kept = $this->openOne($scene);
         $game = $this->game($kept->game);
         $isGameMaster = $author === $game->gameMaster;
 
-        if (!$isGameMaster && !$kept->isParticipant($author)) {
+        if (!$this->takesPart($kept, $game, $author)) {
             throw NotAllowed::because(\sprintf('"%s" is not in the scene "%s".', $author, $scene));
         }
 
@@ -314,7 +339,7 @@ final readonly class PlayByPost
         }
 
         foreach ($recipients as $recipient) {
-            if ($recipient !== $game->gameMaster && !$kept->isParticipant($recipient)) {
+            if (!$this->takesPart($kept, $game, $recipient)) {
                 throw PbpConflict::because(\sprintf('"%s" is not in the scene "%s".', $recipient, $scene));
             }
         }
@@ -335,7 +360,7 @@ final readonly class PlayByPost
             $turnSince = $at;
         }
 
-        $post = new Post($scene, $kept->posts + 1, $author, $kind, $body, $at, $character, $characterName, $recipients, $this->roll($body), $silent);
+        $post = new Post($scene, $kept->posts + 1, $author, $kind, $body, $at, $character, $characterName, $recipients, $this->diceTags->roll($body), $silent);
         $this->store->addPost($post, $kept->afterPost($at, $turnIndex, $turnSince));
 
         return $post;
@@ -347,25 +372,33 @@ final readonly class PlayByPost
      *
      * @throws SceneNotFound when no scene has the identifier
      * @throws PostNotFound  when the scene has no post at this place
-     * @throws NotAllowed    when the member is not the author of the post
+     * @throws NotAllowed    when the member is neither the game master nor a seated player in the scene, or is not
+     *                       the author of the post
      * @throws PbpConflict   when the scene is archived, the post is hidden or rolled dice, or the new body writes a roll
      * @throws InvalidPbp    when the body is out of its shape, carries a link the game refuses, or is dated before
      *                       the post
      */
     public function edit(string $scene, int $sequence, string $author, string $body, DateTimeImmutable $at): Post
     {
+        $this->body($body);
         $kept = $this->openOne($scene);
+        $game = $this->game($kept->game);
+
+        if (!$this->takesPart($kept, $game, $author)) {
+            throw NotAllowed::because(\sprintf('"%s" is not in the scene "%s".', $author, $scene));
+        }
+
         $post = $this->onePost($scene, $sequence);
 
         if ($post->author !== $author) {
             throw NotAllowed::because('Only its author edits a post.');
         }
 
-        if ($post->isHidden() || [] !== $post->rolls || 1 === preg_match(self::ROLL, $body)) {
+        if ($post->isHidden() || [] !== $post->rolls || DiceTags::writesRoll($body)) {
             throw PbpConflict::because('A hidden post, a post that rolled dice, or an edit that writes a roll is refused: post again instead.');
         }
 
-        $this->refuseLinks($this->game($kept->game), $body);
+        $this->refuseLinks($game, $body);
         $edited = $post->edited($body, $at);
         $this->store->replacePost($edited);
 
@@ -397,24 +430,24 @@ final readonly class PlayByPost
     }
 
     /**
-     * The thread of a scene as the member reads it: every post for the game master; for a player in the scene, every
-     * post but the hidden ones and the whispers not theirs.
+     * The thread of a scene as the member reads it: every post for the game master; for a seated player in the scene,
+     * every post but the hidden ones and the whispers not theirs.
      *
      * @return list<Post> in their order
      *
      * @throws SceneNotFound when no scene has the identifier
-     * @throws NotAllowed    when the member is neither the game master nor in the scene
+     * @throws NotAllowed    when the member is neither the game master nor a seated player in the scene
      */
     public function thread(string $scene, string $member): array
     {
         $kept = $this->scene($scene);
-        $gameMaster = $this->game($kept->game)->gameMaster;
+        $game = $this->game($kept->game);
 
-        if ($member !== $gameMaster && !$kept->isParticipant($member)) {
+        if (!$this->takesPart($kept, $game, $member)) {
             throw NotAllowed::because(\sprintf('"%s" is not in the scene "%s".', $member, $scene));
         }
 
-        return array_values(array_filter($this->store->posts($scene), static fn (Post $post): bool => $post->isReadBy($member, $gameMaster)));
+        return array_values(array_filter($this->store->posts($scene), static fn (Post $post): bool => $post->isReadBy($member, $game->gameMaster)));
     }
 
     /**
@@ -469,7 +502,8 @@ final readonly class PlayByPost
     }
 
     /**
-     * Takes an archived scene up again, from $at: the turn starts over with the participant it rested with.
+     * Takes an archived scene up again, from $at: the participants unseated since leave it, and the turn starts over
+     * with the participant it rested with, or whoever now holds their place.
      *
      * @throws SceneNotFound when no scene has the identifier
      * @throws NotAllowed    when the member is not the game master
@@ -484,7 +518,8 @@ final readonly class PlayByPost
             throw PbpConflict::because(\sprintf('The scene "%s" is taken up again once archived, after its last activity.', $scene));
         }
 
-        $reopened = $kept->reopened($at);
+        $seated = array_map(static fn (Player $player): string => $player->member, $this->store->players($kept->game));
+        $reopened = $kept->reopened($at, array_values(array_intersect($kept->participants, $seated)));
         $this->store->saveScene($reopened);
 
         return $reopened;
@@ -614,32 +649,46 @@ final readonly class PlayByPost
     }
 
     /**
-     * @return list<Roll>
+     * Bounds the body before any work on it; the post checks it again when it is built.
      *
-     * @throws InvalidPbp when an expression is out of its shape or does not roll, or the post writes more than 20 rolls
+     * @throws InvalidPbp when the body is out of its shape
      */
-    private function roll(string $body): array
+    private function body(string $body): void
     {
-        if (preg_match_all(self::ROLL, $body, $matches) > Post::MAX_ROLLS) {
-            throw InvalidPbp::because(\sprintf('A post rolls %d dice expressions at most.', Post::MAX_ROLLS));
-        }
+        Guard::text($body, Post::MAX_BODY_BYTES, 'The body of a post', lines: true);
+    }
 
-        $rolls = [];
+    /**
+     * Whether the member reads and writes in the scene: its game master, or a player still seated at the game who takes
+     * part in it. A scene archived before its player was unseated still names them.
+     */
+    private function takesPart(Scene $scene, Game $game, string $member): bool
+    {
+        return $member === $game->gameMaster || ($scene->isParticipant($member) && $this->findPlayer($game->id, $member) instanceof Player);
+    }
 
-        foreach ($matches[1] as $notation) {
-            Guard::text($notation, Roll::MAX_NOTATION_BYTES, 'A dice expression');
+    /**
+     * The scene as a player reads it. Its last activity is the last post they read, unless a reopening came after
+     * every post they do not read.
+     */
+    private function readAs(Scene $scene, string $member, string $gameMaster): Scene
+    {
+        $read = 0;
+        $lastRead = null;
+        $lastUnread = null;
 
-            try {
-                $pool = $this->dice->parse($notation);
-                $result = $this->dice->roll($pool, $this->randomizer);
-            } catch (DiceException $exception) {
-                throw InvalidPbp::because(\sprintf('The dice expression "%s" does not roll: %s', $notation, $exception->getMessage()));
+        foreach ($this->store->posts($scene->id) as $post) {
+            if ($post->isReadBy($member, $gameMaster)) {
+                ++$read;
+                $lastRead = $post->postedAt;
+            } else {
+                $lastUnread = $post->postedAt;
             }
-
-            $rolls[] = new Roll($notation, $pool->canonical(), $result->outputs(), $result->toArray());
         }
 
-        return $rolls;
+        $lastActivityAt = $lastUnread instanceof DateTimeImmutable && $scene->lastActivity() <= $lastUnread ? $lastRead : $scene->lastActivityAt;
+
+        return $scene->readAs($read, $lastActivityAt);
     }
 
     private function refuseLinks(Game $game, string $body): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c87cc29dab26f681000f81e19a9bbf1785c41b24cb11e13010377df65717cef8 -->
+<!-- phil-dev source-sha256=9a3864b0b9cee255d32cc3b3839457a3d80582f1747947ba5b288a4bc2dcf0d8 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -7,8 +7,8 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Game` | Une partie jouée par messages : meneur, rythme, jours avant l'archivage d'une scène tranquille, liens permis. |
 | `Player` | Un membre assis à la partie, avec l'identifiant de la fiche de son personnage et son nom. |
-| `Absence` | Une absence déclarée d'avance ; `covers()`. |
-| `Scene` | Un fil de scène, ses participants, son tour, son nombre de messages et sa révision : `isOpen()`, `isParticipant()`, `lastActivity()`, `withParticipants()`, `afterPost()`, `turnPassed()`, `archived()`, `reopened()`. |
+| `Absence` | Une absence déclarée d'avance ; `covers()`, `sameAs()`. |
+| `Scene` | Un fil de scène, ses participants, son tour, son nombre de messages et sa révision : `isOpen()`, `isParticipant()`, `lastActivity()`, `withParticipants()`, `afterPost()`, `turnPassed()`, `archived()`, `reopened()`, `readAs()`. |
 | `SceneStatus` | Ouverte ou archivée. |
 | `TurnMode` | Libre ou à tour de rôle. |
 | `Post` | Un message d'une scène, avec son personnage, ses destinataires et ses jets : `isHidden()`, `isReadBy()`, `edited()`, `hidden()`. |
