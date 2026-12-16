@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b36a5e84ebec4ff9a9c827f84378b4e015115b8d6924dc82cb839f4acb1deccf -->
+<!-- phil-dev source-sha256=aed01584e62a39d2414162048f61392273f4afea03549661fd3731c7ad82b538 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,16 @@ Développement seulement.
   requêtes auxquelles les composants répondent.
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- Exige `symfony/form`, `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` en 8.2.2 : les versions de
+  sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les
+  avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616` ; `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/http-kernel` `CVE-2026-149617` (élevé),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et
+  `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.1.2-alpha - 2026-11-25
 

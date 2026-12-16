@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fd7648e939c9d0067a191eb7d971f175c91baeecbad0759c7c38f9149f9d4b7 -->
+<!-- phil-dev source-sha256=9d0469fc1fe75cc69b6e3c70ea56c3eff544946a5e2ca26421e95869d9e5751e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,13 @@ colonne, et les sujets Mercure changent de nom à chaque période ; voyez [Mettr
   au plus, quoi que fasse le hub d'une connexion déjà ouverte (audit T-81).
 - La version de l'écran d'indices est tirée de ce qu'il montre seulement, sa minuterie à part : un spectateur ne peut
   plus y lire le moment où l'équipe propose. La console garde une version de tout l'état (audit T-84).
+- Exige `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` en 8.2.2 : les versions de sécurité de
+  Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743` ; `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621`.
 
 ### Ajouté
 
