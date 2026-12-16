@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Progression\Exception\InvalidProgression;
+use Tilttek\Progression\Exception\StreakRefused;
 use Tilttek\Progression\Exception\UnknownStreak;
 use Tilttek\Progression\Exception\UnknownTrack;
 use Tilttek\Progression\Experience\Gain;
@@ -17,14 +18,20 @@ use Tilttek\Progression\Store\ExperienceStore;
 use Tilttek\Progression\Store\MilestoneStore;
 use Tilttek\Progression\Store\StreakStore;
 use Tilttek\Progression\Store\Total;
+use Tilttek\Progression\Streak\Excuse;
+use Tilttek\Progression\Streak\Reminder;
+use Tilttek\Progression\Streak\SharedStreak;
+use Tilttek\Progression\Streak\SharedStreakStatus;
 use Tilttek\Progression\Streak\StreakKeeper;
 use Tilttek\Progression\Streak\StreakRule;
 use Tilttek\Progression\Streak\StreakStatus;
+use Tilttek\Progression\Streak\StreakUnit;
 
 /**
  * The members' progression: where a member — or a character — stands on each track, the seasons they finished, the
- * milestones they reached, their streaks, the days they freeze, the sweep that finds the streaks broken, and the
- * erasure of a member.
+ * milestones they reached, their streaks, the days they freeze or pause, the stretches the site excuses, the streaks
+ * two members share, the sweep that finds the streaks broken, the reminders of a streak in danger, and the erasure of
+ * a member.
  *
  * Experience is never spent and never written by hand: it comes from the activity, through `ProgressionProjection`;
  * only a reset, at the member's request, takes it back.
@@ -36,6 +43,15 @@ final readonly class Progression
      */
     public const int MAX_RESET_KEY_LENGTH = 180;
 
+    /**
+     * The shared streaks a member may be part of, invitations included, unless the application says otherwise: with
+     * more, a member keeps up with none.
+     */
+    public const int SHARED_LIMIT = 5;
+
+    /**
+     * @param int $sharedLimit the shared streaks a member may be part of, invitations included
+     */
     public function __construct(
         private Tracks $tracks,
         private StreakKeeper $streaks,
@@ -43,7 +59,11 @@ final readonly class Progression
         private MilestoneStore $milestones,
         private StreakStore $streakStore,
         private ClockInterface $clock,
+        private int $sharedLimit = self::SHARED_LIMIT,
     ) {
+        if ($sharedLimit < 0) {
+            throw InvalidProgression::because(\sprintf('A member shares 0 streaks or more; %d is not.', $sharedLimit));
+        }
     }
 
     public function tracks(): Tracks
@@ -192,6 +212,216 @@ final readonly class Progression
     }
 
     /**
+     * Pauses the member's streak — vacation, illness — from `from` until `until`, excluded: the days or weeks it touches
+     * keep the run without adding to it, at no cost, within the streak's allowance a year. A pause starts no earlier
+     * than today; returns how many units it paused that were not already.
+     *
+     * @throws UnknownStreak
+     * @throws StreakRefused when the streak is not paused, the pause starts before today or goes past the allowance
+     */
+    public function pause(ResourceReference $member, string $streak, DateTimeImmutable $from, DateTimeImmutable $until): int
+    {
+        return $this->streaks->pause($this->streaks->rules()->get($streak), $member, $from, $until, $this->clock->now());
+    }
+
+    /**
+     * The days — or weeks — the member paused, by streak, those of no streak left out: `['daily' => ['2026-12-24',
+     * '2026-12-25']]`.
+     *
+     * @return array<string, list<string>>
+     */
+    public function pauses(ResourceReference $member): array
+    {
+        $pauses = [];
+
+        foreach ($this->streaks->rules()->all() as $rule) {
+            $paused = $this->streakStore->paused($rule->name, $member);
+
+            if ([] !== $paused) {
+                $pauses[$rule->name] = array_map($rule->unit->label(...), $paused);
+            }
+        }
+
+        return $pauses;
+    }
+
+    /**
+     * Ends the member's pause from today on; returns how many units it unpaused.
+     *
+     * @throws UnknownStreak
+     */
+    public function resume(ResourceReference $member, string $streak): int
+    {
+        return $this->streaks->resume($this->streaks->rules()->get($streak), $member, $this->clock->now());
+    }
+
+    /**
+     * Excuses a stretch of time — an outage, a closure —: the streaks it names do not break over it, for any member,
+     * and do not grow; false when an excuse with its key is kept already.
+     */
+    public function excuse(Excuse $excuse): bool
+    {
+        return $this->streakStore->excuse($excuse);
+    }
+
+    /**
+     * Lifts an excuse given by mistake; false when there is none with the key.
+     */
+    public function lift(string $key): bool
+    {
+        return $this->streakStore->lift($key);
+    }
+
+    /**
+     * @return list<Excuse>
+     */
+    public function excuses(): array
+    {
+        return $this->streakStore->excuses();
+    }
+
+    /**
+     * Invites a member to keep a streak with another: it counts nothing until the invitee accepts. Neither may be
+     * part of more shared streaks than the limit, and two members share a streak once.
+     *
+     * @throws UnknownStreak
+     * @throws InvalidProgression when the key is not 1 to 255 bytes, or both members are the same
+     * @throws StreakRefused      when a limit is reached, the pair already shares the streak, or the key is taken
+     */
+    public function invite(string $key, string $streak, ResourceReference $inviter, ResourceReference $invitee): SharedStreak
+    {
+        $shared = new SharedStreak($key, $this->streaks->rules()->get($streak)->name, $inviter, $invitee, $this->clock->now());
+
+        foreach ([$inviter, $invitee] as $member) {
+            $current = $this->streakStore->sharedWith($member);
+
+            if (\count($current) >= $this->sharedLimit) {
+                throw StreakRefused::because(\sprintf('A member shares at most %d streaks.', $this->sharedLimit));
+            }
+
+            if (array_any($current, static fn (SharedStreak $other): bool => $other->streak === $streak && $other->involves($inviter) && $other->involves($invitee))) {
+                throw StreakRefused::because(\sprintf('The two members already share the streak "%s".', $streak));
+            }
+        }
+
+        if (!$this->streakStore->share($shared)) {
+            throw StreakRefused::because(\sprintf('A shared streak is already kept under "%s".', $key));
+        }
+
+        return $shared;
+    }
+
+    /**
+     * The invitee accepts the shared streak: it counts from today.
+     *
+     * @throws StreakRefused when there is no such invitation for the member, or it was accepted already
+     */
+    public function accept(string $key, ResourceReference $member): SharedStreak
+    {
+        $shared = $this->streakStore->shared($key);
+        $now = $this->clock->now();
+
+        if (!$shared instanceof SharedStreak || !$shared->invitee->equals($member) || !$this->streakStore->acceptShared($key, $now)) {
+            throw StreakRefused::because(\sprintf('The member has no invitation "%s" to accept.', $key));
+        }
+
+        return $shared->accepted($now);
+    }
+
+    /**
+     * Either member ends the shared streak — or declines the invitation, or takes it back —; false when the member is
+     * not part of one under the key.
+     */
+    public function leave(string $key, ResourceReference $member): bool
+    {
+        $shared = $this->streakStore->shared($key);
+
+        return $shared instanceof SharedStreak && $shared->involves($member) && $this->streakStore->unshare($key);
+    }
+
+    /**
+     * Where the shared streak stands now; null when there is none with the key. It shows the run the members are on
+     * together, never which of them missed a day.
+     *
+     * @throws UnknownStreak when the configuration no longer has its streak
+     */
+    public function sharedStreak(string $key): ?SharedStreakStatus
+    {
+        $shared = $this->streakStore->shared($key);
+
+        return $shared instanceof SharedStreak ? $this->streaks->shared($shared, $this->clock->now()) : null;
+    }
+
+    /**
+     * Where the shared streaks the member is part of stand now, invitations included, by key; those of a streak the
+     * configuration no longer has are left out.
+     *
+     * @return list<SharedStreakStatus>
+     */
+    public function sharedStreaks(ResourceReference $member): array
+    {
+        $now = $this->clock->now();
+        $statuses = [];
+
+        foreach ($this->streakStore->sharedWith($member) as $shared) {
+            try {
+                $statuses[] = $this->streaks->shared($shared, $now);
+            } catch (UnknownStreak) {
+                // A streak removed from the configuration: nothing left to count.
+            }
+        }
+
+        return $statuses;
+    }
+
+    /**
+     * Turns on the reminder of the streak in danger, at the time written `HH:MM` in the member's own day: the
+     * application offers it when the observer is told a first run began, and calls this when the member accepts.
+     *
+     * @throws UnknownStreak
+     * @throws InvalidProgression when the time is not one
+     */
+    public function remindAt(ResourceReference $member, string $streak, string $time): void
+    {
+        $rule = $this->streaks->rules()->get($streak);
+        $minutes = StreakUnit::minutes($time) ?? throw InvalidProgression::because(\sprintf('A reminder is at a time written HH:MM; "%s" is not one.', $time));
+
+        $this->streakStore->remind(new Reminder($rule->name, $member, $minutes, $this->streakStore->reminder($rule->name, $member)?->lastUnit));
+    }
+
+    /**
+     * Turns the reminder off; false when it was off.
+     *
+     * @throws UnknownStreak
+     */
+    public function stopReminding(ResourceReference $member, string $streak): bool
+    {
+        return $this->streakStore->stopReminding($this->streaks->rules()->get($streak)->name, $member);
+    }
+
+    /**
+     * The time of the member's reminder for the streak, `HH:MM`; null when it is off.
+     *
+     * @throws UnknownStreak
+     */
+    public function reminder(ResourceReference $member, string $streak): ?string
+    {
+        $reminder = $this->streakStore->reminder($this->streaks->rules()->get($streak)->name, $member);
+
+        return $reminder instanceof Reminder ? \sprintf('%02d:%02d', intdiv($reminder->minutes, 60), $reminder->minutes % 60) : null;
+    }
+
+    /**
+     * Tells the members whose streak is in danger at the time they chose, once a day — to run once an hour.
+     *
+     * @return int how many were told
+     */
+    public function remind(): int
+    {
+        return $this->streaks->remind($this->clock->now());
+    }
+
+    /**
      * Finds the streaks broken since the members' last gestures — to run once a day, or once an hour for members
      * across timezones — and tells the observer of each.
      *
@@ -203,7 +433,8 @@ final readonly class Progression
     }
 
     /**
-     * Erases the member: the experience they and their gestures earned, their milestones, their streaks.
+     * Erases the member: the experience they and their gestures earned, their milestones, their streaks with their
+     * pauses and reminders, and the streaks they share.
      */
     public function erase(ResourceReference $member): Erasure
     {

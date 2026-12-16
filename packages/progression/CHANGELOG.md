@@ -6,6 +6,43 @@ All notable changes to `tilttek/progression` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Shared streaks (HD1): `Progression::invite()`, `accept()` and `leave()` let two members keep a streak together, which
+  moves on only on the days both make the gesture, from the day it was accepted; `sharedStreak()` and
+  `sharedStreaks()` give a `Streak\SharedStreakStatus`, the run the two are on, never which of them missed a day. A
+  member is part of five shared streaks at most, invitations included (`Progression::SHARED_LIMIT`, the constructor's
+  last argument).
+- Excused days (HD2): `Progression::excuse()` keeps an `Excuse` — an outage, a closure — over which the streaks it names
+  do not break, for every member, in each one's day, without growing; `lift()` and `excuses()`. A rebuild respects it.
+- Pauses (HD3): `Progression::pause()` pauses a member's streak from a day on, at no cost, within the streak's
+  allowance a year (`StreakRule::$pausePerYear`, `pause_per_year`, 0 by default: no pause); `resume()` lifts it from
+  today on; `pauses()` lists them, for an export.
+- Catch-up (HD5): `StreakRule::$catchUp` (`catch_up: '06:00'`) counts a gesture for its own day only when it is
+  recorded within that long after its day ends, for the day it is recorded in past that; `StreakRule::unitOf()`.
+- Streaks on a schedule (HD6): `Streak\Schedule` (`schedule: [mon, wed, fri]`) asks a daily streak only for some days
+  of the week, the others neither asked for nor counted; `StreakRule::asks()`.
+- The reminder of a streak in danger (HD10): `ProgressionObserver::streakStarted()` is told when a member's first run on
+  a streak begins and they have no reminder, to offer it; `Progression::remindAt()`, `stopReminding()` and
+  `reminder()` keep a `Streak\Reminder` at a time of the member's day; `Progression::remind()`, once an hour, tells
+  `ProgressionObserver::streakInDanger()` of each run alive whose day still asks for its gesture, once a day — on the
+  last day of the week for a weekly streak.
+- `Exception\StreakRefused`, for a pause, an invitation or an answer the library turns down.
+
+### Changed
+
+- `ProgressionObserver` has two more methods, `streakStarted()` and `streakInDanger()`; an observer of the application
+  implements them.
+- `StreakStore` keeps the paused units, the excuses, the shared streaks and the reminders: `pause()`, `unpause()`,
+  `paused()`, `excuse()`, `lift()`, `excuses()`, `share()`, `acceptShared()`, `unshare()`, `shared()`, `sharedWith()`,
+  `remind()`, `stopReminding()`, `reminder()` and `reminders()`; `eraseMember()` also deletes the member's pauses,
+  reminders and shared streaks. A store of the application implements them and passes the contract test case.
+- `StreakCalculator::status()` takes the streak's schedule as its last argument; its kept units are the frozen, paused
+  and excused ones.
+- `StreakRule` takes a schedule, a catch-up and a yearly pause allowance as its last arguments.
+
 ## 0.3.0-alpha - 2026-12-15
 
 ### Added

@@ -2,9 +2,9 @@
 
 | Type | Role |
 |---|---|
-| `Progression` | Standings, seasons past, milestones, gains, resets, streaks, freezes, sweep, erasure |
+| `Progression` | Standings, seasons past, milestones, gains, resets, streaks, freezes, pauses, excuses, shared streaks, reminders, sweep, erasure |
 | `ProgressionProjection` | The activity turned into experience and streaks, cancellations, rebuilds |
-| `ProgressionObserver` | Told of the level changes, milestones and broken streaks |
+| `ProgressionObserver` | Told of the level changes, milestones, first runs begun, streaks in danger and broken streaks |
 | `Curve`, `Level` | The experience each level starts at; where experience stands |
 | `Track`, `Tracks`, `Subject` | A line of progression and whom it rewards; the tracks of an application |
 | `Milestone`, `ReachedMilestone` | A step worth a reward; a step reached |
@@ -21,11 +21,15 @@
 | `Streak\StreakRule`, `Streak\StreakRules` | A streak; the streaks of an application |
 | `Streak\StreakUnit`, `Streak\Grace` | Days or weeks; the missed units forgiven |
 | `Streak\StreakCalculator`, `Streak\StreakStatus` | Counting the runs; where a member stands with a streak |
-| `Streak\StreakKeeper` | The gestures, the states, the frozen units and the sweep |
+| `Streak\StreakKeeper` | The gestures, the states, the kept units, the shared streaks, the sweep and the reminders |
+| `Streak\Schedule` | The days of the week a daily streak asks for |
+| `Streak\Excuse` | A stretch of time the site excuses |
+| `Streak\SharedStreak`, `Streak\SharedStreakStatus` | A streak two members keep together; where it stands |
+| `Streak\Reminder`, `Streak\StreakStarted`, `Streak\StreakInDanger` | A member's reminder; a first run begun; a streak in danger |
 | `Streak\StreakState`, `Streak\StreakGesture`, `Streak\StreakBroken` | A streak's state; an active unit; a run broken |
 | `Streak\TimezoneResolver`, `Streak\FixedTimezone`, `Streak\ContextTimezone` | The timezone of a member's day |
 | `Contract\DayStartResolver`, `Streak\FixedDayStart`, `Streak\ContextDayStart` | When a member's day starts |
 | `Store\ExperienceStore`, `Store\InMemoryExperienceStore`, `Store\Total` | Where the gains are kept; a total |
 | `Store\MilestoneStore`, `Store\InMemoryMilestoneStore` | Where the milestones reached are kept |
 | `Store\StreakStore`, `Store\InMemoryStreakStore` | Where the streaks are kept |
-| `Exception\ProgressionException` and its three exceptions | [Exceptions](exceptions.md) |
+| `Exception\ProgressionException` and its four exceptions | [Exceptions](exceptions.md) |

@@ -233,7 +233,7 @@ final class StreakKeeperTest extends TestCase
             $this->keeper->record($rule, $this->member, $key, $this->at($at), new DateTimeZone('UTC'), $this->at($now ?? $at), true);
         }
 
-        $this->recorder->told = array_values(array_filter($this->recorder->told, static fn (string $told): bool => !str_contains($told, 'weekly')));
+        $this->recorder->told = array_values(array_filter($this->recorder->told, static fn (string $told): bool => !str_contains($told, 'weekly') && !str_starts_with($told, 'started')));
     }
 
     private function at(string $moment): DateTimeImmutable

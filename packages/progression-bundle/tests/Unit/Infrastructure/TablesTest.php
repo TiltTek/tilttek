@@ -20,6 +20,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use JsonException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -71,12 +72,38 @@ final class TablesTest extends TestCase
         self::assertSame(['member', 'streak'], $this->primary($states));
         self::assertSame([64, 320, 64], $this->lengths($states, 'streak', 'member', 'timezone'));
         self::assertSame(['tilttek_progression_streak_state_alive', 'primary'], $this->indexes($states));
+
+        $pauses = $schema->getTable(ProgressionTables::PAUSES);
+        self::assertSame(['streak', 'member', 'unit'], $this->columns($pauses));
+        self::assertSame(['member', 'streak', 'unit'], $this->primary($pauses));
+        self::assertSame([64, 320], $this->lengths($pauses, 'streak', 'member'));
+
+        $excuses = $schema->getTable(ProgressionTables::EXCUSES);
+        self::assertSame(['excuse_key', 'from_at', 'until_at', 'streaks'], $this->columns($excuses));
+        self::assertSame(['excuse_key'], $this->primary($excuses));
+        self::assertSame([255], $this->lengths($excuses, 'excuse_key'));
+
+        $shared = $schema->getTable(ProgressionTables::SHARED);
+        self::assertSame(['share_key', 'streak', 'inviter', 'invitee', 'invited_at', 'accepted_at'], $this->columns($shared));
+        self::assertSame(['share_key'], $this->primary($shared));
+        self::assertSame([255, 64, 320, 320], $this->lengths($shared, 'share_key', 'streak', 'inviter', 'invitee'));
+        self::assertFalse($shared->getColumn('accepted_at')->getNotnull());
+        self::assertTrue($shared->getColumn('invited_at')->getNotnull());
+        self::assertSame(['tilttek_progression_shared_streak_inviter', 'tilttek_progression_shared_streak_invitee', 'primary'], $this->indexes($shared));
+
+        $reminders = $schema->getTable(ProgressionTables::REMINDERS);
+        self::assertSame(['streak', 'member', 'minutes', 'last_unit'], $this->columns($reminders));
+        self::assertSame(['member', 'streak'], $this->primary($reminders));
+        self::assertSame([64, 320], $this->lengths($reminders, 'streak', 'member'));
+        self::assertFalse($reminders->getColumn('last_unit')->getNotnull());
+        self::assertTrue($reminders->getColumn('minutes')->getNotnull());
+        self::assertSame(['tilttek_progression_streak_reminder_streak', 'primary'], $this->indexes($reminders));
     }
 
     public function testTablesAlreadyThereAreLeftAsTheyAre(): void
     {
         $schema = ProgressionTables::configure(new Schema());
-        self::assertCount(5, ProgressionTables::configure($schema)->getTables());
+        self::assertCount(9, ProgressionTables::configure($schema)->getTables());
     }
 
     public function testTheTablesJoinTheSchemaOfTheirConnectionOnly(): void
@@ -111,6 +138,24 @@ final class TablesTest extends TestCase
         self::assertSame('a', Rows::text('a'));
         self::assertSame('2026-11-07T15:00:00+00:00', Rows::utc(new DateTimeImmutable('2026-11-07 10:00:00 America/Toronto'))->format(\DATE_ATOM));
         self::assertSame('2026-11-07T15:00:00+00:00', Rows::date('2026-11-07 15:00:00')->format(\DATE_ATOM));
+    }
+
+    public function testAListOfNames(): void
+    {
+        self::assertSame([], Rows::names('[]'));
+        self::assertSame(['daily', 'weekly'], Rows::names('["daily","weekly"]'));
+
+        // A list within the list is not even decoded.
+        $wrongs = ['{"a":"daily"}' => UnexpectedValueException::class, '["daily",1]' => UnexpectedValueException::class, '"daily"' => UnexpectedValueException::class, '[["daily"]]' => JsonException::class];
+
+        foreach ($wrongs as $wrong => $exception) {
+            try {
+                Rows::names($wrong);
+                self::fail(\sprintf('%s was read as a list of names.', $wrong));
+            } catch (JsonException|UnexpectedValueException $thrown) {
+                self::assertInstanceOf($exception, $thrown);
+            }
+        }
     }
 
     public function testAnIntegerColumn(): void

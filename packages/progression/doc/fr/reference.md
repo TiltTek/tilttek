@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=e64e6058e983bc7ef4e2e40f6238529be795eea373fde31829e70b581ff0f325 -->
+<!-- phil-dev source-sha256=699ecd23450ec13a5a7c753b7b42c950a23902cd0a93a2285fa5e63ebcebe6b7 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `Progression` | Positions, saisons passées, jalons, gains, remises à zéro, séries, gels, balayage, effacement |
+| `Progression` | Positions, saisons passées, jalons, gains, remises à zéro, séries, gels, pauses, excuses, séries partagées, rappels, balayage, effacement |
 | `ProgressionProjection` | L'activité transformée en expérience et en séries, annulations, reconstructions |
-| `ProgressionObserver` | Averti des changements de niveau, des jalons et des séries brisées |
+| `ProgressionObserver` | Averti des changements de niveau, des jalons, des premières séries commencées, des séries en danger et des séries brisées |
 | `Curve`, `Level` | L'expérience à partir de laquelle commence chaque niveau ; où en est l'expérience |
 | `Track`, `Tracks`, `Subject` | Une ligne de progression et qui elle récompense ; les pistes d'une application |
 | `Milestone`, `ReachedMilestone` | Une étape qui mérite une récompense ; une étape atteinte |
@@ -22,11 +22,15 @@
 | `Streak\StreakRule`, `Streak\StreakRules` | Une série ; les séries d'une application |
 | `Streak\StreakUnit`, `Streak\Grace` | Jours ou semaines ; les unités manquées pardonnées |
 | `Streak\StreakCalculator`, `Streak\StreakStatus` | Compter les séries ; où en est un membre dans une série |
-| `Streak\StreakKeeper` | Les gestes, les états, les unités gelées et le balayage |
+| `Streak\StreakKeeper` | Les gestes, les états, les unités gardées, les séries partagées, le balayage et les rappels |
+| `Streak\Schedule` | Les jours de la semaine que demande une série quotidienne |
+| `Streak\Excuse` | Une période que le site excuse |
+| `Streak\SharedStreak`, `Streak\SharedStreakStatus` | Une série que deux membres tiennent ensemble ; où elle en est |
+| `Streak\Reminder`, `Streak\StreakStarted`, `Streak\StreakInDanger` | Le rappel d'un membre ; une première série commencée ; une série en danger |
 | `Streak\StreakState`, `Streak\StreakGesture`, `Streak\StreakBroken` | L'état d'une série ; une unité active ; une série brisée |
 | `Streak\TimezoneResolver`, `Streak\FixedTimezone`, `Streak\ContextTimezone` | Le fuseau horaire de la journée d'un membre |
 | `Contract\DayStartResolver`, `Streak\FixedDayStart`, `Streak\ContextDayStart` | Quand commence la journée d'un membre |
 | `Store\ExperienceStore`, `Store\InMemoryExperienceStore`, `Store\Total` | Où les gains sont gardés ; un total |
 | `Store\MilestoneStore`, `Store\InMemoryMilestoneStore` | Où les jalons atteints sont gardés |
 | `Store\StreakStore`, `Store\InMemoryStreakStore` | Où les séries sont gardées |
-| `Exception\ProgressionException` et ses trois exceptions | [Exceptions](exceptions.md) |
+| `Exception\ProgressionException` et ses quatre exceptions | [Exceptions](exceptions.md) |

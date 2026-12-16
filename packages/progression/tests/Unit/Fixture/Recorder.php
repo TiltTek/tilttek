@@ -10,6 +10,8 @@ use Tilttek\Progression\LevelChange;
 use Tilttek\Progression\ProgressionObserver;
 use Tilttek\Progression\ReachedMilestone;
 use Tilttek\Progression\Streak\StreakBroken;
+use Tilttek\Progression\Streak\StreakInDanger;
+use Tilttek\Progression\Streak\StreakStarted;
 
 /**
  * An observer that writes down what it is told, one line each; it fails as many times as it is told to.
@@ -54,6 +56,20 @@ final class Recorder implements ProgressionObserver
     {
         $this->fail();
         $this->told[] = \sprintf('broken %s %s %d %d %s', $broken->streak, $broken->member->toString(), $broken->length, $broken->lastActive, $broken->at->format('Y-m-d H:i'));
+    }
+
+    #[Override]
+    public function streakStarted(StreakStarted $started): void
+    {
+        $this->fail();
+        $this->told[] = \sprintf('started %s %s %d %s', $started->streak, $started->member->toString(), $started->unit, $started->at->format('Y-m-d H:i'));
+    }
+
+    #[Override]
+    public function streakInDanger(StreakInDanger $danger): void
+    {
+        $this->fail();
+        $this->told[] = \sprintf('danger %s %s %d %d %d %s', $danger->streak, $danger->member->toString(), $danger->current, $danger->unit, $danger->graceLeft, $danger->at->format('Y-m-d H:i'));
     }
 
     private function fail(): void

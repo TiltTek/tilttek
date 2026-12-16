@@ -12,7 +12,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
 /**
- * The five tables of the progression, added to the schema Doctrine generates so that the application's migrations
+ * The nine tables of the progression, added to the schema Doctrine generates so that the application's migrations
  * create them:
  *
  * - `tilttek_progression_gain`: the experience each activity brought, one row per track, rule and activity — the
@@ -21,7 +21,11 @@ use Doctrine\DBAL\Types\Types;
  * - `tilttek_progression_streak_gesture`: the activities that made a day or a week of a streak active, one row per
  *   streak and activity;
  * - `tilttek_progression_streak_freeze`: the units the members froze;
- * - `tilttek_progression_streak_state`: the run each member's streak was on, to tell when it breaks.
+ * - `tilttek_progression_streak_state`: the run each member's streak was on, to tell when it breaks;
+ * - `tilttek_progression_streak_pause`: the units the members paused;
+ * - `tilttek_progression_streak_excuse`: the stretches of time the site excused, by key;
+ * - `tilttek_progression_shared_streak`: the streaks two members share, by key, with the moment it was accepted;
+ * - `tilttek_progression_streak_reminder`: the time each member asked to be told their streak is in danger.
  */
 final class ProgressionTables
 {
@@ -35,6 +39,14 @@ final class ProgressionTables
 
     public const string STATES = 'tilttek_progression_streak_state';
 
+    public const string PAUSES = 'tilttek_progression_streak_pause';
+
+    public const string EXCUSES = 'tilttek_progression_streak_excuse';
+
+    public const string SHARED = 'tilttek_progression_shared_streak';
+
+    public const string REMINDERS = 'tilttek_progression_streak_reminder';
+
     /**
      * A resource reference: a kind of 64 bytes, a colon and an identifier of 255.
      */
@@ -45,7 +57,7 @@ final class ProgressionTables
     }
 
     /**
-     * The schema with the five tables added, those it already has left as they are.
+     * The schema with the nine tables added, those it already has left as they are.
      */
     public static function configure(Schema $schema): Schema
     {
@@ -125,6 +137,54 @@ final class ProgressionTables
                 ->addColumn(Column::editor()->setUnquotedName('day_start')->setTypeName(Types::SMALLINT)->setDefaultValue(0)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'streak')->create())
                 ->addIndex(self::index(self::STATES.'_alive', 'streak', 'current_run', 'last_active'))
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::PAUSES)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::PAUSES)
+                ->addColumn(self::string('streak', 64))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::integer('unit'))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'streak', 'unit')->create())
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::EXCUSES)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::EXCUSES)
+                ->addColumn(self::string('excuse_key', 255))
+                ->addColumn(self::date('from_at'))
+                ->addColumn(self::date('until_at'))
+                ->addColumn(Column::editor()->setUnquotedName('streaks')->setTypeName(Types::TEXT)->create())
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('excuse_key')->create())
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::SHARED)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::SHARED)
+                ->addColumn(self::string('share_key', 255))
+                ->addColumn(self::string('streak', 64))
+                ->addColumn(self::string('inviter', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('invitee', self::REFERENCE_LENGTH))
+                ->addColumn(self::date('invited_at'))
+                ->addColumn(Column::editor()->setUnquotedName('accepted_at')->setTypeName(Types::DATETIME_IMMUTABLE)->setNotNull(false)->create())
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('share_key')->create())
+                ->addIndex(self::index(self::SHARED.'_inviter', 'inviter'))
+                ->addIndex(self::index(self::SHARED.'_invitee', 'invitee'))
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::REMINDERS)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::REMINDERS)
+                ->addColumn(self::string('streak', 64))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(Column::editor()->setUnquotedName('minutes')->setTypeName(Types::SMALLINT)->create())
+                ->addColumn(Column::editor()->setUnquotedName('last_unit')->setTypeName(Types::BIGINT)->setNotNull(false)->create())
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'streak')->create())
+                ->addIndex(self::index(self::REMINDERS.'_streak', 'streak', 'member'))
                 ->create());
         }
 

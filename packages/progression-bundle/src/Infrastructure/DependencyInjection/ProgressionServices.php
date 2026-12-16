@@ -27,6 +27,8 @@ use Tilttek\Progression\Streak\StreakKeeper;
 use Tilttek\Progression\Streak\StreakRules;
 use Tilttek\Progression\Streak\TimezoneResolver;
 use Tilttek\Progression\Tracks;
+use Tilttek\ProgressionBundle\Infrastructure\Console\ExcuseCommand;
+use Tilttek\ProgressionBundle\Infrastructure\Console\RemindCommand;
 use Tilttek\ProgressionBundle\Infrastructure\Console\ShowCommand;
 use Tilttek\ProgressionBundle\Infrastructure\Console\SweepCommand;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalExperienceStore;
@@ -71,7 +73,7 @@ final class ProgressionServices
     }
 
     /**
-     * @param array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>}>, timezone_context: ?string, day_start: string, day_start_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config
+     * @param array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>, schedule: list<string>, catch_up: ?string, pause_per_year: int}>, shared_streaks: array{limit: int}, timezone_context: ?string, day_start: string, day_start_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -130,7 +132,7 @@ final class ProgressionServices
         $container->register(StreakKeeper::class, StreakKeeper::class)
             ->setArguments([new Reference(StreakRules::class), new Reference(StreakStore::class), new Reference(DispatchingObserver::class)]);
         $container->register(Progression::class, Progression::class)
-            ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock')])
+            ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock'), $config['shared_streaks']['limit']])
             ->setPublic(true);
         $container->register(ProgressionProjection::class, ProgressionProjection::class)
             ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), $config['projection'], new Reference(DayStartResolver::class)])
@@ -139,7 +141,7 @@ final class ProgressionServices
             ->setPublic(true);
 
         if (class_exists(Command::class)) {
-            foreach ([SweepCommand::class, ShowCommand::class] as $command) {
+            foreach ([SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class] as $command) {
                 $container->register($command, $command)
                     ->setArguments([new Reference(Progression::class)])
                     ->addTag('console.command');

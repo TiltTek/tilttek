@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e2cdb27dd48c6ba3df5726474ba0a74a6db72aa3b43c4e9fde9fc86d1fc909f -->
+<!-- phil-dev source-sha256=603db1ca01db171b4092b08062df76a321d8f579e994e41c81e3ac9edb3a4f85 -->
 # Écrire un magasin
 
 La progression est gardée dans trois magasins. Une application qui n'utilise pas le bundle les implémente sur son
@@ -35,9 +35,16 @@ l'insertion, et passée à vraie par une mise à jour conditionnelle.
 
 `add()` écrit un `StreakGesture` une fois par série et par activité ; `remove()` retourne et supprime les gestes d'une
 activité ; `units()` énumère les unités actives d'un membre, triées, chacune une fois ; `freeze()`, `thaw()` et
-`frozen()` gardent les unités gelées ; `state()`, `save()` et `discard()` gardent un `StreakState` par série et par
-membre ; `alive(streak, before)` énumère les états qui ont une série en cours dont la dernière unité active est avant
-`before` ; `forget()` supprime les gestes à partir d'un moment, et `eraseMember()` tout ce qui concerne un membre.
+`frozen()` gardent les unités gelées, et `pause()`, `unpause()` et `paused()` celles en pause, à part ; `state()`,
+`save()` et `discard()` gardent un `StreakState` par série et par membre ; `alive(streak, before)` énumère les états qui
+ont une série en cours dont la dernière unité active est avant `before` ; `forget()` supprime les gestes à partir d'un
+moment.
+
+`excuse()`, `lift()` et `excuses()` gardent les `Excuse` par clé, triées par leur début, puis par clé ; `share()`,
+`acceptShared()` (faux quand il n'y en a pas ou qu'elle a déjà été acceptée), `unshare()`, `shared()` et `sharedWith()`
+gardent les `SharedStreak` par clé, `sharedWith()` triées par clé ; `remind()`, `stopReminding()`, `reminder()` et
+`reminders()` gardent un `Reminder` par série et par membre, `reminders()` triés par membre. `eraseMember()` supprime
+tout ce qui concerne un membre, y compris les séries qu'il partage ; les excuses restent, elles sont celles du site.
 
 Les gains et les gestes sont écrits une seule fois même quand deux processus les écrivent au même moment : une clé
 unique sur la piste, la règle et l'activité (la série et l'activité), et une insertion qui n'écrit rien sur un doublon.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54c1baf32a246c2957cead2fa97ade3fb5eb454ba7f56762ded260755911983f -->
+<!-- phil-dev source-sha256=4c59a570d246e0eec72d9e84e94046e3ed7169fd1dabcad5e80b75b03d97a093 -->
 # tilttek/progression-bundle
 
 **Des niveaux, des saisons et des séries pour une application Symfony, à partir du journal de l'activité de ses
@@ -6,12 +6,13 @@ membres.**
 
 tilttek/progression-bundle intègre `tilttek/progression` à Symfony. Les pistes (leurs courbes, règles, saisons et
 jalons) et les séries sont écrites dans la configuration et vérifiées à la compilation du conteneur. L'expérience, les
-jalons atteints et les séries sont gardés dans Doctrine DBAL, dans cinq tables que le bundle ajoute au schéma que
+jalons atteints et les séries sont gardés dans Doctrine DBAL, dans neuf tables que le bundle ajoute au schéma que
 génère l'ORM, pour que les migrations de l'application les créent. La projection qui transforme l'activité des membres
 en expérience et en séries est étiquetée pour `tilttek/activity-bundle`, qui la tient à jour à chaque geste, la
-rattrape et la reconstruit. Une montée ou une baisse de niveau, un jalon atteint et une série brisée deviennent des
-événements du répartiteur de l'application. Des fonctions Twig et deux gabarits montrent la barre de progression d'une
-piste et une série. Une commande balaie les séries brisées, une autre montre la progression d'un sujet. La progression
+rattrape et la reconstruit. Une montée ou une baisse de niveau, un jalon atteint, une première série commencée, une
+série en danger et une série brisée deviennent des événements du répartiteur de l'application. Des fonctions Twig et
+deux gabarits montrent la barre de progression d'une piste et une série. Des commandes balaient les séries brisées,
+rappellent aux membres que leur série est en danger, excusent une panne et montrent la progression d'un sujet. La progression
 d'un membre est exportée et effacée avec son compte par `phil/privacy-bundle`.
 
 Il s'adresse à une application Symfony qui récompense ce que font ses membres et leur montre le chemin parcouru. La
@@ -30,11 +31,12 @@ branche les services, `DispatchingObserver` transforme ce qu'annonce la biblioth
 | Partie | État |
 |---|---|
 | Configuration des pistes, des séries, des fuseaux horaires, du début de la journée des membres et des magasins, vérifiée à la compilation | Implémenté et testé |
-| `DbalExperienceStore`, `DbalMilestoneStore`, `DbalStreakStore` et les cinq tables, avec l'écouteur de schéma | Implémenté et testé |
+| `DbalExperienceStore`, `DbalMilestoneStore`, `DbalStreakStore` et les neuf tables, avec l'écouteur de schéma | Implémenté et testé |
+| Calendriers de séries, rattrapage, pauses, jours excusés, séries partagées et rappels, dans la configuration et les magasins | Implémenté et testé |
 | La projection étiquetée pour `tilttek/activity-bundle`, le fuseau horaire du membre tiré du contexte de l'activité | Implémenté et testé |
-| Événements `LevelUp`, `LevelDown`, `ReachedMilestone` et `StreakBroken` | Implémenté et testé |
+| Événements `LevelUp`, `LevelDown`, `ReachedMilestone`, `StreakBroken`, `StreakStarted` et `StreakInDanger` | Implémenté et testé |
 | Fonctions Twig et gabarits de la barre de progression et de la série, en anglais et en français | Implémenté et testé |
-| Commandes `tilttek:progression:sweep` et `tilttek:progression:show` | Implémenté et testé |
+| Commandes `tilttek:progression:sweep`, `tilttek:progression:remind`, `tilttek:progression:excuse` et `tilttek:progression:show` | Implémenté et testé |
 | Exportation et effacement d'un membre pour `phil/privacy-bundle` | Implémenté et testé |
 
 ## Documentation
@@ -43,10 +45,10 @@ branche les services, `DispatchingObserver` transforme ce qu'annonce la biblioth
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, installation, les tables et la projection. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
-| [Base de données](doc/fr/database.md) | Les cinq tables, leurs clés et l'insertion écrite une seule fois. |
+| [Base de données](doc/fr/database.md) | Les neuf tables, leurs clés et l'insertion écrite une seule fois. |
 | [Événements](doc/fr/events.md) | Les événements que transmet le bundle et comment récompenser un jalon. |
 | [Gabarits](doc/fr/templates.md) | Les fonctions Twig, la barre de progression et la série, et leurs traductions. |
-| [Commandes](doc/fr/commands.md) | Balayer les séries brisées et montrer un sujet. |
+| [Commandes](doc/fr/commands.md) | Balayer les séries brisées, rappeler aux membres, excuser une panne et montrer un sujet. |
 | [Vie privée](doc/fr/privacy.md) | Ce que contient l'exportation d'un membre et ce que son effacement retire. |
 | [Points d'extension](doc/fr/extension-points.md) | Remplacer un magasin, le fuseau horaire d'un membre, l'observateur. |
 | [Exceptions](doc/fr/exceptions.md) | Ce que le bundle lève. |

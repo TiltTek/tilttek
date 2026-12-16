@@ -1,21 +1,24 @@
-<!-- phil-dev source-sha256=8c42b32ea28c65118813a7d3234b6c66fea73f84a5f9d5ae6056abb77316b326 -->
+<!-- phil-dev source-sha256=264acc3473a9aed3758d479ce0a9bac0a346174196daa088d384c2c337b48e32 -->
 # tilttek/progression
 
 **De l'expérience qui s'accumule en niveaux, des saisons qui font recommencer une piste, et des séries comptées dans la
 journée propre à chaque membre.**
 
 tilttek/progression transforme l'activité des membres, enregistrée par `tilttek/activity`, en expérience et en séries.
-L'expérience est gagnée selon des règles (*cinquante par partie menée comme meneur de jeu, deux cents au plus par
-jour*) dans un compte qui n'est jamais dépensé. Une courbe dit à partir de quelle expérience commence chaque niveau :
-linéaire, quadratique, exponentielle, ou une table qu'écrit l'application. Un site garde autant de pistes qu'il lui en
-faut (joueur, meneur de jeu, auteur), chacune allant au membre ou à l'objet du geste, comme un personnage dont
-l'expérience suit les règles de son jeu. Une piste peut recommencer à chaque saison (chaque mois, trimestre ou année,
-ou des périodes nommées comme un événement d'été) et garde ce qui a été atteint dans les saisons passées. Les jalons
-d'expérience ou de niveau sont annoncés une seule fois, pour que l'application les récompense. Une série compte les
-jours ou les semaines consécutifs où un membre fait un geste, lus dans le fuseau horaire du membre : minuit à Montréal
-ne brise pas une série à Paris. Une grâce pardonne quelques jours manqués, un jour gelé garde la série en vie, et la
-meilleure série est gardée à côté de la série en cours. Tout est rejoué à partir du journal quand une règle change, et
-effacer un membre retire ce qu'il a gagné.
+L'expérience est gagnée selon des règles (*cinquante par partie menée comme meneur de jeu, deux cents au plus par jour*)
+dans un compte qui n'est jamais dépensé. Une courbe dit à partir de quelle expérience commence chaque niveau : linéaire,
+quadratique, exponentielle, ou une table qu'écrit l'application. Un site garde autant de pistes qu'il lui en faut
+(joueur, meneur de jeu, auteur), chacune allant au membre ou à l'objet du geste, comme un personnage dont l'expérience
+suit les règles de son jeu. Une piste peut recommencer à chaque saison (chaque mois, trimestre ou année, ou des périodes
+nommées comme un événement d'été) et garde ce qui a été atteint dans les saisons passées. Les jalons d'expérience ou de
+niveau sont annoncés une seule fois, pour que l'application les récompense. Une série compte les jours ou les semaines
+consécutifs où un membre fait un geste, lus dans le fuseau horaire du membre : minuit à Montréal ne brise pas une série
+à Paris. Une grâce pardonne quelques jours manqués ; un jour gelé, une pause que le membre déclare ou une panne que le
+site excuse garde la série en vie ; un calendrier ne demande que les jours où le club se réunit ; le geste de la veille
+enregistré au déjeuner compte encore pour la veille ; deux membres peuvent tenir une série ensemble sans que personne ne
+voie qui a manqué un jour ; et un rappel que le membre active l'avertit que sa série est en danger. La meilleure série
+est gardée à côté de la série en cours. Tout est rejoué à partir du journal quand une règle change, et effacer un membre
+retire ce qu'il a gagné.
 
 Elle s'adresse à une application qui récompense ce que font ses membres et qui veut leur montrer le chemin parcouru :
 un site communautaire, un site de jeux, une plateforme de lecture ou d'écriture. `tilttek/progression-bundle`
@@ -28,8 +31,9 @@ que donne l'application, `member:44` : la bibliothèque ne lit jamais un nom, un
 
 La conception est petite : un `Track` contient une `Curve`, ses `ExperienceRule`, son `SeasonSchedule` et ses
 `Milestone`. `ProgressionProjection` lit le journal et écrit les `Gain`, les jalons et les gestes de série dans trois
-magasins. `Progression` lit les positions, les saisons passées, les jalons et les séries, gèle des jours, balaie les
-séries brisées et efface un membre. `StreakKeeper` et `StreakCalculator` comptent les séries.
+magasins. `Progression` lit les positions, les saisons passées, les jalons et les séries, gèle et met en pause des
+jours, excuse les pannes, garde les séries partagées et les rappels, balaie les séries brisées et efface un membre.
+`StreakKeeper` et `StreakCalculator` comptent les séries.
 
 ## État
 
@@ -40,10 +44,13 @@ séries brisées et efface un membre. `StreakKeeper` et `StreakCalculator` compt
 | `Track`, `Tracks`, `Subject`, `Milestone` : pistes de membres ou d'objets, à partir d'une configuration | Implémenté et testé |
 | `Season`, `CalendarSeasons`, `NamedSeasons` : saisons par mois, trimestre ou année, ou nommées | Implémenté et testé |
 | `StreakRule`, `StreakRules`, `StreakUnit`, `Grace`, `StreakCalculator`, `StreakKeeper` : séries de jours ou de semaines, grâce, unités gelées, le balayage | Implémenté et testé |
+| `Schedule`, rattrapage, pauses, `Excuse` : les jours que demande une série, le geste de la veille, la pause d'un membre, les jours excusés par le site | Implémenté et testé |
+| `SharedStreak`, `SharedStreakStatus` : séries que deux membres tiennent ensemble, sans jamais montrer qui a manqué un jour | Implémenté et testé |
+| `Reminder`, `StreakStarted`, `StreakInDanger` : le rappel offert quand une première série commence, donné à l'heure du membre | Implémenté et testé |
 | `TimezoneResolver`, `FixedTimezone`, `ContextTimezone` : le fuseau horaire du membre | Implémenté et testé |
 | `DayStartResolver`, `FixedDayStart`, `ContextDayStart` : l'heure où commence la journée du membre | Implémenté et testé |
 | `ProgressionProjection` : l'activité transformée en expérience et en séries, changements de niveau, jalons, annulations et reconstructions | Implémenté et testé |
-| `Progression` : positions, saisons passées, jalons, séries, gels, balayage, effacement | Implémenté et testé |
+| `Progression` : positions, saisons passées, jalons, séries, gels, pauses, excuses, séries partagées, rappels, balayage, effacement | Implémenté et testé |
 | Trois magasins et leurs implémentations en mémoire, avec les contrats que tout magasin respecte | Implémenté et testé |
 | Exceptions sous une seule interface `ProgressionException` | Implémenté et testé |
 
@@ -55,7 +62,7 @@ séries brisées et efface un membre. `StreakKeeper` et `StreakCalculator` compt
 | [Pistes et niveaux](doc/fr/tracks-and-levels.md) | Courbes, règles, plafonds, sujets, positions et la configuration des pistes. |
 | [Saisons](doc/fr/seasons.md) | Saisons du calendrier et saisons nommées, et les saisons passées. |
 | [Jalons](doc/fr/milestones.md) | Des étapes d'expérience ou de niveau qui méritent une récompense, annoncées une fois. |
-| [Séries](doc/fr/streaks.md) | Jours ou semaines consécutifs, le fuseau horaire du membre, la grâce, les jours gelés et le balayage. |
+| [Séries](doc/fr/streaks.md) | Jours ou semaines consécutifs, le fuseau horaire du membre, le rattrapage, les calendriers, la grâce, les jours gelés, en pause et excusés, les séries partagées, les rappels et le balayage. |
 | [La projection](doc/fr/projection.md) | Comment le journal est lu, ce qui est annoncé, les annulations et les reconstructions. |
 | [Effacement](doc/fr/erasure.md) | Ce qu'effacer un membre retire. |
 | [Écrire un magasin](doc/fr/writing-a-store.md) | Les trois contrats de magasin que le stockage d'une application implémente. |
