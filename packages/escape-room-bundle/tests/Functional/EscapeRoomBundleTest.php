@@ -15,6 +15,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
+use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
 use Tilttek\EscapeRoomBundle\Application\GameDesk;
 use Tilttek\EscapeRoomBundle\Infrastructure\DependencyInjection\EscapeRoomServices;
 use Tilttek\EscapeRoomBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
@@ -211,7 +212,8 @@ final class EscapeRoomBundleTest extends WebTestCase
         $this->client->request('GET', '/escape-room/leaderboard/crypt');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'No team on the leaderboard yet.');
-        self::assertStringContainsString('public', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        self::assertStringNotContainsString('public', (string) $this->client->getResponse()->headers->get('Cache-Control'));
 
         $this->client->request('POST', '/escape-room/games/g-1/consent', ['public' => '1', '_token' => 'x']);
         self::assertResponseStatusCodeSame(403);
@@ -237,6 +239,79 @@ final class EscapeRoomBundleTest extends WebTestCase
         self::assertSelectorTextContains('main', 'No team on the leaderboard yet.');
 
         $this->client->request('GET', '/escape-room/leaderboard/vault');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAConsentSentWhileTheGameIsErasedIsAConflict(): void
+    {
+        $this->access->team = true;
+        $this->access->watching = true;
+
+        $token = (string) $this->client->request('GET', '/escape-room/screen/g-1')->filter('.tilttek-escape-room__consent input[name="_token"]')->attr('value');
+        $games = self::getContainer()->get(GameStore::class);
+        self::assertInstanceOf(GameStore::class, $games);
+        $this->access->meanwhile = static function () use ($games): void {
+            $games->forget('g-1');
+        };
+
+        $this->client->request('POST', '/escape-room/games/g-1/consent', ['public' => '1', '_token' => $token]);
+
+        self::assertResponseStatusCodeSame(409);
+        self::assertNull($games->find('g-1'));
+    }
+
+    public function testTheVersionOfTheScreenChangesWithWhatItShowsOnly(): void
+    {
+        $this->access->watching = true;
+        $this->access->host = ResourceReference::of('member', '3');
+
+        $version = fn (string $page): string => (string) $this->client->request('GET', $page)->filter('.tilttek-escape-room__state')->attr('data-version');
+        $screen = $version('/escape-room/screen/g-1/state');
+        $console = $version('/escape-room/console/g-1');
+
+        $this->desk->guess('g-1', 'candle', 'wax');
+        $clock = self::getContainer()->get('clock');
+        self::assertInstanceOf(MockClock::class, $clock);
+        $clock->sleep(30);
+
+        self::assertSame($screen, $version('/escape-room/screen/g-1/state'));
+        self::assertNotSame($console, $version('/escape-room/console/g-1'));
+
+        $this->desk->message('g-1', ResourceReference::of('member', '3'), 'Look up');
+        self::assertNotSame($screen, $version('/escape-room/screen/g-1/state'));
+    }
+
+    public function testTheSubscriptionIsRenewedForWhoStillFollowsTheGame(): void
+    {
+        $this->client->request('GET', '/escape-room/screen/g-1/subscription');
+        self::assertResponseStatusCodeSame(403);
+
+        $this->access->watching = true;
+        $crawler = $this->client->request('GET', '/escape-room/screen/g-1');
+        self::assertSame('/escape-room/screen/g-1/subscription', $crawler->filter('main')->attr('data-tilttek--escape-room--screen-renew-url-value'));
+        $renewIn = (int) $crawler->filter('main')->attr('data-tilttek--escape-room--screen-renew-in-value');
+        self::assertGreaterThanOrEqual(1, $renewIn);
+        self::assertLessThanOrEqual(300, $renewIn);
+
+        $this->client->request('GET', '/escape-room/screen/g-1/subscription');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        $body = json_decode((string) $this->client->getResponse()->getContent(), true, 4, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertIsString($body['hub'] ?? null);
+        self::assertStringStartsWith('https://hub.test/.well-known/mercure?match=tilttek-escape-room%2Fgames%2Fg-1%2F', $body['hub']);
+        self::assertSame($renewIn, $body['renew_in'] ?? null);
+
+        $this->access->watching = false;
+        $this->access->host = ResourceReference::of('member', '3');
+
+        $this->client->request('GET', '/escape-room/screen/g-1/subscription');
+        self::assertResponseIsSuccessful();
+
+        $this->access->host = null;
+        $this->client->request('GET', '/escape-room/screen/g-1/subscription');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', '/escape-room/screen/g-404/subscription');
         self::assertResponseStatusCodeSame(404);
     }
 

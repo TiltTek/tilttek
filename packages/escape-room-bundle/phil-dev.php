@@ -17,9 +17,6 @@ return [
                 // The drivers give the identifiers back as strings; `Rows::text()` only tells the analyser so.
                 '.*return array_values\\(array_map\\(Rows::text\\(\\.\\.\\.\\), \\$ids\\)\\);',
             ]],
-            // The result of an escaped game is written again by the move that follows the consent, with the same flag:
-            // the store is told as well, so that a store of the application never depends on that order.
-            'MethodCallRemoval' => ['ignoreSourceCodeByRegex' => ['.*\\$this->results->consent\\(\\$id, \\$public\\);']],
             // PHPStan reads a mapped result as an array, and these two must be lists: the rows come as lists already.
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => [
                 '.*return array_values\\(array_map\\(Rows::text\\(\\.\\.\\.\\), \\$ids\\)\\);',
@@ -32,6 +29,8 @@ return [
                 '.*\'escaped_micro\' => \\(int\\) \\$result->escapedAt->format\\(\'u\'\\),',
                 // The count of a deletion comes as an integer or a numeric string, and `+=` turns both into the same integer.
                 '.*\\$deleted \\+= \\(int\\) \\$this->connection->executeStatement\\(\'DELETE FROM.*',
+                // DBAL types the count of a write int or numeric string; the drivers tested give an integer, others may not.
+                '.*return 1 === \\(int\\) \\$this->connection->executeStatement\\($',
             ]],
         ],
     ],

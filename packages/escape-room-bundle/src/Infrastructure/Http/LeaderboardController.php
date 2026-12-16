@@ -15,7 +15,8 @@ use Twig\Environment;
 /**
  * `GET /escape-room/leaderboard/{room}`: the public leaderboard of a room — only the teams that agreed to show their
  * result —, as a table readable without a script, the hints beside the time. A team is named by the name
- * `TeamNames` gives, or by its place; never by a member.
+ * `TeamNames` gives, or by its place; never by a member. It is never cached, so that a result whose team withdrew its
+ * consent leaves the page at the next reading.
  */
 final readonly class LeaderboardController
 {
@@ -34,7 +35,8 @@ final readonly class LeaderboardController
     public function __invoke(string $room): Response
     {
         $found = $this->catalog->room($room) ?? throw new NotFoundHttpException('No such room.');
-        $response = new Response($this->twig->render('@TilttekEscapeRoom/leaderboard.html.twig', [
+
+        return Screens::private(new Response($this->twig->render('@TilttekEscapeRoom/leaderboard.html.twig', [
             'layout' => $this->layout,
             'room' => $found,
             'standings' => array_map(fn (Standing $standing): array => [
@@ -44,10 +46,6 @@ final readonly class LeaderboardController
                 'hints' => $standing->result->hints,
                 'skips' => $standing->result->skips,
             ], $this->desk->leaderboard($found->id, $this->size)),
-        ]));
-        $response->setPublic();
-        $response->setMaxAge(60);
-
-        return $response;
+        ])));
     }
 }

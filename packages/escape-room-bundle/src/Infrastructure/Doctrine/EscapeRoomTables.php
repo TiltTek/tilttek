@@ -16,7 +16,7 @@ use Doctrine\DBAL\Types\Types;
  * create them:
  *
  * - `tilttek_escape_room_game`: each game as the plain values `Game::toArray()` writes, in UTC, with its room, team and
- *   session, and the moment its countdown reaches zero — indexed, for the games due;
+ *   session, the moment its countdown reaches zero — indexed, for the games due —, and the revision of its last write;
  * - `tilttek_escape_room_result`: the result of each game a team escaped, and whether the team agreed to show it,
  *   indexed in the order of the leaderboard;
  * - `tilttek_escape_room_screen`: what the hint screen of each game shows, one row per game;
@@ -71,6 +71,7 @@ final class EscapeRoomTables
                 ->addColumn(self::nullable(self::IDENTIFIER_LENGTH, 'session'))
                 ->addColumn(Column::editor()->setUnquotedName('deadline')->setTypeName(Types::DATETIME_UTC_IMMUTABLE)->setNotNull(false)->create())
                 ->addColumn(Column::editor()->setUnquotedName('state')->setTypeName(Types::TEXT)->create())
+                ->addColumn(Column::editor()->setUnquotedName('revision')->setTypeName(Types::BIGINT)->setDefaultValue(0)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->addIndex(self::index(self::GAMES.'_deadline', 'deadline'))
                 ->addIndex(self::index(self::GAMES.'_team', 'team'))

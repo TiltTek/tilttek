@@ -66,7 +66,7 @@ use Tilttek\PuzzleBuilder\PuzzleEngine;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * @phpstan-type EscapeRoomConfig array{store: string, connection: string, rooms: array<string, array{title: string, duration: int, hint_penalty: int, skip_penalty: int, min_players: int, max_players: int, scenario: array<array-key, mixed>}>, room_catalog: ?string, access: ?string, team_names: ?string, reservations: ?string, room_bookables: ?string, guesses: array{limit: int, seconds: int}, guess_limiter: ?string, schedule: array{enabled: bool, frequency: string, batch: int}, mercure: array{enabled: bool, hub: ?string, hub_name: ?string, topic_prefix: string, poll: int}, layout: string, leaderboard_size: int, kit_subdirectory: ?string, celebration: array{enabled: bool, effect: string}, translation_domain: string, privacy: array{member_kind: string}}
+ * @phpstan-type EscapeRoomConfig array{store: string, connection: string, rooms: array<string, array{title: string, duration: int, hint_penalty: int, skip_penalty: int, min_players: int, max_players: int, scenario: array<array-key, mixed>}>, room_catalog: ?string, access: ?string, team_names: ?string, reservations: ?string, room_bookables: ?string, guesses: array{limit: int, seconds: int}, guess_limiter: ?string, schedule: array{enabled: bool, frequency: string, batch: int}, mercure: array{enabled: bool, hub: ?string, hub_name: ?string, topic_prefix: string, subscription_lifetime: int, poll: int}, layout: string, leaderboard_size: int, kit_subdirectory: ?string, celebration: array{enabled: bool, effect: string}, translation_domain: string, privacy: array{member_kind: string}}
  *
  * The bundle's services: the stores of the games, the results and the screens on Doctrine DBAL or in memory, the rooms
  * of the configuration, the puzzle engine and `EscapeRooms` telling the event dispatcher, the reservations of the
@@ -106,6 +106,10 @@ final class EscapeRoomServices
 
             if ('memory' === $config['store']) {
                 $definition->addTag('kernel.reset', ['method' => 'reset']);
+
+                if (ResultStore::class === $port) {
+                    $definition->setArguments([new Reference(GameStore::class)]);
+                }
             } else {
                 $definition->setArguments([$connection]);
             }
@@ -128,7 +132,7 @@ final class EscapeRoomServices
 
         self::alias($container, EscapeRoomAccess::class, $config['access'], NoEscapeRoomAccess::class);
         self::alias($container, TeamNames::class, $config['team_names'], UnnamedTeams::class);
-        self::guesses($container, $config);
+        self::guesses($container, $config, class_exists(RateLimiterFactory::class));
         $container->register(PuzzleEngine::class.'.escape_room', PuzzleEngine::class)
             ->setArguments([new Reference(GuessLimiter::class.'.escape_room'), $events, new Reference('clock')]);
         $container->register(EscapeRooms::class, EscapeRooms::class)
@@ -139,7 +143,7 @@ final class EscapeRoomServices
             ->setArguments([new Reference(SessionReservations::class), $events, new Reference('clock')])
             ->setPublic(true);
 
-        $container->register(EscapeRoomTopics::class, EscapeRoomTopics::class)->setArguments([$config['mercure']['topic_prefix']]);
+        $container->register(EscapeRoomTopics::class, EscapeRoomTopics::class)->setArguments([$config['mercure']['topic_prefix'], $config['mercure']['subscription_lifetime']]);
         // The hub is wired by `MercureHubPass`, once every bundle has registered its services: the one named, or the
         // default hub of the application when Mercure is installed.
         $container->setParameter(MercureHubPass::HUB, $config['mercure']['enabled'] ? $config['mercure']['hub'] ?? MercureHubPass::DEFAULT_HUB : null);
@@ -173,9 +177,16 @@ final class EscapeRoomServices
     }
 
     /**
-     * @param EscapeRoomConfig $config
+     * The limit of the guesses: the application's limiter; otherwise one on Symfony Rate Limiter when it is installed;
+     * otherwise counts in memory, only for games kept in memory too.
+     *
+     * @internal public so that a test can tell it Symfony Rate Limiter is missing
+     *
+     * @param array{store: string, guesses: array{limit: int, seconds: int}, guess_limiter: ?string, ...} $config
+     *
+     * @throws LogicException when the games are kept in Doctrine without a limiter every worker shares
      */
-    private static function guesses(ContainerBuilder $container, array $config): void
+    public static function guesses(ContainerBuilder $container, array $config, bool $rateLimiter): void
     {
         if (null !== $config['guess_limiter']) {
             $container->setAlias(GuessLimiter::class.'.escape_room', $config['guess_limiter']);
@@ -183,7 +194,7 @@ final class EscapeRoomServices
             return;
         }
 
-        if (class_exists(RateLimiterFactory::class)) {
+        if ($rateLimiter) {
             $container->register(self::GUESS_LIMITER_FACTORY, RateLimiterFactory::class)->setArguments([
                 ['id' => 'tilttek_escape_room_guesses', 'policy' => 'sliding_window', 'limit' => $config['guesses']['limit'], 'interval' => \sprintf('%d seconds', $config['guesses']['seconds'])],
                 $container->register(self::GUESS_LIMITER_FACTORY.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
@@ -191,6 +202,11 @@ final class EscapeRoomServices
             $container->register(GuessLimiter::class.'.escape_room', RateLimiterGuessLimiter::class)->setArguments([new Reference(self::GUESS_LIMITER_FACTORY)]);
 
             return;
+        }
+
+        // Counts kept in one process bound nothing once the games outlive it, read by every worker from the database.
+        if ('memory' !== $config['store']) {
+            throw new LogicException('The guesses of the escape rooms kept in Doctrine are counted in a store every worker reads: composer require symfony/rate-limiter, or name a GuessLimiter service in "tilttek_escape_room.guess_limiter".');
         }
 
         $container->register(GuessLimiter::class.'.escape_room', InMemoryGuessLimiter::class)
@@ -246,6 +262,7 @@ final class EscapeRoomServices
     {
         $container->register(ScreenSubscriptions::class, ScreenSubscriptions::class)->setArguments([
             new Reference(EscapeRoomTopics::class),
+            new Reference('clock'),
             null,
             null,
             new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE),
@@ -271,7 +288,7 @@ final class EscapeRoomServices
 
         foreach ([
             ConsoleController::class => [new Reference(Screens::class), new Reference(GameDesk::class), new Reference(Views::class), new Reference('router')],
-            ScreenController::class => [new Reference(Screens::class), new Reference(Views::class), new Reference('router')],
+            ScreenController::class => [new Reference(Screens::class), new Reference(Views::class), new Reference(ScreenSubscriptions::class), new Reference('router')],
             ConsentController::class => [new Reference(Screens::class), new Reference(GameDesk::class), new Reference('router')],
             LeaderboardController::class => [new Reference(GameDesk::class), new Reference(RoomCatalog::class), new Reference(TeamNames::class), new Reference('twig'), $config['layout'], $config['leaderboard_size']],
         ] as $controller => $arguments) {

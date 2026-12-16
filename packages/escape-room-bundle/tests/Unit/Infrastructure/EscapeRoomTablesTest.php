@@ -21,7 +21,8 @@ final class EscapeRoomTablesTest extends TestCase
     {
         $table = $this->table(EscapeRoomTables::GAMES);
 
-        self::assertSame(['id' => [64, true], 'room' => [64, true], 'team' => [320, true], 'session' => [255, false], 'deadline' => [null, false], 'state' => [null, true]], $this->columns($table));
+        self::assertSame(['id' => [64, true], 'room' => [64, true], 'team' => [320, true], 'session' => [255, false], 'deadline' => [null, false], 'state' => [null, true], 'revision' => [null, true]], $this->columns($table));
+        self::assertSame(0, $table->getColumn('revision')->getDefault());
         self::assertSame([EscapeRoomTables::GAMES.'_deadline' => ['deadline'], EscapeRoomTables::GAMES.'_team' => ['team']], $this->indexes($table));
     }
 

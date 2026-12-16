@@ -44,7 +44,7 @@ final readonly class ConsoleController
         $this->screens->host($stored);
 
         return $this->screens->render('@TilttekEscapeRoom/console.html.twig', [
-            'game' => $this->views->game($stored),
+            'game' => $this->views->console($stored),
             'puzzles' => $this->desk->puzzles($stored)->puzzles,
             'live' => $this->views->live($stored),
             'refused' => mb_substr($request->query->getString('refused'), 0, 300),
@@ -73,7 +73,7 @@ final readonly class ConsoleController
         }
 
         if (Screens::wantsJson($request)) {
-            return Screens::private(new JsonResponse(['action' => $action, 'game' => $this->views->game($this->desk->game($game))]));
+            return Screens::private(new JsonResponse(['action' => $action, 'game' => $this->views->console($this->desk->game($game))]));
         }
 
         return Screens::private(new RedirectResponse($this->urls->generate(self::CONSOLE, ['game' => $game]), Response::HTTP_SEE_OTHER));

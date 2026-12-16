@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=547ad940af9c4697849ae5339caa79dae11ed65e8dd4bf3b8280fabd6dff1871 -->
+<!-- phil-dev source-sha256=dfed843db1b3d961ca800fd32ac5e14dd3c4b9909775c6a5e90ae3cd60a9e1f7 -->
 # Temps réel
 
 ## Le hub
@@ -17,8 +17,10 @@ tilttek_escape_room:
 
 ## Les mises à jour
 
-Chaque coup publie une mise à jour privée sur le sujet de sa partie — `tilttek-escape-room/games/{game}`, le préfixe
-étant fixé par `mercure.topic_prefix` — dont les données ne nomment que le coup :
+Chaque coup publie une mise à jour privée sur le sujet de sa partie dans la période en cours —
+`tilttek-escape-room/games/{game}/{period}`, le préfixe étant fixé par `mercure.topic_prefix`, la période étant le
+nombre de tranches de `mercure.subscription_lifetime` secondes depuis 1970, 300 par défaut — dont les données ne nomment
+que le coup :
 
 ```json
 {"move": "hint"}
@@ -31,9 +33,16 @@ l'accès de l'application. Un hub injoignable est journalisé et ne fait rien é
 ## L'abonnement
 
 Quand il produit le rendu de la console ou de l'écran d'indices, le bundle donne au spectateur le témoin d'autorisation
-du sujet de la partie — par `Symfony\Component\Mercure\Authorization` — et l'URL à laquelle s'abonner, que les
-contrôleurs Stimulus ouvrent avec `EventSource`. Le hub et l'application partagent le même domaine de deuxième niveau,
-comme l'exigent les témoins de Mercure.
+du sujet de la partie pour la période en cours — par `Symfony\Component\Mercure\Authorization`, son jeton expirant avec
+la période — et l'URL à laquelle s'abonner, que les contrôleurs Stimulus ouvrent avec `EventSource`. Le hub et
+l'application partagent le même domaine de deuxième niveau, comme l'exigent les témoins de Mercure.
+
+Une seconde après la fin de la période, les contrôleurs renouvellent l'abonnement par
+`GET /escape-room/screen/{game}/subscription`, qui demande de nouveau à `EscapeRoomAccess` si le spectateur regarde ou
+anime la partie, et répond `{"hub": "…", "renew_in": 300}`, ou 403. Un spectateur qui a perdu le droit de regarder cesse
+d'apprendre les coups en une durée au plus, quoi que fasse le hub d'une connexion déjà ouverte : les coups vont au sujet
+de la nouvelle période, que seul un renouvellement nomme. Les écrans relisent la partie quand le nouvel abonnement
+s'ouvre.
 
 ## Sans hub
 

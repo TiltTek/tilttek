@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70ebb4a0dfc5bb3d2eb3fbaf6a041057585af838e0ec56dac5c4258dece3fa7b -->
+<!-- phil-dev source-sha256=9d4bc49d11f5adc6d48acc878374f91a1ea8b7122ce628fbc9a5be9faece79c5 -->
 # tilttek/escape-room-bundle
 
 **Des escape games dans une application Symfony : la console de l'animateur, l'écran d'indices en temps réel, des séances
@@ -62,6 +62,7 @@ l'ORM, la console, Symfony Scheduler, Mercure, le limiteur de débit, les compos
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application remplace. |
 | [Référence](doc/fr/reference.md) | Les classes, les services, les routes et les exceptions. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et le test d'une application. |
+| [Mettre à niveau](doc/fr/upgrading.md) | Les migrations et les changements qu'une application fait quand le bundle change. |
 
 ## Démarrage rapide
 

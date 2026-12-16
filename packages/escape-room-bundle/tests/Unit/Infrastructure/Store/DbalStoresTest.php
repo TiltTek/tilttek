@@ -114,7 +114,7 @@ final class DbalStoresTest extends StoresTestCase
             'session' => null,
             'progress' => ['note' => 'é/ü'],
         ];
-        $this->games()->save('g-1', $values, null);
+        $this->games()->create('g-1', $values, null);
 
         self::assertSame('{"room":"crypt","team":"member:7","session":null,"progress":{"note":"é/ü"}}', $this->connection->fetchOne('SELECT state FROM '.EscapeRoomTables::GAMES.' WHERE id = ?', ['g-1']));
 
@@ -129,7 +129,7 @@ final class DbalStoresTest extends StoresTestCase
         $this->connection->insert(EscapeRoomTables::GAMES, ['id' => 'deep', 'room' => 'crypt', 'team' => 'team:a', 'state' => $nested(30)]);
         $this->connection->insert(EscapeRoomTables::GAMES, ['id' => 'deeper', 'room' => 'crypt', 'team' => 'team:a', 'state' => $nested(31)]);
 
-        self::assertIsArray($this->games()->find('deep'));
+        self::assertSame(0, $this->games()->find('deep')?->revision);
 
         $this->expectException(JsonException::class);
 
@@ -138,7 +138,7 @@ final class DbalStoresTest extends StoresTestCase
 
     public function testAMicrosecondIsWrittenAsAnInteger(): void
     {
-        $this->results()->record('g-1', new RoomResult('crypt', ResourceReference::of('team', 'a'), null, 1, 1, 0, 0, 0, new DateTimeImmutable('2026-11-14 20:10:00.000125 UTC'), true));
+        $this->results($this->kept('g-1'))->record('g-1', 0, new RoomResult('crypt', ResourceReference::of('team', 'a'), null, 1, 1, 0, 0, 0, new DateTimeImmutable('2026-11-14 20:10:00.000125 UTC'), true));
 
         self::assertSame('integer', $this->connection->fetchOne('SELECT typeof(escaped_micro) FROM '.EscapeRoomTables::RESULTS));
         self::assertSame(125, Rows::integer($this->connection->fetchOne('SELECT escaped_micro FROM '.EscapeRoomTables::RESULTS)));
@@ -212,7 +212,7 @@ final class DbalStoresTest extends StoresTestCase
     }
 
     #[Override]
-    protected function results(): ResultStore
+    protected function results(GameStore $games): ResultStore
     {
         return new DbalResultStore($this->connection);
     }

@@ -33,6 +33,9 @@ use Tilttek\PuzzleBuilder\View\ScenarioView;
  * `EscapeRooms`, writes it back with the moment its countdown reaches zero, records the result of a team that escaped,
  * keeps what the hint screen shows, and tells the screens that the game moved.
  *
+ * A move writes the game back only at the revision it read it: when another move, a consent or an erasure wrote the
+ * game in between, it is refused with `DeskRefused::moved()` rather than write over it a state read before.
+ *
  * The service keeps nothing between two calls.
  */
 final readonly class GameDesk
@@ -44,6 +47,9 @@ final readonly class GameDesk
     public const int MAX_BATCH = 1_000;
 
     private const string IDENTIFIER = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/D';
+
+    /** How many times `expire()` plays the end again on a game that moved meanwhile: its claim cannot be made twice. */
+    private const int EXPIRY_ATTEMPTS = 3;
 
     public function __construct(
         private EscapeRooms $rooms,
@@ -66,14 +72,13 @@ final readonly class GameDesk
     public function start(string $id, string $room, ResourceReference $team, ?string $session = null): StoredGame
     {
         $this->identifier($id);
+        $found = $this->catalog->room($room) ?? throw DeskRefused::unknownRoom($room);
+        $game = new StoredGame($id, $found, $this->rooms->start($found, $team, $session));
 
-        if (null !== $this->games->find($id)) {
+        if (!$this->games->create($id, $game->game->toArray(), self::deadline($game))) {
             throw DeskRefused::exists($id);
         }
 
-        $found = $this->catalog->room($room) ?? throw DeskRefused::unknownRoom($room);
-        $game = new StoredGame($id, $found, $this->rooms->start($found, $team, $session));
-        $this->write($game);
         $this->publisher?->moved($id, 'start');
 
         return $game;
@@ -85,11 +90,11 @@ final readonly class GameDesk
      */
     public function game(string $id): StoredGame
     {
-        $values = $this->games->find($id) ?? throw DeskRefused::unknownGame($id);
-        $roomId = $values['room'] ?? null;
+        $record = $this->games->find($id) ?? throw DeskRefused::unknownGame($id);
+        $roomId = $record->values['room'] ?? null;
         $room = (\is_string($roomId) ? $this->catalog->room($roomId) : null) ?? throw DeskRefused::unknownRoom(\is_string($roomId) ? $roomId : '');
 
-        return new StoredGame($id, $room, Game::fromArray($room, $values));
+        return new StoredGame($id, $room, Game::fromArray($room, $record->values), $record->revision);
     }
 
     public function timer(StoredGame $game): Timer
@@ -114,7 +119,7 @@ final readonly class GameDesk
     }
 
     /**
-     * @throws DeskRefused   when there is no such game
+     * @throws DeskRefused   when there is no such game, or it moved meanwhile
      * @throws GameRefused   when the game is over, paused or out of time
      * @throws PuzzleRefused when the puzzle is unknown, locked or solved
      * @throws InvalidAnswer when the guess is not one the check reads
@@ -129,7 +134,7 @@ final readonly class GameDesk
     }
 
     /**
-     * @throws DeskRefused   when there is no such game
+     * @throws DeskRefused   when there is no such game, or it moved meanwhile
      * @throws GameRefused   when the game is over, paused or out of time
      * @throws PuzzleRefused when the puzzle is unknown, locked or solved, or has no hint left
      */
@@ -145,7 +150,7 @@ final readonly class GameDesk
     /**
      * Pushes the next hint of a puzzle to the hint screen, which shows it until the host shows something else.
      *
-     * @throws DeskRefused   when there is no such game
+     * @throws DeskRefused   when there is no such game, or it moved meanwhile
      * @throws GameRefused   when the game is over, paused or out of time
      * @throws PuzzleRefused when the puzzle is unknown, locked or solved, or has no hint left
      * @throws InvalidRoom   when the host is erased
@@ -154,14 +159,15 @@ final readonly class GameDesk
     {
         $game = $this->game($id);
         $hint = $this->rooms->pushHint($game->room, $game->game, $puzzle, $host);
+        $pushed = $this->write($game, $hint->game) ?? throw DeskRefused::moved($id);
         $this->screens->show($id, new Screen(ScreenKind::Hint, $host, $this->clock->now(), $puzzle, $hint->result->tier, $hint->penalty));
-        $this->moved($game, $hint->game, 'hint');
+        $this->tell($game, $pushed, 'hint');
 
         return $hint;
     }
 
     /**
-     * @throws DeskRefused   when there is no such game
+     * @throws DeskRefused   when there is no such game, or it moved meanwhile
      * @throws GameRefused   when the game is over, paused or out of time
      * @throws PuzzleRefused when the puzzle is unknown, locked or solved
      * @throws InvalidRoom   when the host is erased
@@ -176,7 +182,7 @@ final readonly class GameDesk
     }
 
     /**
-     * @throws DeskRefused when there is no such game
+     * @throws DeskRefused when there is no such game, or it moved meanwhile
      * @throws GameRefused when the game is over, paused already or out of time
      * @throws InvalidRoom when the host is erased
      */
@@ -188,7 +194,7 @@ final readonly class GameDesk
     }
 
     /**
-     * @throws DeskRefused when there is no such game
+     * @throws DeskRefused when there is no such game, or it moved meanwhile
      * @throws GameRefused when the game is over or not paused
      * @throws InvalidRoom when the host is erased
      */
@@ -228,7 +234,7 @@ final readonly class GameDesk
     }
 
     /**
-     * @throws DeskRefused when there is no such game
+     * @throws DeskRefused when there is no such game, or it moved meanwhile
      * @throws GameRefused when the game is over
      */
     public function abandon(string $id): StoredGame
@@ -241,23 +247,38 @@ final readonly class GameDesk
     /**
      * Ends the game when its time is up; a game over, or with time left, is left as it is. Calling it again changes
      * nothing, and of two runs that end the same game at once — two workers, the command beside the schedule —, only
-     * the one that claims its deadline ends it, so that `GameFinished` and the screens are told once.
+     * the one that claims its deadline ends it, so that `GameFinished` and the screens are told once. When another
+     * move wrote the game after the claim, the end is played again on the game as written, since the claim is gone.
      *
      * @return bool whether the game ended now
      *
-     * @throws DeskRefused when there is no such game
+     * @throws DeskRefused when there is no such game, or it kept moving
      */
     public function expire(string $id): bool
     {
         $game = $this->game($id);
 
-        if ($game->game->over() || !$this->rooms->timer($game->room, $game->game)->timeUp() || !$this->games->claimExpiry($id)) {
+        if (!$this->timeIsUp($game) || !$this->games->claimExpiry($id)) {
             return false;
         }
 
-        $this->moved($game, $this->rooms->expire($game->room, $game->game), null);
+        for ($attempt = 1; $attempt <= self::EXPIRY_ATTEMPTS; ++$attempt) {
+            $ended = $this->write($game, $this->rooms->expire($game->room, $game->game));
 
-        return true;
+            if ($ended instanceof StoredGame) {
+                $this->tell($game, $ended, null);
+
+                return true;
+            }
+
+            $game = $this->game($id);
+
+            if (!$this->timeIsUp($game)) {
+                return false;
+            }
+        }
+
+        throw DeskRefused::moved($id);
     }
 
     /**
@@ -288,16 +309,15 @@ final readonly class GameDesk
 
     /**
      * Records whether the team agrees to show its result on the public leaderboard; it may change its mind at any time.
+     * The result of a team that escaped is written again with the game, at the same revision.
      *
-     * @throws DeskRefused when there is no such game
+     * @throws DeskRefused when there is no such game, or it moved meanwhile
      */
     public function consent(string $id, bool $public): StoredGame
     {
         $game = $this->game($id);
-        $stored = $this->moved($game, $this->rooms->consent($game->room, $game->game, $public), 'consent');
-        $this->results->consent($id, $public);
 
-        return $stored;
+        return $this->moved($game, $this->rooms->consent($game->room, $game->game, $public), 'consent');
     }
 
     /**
@@ -340,27 +360,47 @@ final readonly class GameDesk
         }
     }
 
+    private function timeIsUp(StoredGame $game): bool
+    {
+        return !$game->game->over() && $this->rooms->timer($game->room, $game->game)->timeUp();
+    }
+
+    /**
+     * @throws DeskRefused when the game moved since it was read
+     */
     private function moved(StoredGame $before, Game $after, ?string $move): StoredGame
     {
-        $game = new StoredGame($before->id, $before->room, $after);
-        $this->write($game);
+        $game = $this->write($before, $after) ?? throw DeskRefused::moved($before->id);
+        $this->tell($before, $game, $move);
 
-        if (GameOutcome::Escaped === $after->outcome) {
-            $this->results->record($game->id, $this->rooms->result($game->room, $after));
+        return $game;
+    }
+
+    /**
+     * Writes the game played from the state read, with the result of a team that escaped; null when another write came
+     * in between.
+     */
+    private function write(StoredGame $before, Game $after): ?StoredGame
+    {
+        $game = new StoredGame($before->id, $before->room, $after, $before->revision + 1);
+
+        if (!$this->games->update($game->id, $before->revision, $after->toArray(), self::deadline($game))) {
+            return null;
         }
 
-        $finished = $after->over() && !$before->game->over();
-        $told = $finished ? 'finish' : $move;
-
-        if (null !== $told) {
-            $this->publisher?->moved($game->id, $told);
+        if (GameOutcome::Escaped === $after->outcome) {
+            $this->results->record($game->id, $game->revision, $this->rooms->result($game->room, $after));
         }
 
         return $game;
     }
 
-    private function write(StoredGame $game): void
+    private function tell(StoredGame $before, StoredGame $after, ?string $move): void
     {
-        $this->games->save($game->id, $game->game->toArray(), self::deadline($game));
+        $told = $after->game->over() && !$before->game->over() ? 'finish' : $move;
+
+        if (null !== $told) {
+            $this->publisher?->moved($after->id, $told);
+        }
     }
 }

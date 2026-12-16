@@ -6,6 +6,56 @@ All notable changes to `tilttek/escape-room-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha: `GameStore` and `ResultStore` change, `tilttek_escape_room_game` gains a column, and
+the Mercure topics change name at each period; see [Upgrading](doc/upgrading.md).
+
+### Security
+
+- A move writes the game back only at the revision it read it: `GameStore::update()` lands by one statement
+  conditioned on the revision, and a move that lost the race is refused with `DeskRefused::moved()` instead of writing
+  over the game a state read before. The end of a game, or a consent, read before a withdrawal no longer publishes the
+  result again (audit T-16), two consents no longer leave the result public while the game is private (audit T-22), and
+  a consent read before an erasure no longer brings the game and its result back (audit T-54).
+- A result is a copy of its game at one revision, the consent included: `ResultStore::record()` writes it, in a
+  transaction that locks the row of the game, only while the game is at that revision, so that the leaderboard reads
+  the consent the last move wrote (audit T-16, T-22, T-54).
+- `expire()`, whose claim cannot be made twice, plays the end again on the game as written when another move wrote it
+  after the claim, three times at most.
+- Games kept in Doctrine count their guesses in a store every worker reads: without `symfony/rate-limiter`, the
+  container is not built unless `guess_limiter` names a limiter; the counts in memory remain for the games in memory
+  (audit T-66).
+- The leaderboard is answered `no-store`, instead of public for a minute: a result whose team withdrew its consent
+  leaves it at the next reading (audit T-69).
+- The topic of a game ends with the number of its period, `mercure.subscription_lifetime` seconds long, 300 by default;
+  a move goes to the topic of the period it is played in, and the token of a subscription expires with its period. The
+  Stimulus controllers renew the subscription through `GET /escape-room/screen/{game}/subscription`, which asks
+  `EscapeRoomAccess` again: a viewer who lost the right to watch stops hearing of the moves within one lifetime,
+  whatever the hub does with a connection already open (audit T-81).
+- The version of the hint screen is drawn from what it shows alone, its countdown aside: a viewer can no longer tell
+  from it when the team guesses. The console keeps a version of the whole state (audit T-84).
+
+### Added
+
+- `GameStore::create()`, `GameStore::update()`, `Contract\GameRecord`, `StoredGame::$revision` and
+  `DeskRefused::moved()`.
+- The route `tilttek_escape_room_screen_subscription`, the option `mercure.subscription_lifetime`,
+  `EscapeRoomTopics::expiresAt()`, `ScreenSubscriptions::renewIn()`, `Views::console()`, and the values `renew-url` and
+  `renew-in` of the Stimulus controllers.
+- The column `revision` of `tilttek_escape_room_game`.
+
+### Changed
+
+- `GameStore::find()` returns a `GameRecord`; `GameStore::eraseTeam()` moves the revision of the games it changes on.
+- `ResultStore::record()` takes the revision of the game; `InMemoryResultStore` takes the store of the games.
+- `EscapeRoomTopics::topic()` takes the moment; `MercureScreenPublisher` and `ScreenSubscriptions` take a clock.
+- `ConsentController` answers 409 to a choice sent while another move wrote the game.
+
+### Removed
+
+- `GameStore::save()` and `ResultStore::consent()`: a consent writes the result again with the game.
+
 ## 0.3.0-alpha - 2026-12-11
 
 ### Security

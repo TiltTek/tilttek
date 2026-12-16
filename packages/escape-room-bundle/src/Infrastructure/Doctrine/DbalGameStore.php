@@ -10,12 +10,14 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\EscapeRoomBundle\Application\Contract\GameRecord;
 use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
 use UnexpectedValueException;
 
 /**
  * The games in `tilttek_escape_room_game`: each as the JSON of the plain values `Game::toArray()` writes, in UTC, with
- * its room, team and session beside it, and the moment its countdown reaches zero.
+ * its room, team and session beside it, the moment its countdown reaches zero, and its revision. A write lands by one
+ * statement conditioned on the revision read, which locks the row until the end of its transaction.
  */
 final readonly class DbalGameStore implements GameStore
 {
@@ -25,24 +27,23 @@ final readonly class DbalGameStore implements GameStore
     }
 
     #[Override]
-    public function save(string $id, array $values, ?DateTimeImmutable $deadline): void
+    public function create(string $id, array $values, ?DateTimeImmutable $deadline): bool
     {
-        $row = [
-            'room' => $values['room'],
-            'team' => $values['team'],
-            'session' => $values['session'],
-            'deadline' => $deadline,
-            'state' => json_encode($values, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
-        ];
-        $types = ['deadline' => Types::DATETIME_UTC_IMMUTABLE];
+        return 1 === (int) $this->connection->executeStatement(
+            Rows::ignoring($this->connection->getDatabasePlatform(), 'INTO '.EscapeRoomTables::GAMES.' (id, room, team, session, deadline, state, revision) VALUES (?, ?, ?, ?, ?, ?, 0)', 'id'),
+            [$id, ...$this->row($values, $deadline)],
+            [4 => Types::DATETIME_UTC_IMMUTABLE],
+        );
+    }
 
-        $this->connection->transactional(static function (Connection $connection) use ($id, $row, $types): void {
-            if (false === $connection->fetchOne('SELECT 1 FROM '.EscapeRoomTables::GAMES.' WHERE id = ?', [$id])) {
-                $connection->insert(EscapeRoomTables::GAMES, ['id' => $id, ...$row], $types);
-            } else {
-                $connection->update(EscapeRoomTables::GAMES, $row, ['id' => $id], $types);
-            }
-        });
+    #[Override]
+    public function update(string $id, int $revision, array $values, ?DateTimeImmutable $deadline): bool
+    {
+        return 1 === (int) $this->connection->executeStatement(
+            'UPDATE '.EscapeRoomTables::GAMES.' SET room = ?, team = ?, session = ?, deadline = ?, state = ?, revision = revision + 1 WHERE id = ? AND revision = ?',
+            [...$this->row($values, $deadline), $id, $revision],
+            [3 => Types::DATETIME_UTC_IMMUTABLE],
+        );
     }
 
     #[Override]
@@ -52,11 +53,11 @@ final readonly class DbalGameStore implements GameStore
     }
 
     #[Override]
-    public function find(string $id): ?array
+    public function find(string $id): ?GameRecord
     {
-        $state = $this->connection->fetchOne('SELECT state FROM '.EscapeRoomTables::GAMES.' WHERE id = ?', [$id]);
+        $row = $this->connection->fetchAssociative('SELECT state, revision FROM '.EscapeRoomTables::GAMES.' WHERE id = ?', [$id]);
 
-        return false === $state ? null : $this->values($state);
+        return false === $row ? null : new GameRecord($this->values($row['state']), Rows::integer($row['revision']));
     }
 
     #[Override]
@@ -92,17 +93,24 @@ final readonly class DbalGameStore implements GameStore
     public function eraseTeam(ResourceReference $team, ResourceReference $pseudonym): int
     {
         return $this->connection->transactional(function (Connection $connection) use ($team, $pseudonym): int {
-            $erased = 0;
+            // Locked as read, so that a move cannot land between the reading of a state and its pseudonymised copy.
+            $rows = Rows::locking($connection->createQueryBuilder()
+                ->select('id', 'state')
+                ->from(EscapeRoomTables::GAMES)
+                ->where('team = :team')
+                ->orderBy('id')
+                ->setParameter('team', $team->toString()), $connection->getDatabasePlatform())
+                ->fetchAllAssociative();
 
-            foreach ($this->ofTeam($team) as $id => $values) {
-                $connection->update(EscapeRoomTables::GAMES, [
-                    'team' => $pseudonym->toString(),
-                    'state' => json_encode([...$values, 'team' => $pseudonym->toString(), 'public' => false], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
-                ], ['id' => $id]);
-                ++$erased;
+            foreach ($rows as $row) {
+                $connection->executeStatement('UPDATE '.EscapeRoomTables::GAMES.' SET team = ?, state = ?, revision = revision + 1 WHERE id = ?', [
+                    $pseudonym->toString(),
+                    $this->json([...$this->values($row['state']), 'team' => $pseudonym->toString(), 'public' => false]),
+                    $row['id'],
+                ]);
             }
 
-            return $erased;
+            return \count($rows);
         });
     }
 
@@ -116,6 +124,26 @@ final readonly class DbalGameStore implements GameStore
         }
 
         return $deleted;
+    }
+
+    /**
+     * The columns written beside the identifier, in the order of the statements above.
+     *
+     * @param array<array-key, mixed> $values
+     *
+     * @return list<mixed>
+     */
+    private function row(array $values, ?DateTimeImmutable $deadline): array
+    {
+        return [$values['room'], $values['team'], $values['session'], $deadline, $this->json($values)];
+    }
+
+    /**
+     * @param array<array-key, mixed> $values
+     */
+    private function json(array $values): string
+    {
+        return json_encode($values, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
     }
 
     /**

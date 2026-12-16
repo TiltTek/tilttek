@@ -59,6 +59,7 @@ are optional, and the bundle registers what uses them only when they are install
 | [Extension points](doc/extension-points.md) | What an application replaces. |
 | [Reference](doc/reference.md) | The classes, services, routes and exceptions. |
 | [Testing](doc/testing.md) | The bundle's tests, and testing an application. |
+| [Upgrading](doc/upgrading.md) | The migrations and changes an application makes when the bundle changes. |
 
 ## Quick start
 

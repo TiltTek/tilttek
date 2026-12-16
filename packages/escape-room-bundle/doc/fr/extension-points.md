@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d21bdcb8d5ed2c130241c8f765b1b3eaceff3cd611552d20687200f6a9426f96 -->
+<!-- phil-dev source-sha256=be8db880693ea3e75b15119badd2433a4a0b97caf1e53b394d17af881e6a7ce3 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -24,6 +24,12 @@ lignes des parties nommées, `ResultStore::forgetTeam()` supprime les résultats
 `PartyBookings::eraseParty()` l'écrivent dans les écrans et les réservations restants ; voyez
 [Vie privée](privacy.md). `GameStore::claimExpiry()` retire l'échéance d'une partie encore en cours seulement quand elle
 y est, et dit s'il l'a fait : c'est ce qui empêche deux exécutions de mettre fin deux fois à une partie.
+
+`GameStore::create()` écrit une partie à la révision 0 sauf si son identifiant est pris, `GameStore::update()` ne
+l'écrit qu'à la révision lue et fait avancer la révision, et `GameStore::eraseTeam()` la fait avancer aussi : chacun dit
+s'il a écrit. `ResultStore::record()` prend la révision de la partie qu'il copie, et n'écrit rien dès que le magasin des
+parties ne détient plus la partie à cette révision. Un magasin de l'application fait l'un et l'autre de façon atomique,
+face aux coups joués en même temps par d'autres *workers*.
 
 - **Les événements.** `EscapeRooms` et `SessionBooker` envoient les événements de la bibliothèque par le répartiteur de
   l'application : un écouteur de `GameFinished` allume la sortie, un de `SeatsBooked` envoie la confirmation.

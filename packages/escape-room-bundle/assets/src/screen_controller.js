@@ -1,17 +1,22 @@
 import { Controller } from '@hotwired/stimulus';
 import { Countdown } from './countdown.js';
+import { Subscription } from './lib/subscription.js';
 
 /**
  * The hint screen of a game. When the Mercure hub tells it the game moved — or every few seconds without a hub —, it
  * reads the state again and replaces the page's copy only when its version changed, so a celebration plays once. Each
  * hint or message shown is said in the live region as a whole sentence, the time left at chosen marks, a pause in
  * words. It dispatches `tilttek-escape-room:moved` on its element at each new state, and `tilttek-escape-room:finished`
- * when the game ends, with `detail.outcome` (`escaped`, `time-up` or `abandoned`).
+ * when the game ends, with `detail.outcome` (`escaped`, `time-up` or `abandoned`). The subscription to the hub names
+ * the topic of one period and expires with it: before then, it is renewed from `renew-url`, which asks the application
+ * again whether the viewer may watch; a viewer who no longer may stops hearing of the moves.
  *
  *     <main data-controller="tilttek--escape-room--screen"
  *           data-tilttek--escape-room--screen-hub-value="https://hub.example/.well-known/mercure?match=…"
  *           data-tilttek--escape-room--screen-state-url-value="/escape-room/screen/g-1/state"
- *           data-tilttek--escape-room--screen-poll-value="5">
+ *           data-tilttek--escape-room--screen-poll-value="5"
+ *           data-tilttek--escape-room--screen-renew-url-value="/escape-room/screen/g-1/subscription"
+ *           data-tilttek--escape-room--screen-renew-in-value="300">
  *         <div data-tilttek--escape-room--screen-target="state">…</div>
  *         <p role="status" aria-live="polite" data-tilttek--escape-room--screen-target="status"></p>
  *     </main>
@@ -22,6 +27,8 @@ export default class extends Controller {
         hub: String,
         stateUrl: String,
         poll: { type: Number, default: 5 },
+        renewUrl: { type: String, default: '' },
+        renewIn: { type: Number, default: 0 },
         pausedText: { type: String, default: '' },
         leftText: { type: String, default: '{minutes}' },
     };
@@ -33,9 +40,12 @@ export default class extends Controller {
         this.countdown.start();
 
         if ('' !== this.hubValue && 'undefined' !== typeof EventSource) {
-            this.source = new EventSource(this.hubValue, { withCredentials: true });
-            this.source.addEventListener('message', () => this.refresh());
-            this.source.addEventListener('open', () => this.refresh());
+            this.subscription = new Subscription(
+                this.renewUrlValue,
+                () => this.refresh(),
+                () => {},
+            );
+            this.subscription.start(this.hubValue, this.renewInValue);
 
             return;
         }
@@ -45,8 +55,8 @@ export default class extends Controller {
 
     disconnect() {
         this.countdown?.stop();
-        this.source?.close();
-        this.source = null;
+        this.subscription?.stop();
+        this.subscription = null;
         clearInterval(this.poller);
     }
 

@@ -23,6 +23,12 @@ left and withdraws their consent, and `ScreenStore::eraseHost()` and `PartyBooki
 screens and bookings left; see [Privacy](privacy.md). `GameStore::claimExpiry()` takes the deadline away from a game
 still running only when it is there, and says whether it did: it is what keeps two runs from ending a game twice.
 
+`GameStore::create()` writes a game at revision 0 unless its identifier is taken, `GameStore::update()` writes it only
+at the revision read and moves the revision on, and `GameStore::eraseTeam()` moves it on too: each says whether it
+wrote. `ResultStore::record()` takes the revision of the game it copies, and writes nothing once the store of the games
+no longer holds the game at that revision. A store of the application does both atomically, against moves played at
+once by other workers.
+
 - **The events.** `EscapeRooms` and `SessionBooker` dispatch the library's events through the application's dispatcher:
   a listener on `GameFinished` lights the exit, one on `SeatsBooked` sends the confirmation.
 - **The templates.** Override `@TilttekEscapeRoom/console.html.twig`, `screen.html.twig`, `_screen.html.twig` or

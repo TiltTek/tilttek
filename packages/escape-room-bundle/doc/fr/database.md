@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05dc1e10268f2144e2ce1c41fed12d4b44b57c2069d830d1e327cce03102e3b1 -->
+<!-- phil-dev source-sha256=db7f8ffbadf995fa3cf7714edd5b86785fbf44c26caea1575f23686c14a4db2b -->
 # Base de données
 
 Le bundle ajoute cinq tables au schéma que l'ORM génère pour sa connexion ; sans l'ORM, créez-les avec
@@ -13,6 +13,7 @@ type `datetime_utc_immutable`, en UTC, à la seconde.
 | `room`, `team`, `session` | La salle, la référence de l'équipe et la séance, à côté de l'état pour les requêtes |
 | `deadline` | Le moment où la minuterie atteint zéro ; null tant que la partie est en pause ou terminée ; indexé |
 | `state` | Le JSON des valeurs simples qu'écrit `Game::toArray()`, chaque moment en UTC à la microseconde |
+| `revision` | 0 au départ, un de plus à chaque écriture : une écriture n'aboutit qu'à la révision qu'elle a lue |
 
 ## `tilttek_escape_room_result`
 
@@ -22,9 +23,11 @@ type `datetime_utc_immutable`, en UTC, à la seconde.
 | `room`, `team`, `session` | Comme ci-dessus |
 | `final_seconds`, `played_seconds`, `penalty_seconds`, `hints`, `skips` | Le résultat |
 | `escaped_at`, `escaped_micro` | Le moment de l'évasion, et ses microsecondes, qui classent deux équipes échappées dans la même seconde |
-| `public` | Si l'équipe a accepté de le montrer |
+| `public` | Si l'équipe a accepté de le montrer, comme le disait la partie à la révision que le résultat copie |
 
-L'index `tilttek_escape_room_result_rank` lit dans l'ordre le classement d'une salle.
+L'index `tilttek_escape_room_result_rank` lit dans l'ordre le classement d'une salle. Un résultat est écrit dans une
+transaction qui verrouille d'abord la ligne de sa partie, et seulement tant que la partie est à la révision que le
+résultat copie.
 
 ## `tilttek_escape_room_screen`
 

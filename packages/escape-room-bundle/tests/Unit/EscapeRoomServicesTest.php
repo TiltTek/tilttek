@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\EscapeRoomBundle\Tests\Unit;
 
+use LogicException;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ use Tilttek\EscapeRoomBundle\Infrastructure\Twig\KitComponents;
 use Tilttek\EscapeRoomBundle\Tests\Unit\Fixture\Rooms;
 use Tilttek\EscapeRoomBundle\TilttekEscapeRoomBundle;
 use Tilttek\PuzzleBuilder\Contract\GuessLimiter;
+use Tilttek\PuzzleBuilder\Limiter\InMemoryGuessLimiter;
 use Tilttek\PuzzleBuilder\PuzzleEngine;
 
 /**
@@ -119,7 +121,7 @@ final class EscapeRoomServicesTest extends TestCase
         self::assertTrue($booker->isPublic());
 
         self::assertEquals([new Reference(SeatLedger::class), null, $clock], $container->getDefinition(BookableSessionReservations::class)->getArguments());
-        self::assertSame(['tilttek-escape-room'], $container->getDefinition(EscapeRoomTopics::class)->getArguments());
+        self::assertSame(['tilttek-escape-room', 300], $container->getDefinition(EscapeRoomTopics::class)->getArguments());
     }
 
     public function testTheGuessLimiterIsBuiltOnTheCache(): void
@@ -158,14 +160,14 @@ final class EscapeRoomServicesTest extends TestCase
             [new Reference(Screens::class), new Reference(GameDesk::class), new Reference(Views::class), new Reference('router')],
             $this->controller($container, ConsoleController::class)->getArguments(),
         );
-        self::assertEquals([new Reference(Screens::class), new Reference(Views::class), new Reference('router')], $this->controller($container, ScreenController::class)->getArguments());
+        self::assertEquals([new Reference(Screens::class), new Reference(Views::class), new Reference(ScreenSubscriptions::class), new Reference('router')], $this->controller($container, ScreenController::class)->getArguments());
         self::assertEquals([new Reference(Screens::class), new Reference(GameDesk::class), new Reference('router')], $this->controller($container, ConsentController::class)->getArguments());
         self::assertEquals(
             [new Reference(GameDesk::class), new Reference(RoomCatalog::class), new Reference(TeamNames::class), new Reference('twig'), 'base.html.twig', 10],
             $this->controller($container, LeaderboardController::class)->getArguments(),
         );
         self::assertEquals(
-            [new Reference(EscapeRoomTopics::class), null, null, new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE), null],
+            [new Reference(EscapeRoomTopics::class), new Reference('clock'), null, null, new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE), null],
             $container->getDefinition(ScreenSubscriptions::class)->getArguments(),
         );
     }
@@ -191,6 +193,33 @@ final class EscapeRoomServicesTest extends TestCase
         $container = $this->load(['rooms' => Rooms::config()]);
 
         self::assertTrue($container->hasDefinition(ConfiguredRoomCatalog::class));
+    }
+
+    public function testGamesInDoctrineNeedALimiterEveryWorkerShares(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('The guesses of the escape rooms kept in Doctrine are counted in a store every worker reads: composer require symfony/rate-limiter, or name a GuessLimiter service in "tilttek_escape_room.guess_limiter".');
+
+        EscapeRoomServices::guesses(new ContainerBuilder(), ['store' => 'doctrine', 'guesses' => ['limit' => 10, 'seconds' => 60], 'guess_limiter' => null], false);
+    }
+
+    public function testWithoutRateLimiterGamesInMemoryCountTheirGuessesInMemory(): void
+    {
+        $container = new ContainerBuilder();
+        EscapeRoomServices::guesses($container, ['store' => 'memory', 'guesses' => ['limit' => 3, 'seconds' => 30], 'guess_limiter' => null], false);
+
+        $limiter = $container->getDefinition(GuessLimiter::class.'.escape_room');
+        self::assertSame(InMemoryGuessLimiter::class, $limiter->getClass());
+        self::assertEquals([3, 30, new Reference('clock')], $limiter->getArguments());
+        self::assertFalse($container->hasDefinition(EscapeRoomServices::GUESS_LIMITER_FACTORY));
+    }
+
+    public function testTheLimiterOfTheApplicationNeedsNoRateLimiter(): void
+    {
+        $container = new ContainerBuilder();
+        EscapeRoomServices::guesses($container, ['store' => 'doctrine', 'guesses' => ['limit' => 3, 'seconds' => 30], 'guess_limiter' => 'app.limiter'], false);
+
+        self::assertSame('app.limiter', (string) $container->getAlias(GuessLimiter::class.'.escape_room'));
     }
 
     private function controller(ContainerBuilder $container, string $class): Definition

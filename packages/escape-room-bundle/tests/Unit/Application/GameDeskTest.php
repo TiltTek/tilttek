@@ -118,7 +118,7 @@ final class GameDeskTest extends TestCase
 
     public function testAGameWhoseRoomLeftTheCatalogIsRefused(): void
     {
-        $this->kit->games->save('g-1', ['room' => 'vault', 'team' => 'team:owls'], null);
+        $this->kit->games->create('g-1', ['room' => 'vault', 'team' => 'team:owls'], null);
 
         $this->expectException(DeskRefused::class);
         $this->expectExceptionMessageIsOrContains('No room "vault".');
@@ -128,7 +128,7 @@ final class GameDeskTest extends TestCase
 
     public function testAGameWithoutRoomIsRefused(): void
     {
-        $this->kit->games->save('g-1', ['team' => 'team:owls'], null);
+        $this->kit->games->create('g-1', ['team' => 'team:owls'], null);
 
         $this->expectException(DeskRefused::class);
         $this->expectExceptionMessageIsOrContains('No room "".');
@@ -295,7 +295,7 @@ final class GameDeskTest extends TestCase
     public function testAGameDueWhoseTimeIsNoLongerUpIsLeft(): void
     {
         $this->kit->desk->start('g-1', 'cell', $this->team);
-        $this->kit->games->save('g-1', $this->kit->desk->game('g-1')->game->toArray(), new DateTimeImmutable('2026-11-14 19:00 UTC'));
+        $this->kit->games->update('g-1', 0, $this->kit->desk->game('g-1')->game->toArray(), new DateTimeImmutable('2026-11-14 19:00 UTC'));
 
         self::assertSame([], $this->kit->desk->expireDue());
         self::assertFalse($this->kit->desk->game('g-1')->game->over());

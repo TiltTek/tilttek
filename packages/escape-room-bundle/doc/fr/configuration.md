@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6b9c22c0d5f7c566bc3793faf9d71c4181ac0e239081270d221f2ded7e0e228 -->
+<!-- phil-dev source-sha256=a41096374a4c246146a7dbc7e3b51b27d3a57c8c5a4fb6bd48be0c87e2a4ba54 -->
 # Configuration
 
 ```yaml
@@ -36,6 +36,7 @@ tilttek_escape_room:
         hub: ~                      # the default hub when Mercure is installed
         hub_name: ~                 # the hub of MercureBundle whose cookie the viewers are given
         topic_prefix: tilttek-escape-room
+        subscription_lifetime: 300  # seconds a viewer's subscription lasts before the screen renews it
         poll: 5                     # seconds between two readings of a screen without a hub
     layout: base.html.twig          # the application's template the screens extend, with a block "body"
     leaderboard_size: 10
@@ -58,10 +59,10 @@ tilttek_escape_room:
 | `team_names` | null | Un service de `TeamNames`, les noms que montre le classement. |
 | `reservations` | null | Un service de `Tilttek\EscapeRoom\Contract\SessionReservations` ; sinon ceux sur `phil/reservation` quand il est installé, sinon le magasin en mémoire. |
 | `room_bookables` | null | Un service de `Tilttek\EscapeRoom\Reservation\Contract\RoomBookables`. |
-| `guesses` | 10 en 60 secondes | Les propositions qu'une équipe fait sur une énigme dans une fenêtre, sur Symfony Rate Limiter au-dessus de `cache.app` quand il est installé, en mémoire sinon. |
+| `guesses` | 10 en 60 secondes | Les propositions qu'une équipe fait sur une énigme dans une fenêtre, sur Symfony Rate Limiter au-dessus de `cache.app` quand il est installé. Sans lui, les parties gardées dans Doctrine exigent `guess_limiter`, et seules les parties en mémoire comptent en mémoire. |
 | `guess_limiter` | null | Un service de `Tilttek\PuzzleBuilder\Contract\GuessLimiter`. |
 | `schedule` | désactivé | L'horaire `tilttek_escape_room`, sa fréquence et son lot. |
-| `mercure` | activé | Le hub par lequel les écrans apprennent les coups. |
+| `mercure` | activé | Le hub par lequel les écrans apprennent les coups, et `subscription_lifetime`, les secondes que dure l'abonnement d'un spectateur, de 1 à 86 400. |
 | `layout` | `base.html.twig` | Le gabarit que les écrans étendent. |
 | `leaderboard_size` | 10 | Les places du classement public, de 1 à 1 000. |
 | `kit_subdirectory` | null | Où sont installées les recettes du kit. |
