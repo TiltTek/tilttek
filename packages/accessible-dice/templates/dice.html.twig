@@ -13,7 +13,7 @@
 {%- set id = dice.id -%}
 <form class="tilttek-accessible-dice" method="post" action="{{ dice.action }}"
       data-controller="{{ controller }}"
-      data-action="submit->{{ controller }}#roll tilttek--dice-tower--tower:drop@window->{{ controller }}#announce"
+      data-action="submit->{{ controller }}#roll tilttek--dice-tower-bundle--tower:drop@window->{{ controller }}#announce"
       data-{{ controller }}-labels-value="{{ dice.labels|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')) }}"
       data-{{ controller }}-sentences-value="{{ dice.sentences|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}">
     {%- if dice.token is not null %}

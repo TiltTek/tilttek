@@ -3,10 +3,10 @@
 **Dice anyone can roll: large targets, faces spoken and described, results announced to screen readers.**
 
 tilttek/accessible-dice is a Symfony bundle on `tilttek/dice-bundle`. It draws a dice form whose every die is a large
-choice, whose custom dice have each face described by its label, its shape and its value — never by its colour alone
-—, and whose result is announced in a polite live region, in a sentence that says every die. The form sends the choice
-itself, and the server builds the expression from it, so that it rolls the same with or without its script. When a
-dice tower of `tilttek/dice-tower` is on the same page, each of its rolls is announced too. Nothing moves for a viewer
+choice, whose custom dice have each face described by its label, its shape and its value — never by its colour alone —,
+and whose result is announced in a polite live region, in a sentence that says every die. The form sends the choice
+itself, and the server builds the expression from it, so that it rolls the same with or without its script. When a dice
+tower of `tilttek/dice-tower-bundle` is on the same page, each of its rolls is announced too. Nothing moves for a viewer
 who asked for reduced motion, and nothing is read aloud unless the viewer asks for it.
 
 ## Status

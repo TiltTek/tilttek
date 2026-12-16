@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3942b2bbe333953809e5a8dd63423f23facdad90f75dba4f9c71de2672c93040 -->
+<!-- phil-dev source-sha256=f0f1104e8259e96247921d1d7f307675b4f0eb50126dd0877e9b2bc796961928 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -33,10 +33,10 @@ libellés des faces et les noms des dés personnalisés passent par `dice_transl
 
 ## D'autres dés sur la page
 
-Le contrôleur annonce tout événement `tilttek--dice-tower--tower:drop` qui atteint la fenêtre. Une autre source de jets
-émet le même événement, avec une `view` — `{name, results: [{expression, total, text, dice: [{label, kept}]}]}` —, une
-`entry` telle que la tour de dés la pousse, ou un `text` :
+Le contrôleur annonce tout événement `tilttek--dice-tower-bundle--tower:drop` qui atteint la fenêtre. Une autre source
+de jets émet le même événement, avec une `view` — `{name, results: [{expression, total, text, dice: [{label, kept}]}]}`
+—, une `entry` telle que la tour de dés la pousse, ou un `text` :
 
 ```js
-window.dispatchEvent(new CustomEvent('tilttek--dice-tower--tower:drop', { detail: { text: 'Brom rolled 17.' } }));
+window.dispatchEvent(new CustomEvent('tilttek--dice-tower-bundle--tower:drop', { detail: { text: 'Brom rolled 17.' } }));
 ```

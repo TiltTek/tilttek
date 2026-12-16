@@ -60,9 +60,9 @@ or what the roll gave: `Aelis rolled. 2d6+1: 4, 3. Total 8.` The form announces 
 
 ## With a dice tower
 
-The controller listens to `tilttek--dice-tower--tower:drop` on the window: each roll of a dice tower on the same page
-is announced in the form's live region, its faces named by the labels of the form, its roller by the name the tower's
-page gives. Draw the tower with `announce: false`, so that each roll is announced once:
+The controller listens to `tilttek--dice-tower-bundle--tower:drop` on the window: each roll of a dice tower on the same
+page is announced in the form's live region, its faces named by the labels of the form, its roller by the name the
+tower's page gives. Draw the tower with `announce: false`, so that each roll is announced once:
 
 ```twig
 {{ dice_tower(table, names, announce: false) }}

@@ -27,7 +27,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/accessible-dice`](https://github.com/TiltTek/accessible-dice) | An accessible dice form for Symfony, with or without JavaScript: large targets, faces spoken by label, shape and value, results announced to screen readers. |
 | [`tilttek/secret-rolls`](https://github.com/TiltTek/secret-rolls) | The game master's hidden rolls, committed before they are made and verifiable by the players after the reveal. |
 | [`tilttek/dice-jail`](https://github.com/TiltTek/dice-jail) | Unlucky dice sent to jail and checked with a fair statistical test, explained plainly, that never calls a die loaded without the evidence. |
-| [`tilttek/dice-tower`](https://github.com/TiltTek/dice-tower) | A shared dice tower for a table in Symfony: every roll seen by everyone, live and in order, with missed rolls read back from the log. |
+| [`tilttek/dice-tower-bundle`](https://github.com/TiltTek/dice-tower-bundle) | A shared dice tower for a table in Symfony: every roll seen by everyone, live and in order, with missed rolls read back from the log. |
 
 ### Generators
 

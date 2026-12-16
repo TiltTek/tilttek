@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f3ba077f06ce64b809fbc502f0e20efeafb76f15e75c26dbdf4f88df3b85e12 -->
+<!-- phil-dev source-sha256=3bf0a3afeacccb978ed0739f3eb95c61ab8f3edee66f2f135eb54bbdb1e5d3c5 -->
 # Le formulaire
 
 ```twig
@@ -61,10 +61,10 @@ ou ce que le jet a donné : `Aelis rolled. 2d6+1: 4, 3. Total 8.` Le formulaire 
 
 ## Avec une tour de dés
 
-Le contrôleur écoute `tilttek--dice-tower--tower:drop` sur la fenêtre : chaque jet d'une tour de dés sur la même page
-est annoncé dans la région dynamique du formulaire, ses faces nommées par les libellés du formulaire, son lanceur par
-le nom que la page de la tour donne. Dessinez la tour avec `announce: false`, afin que chaque jet soit annoncé une seule
-fois :
+Le contrôleur écoute `tilttek--dice-tower-bundle--tower:drop` sur la fenêtre : chaque jet d'une tour de dés sur la même
+page est annoncé dans la région dynamique du formulaire, ses faces nommées par les libellés du formulaire, son lanceur
+par le nom que la page de la tour donne. Dessinez la tour avec `announce: false`, afin que chaque jet soit annoncé une
+seule fois :
 
 ```twig
 {{ dice_tower(table, names, announce: false) }}

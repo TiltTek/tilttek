@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a3c38d9b3154b412fa7fa804b4e8f9407cca26582d22473365a21254893391b -->
+<!-- phil-dev source-sha256=fabeedc3dadcb90b16289ac7f112ebbf9664903bf4fd37dc21f26b5c3007f48b -->
 # Installation
 
 ```sh
@@ -35,4 +35,4 @@ vérifiez que les deux y sont activés après l'installation du paquet.
 | `symfony/twig-bundle` | `accessible_dice()` et le formulaire |
 | `symfony/stimulus-bundle` | Le contrôleur : l'expression montrée, les annonces, la lecture à voix haute |
 | `symfony/translation` | Les mots du formulaire et les annonces dans la langue du lecteur, et les libellés des faces |
-| `tilttek/dice-tower` | Une tour de dés dont le formulaire annonce les jets |
+| `tilttek/dice-tower-bundle` | Une tour de dés dont le formulaire annonce les jets |
