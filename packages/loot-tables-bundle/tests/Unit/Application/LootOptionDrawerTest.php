@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\LootTablesBundle\Tests\Unit\Application;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -81,15 +82,13 @@ final class LootOptionDrawerTest extends TestCase
         self::assertTrue(new LootResults(Shop::drawers(), $draws, new LootDrawer())->verify($drawn));
     }
 
-    public function testABoxChangedBetweenTheCommitmentAndTheDrawIsNotDrawn(): void
+    public function testABoxChangedBetweenTheCommitmentAndTheDrawIsOfferedAgainNotDrawn(): void
     {
-        $draws = new InMemoryLootDrawRepository();
+        $draws = new CopyingRepository();
         $order = Shop::order(['shirt' => 1]);
-        [$committed] = $this->commitments($draws)->commit($order);
-        $catalogue = Shop::CATALOGUE;
-        $catalogue['tables']['hats']['entries'][2]['name'] = 'Paper crown';
-        $changed = new Drawers(new CatalogReader()->read($catalogue));
-        $drawer = new LootOptionDrawer($changed, $this->commitments($draws), $draws, new LootDrawer(), Clock::at());
+        [$committed] = new LootCommitments(Shop::drawers(), Shop::lineOptions(), $draws, new SecureSeeds(), Clock::at())->commit($order);
+        $changed = $this->changedDrawers();
+        $drawer = new LootOptionDrawer($changed, $this->commitments(new InMemoryLootDrawRepository()), $draws, new LootDrawer(), Clock::at('2026-11-09 09:00:00'));
 
         try {
             $drawer->draw('loot-box:starter', $order, Shop::line($order, 'shirt'), 'loot', 1);
@@ -98,7 +97,85 @@ final class LootOptionDrawerTest extends TestCase
             self::assertEquals(LootDrawRefused::boxChanged($committed->id()), $lootDrawRefused);
         }
 
-        self::assertFalse($draws->get($committed->id())?->isRevealed());
+        $offered = $draws->get($committed->id());
+        self::assertInstanceOf(LootDraw::class, $offered);
+        self::assertFalse($offered->isRevealed());
+        self::assertTrue($offered->awaitsAnswer());
+        self::assertSame('2026-11-09 09:00:00', $offered->offeredAt()?->format('Y-m-d H:i:s'));
+        self::assertSame($committed->shownCommitment(), $offered->shownCommitment());
+        self::assertNotNull($offered->offeredCommitment());
+        $offered->accept(new DateTimeImmutable());
+        self::assertNotSame($committed->pending()->seed->hex(), $offered->pending()->seed->hex());
+        self::assertTrue($offered->isBoundTo($changed->boxOf('loot-box:starter', null)));
+    }
+
+    public function testWhileTheBuyerHasNotAnsweredTheDrawIsRefusedAndTheOfferKept(): void
+    {
+        $draws = new InMemoryLootDrawRepository();
+        $order = Shop::order(['shirt' => 1]);
+        $line = Shop::line($order, 'shirt');
+        [$committed] = $this->commitments($draws)->commit($order);
+        $drawer = new LootOptionDrawer($this->changedDrawers(), $this->commitments($draws), $draws, new LootDrawer(), Clock::at());
+
+        try {
+            $drawer->draw('loot-box:starter', $order, $line, 'loot', 1);
+        } catch (LootDrawRefused) {
+        }
+
+        $offered = $committed->offeredCommitment();
+        self::assertNotNull($offered);
+
+        try {
+            $drawer->draw('loot-box:starter', $order, $line, 'loot', 1);
+            self::fail('A draw awaiting the answer of the buyer was drawn.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertEquals(LootDrawRefused::awaitsAnswer($committed->id()), $lootDrawRefused);
+        }
+
+        self::assertSame($offered, $committed->offeredCommitment());
+    }
+
+    public function testAnAcceptedCommitmentIsDrawnFromTheBoxAsItStands(): void
+    {
+        $draws = new InMemoryLootDrawRepository();
+        $order = Shop::order(['shirt' => 1]);
+        $line = Shop::line($order, 'shirt');
+        [$committed] = $this->commitments($draws)->commit($order);
+        $changed = $this->changedDrawers();
+        $drawer = new LootOptionDrawer($changed, $this->commitments($draws), $draws, new LootDrawer(), Clock::at());
+
+        try {
+            $drawer->draw('loot-box:starter', $order, $line, 'loot', 1);
+        } catch (LootDrawRefused) {
+        }
+
+        $committed->accept(new DateTimeImmutable());
+        $drawn = $drawer->draw('loot-box:starter', $order, $line, 'loot', 1);
+
+        self::assertTrue($committed->isRevealed());
+        self::assertSame($drawn, $committed->drawn());
+        self::assertSame($committed->offeredCommitment(), $committed->proof()['box_commitment'] ?? null);
+        self::assertTrue(new LootResults($changed, $draws, new LootDrawer())->verify($committed));
+        self::assertFalse(new LootResults(Shop::drawers(), $draws, new LootDrawer())->verify($committed));
+    }
+
+    public function testARefusedCommitmentKeepsTheRefundOnTheLine(): void
+    {
+        $draws = new InMemoryLootDrawRepository();
+        $order = Shop::order(['shirt' => 1]);
+        $line = Shop::line($order, 'shirt');
+        [$committed] = $this->commitments($draws)->commit($order);
+        $drawer = new LootOptionDrawer($this->changedDrawers(), $this->commitments($draws), $draws, new LootDrawer(), Clock::at());
+
+        try {
+            $drawer->draw('loot-box:starter', $order, $line, 'loot', 1);
+        } catch (LootDrawRefused) {
+        }
+
+        $committed->refuse(new DateTimeImmutable());
+
+        self::assertSame(LootDraw::REFUSED, $drawer->draw('loot-box:starter', $order, $line, 'loot', 1));
+        self::assertFalse($committed->isRevealed());
     }
 
     public function testTheRevealIsSaved(): void
@@ -160,6 +237,14 @@ final class LootOptionDrawerTest extends TestCase
         self::assertSame($draw->revealedSeed(), $draw->proof()['seed'] ?? null);
         $again = new LootDrawer()->reveal(Shop::catalog()->box('starter'), $draw->pending(), $draw->id());
         self::assertSame(DrawText::write($again->result), $drawn);
+    }
+
+    private function changedDrawers(): Drawers
+    {
+        $catalogue = Shop::CATALOGUE;
+        $catalogue['tables']['hats']['entries'][2]['name'] = 'Paper crown';
+
+        return new Drawers(new CatalogReader()->read($catalogue));
     }
 
     private function commitments(InMemoryLootDrawRepository $draws): LootCommitments

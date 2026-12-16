@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tilttek\LootTablesBundle\Tests\Unit;
 
 use Phil\CommerceBundle\Application\LineOptions;
+use Phil\CommerceBundle\Application\Refunds;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -21,6 +23,7 @@ use Tilttek\LootTablesBundle\Application\Drawers;
 use Tilttek\LootTablesBundle\Application\LootCommitments;
 use Tilttek\LootTablesBundle\Application\LootOptionDrawer;
 use Tilttek\LootTablesBundle\Application\LootPrint;
+use Tilttek\LootTablesBundle\Application\LootReengagements;
 use Tilttek\LootTablesBundle\Application\LootResults;
 use Tilttek\LootTablesBundle\Application\PhysicalDice;
 use Tilttek\LootTablesBundle\Application\SecureSeeds;
@@ -49,7 +52,7 @@ final class TilttekLootTablesBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('tilttek_loot_tables', $this->extension()->getAlias());
-        self::assertSame(['service_container', LootCatalog::class, LootDrawer::class, SecureSeeds::class, Drawers::class, DoctrineLootDrawRepository::class, LootCommitments::class, LootOptionDrawer::class, PhysicalDice::class, LootResults::class, LootPrint::class, CommitOnPlace::class, PhysicalDiceType::class, PhysicalDiceComponent::class, KitComponents::class, CommitmentsComponent::class, ReplayDrawCommand::class, LootSheetPdf::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', LootCatalog::class, LootDrawer::class, SecureSeeds::class, Drawers::class, DoctrineLootDrawRepository::class, LootCommitments::class, LootOptionDrawer::class, LootReengagements::class, PhysicalDice::class, LootResults::class, LootPrint::class, CommitOnPlace::class, PhysicalDiceType::class, PhysicalDiceComponent::class, KitComponents::class, CommitmentsComponent::class, ReplayDrawCommand::class, LootSheetPdf::class], array_keys($container->getDefinitions()));
         self::assertSame([LootServices::class, 'catalog'], $container->getDefinition(LootCatalog::class)->getFactory());
         self::assertSame([['tables' => [], 'boxes' => []]], $container->getDefinition(LootCatalog::class)->getArguments());
         self::assertTrue($container->getDefinition(LootCatalog::class)->isPublic());
@@ -61,7 +64,9 @@ final class TilttekLootTablesBundleTest extends TestCase
         self::assertSame([DoctrineLootDrawRepository::class, true], [(string) $container->getAlias(LootDrawRepository::class), $container->getAlias(LootDrawRepository::class)->isPublic()]);
         self::assertEquals([new Reference(Drawers::class), new Reference(LineOptions::class), new Reference(LootDrawRepository::class), new Reference(SecureSeeds::class), new Reference('clock')], $container->getDefinition(LootCommitments::class)->getArguments());
         self::assertTrue($container->getDefinition(LootCommitments::class)->isPublic());
-        self::assertEquals([new Reference(Drawers::class), new Reference(LootCommitments::class), new Reference(LootDrawRepository::class), new Reference(LootDrawer::class), new Reference('clock'), true], $container->getDefinition(LootOptionDrawer::class)->getArguments());
+        self::assertEquals([new Reference(Drawers::class), new Reference(LootCommitments::class), new Reference(LootDrawRepository::class), new Reference(LootDrawer::class), new Reference('clock'), true, new Reference(SecureSeeds::class)], $container->getDefinition(LootOptionDrawer::class)->getArguments());
+        self::assertEquals([new Reference(LootDrawRepository::class), new Reference(OrderRepository::class), new Reference('clock'), new Reference(Refunds::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(PaymentRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(LootReengagements::class)->getArguments());
+        self::assertTrue($container->getDefinition(LootReengagements::class)->isPublic());
         self::assertSame(['phil_commerce.option_drawer' => [[]]], $container->getDefinition(LootOptionDrawer::class)->getTags());
         self::assertFalse($container->getDefinition(LootOptionDrawer::class)->isPublic());
         self::assertEquals([new Reference(Drawers::class), new Reference(LootDrawRepository::class), new Reference('clock')], $container->getDefinition(PhysicalDice::class)->getArguments());

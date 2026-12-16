@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ea234722ca04246362b73acd514afa51526eb4df56ff6a3144acb7269874ccf -->
+<!-- phil-dev source-sha256=97acf2a2472b7dd21964076cf2fd5c82156b365249c994fa9b04eb9c34e883e8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,41 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table des tirages, et l'alias de branche passe à
+`0.3.x-dev`.
+
+### Ajouté
+
+- `LootReengagements` (service public) : la réponse de l'acheteur à un nouvel engagement, `awaiting()`, `accept()` et
+  `refuse()`. Un refus accorde, par `Refunds::grant()` de `phil/commerce-bundle`, le remboursement de la part de
+  l'unité dans sa ligne (son sous-total et ses propres ajustements, partagés entre ses unités), à partir d'un paiement
+  terminé de la commande.
+- `LootDraw::offer()`, `accept()`, `refuse()`, `isBoundTo()`, `awaitsAnswer()`, `isRefused()`, `answer()`,
+  `answeredAt()`, `offeredCommitment()`, `offeredAt()` et `firstCommitment()` ; l'énumération `ReengagementAnswer` ;
+  `LootDraw::REFUSED`, ce que garde la ligne de commande d'une unité remboursée.
+- Le composant `TilttekLootTables:Commitments` montre le nouvel engagement offert et demande la réponse de l'acheteur,
+  puis le premier engagement à côté de celui qui a été accepté, ou l'unité remboursée.
+
 ### Modifié
 
+- `LootDraw` garde un nouvel engagement dans six nouvelles colonnes qui acceptent `null`, `offered_seed`,
+  `offered_commitment`, `offered_box_commitment`, `offered_at`, `answer` et `answered_at` : la migration de
+  l'application les ajoute, comme le décrit [l'installation](doc/fr/installation.md#passer-à-la-030-alpha).
+- Une fois un nouvel engagement accepté, `LootDraw::commitment()`, `boxCommitment()`, `shownCommitment()`, `pending()`
+  et `revealedSeed()` donnent ceux du nouveau germe ; `firstCommitment()` garde celui montré au moment de la commande.
+- `LootOptionDrawer` prend `SecureSeeds` en dernier argument, pour les germes des nouveaux engagements.
+- Exige `phil/money` 0.2, dans lequel se compte la part d'une unité, au lieu de seulement pour le développement.
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Une boîte changée entre la commande et le paiement est offerte de nouveau au lieu de rester à tirer :
+  `LootOptionDrawer` tire un nouveau germe (jamais le premier, que la boutique connaissait quand la boîte a changé),
+  l'engage envers la boîte telle qu'elle est, le montre à l'acheteur et refuse le tirage jusqu'à sa réponse. Accepté,
+  l'unité est tirée sous le nouvel engagement et sa preuve se vérifie par rapport à lui ; refusé, l'unité n'est jamais
+  tirée et sa part est remboursée. Avant, l'unité restait à tirer, sans rien à faire pour l'acheteur ni rien de
+  remboursé.
 
 ## 0.2.2-alpha - 2026-12-16
 

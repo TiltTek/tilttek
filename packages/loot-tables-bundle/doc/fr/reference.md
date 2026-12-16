@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52bc9610fe89ae3ee912ce20c48ecfcaa99f4759ed42084cfe5bff9b4edd5ba4 -->
+<!-- phil-dev source-sha256=aea485a4917eae49265262da47027d0fd8203d299c9b772351d4f641da3b070c -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -8,12 +8,14 @@
 | `Application\SecureSeeds` | `final readonly class` | Les germes, du générateur cryptographique |
 | `Application\LootCommitments` | `final readonly class` | Engage les tirages d'une commande au moment où elle est passée |
 | `Application\LootOptionDrawer` | `final readonly class`, `OptionDrawer` du commerce | Révèle les tirages une fois la commande payée |
+| `Application\LootReengagements` | `final readonly class` | La réponse de l'acheteur à un nouvel engagement : tiré, ou remboursé |
 | `Application\PhysicalDice` | `final readonly class` | Saisit des dés physiques à une caisse |
 | `Application\LootResults` | `final readonly class` | Résultats, codes de boutique, vérification et relance |
 | `Application\LootPrint` | `final readonly class` | Ce qui s'imprime des tirages d'une commande |
 | `Application\PrintedDraw` | `final readonly class` | Ce qui va sur une unité |
 | `Application\PrintState` | énumération | Où en est un tirage imprimé |
 | `Domain\Model\LootDraw` | entité | Le tirage d'une unité |
+| `Domain\ReengagementAnswer` | énumération | La réponse de l'acheteur à un nouvel engagement |
 | `Domain\Repository\LootDrawRepository` | interface | Le stockage des tirages |
 | `Domain\Exception\LootDrawRefused` | `final class` | Un tirage refusé |
 | `Infrastructure\Doctrine\DoctrineLootDrawRepository` | `final readonly class` | Les tirages dans Doctrine |

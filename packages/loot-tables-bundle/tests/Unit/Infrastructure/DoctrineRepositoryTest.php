@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Tilttek\LootTables\Draw\LootDrawer;
 use Tilttek\LootTables\Draw\PendingDraw;
 use Tilttek\LootTablesBundle\Application\LootResults;
+use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
 use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Doctrine\DoctrineLootDrawRepository;
@@ -36,10 +37,11 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertNotNull($connection);
 
         $columns = array_column($connection->fetchAllAssociative(\sprintf('PRAGMA table_info(%s)', LootDraw::TABLE)), 'notnull', 'name');
-        self::assertSame(['result', 'proof', 'drawn', 'revealed_at', 'id', 'order_number', 'line', 'option_code', 'unit', 'drawer', 'seed', 'commitment', 'texts', 'box_commitment', 'created_at'], array_keys($columns));
-        self::assertSame([0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1], array_map(static fn (mixed $notNull): int => \is_int($notNull) ? $notNull : -1, array_values($columns)));
+        self::assertSame(['result', 'proof', 'drawn', 'revealed_at', 'offered_seed', 'offered_commitment', 'offered_box_commitment', 'offered_at', 'answer', 'answered_at', 'id', 'order_number', 'line', 'option_code', 'unit', 'drawer', 'seed', 'commitment', 'texts', 'box_commitment', 'created_at'], array_keys($columns));
+        self::assertSame([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1], array_map(static fn (mixed $notNull): int => \is_int($notNull) ? $notNull : -1, array_values($columns)));
         $types = array_column($connection->fetchAllAssociative(\sprintf('PRAGMA table_info(%s)', LootDraw::TABLE)), 'type', 'name');
         self::assertSame(['VARCHAR(32)', 'VARCHAR(64)', 'VARCHAR(180)', 'VARCHAR(32)', 'INTEGER', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)'], [$types['id'], $types['order_number'], $types['line'], $types['option_code'], $types['unit'], $types['drawer'], $types['seed'], $types['commitment'], $types['box_commitment']]);
+        self::assertSame(['VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(16)'], [$types['offered_seed'], $types['offered_commitment'], $types['offered_box_commitment'], $types['answer']]);
         self::assertSame(['order_number'], array_column($connection->fetchAllAssociative("PRAGMA index_info('tilttek_loot_draw_order')"), 'name'));
     }
 
@@ -57,6 +59,15 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertInstanceOf(LootDraw::class, $earlier);
         self::assertNull($earlier->boxCommitment());
         self::assertSame($earlier->commitment(), $earlier->shownCommitment());
+
+        self::assertTrue($earlier->isBoundTo(Shop::catalog()->box('giant')));
+
+        try {
+            $earlier->offer(PendingDraw::restore(str_repeat('ab', 32)), $box, new DateTimeImmutable());
+            self::fail('A draw bound to no box was offered a new commitment.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertEquals(LootDrawRefused::notCommitted('1042', 'product:shirt', 'loot', 1), $lootDrawRefused);
+        }
 
         $earlier->reveal(new LootDrawer()->reveal($box, $earlier->pending(), $earlier->clientSeedOfReveal()), 'drawn', new DateTimeImmutable('2026-11-08 11:00:00'));
         self::assertTrue(new LootResults(Shop::drawers(), $repository, new LootDrawer())->verify($earlier));

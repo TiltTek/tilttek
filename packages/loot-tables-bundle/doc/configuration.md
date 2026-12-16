@@ -42,6 +42,7 @@ key, a name, a die or a box the library refuses fails the compilation with its `
 | `Tilttek\LootTablesBundle\Application\LootCommitments` (public) | Commits the draws of an order when it is placed |
 | `Tilttek\LootTablesBundle\Infrastructure\Workflow\CommitOnPlace` | With `commit_on_place`, listens to `workflow.phil_commerce_order.completed.place` and commits the order's draws |
 | `Tilttek\LootTablesBundle\Application\LootOptionDrawer` | Tagged `phil_commerce.option_drawer`: reveals the draws once the order is paid |
+| `Tilttek\LootTablesBundle\Application\LootReengagements` (public) | The buyer's answer to a new commitment offered when a box changed; a refusal needs the refunds of the commerce core, which it registers with DoctrineBundle |
 | `Tilttek\LootTablesBundle\Application\PhysicalDice` (public) | Enters physical dice at a register |
 | `Tilttek\LootTablesBundle\Application\LootResults` (public) | The results, shop codes, verification and replay of the draws |
 | `Tilttek\LootTablesBundle\Application\LootPrint` (public) | What is printed of an order's draws |

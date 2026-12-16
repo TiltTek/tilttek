@@ -12,6 +12,7 @@ use Tilttek\LootTables\Draw\PendingDraw;
 use Tilttek\LootTables\Draw\RevealedDraw;
 use Tilttek\LootTables\LootBox;
 use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
+use Tilttek\LootTablesBundle\Domain\ReengagementAnswer;
 
 /**
  * The draw of one unit of an option on an order line: committed when the order is placed — its secret seed kept, its
@@ -21,6 +22,10 @@ use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
  * roll comes from the seed alone: the client seed the library mixes in is this identifier, public and fixed before the
  * seed was drawn. The seed stays secret until the reveal, then is published once in the proof, so that anyone may roll
  * the draw again. A draw of a text keeps the list it is drawn from as it was when committed.
+ *
+ * When the box changed between the order and the payment, the draw is offered again: a new seed, committed to the box
+ * as it stands, shown to the buyer, who accepts it — the unit is then drawn under that commitment — or refuses it — the
+ * unit is never drawn, and refunded. The first commitment stays kept, as shown.
  */
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
@@ -28,6 +33,9 @@ use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 final class LootDraw
 {
     public const string TABLE = 'tilttek_loot_draw';
+
+    /** What the order line keeps of a unit whose new commitment the buyer refused. */
+    public const string REFUSED = 'Refunded: the box changed before the draw, and its new commitment was refused.';
 
     /** @var array{source: string, faces: list<int>}|null */
     #[ORM\Column(name: 'result', type: 'json', nullable: true)]
@@ -42,6 +50,25 @@ final class LootDraw
 
     #[ORM\Column(name: 'revealed_at', nullable: true)]
     private ?DateTimeImmutable $revealedAt = null;
+
+    // A fresh seed, never the first: the shop knew the first one when the box changed, and could have chosen the change.
+    #[ORM\Column(name: 'offered_seed', length: 64, nullable: true)]
+    private ?string $offeredSeed = null;
+
+    #[ORM\Column(name: 'offered_commitment', length: 64, nullable: true)]
+    private ?string $offeredCommitment = null;
+
+    #[ORM\Column(name: 'offered_box_commitment', length: 64, nullable: true)]
+    private ?string $offeredBoxCommitment = null;
+
+    #[ORM\Column(name: 'offered_at', nullable: true)]
+    private ?DateTimeImmutable $offeredAt = null;
+
+    #[ORM\Column(name: 'answer', length: 16, nullable: true, enumType: ReengagementAnswer::class)]
+    private ?ReengagementAnswer $answer = null;
+
+    #[ORM\Column(name: 'answered_at', nullable: true)]
+    private ?DateTimeImmutable $answeredAt = null;
 
     /**
      * @param list<string>|null $texts
@@ -116,20 +143,26 @@ final class LootDraw
     /**
      * Records the reveal of the committed draw, with its proof and what the order line keeps of it.
      *
-     * @throws LootDrawRefused when the draw was revealed already, was never committed, was rolled with another seed
-     *                         or another client seed, or from a box other than the one its commitment was shown for
+     * @throws LootDrawRefused when the draw was revealed or refused already, awaits the buyer's answer to a new
+     *                         commitment, was never committed, was rolled with another seed or another client seed, or
+     *                         from a box other than the one its commitment was shown for
      */
     public function reveal(RevealedDraw $revealed, string $drawn, DateTimeImmutable $at): void
     {
         $this->checkOpen();
 
-        if ($revealed->roll->seed->hex() !== $this->seed || $revealed->roll->clientSeed !== $this->id) {
+        if ($this->awaitsAnswer()) {
+            throw LootDrawRefused::awaitsAnswer($this->id);
+        }
+
+        if ($revealed->roll->seed->hex() !== $this->boundSeed() || $revealed->roll->clientSeed !== $this->id) {
             throw LootDrawRefused::notCommitted($this->orderNumber, $this->line, $this->option, $this->unit);
         }
 
         $proof = $revealed->proof();
+        $boxCommitment = $this->boxCommitment();
 
-        if (null !== $this->boxCommitment && $proof['box_commitment'] !== $this->boxCommitment) {
+        if (null !== $boxCommitment && $proof['box_commitment'] !== $boxCommitment) {
             throw LootDrawRefused::boxChanged($this->id);
         }
 
@@ -140,9 +173,71 @@ final class LootDraw
     }
 
     /**
+     * Whether the draw is to be revealed from this box: the one its commitment binds, or any box for physical dice and
+     * for a draw committed before 0.2.0-alpha, which no commitment to a box binds.
+     */
+    public function isBoundTo(LootBox $box): bool
+    {
+        $boxCommitment = $this->boxCommitment();
+
+        return null === $boxCommitment || $this->pending()->commitmentTo($box) === $boxCommitment;
+    }
+
+    /**
+     * Offers the buyer a new commitment, to the box as it stands, in place of the one shown when the order was placed;
+     * an offer not answered yet is replaced, an accepted one is offered again.
+     *
+     * @param PendingDraw $pending a seed never used by this draw, drawn now
+     *
+     * @throws LootDrawRefused when the draw was revealed or refused already, was never committed to a box, or the seed
+     *                         was used by this draw before
+     */
+    public function offer(PendingDraw $pending, LootBox $box, DateTimeImmutable $at): void
+    {
+        $this->checkOpen();
+        $seed = $pending->seed->hex();
+
+        if (null === $this->boxCommitment) {
+            throw LootDrawRefused::notCommitted($this->orderNumber, $this->line, $this->option, $this->unit);
+        }
+
+        if ($seed === $this->seed || $seed === $this->offeredSeed) {
+            throw LootDrawRefused::seedReused($this->id);
+        }
+
+        $this->offeredSeed = $seed;
+        $this->offeredCommitment = $pending->commitment()->hex;
+        $this->offeredBoxCommitment = $pending->commitmentTo($box);
+        $this->offeredAt = $at;
+        $this->answer = null;
+        $this->answeredAt = null;
+    }
+
+    /**
+     * The buyer accepts the new commitment: the unit is drawn under it.
+     *
+     * @throws LootDrawRefused when no new commitment awaits an answer
+     */
+    public function accept(DateTimeImmutable $at): void
+    {
+        $this->record(ReengagementAnswer::Accepted, $at);
+    }
+
+    /**
+     * The buyer refuses the new commitment: the unit is never drawn, and the order line keeps `REFUSED`.
+     *
+     * @throws LootDrawRefused when no new commitment awaits an answer
+     */
+    public function refuse(DateTimeImmutable $at): void
+    {
+        $this->record(ReengagementAnswer::Refused, $at);
+        $this->drawn = self::REFUSED;
+    }
+
+    /**
      * Records physical dice in place of the committed draw.
      *
-     * @throws LootDrawRefused when the draw was revealed already
+     * @throws LootDrawRefused when the draw was revealed or refused already
      */
     public function enter(LootResult $result, string $drawn, DateTimeImmutable $at): void
     {
@@ -183,50 +278,99 @@ final class LootDraw
     }
 
     /**
-     * The commitment of `tilttek/dice` to the seed and the nonce, or `null` for physical dice.
+     * The commitment of `tilttek/dice` to the seed and the nonce the draw is bound to — the new seed's once the buyer
+     * accepted a new commitment —, or `null` for physical dice.
      */
     public function commitment(): ?string
     {
-        return $this->commitment;
+        return $this->isAccepted() ? $this->offeredCommitment : $this->commitment;
     }
 
     /**
-     * The commitment to the seed, the nonce and the box, `PendingDraw::commitmentTo()`: the value shown to the buyer
-     * before the payment, which the proof's `box_commitment` must equal. `null` for physical dice, and for a draw
-     * committed before 0.2.0-alpha, which only its seed's commitment binds.
+     * The commitment to the seed, the nonce and the box the draw is bound to, `PendingDraw::commitmentTo()`: the value
+     * shown to the buyer — before the payment, or as a new commitment they accepted —, which the proof's
+     * `box_commitment` must equal. `null` for physical dice, and for a draw committed before 0.2.0-alpha, which only its
+     * seed's commitment binds.
      */
     public function boxCommitment(): ?string
     {
-        return $this->boxCommitment;
+        return $this->isAccepted() ? $this->offeredBoxCommitment : $this->boxCommitment;
     }
 
     /**
-     * What the buyer is shown before the payment: the commitment to the box, or the seed's alone for a draw committed
-     * before 0.2.0-alpha; `null` for physical dice.
+     * What the draw is bound to, as the buyer was shown it: the commitment to the box, or the seed's alone for a draw
+     * committed before 0.2.0-alpha; `null` for physical dice.
      */
     public function shownCommitment(): ?string
+    {
+        return $this->boxCommitment() ?? $this->commitment();
+    }
+
+    /**
+     * The commitment shown when the order was placed, kept as it was after a new one is accepted.
+     */
+    public function firstCommitment(): ?string
     {
         return $this->boxCommitment ?? $this->commitment;
     }
 
     /**
-     * The pending draw to reveal, with `clientSeedOfReveal()`.
+     * The new commitment to the box as it stands, offered when the box changed since the order was placed, answered or
+     * not; `null` when none was offered.
+     */
+    public function offeredCommitment(): ?string
+    {
+        return $this->offeredBoxCommitment;
+    }
+
+    public function offeredAt(): ?DateTimeImmutable
+    {
+        return $this->offeredAt;
+    }
+
+    /**
+     * Whether a new commitment awaits the buyer's answer: the draw is neither revealed nor refunded until then.
+     */
+    public function awaitsAnswer(): bool
+    {
+        return null !== $this->offeredBoxCommitment && !$this->answer instanceof ReengagementAnswer;
+    }
+
+    public function answer(): ?ReengagementAnswer
+    {
+        return $this->answer;
+    }
+
+    public function answeredAt(): ?DateTimeImmutable
+    {
+        return $this->answeredAt;
+    }
+
+    public function isRefused(): bool
+    {
+        return ReengagementAnswer::Refused === $this->answer;
+    }
+
+    /**
+     * The pending draw to reveal, with `clientSeedOfReveal()`: the new seed's once the buyer accepted a new commitment.
      *
      * @throws LootDrawRefused for physical dice, never committed
      */
     public function pending(): PendingDraw
     {
-        return null === $this->seed
-            ? throw LootDrawRefused::notCommitted($this->orderNumber, $this->line, $this->option, $this->unit) : PendingDraw::restore($this->seed);
+        $seed = $this->boundSeed();
+
+        return null === $seed
+            ? throw LootDrawRefused::notCommitted($this->orderNumber, $this->line, $this->option, $this->unit) : PendingDraw::restore($seed);
     }
 
     /**
-     * The seed of a verifiable draw once it is revealed, as 64 hexadecimal digits: its SHA-256 is the commitment shown
-     * before the payment. `null` while it is secret, and for physical dice.
+     * The seed of a verifiable draw once it is revealed, as 64 hexadecimal digits: its SHA-256 is the commitment the
+     * draw is bound to. `null` while it is secret, and for physical dice.
      */
     public function revealedSeed(): ?string
     {
-        return null === $this->proof ? null : $this->seed;
+        return null === $this->proof ? null : $this->boundSeed();
     }
 
     /**
@@ -281,5 +425,29 @@ final class LootDraw
         if ($this->isRevealed()) {
             throw LootDrawRefused::alreadyRevealed($this->id);
         }
+
+        if ($this->isRefused()) {
+            throw LootDrawRefused::refusedByBuyer($this->id);
+        }
+    }
+
+    private function isAccepted(): bool
+    {
+        return ReengagementAnswer::Accepted === $this->answer;
+    }
+
+    private function boundSeed(): ?string
+    {
+        return $this->isAccepted() ? $this->offeredSeed : $this->seed;
+    }
+
+    private function record(ReengagementAnswer $answer, DateTimeImmutable $at): void
+    {
+        if (!$this->awaitsAnswer()) {
+            throw LootDrawRefused::noOffer($this->id);
+        }
+
+        $this->answer = $answer;
+        $this->answeredAt = $at;
     }
 }

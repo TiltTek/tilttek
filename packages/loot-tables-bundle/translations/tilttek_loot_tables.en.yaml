@@ -7,7 +7,7 @@ physical_dice:
 commitments:
     title: 'Your draws'
     empty: 'This order has nothing to draw.'
-    intro: 'Each draw was sealed when the order was placed, before you paid: its commitment, shown here, binds a seed the shop drew and keeps secret to the box as you bought it, every table and entry. Once the order is paid, the dice are rolled from that seed in that box and the seed is published: the proof gives the same commitment, and rolling the dice again from the seed gives the same entries. A box changed after the order is placed is not drawn.'
+    intro: 'Each draw was sealed when the order was placed, before you paid: its commitment, shown here, binds a seed the shop drew and keeps secret to the box as you bought it, every table and entry. Once the order is paid, the dice are rolled from that seed in that box and the seed is published: the proof gives the same commitment, and rolling the dice again from the seed gives the same entries. A box changed after the order is placed is not drawn: you are shown a new commitment, from a new seed, to the box as it stands, and choose to be drawn from it or refunded.'
     draw: '%line%, %option%, unit %unit%'
     commitment: 'Commitment'
     seed: 'Seed revealed'
@@ -18,3 +18,7 @@ commitments:
     verified: 'Checks out against its commitment'
     not_verified: 'Does not check out against its commitment'
     physical: 'Physical dice entered at a register'
+    offered: 'New commitment, to the box as it stands now'
+    first: 'Commitment shown when the order was placed'
+    awaiting: 'The box changed before the draw: accept the new commitment to be drawn, or refuse it to be refunded'
+    refused: 'New commitment refused: refunded, never drawn'

@@ -1,7 +1,9 @@
 {#
  # The draws of an order, each a card of the UX kit: the line, the option and the unit it draws, its commitment to the
  # box — the seed's alone for a draw committed before 0.2.0-alpha —, and a badge saying where it stands; once revealed,
- # the seed it published, the entries drawn, the shop code and whether it checks out against the commitment. Nothing here needs JavaScript, and nothing is asked of the buyer.
+ # the seed it published, the entries drawn, the shop code and whether it checks out against the commitment. When the
+ # box changed before the draw, the new commitment offered, and the first one once the new one is accepted. Nothing
+ # here needs JavaScript; the page that renders it asks for the buyer's answer, through LootReengagements.
  #}
 {%- set domain = 'tilttek_loot_tables' -%}
 {%- set draws = this.draws -%}
@@ -18,17 +20,24 @@
         {%- set name = this.name(draw) %}
         {%- set result = this.result(draw) %}
         {%- set code = this.shopCode(draw) %}
-        {%- set state = result is null ? 'sealed' : (draw.commitment is null ? 'physical' : (this.verified(draw) ? 'verified' : 'not_verified')) %}
+        {%- set state = draw.refused ? 'refused' : (draw.awaitsAnswer ? 'awaiting' : (result is null ? 'sealed' : (draw.commitment is null ? 'physical' : (this.verified(draw) ? 'verified' : 'not_verified')))) %}
         {% component (kit.card) with {as: 'li', size: 'sm', class: 'tilttek-loot-commitments__draw', 'data-draw': draw.id} %}{% block content %}
             {% component (kit.header) %}{% block content %}
                 {% component (kit.title) with {level: 3} %}{% block content %}{{ 'commitments.draw'|trans({'%line%': name.line, '%option%': name.option, '%unit%': draw.unit}, domain) }}{% endblock %}{% endcomponent %}
-                {% component (kit.badge) with {variant: {verified: 'default', not_verified: 'destructive', physical: 'outline', sealed: 'secondary'}[state], class: 'tilttek-loot-commitments__state'} %}{% block content %}{{ ('commitments.' ~ state)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (kit.badge) with {variant: {verified: 'default', not_verified: 'destructive', physical: 'outline', sealed: 'secondary', awaiting: 'destructive', refused: 'outline'}[state], class: 'tilttek-loot-commitments__state'} %}{% block content %}{{ ('commitments.' ~ state)|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {% endblock %}{% endcomponent %}
             {% component (kit.content) %}{% block content %}
                 <dl>
                     {%- if draw.shownCommitment is not null %}
                     <dt>{{ 'commitments.commitment'|trans({}, domain) }}</dt>
                     <dd><code class="tilttek-loot-commitments__commitment">{{ draw.shownCommitment }}</code></dd>
+                    {%- endif %}
+                    {%- if draw.awaitsAnswer %}
+                    <dt>{{ 'commitments.offered'|trans({}, domain) }}</dt>
+                    <dd><code class="tilttek-loot-commitments__offered">{{ draw.offeredCommitment }}</code></dd>
+                    {%- elseif draw.firstCommitment != draw.shownCommitment %}
+                    <dt>{{ 'commitments.first'|trans({}, domain) }}</dt>
+                    <dd><code class="tilttek-loot-commitments__first">{{ draw.firstCommitment }}</code></dd>
                     {%- endif %}
                     {%- if draw.revealedSeed is not null %}
                     <dt>{{ 'commitments.seed'|trans({}, domain) }}</dt>

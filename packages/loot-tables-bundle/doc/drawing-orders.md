@@ -66,8 +66,8 @@ Once the order's payments are `Paid`, the application calls the commerce core's 
   gives the same draw, without rolling;
 - the box it is revealed from must be the one its commitment was shown for: the proof's `box_commitment` is compared
   with the stored one, and a box changed since the order was placed — an entry renamed, swapped or added, a table
-  replaced — is refused with `LootDrawRefused`, the unit left undrawn, so that the buyer is never drawn a box they were
-  not shown;
+  replaced — is not drawn, so that the buyer is never drawn a box they were not shown: a new commitment is offered, as
+  the next section describes;
 - the order line keeps, for a box, its `DrawText` — `3-6: Gold ring, Bare head` —, and for a text, the text itself;
 - the draw keeps its faces and its proof, which publishes the seed once, so that anyone may roll the draw again, as
   [the results](results.md) explain.
@@ -78,3 +78,34 @@ shown before the payment.
 
 Nobody sees a draw before the payment: the seed stays in the store until the order is paid, and the dice are rolled
 only then.
+
+## A box changed before the draw
+
+When the box of a unit changed between the order and the payment, `LootOptionDrawer` offers the buyer a new commitment,
+saves it, and refuses the draw with `LootDrawRefused`, the unit left undrawn:
+
+- the new commitment comes from a new seed, never the first: the shop knew the first seed when the box changed, and
+  could have changed the box to suit it;
+- it binds that seed to the box as it stands, `PendingDraw::commitmentTo()`, and the component
+  `TilttekLootTables:Commitments` shows it beside the first, with a badge asking for the buyer's answer;
+- until the buyer answers, each draw of the order is refused with `LootDrawRefused::awaitsAnswer()`, and the offer kept.
+
+The page that shows the order takes the answer — it decides who may give it — and calls `LootReengagements`:
+
+```php
+$reengagements->awaiting($order->number);           // the draws whose new commitment awaits an answer
+$reengagements->accept($drawId);                    // drawn under the new commitment, at the next draw
+$refund = $reengagements->refuse($drawId, $userId); // never drawn; the unit's share refunded
+```
+
+- **Accepted**, the unit is drawn from the new seed in the box as it stands the next time the commerce core draws the
+  order; its proof gives the new commitment, the one the component shows from then on, and the first stays shown as
+  the commitment of the order.
+- **Refused**, the unit is never drawn: the order line keeps `LootDraw::REFUSED`, and `Refunds::grant()` of the commerce
+  core grants the unit's share — its line's subtotal and own adjustments, options, promotions and taxes added, split
+  between its units — from a completed payment of the order that has it left. A charge on the whole order, such as
+  delivery, is not shared. The store's refund policy executes it at once or later, as it does any refund; the
+  application commits the refund and the refusal together.
+
+A box changed again after a new commitment was accepted, and before the draw, is offered once more. The draws
+committed before 0.2.0-alpha, which no commitment to a box binds, are drawn from the box as it stands, as before.

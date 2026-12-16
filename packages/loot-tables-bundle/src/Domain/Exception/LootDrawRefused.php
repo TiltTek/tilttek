@@ -7,9 +7,10 @@ namespace Tilttek\LootTablesBundle\Domain\Exception;
 use DomainException;
 
 /**
- * A draw that cannot be committed, revealed or entered: it was never committed, it was revealed already, its box
- * changed since its commitment was shown, its line or its option is not one to draw here, or the dice entered do not
- * match it.
+ * A draw that cannot be committed, revealed, entered or offered again: it was never committed, it was revealed or
+ * refused already, its box changed since its commitment was shown, a new commitment awaits the buyer's answer or none
+ * does, its unit cannot be refunded, its line or its option is not one to draw here, or the dice entered do not match
+ * it.
  */
 final class LootDrawRefused extends DomainException
 {
@@ -25,7 +26,32 @@ final class LootDrawRefused extends DomainException
 
     public static function boxChanged(string $id): self
     {
-        return new self(\sprintf('The box of the draw %s changed since its commitment was shown to the buyer; it is drawn only from the box the buyer paid for.', $id));
+        return new self(\sprintf('The box of the draw %s changed since its commitment was shown to the buyer; it is drawn only from the box the buyer paid for, or from the box as it stands once the buyer accepts the new commitment offered.', $id));
+    }
+
+    public static function awaitsAnswer(string $id): self
+    {
+        return new self(\sprintf("The draw %s awaits the buyer's answer to the new commitment offered since its box changed: accepted, it is drawn; refused, it is refunded.", $id));
+    }
+
+    public static function noOffer(string $id): self
+    {
+        return new self(\sprintf('No new commitment of the draw %s awaits an answer.', $id));
+    }
+
+    public static function refusedByBuyer(string $id): self
+    {
+        return new self(\sprintf('The buyer refused the new commitment of the draw %s; it is never drawn.', $id));
+    }
+
+    public static function seedReused(string $id): self
+    {
+        return new self(\sprintf('A new commitment of the draw %s needs a seed it never used.', $id));
+    }
+
+    public static function notRefundable(string $order, string $amount): self
+    {
+        return new self(\sprintf('No completed payment of the order %s has %s left to refund.', $order, $amount));
     }
 
     public static function unknownDraw(string $id): self

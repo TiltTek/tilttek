@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae5baa0105b125061489b4df25ff104d787da2797eda9276a61f02b77f8242cb -->
+<!-- phil-dev source-sha256=8c366822352b590431303d5027d0303c3614507777ee10b8bd4b4ae32b3e1728 -->
 # Tirer les commandes
 
 ## Les tireurs des options
@@ -71,8 +71,8 @@ interroge `LootOptionDrawer` pour chaque unité :
   redemandée, elle donne le même tirage, sans lancer ;
 - la boîte d'où elle est révélée doit être celle dont l'engagement a été montré : le `box_commitment` de la preuve est
   comparé à celui qui est gardé, et une boîte changée depuis la commande (une entrée renommée, échangée ou ajoutée, une
-  table remplacée) est refusée avec `LootDrawRefused`, l'unité restant à tirer, pour qu'on ne tire jamais à l'acheteur
-  une boîte qu'on ne lui a pas montrée ;
+  table remplacée) n'est pas tirée, pour qu'on ne tire jamais à l'acheteur une boîte qu'on ne lui a pas montrée : un
+  nouvel engagement est offert, comme le décrit la section suivante ;
 - la ligne de commande garde, pour une boîte, son `DrawText` (`3-6: Gold ring, Bare head`), et pour un texte, le texte
   lui-même ;
 - le tirage garde ses faces et sa preuve, qui publie le germe une seule fois, pour que n'importe qui puisse relancer le
@@ -84,3 +84,37 @@ engagement n'a jamais été montré avant le paiement.
 
 Personne ne voit un tirage avant le paiement : le germe reste dans le stockage jusqu'à ce que la commande soit payée, et
 les dés ne sont lancés qu'alors.
+
+## Une boîte changée avant le tirage
+
+Quand la boîte d'une unité a changé entre la commande et le paiement, `LootOptionDrawer` offre à l'acheteur un nouvel
+engagement, le garde, et refuse le tirage avec `LootDrawRefused`, l'unité restant à tirer :
+
+- le nouvel engagement vient d'un nouveau germe, jamais du premier : la boutique connaissait le premier germe quand la
+  boîte a changé, et aurait pu changer la boîte pour qu'elle lui convienne ;
+- il lie ce germe à la boîte telle qu'elle est, `PendingDraw::commitmentTo()`, et le composant
+  `TilttekLootTables:Commitments` le montre à côté du premier, avec un badge qui demande la réponse de l'acheteur ;
+- tant que l'acheteur n'a pas répondu, chaque tirage de la commande est refusé avec `LootDrawRefused::awaitsAnswer()`,
+  et l'offre est gardée.
+
+La page qui montre la commande recueille la réponse (elle décide qui peut la donner) et appelle `LootReengagements` :
+
+```php
+$reengagements->awaiting($order->number);           // the draws whose new commitment awaits an answer
+$reengagements->accept($drawId);                    // drawn under the new commitment, at the next draw
+$refund = $reengagements->refuse($drawId, $userId); // never drawn; the unit's share refunded
+```
+
+- **Accepté**, l'unité est tirée du nouveau germe dans la boîte telle qu'elle est la prochaine fois que le noyau du
+  commerce tire la commande ; sa preuve donne le nouvel engagement, celui que le composant montre dès lors, et le
+  premier reste montré comme l'engagement de la commande.
+- **Refusé**, l'unité n'est jamais tirée : la ligne de commande garde `LootDraw::REFUSED`, et `Refunds::grant()` du
+  noyau du commerce accorde la part de l'unité (le sous-total de sa ligne et ses propres ajustements, options,
+  promotions et taxes ajoutées, partagés entre ses unités) à partir d'un paiement terminé de la commande auquel il en
+  reste assez. Un frais sur toute la commande, comme la livraison, n'est pas partagé. La politique de remboursement du
+  magasin l'exécute tout de suite ou plus tard, comme tout remboursement ; l'application valide le remboursement et le
+  refus ensemble.
+
+Une boîte changée de nouveau après qu'un nouvel engagement a été accepté, et avant le tirage, est offerte encore une
+fois. Les tirages engagés avant la 0.2.0-alpha, qu'aucun engagement envers une boîte ne lie, sont tirés de la boîte
+telle qu'elle est, comme avant.
