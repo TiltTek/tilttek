@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=942686a647bcb92a9eef677a81664ca442e262ac5e7d6bd9c72a3af0e70e7693 -->
+<!-- phil-dev source-sha256=971526044516e25ebd40d0c8ab65eaaeb69e28591da3af5106af41873ca755c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.1.3-alpha.
   requêtes auxquelles les composants répondent.
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement prennent `phil/ux-kit` 0.9, la version mineure publiée le 2026-12-11, et aucune plus
+  ancienne.
 
 ### Sécurité
 
