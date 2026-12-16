@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=354e40743d995ed7bde93faf864ee8a4957c19fa4ba7ed74813ad7ba932a21d8 -->
+<!-- phil-dev source-sha256=a198d40df3f87b317f5f257f666b60992f84abd8066fee93febffb81e650ccb2 -->
 # Utilisation
 
 ## Une salle
@@ -13,6 +13,8 @@ Une `Room` a :
 | `hintPenalty` | Les secondes qu'un indice sans pénalité propre ajoute au temps final | 0 | 0 à 3 600 |
 | `skipPenalty` | Les secondes qu'une énigme sautée par l'animateur ajoute au temps final | 0 | 0 à 3 600 |
 | `minPlayers`, `maxPlayers` | La plus petite et la plus grande équipe ; la plus grande est le nombre de places d'une séance | 2, 6 | 1 à 100 |
+| `resetSeconds` | Les secondes qu'il faut au personnel pour remettre la salle en place après le départ d'une équipe | 0 | 0 à 14 400 |
+| `choices` | Les choix montrés pour chaque énigme à choix multiple, par énigme | aucun | 2 à 12 libellés distincts de 1 à 200 caractères, pour des énigmes du scénario |
 
 `Room::chain()` fait la salle la plus courante : ses énigmes s'ouvrent l'une après l'autre, la première dès le départ,
 chaque suivante une fois la précédente résolue, et la dernière est la finale. Une salle d'un autre graphe — deux pistes
@@ -33,6 +35,7 @@ refusé avec `InvalidRoom` : seul un effacement écrit une telle référence, à
 | Coup | Ce qu'il fait |
 |---|---|
 | `guess($room, $game, $puzzle, $answer)` | Vérifie une proposition ; résoudre la finale termine la partie, par une évasion |
+| `choose($room, $game, $puzzle, $offered, $chosen)` | Vérifie le choix retenu pour une énigme à choix multiple, et le garde au journal |
 | `requestHint($room, $game, $puzzle)` | Révèle l'indice suivant, demandé par les joueurs |
 | `pushHint($room, $game, $puzzle, $host)` | Révèle l'indice suivant, envoyé par l'animateur à l'écran d'indices |
 | `skip($room, $game, $puzzle, $host)` | Marque une énigme résolue pour une équipe bloquée |
@@ -47,6 +50,28 @@ Une proposition, un indice, un saut ou une ouverture est refusé avec `GameRefus
 une fois son temps écoulé, ou une fois qu'elle est terminée ; les règles des énigmes — verrouillée, résolue, aucun
 indice restant, la limite de propositions — tiennent toujours, avec les exceptions de `tilttek/puzzle-builder`. Une
 partie terminée n'accepte aucun coup sauf `consent()`.
+
+## Les énigmes à choix multiple
+
+Une énigme des `choices` de la salle se résout en retenant un de ses choix ; la clé de réponse de l'énigme décide
+toujours lequel la résout, si bien que les choix eux-mêmes ne disent rien du bon. La page qui les montre renvoie, avec
+le choix retenu, les choix qu'elle a montrés dans l'ordre montré, et `choose()` :
+
+- refuse avec `GameRefused` un choix venu d'une page qui montrait d'autres choix que ceux qu'offre la salle maintenant,
+  dans n'importe quel ordre — une équipe revenue sur une ancienne page reçoit les choix actuels —, un choix qui n'est
+  pas parmi ceux montrés, et une énigme sans choix ;
+- vérifie le choix comme `guess()` vérifie une réponse, sous les mêmes règles et la même limite de propositions ;
+- garde dans `Game::$choices`, du plus ancien au plus récent, un `ChoiceMade` par choix, bon ou mauvais : l'énigme, les
+  choix montrés, celui retenu et le moment. Le journal dit ce que l'équipe a vu même après un changement des choix de
+  la salle.
+
+## La remise en place de la salle
+
+`EscapeRooms::readyAt($room, $game)` dit quand la salle est prête pour l'équipe suivante : la fin de la partie — ou,
+pendant qu'elle se joue, la fin la plus tardive si aucune autre pause ne vient — plus les `resetSeconds` de la salle.
+Une partie qui finit en retard décale avec elle le prochain créneau libre. `Booking\Session::clashesWith($other, $room)`
+dit si deux séances de la salle en ont besoin en même temps, chacune la gardant jusqu'à ce que le personnel l'ait remise
+en place après sa fin.
 
 ## La minuterie
 
@@ -95,7 +120,8 @@ aussi envoyés par le moteur, nommés par le scénario, dont l'identifiant est c
 ## Stocker une partie
 
 `Game::toArray()` donne des valeurs simples — la salle, l'équipe, la séance, le départ, la pause, les secondes en pause,
-la fin et son issue, l'avancement des énigmes et le consentement —, chaque heure en UTC à la microseconde ;
+la fin et son issue, l'avancement des énigmes, le consentement et le journal des choix —, chaque heure en UTC à la
+microseconde ;
 `Game::fromArray()` les relit, vérifiées d'après la salle, et refuse avec `InvalidRoom` ce qui ne se relit pas. Deux
 coups en même temps sur la même partie lisent les mêmes valeurs : l'application stocke la partie avec une version et
 refuse la seconde écriture.

@@ -7,6 +7,7 @@ namespace Tilttek\TableSafetyBundle\Tests\Unit\Infrastructure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
 use Tilttek\TableSafetyBundle\Application\NoTableAccess;
@@ -33,5 +34,31 @@ final class ScreensTest extends TestCase
         self::assertFalse(Screens::wantsJson(Request::create('/')));
         self::assertFalse(Screens::wantsJson(Request::create('/', server: ['HTTP_ACCEPT' => 'text/html'])));
         self::assertTrue(Screens::wantsJson(Request::create('/', server: ['HTTP_ACCEPT' => 'application/json'])));
+    }
+
+    public function testANegotiatedAnswerVariesOnAcceptAndStaysPrivate(): void
+    {
+        $response = new Response();
+        $response->setPublic();
+        $response->setVary('Cookie');
+
+        Screens::negotiated($response);
+
+        self::assertSame(['Cookie', 'Accept'], $response->getVary());
+        self::assertTrue($response->headers->hasCacheControlDirective('private'));
+        self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        self::assertFalse($response->headers->hasCacheControlDirective('public'));
+    }
+
+    public function testAPrivateAnswerIsNeverStoredNorShared(): void
+    {
+        $response = new Response();
+        $response->setPublic();
+
+        self::assertSame($response, Screens::private($response));
+        self::assertTrue($response->headers->hasCacheControlDirective('private'));
+        self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        self::assertFalse($response->headers->hasCacheControlDirective('public'));
+        self::assertSame([], $response->getVary());
     }
 }

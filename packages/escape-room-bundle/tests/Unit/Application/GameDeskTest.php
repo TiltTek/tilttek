@@ -9,6 +9,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tilttek\EscapeRoom\ChoiceMade;
 use Tilttek\EscapeRoom\Event\GameFinished;
 use Tilttek\EscapeRoom\Event\HintRequested;
 use Tilttek\EscapeRoom\Exception\GameRefused;
@@ -21,6 +22,7 @@ use Tilttek\EscapeRoomBundle\Application\Screen;
 use Tilttek\EscapeRoomBundle\Application\ScreenKind;
 use Tilttek\EscapeRoomBundle\Application\StoredGame;
 use Tilttek\EscapeRoomBundle\Tests\Unit\Fixture\Desk;
+use Tilttek\EscapeRoomBundle\Tests\Unit\Fixture\Rooms;
 use Tilttek\PuzzleBuilder\Exception\PuzzleRefused;
 use Tilttek\PuzzleBuilder\PuzzleStatus;
 use Tilttek\PuzzleBuilder\View\PuzzleView;
@@ -180,6 +182,44 @@ final class GameDeskTest extends TestCase
             self::assertNull($this->kit->desk->screen('g-1'));
             self::assertSame(['g-1:start'], $this->kit->publisher->moves);
         }
+    }
+
+    public function testAPickedOptionIsPlayedAndKeptInTheJournal(): void
+    {
+        $this->kit->desk->start('g-1', 'crypt', $this->team);
+        $this->kit->desk->guess('g-1', 'candle', 'wick');
+
+        self::assertSame(['bear', 'lion', 'eagle'], $this->kit->desk->game('g-1')->room->choicesOf('crest'));
+        self::assertFalse($this->kit->desk->choose('g-1', 'crest', ['eagle', 'lion', 'bear'], 'bear')->result->solved());
+        self::assertTrue($this->kit->desk->choose('g-1', 'crest', ['eagle', 'lion', 'bear'], 'lion')->result->solved());
+
+        $journal = $this->kit->desk->game('g-1')->game->choices;
+        self::assertSame(['bear', 'lion'], array_map(static fn (ChoiceMade $choice): string => $choice->chosen, $journal));
+        self::assertSame(['eagle', 'lion', 'bear'], $journal[0]->offered);
+        self::assertSame(['g-1:start'], $this->kit->publisher->moves);
+
+        $this->expectException(GameRefused::class);
+        $this->kit->desk->choose('g-1', 'tomb', ['1347', '1348'], '1347');
+    }
+
+    public function testARoomGivenWithoutResetOrChoicesHasNone(): void
+    {
+        $cell = Rooms::config()['cell'];
+        unset($cell['reset'], $cell['choices']);
+
+        $room = new ConfiguredRoomCatalog(['cell' => $cell])->room('cell');
+
+        self::assertSame([0, []], [$room?->resetSeconds, $room?->choices]);
+    }
+
+    public function testTheRoomIsReadyOnceTheStaffHasSetItAgain(): void
+    {
+        $game = $this->kit->desk->start('g-1', 'crypt', $this->team);
+        self::assertSame('2026-11-14 21:15:00', $this->kit->desk->readyAt($game)->format('Y-m-d H:i:s'));
+
+        $this->kit->clock->sleep(60);
+        $this->kit->desk->abandon('g-1');
+        self::assertSame('2026-11-14 20:16:00', $this->kit->desk->readyAt($this->kit->desk->game('g-1'))->format('Y-m-d H:i:s'));
     }
 
     public function testAnEscapeIsRecordedAndTold(): void

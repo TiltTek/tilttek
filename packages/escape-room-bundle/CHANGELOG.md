@@ -6,6 +6,23 @@ All notable changes to `tilttek/escape-room-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+Requires the next minor version of `tilttek/escape-room`, which brings the options of a puzzle and the time to set a
+room again.
+
+### Added
+
+- The options `reset` and `choices` of a room: the seconds the staff needs to set it again, and the options shown for
+  each multiple-choice puzzle, by puzzle identifier.
+- `GameDesk::choose()`, which plays the option a team picked and keeps the options shown and the pick in the game's
+  journal, and `GameDesk::readyAt()`, when the room is ready for the next team.
+
+### Fixed
+
+- The console's actions and the team's consent answer with `Vary: Accept`, since each chooses between a redirection
+  and JSON by that header: a shared cache no longer serves one to a request that asked for the other.
+
 ## 0.4.0-alpha - 2026-12-16
 
 `GameStore` and `ResultStore` change, `tilttek_escape_room_game` gains a column, and

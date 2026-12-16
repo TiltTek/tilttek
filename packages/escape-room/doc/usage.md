@@ -12,6 +12,8 @@ A `Room` has:
 | `hintPenalty` | The seconds a hint without a penalty of its own adds to the final time | 0 | 0 to 3 600 |
 | `skipPenalty` | The seconds a puzzle skipped by the host adds to the final time | 0 | 0 to 3 600 |
 | `minPlayers`, `maxPlayers` | The smallest and the largest team; the largest is the seats of a session | 2, 6 | 1 to 100 |
+| `resetSeconds` | The seconds the staff needs to set the room again once a team leaves | 0 | 0 to 14 400 |
+| `choices` | The options shown for each multiple-choice puzzle, by puzzle | none | 2 to 12 distinct labels of 1 to 200 characters, for puzzles of the scenario |
 
 `Room::chain()` makes the most common room: its puzzles open one after the other, the first from the start, each next
 one once the one before is solved, and the last is the finale. A room of any other graph — two tracks played at once
@@ -31,6 +33,7 @@ writes such a reference, in place of a member.
 | Move | What it does |
 |---|---|
 | `guess($room, $game, $puzzle, $answer)` | Checks a guess; solving the finale ends the game, escaped |
+| `choose($room, $game, $puzzle, $offered, $chosen)` | Checks the option picked for a multiple-choice puzzle, and keeps it in the journal |
 | `requestHint($room, $game, $puzzle)` | Reveals the next hint, asked by the players |
 | `pushHint($room, $game, $puzzle, $host)` | Reveals the next hint, pushed by the host to the hint screen |
 | `skip($room, $game, $puzzle, $host)` | Marks a puzzle solved for a team that is stuck |
@@ -44,6 +47,26 @@ writes such a reference, in place of a member.
 A guess, a hint, a skip or an opening is refused with `GameRefused` while the game is paused, once its time is up, or
 once it is over; the rules of the puzzles — locked, solved, no hint left, the limit of guesses — still hold, with the
 exceptions of `tilttek/puzzle-builder`. A game over takes no move but `consent()`.
+
+## Multiple-choice puzzles
+
+A puzzle of the room's `choices` is answered by picking one of its options; the puzzle's answer key still decides which
+one solves it, so the options themselves say nothing of the right one. The page that shows them sends back, with the
+pick, the options it showed in the order shown, and `choose()`:
+
+- refuses with `GameRefused` a pick from a page that showed other options than the room offers now, in any order — a
+  team back on an old page is shown the current ones —, a pick that is not one of the options shown, and a puzzle
+  without options;
+- checks the pick as `guess()` checks an answer, under the same rules and the same limit of guesses;
+- keeps in `Game::$choices`, oldest first, a `ChoiceMade` per pick, right or wrong: the puzzle, the options shown, the
+  one picked and when. The journal tells what the team saw even after the room's options change.
+
+## Setting the room again
+
+`EscapeRooms::readyAt($room, $game)` says when the room is ready for the next team: the end of the game — or, while it
+runs, the latest it can end if no more pause comes — plus the room's `resetSeconds`. A game that ends late moves the
+next free slot with it. `Booking\Session::clashesWith($other, $room)` tells whether two sessions of the room need it at
+the same time, each holding it until the staff has set it again after its end.
 
 ## The countdown
 
@@ -92,7 +115,8 @@ engine too, named by the scenario, whose identifier is the room's in a chained r
 ## Storing a game
 
 `Game::toArray()` gives plain values — the room, the team, the session, the start, the pause, the paused seconds, the
-end and its outcome, the progress of the puzzles and the consent —, every time in UTC to the microsecond;
+end and its outcome, the progress of the puzzles, the consent and the journal of choices —, every time in UTC to the
+microsecond;
 `Game::fromArray()` reads them back, checked against the room, and refuses with `InvalidRoom` what does not read back.
 Two moves at once on the same game read the same values: the application stores the game with a version and refuses
 the second write.

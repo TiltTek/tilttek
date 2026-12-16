@@ -2,17 +2,18 @@
 
 | Type | Role |
 |---|---|
-| `Room` | A room: its scenario, duration, penalties and team sizes; chained rooms |
+| `Room` | A room: its scenario, duration, penalties, team sizes, time to set it again and options of its multiple-choice puzzles; chained rooms |
 | `EscapeRooms` | The moves of a game, the host console, the timer, consent and results |
 | `Game` | The state of a team's game, written and read back as plain values |
 | `GameOutcome` | `Escaped`, `TimeUp` or `Abandoned` |
 | `Timer` | The countdown, the time played, the penalties and the final time |
-| `RoomGuess` | What a guess or a skip gave, and the game after it |
+| `RoomGuess` | What a guess, a pick or a skip gave, and the game after it |
+| `ChoiceMade` | A line of the journal: the options a multiple-choice puzzle showed, and the one picked |
 | `RoomHint` | The hint revealed, its penalty, and the game after it |
 | `RoomResult` | The result of a team that escaped |
 | `Leaderboard` | The public leaderboard of a room, by consent |
 | `Standing` | A place on the leaderboard |
-| `Booking\Session` | A session of a room: its times and how its seats are sold |
+| `Booking\Session` | A session of a room: its times and how its seats are sold; whether it clashes with another |
 | `Booking\SessionMode` | `Private`, `Shared` or `Either` |
 | `Booking\SeatBooking` | A booking of a session by a party |
 | `Booking\SessionBooker` | Books sessions under the room's rules, and gives the seats left |
@@ -41,7 +42,7 @@
 |---|---|
 | `Exception\EscapeRoomException` | The interface of every exception of the library |
 | `Exception\InvalidRoom` | A room, a session, a booking, a message, a leaderboard limit or a stored game the library refuses; a team or a party named by an email address; a team, a party or a host of the kind `erased`; a `Bookable` that does not hold the capacity of its room |
-| `Exception\GameRefused` | A move the game does not allow: over, paused, out of time, time not up, another room, no result |
+| `Exception\GameRefused` | A move the game does not allow: over, paused, out of time, time not up, another room, no result, a pick from other options or not among them |
 | `Exception\BookingRefused` | A booking refused, with its `Booking\BookingRefusal` |
 
 The exceptions of `tilttek/puzzle-builder` — a puzzle locked or solved, a guess malformed — pass through unchanged.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=266cab94e62509166e259f7e4260af757d4ab18f2cf9b0560b6d627db04ab431 -->
+<!-- phil-dev source-sha256=30db31fa3b0339c76bbe3429d46f7ff6ec63ae96912c5f93bc2ce7722e014126 -->
 # Écrans
 
 ## Les routes
@@ -26,8 +26,10 @@ un formulaire refusé par la bibliothèque est montré de nouveau avec sa raison
 `table.html.twig` montre un bouton par signal que le lecteur peut lever — le point d'étape pour le meneur de jeu seul,
 ses réponses tant qu'un point d'étape est ouvert —, chacun avec une phrase qui dit ce qu'il fait ; les signaux que voit
 toute la table ; et ce que la table a convenu. Un signal levé depuis la page y revient avec 303 ; depuis un script qui
-demande du JSON, il répond 201 et le signal. Un participant qui lève plus de signaux que la [cadence](configuration.md)
-ne le permet reçoit 429, avec `Retry-After`, pour que personne n'inonde les écrans.
+demande du JSON, il répond 201 et le signal. Lever un signal et en marquer un comme vu répondent avec `Vary: Accept`,
+pour qu'un cache partagé ne serve jamais la redirection à un script ni le JSON à un navigateur. Un participant qui lève
+plus de signaux que la [cadence](configuration.md) ne le permet reçoit 429, avec `Retry-After`, pour que personne
+n'inonde les écrans.
 
 Ce que la table a convenu, dans `_agreement.html.twig`, ne dit jamais qui a donné quelle réponse, et dépend du lecteur.
 Le meneur de jeu voit la liste protectrice : chaque ligne, chaque voile et chaque niveau de la liste dès la première

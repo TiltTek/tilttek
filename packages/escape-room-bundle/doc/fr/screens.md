@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0f3e0428b796a1337f1feda4287f2a480f3bceea2b74b812e9bd6403b694cd1 -->
+<!-- phil-dev source-sha256=855e4541fbcc9422da78e6676f6061840c18084d263068b9aa04b5fe4ba7ee5c -->
 # Écrans
 
 Les routes de `config/routes.php` :
@@ -30,7 +30,8 @@ partie.
 Les actions sont `hint` et `skip`, avec le champ `puzzle` ; `message`, avec le champ `message` ; `pause`, `resume`,
 `clear` et `abandon`. Sans script, un formulaire reçoit pour réponse une redirection vers la console, avec la raison d'un
 refus montrée dans une alerte. Avec `Accept: application/json`, la réponse est `{"action": "hint", "game": {…}}`, ou
-`{"error": "…"}` avec le statut 422.
+`{"error": "…"}` avec le statut 422. Les actions de la console et l'accord de l'équipe répondent avec `Vary: Accept`,
+pour qu'un cache partagé ne serve jamais la redirection à un script ni le JSON à un navigateur.
 
 Le contrôleur Stimulus `tilttek--escape-room--console` envoie en arrière-plan les formulaires marqués
 `data-action="tilttek--escape-room--console#send"`, dit ce qui a été fait ou pourquoi c'était refusé dans une région

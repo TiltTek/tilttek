@@ -35,6 +35,9 @@ box. The controller puts that box in place of the closed one, moves the focus to
 region that it was opened. A refused or failed opening is said in the same region; an answer that does not hold
 together falls back to sending the form. The controller animates nothing itself.
 
+Every answer to an opening, with or without a script, carries `Vary: Accept`, so that a shared cache never serves the
+HTML to the controller or the JSON to a browser.
+
 ## The celebration
 
 With `celebration.enabled`, the screen holds the kit's `Celebration`, and a first opening plays it:

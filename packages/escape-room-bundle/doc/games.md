@@ -28,6 +28,8 @@ digit. A game already there, a room the catalog does not hold and a malformed id
 | `puzzles($game)` | The puzzles as the host sees them: status, hints revealed and left | — |
 | `screen($id)` | What the hint screen shows, or null | — |
 | `guess($id, $puzzle, $answer)` | Checks a guess | `finish`, on the escape |
+| `choose($id, $puzzle, $offered, $chosen)` | Checks the option picked for a multiple-choice puzzle, and keeps the options shown and the pick in the game's journal | `finish`, on the escape |
+| `readyAt($game)` | When the room is ready for the next team: the end of the game, or the latest it can end, and the time to set it again | — |
 | `requestHint($id, $puzzle)` | A hint asked by the players | — |
 | `pushHint($id, $puzzle, $host)` | A hint pushed by the host, shown on the hint screen | `hint` |
 | `skip($id, $puzzle, $host)` | A puzzle skipped by the host | `skip`, or `finish` |
@@ -42,6 +44,8 @@ digit. A game already there, a room the catalog does not hold and a malformed id
 
 The refusals of the library — a game over, paused or out of time, a puzzle locked, a message too long — pass through
 unchanged, and nothing is written when a move is refused. A game that moved meanwhile is refused with `DeskRefused`.
+A pick from a page that showed other options than the room offers now is refused with `GameRefused`: show the team the
+current ones, from the room of the `StoredGame`.
 
 ## Results and the leaderboard
 

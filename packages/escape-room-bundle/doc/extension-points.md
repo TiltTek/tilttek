@@ -35,4 +35,4 @@ once by other workers.
   `leaderboard.html.twig` under `templates/bundles/TilttekEscapeRoomBundle/`, or install other recipes of the same names.
 - **The scripts.** Listen to `tilttek-escape-room:moved` and `tilttek-escape-room:finished` on the hint screen.
 - **The team's screen.** The bundle draws no page for the players' guesses: an application's own page calls
-  `GameDesk::guess()` and `requestHint()`, behind its own access, with the limit of the guesses.
+  `GameDesk::guess()`, `choose()` and `requestHint()`, behind its own access, with the limit of the guesses.

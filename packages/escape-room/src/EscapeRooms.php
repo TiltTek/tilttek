@@ -119,6 +119,55 @@ final readonly class EscapeRooms
     }
 
     /**
+     * Checks the option a team picked for a multiple-choice puzzle, and keeps in the game's journal the options its page
+     * showed and the one picked, solved or not. A page that showed other options than the room offers now, in any
+     * order, is refused, so that a team back on an old page answers from the current ones.
+     *
+     * @param list<string> $offered the options the team's page showed, in the order shown
+     *
+     * @throws GameRefused   when the game is over, paused, out of time or of another room, the puzzle offers no
+     *                       options, the page showed others, or the pick is not one of them
+     * @throws PuzzleRefused when the puzzle is unknown, locked or solved
+     * @throws InvalidAnswer when the pick is not one the check reads
+     */
+    public function choose(Room $room, Game $game, string $puzzle, array $offered, string $chosen): RoomGuess
+    {
+        $this->playing($room, $game);
+        $current = $room->choicesOf($puzzle);
+
+        if ([] === $current) {
+            throw GameRefused::notAChoice($room->id, $puzzle);
+        }
+
+        if (!$this->sameOptions($current, $offered)) {
+            throw GameRefused::staleChoices($room->id, $puzzle);
+        }
+
+        if (!\in_array($chosen, $offered, true)) {
+            throw GameRefused::notOffered($room->id, $puzzle);
+        }
+
+        $result = $this->puzzles->guess($room->scenario, $game->progress, $game->team, $puzzle, $chosen);
+        $choice = new ChoiceMade($puzzle, $offered, $chosen, $this->clock->now()->setTimezone(new DateTimeZone('UTC')));
+
+        return new RoomGuess($result, $this->moved($room, $game->with($result->progress, chose: $choice), $result->completed));
+    }
+
+    /**
+     * When the room is ready for the next team: once the game ended, or at the latest it can end if no more pause comes,
+     * and the staff has set the room again.
+     *
+     * @throws GameRefused when the game is one of another room
+     */
+    public function readyAt(Room $room, Game $game): DateTimeImmutable
+    {
+        $timer = $this->timer($room, $game);
+        $leaves = $game->endedAt ?? ($game->paused() ? $this->clock->now()->modify(\sprintf('+%d seconds', $timer->remaining)) : $game->startedAt->modify(\sprintf('+%d seconds', $room->duration + $game->pausedSeconds)));
+
+        return $leaves->modify(\sprintf('+%d seconds', $room->resetSeconds))->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    /**
      * Reveals the next hint of a puzzle, asked by the players.
      *
      * @throws GameRefused   when the game is over, paused, out of time or of another room
@@ -306,6 +355,18 @@ final readonly class EscapeRooms
         }
 
         return new RoomResult($room->id, $game->team, $game->session, $timer->final(), $timer->played, $timer->penalty, $timer->hints, $timer->skips, $game->endedAt, $game->public);
+    }
+
+    /**
+     * @param list<string> $current
+     * @param list<string> $offered
+     */
+    private function sameOptions(array $current, array $offered): bool
+    {
+        sort($current);
+        sort($offered);
+
+        return $current === $offered;
     }
 
     private function moved(Room $room, Game $game, bool $completed): Game

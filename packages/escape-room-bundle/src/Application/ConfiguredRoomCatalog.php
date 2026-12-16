@@ -10,8 +10,8 @@ use Tilttek\EscapeRoomBundle\Application\Contract\RoomCatalog;
 use Tilttek\PuzzleBuilder\Scenario;
 
 /**
- * The rooms of the configuration, each read once, when the catalog is built: its title, duration, penalties, team sizes
- * and scenario, as `Scenario::fromArray()` reads it.
+ * The rooms of the configuration, each read once, when the catalog is built: its title, duration, penalties, team
+ * sizes, time to set it again, options of its multiple-choice puzzles and scenario, as `Scenario::fromArray()` reads it.
  */
 final readonly class ConfiguredRoomCatalog implements RoomCatalog
 {
@@ -19,14 +19,14 @@ final readonly class ConfiguredRoomCatalog implements RoomCatalog
     private array $rooms;
 
     /**
-     * @param array<string, array{title: string, duration: int, hint_penalty: int, skip_penalty: int, min_players: int, max_players: int, scenario: array<array-key, mixed>}> $rooms
+     * @param array<string, array{title: string, duration: int, hint_penalty: int, skip_penalty: int, min_players: int, max_players: int, reset?: int, choices?: array<string, list<string>>, scenario: array<array-key, mixed>}> $rooms
      */
     public function __construct(array $rooms = [])
     {
         $read = [];
 
         foreach ($rooms as $id => $room) {
-            $read[$id] = new Room($id, $room['title'], Scenario::fromArray($room['scenario']), $room['duration'], $room['hint_penalty'], $room['skip_penalty'], $room['min_players'], $room['max_players']);
+            $read[$id] = new Room($id, $room['title'], Scenario::fromArray($room['scenario']), $room['duration'], $room['hint_penalty'], $room['skip_penalty'], $room['min_players'], $room['max_players'], $room['reset'] ?? 0, $room['choices'] ?? []);
         }
 
         $this->rooms = $read;

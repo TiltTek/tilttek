@@ -27,4 +27,16 @@ final class Crypt
             new Puzzle('tomb', 'The tomb', new AnswerKey(['1347']), [new Hint('A year')]),
         ], hintPenalty: 120, skipPenalty: 300);
     }
+
+    /**
+     * The same room, the crest picked among three animals, and a quarter of an hour to set it again.
+     */
+    public static function withChoices(): Room
+    {
+        return Room::chain('crypt', 'The crypt', [
+            new Puzzle('candle', 'The candle', new AnswerKey(['wick'])),
+            new Puzzle('crest', 'The crest', new AnswerKey(['lion'])),
+            new Puzzle('tomb', 'The tomb', new AnswerKey(['1347'])),
+        ], resetSeconds: 900, choices: ['crest' => ['bear', 'lion', 'eagle']]);
+    }
 }

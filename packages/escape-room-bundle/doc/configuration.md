@@ -12,6 +12,9 @@ tilttek_escape_room:
             skip_penalty: 300       # seconds a puzzle skipped by the host adds
             min_players: 2
             max_players: 6          # the seats of a session
+            reset: 900              # seconds the staff needs to set the room again, 0 to 14 400
+            choices:                # the options shown for a multiple-choice puzzle, 2 to 12 texts
+                crest: [bear, lion, eagle]
             scenario:
                 id: crypt
                 finale: tomb

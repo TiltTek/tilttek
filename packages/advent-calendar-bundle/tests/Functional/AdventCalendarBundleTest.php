@@ -130,6 +130,8 @@ final class AdventCalendarBundleTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(303);
         self::assertResponseRedirects('/advent-calendar/advent-2026?opened=2#tilttek-advent-calendar-box-2');
+        $this->assertVariesOnAccept();
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
 
         $this->client->request('GET', '/advent-calendar/advent-2026?opened=2', server: ['HTTP_X_MEMBER' => self::ANN]);
 
@@ -155,6 +157,7 @@ final class AdventCalendarBundleTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        $this->assertVariesOnAccept();
         $answer = $this->json();
         self::assertSame(3, $answer['day']);
         self::assertTrue($answer['first']);
@@ -177,6 +180,7 @@ final class AdventCalendarBundleTest extends WebTestCase
         $this->open(4, json: false);
 
         self::assertResponseStatusCodeSame(409);
+        $this->assertVariesOnAccept();
         self::assertSelectorTextContains('#tilttek-advent-calendar-refused', 'Box 4 cannot be opened now');
         self::assertSelectorTextContains('#tilttek-advent-calendar-refused', 'It opens on December 4, 2026.');
         self::assertSelectorExists('#tilttek-advent-calendar-box-4[data-state="locked"]');
@@ -184,6 +188,7 @@ final class AdventCalendarBundleTest extends WebTestCase
         $this->open(4);
 
         self::assertResponseStatusCodeSame(409);
+        $this->assertVariesOnAccept();
         $answer = $this->json();
         self::assertSame(4, $answer['day']);
         self::assertSame('locked', $answer['state']);
@@ -364,6 +369,14 @@ final class AdventCalendarBundleTest extends WebTestCase
 
         $entityManager = $this->entityManager();
         new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+    }
+
+    /**
+     * An answer chosen by `Accept` names it in `Vary`, so that a shared cache keeps the HTML and JSON variants apart.
+     */
+    private function assertVariesOnAccept(): void
+    {
+        self::assertContains('Accept', $this->client->getResponse()->getVary());
     }
 
     private function open(int $day, bool $json = true, string $calendar = 'advent-2026'): void

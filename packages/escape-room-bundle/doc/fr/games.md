@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4811014feec95f13e07be0cebf04d7271a64b55e92c12af48f2d9c6134b68e11 -->
+<!-- phil-dev source-sha256=2be3e1d775e8910fe6655c3cc38af2a5f4040b0382fc8ed1837aa16a839fbb40 -->
 # Parties
 
 `Tilttek\EscapeRoomBundle\Application\GameDesk` joue les parties par leur identifiant. Chaque coup lit la partie dans le
@@ -30,6 +30,8 @@ lancent `Application\Exception\DeskRefused` ; une équipe nommée par une adress
 | `puzzles($game)` | Les énigmes telles que les voit l'animateur : statut, indices révélés et restants | — |
 | `screen($id)` | Ce que montre l'écran d'indices, ou null | — |
 | `guess($id, $puzzle, $answer)` | Vérifie une proposition | `finish`, à l'évasion |
+| `choose($id, $puzzle, $offered, $chosen)` | Vérifie le choix retenu pour une énigme à choix multiple, et garde au journal de la partie les choix montrés et celui retenu | `finish`, à l'évasion |
+| `readyAt($game)` | Quand la salle est prête pour l'équipe suivante : la fin de la partie, ou sa fin la plus tardive, et le temps de la remise en place | — |
 | `requestHint($id, $puzzle)` | Un indice demandé par les joueurs | — |
 | `pushHint($id, $puzzle, $host)` | Un indice envoyé par l'animateur, montré sur l'écran d'indices | `hint` |
 | `skip($id, $puzzle, $host)` | Une énigme sautée par l'animateur | `skip`, ou `finish` |
@@ -44,7 +46,8 @@ lancent `Application\Exception\DeskRefused` ; une équipe nommée par une adress
 
 Les refus de la bibliothèque — une partie terminée, en pause ou hors temps, une énigme verrouillée, un message trop
 long — passent tels quels, et rien n'est écrit quand un coup est refusé. Une partie qui a avancé entre-temps est refusée
-par `DeskRefused`.
+par `DeskRefused`. Un choix venu d'une page qui montrait d'autres choix que ceux qu'offre la salle maintenant est refusé
+par `GameRefused` : montrez à l'équipe les choix actuels, tirés de la salle du `StoredGame`.
 
 ## Les résultats et le classement
 

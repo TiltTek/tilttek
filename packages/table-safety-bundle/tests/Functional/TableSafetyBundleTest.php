@@ -132,6 +132,7 @@ final class TableSafetyBundleTest extends WebTestCase
         $this->client->submit($form);
 
         self::assertResponseRedirects('/table-safety/table:7?raised=x-card', 303);
+        $this->assertVariesOnAccept();
         $hub = self::getContainer()->get(HubInterface::class);
         self::assertInstanceOf(RecordingHub::class, $hub);
         self::assertCount(1, $hub->updates);
@@ -149,6 +150,7 @@ final class TableSafetyBundleTest extends WebTestCase
 
         $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $token, 'kind' => 'open-door'], server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(201);
+        $this->assertVariesOnAccept();
         $body = $this->json();
         self::assertIsArray($body['signal']);
         self::assertSame('open-door', $body['signal']['kind']);
@@ -333,6 +335,7 @@ final class TableSafetyBundleTest extends WebTestCase
         self::assertCount(3, $acknowledge);
         $this->client->submit($acknowledge->first()->form());
         self::assertResponseRedirects('/table-safety/table:7/game-master', 303);
+        $this->assertVariesOnAccept();
         $this->client->submit($acknowledge->first()->form());
         self::assertResponseStatusCodeSame(404);
 
@@ -454,6 +457,7 @@ final class TableSafetyBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
         $this->client->request('POST', '/table-safety/table:7/signals/'.$id.'/acknowledge', ['_token' => $token], server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(204);
+        $this->assertVariesOnAccept();
         $hub = self::getContainer()->get(HubInterface::class);
         self::assertInstanceOf(RecordingHub::class, $hub);
         self::assertStringContainsString('"acknowledged_at":"2026-11-12T20:00:00+00:00"', $hub->updates[1]->getData());
@@ -515,6 +519,14 @@ final class TableSafetyBundleTest extends WebTestCase
         self::assertInstanceOf(Environment::class, $twig);
 
         self::assertSame('lines-and-veils x-card stars-and-wishes ui:Card', $twig->createTemplate("{{ table_safety_tools()|filter(t => t.value in ['lines-and-veils', 'x-card', 'stars-and-wishes'])|map(t => t.value)|join(' ') }} {{ table_safety_kit('Card') }}")->render());
+    }
+
+    /**
+     * An answer chosen by `Accept` names it in `Vary`, so that a shared cache keeps the HTML and JSON variants apart.
+     */
+    private function assertVariesOnAccept(): void
+    {
+        self::assertContains('Accept', $this->client->getResponse()->getVary());
     }
 
     /**

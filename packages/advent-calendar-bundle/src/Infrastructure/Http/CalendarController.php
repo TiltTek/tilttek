@@ -99,17 +99,17 @@ final readonly class CalendarController
         $box = $this->advent->box($entry->calendar, $member, $day);
 
         if ('json' === $request->getPreferredFormat()) {
-            return $this->private(new JsonResponse([
+            return $this->negotiated($this->private(new JsonResponse([
                 'day' => $day,
                 'first' => $opened->first,
                 'celebrate' => $celebrate && $this->celebrate,
                 'html' => $this->twig->render('@TilttekAdventCalendar/_box.html.twig', ['calendar' => $entry->calendar, 'box' => $box, 'member' => true]),
-            ]));
+            ])));
         }
 
         $parameters = ['calendar' => $entry->calendar->id] + ($celebrate ? ['opened' => $day] : []);
 
-        return new RedirectResponse($this->urls->generate(self::SCREEN, $parameters).'#tilttek-advent-calendar-box-'.$day, Response::HTTP_SEE_OTHER);
+        return $this->negotiated($this->private(new RedirectResponse($this->urls->generate(self::SCREEN, $parameters).'#tilttek-advent-calendar-box-'.$day, Response::HTTP_SEE_OTHER)));
     }
 
     private function refused(Request $request, CalendarEntry $entry, ResourceReference $member, int $day, BoxNotOpenable $refusal): Response
@@ -117,10 +117,10 @@ final readonly class CalendarController
         $box = $this->advent->box($entry->calendar, $member, $day);
 
         if ('json' === $request->getPreferredFormat()) {
-            return $this->private(new JsonResponse(['day' => $day, 'state' => $box->state->value, 'error' => $refusal->getMessage()], Response::HTTP_CONFLICT));
+            return $this->negotiated($this->private(new JsonResponse(['day' => $day, 'state' => $box->state->value, 'error' => $refusal->getMessage()], Response::HTTP_CONFLICT)));
         }
 
-        return $this->render($entry, $this->advent->boxes($entry->calendar, $member), true, null, $box, Response::HTTP_CONFLICT);
+        return $this->negotiated($this->render($entry, $this->advent->boxes($entry->calendar, $member), true, null, $box, Response::HTTP_CONFLICT));
     }
 
     /**
@@ -148,6 +148,17 @@ final readonly class CalendarController
     {
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');
+
+        return $response;
+    }
+
+    /**
+     * `Vary: Accept` on an answer chosen by the `Accept` header, so that a cache never serves the HTML to a request
+     * that asked for JSON, or the reverse.
+     */
+    private function negotiated(Response $response): Response
+    {
+        $response->setVary('Accept', false);
 
         return $response;
     }

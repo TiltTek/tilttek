@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0dd8c7449816c2215cb728db41d1dd6c57f8ec81c0b35c540b31fc958f0abbe -->
+<!-- phil-dev source-sha256=d6e5e1e31f299a5e1725587f3a5346963716fa87009ef97a6069ab2157a73448 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Corrigé
+
+- Lever un signal et en marquer un comme vu répondent avec `Vary: Accept`, puisque chacun choisit entre une
+  redirection et du JSON d'après cet en-tête : un cache partagé ne sert plus l'une à une requête qui demandait l'autre.
+  Leurs redirections sont aussi privées et jamais stockées.
 
 ### Modifié
 

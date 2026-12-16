@@ -6,6 +6,14 @@ All notable changes to `tilttek/advent-calendar-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- Every answer to an opening carries `Vary: Accept`, since the controller chooses between HTML and JSON by that header:
+  a shared cache no longer serves one to a request that asked for the other. The redirection after an opening without
+  a script is also private and never stored.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Changed

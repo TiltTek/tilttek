@@ -26,7 +26,8 @@ the screen, pause or resume the countdown, and end the game.
 The actions are `hint` and `skip`, with the field `puzzle`; `message`, with the field `message`; `pause`, `resume`,
 `clear` and `abandon`. Without a script, a form is answered by a redirection to the console, with the reason of a
 refusal shown in an alert. With `Accept: application/json`, the answer is `{"action": "hint", "game": {…}}`, or
-`{"error": "…"}` with the status 422.
+`{"error": "…"}` with the status 422. The console's actions and the team's consent answer with `Vary: Accept`, so that
+a shared cache never serves the redirection to a script or the JSON to a browser.
 
 The Stimulus controller `tilttek--escape-room--console` sends the forms marked
 `data-action="tilttek--escape-room--console#send"` in the background, says what was done or why it was refused in a
