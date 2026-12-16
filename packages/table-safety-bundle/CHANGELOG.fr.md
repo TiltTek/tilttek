@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0e222c8b4f56fd716d2a6874a5830120249b56b7dd48fea2014c0c2f03cb135 -->
+<!-- phil-dev source-sha256=53a45b4b47bcf16198dd4107b92c356614e6d45cbfc816782c0a0d35b7df149e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -56,6 +56,8 @@ La prochaine version est la 0.2.0-alpha : les sujets Mercure changent de nom à 
   requêtes auxquelles les composants répondent.
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement prennent `phil/ux-kit` 0.9, la version mineure publiée le 2026-12-11, et aucune plus
+  ancienne.
 
 ## 0.1.2-alpha - 2026-11-25
 
