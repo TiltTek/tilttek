@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\JournalBundle\Infrastructure\Doctrine;
 
+use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
@@ -29,7 +30,11 @@ use Tilttek\Journal\Genre;
  * nothing and throws `JournalConflict`, which the application answers by reading the entry again.
  *
  * A journal's entries are read in two queries, its entries then all their blocks, whatever their number; an entry in
- * two. The store keeps nothing between two calls: one instance serves every request of a worker.
+ * two. Without a snapshot the host's connection gives, the second may see a change the first did not: each block row
+ * carries the sequence and version of its entry, read in the same query, and a read whose blocks belong to another
+ * version than their entry's row is made again, three times at most, then refused with `JournalConflict` — an entry's
+ * audience must never be read from one version and its blocks from the next. The store keeps nothing between two
+ * calls: one instance serves every request of a worker.
  */
 final readonly class DbalJournalStore implements JournalStoreInterface
 {
@@ -38,7 +43,10 @@ final readonly class DbalJournalStore implements JournalStoreInterface
 
     private const string ENTRY_COLUMNS = 'seq, id, journal, genre, author, title, audience, subject, state, published_at, version';
 
-    private const string BLOCK_COLUMNS = 'b.entry_id, b.block_id, b.body, b.kind, b.audience, b.secret, b.origin, b.source';
+    /** How many times a read is made before its blocks and entries are found at the same version. */
+    public const int READS = 3;
+
+    private const string BLOCK_COLUMNS = 'b.entry_id, b.block_id, b.body, b.kind, b.audience, b.secret, b.origin, b.source, e.seq AS entry_seq, e.version AS entry_version';
 
     public function __construct(
         private Connection $connection,
@@ -48,26 +56,25 @@ final readonly class DbalJournalStore implements JournalStoreInterface
     #[Override]
     public function entry(string $id): ?Entry
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE id = ?', self::ENTRY_COLUMNS, JournalTables::ENTRIES), [$id]);
-
-        if (false === $row) {
-            return null;
-        }
-
-        $blocks = $this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s b WHERE b.entry_id = ? ORDER BY b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS),
-            [$id],
+        $entries = $this->settled(
+            \sprintf('The entry %s', $id),
+            fn (): array => $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE id = ?', self::ENTRY_COLUMNS, JournalTables::ENTRIES), [$id]),
+            fn (): array => $this->connection->fetchAllAssociative(
+                \sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE b.entry_id = ? ORDER BY b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES),
+                [$id],
+            ),
         );
 
-        return $this->hydrate($row, array_map($this->block(...), $blocks));
+        return array_first($entries);
     }
 
     #[Override]
     public function entries(string $journal): array
     {
-        return array_values($this->assemble(
-            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE journal = ? ORDER BY seq', self::ENTRY_COLUMNS, JournalTables::ENTRIES), [$journal]),
-            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.journal = ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES), [$journal]),
+        return array_values($this->settled(
+            \sprintf('The journal %s', $journal),
+            fn (): array => $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE journal = ? ORDER BY seq', self::ENTRY_COLUMNS, JournalTables::ENTRIES), [$journal]),
+            fn (): array => $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.journal = ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES), [$journal]),
         ));
     }
 
@@ -140,19 +147,17 @@ final readonly class DbalJournalStore implements JournalStoreInterface
      */
     public function authoredBy(string $author, int $after, int $limit = 500): array
     {
-        $rows = $this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE author = ? AND seq > ? ORDER BY seq LIMIT %d', self::ENTRY_COLUMNS, JournalTables::ENTRIES, max(1, $limit)),
-            [$author, $after],
+        return $this->settled(
+            \sprintf('The entries of %s', $author),
+            fn (): array => $this->connection->fetchAllAssociative(
+                \sprintf('SELECT %s FROM %s WHERE author = ? AND seq > ? ORDER BY seq LIMIT %d', self::ENTRY_COLUMNS, JournalTables::ENTRIES, max(1, $limit)),
+                [$author, $after],
+            ),
+            fn (array $rows): array => $this->connection->fetchAllAssociative(
+                \sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.author = ? AND e.seq > ? AND e.seq <= ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES),
+                [$author, $after, Rows::integer(array_last($rows)['seq'])],
+            ),
         );
-
-        if ([] === $rows) {
-            return [];
-        }
-
-        return $this->assemble($rows, $this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.author = ? AND e.seq > ? AND e.seq <= ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES),
-            [$author, $after, Rows::integer(array_last($rows)['seq'])],
-        ));
     }
 
     /**
@@ -187,6 +192,64 @@ final readonly class DbalJournalStore implements JournalStoreInterface
 
             return array_map(static fn (array $row): array => ['entry' => Rows::text($row['id']), 'journal' => Rows::text($row['journal'])], $rows);
         });
+    }
+
+    /**
+     * The entries the first query reads, with the blocks the second reads, once each block row was read at the sequence
+     * and version of its entry's row; a block of an entry the first query did not read is left to `assemble()`.
+     *
+     * @param string                                                                    $what    what is read, for the conflict
+     * @param Closure(): list<array<string, mixed>>                                     $entries
+     * @param Closure(non-empty-list<array<string, mixed>>): list<array<string, mixed>> $blocks
+     *
+     * @return array<int, Entry> by sequence
+     *
+     * @throws JournalConflict when the blocks belong to another version than their entry at each of the reads
+     */
+    private function settled(string $what, Closure $entries, Closure $blocks): array
+    {
+        for ($read = 1;; ++$read) {
+            $rows = $entries();
+
+            if ([] === $rows) {
+                return [];
+            }
+
+            $blockRows = $blocks($rows);
+
+            if ($this->sameVersions($rows, $blockRows)) {
+                return $this->assemble($rows, $blockRows);
+            }
+
+            if (self::READS === $read) {
+                throw JournalConflict::unsettled($what);
+            }
+        }
+    }
+
+    /**
+     * Whether each block row names its entry at the sequence and version the entry's row holds.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @param list<array<string, mixed>> $blockRows
+     */
+    private function sameVersions(array $rows, array $blockRows): bool
+    {
+        $versions = [];
+
+        foreach ($rows as $row) {
+            $versions[Rows::text($row['id'])] = [Rows::integer($row['seq']), Rows::integer($row['version'])];
+        }
+
+        foreach ($blockRows as $row) {
+            $version = $versions[Rows::text($row['entry_id'])] ?? null;
+
+            if (null !== $version && $version !== [Rows::integer($row['entry_seq']), Rows::integer($row['entry_version'])]) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

@@ -70,11 +70,15 @@ read answers as an entry that is not there.
 
 `Journal::assemble()` drafts the summary of a session from the events the application's
 `Contract\SessionEventSourceInterface` gives: a roll, a card drawn, a quest taken, loot found, a note, each a
-`SessionEvent` with its reference, its line of text, its time, its kind, its audience and its secret.
+`SessionEvent` with its reference, its line of text, its time, its kind, its audience, its secret and its author.
 
 - The events are sorted by the time they happened; events of the same time keep the order given.
 - An event whose secret the writer does not know is left out: a player writing the summary never reads in their draft
   what they never learned.
+- An event outside the writer's audience is left out, its audience read for the event's own author: an event for the
+  game master reaches the game master and its author, an event for its author reaches its author alone, and an event
+  without an author for either is assembled by the game master alone, or by no one. A block assembled is read as the
+  writer's, so an event kept from the writer would otherwise reach them.
 - Each event becomes a block assembled from it, `event-1`, `event-2`…, its source the event's reference.
 - A session gives 200 events at most, one block each.
 - The draft is a session entry of the writer, its subject the session. Nothing is published: the writer rewrites the

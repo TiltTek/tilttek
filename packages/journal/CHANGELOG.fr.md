@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7dc87b53bbdf69082891c434a1d69f60297dd0327801a2804868e0b055bcdfc -->
+<!-- phil-dev source-sha256=d60e17b2fd4dcbb6d7c1281f38bfa9d18ee83c988d6858ce1381c29522efa958 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/journal` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `Journal::assemble()` laisse de côté les événements hors du public du
+rédacteur, et un magasin peut refuser une lecture par `JournalConflict`.
+
+### Sécurité
+
+- `Journal::assemble()` ne copie un événement que si le rédacteur est dans son public, lu pour l'auteur de l'événement,
+  et en connaît le secret : un événement pour le meneur de jeu ou pour son auteur ne parvient plus au joueur qui rédige
+  le résumé, dont les blocs assemblés se lisent comme les siens (audit T-24). `SessionEvent` prend cet auteur,
+  `$author`, nul quand l'événement n'est à personne ; `Reader::isIn()` accepte un auteur nul, pour lequel seul le meneur
+  de jeu est dans le public du meneur de jeu, et personne dans celui de l'auteur.
+- `JournalStoreInterface::entry()` et `entries()` donnent chaque entrée avec ses blocs tels qu'ils étaient à sa version,
+  et peuvent lever `JournalConflict::unsettled()` quand le magasin n'a pas pu les lire à une même version ;
+  `Journal::entry()`, `entries()`, `read()` et `timeline()` la laissent passer (audit T-65).
 
 ## 0.1.0-alpha - 2026-12-02
 

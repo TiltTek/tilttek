@@ -65,11 +65,13 @@ final readonly class Journal
     }
 
     /**
-     * Drafts the summary of a session from what happened in it: one assembled block per event whose secret the writer knows, in the
+     * Drafts the summary of a session from what happened in it: one assembled block per event the writer may read, in the
      * order they happened, events of the same time in the order given. Nothing is published: the writer rewrites the
      * draft, then publishes it.
      *
-     * @param Reader $writer who writes the summary, its author; events behind a secret the writer does not know are left out
+     * @param Reader $writer who writes the summary, its author; an event is left out when the writer is not in its
+     *                       audience, read for the event's own author, or does not know its secret: a block copied is
+     *                       read as the writer's, so an event kept from the writer would reach them
      *
      * @throws InvalidJournal  when an identifier or the title is out of its shape
      * @throws JournalRefused  when no source of events is configured, the session holds more than 200 events, an
@@ -95,7 +97,7 @@ final readonly class Journal
         $blocks = [];
 
         foreach ($events as $event) {
-            if (!$writer->knows($event->secret)) {
+            if (!$writer->isIn($event->audience, $event->author) || !$writer->knows($event->secret)) {
                 continue;
             }
 
@@ -115,7 +117,8 @@ final readonly class Journal
     }
 
     /**
-     * @throws EntryNotFound when no entry has the identifier
+     * @throws EntryNotFound   when no entry has the identifier
+     * @throws JournalConflict when the entry changed each time the store read it
      */
     public function entry(string $id): Entry
     {
@@ -127,6 +130,8 @@ final readonly class Journal
      * works on.
      *
      * @return list<Entry>
+     *
+     * @throws JournalConflict when an entry changed each time the store read it
      */
     public function entries(string $journal): array
     {
@@ -271,8 +276,9 @@ final readonly class Journal
      * The entry as the reader sees it: the blocks in the reader's audience whose secret the reader knows, each mention a
      * link to a page the reader sees, or plain text.
      *
-     * @throws EntryNotFound when no entry has the identifier, it belongs to another journal than the reader's, the
-     *                       reader is not in its audience, or it is a draft the reader neither wrote nor runs
+     * @throws EntryNotFound   when no entry has the identifier, it belongs to another journal than the reader's, the
+     *                         reader is not in its audience, or it is a draft the reader neither wrote nor runs
+     * @throws JournalConflict when the entry changed each time the store read it
      */
     public function read(string $id, Reader $reader): EntryView
     {
@@ -293,6 +299,8 @@ final readonly class Journal
      * directory is asked once for the names of every entry.
      *
      * @return list<EntryView>
+     *
+     * @throws JournalConflict when an entry changed each time the store read it
      */
     public function timeline(Reader $reader, ?Genre $genre = null, ?string $subject = null): array
     {

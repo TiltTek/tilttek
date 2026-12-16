@@ -34,8 +34,13 @@ final readonly class Reader
         return $this->knowledge->everything;
     }
 
-    /** Whether the reader is in the audience of something the author wrote. */
-    public function isIn(Audience $audience, string $author): bool
+    /**
+     * Whether the reader is in the audience of something the author wrote.
+     *
+     * @param string|null $author null when no one is known to have written it: only the game master is then in the
+     *                            game master's audience, and no one in the author's
+     */
+    public function isIn(Audience $audience, ?string $author): bool
     {
         return match ($audience) {
             Audience::Everyone => true,

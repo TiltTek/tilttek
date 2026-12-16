@@ -44,7 +44,8 @@ final class JournalPrivacyTest extends TestCase
         $at = new DateTimeImmutable('2026-12-01T20:00:00.5Z');
         $this->store->save(new Entry('summary', 'c1', Genre::Session, 'user:44', 'Session 1', [
             new Block('b1', 'The siege.'),
-            new Block('b2', 'My own note.', BlockKind::Roll, Audience::Author, 'duke', BlockOrigin::Assembled, 'roll-1'),
+            new Block('b2', 'The duke is a ghoul.', BlockKind::Roll, Audience::GameMaster, 'duke', BlockOrigin::Written, 'roll-1'),
+            new Block('b3', 'Rolled for the gate.', BlockKind::Roll, Audience::Author, null, BlockOrigin::Assembled, 'roll-2'),
         ], Audience::Everyone, 's1', EntryState::Published, $at));
         $this->store->save(new Entry('diary', 'c2', Genre::Character, 'user:44', 'Mira', [new Block('b1', 'Dear diary')], Audience::Author, 'mira'));
         $this->store->save(new Entry('theirs', 'c1', Genre::Session, 'user:45', 'Session 2', [new Block('b1', 'The duel.')], Audience::Everyone, 's2'));
@@ -67,8 +68,8 @@ final class JournalPrivacyTest extends TestCase
                 'state' => 'published',
                 'published_at' => '2026-12-01T20:00:00.500+00:00',
                 'blocks' => [
-                    ['id' => 'b1', 'text' => 'The siege.', 'kind' => 'text', 'audience' => 'everyone', 'secret' => null, 'origin' => 'written', 'source' => null],
-                    ['id' => 'b2', 'text' => 'My own note.', 'kind' => 'roll', 'audience' => 'author', 'secret' => 'duke', 'origin' => 'assembled', 'source' => 'roll-1'],
+                    ['id' => 'b1', 'text' => 'The siege.', 'kind' => 'text', 'audience' => 'everyone', 'origin' => 'written', 'source' => null],
+                    ['id' => 'b3', 'text' => 'Rolled for the gate.', 'kind' => 'roll', 'audience' => 'author', 'origin' => 'assembled', 'source' => 'roll-2'],
                 ],
             ],
             [
@@ -81,11 +82,20 @@ final class JournalPrivacyTest extends TestCase
                 'state' => 'draft',
                 'published_at' => null,
                 'blocks' => [
-                    ['id' => 'b1', 'text' => 'Dear diary', 'kind' => 'text', 'audience' => 'everyone', 'secret' => null, 'origin' => 'written', 'source' => null],
+                    ['id' => 'b1', 'text' => 'Dear diary', 'kind' => 'text', 'audience' => 'everyone', 'origin' => 'written', 'source' => null],
                 ],
             ],
         ]], $privacy->export(DataSubject::fromString('44')));
         self::assertSame([], $privacy->export(DataSubject::fromString('46')));
+    }
+
+    public function testTheExportLeavesOutEveryBlockBehindASecretWithItsSource(): void
+    {
+        $export = json_encode(new JournalPrivacy($this->store, 'user')->export(DataSubject::fromString('44')), \JSON_THROW_ON_ERROR);
+
+        self::assertStringNotContainsString('ghoul', $export);
+        self::assertStringNotContainsString('duke', $export);
+        self::assertStringNotContainsString('roll-1', $export);
     }
 
     public function testTheExportReadsEveryPage(): void
@@ -151,7 +161,7 @@ final class JournalPrivacyTest extends TestCase
         $summary = $this->store->entry('summary');
         self::assertNotNull($summary);
         self::assertMatchesRegularExpression('/^erased:[0-9a-f]{16}$/D', $summary->author);
-        self::assertSame(['b1'], array_map(static fn (Block $block): string => $block->id, $summary->blocks));
+        self::assertSame(['b1', 'b2'], array_map(static fn (Block $block): string => $block->id, $summary->blocks));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('44')));
         self::assertSame($summary->author, $this->store->entry('summary')?->author, 'Erased again, the pseudonym stays.');
     }

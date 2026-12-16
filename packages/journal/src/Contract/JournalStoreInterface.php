@@ -13,14 +13,18 @@ use Tilttek\Journal\Exception\JournalConflict;
 interface JournalStoreInterface
 {
     /**
-     * The entry, or null when none has the identifier.
+     * The entry, or null when none has the identifier: its blocks as they stood at its version.
+     *
+     * @throws JournalConflict when the store could not read the entry and its blocks at one version
      */
     public function entry(string $id): ?Entry;
 
     /**
-     * The entries of the journal, in the order they were first kept.
+     * The entries of the journal, in the order they were first kept, each with its blocks as they stood at its version.
      *
      * @return list<Entry>
+     *
+     * @throws JournalConflict when the store could not read an entry and its blocks at one version
      */
     public function entries(string $journal): array;
 

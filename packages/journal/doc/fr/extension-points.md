@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa689833c8747f73bb6a2aa7595afa6bed3b72fa42e140eab1ba09f5dbb0831a -->
+<!-- phil-dev source-sha256=bd3a2c92c04c04d66847f1e24aa8ba6af7d78355e918d24de9954cac1b4b365f -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -44,7 +44,9 @@ ne peut connaître la page se lisent de la même façon. Un adaptateur sur `tilt
 `Contract\SessionEventSourceInterface::events()` donne les `SessionEvent` d'une séance d'un journal, dans n'importe
 quel ordre : les jets de `tilttek/dice`, les cartes piochées, les quêtes de `tilttek/quests`, le butin, les notes
 prises pendant la séance, chacun résumé en une ligne de texte. Elle en donne 200 au plus ; davantage est refusé.
-Chaque événement porte le public et le secret que son bloc reprend.
+Chaque événement porte le public et le secret que son bloc reprend, et son auteur — la personne dont c'est le jet ou
+la note — quand son public en dépend : un événement pour le meneur de jeu ou pour son auteur, sans auteur, n'est
+assemblé que par le meneur de jeu, ou par personne.
 
 ## L'observateur et ses événements
 

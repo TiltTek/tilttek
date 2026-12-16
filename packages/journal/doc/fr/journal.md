@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ed033a5b5673ccf50e2c139d67b17a6a0765b5f598a77c3167cafbab1fb6fc8 -->
+<!-- phil-dev source-sha256=fff9ba59654e38a847b90614c26f50e687efdf6e93e44c526835351953f4ce2c -->
 # Le journal
 
 Un journal contient des entrées ; chaque entrée appartient à un seul journal, par son identifiant. Pour une campagne,
@@ -74,12 +74,16 @@ lecteur ne peut pas lire répond comme une entrée absente.
 
 `Journal::assemble()` rédige le résumé d'une séance à partir des événements que donne le
 `Contract\SessionEventSourceInterface` de l'application : un jet, une carte piochée, une quête acceptée, un butin
-trouvé, une note, chacun étant un `SessionEvent` avec sa référence, sa ligne de texte, son heure, son type, son public
-et son secret.
+trouvé, une note, chacun étant un `SessionEvent` avec sa référence, sa ligne de texte, son heure, son type, son
+public, son secret et son auteur.
 
 - Les événements sont triés selon l'heure où ils se sont produits ; ceux de la même heure gardent l'ordre donné.
 - Un événement dont le rédacteur ne connaît pas le secret est laissé de côté : un joueur qui écrit le résumé ne lit
   jamais dans son brouillon ce qu'il n'a jamais appris.
+- Un événement hors du public du rédacteur est laissé de côté, son public étant lu pour l'auteur de l'événement : un
+  événement pour le meneur de jeu va au meneur de jeu et à son auteur, un événement pour son auteur va à son auteur
+  seul, et un événement sans auteur pour l'un ou l'autre n'est assemblé que par le meneur de jeu, ou par personne. Un
+  bloc assemblé se lit comme celui du rédacteur : un événement qui lui est caché lui parviendrait sinon.
 - Chaque événement devient un bloc assemblé à partir de lui, `event-1`, `event-2`…, sa source étant la référence de
   l'événement.
 - Une séance donne 200 événements au plus, un bloc chacun.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c8358fd2c8bfaa1e18ab153e9029d2b813508f2055cc49c25a729d7531df59a -->
+<!-- phil-dev source-sha256=a4842f98ed0a28d73e9cb1e75317c996e6d7df0db06381ffa1a3757ee4bbf4bb -->
 # Vie privée
 
 Avec `phil/privacy-bundle` installé et les entrées en base de données, le bundle enregistre `JournalPrivacy` comme
@@ -8,9 +8,15 @@ par défaut.
 ## L'export
 
 L'export liste toutes les entrées que le membre a écrites, dans tous les journaux, dans l'ordre où elles ont été gardées
-la première fois, brouillons et blocs compris : son identifiant, son journal, son genre, son titre, son sujet, son
-public, son état, son heure de publication et ses blocs. Il se lit par pages de 500 entrées. Un membre qui n'a rien
-écrit donne un export vide.
+la première fois, brouillons compris : son identifiant, son journal, son genre, son titre, son sujet, son public, son
+état, son heure de publication et ses blocs. Il se lit par pages de 500 entrées. Un membre qui n'a rien écrit donne un
+export vide.
+
+Un bloc derrière un secret est laissé de côté, avec son texte et sa source : le bundle ne sait pas ce que le membre sait
+de la campagne, et le meneur de jeu peut écrire dans l'entrée du membre un bloc que celui-ci ne lit pas avant que le
+secret lui soit révélé. Chaque bloc exporté donne son identifiant, son texte, son type, son public, son origine et sa
+source. Une application qui connaît ce que sait le membre exporte elle-même ces blocs, par `Journal::read()` avec le
+`Reader` du membre.
 
 ## L'effacement
 

@@ -6,6 +6,22 @@ All notable changes to `tilttek/journal` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `Journal::assemble()` leaves out the events outside the writer's audience, and a
+store may refuse a read with `JournalConflict`.
+
+### Security
+
+- `Journal::assemble()` copies an event only when the writer is in its audience, read for the event's own author, as
+  well as knowing its secret: an event for the game master or for its author no longer reaches a player who drafts the
+  summary, whose assembled blocks are read as their own (audit T-24). `SessionEvent` takes that author, `$author`, null
+  when the event is no one's; `Reader::isIn()` takes a null author, for which only the game master is in the game
+  master's audience and no one in the author's.
+- `JournalStoreInterface::entry()` and `entries()` give each entry with its blocks as they stood at its version, and may
+  throw `JournalConflict::unsettled()` when the store could not read them at one version; `Journal::entry()`,
+  `entries()`, `read()` and `timeline()` let it through (audit T-65).
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added

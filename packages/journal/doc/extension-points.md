@@ -42,7 +42,8 @@ leaves out the others: a name no page holds and a name whose page the reader may
 `Contract\SessionEventSourceInterface::events()` gives the `SessionEvent`s of a session of a journal, in any order: the
 rolls of `tilttek/dice`, the cards drawn, the quests of `tilttek/quests`, the loot, the notes taken during the session,
 each summed up in one line of text. It gives 200 at most; more are refused. Each event carries the audience and the
-secret its block takes.
+secret its block takes, and its author — the person whose roll or note it is — when its audience depends on one: an
+event for the game master or for its author, without an author, is assembled by the game master alone, or by no one.
 
 ## The observer and its events
 
