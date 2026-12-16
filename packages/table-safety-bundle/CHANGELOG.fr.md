@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=057c8b5cfb31202add6421c8a41465d199a06f2006209a1f4c2670ecf9bb3e37 -->
+<!-- phil-dev source-sha256=5d4658d8aa3a25e6786ba733fc2a16f115428ede23acb080348aa68c8c505da2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,37 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha : les sujets Mercure changent de nom à chaque période,
+`tilttek_table_safety_feedback` gagne une colonne, et le bundle exige `tilttek/table-safety` 0.4.
 
-Développement seulement.
+### Sécurité
+
+- Les sujets d'une table finissent par le numéro de leur période, longue de `mercure.subscription_lifetime` secondes,
+  300 par défaut ; un signal va à ceux de la période où il est diffusé, et le jeton d'un abonnement expire avec sa
+  période. Le contrôleur Stimulus renouvelle l'abonnement par `GET /table-safety/{table}/subscription`, qui vérifie de
+  nouveau le rôle du lecteur : un meneur de jeu qui a perdu son rôle, ou un participant qui n'est plus à la table, cesse
+  d'en recevoir les signaux en une durée au plus, quoi que fasse le hub d'une connexion déjà ouverte (audit T-14).
+- L'écran du meneur de jeu liste les alertes pas encore vues, la plus ancienne d'abord, par pages de 50, quel que soit
+  le nombre de signaux qui les ont suivies ; et un participant qui lève plus de signaux que `cadence` ne le permet, 10
+  en 60 secondes par défaut, reçoit 429, avec `symfony/rate-limiter` installé (audit T-38).
+- `DbalSignalStore::recent()` écarte dans sa requête les signaux de l'autre auditoire, avant la limite : les signaux
+  discrets ne chassent plus ceux de la table de l'écran et du fil d'un participant (audit T-70, T-71).
+- `DbalFeedbackStore` garde le moment des premières étoiles et des premiers souhaits de chaque participant,
+  `first_given_at`, pour que le sommaire d'une séance garde la place de chacun quand il change ou retire ses réponses
+  (audit T-40) ; sa migration est dans [Mettre à niveau](doc/fr/upgrading.md).
+
+### Ajouté
+
+- La route `tilttek_table_safety_subscription`, les options `mercure.subscription_lifetime` et `cadence`, et
+  `symfony/rate-limiter` parmi les paquets suggérés.
+- `SignalTopics::expiresAt()`, `SignalSubscriptions::renewIn()`, et les valeurs `renew-url` et `renew-in` du contrôleur
+  Stimulus.
 
 ### Modifié
+
+- `SignalTopics::topic()` et `SignalTopics::readBy()` prennent le moment de la période ; `MercureSignalObserver` et
+  `SignalSubscriptions` prennent une horloge.
+- `Views::live()` donne l'URL du renouvellement et le nombre de secondes que dure l'abonnement.
 
 - Les dépendances de développement exigent Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des
   requêtes auxquelles les composants répondent.

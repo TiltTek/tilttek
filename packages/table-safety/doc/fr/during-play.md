@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94264bfaaf694b4ed977f4759cc010278b34e29047f738a67a4314fc8804c3ee -->
+<!-- phil-dev source-sha256=d4742b6d6ce3e5e9cfe44b17db2a54726c6b632dc684dd41642d09aa53f2b3b3 -->
 # Pendant la partie
 
 ## Les signaux
@@ -37,12 +37,26 @@ n'en diffuse aucun. Son identifiant est tiré au hasard, de sorte qu'il ne dit r
 | la carte X et Script Change | toute la table, ou le meneur de jeu seul quand la table a choisi le signal discret |
 
 `TableSafety::signals()` donne au meneur de jeu tous les signaux de la table, et aux autres ceux que voit toute la
-table, les 100 derniers ou ceux qui suivent un moment donné, dans l'ordre où ils ont été levés.
+table, les 100 derniers ou ceux qui suivent un moment donné, dans l'ordre où ils ont été levés. La liste des
+participants est tirée des seuls signaux que voit toute la table : un signal discret n'en chasse jamais un des leurs,
+ni ne leur apprend par son absence qu'il a été levé.
 
 ## Vu par le meneur de jeu
 
 Le meneur de jeu marque un signal comme vu avec `TableSafety::acknowledge()` ; la méthode répond faux pour un signal que
 la table n'a pas, ou déjà vu.
+
+Chaque signal sauf le point d'étape et la réponse que tout va bien est une alerte — `SignalKind::isAlert()`,
+`SignalKind::alerts()` — et attend que le meneur de jeu la voie, quel que soit le nombre de signaux qui la suivent :
+
+```php
+$safety->countUnacknowledged($table);  // 2
+$safety->unacknowledged($table);       // the first page, oldest first
+$safety->unacknowledged($table, 50);   // the next page
+```
+
+Une page contient `TableSafety::UNACKNOWLEDGED_PAGE`, 50, alertes. Une carte X levée avant cent autres signaux sort de
+la liste de `TableSafety::signals()`, mais reste en tête des alertes pas encore vues.
 
 ## L'observateur
 

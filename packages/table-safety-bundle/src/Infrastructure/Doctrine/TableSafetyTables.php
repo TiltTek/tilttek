@@ -20,7 +20,8 @@ use Doctrine\DBAL\Types\Types;
  *   table, as JSON, one row per table and participant;
  * - `tilttek_table_safety_signal`: the signals raised during play — the author's reference only on a named signal —,
  *   ordered by the microsecond they were raised at;
- * - `tilttek_table_safety_feedback`: the stars and wishes of each session, one row per table, session and participant.
+ * - `tilttek_table_safety_feedback`: the stars and wishes of each session, one row per table, session and participant,
+ *   with the moment of the first ones, `first_given_at`.
  */
 final class TableSafetyTables
 {
@@ -96,6 +97,7 @@ final class TableSafetyTables
                 ->addColumn(self::string('session', 64))
                 ->addColumn(self::string('participant', self::REFERENCE_LENGTH))
                 ->addColumn(self::text('feedback'))
+                ->addColumn(self::date('first_given_at'))
                 ->addColumn(self::date('given_at'))
                 ->addPrimaryKeyConstraint(self::primary('table_ref', 'session', 'participant'))
                 ->addIndex(self::index('tilttek_table_safety_feedback_participant', 'participant'))

@@ -365,6 +365,52 @@ final class TableSafetyTest extends TestCase
         self::assertEquals($this->now->modify('+1 second'), $signals[0]->raisedAt);
     }
 
+    public function testDiscreetSignalsNeverPushTheTablesOwnOutOfItsScreen(): void
+    {
+        $xCard = $this->safety->raise($this->table, $this->ana, SignalKind::XCard, false, $this->now);
+
+        for ($i = 1; $i <= TableSafety::SIGNALS_LIMIT; ++$i) {
+            $this->safety->raise($this->table, $this->ana, SignalKind::OpenDoor, false, $this->now->modify(\sprintf('+%d seconds', $i)));
+        }
+
+        self::assertEquals([$xCard], $this->safety->signals($this->table, false));
+        self::assertEquals([$xCard], $this->safety->signals($this->table, false, $this->now->modify('-1 second')));
+        self::assertNotContains($xCard, $this->safety->signals($this->table, true));
+    }
+
+    public function testAnAlertWaitsForTheGameMasterHoweverManySignalsFollowIt(): void
+    {
+        $xCard = $this->safety->raise($this->table, $this->ana, SignalKind::XCard, false, $this->now);
+
+        for ($i = 1; $i <= TableSafety::SIGNALS_LIMIT; ++$i) {
+            $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now->modify(\sprintf('+%d seconds', $i)));
+        }
+
+        self::assertNotContains($xCard, $this->safety->signals($this->table, true));
+        self::assertEquals([$xCard], $this->safety->unacknowledged($this->table));
+        self::assertSame(1, $this->safety->countUnacknowledged($this->table));
+
+        $this->safety->acknowledge($this->table, $xCard->id, $this->now->modify('+1 hour'));
+
+        self::assertSame([], $this->safety->unacknowledged($this->table));
+        self::assertSame(0, $this->safety->countUnacknowledged($this->table));
+    }
+
+    public function testTheAlertsWaitingAreReadByPage(): void
+    {
+        $alerts = [];
+
+        for ($i = 0; $i < TableSafety::UNACKNOWLEDGED_PAGE + 2; ++$i) {
+            $alerts[] = $this->safety->raise($this->table, $this->ana, SignalKind::Pause, false, $this->now->modify(\sprintf('+%d seconds', $i)));
+        }
+
+        $this->safety->raise($this->table, $this->ana, SignalKind::AllGood, false, $this->now->modify('+1 hour'));
+
+        self::assertEquals(\array_slice($alerts, 0, TableSafety::UNACKNOWLEDGED_PAGE), $this->safety->unacknowledged($this->table));
+        self::assertEquals(\array_slice($alerts, TableSafety::UNACKNOWLEDGED_PAGE), $this->safety->unacknowledged($this->table, TableSafety::UNACKNOWLEDGED_PAGE));
+        self::assertSame(TableSafety::UNACKNOWLEDGED_PAGE + 2, $this->safety->countUnacknowledged($this->table));
+    }
+
     public function testASignalIsAcknowledgedOnce(): void
     {
         $signal = $this->safety->raise($this->table, $this->ana, SignalKind::XCard, false, $this->now);
@@ -438,6 +484,47 @@ final class TableSafetyTest extends TestCase
         self::assertSame(['first', 'second', 'third'], $this->safety->feedback($this->table, 's1')->stars);
     }
 
+    public function testChangingOnesStarsAndWishesKeepsOnesPlaceInTheGroups(): void
+    {
+        $this->giveFour();
+        $this->safety->giveFeedback($this->table, 's1', $this->ana, new StarsAndWishes(['a2']), $this->now->modify('+4 minutes'));
+
+        $summary = $this->safety->feedback($this->table, 's1');
+
+        self::assertSame(['a2', 'b', 'c'], $summary->stars);
+        self::assertSame(3, $summary->respondents);
+    }
+
+    public function testTakingBackOnesStarsAndWishesHidesTheirGroup(): void
+    {
+        $this->giveFour();
+        $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'cy'), new StarsAndWishes(), $this->now->modify('+4 minutes'));
+        $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'eve'), new StarsAndWishes(['e']), $this->now->modify('+5 minutes'));
+
+        self::assertSame([], $this->safety->feedback($this->table, 's1')->stars);
+        self::assertSame(0, $this->safety->feedback($this->table, 's1')->respondents);
+
+        $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'fay'), new StarsAndWishes(['f']), $this->now->modify('+6 minutes'));
+
+        self::assertSame(['d', 'e', 'f'], $this->safety->feedback($this->table, 's1')->stars);
+
+        $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'cy'), new StarsAndWishes(['c2']), $this->now->modify('+7 minutes'));
+
+        self::assertSame(['a', 'b', 'c2', 'd', 'e', 'f'], $this->safety->feedback($this->table, 's1')->stars);
+        self::assertSame(6, $this->safety->feedback($this->table, 's1')->respondents);
+    }
+
+    public function testEmptyStarsAndWishesGivenFirstTakeNoPlace(): void
+    {
+        $nothing = $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'zed'), new StarsAndWishes(), $this->now->modify('-1 minute'));
+        $this->safety->giveFeedback($this->table, 's1', $this->ana, new StarsAndWishes(['a']), $this->now);
+        $this->safety->giveFeedback($this->table, 's1', $this->bo, new StarsAndWishes(['b']), $this->now);
+        $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'cy'), new StarsAndWishes(['c']), $this->now);
+
+        self::assertTrue($nothing->starsAndWishes->isEmpty());
+        self::assertSame(['a', 'b', 'c'], $this->safety->feedback($this->table, 's1')->stars);
+    }
+
     public function testTheApplicationChoosesTheFeedbackThreshold(): void
     {
         $safety = new TableSafety(Catalogues::small(), $this->tables, $this->participations, $this->signals, new InMemoryFeedbackStore(), feedbackThreshold: 1);
@@ -478,7 +565,7 @@ final class TableSafetyTest extends TestCase
                 'updated_at' => '2026-11-12T20:00:00+00:00',
             ]],
             'signals' => [$signal->toArray()],
-            'feedback' => [['table' => 'table:7', 'session' => 's1', 'stars' => ['a'], 'wishes' => ['b'], 'given_at' => '2026-11-12T20:00:00+00:00']],
+            'feedback' => [['table' => 'table:7', 'session' => 's1', 'stars' => ['a'], 'wishes' => ['b'], 'first_given_at' => '2026-11-12T20:00:00+00:00', 'given_at' => '2026-11-12T20:00:00+00:00']],
         ], $this->safety->export($this->ana));
 
         $this->safety->erase($this->ana);
@@ -488,5 +575,20 @@ final class TableSafetyTest extends TestCase
         self::assertEquals([$signal->anonymous()], $this->signals->recent($this->table));
         self::assertSame(0, $this->safety->agreement($this->table)->respondents);
         self::assertSame(['gore'], $this->safety->agreement($this->table)->veils());
+    }
+
+    /**
+     * Ana, Bo, Cy and Dee give their stars a minute apart: the first three make the first group, Dee waits for hers.
+     */
+    private function giveFour(): void
+    {
+        foreach (['ana' => 'a', 'bo' => 'b', 'cy' => 'c', 'dee' => 'd'] as $participant => $star) {
+            $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', $participant), new StarsAndWishes([$star]), $this->now);
+            $this->now = $this->now->modify('+1 minute');
+        }
+
+        $this->now = new DateTimeImmutable('2026-11-12 20:00:00 UTC');
+
+        self::assertSame(['a', 'b', 'c'], $this->safety->feedback($this->table, 's1')->stars);
     }
 }

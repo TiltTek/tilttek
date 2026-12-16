@@ -6,6 +6,7 @@ namespace Tilttek\TableSafety\Contract;
 
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
+use Tilttek\TableSafety\Signal\Audience;
 use Tilttek\TableSafety\Signal\Signal;
 
 /**
@@ -23,13 +24,30 @@ interface SignalStore
 
     /**
      * The table's signals raised after a moment, or the last ones without it, in the order they were raised: at most
-     * `$limit`, for a screen.
+     * `$limit`, for a screen. With an audience, only its signals, left out before the limit is applied: the signals a
+     * viewer does not see never push theirs out of the window.
      *
      * @param positive-int $limit
      *
      * @return list<Signal>
      */
-    public function recent(ResourceReference $table, ?DateTimeImmutable $after = null, int $limit = 100): array;
+    public function recent(ResourceReference $table, ?DateTimeImmutable $after = null, int $limit = 100, ?Audience $audience = null): array;
+
+    /**
+     * The table's alerts the game master has not seen yet — the signals of `SignalKind::alerts()` —, oldest first:
+     * `$limit` of them from the `$offset`-th, however many signals followed them.
+     *
+     * @param positive-int     $limit
+     * @param non-negative-int $offset
+     *
+     * @return list<Signal>
+     */
+    public function unacknowledged(ResourceReference $table, int $limit, int $offset = 0): array;
+
+    /**
+     * How many of the table's alerts the game master has not seen yet.
+     */
+    public function countUnacknowledged(ResourceReference $table): int;
 
     /**
      * The table's last check-in followed by every answer raised after it, in the order they were raised; empty when the

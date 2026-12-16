@@ -151,4 +151,50 @@ final class FeedbackTest extends TestCase
 
         FeedbackSummary::of([], 0);
     }
+
+    public function testAFeedbackKeepsTheMomentOfItsFirstStarsAndWishes(): void
+    {
+        $table = ResourceReference::of('table', '7');
+        $given = new DateTimeImmutable('2026-11-12 20:05:00 UTC');
+        $first = new DateTimeImmutable('2026-11-12 20:00:00 UTC');
+
+        self::assertEquals($given, new Feedback($table, 's1', ResourceReference::of('member', 'ana'), new StarsAndWishes(['a']), $given)->firstGivenAt);
+        self::assertEquals($first, new Feedback($table, 's1', ResourceReference::of('member', 'ana'), new StarsAndWishes(['a']), $given, $first)->firstGivenAt);
+    }
+
+    public function testFeedbackIsOrderedByFirstStarsAndWishesThenByParticipant(): void
+    {
+        $table = ResourceReference::of('table', '7');
+        $of = static fn (string $participant, string $first): Feedback => new Feedback($table, 's1', ResourceReference::of('member', $participant), new StarsAndWishes(['a']), new DateTimeImmutable('2026-11-12 21:00:00 UTC'), new DateTimeImmutable('2026-11-12 '.$first.' UTC'));
+        $given = [$of('cy', '20:00'), $of('bo', '20:01'), $of('ana', '20:01')];
+        usort($given, Feedback::inOrderOfFirstAnswer(...));
+
+        self::assertSame(['cy', 'ana', 'bo'], array_map(static fn (Feedback $feedback): string => $feedback->participant->id, $given));
+    }
+
+    public function testASummaryInPlacesHoldsOnlyTheFullGroupsNobodyLeft(): void
+    {
+        $a = new StarsAndWishes(['a'], ['w']);
+        $b = new StarsAndWishes(['b']);
+        $c = new StarsAndWishes([], ['c']);
+        $left = new StarsAndWishes();
+
+        $full = FeedbackSummary::inPlaces([$a, $b, $c, $a]);
+        $hidden = FeedbackSummary::inPlaces([$a, $left, $b, $c, $a, $b]);
+
+        self::assertSame(['a', 'b'], $full->stars);
+        self::assertSame(['c', 'w'], $full->wishes);
+        self::assertSame(3, $full->respondents);
+        self::assertSame(['a', 'b'], $hidden->stars);
+        self::assertSame(['c', 'w'], $hidden->wishes);
+        self::assertSame(3, $hidden->respondents);
+        self::assertSame(0, FeedbackSummary::inPlaces([$a, $b])->respondents);
+        self::assertSame(0, FeedbackSummary::inPlaces([$left, $left, $left])->respondents);
+        self::assertSame(2, FeedbackSummary::inPlaces([$a, $b, $left], 2)->threshold);
+        self::assertSame(['a', 'b'], FeedbackSummary::inPlaces([$a, $b, $left], 2)->stars);
+
+        $this->expectException(InvalidAnswer::class);
+
+        FeedbackSummary::inPlaces([], 0);
+    }
 }

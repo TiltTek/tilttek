@@ -24,15 +24,17 @@ MercureBundle declares several hubs.
 
 ## The topics
 
-Each table has two private topics:
+Each table has two private topics per period of `mercure.subscription_lifetime`, 300 seconds by default:
 
 | Topic | Signals | Read by |
 |---|---|---|
-| `urn:tilttek:table-safety:<table>` | those the whole table sees | every participant and the game master |
-| `urn:tilttek:table-safety:<table>/game-master` | the discreet ones: the open door, the answers to a check-in, and the X-card and Script Change at a table that chose so | the game master |
+| `urn:tilttek:table-safety:<table>/<period>` | those the whole table sees | every participant and the game master |
+| `urn:tilttek:table-safety:<table>/game-master/<period>` | the discreet ones: the open door, the answers to a check-in, and the X-card and Script Change at a table that chose so | the game master |
 
-The table's reference is encoded so that it stays one segment. A screen subscribes to its topics by their exact names,
-with `match` — or `topic` for a hub of the legacy protocol —, never by a pattern.
+The table's reference is encoded so that it stays one segment; the period is the number of whole lifetimes since the
+Unix epoch, so that the topics change name at the end of each period. A signal goes to the topics of the period it is
+pushed in. A screen subscribes to its topics by their exact names, with `match` — or `topic` for a hub of the legacy
+protocol —, never by a pattern.
 
 ## What is pushed
 
@@ -42,8 +44,19 @@ the table chose named signals.
 
 ## The subscriptions
 
-When a screen loads, `SignalSubscriptions` gives the viewer's authorization cookie the topics they read — the table's,
-and the game master's for the game master — and the screen hands the hub's URL to the Stimulus controller.
+When a screen loads, `SignalSubscriptions` gives the viewer's authorization cookie the topics they read in the current
+period — the table's, and the game master's for the game master —, with a token that expires at the end of the period,
+and the screen hands the hub's URL to the Stimulus controller.
+
+A second after the period ends, the controller asks `GET /table-safety/{table}/subscription` for the next one: the
+request checks again that the viewer sits at the table, and that they run it for the game master's topic, then gives
+the cookie the topics of the new period and answers the hub's URL and how many seconds it lasts. The controller listens
+to the new topics and reads the signals it missed from the feed. A viewer the application no longer seats is refused,
+and one who no longer runs the table is given the table's topic alone.
+
+A subscription is thus revoked within one lifetime, whatever the hub does with a connection already open: the topics a
+former game master was authorized for receive no signal once their period is over. The lifetime trades how soon a
+lost role stops the signals for how often each screen renews its subscription.
 
 ## When the hub fails
 

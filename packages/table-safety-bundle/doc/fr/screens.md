@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2dceb1c756f0e87f71a9f1d2ca904f4fa42ecd886a0238d4fa86b5dcc9e102f -->
+<!-- phil-dev source-sha256=266cab94e62509166e259f7e4260af757d4ab18f2cf9b0560b6d627db04ab431 -->
 # Écrans
 
 ## Les routes
@@ -9,6 +9,7 @@
 | `tilttek_table_safety_raise` | `POST /table-safety/{table}/signals` | un participant |
 | `tilttek_table_safety_signals` | `GET /table-safety/{table}/signals?after=…` | un participant |
 | `tilttek_table_safety_acknowledge` | `POST /table-safety/{table}/signals/{id}/acknowledge` | le meneur de jeu |
+| `tilttek_table_safety_subscription` | `GET /table-safety/{table}/subscription[?game-master=1]` | un participant |
 | `tilttek_table_safety_answers` | `GET` et `POST /table-safety/{table}/answers` | un participant |
 | `tilttek_table_safety_session_zero` | `GET` et `POST /table-safety/{table}/session-zero` | un participant |
 | `tilttek_table_safety_feedback` | `GET` et `POST /table-safety/{table}/feedback/{session}` | un participant |
@@ -25,7 +26,8 @@ un formulaire refusé par la bibliothèque est montré de nouveau avec sa raison
 `table.html.twig` montre un bouton par signal que le lecteur peut lever — le point d'étape pour le meneur de jeu seul,
 ses réponses tant qu'un point d'étape est ouvert —, chacun avec une phrase qui dit ce qu'il fait ; les signaux que voit
 toute la table ; et ce que la table a convenu. Un signal levé depuis la page y revient avec 303 ; depuis un script qui
-demande du JSON, il répond 201 et le signal.
+demande du JSON, il répond 201 et le signal. Un participant qui lève plus de signaux que la [cadence](configuration.md)
+ne le permet reçoit 429, avec `Retry-After`, pour que personne n'inonde les écrans.
 
 Ce que la table a convenu, dans `_agreement.html.twig`, ne dit jamais qui a donné quelle réponse, et dépend du lecteur.
 Le meneur de jeu voit la liste protectrice : chaque ligne, chaque voile et chaque niveau de la liste dès la première
@@ -44,11 +46,12 @@ le meneur voit dès la première réponse, alors que les réponses de la séance
 
 ## L'écran du meneur de jeu
 
-`game_master.html.twig` montre chaque signal — les discrets marqués comme tels —, chacun avec un bouton pour le marquer
-comme vu ; les réponses au dernier point d'étape, avec un avertissement quand quelqu'un a demandé de ralentir ou
-d'arrêter ; ce que la table a convenu ; le pacte ; les étoiles et souhaits d'une séance ; et le formulaire des
-réglages — outils, signaux nominatifs, qui voit les signaux, thèmes de la table, gabarit de la séance zéro et questions
-propres au meneur de jeu.
+`game_master.html.twig` montre d'abord les alertes pas encore vues, la plus ancienne d'abord, 50 par page
+(`?waiting=2`), quel que soit le nombre de signaux qui les ont suivies ; puis les derniers signaux — les discrets
+marqués comme tels —, chacun avec un bouton pour le marquer comme vu ; les réponses au dernier point d'étape, avec un
+avertissement quand quelqu'un a demandé de ralentir ou d'arrêter ; ce que la table a convenu ; le pacte ; les étoiles et
+souhaits d'une séance ; et le formulaire des réglages — outils, signaux nominatifs, qui voit les signaux, thèmes de la
+table, gabarit de la séance zéro et questions propres au meneur de jeu.
 
 ## Les cartes imprimables
 
@@ -94,9 +97,9 @@ telle que l'application l'a installée. `table_safety_tools()` énumère les out
 
 `tilttek--table-safety--signals` se pose sur la liste des signaux. Il envoie en arrière-plan les formulaires marqués
 `data-tilttek-table-safety-signal`, de sorte que lever un signal ne recharge pas la page et ne fait pas perdre sa
-place ; s'abonne au hub quand il y en a un ; lit dans le fil les signaux manqués pendant que la connexion était perdue ;
-ajoute chaque nouveau signal une seule fois, et met à jour celui qui est marqué comme vu. Sans lui, chaque formulaire
-fonctionne comme un simple formulaire.
+place ; s'abonne au hub quand il y en a un, et renouvelle l'abonnement quand il expire ; lit dans le fil les signaux
+manqués pendant que la connexion était perdue ; ajoute chaque nouveau signal une seule fois, et met à jour celui qui est
+marqué comme vu. Sans lui, chaque formulaire fonctionne comme un simple formulaire.
 
 ## Accessibilité
 

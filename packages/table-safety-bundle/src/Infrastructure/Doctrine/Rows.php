@@ -36,6 +36,22 @@ final class Rows
         return new DateTimeImmutable(self::text($value), new DateTimeZone('UTC'));
     }
 
+    /**
+     * A count, which a driver may give as an integer or as a string of digits.
+     */
+    public static function integer(mixed $value): int
+    {
+        if (\is_int($value)) {
+            return $value;
+        }
+
+        if (\is_string($value) && 1 === preg_match('/^\d+$/D', $value)) {
+            return (int) $value;
+        }
+
+        throw new UnexpectedValueException(\sprintf('An integer column holds %s.', get_debug_type($value)));
+    }
+
     public static function text(mixed $value): string
     {
         if (!\is_string($value)) {

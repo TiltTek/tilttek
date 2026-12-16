@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2386b8448329e5d30d41c9b20f93ee3c50199eedcac40796d9bb485be55b8085 -->
+<!-- phil-dev source-sha256=aac65615586d7d290cb16cd70d7929c0ea4692d6dd47af703877b302eaefcf97 -->
 # Après la partie
 
 ## Étoiles et souhaits
@@ -12,7 +12,9 @@ $safety->giveFeedback($table, '2026-11-12', $participant, new StarsAndWishes(['T
 
 Chaque texte est rogné et compte 500 caractères au plus ; les textes vides sont écartés ; on donne au plus 10 étoiles et
 10 souhaits. Une séance est nommée par une clé que choisit l'application — une date, `session-3` —, écrite comme une clé
-de thème. Les donner de nouveau remplace les étoiles et les souhaits antérieurs du participant pour cette séance.
+de thème. Les donner de nouveau remplace les étoiles et les souhaits antérieurs du participant pour cette séance, et
+garde le moment des premiers, `Feedback::$firstGivenAt`. N'en donner aucun après en avoir donné les retire ; n'en
+donner aucun d'abord ne garde rien.
 
 ## Le sommaire d'une séance
 
@@ -32,15 +34,21 @@ $summary->respondents;         // 3
 ## Le seuil
 
 Dans un petit groupe, un sommaire d'une ou deux réponses dit qui les a écrites. Un sommaire ne contient donc des
-réponses que par groupes entiers d'un **seuil** de participants, 3 par défaut, pris dans l'ordre de leurs réponses :
+réponses que par groupes entiers d'un **seuil** de participants, 3 par défaut, pris dans l'ordre de leurs premières
+étoiles ou premiers souhaits :
 
 - sous le seuil, il ne contient rien : `hasEnoughAnswers()` est faux, `stars` et `wishes` sont vides et `respondents`
   vaut 0, quel que soit le nombre de réponses ;
 - au-delà, les réponses d'un groupe incomplet attendent : avec un seuil de 3, quatre ou cinq réponses donnent le
-  sommaire des trois premières, six les donnent toutes.
+  sommaire des trois premières, six les donnent toutes ;
+- un participant qui change ses étoiles et ses souhaits garde sa place, et celui qui les retire la garde vide : son
+  groupe quitte le sommaire jusqu'à ce qu'il réponde de nouveau, et les réponses de personne d'autre ne prennent sa
+  place.
 
-Une réponse de plus ne change donc jamais le sommaire des seules réponses d'une personne. L'application choisit le seuil
-— jamais une table, dont le meneur de jeu lit le sommaire :
+Une réponse de plus, une modification ou un retrait ne montre donc jamais les réponses d'un participant qui attend
+encore son groupe. `FeedbackSummary::inPlaces()` construit un tel sommaire à partir de la place de chaque participant,
+une place vide valant retrait ; `FeedbackSummary::of()` à partir des réponses données, en écartant les vides.
+L'application choisit le seuil — jamais une table, dont le meneur de jeu lit le sommaire :
 
 ```php
 $safety = new TableSafety($catalogue, $tables, $participations, $signals, $feedback, feedbackThreshold: 4);

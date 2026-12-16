@@ -39,6 +39,12 @@ signals:
         all-good: On continue.
         unsure: On ralentit.
         not-okay: On arrête.
+waiting:
+    title: En attente d'être vus
+    count: '{count, plural, =0 {Aucune alerte n''attend d''être vue.} one {# alerte attend d''être vue, la plus ancienne d''abord.} other {# alertes attendent d''être vues, les plus anciennes d''abord.}}'
+    page: 'Page {page} sur {pages}'
+    previous: Page précédente
+    next: Page suivante
 agreement:
     title: Ce que la table a convenu
     respondents: '{count, plural, =0 {Personne n''a encore répondu.} one {# participant a répondu.} other {# participants ont répondu.}}'

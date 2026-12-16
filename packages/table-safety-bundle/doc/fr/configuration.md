@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=175512cd2fcf4d567f92495bd69c4106dd18ee1170d03245868efb5d935c1f51 -->
+<!-- phil-dev source-sha256=25803cc7b2461cc4ab999cabafe965fa74907ca2a97cd0468b32731617f41de5 -->
 # Configuration
 
 ```yaml
@@ -16,6 +16,10 @@ tilttek_table_safety:
         hub: mercure.hub.default      # the service of the hub; none by default
         hub_name: null                # the hub whose authorization cookie the viewers are given
         topic_prefix: 'urn:tilttek:table-safety:'
+        subscription_lifetime: 300    # seconds before a screen renews its subscription, its viewer's role checked again
+    cadence:                          # with symfony/rate-limiter: how many signals a participant raises at a table
+        limit: 10
+        seconds: 60
     retention: 30 days                # how long a signal is kept before the purge
     feedback_threshold: 3             # the stars and wishes of a session are shown in groups of this many participants
     kit_subdirectory: null            # where the kit's recipes are; the Toolkit's subdirectory when null
@@ -36,6 +40,8 @@ tilttek_table_safety:
 | `mercure.hub` | aucun | Le hub où chaque signal est diffusé ; sans lui, les écrans montrent les signaux au chargement. |
 | `mercure.hub_name` | aucun | Le hub du témoin d'autorisation. |
 | `mercure.topic_prefix` | `urn:tilttek:table-safety:` | Le préfixe des sujets. |
+| `mercure.subscription_lifetime` | `300` | Combien de secondes dure un abonnement, de 30 à 3 600 : un lecteur qui a perdu son rôle cesse d'en recevoir les signaux dans ce délai. Voir [Temps réel](real-time.md#les-abonnements). |
+| `cadence.limit`, `cadence.seconds` | `10`, `60` | Combien de signaux un participant lève à une table dans une fenêtre glissante de secondes, au-delà de quoi il reçoit 429 ; comptés dans le pool `cache.app`, avec `symfony/rate-limiter` installé. |
 | `retention` | `30 days` | Un nombre et une unité — minutes, heures, jours, semaines ou mois. |
 | `feedback_threshold` | `3` | Le nombre de participants dont un sommaire attend les étoiles et les souhaits, et qu'il rassemble par groupes entiers ; au moins 1. Une table ne le choisit jamais. |
 | `kit_subdirectory` | aucun | Le sous-répertoire des recettes du kit sous le répertoire des composants. |

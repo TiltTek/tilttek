@@ -1,5 +1,5 @@
 {#
- # The game master's screen: every signal, the last check-in, what the table agreed, its pact, the stars and wishes of
+ # The game master's screen: the alerts waiting to be seen, every recent signal, the last check-in, what the table agreed, its pact, the stars and wishes of
  # a session, and the table's settings.
  #}
 {% extends layout %}
@@ -10,6 +10,33 @@
     {{ include('@TilttekTableSafety/_nav.html.twig', {game_master: true}) }}
     {%- if saved %}{{ include('@TilttekTableSafety/_saved.html.twig') }}{% endif %}
     {{ include('@TilttekTableSafety/_signal_buttons.html.twig', {kinds: signal_kinds, return: 'game-master'}) }}
+    <section aria-labelledby="tilttek-table-safety-waiting">
+        <h2 id="tilttek-table-safety-waiting">{{ 'waiting.title'|trans({}, domain) }}</h2>
+        <p>{{ 'waiting.count'|trans({count: waiting.count}, domain) }}</p>
+        {%- if waiting.signals is not empty %}
+        <ol class="tilttek-table-safety__signal-list">
+            {%- for signal in waiting.signals %}
+            <li data-id="{{ signal.id }}">
+                <time datetime="{{ signal.raisedAt|date('c') }}">{{ signal.raisedAt|date('H:i') }}</time>
+                <strong>{{ ('signals.kinds.' ~ signal.kind.value)|trans({}, domain) }}</strong>
+                {%- if signal.audience.value == 'game-master' %} {% component (table_safety_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'signals.discreet'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
+                {%- if signal.raisedBy %} <span class="tilttek-table-safety__by">{{ signal.raisedBy.toString() }}</span>{% endif %}
+                <form method="post" action="{{ path('tilttek_table_safety_acknowledge', {table: table, id: signal.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('tilttek_table_safety_acknowledge') }}">
+                    {% component (table_safety_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'signals.acknowledge'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                </form>
+            </li>
+            {%- endfor %}
+        </ol>
+        {%- endif %}
+        {%- if waiting.pages > 1 %}
+        <nav aria-label="{{ 'waiting.page'|trans({page: waiting.page, pages: waiting.pages}, domain) }}">
+            {%- if waiting.page > 1 %}<a href="{{ path('tilttek_table_safety_game_master', {table: table, waiting: waiting.page - 1}) }}">{{ 'waiting.previous'|trans({}, domain) }}</a>{% endif %}
+            <span>{{ 'waiting.page'|trans({page: waiting.page, pages: waiting.pages}, domain) }}</span>
+            {%- if waiting.page < waiting.pages %}<a href="{{ path('tilttek_table_safety_game_master', {table: table, waiting: waiting.page + 1}) }}">{{ 'waiting.next'|trans({}, domain) }}</a>{% endif %}
+        </nav>
+        {%- endif %}
+    </section>
     {{ include('@TilttekTableSafety/_signals.html.twig', {game_master: true}) }}
     <section aria-labelledby="tilttek-table-safety-check-in">
         <h2 id="tilttek-table-safety-check-in">{{ 'check_in.title'|trans({}, domain) }}</h2>

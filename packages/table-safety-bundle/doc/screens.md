@@ -8,6 +8,7 @@
 | `tilttek_table_safety_raise` | `POST /table-safety/{table}/signals` | a participant |
 | `tilttek_table_safety_signals` | `GET /table-safety/{table}/signals?after=…` | a participant |
 | `tilttek_table_safety_acknowledge` | `POST /table-safety/{table}/signals/{id}/acknowledge` | the game master |
+| `tilttek_table_safety_subscription` | `GET /table-safety/{table}/subscription[?game-master=1]` | a participant |
 | `tilttek_table_safety_answers` | `GET` and `POST /table-safety/{table}/answers` | a participant |
 | `tilttek_table_safety_session_zero` | `GET` and `POST /table-safety/{table}/session-zero` | a participant |
 | `tilttek_table_safety_feedback` | `GET` and `POST /table-safety/{table}/feedback/{session}` | a participant |
@@ -24,7 +25,8 @@ the library is shown again with its reason and the status 422.
 `table.html.twig` shows a button per signal the viewer may raise — the check-in for the game master alone, its answers
 while a check-in is open —, each with a sentence that says what it does; the signals the whole table sees; and what the
 table agreed. A signal raised from the page returns to it with 303; from a script asking for JSON, it answers 201 and
-the signal.
+the signal. A participant who raises more signals than the [cadence](configuration.md) allows is answered 429, with
+`Retry-After`, so that nobody floods the screens.
 
 What the table agreed, in `_agreement.html.twig`, never says who gave which answer, and depends on the viewer. The game
 master sees the protective list: every line, veil and level of the checklist from the first answer, so that they keep
@@ -42,8 +44,9 @@ two text areas, one star or one wish per line. Each page says who sees the answe
 
 ## The game master's screen
 
-`game_master.html.twig` shows every signal — discreet ones marked as such —, each with a button to mark it as seen; the
-answers to the last check-in, with a warning when someone asked to slow down or stop; what the table agreed; the pact;
+`game_master.html.twig` shows first the alerts not seen yet, oldest first, 50 a page (`?waiting=2`), however many
+signals followed them; then the last signals — discreet ones marked as such —, each with a button to mark it as seen;
+the answers to the last check-in, with a warning when someone asked to slow down or stop; what the table agreed; the pact;
 the stars and wishes of a session; and the settings form — tools, named signals, who sees the signals, the table's
 themes, the template of the session zero and the game master's own questions.
 
@@ -90,8 +93,8 @@ application installed it. `table_safety_tools()` lists the tools for a legend or
 
 `tilttek--table-safety--signals` sits on the list of signals. It sends the forms marked `data-tilttek-table-safety-signal`
 in the background, so that raising a signal neither reloads the page nor loses its place; subscribes to the hub when
-there is one; reads from the feed the signals missed while the connection was lost; adds each new signal once, and
-updates one marked as seen. Without it, every form works as a plain form.
+there is one, and renews the subscription as it expires; reads from the feed the signals missed while the connection
+was lost; adds each new signal once, and updates one marked as seen. Without it, every form works as a plain form.
 
 ## Accessibility
 

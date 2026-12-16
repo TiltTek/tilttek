@@ -31,7 +31,8 @@ use Tilttek\TableSafetyBundle\Infrastructure\DependencyInjection\TableSafetyServ
  *
  * The configuration says where the answers and the signals are kept — a Doctrine DBAL connection, or memory for
  * tests —, which service tells who takes part in a table and who runs it, the layout the screens extend, what a table
- * that chose nothing uses, the Mercure hub the signals are pushed to, how long a signal is kept, where the recipes of
+ * that chose nothing uses, the Mercure hub the signals are pushed to and how long a subscription to it lasts, how many
+ * signals a participant raises in a window of time, how long a signal is kept, where the recipes of
  * the UX kit are, and the kind of reference a data subject of `phil/privacy-bundle` stands for.
  *
  * @phpstan-import-type TableSafetyConfig from TableSafetyServices
@@ -107,6 +108,20 @@ final class TilttekTableSafetyBundle extends AbstractBundle
                         ->scalarNode('hub')->info('The service of the hub, such as "mercure.hub.default".')->defaultNull()->end()
                         ->scalarNode('hub_name')->info('The name of the hub whose authorization cookie the viewers are given.')->defaultNull()->end()
                         ->scalarNode('topic_prefix')->info("The prefix of the tables' topics.")->cannotBeEmpty()->defaultValue(SignalTopics::PREFIX)->end()
+                        ->integerNode('subscription_lifetime')
+                            ->info("How many seconds a viewer's subscription lasts before the screen renews it, their role checked again: a viewer who lost their role stops receiving its signals within this time.")
+                            ->min(30)
+                            ->max(3_600)
+                            ->defaultValue(SignalTopics::LIFETIME)
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('cadence')
+                    ->info('How many signals a participant raises at a table in a window of seconds, past which they are answered 429; with symfony/rate-limiter installed.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('limit')->min(1)->max(1_000)->defaultValue(10)->end()
+                        ->integerNode('seconds')->min(1)->max(3_600)->defaultValue(60)->end()
                     ->end()
                 ->end()
                 ->scalarNode('retention')

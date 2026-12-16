@@ -141,16 +141,17 @@ final readonly class Views
     }
 
     /**
-     * What the Stimulus controller of a screen reads: the hub to subscribe to, the feed to catch up from, and the
-     * moment of the last signal shown.
+     * What the Stimulus controller of a screen reads: the hub to subscribe to, the feed to catch up from, the moment of
+     * the last signal shown, and where and in how many seconds to renew the subscription.
      *
-     * @return array{hub: ?string, feed: string, last: string}
+     * @return array{hub: ?string, feed: string, last: string, renew: string, renew_in: int}
      */
-    public function live(ResourceReference $table, bool $gameMaster, ?string $hub): array
+    public function live(ResourceReference $table, bool $gameMaster, ?string $hub, int $renewIn = 0): array
     {
         $signals = $this->safety->signals($table, $gameMaster);
         $last = [] === $signals ? '' : $signals[\count($signals) - 1]->raisedAt->format(\DATE_ATOM);
+        $renew = $this->urls->generate(TableController::SUBSCRIPTION, ['table' => $table->toString(), ...$gameMaster ? ['game-master' => 1] : []]);
 
-        return ['hub' => $hub, 'feed' => $this->urls->generate(TableController::FEED, ['table' => $table->toString()]), 'last' => $last];
+        return ['hub' => $hub, 'feed' => $this->urls->generate(TableController::FEED, ['table' => $table->toString()]), 'last' => $last, 'renew' => $renew, 'renew_in' => $renewIn];
     }
 }

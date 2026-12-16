@@ -16,6 +16,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Mercure\Authorization;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\CacheStorage;
 use Tilttek\TableSafety\Contract\FeedbackStore;
 use Tilttek\TableSafety\Contract\ParticipationStore;
 use Tilttek\TableSafety\Contract\SignalObserver;
@@ -59,16 +61,19 @@ use Tilttek\TableSafetyBundle\Infrastructure\Twig\KitComponents;
 use Tilttek\TableSafetyBundle\Infrastructure\Twig\TableSafetyExtension;
 
 /**
- * @phpstan-type TableSafetyConfig array{store: string, connection: string, table_access: ?string, layout: string, defaults: array{tools: list<string>, named_signals: bool, signals_seen_by: string, template: string}, mercure: array{hub: ?string, hub_name: ?string, topic_prefix: string}, retention: string, feedback_threshold: positive-int, kit_subdirectory: ?string, privacy: array{participant_kind: string}}
+ * @phpstan-type TableSafetyConfig array{store: string, connection: string, table_access: ?string, layout: string, defaults: array{tools: list<string>, named_signals: bool, signals_seen_by: string, template: string}, mercure: array{hub: ?string, hub_name: ?string, topic_prefix: string, subscription_lifetime: int}, cadence: array{limit: int, seconds: int}, retention: string, feedback_threshold: positive-int, kit_subdirectory: ?string, privacy: array{participant_kind: string}}
  *
  * The bundle's services: the four stores on Doctrine DBAL or in memory, `TableSafety` with the catalogue of
  * `phil/content-warnings-bundle` — or the base list without it — and the configured defaults, the application's
  * `TableAccess`, the signals pushed to Mercure when a hub is named, the forms, the screens and their controllers, the
- * Twig functions, the command that purges old signals, and — when their packages are installed — the schema listener
+ * cadence of the signals when `symfony/rate-limiter` is installed, the Twig functions, the command that purges old signals, and — when their packages are installed — the schema listener
  * and the privacy module.
  */
 final class TableSafetyServices
 {
+    /** The limiter of the signals a participant raises at a table, when `symfony/rate-limiter` is installed. */
+    public const string CADENCE = 'tilttek_table_safety.cadence';
+
     private const array STORES = [
         TableStore::class => [InMemoryTableStore::class, DbalTableStore::class],
         ParticipationStore::class => [InMemoryParticipationStore::class, DbalParticipationStore::class],
@@ -93,10 +98,10 @@ final class TableSafetyServices
             $container->register(Catalogue::class, Catalogue::class)->setFactory([BaseCatalogue::class, 'load']);
         }
 
-        $container->register(SignalTopics::class, SignalTopics::class)->setArguments([$config['mercure']['topic_prefix']]);
+        $container->register(SignalTopics::class, SignalTopics::class)->setArguments([$config['mercure']['topic_prefix'], $config['mercure']['subscription_lifetime']]);
 
         if ($hub instanceof Reference) {
-            $container->register(MercureSignalObserver::class, MercureSignalObserver::class)->setArguments([$hub, new Reference(SignalTopics::class), $logger]);
+            $container->register(MercureSignalObserver::class, MercureSignalObserver::class)->setArguments([$hub, new Reference(SignalTopics::class), new Reference('clock'), $logger]);
             $container->setAlias(SignalObserver::class, MercureSignalObserver::class);
         }
 
@@ -164,6 +169,7 @@ final class TableSafetyServices
     {
         $container->register(SignalSubscriptions::class, SignalSubscriptions::class)->setArguments([
             new Reference(SignalTopics::class),
+            new Reference('clock'),
             $hub,
             $hub instanceof Reference && class_exists(Authorization::class) ? new Reference(Authorization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE) : null,
             new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE),
@@ -183,8 +189,18 @@ final class TableSafetyServices
         $container->register(Screens::class, Screens::class)->setArguments([new Reference(TableAccess::class), new Reference('twig'), new Reference('security.csrf.token_manager'), $config['layout']]);
         $container->register(Views::class, Views::class)->setArguments([new Reference(TableSafety::class), new Reference('router')]);
 
+        $cadence = null;
+
+        if (class_exists(RateLimiterFactory::class)) {
+            $container->register(self::CADENCE, RateLimiterFactory::class)->setArguments([
+                ['id' => self::CADENCE, 'policy' => 'sliding_window', 'limit' => $config['cadence']['limit'], 'interval' => \sprintf('%d seconds', $config['cadence']['seconds'])],
+                $container->register(self::CADENCE.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
+            ]);
+            $cadence = new Reference(self::CADENCE);
+        }
+
         $container->register(TableController::class, TableController::class)
-            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class)])
+            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), $cadence])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
         $container->register(AnswersController::class, AnswersController::class)

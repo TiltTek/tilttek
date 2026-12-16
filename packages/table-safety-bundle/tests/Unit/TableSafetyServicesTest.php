@@ -73,6 +73,7 @@ final class TableSafetyServicesTest extends TestCase
 
         self::assertEquals([
             new Reference(SignalTopics::class),
+            new Reference('clock'),
             null,
             null,
             new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE),
@@ -88,6 +89,7 @@ final class TableSafetyServicesTest extends TestCase
 
         self::assertEquals([
             new Reference(SignalTopics::class),
+            new Reference('clock'),
             new Reference('mercure.hub.default'),
             class_exists(Authorization::class) ? new Reference(Authorization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE) : null,
             new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE),
@@ -129,7 +131,7 @@ final class TableSafetyServicesTest extends TestCase
         self::assertEquals([new Reference(TableSafety::class), new Reference('router')], $container->getDefinition(Views::class)->getArguments());
 
         $table = $container->getDefinition(TableController::class);
-        self::assertEquals([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class)], $table->getArguments());
+        self::assertEquals([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), new Reference(TableSafetyServices::CADENCE)], $table->getArguments());
         self::assertTrue($table->hasTag('controller.service_arguments'));
         self::assertTrue($table->isPublic());
 

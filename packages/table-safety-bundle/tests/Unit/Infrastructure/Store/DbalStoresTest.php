@@ -103,10 +103,12 @@ final class DbalStoresTest extends StoresTestCase
         self::assertSame('UTC', Rows::utc(new DateTimeImmutable('2026-11-12 10:00', new DateTimeZone('Europe/Paris')))->getTimezone()->getName());
         self::assertSame('2026-11-12 09:00:00', Rows::utc(new DateTimeImmutable('2026-11-12 10:00', new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s'));
         self::assertSame('UTC', Rows::date('2026-11-12 10:00:00')->getTimezone()->getName());
+        self::assertSame(3, Rows::integer(3));
+        self::assertSame(42, Rows::integer('42'));
 
         $refused = [];
 
-        foreach ([static fn (): mixed => Rows::text(1), static fn (): mixed => Rows::decode('"text"'), static fn (): mixed => Rows::decode(null)] as $read) {
+        foreach ([static fn (): mixed => Rows::text(1), static fn (): mixed => Rows::decode('"text"'), static fn (): mixed => Rows::decode(null), static fn (): mixed => Rows::integer('4 2'), static fn (): mixed => Rows::integer("42\n"), static fn (): mixed => Rows::integer('-1'), static fn (): mixed => Rows::integer(null)] as $read) {
             try {
                 $read();
             } catch (UnexpectedValueException $unexpectedValueException) {
@@ -114,7 +116,7 @@ final class DbalStoresTest extends StoresTestCase
             }
         }
 
-        self::assertSame(['A text column holds int.', 'A JSON column holds no object.', 'A text column holds null.'], $refused);
+        self::assertSame(['A text column holds int.', 'A JSON column holds no object.', 'A text column holds null.', 'An integer column holds string.', 'An integer column holds string.', 'An integer column holds string.', 'An integer column holds null.'], $refused);
     }
 
     #[Override]

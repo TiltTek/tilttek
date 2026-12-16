@@ -8,12 +8,37 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.3-alpha.
+The next version is 0.2.0-alpha: the topics of Mercure change name at each period, `tilttek_table_safety_feedback`
+gains a column, and the bundle requires `tilttek/table-safety` 0.4.
 
-Development only.
+### Security
+
+- The topics of a table end with the number of their period, `mercure.subscription_lifetime` seconds long, 300 by
+  default; a signal goes to those of the period it is pushed in, and the token of a subscription expires with its
+  period. The Stimulus controller renews the subscription through `GET /table-safety/{table}/subscription`, which checks
+  the viewer's role again: a game master who lost their role, or a participant no longer at the table, stops receiving
+  its signals within one lifetime, whatever the hub does with a connection already open (audit T-14).
+- The game master's screen lists the alerts not seen yet, oldest first, by pages of 50, however many signals followed
+  them; and a participant who raises more signals than `cadence` allows, 10 in 60 seconds by default, is answered 429,
+  with `symfony/rate-limiter` installed (audit T-38).
+- `DbalSignalStore::recent()` leaves out the signals of the other audience in its query, before the limit: discreet
+  signals no longer push the table's out of a participant's screen and feed (audit T-70, T-71).
+- `DbalFeedbackStore` keeps the moment of each participant's first stars and wishes, `first_given_at`, so that the
+  summary of a session keeps each participant's place when they change or take back their answers (audit T-40); its
+  migration is in [Upgrading](doc/upgrading.md).
+
+### Added
+
+- The route `tilttek_table_safety_subscription`, the options `mercure.subscription_lifetime` and `cadence`, and
+  `symfony/rate-limiter` among the suggested packages.
+- `SignalTopics::expiresAt()`, `SignalSubscriptions::renewIn()`, and the values `renew-url` and `renew-in` of the
+  Stimulus controller.
 
 ### Changed
 
+- `SignalTopics::topic()` and `SignalTopics::readBy()` take the moment of the period; `MercureSignalObserver` and
+  `SignalSubscriptions` take a clock.
+- `Views::live()` gives the URL of the renewal and how many seconds the subscription lasts.
 - The development requirements take Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests
   the components answer.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier

@@ -57,12 +57,42 @@ final readonly class DbalSignalStore implements SignalStore
     }
 
     #[Override]
-    public function recent(ResourceReference $table, ?DateTimeImmutable $after = null, int $limit = 100): array
+    public function recent(ResourceReference $table, ?DateTimeImmutable $after = null, int $limit = 100, ?Audience $audience = null): array
     {
-        $condition = $after instanceof DateTimeImmutable ? 'table_ref = ? AND raised_us > ?' : 'table_ref = ?';
-        $parameters = $after instanceof DateTimeImmutable ? [$table->toString(), Rows::microseconds($after)] : [$table->toString()];
+        $condition = 'table_ref = ?';
+        $parameters = [$table->toString()];
+        $types = [ParameterType::STRING];
 
-        return array_reverse($this->where($condition, $parameters, 'raised_us DESC, id DESC', $limit, [ParameterType::STRING, ParameterType::INTEGER]));
+        if ($after instanceof DateTimeImmutable) {
+            $condition .= ' AND raised_us > ?';
+            $parameters[] = Rows::microseconds($after);
+            $types[] = ParameterType::INTEGER;
+        }
+
+        if ($audience instanceof Audience) {
+            $condition .= ' AND audience = ?';
+            $parameters[] = $audience->value;
+            $types[] = ParameterType::STRING;
+        }
+
+        return array_reverse($this->where($condition, $parameters, 'raised_us DESC, id DESC', $limit, $types));
+    }
+
+    #[Override]
+    public function unacknowledged(ResourceReference $table, int $limit, int $offset = 0): array
+    {
+        [$condition, $parameters] = $this->waiting($table);
+        $sql = \sprintf('SELECT %s FROM %s WHERE %s ORDER BY raised_us, id', self::COLUMNS, TableSafetyTables::SIGNALS, $condition);
+
+        return $this->signals($this->connection->getDatabasePlatform()->modifyLimitQuery($sql, $limit, $offset), $parameters);
+    }
+
+    #[Override]
+    public function countUnacknowledged(ResourceReference $table): int
+    {
+        [$condition, $parameters] = $this->waiting($table);
+
+        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE %s', TableSafetyTables::SIGNALS, $condition), $parameters));
     }
 
     #[Override]
@@ -105,6 +135,21 @@ final readonly class DbalSignalStore implements SignalStore
     }
 
     /**
+     * The condition of the table's alerts not seen yet, and its parameters.
+     *
+     * @return array{string, list<string>}
+     */
+    private function waiting(ResourceReference $table): array
+    {
+        $alerts = array_map(static fn (SignalKind $kind): string => $kind->value, SignalKind::alerts());
+
+        return [
+            \sprintf('table_ref = ? AND acknowledged_at IS NULL AND kind IN (%s)', implode(', ', array_fill_keys($alerts, '?'))),
+            [$table->toString(), ...$alerts],
+        ];
+    }
+
+    /**
      * @param list<string|int>           $parameters
      * @param list<ParameterType|string> $types
      *
@@ -113,9 +158,21 @@ final readonly class DbalSignalStore implements SignalStore
     private function where(string $condition, array $parameters, string $order, ?int $limit = null, array $types = []): array
     {
         $sql = \sprintf('SELECT %s FROM %s WHERE %s ORDER BY %s', self::COLUMNS, TableSafetyTables::SIGNALS, $condition, $order);
+
+        return $this->signals(null === $limit ? $sql : $this->connection->getDatabasePlatform()->modifyLimitQuery($sql, $limit), $parameters, $types);
+    }
+
+    /**
+     * @param list<string|int>           $parameters
+     * @param list<ParameterType|string> $types
+     *
+     * @return list<Signal>
+     */
+    private function signals(string $sql, array $parameters, array $types = []): array
+    {
         $signals = [];
 
-        foreach ($this->connection->fetchAllAssociative(null === $limit ? $sql : $this->connection->getDatabasePlatform()->modifyLimitQuery($sql, $limit), $parameters, $types) as $row) {
+        foreach ($this->connection->fetchAllAssociative($sql, $parameters, $types) as $row) {
             $signals[] = new Signal(
                 Rows::text($row['id']),
                 ResourceReference::fromString(Rows::text($row['table_ref'])),
