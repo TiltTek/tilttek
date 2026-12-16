@@ -6,6 +6,12 @@ All notable changes to `tilttek/bounties` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `tilttek/points` 0.4, the minor version published on 2026-12-15, and no earlier one.
+
 ## 0.2.0-alpha - 2026-12-11
 
 ### Changed

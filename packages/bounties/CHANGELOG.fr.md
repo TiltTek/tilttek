@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b05ddf3318f729f821e24b969085e600c4387004f43d706f5bba37137d38f602 -->
+<!-- phil-dev source-sha256=555daeddba4b33aab16ae306a68f38ad3a999e7308b44935f3fc4e12fdaff024 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/bounties` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `tilttek/points` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-11
 

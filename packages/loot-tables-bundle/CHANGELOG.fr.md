@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97811b93774cd55ca098d552445d9662fbbf7ab2801af291a21f7a92d90d7c35 -->
+<!-- phil-dev source-sha256=3d4eba3454e8047cc2af7f3bbe1909938ff0c04d7a6e06fe7d26a65024d3b68c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+  ancienne.
 
 ### Sécurité
 

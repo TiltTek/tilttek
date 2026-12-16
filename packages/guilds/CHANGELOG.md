@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Changed
+
+- Requires `tilttek/quests` 0.4, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `tilttek/leaderboards` 0.3, the minor version published on 2026-12-15, and no
+  earlier one.
+
 ### Security
 
 - `Goals::contribute()` checks membership before giving back a contribution already counted under its key: a former

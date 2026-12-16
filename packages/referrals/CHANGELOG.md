@@ -6,6 +6,13 @@ All notable changes to `tilttek/referrals` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `tilttek/exchange` 0.4 and `tilttek/points` 0.4, the minor versions published on 2026-12-15, and no earlier
+  ones.
+
 ## 0.1.2-alpha - 2026-12-11
 
 ### Changed

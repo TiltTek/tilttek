@@ -17,6 +17,7 @@ The next version is 0.2.4-alpha.
   Webhook component's `webhook.transport`. Route `DeliverActivityWebhook` to the asynchronous transport in place of
   `SendWebhookMessage`. `ActivityWebhookEvents` decides what a subscription may be told; `ActivityWebhooks` takes it
   in place of the consent and the member kind.
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
 
 ### Security
 
