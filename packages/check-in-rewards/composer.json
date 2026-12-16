@@ -27,7 +27,7 @@
         "tilttek/activity": "^0.1@dev"
     },
     "require-dev": {
-        "phil/checkin-bundle": "^0.3@dev",
+        "phil/checkin-bundle": "^0.3.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
