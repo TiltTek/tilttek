@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86a8fb730b0d3b88b2bc1be7ab3749394c15ae960f6be5746f2b246ae7a33cc9 -->
+<!-- phil-dev source-sha256=0283b9f5357997647bdfd63b8599c9c8b6d9a2072ce90dec1903dade5118b489 -->
 # Tests
 
 ## Les tests du bundle
@@ -22,10 +22,11 @@ mutants couverts.
 
 `tests/Integration` fait passer les réservations, les offres et le journal des transferts par les mêmes contrats sur
 MySQL 8.4 et PostgreSQL 17, et vérifie ce que SQLite ne montre pas : l'index des réservations échues tel que le serveur
-le relit, des moments d'un autre fuseau gardés en UTC, le catalogue gardé et relu, et une ligne déjà présente ignorée
-sans annuler la transaction qui l'entoure. Les serveurs sont ceux de `phil/dev-tools`, dans Docker ; les URL sont lues
-dans `TILTTEK_EXCHANGE_TEST_MYSQL_URL` et `TILTTEK_EXCHANGE_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_MYSQL_URL` et
-`PHIL_TEST_POSTGRESQL_URL`. Sans elles, la suite est ignorée :
+le relit, des moments d'un autre fuseau gardés en UTC, le catalogue gardé et relu, une ligne déjà présente ignorée sans
+annuler la transaction qui l'entoure et, sur MySQL, une réservation écrite par une autre connexion après la première
+lecture d'une transaction, qui compte encore selon le stock et la limite. Les serveurs sont ceux de `phil/dev-tools`,
+dans Docker ; les URL sont lues dans `TILTTEK_EXCHANGE_TEST_MYSQL_URL` et `TILTTEK_EXCHANGE_TEST_POSTGRESQL_URL`, sinon
+dans `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`. Sans elles, la suite est ignorée :
 
 ```sh
 vendor/bin/phil-dev services up

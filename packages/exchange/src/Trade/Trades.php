@@ -123,7 +123,7 @@ final readonly class Trades
 
     /**
      * Accepts the offer, by the member it was made to: the items and the points change hands, all or nothing.
-     * Accepting it again returns it as it is.
+     * The recipient accepting it again gets it back as it is; anyone else is refused first, the offer unread.
      *
      * @throws UnknownExchange
      * @throws ExchangeRefused    when the member is not the recipient, or an item is no longer its giver's, no longer
@@ -134,12 +134,12 @@ final readonly class Trades
     public function accept(string $key, ResourceReference $by): Offer
     {
         $offer = $this->get($key);
+        $this->checkParty($offer, $offer->recipient, $by);
 
         if (OfferStatus::Accepted === $offer->status) {
             return $offer;
         }
 
-        $this->checkParty($offer, $offer->recipient, $by);
         $this->checkOpen($offer);
 
         foreach ($offer->offered as $item) {

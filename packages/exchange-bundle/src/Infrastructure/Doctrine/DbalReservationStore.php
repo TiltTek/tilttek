@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Doctrine\DBAL\Types\Types;
 use LogicException;
 use Override;
@@ -25,9 +27,14 @@ use Tilttek\Exchange\Reservation\ReservationStore;
  *
  * A reservation of a reward with a stock or a limit runs in a transaction that first updates the reward's row of
  * `tilttek_exchange_stock_lock`, which holds the row's write lock — or SQLite's lock of the whole database — until the
- * transaction ends: two reservations of the same reward count the units held one after the other. A reservation changes
- * status by an update that names the status it leaves — `paying` once, `reserved` once —, so that only one process
- * moves it.
+ * transaction ends: two reservations of the same reward count the units held one after the other. Under the lock, MySQL
+ * counts them by a locking read: in `REPEATABLE READ` a plain read would see the snapshot of the transaction's first
+ * read, taken before the lock — or by an enclosing transaction —, and miss a reservation written meanwhile. PostgreSQL
+ * reads each statement afresh in `READ COMMITTED`, and refuses the lock's update in `REPEATABLE READ` when another
+ * transaction changed the row; SQLite writes one transaction at a time.
+ *
+ * A reservation changes status by an update that names the status it leaves — `paying` once, `reserved` once —, so
+ * that only one process moves it.
  */
 final readonly class DbalReservationStore implements ReservationStore
 {
@@ -50,11 +57,11 @@ final readonly class DbalReservationStore implements ReservationStore
                 $this->lock($connection, $reservation->reward);
             }
 
-            if (null !== $stock && $this->held($reservation->reward) + $reservation->quantity > $stock) {
+            if (null !== $stock && $this->heldUnderLock($connection, $reservation->reward) + $reservation->quantity > $stock) {
                 throw ExchangeRefused::because(Refusal::OutOfStock, \sprintf('The reward "%s" has not %d units left.', $reservation->reward, $reservation->quantity));
             }
 
-            if (null !== $perMember && $this->held($reservation->reward, $reservation->holder()) + $reservation->quantity > $perMember) {
+            if (null !== $perMember && $this->heldUnderLock($connection, $reservation->reward, $reservation->holder()) + $reservation->quantity > $perMember) {
                 throw ExchangeRefused::because(Refusal::MemberLimitReached, \sprintf('A member holds at most %d units of "%s".', $perMember, $reservation->reward));
             }
 
@@ -108,17 +115,7 @@ final readonly class DbalReservationStore implements ReservationStore
     #[Override]
     public function held(string $reward, ?ResourceReference $member = null): int
     {
-        $query = $this->connection->createQueryBuilder()
-            ->select('COALESCE(SUM(quantity), 0)')
-            ->from(ExchangeTables::RESERVATIONS);
-        $query->where('reward = '.$query->createNamedParameter($reward))
-            ->andWhere('status IN ('.$query->createNamedParameter(array_map(static fn (ReservationStatus $status): string => $status->value, ReservationStatus::holding()), ArrayParameterType::STRING).')');
-
-        if ($member instanceof ResourceReference) {
-            $query->andWhere('COALESCE(recipient, member) = '.$query->createNamedParameter($member->toString()));
-        }
-
-        return Rows::integer($query->fetchOne());
+        return Rows::integer($this->heldQuery($this->connection, $reward, $member)->fetchOne());
     }
 
     #[Override]
@@ -153,6 +150,32 @@ final readonly class DbalReservationStore implements ReservationStore
         $this->connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE recipient = ?', ExchangeTables::RESERVATIONS), [Erasure::ERASED, $member->toString()]);
 
         return $deleted;
+    }
+
+    private function heldUnderLock(Connection $connection, string $reward, ?ResourceReference $member = null): int
+    {
+        $query = $this->heldQuery($connection, $reward, $member);
+
+        if ($connection->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            $query->forUpdate();
+        }
+
+        return Rows::integer($query->fetchOne());
+    }
+
+    private function heldQuery(Connection $connection, string $reward, ?ResourceReference $member): QueryBuilder
+    {
+        $query = $connection->createQueryBuilder()
+            ->select('COALESCE(SUM(quantity), 0)')
+            ->from(ExchangeTables::RESERVATIONS);
+        $query->where('reward = '.$query->createNamedParameter($reward))
+            ->andWhere('status IN ('.$query->createNamedParameter(array_map(static fn (ReservationStatus $status): string => $status->value, ReservationStatus::holding()), ArrayParameterType::STRING).')');
+
+        if ($member instanceof ResourceReference) {
+            $query->andWhere('COALESCE(recipient, member) = '.$query->createNamedParameter($member->toString()));
+        }
+
+        return $query;
     }
 
     private function lock(Connection $connection, string $reward): void

@@ -6,6 +6,10 @@ namespace Tilttek\ExchangeBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Query\QueryBuilder;
+use Doctrine\DBAL\Result;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tilttek\Exchange\Exception\ExchangeRefused;
@@ -43,6 +47,39 @@ final class DbalReservationStoreTest extends ReservationStoreTestCase
         // A reservation already written takes no lock.
         self::assertFalse($store->add(self::reservation('b', 1, 'seat', 1), 5, null));
         self::assertSame(2, Rows::integer($connection->fetchOne('SELECT reservations FROM '.ExchangeTables::STOCK_LOCKS." WHERE reward = 'seat'")));
+    }
+
+    /**
+     * MySQL, which a stub of the connection stands in for: under the reward's lock, the units are counted by a locking
+     * read, which sees the reservations committed since the transaction's snapshot; a count outside a reservation reads
+     * plainly.
+     */
+    public function testOnMySqlTheUnitsAreCountedByALockingReadUnderTheRewardsLock(): void
+    {
+        $queries = [];
+        $connection = self::createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
+        $connection->method('transactional')->willReturnCallback(static fn (callable $work): mixed => $work($connection));
+        $connection->method('createQueryBuilder')->willReturnCallback(static fn (): QueryBuilder => new QueryBuilder($connection));
+        $connection->method('fetchAssociative')->willReturn(false);
+        $connection->method('executeStatement')->willReturn(1);
+        $none = self::createStub(Result::class);
+        $none->method('fetchOne')->willReturn(0);
+        $connection->method('executeQuery')->willReturnCallback(static function (string $sql) use (&$queries, $none): Result {
+            $queries[] = $sql;
+
+            return $none;
+        });
+        $store = new DbalReservationStore($connection);
+
+        self::assertTrue($store->add(self::reservation('a', 1, 'seat', 1), 5, 2));
+        self::assertSame(0, $store->held('seat'));
+
+        self::assertCount(3, $queries);
+        self::assertStringEndsWith(' FOR UPDATE', $queries[0]);
+        self::assertStringEndsWith(' FOR UPDATE', $queries[1]);
+        self::assertStringContainsString('COALESCE(recipient, member) = ', $queries[1]);
+        self::assertStringNotContainsString('FOR UPDATE', $queries[2]);
     }
 
     public function testARefusedReservationWritesNothing(): void

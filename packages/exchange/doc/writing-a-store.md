@@ -8,7 +8,8 @@ contract is also a test case in the library's tests — `ReservationStoreTestCas
 
 - `add()` writes a reservation, `paying`, once per key — false when the key is there — and checks the units of the
   reward's paying, reserved and confirmed reservations against the stock and the member's limit **in the same step**,
-  so that two members never get the last unit: under a lock, or in one statement.
+  so that two members never get the last unit: under a lock, or in one statement. Under a lock, the count reads the
+  current state, not a snapshot taken before the lock (a locking read on MySQL in `REPEATABLE READ`).
 - `transition()` moves a reservation from one status to another only while it is in the first — a compare-and-set,
   such as `UPDATE … SET status = ? WHERE key = ? AND status = ?` — and says whether this call did: `paying` to
   `reserved` once its points are paid, an open status to `confirmed`, `cancelled` or `expired`, with the moment it was

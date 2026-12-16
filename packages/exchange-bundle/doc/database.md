@@ -21,7 +21,9 @@ ask to drop them.
 
 - A reservation of a reward with a stock or a limit runs in a transaction that first updates the reward's lock row,
   which holds the row's write lock — or SQLite's lock of the whole database — until the transaction ends: two
-  reservations of the same reward count the units held one after the other.
+  reservations of the same reward count the units held one after the other. On MySQL and MariaDB the count is a
+  locking read (`FOR UPDATE`): in `REPEATABLE READ` a plain read sees the snapshot of the transaction's first read,
+  taken before the lock or by an enclosing transaction, and would miss a reservation written meanwhile.
 - Rows that must be written once are inserted by a statement that writes nothing when the key is there:
   `ON CONFLICT DO NOTHING` on PostgreSQL, `INSERT IGNORE` on MySQL and MariaDB, `INSERT OR IGNORE` on SQLite; a plain
   insertion elsewhere, whose unique violation reaches the caller.
