@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a7e13d501272e73ca05a722bef5c58001c5677c63c2fa91955a15ac88f29710 -->
+<!-- phil-dev source-sha256=9644613e6738fcd4fb5c7f5d8c46867d1159d67afcc0ff47dc06d82000ec5a0d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/quests` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- La conduite d'un rassemblement se transmet (Q117 de la ronde 118) : `Quests::handOver()` la donne, avant le
+  démarrage, à un invité de l'équipe qui a accepté, l'ancien meneur restant de la partie ; `Invitation::withLead()`.
+
+### Modifié
+
+- Effacer le meneur d'un rassemblement ne le laisse plus sans personne pour le démarrer plus tôt : la conduite passe à
+  l'invité qui a accepté le premier, à égalité par référence, ou, si aucun n'a accepté, au prochain invité qui accepte
+  (`Quests::respond()`).
 
 ## 0.4.0-alpha - 2026-12-15
 

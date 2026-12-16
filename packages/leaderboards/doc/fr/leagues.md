@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b84df83ec991ef51911d6977d773e3e57baad454b33ce125bed5db803a7db237 -->
+<!-- phil-dev source-sha256=efbf0507cfbd17b9dcb320d756b80038506c1b415c859f6d70ffd217f57a317e -->
 # Ligues
 
 Une ligue répartit les membres d'un classement hebdomadaire en divisions d'une trentaine, classées entre elles, en
@@ -105,6 +105,23 @@ final class Congratulate implements LeagueObserver
 
 `Leagues::tier()` lit le palier qu'un membre a atteint (le plus bas avant sa première semaine réglée) ; `membership()`
 sa place dans une semaine.
+
+## Exclusions
+
+Avec l'`ExclusionStore`, sixième argument de `Leagues`, les ligues appliquent les [exclusions](exclusions.md) du
+classement et de tous les classements :
+
+```php
+$leagues = new Leagues($boards, $scores, $leagueStore, $clock, $observer, $exclusions);
+```
+
+- un membre exclu pour un temps qui chevauche une semaine n'entre dans aucune de ses divisions ; ses scores comptent
+  toujours au classement, et il entre dans la première semaine que l'exclusion ne chevauche pas ;
+- un membre exclu après être entré dans une division quitte son classement au règlement de la semaine : il reste à son
+  niveau, `Movement::Stayed`, et les autres sont comptés sans lui, comme une division plus petite.
+
+Une exclusion levée ne laisse personne de côté dans une semaine réglée après la levée ; une semaine réglée avant reste
+telle quelle. Sans le magasin — par défaut —, les ligues ignorent les exclusions.
 
 ## Exportation et effacement
 

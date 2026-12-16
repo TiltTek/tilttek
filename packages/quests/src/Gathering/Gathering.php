@@ -40,7 +40,8 @@ final readonly class Gathering
     }
 
     /**
-     * The member who leads it, unless they were erased.
+     * The member who leads it; null once its leader was erased with nobody who accepted to take over, until an invitee
+     * accepts or a member of the team invites.
      */
     public function leader(): ?ResourceReference
     {

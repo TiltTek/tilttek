@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69a699e7f4f70887c11d7361ad5ca233ed233d3225811042dd433a155e82c939 -->
+<!-- phil-dev source-sha256=78eb8d16ba4b0d46d7f72acec62c98440382376fce0729500ec41882dd963105 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/leaderboards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `league_exclusions`, faux par défaut : vrai donne l'`ExclusionStore` à `Leagues`, dont les ligues appliquent alors
+  les exclusions.
+
+### Modifié
+
+- Exige la version de `tilttek/leaderboards` publiée à côté de celle-ci, pour les exclusions dans les ligues.
 
 ## 0.2.0-alpha - 2026-12-15
 

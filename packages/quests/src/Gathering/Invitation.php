@@ -40,6 +40,11 @@ final readonly class Invitation
         return new self($this->quest, $this->team, $this->member, $this->invitedAt, $this->leads, $answer, $at);
     }
 
+    public function withLead(bool $leads): self
+    {
+        return new self($this->quest, $this->team, $this->member, $this->invitedAt, $leads, $this->answer, $this->answeredAt);
+    }
+
     /**
      * @return array{quest: string, team: string, member: string, invited_at: string, leads: bool, answer: ?string, answered_at: ?string}
      */

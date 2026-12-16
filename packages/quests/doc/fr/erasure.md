@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dd2198dcb5c8f9f4ef49fff9c7976c9c252f7e8cf8304b684dfdb32f29676b5 -->
+<!-- phil-dev source-sha256=51b1a5002832b71c1004405c7d9fddc31a3c61c18738e0d611724821bd92f0b4 -->
 # Effacement
 
 `Quests::export($member)` lit ce que les quêtes gardent d'un membre : ses contributions, ses inscriptions, les quêtes
@@ -11,8 +11,8 @@ qu'il a accomplies lui-même, ses duels et ses invitations.
 - **ses inscriptions**, sous n'importe quelle équipe ;
 - **les quêtes qu'il a accomplies lui-même**, y compris les duels gagnés ;
 - **ses duels**, comme auteur du défi ou comme membre défié : le duel de l'autre côté disparaît avec eux ;
-- **ses invitations** aux quêtes d'équipe qui démarrent ensemble : un rassemblement qu'il menait attend les autres
-  réponses, sans meneur pour le démarrer plus tôt.
+- **ses invitations** aux quêtes d'équipe qui démarrent ensemble : la conduite d'un rassemblement qu'il menait passe à
+  l'invité qui a accepté le premier, à égalité par référence, ou, si aucun n'a accepté, au prochain invité qui accepte.
 
 Ce qu'une équipe ou la communauté a accompli reste dans le journal des quêtes accomplies : cela n'appartient pas au
 membre, et les récompenses ont été données. Le journal d'activité est effacé par `tilttek/activity`.

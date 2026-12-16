@@ -51,6 +51,17 @@ already for the team, when the leader or an invitee does not belong to the team,
 started, and for an invitee invited under another team or who follows it already; nothing is kept then. The team's
 start is its first acceptance, so a quest that comes back keeps it from one occurrence to the next.
 
+Before the start, the leader hands the lead to an invitee of the team who accepted:
+
+```php
+$quests->handOver($leader, 'raid', $ada); // Ada invites and may start it now; the former leader stays in
+```
+
+It is refused for a quest that does not start together, closed or started already, when the member does not lead it,
+and when the other member did not accept an invitation of the same team or no longer belongs to it. An erased leader
+does not block the gathering either: the lead passes to the invitee who accepted first, or to the next who accepts
+([Erasure](erasure.md)).
+
 ### Team membership
 
 Before a member joins a team quest under a team — and each time they accept it again — `Quests` asks the

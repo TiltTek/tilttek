@@ -15,6 +15,7 @@ use Tilttek\Leaderboards\Exception\PeriodNotOver;
 use Tilttek\Leaderboards\Exception\UnknownBoard;
 use Tilttek\Leaderboards\Exception\UnknownPeriod;
 use Tilttek\Leaderboards\Period\Period;
+use Tilttek\Leaderboards\Store\ExclusionStore;
 use Tilttek\Leaderboards\Store\LeagueStore;
 use Tilttek\Leaderboards\Store\ScoreStore;
 
@@ -27,6 +28,10 @@ use Tilttek\Leaderboards\Store\ScoreStore;
  *
  * A week is settled once, by `settleDue()` from a scheduler soon after it ends; a member who enters a division before
  * that settles the weeks still open before theirs first, so that they enter at the tier they reached.
+ *
+ * Given the exclusions, the leagues honour them: a member excluded from the board for a time that overlaps a week
+ * enters no division of it, and one who entered before is neither moved nor counted when it is settled. Without them —
+ * the default —, the leagues ignore the exclusions, and the application keeps an excluded member out of them itself.
  */
 final readonly class Leagues
 {
@@ -36,12 +41,13 @@ final readonly class Leagues
         private LeagueStore $store,
         private ClockInterface $clock,
         private ?LeagueObserver $observer = null,
+        private ?ExclusionStore $exclusions = null,
     ) {
     }
 
     /**
      * Places the member in a division of the board's week the moment falls in, when they have none yet; null for a
-     * board without a league, or a week already settled.
+     * board without a league, a week already settled, or a member excluded from it.
      *
      * @throws UnknownBoard
      */
@@ -59,6 +65,10 @@ final readonly class Leagues
 
         if ($held instanceof Membership) {
             return $held;
+        }
+
+        if (isset($this->excluded($board, $week)[$member->toString()])) {
+            return null;
         }
 
         $this->settleBefore($definition, min($at, $this->clock->now()));
@@ -125,7 +135,8 @@ final readonly class Leagues
 
     /**
      * Settles the board's week: in each division, ranked by score — a member left without a score last, in their order
-     * of arrival —, the first go up and the last go down. The observer is told once; null when the week was already
+     * of arrival —, the first go up and the last go down; a member excluded from the week stays where they are, and
+     * the others are counted without them. The observer is told once; null when the week was already
      * settled.
      *
      * @throws UnknownBoard
@@ -215,10 +226,17 @@ final readonly class Leagues
     private function settlePeriod(Board $board, string $week): ?Settlement
     {
         $league = $this->leagueOf($board);
+        $period = $board->schedule->named($week);
+        $excluded = $period instanceof Period ? $this->excluded($board->name, $period) : [];
         $byTier = [];
+        $kept = [];
 
         foreach ($this->store->memberships($board->name, $week) as $membership) {
-            $byTier[$membership->tier][$membership->division][] = $membership;
+            if (isset($excluded[$membership->member->toString()])) {
+                $kept[] = $membership;
+            } else {
+                $byTier[$membership->tier][$membership->division][] = $membership;
+            }
         }
 
         $memberships = [];
@@ -241,6 +259,11 @@ final readonly class Leagues
                     $tiers[$membership->member->toString()] = $league->after($membership->tier, $movement);
                 }
             }
+        }
+
+        foreach ($kept as $membership) {
+            $memberships[] = $membership->settled(Movement::Stayed);
+            $tiers[$membership->member->toString()] = $league->after($membership->tier, Movement::Stayed);
         }
 
         $settlement = new Settlement($board->name, $week, $this->clock->now(), $memberships);
@@ -278,6 +301,26 @@ final readonly class Leagues
         }
 
         return [...$ordered, ...array_values($byMember)];
+    }
+
+    /**
+     * The members excluded from the board's week, by `kind:identifier`; none when the leagues are not given the
+     * exclusions.
+     *
+     * @return array<string, ResourceReference>
+     */
+    private function excluded(string $board, Period $week): array
+    {
+        $now = $this->clock->now();
+        $excluded = [];
+
+        foreach ($this->exclusions?->concerning($board) ?? [] as $exclusion) {
+            if ($exclusion->covers($week, $now)) {
+                $excluded[$exclusion->member->toString()] = $exclusion->member;
+            }
+        }
+
+        return $excluded;
     }
 
     /**

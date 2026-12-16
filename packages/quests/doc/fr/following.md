@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43beaae3aff22c40bd0e4e83555b96259c260ca26b61555ee38cede6a3b5517b -->
+<!-- phil-dev source-sha256=e7a497bfbbaac5a16bce3b9f5d9112278308a249b12ccaf209f56e532b336d56 -->
 # Suivre une quête
 
 ## Admission
@@ -52,6 +52,17 @@ ensemble, fermée, verrouillée ou déjà accomplie pour l'équipe, quand le men
 l'équipe, quand un autre membre la mène, quand elle a démarré, et pour un invité invité sous une autre équipe ou qui la
 suit déjà ; rien n'est alors gardé. Le démarrage de l'équipe est sa première acceptation : une quête qui revient le
 garde d'une occurrence à l'autre.
+
+Avant le démarrage, le meneur passe la conduite à un invité de l'équipe qui a accepté :
+
+```php
+$quests->handOver($leader, 'raid', $ada); // Ada invite et peut la démarrer ; l'ancien meneur reste de la partie
+```
+
+C'est refusé pour une quête qui ne démarre pas ensemble, fermée ou déjà démarrée, quand le membre ne la mène pas, et
+quand l'autre membre n'a pas accepté une invitation de la même équipe ou n'en fait plus partie. Un meneur effacé ne
+bloque pas non plus le rassemblement : la conduite passe à l'invité qui a accepté le premier, ou au prochain qui
+accepte ([Effacement](erasure.md)).
 
 ### Appartenance à l'équipe
 

@@ -85,7 +85,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(Boards::class)->isPublic());
         self::assertEquals([new Reference(EventDispatcherInterface::class), new Reference(Boards::class), CelebrateOn::PeriodClose, new Reference(AppearanceStore::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
         self::assertFalse($container->hasDefinition(LeadWatch::class));
-        self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(LeagueStore::class), new Reference('clock'), new Reference(DispatchingObserver::class)], $container->getDefinition(Leagues::class)->getArguments());
+        self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(LeagueStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), null], $container->getDefinition(Leagues::class)->getArguments());
         self::assertTrue($container->getDefinition(Leagues::class)->isPublic());
         self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), '%kernel.secret%', new Reference(ExclusionStore::class)], $container->getDefinition(Leaderboards::class)->getArguments());
         self::assertTrue($container->getDefinition(Leaderboards::class)->isPublic());
@@ -235,6 +235,12 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         self::assertSame(['1 hour'], $this->load(['schedule' => true])->getDefinition(LeaderboardsSchedule::class)->getArguments());
         self::assertFalse($this->load([])->hasDefinition(LeaderboardsSchedule::class));
         self::assertFalse($this->load([])->hasDefinition(TakeDueHandler::class));
+    }
+
+    public function testTheLeaguesHonourTheExclusionsOnlyWhenAsked(): void
+    {
+        self::assertNull($this->load([])->getDefinition(Leagues::class)->getArgument(5));
+        self::assertEquals(new Reference(ExclusionStore::class), $this->load(['league_exclusions' => true])->getDefinition(Leagues::class)->getArgument(5));
     }
 
     public function testTheNewOptionsOfABoard(): void
@@ -402,6 +408,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         yield 'one face' => [['boards' => ['b' => ['measure' => 'count', 'verbs' => ['a'], 'chance' => ['faces' => 1]]]]];
         yield 'formation' => [['boards' => ['b' => ['measure' => 'latest', 'period' => 'week', 'league' => ['tiers' => ['a'], 'formed_by' => 'chance']]]]];
         yield 'empty secret' => [['secret' => '']];
+        yield 'league exclusions' => [['league_exclusions' => 'yes']];
         yield 'empty Valkey' => [['valkey' => ['dsn' => '']]];
         yield 'empty prefix' => [['valkey' => ['prefix' => '']]];
         yield 'season without end' => [['boards' => ['b' => ['measure' => 'latest', 'period' => 'season', 'seasons' => [['code' => 's', 'start' => '2026-06-21']]]]]];

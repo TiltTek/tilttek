@@ -52,7 +52,7 @@ use Tilttek\LeaderboardsBundle\Infrastructure\Twig\LeaderboardsExtension;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * @phpstan-type LeaderboardsConfig array{store: string, valkey: array{enabled: bool, dsn: string, client: ?string, prefix: string}, connection: string, timezone: string, boards: array<string, array{measure: string, verbs: list<string>, context: array<string, bool|int|string>, period: string, window: int, timezone: ?string, seasons: list<array{code: string, start: string, end: string}>, ties: string, tie_breaks: list<array{measure: string, order: string, context: ?string}>, per_object: bool, title?: array{name: string, threshold: int, leader: bool}, chance?: array{dice: int, faces: int}, snapshot_size: int, league?: array{tiers: list<string>, division_size: int, promoted: int, relegated: int, formed_by: string}}>, projection: string, schedule: array{enabled: bool, frequency: string}, secret: string, kit_subdirectory: ?string, celebration: array{enabled: bool, effect: string, celebrate_on: string}, translation_domain: string, privacy: array{member_kind: string}}
+ * @phpstan-type LeaderboardsConfig array{store: string, valkey: array{enabled: bool, dsn: string, client: ?string, prefix: string}, connection: string, timezone: string, boards: array<string, array{measure: string, verbs: list<string>, context: array<string, bool|int|string>, period: string, window: int, timezone: ?string, seasons: list<array{code: string, start: string, end: string}>, ties: string, tie_breaks: list<array{measure: string, order: string, context: ?string}>, per_object: bool, title?: array{name: string, threshold: int, leader: bool}, chance?: array{dice: int, faces: int}, snapshot_size: int, league?: array{tiers: list<string>, division_size: int, promoted: int, relegated: int, formed_by: string}}>, league_exclusions: bool, projection: string, schedule: array{enabled: bool, frequency: string}, secret: string, kit_subdirectory: ?string, celebration: array{enabled: bool, effect: string, celebrate_on: string}, translation_domain: string, privacy: array{member_kind: string}}
  *
  * The bundle's services: the five stores on Doctrine DBAL or in memory — the scores in Valkey when it is enabled, watched
  * for the lead when the first places are celebrated as scores change —, the boards from the configuration — checked
@@ -162,9 +162,7 @@ final class LeaderboardsServices
             $container->setAlias(ScoreStore::class, LeadWatch::class)->setPublic(true);
         }
 
-        $container->register(Leagues::class, Leagues::class)
-            ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(LeagueStore::class), new Reference('clock'), new Reference(DispatchingObserver::class)])
-            ->setPublic(true);
+        self::registerLeagues($container, $config['league_exclusions']);
         $container->register(Leaderboards::class, Leaderboards::class)
             ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), $config['secret'], new Reference(ExclusionStore::class)])
             ->setPublic(true);
@@ -211,5 +209,12 @@ final class LeaderboardsServices
                 ->addTag('twig.runtime')
                 ->setPublic(true);
         }
+    }
+
+    private static function registerLeagues(ContainerBuilder $container, bool $honourExclusions): void
+    {
+        $container->register(Leagues::class, Leagues::class)
+            ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(LeagueStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), $honourExclusions ? new Reference(ExclusionStore::class) : null])
+            ->setPublic(true);
     }
 }
