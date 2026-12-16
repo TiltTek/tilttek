@@ -6,6 +6,18 @@ All notable changes to `tilttek/player-knowledge` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `share()` returns nothing.
+
+### Security
+
+- `share()` returns nothing instead of the revelations kept, which left out the characters who knew the secret already
+  and so told the player who shares what the others knew. The observer still hears of the new revelations, and
+  `whoKnows()` lists them (audit T-76).
+- `share()` checks that 1 to 500 characters are given before it builds a `Knower` of any or reads the store: a longer
+  list cost memory and time in proportion to its length before it was refused (audit T-94).
+
 ## 0.1.0-alpha - 2026-11-29
 
 ### Added

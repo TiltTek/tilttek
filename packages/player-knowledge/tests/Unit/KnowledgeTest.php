@@ -7,6 +7,7 @@ namespace Tilttek\PlayerKnowledge\Tests\Unit;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Tilttek\PlayerKnowledge\Event\KnowerForgotten;
 use Tilttek\PlayerKnowledge\Event\RevelationRetracted;
 use Tilttek\PlayerKnowledge\Event\SecretChanged;
@@ -284,14 +285,31 @@ final class KnowledgeTest extends TestCase
         $this->observed->clear();
         $later = $this->at->modify('+2 days');
 
-        $kept = $this->knowledge->share('ghoul', 'wren', ['ash', 'ash', 'bo'], $later, 'ana', 'session-5');
+        $this->knowledge->share('ghoul', 'wren', ['ash', 'ash', 'bo'], $later, 'ana', 'session-5');
 
         self::assertEquals([
             new Revelation('ghoul', 'c1', Knower::character('ash'), $later, 'ana', Means::Shared, 'session-5', 'wren'),
             new Revelation('ghoul', 'c1', Knower::character('bo'), $later, 'ana', Means::Shared, 'session-5', 'wren'),
-        ], $kept);
+        ], \array_slice($this->knowledge->whoKnows('ghoul'), 1));
         self::assertEquals([new SecretRevealed('ghoul', 'c1', ['character:ash', 'character:bo'], Means::Shared)], $this->observed->events);
-        self::assertNull($this->knowledge->share('ghoul', 'ash', ['cy'], $later, 'ana')[0]->session);
+
+        $this->knowledge->share('ghoul', 'ash', ['cy'], $later, 'ana');
+        self::assertNull($this->knowledge->whoKnows('ghoul')[3]->session);
+    }
+
+    public function testSharingTellsThePlayerNothingOfWhatTheOthersKnew(): void
+    {
+        self::assertSame('void', (string) new ReflectionMethod(Knowledge::class, 'share')->getReturnType(), 'What share() returns would differ for a character who knew the secret already.');
+
+        $this->knowledge->record('ghoul', 'c1', 'The duke is a ghoul');
+        $this->knowledge->reveal('ghoul', [Knower::character('wren'), Knower::character('ash')], $this->at, 'gm');
+
+        $this->observed->clear();
+
+        $this->knowledge->share('ghoul', 'wren', ['ash'], $this->at->modify('+1 day'), 'ana');
+
+        self::assertSame([], $this->observed->events);
+        self::assertEquals($this->at, $this->knowledge->whoKnows('ghoul')[1]->at);
     }
 
     public function testACharacterSharesWhatEveryCharacterWasTold(): void
@@ -299,7 +317,9 @@ final class KnowledgeTest extends TestCase
         $this->knowledge->record('ghoul', 'c1', 'The duke is a ghoul');
         $this->knowledge->reveal('ghoul', [Knower::allCharacters()], $this->at, 'gm');
 
-        self::assertCount(1, $this->knowledge->share('ghoul', 'wren', ['ash'], $this->at, 'ana'));
+        $this->knowledge->share('ghoul', 'wren', ['ash'], $this->at, 'ana');
+
+        self::assertTrue($this->knowledge->snapshot('c1', Perspective::inCharacter('ash'))->knows('ghoul'));
     }
 
     public function testACharacterCannotShareWhatOnlyItsPlayerKnows(): void
@@ -332,6 +352,29 @@ final class KnowledgeTest extends TestCase
         $this->expectException(InvalidKnowledge::class);
 
         $this->knowledge->share('ghoul', 'wren', [], $this->at, 'ana');
+    }
+
+    public function testItRefusesTooManyCharactersBeforeReadingAnyOfThem(): void
+    {
+        $this->knowledge->record('ghoul', 'c1', 'The duke is a ghoul');
+        $this->knowledge->reveal('ghoul', [Knower::character('wren')], $this->at, 'gm');
+
+        $characters = [...array_map(static fn (int $n): string => 'c'.$n, range(1, Knowledge::MAX_KNOWERS)), 'out@of-shape'];
+
+        $this->expectException(InvalidKnowledge::class);
+        $this->expectExceptionMessageIsOrContains('A secret is revealed to 1 to 500 knowers at once.');
+
+        $this->knowledge->share('ghoul', 'wren', $characters, $this->at, 'ana');
+    }
+
+    public function testItRefusesTooManyCharactersBeforeAskingWhatTheSharerKnows(): void
+    {
+        $this->knowledge->record('ghoul', 'c1', 'The duke is a ghoul');
+
+        $this->expectException(InvalidKnowledge::class);
+        $this->expectExceptionMessageIsOrContains('A secret is revealed to 1 to 500 knowers at once.');
+
+        $this->knowledge->share('ghoul', 'wren', array_fill(0, Knowledge::MAX_KNOWERS + 1, 'ash'), $this->at, 'ana');
     }
 
     public function testItRefusesToShareWithACharacterOutOfItsShape(): void

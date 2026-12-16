@@ -6,6 +6,15 @@ All notable changes to `tilttek/murder-mystery` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `accuse()` returns an `Accusation` instead of a `Party`.
+
+### Security
+
+- `accuse()` returns the accusation kept, no longer the whole party: a guest read there the accusations of the other
+  guests, which only the host reads before the reveal. The host reads them with `party()` (audit T-27).
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63cf08963665fac2a53aca5593b437d96dd03e0389f46f12ee643ffeac8776ec -->
+<!-- phil-dev source-sha256=80f6b5be5f80f92e832cfceea61e3fc7d4f70a4d2286f60676107b397388439c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/player-knowledge` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `share()` ne renvoie rien.
+
+### Sécurité
+
+- `share()` ne renvoie rien au lieu des révélations gardées, qui laissaient de côté les personnages connaissant déjà le
+  secret et disaient ainsi au joueur qui partage ce que savaient les autres. L'observateur apprend toujours les
+  nouvelles révélations, et `whoKnows()` les donne (audit T-76).
+- `share()` vérifie qu'on lui donne de 1 à 500 personnages avant de construire le moindre `Knower` ou de lire le
+  magasin : une liste plus longue coûtait de la mémoire et du temps en proportion de sa longueur avant d'être refusée
+  (audit T-94).
 
 ## 0.1.0-alpha - 2026-11-29
 

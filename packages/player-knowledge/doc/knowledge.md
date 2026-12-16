@@ -56,6 +56,10 @@ $knowledge->share('duke-ghoul', 'wren', ['ash', 'bo'], $later, 'member-ana', 'se
 The character must know the secret in character — revealed to it, or to every character —: what only its player
 knows is not its to share, and `KnowledgeRefused` says so. A character does not share with itself.
 
+`share()` returns nothing, alike whether the characters knew the secret already or not: the player who shares does not
+learn what the others knew. The observer hears of the new revelations, and `whoKnows()` lists them for the game master.
+The list of characters is bounded to 500 before anything is read from it.
+
 ## Perspectives
 
 A `Perspective` says whose knowledge a page reads:

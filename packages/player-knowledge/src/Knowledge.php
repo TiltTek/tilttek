@@ -140,19 +140,20 @@ final readonly class Knowledge
     }
 
     /**
-     * Records that a character told a secret it knows to other characters of its campaign.
+     * Records that a character told a secret it knows to other characters of its campaign. It returns nothing, alike
+     * whether the characters knew the secret already or not: which of them did is theirs to know, not the sharer's; the
+     * observer hears of the new revelations, and whoKnows() lists them for the game master.
      *
      * @param list<string> $characters 1 to 500, by identifier
-     *
-     * @return list<Revelation> those kept; none when all knew it already
      *
      * @throws SecretNotFound
      * @throws InvalidKnowledge  when an identifier is not one, or no character or more than 500 are given
      * @throws KnowledgeRefused  when the character does not know the secret, or tells it to itself
      * @throws KnowledgeConflict when another request revealed it to one of them meanwhile; nothing is kept
      */
-    public function share(string $secret, string $from, array $characters, DateTimeImmutable $at, string $by, ?string $session = null): array
+    public function share(string $secret, string $from, array $characters, DateTimeImmutable $at, string $by, ?string $session = null): void
     {
+        $this->bound($characters);
         $kept = $this->secret($secret);
 
         if (!$this->snapshot($kept->campaign, Perspective::inCharacter($from))->knows($secret)) {
@@ -165,7 +166,7 @@ final readonly class Knowledge
             throw KnowledgeRefused::because(\sprintf('The character %s shares the secret %s with itself.', $from, $secret));
         }
 
-        return $this->keep($kept, $knowers, $at, $by, Means::Shared, $session, $from);
+        $this->keep($kept, $knowers, $at, $by, Means::Shared, $session, $from);
     }
 
     /**
@@ -291,10 +292,7 @@ final readonly class Knowledge
      */
     private function keep(Secret $secret, array $knowers, DateTimeImmutable $at, string $by, Means $means, ?string $session, ?string $from): array
     {
-        if ([] === $knowers || \count($knowers) > self::MAX_KNOWERS) {
-            throw InvalidKnowledge::because(\sprintf('A secret is revealed to 1 to %d knowers at once.', self::MAX_KNOWERS));
-        }
-
+        $this->bound($knowers);
         Identifier::check($by, 'the member who revealed a secret');
 
         if (null !== $session) {
@@ -329,6 +327,20 @@ final readonly class Knowledge
         ));
 
         return $new;
+    }
+
+    /**
+     * Checked before anything is built from the list, so that its length bounds the work of a call.
+     *
+     * @param list<mixed> $knowers
+     *
+     * @throws InvalidKnowledge when the list is empty or longer than 500
+     */
+    private function bound(array $knowers): void
+    {
+        if ([] === $knowers || \count($knowers) > self::MAX_KNOWERS) {
+            throw InvalidKnowledge::because(\sprintf('A secret is revealed to 1 to %d knowers at once.', self::MAX_KNOWERS));
+        }
     }
 
     /**

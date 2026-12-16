@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b31abf5a8c4747289daa4d00bbaaad27fc91ddfeeef2b66d7af32a6343132b8d -->
+<!-- phil-dev source-sha256=cc9f20a628920ec97de65102f1bc2c7d04c367e59d1b4349d1d3469b9df6a12c -->
 # La soirée
 
 ## Le scénario
@@ -69,7 +69,8 @@ de son propre personnage ; l'hôte les voit tous.
 
 Une fois tous les tours joués, chaque invité nomme le coupable avec `accuse()`, et l'arme et le mobile quand la solution
 les demande ; le mystère refuse un nom qu'il ne contient pas. Une nouvelle accusation remplace la dernière de l'invité,
-jusqu'à ce que l'hôte appelle `reveal()`.
+jusqu'à ce que l'hôte appelle `reveal()`. `accuse()` répond par l'accusation gardée, jamais par la soirée : l'invité
+n'apprend rien des accusations des autres.
 
 `reveal()` puis `result()` donnent un `Reveal` : la solution, et ce qu'a donné chaque accusation — juste quand elle nomme
 le coupable et chaque partie que demande la solution, partielle quand elle ne nomme que le coupable, fausse sinon.
