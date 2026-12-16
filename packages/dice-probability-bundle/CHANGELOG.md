@@ -6,6 +6,18 @@ All notable changes to `tilttek/dice-probability-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Security
+
+- Refuses `symfony/ux-twig-component` before 3.9.1 when installed: the security release of Symfony UX of 2026-12-16
+  pairs it with the patched `symfony/ux-live-component`, which requires it, and earlier versions are no longer accepted.
+  `symfony/ux-twig-component` has no advisory of its own; the advisories of `symfony/ux-live-component` it goes with:
+  `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` and
+  `CVE-2026-153407`.
+
 ## 0.1.5-alpha - 2026-12-16
 
 ### Security
