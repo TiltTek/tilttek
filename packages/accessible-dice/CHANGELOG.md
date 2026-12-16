@@ -6,6 +6,15 @@ All notable changes to `tilttek/accessible-dice` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- The form announces the rolls of `tilttek/dice-tower-bundle`, the new name of `tilttek/dice-tower`: it listens to
+  `tilttek--dice-tower-bundle--tower:drop` on the window.
+
 ## 0.1.7-alpha - 2026-12-11
 
 ### Security

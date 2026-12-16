@@ -1,15 +1,15 @@
-<!-- phil-dev source-sha256=090db6499ed6a46d0316b3836e526bae7942116ef00905272b3bf3bf86f27bb7 -->
+<!-- phil-dev source-sha256=ff0ed57f604c5db5fb6f02889a5f65091841b00ca9cd3d52d50acd3630293405 -->
 # tilttek/accessible-dice
 
 **Des dés que tout le monde peut lancer : grandes cibles, faces énoncées et décrites, résultats annoncés aux lecteurs d'écran.**
 
 tilttek/accessible-dice est un bundle Symfony construit sur `tilttek/dice-bundle`. Il dessine un formulaire de dés dont
-chaque dé est un grand choix, dont les dés personnalisés ont chaque face décrite par son libellé, sa forme et sa
-valeur — jamais par sa couleur seule —, et dont le résultat est annoncé dans une région dynamique polie, par une phrase
-qui dit chaque dé. Le formulaire envoie le choix lui-même, et le serveur construit l'expression à partir de lui, de
-sorte qu'il lance de la même façon avec ou sans son script. Quand une tour de dés de `tilttek/dice-tower` est sur la
-même page, chacun de ses jets est aussi annoncé. Rien ne bouge pour un spectateur qui a demandé un mouvement réduit, et
-rien n'est lu à voix haute à moins que le spectateur ne le demande.
+chaque dé est un grand choix, dont les dés personnalisés ont chaque face décrite par son libellé, sa forme et sa valeur
+— jamais par sa couleur seule —, et dont le résultat est annoncé dans une région dynamique polie, par une phrase qui dit
+chaque dé. Le formulaire envoie le choix lui-même, et le serveur construit l'expression à partir de lui, de sorte qu'il
+lance de la même façon avec ou sans son script. Quand une tour de dés de `tilttek/dice-tower-bundle` est sur la même
+page, chacun de ses jets est aussi annoncé. Rien ne bouge pour un spectateur qui a demandé un mouvement réduit, et rien
+n'est lu à voix haute à moins que le spectateur ne le demande.
 
 ## État
 

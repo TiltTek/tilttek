@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58892e5518393db26830b038ef05c31b775da2cf4a92ad071a85d8350d475478 -->
+<!-- phil-dev source-sha256=21fae3740223a32fc6364b617586b97ff2bd564ef53d527757e56e00b29b4e7c -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -28,7 +28,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/accessible-dice`](https://github.com/TiltTek/accessible-dice) | Un formulaire de dés accessible pour Symfony, avec ou sans JavaScript : grandes cibles, faces dites par libellé, forme et valeur, résultats annoncés aux lecteurs d'écran. |
 | [`tilttek/secret-rolls`](https://github.com/TiltTek/secret-rolls) | Les jets cachés du meneur, engagés avant d'être faits et vérifiables par les joueurs après leur dévoilement. |
 | [`tilttek/dice-jail`](https://github.com/TiltTek/dice-jail) | Les dés malchanceux mis en prison et vérifiés par un test statistique juste, expliqué simplement, qui ne déclare jamais un dé pipé sans preuve. |
-| [`tilttek/dice-tower`](https://github.com/TiltTek/dice-tower) | Une tour de dés partagée par une table dans Symfony : chaque jet vu de tous, en direct et dans l'ordre, et les jets manqués relus dans le journal. |
+| [`tilttek/dice-tower-bundle`](https://github.com/TiltTek/dice-tower-bundle) | Une tour de dés partagée par une table dans Symfony : chaque jet vu de tous, en direct et dans l'ordre, et les jets manqués relus dans le journal. |
 
 ### Générateurs
 

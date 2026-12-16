@@ -33,10 +33,10 @@ labels of the faces and the names of the custom dice go through `dice_translatio
 
 ## Other dice on the page
 
-The controller announces any `tilttek--dice-tower--tower:drop` event that reaches the window. Another source of rolls
-dispatches the same event, with a `view` — `{name, results: [{expression, total, text, dice: [{label, kept}]}]}` —, an
-`entry` as the dice tower pushes it, or a `text`:
+The controller announces any `tilttek--dice-tower-bundle--tower:drop` event that reaches the window. Another source of
+rolls dispatches the same event, with a `view` — `{name, results: [{expression, total, text, dice: [{label, kept}]}]}`
+—, an `entry` as the dice tower pushes it, or a `text`:
 
 ```js
-window.dispatchEvent(new CustomEvent('tilttek--dice-tower--tower:drop', { detail: { text: 'Brom rolled 17.' } }));
+window.dispatchEvent(new CustomEvent('tilttek--dice-tower-bundle--tower:drop', { detail: { text: 'Brom rolled 17.' } }));
 ```

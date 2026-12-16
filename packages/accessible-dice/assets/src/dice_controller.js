@@ -4,12 +4,12 @@ import { announcementOf, count, expression } from './lib/dice.js';
 /**
  * The accessible dice form: shows the expression the choice makes, steps how many dice with its two buttons, and
  * announces in its live region the result the form was answered with and each roll of a dice tower on the same page —
- * the `tilttek--dice-tower--tower:drop` events. Nothing is read aloud unless the viewer ticks the box for it, and the
+ * the `tilttek--dice-tower-bundle--tower:drop` events. Nothing is read aloud unless the viewer ticks the box for it, and the
  * roll moves only when the viewer did not ask for reduced motion.
  *
  *     <form data-controller="tilttek--accessible-dice--dice"
  *           data-action="submit->tilttek--accessible-dice--dice#roll
- *                        tilttek--dice-tower--tower:drop@window->tilttek--accessible-dice--dice#announce">
+ *                        tilttek--dice-tower-bundle--tower:drop@window->tilttek--accessible-dice--dice#announce">
  *         …
  *         <div role="status" aria-live="polite" data-tilttek--accessible-dice--dice-target="live"></div>
  *     </form>

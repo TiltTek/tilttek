@@ -116,7 +116,7 @@ final class AccessibleDiceBrowserTest extends TestCase
         self::assertSame('polite', $live->getAttribute('aria-live'));
         self::assertSame('true', $live->getAttribute('aria-atomic'));
         $browser->executeScript(<<<'JS'
-            window.dispatchEvent(new CustomEvent('tilttek--dice-tower--tower:drop', {detail: {
+            window.dispatchEvent(new CustomEvent('tilttek--dice-tower-bundle--tower:drop', {detail: {
                 entry: {position: 4, results: [{expression: '2d{coin}', total: 1, output: 1, sets: [{die: 'coin', dice: [{value: 1, face: 'heads', kept: true}, {value: 0, face: 'tails', kept: true}]}]}]},
                 view: {name: 'Brom'},
             }}));

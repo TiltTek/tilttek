@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ce9afc608a6b0757c6d3bd1655c3df50b4f326e00cafb1e4d9e68495dc0d4a5 -->
+<!-- phil-dev source-sha256=95e829e47f2a372adb24a264920b22ff7b664dc0a864d3cd9d58c05b1f4a07d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/accessible-dice` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- Le formulaire annonce les jets de `tilttek/dice-tower-bundle`, le nouveau nom de `tilttek/dice-tower` : il écoute
+  `tilttek--dice-tower-bundle--tower:drop` sur la fenêtre.
 
 ## 0.1.7-alpha - 2026-12-11
 

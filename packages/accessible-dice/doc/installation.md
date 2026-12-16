@@ -34,4 +34,4 @@ both are enabled there after the package is installed.
 | `symfony/twig-bundle` | `accessible_dice()` and the form |
 | `symfony/stimulus-bundle` | The controller: the expression shown, the announcements, reading aloud |
 | `symfony/translation` | The words of the form and the announcements in the reader's language, and the labels of the faces |
-| `tilttek/dice-tower` | A dice tower whose rolls the form announces |
+| `tilttek/dice-tower-bundle` | A dice tower whose rolls the form announces |

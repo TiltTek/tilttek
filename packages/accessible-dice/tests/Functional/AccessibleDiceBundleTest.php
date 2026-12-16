@@ -68,7 +68,7 @@ final class AccessibleDiceBundleTest extends KernelTestCase
 
         self::assertStringContainsString('<form class="tilttek-accessible-dice" method="post" action="/roll"', $html);
         self::assertStringContainsString('data-controller="tilttek--accessible-dice--dice"', $html);
-        self::assertStringContainsString('data-action="submit->tilttek--accessible-dice--dice#roll tilttek--dice-tower--tower:drop@window->tilttek--accessible-dice--dice#announce"', $html);
+        self::assertStringContainsString('data-action="submit->tilttek--accessible-dice--dice#roll tilttek--dice-tower-bundle--tower:drop@window->tilttek--accessible-dice--dice#announce"', $html);
         self::assertStringContainsString('data-tilttek--accessible-dice--dice-labels-value="{&quot;coin&quot;:{&quot;heads&quot;:&quot;Pile&quot;,&quot;tails&quot;:&quot;Face&quot;}}"', $html);
         self::assertStringContainsString('&quot;by&quot;:&quot;%name% a lancé. %roll%&quot;', $html);
         self::assertStringContainsString('<input type="hidden" name="_token" value="abc">', $html);
