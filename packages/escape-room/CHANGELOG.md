@@ -6,6 +6,19 @@ All notable changes to `tilttek/escape-room` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Room::$resetSeconds`, 0 to 14 400: the time the staff needs to set the room again once a team leaves.
+  `EscapeRooms::readyAt()` says when the room is ready for the next team, from the end of the game or the latest it can
+  end, and `Booking\Session::clashesWith()` whether two sessions of a room need it at the same time.
+- `Room::$choices` and `Room::choicesOf()`: the options shown for a multiple-choice puzzle, 2 to 12 distinct labels.
+  `EscapeRooms::choose()` checks the pick, refuses a pick from a page that showed other options than the room offers
+  now, and keeps in `Game::$choices` a `ChoiceMade` per pick: the puzzle, the options shown, the one picked and when.
+- `Game::toArray()` writes the journal of choices under `choices`; `Game::fromArray()` reads a game written without it
+  with an empty journal.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

@@ -13,18 +13,20 @@ use Tilttek\PuzzleBuilder\Exception\InvalidProgress;
 use Tilttek\PuzzleBuilder\Progress;
 
 /**
- * One team's game in a room: when it started, its pauses, how it ended, its puzzles and hints, and whether the team
- * agreed to show its result. The library keeps none of it: each move gives a new `Game`, which the application stores
- * as `toArray()` writes it and gives back on the next move. Every time is kept in UTC.
+ * One team's game in a room: when it started, its pauses, how it ended, its puzzles and hints, the options it picked
+ * from, and whether the team agreed to show its result. The library keeps none of it: each move gives a new `Game`,
+ * which the application stores as `toArray()` writes it and gives back on the next move. Every time is kept in UTC.
  */
 final readonly class Game
 {
     private const string FORMAT = 'Y-m-d\TH:i:s.u\Z';
 
-    private const array FIELDS = ['room', 'team', 'session', 'started_at', 'paused_at', 'paused_seconds', 'ended_at', 'outcome', 'progress', 'public'];
+    private const array FIELDS = ['room', 'team', 'session', 'started_at', 'paused_at', 'paused_seconds', 'ended_at', 'outcome', 'progress', 'public', 'choices'];
 
     /**
      * @internal made by `EscapeRooms`, read back by `fromArray()`
+     *
+     * @param list<ChoiceMade> $choices the journal of the multiple-choice puzzles, oldest first
      */
     public function __construct(
         public string $room,
@@ -37,6 +39,7 @@ final readonly class Game
         public ?DateTimeImmutable $endedAt = null,
         public ?GameOutcome $outcome = null,
         public bool $public = false,
+        public array $choices = [],
     ) {
     }
 
@@ -53,7 +56,7 @@ final readonly class Game
     /**
      * @internal the move of `EscapeRooms`
      */
-    public function with(?Progress $progress = null, ?DateTimeImmutable $pausedAt = null, bool $resume = false, int $pausedSeconds = 0, ?GameOutcome $outcome = null, ?DateTimeImmutable $endedAt = null, ?bool $public = null): self
+    public function with(?Progress $progress = null, ?DateTimeImmutable $pausedAt = null, bool $resume = false, int $pausedSeconds = 0, ?GameOutcome $outcome = null, ?DateTimeImmutable $endedAt = null, ?bool $public = null, ?ChoiceMade $chose = null): self
     {
         return new self(
             $this->room,
@@ -66,13 +69,14 @@ final readonly class Game
             $endedAt ?? $this->endedAt,
             $outcome ?? $this->outcome,
             $public ?? $this->public,
+            $chose instanceof ChoiceMade ? [...$this->choices, $chose] : $this->choices,
         );
     }
 
     /**
      * The game as plain values, to store; `fromArray()` reads them back.
      *
-     * @return array{room: string, team: string, session: ?string, started_at: string, paused_at: ?string, paused_seconds: int, ended_at: ?string, outcome: ?string, progress: array<string, mixed>, public: bool}
+     * @return array{room: string, team: string, session: ?string, started_at: string, paused_at: ?string, paused_seconds: int, ended_at: ?string, outcome: ?string, progress: array<string, mixed>, public: bool, choices: list<array{puzzle: string, offered: list<string>, chosen: string, at: string}>}
      */
     public function toArray(): array
     {
@@ -87,11 +91,13 @@ final readonly class Game
             'outcome' => $this->outcome?->value,
             'progress' => $this->progress->toArray(),
             'public' => $this->public,
+            'choices' => array_map(static fn (ChoiceMade $choice): array => ['puzzle' => $choice->puzzle, 'offered' => $choice->offered, 'chosen' => $choice->chosen, 'at' => self::write($choice->at)], $this->choices),
         ];
     }
 
     /**
-     * Reads back what `toArray()` wrote, checked against the room.
+     * Reads back what `toArray()` wrote, checked against the room. A game written before the journal of choices reads
+     * back with an empty one.
      *
      * @param array<array-key, mixed> $values
      *
@@ -139,6 +145,7 @@ final readonly class Game
                 $ended,
                 $outcome,
                 $public,
+                self::choices($values['choices'] ?? []),
             );
         } catch (InvalidProgress|InvalidResource $invalid) {
             throw InvalidRoom::because(\sprintf('The game does not read back: %s', $invalid->getMessage()));
@@ -151,6 +158,39 @@ final readonly class Game
     public static function write(DateTimeImmutable $at): string
     {
         return $at->setTimezone(new DateTimeZone('UTC'))->format(self::FORMAT);
+    }
+
+    /**
+     * @return list<ChoiceMade>
+     */
+    private static function choices(mixed $values): array
+    {
+        if (!\is_array($values) || !array_is_list($values)) {
+            throw InvalidRoom::because('The choices of a game are a list.');
+        }
+
+        $read = [];
+
+        foreach ($values as $value) {
+            $value = \is_array($value) ? $value : [];
+            $puzzle = $value['puzzle'] ?? null;
+            $offered = $value['offered'] ?? null;
+            $chosen = $value['chosen'] ?? null;
+
+            if (!\is_string($puzzle) || !\is_string($chosen) || !\is_array($offered) || !array_is_list($offered) || !\in_array($chosen, $offered, true)) {
+                throw InvalidRoom::because('A choice of a game holds its puzzle, the options shown and the one picked among them.');
+            }
+
+            $labels = [];
+
+            foreach ($offered as $label) {
+                $labels[] = \is_string($label) ? $label : throw InvalidRoom::because('A choice of a game holds its puzzle, the options shown and the one picked among them.');
+            }
+
+            $read[] = new ChoiceMade($puzzle, $labels, $chosen, self::read($value['at'] ?? null));
+        }
+
+        return $read;
     }
 
     private static function optionalTime(mixed $text): ?DateTimeImmutable

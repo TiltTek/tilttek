@@ -56,6 +56,7 @@ final class GameTest extends TestCase
                 'guesses' => [],
             ],
             'public' => true,
+            'choices' => [],
         ], $game->toArray());
         self::assertSame($game->toArray(), Game::fromArray($room, $game->toArray())->toArray());
     }
@@ -68,7 +69,7 @@ final class GameTest extends TestCase
         self::assertTrue($game->paused());
         self::assertNull($game->session);
         self::assertFalse($game->over());
-        self::assertSame($values, $game->toArray());
+        self::assertSame([...$values, 'choices' => []], $game->toArray());
     }
 
     /**
@@ -93,6 +94,16 @@ final class GameTest extends TestCase
         yield 'a bad pause' => [['paused_at' => 'soon'], 'A time is written in UTC'];
         yield 'a bad team' => [['team' => 'owls'], 'The game does not read back: "owls" is not a resource reference of the form "kind:identifier".'];
         yield 'a bad progress' => [['progress' => ['guesses' => ['door' => 1]]], 'The game does not read back: A progress names the puzzles of its scenario only.'];
+        yield 'choices not a list' => [['choices' => ['a' => []]], 'The choices of a game are a list.'];
+        yield 'choices not an array' => [['choices' => 'none'], 'The choices of a game are a list.'];
+        yield 'a choice not an array' => [['choices' => ['crest']], 'A choice of a game holds its puzzle'];
+        yield 'a choice without its puzzle' => [['choices' => [['offered' => ['lion', 'bear'], 'chosen' => 'lion', 'at' => '2026-11-13T20:05:00.000000Z']]], 'A choice of a game holds its puzzle'];
+        yield 'a choice without its pick' => [['choices' => [['puzzle' => 'crest', 'offered' => ['lion', 'bear'], 'at' => '2026-11-13T20:05:00.000000Z']]], 'A choice of a game holds its puzzle'];
+        yield 'a choice with options not a list' => [['choices' => [['puzzle' => 'crest', 'offered' => ['a' => 'lion', 'b' => 'bear'], 'chosen' => 'lion', 'at' => '2026-11-13T20:05:00.000000Z']]], 'A choice of a game holds its puzzle'];
+        yield 'a choice with options not an array' => [['choices' => [['puzzle' => 'crest', 'offered' => 'lion', 'chosen' => 'lion', 'at' => '2026-11-13T20:05:00.000000Z']]], 'A choice of a game holds its puzzle'];
+        yield 'a choice with an option not a text' => [['choices' => [['puzzle' => 'crest', 'offered' => ['lion', 7], 'chosen' => 'lion', 'at' => '2026-11-13T20:05:00.000000Z']]], 'A choice of a game holds its puzzle'];
+        yield 'a pick not among the options' => [['choices' => [['puzzle' => 'crest', 'offered' => ['lion', 'bear'], 'chosen' => 'eagle', 'at' => '2026-11-13T20:05:00.000000Z']]], 'A choice of a game holds its puzzle'];
+        yield 'a choice without its time' => [['choices' => [['puzzle' => 'crest', 'offered' => ['lion', 'bear'], 'chosen' => 'lion']]], 'A time is written in UTC'];
     }
 
     /**
@@ -137,6 +148,21 @@ final class GameTest extends TestCase
         self::assertSame($first, $game->with()->pausedAt);
         self::assertSame($first, $game->with()->endedAt);
         self::assertSame(GameOutcome::TimeUp, $game->with()->outcome);
+    }
+
+    public function testTheJournalOfChoicesReadsBack(): void
+    {
+        $choices = [
+            ['puzzle' => 'crest', 'offered' => ['bear', 'lion'], 'chosen' => 'bear', 'at' => '2026-11-13T20:05:00.000000Z'],
+            ['puzzle' => 'crest', 'offered' => ['lion', 'bear'], 'chosen' => 'lion', 'at' => '2026-11-13T20:06:00.000000Z'],
+        ];
+        $game = Game::fromArray(Crypt::room(), $this->values(['choices' => $choices]));
+
+        self::assertCount(2, $game->choices);
+        self::assertSame(['bear', 'lion'], $game->choices[0]->offered);
+        self::assertSame('lion', $game->choices[1]->chosen);
+        self::assertSame($choices, $game->toArray()['choices']);
+        self::assertSame($game->choices, $game->with()->choices);
     }
 
     public function testAGameWithoutRoomIsRefused(): void

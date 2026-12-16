@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c914acee07399d2f49acc652616d3259df0d86ca716c9daa45e000cd456cc13f -->
+<!-- phil-dev source-sha256=cfc7b52bbaa1523a38509e182b2a177c5ce3e7969b7a8d92176cbe6d0a10a9a5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/escape-room-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+Exige la prochaine version mineure de `tilttek/escape-room`, qui apporte les choix d'une énigme et le temps de remise en
+place d'une salle.
+
+### Ajouté
+
+- Les options `reset` et `choices` d'une salle : les secondes qu'il faut au personnel pour la remettre en place, et les
+  choix montrés pour chaque énigme à choix multiple, par identifiant d'énigme.
+- `GameDesk::choose()`, qui joue le choix retenu par une équipe et garde au journal de la partie les choix montrés et
+  celui retenu, et `GameDesk::readyAt()`, le moment où la salle est prête pour l'équipe suivante.
+
+### Corrigé
+
+- Les actions de la console et l'accord de l'équipe répondent avec `Vary: Accept`, puisque chacun choisit entre une
+  redirection et du JSON d'après cet en-tête : un cache partagé ne sert plus l'une à une requête qui demandait l'autre.
 
 ## 0.4.0-alpha - 2026-12-16
 

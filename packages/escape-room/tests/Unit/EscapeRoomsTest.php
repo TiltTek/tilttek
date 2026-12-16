@@ -9,6 +9,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Tilttek\EscapeRoom\ChoiceMade;
 use Tilttek\EscapeRoom\EscapeRooms;
 use Tilttek\EscapeRoom\Event\ConsentChanged;
 use Tilttek\EscapeRoom\Event\GameFinished;
@@ -61,6 +62,7 @@ use Tilttek\PuzzleBuilder\Unlock;
 #[CoversClass(PuzzleSkipped::class)]
 #[CoversClass(ScreenCleared::class)]
 #[CoversClass(ScreenMessageSent::class)]
+#[CoversClass(ChoiceMade::class)]
 final class EscapeRoomsTest extends TestCase
 {
     private Room $room;
@@ -576,5 +578,129 @@ final class EscapeRoomsTest extends TestCase
                 self::assertStringContainsString('"crypt"', $gameRefused->getMessage());
             }
         }
+    }
+
+    public function testAPickedOptionIsCheckedAndKeptAsShown(): void
+    {
+        $room = Crypt::withChoices();
+        $game = $this->rooms->start($room, $this->team);
+        $game = $this->rooms->guess($room, $game, 'candle', 'wick')->game;
+
+        $this->clock->sleep(30);
+
+        $wrong = $this->rooms->choose($room, $game, 'crest', ['eagle', 'bear', 'lion'], 'bear');
+
+        self::assertSame(GuessOutcome::Wrong, $wrong->result->outcome);
+        self::assertEquals([new ChoiceMade('crest', ['eagle', 'bear', 'lion'], 'bear', new DateTimeImmutable('2026-11-13 20:00:30 UTC'))], $wrong->game->choices);
+        self::assertSame('UTC', $wrong->game->choices[0]->at->getTimezone()->getName());
+
+        $right = $this->rooms->choose($room, $wrong->game, 'crest', ['bear', 'lion', 'eagle'], 'lion');
+
+        self::assertSame(GuessOutcome::Correct, $right->result->outcome);
+        self::assertSame(['bear', 'lion'], array_map(static fn (ChoiceMade $choice): string => $choice->chosen, $right->game->choices));
+        self::assertSame(['bear', 'lion', 'eagle'], $right->game->choices[1]->offered);
+        self::assertSame($right->game->toArray(), Game::fromArray($room, $right->game->toArray())->toArray());
+    }
+
+    public function testPickingTheFinaleEscapes(): void
+    {
+        $room = new Room('cell', 'The cell', new Scenario('cell', [new Puzzle('door', 'Door', new AnswerKey(['open']))], 'door'), choices: ['door' => ['open', 'shut']]);
+        $game = $this->rooms->start($room, $this->team);
+
+        self::assertTrue($this->rooms->choose($room, $game, 'door', ['shut', 'open'], 'open')->escaped());
+    }
+
+    public function testAPickFromAnOldPageIsRefused(): void
+    {
+        $room = Crypt::withChoices();
+        $game = $this->rooms->guess($room, $this->rooms->start($room, $this->team), 'candle', 'wick')->game;
+
+        foreach ([['bear', 'lion'], ['bear', 'lion', 'eagle', 'owl'], ['bear', 'lion', 'owl']] as $offered) {
+            try {
+                $this->rooms->choose($room, $game, 'crest', $offered, 'lion');
+                self::fail('A page that showed other options is refused.');
+            } catch (GameRefused $gameRefused) {
+                self::assertSame('The options shown for the puzzle "crest" of the room "crypt" are no longer those it offers: show the current ones.', $gameRefused->getMessage());
+            }
+        }
+
+        $solved = $this->rooms->choose($room, $game, 'crest', ['bear', 'lion', 'eagle'], 'lion')->game;
+        $this->expectException(PuzzleRefused::class);
+
+        $this->rooms->choose($room, $solved, 'crest', ['bear', 'lion', 'eagle'], 'lion');
+    }
+
+    public function testAPickNotShownIsRefused(): void
+    {
+        $room = Crypt::withChoices();
+        $game = $this->rooms->guess($room, $this->rooms->start($room, $this->team), 'candle', 'wick')->game;
+
+        $this->expectException(GameRefused::class);
+        $this->expectExceptionMessageIsOrContains('The option picked for the puzzle "crest" of the room "crypt" is not one of those shown.');
+
+        $this->rooms->choose($room, $game, 'crest', ['bear', 'lion', 'eagle'], 'owl');
+    }
+
+    public function testAPuzzleWithoutOptionsIsNotPicked(): void
+    {
+        $room = Crypt::withChoices();
+        $game = $this->rooms->start($room, $this->team);
+
+        $this->expectException(GameRefused::class);
+        $this->expectExceptionMessageIsOrContains('The puzzle "candle" of the room "crypt" offers no options to pick from.');
+
+        $this->rooms->choose($room, $game, 'candle', ['wick', 'wax'], 'wick');
+    }
+
+    public function testAnUnknownPuzzleIsCutInTheRefusal(): void
+    {
+        $room = Crypt::withChoices();
+        $game = $this->rooms->start($room, $this->team);
+
+        $this->expectException(GameRefused::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('The puzzle "%s" of the room', str_repeat('é', 64)));
+
+        $this->rooms->choose($room, $game, str_repeat('é', 65), ['wick', 'wax'], 'wick');
+    }
+
+    public function testAPausedGameTakesNoPick(): void
+    {
+        $room = Crypt::withChoices();
+        $game = $this->rooms->pause($room, $this->rooms->start($room, $this->team), $this->host);
+
+        $this->expectException(GameRefused::class);
+        $this->expectExceptionMessageIsOrContains('is paused');
+
+        $this->rooms->choose($room, $game, 'crest', ['bear', 'lion', 'eagle'], 'lion');
+    }
+
+    public function testTheRoomIsReadyOnceTheGameEndsAndTheStaffHasSetIt(): void
+    {
+        $room = Crypt::withChoices();
+        $game = $this->rooms->start($room, $this->team);
+
+        self::assertSame('2026-11-13T21:15:00.000000Z', Game::write($this->rooms->readyAt($room, $game)));
+
+        $this->clock->sleep(600);
+        $paused = $this->rooms->pause($room, $game, $this->host);
+        $this->clock->sleep(300);
+        self::assertSame('2026-11-13T21:20:00.000000Z', Game::write($this->rooms->readyAt($room, $paused)));
+
+        $resumed = $this->rooms->resume($room, $paused, $this->host);
+        self::assertSame('2026-11-13T21:20:00.000000Z', Game::write($this->rooms->readyAt($room, $resumed)));
+
+        $this->clock->sleep(60);
+        $abandoned = $this->rooms->abandon($room, $resumed);
+        self::assertSame('2026-11-13T20:31:00.000000Z', Game::write($this->rooms->readyAt($room, $abandoned)));
+        self::assertSame('UTC', $this->rooms->readyAt($room, $abandoned)->getTimezone()->getName());
+    }
+
+    public function testTheReadyTimeOfAGameOfAnotherRoomIsRefused(): void
+    {
+        $game = $this->rooms->start($this->room, $this->team);
+
+        $this->expectException(GameRefused::class);
+
+        $this->rooms->readyAt(new Room('cell', 'The cell', $this->room->scenario), $game);
     }
 }

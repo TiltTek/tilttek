@@ -1,0 +1,1 @@
+{"room":"crypt","team":"team:owls","session":null,"started_at":"2026-11-13T20:00:00.000000Z","paused_at":null,"paused_seconds":0,"ended_at":null,"outcome":null,"progress":{"solved":[],"opened":[],"hints":[],"guesses":[]},"public":false,"choices":[{"puzzle":"tomb","offered":["1347","1348"],"chosen":"1348","at":"2026-11-13T20:05:00.000000Z"}]}

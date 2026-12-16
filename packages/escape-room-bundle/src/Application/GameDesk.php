@@ -134,6 +134,37 @@ final readonly class GameDesk
     }
 
     /**
+     * Plays the option a team picked for a multiple-choice puzzle, and keeps in the game's journal the options its page
+     * showed and the one picked. A page that showed other options than the room offers now is refused: show the team
+     * the current ones, from `StoredGame::$room`.
+     *
+     * @param list<string> $offered the options the team's page showed, in the order shown
+     *
+     * @throws DeskRefused   when there is no such game, or it moved meanwhile
+     * @throws GameRefused   when the game is over, paused or out of time, the puzzle offers no options, the page
+     *                       showed others, or the pick is not one of them
+     * @throws PuzzleRefused when the puzzle is unknown, locked or solved
+     * @throws InvalidAnswer when the pick is not one the check reads
+     */
+    public function choose(string $id, string $puzzle, array $offered, string $chosen): RoomGuess
+    {
+        $game = $this->game($id);
+        $guess = $this->rooms->choose($game->room, $game->game, $puzzle, $offered, $chosen);
+        $this->moved($game, $guess->game, null);
+
+        return $guess;
+    }
+
+    /**
+     * When the room of the game is ready for the next team: the end of the game, or the latest it can end, and the time
+     * the staff needs to set the room again.
+     */
+    public function readyAt(StoredGame $game): DateTimeImmutable
+    {
+        return $this->rooms->readyAt($game->room, $game->game);
+    }
+
+    /**
      * @throws DeskRefused   when there is no such game, or it moved meanwhile
      * @throws GameRefused   when the game is over, paused or out of time
      * @throws PuzzleRefused when the puzzle is unknown, locked or solved, or has no hint left

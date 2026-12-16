@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6fdc50043b2ea72649f366140615d9dbdff24dfc1cc15e6b26d8ca2ece9df6f -->
+<!-- phil-dev source-sha256=39ba116c55b6bda79e80bd1be4530a4dd382f02fd8143a1ee2e89704cb0b531f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/advent-calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Corrigé
+
+- Chaque réponse à une ouverture porte `Vary: Accept`, puisque le contrôleur choisit entre HTML et JSON d'après cet
+  en-tête : un cache partagé ne sert plus l'un à une requête qui demandait l'autre. La redirection après une ouverture
+  sans script est aussi privée et jamais stockée.
 
 ## 0.1.3-alpha - 2026-12-16
 

@@ -121,6 +121,17 @@ final readonly class Screens
         return $response;
     }
 
+    /**
+     * A private answer chosen by the `Accept` header: `Vary: Accept` keeps a cache from serving one variant to a
+     * request that asked for the other.
+     */
+    public static function negotiated(Response $response): Response
+    {
+        $response->setVary('Accept', false);
+
+        return self::private($response);
+    }
+
     public static function wantsJson(Request $request): bool
     {
         return 'json' === $request->getPreferredFormat();

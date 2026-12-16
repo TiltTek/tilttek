@@ -32,6 +32,7 @@ final class EscapeRoomConfigurationTest extends TestCase
         yield 'skip penalty' => [['rooms', 'a', 'skip_penalty'], 0, Room::MAX_PENALTY, 0];
         yield 'smallest team' => [['rooms', 'a', 'min_players'], 1, Room::MAX_PLAYERS, 2];
         yield 'largest team' => [['rooms', 'a', 'max_players'], 1, Room::MAX_PLAYERS, 6];
+        yield 'time to set the room again' => [['rooms', 'a', 'reset'], 0, Room::MAX_RESET, 0];
         yield 'guess limit' => [['guesses', 'limit'], 1, 1_000, 10];
         yield 'guess window' => [['guesses', 'seconds'], 1, 86_400, 60];
         yield 'batch' => [['schedule', 'batch'], 1, 1_000, 100];
@@ -80,6 +81,27 @@ final class EscapeRoomConfigurationTest extends TestCase
         self::assertIsArray($rooms);
 
         self::assertSame(['old-crypt'], array_keys($rooms));
+    }
+
+    public function testTheOptionsOfAPuzzleAreTextsByPuzzle(): void
+    {
+        $room = ['title' => 'T', 'scenario' => Rooms::config()['cell']['scenario']];
+
+        self::assertSame([], $this->read($this->process(['rooms' => ['a' => $room]]), ['rooms', 'a', 'choices']));
+        self::assertSame(['door' => ['key', 'pick']], $this->read($this->process(['rooms' => ['a' => ['choices' => ['door' => ['key', 'pick']]] + $room]]), ['rooms', 'a', 'choices']));
+        self::assertSame(['old-door' => ['key', 'pick']], $this->read($this->process(['rooms' => ['a' => ['choices' => ['old-door' => ['key', 'pick']]] + $room]]), ['rooms', 'a', 'choices']));
+
+        try {
+            $this->process(['rooms' => ['a' => ['choices' => ['7' => ['key', 'pick']]] + $room]]);
+            self::fail('Options under a number are refused.');
+        } catch (InvalidConfigurationException $invalidConfigurationException) {
+            self::assertStringContainsString('The options are given by puzzle identifier, which starts with a letter.', $invalidConfigurationException->getMessage());
+        }
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('choices');
+
+        $this->process(['rooms' => ['a' => ['choices' => ['door' => [1347, 1348]]] + $room]]);
     }
 
     /**

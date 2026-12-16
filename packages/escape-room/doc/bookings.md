@@ -11,6 +11,10 @@ and ends — kept in UTC, the end after the start — and how its seats are sold
 | `Shared` | Parties book seats and play together, up to the room's largest team |
 | `Either` | The first booking decides: a private booking takes the whole room, a booking of seats shares it |
 
+`Session::clashesWith($other, $room)` tells whether two sessions of the room need it at the same time: each holds the
+room from its start until the staff has set it again, the room's `resetSeconds` after its end. Planning the sessions of
+a room stays the application's; this is the check it plans with.
+
 ## Booking
 
 `Booking\SessionBooker::book()` books a session for a party — a member or a team, by a stable identifier, never an email

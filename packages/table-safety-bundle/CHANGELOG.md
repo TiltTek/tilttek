@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Fixed
+
+- Raising a signal and marking one seen answer with `Vary: Accept`, since each chooses between a redirection and JSON
+  by that header: a shared cache no longer serves one to a request that asked for the other. Their redirections are
+  also private and never stored.
+
 ### Changed
 
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier

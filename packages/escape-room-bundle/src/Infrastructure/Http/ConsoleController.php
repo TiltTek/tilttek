@@ -66,17 +66,17 @@ final readonly class ConsoleController
             $this->apply($stored, $host, $action, $request->request->getString('puzzle'), $request->request->getString('message'));
         } catch (EscapeRoomException|PuzzleBuilderException $refused) {
             if (Screens::wantsJson($request)) {
-                return Screens::private(new JsonResponse(['error' => $refused->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY));
+                return Screens::negotiated(new JsonResponse(['error' => $refused->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY));
             }
 
-            return Screens::private(new RedirectResponse($this->urls->generate(self::CONSOLE, ['game' => $game, 'refused' => $refused->getMessage()]), Response::HTTP_SEE_OTHER));
+            return Screens::negotiated(new RedirectResponse($this->urls->generate(self::CONSOLE, ['game' => $game, 'refused' => $refused->getMessage()]), Response::HTTP_SEE_OTHER));
         }
 
         if (Screens::wantsJson($request)) {
-            return Screens::private(new JsonResponse(['action' => $action, 'game' => $this->views->console($this->desk->game($game))]));
+            return Screens::negotiated(new JsonResponse(['action' => $action, 'game' => $this->views->console($this->desk->game($game))]));
         }
 
-        return Screens::private(new RedirectResponse($this->urls->generate(self::CONSOLE, ['game' => $game]), Response::HTTP_SEE_OTHER));
+        return Screens::negotiated(new RedirectResponse($this->urls->generate(self::CONSOLE, ['game' => $game]), Response::HTTP_SEE_OTHER));
     }
 
     private function apply(StoredGame $game, ResourceReference $host, string $action, string $puzzle, string $message): void

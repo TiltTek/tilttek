@@ -94,12 +94,12 @@ final readonly class TableController
         }
 
         if (Screens::wantsJson($request)) {
-            return Screens::private(new JsonResponse(['signal' => $signal->toArray()], Response::HTTP_CREATED));
+            return Screens::negotiated(new JsonResponse(['signal' => $signal->toArray()], Response::HTTP_CREATED));
         }
 
         $route = 'game-master' === $request->request->getString('return') && $this->screens->isGameMaster($reference) ? GameMasterController::SCREEN : self::SCREEN;
 
-        return new RedirectResponse($this->urls->generate($route, ['table' => $reference->toString(), 'raised' => $kind->value]), Response::HTTP_SEE_OTHER);
+        return Screens::negotiated(new RedirectResponse($this->urls->generate($route, ['table' => $reference->toString(), 'raised' => $kind->value]), Response::HTTP_SEE_OTHER));
     }
 
     public function feed(Request $request, string $table): Response
@@ -142,10 +142,10 @@ final readonly class TableController
         }
 
         if (Screens::wantsJson($request)) {
-            return Screens::private(new JsonResponse(null, Response::HTTP_NO_CONTENT));
+            return Screens::negotiated(new JsonResponse(null, Response::HTTP_NO_CONTENT));
         }
 
-        return new RedirectResponse($this->urls->generate(GameMasterController::SCREEN, ['table' => $reference->toString()]), Response::HTTP_SEE_OTHER);
+        return Screens::negotiated(new RedirectResponse($this->urls->generate(GameMasterController::SCREEN, ['table' => $reference->toString()]), Response::HTTP_SEE_OTHER));
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a41096374a4c246146a7dbc7e3b51b27d3a57c8c5a4fb6bd48be0c87e2a4ba54 -->
+<!-- phil-dev source-sha256=cd44d7f30b9106c928426e6bc11be6a113cec340dd67c267f0be24718e28b2d5 -->
 # Configuration
 
 ```yaml
@@ -13,6 +13,9 @@ tilttek_escape_room:
             skip_penalty: 300       # seconds a puzzle skipped by the host adds
             min_players: 2
             max_players: 6          # the seats of a session
+            reset: 900              # seconds the staff needs to set the room again, 0 to 14 400
+            choices:                # the options shown for a multiple-choice puzzle, 2 to 12 texts
+                crest: [bear, lion, eagle]
             scenario:
                 id: crypt
                 finale: tomb

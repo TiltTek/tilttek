@@ -25,8 +25,9 @@ the library is shown again with its reason and the status 422.
 `table.html.twig` shows a button per signal the viewer may raise — the check-in for the game master alone, its answers
 while a check-in is open —, each with a sentence that says what it does; the signals the whole table sees; and what the
 table agreed. A signal raised from the page returns to it with 303; from a script asking for JSON, it answers 201 and
-the signal. A participant who raises more signals than the [cadence](configuration.md) allows is answered 429, with
-`Retry-After`, so that nobody floods the screens.
+the signal. Raising a signal and marking one seen answer with `Vary: Accept`, so that a shared cache never serves the
+redirection to a script or the JSON to a browser. A participant who raises more signals than the
+[cadence](configuration.md) allows is answered 429, with `Retry-After`, so that nobody floods the screens.
 
 What the table agreed, in `_agreement.html.twig`, never says who gave which answer, and depends on the viewer. The game
 master sees the protective list: every line, veil and level of the checklist from the first answer, so that they keep

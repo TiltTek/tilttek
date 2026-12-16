@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59bcdd8f83941e457e82c0b7b517131e1c549f1a5a5f99d320ae026c286a5fe4 -->
+<!-- phil-dev source-sha256=25becdbfdd45e56e2b2f84abce4ab21684d83312816f01bc0a87aa5fb6cc553a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `tilttek/escape-room` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `Room::$resetSeconds`, de 0 à 14 400 : le temps qu'il faut au personnel pour remettre la salle en place après le
+  départ d'une équipe. `EscapeRooms::readyAt()` dit quand la salle est prête pour l'équipe suivante, d'après la fin de
+  la partie ou sa fin la plus tardive, et `Booking\Session::clashesWith()` si deux séances d'une salle en ont besoin en
+  même temps.
+- `Room::$choices` et `Room::choicesOf()` : les choix montrés pour une énigme à choix multiple, de 2 à 12 libellés
+  distincts. `EscapeRooms::choose()` vérifie le choix retenu, refuse un choix venu d'une page qui montrait d'autres
+  choix que ceux qu'offre la salle maintenant, et garde dans `Game::$choices` un `ChoiceMade` par choix : l'énigme, les
+  choix montrés, celui retenu et le moment.
+- `Game::toArray()` écrit le journal des choix sous `choices` ; `Game::fromArray()` relit une partie écrite sans lui
+  avec un journal vide.
 
 ## 0.1.1-alpha - 2026-12-01
 

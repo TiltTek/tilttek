@@ -44,9 +44,9 @@ final readonly class ConsentController
         }
 
         if (Screens::wantsJson($request)) {
-            return Screens::private(new JsonResponse(['public' => $public]));
+            return Screens::negotiated(new JsonResponse(['public' => $public]));
         }
 
-        return Screens::private(new RedirectResponse($this->urls->generate(ScreenController::SCREEN, ['game' => $game]), Response::HTTP_SEE_OTHER));
+        return Screens::negotiated(new RedirectResponse($this->urls->generate(ScreenController::SCREEN, ['game' => $game]), Response::HTTP_SEE_OTHER));
     }
 }

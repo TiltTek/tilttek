@@ -98,6 +98,7 @@ final class EscapeRoomBundleTest extends WebTestCase
 
         $this->client->submit($crawler->filter('form[action$="/hint"]')->form());
         self::assertResponseRedirects('/escape-room/console/g-1', 303);
+        $this->assertVariesOnAccept();
         self::assertSame(['hint', 1], [$this->desk->screen('g-1')?->kind->value, $this->desk->screen('g-1')?->tier]);
 
         $this->client->followRedirect();
@@ -121,12 +122,14 @@ final class EscapeRoomBundleTest extends WebTestCase
         $body = json_decode((string) $this->client->getResponse()->getContent(), true, 8, \JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
         self::assertSame('message', $body['action']);
+        $this->assertVariesOnAccept();
         self::assertIsArray($body['game'] ?? null);
         self::assertSame(['kind' => 'message', 'title' => null, 'text' => 'Look behind the clock', 'penalty' => 0], $body['game']['screen'] ?? null);
 
         $this->client->request('POST', '/escape-room/console/g-1/message', ['_token' => $token, 'message' => ' '], server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(422);
         self::assertSame('{"error":"A message to the hint screen holds 1 to 280 characters."}', $this->client->getResponse()->getContent());
+        $this->assertVariesOnAccept();
 
         foreach (['pause', 'resume', 'clear'] as $action) {
             $this->client->request('POST', '/escape-room/console/g-1/'.$action, ['_token' => $token], server: ['HTTP_ACCEPT' => 'application/json']);
@@ -147,6 +150,7 @@ final class EscapeRoomBundleTest extends WebTestCase
 
         $this->client->request('POST', '/escape-room/console/g-1/skip', ['_token' => $token, 'puzzle' => 'tomb']);
         self::assertResponseStatusCodeSame(303);
+        $this->assertVariesOnAccept();
         $this->client->followRedirect();
         self::assertSelectorExists('[role="alert"]');
     }
@@ -225,6 +229,7 @@ final class EscapeRoomBundleTest extends WebTestCase
         self::assertSelectorTextContains('.tilttek-escape-room__consent', 'Your result is not on the public leaderboard.');
         $this->client->submit($crawler->filter('.tilttek-escape-room__consent')->form());
         self::assertResponseRedirects('/escape-room/screen/g-1', 303);
+        $this->assertVariesOnAccept();
         $this->client->followRedirect();
         self::assertSelectorTextContains('.tilttek-escape-room__consent', 'Take our result off the leaderboard');
         $token = (string) $this->client->getCrawler()->filter('.tilttek-escape-room__consent input[name="_token"]')->attr('value');
@@ -235,6 +240,7 @@ final class EscapeRoomBundleTest extends WebTestCase
 
         $this->client->request('POST', '/escape-room/games/g-1/consent', ['public' => '0', '_token' => $token], server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertSame('{"public":false}', $this->client->getResponse()->getContent());
+        $this->assertVariesOnAccept();
         $this->client->request('GET', '/escape-room/leaderboard/crypt');
         self::assertSelectorTextContains('main', 'No team on the leaderboard yet.');
 
@@ -313,6 +319,14 @@ final class EscapeRoomBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
         $this->client->request('GET', '/escape-room/screen/g-404/subscription');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * An answer chosen by `Accept` names it in `Vary`, so that a shared cache keeps the HTML and JSON variants apart.
+     */
+    private function assertVariesOnAccept(): void
+    {
+        self::assertContains('Accept', $this->client->getResponse()->getVary());
     }
 
     private function token(string $page): string

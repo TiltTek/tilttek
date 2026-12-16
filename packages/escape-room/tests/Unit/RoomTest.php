@@ -46,13 +46,19 @@ final class RoomTest extends TestCase
 
         self::assertSame([600, 10, 20, 1, 4], [$room->duration, $room->hintPenalty, $room->skipPenalty, $room->minPlayers, $room->maxPlayers]);
         self::assertSame('door', $room->scenario->finale);
+
+        $room = Room::chain('cell', 'The cell', [new Puzzle('door', 'Door', new AnswerKey(['open']))], resetSeconds: 600, choices: ['door' => ['open', 'shut']]);
+
+        self::assertSame(600, $room->resetSeconds);
+        self::assertSame(['open', 'shut'], $room->choicesOf('door'));
     }
 
     public function testAChainTakesItsDefaults(): void
     {
         $room = Room::chain('cell', 'The cell', [new Puzzle('door', 'Door', new AnswerKey(['open']))]);
 
-        self::assertSame([3_600, 0, 0, 2, 6], [$room->duration, $room->hintPenalty, $room->skipPenalty, $room->minPlayers, $room->maxPlayers]);
+        self::assertSame([3_600, 0, 0, 2, 6, 0, []], [$room->duration, $room->hintPenalty, $room->skipPenalty, $room->minPlayers, $room->maxPlayers, $room->resetSeconds, $room->choices]);
+        self::assertSame([], $room->choicesOf('door'));
     }
 
     public function testAChainWithoutPuzzleIsRefused(): void
@@ -67,7 +73,7 @@ final class RoomTest extends TestCase
     {
         $room = new Room('cell', 'The cell', new Scenario('cell', [new Puzzle('door', 'Door', new AnswerKey(['open']))]));
 
-        self::assertSame([3_600, 0, 0, 2, 6], [$room->duration, $room->hintPenalty, $room->skipPenalty, $room->minPlayers, $room->maxPlayers]);
+        self::assertSame([3_600, 0, 0, 2, 6, 0, []], [$room->duration, $room->hintPenalty, $room->skipPenalty, $room->minPlayers, $room->maxPlayers, $room->resetSeconds, $room->choices]);
     }
 
     public function testAHintCostsItsOwnPenaltyOrTheRoomOne(): void
@@ -85,6 +91,39 @@ final class RoomTest extends TestCase
 
         self::assertSame(60, new Room('a', 'A', $scenario, 60, 3_600, 3_600, 100, 100)->duration);
         self::assertSame(86_400, new Room(str_repeat('a', 64), str_repeat('é', 200), $scenario, 86_400, 0, 0, 1, 1)->duration);
+        self::assertSame(14_400, new Room('a', 'A', $scenario, resetSeconds: 14_400)->resetSeconds);
+
+        $twelve = array_map(static fn (int $option): string => 'option '.$option, range(1, 12));
+        self::assertSame($twelve, new Room('a', 'A', $scenario, choices: ['crest' => $twelve])->choicesOf('crest'));
+        self::assertSame(['x', str_repeat('é', 200)], new Room('a', 'A', $scenario, choices: ['crest' => ['x', str_repeat('é', 200)]])->choicesOf('crest'));
+    }
+
+    /**
+     * @return iterable<string, array{int, array<string, list<string>>, string}>
+     */
+    public static function badResetsAndChoices(): iterable
+    {
+        yield 'a negative reset' => [-1, [], 'Setting a room again takes 0 to 14400 seconds.'];
+        yield 'a long reset' => [14_401, [], 'Setting a room again takes 0 to 14400 seconds.'];
+        yield 'choices of no puzzle' => [0, ['door' => ['open', 'shut']], 'The choices are given for "door", which is no puzzle of the room.'];
+        yield 'a long unknown puzzle is cut' => [0, [str_repeat('é', 65) => ['open', 'shut']], \sprintf('given for "%s", which', str_repeat('é', 64))];
+        yield 'one option' => [0, ['crest' => ['lion']], 'A multiple-choice puzzle shows 2 to 12 options.'];
+        yield 'thirteen options' => [0, ['crest' => array_map(static fn (int $option): string => 'option '.$option, range(1, 13))], 'A multiple-choice puzzle shows 2 to 12 options.'];
+        yield 'a blank option' => [0, ['crest' => ['lion', ' ']], 'An option of a multiple-choice puzzle holds 1 to 200 characters.'];
+        yield 'a long option' => [0, ['crest' => ['lion', str_repeat('é', 201)]], 'An option of a multiple-choice puzzle holds 1 to 200 characters.'];
+        yield 'an option twice' => [0, ['crest' => ['lion', 'bear', 'lion']], 'The options of the puzzle "crest" are all different.'];
+    }
+
+    /**
+     * @param array<string, list<string>> $choices
+     */
+    #[DataProvider('badResetsAndChoices')]
+    public function testAResetOrChoicesOutOfBoundsAreRefused(int $reset, array $choices, string $message): void
+    {
+        $this->expectException(InvalidRoom::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        new Room('crypt', 'The crypt', Crypt::room()->scenario, resetSeconds: $reset, choices: $choices);
     }
 
     /**

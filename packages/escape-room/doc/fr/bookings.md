@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84599b530bac63a17eac684dad23b7cfc51c366efc2899bebc70e36b18626648 -->
+<!-- phil-dev source-sha256=ea8a851f4268b49c86e8e91d4e07b3563c4536a1c268fffe185ecc25989096c9 -->
 # Réservations
 
 ## Les séances
@@ -11,6 +11,10 @@ son début et sa fin — gardés en UTC, la fin après le début — et la faço
 | `Private` | Un groupe réserve toute la salle |
 | `Shared` | Des groupes réservent des places et jouent ensemble, jusqu'à la plus grande équipe de la salle |
 | `Either` | La première réservation décide : une réservation privée prend toute la salle, une réservation de places la partage |
+
+`Session::clashesWith($other, $room)` dit si deux séances de la salle en ont besoin en même temps : chacune garde la
+salle de son début jusqu'à ce que le personnel l'ait remise en place, les `resetSeconds` de la salle après sa fin. Le
+planning des séances d'une salle reste à l'application ; c'est la vérification avec laquelle elle le fait.
 
 ## Réserver
 

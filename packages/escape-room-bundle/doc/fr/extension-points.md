@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be8db880693ea3e75b15119badd2433a4a0b97caf1e53b394d17af881e6a7ce3 -->
+<!-- phil-dev source-sha256=e19585e40f6e8c2046bfc8cc2b1a7190a0033cf552f8047af5d0a716ec226ab2 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -38,5 +38,5 @@ face aux coups joués en même temps par d'autres *workers*.
   noms.
 - **Les scripts.** Écoutez `tilttek-escape-room:moved` et `tilttek-escape-room:finished` sur l'écran d'indices.
 - **L'écran de l'équipe.** Le bundle ne dessine aucune page pour les propositions des joueurs : une page propre à
-  l'application appelle `GameDesk::guess()` et `requestHint()`, derrière son propre accès, avec la limite des
-  propositions.
+  l'application appelle `GameDesk::guess()`, `choose()` et `requestHint()`, derrière son propre accès, avec la limite
+  des propositions.
