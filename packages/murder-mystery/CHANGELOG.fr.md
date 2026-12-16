@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77667ceded7918adf087ccdbc48c4df7441ee95e2de65da7333b5b84aab756dd -->
+<!-- phil-dev source-sha256=45af1fdffed5505967cfb13180d3809d4b32e988dbd01e8928d90cbb4bc99739 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/murder-mystery` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `accuse()` renvoie une `Accusation` au lieu d'une `Party`.
+
+### Sécurité
+
+- `accuse()` renvoie l'accusation gardée, et non plus toute la soirée : un invité y lisait les accusations des autres
+  invités, que seul l'hôte lit avant le dénouement. L'hôte les lit avec `party()` (audit T-27).
 
 ## 0.1.0-alpha - 2026-12-11
 

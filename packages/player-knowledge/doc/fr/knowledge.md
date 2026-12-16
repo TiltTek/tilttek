@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e844279a7c4baf1630aaa7cbb34a84af10c1ec90a1ed4494f9ac8c0013ba695b -->
+<!-- phil-dev source-sha256=20b60e2cdd1f1e8ac17f80ceb14c12b3c6ed1996471965cbc5a652ce9a27956d -->
 # Savoir
 
 ## Secrets
@@ -59,6 +59,10 @@ $knowledge->share('duke-ghoul', 'wren', ['ash', 'bo'], $later, 'member-ana', 'se
 
 Le personnage doit connaître le secret en personnage — révélé à lui, ou à tous les personnages —: ce que seul son joueur
 sait n'est pas à lui de partager, et `KnowledgeRefused` le dit. Un personnage ne partage pas avec lui-même.
+
+`share()` ne renvoie rien, que les personnages aient déjà connu le secret ou non : le joueur qui partage n'apprend pas ce
+que savaient les autres. L'observateur apprend les nouvelles révélations, et `whoKnows()` les donne au meneur. La liste
+des personnages est bornée à 500 avant qu'on en lise quoi que ce soit.
 
 ## Perspectives
 

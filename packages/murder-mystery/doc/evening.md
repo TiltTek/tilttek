@@ -67,7 +67,8 @@ those for their own character; the host sees them all.
 
 Once every round is played, each guest names the culprit with `accuse()`, and the weapon and the motive when the
 solution asks for them; the mystery refuses a name it does not hold. A new accusation replaces the guest's last one,
-until the host calls `reveal()`.
+until the host calls `reveal()`. `accuse()` answers with the accusation kept, never the party: the guest learns nothing
+of the others' accusations.
 
 `reveal()` and then `result()` give a `Reveal`: the solution, and what each accusation gave — correct when it names the
 culprit and every part the solution asks, partial when it names the culprit only, wrong otherwise. `rightGuests()` lists

@@ -338,13 +338,15 @@ final readonly class MurderMystery
 
     /**
      * Records the guest's accusation, which replaces their last one; only once every round is played, until the reveal.
+     * Returns the accusation kept: the party would show the guest the accusations of the others, which only the host
+     * reads before the reveal.
      *
      * @throws PartyNotFound   when no party has the identifier, or the member takes no part in it
      * @throws NotAllowed      when the member plays no role
      * @throws InvalidMystery  when the accusation names what the mystery does not hold, or leaves out what it asks
      * @throws MysteryConflict when the accusations are not open
      */
-    public function accuse(string $id, Accusation $accusation, string $by): Party
+    public function accuse(string $id, Accusation $accusation, string $by): Accusation
     {
         $party = $this->seen($id, $by);
 
@@ -356,7 +358,10 @@ final readonly class MurderMystery
             throw MysteryConflict::because('The accusations open once every round is played, and close at the reveal.');
         }
 
-        return $this->save($party->withAccusation($by, $this->mystery($party->mystery)->check($accusation)));
+        $kept = $this->mystery($party->mystery)->check($accusation);
+        $this->save($party->withAccusation($by, $kept));
+
+        return $kept;
     }
 
     /**

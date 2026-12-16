@@ -7,7 +7,8 @@ declare(strict_types=1);
  * opens a round, hands out a clue, accuses or reveals, as the host, a guest or a stranger. Any input gives results or
  * the library's own exception, never another error, and the party keeps its promises: a refused move writes nothing,
  * only the host moves the evening on, a guest reads no part of their booklet beyond the round reached nor a clue meant
- * for another character, a character is played once, and the solution stays hidden until the reveal.
+ * for another character, a character is played once, an accusation answers the guest with their own guess alone, and
+ * the solution stays hidden until the reveal.
  */
 use Tilttek\MurderMystery\Accusation;
 use Tilttek\MurderMystery\Character;
@@ -60,7 +61,7 @@ $config->setTarget(static function (string $input): void {
         $before = $store->party('evening');
 
         try {
-            match ($a % 8) {
+            $moved = match ($a % 8) {
                 0, 1 => $mysteries->cast('evening', $members[$c % 4], $characters[intdiv($c, 4) % 4], $member),
                 2 => $mysteries->uncast('evening', $members[$c % 4], $member),
                 3 => $mysteries->start('evening', $member),
@@ -78,6 +79,10 @@ $config->setTarget(static function (string $input): void {
         }
 
         $party = $store->party('evening') ?? throw new LogicException('The party is gone.');
+
+        if (6 === $a % 8 && (!$moved instanceof Accusation || $moved->guess() !== $party->accusations[$member])) {
+            throw new LogicException("An accusation answers with more than the guest's own guess.");
+        }
 
         if ($party !== $before && 'host' !== $member && 6 !== $a % 8) {
             throw new LogicException('A guest moved the evening on.');

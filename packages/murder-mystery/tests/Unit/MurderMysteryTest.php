@@ -231,23 +231,24 @@ final class MurderMysteryTest extends TestCase
     public function testTheGuestsAccuseThenTheHostReveals(): void
     {
         $this->plan(['ana' => 'cook', 'bob' => 'butler', 'dan' => 'heir']);
-        $this->fails(fn (): Party => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'bob'), MysteryConflict::class, 'The accusations open once every round is played, and close at the reveal.');
+        $this->fails(fn (): Accusation => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'bob'), MysteryConflict::class, 'The accusations open once every round is played, and close at the reveal.');
         $this->fails(fn (): Reveal => $this->mysteries->reveal('evening', 'host'), MysteryConflict::class, 'The host reveals the solution once every round is played.');
         $this->mysteries->start('evening', 'host');
         $this->mysteries->nextRound('evening', 'host');
         $this->mysteries->nextRound('evening', 'host');
-        $this->fails(fn (): Party => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'bob'), MysteryConflict::class, 'The accusations open once every round is played, and close at the reveal.');
+        $this->fails(fn (): Accusation => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'bob'), MysteryConflict::class, 'The accusations open once every round is played, and close at the reveal.');
         $this->mysteries->nextRound('evening', 'host');
 
         $this->mysteries->accuse('evening', new Accusation('butler', 'rope', 'revenge'), 'bob');
         $this->mysteries->accuse('evening', new Accusation('cook', 'candlestick', 'revenge'), 'ana');
 
-        $party = $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'bob');
-        self::assertSame(['bob' => 'cook|rope|revenge', 'ana' => 'cook|candlestick|revenge'], $party->accusations);
+        $kept = $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'bob');
+        self::assertEquals(new Accusation('cook', 'rope', 'revenge'), $kept, "A guest reads back their own accusation, never the others'.");
+        self::assertSame(['bob' => 'cook|rope|revenge', 'ana' => 'cook|candlestick|revenge'], $this->mysteries->party('evening', 'host')->accusations);
 
-        $this->fails(fn (): Party => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'host'), NotAllowed::class, 'Only a guest with a role accuses.');
-        $this->fails(fn (): Party => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'eve'), PartyNotFound::class, 'No party "evening".');
-        $this->fails(fn (): Party => $this->mysteries->accuse('evening', new Accusation('cook', 'knife', 'revenge'), 'dan'), InvalidMystery::class, 'No weapon "knife" in the mystery.');
+        $this->fails(fn (): Accusation => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'host'), NotAllowed::class, 'Only a guest with a role accuses.');
+        $this->fails(fn (): Accusation => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'eve'), PartyNotFound::class, 'No party "evening".');
+        $this->fails(fn (): Accusation => $this->mysteries->accuse('evening', new Accusation('cook', 'knife', 'revenge'), 'dan'), InvalidMystery::class, 'No weapon "knife" in the mystery.');
         $this->fails(fn (): Reveal => $this->mysteries->result('evening', 'host'), MysteryConflict::class, 'The solution stays hidden until the host reveals it.');
         $this->fails(fn (): Reveal => $this->mysteries->reveal('evening', 'ana'), NotAllowed::class, 'Only the host runs the party.');
 
@@ -258,7 +259,7 @@ final class MurderMysteryTest extends TestCase
         self::assertEquals($reveal, $this->mysteries->result('evening', 'dan'));
         self::assertSame([PartyStage::Revealed, 3], $this->at($this->mysteries->party('evening', 'host')));
         $this->fails(fn (): Reveal => $this->mysteries->reveal('evening', 'host'), MysteryConflict::class, 'The host reveals the solution once every round is played.');
-        $this->fails(fn (): Party => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'dan'), MysteryConflict::class, 'The accusations open once every round is played, and close at the reveal.');
+        $this->fails(fn (): Accusation => $this->mysteries->accuse('evening', new Accusation('cook', 'rope', 'revenge'), 'dan'), MysteryConflict::class, 'The accusations open once every round is played, and close at the reveal.');
         $this->fails(fn (): Reveal => $this->mysteries->result('evening', 'eve'), PartyNotFound::class, 'No party "evening".');
     }
 
