@@ -22,16 +22,16 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/checkin": "^0.1@dev",
+        "phil/checkin": "^0.2@dev",
         "phil/resource": "^0.1@dev",
         "tilttek/activity": "^0.1@dev"
     },
     "require-dev": {
-        "phil/checkin-bundle": "^0.2@dev",
+        "phil/checkin-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
-        "tilttek/quests": "^0.3@dev"
+        "tilttek/quests": "^0.4@dev"
     },
     "suggest": {
         "phil/checkin-bundle": "For the check-in desk whose CheckInRecorded event calls the recorder"
