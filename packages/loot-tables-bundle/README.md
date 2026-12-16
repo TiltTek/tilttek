@@ -9,13 +9,15 @@ the order workflow places the order, `LootCommitments` commits one draw per unit
 generator, kept secret, its commitment shown to the buyer before the payment. Once the order is paid, the commerce core
 asks `LootOptionDrawer`, which reveals each draw once from the server's seed alone, without JavaScript: the order line
 keeps its faces and the names of its entries, or the text drawn, and the bundle keeps its proof, which publishes the
-seed, in Doctrine. At a convention, `PhysicalDice` enters the dice a buyer rolled in front of the cashier, one shop code
-per unit, through the form `PhysicalDiceType` that the register's page draws with
-`<twig:TilttekLootTables:PhysicalDice>`. On the buyer's page, `<twig:TilttekLootTables:Commitments>` shows the
-commitments, then the seeds revealed and the entries, drawn with the recipes of the UX kit. `LootResults` gives
-production, receipts and buyers the entries with their images and slots, the shop code, whether a draw checks out, and
-the draw rolled again from its seed, which `tilttek:loot-tables:replay` does from the console; `LootPrint` composes what
-is printed of each unit, and `LootSheetPdf` prints it as a production sheet.
+seed, in Doctrine. A box changed between the order and the payment is not drawn: a new commitment, from a new seed, is
+shown to the buyer, who accepts it through `LootReengagements` to be drawn, or refuses it to be refunded. At a
+convention, `PhysicalDice` enters the dice a buyer rolled in front of the cashier, one shop code per unit, through the
+form `PhysicalDiceType` that the register's page draws with `<twig:TilttekLootTables:PhysicalDice>`. On the buyer's
+page, `<twig:TilttekLootTables:Commitments>` shows the commitments, then the seeds revealed and the entries, drawn with
+the recipes of the UX kit. `LootResults` gives production, receipts and buyers the entries with their images and slots,
+the shop code, whether a draw checks out, and the draw rolled again from its seed, which `tilttek:loot-tables:replay`
+does from the console; `LootPrint` composes what is printed of each unit, and `LootSheetPdf` prints it as a production
+sheet.
 
 ## Status
 
@@ -24,6 +26,7 @@ is printed of each unit, and `LootSheetPdf` prints it as a production sheet.
 | Tables and boxes from the configuration, checked when the container is compiled | Implemented and tested |
 | Seeds from the cryptographic generator, committed when the order workflow places the order | Implemented and tested |
 | Reveal once after payment from the server's seed alone, through the commerce option drawer | Implemented and tested |
+| A box changed before the draw: new commitment shown, drawn once accepted, refunded once refused | Implemented and tested |
 | A revealed draw rolled again from its seed, and the console command that checks it | Implemented and tested |
 | Texts drawn among the entries of a text option | Implemented and tested |
 | Physical dice entered at a register | Implemented and tested |

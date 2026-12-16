@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=995bf9be4b1af109cf9bf4155270a8d6b1f12bcc9cf605bc80aee51416e82a18 -->
+<!-- phil-dev source-sha256=0d26dd80c466d1224ab0955e2d6cb8a938197027c6e1dee371a113076bd836e8 -->
 # tilttek/loot-tables-bundle
 
 **Des tables de butin pour Symfony et ses commandes de commerce : engagées au moment de la commande, tirées une fois
@@ -7,16 +7,18 @@ celle-ci payée.**
 tilttek/loot-tables-bundle intègre `tilttek/loot-tables` à une application Symfony et aux options de
 `phil/commerce-bundle`. Les tables et les boîtes se déclarent dans la configuration. Un produit déclare la boîte qu'il
 lance par le tireur d'une option de tirage, `loot-box:<key>`, et une option de texte tirée parmi ses entrées nomme
-`loot-text`. Quand le workflow de la commande passe la commande, `LootCommitments` engage un tirage par unité : un
-germe tiré du générateur cryptographique, gardé secret, dont l'engagement est montré à l'acheteur avant le paiement.
-Une fois la commande payée, le noyau du commerce interroge `LootOptionDrawer`, qui révèle chaque tirage une seule fois
-à partir du germe du serveur seul, sans JavaScript : la ligne de commande garde ses faces et les noms de ses entrées,
-ou le texte tiré, et le bundle garde sa preuve, qui publie le germe, dans Doctrine. À un congrès, `PhysicalDice` saisit
-les dés qu'un acheteur a lancés devant le caissier, un code de boutique par unité, par le formulaire `PhysicalDiceType`
-que la page de la caisse dessine avec `<twig:TilttekLootTables:PhysicalDice>`. Sur la page de l'acheteur,
-`<twig:TilttekLootTables:Commitments>` montre les engagements, puis les germes révélés et les entrées, dessinés avec
-les recettes du kit UX. `LootResults` donne à la production, aux reçus et aux acheteurs les entrées avec leurs images
-et leurs emplacements, le code de boutique, si un tirage se vérifie, et le tirage relancé à partir de son germe, ce que
+`loot-text`. Quand le workflow de la commande passe la commande, `LootCommitments` engage un tirage par unité : un germe
+tiré du générateur cryptographique, gardé secret, dont l'engagement est montré à l'acheteur avant le paiement. Une fois
+la commande payée, le noyau du commerce interroge `LootOptionDrawer`, qui révèle chaque tirage une seule fois à partir
+du germe du serveur seul, sans JavaScript : la ligne de commande garde ses faces et les noms de ses entrées, ou le texte
+tiré, et le bundle garde sa preuve, qui publie le germe, dans Doctrine. Une boîte changée entre la commande et le
+paiement n'est pas tirée : un nouvel engagement, d'un nouveau germe, est montré à l'acheteur, qui l'accepte par
+`LootReengagements` pour être tiré, ou le refuse pour être remboursé. À un congrès, `PhysicalDice` saisit les dés qu'un
+acheteur a lancés devant le caissier, un code de boutique par unité, par le formulaire `PhysicalDiceType` que la page de
+la caisse dessine avec `<twig:TilttekLootTables:PhysicalDice>`. Sur la page de l'acheteur,
+`<twig:TilttekLootTables:Commitments>` montre les engagements, puis les germes révélés et les entrées, dessinés avec les
+recettes du kit UX. `LootResults` donne à la production, aux reçus et aux acheteurs les entrées avec leurs images et
+leurs emplacements, le code de boutique, si un tirage se vérifie, et le tirage relancé à partir de son germe, ce que
 fait `tilttek:loot-tables:replay` depuis la console ; `LootPrint` compose ce qui s'imprime de chaque unité, et
 `LootSheetPdf` l'imprime en fiche de production.
 
@@ -27,6 +29,7 @@ fait `tilttek:loot-tables:replay` depuis la console ; `LootPrint` compose ce qui
 | Tables et boîtes tirées de la configuration, vérifiées à la compilation du conteneur | Implémentées et testées |
 | Germes du générateur cryptographique, engagés quand le workflow de la commande passe la commande | Implémentés et testés |
 | Révélation unique après le paiement à partir du germe du serveur seul, par le tireur d'options du commerce | Implémentée et testée |
+| Une boîte changée avant le tirage : nouvel engagement montré, tiré une fois accepté, remboursé une fois refusé | Implémentés et testés |
 | Un tirage révélé relancé à partir de son germe, et la commande de console qui le vérifie | Implémentés et testés |
 | Textes tirés parmi les entrées d'une option de texte | Implémentés et testés |
 | Dés physiques saisis à une caisse | Implémentés et testés |

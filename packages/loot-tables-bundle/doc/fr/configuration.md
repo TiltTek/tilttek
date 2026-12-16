@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=329f58caff7cb6896d6c707048302cf4cb02f36510e052bd071fbd1b7c805787 -->
+<!-- phil-dev source-sha256=bc896e6b472057be4da7ae7aeb8adb7627872e2c41a65dc5744b7e4a6de84602 -->
 # Configuration
 
 ```yaml
@@ -44,6 +44,7 @@ conteneur : une clé, un nom, un dé ou une boîte que la bibliothèque refuse f
 | `Tilttek\LootTablesBundle\Application\LootCommitments` (public) | Engage les tirages d'une commande au moment où elle est passée |
 | `Tilttek\LootTablesBundle\Infrastructure\Workflow\CommitOnPlace` | Avec `commit_on_place`, écoute `workflow.phil_commerce_order.completed.place` et engage les tirages de la commande |
 | `Tilttek\LootTablesBundle\Application\LootOptionDrawer` | Étiqueté `phil_commerce.option_drawer` : révèle les tirages une fois la commande payée |
+| `Tilttek\LootTablesBundle\Application\LootReengagements` (public) | La réponse de l'acheteur à un nouvel engagement offert quand une boîte a changé ; un refus exige les remboursements du noyau du commerce, qu'il enregistre avec DoctrineBundle |
 | `Tilttek\LootTablesBundle\Application\PhysicalDice` (public) | Saisit des dés physiques à une caisse |
 | `Tilttek\LootTablesBundle\Application\LootResults` (public) | Les résultats, les codes de boutique, la vérification et la relance des tirages |
 | `Tilttek\LootTablesBundle\Application\LootPrint` (public) | Ce qui s'imprime des tirages d'une commande |

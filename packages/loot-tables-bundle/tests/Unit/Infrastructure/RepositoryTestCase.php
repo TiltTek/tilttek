@@ -11,6 +11,7 @@ use Tilttek\LootTables\Draw\LootDrawer;
 use Tilttek\LootTables\Draw\LootResult;
 use Tilttek\LootTables\Draw\PendingDraw;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
+use Tilttek\LootTablesBundle\Domain\ReengagementAnswer;
 use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 use Tilttek\LootTablesBundle\Tests\Unit\Fixture\Shop;
 
@@ -54,6 +55,36 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame(DrawSource::Verifiable, $again->result($box)->source);
         self::assertTrue(new LootDrawer()->verify($box, (array) $again->proof()));
         self::assertSame('2026-11-08 11:00:00', $again->revealedAt()?->format('Y-m-d H:i:s'));
+    }
+
+    public function testANewCommitmentAndItsAnswerAreReadBack(): void
+    {
+        $repository = $this->repository();
+        $box = Shop::catalog()->box('starter');
+        $giant = Shop::catalog()->box('giant');
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $draw->offer(PendingDraw::restore(str_repeat('ab', 32)), $giant, new DateTimeImmutable('2026-11-09 09:00:00'));
+
+        $repository->save($draw);
+        $this->clear();
+
+        $offered = $repository->get($draw->id());
+        self::assertInstanceOf(LootDraw::class, $offered);
+        self::assertTrue($offered->awaitsAnswer());
+        self::assertSame(PendingDraw::restore(str_repeat('ab', 32))->commitmentTo($giant), $offered->offeredCommitment());
+        self::assertSame('2026-11-09 09:00:00', $offered->offeredAt()?->format('Y-m-d H:i:s'));
+
+        $offered->accept(new DateTimeImmutable('2026-11-09 09:30:00'));
+        $repository->save($offered);
+        $this->clear();
+
+        $accepted = $repository->get($draw->id());
+        self::assertSame(ReengagementAnswer::Accepted, $accepted?->answer());
+        self::assertSame('2026-11-09 09:30:00', $accepted->answeredAt()?->format('Y-m-d H:i:s'));
+        self::assertSame(str_repeat('ab', 32), $accepted->pending()->seed->hex());
+        self::assertSame(PendingDraw::restore(str_repeat('ab', 32))->commitment()->hex, $accepted->commitment());
+        self::assertSame($draw->firstCommitment(), $accepted->firstCommitment());
+        self::assertTrue($accepted->isBoundTo($giant));
     }
 
     public function testTheDrawsOfAnOrderByLineOptionAndUnit(): void

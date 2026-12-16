@@ -12,8 +12,10 @@ use Phil\CommerceBundle\Application\OptionDraws;
 use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
+use Phil\CommerceBundle\Domain\Model\Refund;
 use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
 use Phil\CommerceBundle\Domain\ValueObject\OrderPayments;
@@ -31,8 +33,12 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Tilttek\LootTables\Code\DrawText;
 use Tilttek\LootTablesBundle\Application\LootCommitments;
 use Tilttek\LootTablesBundle\Application\LootPrint;
+use Tilttek\LootTablesBundle\Application\LootReengagements;
 use Tilttek\LootTablesBundle\Application\LootResults;
 use Tilttek\LootTablesBundle\Application\PhysicalDice;
+use Tilttek\LootTablesBundle\Application\SecureSeeds;
+use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
+use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
 use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Form\PhysicalDiceType;
 use Tilttek\LootTablesBundle\Infrastructure\Pdf\LootSheetPdf;
@@ -159,6 +165,66 @@ final class LootTablesBundleTest extends KernelTestCase
         self::assertStringContainsString('<code class="tilttek-loot-commitments__seed">'.$draw->revealedSeed().'</code>', $revealed);
         self::assertStringContainsString('<dt>Code de la boutique</dt>', $revealed);
         self::assertStringContainsString('<li>Rings : ', $revealed);
+    }
+
+    public function testTheBuyerIsShownANewCommitmentAndRefusingItRefundsTheUnit(): void
+    {
+        $order = Shop::order(['shirt' => 1], '1048');
+        $orders = $this->service(OrderRepository::class);
+        $orders->add($order);
+        [$draw] = $this->service(LootCommitments::class)->commit($order);
+        // A box changed since the order was placed, as LootOptionDrawer finds it at the draw.
+        $draw->offer(new SecureSeeds()->open(), Shop::catalog()->box('giant'), new DateTimeImmutable('2026-11-09 09:00:00'));
+        $this->service(LootDrawRepository::class)->save($draw);
+        $template = $this->service(Environment::class)->createTemplate('{{ component("TilttekLootTables:Commitments", {order: "1048"}) }}');
+
+        $html = $template->render();
+
+        self::assertStringContainsString('<dt>Nouvel engagement, à la boîte telle qu’elle est maintenant</dt>', $html);
+        self::assertStringContainsString('<code class="tilttek-loot-commitments__offered">'.$draw->offeredCommitment().'</code>', $html);
+        self::assertStringContainsString('<code class="tilttek-loot-commitments__commitment">'.$draw->firstCommitment().'</code>', $html);
+        self::assertMatchesRegularExpression('{data-variant="destructive" class="isBadge isDanger tilttek-loot-commitments__state">\s*La boîte a changé avant le tirage}', $html);
+        self::assertSame([$draw->id()], array_map(static fn (LootDraw $awaiting): string => $awaiting->id(), $this->service(LootReengagements::class)->awaiting('1048')));
+
+        $payment = Payment::create($order, 'card', $order->total(), new DateTimeImmutable('2026-11-08 10:05:00'));
+        $payment->apply(PaymentNotification::of('evt_4', 'pi', PaymentEvent::Captured));
+        $this->service(PaymentRepository::class)->add($payment);
+        $entityManager = $this->service(EntityManagerInterface::class);
+        $entityManager->flush();
+
+        try {
+            $this->service(OptionDraws::class)->draw($order, OrderPayments::of($order, [$payment]));
+            self::fail('A draw awaiting the answer of the buyer was drawn.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertEquals(LootDrawRefused::awaitsAnswer($draw->id()), $lootDrawRefused);
+        }
+
+        $refund = $entityManager->wrapInTransaction(fn (): Refund => $this->service(LootReengagements::class)->refuse($draw->id(), 'customer:7'));
+        self::assertSame($payment->id, $refund->paymentId);
+        self::assertSame('25.00', $refund->amount->toDecimal());
+
+        self::assertSame(1, $this->service(OptionDraws::class)->draw($order, OrderPayments::of($order, [$payment])));
+        self::assertSame([LootDraw::REFUSED], Shop::line($order, 'shirt')->configuration->value('loot')?->draws);
+        self::assertMatchesRegularExpression('{data-variant="outline" class="isBadge isOutline tilttek-loot-commitments__state">\s*Nouvel engagement refusé : remboursé, jamais tiré\s*</span>}', $template->render());
+    }
+
+    public function testAnAcceptedCommitmentIsShownInPlaceOfTheFirst(): void
+    {
+        $order = Shop::order(['shirt' => 1], '1049');
+        $this->service(OrderRepository::class)->add($order);
+        [$draw] = $this->service(LootCommitments::class)->commit($order);
+        $draw->offer(new SecureSeeds()->open(), Shop::catalog()->box('giant'), new DateTimeImmutable('2026-11-09 09:00:00'));
+        $this->service(LootDrawRepository::class)->save($draw);
+        $first = $draw->firstCommitment();
+
+        $accepted = $this->service(LootReengagements::class)->accept($draw->id());
+        $html = $this->service(Environment::class)->createTemplate('{{ component("TilttekLootTables:Commitments", {order: "1049"}) }}')->render();
+
+        self::assertSame([], $this->service(LootReengagements::class)->awaiting('1049'));
+        self::assertStringContainsString('<code class="tilttek-loot-commitments__commitment">'.$accepted->offeredCommitment().'</code>', $html);
+        self::assertStringContainsString('<dt>Engagement montré au moment de la commande</dt>', $html);
+        self::assertStringContainsString('<code class="tilttek-loot-commitments__first">'.$first.'</code>', $html);
+        self::assertStringNotContainsString('tilttek-loot-commitments__offered', $html);
     }
 
     public function testTheCommandRollsARevealedDrawAgain(): void

@@ -7,7 +7,7 @@ physical_dice:
 commitments:
     title: 'Vos tirages'
     empty: 'Cette commande n’a rien à tirer.'
-    intro: 'Chaque tirage a été scellé au moment de la commande, avant votre paiement : son engagement, montré ici, lie une graine que la boutique a tirée et garde secrète à la boîte telle que vous l’avez achetée, chaque table et chaque entrée. Une fois la commande payée, les dés sont lancés à partir de cette graine dans cette boîte, puis la graine est publiée : la preuve donne le même engagement, et relancer les dés à partir de la graine donne les mêmes entrées. Une boîte changée après la commande n’est pas tirée.'
+    intro: 'Chaque tirage a été scellé au moment de la commande, avant votre paiement : son engagement, montré ici, lie une graine que la boutique a tirée et garde secrète à la boîte telle que vous l’avez achetée, chaque table et chaque entrée. Une fois la commande payée, les dés sont lancés à partir de cette graine dans cette boîte, puis la graine est publiée : la preuve donne le même engagement, et relancer les dés à partir de la graine donne les mêmes entrées. Une boîte changée après la commande n’est pas tirée : un nouvel engagement, d’une nouvelle graine, à la boîte telle qu’elle est vous est montré, et vous choisissez d’être tiré ou remboursé.'
     draw: '%line%, %option%, unité %unit%'
     commitment: 'Engagement'
     seed: 'Graine révélée'
@@ -18,3 +18,7 @@ commitments:
     verified: 'Conforme à son engagement'
     not_verified: 'Non conforme à son engagement'
     physical: 'Vrais dés saisis à une caisse'
+    offered: 'Nouvel engagement, à la boîte telle qu’elle est maintenant'
+    first: 'Engagement montré au moment de la commande'
+    awaiting: 'La boîte a changé avant le tirage : acceptez le nouvel engagement pour être tiré, ou refusez-le pour être remboursé'
+    refused: 'Nouvel engagement refusé : remboursé, jamais tiré'

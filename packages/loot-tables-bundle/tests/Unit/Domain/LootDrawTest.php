@@ -12,9 +12,11 @@ use Tilttek\LootTables\Draw\DrawSource;
 use Tilttek\LootTables\Draw\LootDrawer;
 use Tilttek\LootTables\Draw\LootResult;
 use Tilttek\LootTables\Draw\PendingDraw;
+use Tilttek\LootTables\LootBox;
 use Tilttek\LootTables\Reading\CatalogReader;
 use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
+use Tilttek\LootTablesBundle\Domain\ReengagementAnswer;
 use Tilttek\LootTablesBundle\Tests\Unit\Fixture\Shop;
 
 #[CoversClass(LootDraw::class)]
@@ -22,6 +24,8 @@ use Tilttek\LootTablesBundle\Tests\Unit\Fixture\Shop;
 final class LootDrawTest extends TestCase
 {
     private const string SEED = '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff';
+
+    private const string NEW_SEED = 'ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100';
 
     public function testTheIdentifierOfADrawIsThatOfItsUnit(): void
     {
@@ -127,6 +131,215 @@ final class LootDrawTest extends TestCase
         self::assertNull($draw->proof());
     }
 
+    public function testANewCommitmentIsOfferedFromANewSeedToTheBoxAsItStands(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $changed = $this->changedBox();
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $first = $draw->shownCommitment();
+
+        self::assertTrue($draw->isBoundTo($box));
+        self::assertFalse($draw->isBoundTo($changed));
+        self::assertFalse($draw->awaitsAnswer());
+        self::assertNull($draw->offeredCommitment());
+        self::assertNull($draw->offeredAt());
+
+        $at = new DateTimeImmutable('2026-11-09 09:00:00');
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, $at);
+
+        self::assertTrue($draw->awaitsAnswer());
+        self::assertSame(PendingDraw::restore(self::NEW_SEED)->commitmentTo($changed), $draw->offeredCommitment());
+        self::assertSame($at, $draw->offeredAt());
+        self::assertNull($draw->answer());
+        self::assertNull($draw->answeredAt());
+        self::assertFalse($draw->isRefused());
+        self::assertSame($first, $draw->shownCommitment());
+        self::assertSame($first, $draw->firstCommitment());
+        self::assertSame(self::SEED, $draw->pending()->seed->hex());
+        self::assertSame(Seed::fromHex(self::SEED)->commitment(0)->hex, $draw->commitment());
+
+        $this->expectExceptionObject(LootDrawRefused::awaitsAnswer($draw->id()));
+
+        $draw->reveal(new LootDrawer()->reveal($box, $draw->pending(), $draw->id()), 'x', $at);
+    }
+
+    public function testAnAcceptedCommitmentBindsTheDrawToTheNewSeedAndTheBoxAsItStands(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $changed = $this->changedBox();
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $first = $draw->shownCommitment();
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, new DateTimeImmutable('2026-11-09 09:00:00'));
+        $offered = $draw->offeredCommitment();
+        $at = new DateTimeImmutable('2026-11-09 09:30:00');
+        $draw->accept($at);
+
+        self::assertSame(ReengagementAnswer::Accepted, $draw->answer());
+        self::assertSame($at, $draw->answeredAt());
+        self::assertFalse($draw->awaitsAnswer());
+        self::assertFalse($draw->isRefused());
+        self::assertSame(self::NEW_SEED, $draw->pending()->seed->hex());
+        self::assertSame(Seed::fromHex(self::NEW_SEED)->commitment(0)->hex, $draw->commitment());
+        self::assertSame($offered, $draw->boxCommitment());
+        self::assertSame($offered, $draw->shownCommitment());
+        self::assertSame($first, $draw->firstCommitment());
+        self::assertTrue($draw->isBoundTo($changed));
+        self::assertFalse($draw->isBoundTo($box));
+
+        $revealed = new LootDrawer()->reveal($changed, $draw->pending(), $draw->id());
+        $draw->reveal($revealed, 'drawn', $at);
+
+        self::assertSame($offered, $draw->proof()['box_commitment'] ?? null);
+        self::assertSame(self::NEW_SEED, $draw->revealedSeed());
+        self::assertSame($revealed->result->faces(), $draw->result($changed)?->faces());
+    }
+
+    public function testAnAcceptedCommitmentIsNotRevealedFromTheFirstSeedNorTheFirstBox(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $changed = $this->changedBox();
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable());
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, new DateTimeImmutable());
+        $draw->accept(new DateTimeImmutable());
+
+        try {
+            $draw->reveal(new LootDrawer()->reveal($changed, PendingDraw::restore(self::SEED), $draw->id()), 'x', new DateTimeImmutable());
+            self::fail('A draw was revealed from the seed its accepted commitment replaced.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertEquals(LootDrawRefused::notCommitted('1042', 'product:shirt', 'loot', 1), $lootDrawRefused);
+        }
+
+        $this->expectExceptionObject(LootDrawRefused::boxChanged($draw->id()));
+
+        $draw->reveal(new LootDrawer()->reveal($box, $draw->pending(), $draw->id()), 'x', new DateTimeImmutable());
+    }
+
+    public function testABoxChangedAgainAfterAnAcceptedCommitmentIsOfferedAgain(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable());
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $this->changedBox(), new DateTimeImmutable());
+        $draw->accept(new DateTimeImmutable());
+
+        $third = str_repeat('5a', 32);
+        $draw->offer(PendingDraw::restore($third), $box, new DateTimeImmutable());
+
+        self::assertTrue($draw->awaitsAnswer());
+        self::assertNull($draw->answer());
+        self::assertNull($draw->answeredAt());
+        self::assertSame(PendingDraw::restore($third)->commitmentTo($box), $draw->offeredCommitment());
+
+        $draw->accept(new DateTimeImmutable());
+
+        self::assertSame($third, $draw->pending()->seed->hex());
+        self::assertTrue($draw->isBoundTo($box));
+    }
+
+    public function testAnOfferNotAnsweredIsReplaced(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable());
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $this->changedBox(), new DateTimeImmutable('2026-11-09'));
+
+        $third = str_repeat('5a', 32);
+        $draw->offer(PendingDraw::restore($third), $box, new DateTimeImmutable('2026-11-10'));
+
+        self::assertSame(PendingDraw::restore($third)->commitmentTo($box), $draw->offeredCommitment());
+        self::assertSame('2026-11-10', $draw->offeredAt()?->format('Y-m-d'));
+    }
+
+    public function testARefusedCommitmentIsNeverDrawn(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable());
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $this->changedBox(), new DateTimeImmutable());
+
+        $at = new DateTimeImmutable('2026-11-09 10:00:00');
+        $draw->refuse($at);
+
+        self::assertTrue($draw->isRefused());
+        self::assertSame(ReengagementAnswer::Refused, $draw->answer());
+        self::assertSame($at, $draw->answeredAt());
+        self::assertFalse($draw->awaitsAnswer());
+        self::assertSame(LootDraw::REFUSED, $draw->drawn());
+        self::assertFalse($draw->isRevealed());
+        self::assertNull($draw->result($box));
+        self::assertSame(self::SEED, $draw->pending()->seed->hex());
+        self::assertSame($draw->firstCommitment(), $draw->shownCommitment());
+
+        foreach ([
+            static fn () => $draw->reveal(new LootDrawer()->reveal($box, $draw->pending(), $draw->id()), 'x', $at),
+            static fn () => $draw->enter(LootResult::ofFaces($box, [1, 1], DrawSource::Physical), 'x', $at),
+            static fn () => $draw->offer(PendingDraw::restore(str_repeat('5a', 32)), $box, $at),
+        ] as $refused) {
+            try {
+                $refused();
+                self::fail('A draw whose new commitment was refused was changed.');
+            } catch (LootDrawRefused $lootDrawRefused) {
+                self::assertEquals(LootDrawRefused::refusedByBuyer($draw->id()), $lootDrawRefused);
+            }
+        }
+
+        $this->expectExceptionObject(LootDrawRefused::noOffer($draw->id()));
+
+        $draw->accept($at);
+    }
+
+    public function testOnlyAnOfferAwaitingAnAnswerIsAnswered(): void
+    {
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable());
+
+        foreach ([static fn () => $draw->accept(new DateTimeImmutable()), static fn () => $draw->refuse(new DateTimeImmutable())] as $answer) {
+            try {
+                $answer();
+                self::fail('A draw without a new commitment was answered.');
+            } catch (LootDrawRefused $lootDrawRefused) {
+                self::assertEquals(LootDrawRefused::noOffer($draw->id()), $lootDrawRefused);
+            }
+        }
+
+        self::assertNull($draw->answer());
+        self::assertNull($draw->drawn());
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $this->changedBox(), new DateTimeImmutable());
+        $draw->accept(new DateTimeImmutable());
+
+        $this->expectExceptionObject(LootDrawRefused::noOffer($draw->id()));
+
+        $draw->refuse(new DateTimeImmutable());
+    }
+
+    public function testANewCommitmentNeedsASeedTheDrawNeverUsed(): void
+    {
+        $changed = $this->changedBox();
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable());
+
+        try {
+            $draw->offer(PendingDraw::restore(self::SEED), $changed, new DateTimeImmutable());
+            self::fail('A new commitment reused the first seed, which the shop knew when the box changed.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertEquals(LootDrawRefused::seedReused($draw->id()), $lootDrawRefused);
+        }
+
+        self::assertFalse($draw->awaitsAnswer());
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, new DateTimeImmutable());
+
+        $this->expectExceptionObject(LootDrawRefused::seedReused($draw->id()));
+
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, new DateTimeImmutable());
+    }
+
+    public function testNoNewCommitmentForDrawsRevealedOrEntered(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $physical = LootDraw::physical('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', LootResult::ofFaces($box, [3, 6], DrawSource::Physical), 'x', new DateTimeImmutable());
+
+        self::assertTrue($physical->isBoundTo($this->changedBox()));
+
+        $this->expectExceptionObject(LootDrawRefused::alreadyRevealed($physical->id()));
+
+        $physical->offer(PendingDraw::restore(self::NEW_SEED), $box, new DateTimeImmutable());
+    }
+
     public function testPhysicalDiceAreEnteredWithoutACommitment(): void
     {
         $box = Shop::catalog()->box('starter');
@@ -175,5 +388,19 @@ final class LootDrawTest extends TestCase
         self::assertSame('The draw of unit 2 of option loot on line product:x of order 1042 was never committed: commit the draws of an order when it is placed.', LootDrawRefused::notCommitted('1042', 'product:x', 'loot', 2)->getMessage());
         self::assertSame('The draw abc was revealed already; a draw is made once.', LootDrawRefused::alreadyRevealed('abc')->getMessage());
         self::assertSame('No draw has the identifier abc.', LootDrawRefused::unknownDraw('abc')->getMessage());
+        self::assertSame("The draw abc awaits the buyer's answer to the new commitment offered since its box changed: accepted, it is drawn; refused, it is refunded.", LootDrawRefused::awaitsAnswer('abc')->getMessage());
+        self::assertSame('No new commitment of the draw abc awaits an answer.', LootDrawRefused::noOffer('abc')->getMessage());
+        self::assertSame('The buyer refused the new commitment of the draw abc; it is never drawn.', LootDrawRefused::refusedByBuyer('abc')->getMessage());
+        self::assertSame('A new commitment of the draw abc needs a seed it never used.', LootDrawRefused::seedReused('abc')->getMessage());
+        self::assertSame('No completed payment of the order 1042 has 25.00 CAD left to refund.', LootDrawRefused::notRefundable('1042', '25.00 CAD')->getMessage());
+        self::assertSame('The box of the draw abc changed since its commitment was shown to the buyer; it is drawn only from the box the buyer paid for, or from the box as it stands once the buyer accepts the new commitment offered.', LootDrawRefused::boxChanged('abc')->getMessage());
+    }
+
+    private function changedBox(): LootBox
+    {
+        $catalogue = Shop::CATALOGUE;
+        $catalogue['tables']['rings']['entries'][2]['name'] = 'Brass ring';
+
+        return new CatalogReader()->read($catalogue)->box('starter');
     }
 }

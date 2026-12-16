@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00a030c66b30473157062e4e91676277af312ee7df2f0887d3851e995193a264 -->
+<!-- phil-dev source-sha256=74157dfba02becc4f9fc434075a35198c2b792884bbf467454d38b373eeaeb97 -->
 # Installation
 
 ## Prérequis
@@ -63,6 +63,8 @@ php bin/console doctrine:migrations:migrate
 | `seed`, `commitment` | le germe secret, publié dans la preuve une fois révélé, et son SHA-256 ; `null` pour des dés physiques |
 | `texts` | les entrées parmi lesquelles un texte est tiré, telles qu'elles étaient à l'engagement |
 | `box_commitment` | l'engagement envers le germe et envers la boîte telle qu'elle était au moment de la commande, `PendingDraw::commitmentTo()`, montré avant le paiement ; `null` pour des dés physiques et pour les tirages engagés avant la 0.2.0-alpha |
+| `offered_seed`, `offered_commitment`, `offered_box_commitment`, `offered_at` | le nouveau germe, gardé secret comme le premier, son engagement et son engagement envers la boîte telle qu'elle est, offerts quand la boîte a changé avant le tirage |
+| `answer`, `answered_at` | la réponse de l'acheteur au nouvel engagement, `accepted` ou `refused`, et quand |
 | `result` | la source et les faces, une fois révélées ou saisies |
 | `proof` | la preuve publiée d'un tirage vérifiable |
 | `drawn` | ce que garde la ligne de commande |
@@ -70,6 +72,20 @@ php bin/console doctrine:migrations:migrate
 
 Le germe d'un tirage pas encore révélé est un secret : quiconque le lit connaît le tirage avant le paiement. Gardez la
 table hors de portée de ce que voient les acheteurs, comme toute table du magasin.
+
+## Passer à la 0.3.0-alpha
+
+Six colonnes sont nouvelles, qui acceptent toutes `null`. `doctrine:migrations:diff` écrit leur migration ; sur
+PostgreSQL, c'est :
+
+```sql
+ALTER TABLE tilttek_loot_draw ADD offered_seed VARCHAR(64) DEFAULT NULL, ADD offered_commitment VARCHAR(64) DEFAULT NULL,
+    ADD offered_box_commitment VARCHAR(64) DEFAULT NULL, ADD offered_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL,
+    ADD answer VARCHAR(16) DEFAULT NULL, ADD answered_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL;
+```
+
+Sur MySQL, `DATETIME` prend la place de `TIMESTAMP(0) WITHOUT TIME ZONE`. Les tirages déjà dans la table gardent
+`null` : aucun ne s'est vu offrir de nouvel engagement.
 
 ## Passer à la 0.2.0-alpha
 

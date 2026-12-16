@@ -7,12 +7,14 @@
 | `Application\SecureSeeds` | `final readonly class` | The seeds, from the cryptographic generator |
 | `Application\LootCommitments` | `final readonly class` | Commits the draws of an order when it is placed |
 | `Application\LootOptionDrawer` | `final readonly class`, commerce `OptionDrawer` | Reveals the draws once the order is paid |
+| `Application\LootReengagements` | `final readonly class` | The buyer's answer to a new commitment: drawn, or refunded |
 | `Application\PhysicalDice` | `final readonly class` | Enters physical dice at a register |
 | `Application\LootResults` | `final readonly class` | Results, shop codes, verification and replay |
 | `Application\LootPrint` | `final readonly class` | What is printed of an order's draws |
 | `Application\PrintedDraw` | `final readonly class` | What goes on one unit |
 | `Application\PrintState` | enum | Where a printed draw stands |
 | `Domain\Model\LootDraw` | entity | The draw of one unit |
+| `Domain\ReengagementAnswer` | enum | The buyer's answer to a new commitment |
 | `Domain\Repository\LootDrawRepository` | interface | The store of the draws |
 | `Domain\Exception\LootDrawRefused` | `final class` | A draw refused |
 | `Infrastructure\Doctrine\DoctrineLootDrawRepository` | `final readonly class` | The draws in Doctrine |

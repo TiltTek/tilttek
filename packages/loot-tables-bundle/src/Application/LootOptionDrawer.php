@@ -20,6 +20,10 @@ use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
  * revealed from the seed committed when the order was placed, once, and only from the box its commitment was shown
  * for; asked again, it gives the same draw.
  *
+ * A unit whose box changed since is not drawn: a new commitment, from a new seed to the box as it stands, is offered
+ * to the buyer and the draw refused until they answer through `LootReengagements` — accepted, the unit is drawn under
+ * it; refused, the order line keeps `LootDraw::REFUSED` and the unit is refunded.
+ *
  * What the order line keeps is the `DrawText` of a box — its faces and the names of its entries — or the text drawn.
  * Each unit rolls from its seed alone: the client seed the library mixes in is the identifier of the draw, public and
  * fixed before the seed was drawn, so nothing is asked of the buyer's browser. A unit never committed is refused,
@@ -35,6 +39,7 @@ final readonly class LootOptionDrawer implements OptionDrawer
         private LootDrawer $drawer,
         private ClockInterface $clock,
         private bool $requireCommitment = true,
+        private SecureSeeds $seeds = new SecureSeeds(),
     ) {
     }
 
@@ -45,7 +50,9 @@ final readonly class LootOptionDrawer implements OptionDrawer
     }
 
     /**
-     * @throws LootDrawRefused when the unit was never committed and a commitment is required
+     * @throws LootDrawRefused when the unit was never committed and a commitment is required, when its box changed
+     *                         since its commitment was shown — a new one is then offered —, or while a new commitment
+     *                         awaits the buyer's answer
      */
     #[Override]
     public function draw(string $drawer, Order $order, OrderLine $line, string $option, int $unit): string
@@ -64,7 +71,21 @@ final readonly class LootOptionDrawer implements OptionDrawer
             return $drawn;
         }
 
-        $revealed = $this->drawer->reveal($this->drawers->boxOf($draw->drawer(), $draw->texts()), $draw->pending(), $draw->clientSeedOfReveal());
+        if ($draw->awaitsAnswer()) {
+            throw LootDrawRefused::awaitsAnswer($draw->id());
+        }
+
+        $box = $this->drawers->boxOf($draw->drawer(), $draw->texts());
+
+        if (!$draw->isBoundTo($box)) {
+            // Saved before refusing, so that the buyer can be shown the offer whatever the commerce core does next.
+            $draw->offer($this->seeds->open(), $box, $this->clock->now());
+            $this->draws->save($draw);
+
+            throw LootDrawRefused::boxChanged($draw->id());
+        }
+
+        $revealed = $this->drawer->reveal($box, $draw->pending(), $draw->clientSeedOfReveal());
         $drawn = $this->drawers->isText($draw->drawer()) ? $revealed->result->entries()[0]->name : DrawText::write($revealed->result);
         $draw->reveal($revealed, $drawn, $this->clock->now());
         $this->draws->save($draw);

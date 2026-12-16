@@ -25,6 +25,7 @@
         "ext-sodium": "*",
         "doctrine/orm": "^3.8",
         "phil/commerce-bundle": "^0.5.8@dev",
+        "phil/money": "^0.2@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
@@ -36,7 +37,6 @@
         "ext-zlib": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/money": "^0.2@dev",
         "phil/paged-media": "^0.2@dev",
         "phil/ux-kit": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
@@ -83,7 +83,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }
