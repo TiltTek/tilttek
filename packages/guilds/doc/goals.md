@@ -36,9 +36,10 @@ $progress = $goals->contribute('lanterns-december', $member, 3, 'game:9812');
 ```
 
 Only a member of the guild contributes, `Refusal::NotMember` otherwise; a contribution brings 1 to 1,000,000,000
-points. Under a key — 1 to 100 ASCII letters, digits, `_`, `.`, `:` or `-` — a contribution made again counts once and
-returns the goal's progress, even once the goal is over: a game recorded twice brings its points once. Without a key,
-each call counts.
+points. Under a key — 1 to 100 ASCII letters, digits, `_`, `.`, `:` or `-` — a contribution made again by a member counts
+once and returns the goal's progress, even once the goal is over: a game recorded twice brings its points once.
+Membership is checked first, so a former member replaying a key is refused and reads nothing. Without a key, each call
+counts.
 
 The contribution that meets or passes the target reaches the goal: its `reachedAt` is set, the observers are told a
 `GoalReached` — the goal, the guild, the points gathered, the moment —, and the goal takes no more contributions. A

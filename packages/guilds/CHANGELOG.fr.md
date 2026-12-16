@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14028548ac348e1aee41d222b1fd3b4dfb7f7fb913ec0f8c8dc7204caf67b7a6 -->
+<!-- phil-dev source-sha256=475dfcad00da3f31b09f9d17b22def48385307140bbdc8d7c64b248b824bb3f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/guilds` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- `Goals::contribute()` vérifie l'appartenance avant de rendre une contribution déjà comptée sous sa clé : un ancien
+  membre, ou n'importe qui d'autre, qui rejoue une clé connue est refusé (`Refusal::NotMember`) et ne lit plus le
+  total ni les contributeurs de l'objectif ; la reprise d'un membre répond toujours une fois l'objectif terminé (audit
+  T-89).
 
 ## 0.1.0-alpha - 2026-11-26
 

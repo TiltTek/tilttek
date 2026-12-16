@@ -62,13 +62,18 @@ and when the other member did not accept an invitation of the same team or no lo
 does not block the gathering either: the lead passes to the invitee who accepted first, or to the next who accepts
 ([Erasure](erasure.md)).
 
+An invitation outlives the membership it was given under, so the membership is checked again when it is used: an invitee
+who left the team can no longer accept — declining stays open —, a leader who left it can no longer start the quest nor
+hand its lead over, and at the start only the members who accepted and still belong to the team follow it. The
+invitations are kept as they are, and the enrolments already made stay.
+
 ### Team membership
 
-Before a member joins a team quest under a team — and each time they accept it again — `Quests` asks the
-`TeamMembership` it was given whether the member belongs to that team, and refuses the quest with `QuestRefused` when
-they do not. The application implements it over its own records of the teams, on the server: the team a request names
-is never taken as proof. Without one, `Quests` uses `NoTeamMembership`, under which no member belongs to any team, so
-a team quest is never joined by default.
+Before a member joins a team quest under a team — each time they accept it again, answer yes to an invitation, or start
+it as leader, and for each invitee at the start —, `Quests` asks the `TeamMembership` it was given whether the member
+belongs to that team, and refuses the quest with `QuestRefused` when they do not. The application implements it over its
+own records of the teams, on the server: the team a request names is never taken as proof. Without one, `Quests` uses
+`NoTeamMembership`, under which no member belongs to any team, so a team quest is never joined by default.
 
 ```php
 use Phil\Resource\ResourceReference;

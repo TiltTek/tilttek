@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7a497bfbbaac5a16bce3b9f5d9112278308a249b12ccaf209f56e532b336d56 -->
+<!-- phil-dev source-sha256=f5a5872a92a2f769c62a8e5d24ac83a7ebfe172fbe61f9b6df426aa1867466d9 -->
 # Suivre une quête
 
 ## Admission
@@ -64,13 +64,19 @@ quand l'autre membre n'a pas accepté une invitation de la même équipe ou n'en
 bloque pas non plus le rassemblement : la conduite passe à l'invité qui a accepté le premier, ou au prochain qui
 accepte ([Effacement](erasure.md)).
 
+Une invitation survit à l'appartenance sous laquelle elle a été faite ; l'appartenance est donc vérifiée de nouveau à
+son usage : un invité qui a quitté l'équipe ne peut plus accepter — refuser reste possible —, un meneur qui l'a quittée
+ne démarre plus la quête ni n'en passe la conduite, et au démarrage seuls les membres qui ont accepté et font toujours
+partie de l'équipe la suivent. Les invitations restent telles quelles, et les inscriptions déjà faites demeurent.
+
 ### Appartenance à l'équipe
 
-Avant qu'un membre rejoigne une quête d'équipe sous une équipe — et chaque fois qu'il l'accepte de nouveau —, `Quests`
-demande au `TeamMembership` qu'on lui a donné si le membre fait partie de cette équipe, et refuse la quête avec
-`QuestRefused` quand ce n'est pas le cas. L'application l'implémente sur ses propres dossiers d'équipes, côté serveur :
-l'équipe qu'une requête nomme n'est jamais prise pour une preuve. Sans lui, `Quests` emploie `NoTeamMembership`, sous
-lequel aucun membre ne fait partie d'aucune équipe, si bien qu'une quête d'équipe n'est jamais rejointe par défaut.
+Avant qu'un membre rejoigne une quête d'équipe sous une équipe — chaque fois qu'il l'accepte de nouveau, répond oui à
+une invitation ou la démarre comme meneur, et pour chaque invité au démarrage —, `Quests` demande au `TeamMembership`
+qu'on lui a donné si le membre fait partie de cette équipe, et refuse la quête avec `QuestRefused` quand ce n'est pas le
+cas. L'application l'implémente sur ses propres dossiers d'équipes, côté serveur : l'équipe qu'une requête nomme n'est
+jamais prise pour une preuve. Sans lui, `Quests` emploie `NoTeamMembership`, sous lequel aucun membre ne fait partie
+d'aucune équipe, si bien qu'une quête d'équipe n'est jamais rejointe par défaut.
 
 ```php
 use Phil\Resource\ResourceReference;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9644613e6738fcd4fb5c7f5d8c46867d1159d67afcc0ff47dc06d82000ec5a0d -->
+<!-- phil-dev source-sha256=3a3697ec23a6be943c86ef546ebfa2632ef17b82f109ef86c330bc4647f69abb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Effacer le meneur d'un rassemblement ne le laisse plus sans personne pour le démarrer plus tôt : la conduite passe à
   l'invité qui a accepté le premier, à égalité par référence, ou, si aucun n'a accepté, au prochain invité qui accepte
   (`Quests::respond()`).
+
+### Sécurité
+
+- Une quête d'équipe qui démarre ensemble vérifie de nouveau l'appartenance à l'équipe là où une invitation sert (audit
+  T-3) : un invité qui a quitté l'équipe est refusé quand il accepte (`QuestRefused`) et peut toujours refuser, un
+  meneur qui l'a quittée ne démarre plus la quête ni n'en passe la conduite (`Quests::handOver()`), et le démarrage
+  n'inscrit que les membres qui ont accepté et font toujours partie de l'équipe. Les invitations restent telles quelles,
+  et les inscriptions déjà faites demeurent.
 
 ## 0.4.0-alpha - 2026-12-15
 

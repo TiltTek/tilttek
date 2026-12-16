@@ -100,8 +100,9 @@ final readonly class Goals
     }
 
     /**
-     * A member brings points to a goal of their guild. Under a key, a contribution made again is counted once and the
-     * goal's progress returned; the contribution that meets the target reaches the goal, which then takes no more.
+     * A member brings points to a goal of their guild. Under a key, a contribution made again by a member is counted
+     * once and the goal's progress returned, even after the goal is over; the contribution that meets the target
+     * reaches the goal, which then takes no more.
      */
     public function contribute(string $goal, ResourceReference $member, int $points, ?string $key = null): GoalProgress
     {
@@ -115,12 +116,13 @@ final readonly class Goals
 
         $found = $this->goal($goal);
 
-        if (null !== $key && $this->store->contribution($goal, $key) instanceof Contribution) {
-            return $this->progress($goal);
-        }
-
+        // Membership comes before the replay: a former member holding a key reads nothing of the goal.
         if (!$this->guilds->isMember($member, $found->guild)) {
             throw GuildRefused::because(Refusal::NotMember);
+        }
+
+        if (null !== $key && $this->store->contribution($goal, $key) instanceof Contribution) {
+            return $this->progress($goal);
         }
 
         $now = $this->clock->now();
