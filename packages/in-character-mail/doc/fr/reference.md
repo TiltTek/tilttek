@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4bbd35051b37fc00a7978702a6126e9823ac3c3ee979d976474f480339431fe -->
+<!-- phil-dev source-sha256=04dbac648ac8171624bfefc04ee918796e19d31cab8ef5b593db864fd1d57ed3 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -7,7 +7,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Campaign` | Une campagne : meneur, le jour atteint, les jours que met une lettre ; `savedOn()`. |
 | `Correspondent` | Un membre qui écrit en tant que son personnage, avec l'identifiant de sa fiche et son nom. |
-| `Letter` | Une lettre telle que le meneur la lit : son texte clair, son chiffre, son état, ses lecteurs : `isRecipient()`, `isDeliveredOn()`, `isInTransitOn()`, `isSealBroken()`, `savedFirst()`, `intercepted()`, `sentOn()`, `lost()`, `openedBy()`, `solvedByMember()`. |
+| `Letter` | Une lettre telle que le meneur la lit : son texte clair, son chiffre, son état, ses lecteurs : `isRecipient()`, `reaches()`, `isDeliveredOn()`, `isInTransitOn()`, `isSealBroken()`, `savedFirst()`, `intercepted()`, `sentOn()`, `lost()`, `openedBy()`, `solvedByMember()`, `withdrawnFrom()`. |
 | `LetterStatus` | Postée, interceptée ou perdue. |
 | `Interception` | Par quelle main une lettre a été arrêtée, si elle a été ouverte, et quel jour. |
 | `LetterView` | Une lettre telle qu'un membre la lit. |

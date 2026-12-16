@@ -78,6 +78,7 @@ final class ValuesTest extends TestCase
 
         self::assertSame(['l', 'c', 'a', 'sheet-a', 'Ana', ['b'], [], 'Subject', 'Body', 10, 13, 13], [$letter->id, $letter->campaign, $letter->author, $letter->character, $letter->signature, $letter->recipients, $letter->npcRecipients, $letter->subject, $letter->body, $letter->writtenOn, $letter->expectedOn, $letter->arrivesOn]);
         self::assertSame([true, null, null, null, null, LetterStatus::Posted, null, [], [], 0], [$letter->sealed, $letter->inReplyTo, $letter->cipher, $letter->cipherKey, $letter->cipherText, $letter->status, $letter->interception, $letter->readBy, $letter->solvedBy, $letter->revision]);
+        self::assertSame([], $letter->withdrawnRecipients);
         self::assertTrue($letter->isRecipient('b'));
         self::assertFalse($letter->isRecipient('a'));
         self::assertFalse($letter->isDeliveredOn(12));
@@ -98,6 +99,12 @@ final class ValuesTest extends TestCase
         $released = $held->sentOn(20);
         self::assertSame([LetterStatus::Posted, 20, 13, 2, true], [$released->status, $released->arrivesOn, $released->expectedOn, $released->revision, $released->isSealBroken()]);
         self::assertSame(LetterStatus::Lost, $released->lost()->status);
+        self::assertSame([false, true, false], [$letter->reaches('b', 12), $letter->reaches('b', 13), $letter->reaches('a', 13)]);
+        self::assertFalse($held->reaches('b', 13));
+        $withdrawn = $letter->withdrawnFrom('b');
+        self::assertSame([['b'], 1, false, true], [$withdrawn->withdrawnRecipients, $withdrawn->revision, $withdrawn->reaches('b', 13), $withdrawn->isRecipient('b')]);
+        $toTwo = new Letter('l', 'c', 'a', null, 'S', ['b', 'd'], [], 'S', 'B', $this->at(), 0, 0, 0);
+        self::assertSame(['d', 'b'], $toTwo->withdrawnFrom('d')->withdrawnFrom('b')->withdrawnRecipients);
         self::assertFalse($released->lost()->isDeliveredOn(30));
         self::assertSame(['b'], $letter->openedBy('b')->readBy);
         self::assertSame(['b', 'd'], $letter->solvedByMember('b')->solvedByMember('d')->solvedBy);
@@ -106,10 +113,10 @@ final class ValuesTest extends TestCase
 
     public function testALetterChangedKeepsEverythingElse(): void
     {
-        $letter = new Letter('l', 'c', 'gm', null, 'The duke', ['b'], ['The king'], 'S', "Line\nline", $this->at(), 10, 12, 12, false, 'earlier', 'caesar', 'key', 'Text', LetterStatus::Posted, null, ['b'], ['b'], 4);
+        $letter = new Letter('l', 'c', 'gm', null, 'The duke', ['b'], ['The king'], 'S', "Line\nline", $this->at(), 10, 12, 12, false, 'earlier', 'caesar', 'key', 'Text', LetterStatus::Posted, null, ['b'], ['b'], 4, ['b']);
         $changed = $letter->openedBy('d');
 
-        self::assertEquals(new Letter('l', 'c', 'gm', null, 'The duke', ['b'], ['The king'], 'S', "Line\nline", $this->at(), 10, 12, 12, false, 'earlier', 'caesar', 'key', 'Text', LetterStatus::Posted, null, ['b', 'd'], ['b'], 5), $changed);
+        self::assertEquals(new Letter('l', 'c', 'gm', null, 'The duke', ['b'], ['The king'], 'S', "Line\nline", $this->at(), 10, 12, 12, false, 'earlier', 'caesar', 'key', 'Text', LetterStatus::Posted, null, ['b', 'd'], ['b'], 5, ['b']), $changed);
         self::assertEquals(new Interception('x', true, 11), $letter->intercepted(new Interception('x', true, 11))->sentOn(12)->interception);
     }
 
@@ -166,6 +173,9 @@ final class ValuesTest extends TestCase
         yield 'key on lines' => [static fn (): Letter => new Letter('l', 'c', 'a', null, 'S', ['b'], [], 'S', 'B', $at, 0, 0, 0, cipher: 'x', cipherKey: "k\nk", cipherText: 't'), 'The key of a cipher is UTF-8 text without control characters, 200 bytes at most, not blank.'];
         yield 'no text in cipher' => [static fn (): Letter => new Letter('l', 'c', 'a', null, 'S', ['b'], [], 'S', 'B', $at, 0, 0, 0, cipher: 'x', cipherKey: 'k'), 'The text in cipher of a letter is UTF-8 text without control characters, 80000 bytes at most, not blank.'];
         yield 'text in cipher too long' => [static fn (): Letter => new Letter('l', 'c', 'a', null, 'S', ['b'], [], 'S', 'B', $at, 0, 0, 0, cipher: 'x', cipherKey: 'k', cipherText: str_repeat('t', 80_001)), 'The text in cipher of a letter is UTF-8 text without control characters, 80000 bytes at most, not blank.'];
+        yield 'withdrawn recipient' => [static fn (): Letter => new Letter('l', 'c', 'a', null, 'S', ['b'], [], 'S', 'B', $at, 0, 0, 0, withdrawnRecipients: ['-']), 'The identifier of a recipient'.self::IDENTIFIER];
+        yield 'withdrawn twice' => [static fn (): Letter => new Letter('l', 'c', 'a', null, 'S', ['b'], [], 'S', 'B', $at, 0, 0, 0, withdrawnRecipients: ['b', 'b']), 'The withdrawn recipients of a letter names each one once.'];
+        yield 'withdrawn not a recipient' => [static fn (): Letter => new Letter('l', 'c', 'a', null, 'S', ['b'], [], 'S', 'B', $at, 0, 0, 0, withdrawnRecipients: ['d']), 'A letter withdraws only its own recipients.'];
         yield 'held without how' => [static fn (): Letter => new Letter('l', 'c', 'a', null, 'S', ['b'], [], 'S', 'B', $at, 0, 0, 0, status: LetterStatus::Intercepted), 'An intercepted letter says how.'];
     }
 

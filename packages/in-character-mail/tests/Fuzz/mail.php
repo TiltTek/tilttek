@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 /*
  * The fuzz target of the mail of a campaign, run by `phil-dev fuzz`. The first byte sets how many days a letter takes;
- * each group of three bytes after it sends, opens, solves, intercepts, releases, reschedules or loses a letter, or
- * moves the day on. Any input gives results or the library's own exception, never another error, and the mail keeps
- * its promises: the day never goes back, a recipient reads only a letter that reached them, never one held or lost,
- * a text in cipher until they solve it, and a writer never learns that their letter was held or lost.
+ * each group of three bytes after it sends, opens, solves, intercepts, releases, reschedules or loses a letter,
+ * withdraws or enrols again a correspondent, or moves the day on. Any input gives results or the library's own
+ * exception, never another error, and the mail keeps its promises: the day never goes back, a recipient reads only a
+ * letter that reached them, never one held or lost nor one still on its way when they were withdrawn, a text in cipher
+ * until they solve it, and a writer never learns that their letter was held or lost.
  */
 use Tilttek\InCharacterMail\Campaign;
 use Tilttek\InCharacterMail\Contract\GameCipherInterface;
@@ -49,6 +50,8 @@ $config->setTarget(static function (string $input): void {
     $bodies = ['Meet at dawn.', "Two\nlines", 'Ünïcode ✉', '   ', str_repeat('x', 30)];
     $at = new DateTimeImmutable('2026-12-10 UTC');
     $sent = 0;
+    /** @var array<string, array<string, true>> $notReached by letter, the recipients withdrawn before it reached them */
+    $notReached = [];
 
     foreach (str_split(substr($input, 1), 3) as $chunk) {
         if (3 !== strlen($chunk)) {
@@ -61,13 +64,26 @@ $config->setTarget(static function (string $input): void {
         $today = $store->campaign('c')?->today ?? 0;
 
         try {
-            match ($a % 8) {
+            $enrolled = in_array($member, array_map(static fn (Correspondent $correspondent): string => $correspondent->member, $mail->correspondents('c')), true);
+
+            if (7 === $a % 9 && $enrolled) {
+                foreach ($store->letters('c') as $kept) {
+                    if (in_array($member, $kept->recipients, true) && (LetterStatus::Posted !== $kept->status || $kept->arrivesOn > $today)) {
+                        $notReached[$kept->id][$member] = true;
+                    }
+                }
+            }
+
+            match ($a % 9) {
                 0, 1 => $mail->send('l'.$sent++, 'c', $member, 'Subject', $bodies[$c % 5], $at, 0 !== $c % 7, [$members[1 + $c % 4]], 0 === $b % 3 ? ['The duke'] : [], 0 === $c % 2, 'gm' === $member ? 'The duke' : null, 0 === $b % 4 ? 'l0' : null, 0 === $a % 3 ? 'rot' : null, 0 === $a % 3 ? 'k' : null),
                 2 => $mail->open($letter, $member),
                 3 => $mail->solve($letter, $member, 0 === $b % 2 ? 'meet at DAWN' : 'wrong'),
                 4 => $mail->intercept($letter, 'gm', 0 === $c % 2 ? null : $members[1 + $b % 4], 0 === $b % 2),
                 5 => 0 === $b % 2 ? $mail->release($letter, 'gm', $today + $c % 6) : $mail->reschedule($letter, 'gm', $today + $c % 6),
                 6 => $mail->lose($letter, 'gm'),
+                7 => $enrolled
+                    ? $mail->withdraw('c', $member, 'gm')
+                    : $mail->enrol(new Correspondent('c', $member, 'sheet-'.$member, 'Hero'), 'gm'),
                 default => $mail->advanceTo('c', $today + $b % 4 - 1, 'gm'),
             };
         } catch (MailExceptionInterface) {
@@ -82,7 +98,7 @@ $config->setTarget(static function (string $input): void {
 
         foreach ($store->letters('c') as $kept) {
             foreach ($kept->recipients as $recipient) {
-                $delivered = LetterStatus::Posted === $kept->status && $kept->arrivesOn <= $campaign->today;
+                $delivered = LetterStatus::Posted === $kept->status && $kept->arrivesOn <= $campaign->today && !isset($notReached[$kept->id][$recipient]);
                 $inbox = array_filter($mail->inbox('c', $recipient), static fn (LetterView $view): bool => $view->id === $kept->id);
 
                 if ($delivered !== ([] !== $inbox)) {

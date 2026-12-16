@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86edc3d318be0400b4c4862e65b0922dd52a5cf48b7f9d028341112fc2a6c88e -->
+<!-- phil-dev source-sha256=3c73cf0e3aaa52914a23d6e3b4171d6b0a649b0d6a93d1faffe05e35730d2639 -->
 # Le courrier en personnage
 
 ## Campagnes et correspondants
@@ -10,8 +10,9 @@ jour même, à 365.
 
 Le meneur inscrit chaque `Correspondent` avec le personnage qu'il joue : l'identifiant de la fiche du personnage, gardé
 sur chacune de ses lettres, et son nom, qui les signe. Une campagne a 50 correspondants, chaque membre et chaque
-personnage une fois. `withdraw()` retire un correspondant : il n'écrit et ne reçoit plus de lettres, et continue de lire
-celles qu'il a écrites ou reçues.
+personnage une fois. `withdraw()` retire un correspondant : il n'écrit et ne reçoit plus de lettres, pas même celles
+déjà en chemin vers lui, que liste `Letter::$withdrawnRecipients` ; il continue de lire celles qu'il a écrites et celles
+qui l'avaient rejoint. Inscrit de nouveau, il reçoit les lettres écrites à partir de ce moment.
 
 ## Envoyer une lettre
 
@@ -43,6 +44,12 @@ tant qu'elle est en chemin, par `reschedule()`, du jour que la campagne a attein
 
 `open()` donne la lettre comme `view()`, et la compte lue pour un destinataire : `LetterView::$read`. Une lettre
 retenue ou perdue ne rejoint jamais ses destinataires.
+
+Un membre qui ne peut pas lire une lettre reçoit `Exception\LetterNotFound` de `view()`, `open()` et `solve()`, comme
+pour une lettre qui n'existe pas, et `send()` refuse une réponse à l'une comme à l'autre par la même
+`Exception\NotAllowed` ; les méthodes du meneur répondent à quiconque d'autre comme à une lettre qui n'existe pas. Un
+refus ne dit jamais à un membre qu'une lettre est là. `letter()` donne n'importe quelle lettre à qui la demande : elle
+sert à l'application et aux outils du meneur, jamais à répondre à la demande d'un membre.
 
 ## Sceaux
 
