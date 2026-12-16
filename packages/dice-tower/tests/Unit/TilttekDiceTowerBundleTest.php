@@ -59,7 +59,7 @@ final class TilttekDiceTowerBundleTest extends TestCase
         self::assertTrue($container->getAlias(TowerDropRepository::class)->isPublic());
         self::assertSame(NoTableAccess::class, (string) $container->getAlias(TableAccess::class));
         self::assertSame(MercureTowerPublisher::class, (string) $container->getAlias(TowerPublisher::class));
-        self::assertSame(['urn:tilttek:dice-tower:'], $container->getDefinition(TowerTopics::class)->getArguments());
+        self::assertEquals(['urn:tilttek:dice-tower:', new Reference(TowerDropRepository::class)], $container->getDefinition(TowerTopics::class)->getArguments());
         self::assertTrue($container->getDefinition(TowerTopics::class)->isPublic());
         self::assertEquals([new Reference(HubInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(TowerTopics::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MercureTowerPublisher::class)->getArguments());
         self::assertEquals([new TaggedIteratorArgument(TowerServices::RELAY_TAG), null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(TowerRelays::class)->getArguments());
@@ -72,7 +72,7 @@ final class TilttekDiceTowerBundleTest extends TestCase
             $container->getDefinition(TowerSubscriptions::class)->getArguments(),
         );
         self::assertTrue($container->getDefinition(TowerSubscriptions::class)->isPublic());
-        self::assertEquals([new Reference(DiceTower::class), new Reference(TableAccess::class)], $container->getDefinition(TowerEntriesController::class)->getArguments());
+        self::assertEquals([new Reference(DiceTower::class), new Reference(TableAccess::class), new Reference(TowerSubscriptions::class)], $container->getDefinition(TowerEntriesController::class)->getArguments());
         self::assertEquals([new Reference(CustomDice::class), new Reference(DiceExtension::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(TowerView::class)->getArguments());
         self::assertTrue($container->getDefinition(TowerEntriesController::class)->isPublic());
         self::assertTrue($container->getDefinition(TowerEntriesController::class)->hasTag('controller.service_arguments'));
@@ -95,7 +95,7 @@ final class TilttekDiceTowerBundleTest extends TestCase
         self::assertSame('app.tables', (string) $container->getAlias(TableAccess::class));
         self::assertFalse($container->hasDefinition(NoTableAccess::class));
         self::assertSame(50, $container->getDefinition(DiceTower::class)->getArgument(6));
-        self::assertSame(['https://example.com/towers/'], $container->getDefinition(TowerTopics::class)->getArguments());
+        self::assertEquals(['https://example.com/towers/', new Reference(TowerDropRepository::class)], $container->getDefinition(TowerTopics::class)->getArguments());
         self::assertNull($container->getDefinition(MercureTowerPublisher::class)->getArgument(0));
         self::assertNull($container->getDefinition(TowerSubscriptions::class)->getArgument(2));
         self::assertSame('game', $container->getDefinition(TowerSubscriptions::class)->getArgument(5));

@@ -28,7 +28,7 @@ tilttek_dice_tower:
 
 The topics are private: the hub delivers an entry only to a subscriber whose token names the table's topic. The
 bundle gives that token, in the authorization cookie of `symfony/mercure-bundle`, to an allowed viewer when the overlay
-is drawn, for that table only.
+is drawn or the missed entries are read, for that table and the current generation of its topic only.
 
 The overlay reads the subdirectory of the Symfony UX Toolkit when the container is compiled. In an environment where
 the Toolkit is not enabled, as production often is, repeat it in `kit_subdirectory`.

@@ -13,11 +13,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tilttek\DiceTower\Application\Contract\TableAccess;
 use Tilttek\DiceTower\Application\DiceTower;
 use Tilttek\DiceTower\Application\TowerEntry;
+use Tilttek\DiceTower\Infrastructure\Mercure\TowerSubscriptions;
 
 /**
  * `GET /dice-tower/{table}/entries?after=12`: the entries of a table's tower after a position — what a viewer missed
- * while disconnected —, or the last ones without `after`, as `{"entries": [...]}`. Only a viewer the application's
- * `TableAccess` allows reads them; the answer is never cached.
+ * while disconnected —, or the last ones without `after`, as `{"entries": [...], "hub": "…"}`, with the address to
+ * subscribe to the current topic of the table, whose authorization the answer carries: a viewer told that the topic
+ * was renewed subscribes again from it. Only a viewer the application's `TableAccess` allows reads them; the answer
+ * is never cached.
  */
 final readonly class TowerEntriesController
 {
@@ -29,6 +32,7 @@ final readonly class TowerEntriesController
     public function __construct(
         private DiceTower $tower,
         private TableAccess $access,
+        private ?TowerSubscriptions $subscriptions = null,
     ) {
     }
 
@@ -46,7 +50,10 @@ final readonly class TowerEntriesController
 
         $after = $request->query->filter('after', null, \FILTER_VALIDATE_INT, ['flags' => \FILTER_NULL_ON_FAILURE, 'options' => ['min_range' => 0]]);
         $entries = $this->tower->entries($reference, \is_int($after) ? $after : null);
-        $response = new JsonResponse(['entries' => array_map(static fn (TowerEntry $entry): array => $entry->toArray(), $entries)]);
+        $response = new JsonResponse([
+            'entries' => array_map(static fn (TowerEntry $entry): array => $entry->toArray(), $entries),
+            'hub' => $this->subscriptions?->subscribe($reference),
+        ]);
         $response->headers->addCacheControlDirective('no-store');
 
         return $response;

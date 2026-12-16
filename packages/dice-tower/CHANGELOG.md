@@ -6,6 +6,27 @@ All notable changes to `tilttek/dice-tower` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- The positions of a tower are counted per table, from 1, by a cursor each table keeps in the new table
+  `tilttek_dice_tower_cursor` and the store advances in a transaction: until now they were drawn from one sequence for
+  every tower, so that the gaps between a table's entries told its viewers how much the other tables rolled.
+  `TowerDrop` is keyed by its table and its position, and an erased drop's position is never given again. The drops
+  already kept are renumbered by the migration of `doc/upgrading.md` (T-95).
+- `DiceTower::renew($table)` moves a table to the next generation of its topic, for an application to call when a
+  viewer loses access: until now the subscription and the authorization cookie given to a former viewer kept receiving
+  every roll of the table. The former topic is told once, `{"renewed": true}`; the route of the missed entries gives
+  an allowed viewer the address of the new topic and its authorization, and the overlay's controller subscribes again
+  from it (T-33).
+
+### Changed
+
+- `TowerDropRepository` has `generation()` and `renew()`, `TowerPublisher` has `renewed()`, `TowerTopics` takes the
+  log of the towers and gives a topic at a generation, and `TowerDrop::drop()` takes the position, after the table. The
+  answer of the route of the missed entries carries `hub`, the address to subscribe to.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security

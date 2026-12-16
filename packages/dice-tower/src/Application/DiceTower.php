@@ -109,6 +109,16 @@ final readonly class DiceTower
         return $this->drops->eraseRoller($roller);
     }
 
+    /**
+     * Renews the topic of the table's tower, when a viewer loses access to the table: the subscriptions given before
+     * receive nothing more, and the viewers still allowed are told to subscribe again — `TableAccess` decides who gets
+     * the new one.
+     */
+    public function renew(ResourceReference $table): void
+    {
+        $this->publisher->renewed($table, $this->drops->renew($table) - 1);
+    }
+
     private function place(ResourceReference $table, RecordedRoll $roll, ?ResourceReference $roller): TowerEntry
     {
         $entry = TowerEntry::of($this->drops->append($table, $roll->id(), $roller, $this->clock->now()), $roll);

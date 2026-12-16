@@ -24,6 +24,13 @@ export function isEntry(entry) {
 }
 
 /**
+ * Whether a message of the hub says the table's topic was renewed: the viewer subscribes again, if still allowed.
+ */
+export function isRenewal(message) {
+    return null !== message && 'object' === typeof message && true === message.renewed;
+}
+
+/**
  * The entries after a position, each once, in the order of the tower.
  */
 export function newer(entries, last) {

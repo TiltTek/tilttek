@@ -13,9 +13,9 @@ adds each new roll; relays carry each entry to other channels, through adapters 
 
 | Part | State |
 |---|---|
-| The log of the towers, in Doctrine or in memory, its positions given by the database | Implemented and tested |
+| The log of the towers, in Doctrine or in memory, its positions counted per table by an atomic cursor | Implemented and tested |
 | `DiceTower`: rolls dropped, entries read in order, missed entries read again, erasure of a roller | Implemented and tested |
-| The private topic of each table on a Mercure hub, and the authorization of its viewers | Implemented and tested |
+| The private topic of each table on a Mercure hub, the authorization of its viewers, renewed when one loses access | Implemented and tested |
 | The route of the missed entries, for allowed viewers only | Implemented and tested |
 | `dice_tower()`, the overlay drawn with the PHIL UX kit and its Stimulus controller, in English and French | Implemented and tested |
 | The relays, at once or through a message bus | Implemented and tested |
@@ -31,6 +31,7 @@ adds each new roll; relays carry each entry to other channels, through adapters 
 | [Extension points](doc/extension-points.md) | Who may watch a table, relays to other channels, publishers, templates and translations. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test an application that uses a tower. |
 | [Reference](doc/reference.md) | Every type and service of the bundle. |
+| [Upgrading](doc/upgrading.md) | The positions counted per table, and the migration of the drops already kept. |
 
 ## Quick start
 

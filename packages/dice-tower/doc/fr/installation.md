@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9883ab3f79c02e3dc589b6a3444f8e464a0ac2410c7d7080638f6d3f2abfbf64 -->
+<!-- phil-dev source-sha256=5dbcea3d5f23246e5e021a50dfd4599bb308dbc10481f0ca69fb75a3658e1f32 -->
 # Installation
 
 ```sh
@@ -18,7 +18,8 @@ return [
 
 ## Le journal
 
-Avec DoctrineBundle, la table `tilttek_dice_tower_drop` est mappée : créez-la avec une migration.
+Avec DoctrineBundle, les tables `tilttek_dice_tower_drop` et `tilttek_dice_tower_cursor` sont mappées : créez-les avec
+une migration. Une application qui a gardé des dépôts avec une version antérieure suit la [mise à niveau](upgrading.md).
 
 ```sh
 php bin/console doctrine:migrations:diff

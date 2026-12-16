@@ -1,26 +1,27 @@
-<!-- phil-dev source-sha256=df5ca7b3fc50b6b9f472cdeabab476e2f0274c43d6c7104305dc46b29e8c0937 -->
+<!-- phil-dev source-sha256=ad839e5539f941c06f0a315a428c5da4d1a0631f08bc8bdd717fc5bb18af3d77 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `TilttekDiceTowerBundle` | Le bundle : sa configuration et ses services |
-| `Domain\Model\TowerDrop` | Un jet déposé dans la tour d'une table : sa position, la table, le jet, le lanceur et le moment |
-| `Domain\Contract\TowerDropRepository` | Le journal des tours |
-| `Application\DiceTower` | Jets déposés, entrées lues dans l'ordre, entrées manquées relues, dépôts d'un lanceur effacés |
+| `Domain\Model\TowerDrop` | Un jet déposé dans la tour d'une table : sa position dans cette tour, la table, le jet, le lanceur et le moment |
+| `Domain\Model\TowerCursor` | Le curseur de la tour d'une table : sa dernière position et la génération de son sujet |
+| `Domain\Contract\TowerDropRepository` | Le journal des tours et le curseur de chaque table |
+| `Application\DiceTower` | Jets déposés, entrées lues dans l'ordre, entrées manquées relues, dépôts d'un lanceur effacés, sujet renouvelé |
 | `Application\TowerEntry` | Une entrée telle que tous les joueurs de la table la voient, et sa charge utile |
 | `Application\RollSummary` | Le résumé borné d'un jet enregistré |
-| `Application\TowerTopics` | Le sujet de la tour de chaque table |
+| `Application\TowerTopics` | Le sujet de la tour de chaque table, à sa génération courante |
 | `Application\TowerRelays` | Remet chaque entrée aux relais, immédiatement ou par un bus |
 | `Application\Message\RelayDrop`, `Application\RelayDropHandler` | Le message d'un relais, avec la table et la position, et son *handler* |
 | `Application\Contract\TableAccess` | Si le spectateur courant peut regarder une table |
-| `Application\Contract\TowerPublisher` | Pousse chaque nouvelle entrée aux spectateurs |
+| `Application\Contract\TowerPublisher` | Pousse chaque nouvelle entrée aux spectateurs, et les avertit d'un sujet renouvelé |
 | `Application\Contract\TowerRelay` | Porte chaque nouvelle entrée vers un autre canal |
 | `Application\NoTableAccess`, `Application\NoTowerPublisher` | Personne ne peut regarder ; rien n'est poussé |
 | `Infrastructure\Doctrine\DoctrineTowerDropRepository` | Le journal dans Doctrine |
 | `Infrastructure\Memory\InMemoryTowerDropRepository` | Le journal en mémoire, pour les tests |
 | `Infrastructure\Mercure\MercureTowerPublisher` | Pousse chaque entrée sur le sujet privé de sa table |
 | `Infrastructure\Mercure\TowerSubscriptions` | L'abonnement d'un spectateur autorisé, et son témoin d'autorisation |
-| `Infrastructure\Http\TowerEntriesController` | La route des entrées manquées |
+| `Infrastructure\Http\TowerEntriesController` | La route des entrées manquées, et de l'abonnement au sujet courant |
 | `Infrastructure\Twig\DiceTowerExtension` | `dice_tower()`, `dice_tower_topic()` et `dice_tower_kit()` |
 | `Infrastructure\Twig\TowerView` | Ce que la surcouche montre d'une entrée |
 | `Infrastructure\Twig\KitComponents` | Les noms des composants du kit UX, et les recettes dont la surcouche a besoin |

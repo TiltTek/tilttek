@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=656aa4b5ff7f9a5f0f9739331fdce0ebc7ec2f2be3b1fbeb8161506767623b5f -->
+<!-- phil-dev source-sha256=ef9943d4861f01a739291528d4a8b16f8ea9e48a12a61354fda0bd7532bf31ad -->
 # tilttek/dice-tower
 
 **La tour de dés partagée d'une table : chaque jet est vu par tous les joueurs de la table, dans l'ordre, au fil de sa chute.**
@@ -15,9 +15,9 @@ d'autres canaux, par des adaptateurs qui sont des paquets à part.
 
 | Partie | État |
 |---|---|
-| Le journal des tours, dans Doctrine ou en mémoire, ses positions données par la base de données | Implémenté et testé |
+| Le journal des tours, dans Doctrine ou en mémoire, ses positions comptées par table par un curseur atomique | Implémenté et testé |
 | `DiceTower` : jets déposés, entrées lues dans l'ordre, entrées manquées relues, effacement d'un lanceur | Implémenté et testé |
-| Le sujet privé de chaque table sur un hub Mercure, et l'autorisation de ses spectateurs | Implémenté et testé |
+| Le sujet privé de chaque table sur un hub Mercure, l'autorisation de ses spectateurs, renouvelé quand l'un perd l'accès | Implémenté et testé |
 | La route des entrées manquées, pour les spectateurs autorisés seulement | Implémenté et testé |
 | `dice_tower()`, la surcouche dessinée avec le kit PHIL UX et son contrôleur Stimulus, en anglais et en français | Implémenté et testé |
 | Les relais, immédiats ou par un bus de messages | Implémenté et testé |
@@ -33,6 +33,7 @@ d'autres canaux, par des adaptateurs qui sont des paquets à part.
 | [Points d'extension](doc/fr/extension-points.md) | Qui peut regarder une table, les relais vers d'autres canaux, les éditeurs, les gabarits et les traductions. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester une application qui utilise une tour. |
 | [Référence](doc/fr/reference.md) | Chaque type et chaque service du bundle. |
+| [Mise à niveau](doc/fr/upgrading.md) | Les positions comptées par table, et la migration des dépôts déjà gardés. |
 
 ## Démarrage rapide
 

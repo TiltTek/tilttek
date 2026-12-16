@@ -29,7 +29,8 @@ final readonly class TableMembers implements TableAccess
 ```
 
 The overlay, the subscription and the route of the missed entries all ask it; a viewer it refuses sees nothing and
-reads nothing.
+reads nothing. A subscription given earlier stays open on the hub: when the application stops allowing a viewer, it
+calls `DiceTower::renew($table)`, which moves the table to a new topic ([The tower in PHP](tower.md)).
 
 ## Relays to other channels
 
@@ -56,8 +57,9 @@ channel never delays a roll. A relay that fails is logged and the others still r
 
 ## Publishers
 
-`TowerPublisher` pushes each new entry to the viewers. The bundle's publisher pushes to a Mercure hub; alias the
-interface to a service of yours to push elsewhere:
+`TowerPublisher` pushes each new entry to the viewers, and tells the viewers of a renewed topic, through `renewed()`,
+to subscribe again. The bundle's publisher pushes to a Mercure hub; alias the interface to a service of yours to push
+elsewhere:
 
 ```yaml
 services:

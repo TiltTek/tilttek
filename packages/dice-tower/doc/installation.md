@@ -17,7 +17,8 @@ return [
 
 ## The log
 
-With DoctrineBundle, the table `tilttek_dice_tower_drop` is mapped: create it with a migration.
+With DoctrineBundle, the tables `tilttek_dice_tower_drop` and `tilttek_dice_tower_cursor` are mapped: create them with
+a migration. An application that kept drops with an earlier version follows [Upgrading](upgrading.md).
 
 ```sh
 php bin/console doctrine:migrations:diff

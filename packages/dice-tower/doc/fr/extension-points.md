@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2e6e8ee21189cc9f183c41a69040ec6c3288d8b629936bdf49f7185e09ae4cb -->
+<!-- phil-dev source-sha256=9dc549596f50edd2fc96bedf18f5ed40abec0e74563d944f180043c3d435d03f -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -30,7 +30,9 @@ final readonly class TableMembers implements TableAccess
 ```
 
 La surcouche, l'abonnement et la route des entrées manquées le consultent tous ; un spectateur qu'il refuse ne voit
-rien et ne lit rien.
+rien et ne lit rien. Un abonnement donné plus tôt reste ouvert sur le hub : quand l'application cesse d'autoriser un
+spectateur, elle appelle `DiceTower::renew($table)`, qui fait passer la table à un nouveau sujet
+([La tour en PHP](tower.md)).
 
 ## Relais vers d'autres canaux
 
@@ -58,8 +60,9 @@ jamais un jet. Un relais qui échoue est journalisé et les autres reçoivent qu
 
 ## Éditeurs
 
-`TowerPublisher` pousse chaque nouvelle entrée aux spectateurs. L'éditeur du bundle pousse vers un hub Mercure ; faites
-de l'interface un alias d'un service à vous pour pousser ailleurs :
+`TowerPublisher` pousse chaque nouvelle entrée aux spectateurs, et dit aux spectateurs d'un sujet renouvelé, par
+`renewed()`, de s'abonner de nouveau. L'éditeur du bundle pousse vers un hub Mercure ; faites de l'interface un alias
+d'un service à vous pour pousser ailleurs :
 
 ```yaml
 services:

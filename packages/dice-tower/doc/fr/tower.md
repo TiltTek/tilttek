@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af5454708da29c8dded2fc58a6cadfa4daabfa42fc06449b503dcba99998ff08 -->
+<!-- phil-dev source-sha256=abc49f0aa33bd7ca35191c26012cc50bbe4652bc13763d466d6805658bf37078 -->
 # La tour en PHP
 
 `DiceTower` est un service public. Une table, un lanceur et un membre sont des `Phil\Resource\ResourceReference` que
@@ -34,8 +34,23 @@ $tower->entry($table, 42);     // one entry, or null
 ```
 
 Les deux listes contiennent au plus autant d'entrées que `history`. Un jet effacé du journal depuis son dépôt est
-laissé de côté. Les positions croissent d'une tour à l'autre, avec des trous entre les entrées d'une même table : un
-spectateur retient la dernière position qu'il a vue et demande celles qui la suivent.
+laissé de côté. Chaque table compte ses propres positions, à partir de 1, pour qu'elles ne disent rien des autres
+tables : un spectateur retient la dernière position qu'il a vue et demande celles qui la suivent. Une position n'est
+jamais donnée deux fois, même après l'effacement de son dépôt.
+
+## Quand un spectateur perd l'accès
+
+L'abonnement donné à un spectateur reste valide sur le hub après que l'application cesse de l'autoriser : renouvelez
+le sujet de la table dès qu'elle cesse — un joueur qui quitte la table, un membre retiré — :
+
+```php
+$tower->renew($table);
+```
+
+La tour publie alors sur la génération suivante du sujet, à laquelle seul un spectateur que `TableAccess` autorise
+encore est abonné : les connexions et les autorisations données avant ne reçoivent plus rien. L'ancien sujet en est
+averti une fois, `{"renewed": true}`, sans aucune entrée ; le contrôleur de la surcouche lit alors l'adresse du
+nouveau sujet depuis la route des entrées manquées, qui refuse un spectateur qui a perdu l'accès.
 
 ## La charge utile
 
