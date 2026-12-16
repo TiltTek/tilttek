@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b32ff2e0c6b4ab03830ac472ae6686c2397018ab96bf17cd940c993241b08716 -->
+<!-- phil-dev source-sha256=8f6072f0c6f25be9d9c8c847fe9d1a219ee6cb7e238fd559746c80a31cf6f2d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/check-in-rewards` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `tilttek/quests` 0.5, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

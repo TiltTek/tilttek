@@ -6,6 +6,13 @@ All notable changes to `tilttek/table-safety-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
+  one.
+
 ## 0.2.0-alpha - 2026-12-16
 
 The topics of Mercure change name at each period, `tilttek_table_safety_feedback`

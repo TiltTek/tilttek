@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e15398ef0010b48687afe684b6c6b69b1a331276c90d352a95aa2f6792d403d0 -->
+<!-- phil-dev source-sha256=c0dd8c7449816c2215cb728db41d1dd6c57f8ec81c0b35c540b31fc958f0abbe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/table-safety-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-16
 

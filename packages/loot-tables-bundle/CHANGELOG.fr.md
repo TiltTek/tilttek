@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97e5c82c8c1ea03ba064c383ed90947e3dbad80021d02a6fd535bf0ea79d26cb -->
+<!-- phil-dev source-sha256=0ea234722ca04246362b73acd514afa51526eb4df56ff6a3144acb7269874ccf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-16
 

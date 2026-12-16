@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2e7ad530c3febede576bfb855d71f6d2f39d8e6427e8a5f050ba3577719b261 -->
+<!-- phil-dev source-sha256=c96583079c08ef223fabcb599fadc5444afe551b2a1c02439fb94271f080b00d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/guilds` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `tilttek/leaderboards` 0.4, la version mineure publiée le 2026-12-16, et
+  aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

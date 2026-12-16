@@ -29,7 +29,7 @@
     "require-dev": {
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
-        "tilttek/leaderboards": "^0.3@dev"
+        "tilttek/leaderboards": "^0.4@dev"
     },
     "suggest": {
         "tilttek/leaderboards": "Ranks a guild's members among themselves, with the circle of its members."

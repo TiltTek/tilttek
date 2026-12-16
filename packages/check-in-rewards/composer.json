@@ -31,7 +31,7 @@
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
-        "tilttek/quests": "^0.4@dev"
+        "tilttek/quests": "^0.5@dev"
     },
     "suggest": {
         "phil/checkin-bundle": "For the check-in desk whose CheckInRecorded event calls the recorder"
