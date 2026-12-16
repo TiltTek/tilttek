@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2653f481a0dbce7751e71a06c7b314640ab7f1b7d856db0999f2d16325548e9c -->
+<!-- phil-dev source-sha256=2d85a1edc352cc6717942cd4c462a4e2b68c5f1794bf3de8052be10e8ca049ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+## 0.1.1-alpha - 2026-12-08
+
+### Modifié
+
 - Exige `phil/almanac` 0.2.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
-- Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 
 ### Sécurité
 
