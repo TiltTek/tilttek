@@ -189,7 +189,8 @@ final readonly class Quests
     }
 
     /**
-     * The invitee answers their invitation, once. Accepting after the quest started joins it from now on.
+     * The invitee answers their invitation, once. Accepting after the quest started joins it from now on; accepting
+     * a gathering left without a leader takes the lead.
      *
      * @throws UnknownQuest
      * @throws QuestRefused when the quest does not start together, is closed, or the member is not invited or answered
@@ -206,7 +207,13 @@ final readonly class Quests
         }
 
         $now = $this->clock->now();
-        $this->evaluator->invitations->save($invitation->answer($accept ? Answer::Accepted : Answer::Declined, $now));
+        $answered = $invitation->answer($accept ? Answer::Accepted : Answer::Declined, $now);
+
+        if ($accept && !$this->gathering($code, $invitation->team)->leader() instanceof ResourceReference) {
+            $answered = $answered->withLead(true);
+        }
+
+        $this->evaluator->invitations->save($answered);
 
         if ($accept && $this->evaluator->startedAt($quest, $invitation->team) instanceof DateTimeImmutable) {
             $this->evaluator->enrolments->save(new Enrolment($code, $member, $now, $invitation->team));
@@ -238,6 +245,42 @@ final readonly class Quests
         }
 
         $this->begin($quest, $invitation->team);
+
+        return $this->gathering($code, $invitation->team);
+    }
+
+    /**
+     * The leader hands the lead of the team's gathering to an invitee of the team who accepted, before the quest
+     * starts: the new leader invites and may start it early, the former one stays an invitee who accepted.
+     *
+     * @throws UnknownQuest
+     * @throws QuestRefused when the quest does not start together, is closed, the member leads no gathering of it, it
+     *                      started already, or the other member did not accept an invitation of the team or left it
+     */
+    public function handOver(ResourceReference $leader, string $code, ResourceReference $member): Gathering
+    {
+        $quest = $this->gathered($code);
+        $this->open($quest);
+        $invitation = $this->evaluator->invitations->find($code, $leader);
+
+        if (!$invitation instanceof Invitation || !$invitation->leads) {
+            throw QuestRefused::because(\sprintf('The member leads no team to "%s".', $code));
+        }
+
+        if ($this->evaluator->startedAt($quest, $invitation->team) instanceof DateTimeImmutable) {
+            throw QuestRefused::because(\sprintf('"%s" started for the team "%s" already.', $code, $invitation->team->toString()));
+        }
+
+        $successor = $this->evaluator->invitations->find($code, $member);
+
+        if (!$successor instanceof Invitation || !$successor->team->equals($invitation->team) || !$successor->isAccepted() || $successor->leads) {
+            throw QuestRefused::because(\sprintf('The lead of "%s" goes to another member of the team who accepted it.', $code));
+        }
+
+        $this->refuseOutsider($member, $invitation->team);
+        // The former leader steps down first: the gathering never has two leaders.
+        $this->evaluator->invitations->save($invitation->withLead(false));
+        $this->evaluator->invitations->save($successor->withLead(true));
 
         return $this->gathering($code, $invitation->team);
     }
@@ -321,18 +364,27 @@ final readonly class Quests
 
     /**
      * Erases a member: their contributions, enrolments, the quests they accomplished themselves, their duels and their
-     * invitations. What a team or the community accomplished stays, its rewards given; a gathering they led waits for
-     * its other answers, without a leader to start it early.
+     * invitations. What a team or the community accomplished stays, its rewards given; the lead of a gathering they led
+     * passes to the invitee who accepted first — or, when none did, to the next who accepts —, so that it can still be
+     * started early.
      */
     public function erase(ResourceReference $member): Erasure
     {
-        return new Erasure(
+        $invitations = $this->evaluator->invitations->ofMember($member);
+
+        $erasure = new Erasure(
             $this->evaluator->contributions->eraseMember($member),
             $this->evaluator->enrolments->eraseMember($member),
             $this->evaluator->completions->eraseSubject($member),
             $this->evaluator->duels->eraseMember($member),
             $this->evaluator->invitations->eraseMember($member),
         );
+
+        foreach ($invitations as $invitation) {
+            $this->passLead($invitation->quest, $invitation->team);
+        }
+
+        return $erasure;
     }
 
     private function statusOf(ResourceReference $member, Quest $quest): QuestStatus
@@ -458,6 +510,22 @@ final readonly class Quests
         }
 
         return !$held instanceof Invitation || ($invitation->leads && !$held->leads) ? $invitation : null;
+    }
+
+    /**
+     * Gives the lead of a gathering left without a leader to the invitee who accepted first, ties by reference; a
+     * gathering that has one keeps it.
+     */
+    private function passLead(string $quest, ResourceReference $team): void
+    {
+        $accepted = array_filter($this->evaluator->invitations->ofTeam($quest, $team), static fn (Invitation $invitation): bool => $invitation->isAccepted());
+
+        if ([] === $accepted || array_any($accepted, static fn (Invitation $invitation): bool => $invitation->leads)) {
+            return;
+        }
+
+        usort($accepted, static fn (Invitation $a, Invitation $b): int => [$a->answeredAt, $a->member->toString()] <=> [$b->answeredAt, $b->member->toString()]);
+        $this->evaluator->invitations->save($accepted[0]->withLead(true));
     }
 
     private function startIfAnswered(Quest $quest, ResourceReference $team): Gathering

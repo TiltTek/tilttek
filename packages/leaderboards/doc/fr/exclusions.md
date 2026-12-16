@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7ea41bbce6bfb9d0ba7bb267f6d1b9c64ec0ce9bd99b68ab9f352d44fcb72c5 -->
+<!-- phil-dev source-sha256=e699dff4221529dc01b41e35641d844102880d3450e76b27ad4ed23444226bc3 -->
 # Exclusions
 
 Un membre dont les gains sont irréguliers (des parties enregistrées deux fois, des points achetés, un compte partagé)
@@ -27,8 +27,11 @@ Chaque période du classement que l'exclusion chevauche laisse le membre de côt
 
 Un classement depuis toujours, ou sur une fenêtre glissante, n'a pas de période bornée : il laisse le membre de côté
 tant que l'exclusion est en vigueur. L'activité et les scores du membre restent, et comptent de nouveau pour les
-périodes que l'exclusion ne chevauche pas. Les divisions et les règlements des ligues ne lisent pas les exclusions ;
-l'application tient un membre exclu à l'écart d'une ligue par ses propres moyens.
+périodes que l'exclusion ne chevauche pas. Les ligues ne lisent les exclusions que si `Leagues` reçoit aussi
+l'`ExclusionStore` — `league_exclusions` dans le bundle — : un membre exclu pour un temps qui chevauche une semaine
+n'entre dans aucune de ses divisions, et celui qui y était entré n'est ni déplacé ni compté à son règlement
+([Ligues](leagues.md#exclusions)). Sans lui, par défaut, l'application tient un membre exclu à l'écart d'une ligue par
+ses propres moyens.
 
 ## La lever
 

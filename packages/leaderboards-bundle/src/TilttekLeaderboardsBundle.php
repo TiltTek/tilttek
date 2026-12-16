@@ -34,8 +34,8 @@ use Tilttek\LeaderboardsBundle\Infrastructure\Privacy\LeaderboardsPrivacy;
  *
  * The configuration says where the leaderboards are kept — a Doctrine DBAL connection, or memory for tests, and the
  * scores in Valkey when it is enabled —, the boards with their measures, periods, timezones, seasons, windows, ties,
- * tie-breaks, snapshot sizes, leagues, objects, titles and luck, the secret the luck is drawn from, the timezone of the
- * boards that name none, the name of the projection that `tilttek/activity-bundle` catches up, whether the snapshots
+ * tie-breaks, snapshot sizes, leagues, objects, titles and luck, whether the leagues honour the exclusions, the secret
+ * the luck is drawn from, the timezone of the boards that name none, the name of the projection that `tilttek/activity-bundle` catches up, whether the snapshots
  * and settlements due run from Symfony Scheduler, the translation domain of the templates, and under which kind a data
  * subject is a member.
  */
@@ -228,6 +228,10 @@ final class TilttekLeaderboardsBundle extends AbstractBundle
                             ->end()
                         ->end()
                     ->end()
+                ->end()
+                ->booleanNode('league_exclusions')
+                    ->info('Whether the leagues honour the exclusions: an excluded member enters no division of the weeks their exclusion overlaps, and is neither moved nor counted when one they entered is settled. Off, the application keeps an excluded member out of the leagues itself.')
+                    ->defaultFalse()
                 ->end()
                 ->scalarNode('projection')
                     ->info('The name of the projection that keeps the scores up to date from the activity.')

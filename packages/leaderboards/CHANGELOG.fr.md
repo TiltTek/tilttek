@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e6d87223241041dbbd8300548025a1d076587a84a55865475453d042509471f -->
+<!-- phil-dev source-sha256=a7f14a5970c5ef970805a83cf4e9c8e43545850f47d8b2a1d6c8a10d49290b50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/leaderboards` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Exclusions dans les ligues (Q116 de la ronde 118) : avec l'`ExclusionStore` en dernier argument, `Leagues` applique
+  les exclusions — un membre exclu pour un temps qui chevauche une semaine n'entre dans aucune de ses divisions, et
+  celui qui y était entré n'est ni déplacé ni compté à son règlement, restant à son niveau. Sans lui, par défaut, les
+  ligues les ignorent toujours.
 
 ## 0.3.0-alpha - 2026-12-15
 

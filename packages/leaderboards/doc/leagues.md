@@ -98,6 +98,23 @@ final class Congratulate implements LeagueObserver
 `Leagues::tier()` reads the tier a member reached — the lowest before their first settled week —; `membership()` their
 place in a week.
 
+## Exclusions
+
+Given the `ExclusionStore`, sixth argument of `Leagues`, the leagues honour the [exclusions](exclusions.md) of the board
+and of every board:
+
+```php
+$leagues = new Leagues($boards, $scores, $leagueStore, $clock, $observer, $exclusions);
+```
+
+- a member excluded for a time that overlaps a week enters no division of it; their scores still count on the board,
+  and they enter the first week the exclusion does not overlap;
+- a member excluded after entering a division leaves its ranking when the week is settled: they stay at their tier,
+  `Movement::Stayed`, and the others are counted without them, as a smaller division.
+
+A lifted exclusion leaves nobody out of a week settled after the lift; a week settled before it stays as it was.
+Without the store — the default —, the leagues ignore the exclusions.
+
 ## Export and erasure
 
 `Leaderboards::export()` holds the member's tiers and memberships under `leagues`; `erase()` removes them, and the

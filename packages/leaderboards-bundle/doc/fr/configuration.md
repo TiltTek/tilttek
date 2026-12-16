@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8aed1e44325b437ff8dd4ca2cb2ac8291242f599f8acf7dc5e0b1cbfa6a97b24 -->
+<!-- phil-dev source-sha256=c89a523796ef3f29692dc6e9517f19fdbd66e8b56b96cd7787448000f590d460 -->
 # Configuration
 
 ```yaml
@@ -56,6 +56,7 @@ tilttek_leaderboards:
             verbs: ['quest.done']
             period: month
             chance: { dice: 2, faces: 6 }   # the luck added to the score of a team
+    league_exclusions: false     # true: the leagues honour the exclusions
     projection: leaderboards     # the name of the projection's checkpoint
     schedule:
         enabled: true            # or `schedule: true`; false by default
@@ -98,6 +99,7 @@ tilttek_leaderboards:
 | `boards.<name>.league.promoted` | `7` | Combien des premiers d'une division montent d'un palier |
 | `boards.<name>.league.relegated` | `5` | Combien des derniers d'une division pleine descendent d'un palier |
 | `boards.<name>.league.formed_by` | `arrival` | Comment se remplissent les divisions d'un palier : dans l'ordre d'`arrival`, ou selon le `volume` de la semaine précédente |
+| `league_exclusions` | `false` | Si les ligues appliquent les exclusions : un membre exclu n'entre dans aucune division des semaines que son exclusion chevauche, et n'est ni déplacé ni compté au règlement d'une semaine où il était entré ; éteint, l'application tient elle-même un membre exclu hors des ligues |
 | `projection` | `leaderboards` | Le nom de la projection |
 | `schedule.enabled` | `false` | Si Symfony Scheduler prend les instantanés et règle les semaines dus ([Planification](scheduling.md)) |
 | `schedule.frequency` | `1 hour` | À quelle fréquence, telle que Symfony Scheduler lit une fréquence |

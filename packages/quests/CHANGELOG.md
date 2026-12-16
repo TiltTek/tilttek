@@ -6,6 +6,19 @@ All notable changes to `tilttek/quests` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The lead of a gathering is handed over (Q117 of the round 118): `Quests::handOver()` gives it, before the start, to
+  an invitee of the team who accepted, the former leader staying in; `Invitation::withLead()`.
+
+### Changed
+
+- Erasing the leader of a gathering no longer leaves it without anyone to start it early: the lead passes to the
+  invitee who accepted first, ties by reference, or, when none did, to the next invitee who accepts
+  (`Quests::respond()`).
+
 ## 0.4.0-alpha - 2026-12-15
 
 ### Added

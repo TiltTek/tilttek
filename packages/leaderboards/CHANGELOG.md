@@ -6,6 +6,15 @@ All notable changes to `tilttek/leaderboards` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Exclusions in the leagues (Q116 of the round 118): given the `ExclusionStore` as its last argument, `Leagues`
+  honours the exclusions — a member excluded for a time that overlaps a week enters no division of it, and one who
+  entered before is neither moved nor counted when it is settled, staying at their tier. Without it, the default, the
+  leagues still ignore them.
+
 ## 0.3.0-alpha - 2026-12-15
 
 ### Added

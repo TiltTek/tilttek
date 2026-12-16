@@ -55,6 +55,7 @@ tilttek_leaderboards:
             verbs: ['quest.done']
             period: month
             chance: { dice: 2, faces: 6 }   # the luck added to the score of a team
+    league_exclusions: false     # true: the leagues honour the exclusions
     projection: leaderboards     # the name of the projection's checkpoint
     schedule:
         enabled: true            # or `schedule: true`; false by default
@@ -97,6 +98,7 @@ tilttek_leaderboards:
 | `boards.<name>.league.promoted` | `7` | How many of the first of a division go up a tier |
 | `boards.<name>.league.relegated` | `5` | How many of the last of a full division go down a tier |
 | `boards.<name>.league.formed_by` | `arrival` | How a tier's divisions are filled: in the order of `arrival`, or by the `volume` of the week before |
+| `league_exclusions` | `false` | Whether the leagues honour the exclusions: an excluded member enters no division of the weeks their exclusion overlaps, and is neither moved nor counted when one they entered is settled; off, the application keeps an excluded member out of the leagues itself |
 | `projection` | `leaderboards` | The name of the projection |
 | `schedule.enabled` | `false` | Whether Symfony Scheduler takes the snapshots and settles the weeks due ([Scheduling](scheduling.md)) |
 | `schedule.frequency` | `1 hour` | How often, as Symfony Scheduler reads a frequency |

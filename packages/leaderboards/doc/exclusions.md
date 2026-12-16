@@ -26,8 +26,10 @@ Every period of the board that the exclusion overlaps leaves the member out, the
 
 A board ranked since ever, or over a sliding window, has no bounded period: it leaves the member out while the
 exclusion is in force. The member's activity and scores stay, and count again for the periods the exclusion does not
-overlap. The leagues' divisions and settlements do not read the exclusions; the application leaves an excluded member
-out of a league by its own means.
+overlap. The leagues read the exclusions only when `Leagues` is given the `ExclusionStore` as well — `league_exclusions`
+in the bundle —: a member excluded for a time that overlaps a week enters no division of it, and one who entered before
+is neither moved nor counted when it is settled ([Leagues](leagues.md#exclusions)). Without it, the default, the
+application leaves an excluded member out of a league by its own means.
 
 ## Lifting it
 

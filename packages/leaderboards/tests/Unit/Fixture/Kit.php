@@ -58,6 +58,7 @@ final readonly class Kit
         public Boards $boards,
         string $now = '2026-11-07 12:00:00 UTC',
         string $secret = 'a secret of the tests',
+        bool $leagueExclusions = false,
     ) {
         $this->clock = new Clock($now);
         $this->recorder = new Recorder();
@@ -66,7 +67,7 @@ final readonly class Kit
         $this->appearances = new InMemoryAppearanceStore();
         $this->leagueStore = new InMemoryLeagueStore();
         $this->exclusions = new InMemoryExclusionStore();
-        $this->leagues = new Leagues($boards, $this->scores, $this->leagueStore, $this->clock, $this->recorder);
+        $this->leagues = new Leagues($boards, $this->scores, $this->leagueStore, $this->clock, $this->recorder, $leagueExclusions ? $this->exclusions : null);
         $this->projection = new LeaderboardProjection($boards, $this->scores, leagues: $this->leagues, clock: $this->clock);
         $this->leaderboards = new Leaderboards($boards, $this->scores, $this->snapshots, $this->appearances, $this->clock, $this->recorder, $this->leagues, $secret, $this->exclusions);
         $this->log = new InMemoryActivityLog();
