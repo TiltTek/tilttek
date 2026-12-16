@@ -6,6 +6,15 @@ All notable changes to `tilttek/campaign-wiki` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- The `WikiRefused` raised for a name another page holds no longer gives that page's identifier: the caller learned
+  the identifier of a secret page by trying one of its names (audit T-80).
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Security

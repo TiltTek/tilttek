@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9f7cdbebed0684c67308c733e185a439893ba876a8b363dd64a034d1751a016 -->
+<!-- phil-dev source-sha256=344561b4e27df54c01f16e7a8aa6a1e138c176afdefae19b80246b13a53ebed2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/handouts` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- `cue()` et `releaseDue()` vérifient de nouveau la limite d'audiences avant de révéler : les révélations planifiées
+  et les divulgations étaient bornées à part, aussi un document pouvait finir révélé à deux fois
+  `Limits::$audiencePerHandout` audiences. Une révélation planifiée qui dépasserait la limite est retirée, annoncée
+  comme `Change::Unstaged`, et laisse sa place dans le lot à la suivante ; révéler de nouveau à une audience à qui le
+  document est déjà révélé reste permis (audit T-53).
 
 ## 0.1.0-alpha - 2026-11-26
 

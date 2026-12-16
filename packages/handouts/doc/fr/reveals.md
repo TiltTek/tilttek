@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa6b5c90e3da86c7034402bbb6cbfb6df6dbf7c0e4983e52f5c5f166c4551ded -->
+<!-- phil-dev source-sha256=a1677d6e3665c23cdb7a6f32121d3f00b5aeb2237ae4e7e1c824a76f49ea50a5 -->
 # Révélations
 
 Un document est caché de tous les joueurs jusqu'à ce qu'il soit révélé. Une `Audience` dit à qui :
@@ -84,6 +84,12 @@ $handouts->releaseDue();
 `releaseDue()` révèle les révélations planifiées de toutes les tables dont le moment est venu, le plus ancien moment
 d'abord, au plus `Limits::$releaseBatch` par appel. Le planificateur de l'application l'appelle, et rappelle tant qu'un
 appel en révèle autant.
+
+Les révélations planifiées et les divulgations sont bornées à part, aussi un déclenchement vérifie de nouveau la limite
+d'audiences : une révélation planifiée pour une audience à qui le document n'est pas encore révélé, quand il est déjà
+révélé à `Limits::$audiencePerHandout` audiences, est retirée à la place, annoncée comme `Change::Unstaged`, et sa
+place dans le lot passe à la suivante. Révéler de nouveau à une audience à qui le document est déjà révélé reste
+permis.
 
 Une révélation déclenchée est attribuée à la référence qui appelle `cue()` ou `releaseDue()` avec une, sinon à celle
 qui l'a planifiée.

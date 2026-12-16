@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66301e1a551d1959f0c4e387a18c018569623e489adb891e22a53586db878e43 -->
+<!-- phil-dev source-sha256=0caebae17e53c058382454e0fb021ce3c594e2d0bf2778278e2147add8e26914 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -7,6 +7,15 @@
 Tous les changements notables de `tilttek/campaign-wiki` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- La `WikiRefused` levée pour un nom qu'une autre page porte ne donne plus l'identifiant de cette page : l'appelant
+  apprenait l'identifiant d'une page secrète en essayant un de ses noms (audit T-80).
 
 ## 0.1.1-alpha - 2026-12-16
 
