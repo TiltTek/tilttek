@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=520d3e48366f82808214f6fc08315c755f3d5978f9f7d7a617ec3e45a2ad8568 -->
+<!-- phil-dev source-sha256=1fbaafea21daf9384f01577a6ef689926824912fb0f251930f1782ba7d59bcbd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,45 @@
 Tous les changements notables de `tilttek/progression` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Séries partagées (HD1) : `Progression::invite()`, `accept()` et `leave()` permettent à deux membres de tenir une
+  série ensemble, qui n'avance que les jours où les deux font le geste, à partir du jour où elle a été acceptée ;
+  `sharedStreak()` et `sharedStreaks()` donnent un `Streak\SharedStreakStatus`, la série en cours des deux, jamais
+  lequel a manqué un jour. Un membre fait partie d'au plus cinq séries partagées, invitations comprises
+  (`Progression::SHARED_LIMIT`, dernier argument du constructeur).
+- Jours excusés (HD2) : `Progression::excuse()` garde une `Excuse` (une panne, une fermeture) pendant laquelle les
+  séries qu'elle nomme ne se rompent pas, pour tous les membres, dans la journée de chacun, sans s'allonger ;
+  `lift()` et `excuses()`. Une reconstruction la respecte.
+- Pauses (HD3) : `Progression::pause()` met en pause la série d'un membre à partir d'un jour, sans coût, dans la limite
+  annuelle de la série (`StreakRule::$pausePerYear`, `pause_per_year`, 0 par défaut : aucune pause) ; `resume()` la
+  lève à partir d'aujourd'hui ; `pauses()` les liste, pour un export.
+- Rattrapage (HD5) : `StreakRule::$catchUp` (`catch_up: '06:00'`) ne compte un geste pour son propre jour que s'il est
+  enregistré dans ce délai après la fin de son jour, et pour le jour où il est enregistré au-delà ;
+  `StreakRule::unitOf()`.
+- Séries sur calendrier (HD6) : `Streak\Schedule` (`schedule: [mon, wed, fri]`) ne demande à une série quotidienne que
+  certains jours de la semaine, les autres n'étant ni demandés ni comptés ; `StreakRule::asks()`.
+- Le rappel d'une série en danger (HD10) : `ProgressionObserver::streakStarted()` est appelé quand la première série
+  d'un membre commence et qu'il n'a pas de rappel, pour le lui offrir ; `Progression::remindAt()`, `stopReminding()`
+  et `reminder()` gardent un `Streak\Reminder` à une heure de la journée du membre ; `Progression::remind()`, une fois
+  l'heure, appelle `ProgressionObserver::streakInDanger()` pour chaque série en vie dont la journée attend encore son
+  geste, une fois par jour (le dernier jour de la semaine pour une série hebdomadaire).
+- `Exception\StreakRefused`, pour une pause, une invitation ou une réponse que la librairie refuse.
+
+### Modifié
+
+- `ProgressionObserver` a deux méthodes de plus, `streakStarted()` et `streakInDanger()` ; un observateur de
+  l'application les implémente.
+- `StreakStore` garde les unités en pause, les excuses, les séries partagées et les rappels : `pause()`, `unpause()`,
+  `paused()`, `excuse()`, `lift()`, `excuses()`, `share()`, `acceptShared()`, `unshare()`, `shared()`, `sharedWith()`,
+  `remind()`, `stopReminding()`, `reminder()` et `reminders()` ; `eraseMember()` efface aussi les pauses, les rappels et
+  les séries partagées du membre. Un magasin de l'application les implémente et passe le cas de test de contrat.
+- `StreakCalculator::status()` prend le calendrier de la série en dernier argument ; ses unités gardées sont les
+  unités gelées, en pause et excusées.
+- `StreakRule` prend un calendrier, un rattrapage et une limite annuelle de pause en derniers arguments.
 
 ## 0.3.0-alpha - 2026-12-15
 

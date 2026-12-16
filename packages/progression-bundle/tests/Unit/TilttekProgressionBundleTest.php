@@ -31,6 +31,8 @@ use Tilttek\Progression\Streak\StreakKeeper;
 use Tilttek\Progression\Streak\StreakRules;
 use Tilttek\Progression\Streak\TimezoneResolver;
 use Tilttek\Progression\Tracks;
+use Tilttek\ProgressionBundle\Infrastructure\Console\ExcuseCommand;
+use Tilttek\ProgressionBundle\Infrastructure\Console\RemindCommand;
 use Tilttek\ProgressionBundle\Infrastructure\Console\ShowCommand;
 use Tilttek\ProgressionBundle\Infrastructure\Console\SweepCommand;
 use Tilttek\ProgressionBundle\Infrastructure\DependencyInjection\ProgressionServices;
@@ -56,7 +58,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame([
             'service_container', DbalExperienceStore::class, DbalMilestoneStore::class, DbalStreakStore::class, ProgressionSchemaListener::class,
             Tracks::class, StreakRules::class, 'tilttek_progression.timezone', TimezoneResolver::class, 'tilttek_progression.day_start', DispatchingObserver::class, StreakKeeper::class,
-            Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, ProgressionExtension::class, ...$this->privacy(),
+            Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
         foreach ([ExperienceStore::class => DbalExperienceStore::class, MilestoneStore::class => DbalMilestoneStore::class, StreakStore::class => DbalStreakStore::class] as $port => $store) {
@@ -78,7 +80,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertEquals([new Reference('tilttek_progression.timezone')], $container->getDefinition(TimezoneResolver::class)->getArguments());
         self::assertEquals([new Reference(EventDispatcherInterface::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
         self::assertEquals([new Reference(StreakRules::class), new Reference(StreakStore::class), new Reference(DispatchingObserver::class)], $container->getDefinition(StreakKeeper::class)->getArguments());
-        self::assertEquals([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock')], $container->getDefinition(Progression::class)->getArguments());
+        self::assertEquals([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock'), 5], $container->getDefinition(Progression::class)->getArguments());
         self::assertTrue($container->getDefinition(Progression::class)->isPublic());
         self::assertEquals([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), 'progression', new Reference(DayStartResolver::class)], $container->getDefinition(ProgressionProjection::class)->getArguments());
         self::assertSame([FixedDayStart::class, 'at'], $container->getDefinition('tilttek_progression.day_start')->getFactory());
@@ -87,7 +89,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame(['tilttek_activity.projection' => [[]], 'kernel.reset' => [['method' => 'clearReplay']]], $container->getDefinition(ProgressionProjection::class)->getTags());
         self::assertTrue($container->getDefinition(ProgressionProjection::class)->isPublic());
 
-        foreach ([SweepCommand::class, ShowCommand::class] as $command) {
+        foreach ([SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class] as $command) {
             self::assertEquals([new Reference(Progression::class)], $container->getDefinition($command)->getArguments());
             self::assertSame(['console.command' => [[]]], $container->getDefinition($command)->getTags());
         }
@@ -132,7 +134,11 @@ final class TilttekProgressionBundleTest extends TestCase
                 ],
                 'character' => ['curve' => ['type' => 'table', 'thresholds' => [300, 900]], 'subject' => 'object', 'seasons' => ['named' => [['code' => 'summer', 'start' => '2026-06-21', 'end' => '2026-09-22']]]],
             ],
-            'streaks' => ['daily' => ['verbs' => ['game.played'], 'grace' => ['allowed' => 1, 'window' => 7]]],
+            'streaks' => [
+                'daily' => ['verbs' => ['game.played'], 'grace' => ['allowed' => 1, 'window' => 7]],
+                'club' => ['verbs' => ['session.played'], 'schedule' => ['mon', 'fri'], 'catch_up' => '06:00', 'pause_per_year' => 14],
+            ],
+            'shared_streaks' => ['limit' => 2],
             'timezone_context' => 'timezone',
             'day_start' => '04:00',
             'day_start_context' => 'day_start',
@@ -143,7 +149,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame([
             'service_container', InMemoryExperienceStore::class, InMemoryMilestoneStore::class, InMemoryStreakStore::class,
             Tracks::class, StreakRules::class, 'tilttek_progression.timezone', TimezoneResolver::class, 'tilttek_progression.day_start', DayStartResolver::class, DispatchingObserver::class, StreakKeeper::class,
-            Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, ProgressionExtension::class, ...$this->privacy(),
+            Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryStreakStore::class)->getArguments());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryExperienceStore::class)->getTags());
@@ -168,7 +174,11 @@ final class TilttekProgressionBundleTest extends TestCase
             ],
         ], $container->getDefinition(Tracks::class)->getArgument(0));
         self::assertSame('America/Toronto', $container->getDefinition(Tracks::class)->getArgument(1));
-        self::assertSame(['daily' => ['verbs' => ['game.played'], 'grace' => ['allowed' => 1, 'window' => 7], 'unit' => 'day', 'context' => []]], $container->getDefinition(StreakRules::class)->getArgument(0));
+        self::assertSame([
+            'daily' => ['verbs' => ['game.played'], 'grace' => ['allowed' => 1, 'window' => 7], 'unit' => 'day', 'context' => [], 'schedule' => [], 'catch_up' => null, 'pause_per_year' => 0],
+            'club' => ['verbs' => ['session.played'], 'schedule' => ['mon', 'fri'], 'catch_up' => '06:00', 'pause_per_year' => 14, 'unit' => 'day', 'context' => []],
+        ], $container->getDefinition(StreakRules::class)->getArgument(0));
+        self::assertSame(2, $container->getDefinition(Progression::class)->getArgument(6));
         self::assertSame('America/Toronto', $container->getDefinition(StreakRules::class)->getArgument(1));
         self::assertSame(['America/Toronto'], $container->getDefinition('tilttek_progression.timezone')->getArguments());
         self::assertSame(ContextTimezone::class, $container->getDefinition(TimezoneResolver::class)->getClass());
@@ -201,8 +211,9 @@ final class TilttekProgressionBundleTest extends TestCase
             ],
             'streaks' => [
                 'weekly-play' => ['verbs' => ['game.played'], 'unit' => 'week', 'grace' => ['allowed' => 1, 'window' => 2]],
-                'daily' => ['verbs' => ['game.played'], 'unit' => 'day'],
+                'daily' => ['verbs' => ['game.played'], 'unit' => 'day', 'pause_per_year' => 0],
             ],
+            'shared_streaks' => ['limit' => 0],
         ]);
 
         $tracks = $container->getDefinition(Tracks::class)->getArgument(0);
@@ -215,6 +226,7 @@ final class TilttekProgressionBundleTest extends TestCase
         $streaks = $container->getDefinition(StreakRules::class)->getArgument(0);
         self::assertIsArray($streaks);
         self::assertSame(['weekly-play', 'daily'], array_keys($streaks));
+        self::assertSame(0, $container->getDefinition(Progression::class)->getArgument(6));
     }
 
     public function testAWrongTrackFailsWhenTheContainerIsBuilt(): void
@@ -227,6 +239,12 @@ final class TilttekProgressionBundleTest extends TestCase
     {
         $this->expectExceptionObject(InvalidProgression::because('A grace forgives at least 1 missed unit in a window longer than that, of at most 366; 3 in 3 is not one.'));
         $this->load(['streaks' => ['daily' => ['verbs' => ['a'], 'grace' => ['allowed' => 3, 'window' => 3]]]]);
+    }
+
+    public function testACatchUpThatIsNoTimeFailsWhenTheContainerIsBuilt(): void
+    {
+        $this->expectExceptionObject(InvalidProgression::because('A catch-up is written HH:MM; "6h" is not.'));
+        $this->load(['streaks' => ['daily' => ['verbs' => ['a'], 'catch_up' => '6h']]]);
     }
 
     public function testADayStartThatIsNoTimeFailsWhenTheContainerIsBuilt(): void
@@ -271,6 +289,10 @@ final class TilttekProgressionBundleTest extends TestCase
         yield 'milestone experience' => [['tracks' => ['p' => ['curve' => ['type' => 'linear', 'step' => 1], 'milestones' => ['m' => ['experience' => 0]]]]]];
         yield 'milestone level' => [['tracks' => ['p' => ['curve' => ['type' => 'linear', 'step' => 1], 'milestones' => ['m' => ['level' => 1]]]]]];
         yield 'grace window' => [['streaks' => ['daily' => ['verbs' => ['a'], 'grace' => ['allowed' => 1, 'window' => 1]]]]];
+        yield 'schedule day' => [['streaks' => ['daily' => ['verbs' => ['a'], 'schedule' => ['monday']]]]];
+        yield 'pause per year below' => [['streaks' => ['daily' => ['verbs' => ['a'], 'pause_per_year' => -1]]]];
+        yield 'pause per year above' => [['streaks' => ['daily' => ['verbs' => ['a'], 'pause_per_year' => 367]]]];
+        yield 'shared limit' => [['shared_streaks' => ['limit' => -1]]];
     }
 
     /**

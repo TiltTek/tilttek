@@ -10,8 +10,11 @@ or to the gesture's object, such as a character whose experience follows the rul
 again at each season — every month, quarter or year, or named periods such as a summer event — and keeps what was
 reached in the seasons past; milestones of experience or level are told once, for the application to reward. A streak
 counts the days or weeks in a row a member makes a gesture, read in the member's timezone, so that midnight in
-Montréal does not break a streak in Paris; a grace forgives a few missed days, a frozen day keeps the run alive, and
-the best run is kept beside the current one. Everything is replayed from the journal when a rule changes, and erasing
+Montréal does not break a streak in Paris; a grace forgives a few missed days, a frozen day, a pause the member
+declares or an outage the site excuses keeps the run alive, a schedule asks only for the days the club meets,
+yesterday's gesture recorded at breakfast still counts for yesterday, two members may keep a streak together without
+anyone seeing who missed a day, and a reminder the member turns on tells them their streak is in danger. The best run
+is kept beside the current one. Everything is replayed from the journal when a rule changes, and erasing
 a member removes what they earned.
 
 It is for an application that rewards what its members do and wants them to see how far they have come — a community
@@ -25,8 +28,9 @@ application gives, `member:44`: the library never reads a name, an e-mail or an 
 
 The design is small: a `Track` holds a `Curve`, its `ExperienceRule`s, its `SeasonSchedule` and its `Milestone`s;
 `ProgressionProjection` reads the journal and writes `Gain`s, milestones and streak gestures to three stores;
-`Progression` reads standings, seasons past, milestones and streaks, freezes days, sweeps the broken streaks and
-erases a member; `StreakKeeper` and `StreakCalculator` count the runs.
+`Progression` reads standings, seasons past, milestones and streaks, freezes and pauses days, excuses outages, keeps
+shared streaks and reminders, sweeps the broken streaks and erases a member; `StreakKeeper` and `StreakCalculator` count
+the runs.
 
 ## Status
 
@@ -37,10 +41,13 @@ erases a member; `StreakKeeper` and `StreakCalculator` count the runs.
 | `Track`, `Tracks`, `Subject`, `Milestone`: tracks of members or objects, from a configuration | Implemented and tested |
 | `Season`, `CalendarSeasons`, `NamedSeasons`: seasons by month, quarter or year, or named | Implemented and tested |
 | `StreakRule`, `StreakRules`, `StreakUnit`, `Grace`, `StreakCalculator`, `StreakKeeper`: streaks of days or weeks, grace, frozen units, the sweep | Implemented and tested |
+| `Schedule`, catch-up, pauses, `Excuse`: the days a streak asks for, yesterday's gesture, a member's pause, the site's excused days | Implemented and tested |
+| `SharedStreak`, `SharedStreakStatus`: streaks two members keep together, never showing who missed a day | Implemented and tested |
+| `Reminder`, `StreakStarted`, `StreakInDanger`: the reminder offered when a first run begins, told at the member's time | Implemented and tested |
 | `TimezoneResolver`, `FixedTimezone`, `ContextTimezone`: the member's timezone | Implemented and tested |
 | `DayStartResolver`, `FixedDayStart`, `ContextDayStart`: the time the member's day starts at | Implemented and tested |
 | `ProgressionProjection`: the activity turned into experience and streaks, level changes, milestones, cancellations and rebuilds | Implemented and tested |
-| `Progression`: standings, seasons past, milestones, streaks, freezes, sweep, erasure | Implemented and tested |
+| `Progression`: standings, seasons past, milestones, streaks, freezes, pauses, excuses, shared streaks, reminders, sweep, erasure | Implemented and tested |
 | Three stores and their in-memory implementations, with the contracts any store passes | Implemented and tested |
 | Exceptions under one `ProgressionException` interface | Implemented and tested |
 
@@ -52,7 +59,7 @@ erases a member; `StreakKeeper` and `StreakCalculator` count the runs.
 | [Tracks and levels](doc/tracks-and-levels.md) | Curves, rules, caps, subjects, standings and the configuration of tracks. |
 | [Seasons](doc/seasons.md) | Calendar and named seasons, and the seasons past. |
 | [Milestones](doc/milestones.md) | Steps of experience or level worth a reward, told once. |
-| [Streaks](doc/streaks.md) | Days or weeks in a row, the member's timezone, grace, frozen days and the sweep. |
+| [Streaks](doc/streaks.md) | Days or weeks in a row, the member's timezone, catch-up, schedules, grace, frozen, paused and excused days, shared streaks, reminders and the sweep. |
 | [The projection](doc/projection.md) | How the journal is read, what is told, cancellations and rebuilds. |
 | [Erasure](doc/erasure.md) | What erasing a member removes. |
 | [Writing a store](doc/writing-a-store.md) | The three store contracts an application's storage implements. |

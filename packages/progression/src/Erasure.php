@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\Progression;
 
 /**
- * What erasing a member removed: the experience gains, the milestones reached, and the streak gestures, frozen units
- * and states.
+ * What erasing a member removed: the experience gains, the milestones reached, and the streak gestures, frozen and
+ * paused units, states, reminders and shared streaks.
  */
 final readonly class Erasure
 {

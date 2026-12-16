@@ -57,6 +57,7 @@ final class ProgressionProjectionTest extends TestCase
         self::assertSame(300, $kit->experience->lifetime('player', $this->ref('member:1')));
         self::assertSame([
             'milestone player first member:1 ',
+            'started daily member:1 20759 2026-11-02 10:00',
             'up player member:1  1→2 k2',
             'up player member:1  2→4 k4',
             'milestone player veteran member:1 ',
@@ -130,7 +131,7 @@ final class ProgressionProjectionTest extends TestCase
         $kit->projection->apply($entry);
 
         self::assertSame(150, $kit->experience->lifetime('player', $this->ref('member:1')));
-        self::assertSame(['up player member:1  1→2 k1', 'milestone player first member:1 '], $kit->recorder->told);
+        self::assertSame(['up player member:1  1→2 k1', 'milestone player first member:1 ', 'started daily member:1 20759 2026-11-02 10:00'], $kit->recorder->told);
     }
 
     public function testANoticeTheObserverFailedToTakeIsGivenWhenTheEntryIsHandedAgain(): void
@@ -151,7 +152,7 @@ final class ProgressionProjectionTest extends TestCase
         $kit->projection->apply($entry);
 
         self::assertSame(150, $kit->experience->lifetime('player', $this->ref('member:1')));
-        self::assertSame(['up player member:1  1→2 k1', 'milestone player first member:1 '], $kit->recorder->told);
+        self::assertSame(['up player member:1  1→2 k1', 'milestone player first member:1 ', 'started daily member:1 20759 2026-11-02 10:00'], $kit->recorder->told);
         self::assertSame([], $kit->experience->undelivered($this->ref('member:1')));
         self::assertSame([], $kit->milestones->undelivered($this->ref('member:1')));
         self::assertSame(0, $kit->projection->deliver($this->ref('member:1')));
@@ -203,7 +204,7 @@ final class ProgressionProjectionTest extends TestCase
         $kit->projection->apply($entry);
 
         self::assertSame(['first'], array_map(static fn (ReachedMilestone $reached): string => $reached->milestone, $kit->milestones->of($this->ref('member:1'))));
-        self::assertSame(['up player member:1  1→2 k1', 'milestone player first member:1 '], $kit->recorder->told);
+        self::assertSame(['up player member:1  1→2 k1', 'milestone player first member:1 ', 'started daily member:1 20759 2026-11-02 10:00'], $kit->recorder->told);
     }
 
     public function testACancellationTakesBack(): void

@@ -40,9 +40,11 @@ final readonly class StreakRules
 
     /**
      * The streaks from plain values, as a configuration gives them: `['daily-play' => ['verbs' => ['game.played'],
-     * 'unit' => 'day', 'grace' => ['allowed' => 1, 'window' => 7]]]`.
+     * 'unit' => 'day', 'grace' => ['allowed' => 1, 'window' => 7], 'schedule' => ['mon', 'wed', 'fri'], 'catch_up' =>
+     * '12:00', 'pause_per_year' => 14]]`; the catch-up is how long after a unit ends, written `HH:MM`, and a schedule
+     * left empty asks for every day.
      *
-     * @param array<string, array{verbs: list<string>, unit?: string, grace?: ?array{allowed: int, window: int}, context?: array<string, bool|int|string>}> $rules
+     * @param array<string, array{verbs: list<string>, unit?: string, grace?: ?array{allowed: int, window: int}, context?: array<string, bool|int|string>, schedule?: ?list<string>, catch_up?: ?string, pause_per_year?: int}> $rules
      */
     public static function fromArray(array $rules, string $timezone = 'UTC'): self
     {
@@ -57,12 +59,17 @@ final readonly class StreakRules
         foreach ($rules as $name => $rule) {
             $unit = $rule['unit'] ?? 'day';
             $grace = $rule['grace'] ?? null;
+            $schedule = $rule['schedule'] ?? [];
+            $catchUp = $rule['catch_up'] ?? null;
             $list[] = new StreakRule(
                 $name,
                 $rule['verbs'],
                 StreakUnit::tryFrom($unit) ?? throw InvalidProgression::because(\sprintf('"%s" is not a streak unit: day or week.', $unit)),
                 null === $grace ? null : new Grace($grace['allowed'], $grace['window']),
                 $rule['context'] ?? [],
+                [] === $schedule ? null : Schedule::of($schedule),
+                null === $catchUp ? null : StreakUnit::minutes($catchUp) ?? throw InvalidProgression::because(\sprintf('A catch-up is written HH:MM; "%s" is not.', $catchUp)),
+                $rule['pause_per_year'] ?? 0,
             );
         }
 

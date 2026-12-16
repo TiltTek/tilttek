@@ -10,10 +10,13 @@ use Tilttek\Progression\LevelChange;
 use Tilttek\Progression\ProgressionObserver;
 use Tilttek\Progression\ReachedMilestone;
 use Tilttek\Progression\Streak\StreakBroken;
+use Tilttek\Progression\Streak\StreakInDanger;
+use Tilttek\Progression\Streak\StreakStarted;
 
 /**
- * Turns what the projection and the sweep tell into events of the application's event dispatcher: `LevelUp` and
- * `LevelDown` around the level change, the `ReachedMilestone` and the `StreakBroken` of the library as they are.
+ * Turns what the projection, the sweep and the reminders tell into events of the application's event dispatcher:
+ * `LevelUp` and `LevelDown` around the level change, the `ReachedMilestone`, `StreakBroken`, `StreakStarted` and
+ * `StreakInDanger` of the library as they are.
  */
 final readonly class DispatchingObserver implements ProgressionObserver
 {
@@ -44,5 +47,17 @@ final readonly class DispatchingObserver implements ProgressionObserver
     public function streakBroken(StreakBroken $broken): void
     {
         $this->dispatcher->dispatch($broken);
+    }
+
+    #[Override]
+    public function streakStarted(StreakStarted $started): void
+    {
+        $this->dispatcher->dispatch($started);
+    }
+
+    #[Override]
+    public function streakInDanger(StreakInDanger $danger): void
+    {
+        $this->dispatcher->dispatch($danger);
     }
 }

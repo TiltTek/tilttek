@@ -1,6 +1,6 @@
 # Events
 
-The projection and the sweep tell the application's event dispatcher:
+The projection, the sweep and the reminders tell the application's event dispatcher:
 
 | Event | Dispatched when | Carries |
 |---|---|---|
@@ -8,6 +8,15 @@ The projection and the sweep tell the application's event dispatcher:
 | `Tilttek\ProgressionBundle\Infrastructure\Event\LevelDown` | A cancellation takes a subject back to a lower level | `change` |
 | `Tilttek\Progression\ReachedMilestone` | A subject passes a milestone, once per season | track, milestone, subject, member, season, moment, activity |
 | `Tilttek\Progression\Streak\StreakBroken` | A member's streak breaks, once | streak, member, length, last active unit, moment |
+| `Tilttek\Progression\Streak\StreakStarted` | A member's first run on a streak begins and they have no reminder: offer it | streak, member, unit, moment |
+| `Tilttek\Progression\Streak\StreakInDanger` | A member's reminder time has come and their day still asks for its gesture | streak, member, current run, unit, grace left, moment |
+
+## Offering the reminder
+
+The reminder of a streak in danger stays off until the member turns it on: a listener of `StreakStarted` offers it —
+a notice with a button —, and the controller that receives the answer calls
+`$progression->remindAt($member, $streak, '20:00')`. A listener of `StreakInDanger` hands it to the notifications, in a
+plain tone: the run, and what is left to do today.
 
 ## Rewarding a milestone
 
@@ -24,8 +33,8 @@ final readonly class RewardMilestones
 }
 ```
 
-The key makes the grant written once even if the listener runs twice — and it may: `LevelUp`, `ReachedMilestone` and
-`StreakBroken` are dispatched at least once. A listener that fails leaves its notice due, kept in the `delivered`
-column of the gains and the milestones, and the event is dispatched again when the entry is handed again, with the
-subject's next activity, or through `ProgressionProjection::deliver()`. During a rebuild only the levels above those
-held before are told, and neither a level lost nor a broken streak is; milestones are never told again.
+The key makes the grant written once even if the listener runs twice — and it may: `LevelUp`, `ReachedMilestone`,
+`StreakBroken` and `StreakInDanger` are dispatched at least once. A listener that fails leaves its notice due, kept in
+the `delivered` column of the gains and the milestones, and the event is dispatched again when the entry is handed
+again, with the subject's next activity, or through `ProgressionProjection::deliver()`. During a rebuild only the levels
+above those held before are told, and neither a level lost nor a broken streak is; milestones are never told again.

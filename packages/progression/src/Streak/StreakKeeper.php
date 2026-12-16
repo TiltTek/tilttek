@@ -7,13 +7,15 @@ namespace Tilttek\Progression\Streak;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Resource\ResourceReference;
+use Tilttek\Progression\Exception\StreakRefused;
 use Tilttek\Progression\Exception\UnknownStreak;
 use Tilttek\Progression\ProgressionObserver;
 use Tilttek\Progression\Store\StreakStore;
 
 /**
  * Keeps the members' streaks: the gestures that make a unit active, the state that tells when a streak breaks, the
- * frozen units, and the sweep that finds the streaks broken since the members' last gestures.
+ * units kept without a gesture — frozen, paused, excused by the site —, the streaks two members share, the sweep that
+ * finds the streaks broken since the members' last gestures, and the reminders of a streak in danger.
  *
  * A streak breaks once: the member is told when a gesture or the sweep finds the run they were on over.
  */
@@ -32,14 +34,15 @@ final readonly class StreakKeeper
     }
 
     /**
-     * Makes the unit of the gesture active, then brings the member's state up to `now`.
+     * Makes the unit of the gesture active — its own, or with a catch-up run out the one it is recorded in —, then
+     * brings the member's state up to `now`, the moment it is recorded.
      *
-     * @param bool $announce whether a run found broken is told to the observer
+     * @param bool $announce whether a run found broken, or a first run begun, is told to the observer
      * @param int  $dayStart the minutes after midnight the member's day starts at
      */
     public function record(StreakRule $rule, ResourceReference $member, string $activity, DateTimeImmutable $occurredAt, DateTimeZone $timezone, DateTimeImmutable $now, bool $announce, int $dayStart = 0): void
     {
-        $this->store->add(new StreakGesture($rule->name, $member, $activity, $rule->unit->index($occurredAt, $timezone, $dayStart), $occurredAt));
+        $this->store->add(new StreakGesture($rule->name, $member, $activity, $rule->unitOf($occurredAt, $now, $timezone, $dayStart), $occurredAt));
         $this->refresh($rule, $member, $now, [$timezone, $dayStart], $announce);
     }
 
@@ -63,13 +66,9 @@ final readonly class StreakKeeper
      */
     public function status(StreakRule $rule, ResourceReference $member, DateTimeImmutable $now): StreakStatus
     {
-        return StreakCalculator::status(
-            $rule->name,
-            $this->store->units($rule->name, $member),
-            $this->store->frozen($rule->name, $member),
-            $rule->grace,
-            $this->unitOf($rule, $member, $now),
-        );
+        $day = $this->dayOf($this->store->state($rule->name, $member));
+
+        return StreakCalculator::status($rule->name, $this->store->units($rule->name, $member), $this->kept($rule, $member, ...$day), $rule->grace, $rule->unit->index($now, ...$day), $rule->schedule);
     }
 
     /**
@@ -84,6 +83,101 @@ final readonly class StreakKeeper
     public function thaw(StreakRule $rule, ResourceReference $member, DateTimeImmutable $moment): bool
     {
         return $this->store->thaw($rule->name, $member, $this->unitOf($rule, $member, $moment));
+    }
+
+    /**
+     * Pauses the member's streak from `from` until `until`, excluded: each unit it touches keeps the run without adding
+     * to it. A pause starts no earlier than the unit holding `now`, and stays within the streak's allowance of units
+     * a year, counted by the calendar year — the ISO year of a week — the unit falls in.
+     *
+     * @return int how many units were paused that were not already
+     *
+     * @throws StreakRefused
+     */
+    public function pause(StreakRule $rule, ResourceReference $member, DateTimeImmutable $from, DateTimeImmutable $until, DateTimeImmutable $now): int
+    {
+        if (0 === $rule->pausePerYear) {
+            throw StreakRefused::because(\sprintf('The streak "%s" cannot be paused.', $rule->name));
+        }
+
+        if ($until <= $from || $this->unitOf($rule, $member, $from) < $this->unitOf($rule, $member, $now)) {
+            throw StreakRefused::because('A pause ends after it starts, and starts no earlier than today.');
+        }
+
+        $units = range($this->unitOf($rule, $member, $from), $this->unitOf($rule, $member, $until->modify('-1 second')));
+        $byYear = [];
+
+        foreach (array_unique([...$this->store->paused($rule->name, $member), ...$units]) as $unit) {
+            $year = substr($rule->unit->label($unit), 0, 4);
+            $byYear[$year] = ($byYear[$year] ?? 0) + 1;
+
+            if ($byYear[$year] > $rule->pausePerYear) {
+                throw StreakRefused::because(\sprintf('The streak "%s" is paused at most %d units in %s.', $rule->name, $rule->pausePerYear, $year));
+            }
+        }
+
+        return \count(array_filter($units, fn (int $unit): bool => $this->store->pause($rule->name, $member, $unit)));
+    }
+
+    /**
+     * Ends the member's pause: the paused units from the one holding `now` on are no longer paused.
+     *
+     * @return int how many units were unpaused
+     */
+    public function resume(StreakRule $rule, ResourceReference $member, DateTimeImmutable $now): int
+    {
+        $current = $this->unitOf($rule, $member, $now);
+
+        return \count(array_filter($this->store->paused($rule->name, $member), fn (int $unit): bool => $unit >= $current && $this->store->unpause($rule->name, $member, $unit)));
+    }
+
+    /**
+     * Where a shared streak stands at `now`: it counts from the unit it was accepted in, a unit is active when both
+     * members made the gesture and kept when each made it or had it kept; the unit not over for one of them is not
+     * over. Nothing tells which member missed a unit.
+     *
+     * @throws UnknownStreak
+     */
+    public function shared(SharedStreak $shared, DateTimeImmutable $now): SharedStreakStatus
+    {
+        $rule = $this->rules->get($shared->streak);
+
+        if (!$shared->acceptedAt instanceof DateTimeImmutable) {
+            return new SharedStreakStatus($shared, new StreakStatus($rule->name, graceLeft: $rule->grace->allowed ?? 0));
+        }
+
+        $since = \PHP_INT_MIN;
+        $current = \PHP_INT_MAX;
+        $covered = [];
+
+        foreach ([$shared->inviter, $shared->invitee] as $member) {
+            $day = $this->dayOf($this->store->state($rule->name, $member));
+            $since = max($since, $rule->unit->index($shared->acceptedAt, ...$day));
+            $current = min($current, $rule->unit->index($now, ...$day));
+            $covered[] = [array_flip($this->store->units($rule->name, $member)), array_flip($this->kept($rule, $member, ...$day))];
+        }
+
+        $active = [];
+        $kept = [];
+
+        // A unit counts only when both members covered it: the first member's units are enough to look at.
+        foreach (array_keys($covered[0][0] + $covered[0][1]) as $unit) {
+            // 2 when the member made the gesture, 1 when the unit was kept for them, 0 when they missed it.
+            $both = array_map(static fn (array $sets): int => isset($sets[0][$unit]) ? 2 : (int) isset($sets[1][$unit]), $covered);
+
+            if ($unit < $since || 0 === min($both)) {
+                continue;
+            }
+
+            if ([2, 2] === $both) {
+                $active[] = $unit;
+            } else {
+                $kept[] = $unit;
+            }
+        }
+
+        // $active is sorted: it follows the first member's units, which the store sorts.
+        return new SharedStreakStatus($shared, StreakCalculator::status($rule->name, $active, $kept, $rule->grace, $current, $rule->schedule));
     }
 
     /**
@@ -117,8 +211,66 @@ final readonly class StreakKeeper
     }
 
     /**
+     * Tells the members who asked for it that their streak is in danger: once a unit, from the time they chose in their
+     * own day, when the run they are on is alive, the unit asks for a gesture and none was made nor is it kept. A
+     * weekly streak is told on the last day of its week only. To run once an hour.
+     *
+     * @return int how many members were told
+     */
+    public function remind(DateTimeImmutable $now): int
+    {
+        $told = 0;
+
+        foreach ($this->rules->all() as $rule) {
+            foreach ($this->store->reminders($rule->name) as $reminder) {
+                [$timezone, $dayStart] = $this->dayOf($this->store->state($rule->name, $reminder->member));
+                $unit = $rule->unit->index($now, $timezone, $dayStart);
+
+                if ($reminder->lastUnit === $unit || !$this->due($rule, $reminder->minutes, $now, $timezone, $dayStart)) {
+                    continue;
+                }
+
+                $units = $this->store->units($rule->name, $reminder->member);
+                $kept = $this->kept($rule, $reminder->member, $timezone, $dayStart);
+                $status = StreakCalculator::status($rule->name, $units, $kept, $rule->grace, $unit, $rule->schedule);
+
+                if (!$status->isAlive() || \in_array($unit, $units, true) || \in_array($unit, $kept, true)) {
+                    continue;
+                }
+
+                // Told before it is noted: an observer that fails is told again by the next round.
+                $this->observer?->streakInDanger(new StreakInDanger($rule->name, $reminder->member, $status->current, $unit, $status->graceLeft, $now));
+                $this->store->remind($reminder->toldFor($unit));
+                ++$told;
+            }
+        }
+
+        return $told;
+    }
+
+    /**
+     * Whether a reminder at `minutes` is due at `now`: the unit asks for a gesture, it ends with the member's day, and
+     * the time they chose has come in it.
+     */
+    private function due(StreakRule $rule, int $minutes, DateTimeImmutable $now, DateTimeZone $timezone, int $dayStart): bool
+    {
+        $unit = $rule->unit->index($now, $timezone, $dayStart);
+
+        if (!$rule->asks($unit) || $rule->unit->index($now->modify('+1 day'), $timezone, $dayStart) === $unit) {
+            return false;
+        }
+
+        $local = $now->setTimezone($timezone);
+        // Both measured from the start of the member's day, so that 01:00 comes after 20:00 in a day that starts at 04:00.
+        $elapsed = ((int) $local->format('G') * 60 + (int) $local->format('i') - $dayStart + StreakUnit::MINUTES_A_DAY) % StreakUnit::MINUTES_A_DAY;
+
+        return $elapsed >= ($minutes - $dayStart + StreakUnit::MINUTES_A_DAY) % StreakUnit::MINUTES_A_DAY;
+    }
+
+    /**
      * Brings the member's state up to `now`: a run that was alive and is over is told to the observer when
-     * `announce` says so, before the state is saved, so that a failed observer is told again by the next refresh.
+     * `announce` says so, before the state is saved, so that a failed observer is told again by the next refresh; so
+     * is the member's first run, begun, when they have no reminder yet.
      *
      * @param array{DateTimeZone, int}|null $day the timezone and day start of the gesture; the last one's when null
      *
@@ -136,7 +288,7 @@ final readonly class StreakKeeper
             return false;
         }
 
-        $status = StreakCalculator::status($rule->name, $units, $this->store->frozen($rule->name, $member), $rule->grace, $rule->unit->index($now, $timezone, $dayStart));
+        $status = StreakCalculator::status($rule->name, $units, $this->kept($rule, $member, $timezone, $dayStart), $rule->grace, $rule->unit->index($now, $timezone, $dayStart), $rule->schedule);
         $broke = $state instanceof StreakState && $state->isAlive() && (null === $status->start || $status->start > $state->lastActive);
 
         // The observer is told before the state is saved: when it fails, the run kept alive is found broken again.
@@ -144,9 +296,32 @@ final readonly class StreakKeeper
             $this->observer?->streakBroken(new StreakBroken($rule->name, $member, $state->current, $state->lastActive, $now));
         }
 
+        // The moment to offer the reminder, which stays off until the member turns it on.
+        if (null !== $status->start && $announce && !$state instanceof StreakState && !$this->store->reminder($rule->name, $member) instanceof Reminder) {
+            $this->observer?->streakStarted(new StreakStarted($rule->name, $member, $status->start, $now));
+        }
+
         $this->store->save(new StreakState($rule->name, $member, $status->current, $status->best, $status->start, $units[\count($units) - 1], $timezone->getName(), $dayStart));
 
         return $broke;
+    }
+
+    /**
+     * The units kept for the member without a gesture: frozen, paused, or excused by the site in their day.
+     *
+     * @return list<int> in no order, a unit perhaps twice: the calculator reads them as a set
+     */
+    private function kept(StreakRule $rule, ResourceReference $member, DateTimeZone $timezone, int $dayStart): array
+    {
+        $kept = [...$this->store->frozen($rule->name, $member), ...$this->store->paused($rule->name, $member)];
+
+        foreach ($this->store->excuses() as $excuse) {
+            if ($excuse->excuses($rule->name)) {
+                $kept = [...$kept, ...$excuse->units($rule->unit, $timezone, $dayStart)];
+            }
+        }
+
+        return $kept;
     }
 
     private function unitOf(StreakRule $rule, ResourceReference $member, DateTimeImmutable $moment): int

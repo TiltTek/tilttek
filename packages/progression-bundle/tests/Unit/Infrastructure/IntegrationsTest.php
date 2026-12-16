@@ -13,7 +13,9 @@ use Tilttek\Progression\LevelChange;
 use Tilttek\Progression\ReachedMilestone;
 use Tilttek\Progression\Standing;
 use Tilttek\Progression\Streak\StreakBroken;
+use Tilttek\Progression\Streak\StreakInDanger;
 use Tilttek\Progression\Streak\StreakRules;
+use Tilttek\Progression\Streak\StreakStarted;
 use Tilttek\Progression\Tracks;
 use Tilttek\ProgressionBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\ProgressionBundle\Infrastructure\Event\LevelDown;
@@ -49,13 +51,19 @@ final class IntegrationsTest extends TestCase
         $down = new LevelChange('player', $member, '', 2, 1, $at, 'k1');
         $reached = new ReachedMilestone('player', 'first', $member, $member, '', $at, 'k1');
         $broken = new StreakBroken('daily', $member, 3, 20760, $at);
+        $started = new StreakStarted('daily', $member, 20760, $at);
+        $danger = new StreakInDanger('daily', $member, 3, 20761, 1, $at);
 
         $observer->leveledUp($up);
         $observer->leveledDown($down);
         $observer->milestoneReached($reached);
         $observer->streakBroken($broken);
+        $observer->streakStarted($started);
+        $observer->streakInDanger($danger);
 
-        self::assertEquals([new LevelUp($up), new LevelDown($down), $reached, $broken], $dispatcher->events);
+        self::assertEquals([new LevelUp($up), new LevelDown($down), $reached, $broken, $started, $danger], $dispatcher->events);
+        self::assertSame($started, $dispatcher->events[4]);
+        self::assertSame($danger, $dispatcher->events[5]);
         self::assertSame($up, $dispatcher->events[0] instanceof LevelUp ? $dispatcher->events[0]->change : null);
         self::assertSame($down, $dispatcher->events[1] instanceof LevelDown ? $dispatcher->events[1]->change : null);
     }

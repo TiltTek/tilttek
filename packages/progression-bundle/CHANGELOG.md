@@ -6,6 +6,22 @@ All notable changes to `tilttek/progression-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The streaks of `tilttek/progression`'s next version in the configuration: `schedule` (the days of the week a daily
+  streak asks for), `catch_up` (how long after a unit ends a late gesture still counts for it) and `pause_per_year`
+  under each streak, and `shared_streaks.limit` (5).
+- `DbalStreakStore` keeps the paused units, the excuses, the shared streaks and the reminders in four new tables —
+  `tilttek_progression_streak_pause`, `tilttek_progression_streak_excuse`, `tilttek_progression_shared_streak`,
+  `tilttek_progression_streak_reminder` —, which the application's next migration creates.
+- `tilttek:progression:remind`, to run once an hour, dispatches `StreakInDanger` for each member whose reminder time
+  has come; `tilttek:progression:excuse` excuses an outage, lifts an excuse or lists them.
+- `StreakStarted` and `StreakInDanger` are dispatched as they are, like `StreakBroken`.
+- The privacy module exports the member's pauses, reminders and shared streaks, and erases them with the member, the
+  shared streaks ending for the other member too.
+
 ## 0.3.0-alpha - 2026-12-15
 
 ### Changed

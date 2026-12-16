@@ -6,12 +6,16 @@ namespace Tilttek\Progression\Store;
 
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
+use Tilttek\Progression\Streak\Excuse;
+use Tilttek\Progression\Streak\Reminder;
+use Tilttek\Progression\Streak\SharedStreak;
 use Tilttek\Progression\Streak\StreakGesture;
 use Tilttek\Progression\Streak\StreakState;
 
 /**
  * Where the streaks are kept: the gestures that made a unit active, one per streak and activity; the units a member
- * froze; and the state of each member's streak, to tell when it breaks.
+ * froze or paused; the state of each member's streak, to tell when it breaks; the stretches the site excused; the
+ * streaks members share; and the reminders they asked for.
  */
 interface StreakStore
 {
@@ -51,6 +55,84 @@ interface StreakStore
      */
     public function frozen(string $streak, ResourceReference $member): array;
 
+    /**
+     * Pauses a unit: false when it was paused already.
+     */
+    public function pause(string $streak, ResourceReference $member, int $unit): bool;
+
+    /**
+     * Lifts the pause of a unit: false when it was not paused.
+     */
+    public function unpause(string $streak, ResourceReference $member, int $unit): bool;
+
+    /**
+     * The member's paused units, sorted.
+     *
+     * @return list<int>
+     */
+    public function paused(string $streak, ResourceReference $member): array;
+
+    /**
+     * Keeps the excuse: false when one with its key is kept already.
+     */
+    public function excuse(Excuse $excuse): bool;
+
+    /**
+     * Removes the excuse with the key: false when there is none.
+     */
+    public function lift(string $key): bool;
+
+    /**
+     * The excuses, sorted by their start, then by key.
+     *
+     * @return list<Excuse>
+     */
+    public function excuses(): array;
+
+    /**
+     * Keeps the shared streak: false when one with its key is kept already.
+     */
+    public function share(SharedStreak $shared): bool;
+
+    /**
+     * Notes the shared streak accepted at the moment: false when there is none with the key, or it was accepted
+     * already.
+     */
+    public function acceptShared(string $key, DateTimeImmutable $at): bool;
+
+    /**
+     * Removes the shared streak: false when there is none with the key.
+     */
+    public function unshare(string $key): bool;
+
+    public function shared(string $key): ?SharedStreak;
+
+    /**
+     * The shared streaks the member is part of, accepted or not, sorted by key.
+     *
+     * @return list<SharedStreak>
+     */
+    public function sharedWith(ResourceReference $member): array;
+
+    /**
+     * Keeps the reminder, in place of the member's earlier one for the streak.
+     */
+    public function remind(Reminder $reminder): void;
+
+    /**
+     * Removes the member's reminder for the streak: false when there is none.
+     */
+    public function stopReminding(string $streak, ResourceReference $member): bool;
+
+    public function reminder(string $streak, ResourceReference $member): ?Reminder;
+
+    /**
+     * The reminders of the streak, sorted by member.
+     *
+     * @return list<Reminder>
+     */
+    public function reminders(string $streak): array;
+
     public function state(string $streak, ResourceReference $member): ?StreakState;
 
     public function save(StreakState $state): void;
@@ -72,7 +154,9 @@ interface StreakStore
     public function forget(?DateTimeImmutable $since): int;
 
     /**
-     * @return int how many gestures, frozen units and states of the member were removed
+     * Removes the member's gestures, frozen and paused units, states, reminders, and the streaks they share.
+     *
+     * @return int how many were removed
      */
     public function eraseMember(ResourceReference $member): int;
 }

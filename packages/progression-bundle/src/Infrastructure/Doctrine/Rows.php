@@ -56,6 +56,22 @@ final class Rows
         return $value;
     }
 
+    /**
+     * The names a text column holds as a JSON list.
+     *
+     * @return list<string>
+     */
+    public static function names(mixed $value): array
+    {
+        $names = json_decode(self::text($value), true, 2, \JSON_THROW_ON_ERROR);
+
+        if (!\is_array($names) || !array_is_list($names)) {
+            throw new UnexpectedValueException('A list of names is not a JSON list of strings.');
+        }
+
+        return array_map(static fn (mixed $name): string => \is_string($name) ? $name : throw new UnexpectedValueException('A list of names is not a JSON list of strings.'), $names);
+    }
+
     public static function integer(mixed $value): int
     {
         if (\is_int($value)) {

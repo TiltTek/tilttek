@@ -13,6 +13,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Tilttek\Progression\Progression;
+use Tilttek\Progression\Streak\Excuse;
+use Tilttek\Progression\Streak\Schedule;
 use Tilttek\ProgressionBundle\Infrastructure\DependencyInjection\ProgressionServices;
 use Tilttek\ProgressionBundle\Infrastructure\Privacy\ProgressionPrivacy;
 
@@ -29,14 +32,17 @@ use Tilttek\ProgressionBundle\Infrastructure\Privacy\ProgressionPrivacy;
  *             rules: { games: { verbs: ['game.played'], experience: 20, cap: { amount: 100, period: day } } }
  *             milestones: { veteran: { level: 10 } }
  *     streaks:
- *         daily-play: { verbs: ['game.played'], grace: { allowed: 1, window: 7 } }
+ *         daily-play: { verbs: ['game.played'], grace: { allowed: 1, window: 7 }, catch_up: '06:00', pause_per_year: 14 }
+ *         club-night: { verbs: ['session.played'], schedule: [mon, wed, fri] }
+ *     shared_streaks: { limit: 5 }
  *     timezone_context: timezone
  *     day_start: '04:00'
  *     day_start_context: day_start
  * ```
  *
  * The configuration says where the progression is kept — a Doctrine DBAL connection, or memory for tests —, the
- * tracks with their curves, rules, seasons and milestones, the streaks, the timezone of caps, seasons and members' days
+ * tracks with their curves, rules, seasons and milestones, the streaks, how many shared streaks a member may be part
+ * of, the timezone of caps, seasons and members' days
  * — and the context key that carries a member's own —, the time members' days start at — and the context key that
  * carries a member's own —, the name of the projection that `tilttek/activity-bundle`
  * catches up, the translation domain of the templates, and under which kind a data subject is a member.
@@ -142,7 +148,7 @@ final class TilttekProgressionBundle extends AbstractBundle
                     ->end()
                 ->end()
                 ->arrayNode('streaks')
-                    ->info('The streaks by name: the verbs they read, the unit (day or week), the grace {allowed, window}, the context the activity must hold.')
+                    ->info('The streaks by name: the verbs they read, the unit (day or week), the grace {allowed, window}, the context the activity must hold, the days of the week a daily streak asks for, how long after a unit ends its gestures still count for it, and how many units a year a member may pause it.')
                     ->useAttributeAsKey('name')
                     ->normalizeKeys(false)
                     ->arrayPrototype()
@@ -160,6 +166,30 @@ final class TilttekProgressionBundle extends AbstractBundle
                                 ->end()
                             ->end()
                             ->append($this->context())
+                            ->arrayNode('schedule')
+                                ->info('The days of the week a daily streak asks for, mon to sun; the others are neither asked for nor counted. Every day when empty.')
+                                ->enumPrototype()->values(array_keys(Schedule::DAYS))->end()
+                            ->end()
+                            ->scalarNode('catch_up')
+                                ->info('How long after a day or a week ends, HH:MM, a gesture of it recorded late still counts for it; past that, it counts for the unit it is recorded in. Null: a gesture always counts for its own unit.')
+                                ->defaultNull()
+                            ->end()
+                            ->integerNode('pause_per_year')
+                                ->info('How many days or weeks a year a member may pause the streak; 0: it cannot be paused.')
+                                ->min(0)
+                                ->max(Excuse::MAX_DAYS)
+                                ->defaultValue(0)
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('shared_streaks')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('limit')
+                            ->info('How many shared streaks a member may be part of, invitations included.')
+                            ->min(0)
+                            ->defaultValue(Progression::SHARED_LIMIT)
                         ->end()
                     ->end()
                 ->end()
@@ -219,7 +249,7 @@ final class TilttekProgressionBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>}>, timezone_context: ?string, day_start: string, day_start_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config */
+        /** @var array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>, schedule: list<string>, catch_up: ?string, pause_per_year: int}>, shared_streaks: array{limit: int}, timezone_context: ?string, day_start: string, day_start_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config */
         ProgressionServices::register($builder, $config);
 
         // The privacy module, when `phil/privacy-bundle` is installed: a member's progression leaves with their account.

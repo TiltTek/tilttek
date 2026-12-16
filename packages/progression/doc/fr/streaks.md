@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6e3a2411c5cb076a2071aabd2137711b438e006f65bc370545369f1ac240a7f -->
+<!-- phil-dev source-sha256=8dd785c363efca2fc1e554e119937ca560f16e2579009f5e9f1a01ffdafe977c -->
 # Séries
 
 Une `StreakRule` compte les jours (ou les semaines ISO, avec `StreakUnit::Week`) consécutifs où un membre fait l'un des
@@ -33,11 +33,29 @@ L'horloge murale décide, pas le temps écoulé depuis minuit : le jour où l'on
 4 h. Une semaine commence au début de son lundi. L'état d'une série retient l'heure de début du dernier geste du membre
 avec son fuseau, et une reconstruction relit celle de chaque geste dans l'activité, telle qu'elle était.
 
+## Le geste de la veille
+
+Un geste compte pour son propre jour, peu importe quand il arrive au journal : une partie jouée hors ligne et
+synchronisée une semaine plus tard remplit encore son jour. Avec un rattrapage, écrit `HH:MM` (`'catch_up' => '06:00'`
+dans `StreakRules::fromArray()`, ou `catchUp: 360` minutes), un geste enregistré dans ce délai après la fin de son jour
+(ou de sa semaine) compte encore pour lui ; au-delà, il compte pour le jour où il est enregistré. Le membre qui termine
+au déjeuner la séance de la veille garde sa série ; un geste antidaté de plusieurs jours, non. Le moment de
+l'enregistrement est celui de l'entrée, gardé dans le journal : une reconstruction place chaque geste là où il avait été
+placé.
+
+## Une série sur calendrier
+
+Une série quotidienne peut ne demander que certains jours de la semaine, comme le club qui se réunit le lundi, le
+mercredi et le vendredi : `'schedule' => ['mon', 'wed', 'fri']`, ou `schedule: Schedule::of([...])`. Les autres jours ne
+sont ni demandés ni comptés : les manquer ne brise rien, un geste ces jours-là n'ajoute rien. Une fin de semaine libre
+de série est un calendrier des cinq jours de semaine. Une série hebdomadaire n'a pas de calendrier.
+
 ## Séries en cours
 
 `StreakCalculator` parcourt les unités à partir de la première unité active du membre. Une série se poursuit à travers
-chaque unité active, qui ajoute un ; à travers chaque unité gelée et chaque unité manquée que la grâce pardonne, qui
-n'ajoutent rien ; et se brise sur toute autre unité manquée. L'unité en cours n'est pas terminée : la manquer ne brise
+chaque unité active, qui ajoute un ; à travers chaque unité gardée (gelée, en pause, excusée) et chaque unité manquée
+que la grâce pardonne, qui n'ajoutent rien ; et se brise sur toute autre unité manquée. Un calendrier laisse de côté
+les jours qu'il ne demande pas. L'unité en cours n'est pas terminée : la manquer ne brise
 encore rien. Les unités où rien ne peut changer — avant qu'une série reprenne, et à partir de l'unité en cours — sont
 sautées : le travail croît avec les unités actives, gelées et pardonnées, pas avec l'étendue du temps qui les sépare.
 `StreakStatus` donne la série en cours, `current` (0 une fois brisée), la meilleure série de tous les temps, `best`,
@@ -58,6 +76,52 @@ remboursement.
 Un ami peut offrir le gel : `tilttek/exchange` réserve une récompense en cadeau, payée par celui qui l'offre et tenue
 par celui qui la reçoit, et l'application gèle le jour de ce dernier avant de confirmer la réservation, ou l'annule,
 les points rendus à celui qui l'offrait, quand `freeze()` retourne faux.
+
+## Une pause
+
+Un membre peut mettre une série en pause (des vacances, une maladie) quand la série le permet : `'pause_per_year' => 14`
+lui permet de mettre en pause 14 jours par année, comptés selon l'année civile de chaque jour, l'année ISO de chaque
+semaine ; 0, la valeur par défaut, n'en permet aucune. `$progression->pause($member, 'daily-play', $from, $until)` met en
+pause les jours de `from` à `until`, exclu, dans la journée du membre : chacun garde la série en vie sans l'allonger,
+sans coût. Une pause ne commence pas avant aujourd'hui : personne ne met en pause un jour déjà manqué. `resume()` la
+lève à partir d'aujourd'hui. Une pause qui dépasse la limite, ou qui commence dans le passé, est refusée par une
+`StreakRefused`.
+
+## Jours excusés
+
+Quand le site fait défaut (une panne, une fermeture), `$progression->excuse(new Excuse('outage-12-12', $from, $until))`
+garde en vie les séries de tous les membres sur les jours qu'elle touche, dans la journée de chacun, sans les allonger,
+comme le fait un jour gelé. Elle peut nommer les séries qu'elle excuse, toutes quand elle n'en nomme aucune, et couvre
+au plus une année. Les excuses sont gardées à part du journal : le balayage, les lectures et une reconstruction les
+voient toutes. `lift()` en retire une, donnée par erreur ; `excuses()` les énumère.
+
+## Séries partagées
+
+Deux membres peuvent tenir une série ensemble : elle n'avance que les jours où les deux font le geste. L'un invite
+(`$progression->invite($key, 'daily-play', $inviter, $invitee)`), l'autre accepte (`accept($key, $invitee)`), et elle
+compte à partir du jour où elle a été acceptée, dans la journée de chacun ; d'ici là, elle ne compte rien. Un jour où un
+membre a joué et où l'autre avait une unité gardée (gelée, en pause, excusée) garde la série ; un jour que l'un ou
+l'autre a manqué est manqué, pardonné par la grâce ou brisant la série. `sharedStreak($key)` et
+`sharedStreaks($member)` donnent un `SharedStreakStatus` : la série en cours des deux, jamais lequel a manqué un jour,
+pour que personne ne soit blâmé de l'avoir brisée. L'un ou l'autre membre y met fin avec `leave()`, qui refuse ou
+retire aussi une invitation.
+
+Un membre fait partie d'au plus cinq séries partagées, invitations comprises (le dernier argument de `Progression`
+change la limite), et deux membres partagent une série une seule fois. Le statut d'une série partagée est compté quand
+il est lu ; sa rupture n'est pas annoncée.
+
+## Le rappel d'une série en danger
+
+Le rappel est désactivé tant que le membre ne l'active pas. Quand sa première série commence,
+`ProgressionObserver::streakStarted()` en est averti (sauf s'il a déjà un rappel) : le moment de le lui offrir.
+`$progression->remindAt($member, 'daily-play', '20:00')` l'active à cette heure de la journée du membre,
+`stopReminding()` le désactive, `reminder()` le lit.
+
+`$progression->remind()`, lancé une fois par heure, avertit `ProgressionObserver::streakInDanger()` pour chaque membre
+dont l'heure est venue, dans sa propre journée, dont la série est en vie et dont la journée demande un geste ni fait ni
+gardé : une fois par jour, ou le dernier jour de la semaine pour une série hebdomadaire. Le `StreakInDanger` porte la
+série en cours, le jour encore à faire et la grâce restante ; l'application le passe à ses notifications, sur un ton
+neutre. Un observateur qui échoue est averti de nouveau à la ronde suivante.
 
 ## Une série brisée
 

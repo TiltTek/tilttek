@@ -6,8 +6,9 @@ namespace Tilttek\Progression\Streak;
 
 /**
  * Counts the runs of a member's active days or weeks. A run goes on through each active unit, which adds one, through
- * each frozen unit and each unit the grace forgives, which add nothing, and breaks on any other missed unit; the
- * current unit and those after it are not over, so missing them breaks nothing yet.
+ * each kept unit — frozen, paused, excused — and each unit the grace forgives, which add nothing, and breaks on any
+ * other missed unit; the current unit and those after it are not over, so missing them breaks nothing yet. A schedule
+ * leaves out days that are neither asked for nor counted.
  *
  * The units where nothing can change — before a run starts again, and from the current unit on — are skipped to the
  * next active unit, so the work grows with the active, frozen and forgiven units, not with the span between the first
@@ -21,10 +22,14 @@ final class StreakCalculator
 
     /**
      * @param list<int> $active the active units, sorted, each once
-     * @param list<int> $frozen the frozen units
+     * @param list<int> $frozen the units kept without a gesture
      */
-    public static function status(string $streak, array $active, array $frozen, ?Grace $grace, int $now): StreakStatus
+    public static function status(string $streak, array $active, array $frozen, ?Grace $grace, int $now, ?Schedule $schedule = null): StreakStatus
     {
+        if ($schedule instanceof Schedule) {
+            $active = array_values(array_filter($active, $schedule->asks(...)));
+        }
+
         if ([] === $active) {
             return new StreakStatus($streak, graceLeft: $grace->allowed ?? 0);
         }
@@ -51,8 +56,8 @@ final class StreakCalculator
                 $unit = $next < $count ? $active[$next] : $end + 1;
 
                 continue;
-            } elseif (!isset($isFrozen[$unit])) {
-                // A frozen unit keeps the run as it is; another missed unit is forgiven or breaks it.
+            } elseif (!isset($isFrozen[$unit]) && ($schedule?->asks($unit) ?? true)) {
+                // A kept unit, or one not asked for, leaves the run as it is; another missed unit is forgiven or breaks it.
                 if ($grace instanceof Grace && self::forgiven($forgiven, $unit, $grace) < $grace->allowed) {
                     $forgiven[] = $unit;
                 } else {
