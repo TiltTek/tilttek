@@ -173,6 +173,18 @@ final class GoalsTest extends TestCase
         $this->assertRefused(Refusal::NotMember, fn (): GoalProgress => $this->goals->contribute('k', $this->member('3'), 1));
     }
 
+    public function testAFormerMemberReplayingAKeyIsRefusedAndReadsNothing(): void
+    {
+        $this->goals->open('k', $this->guild, 'Goal', 10, $this->founder);
+        $this->goals->contribute('k', $this->member('3'), 4, 'game:1');
+
+        $this->guilds->leave($this->guild, $this->member('3'));
+
+        $this->assertRefused(Refusal::NotMember, fn (): GoalProgress => $this->goals->contribute('k', $this->member('3'), 4, 'game:1'));
+        $this->assertRefused(Refusal::NotMember, fn (): GoalProgress => $this->goals->contribute('k', $this->member('9'), 4, 'game:1'));
+        self::assertSame(4, $this->goals->progress('k')->points);
+    }
+
     public function testAMemberWhoLeavesKeepsTheirPointsInTheGuild(): void
     {
         $this->goals->open('k', $this->guild, 'Goal', 10, $this->founder);

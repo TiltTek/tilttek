@@ -22,6 +22,7 @@ use Tilttek\Quests\Quests;
 use Tilttek\Quests\QuestState;
 use Tilttek\Quests\Store\InMemoryInvitationStore;
 use Tilttek\Quests\Tests\Unit\Fixture\Kit;
+use Tilttek\Quests\Tests\Unit\Fixture\Roster;
 use Tilttek\Quests\Tests\Unit\Fixture\Teams;
 
 #[CoversClass(Quests::class)]
@@ -99,6 +100,68 @@ final class GatheringTest extends TestCase
         $kit->quests->respond(Kit::ref('member:3'), 'raid', true);
         self::assertEquals(new DateTimeImmutable('2026-11-01 11:00 UTC'), $kit->enrolments->find('raid', Kit::ref('member:3'))?->acceptedAt);
         self::assertEquals(new DateTimeImmutable('2026-11-01 10:00 UTC'), $kit->quests->gathering('raid', $red)->startedAt);
+    }
+
+    public function testAnInviteeWhoLeftTheTeamNoLongerAcceptsButStillDeclines(): void
+    {
+        $roster = new Roster();
+        $kit = Kit::of(self::RAID, teams: $roster);
+        $red = Kit::ref('team:red');
+        $kit->at('2026-11-01 09:00');
+        $kit->quests->invite(Kit::ref('member:1'), 'raid', $red, [Kit::ref('member:2'), Kit::ref('member:3'), Kit::ref('member:4')]);
+        $kit->quests->start(Kit::ref('member:1'), 'raid');
+
+        $roster->leave('member:2', 'team:red');
+        $roster->leave('member:3', 'team:red');
+
+        $this->assertRefusedWith('The member does not belong to the team "team:red"', static fn (): Gathering => $kit->quests->respond(Kit::ref('member:2'), 'raid', true));
+        self::assertNull($kit->enrolments->find('raid', Kit::ref('member:2')));
+        self::assertFalse($kit->evaluator->invitations->find('raid', Kit::ref('member:2'))?->isAnswered());
+
+        $kit->quests->respond(Kit::ref('member:3'), 'raid', false);
+        self::assertSame(Answer::Declined, $kit->evaluator->invitations->find('raid', Kit::ref('member:3'))?->answer);
+
+        $kit->quests->respond(Kit::ref('member:4'), 'raid', true);
+        self::assertInstanceOf(Enrolment::class, $kit->enrolments->find('raid', Kit::ref('member:4')));
+    }
+
+    public function testALeaderWhoLeftTheTeamNoLongerStartsItsQuestNorHandsItsLeadOver(): void
+    {
+        $roster = new Roster();
+        $kit = Kit::of(self::RAID, teams: $roster);
+        $kit->quests->invite(Kit::ref('member:1'), 'raid', Kit::ref('team:red'), [Kit::ref('member:2'), Kit::ref('member:3')]);
+
+        $roster->leave('member:1', 'team:red');
+
+        $this->assertRefusedWith('The member does not belong to the team "team:red"', static fn (): Gathering => $kit->quests->start(Kit::ref('member:1'), 'raid'));
+        $kit->quests->respond(Kit::ref('member:2'), 'raid', true);
+        $this->assertRefusedWith('The member does not belong to the team "team:red"', static fn (): Gathering => $kit->quests->handOver(Kit::ref('member:1'), 'raid', Kit::ref('member:2')));
+        self::assertEquals(Kit::ref('member:1'), $kit->quests->gathering('raid', Kit::ref('team:red'))->leader());
+        self::assertFalse($kit->quests->gathering('raid', Kit::ref('team:red'))->isStarted());
+        self::assertSame([], $kit->enrolments->ofQuest('raid'));
+    }
+
+    public function testTheStartEnrolsOnlyTheAcceptedWhoStillBelongAndKeepsTheEnrolmentsMade(): void
+    {
+        $roster = new Roster();
+        $kit = Kit::of(self::RAID, teams: $roster);
+        $red = Kit::ref('team:red');
+        $kit->at('2026-11-01 09:00');
+        $kit->quests->invite(Kit::ref('member:1'), 'raid', $red, [Kit::ref('member:2'), Kit::ref('member:3'), Kit::ref('member:4')]);
+        $kit->quests->respond(Kit::ref('member:2'), 'raid', true);
+        $kit->quests->respond(Kit::ref('member:3'), 'raid', true);
+
+        $roster->leave('member:1', 'team:red');
+        $roster->leave('member:2', 'team:red');
+
+        $started = $kit->quests->respond(Kit::ref('member:4'), 'raid', true);
+
+        self::assertTrue($started->isStarted());
+        self::assertSame(['member:3', 'member:4'], array_map(static fn (Enrolment $enrolment): string => $enrolment->member->toString(), $kit->enrolments->ofQuest('raid')));
+        self::assertSame(Answer::Accepted, $kit->evaluator->invitations->find('raid', Kit::ref('member:2'))?->answer);
+
+        $roster->leave('member:3', 'team:red');
+        self::assertInstanceOf(Enrolment::class, $kit->enrolments->find('raid', Kit::ref('member:3')));
     }
 
     public function testALeaderAloneStartsAtOnceAndInvitingAgainKeepsTheAnswers(): void
@@ -258,5 +321,15 @@ final class GatheringTest extends TestCase
         self::assertNull($kit->quests->export(Kit::ref('member:2'))['invitations'][0]->toArray()['answered_at']);
         self::assertEquals(new Erasure(0, 0, 0, 0, 1), $kit->quests->erase(Kit::ref('member:2')));
         self::assertSame([], $kit->quests->export(Kit::ref('member:2'))['invitations']);
+    }
+
+    private function assertRefusedWith(string $message, callable $call): void
+    {
+        try {
+            $call();
+            self::fail('The call was not refused.');
+        } catch (QuestRefused $questRefused) {
+            self::assertStringContainsString($message, $questRefused->getMessage());
+        }
     }
 }

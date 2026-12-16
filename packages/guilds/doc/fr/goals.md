@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15340f3dc5e84356fa528b7b058e5e481c2ad5a4fd2859fc0d78fd77fca53438 -->
+<!-- phil-dev source-sha256=3be68c99cdd2366506ee06630769ee8c3beec1d1a15938bb81cd72e92f8c7efa -->
 # La piste de groupe
 
 Une guilde poursuit des objectifs communs sur sa piste de groupe : un objectif est une cible de points que les
@@ -38,9 +38,10 @@ $progress = $goals->contribute('lanterns-december', $member, 3, 'game:9812');
 ```
 
 Seul un membre de la guilde contribue, sinon `Refusal::NotMember` ; une contribution apporte de 1 à 1 000 000 000 de
-points. Sous une clé — 1 à 100 lettres ASCII, chiffres, `_`, `.`, `:` ou `-` —, une contribution refaite ne compte
-qu'une fois et retourne la progression de l'objectif, même quand l'objectif est terminé : une partie enregistrée deux
-fois apporte ses points une seule fois. Sans clé, chaque appel compte.
+points. Sous une clé — 1 à 100 lettres ASCII, chiffres, `_`, `.`, `:` ou `-` —, une contribution refaite par un membre ne
+compte qu'une fois et retourne la progression de l'objectif, même quand l'objectif est terminé : une partie enregistrée
+deux fois apporte ses points une seule fois. L'appartenance est vérifiée d'abord : un ancien membre qui rejoue une clé
+est refusé et ne lit rien. Sans clé, chaque appel compte.
 
 La contribution qui atteint ou dépasse la cible atteint l'objectif : son `reachedAt` est fixé, les observateurs
 reçoivent un `GoalReached` — l'objectif, la guilde, les points amassés, le moment —, et l'objectif n'accepte plus de
