@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ee2d3188224e8fe66b815ebe7baf2d08c25e2107b0f8d6e1cd9491b9096a969 -->
+<!-- phil-dev source-sha256=691113f205b5ac96d0c6b46161d7431bed0fbb49d955095eb7b2b5d9db81c09c -->
 # Gagner des points
 
 ## Règles de gain
@@ -22,7 +22,10 @@ new EarningRule('campaigns', ['game.*'], 2, 'stars', context: ['system' => 'dnd5
   qu'elle ne connaît pas.
 - **Le plafond** limite ce que la règle donne à un membre sur une période : un jour, une semaine ISO à partir du lundi,
   un mois ou une année civile (comptés dans le fuseau horaire des `Rules`), ou pour toujours. Une activité qui
-  dépasserait le plafond rapporte ce qui reste, et plus rien une fois le plafond atteint.
+  dépasserait le plafond rapporte ce qui reste, et plus rien une fois le plafond atteint. Une période passée reste
+  close : une activité que le journal a écrite plus de cinq minutes après la fin de la période où elle est datée ne
+  rapporte rien du plafond, pour qu'un client ne puisse pas reculer son geste à un jour dont il n'a pas usé le
+  plafond. Le `$lateness` de `PointsProjection` règle cette marge ; un retrait n'y est pas soumis.
 - **Les conditions de contexte** doivent toutes se trouver dans le contexte de l'activité, avec la même valeur et le
   même type.
 

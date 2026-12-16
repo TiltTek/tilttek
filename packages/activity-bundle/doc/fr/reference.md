@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c6a7c2ba6cdff0dd48f602bbd13f8a2fca111996fbd866cd870858acb34a496 -->
+<!-- phil-dev source-sha256=b86ce18db4edd2b83a232114a7680893e5dae2a3202f814c04d9e7b16457a2a2 -->
 # Référence
 
 | Classe | Rôle |
@@ -18,7 +18,9 @@
 | `Infrastructure\Console\ExportConfigurationCommand` | `tilttek:activity:export-configuration` |
 | `Infrastructure\Console\ImportConfigurationCommand` | `tilttek:activity:import-configuration` |
 | `Infrastructure\Configuration\ActivityConfiguration` | Les verbes, les règles et les abonnements portés d'un site à un autre |
-| `Infrastructure\Webhook\ActivityWebhooks` | L'observateur qui envoie les nouvelles entrées aux abonnements |
+| `Infrastructure\Webhook\ActivityWebhooks` | L'observateur qui met en file une livraison de chaque nouvelle entrée aux abonnements |
+| `Infrastructure\Webhook\DeliverActivityWebhook`, `DeliverActivityWebhookHandler` | Une livraison en file, et son envoi, décidé de nouveau |
+| `Infrastructure\Webhook\ActivityWebhookEvents` | Ce qu'un abonnement peut apprendre d'une entrée |
 | `Infrastructure\Webhook\WebhookSubscription` | Un destinataire, son adresse, son secret, ses verbes et son accord |
 | `Infrastructure\Webhook\WebhookConsent`, `NoWebhookConsent` | Si un membre a donné son accord ; personne, par défaut |
 | `Infrastructure\Privacy\ActivityPrivacy` | L'export et l'effacement d'un membre |

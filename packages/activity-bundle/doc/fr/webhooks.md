@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=b47df8220a8f581979fec2d5f34ae6543822c73e4212509a501adafa3c0e8b3c -->
+<!-- phil-dev source-sha256=f6d4c4c37fdb91c0f19ede77d6553eb718597636ce8e91038387b5cc78d5650f -->
 # Webhooks
 
 Un abonnement avertit une autre application — un robot Discord, un service de statistiques — des gestes des verbes
-qu'il choisit, à mesure que chacun est enregistré ou annulé. Le bundle remet chaque livraison au composant Webhook de
-Symfony, en `SendWebhookMessage` sur un bus de Messenger : routez-le vers un transport asynchrone, et la requête qui a
-enregistré le geste n'attend pas le destinataire.
+qu'il choisit, à mesure que chacun est enregistré ou annulé. Le bundle met chaque livraison sur un bus de Messenger,
+en `DeliverActivityWebhook` : routez-le vers un transport asynchrone, et la requête qui a enregistré le geste n'attend
+pas le destinataire. Son gestionnaire l'envoie par le `webhook.transport` du composant Webhook de Symfony.
 
 ```yaml
 tilttek_activity:
@@ -20,7 +20,7 @@ tilttek_activity:
 framework:
     messenger:
         routing:
-            Symfony\Component\Webhook\Messenger\SendWebhookMessage: async
+            Tilttek\ActivityBundle\Infrastructure\Webhook\DeliverActivityWebhook: async
 ```
 
 | Clé | Règle |
@@ -67,6 +67,15 @@ Le corps suit Standard Webhooks et ne contient que des identifiants ; le context
 position de l'entrée, le même à chaque essai, pour que le destinataire écarte une répétition. Seule une nouvelle entrée
 est envoyée : un geste enregistré de nouveau sous sa clé ne l'est pas.
 
+## Décidé de nouveau avant le départ
+
+Le message en file nomme l'abonnement et la position de l'entrée, rien d'autre : ni le membre ni le secret n'attendent
+dans la file. Juste avant l'envoi, le gestionnaire relit l'entrée dans le journal et redemande les accords et les
+membres hors jeu : un membre qui a retiré son accord, a été mis hors jeu ou a été effacé pendant l'attente n'est pas
+envoyé, et un abonnement retiré de la configuration ne reçoit rien. Une entrée que le journal ne peut pas encore lire —
+sa transaction n'est pas validée — fait échouer le message, que Messenger réessaie ; c'est aussi le cas d'une entrée
+effacée tout au bout du journal, qui y ressemble, jusqu'à ce que Messenger cesse de réessayer.
+
 ## L'accord des membres
 
 Un abonnement avec `consent: true` n'envoie rien sur un membre tant que l'application ne dit pas qu'il a donné son
@@ -82,5 +91,6 @@ Quand l'objet d'un geste est un autre membre — des kudos donnés à quelqu'un,
 l'accord de ce membre est demandé aussi ; sans lui, l'objet est envoyé à null. Un abonnement avec `consent: false` est
 pour un destinataire que le site exploite lui-même.
 
-Les membres hors jeu ne sont jamais envoyés : le journal n'en avertit aucun observateur. Un effacement n'atteint pas un
-destinataire déjà averti : dites-le dans la politique de confidentialité du site.
+Les membres hors jeu ne sont jamais envoyés : le journal n'avertit aucun observateur de leurs gestes, et un membre hors
+jeu qui est l'objet du geste d'un autre est envoyé à null, quel que soit l'accord demandé par l'abonnement. Un
+effacement n'atteint pas un destinataire déjà averti : dites-le dans la politique de confidentialité du site.

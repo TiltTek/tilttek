@@ -63,9 +63,18 @@ final readonly class ImportConfigurationCommand
         }
 
         $io->listing($differences);
+
+        try {
+            $yaml = $imported->toYaml();
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            $io->error($invalidArgumentException->getMessage());
+
+            return Command::FAILURE;
+        }
+
         $io->writeln('To declare the same, in config/packages/tilttek_activity.yaml:');
         $io->newLine();
-        $io->writeln($imported->toYaml(), SymfonyStyle::OUTPUT_RAW);
+        $io->writeln($yaml, SymfonyStyle::OUTPUT_RAW);
 
         return $check ? Command::FAILURE : Command::SUCCESS;
     }

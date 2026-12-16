@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fbaafea21daf9384f01577a6ef689926824912fb0f251930f1782ba7d59bcbd -->
+<!-- phil-dev source-sha256=a8d28ee56182cf21b119a45eddd942644e03fd28f960ecec3a28a9c3b4806fdc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -45,6 +45,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - `StreakCalculator::status()` prend le calendrier de la série en dernier argument ; ses unités gardées sont les
   unités gelées, en pause et excusées.
 - `StreakRule` prend un calendrier, un rattrapage et une limite annuelle de pause en derniers arguments.
+
+### Sécurité
+
+- Une règle d'expérience plafonnée ne donne rien pour une activité que le journal a écrite plus de cinq minutes après
+  la fin de la période où elle est datée : un client qui a reculé son geste à un jour dont il n'avait pas usé le
+  plafond ne récolte plus ce plafond. La période reste celle du moment déclaré ; la marge est le nouveau dernier
+  argument de `ProgressionProjection`, `$lateness` (audit T-60).
 
 ## 0.3.0-alpha - 2026-12-15
 

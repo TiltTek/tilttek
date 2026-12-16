@@ -48,8 +48,12 @@ return [
     'infection' => [
         'mutators' => [
             // The import reads one byte past the limit so that ActivityConfiguration::fromJson() sees a file too large;
-            // two bytes past it are refused all the same.
-            'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['.*file_get_contents\\(\\$file, length: ActivityConfiguration::MAX_BYTES \\+ 1\\).*']],
+            // two bytes past it are refused all the same. The handler of a delivery reads the first entry from its
+            // position on: of two entries read, the second is later than the position and sends nothing.
+            'IncrementInteger' => ['ignoreSourceCodeByRegex' => [
+                '.*file_get_contents\\(\\$file, length: ActivityConfiguration::MAX_BYTES \\+ 1\\).*',
+                '.*\\$this->log->read\\(\\$delivery->position - 1, 1, Filter::all\\(\\)\\).*',
+            ]],
         ],
     ],
     'phpstan' => [

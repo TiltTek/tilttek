@@ -1,0 +1,1 @@
+{"format": "tilttek/activity-configuration", "version": 1, "webhooks": {"a-b": {"verbs": ["game.*"], "consent": false}, "a_b": {"verbs": ["quest.*"], "consent": true}}}

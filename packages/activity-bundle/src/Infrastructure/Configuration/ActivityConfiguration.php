@@ -103,14 +103,24 @@ final readonly class ActivityConfiguration
     /**
      * The bundle's configuration that declares the same, to paste into `config/packages/tilttek_activity.yaml`; each
      * subscription's address and secret are read from environment variables named after it.
+     *
+     * @throws InvalidArgumentException when two subscriptions would read the same variables, such as `a-b` and `a_b`
      */
     public function toYaml(): string
     {
         $declared = $this->verbs->toArray();
         $subscriptions = [];
+        $named = [];
 
         foreach ($this->webhooks as $name => $webhook) {
             $variable = 'TILTTEK_ACTIVITY_WEBHOOK_'.strtoupper(strtr($name, '-', '_'));
+
+            // Sharing the variables, the two would send to the same receiver with the same secret.
+            if (isset($named[$variable])) {
+                throw new InvalidArgumentException(\sprintf('The subscriptions "%s" and "%s" would both read their address and secret from %s_URL and %s_SECRET: rename one of them.', $named[$variable], $name, $variable, $variable));
+            }
+
+            $named[$variable] = $name;
             $subscriptions[$name] = ['url' => '%env('.$variable.'_URL)%', 'secret' => '%env('.$variable.'_SECRET)%', ...$webhook];
         }
 

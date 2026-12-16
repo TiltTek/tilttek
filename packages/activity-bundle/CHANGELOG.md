@@ -6,6 +6,30 @@ All notable changes to `tilttek/activity-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+### Changed
+
+- `ActivityWebhooks` puts an `Infrastructure\Webhook\DeliverActivityWebhook` on the bus — the subscription's name and
+  the entry's position — instead of a `SendWebhookMessage`; `DeliverActivityWebhookHandler` sends it through the
+  Webhook component's `webhook.transport`. Route `DeliverActivityWebhook` to the asynchronous transport in place of
+  `SendWebhookMessage`. `ActivityWebhookEvents` decides what a subscription may be told; `ActivityWebhooks` takes it
+  in place of the consent and the member kind.
+
+### Security
+
+- A delivery waiting in the queue no longer leaves after its member withdrew their consent: the handler reads the
+  entry again and asks the consents, the members out of play and the erasures again just before sending, and the
+  queued message holds neither the member nor the secret. An entry the journal cannot read yet makes the message fail,
+  for Messenger to retry it (audit T-19).
+- `tilttek:activity:import-configuration` refuses two subscriptions whose names give the same environment variables,
+  such as `a-b` and `a_b`, instead of giving a YAML that sends both to the same receiver with the same secret;
+  `ActivityConfiguration::toYaml()` throws an `InvalidArgumentException` (audit T-25).
+- A member out of play is no longer sent as the object of another member's gesture: the object is sent as null, as
+  for a member who did not agree, whatever the subscription's consent (audit T-78).
+
 ## 0.2.3-alpha - 2026-12-11
 
 ### Added

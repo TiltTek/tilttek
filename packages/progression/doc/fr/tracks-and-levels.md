@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f981dbdc0c5d45f9752dd0728895eb4b1e5b69b204ca9e10beaa889d6f66c0d7 -->
+<!-- phil-dev source-sha256=7a484b6bce6852bb93c201815f53023e53c51348f01ab263e23b9844f9162d1d -->
 # Pistes et niveaux
 
 ## Courbes
@@ -30,7 +30,10 @@ new ExperienceRule('runs', ['game.ran'], 50, new Cap(200, Period::Day), ['role' 
 ```
 
 Les périodes d'un plafond sont lues dans le fuseau horaire de `Tracks`. Un plafond qui laisse moins que ce que donne la
-règle rapporte ce qui reste ; un plafond atteint ne rapporte rien, et le geste compte quand même pour les séries.
+règle rapporte ce qui reste ; un plafond atteint ne rapporte rien, et le geste compte quand même pour les séries. Une
+période passée reste close : une activité que le journal a écrite plus de cinq minutes après la fin de la période où
+elle est datée ne rapporte rien du plafond, pour qu'un client ne puisse pas reculer son geste à un jour dont il n'a pas
+usé le plafond. Le `$lateness` de `ProgressionProjection` règle cette marge.
 
 ## Pistes
 

@@ -155,6 +155,21 @@ final class ActivityConfigurationTest extends TestCase
         self::assertSame("tilttek_activity:\n    verbs: []\n    rules: []\n", new ActivityConfiguration(new Verbs())->toYaml());
     }
 
+    public function testTwoSubscriptionsThatWouldReadTheSameVariablesAreRefused(): void
+    {
+        $json = '{"format": "tilttek/activity-configuration", "version": 1, "webhooks": {"a-b": {"verbs": ["game.*"], "consent": false}, "a_b": {"verbs": ["quest.*"], "consent": true}}}';
+        $tester = new CommandTester($this->application(new Verbs(), [])->find('tilttek:activity:import-configuration'));
+
+        self::assertSame(1, $tester->execute(['file' => $this->written($json)]));
+        $display = $tester->getDisplay();
+        self::assertStringContainsString('* The subscription "a_b" is there only.', $display);
+        self::assertStringContainsString('The subscriptions "a-b" and "a_b" would both read their address and secret from', $display);
+        self::assertStringNotContainsString('tilttek_activity:', $display);
+
+        $this->expectExceptionObject(new InvalidArgumentException('The subscriptions "a-b" and "a_b" would both read their address and secret from TILTTEK_ACTIVITY_WEBHOOK_A_B_URL and TILTTEK_ACTIVITY_WEBHOOK_A_B_SECRET: rename one of them.'));
+        ActivityConfiguration::fromJson($json)->toYaml();
+    }
+
     public function testAnImportOfTheSameConfigurationSaysSo(): void
     {
         $tester = new CommandTester($this->application($this->verbs(), $this->subscriptions())->find('tilttek:activity:import-configuration'));

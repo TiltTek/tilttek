@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Progression;
 
+use DateInterval;
 use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
@@ -30,6 +31,10 @@ use Tilttek\Progression\Streak\TimezoneResolver;
  * run found over is told. A cancellation
  * takes back what the activity brought: a level lost is told, a milestone reached stays reached.
  *
+ * The moment of an activity is the one its author declared, which a client may set back to a day whose cap it did not
+ * use. A capped rule therefore gives nothing for an activity the journal wrote more than `$lateness` after the end of
+ * the period it is dated in: a period over stays closed.
+ *
  * When a rule changes, `Projector::rebuild()` forgets the experience and the streak days of the period and replays
  * its activity under the new rules. While it replays the entries written before the reset, only the levels above
  * those held before are told, and no broken streak is: the members were told then.
@@ -45,6 +50,12 @@ use Tilttek\Progression\Streak\TimezoneResolver;
 final class ProgressionProjection implements Projection
 {
     public const string NAME = 'progression';
+
+    /**
+     * How long after the end of its cap's period an activity may be written and still count in it, by default, as an
+     * ISO 8601 duration: the same leeway the journal gives a moment ahead of its clock.
+     */
+    public const string DEFAULT_LATENESS = 'PT5M';
 
     /**
      * The levels held before the last reset, by track, subject and season.
@@ -67,6 +78,7 @@ final class ProgressionProjection implements Projection
         private readonly ?ProgressionObserver $observer = null,
         private readonly string $name = self::NAME,
         private readonly DayStartResolver $dayStarts = new FixedDayStart(),
+        private readonly DateInterval $lateness = new DateInterval(self::DEFAULT_LATENESS),
     ) {
         $this->timezones = $timezones ?? new FixedTimezone($streaks->rules()->timezone);
     }
@@ -80,7 +92,8 @@ final class ProgressionProjection implements Projection
     #[Override]
     public function filter(): Filter
     {
-        return Filter::all()->verbs(...array_unique([...$this->tracks->patterns(), ...$this->streaks->rules()->patterns()]));
+        // The verbs keep each pattern once.
+        return Filter::all()->verbs(...$this->tracks->patterns(), ...$this->streaks->rules()->patterns());
     }
 
     #[Override]
@@ -166,6 +179,11 @@ final class ProgressionProjection implements Projection
 
         if ($rule->cap instanceof Cap) {
             [$since, $until] = $rule->cap->period->bounds($activity->occurredAt, $this->tracks->timezone);
+
+            if ($until instanceof DateTimeImmutable && $entry->at >= $until->add($this->lateness)) {
+                return;
+            }
+
             $amount = min($amount, $rule->cap->amount - $this->experience->earned($track->name, $rule->name, $subject, $since, $until));
         }
 
