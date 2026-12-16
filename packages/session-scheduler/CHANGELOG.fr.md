@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=280a829a1d0003deb9f7caa8dfb7ff2632cea1e23d8f510e515d688c1ed9df1a -->
+<!-- phil-dev source-sha256=26b60a39abd79948fff19e9fb023fab6b6bbe8ebba31c6a051d2521ea83668d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,40 @@
 Tous les changements notables de `tilttek/session-scheduler` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `ReminderPage` et `ReminderCursor` : une page des rappels dus dans une fenêtre, et la séance où la lecture s'est
+  arrêtée, où commence la page suivante.
+- `SessionQuery::after()`, avec `afterStart` et `afterSession` : une lecture qui reprend après une séance, par début puis
+  par identifiant.
+
+### Modifié
+
+- `SessionScheduler::reminders()` prend un dernier argument, un `ReminderCursor` ou null, et retourne une
+  `ReminderPage` au lieu d'une liste : la tâche planifiée lit toutes les pages de sa fenêtre, en repassant `next`
+  jusqu'à ce qu'il soit null, avant de passer à la fenêtre suivante.
+- `Contract\SessionStore::sessions()` respecte `afterStart` et `afterSession`, et `countComing()` ne compte que les
+  séances auxquelles le membre joue encore ou qu'il dirige : un stockage de l'application fait les deux.
+
+### Sécurité
+
+- Les séances d'une série ne poussent plus les rappels d'une autre hors d'une fenêtre : `reminders()` lisait au plus
+  1000 séances planifiées de toutes les séries, par début, avant de garder celles dont le rappel est dû, et la fenêtre
+  avançait ensuite sans elles. Un maître de jeu qui planifie beaucoup de séances dans un stockage partagé pouvait faire
+  taire les rappels des autres séries. Les rappels sont maintenant lus par pages, avec un curseur que la tâche épuise
+  avant d'avancer sa fenêtre (audit T-52).
+- Les confirmations d'un ancien joueur n'occupent plus son plafond de séances à venir : retiré d'une série, il ne
+  pouvait plus répondre à ses séances, mais elles comptaient encore contre `maxComing` dans toutes les autres séries.
+  Seules les séances auxquelles le membre joue encore ou qu'il dirige comptent ; un remplaçant garde celles qu'il dirige
+  (audit T-90).
+- `changeSeries()` refuse, par `ScheduleConflict`, un changement dont la version n'est pas celle sur laquelle son maître
+  de jeu a été vérifié : un changement qui annonçait la version laissée par un transfert concurrent pouvait l'écraser,
+  rendant la série à son ancien maître de jeu.
 
 ## 0.1.0-alpha - 2026-11-26
 

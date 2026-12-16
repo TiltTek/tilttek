@@ -100,6 +100,7 @@ final class InMemorySessionStoreTest extends TestCase
     public function testComingCountsPlannedUpcomingSessionsOnly(): void
     {
         $store = new InMemorySessionStore();
+        $store->saveSeries($this->series(players: ['p1', 'p2']));
         $store->save($this->session('a', '2027-03-05')->withReply('p1', Reply::Coming));
         $store->save($this->session('b', '2027-03-12')->withReply('p1', Reply::Coming));
         $store->save($this->session('c', '2027-03-19')->withReply('p1', Reply::Absent));
@@ -109,11 +110,39 @@ final class InMemorySessionStoreTest extends TestCase
         self::assertSame(2, $store->countComing('p1', new DateTimeImmutable('2027-03-01')));
         self::assertSame(1, $store->countComing('p1', new DateTimeImmutable('2027-03-05 19:00')));
         self::assertSame(0, $store->countComing('p3', new DateTimeImmutable('2027-03-01')));
+        self::assertSame(1, $store->countComing('p2', new DateTimeImmutable('2027-03-01')));
     }
 
-    private function series(int $version = 0): Series
+    public function testComingCountsOnlyTheSessionsTheMemberStillPlaysInOrRuns(): void
     {
-        return new Series('s1', 'c1', 'gm', new DateTimeImmutable('2027-03-05 19:00'), RecurrenceRule::parse('FREQ=WEEKLY'), [], version: $version);
+        $store = new InMemorySessionStore();
+        $store->saveSeries($this->series(players: ['p1']));
+        $store->save($this->session('a', '2027-03-05')->withReply('p1', Reply::Coming)->withReply('gm', Reply::Coming)->withReply('former', Reply::Coming));
+        $store->save($this->session('b', '2027-03-12')->withGameMaster('sub')->withReply('sub', Reply::Coming)->withReply('gm', Reply::Coming));
+        $store->save($this->session('c', '2027-03-19', 'gone')->withReply('p1', Reply::Coming));
+
+        $after = new DateTimeImmutable('2027-03-01');
+
+        self::assertSame([1, 1, 1, 0], [$store->countComing('p1', $after), $store->countComing('gm', $after), $store->countComing('sub', $after), $store->countComing('former', $after)]);
+    }
+
+    public function testAReadGoesOnAfterTheSessionItStoppedAt(): void
+    {
+        $store = new InMemorySessionStore();
+        $store->save($this->session('b', '2027-03-05'));
+        $store->save($this->session('a', '2027-03-05'));
+        $store->save($this->session('c', '2027-03-12'));
+
+        self::assertSame(['b', 'c'], $this->ids($store->sessions(new SessionQuery()->after(new DateTimeImmutable('2027-03-05 19:00'), 'a'), 10)));
+        self::assertSame(['c'], $this->ids($store->sessions(new SessionQuery()->after(new DateTimeImmutable('2027-03-05 19:00'), 'b'), 10)));
+    }
+
+    /**
+     * @param list<string> $players
+     */
+    private function series(int $version = 0, array $players = []): Series
+    {
+        return new Series('s1', 'c1', 'gm', new DateTimeImmutable('2027-03-05 19:00'), RecurrenceRule::parse('FREQ=WEEKLY'), $players, version: $version);
     }
 
     private function session(string $id, string $day, string $series = 's1', int $version = 0): Session

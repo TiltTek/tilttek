@@ -6,6 +6,16 @@ All notable changes to `tilttek/session-prep` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `SessionPreparer::change()` refuses a change whose version is not the one its game master was checked on, with
+  `PreparationConflict`: with a shared store and a version taken from the request, a change claiming the version a
+  concurrent hand-over left could overwrite it, giving the preparation back to its former game master (audit T-62).
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

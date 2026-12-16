@@ -15,4 +15,5 @@ Infection holds the package at 100 % of covered mutants.
 An application tests its own `SessionStore` against the rules of [the store](extension-points.md#the-store): nothing
 for an identifier never kept, a new series or session kept once, a stale one refused, the version raised by one at each
 write, the replies read back by member, each `SessionQuery` giving the sessions `SessionQuery::matches()` accepts, the
-earliest first, and `countComing()` counting only the planned sessions after the moment.
+earliest first, a query going on after a session giving those after it, and `countComing()` counting only the planned
+sessions after the moment that the member still plays in or runs.

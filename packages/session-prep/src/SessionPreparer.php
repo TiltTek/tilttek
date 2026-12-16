@@ -102,7 +102,7 @@ final readonly class SessionPreparer
      * @throws PreparationNotFound when no preparation has the identifier
      * @throws PreparationRefused  when the member is not its game master, it is closed, or the change moves it to
      *                             another campaign
-     * @throws PreparationConflict when it changed since it was read
+     * @throws PreparationConflict when it changed since it was read, or the change is not on the version read
      */
     public function change(Preparation $preparation, string $by): Preparation
     {
@@ -110,6 +110,12 @@ final readonly class SessionPreparer
 
         if ($preparation->campaign !== $before->campaign) {
             throw PreparationRefused::because('A preparation stays in its campaign.');
+        }
+
+        // The game master was checked on the version read: a change claiming any other could overwrite a hand-over
+        // made in between.
+        if ($preparation->version !== $before->version) {
+            throw PreparationConflict::changed($preparation->id);
         }
 
         $kept = $this->store->save($preparation->withFactsOf($before)->withSession($before->session)->withStatus($before->status));

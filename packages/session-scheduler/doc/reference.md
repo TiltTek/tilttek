@@ -11,9 +11,11 @@ Every public type of the package, with its role. The types marked internal may c
 | `Session` | One session: its start, minutes, occurrence, status, substitute and replies. |
 | `SessionStatus` | Planned, cancelled or held. |
 | `Reply` | Coming, absent, or absent later than the notice. |
-| `SessionQuery` | Which sessions to read: of a series or of every series, in a window and a status. |
+| `SessionQuery` | Which sessions to read: of a series or of every series, in a window and a status, after a session. |
 | `DateProposal` | Dates put to the members: for a new session or to replace one. |
 | `Reminder` | A reminder due for a session, and the members to remind. |
+| `ReminderPage` | A page of the reminders due in a window, and where the next one starts. |
+| `ReminderCursor` | Where a read of reminders goes on: the session it stopped at. |
 
 ## Ports and stores
 

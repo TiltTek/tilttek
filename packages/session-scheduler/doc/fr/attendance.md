@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=566d0f2e73f6bb51ca78ec069b6a487ed40a8cf93350bfd0e760333eda728728 -->
+<!-- phil-dev source-sha256=f621e80e210c9385b9b810dabd8b189d647c889897ecff3d26d1d954f97c12b6 -->
 # Présence et rappels
 
 ## Vient et absent
@@ -28,7 +28,9 @@ Chacun est annoncé une fois, au changement. La séance n'est jamais annulée d'
 
 `SessionScheduler` accepte `maxComing`, de 1 à 100 : le plus grand nombre de séances planifiées commençant après
 maintenant auxquelles un membre peut dire qu'il vient, dans toutes les séries. Un membre au plafond est refusé ;
-confirmer une séance à laquelle il vient déjà n'est pas compté de nouveau. Sans plafond, il n'y a pas de limite.
+confirmer une séance à laquelle il vient déjà n'est pas compté de nouveau. Seules comptent les séances auxquelles le
+membre joue encore ou qu'il dirige : un joueur retiré d'une série, ou un maître de jeu qui l'a confiée à un autre, n'a
+plus ses séances comptées contre le plafond ; un remplaçant a celles qu'il dirige. Sans plafond, il n'y a pas de limite.
 
 ## Proposer des dates
 
@@ -43,10 +45,17 @@ et le retournent. La réponse revient plus tard : l'application appelle `add()` 
 
 ## Rappels
 
-`reminders($after, $through)` liste les rappels dus après un moment jusqu'à un autre, une fenêtre d'au plus 31 jours, le
-plus tôt dû d'abord. Un rappel est dû le nombre d'heures `reminder` de la série avant une séance planifiée ; une série sans
-rappel n'en a aucun. Chaque `Reminder` nomme la série, la séance, son début, le moment où le rappel est dû et les membres
-à rappeler : le maître de jeu qui dirige la séance, puis les joueurs, sans ceux qui ont dit qu'ils sont absents.
+`reminders($after, $through, $cursor = null)` donne une `ReminderPage` des rappels dus après un moment jusqu'à un autre,
+une fenêtre d'au plus 31 jours, le plus tôt dû d'abord. Un rappel est dû le nombre d'heures `reminder` de la série avant
+une séance planifiée ; une série sans rappel n'en a aucun. Chaque `Reminder` nomme la série, la séance, son début, le
+moment où le rappel est dû et les membres à rappeler : le maître de jeu qui dirige la séance, puis les joueurs, sans
+ceux qui ont dit qu'ils sont absents.
 
-Le planificateur ne garde rien entre les appels : la tâche planifiée de l'application passe la fin de son appel
-précédent comme début du suivant, pour que chaque rappel soit dû une fois.
+Une page est lue dans au plus 1000 séances planifiées de toutes les séries, par début puis par identifiant. Quand la
+fenêtre en contient plus, le `next` de la page est un `ReminderCursor`, la séance où la lecture s'est arrêtée : repassé
+avec la même fenêtre, il donne la page suivante ; sur la dernière page, il est null. Une page peut ne contenir aucun
+rappel et avoir quand même un `next`.
+
+Le planificateur ne garde rien entre les appels : la tâche planifiée de l'application lit toutes les pages de sa
+fenêtre, puis passe la fin de la fenêtre comme début de la suivante, pour que chaque rappel soit dû une fois et que les
+séances d'une série ne poussent jamais les rappels d'une autre hors d'une fenêtre.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b9a73483ae3744dfabd0662fe9962b745d4598f9562c32a81d252a8ee353c5f -->
+<!-- phil-dev source-sha256=88921a6dc78d9e992b40661d2327f58aded84bed867557573398189f6551a14c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/session-prep` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- `SessionPreparer::change()` refuse, par `PreparationConflict`, un changement dont la version n'est pas celle sur
+  laquelle son maître de jeu a été vérifié : avec un dépôt partagé et une version prise dans la requête, un changement
+  qui annonçait la version laissée par un transfert concurrent pouvait l'écraser, rendant la préparation à son ancien
+  maître de jeu (audit T-62).
 
 ## 0.1.0-alpha - 2026-11-26
 

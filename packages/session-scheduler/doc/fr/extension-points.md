@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e341a8e3c6c0a9cde352edbb06103898497b9d359defa39f21bd16ebfc81881 -->
+<!-- phil-dev source-sha256=91f355214972ab4f470d6fc96270408b232706beeed6b25d6df0597fd3a41d5c -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -22,9 +22,12 @@ version mineure peut les changer, et son CHANGELOG dit comment.
   cette version, et `ScheduleConflict` est levée sinon, rien n'étant gardé ;
 - `sessions()` donne les séances qu'une `SessionQuery` accepte, au plus la limite, les plus anciennes d'abord, puis par
   identifiant. `SessionQuery::matches()` dit ce que veut dire chaque requête ; un stockage la lit à partir de `series`,
-  `from`, `through` et `status`, par un index sur la série avec le début, et un sur le début ;
+  `from`, `through`, `status`, et `afterStart` avec `afterSession`, qui ne gardent que les séances après celle-là par
+  début puis par identifiant, par un index sur la série avec le début, et un sur le début avec l'identifiant ;
 - `countComing()` compte les séances planifiées commençant après un moment auxquelles un membre a dit qu'il vient, dans
-  toutes les séries : un stockage garde les réponses là où il peut les compter par membre.
+  toutes les séries, seulement celles auxquelles le membre joue encore ou qu'il dirige : dans une série dont les
+  joueurs comptent le membre, ou une séance dont le maître de jeu (son remplaçant, sinon celui de la série) est le
+  membre. Un stockage garde les réponses là où il peut les compter par membre, jointes à la série.
 
 `Store\InMemorySessionStore` les garde en mémoire, tant que l'objet dure : il sert aux tests. Une application les garde
 dans sa base de données. Une série contient des chaînes, des entiers, un moment avec son fuseau horaire et sa règle, que
