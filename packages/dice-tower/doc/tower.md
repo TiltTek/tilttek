@@ -33,8 +33,22 @@ $tower->entry($table, 42);     // one entry, or null
 ```
 
 Both lists hold as many entries as the `history` at most. A roll erased from the journal since it was dropped is left
-out. The positions grow across every tower, with gaps between the entries of one table: a viewer remembers the last
-position it saw and asks for those after it.
+out. Each table counts its own positions, from 1, so that they say nothing of the other tables: a viewer remembers the
+last position it saw and asks for those after it. A position is never given twice, even after its drop is erased.
+
+## When a viewer loses access
+
+The subscription a viewer was given stays valid on the hub after the application stops allowing them: renew the
+table's topic as soon as it does — a player who leaves the table, a member removed —:
+
+```php
+$tower->renew($table);
+```
+
+The tower then publishes to the next generation of the topic, which only a viewer `TableAccess` still allows is
+subscribed to: the connections and the authorizations given before receive nothing more. The former topic is told
+once, `{"renewed": true}`, with no entry; the overlay's controller then reads the address of the new topic from the
+route of the missed entries, which refuses a viewer who lost access.
 
 ## The payload
 

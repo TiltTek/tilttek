@@ -23,6 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-filter": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/resource": "^0.1@dev",
         "psr/clock": "^1.0",
@@ -36,7 +37,6 @@
         "tilttek/dice-bundle": "^0.2.4@dev"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
         "phil/ux-kit": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",

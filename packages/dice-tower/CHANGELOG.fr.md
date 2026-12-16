@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec83c96efcf8d82b6eaacf51626fca0246bf9d8c2fe6c39ee1746e49bfd4189c -->
+<!-- phil-dev source-sha256=745f155c3d845e3ff1cccd05d2b393e4b72bafc4a4c6b50bce480af708f7b6a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `tilttek/dice-tower` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Les positions d'une tour sont comptées par table, à partir de 1, par un curseur que chaque table garde dans la
+  nouvelle table `tilttek_dice_tower_cursor` et que le stockage avance dans une transaction : jusqu'ici, elles étaient
+  tirées d'une seule séquence pour toutes les tours, si bien que les trous entre les entrées d'une table disaient à
+  ses spectateurs combien les autres tables lançaient. `TowerDrop` a pour clé sa table et sa position, et la position
+  d'un dépôt effacé n'est jamais redonnée. Les dépôts déjà gardés sont renumérotés par la migration de
+  `doc/upgrading.md` (T-95).
+- `DiceTower::renew($table)` fait passer une table à la génération suivante de son sujet, pour qu'une application
+  l'appelle quand un spectateur perd l'accès : jusqu'ici, l'abonnement et le témoin d'autorisation donnés à un ancien
+  spectateur continuaient de recevoir chaque jet de la table. L'ancien sujet en est averti une fois,
+  `{"renewed": true}` ; la route des entrées manquées donne à un spectateur autorisé l'adresse du nouveau sujet et son
+  autorisation, et le contrôleur de la surcouche s'y abonne de nouveau (T-33).
+
+### Modifié
+
+- `TowerDropRepository` a `generation()` et `renew()`, `TowerPublisher` a `renewed()`, `TowerTopics` prend le journal
+  des tours et donne un sujet à une génération, et `TowerDrop::drop()` prend la position, après la table. La réponse de
+  la route des entrées manquées porte `hub`, l'adresse à laquelle s'abonner.
 
 ## 0.1.4-alpha - 2026-12-11
 

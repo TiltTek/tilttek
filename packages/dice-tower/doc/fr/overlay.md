@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65faaf41f8067b3a8635eb9480d708d42fef75cae46cbf6d0eb8a46c36866857 -->
+<!-- phil-dev source-sha256=7b2eac64375d890a0fdbdfa2d3299aee0b8bcd6c3b74490f75db1d486369ba6c -->
 # La surcouche
 
 ```twig
@@ -42,7 +42,8 @@ Le contrôleur `tilttek--dice-tower--tower` s'abonne au sujet de la table, avec 
 chaque nouvelle entrée une seule fois et dans l'ordre. Quand l'abonnement s'ouvre — la première fois, et chaque fois
 qu'il revient — il lit les entrées qui suivent la dernière position qu'il montre depuis la route des entrées
 manquées, en retenant les entrées en direct jusqu'à ce qu'elles soient lues ; puis il les ajoute toutes, sans doublons.
-Il garde les 200 dernières entrées sur la page.
+Il garde les 200 dernières entrées sur la page. Averti que le sujet a été renouvelé, il s'abonne de nouveau à l'adresse
+que donne la même route ; un spectateur que la route refuse reste hors ligne.
 
 | Valeur | Ce qu'elle contient |
 |---|---|

@@ -38,7 +38,8 @@ The classes are hooks for the application's stylesheet:
 The controller `tilttek--dice-tower--tower` subscribes to the table's topic, with the cookie of the viewer, and adds
 each new entry once and in order. When the subscription opens — the first time, and each time it comes back — it reads
 the entries after the last position it shows from the route of the missed entries, holding the live entries back until
-they are read; then it adds them all, without duplicates. It keeps the last 200 entries on the page.
+they are read; then it adds them all, without duplicates. It keeps the last 200 entries on the page. Told that the topic
+was renewed, it subscribes again at the address the same route gives; a viewer the route refuses stays offline.
 
 | Value | What it holds |
 |---|---|

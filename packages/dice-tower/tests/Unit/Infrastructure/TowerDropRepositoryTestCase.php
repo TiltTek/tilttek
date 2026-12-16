@@ -11,24 +11,55 @@ use Tilttek\DiceTower\Domain\Model\TowerDrop;
 use Tilttek\DiceTower\Tests\Unit\Fixture\Tower;
 
 /**
- * What every log of the towers does: give each drop a greater position than the last, read a table's drops after a
- * position or its last ones in order, find one, and erase a roller's.
+ * What every log of the towers does: give each drop the next position of its table, never one given before, read a
+ * table's drops after a position or its last ones in order, find one, erase a roller's, and renew a table's topic.
  */
 abstract class TowerDropRepositoryTestCase extends TestCase
 {
-    public function testEachDropIsKeptAfterTheLastOne(): void
+    public function testEachDropIsKeptAfterTheLastOneOfItsTable(): void
     {
         $repository = $this->repository();
         $first = $repository->append(Tower::table(), 'aaaa', Tower::member(), new DateTimeImmutable('2026-11-12 20:00:00'));
-        $second = $repository->append(Tower::table('8'), 'bbbb', null, new DateTimeImmutable('2026-11-12 20:01:00'));
+        $other = $repository->append(Tower::table('8'), 'bbbb', null, new DateTimeImmutable('2026-11-12 20:01:00'));
+        $second = $repository->append(Tower::table(), 'cccc', null, new DateTimeImmutable('2026-11-12 20:02:00'));
         $this->clear();
 
-        self::assertGreaterThan($first->position(), $second->position());
-        $found = $repository->at(Tower::table(), $first->position());
+        self::assertSame([1, 1, 2], [$first->position(), $other->position(), $second->position()]);
+        $found = $repository->at(Tower::table(), 1);
         self::assertNotNull($found);
-        self::assertSame([$first->position(), 'table:7', 'aaaa', 'member:1', '2026-11-12 20:00:00'], [$found->position(), $found->table()->toString(), $found->roll(), $found->roller()?->toString(), $found->droppedAt()->format('Y-m-d H:i:s')]);
-        self::assertNull($repository->at(Tower::table(), $second->position()));
-        self::assertNull($repository->at(Tower::table('8'), $second->position())?->roller());
+        self::assertSame([1, 'table:7', 'aaaa', 'member:1', '2026-11-12 20:00:00'], [$found->position(), $found->table()->toString(), $found->roll(), $found->roller()?->toString(), $found->droppedAt()->format('Y-m-d H:i:s')]);
+        $foundAtTheOtherTable = $repository->at(Tower::table('8'), 1);
+        self::assertNotNull($foundAtTheOtherTable);
+        self::assertSame(['bbbb', null], [$foundAtTheOtherTable->roll(), $foundAtTheOtherTable->roller()]);
+        self::assertNull($repository->at(Tower::table('8'), 2));
+    }
+
+    public function testAnErasedDropsPositionIsNeverGivenAgain(): void
+    {
+        $repository = $this->repository();
+        $repository->append(Tower::table(), 'aaaa', null, new DateTimeImmutable('2026-11-12 20:00:00'));
+        $repository->append(Tower::table(), 'bbbb', Tower::member(), new DateTimeImmutable('2026-11-12 20:00:00'));
+        $repository->eraseRoller(Tower::member());
+        $this->clear();
+
+        self::assertSame(3, $repository->append(Tower::table(), 'cccc', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+    }
+
+    public function testATablesTopicIsRenewedApartFromItsPositions(): void
+    {
+        $repository = $this->repository();
+
+        self::assertSame(0, $repository->generation(Tower::table()));
+        self::assertSame(1, $repository->renew(Tower::table()));
+        self::assertSame(1, $repository->append(Tower::table(), 'aaaa', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+        self::assertSame(2, $repository->renew(Tower::table()));
+        self::assertSame(2, $repository->append(Tower::table(), 'bbbb', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+        $this->clear();
+
+        self::assertSame(2, $repository->generation(Tower::table()));
+        self::assertSame(0, $repository->generation(Tower::table('8')));
+        self::assertSame(1, $repository->append(Tower::table('8'), 'cccc', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+        self::assertSame(1, $repository->renew(Tower::table('8')));
     }
 
     public function testATablesDropsAreReadInOrder(): void

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\DiceTower\Domain\Contract\TowerDropRepository;
+use Tilttek\DiceTower\Domain\Model\TowerCursor;
 use Tilttek\DiceTower\Domain\Model\TowerDrop;
 
 /**
@@ -20,12 +21,17 @@ final class InMemoryTowerDropRepository implements TowerDropRepository
      */
     private array $drops = [];
 
-    private int $last = 0;
+    /**
+     * @var array<string, TowerCursor>
+     */
+    private array $cursors = [];
 
     #[Override]
     public function append(ResourceReference $table, string $roll, ?ResourceReference $roller, DateTimeImmutable $at): TowerDrop
     {
-        $drop = TowerDrop::drop($table, $roll, $roller, $at, ++$this->last);
+        $cursor = $this->cursor($table)->advanced();
+        $this->cursors[$table->toString()] = $cursor;
+        $drop = TowerDrop::drop($table, $cursor->lastPosition(), $roll, $roller, $at);
         $this->drops[] = $drop;
 
         return $drop;
@@ -67,13 +73,33 @@ final class InMemoryTowerDropRepository implements TowerDropRepository
         return $erased;
     }
 
+    #[Override]
+    public function generation(ResourceReference $table): int
+    {
+        return $this->cursor($table)->generation();
+    }
+
+    #[Override]
+    public function renew(ResourceReference $table): int
+    {
+        $cursor = $this->cursor($table)->renewed();
+        $this->cursors[$table->toString()] = $cursor;
+
+        return $cursor->generation();
+    }
+
     /**
      * Empties the log, so that each request of a long-running process starts as a new process would.
      */
     public function reset(): void
     {
         $this->drops = [];
-        $this->last = 0;
+        $this->cursors = [];
+    }
+
+    private function cursor(ResourceReference $table): TowerCursor
+    {
+        return $this->cursors[$table->toString()] ?? TowerCursor::of($table);
     }
 
     /**

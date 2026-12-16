@@ -7,9 +7,16 @@ namespace Tilttek\DiceTower\Tests\Unit\Infrastructure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Mercure\Authorization;
+use Symfony\Component\Mercure\HubRegistry;
+use Tilttek\DiceTower\Application\TowerTopics;
 use Tilttek\DiceTower\Infrastructure\Http\TowerEntriesController;
+use Tilttek\DiceTower\Infrastructure\Mercure\TowerSubscriptions;
+use Tilttek\DiceTower\Tests\Unit\Fixture\RecordingHub;
+use Tilttek\DiceTower\Tests\Unit\Fixture\RecordingTokenFactory;
 use Tilttek\DiceTower\Tests\Unit\Fixture\Tables;
 use Tilttek\DiceTower\Tests\Unit\Fixture\Tower;
 
@@ -44,6 +51,27 @@ final class TowerEntriesControllerTest extends TestCase
         self::assertSame(['position', 'table', 'roll', 'roller', 'rolled_at', 'results'], array_keys($body['entries'][0]));
         self::assertSame('table:7', $body['entries'][0]['table']);
         self::assertSame(1, $body['entries'][0]['position']);
+        self::assertSame(['entries', 'hub'], array_keys($body));
+        self::assertNull($body['hub']);
+    }
+
+    public function testTheAnswerGivesTheSubscriptionToTheCurrentTopic(): void
+    {
+        $tower = new Tower();
+        $tower->tower->renew(Tower::table());
+
+        $tables = new Tables('table:7');
+        $hub = new RecordingHub(factory: new RecordingTokenFactory());
+        $request = Request::create('https://play.hub.test/dice-tower/table:7/entries?after=0');
+        $requests = new RequestStack([$request]);
+        $subscriptions = new TowerSubscriptions($tables, new TowerTopics(drops: $tower->drops), $hub, new Authorization(new HubRegistry($hub), 3600), $requests);
+
+        $response = new TowerEntriesController($tower->tower, $tables, $subscriptions)($request, 'table:7');
+
+        /** @var array{entries: list<mixed>, hub: ?string} $body */
+        $body = json_decode((string) $response->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame('https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Adice-tower%3Atable%253A7%2F1', $body['hub']);
+        self::assertTrue($request->attributes->has('_mercure_authorization_cookies'));
     }
 
     public function testAViewerWhoMayNotWatchIsRefused(): void

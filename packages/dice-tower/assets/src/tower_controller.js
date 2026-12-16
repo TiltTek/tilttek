@@ -1,10 +1,11 @@
 import { Controller } from '@hotwired/stimulus';
-import { entriesUrl, entryText, entryView, isEntry, newer } from './lib/entries.js';
+import { entriesUrl, entryText, entryView, isEntry, isRenewal, newer } from './lib/entries.js';
 
 /**
  * A table's tower on the page: subscribes to the table's topic on the hub, adds each new entry once and in order, and
  * reads from the log what was missed — before the subscription opened, or while it was lost —, holding the live
- * entries back until then. Each new entry is dispatched as `tilttek--dice-tower--tower:drop`, with the entry, its view
+ * entries back until then. When the topic is renewed, it subscribes again at the address the log gives with the
+ * missed entries; a viewer who lost access to the table is refused it and stays offline. Each new entry is dispatched as `tilttek--dice-tower--tower:drop`, with the entry, its view
  * and its sentence, for an accessible dice interface or any other listener of the page.
  *
  *     <section data-controller="tilttek--dice-tower--tower"
@@ -31,7 +32,10 @@ export default class extends Controller {
 
     connect() {
         this.held = null;
+        this.listen();
+    }
 
+    listen() {
         if ('' === this.hubValue || 'undefined' === typeof EventSource) {
             return;
         }
@@ -59,6 +63,12 @@ export default class extends Controller {
             return;
         }
 
+        if (isRenewal(entry)) {
+            this.renew();
+
+            return;
+        }
+
         if (null !== this.held) {
             this.held.push(entry);
 
@@ -70,11 +80,12 @@ export default class extends Controller {
 
     async catchUp() {
         if ('' === this.entriesUrlValue || null !== this.held) {
-            return;
+            return null;
         }
 
         this.held = [];
         let missed = [];
+        let hub = null;
 
         try {
             const response = await fetch(entriesUrl(this.entriesUrlValue, this.lastValue), {
@@ -85,6 +96,7 @@ export default class extends Controller {
             if (response.ok) {
                 const body = await response.json();
                 missed = Array.isArray(body.entries) ? body.entries : [];
+                hub = 'string' === typeof body.hub && '' !== body.hub ? body.hub : null;
             }
         } catch {
             missed = [];
@@ -93,6 +105,22 @@ export default class extends Controller {
             this.held = null;
             this.add([...missed, ...held]);
         }
+
+        return hub;
+    }
+
+    async renew() {
+        this.disconnect();
+        const hub = await this.catchUp();
+
+        if (null === hub) {
+            this.say(this.offlineValue);
+
+            return;
+        }
+
+        this.hubValue = hub;
+        this.listen();
     }
 
     add(entries) {

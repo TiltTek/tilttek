@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\DiceTower\Application\Contract;
 
+use Phil\Resource\ResourceReference;
 use Tilttek\DiceTower\Application\TowerEntry;
 
 /**
@@ -13,4 +14,10 @@ use Tilttek\DiceTower\Application\TowerEntry;
 interface TowerPublisher
 {
     public function publish(TowerEntry $entry): void;
+
+    /**
+     * Tells the viewers of a former generation of the table's topic that it was renewed, without any entry: those
+     * still allowed subscribe again to the new one.
+     */
+    public function renewed(ResourceReference $table, int $former): void;
 }

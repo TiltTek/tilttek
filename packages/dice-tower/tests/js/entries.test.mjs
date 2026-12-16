@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { entriesUrl, entryText, entryView, isEntry, newer } from '../../assets/src/lib/entries.js';
+import { entriesUrl, entryText, entryView, isEntry, isRenewal, newer } from '../../assets/src/lib/entries.js';
 
 const entry = (position, extra = {}) => ({ position, table: 'table:7', roll: 'abc', roller: null, results: [], ...extra });
 
@@ -78,4 +78,12 @@ test('a roller the page does not name, or nobody', () => {
     assert.equal(entryView(entry(1, { roller: 3 }), {}, { 3: 'Brom' }).roller, null);
     assert.equal(entryView(entry(1), {}, { toString: 'x' }).name, null);
     assert.equal(entryText(entryView(entry(1, { results: [{ expression: '1d4', total: 3, output: 3, sets: [] }] })), 'x'), '1d4 = 3');
+});
+
+test('only a message that says so is a renewal of the topic', () => {
+    assert.equal(isRenewal({ renewed: true }), true);
+    assert.equal(isRenewal({ renewed: 'true' }), false);
+    assert.equal(isRenewal(entry(1)), false);
+    assert.equal(isRenewal(null), false);
+    assert.equal(isRenewal('renewed'), false);
 });

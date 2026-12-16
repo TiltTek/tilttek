@@ -14,6 +14,7 @@ use Symfony\Component\Mercure\HubRegistry;
 use Symfony\Component\Mercure\ProtocolVersion;
 use Tilttek\DiceTower\Application\NoTableAccess;
 use Tilttek\DiceTower\Application\TowerTopics;
+use Tilttek\DiceTower\Infrastructure\Memory\InMemoryTowerDropRepository;
 use Tilttek\DiceTower\Infrastructure\Mercure\TowerSubscriptions;
 use Tilttek\DiceTower\Tests\Unit\Fixture\RecordingHub;
 use Tilttek\DiceTower\Tests\Unit\Fixture\RecordingTokenFactory;
@@ -38,6 +39,27 @@ final class TowerSubscriptionsTest extends TestCase
         $cookie = array_first($cookies);
         self::assertInstanceOf(Cookie::class, $cookie);
         self::assertSame('urn:tilttek:dice-tower:table%3A7', $cookie->getValue());
+    }
+
+    public function testAfterARenewalOnlyAViewerStillAllowedIsGivenTheNewTopic(): void
+    {
+        $hub = new RecordingHub(factory: new RecordingTokenFactory());
+        $drops = new InMemoryTowerDropRepository();
+        $topics = new TowerTopics(drops: $drops);
+        $drops->renew(Tower::table());
+        $request = Request::create('https://play.hub.test/tables/7');
+        $subscriptions = new TowerSubscriptions(new Tables('table:7'), $topics, $hub, new Authorization(new HubRegistry($hub), 3600), new RequestStack([$request]));
+
+        self::assertSame('https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Adice-tower%3Atable%253A7%2F1', $subscriptions->subscribe(Tower::table()));
+        $cookies = $request->attributes->get('_mercure_authorization_cookies');
+        self::assertIsArray($cookies);
+        $cookie = array_first($cookies);
+        self::assertInstanceOf(Cookie::class, $cookie);
+        self::assertSame('urn:tilttek:dice-tower:table%3A7/1', $cookie->getValue());
+
+        $former = Request::create('https://play.hub.test/tables/7');
+        self::assertNull(new TowerSubscriptions(new Tables(), $topics, $hub, new Authorization(new HubRegistry($hub), 3600), new RequestStack([$former]))->subscribe(Tower::table()));
+        self::assertFalse($former->attributes->has('_mercure_authorization_cookies'));
     }
 
     public function testTheLegacyProtocolAndAQueryInTheHubsAddress(): void

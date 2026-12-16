@@ -9,13 +9,14 @@ use Phil\Resource\ResourceReference;
 use Tilttek\DiceTower\Domain\Model\TowerDrop;
 
 /**
- * The log of the towers: where each roll fell, in order. Every read comes from the store, so that a process serving
- * one request after another keeps nothing between them.
+ * The log of the towers: where each roll fell, in order, and the cursor of each table. Every read comes from the
+ * store, so that a process serving one request after another keeps nothing between them.
  */
 interface TowerDropRepository
 {
     /**
-     * Keeps a drop and gives it its position, after every drop kept before it.
+     * Keeps a drop and gives it the next position of its table's cursor, after every drop of that table kept before
+     * it; two processes dropping at once never share one.
      */
     public function append(ResourceReference $table, string $roll, ?ResourceReference $roller, DateTimeImmutable $at): TowerDrop;
 
@@ -41,4 +42,16 @@ interface TowerDropRepository
      * @return int how many drops were erased
      */
     public function eraseRoller(ResourceReference $roller): int;
+
+    /**
+     * The generation of the table's topic: 0 until it is first renewed.
+     */
+    public function generation(ResourceReference $table): int;
+
+    /**
+     * Moves the table's topic to its next generation.
+     *
+     * @return int the new generation
+     */
+    public function renew(ResourceReference $table): int;
 }

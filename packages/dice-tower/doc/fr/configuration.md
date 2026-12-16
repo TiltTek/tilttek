@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3ec6df9141937a4845ee0f0fde484044d2c9ee5a47e4885e417f5202640f852 -->
+<!-- phil-dev source-sha256=5af4e951e23068e0eb06604ab632aac1cb16c86e7996367ca8a6c3aa528756bf -->
 # Configuration
 
 ```yaml
@@ -29,7 +29,7 @@ tilttek_dice_tower:
 
 Les sujets sont privés : le hub ne livre une entrée qu'à un abonné dont le jeton nomme le sujet de la table. Le bundle
 donne ce jeton, dans le témoin d'autorisation de `symfony/mercure-bundle`, à un spectateur autorisé quand la surcouche
-est dessinée, pour cette table seulement.
+est dessinée ou que les entrées manquées sont lues, pour cette table et la génération courante de son sujet seulement.
 
 La surcouche lit le sous-répertoire du Symfony UX Toolkit quand le conteneur est compilé. Dans un environnement où le
 Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans `kit_subdirectory`.

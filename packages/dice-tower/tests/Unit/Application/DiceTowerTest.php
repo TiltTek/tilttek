@@ -86,14 +86,40 @@ final class DiceTowerTest extends TestCase
             $tower->tower->roll(Tower::table('8'), $expression);
         }
 
-        self::assertSame([5, 7, 9], $this->positions($tower->tower->entries(Tower::table())));
+        self::assertSame([3, 4, 5], $this->positions($tower->tower->entries(Tower::table())));
         self::assertSame(['1d8', '1d10', '1d12'], array_map(static fn (TowerEntry $entry): string => $entry->results[0]['expression'], $tower->tower->entries(Tower::table())));
-        self::assertSame([1, 3, 5], $this->positions($tower->tower->entries(Tower::table(), 0)));
-        self::assertSame([7, 9], $this->positions($tower->tower->entries(Tower::table(), 5)));
-        self::assertSame([], $tower->tower->entries(Tower::table(), 9));
+        self::assertSame([1, 2, 3], $this->positions($tower->tower->entries(Tower::table(), 0)));
+        self::assertSame([4, 5], $this->positions($tower->tower->entries(Tower::table(), 3)));
+        self::assertSame([], $tower->tower->entries(Tower::table(), 5));
         self::assertSame([], $tower->tower->entries(Tower::table('9')));
         self::assertSame(3, $tower->tower->entry(Tower::table(), 3)?->position);
-        self::assertNull($tower->tower->entry(Tower::table(), 4));
+        self::assertNull($tower->tower->entry(Tower::table(), 6));
+    }
+
+    public function testTheOtherTablesRollsLeaveNoTraceInATablesPositions(): void
+    {
+        $tower = new Tower();
+        $first = $tower->tower->roll(Tower::table(), '1d6');
+
+        $tower->tower->roll(Tower::table('8'), '1d6');
+        $tower->tower->roll(Tower::table('8'), '1d6');
+        $tower->tower->roll(Tower::table('8'), '1d6');
+
+        self::assertSame([1, 2], [$first->position, $tower->tower->roll(Tower::table(), '1d6')->position]);
+    }
+
+    public function testRenewingTheTopicTellsTheViewersOfTheFormerOne(): void
+    {
+        $publisher = new RecordingPublisher();
+        $tower = new Tower($publisher);
+
+        $tower->tower->renew(Tower::table());
+        $tower->tower->renew(Tower::table());
+
+        self::assertSame([['table:7', 0], ['table:7', 1]], $publisher->renewals);
+        self::assertSame(2, $tower->drops->generation(Tower::table()));
+        self::assertSame(0, $tower->drops->generation(Tower::table('8')));
+        new NoTowerPublisher()->renewed(Tower::table(), 0);
     }
 
     public function testARollErasedFromTheJournalIsLeftOut(): void

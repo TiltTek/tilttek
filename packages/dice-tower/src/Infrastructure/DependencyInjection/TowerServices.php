@@ -71,7 +71,7 @@ final class TowerServices
         $hub = null === $config['hub'] ? null : new Reference($config['hub'], ContainerInterface::NULL_ON_INVALID_REFERENCE);
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
-        $container->register(TowerTopics::class, TowerTopics::class)->setArguments([$config['topic_prefix']])->setPublic(true);
+        $container->register(TowerTopics::class, TowerTopics::class)->setArguments([$config['topic_prefix'], new Reference(TowerDropRepository::class)])->setPublic(true);
         $container->register(MercureTowerPublisher::class, MercureTowerPublisher::class)->setArguments([$hub, new Reference(TowerTopics::class), $logger]);
         $container->setAlias(TowerPublisher::class, MercureTowerPublisher::class);
 
@@ -109,7 +109,7 @@ final class TowerServices
             ->setPublic(true);
 
         $container->register(TowerEntriesController::class, TowerEntriesController::class)
-            ->setArguments([new Reference(DiceTower::class), new Reference(TableAccess::class)])
+            ->setArguments([new Reference(DiceTower::class), new Reference(TableAccess::class), new Reference(TowerSubscriptions::class)])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
 
