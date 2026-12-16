@@ -5,9 +5,14 @@ exporter and an eraser. The data subject is a member, the author `<member_kind>:
 
 ## The export
 
-The export lists every entry the member wrote, in every journal, in the order they were first kept, drafts and every
-block included: its identifier, journal, genre, title, subject, audience, state, publication time and blocks. It is
-read by pages of 500 entries. A member who wrote nothing gives an empty export.
+The export lists every entry the member wrote, in every journal, in the order they were first kept, drafts included:
+its identifier, journal, genre, title, subject, audience, state, publication time and blocks. It is read by pages of
+500 entries. A member who wrote nothing gives an empty export.
+
+A block behind a secret is left out, its text and its source with it: the bundle does not know what the member knows of
+the campaign, and the game master may write in the member's entry a block the member does not read until the secret is
+revealed. Each block exported gives its identifier, text, kind, audience, origin and source. An application that knows
+the member's knowledge exports those blocks itself, through `Journal::read()` with the member's `Reader`.
 
 ## The erasure
 

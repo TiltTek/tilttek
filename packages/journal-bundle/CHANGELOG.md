@@ -6,6 +6,23 @@ All notable changes to `tilttek/journal-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: the export of `JournalPrivacy` leaves out the blocks behind a secret and their
+`secret` field, and `DbalJournalStore` may refuse a read with `JournalConflict`. It requires `tilttek/journal`
+0.2.0-alpha.
+
+### Security
+
+- `DbalJournalStore` reads each block with the sequence and version of its entry, in the same query, and reads again —
+  three times at most, `DbalJournalStore::READS` — when the blocks belong to another version than the entry's row,
+  then throws `JournalConflict`: a change saved between the two queries of a read no longer joins the audience of the
+  old version to the blocks of the new one, which a reader the new audience leaves out could then read, on a
+  connection that gives no snapshot (audit T-65). `entry()`, `entries()` and `authoredBy()` read this way.
+- The export of `JournalPrivacy` leaves out every block behind a secret, its text and its source with it: the bundle does
+  not know what the member knows, and the game master may hide a block from the author of its entry (audit T-47). The
+  field `secret` of a block, always null now, is gone.
+
 ## 0.1.1-alpha - 2026-12-11
 
 Tests and documentation only.

@@ -42,6 +42,12 @@ join, whatever their number. On SQLite in memory, an entry of 20 blocks is read 
 such entries in 160 to 220 ms — most of it spent by `Block` reading the mentions of each text again — and a change of
 an entry of 20 blocks is saved in about 0.3 ms.
 
+Each block is read with the sequence and version of its entry, in the same query: without a snapshot the connection
+gives, a change saved between the two queries would join the audience of one version to the blocks of the next, and let
+a reader the new audience leaves out read the new blocks. A read whose blocks belong to another version than their
+entry's row is made again, `DbalJournalStore::READS` times — three — at most, then refused with `JournalConflict`,
+which the application answers by reading again.
+
 The store keeps nothing between two calls: one instance serves every request of a worker.
 
 ## Beyond the contract

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f60b29178899b1d4149b0ec2c9510609d9068af01643ac98a3a27938fa09680 -->
+<!-- phil-dev source-sha256=18f1a9e7e973f96a0c605dfdcd81d7f54a826605be8b779b18715dc6d6164b3c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/journal-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : l'export de `JournalPrivacy` laisse de côté les blocs derrière un secret et
+leur champ `secret`, et `DbalJournalStore` peut refuser une lecture par `JournalConflict`. Elle exige `tilttek/journal`
+0.2.0-alpha.
+
+### Sécurité
+
+- `DbalJournalStore` lit chaque bloc avec la séquence et la version de son entrée, dans la même requête, et relit — trois
+  fois au plus, `DbalJournalStore::READS` — quand les blocs appartiennent à une autre version que la ligne de l'entrée,
+  puis lève `JournalConflict` : un changement gardé entre les deux requêtes d'une lecture ne joint plus le public de
+  l'ancienne version aux blocs de la nouvelle, qu'un lecteur exclu par le nouveau public pourrait alors lire, sur une
+  connexion qui ne donne pas d'instantané (audit T-65). `entry()`, `entries()` et `authoredBy()` lisent ainsi.
+- L'export de `JournalPrivacy` laisse de côté tout bloc derrière un secret, avec son texte et sa source : le bundle ne
+  sait pas ce que sait le membre, et le meneur de jeu peut cacher un bloc à l'auteur de son entrée (audit T-47). Le
+  champ `secret` d'un bloc, toujours nul désormais, disparaît.
 
 ## 0.1.1-alpha - 2026-12-11
 

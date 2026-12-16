@@ -322,6 +322,10 @@ final class ValuesTest extends TestCase
         self::assertFalse($gm->isIn(Audience::Author, 'ben'));
         self::assertTrue($ana->isIn(Audience::Author, 'ana'));
         self::assertFalse($ana->isIn(Audience::Author, 'ben'));
+        self::assertTrue($ana->isIn(Audience::Everyone, null));
+        self::assertFalse($ana->isIn(Audience::GameMaster, null));
+        self::assertTrue($gm->isIn(Audience::GameMaster, null));
+        self::assertFalse($gm->isIn(Audience::Author, null));
     }
 
     public function testAReaderThatIsNotAnIdentifierIsRefused(): void
@@ -339,24 +343,31 @@ final class ValuesTest extends TestCase
         self::assertSame(BlockKind::Event, $event->kind);
         self::assertSame(Audience::Everyone, $event->audience);
         self::assertNull($event->secret);
+        self::assertNull($event->author);
         self::assertSame($at, $event->occurredAt);
     }
 
     /**
-     * @return iterable<string, array{string, string, ?string}>
+     * @return iterable<string, array{string, string, ?string, ?string}>
      */
     public static function badEvents(): iterable
     {
-        yield 'a reference' => ['1st', 'Text', null];
-        yield 'a text' => ['r1', '', null];
-        yield 'a secret' => ['r1', 'Text', 'not one'];
+        yield 'a reference' => ['1st', 'Text', null, null];
+        yield 'a text' => ['r1', '', null, null];
+        yield 'a secret' => ['r1', 'Text', 'not one', null];
+        yield 'an author' => ['r1', 'Text', null, 'ana@example.org'];
     }
 
     #[DataProvider('badEvents')]
-    public function testASessionEventOutOfShapeIsRefused(string $reference, string $text, ?string $secret): void
+    public function testASessionEventOutOfShapeIsRefused(string $reference, string $text, ?string $secret, ?string $author): void
     {
         $this->expectException(InvalidJournal::class);
-        new SessionEvent($reference, $text, new DateTimeImmutable(), secret: $secret);
+        new SessionEvent($reference, $text, new DateTimeImmutable(), secret: $secret, author: $author);
+    }
+
+    public function testASessionEventNamesItsAuthor(): void
+    {
+        self::assertSame('ana', new SessionEvent('roll-1', 'Rolled.', new DateTimeImmutable(), author: 'ana')->author);
     }
 
     public function testSegmentsAndViewsGivePlainArrays(): void

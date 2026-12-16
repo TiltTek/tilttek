@@ -576,7 +576,7 @@ final class JournalTest extends TestCase
             new SessionEvent('loot-1', 'Found a [[The Inn]] key.', new DateTimeImmutable('2026-12-01T21:00:00+00:00'), BlockKind::Event),
             new SessionEvent('roll-1', 'Ana rolled 2d6: 9.', new DateTimeImmutable('2026-12-01T20:00:00+00:00'), BlockKind::Roll),
             new SessionEvent('cult-1', 'The cult moved.', new DateTimeImmutable('2026-12-01T20:30:00+00:00'), secret: 'cult'),
-            new SessionEvent('ghoul-1', 'The duke fed.', new DateTimeImmutable('2026-12-01T20:00:00+00:00'), audience: Audience::GameMaster, secret: 'duke-ghoul'),
+            new SessionEvent('ghoul-1', 'The duke fed.', new DateTimeImmutable('2026-12-01T20:00:00+00:00'), audience: Audience::GameMaster, secret: 'duke-ghoul', author: 'ana'),
         ]);
         $this->observed->clear();
 
@@ -594,6 +594,22 @@ final class JournalTest extends TestCase
         ], $entry->blocks);
         self::assertEquals([new EntryDrafted('e1', 'c1')], $this->observed->events);
         self::assertSame(2, $this->journal->publish('e1', 1, $this->now)->version);
+    }
+
+    public function testAWriterIsLeftTheEventsOutsideTheirAudience(): void
+    {
+        $this->events->add('c1', 's1', [
+            new SessionEvent('plot-1', 'The cult moved at night.', new DateTimeImmutable('2026-12-01T20:00:00+00:00'), audience: Audience::GameMaster),
+            new SessionEvent('note-1', 'Ben hides the key.', new DateTimeImmutable('2026-12-01T20:01:00+00:00'), audience: Audience::Author, author: 'ben'),
+            new SessionEvent('plot-2', 'The duke lied.', new DateTimeImmutable('2026-12-01T20:02:00+00:00'), audience: Audience::GameMaster, author: 'ben'),
+            new SessionEvent('note-2', 'Nobody noted this.', new DateTimeImmutable('2026-12-01T20:03:00+00:00'), audience: Audience::Author),
+            new SessionEvent('note-3', 'Ana keeps the map.', new DateTimeImmutable('2026-12-01T20:04:00+00:00'), audience: Audience::Author, author: 'ana'),
+            new SessionEvent('roll-1', 'Ana rolled 2d6: 9.', new DateTimeImmutable('2026-12-01T20:05:00+00:00'), BlockKind::Roll),
+        ]);
+
+        self::assertSame(['note-3', 'roll-1'], array_map(static fn (Block $block): ?string => $block->source, $this->journal->assemble('e1', 's1', 'Session 1', $this->ana)->blocks));
+        self::assertSame(['plot-1', 'plot-2', 'roll-1'], array_map(static fn (Block $block): ?string => $block->source, $this->journal->assemble('e2', 's1', 'Session 1', $this->gm)->blocks));
+        self::assertSame(['note-1', 'plot-2', 'roll-1'], array_map(static fn (Block $block): ?string => $block->source, $this->journal->assemble('e3', 's1', 'Session 1', $this->ben)->blocks));
     }
 
     public function testASessionWithoutEventsIsAssembledEmpty(): void

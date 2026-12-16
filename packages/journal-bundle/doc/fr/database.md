@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dbe4a05e690db90540bddb8213a8afb9b1ae62f64091ccb551ad34f47fcbe72 -->
+<!-- phil-dev source-sha256=6e3756972b6cbdd845d14a02f04ac58e762fb0d6aed828b2e5c6ee3f710c5f21 -->
 # Les entrées en base de données
 
 `DbalJournalStore` implémente `Tilttek\Journal\Contract\JournalStoreInterface` sur une connexion Doctrine DBAL, dans
@@ -44,6 +44,12 @@ Une entrée se lit en deux requêtes, sa ligne puis ses blocs ; un journal en de
 dans une seule jointure, quel que soit leur nombre. Sur SQLite en mémoire, une entrée de 20 blocs se lit en environ
 0,14 ms, un journal de 1 000 telles entrées en 160 à 220 ms — la plus grande part passée par `Block` à relire les
 mentions de chaque texte — et un changement d'une entrée de 20 blocs se garde en environ 0,3 ms.
+
+Chaque bloc se lit avec la séquence et la version de son entrée, dans la même requête : sans instantané fourni par la
+connexion, un changement gardé entre les deux requêtes joindrait le public d'une version aux blocs de la suivante, et
+laisserait un lecteur que le nouveau public exclut lire les nouveaux blocs. Une lecture dont les blocs appartiennent à
+une autre version que la ligne de leur entrée est refaite, `DbalJournalStore::READS` fois — trois — au plus, puis
+refusée par `JournalConflict`, à quoi l'application répond en relisant.
 
 Le magasin ne garde rien entre deux appels : une seule instance sert toutes les requêtes d'un *worker*.
 

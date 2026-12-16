@@ -24,7 +24,9 @@ use Tilttek\JournalBundle\Infrastructure\Doctrine\JournalTables;
  * of entries under the kind the configuration names (`member` by default): `member:` followed by the subject's
  * identifier. `doc/privacy.md` gives the reason of each choice:
  *
- * - the export lists every entry the member wrote, in every journal, drafts and every block included;
+ * - the export lists every entry the member wrote, in every journal, drafts included, without the blocks behind a
+ *   secret: the bundle does not know what the member knows, and another writer — the game master — may hide a block
+ *   from the author of its entry;
  * - the erasure deletes those entries and their blocks, each told to the observer as removed; with `keep`, the
  *   published session summaries every reader sees stay as the table's story, under one pseudonym for the erasure,
  *   without the blocks only their author read.
@@ -56,7 +58,7 @@ final readonly class JournalPrivacy implements PersonalDataExporter, PersonalDat
     }
 
     /**
-     * @return array{}|array{entries: non-empty-list<array{id: string, journal: string, genre: string, title: string, subject: ?string, audience: string, state: string, published_at: ?string, blocks: list<array{id: string, text: string, kind: string, audience: string, secret: ?string, origin: string, source: ?string}>}>}
+     * @return array{}|array{entries: non-empty-list<array{id: string, journal: string, genre: string, title: string, subject: ?string, audience: string, state: string, published_at: ?string, blocks: list<array{id: string, text: string, kind: string, audience: string, origin: string, source: ?string}>}>}
      */
     #[Override]
     public function export(DataSubject $subject): array
@@ -103,7 +105,7 @@ final readonly class JournalPrivacy implements PersonalDataExporter, PersonalDat
     }
 
     /**
-     * @return array{id: string, journal: string, genre: string, title: string, subject: ?string, audience: string, state: string, published_at: ?string, blocks: list<array{id: string, text: string, kind: string, audience: string, secret: ?string, origin: string, source: ?string}>}
+     * @return array{id: string, journal: string, genre: string, title: string, subject: ?string, audience: string, state: string, published_at: ?string, blocks: list<array{id: string, text: string, kind: string, audience: string, origin: string, source: ?string}>}
      */
     private function entry(Entry $entry): array
     {
@@ -121,10 +123,9 @@ final readonly class JournalPrivacy implements PersonalDataExporter, PersonalDat
                 'text' => $block->text,
                 'kind' => $block->kind->value,
                 'audience' => $block->audience->value,
-                'secret' => $block->secret,
                 'origin' => $block->origin->value,
                 'source' => $block->source,
-            ], $entry->blocks),
+            ], array_values(array_filter($entry->blocks, static fn (Block $block): bool => null === $block->secret))),
         ];
     }
 }

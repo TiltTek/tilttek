@@ -16,4 +16,14 @@ final class JournalConflict extends RuntimeException implements JournalException
     {
         return new self(\sprintf('The entry %s changed since it was read.', $id));
     }
+
+    /**
+     * What was read changed between its entries and their blocks every time it was read.
+     *
+     * @param string $what what was read: an entry, a journal, the entries of an author
+     */
+    public static function unsettled(string $what): self
+    {
+        return new self(\sprintf('%s changed each time it was read.', $what));
+    }
 }
