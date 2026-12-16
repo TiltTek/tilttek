@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83a67864a53997d784ac10ae9c8d1b98a8720e06784b4f31fdf615d5f258e523 -->
+<!-- phil-dev source-sha256=408eb3d8c9044a1e1afe21ad36f81b21daf9697d3ccfb376fa7cbf0568061dd1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.3.1-alpha.
   le verrou de la récompense pris : en `REPEATABLE READ`, la lecture simple voyait l'instantané de la première lecture
   de la transaction, ou d'une transaction englobante, et manquait une réservation écrite entre-temps ; deux
   réservations côte à côte pouvaient ainsi dépasser le stock ou la limite par membre (audit T-68).
+- Exige `tilttek/exchange` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `tilttek/points` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-15
 

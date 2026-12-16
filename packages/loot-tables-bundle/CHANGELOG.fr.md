@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d4eba3454e8047cc2af7f3bbe1909938ff0c04d7a6e06fe7d26a65024d3b68c -->
+<!-- phil-dev source-sha256=44daf668474d43fc8767aa2f574a0f8f825685c95725a6d7f2e547aba181a89d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,11 +13,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/money` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
   ancienne.
+- Les dépendances de développement prennent `phil/ux-kit` 0.9, la version mineure publiée le 2026-12-11, et aucune plus
+  ancienne.
 
 ### Sécurité
 
 - Exige `symfony/workflow` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/workflow` `CVE-2026-151742`.
+- Exige `phil/commerce-bundle` 0.5.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.1-alpha - 2026-12-11
 

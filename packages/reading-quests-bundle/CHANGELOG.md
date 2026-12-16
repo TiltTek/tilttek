@@ -4,6 +4,18 @@ All notable changes to `tilttek/reading-quests-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
+
+### Security
+
+- Requires `tilttek/activity-bundle` 0.2.4-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/reading-quests` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-11
 
 Tests and documentation only.

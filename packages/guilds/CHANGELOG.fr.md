@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0ba6919b911a870534289e4e26f3a7dc563d32be1d1742131f80bfd00ffbc15 -->
+<!-- phil-dev source-sha256=8317788587db96fa4e495a38419fdb59ce64b5188d0a8f11e915e1a485d39689 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,7 @@ La prochaine version est la 0.1.1-alpha.
   membre, ou n'importe qui d'autre, qui rejoue une clé connue est refusé (`Refusal::NotMember`) et ne lit plus le
   total ni les contributeurs de l'objectif ; la reprise d'un membre répond toujours une fois l'objectif terminé (audit
   T-89).
+- Exige `tilttek/quests` 0.5.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-26
 

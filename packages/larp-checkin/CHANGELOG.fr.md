@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=614a9fdea132e0774d2d6cf51663dcc79c03830a461b19dde82802da4769a9cc -->
+<!-- phil-dev source-sha256=ad4dcddf56640b1860284c0d61bf583ad55a9906607a318afcce570454013390 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 - Exige `phil/checkin` 0.2 et `phil/checkin-bundle` 0.3, les versions mineures publiées le 2026-12-15, et aucune plus
   ancienne.
+
+### Sécurité
+
+- Exige `phil/checkin-bundle` 0.3.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-11
 

@@ -29,7 +29,7 @@
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/leaderboards": "^0.3@dev"
+        "tilttek/leaderboards": "^0.3@dev || ^0.4@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",

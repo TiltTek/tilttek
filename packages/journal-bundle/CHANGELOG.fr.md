@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18f1a9e7e973f96a0c605dfdcd81d7f54a826605be8b779b18715dc6d6164b3c -->
+<!-- phil-dev source-sha256=85495a26e73046443074ec00c6024310753b6c6ec47cea9b24b3efcc793e87d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ La prochaine version est la 0.2.0-alpha : l'export de `JournalPrivacy` laisse de
 leur champ `secret`, et `DbalJournalStore` peut refuser une lecture par `JournalConflict`. Elle exige `tilttek/journal`
 0.2.0-alpha.
 
+### Modifié
+
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
+
 ### Sécurité
 
 - `DbalJournalStore` lit chaque bloc avec la séquence et la version de son entrée, dans la même requête, et relit — trois
@@ -23,6 +28,10 @@ leur champ `secret`, et `DbalJournalStore` peut refuser une lecture par `Journal
 - L'export de `JournalPrivacy` laisse de côté tout bloc derrière un secret, avec son texte et sa source : le bundle ne
   sait pas ce que sait le membre, et le meneur de jeu peut cacher un bloc à l'auteur de son entrée (audit T-47). Le
   champ `secret` d'un bloc, toujours nul désormais, disparaît.
+- Exige `tilttek/journal` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `tilttek/player-knowledge` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-11
 

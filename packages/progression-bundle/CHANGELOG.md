@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - The streaks of `tilttek/progression`'s next version in the configuration: `schedule` (the days of the week a daily
@@ -21,6 +23,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `StreakStarted` and `StreakInDanger` are dispatched as they are, like `StreakBroken`.
 - The privacy module exports the member's pauses, reminders and shared streaks, and erases them with the member, the
   shared streaks ending for the other member too.
+
+### Security
+
+- Requires `tilttek/progression` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.0-alpha - 2026-12-15
 

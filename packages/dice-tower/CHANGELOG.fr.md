@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2671bf41329eb243e260e6fb450ea0ddb853a71b5066e70c6b37d477900f2835 -->
+<!-- phil-dev source-sha256=3590ef803277ecc9696c421d1af7de202574f682df705134cd08daba4a360dd4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/dice-tower` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
@@ -34,6 +36,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - `TowerDropRepository` a `generation()` et `renew()`, `TowerPublisher` a `renewed()`, `TowerTopics` prend le journal
   des tours et donne un sujet à une génération, et `TowerDrop::drop()` prend la position, après la table. La réponse de
   la route des entrées manquées porte `hub`, l'adresse à laquelle s'abonner.
+- Les dépendances de développement prennent `phil/ux-kit` 0.9, la version mineure publiée le 2026-12-11, et aucune plus
+  ancienne.
 
 ## 0.1.4-alpha - 2026-12-11
 

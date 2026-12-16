@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19d3d3626e1dfeffec2a31a00235e4cf71419cdbc06b4c781a6e55ebbb75fee5 -->
+<!-- phil-dev source-sha256=a37c35a27e1377b64360de728e2d4e9ee511dcda9a371544f80fb031a1b0d0f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `tilttek/reading-quests-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
+
+### Sécurité
+
+- Exige `tilttek/activity-bundle` 0.2.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `tilttek/reading-quests` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-11
 

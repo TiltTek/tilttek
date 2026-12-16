@@ -6,6 +6,12 @@ All notable changes to `tilttek/game-engine-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `tilttek/game-engine` 0.1.2-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.4-alpha - 2026-12-11
 
 ### Security

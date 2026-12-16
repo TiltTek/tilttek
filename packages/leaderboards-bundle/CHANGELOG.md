@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - `league_exclusions`, false by default: true gives the `ExclusionStore` to `Leagues`, whose leagues then honour the
@@ -16,6 +18,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Requires the version of `tilttek/leaderboards` released beside this one, for the exclusions in the leagues.
+- Accepts `tilttek/leaderboards` 0.4, the minor version published on 2026-12-16, as well as 0.3.
 
 ## 0.2.0-alpha - 2026-12-15
 

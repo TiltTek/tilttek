@@ -12,6 +12,11 @@ The next version is 0.2.0-alpha: the export of `JournalPrivacy` leaves out the b
 `secret` field, and `DbalJournalStore` may refuse a read with `JournalConflict`. It requires `tilttek/journal`
 0.2.0-alpha.
 
+### Changed
+
+- The development requirements take `phil/privacy-bundle` 0.6, the minor version published on 2026-12-11, and no earlier
+  one.
+
 ### Security
 
 - `DbalJournalStore` reads each block with the sequence and version of its entry, in the same query, and reads again —
@@ -22,6 +27,8 @@ The next version is 0.2.0-alpha: the export of `JournalPrivacy` leaves out the b
 - The export of `JournalPrivacy` leaves out every block behind a secret, its text and its source with it: the bundle does
   not know what the member knows, and the game master may hide a block from the author of its entry (audit T-47). The
   field `secret` of a block, always null now, is gone.
+- Requires `tilttek/journal` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/player-knowledge` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-11
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a43c5ce957f2e226f37998615e474bbf83ffc1bdea96a5f897c7b0dbd8c832f5 -->
+<!-- phil-dev source-sha256=8aaac1467b04d81262969548508b0335fd5d309fde6537151730cc9f99d1e2d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/progression-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
@@ -23,6 +25,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - `StreakStarted` et `StreakInDanger` sont transmis tels quels, comme `StreakBroken`.
 - Le module de vie privée exporte les pauses, les rappels et les séries partagées du membre, et les efface avec lui,
   les séries partagées prenant fin aussi pour l'autre membre.
+
+### Sécurité
+
+- Exige `tilttek/progression` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-15
 

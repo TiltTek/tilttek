@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d60e17b2fd4dcbb6d7c1281f38bfa9d18ee83c988d6858ce1381c29522efa958 -->
+<!-- phil-dev source-sha256=789408a6cd4cc1e96ea9a3961e7be95eeaa78f1fe9dfa3ab268b8f3f486f711e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ rédacteur, et un magasin peut refuser une lecture par `JournalConflict`.
 - `JournalStoreInterface::entry()` et `entries()` donnent chaque entrée avec ses blocs tels qu'ils étaient à sa version,
   et peuvent lever `JournalConflict::unsettled()` quand le magasin n'a pas pu les lire à une même version ;
   `Journal::entry()`, `entries()`, `read()` et `timeline()` la laissent passer (audit T-65).
+- Exige `tilttek/player-knowledge` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-02
 

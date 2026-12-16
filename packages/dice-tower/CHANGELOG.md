@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Security
 
 - The positions of a tower are counted per table, from 1, by a cursor each table keeps in the new table
@@ -32,6 +34,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `TowerDropRepository` has `generation()` and `renew()`, `TowerPublisher` has `renewed()`, `TowerTopics` takes the
   log of the towers and gives a topic at a generation, and `TowerDrop::drop()` takes the position, after the table. The
   answer of the route of the missed entries carries `hub`, the address to subscribe to.
+- The development requirements take `phil/ux-kit` 0.9, the minor version published on 2026-12-11, and no earlier one.
 
 ## 0.1.4-alpha - 2026-12-11
 
