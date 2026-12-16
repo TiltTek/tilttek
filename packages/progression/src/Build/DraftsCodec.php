@@ -152,7 +152,7 @@ final readonly class DraftsCodec
     private function moment(mixed $value, string $place): DateTimeImmutable
     {
         $moment = $this->string($value, $place);
-        $parsed = DateTimeImmutable::createFromFormat('!'.DateTimeInterface::ATOM, $moment);
+        $parsed = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $moment);
 
         return false !== $parsed && $parsed->format(DateTimeInterface::ATOM) === $moment ? $parsed : throw InvalidProgression::because(\sprintf('%s: a moment such as 2026-12-16T20:00:00+00:00.', $place));
     }
