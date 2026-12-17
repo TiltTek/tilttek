@@ -1,0 +1,30 @@
+<!-- phil-dev source-sha256=e3b2c2396951b9e7e7b6e2047c476c8db1121e8e73f43b5355e286a7a59a4eb5 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `tilttek/play-insights-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `PlayRecorder` : étapes de quête commencées, réussies et échouées, badges débloqués, niveaux atteints et dés lancés,
+  comptés par jour dans le fuseau configuré ; aucune méthode ne prend un joueur, un membre ou une session.
+- `PlayTallies` : l'observateur de `tilttek/quests`, `tilttek/progression` et `tilttek/badges` — une quête terminée
+  compte ses étapes réussies, une montée de niveau les niveaux franchis, une attribution son badge —, qui ne lit jamais
+  qui a joué ; il écoute le `QuestCompleted` de `tilttek/quests-bundle`.
+- `TallyKey` : noms et parties sont des codes de 1 à 64 caractères ; une valeur qui a la forme d'un identifiant (UUID,
+  ULID, 16 chiffres hexadécimaux ou 10 chiffres décimaux) ou une adresse courriel est refusée par `InvalidTally`.
+- `PlayInsights` : complétion par étape de quête avec son taux de réussite, badges par jour, abandon par niveau
+  (atteint moins atteint au niveau suivant) et dés par type, sur une période de `phil/reporting-bundle`.
+- Quatre `SeriesSource` de `phil/reporting-bundle` : `tilttek_play_insights.quest_steps`, `.badges_by_day`,
+  `.level_drop_off` et `.dice_rolled`, dans les 500 étiquettes et 24 séries d'un graphique.
+- `DbalTallyStore` sur la table `tilttek_play_insights_tally`, sans colonne pour une personne ou une session, ajoutée
+  au schéma que génère l'ORM ; deux premiers comptes d'une même clé en même temps comptent tous les deux.
+  `InMemoryTallyStore` pour les tests.
+- La configuration `store`, `connection` et `time_zone`.
+- Le squelette du paquet, sa documentation en anglais et en français, `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.

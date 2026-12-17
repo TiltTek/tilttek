@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "505accbb06766eaea4b118ae90436b4f",
+    "content-hash": "15c3424c1fbf1de3c02176796011ac52",
     "packages": [],
     "packages-dev": [
         {
@@ -2554,6 +2554,72 @@
             "published-time": "2026-12-03T01:27:28+00:00"
         },
         {
+            "name": "phil/fonts",
+            "version": "0.1.0-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/fonts.git",
+                "reference": "7125b8a2951add1ed3786c06b3fb10d626ef97ee"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/fonts/zipball/7125b8a2951add1ed3786c06b3fb10d626ef97ee",
+                "reference": "7125b8a2951add1ed3786c06b3fb10d626ef97ee",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "ext-zlib": "*",
+                "php": ">=8.5"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4"
+            },
+            "suggest": {
+                "ext-brotli": "To read WOFF2 files, through Brotli::decompressor()"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\Fonts\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Font metadata from TrueType, OpenType, collections, WOFF and WOFF2: names, weight, style, OS/2 embedding permissions, licence, variation axes; @font-face rules and a licence register per file",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "font",
+                "font-face",
+                "licence",
+                "opentype",
+                "truetype",
+                "woff",
+                "woff2"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/fonts/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/fonts/tree/0.1.0-alpha"
+            },
+            "time": "2026-11-11T06:11:30+00:00",
+            "published-time": "2026-11-11T13:30:23+00:00"
+        },
+        {
             "name": "phil/money",
             "version": "0.2.0-alpha",
             "source": {
@@ -2907,7 +2973,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "9023eca29c366af0ec43eb6139131cbdb7a07392"
+                "reference": "964109419e8a7711fa4f57ad919580bc37bf4bc6"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -2935,6 +3001,10 @@
                 "symfony/workflow": "^8.2.2",
                 "symfony/yaml": "^8.2",
                 "twig/twig": "^3.31.1"
+            },
+            "conflict": {
+                "symfony/mailer": "<8.2.2",
+                "symfony/mime": "<8.2.2"
             },
             "require-dev": {
                 "doctrine/dbal": "^4.6",
@@ -3276,6 +3346,118 @@
             "published-time": "2026-11-18T01:36:41+00:00"
         },
         {
+            "name": "phil/reporting-bundle",
+            "version": "0.4.2-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/reporting-bundle.git",
+                "reference": "3ec63d8661585c8f7261b4fa5a1ce878989d6818"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/reporting-bundle/zipball/3ec63d8661585c8f7261b4fa5a1ce878989d6818",
+                "reference": "3ec63d8661585c8f7261b4fa5a1ce878989d6818",
+                "shasum": ""
+            },
+            "require": {
+                "ext-intl": "*",
+                "ext-json": "*",
+                "ext-mbstring": "*",
+                "ext-sodium": "*",
+                "phil/svg-chart": "^0.1.1@dev",
+                "php": ">=8.5",
+                "psr/clock": "^1.0",
+                "psr/event-dispatcher": "^1.0",
+                "symfony/config": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/service-contracts": "^3.8",
+                "symfony/translation": "^8.2",
+                "symfony/translation-contracts": "^3.8"
+            },
+            "conflict": {
+                "easycorp/easyadmin-bundle": "<5.11.2",
+                "symfony/ux-live-component": "<3.9.1"
+            },
+            "require-dev": {
+                "easycorp/easyadmin-bundle": "^5.11.2",
+                "phpunit/phpunit": "^13.4",
+                "psr/log": "^3.0",
+                "symfony/clock": "^8.2",
+                "symfony/console": "^8.2",
+                "symfony/event-dispatcher": "^8.2",
+                "symfony/filesystem": "^8.2",
+                "symfony/framework-bundle": "^8.2",
+                "symfony/http-foundation": "^8.2.2",
+                "symfony/http-kernel": "^8.2.2",
+                "symfony/mailer": "^8.2.2",
+                "symfony/messenger": "^8.2",
+                "symfony/mime": "^8.2.2",
+                "symfony/notifier": "^8.2",
+                "symfony/rate-limiter": "^8.2",
+                "symfony/routing": "^8.2.2",
+                "symfony/scheduler": "^8.2",
+                "symfony/security-core": "^8.2.2",
+                "symfony/stimulus-bundle": "^3.9",
+                "symfony/twig-bridge": "^8.2",
+                "symfony/twig-bundle": "^8.2",
+                "symfony/ux-live-component": "^3.9.1",
+                "symfony/ux-twig-component": "^3.9",
+                "twig/twig": "^3.31.1"
+            },
+            "suggest": {
+                "easycorp/easyadmin-bundle": "To show a dashboard as a page of an EasyAdmin back office",
+                "ext-resvg": "To draw the charts as PNG images too: a download, and the image of a report's e-mail",
+                "phil/ux-css": "For the look of the dashboards, on the tokens of PHIL UX",
+                "symfony/console": "For phil:reporting:export",
+                "symfony/http-foundation": "To stream a report as a download from a controller",
+                "symfony/mailer": "To send the reports by e-mail, the file attached",
+                "symfony/messenger": "To export and deliver the reports in a worker",
+                "symfony/notifier": "To announce the reports on the channels of Notifier",
+                "symfony/scheduler": "To export and deliver the reports on a schedule",
+                "symfony/security-core": "To restrict a dashboard to a role",
+                "symfony/ux-live-component": "To change a dashboard's period without reloading the page",
+                "symfony/ux-twig-component": "For the dashboards, metrics and charts on a page"
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.4.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\ReportingBundle\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Dashboards and reports for Symfony: figures from any bundle, accessible charts drawn without JavaScript, and CSV or JSON reports scheduled and sent by email.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "chart",
+                "csv",
+                "dashboard",
+                "reporting",
+                "symfony-bundle"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/reporting-bundle/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/reporting-bundle/tree/0.4.2-alpha"
+            },
+            "time": "2026-12-16T22:00:00+00:00",
+            "published-time": "2026-12-16T17:50:26+00:00"
+        },
+        {
             "name": "phil/reservation",
             "version": "0.1.0-alpha",
             "source": {
@@ -3520,6 +3702,74 @@
             },
             "time": "2026-11-29T22:00:00+00:00",
             "published-time": "2026-11-30T02:53:03+00:00"
+        },
+        {
+            "name": "phil/svg-chart",
+            "version": "0.1.1-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/svg-chart.git",
+                "reference": "9daf5f33b337082c8537c1033a83261c84125f67"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/svg-chart/zipball/9daf5f33b337082c8537c1033a83261c84125f67",
+                "reference": "9daf5f33b337082c8537c1033a83261c84125f67",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "phil/fonts": "^0.1@dev",
+                "phil/svg-sanitizer": "^0.1@dev",
+                "php": ">=8.5"
+            },
+            "require-dev": {
+                "ext-zlib": "*",
+                "phpunit/phpunit": "^13.4",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "ext-resvg": "To draw the charts as PNG images, through ResvgRasterizer"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\SvgChart\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Charts in PHP, drawn as SVG: bars, lines, pies and doughnuts from the shape of a Chart.js configuration, round ticks, a legend, colours told apart by every colour vision, a description that reads every value, and PNG images through the resvg extension",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "accessibility",
+                "bar-chart",
+                "chart",
+                "pie-chart",
+                "png",
+                "svg"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/svg-chart/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/svg-chart/tree/0.1.1-alpha"
+            },
+            "time": "2026-11-15T22:00:00+00:00",
+            "published-time": "2026-11-16T01:14:51+00:00"
         },
         {
             "name": "phil/svg-sanitizer",
@@ -11992,6 +12242,7 @@
         "phil/rate-limit": 20,
         "phil/reading-progress": 20,
         "phil/recurrence": 20,
+        "phil/reporting-bundle": 20,
         "phil/reservation": 20,
         "phil/resource": 20,
         "phil/spaced-repetition": 20,

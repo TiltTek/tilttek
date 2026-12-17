@@ -1,0 +1,59 @@
+{
+    "name": "tilttek/play-insights-bundle",
+    "description": "Play analytics for tilttek/quests, tilttek/progression, tilttek/badges and dice in Symfony: step completion, badges by day, drop-off by level and rolls by die, counted in aggregate on phil/reporting-bundle, with no player or session identifier.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "analytics",
+        "gamification",
+        "quests",
+        "reporting",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "phil/reporting-bundle": "^0.4@dev",
+        "psr/clock": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "tilttek/badges": "^0.4@dev",
+        "tilttek/progression": "^0.4@dev",
+        "tilttek/quests": "^0.5@dev"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phil/resource": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the table of the counts to the schema the ORM generates, and so to the migrations"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\PlayInsightsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\PlayInsightsBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

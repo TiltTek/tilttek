@@ -48,6 +48,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/points-bundle`](https://github.com/TiltTek/points-bundle) | Points in a Symfony application: rules in configuration, the ledger in Doctrine DBAL, balances and histories. |
 | [`tilttek/progression`](https://github.com/TiltTek/progression) | Experience, levels on a curve, seasons, milestones and streaks counted in the member's timezone. |
 | [`tilttek/progression-bundle`](https://github.com/TiltTek/progression-bundle) | Levels and streaks in a Symfony application: tracks in configuration, a progress bar and a streak in Twig. |
+| [`tilttek/play-insights-bundle`](https://github.com/TiltTek/play-insights-bundle) | Play analytics in aggregate: quest steps, badges by day, drop-off by level and dice by type, charted by phil/reporting-bundle, with no player or session identifier. |
 | [`tilttek/badges`](https://github.com/TiltTek/badges) | Badges earned on members' activity: criteria, tiers, progress, hidden badges and showcases the member chooses. |
 | [`tilttek/badges-bundle`](https://github.com/TiltTek/badges-bundle) | Badges in a Symfony application: criteria in configuration, awards stored, a showcase in Twig, Open Badges credentials. |
 | [`tilttek/quests`](https://github.com/TiltTek/quests) | Quests and challenges: steps read on activity, dates that come back, chains, team quests and duels. |
@@ -111,6 +112,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/conditions`](https://github.com/TiltTek/conditions) | Track conditions on characters during play: how long they last in rounds or time, how they stack and decay, and what they change on the sheet. |
 | [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Keep score from a sheet declared per game as data: totals, ranks and tie-breakers computed and explained at each entry, team scores, and a blank sheet to print. |
 | [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Reveal handouts to all players or some, now, at a set moment or on a cue during play, and track which revision each player has seen. |
+| [`tilttek/soundboard`](https://github.com/TiltTek/soundboard) | Ambiences and sound effects for a session: a background loop with random sounds layered over it, and short sounds played by those allowed. |
 | [`tilttek/token-maker`](https://github.com/TiltTek/token-maker) | Make virtual tabletop tokens from an image: cropped, masked round with a coloured ring, exported at the size of a map square, and reusable as templates. |
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Prepare a game session: scenes, secrets and their clues, NPCs, places, notes and a checklist, with what the table reveals recorded and leftovers carried over. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Keep a campaign's sessions on track: recurring dates planned in batches, absences with notice, postponing, substitute game masters and reminders. |
@@ -156,6 +158,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Keep a LARP's coins in a double-entry ledger where every coin is traced, and reward the items players bring with character points. |
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Date a LARP world's events to the day or only the century, tell an open end from an unknown one, and reveal each entry to its players at a set time. |
 | [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Let LARP players in at the gates of phil/checkin-bundle: entry rules like the waiver and rules quiz, who is still on site, and experience for all who came. |
+| [`tilttek/larp-characters`](https://github.com/TiltTek/larp-characters) | LARP character sheets whose fields each game declares, assembled with their plots and printed in batches; diets and safety for stewards only; LARP résumés. |
 | [`tilttek/travel`](https://github.com/TiltTek/travel) | Plan journeys in stages: pace, fatigue, rations, terrain costs by transport, hazards from a seed that replays them, fictional time kept apart from real time. |
 | [`tilttek/in-character-mail`](https://github.com/TiltTek/in-character-mail) | In-character mail between sessions: letters that take days of the campaign to arrive, sealed or in cipher, intercepted or lost, read by the game master. |
 

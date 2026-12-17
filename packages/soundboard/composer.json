@@ -1,0 +1,48 @@
+{
+    "name": "tilttek/soundboard",
+    "description": "Ambiences and sound effects for a session: a background loop with random sounds layered over it, and short sounds played by those allowed.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "soundboard",
+        "ambience",
+        "tabletop",
+        "game-master",
+        "audio"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "phil/audio": "Stores, measures and plays the audio files whose references the sounds of a board hold."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\Soundboard\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\Soundboard\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

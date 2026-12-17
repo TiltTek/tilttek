@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50eed10cfc1c84487b31ebbc76207fb5f091799d89754d8025595b3ebbcafad4 -->
+<!-- phil-dev source-sha256=bfce9c27b79953ee19a6d88800562692d5663a19033bf40dc52cfaf58170fb1d -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -49,6 +49,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/points-bundle`](https://github.com/TiltTek/points-bundle) | Des points dans une application Symfony : règles dans la configuration, grand livre dans Doctrine DBAL, soldes et historiques. |
 | [`tilttek/progression`](https://github.com/TiltTek/progression) | De l'expérience, des niveaux sur une courbe, des saisons, des paliers et des séries comptées dans le fuseau horaire du membre. |
 | [`tilttek/progression-bundle`](https://github.com/TiltTek/progression-bundle) | Niveaux et séries dans une application Symfony : pistes dans la configuration, barre de progression et série dans Twig. |
+| [`tilttek/play-insights-bundle`](https://github.com/TiltTek/play-insights-bundle) | Des mesures de jeu en agrégat : étapes de quête, badges par jour, abandon par niveau et dés par type, tracés par phil/reporting-bundle, sans identifiant de joueur ni de session. |
 | [`tilttek/badges`](https://github.com/TiltTek/badges) | Des badges gagnés par l'activité des membres : critères, paliers, progression, badges cachés et vitrines que le membre choisit. |
 | [`tilttek/badges-bundle`](https://github.com/TiltTek/badges-bundle) | Des badges dans une application Symfony : critères dans la configuration, attributions enregistrées, vitrine dans Twig, attestations Open Badges. |
 | [`tilttek/quests`](https://github.com/TiltTek/quests) | Quêtes et défis : étapes lues dans l'activité, dates qui reviennent, enchaînements, quêtes d'équipe et duels. |
@@ -112,6 +113,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/conditions`](https://github.com/TiltTek/conditions) | Suivre les états des personnages en jeu : combien de temps ils durent en rounds ou en temps, comment ils se cumulent et s'estompent, et ce qu'ils changent sur la fiche. |
 | [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Tenir les scores à partir d'une feuille déclarée par jeu comme des données : totaux, rangs et départages calculés et expliqués à chaque saisie, scores d'équipe, et une feuille vierge à imprimer. |
 | [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Révéler des aides de jeu à tous les joueurs ou à certains, maintenant, à un moment fixé ou sur un signal en cours de partie, et suivre quelle révision chaque joueur a vue. |
+| [`tilttek/soundboard`](https://github.com/TiltTek/soundboard) | Ambiances et effets sonores pour une séance : une boucle de fond avec des sons tirés au hasard par-dessus, et des sons courts joués par qui en a le droit. |
 | [`tilttek/token-maker`](https://github.com/TiltTek/token-maker) | Des jetons de table virtuelle faits à partir d'une image : recadrés, masqués en rond avec un anneau de couleur, exportés à la taille d'une case de la carte, et réutilisables comme modèles. |
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
@@ -157,6 +159,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Tenir les pièces d'un GN dans un grand livre en partie double où chaque pièce se retrace, et récompenser en points de personnage les objets que les joueurs apportent. |
 | [`tilttek/larp-timeline`](https://github.com/TiltTek/larp-timeline) | Dater les événements du monde d'un GN au jour près ou seulement au siècle, distinguer une fin ouverte d'une fin inconnue, et révéler chaque entrée à ses joueurs à une heure fixée. |
 | [`tilttek/larp-checkin`](https://github.com/TiltTek/larp-checkin) | Accueillir les joueurs d'un GN aux portes de phil/checkin-bundle : des règles d'entrée comme la décharge et le quiz des règles, qui est encore sur le terrain, et de l'expérience pour tous ceux qui sont venus. |
+| [`tilttek/larp-characters`](https://github.com/TiltTek/larp-characters) | Fiches de personnages de GN dont chaque jeu déclare les champs, assemblées avec leurs intrigues et imprimées en lot ; régimes et sécurité pour l'équipe seulement ; CV de GNiste. |
 | [`tilttek/travel`](https://github.com/TiltTek/travel) | Planifiez des voyages par étapes : allure, fatigue, rations, coût du terrain selon le transport, aléas tirés d'une graine qui les rejoue, temps fictif gardé à part du temps réel. |
 | [`tilttek/in-character-mail`](https://github.com/TiltTek/in-character-mail) | Du courrier en personnage entre les séances : des lettres qui prennent des jours de campagne à arriver, scellées ou chiffrées, interceptées ou perdues, lues par le meneur. |
 

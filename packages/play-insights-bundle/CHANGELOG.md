@@ -1,0 +1,28 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `tilttek/play-insights-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-18
+
+### Added
+
+- `PlayRecorder`: quest steps started, succeeded and failed, badges unlocked, levels reached and dice rolled, counted
+  by day in the configured time zone; no method takes a player, a member or a session.
+- `PlayTallies`: the observer of `tilttek/quests`, `tilttek/progression` and `tilttek/badges` — a completed quest
+  counts its steps succeeded, a level up the levels crossed, an award its badge —, which never reads who played; it
+  listens to the `QuestCompleted` of `tilttek/quests-bundle`.
+- `TallyKey`: names and parts are codes of 1 to 64 characters; a value shaped like an identifier (UUID, ULID, 16
+  hexadecimal or 10 decimal digits) or an e-mail address is refused with `InvalidTally`.
+- `PlayInsights`: completion by quest step with its success rate, badges by day, drop-off by level (reached less
+  reached at the next level) and dice by type, over a period of `phil/reporting-bundle`.
+- Four `SeriesSource` of `phil/reporting-bundle`: `tilttek_play_insights.quest_steps`, `.badges_by_day`,
+  `.level_drop_off` and `.dice_rolled`, within the 500 labels and 24 series of a chart.
+- `DbalTallyStore` on the table `tilttek_play_insights_tally`, with no column for a person or a session, added to the
+  schema the ORM generates; two first counts of a key at once both count. `InMemoryTallyStore` for tests.
+- The configuration `store`, `connection` and `time_zone`.
+- The package skeleton, its documentation in English and French, `CONTRIBUTING.md`, `SECURITY.md` and
+  `CODE_OF_CONDUCT.md`.

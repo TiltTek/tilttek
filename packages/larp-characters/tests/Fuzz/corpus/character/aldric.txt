@@ -1,0 +1,1 @@
+{"version":1,"game":"passes","template":1,"id":"aldric","name":"Aldric","player":"Marie","values":{"faction":"North","title":"Lord","hit-points":-2,"killable":true,"background":"Born\n\nin the passes.","skills":["Sword","Herbalism"],"contacts":["Brienne"]}}
