@@ -61,5 +61,5 @@ return [
             ['identifier' => 'method.internalClass', 'path' => 'tests/Unit/Infrastructure/TablesTest.php', 'count' => 1],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['HKDF']],
 ];

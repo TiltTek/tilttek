@@ -6,6 +6,15 @@ All notable changes to `tilttek/quests` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- `DailyDraw` ranks the quests of the day under a key that HKDF-SHA256 derives from the salt with the label
+  `DailyDraw::KEY_USAGE`, no longer under the salt itself, which is the site's secret (`%kernel.secret%` by default)
+  and serves other uses. The draws stay stable from one day to the next, but the change of key changes them all: the
+  quests of the day of the upgrade, and the past draws a rebuild replays, differ from those drawn before.
+
 ## 0.5.0-alpha - 2026-12-16
 
 ### Added

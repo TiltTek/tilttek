@@ -59,8 +59,9 @@ many of them each day, the same all day long, from the rollover `draw.at` in `dr
 for a member only on the days it is drawn for them; without `draw.pools`, none does.
 
 The draws are computed from the pool, the day, the member, the quest and `draw.salt`, never kept: a rebuild replays
-them as they were. The salt is `%kernel.secret%` by default; changing it — or the secret — changes the draws, the past
-ones a rebuild replays included. A pool, a rollover or a timezone written wrong fails when the container is compiled.
+them as they were. The salt is `%kernel.secret%` by default, and the draws are keyed on a key derived from it by
+HKDF-SHA256 with a label of their own, never on the secret itself; changing it — or the secret — changes the draws,
+the past ones a rebuild replays included. A pool, a rollover or a timezone written wrong fails when the container is compiled.
 
 ## Quests that come back
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1267b5123e4a534495163b1b545d333ebabdbf8da6a76520b4eb263e8d7f41ad -->
+<!-- phil-dev source-sha256=729858303ebd8fea9e2402f50f9784c718d3c9853e0b4916e3e472745597aad2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/quests` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- `DailyDraw` classe les quêtes du jour sous une clé que HKDF-SHA256 dérive du sel avec l'étiquette
+  `DailyDraw::KEY_USAGE`, et non plus sous le sel lui-même, qui est le secret du site (`%kernel.secret%` par défaut) et
+  sert à d'autres usages. Les tirages restent stables d'un jour à l'autre, mais le changement de clé les change tous :
+  les quêtes du jour de la mise à jour, et les tirages passés qu'une reconstruction rejoue, diffèrent de ceux tirés
+  avant.
 
 ## 0.5.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=145bdcb3c48b87b099660e59dc4eb88221920df6f59fa2d90577867f6532bab1 -->
+<!-- phil-dev source-sha256=83ff41bce31fe0c5fcc9455cf12ec2b7f7aac3266922f13334d28bd45be77a94 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Avec la prochaine version de `tilttek/quests`, les tirages des quêtes du jour sont calculés sous une clé que
+  HKDF-SHA256 dérive de `draw.salt` (`%kernel.secret%` par défaut), et non plus sous le secret lui-même : les quêtes du
+  jour de chaque membre changent une fois, le jour de la mise à jour, et une reconstruction rejoue les tirages passés
+  sous la nouvelle clé.
 
 ## 0.4.1-alpha - 2026-12-16
 
