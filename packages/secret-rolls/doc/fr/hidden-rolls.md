@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=129e46dfe3319c98e70db0c153c671aa55fb4db721efba7b952a8bd1d8914653 -->
+<!-- phil-dev source-sha256=2802ee376816d544c3de1f9abf3a9e7bebbec78a97f023487b5fb2e72e46c882 -->
 # Jets cachés
 
 ## Lancer hors de vue
@@ -18,7 +18,9 @@ $hidden = $rolls->roll(
 `DiceRoller::rollVerifiable()` — le germe, l'identifiant du jet comme germe du client, le nonce 0 et l'arrondi de ses
 divisions —, garde le `HiddenRoll` scellé dans le dépôt de stockage et ajoute l'entrée de son engagement au journal de
 la scène. Le `HiddenRoll` renvoyé est celui du meneur de jeu : `$hidden->opening->totals()` donne les totaux,
-`$hidden->opening->result` le résultat entier tel que `PoolResult::toArray()` l'écrit.
+`$hidden->opening->result` le résultat entier tel que `PoolResult::toArray()` l'écrit. Un jet est celui du meneur
+quand aucun autre mode n'est donné : voir [Modes de jet](roll-modes.md) pour les jets publics, aveugles et pour soi, et
+ce que chaque personne voit.
 
 L'identifiant d'un jet est dérivé de sa scène et de sa position dans le journal : 32 chiffres hexadécimaux, la première
 moitié du SHA-256 de `["tilttek-secret-rolls/1", scene, position]`. Il est connu avant que le jet soit fait, ce qui lie

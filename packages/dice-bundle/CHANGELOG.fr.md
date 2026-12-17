@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44ec71cae86f8343bb3577dc0e5529b8aa1072d142266f17470a7961bc7f24a2 -->
+<!-- phil-dev source-sha256=198d81d385b7dd3d2e6b69ef2ecbce9ae0a4685674ffbc6dac857ad38225d936 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,14 @@ Tous les changements notables de `tilttek/dice-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- Une page de preuve commune aux jets de `tilttek/dice`, aux jets cachés de `tilttek/secret-rolls` et aux tirages de
+  `tilttek/loot-tables` : `Application\Proof` lit ce que chaque bibliothèque publie (`Proof::ofRoll()`,
+  `Proof::ofSecretRoll()`, `Proof::ofLootDraw()`) et `dice_proof(proof)` montre le verdict, ce qui a été publié avant
+  le jet, ce que la révélation a publié, le résultat et la façon de le vérifier seul. Le bundle ne requiert aucune des
+  deux bibliothèques : le verdict est celui que donnent leurs vérificateurs. Une preuve illisible lève `InvalidProof`.
 
 ### Sécurité
 

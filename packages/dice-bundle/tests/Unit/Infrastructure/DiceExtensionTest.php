@@ -12,6 +12,8 @@ use Symfony\Component\Translation\Translator;
 use Tilttek\DiceBundle\Application\Accessibility;
 use Tilttek\DiceBundle\Application\DieAppearance;
 use Tilttek\DiceBundle\Application\Port\DiceAppearance;
+use Tilttek\DiceBundle\Application\Proof;
+use Tilttek\DiceBundle\Application\ProofKind;
 use Tilttek\DiceBundle\Infrastructure\Twig\DiceExtension;
 use Tilttek\DiceBundle\Tests\Unit\Fixture\Dice;
 use Tilttek\DiceBundle\Tests\Unit\Fixture\ScriptedEngine;
@@ -190,5 +192,50 @@ final class DiceExtensionTest extends TestCase
         self::assertStringContainsString('data-dice-appearance="Moss" style="--tilttek-dice-color: #2e8b57; --tilttek-dice-ink: #000000">', $html(new DieAppearance('Moss', '#2e8b57')));
         self::assertStringContainsString('data-dice-appearance="Gold" style="--tilttek-dice-color: #aa0000; --tilttek-dice-ink: #ffd700">', $html(new DieAppearance('Gold', '#aa0000', ink: '#ffd700')));
         self::assertStringContainsString('data-dice-appearance="Stone" data-dice-texture="stone/grain.png">', $html(new DieAppearance('Stone', texture: 'stone/grain.png')));
+    }
+
+    public function testTheProofPageShowsTheVerdictWhatWasPublishedAndHowToCheck(): void
+    {
+        $loader = new FilesystemLoader();
+        $loader->addPath(\dirname(__DIR__, 3).'/templates', 'TilttekDice');
+
+        $opening = ['roll' => str_repeat('a', 32), 'scene' => 'cave', 'position' => 1, 'expression' => '1d20', 'rounding' => 'NegativeInfinity', 'seed' => str_repeat('0', 64), 'result' => [['expression' => '1d20', 'total' => 17]], 'context' => '<script>alert(1)</script>'];
+        $extension = new DiceExtension(Dice::rolls(ScriptedEngine::randomizer()));
+
+        $html = $extension->proof(new Environment($loader, ['autoescape' => false]), Proof::ofSecretRoll($opening, str_repeat('c', 64), true));
+
+        self::assertStringContainsString('<article class="tilttek-dice-proof tilttek-dice-proof-secret_roll">', $html);
+        self::assertStringContainsString('<p class="tilttek-dice-proof-verdict is-verified" role="status">The roll checks out against what was published before it.</p>', $html);
+        self::assertStringContainsString('<dt>Commitment</dt>', $html);
+        self::assertStringContainsString('<dd><code>'.str_repeat('c', 64).'</code></dd>', $html);
+        self::assertStringContainsString('<dt>1d20</dt>', $html);
+        self::assertStringContainsString('<dd><code>17</code></dd>', $html);
+        self::assertStringContainsString('<p>'.htmlspecialchars(ProofKind::SecretRoll->recipe(), \ENT_QUOTES).'</p>', $html);
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        self::assertStringContainsString('is-not-verified', $extension->proof(new Environment($loader), Proof::ofSecretRoll($opening, str_repeat('c', 64), false)));
+    }
+
+    public function testTheWordsOfTheProofGoThroughTheTranslatorAndTheDataDoesNot(): void
+    {
+        $translator = new Translator('fr');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['Commitment' => 'Engagement', 'Outcome' => 'Résultat', 'Check it yourself' => 'Vérifiez vous-même', 'Box' => 'Boîte', 'gold' => 'or'], 'fr', 'tilttek_dice');
+
+        $draw = ['box' => 'chest', 'box_fingerprint' => str_repeat('f', 64), 'box_commitment' => str_repeat('b', 64), 'rewards' => [['table' => 'gold', 'face' => 3, 'entry' => 'coins', 'name' => 'Coins']], 'commitment' => str_repeat('c', 64), 'seed' => str_repeat('0', 64), 'client_seed' => 'buyer', 'nonce' => 0, 'expression' => '1d6', 'rounding' => 'NegativeInfinity', 'result' => [['expression' => '1d6', 'total' => 3]]];
+
+        $view = new DiceExtension(Dice::rolls(ScriptedEngine::randomizer()), $translator)->proofView(Proof::ofLootDraw($draw, false));
+
+        self::assertSame('loot_draw', $view['kind']);
+        self::assertFalse($view['verified']);
+        self::assertSame('The roll does not check out against what was published before it.', $view['verdict']);
+        self::assertSame('1d6', $view['expression']);
+        self::assertSame(['Published before the roll', 'Revealed after the roll', 'Résultat'], array_column($view['sections'], 'title'));
+        self::assertSame(['Box commitment', 'Engagement'], array_column($view['sections'][0]['rows'], 'label'));
+        self::assertSame([str_repeat('b', 64), str_repeat('c', 64)], array_column($view['sections'][0]['rows'], 'value'));
+        self::assertSame(['label' => 'Boîte', 'value' => 'chest'], $view['sections'][1]['rows'][0]);
+        self::assertSame([['label' => 'gold', 'value' => 'Coins (3)']], $view['sections'][2]['rows'], 'The tables drawn are data, not words to translate.');
+        self::assertSame('Vérifiez vous-même', $view['check']);
+        self::assertSame(ProofKind::LootDraw->recipe(), $view['recipe']);
     }
 }

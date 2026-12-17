@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9877ed090ea3b7b15674bc1c6266f9b2a6675d23f145b268f936e557437f3bb0 -->
+<!-- phil-dev source-sha256=ca0efad0c60978e7f6c2f2b677919710be53c7e314ad3e73ed67c38cbfc804f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.5.0-alpha, et l'alias de branche passe à `0.5.x-d
 
 ### Ajouté
 
+- La preuve d'un tirage s'affiche sur la page de preuve commune avec `tilttek/dice` et `tilttek/secret-rolls`, fournie
+  par `tilttek/dice-bundle` : `Proof::ofLootDraw()` lit `RevealedDraw::proof()` tel quel ; voir
+  [Tirer](doc/fr/drawing.md).
 - `Provenance` : la source et la licence d'une table — un identifiant SPDX ou la licence en toutes lettres, l'œuvre et
   ses auteurs, une URL `http` ou `https` et une version —, donnée à `LootTable` et à `LootTable::ofTexts()` et lue par
   `CatalogReader` sous `provenance`. Elle n'entre pas dans l'empreinte d'une boîte.

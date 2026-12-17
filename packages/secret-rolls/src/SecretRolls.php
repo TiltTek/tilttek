@@ -26,9 +26,9 @@ use Tilttek\SecretRolls\Journal\SceneJournal;
 use Tilttek\SecretRolls\Store\NoPublisher;
 
 /**
- * The hidden rolls of a game master, scene by scene.
+ * The hidden rolls of a table, scene by scene.
  *
- * `roll()` rolls out of sight, from a seed of 32 bytes drawn from a secure source, keeps the opening sealed in the
+ * `roll()` rolls out of sight, in a mode that tells who reads the result before the reveal (`view()`), from a seed of 32 bytes drawn from a secure source, keeps the opening sealed in the
  * store and appends its commitment to the scene's public journal; `reveal()` publishes openings, which any player
  * checks with `RollVerifier`; `close()` ends the scene, revealing the rolls the game master chooses, or all of them,
  * the others staying withheld with their commitments in the journal. Each entry appended is handed to the publisher.
@@ -52,21 +52,24 @@ final readonly class SecretRolls
     }
 
     /**
-     * Rolls out of sight and publishes the commitment of the roll. The game master reads the result in the hidden roll
-     * returned; the table sees the entry of its commitment.
+     * Rolls out of sight and publishes the commitment of the roll; a public roll is revealed at once. The hidden roll
+     * returned is the application's record: what each person is shown of it comes from `view()`, which keeps a blind
+     * roll from everyone until it is revealed.
      *
      * @param Pool|string $expression the pool, or an input in the notation of the locale
      * @param ?string     $roller     who rolled, an opaque reference the application gives, public
      * @param ?string     $context    what the roll was for, sealed with the result and revealed with it
+     * @param RollMode    $mode       who sees the result before the reveal, published with the commitment
      *
-     * @throws InvalidSecretRoll when the scene, the roller or the context is not one the library takes
+     * @throws InvalidSecretRoll when the scene, the roller or the context is not one the library takes, or a roll for
+     *                           oneself names no roller
      * @throws InvalidExpression when the input does not read
      * @throws LimitExceeded     when the pool goes past the limits of the dice
      * @throws CannotRoll        when the pool cannot be rolled
      * @throws SecretRollRefused when the scene is closed or its journal is full
      * @throws JournalConflict   when another roll or reveal took the position first
      */
-    public function roll(string $scene, Pool|string $expression, ?string $roller = null, ?string $context = null, RoundingMode $rounding = RoundingMode::NegativeInfinity, ?string $locale = null, ?DateTimeImmutable $at = null): HiddenRoll
+    public function roll(string $scene, Pool|string $expression, ?string $roller = null, ?string $context = null, RoundingMode $rounding = RoundingMode::NegativeInfinity, ?string $locale = null, ?DateTimeImmutable $at = null, RollMode $mode = RollMode::GameMaster): HiddenRoll
     {
         $head = $this->store->head(Encoding::scene($scene));
 
@@ -81,18 +84,50 @@ final readonly class SecretRolls
         Encoding::text($roller, 'roller', Encoding::MAX_ROLLER);
         Encoding::text($context, 'context', Encoding::MAX_CONTEXT);
 
+        if (RollMode::SelfOnly === $mode && null === $roller) {
+            throw InvalidSecretRoll::because('A roll for oneself names its roller, the only one to see it.');
+        }
+
         $pool = $expression instanceof Pool ? $expression : $this->dice->parse($expression, $locale);
         $position = $head->nextPosition();
         $id = Encoding::rollId($scene, $position);
         $seed = Seed::generate($this->secure);
         $result = $this->dice->rollVerifiable($pool, $seed, $id, 0, $rounding)->result;
 
-        $hidden = new HiddenRoll(new RollOpening($id, $scene, $position, $pool->canonical(), $rounding->name, $seed->hex(), $result->toArray(), $context), $roller, $at ?? $this->clock->now());
+        $hidden = new HiddenRoll(new RollOpening($id, $scene, $position, $pool->canonical(), $rounding->name, $seed->hex(), $result->toArray(), $context), $roller, $at ?? $this->clock->now(), $mode);
         $entry = JournalEntry::committed($hidden, $head->hash);
         $this->store->commit($entry, $hidden);
         $this->publisher->publish($entry);
 
+        if (RollMode::Public === $mode) {
+            $this->appendReveals([$hidden->opening], $position + 1, $entry->hash, $hidden->rolledAt);
+        }
+
         return $hidden;
+    }
+
+    /**
+     * What a person is shown of a roll: its opening once it is revealed, or before when its mode shows it to them;
+     * null otherwise, and for a roll the store keeps none of.
+     *
+     * @param ?string $viewer     the person, the opaque reference the application gave as the roller
+     * @param bool    $gameMaster whether the person runs the table
+     */
+    public function view(string $roll, ?string $viewer = null, bool $gameMaster = false): ?RollOpening
+    {
+        $hidden = $this->store->hidden($roll);
+
+        if (!$hidden instanceof HiddenRoll) {
+            return null;
+        }
+
+        $roller = null !== $viewer && $viewer === $hidden->roller;
+
+        if ($hidden->mode->shows($gameMaster, $roller) || $this->journal($hidden->scene())->isRevealed($roll)) {
+            return $hidden->opening;
+        }
+
+        return null;
     }
 
     /**
@@ -122,7 +157,7 @@ final readonly class SecretRolls
             $openings[] = ($this->store->hidden($roll) ?? throw SecretRollRefused::notSealed($roll))->opening;
         }
 
-        return $this->appendReveals($journal, $openings, $this->clock->now());
+        return $this->appendReveals($openings, $journal->nextPosition(), $journal->head(), $this->clock->now());
     }
 
     /**
@@ -175,7 +210,8 @@ final readonly class SecretRolls
     }
 
     /**
-     * The sealed roll, for the game master's eyes only; null when the store keeps none.
+     * The sealed roll, whatever its mode, for the application's own use — revealing, storing elsewhere —, never to show
+     * as it is: `view()` tells what a person may see. Null when the store keeps none.
      */
     public function hidden(string $roll): ?HiddenRoll
     {
@@ -187,10 +223,8 @@ final readonly class SecretRolls
      *
      * @return list<JournalEntry>
      */
-    private function appendReveals(SceneJournal $journal, array $openings, DateTimeImmutable $at): array
+    private function appendReveals(array $openings, int $position, string $previous, DateTimeImmutable $at): array
     {
-        $position = $journal->nextPosition();
-        $previous = $journal->head();
         $entries = [];
 
         foreach ($openings as $opening) {

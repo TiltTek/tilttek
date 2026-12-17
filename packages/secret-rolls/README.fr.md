@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fe6cdf1e262b88a30d14fd7f06d09ab74fe14761804164148f2be5dcaec67ba -->
+<!-- phil-dev source-sha256=efc5b89472905e03be6563bd68d898c5d1fc69b66e6fee7db4a0e1bcee97fef2 -->
 # tilttek/secret-rolls
 
 **Jets cachés du meneur de jeu, vérifiables et révélés après coup.**
@@ -28,6 +28,7 @@ stockage et pousse chaque entrée vers la table par un port de publication.
 |---|---|
 | `SecretRolls` : les jets cachés, les révélations partielles et totales, la clôture d'une scène | Implémenté et testé |
 | `HiddenRoll`, `RollOpening`, `RollCommitment` : le jet scellé, son ouverture et son engagement SHA-256 | Implémenté et testé |
+| `RollMode`, `SecretRolls::view()` : jets publics, du meneur, aveugles et pour soi, depuis `/gmroll` et `/blindroll` | Implémenté et testé |
 | `RollVerifier` : une ouverture vérifiée avec son engagement, et relancée à partir de son germe | Implémenté et testé |
 | `Journal\SceneJournal`, `Journal\JournalEntry`, `Journal\EntryKind` : le journal public chaîné, son export JSON et sa vérification | Implémenté et testé |
 | `Contract\SecretRollStore`, `Contract\JournalPublisher`, `Store\InMemorySecretRollStore`, `Store\NoPublisher` | Implémenté et testé |
@@ -39,6 +40,7 @@ stockage et pousse chaque entrée vers la table par un port de publication.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le branchement. |
 | [Jets cachés](doc/fr/hidden-rolls.md) | Lancer hors de vue, révéler, clore une scène, ce que la table voit et quand. |
+| [Modes de jet](doc/fr/roll-modes.md) | Jets publics, du meneur, aveugles et pour soi, leurs commandes de clavardage, et qui voit quoi avant la révélation. |
 | [Vérifier](doc/fr/verifying.md) | L'engagement, les empreintes du journal, l'export, et la façon dont un joueur le vérifie seul. |
 | [Stocker et publier](doc/fr/storing-and-publishing.md) | Le contrat du dépôt de stockage, les écritures concurrentes et le port de publication. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application donne à la bibliothèque. |

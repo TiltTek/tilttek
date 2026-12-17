@@ -9,8 +9,8 @@ use DateTimeZone;
 use Tilttek\SecretRolls\Exception\InvalidSecretRoll;
 
 /**
- * A roll the game master made out of sight: its opening, sealed until it is revealed, who rolled it and when. The game
- * master reads its result at once; the table sees only its commitment until the reveal.
+ * A roll made out of sight: its opening, sealed until it is revealed, who rolled it, when, and its mode, which tells who
+ * may read its result before the reveal (`SecretRolls::view()`). The table sees only its commitment until then.
  */
 final readonly class HiddenRoll
 {
@@ -20,6 +20,7 @@ final readonly class HiddenRoll
         public RollOpening $opening,
         public ?string $roller,
         DateTimeImmutable $rolledAt,
+        public RollMode $mode = RollMode::GameMaster,
     ) {
         $this->rolledAt = $rolledAt->setTimezone(new DateTimeZone('UTC'));
     }
@@ -36,12 +37,14 @@ final readonly class HiddenRoll
         $opening = $data['opening'] ?? null;
         $roller = $data['roller'] ?? null;
         $rolledAt = $data['rolled_at'] ?? null;
+        // A roll stored before the modes was a game master's roll.
+        $mode = \array_key_exists('mode', $data) ? (\is_string($data['mode']) ? RollMode::tryFrom($data['mode']) : null) : RollMode::GameMaster;
 
-        if (!\is_array($opening) || (null !== $roller && !\is_string($roller)) || !\is_string($rolledAt)) {
-            throw InvalidSecretRoll::because('A hidden roll holds an opening, a roller or null, and the time it was rolled.');
+        if (!\is_array($opening) || (null !== $roller && !\is_string($roller)) || !\is_string($rolledAt) || !$mode instanceof RollMode) {
+            throw InvalidSecretRoll::because('A hidden roll holds an opening, a roller or null, the time it was rolled and its mode.');
         }
 
-        return new self(RollOpening::fromArray($opening), Encoding::text($roller, 'roller', Encoding::MAX_ROLLER), Instant::read($rolledAt));
+        return new self(RollOpening::fromArray($opening), Encoding::text($roller, 'roller', Encoding::MAX_ROLLER), Instant::read($rolledAt), $mode);
     }
 
     public function roll(): string
@@ -60,10 +63,10 @@ final readonly class HiddenRoll
     }
 
     /**
-     * @return array{opening: array{roll: string, scene: string, position: int, expression: string, rounding: string, seed: string, result: list<array<array-key, mixed>>, context: ?string}, roller: ?string, rolled_at: string}
+     * @return array{opening: array{roll: string, scene: string, position: int, expression: string, rounding: string, seed: string, result: list<array<array-key, mixed>>, context: ?string}, roller: ?string, rolled_at: string, mode: string}
      */
     public function toArray(): array
     {
-        return ['opening' => $this->opening->toArray(), 'roller' => $this->roller, 'rolled_at' => Instant::write($this->rolledAt)];
+        return ['opening' => $this->opening->toArray(), 'roller' => $this->roller, 'rolled_at' => Instant::write($this->rolledAt), 'mode' => $this->mode->value];
     }
 }

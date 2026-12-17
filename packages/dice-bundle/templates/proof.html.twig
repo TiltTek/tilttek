@@ -1,0 +1,25 @@
+{#- The proof page of a roll, the same for a roll of tilttek/dice, a hidden roll revealed and a loot draw revealed: what
+    was published before, what the reveal published, the outcome, the verdict in words, and how to check it alone.
+    Every text arrives translated and is escaped here, whatever the application's autoescaping: the function that
+    renders it says its output is safe HTML. -#}
+{% autoescape 'html' -%}
+<article class="tilttek-dice-proof tilttek-dice-proof-{{ proof.kind }}">
+    <p class="tilttek-dice-proof-verdict {{ proof.verified ? 'is-verified' : 'is-not-verified' }}" role="status">{{ proof.verdict }}</p>
+    <p class="tilttek-dice-proof-expression"><code>{{ proof.expression }}</code></p>
+    {%- for section in proof.sections %}
+    <section class="tilttek-dice-proof-section">
+        <h2>{{ section.title }}</h2>
+        <dl>
+            {%- for row in section.rows %}
+            <dt>{{ row.label }}</dt>
+            <dd><code>{{ row.value }}</code></dd>
+            {%- endfor %}
+        </dl>
+    </section>
+    {%- endfor %}
+    <section class="tilttek-dice-proof-section">
+        <h2>{{ proof.check }}</h2>
+        <p>{{ proof.recipe }}</p>
+    </section>
+</article>
+{%- endautoescape %}

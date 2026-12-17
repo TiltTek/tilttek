@@ -12,6 +12,8 @@ The next release is 0.5.0-alpha, and the branch alias moves to `0.5.x-dev`.
 
 ### Added
 
+- The proof of a draw shows on the proof page shared with `tilttek/dice` and `tilttek/secret-rolls`, from
+  `tilttek/dice-bundle`: `Proof::ofLootDraw()` reads `RevealedDraw::proof()` as it is; see [Drawing](doc/drawing.md).
 - `Provenance`: the source and the licence of a table — an SPDX identifier or the licence in words, the work and its
   authors, an `http` or `https` URL and a version —, given to `LootTable` and `LootTable::ofTexts()` and read by
   `CatalogReader` under `provenance`. It is not part of the fingerprint of a box.

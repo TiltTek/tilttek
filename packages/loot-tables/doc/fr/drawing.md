@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19e955e106f397d7ec91326370f5bbfedd3e847fdb0cd98f3c854340eb0a081b -->
+<!-- phil-dev source-sha256=eed3d3d7e30c5f4cd307f3c595c54636a0bb49254957c1e5d42dc07cc3d09e49 -->
 # Tirer
 
 ## Un tirage vérifiable
@@ -34,6 +34,10 @@ Un tirage est vérifiable quand le résultat n'a pas pu être choisi. La bibliot
    exception. De même pour une preuve dont la graine client serait refusée à la révélation (vide, de plus de 256 octets
    ou qui n'est pas du texte UTF-8) : elle est contrôlée avant de relancer les dés, si bien qu'une preuve reçue dans une
    requête publique ne coûte pas plus qu'une révélation.
+6. **Montrer.** La page de preuve de `tilttek/dice-bundle` montre un tirage comme elle montre un jet de `tilttek/dice`
+   et un jet caché de `tilttek/secret-rolls` : `Proof::ofLootDraw($draw->proof(), $drawer->verify($box, $draw->proof()))`,
+   puis `dice_proof(proof)` dans un gabarit. Elle donne le verdict, les engagements montrés avant le paiement, les
+   germes, les récompenses, et la façon dont l'acheteur refait tout le calcul.
 
 Le tirage est fait une seule fois : qui fait le tirage garde le résultat et le redonne quand on le demande, plutôt que
 de révéler une seconde fois.

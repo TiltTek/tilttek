@@ -26,6 +26,7 @@ sealed rolls in its own storage and pushes each entry to the table through a pub
 |---|---|
 | `SecretRolls`: hidden rolls, partial and total reveals, the closing of a scene | Implemented and tested |
 | `HiddenRoll`, `RollOpening`, `RollCommitment`: the sealed roll, its opening and its SHA-256 commitment | Implemented and tested |
+| `RollMode`, `SecretRolls::view()`: public, game master, blind and self rolls, from `/gmroll` and `/blindroll` | Implemented and tested |
 | `RollVerifier`: an opening checked against its commitment, and rolled again from its seed | Implemented and tested |
 | `Journal\SceneJournal`, `Journal\JournalEntry`, `Journal\EntryKind`: the chained public journal, its JSON export and its check | Implemented and tested |
 | `Contract\SecretRollStore`, `Contract\JournalPublisher`, `Store\InMemorySecretRollStore`, `Store\NoPublisher` | Implemented and tested |
@@ -37,6 +38,7 @@ sealed rolls in its own storage and pushes each entry to the table through a pub
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
 | [Hidden rolls](doc/hidden-rolls.md) | Rolling out of sight, revealing, closing a scene, what the table sees and when. |
+| [Roll modes](doc/roll-modes.md) | Public, game master, blind and self rolls, their chat commands, and who sees what before the reveal. |
 | [Verifying](doc/verifying.md) | The commitment, the journal's hashes, the export, and how a player checks it alone. |
 | [Storing and publishing](doc/storing-and-publishing.md) | The store contract, concurrent writers and the publisher port. |
 | [Extension points](doc/extension-points.md) | What an application gives the library. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d67ed4dd23a942ea366da7d3d68607c5ca4d30abfa97952a1591d586f426244d -->
+<!-- phil-dev source-sha256=d66f35eacc15a8e48c2d34a6bda305f132bcaa451c5997478a0e5dce69b17f34 -->
 # Référence
 
 | Type | Rôle |
@@ -7,6 +7,7 @@
 | `Infrastructure\DependencyInjection\DiceServices` | Les services, et les fabriques des dés personnalisés, des notations et des dialectes |
 | `Application\DiceRolls` | Le service que l'application appelle |
 | `Application\Replay` | Un lancer enregistré relancé, et s'il correspond |
+| `Application\Proof`, `ProofKind` | La page de preuve d'un jet, d'un jet caché ou d'un tirage de butin : publié, révélé, résultat, verdict, recette |
 | `Application\DiceMacros` | Les macros des sites, des tables et des membres, définies et résolues |
 | `Application\MacroShelves` | Le site, la table et le membre dont une entrée nomme les macros |
 | `Application\MacroResolution`, `MacroSession` | Interne : les macros d'une entrée cherchées, développées et comptées |

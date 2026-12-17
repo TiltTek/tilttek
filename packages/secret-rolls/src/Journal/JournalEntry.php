@@ -9,6 +9,7 @@ use Tilttek\SecretRolls\Encoding;
 use Tilttek\SecretRolls\Exception\InvalidSecretRoll;
 use Tilttek\SecretRolls\HiddenRoll;
 use Tilttek\SecretRolls\Instant;
+use Tilttek\SecretRolls\RollMode;
 use Tilttek\SecretRolls\RollOpening;
 
 /**
@@ -16,7 +17,9 @@ use Tilttek\SecretRolls\RollOpening;
  *
  * Each entry carries the hash of the one before it — 64 zeros for the first — and its own hash, the SHA-256 of the
  * canonical JSON of `["tilttek-secret-rolls/1", scene, position, kind, roll, commitment, roller, opening, at,
- * previous]`: an entry removed, changed or moved breaks every hash after it.
+ * previous]`, followed by the mode of a committed roll: an entry removed, changed or moved breaks every hash after it,
+ * and the mode published with a commitment cannot be changed afterwards. An entry written before the modes has none,
+ * and keeps its hash.
  */
 final readonly class JournalEntry
 {
@@ -32,6 +35,7 @@ final readonly class JournalEntry
         public ?string $roll,
         public ?string $commitment,
         public ?string $roller,
+        public ?RollMode $mode,
         public ?RollOpening $opening,
         public DateTimeImmutable $at,
         public string $previous,
@@ -45,7 +49,7 @@ final readonly class JournalEntry
      */
     public static function committed(HiddenRoll $roll, string $previous): self
     {
-        return new self($roll->scene(), $roll->opening->position, EntryKind::Committed, $roll->roll(), $roll->commitment()->hex, $roll->roller, null, $roll->rolledAt, $previous);
+        return new self($roll->scene(), $roll->opening->position, EntryKind::Committed, $roll->roll(), $roll->commitment()->hex, $roll->roller, $roll->mode, null, $roll->rolledAt, $previous);
     }
 
     /**
@@ -53,12 +57,12 @@ final readonly class JournalEntry
      */
     public static function revealed(RollOpening $opening, int $position, DateTimeImmutable $at, string $previous): self
     {
-        return new self($opening->scene, $position, EntryKind::Revealed, $opening->roll, $opening->commitment()->hex, null, $opening, self::utc($at), $previous);
+        return new self($opening->scene, $position, EntryKind::Revealed, $opening->roll, $opening->commitment()->hex, null, null, $opening, self::utc($at), $previous);
     }
 
     public static function closed(string $scene, int $position, DateTimeImmutable $at, string $previous): self
     {
-        return new self($scene, $position, EntryKind::Closed, null, null, null, null, self::utc($at), $previous);
+        return new self($scene, $position, EntryKind::Closed, null, null, null, null, null, self::utc($at), $previous);
     }
 
     /**
@@ -76,6 +80,7 @@ final readonly class JournalEntry
         $roll = $data['roll'] ?? null;
         $commitment = $data['commitment'] ?? null;
         $roller = $data['roller'] ?? null;
+        $mode = $data['mode'] ?? null;
         $opening = $data['opening'] ?? null;
         $at = $data['at'] ?? null;
         $previous = $data['previous'] ?? null;
@@ -86,9 +91,9 @@ final readonly class JournalEntry
         }
 
         $expected = match ($kind) {
-            EntryKind::Committed => \is_string($roll) && \is_string($commitment) && (null === $roller || \is_string($roller)) && null === $opening,
-            EntryKind::Revealed => \is_string($roll) && \is_string($commitment) && null === $roller && \is_array($opening),
-            EntryKind::Closed => null === $roll && null === $commitment && null === $roller && null === $opening,
+            EntryKind::Committed => \is_string($roll) && \is_string($commitment) && (null === $roller || \is_string($roller)) && (null === $mode || (\is_string($mode) && RollMode::tryFrom($mode) instanceof RollMode)) && null === $opening,
+            EntryKind::Revealed => \is_string($roll) && \is_string($commitment) && null === $roller && null === $mode && \is_array($opening),
+            EntryKind::Closed => null === $roll && null === $commitment && null === $roller && null === $mode && null === $opening,
         };
 
         if (!$expected) {
@@ -98,6 +103,7 @@ final readonly class JournalEntry
         /** @var ?string $roll */
         /** @var ?string $commitment */
         /** @var ?string $roller */
+        /** @var ?string $mode */
         if (null !== $roll && 1 !== preg_match('/^[0-9a-f]{32}$/D', $roll)) {
             throw InvalidSecretRoll::because('The roll of an entry is 32 lower-case hexadecimal digits.');
         }
@@ -109,6 +115,7 @@ final readonly class JournalEntry
             $roll,
             null === $commitment ? null : Encoding::hex64($commitment, 'commitment'),
             Encoding::text($roller, 'roller', Encoding::MAX_ROLLER),
+            null === $mode ? null : RollMode::from($mode),
             \is_array($opening) ? RollOpening::fromArray($opening) : null,
             Instant::read($at),
             Encoding::hex64($previous, 'previous hash'),
@@ -125,7 +132,7 @@ final readonly class JournalEntry
     }
 
     /**
-     * @return array{scene: string, position: int, kind: string, roll: ?string, commitment: ?string, roller: ?string, opening: ?array<string, mixed>, at: string, previous: string, hash: string}
+     * @return array{scene: string, position: int, kind: string, roll: ?string, commitment: ?string, roller: ?string, mode: ?string, opening: ?array<string, mixed>, at: string, previous: string, hash: string}
      */
     public function toArray(): array
     {
@@ -136,6 +143,7 @@ final readonly class JournalEntry
             'roll' => $this->roll,
             'commitment' => $this->commitment,
             'roller' => $this->roller,
+            'mode' => $this->mode?->value,
             'opening' => $this->opening?->toArray(),
             'at' => Instant::write($this->at),
             'previous' => $this->previous,
@@ -145,7 +153,7 @@ final readonly class JournalEntry
 
     private function computeHash(): string
     {
-        return Encoding::hash([
+        $hashed = [
             Encoding::VERSION,
             $this->scene,
             $this->position,
@@ -156,7 +164,9 @@ final readonly class JournalEntry
             $this->opening?->toArray(),
             Instant::write($this->at),
             $this->previous,
-        ]);
+        ];
+
+        return Encoding::hash($this->mode instanceof RollMode ? [...$hashed, $this->mode->value] : $hashed);
     }
 
     private static function utc(DateTimeImmutable $at): DateTimeImmutable

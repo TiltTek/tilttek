@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a0ab43973959926d52c9a1084ffd869648634c01cbc2166a7a49b61351fd81c -->
+<!-- phil-dev source-sha256=e0ae23727377254866c684ded3b3de324953cd9ea0a48df49f0d1e91f0950c57 -->
 # Gabarits
 
 | Twig | Donne |
@@ -65,3 +65,28 @@ Le gabarit échappe lui-même ses textes pour le HTML, dans un bloc `autoescape 
 désactive l'échappement automatique : `dice_roll_detail()` déclare sa sortie comme du HTML sûr, et les textes d'un
 lancer viennent de ce que tapent les membres. Remplacez le gabarit comme celui de tout bundle, dans
 `templates/bundles/TilttekDiceBundle/roll_detail.html.twig`, en gardant ce bloc.
+
+## La page de preuve
+
+Une seule page prouve un jet de `tilttek/dice`, un jet caché de `tilttek/secret-rolls` et un tirage de
+`tilttek/loot-tables` de la même façon : un joueur apprend à la lire une fois. L'application vérifie avec le
+vérificateur de la bibliothèque, puis construit la `Proof` à partir de ce que la bibliothèque publie :
+
+```php
+use Tilttek\DiceBundle\Application\Proof;
+
+$proof = Proof::ofRoll($roll->toArray(), $dice->verify(/* … */));                         // tilttek/dice
+$proof = Proof::ofSecretRoll($opening, $commitment, $verifier->verifyPublished($opening, $commitment)); // tilttek/secret-rolls
+$proof = Proof::ofLootDraw($draw->proof(), $drawer->verify($box, $draw->proof()));        // tilttek/loot-tables
+```
+
+```twig
+{{ dice_proof(proof) }}
+```
+
+La page, `@TilttekDice/proof.html.twig`, montre le verdict en mots avec `role="status"`, l'expression, ce qui a été
+publié avant le jet (les engagements), ce que la révélation a publié (germe, germe du client, nonce, arrondi, et la
+scène et la position d'un jet caché, ou la boîte et son empreinte pour un tirage), le résultat, et la façon de refaire
+le calcul sans se fier à la page. Ses mots (le verdict, les titres, les libellés et la recette) passent par le
+traducteur dans le domaine configuré ; les valeurs, les instructions lancées et les tables tirées sont des données et
+restent telles quelles. Comme le détail d'un lancer, la page échappe elle-même ses textes.
