@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3f9dd91f6762d2aa30dcc30386606ff1d2e963bc4ae74f20d6db13a2e73720b -->
+<!-- phil-dev source-sha256=b9a8c716b2405bfd5f0bb17abaec9cb947e63b09333afab01726d2e187b3204c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,8 +10,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.5.0-alpha.
-
-La prochaine version est la 0.5.0-alpha, et l'alias de branche passe à `0.5.x-dev`.
 
 ### Ajouté
 

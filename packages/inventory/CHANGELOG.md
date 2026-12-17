@@ -10,8 +10,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
-The next release is 0.3.0-alpha, and the branch alias moves to `0.3.x-dev`.
-
 ### Added
 
 - Hidden items: `Item::$hidden` and `Item::withHidden()`, `Inventories::add(..., hidden: true)`, `hide()` and

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bc8facb813cc7d852f33641b77400a068d0de96d835d381b84ff972901617c0 -->
+<!-- phil-dev source-sha256=afd40249c310891f11b95147466179b26417b6d3b24307f958e6848aeb42e998 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha.
-
-La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table des tirages, et l'alias de branche passe à
-`0.3.x-dev`.
+La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table des tirages.
 
 ### Ajouté
 
