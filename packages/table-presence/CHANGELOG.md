@@ -6,6 +6,17 @@ All notable changes to `tilttek/table-presence` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `View\PresenceView` loses `$version`, and its `toArray()` the `version` key.
+
+### Security
+
+- `Presence::view()` gave the table's version, which every heartbeat raises, those of a member hidden from the viewer
+  or who blocked them included: a viewer who saw it rise while nothing they were shown changed knew that member was
+  there. The view no longer holds a version; a page that needs to tell a change compares the views themselves (audit
+  T-73).
+
 ## 0.1.0-alpha - 2026-11-29
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=314e6089fb8be1930cd1f8c2fcce4d952a559086e4136890a1a50fdb2deba485 -->
+<!-- phil-dev source-sha256=807616fe7b3aaa932edc459b54675514db408c401b2cc358e37d7c4b64736e17 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/factions` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `View\RosterView::$version` devient nullable, et vaut null dans la vue d'un
+joueur.
+
+### Sécurité
+
+- `Factions::playerView()` donnait la version de la liste, que chaque changement augmente, un changement secret aussi :
+  un joueur qui la voyait monter sans que rien de ce qu'on lui montrait ne change savait que le maître de jeu avait
+  bougé une chose cachée — une faction secrète, une relation secrète, la position ou le rang d'un autre personnage. La
+  vue d'un joueur laisse maintenant la version à null ; celle du maître de jeu la garde (audit T-85).
 
 ## 0.1.0-alpha - 2026-11-27
 

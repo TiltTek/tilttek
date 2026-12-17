@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=063e033b52bb185aa0592b7951090e2d7bbba1123f8d89256f4911c9a67e6d19 -->
+<!-- phil-dev source-sha256=be444e542f3d884b8df27b38e8e4bc5a045aefb5a71cfe4dad5493ac7cee7b34 -->
 # Factions et positions
 
 ## La liste
@@ -117,6 +117,9 @@ fixée ou au début de l'échelle —, puis chaque position fixée avec un perso
 - pour chacune, la position du groupe et, quand un personnage est nommé, la position et le rang de ce personnage —
   jamais ceux d'un autre personnage ;
 - les relations qui ne sont pas secrètes, entre deux factions montrées.
+
+Seule la vue du maître de jeu contient la version de la liste : chaque changement l'augmente, un changement secret
+aussi, et la vue d'un joueur la laisse à null plutôt que de dire qu'une chose cachée a bougé.
 
 Le service ne sait pas qui joue dans la campagne : l'application vérifie que le lecteur est l'un de ses joueurs, et
 nomme son personnage. Les deux vues donnent `toArray()` pour une page, avec la valeur de chaque position, la clé et le

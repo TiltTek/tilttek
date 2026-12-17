@@ -112,6 +112,9 @@ or at the start of the scale — then every standing set with a character, every
   another character's;
 - the relations that are not secret, between two factions shown.
 
+Only the game master's view holds the roster's version: each change raises it, a secret one too, so a player's view
+leaves it null rather than tell that something hidden moved.
+
 The service does not know who plays in the campaign: the application checks that the reader is one of its players, and
 names their character. Both views give `toArray()` for a page, with each standing's value, tier key and tier label; a
 page that hides the numbers shows the labels alone.

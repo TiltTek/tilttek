@@ -11,6 +11,8 @@ use Tilttek\Factions\Tier;
 /**
  * A roster as shown to its reader: the scale, the factions they know of in the order given, and the relations they
  * know of between them.
+ *
+ * The version is the game master's alone: a player's view has none, since secret changes raise it too.
  */
 final readonly class RosterView
 {
@@ -20,7 +22,7 @@ final readonly class RosterView
      */
     public function __construct(
         public string $campaign,
-        public int $version,
+        public ?int $version,
         public Scale $scale,
         public array $factions,
         public array $relations,
@@ -28,7 +30,7 @@ final readonly class RosterView
     }
 
     /**
-     * @return array{campaign: string, version: int, scale: array{min: int, max: int, start: int, tiers: list<array{key: string, label: string, from: int}>}, factions: list<array<string, mixed>>, relations: list<array{first: string, second: string, stance: string, note: string, secret: bool}>}
+     * @return array{campaign: string, version: ?int, scale: array{min: int, max: int, start: int, tiers: list<array{key: string, label: string, from: int}>}, factions: list<array<string, mixed>>, relations: list<array{first: string, second: string, stance: string, note: string, secret: bool}>}
      */
     public function toArray(): array
     {

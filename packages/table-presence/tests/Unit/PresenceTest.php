@@ -632,7 +632,6 @@ final class PresenceTest extends TestCase
         self::assertSame('Back at 21:00', $view->label);
         self::assertFalse($view->closed);
         self::assertSame(2, $view->present);
-        self::assertSame(6, $view->version);
         self::assertEquals(new MemberPresence('gm', Role::GameMaster, PresenceState::Online, false), $view->member('gm'));
         self::assertEquals(new MemberPresence('ada', Role::Player, PresenceState::Away, false), $view->member('ada'));
         self::assertEquals(new MemberPresence('bo', Role::Player, PresenceState::Offline, true, null, 0), $view->member('bo'));
@@ -649,10 +648,22 @@ final class PresenceTest extends TestCase
                 ['member' => 'ada', 'role' => 'player', 'state' => 'away', 'self' => false, 'backIn' => null, 'connections' => null],
                 ['member' => 'bo', 'role' => 'player', 'state' => 'offline', 'self' => true, 'backIn' => null, 'connections' => 0],
             ],
-            'version' => 6,
         ], $view->toArray());
 
         self::assertSame(2, $this->presence->view('table', 'ada')->member('ada')?->connections);
+    }
+
+    public function testAHiddenMembersActivityLeavesTheViewUnchanged(): void
+    {
+        $this->open();
+        $this->presence->setVisibility('table', 'ada', Visibility::Nobody);
+        $before = $this->presence->view('table', 'bo')->toArray();
+
+        $this->presence->connect('table', 'ada', 'tab-1');
+        $this->presence->setAvailability('table', 'ada', Availability::Away);
+        $this->presence->disconnect('table', 'ada', 'tab-1');
+
+        self::assertSame($before, $this->presence->view('table', 'bo')->toArray());
     }
 
     public function testTheViewerCountsOnlyTheirLiveConnections(): void

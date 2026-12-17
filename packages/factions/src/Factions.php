@@ -408,7 +408,7 @@ final readonly class Factions
             static fn (Relation $relation): bool => !$relation->secret && isset($shown[$relation->first], $shown[$relation->second]),
         ));
 
-        return new RosterView($roster->campaign, $roster->version, $roster->scale, $factions, $relations);
+        return new RosterView($roster->campaign, null, $roster->scale, $factions, $relations);
     }
 
     /**
