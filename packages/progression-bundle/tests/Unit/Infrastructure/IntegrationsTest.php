@@ -12,6 +12,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Tilttek\Progression\LevelChange;
 use Tilttek\Progression\ReachedMilestone;
 use Tilttek\Progression\Standing;
+use Tilttek\Progression\Streak\SharedStreak;
+use Tilttek\Progression\Streak\SharedStreakBroken;
 use Tilttek\Progression\Streak\StreakBroken;
 use Tilttek\Progression\Streak\StreakInDanger;
 use Tilttek\Progression\Streak\StreakRules;
@@ -53,6 +55,7 @@ final class IntegrationsTest extends TestCase
         $broken = new StreakBroken('daily', $member, 3, 20760, $at);
         $started = new StreakStarted('daily', $member, 20760, $at);
         $danger = new StreakInDanger('daily', $member, 3, 20761, 1, $at);
+        $sharedBroken = new SharedStreakBroken(new SharedStreak('s1', 'daily', $member, ResourceReference::fromString('member:2'), $at, $at, 3, 20760), 3, 20760, $at);
 
         $observer->leveledUp($up);
         $observer->leveledDown($down);
@@ -60,10 +63,12 @@ final class IntegrationsTest extends TestCase
         $observer->streakBroken($broken);
         $observer->streakStarted($started);
         $observer->streakInDanger($danger);
+        $observer->sharedStreakBroken($sharedBroken);
 
-        self::assertEquals([new LevelUp($up), new LevelDown($down), $reached, $broken, $started, $danger], $dispatcher->events);
+        self::assertEquals([new LevelUp($up), new LevelDown($down), $reached, $broken, $started, $danger, $sharedBroken], $dispatcher->events);
         self::assertSame($started, $dispatcher->events[4]);
         self::assertSame($danger, $dispatcher->events[5]);
+        self::assertSame($sharedBroken, $dispatcher->events[6]);
         self::assertSame($up, $dispatcher->events[0] instanceof LevelUp ? $dispatcher->events[0]->change : null);
         self::assertSame($down, $dispatcher->events[1] instanceof LevelDown ? $dispatcher->events[1]->change : null);
     }

@@ -13,6 +13,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Progression\ReachedMilestone;
+use Tilttek\Progression\Streak\Excuse;
 use Tilttek\Progression\Streak\StreakRules;
 use Tilttek\Progression\Tracks;
 use Tilttek\ProgressionBundle\Infrastructure\Privacy\ProgressionPrivacy;
@@ -45,6 +46,7 @@ final class ProgressionPrivacyTest extends TestCase
             'streaks' => [['streak' => 'daily', 'current' => 1, 'best' => 1]],
             'pauses' => [],
             'reminders' => [],
+            'excuses' => [],
             'shared' => [],
         ], $privacy->export(DataSubject::fromString('7')));
 
@@ -57,6 +59,7 @@ final class ProgressionPrivacyTest extends TestCase
             'tilttek_progression_streak_freeze' => ErasureEffect::Deleted,
             'tilttek_progression_streak_state' => ErasureEffect::Deleted,
             'tilttek_progression_streak_pause' => ErasureEffect::Deleted,
+            'tilttek_progression_streak_excuse' => ErasureEffect::Deleted,
             'tilttek_progression_shared_streak' => ErasureEffect::Deleted,
             'tilttek_progression_streak_reminder' => ErasureEffect::Deleted,
         ], $report->effects);
@@ -92,7 +95,7 @@ final class ProgressionPrivacyTest extends TestCase
         $kit = new Kit(Tracks::fromArray([]), StreakRules::fromArray(['daily' => ['verbs' => ['forum.posted']], 'visits' => ['verbs' => ['site.visited'], 'unit' => 'week']]));
         $kit->record('k1', 'member:7', 'site.visited', '2026-11-07 10:00');
 
-        self::assertSame(['gains' => [], 'milestones' => [], 'streaks' => [['streak' => 'visits', 'current' => 1, 'best' => 1]], 'pauses' => [], 'reminders' => [], 'shared' => []], new ProgressionPrivacy($kit->progression, 'member')->export(DataSubject::fromString('7')));
+        self::assertSame(['gains' => [], 'milestones' => [], 'streaks' => [['streak' => 'visits', 'current' => 1, 'best' => 1]], 'pauses' => [], 'reminders' => [], 'excuses' => [], 'shared' => []], new ProgressionPrivacy($kit->progression, 'member')->export(DataSubject::fromString('7')));
     }
 
     public function testAnExportOfPausesRemindersAndSharedStreaks(): void
@@ -109,13 +112,32 @@ final class ProgressionPrivacyTest extends TestCase
         self::assertSame(['daily' => ['2026-11-08', '2026-11-09']], $this->part($privacy, '7', 'pauses'));
         $kit->progression->resume($member, 'daily');
 
+        // The other member's reference is theirs: the export says only which side the member was on.
         $kit->progression->invite('s1', 'daily', ResourceReference::fromString('member:8'), $member);
-        self::assertSame([['key' => 's1', 'streak' => 'daily', 'with' => 'member:8', 'invited_at' => '2026-11-07T12:00:00+00:00', 'accepted_at' => null, 'current' => 0, 'best' => 0]], $this->part($privacy, '7', 'shared'));
+        self::assertSame([['key' => 's1', 'streak' => 'daily', 'role' => 'invitee', 'with' => '[masked]', 'invited_at' => '2026-11-07T12:00:00+00:00', 'accepted_at' => null, 'current' => 0, 'best' => 0]], $this->part($privacy, '7', 'shared'));
         $kit->progression->accept('s1', $member);
-        self::assertSame([['key' => 's1', 'streak' => 'daily', 'with' => 'member:7', 'invited_at' => '2026-11-07T12:00:00+00:00', 'accepted_at' => '2026-11-07T12:00:00+00:00', 'current' => 0, 'best' => 0]], $this->part($privacy, '8', 'shared'));
+        self::assertSame([['key' => 's1', 'streak' => 'daily', 'role' => 'inviter', 'with' => '[masked]', 'invited_at' => '2026-11-07T12:00:00+00:00', 'accepted_at' => '2026-11-07T12:00:00+00:00', 'current' => 0, 'best' => 0]], $this->part($privacy, '8', 'shared'));
+        self::assertStringNotContainsString('member:8', json_encode($privacy->export(DataSubject::fromString('7')), \JSON_THROW_ON_ERROR));
+        self::assertSame(ProgressionPrivacy::MASKED, ($privacy->export(DataSubject::fromString('7'))['shared'] ?? [])[0]['with'] ?? null);
 
         $privacy->erase(DataSubject::fromString('7'));
         self::assertSame([], $privacy->export(DataSubject::fromString('8')));
+    }
+
+    public function testAnExportOfTheExcusesThatNameTheMember(): void
+    {
+        $kit = new Kit(Tracks::fromArray([]), StreakRules::fromArray(['daily' => ['verbs' => ['game.played']]]));
+        [$seven, $eight] = [ResourceReference::fromString('member:7'), ResourceReference::fromString('member:8')];
+        $privacy = new ProgressionPrivacy($kit->progression, 'member');
+        $kit->progression->excuse(new Excuse('site', new DateTimeImmutable('2026-11-08 UTC'), new DateTimeImmutable('2026-11-09 UTC')));
+        $kit->progression->excuse(new Excuse('tournament', new DateTimeImmutable('2026-11-08 UTC'), new DateTimeImmutable('2026-11-10 UTC'), ['daily'], [$seven, $eight]));
+
+        // The excuses of every member are the site's; the list of those named shows no one else.
+        self::assertSame([['key' => 'tournament', 'from' => '2026-11-08T00:00:00+00:00', 'until' => '2026-11-10T00:00:00+00:00', 'streaks' => ['daily']]], $this->part($privacy, '7', 'excuses'));
+
+        $privacy->erase(DataSubject::fromString('7'));
+        self::assertSame([], $privacy->export(DataSubject::fromString('7')));
+        self::assertCount(1, $privacy->export(DataSubject::fromString('8'))['excuses'] ?? []);
     }
 
     public function testAnExportOfMilestonesOnly(): void

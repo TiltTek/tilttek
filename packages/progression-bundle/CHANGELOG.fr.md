@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f56c31ebb83e8797d4a81c1825c8b1636cad2ec8ced68eb0763245d16c776e8a -->
+<!-- phil-dev source-sha256=85acf999a8941376e5da8b9c10465d5f110b2489b5ca4ca8483ac11b4b88e7bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `tilttek/progression-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `shared_streaks.lock_factory` (`lock.factory`) : la fabrique de verrous Symfony sous laquelle `Progression::invite()`
+  vérifie et écrit une invitation, pour que la limite des séries partagées tienne quand deux invitations d'un membre
+  arrivent en même temps (120-48, sécurité). `symfony/lock` est désormais requis ; le magasin `memory` garde le verrou
+  du processus. Une course entre processus sur SQLite le teste, avec et sans le verrou.
+- `SharedStreakBroken` est réparti une fois brisée une série partagée, par le geste de l'un ou l'autre membre ou par
+  `tilttek:progression:sweep` (120-47).
+- `tilttek:progression:excuse --member=member:42` n'excuse que les membres nommés (120-46) ; la liste des excuses dit
+  combien de membres nomme chacune.
+- `DbalStreakStore` garde les membres que nomme une excuse (colonne `members` de `tilttek_progression_streak_excuse`) et
+  la série où une série partagée a été vue la dernière fois (colonnes `current_run` et `last_active` de
+  `tilttek_progression_shared_streak`, avec un index sur la série et la série en cours) : la prochaine migration de
+  l'application ajoute les trois colonnes.
+
+### Modifié
+
+- L'exportation des séries partagées d'un membre masque l'autre membre (120-50) : `with` vaut `[masked]`
+  (`ProgressionPrivacy::MASKED`) et `role` dit si le membre a invité ou a été invité. L'exportation énumère les excuses
+  qui nomment le membre, et l'effacement le retire de chacune, en supprimant l'excuse qui ne nommait que lui ; le rapport
+  nomme aussi `tilttek_progression_streak_excuse`.
+- `StreakStarted` est aussi réparti quand une série d'un membre commence après une série brisée (120-44).
 
 ## 0.4.0-alpha - 2026-12-16
 

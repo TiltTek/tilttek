@@ -15,7 +15,7 @@ use Tilttek\Progression\Streak\StreakState;
 /**
  * Where the streaks are kept: the gestures that made a unit active, one per streak and activity; the units a member
  * froze or paused; the state of each member's streak, to tell when it breaks; the stretches the site excused; the
- * streaks members share; and the reminders they asked for.
+ * streaks members share, with the run each was last seen on; and the reminders they asked for.
  */
 interface StreakStore
 {
@@ -108,6 +108,19 @@ interface StreakStore
     public function shared(string $key): ?SharedStreak;
 
     /**
+     * Notes the run the shared streak was seen on, and the last unit both members were active; nothing when there is
+     * none with the key.
+     */
+    public function seeShared(string $key, int $current, ?int $lastActive): void;
+
+    /**
+     * The shared streaks of the streak whose run was alive when last seen, sorted by key: those that may have broken.
+     *
+     * @return list<SharedStreak>
+     */
+    public function aliveShared(string $streak): array;
+
+    /**
      * The shared streaks the member is part of, accepted or not, sorted by key.
      *
      * @return list<SharedStreak>
@@ -154,7 +167,8 @@ interface StreakStore
     public function forget(?DateTimeImmutable $since): int;
 
     /**
-     * Removes the member's gestures, frozen and paused units, states, reminders, and the streaks they share.
+     * Removes the member's gestures, frozen and paused units, states, reminders, and the streaks they share, and takes
+     * them out of the excuses that name them — removing an excuse that named only them.
      *
      * @return int how many were removed
      */

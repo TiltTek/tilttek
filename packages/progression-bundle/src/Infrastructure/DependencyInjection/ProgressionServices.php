@@ -11,6 +11,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Progression\Contract\DayStartResolver;
+use Tilttek\Progression\Lock\InMemorySharedStreakLock;
+use Tilttek\Progression\Lock\SymfonySharedStreakLock;
 use Tilttek\Progression\Progression;
 use Tilttek\Progression\ProgressionProjection;
 use Tilttek\Progression\Store\ExperienceStore;
@@ -42,7 +44,7 @@ use Twig\Attribute\AsTwigFunction;
 /**
  * The bundle's services: the three stores on Doctrine DBAL or in memory, the tracks and the streaks from the
  * configuration — checked when the container is compiled —, the timezone of a member's days and the time they start
- * at, `Progression`, the projection tagged for `tilttek/activity-bundle` and telling the event dispatcher, and — when
+ * at, the lock of the shared streaks, `Progression`, the projection tagged for `tilttek/activity-bundle` and telling the event dispatcher, and — when
  * their components are installed — the schema listener, the commands and the Twig functions.
  */
 final class ProgressionServices
@@ -62,6 +64,12 @@ final class ProgressionServices
      */
     public const string PROGRESSION = Progression::class;
 
+    /**
+     * The lock that holds the limit of shared streaks: Symfony's on the configured factory, or one of the process with
+     * the stores in memory.
+     */
+    public const string SHARED_LOCK = 'tilttek_progression.shared_lock';
+
     private const array STORES = [
         ExperienceStore::class => [InMemoryExperienceStore::class, DbalExperienceStore::class],
         MilestoneStore::class => [InMemoryMilestoneStore::class, DbalMilestoneStore::class],
@@ -73,7 +81,7 @@ final class ProgressionServices
     }
 
     /**
-     * @param array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>, schedule: list<string>, catch_up: ?string, pause_per_year: int}>, shared_streaks: array{limit: int}, timezone_context: ?string, day_start: string, day_start_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config
+     * @param array{store: string, connection: string, timezone: string, tracks: array<string, array{curve: array{type: string, step?: int, base?: int, factor?: float|int, levels?: int, thresholds?: list<int>}, subject: string, seasons?: array{length?: ?string, named?: list<array{code: string, start: string, end: string}>}, rules: array<string, array{verbs: list<string>, experience: int, per_quantity: bool, cap?: array{amount: int, period: string}, context: array<string, bool|int|string>}>, milestones: array<string, array{experience?: int, level?: int}>}>, streaks: array<string, array{verbs: list<string>, unit: string, grace?: array{allowed: int, window: int}, context: array<string, bool|int|string>, schedule: list<string>, catch_up: ?string, pause_per_year: int}>, shared_streaks: array{limit: int, lock_factory: string}, timezone_context: ?string, day_start: string, day_start_context: ?string, projection: string, translation_domain: string, privacy: array{member_kind: string}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -131,8 +139,14 @@ final class ProgressionServices
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
         $container->register(StreakKeeper::class, StreakKeeper::class)
             ->setArguments([new Reference(StreakRules::class), new Reference(StreakStore::class), new Reference(DispatchingObserver::class)]);
+        if ('memory' === $config['store']) {
+            $container->register(self::SHARED_LOCK, InMemorySharedStreakLock::class);
+        } else {
+            $container->register(self::SHARED_LOCK, SymfonySharedStreakLock::class)->setArguments([new Reference($config['shared_streaks']['lock_factory'])]);
+        }
+
         $container->register(Progression::class, Progression::class)
-            ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock'), $config['shared_streaks']['limit']])
+            ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock'), $config['shared_streaks']['limit'], new Reference(self::SHARED_LOCK)])
             ->setPublic(true);
         $container->register(ProgressionProjection::class, ProgressionProjection::class)
             ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), $config['projection'], new Reference(DayStartResolver::class)])

@@ -37,11 +37,13 @@ and `pause()`, `unpause()` and `paused()` the paused ones, apart; `state()`, `sa
 `StreakState` per streak and member; `alive(streak, before)` lists the states with a run under way whose last active
 unit is before `before`; `forget()` deletes the gestures from a moment on.
 
-`excuse()`, `lift()` and `excuses()` keep the `Excuse`s by key, sorted by their start, then by key; `share()`,
-`acceptShared()` — false when there is none or it was accepted —, `unshare()`, `shared()` and `sharedWith()` keep the
-`SharedStreak`s by key, `sharedWith()` sorted by key; `remind()`, `stopReminding()`, `reminder()` and `reminders()`
-keep one `Reminder` per streak and member, `reminders()` sorted by member. `eraseMember()` deletes everything of a
-member, the streaks they share included; the excuses stay, they are the site's.
+`excuse()`, `lift()` and `excuses()` keep the `Excuse`s by key, with the members they name, sorted by their start, then
+by key; `share()`, `acceptShared()` — false when there is none or it was accepted —, `unshare()`, `shared()` and
+`sharedWith()` keep the `SharedStreak`s by key, with the run each was last seen on, `sharedWith()` sorted by key;
+`seeShared()` notes that run, and `aliveShared(streak)` lists the shared streaks whose run is above 0, sorted by key;
+`remind()`, `stopReminding()`, `reminder()` and `reminders()` keep one `Reminder` per streak and member, `reminders()`
+sorted by member. `eraseMember()` deletes everything of a member, the streaks they share included, and takes them out
+of the excuses that name them, deleting an excuse that named only them; the other excuses stay, they are the site's.
 
 The gains and gestures are written once even when two processes write them at the same moment: a unique key on the
 track, rule and activity — the streak and activity — and an insertion that writes nothing on a duplicate.

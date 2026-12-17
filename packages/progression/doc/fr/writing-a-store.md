@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=603db1ca01db171b4092b08062df76a321d8f579e994e41c81e3ac9edb3a4f85 -->
+<!-- phil-dev source-sha256=a1383d56988f871452ff277c8e9951c435e0498ae9e5cf0bae7b6e0312de8461 -->
 # Écrire un magasin
 
 La progression est gardée dans trois magasins. Une application qui n'utilise pas le bundle les implémente sur son
@@ -40,11 +40,14 @@ activité ; `units()` énumère les unités actives d'un membre, triées, chacun
 ont une série en cours dont la dernière unité active est avant `before` ; `forget()` supprime les gestes à partir d'un
 moment.
 
-`excuse()`, `lift()` et `excuses()` gardent les `Excuse` par clé, triées par leur début, puis par clé ; `share()`,
-`acceptShared()` (faux quand il n'y en a pas ou qu'elle a déjà été acceptée), `unshare()`, `shared()` et `sharedWith()`
-gardent les `SharedStreak` par clé, `sharedWith()` triées par clé ; `remind()`, `stopReminding()`, `reminder()` et
+`excuse()`, `lift()` et `excuses()` gardent les `Excuse` par clé, avec les membres qu'elles nomment, triées par leur
+début, puis par clé ; `share()`, `acceptShared()` (faux quand il n'y en a pas ou qu'elle a déjà été acceptée),
+`unshare()`, `shared()` et `sharedWith()` gardent les `SharedStreak` par clé, avec la série où chacune a été vue la
+dernière fois, `sharedWith()` triées par clé ; `seeShared()` note cette série, et `aliveShared(streak)` énumère les
+séries partagées dont la série est au-dessus de 0, triées par clé ; `remind()`, `stopReminding()`, `reminder()` et
 `reminders()` gardent un `Reminder` par série et par membre, `reminders()` triés par membre. `eraseMember()` supprime
-tout ce qui concerne un membre, y compris les séries qu'il partage ; les excuses restent, elles sont celles du site.
+tout ce qui concerne un membre, y compris les séries qu'il partage, et le retire des excuses qui le nomment, en
+supprimant celle qui ne nommait que lui ; les autres excuses restent, elles sont celles du site.
 
 Les gains et les gestes sont écrits une seule fois même quand deux processus les écrivent au même moment : une clé
 unique sur la piste, la règle et l'activité (la série et l'activité), et une insertion qui n'écrit rien sur un doublon.

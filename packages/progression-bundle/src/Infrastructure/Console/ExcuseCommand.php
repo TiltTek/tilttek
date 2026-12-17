@@ -7,6 +7,8 @@ namespace Tilttek\ProgressionBundle\Infrastructure\Console;
 use DateMalformedStringException;
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\Resource\InvalidResource;
+use Phil\Resource\ResourceReference;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -18,8 +20,9 @@ use Tilttek\Progression\Streak\Excuse;
 
 /**
  * Excuses an outage or a closure, so that the streaks do not break over it: `tilttek:progression:excuse outage-12-12
- * "2026-12-12 22:00" "2026-12-13 03:00" --streak=daily`, the moments in UTC unless they name their timezone; with
- * `--lift`, takes back the excuse of the key. Without an argument, lists the excuses.
+ * "2026-12-12 22:00" "2026-12-13 03:00" --streak=daily`, the moments in UTC unless they name their timezone, every
+ * member's unless `--member=member:42` names some; with `--lift`, takes back the excuse of the key. Without an
+ * argument, lists the excuses.
  */
 #[AsCommand('tilttek:progression:excuse', 'Excuses a stretch of time, so that the streaks do not break over it.')]
 final readonly class ExcuseCommand
@@ -31,6 +34,7 @@ final readonly class ExcuseCommand
 
     /**
      * @param list<string> $streak
+     * @param list<string> $member
      */
     public function __invoke(
         SymfonyStyle $io,
@@ -42,13 +46,21 @@ final readonly class ExcuseCommand
         ?string $until = null,
         #[Option('A streak it excuses; every streak when none is named.')]
         array $streak = [],
+        #[Option('A member it excuses, such as "member:42"; every member when none is named.')]
+        array $member = [],
         #[Option('Take back the excuse of the key.')]
         bool $lift = false,
     ): int {
         if (null === $key) {
             $utc = new DateTimeZone('UTC');
-            $io->table(['Key', 'From (UTC)', 'Until (UTC)', 'Streaks'], array_map(
-                static fn (Excuse $excuse): array => [$excuse->key, $excuse->from->setTimezone($utc)->format('Y-m-d H:i'), $excuse->until->setTimezone($utc)->format('Y-m-d H:i'), [] === $excuse->streaks ? '*' : implode(', ', $excuse->streaks)],
+            $io->table(['Key', 'From (UTC)', 'Until (UTC)', 'Streaks', 'Members'], array_map(
+                static fn (Excuse $excuse): array => [
+                    $excuse->key,
+                    $excuse->from->setTimezone($utc)->format('Y-m-d H:i'),
+                    $excuse->until->setTimezone($utc)->format('Y-m-d H:i'),
+                    [] === $excuse->streaks ? '*' : implode(', ', $excuse->streaks),
+                    [] === $excuse->members ? '*' : \count($excuse->members),
+                ],
                 $this->progression->excuses(),
             ));
 
@@ -63,8 +75,8 @@ final readonly class ExcuseCommand
         }
 
         try {
-            $excuse = new Excuse($key, $this->moment($from), $this->moment($until), $streak);
-        } catch (InvalidProgression|DateMalformedStringException $invalid) {
+            $excuse = new Excuse($key, $this->moment($from), $this->moment($until), $streak, array_map(ResourceReference::fromString(...), $member));
+        } catch (InvalidProgression|InvalidResource|DateMalformedStringException $invalid) {
             $io->error($invalid->getMessage());
 
             return Command::FAILURE;

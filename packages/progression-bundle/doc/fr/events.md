@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e93a6db52550b1c7b046661c3af93bcd9eb778a1d9ed6d6eac0bc00a821e482b -->
+<!-- phil-dev source-sha256=81bc14fd8151f5f676e10fb44d4fd8f4fd0a072c47c48c0888b457f302bc1290 -->
 # Événements
 
 La projection, le balayage et les rappels avertissent le répartiteur d'événements de l'application :
@@ -9,15 +9,18 @@ La projection, le balayage et les rappels avertissent le répartiteur d'événem
 | `Tilttek\ProgressionBundle\Infrastructure\Event\LevelDown` | Une annulation ramène un sujet à un niveau inférieur | `change` |
 | `Tilttek\Progression\ReachedMilestone` | Un sujet dépasse un jalon, une fois par saison | piste, jalon, sujet, membre, saison, moment, activité |
 | `Tilttek\Progression\Streak\StreakBroken` | La série d'un membre se brise, une fois | série, membre, longueur, dernière unité active, moment |
-| `Tilttek\Progression\Streak\StreakStarted` | La première série d'un membre commence et il n'a pas de rappel : le lui offrir | série, membre, unité, moment |
+| `Tilttek\Progression\Streak\SharedStreakBroken` | Une série partagée se brise, une fois, sans jamais dire quel membre a manqué le jour | la série partagée (clé, série, les deux membres), longueur, dernière unité où les deux ont été actifs, moment |
+| `Tilttek\Progression\Streak\StreakStarted` | Une série d'un membre commence (sa première, ou une nouvelle après une série brisée) et il n'a pas de rappel : le lui offrir | série, membre, unité, moment, s'il s'agit d'une reprise |
 | `Tilttek\Progression\Streak\StreakInDanger` | L'heure du rappel d'un membre est venue et sa journée attend encore son geste | série, membre, série en cours, unité, grâce restante, moment |
 
 ## Offrir le rappel
 
 Le rappel d'une série en danger reste désactivé tant que le membre ne l'active pas : un écouteur de `StreakStarted`
 l'offre (un avis avec un bouton), et le contrôleur qui reçoit la réponse appelle
-`$progression->remindAt($member, $streak, '20:00')`. Un écouteur de `StreakInDanger` le passe aux notifications, sur un
-ton neutre : la série en cours, et ce qui reste à faire aujourd'hui.
+`$progression->remindAt($member, $streak, '20:00')` ; `StreakStarted::$resumed` permet à l'avis de souhaiter un bon
+retour au membre dont la dernière série s'est brisée. Un écouteur de `StreakInDanger` le passe aux notifications, sur un
+ton neutre : la série en cours, et ce qui reste à faire aujourd'hui. Un écouteur de `SharedStreakBroken` dit la même
+chose aux deux membres : la série atteinte ensemble, jamais qui a manqué le jour.
 
 ## Récompenser un jalon
 
@@ -35,7 +38,8 @@ final readonly class RewardMilestones
 ```
 
 La clé fait que l'attribution n'est écrite qu'une fois, même si l'écouteur s'exécute deux fois — et cela peut arriver :
-`LevelUp`, `ReachedMilestone`, `StreakBroken` et `StreakInDanger` sont répartis au moins une fois. Un écouteur qui
+`LevelUp`, `ReachedMilestone`, `StreakBroken`, `SharedStreakBroken` et `StreakInDanger` sont répartis au moins une
+fois. Un écouteur qui
 échoue laisse son annonce due, gardée dans la colonne `delivered` des gains et des jalons, et l'événement est réparti de
 nouveau quand l'entrée est remise de nouveau, avec la prochaine activité du sujet, ou par
 `ProgressionProjection::deliver()`. Pendant une reconstruction, seuls les niveaux au-dessus de ceux atteints avant sont

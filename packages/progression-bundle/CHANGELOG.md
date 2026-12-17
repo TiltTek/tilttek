@@ -6,6 +6,30 @@ All notable changes to `tilttek/progression-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `shared_streaks.lock_factory` (`lock.factory`): the Symfony lock factory under which `Progression::invite()` checks
+  and writes an invitation, so that the limit of shared streaks holds when two invitations of a member arrive at once
+  (120-48, security). `symfony/lock` is now required; the `memory` store keeps the lock of the process. A race between
+  processes on SQLite tests it, with and without the lock.
+- `SharedStreakBroken` is dispatched once a shared streak breaks, by the gesture of either member or by
+  `tilttek:progression:sweep` (120-47).
+- `tilttek:progression:excuse --member=member:42` excuses only the members named (120-46); the list of excuses tells
+  how many members each names.
+- `DbalStreakStore` keeps the members an excuse names (`members` column of `tilttek_progression_streak_excuse`) and the
+  run a shared streak was last seen on (`current_run` and `last_active` columns of `tilttek_progression_shared_streak`,
+  with an index on the streak and the run): the application's next migration adds the three columns.
+
+### Changed
+
+- The export of a member's shared streaks masks the other member (120-50): `with` reads `[masked]`
+  (`ProgressionPrivacy::MASKED`) and `role` says whether the member invited or was invited. The export lists the
+  excuses that name the member, and the erasure takes them out of each, deleting an excuse that named only them; the
+  report names `tilttek_progression_streak_excuse` too.
+- `StreakStarted` is also dispatched when a member's run begins after one that broke (120-44).
+
 ## 0.4.0-alpha - 2026-12-16
 
 ### Added

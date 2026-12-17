@@ -23,7 +23,8 @@ the progression in Doctrine DBAL; an application without Symfony takes the libra
 uses those in memory.
 
 It is a plain PHP library whose dependencies are `tilttek/activity`, the journal its rules and streaks read,
-`phil/resource`, the opaque reference of a member or an object, and `psr/clock`. Members are references the
+`phil/resource`, the opaque reference of a member or an object, and `psr/clock`; `symfony/lock`, suggested, holds the
+limit of shared streaks across an application's processes. Members are references the
 application gives, `member:44`: the library never reads a name, an e-mail or an account.
 
 The design is small: a `Track` holds a `Curve`, its `ExperienceRule`s, its `SeasonSchedule` and its `Milestone`s;
@@ -42,8 +43,8 @@ the runs.
 | `Season`, `CalendarSeasons`, `NamedSeasons`: seasons by month, quarter or year, or named | Implemented and tested |
 | `StreakRule`, `StreakRules`, `StreakUnit`, `Grace`, `StreakCalculator`, `StreakKeeper`: streaks of days or weeks, grace, frozen units, the sweep | Implemented and tested |
 | `Schedule`, catch-up, pauses, `Excuse`: the days a streak asks for, yesterday's gesture, a member's pause, the site's excused days | Implemented and tested |
-| `SharedStreak`, `SharedStreakStatus`: streaks two members keep together, never showing who missed a day | Implemented and tested |
-| `Reminder`, `StreakStarted`, `StreakInDanger`: the reminder offered when a first run begins, told at the member's time | Implemented and tested |
+| `SharedStreak`, `SharedStreakStatus`, `SharedStreakBroken`: streaks two members keep together, never showing who missed a day, their break told once; the limit held under a lock | Implemented and tested |
+| `Reminder`, `StreakStarted`, `StreakInDanger`: the reminder offered when a run begins, first or resumed, told at the member's time | Implemented and tested |
 | `TimezoneResolver`, `FixedTimezone`, `ContextTimezone`: the member's timezone | Implemented and tested |
 | `DayStartResolver`, `FixedDayStart`, `ContextDayStart`: the time the member's day starts at | Implemented and tested |
 | `ProgressionProjection`: the activity turned into experience and streaks, level changes, milestones, cancellations and rebuilds | Implemented and tested |

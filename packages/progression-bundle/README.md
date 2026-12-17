@@ -7,16 +7,18 @@ milestones — and the streaks are written in the configuration and checked when
 experience, the milestones reached and the streaks are kept in Doctrine DBAL, in nine tables the bundle adds to the
 schema the ORM generates, so that the application's migrations create them. The projection that turns the members'
 activity into experience and streaks is tagged for `tilttek/activity-bundle`, which keeps it up to date at each
-gesture, catches it up and rebuilds it. A level up or down, a milestone reached, a first run begun, a streak in danger
-and a broken streak become events of the application's dispatcher; Twig functions and two templates show the progress
-bar of a track and a streak; commands sweep the broken streaks, remind the members whose streak is in danger, excuse an
-outage and show a subject's progression; and a member's progression is exported and erased
-with their account through `phil/privacy-bundle`.
+gesture, catches it up and rebuilds it. A level up or down, a milestone reached, a run begun, a streak in danger, a
+broken streak and a broken shared streak become events of the application's dispatcher; Twig functions and two
+templates show the progress bar of a track and a streak; commands sweep the broken streaks, remind the members whose
+streak is in danger, excuse an outage and show a subject's progression; a Symfony lock holds the limit of shared
+streaks when two invitations arrive at once; and a member's progression is exported and erased with their account
+through `phil/privacy-bundle`.
 
 It is for a Symfony application that rewards what its members do and shows them how far they have come. The library
 alone suits an application without Symfony.
 
-It requires `tilttek/progression`, Doctrine DBAL, the PSR event dispatcher and Symfony's configuration and container;
+It requires `tilttek/progression`, Doctrine DBAL, the PSR event dispatcher, Symfony's configuration and container, and
+`symfony/lock`;
 the ORM, the console, Twig, the translator and `phil/privacy-bundle` are optional, and the bundle registers what uses
 them only when they are installed.
 
@@ -29,9 +31,10 @@ The design follows the library: the stores implement its three contracts, `Progr
 |---|---|
 | Configuration of the tracks, streaks, timezones, members' day start and stores, checked at compile time | Implemented and tested |
 | `DbalExperienceStore`, `DbalMilestoneStore`, `DbalStreakStore` and the nine tables, with the schema listener | Implemented and tested |
-| Streak schedules, catch-up, pauses, excused days, shared streaks and reminders, in the configuration and the stores | Implemented and tested |
+| Streak schedules, catch-up, pauses, excused days — for every member or some —, shared streaks and reminders, in the configuration and the stores | Implemented and tested |
+| The limit of shared streaks held by a Symfony lock across processes (`shared_streaks.lock_factory`) | Implemented and tested, with a race between processes |
 | The projection tagged for `tilttek/activity-bundle`, the member's timezone from the activity's context | Implemented and tested |
-| Events `LevelUp`, `LevelDown`, `ReachedMilestone`, `StreakBroken`, `StreakStarted` and `StreakInDanger` | Implemented and tested |
+| Events `LevelUp`, `LevelDown`, `ReachedMilestone`, `StreakBroken`, `SharedStreakBroken`, `StreakStarted` and `StreakInDanger` | Implemented and tested |
 | Twig functions and the templates of the progress bar and the streak, in English and French | Implemented and tested |
 | Commands `tilttek:progression:sweep`, `tilttek:progression:remind`, `tilttek:progression:excuse` and `tilttek:progression:show` | Implemented and tested |
 | Export and erasure of a member for `phil/privacy-bundle` | Implemented and tested |

@@ -13,6 +13,8 @@ use Tilttek\Activity\Projection\LiveProjections;
 use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
 use Tilttek\Progression\Contract\DayStartResolver;
+use Tilttek\Progression\Contract\SharedStreakLock;
+use Tilttek\Progression\Lock\InMemorySharedStreakLock;
 use Tilttek\Progression\Progression;
 use Tilttek\Progression\ProgressionProjection;
 use Tilttek\Progression\Store\InMemoryExperienceStore;
@@ -59,6 +61,7 @@ final readonly class Kit
         string $now = '2026-11-07 12:00:00 UTC',
         DayStartResolver $dayStarts = new FixedDayStart(),
         int $sharedLimit = Progression::SHARED_LIMIT,
+        SharedStreakLock $sharedLock = new InMemorySharedStreakLock(),
     ) {
         $this->clock = new Clock($now);
         $this->recorder = new Recorder();
@@ -67,7 +70,7 @@ final readonly class Kit
         $this->streakStore = new InMemoryStreakStore();
         $this->keeper = new StreakKeeper($streaks, $this->streakStore, $this->recorder);
         $this->projection = new ProgressionProjection($tracks, $this->keeper, $this->experience, $this->milestones, $this->clock, $timezones, $this->recorder, ProgressionProjection::NAME, $dayStarts);
-        $this->progression = new Progression($tracks, $this->keeper, $this->experience, $this->milestones, $this->streakStore, $this->clock, $sharedLimit);
+        $this->progression = new Progression($tracks, $this->keeper, $this->experience, $this->milestones, $this->streakStore, $this->clock, $sharedLimit, $sharedLock);
         $this->log = new InMemoryActivityLog();
         $this->projector = new Projector($this->log, new InMemoryCheckpoints());
         $this->journal = new Journal($this->log, $this->clock, observers: [new LiveProjections($this->projector, new Projections([$this->projection]))]);

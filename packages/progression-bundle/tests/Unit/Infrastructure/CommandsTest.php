@@ -92,15 +92,29 @@ final class CommandsTest extends TestCase
         self::assertSame(0, $tester->execute([]));
         $lines = array_values(array_filter(array_map(trim(...), explode("\n", $tester->getDisplay())), static fn (string $line): bool => 1 === preg_match('/^(Key|outage|closure)\b/', $line)));
         self::assertSame([
-            'Key       From (UTC)         Until (UTC)        Streaks',
-            'outage    2026-12-12 22:00   2026-12-13 08:00   daily',
-            'closure   2026-12-24 00:00   2026-12-26 00:00   *',
+            'Key       From (UTC)         Until (UTC)        Streaks   Members',
+            'outage    2026-12-12 22:00   2026-12-13 08:00   daily     *',
+            'closure   2026-12-24 00:00   2026-12-26 00:00   *         *',
         ], $lines);
 
         self::assertSame(0, $tester->execute(['key' => 'outage', '--lift' => true]));
         self::assertSame('The excuse "outage" is lifted.', trim($tester->getDisplay()));
         self::assertSame(1, $tester->execute(['key' => 'outage', '--lift' => true]));
         self::assertSame('There is no excuse "outage".', trim($tester->getDisplay()));
+    }
+
+    public function testAnExcuseOfSomeMembers(): void
+    {
+        $kit = $this->kit();
+        $tester = $this->tester($kit, 'tilttek:progression:excuse');
+
+        self::assertSame(0, $tester->execute(['key' => 'tournament', 'from' => '2026-12-12', 'until' => '2026-12-14', '--member' => ['member:1', 'member:2']]));
+        self::assertEquals([new Excuse('tournament', new DateTimeImmutable('2026-12-12 UTC'), new DateTimeImmutable('2026-12-14 UTC'), [], [ResourceReference::fromString('member:1'), ResourceReference::fromString('member:2')])], $kit->progression->excuses());
+
+        // Listed, an excuse tells how many members it names, not who they are.
+        self::assertSame(0, $tester->execute([]));
+        self::assertStringContainsString('tournament   2026-12-12 00:00   2026-12-14 00:00   *         2', $tester->getDisplay());
+        self::assertStringNotContainsString('member:1', $tester->getDisplay());
     }
 
     /**
@@ -114,6 +128,7 @@ final class CommandsTest extends TestCase
         yield 'no moment' => [['key' => 'outage', 'from' => 'soon', 'until' => '2026-12-13'], 'soon'];
         yield 'backwards' => [['key' => 'outage', 'from' => '2026-12-13', 'until' => '2026-12-12'], 'An excuse ends after it starts'];
         yield 'a wrong streak' => [['key' => 'outage', 'from' => '2026-12-12', 'until' => '2026-12-13', '--streak' => ['Daily']], '"Daily" is not a streak name'];
+        yield 'a wrong member' => [['key' => 'outage', 'from' => '2026-12-12', 'until' => '2026-12-13', '--member' => ['42']], '"42" is not a resource reference'];
     }
 
     /**

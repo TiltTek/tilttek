@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=832d559e12383ca3ad36f4184059f440e6a94cd8da0ac0283325ac70d5c6dd09 -->
+<!-- phil-dev source-sha256=da8d51b9b069c038affca4f2aa5bcad1ef4e2e0dcbd5b5c9fb86bd58e7002ca3 -->
 # Configuration
 
 ```yaml
@@ -27,7 +27,9 @@ tilttek_progression:
         daily-play: { verbs: ['game.played'], unit: day, grace: { allowed: 1, window: 7 }, catch_up: '06:00', pause_per_year: 14 }
         weekly-writing: { verbs: ['page.written'], unit: week }
         club-night: { verbs: ['session.played'], schedule: [mon, wed, fri] }
-    shared_streaks: { limit: 5 } # how many shared streaks a member may be part of, invitations included
+    shared_streaks:
+        limit: 5                   # how many shared streaks a member may be part of, invitations included
+        lock_factory: lock.factory # the Symfony lock factory that holds that limit across processes
     timezone_context: timezone # the context key that carries the member's timezone; null for the configured one
     day_start: '04:00'         # when members' days start: a game finished at 01:00 counts for the day before
     day_start_context: day_start # the context key that carries the time the member's day starts at
@@ -49,6 +51,7 @@ tilttek_progression:
 | `tracks.<name>.milestones.<code>` | — | `experience` (au moins 1) ou `level` (au moins 2) |
 | `streaks.<name>` | — | `verbs` (requis), `unit` (`day` ou `week`), `grace` (`allowed` au moins 1, `window` au moins 2), `context`, `schedule` (`mon` à `sun`, série quotidienne seulement ; tous les jours si vide), `catch_up` (`HH:MM` après la fin d'une unité ; nul : un geste compte toujours pour sa propre unité), `pause_per_year` (0 à 366, 0 : aucune pause) |
 | `shared_streaks.limit` | 5 | Le nombre de séries partagées dont un membre peut faire partie, invitations comprises |
+| `shared_streaks.lock_factory` | `lock.factory` | Le service de la `LockFactory` dont les verrous tiennent à part deux invitations d'un membre, pour que la limite tienne quand deux arrivent en même temps ; son magasin doit être partagé par tous les processus de l'application (`flock`, celui par défaut de FrameworkBundle, ne tient que sur un seul hôte). Inutilisé avec le magasin `memory` |
 | `timezone_context` | null | La clé du contexte de l'activité qui contient le fuseau horaire du membre |
 | `day_start` | `00:00` | L'heure, `HH:MM`, où commencent les journées des membres quand rien ne dit la leur |
 | `day_start_context` | null | La clé du contexte de l'activité qui contient l'heure où commence la journée du membre, `HH:MM` |

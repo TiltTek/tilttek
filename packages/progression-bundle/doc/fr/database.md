@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5caeefe2cc44debf4cc54d380c6de34313dd2cae781130413701776c74ddfa33 -->
+<!-- phil-dev source-sha256=9cb1d65ca17ea4a42de258df2840c69ff0dccec8c55abd0f4dcae6c8aedddd2d -->
 # Base de données
 
 | Table | Une ligne par | Clé | Contenu |
@@ -9,8 +9,8 @@
 | `tilttek_progression_streak_freeze` | membre, série et unité | `member, streak, unit` | — |
 | `tilttek_progression_streak_state` | membre et série | `member, streak` | les séries en cours et meilleure, le début de la série, la dernière unité active, le fuseau horaire et l'heure de début du dernier geste |
 | `tilttek_progression_streak_pause` | membre, série et unité | `member, streak, unit` | — |
-| `tilttek_progression_streak_excuse` | excuse | `excuse_key` | le début et la fin, les séries qu'elle nomme en liste JSON, vide pour toutes |
-| `tilttek_progression_shared_streak` | série partagée | `share_key` | la série, celui qui invite, celui qui est invité, quand elle a été proposée et acceptée (nulle d'ici là) |
+| `tilttek_progression_streak_excuse` | excuse | `excuse_key` | le début et la fin, les séries qu'elle nomme en liste JSON, vide pour toutes, et les membres qu'elle nomme en liste JSON de références, vide (ou nulle, pour les lignes écrites avant la colonne) pour tous |
+| `tilttek_progression_shared_streak` | série partagée | `share_key` | la série, celui qui invite, celui qui est invité, quand elle a été proposée et acceptée (nulle d'ici là), la série où elle a été vue la dernière fois (0 par défaut) et la dernière unité où les deux membres ont été actifs |
 | `tilttek_progression_streak_reminder` | membre et série | `member, streak` | l'heure du rappel, en minutes après minuit, et la dernière unité pour laquelle il a été donné |
 
 `ProgressionSchemaListener` ajoute les tables au schéma que génère l'ORM pour la connexion configurée. Ainsi,
@@ -25,3 +25,7 @@ jamais des champs. La colonne `delivered` des gains et des jalons est vraie par 
 elle, fausse à l'insertion, et passée à vraie par une mise à jour conditionnelle une fois l'événement réparti. La
 colonne `day_start` des états, en minutes après minuit, vaut 0 par défaut, pour les lignes écrites avant elle. Les dates
 sont écrites en UTC, à la seconde ; les unités sont des numéros de jour ou de semaine.
+
+La colonne `members` des excuses et les colonnes `current_run` et `last_active` des séries partagées sont venues avec la
+version suivante du bundle : une application qui a déjà les tables les reçoit de son prochain
+`doctrine:migrations:diff`.

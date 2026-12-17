@@ -26,7 +26,9 @@ tilttek_progression:
         daily-play: { verbs: ['game.played'], unit: day, grace: { allowed: 1, window: 7 }, catch_up: '06:00', pause_per_year: 14 }
         weekly-writing: { verbs: ['page.written'], unit: week }
         club-night: { verbs: ['session.played'], schedule: [mon, wed, fri] }
-    shared_streaks: { limit: 5 } # how many shared streaks a member may be part of, invitations included
+    shared_streaks:
+        limit: 5                   # how many shared streaks a member may be part of, invitations included
+        lock_factory: lock.factory # the Symfony lock factory that holds that limit across processes
     timezone_context: timezone # the context key that carries the member's timezone; null for the configured one
     day_start: '04:00'         # when members' days start: a game finished at 01:00 counts for the day before
     day_start_context: day_start # the context key that carries the time the member's day starts at
@@ -48,6 +50,7 @@ tilttek_progression:
 | `tracks.<name>.milestones.<code>` | — | `experience` (at least 1) or `level` (at least 2) |
 | `streaks.<name>` | — | `verbs` (required), `unit` (`day` or `week`), `grace` (`allowed` at least 1, `window` at least 2), `context`, `schedule` (`mon` to `sun`, a daily streak only; every day when empty), `catch_up` (`HH:MM` after a unit ends; null: a gesture always counts for its own unit), `pause_per_year` (0 to 366, 0: no pause) |
 | `shared_streaks.limit` | 5 | How many shared streaks a member may be part of, invitations included |
+| `shared_streaks.lock_factory` | `lock.factory` | The service of the `LockFactory` whose locks keep two invitations of a member apart, so that the limit holds when two arrive at once; its store must be one every process of the application shares — FrameworkBundle's default, `flock`, holds on one host only. Unused with the `memory` store |
 | `timezone_context` | null | The key of the activity's context holding the member's timezone |
 | `day_start` | `00:00` | The time, `HH:MM`, members' days start at when nothing says theirs |
 | `day_start_context` | null | The key of the activity's context holding the time the member's day starts at, `HH:MM` |

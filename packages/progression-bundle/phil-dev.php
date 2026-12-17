@@ -49,6 +49,17 @@ return [
             ],
         ],
     ],
+    'infection' => [
+        'mutators' => [
+            // The types of `DbalStreakStore::seeShared()`: the runs bound as strings land the same in the BIGINT columns,
+            // which every supported platform converts; the tests run on SQLite, whose integer affinity hides it anyway.
+            'ArrayItemRemoval' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*SET current_run = \\?, last_active = \\? WHERE share_key = \\?.*',
+                ],
+            ],
+        ],
+    ],
     'phpstan' => [
         'ignoreErrors' => [
             // à corriger : new Schema() est interne à DBAL, les tests de schéma doivent passer par un SchemaManager ou une SchemaConfig.

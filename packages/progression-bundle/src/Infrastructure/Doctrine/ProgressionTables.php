@@ -23,8 +23,9 @@ use Doctrine\DBAL\Types\Types;
  * - `tilttek_progression_streak_freeze`: the units the members froze;
  * - `tilttek_progression_streak_state`: the run each member's streak was on, to tell when it breaks;
  * - `tilttek_progression_streak_pause`: the units the members paused;
- * - `tilttek_progression_streak_excuse`: the stretches of time the site excused, by key;
- * - `tilttek_progression_shared_streak`: the streaks two members share, by key, with the moment it was accepted;
+ * - `tilttek_progression_streak_excuse`: the stretches of time the site excused, by key, with the members they name;
+ * - `tilttek_progression_shared_streak`: the streaks two members share, by key, with the moment it was accepted and
+ *   the run it was last seen on;
  * - `tilttek_progression_streak_reminder`: the time each member asked to be told their streak is in danger.
  */
 final class ProgressionTables
@@ -157,6 +158,8 @@ final class ProgressionTables
                 ->addColumn(self::date('from_at'))
                 ->addColumn(self::date('until_at'))
                 ->addColumn(Column::editor()->setUnquotedName('streaks')->setTypeName(Types::TEXT)->create())
+                // Null for the rows written before the column, as for every member.
+                ->addColumn(Column::editor()->setUnquotedName('members')->setTypeName(Types::TEXT)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('excuse_key')->create())
                 ->create());
         }
@@ -170,9 +173,12 @@ final class ProgressionTables
                 ->addColumn(self::string('invitee', self::REFERENCE_LENGTH))
                 ->addColumn(self::date('invited_at'))
                 ->addColumn(Column::editor()->setUnquotedName('accepted_at')->setTypeName(Types::DATETIME_IMMUTABLE)->setNotNull(false)->create())
+                ->addColumn(Column::editor()->setUnquotedName('current_run')->setTypeName(Types::BIGINT)->setDefaultValue(0)->create())
+                ->addColumn(Column::editor()->setUnquotedName('last_active')->setTypeName(Types::BIGINT)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('share_key')->create())
                 ->addIndex(self::index(self::SHARED.'_inviter', 'inviter'))
                 ->addIndex(self::index(self::SHARED.'_invitee', 'invitee'))
+                ->addIndex(self::index(self::SHARED.'_alive', 'streak', 'current_run'))
                 ->create());
         }
 

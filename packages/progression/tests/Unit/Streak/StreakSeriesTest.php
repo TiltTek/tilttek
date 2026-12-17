@@ -6,20 +6,24 @@ namespace Tilttek\Progression\Tests\Unit\Streak;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use LogicException;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tilttek\Activity\Activity;
+use Tilttek\Progression\Contract\SharedStreakLock;
 use Tilttek\Progression\Exception\InvalidProgression;
 use Tilttek\Progression\Exception\StreakRefused;
 use Tilttek\Progression\Exception\UnknownStreak;
+use Tilttek\Progression\Lock\InMemorySharedStreakLock;
 use Tilttek\Progression\Progression;
 use Tilttek\Progression\Streak\ContextDayStart;
 use Tilttek\Progression\Streak\ContextTimezone;
 use Tilttek\Progression\Streak\Excuse;
 use Tilttek\Progression\Streak\Reminder;
 use Tilttek\Progression\Streak\SharedStreak;
+use Tilttek\Progression\Streak\SharedStreakBroken;
 use Tilttek\Progression\Streak\SharedStreakStatus;
 use Tilttek\Progression\Streak\StreakInDanger;
 use Tilttek\Progression\Streak\StreakKeeper;
@@ -38,6 +42,9 @@ use Tilttek\Progression\Tracks;
 #[CoversClass(SharedStreakStatus::class)]
 #[CoversClass(StreakInDanger::class)]
 #[CoversClass(StreakStarted::class)]
+#[CoversClass(SharedStreakBroken::class)]
+#[CoversClass(SharedStreak::class)]
+#[CoversClass(Excuse::class)]
 #[CoversClass(StreakRefused::class)]
 final class StreakSeriesTest extends TestCase
 {
@@ -226,6 +233,176 @@ final class StreakSeriesTest extends TestCase
         self::assertNull($kit->progression->sharedStreak('none'));
     }
 
+    public function testASharedStreakThatBreaksIsToldOnceTheSameToBoth(): void
+    {
+        $kit = $this->kit();
+        [$one, $two] = [$this->ref('member:1'), $this->ref('member:2')];
+        $kit->clock->set('2026-11-01 12:00 UTC');
+        $kit->progression->invite('s1', 'daily', $one, $two);
+        $kit->progression->accept('s1', $two);
+
+        // Each misses a day the other played, both forgiven by their own grace; together, two days are missed.
+        foreach (['a2' => '2026-11-02', 'a3' => '2026-11-03', 'a5' => '2026-11-05'] as $key => $day) {
+            $kit->record($key, 'member:1', 'game.played', $day.' 10:00');
+        }
+
+        foreach (['b2' => '2026-11-02', 'b4' => '2026-11-04'] as $key => $day) {
+            $kit->record($key, 'member:2', 'game.played', $day.' 10:00');
+        }
+
+        self::assertSame([1, 20759], $this->sharedRun($kit, 's1'));
+        self::assertSame([], $this->told($kit, 'shared-broken'));
+
+        // The gesture of the 5th finds the shared run over, and begins the next one: the members' own runs go on.
+        $kit->record('b5', 'member:2', 'game.played', '2026-11-05 11:00');
+        self::assertSame(['shared-broken s1 daily 1 20759 2026-11-05 11:00'], $this->told($kit, 'shared-broken'));
+        self::assertSame([1, 20762], $this->sharedRun($kit, 's1'));
+        self::assertSame([3, 3], [$kit->progression->streak($one, 'daily')->current, $kit->progression->streak($two, 'daily')->current]);
+        self::assertSame([], $this->told($kit, 'broken'));
+
+        // Broken, it is told once: neither the sweep nor another gesture tells it again.
+        $kit->clock->set('2026-11-06 12:00 UTC');
+        self::assertSame(0, $kit->progression->sweep());
+        $kit->record('a6', 'member:1', 'game.played', '2026-11-06 10:00');
+        self::assertCount(1, $this->told($kit, 'shared-broken'));
+    }
+
+    public function testTheSweepFindsASharedStreakBrokenAndTellsItAgainWhenTheObserverFailed(): void
+    {
+        $kit = $this->kit();
+        [$one, $two] = [$this->ref('member:1'), $this->ref('member:2')];
+        $kit->clock->set('2026-11-01 12:00 UTC');
+        $kit->progression->invite('s1', 'daily', $one, $two);
+        $kit->progression->accept('s1', $two);
+        $kit->progression->invite('s2', 'weekly', $one, $two);
+        $kit->progression->accept('s2', $two);
+        $kit->record('a2', 'member:1', 'game.played', '2026-11-02 10:00');
+        $kit->record('a3', 'member:1', 'game.played', '2026-11-03 10:00');
+        $kit->record('b2', 'member:2', 'game.played', '2026-11-02 10:00');
+        $kit->record('b4', 'member:2', 'game.played', '2026-11-04 10:00');
+        $kit->clock->set('2026-11-05 00:30 UTC');
+        $kit->recorder->failures = 1;
+
+        try {
+            $kit->progression->sweep();
+            self::fail('The observer did not fail.');
+        } catch (RuntimeException) {
+        }
+
+        // The members' runs are alive; the shared one, not yet told, is kept alive to be told again.
+        self::assertTrue($kit->streakStore->shared('s1')?->isAlive());
+        self::assertSame(1, $kit->progression->sweep());
+        self::assertSame(['shared-broken s1 daily 1 20759 2026-11-05 00:30'], $this->told($kit, 'shared-broken'));
+        self::assertSame(0, $kit->progression->sweep());
+        // The weekly one goes on, untold.
+        self::assertSame([1, 2966], $this->sharedRun($kit, 's2'));
+    }
+
+    public function testASharedStreakSeenBeforeItsAcceptanceOrOfAnotherStreakIsLeftAlone(): void
+    {
+        $kit = $this->kit();
+        [$one, $two] = [$this->ref('member:1'), $this->ref('member:2')];
+        $kit->clock->set('2026-11-01 12:00 UTC');
+        $kit->progression->invite('s1', 'daily', $one, $two);
+        $kit->progression->invite('s2', 'weekly', $two, $one);
+        $kit->progression->accept('s2', $one);
+        $kit->record('a2', 'member:1', 'session.played', '2026-11-02 10:00');
+        $kit->record('b2', 'member:2', 'session.played', '2026-11-02 10:00');
+        $kit->record('a3', 'member:1', 'game.played', '2026-11-02 10:00');
+        $kit->record('b3', 'member:2', 'game.played', '2026-11-02 10:00');
+
+        // s1 waits for its acceptance; s2 moved with the game, not with the session.
+        self::assertSame([0, null], $this->sharedRun($kit, 's1'));
+        self::assertSame([1, 2966], $this->sharedRun($kit, 's2'));
+    }
+
+    public function testACancelledGestureTakesTheSharedRunBackSilently(): void
+    {
+        $kit = $this->kit();
+        [$one, $two] = [$this->ref('member:1'), $this->ref('member:2')];
+        $kit->clock->set('2026-11-01 12:00 UTC');
+        $kit->progression->invite('s1', 'daily', $one, $two);
+        $kit->progression->accept('s1', $two);
+        $kit->record('a2', 'member:1', 'game.played', '2026-11-02 10:00');
+        $kit->record('b2', 'member:2', 'game.played', '2026-11-02 10:00');
+        self::assertSame(1, $this->sharedRun($kit, 's1')[0]);
+
+        $kit->clock->set('2026-11-02 12:00 UTC');
+        $kit->journal->cancel('b2');
+
+        self::assertSame([0, null], $this->sharedRun($kit, 's1'));
+        self::assertSame([], $this->told($kit, 'shared-broken'));
+    }
+
+    public function testAKeeperWithoutObserverBreaksASharedStreakInSilence(): void
+    {
+        $kit = $this->kit();
+        [$one, $two] = [$this->ref('member:1'), $this->ref('member:2')];
+        $kit->clock->set('2026-11-01 12:00 UTC');
+        $kit->progression->invite('s1', 'daily', $one, $two);
+        $kit->progression->accept('s1', $two);
+        $kit->record('a2', 'member:1', 'game.played', '2026-11-02 10:00');
+        $kit->record('b2', 'member:2', 'game.played', '2026-11-02 10:00');
+
+        self::assertSame(3, new StreakKeeper($kit->streaks, $kit->streakStore)->sweep(new DateTimeImmutable('2026-11-06 00:00 UTC')));
+        self::assertFalse($kit->streakStore->shared('s1')?->isAlive());
+    }
+
+    public function testAnExcuseKeepsOnlyTheStreaksOfTheMembersItNames(): void
+    {
+        $kit = $this->kit();
+        [$one, $two, $three] = [$this->ref('member:1'), $this->ref('member:2'), $this->ref('member:3')];
+
+        foreach (['member:1', 'member:2', 'member:3'] as $index => $member) {
+            $kit->record('k'.$index, $member, 'game.played', '2026-11-02 10:00');
+        }
+
+        $kit->progression->excuse(new Excuse('league', $this->at('2026-10-01 00:00'), $this->at('2026-10-02 00:00'), [], [$two]));
+        // The tournament of the 3rd and the 4th: member:1 and member:3 played away, named twice.
+        self::assertTrue($kit->progression->excuse(new Excuse('tournament', $this->at('2026-11-03 00:00'), $this->at('2026-11-05 00:00'), ['daily'], [$one, $three, $one])));
+        self::assertEquals([$one, $three], $kit->progression->excuses()[1]->members);
+        self::assertSame(['tournament'], array_map(static fn (Excuse $excuse): string => $excuse->key, $kit->progression->excusesOf($three)));
+        self::assertSame(['league'], array_map(static fn (Excuse $excuse): string => $excuse->key, $kit->progression->excusesOf($two)));
+        self::assertSame([], $kit->progression->excusesOf($this->ref('member:4')));
+
+        $kit->clock->set('2026-11-05 12:00 UTC');
+        self::assertSame(1, $kit->progression->sweep());
+        self::assertSame(['broken daily member:2 1 20759 2026-11-05 12:00'], $this->told($kit, 'broken'));
+        self::assertSame([1, 1, 0], array_map(static fn (ResourceReference $member): int => $kit->progression->streak($member, 'daily')->current, [$one, $three, $two]));
+    }
+
+    public function testErasingAMemberTakesThemOutOfTheExcusesThatNameThem(): void
+    {
+        $kit = $this->kit();
+        [$one, $two] = [$this->ref('member:1'), $this->ref('member:2')];
+        $kit->progression->excuse(new Excuse('pair', $this->at('2026-11-03 00:00'), $this->at('2026-11-04 00:00'), [], [$one, $two]));
+        $kit->progression->excuse(new Excuse('alone', $this->at('2026-11-03 00:00'), $this->at('2026-11-04 00:00'), [], [$one]));
+        $kit->progression->excuse(new Excuse('site', $this->at('2026-11-03 00:00'), $this->at('2026-11-04 00:00')));
+
+        self::assertSame(2, $kit->progression->erase($one)->streaks);
+        self::assertEquals([[$two], []], array_map(static fn (Excuse $excuse): array => $excuse->members, $kit->progression->excuses()));
+        self::assertSame(['pair', 'site'], array_map(static fn (Excuse $excuse): string => $excuse->key, $kit->progression->excuses()));
+    }
+
+    public function testInvitationsAreMadeUnderTheLockOfBothMembers(): void
+    {
+        $lock = new InMemorySharedStreakLock();
+        $kit = $this->kit(sharedLock: $lock);
+        [$one, $two] = [$this->ref('member:1'), $this->ref('member:2')];
+
+        // Within the work held for either member, their invitation is refused: it waits for the same lock.
+        foreach ([$one, $two] as $member) {
+            try {
+                $lock->hold([$member], static fn (): SharedStreak => $kit->progression->invite('s1', 'daily', $one, $two));
+                self::fail('The invitation went through the lock of '.$member->toString().'.');
+            } catch (LogicException $logicException) {
+                self::assertSame(\sprintf('The shared streaks of "%s" are already being changed in this process.', $member->toString()), $logicException->getMessage());
+            }
+        }
+
+        self::assertNull($kit->streakStore->shared('s1'));
+    }
+
     public function testASharedStreakCountsFromItsAcceptanceInBothMembersDays(): void
     {
         $kit = $this->kit();
@@ -360,7 +537,7 @@ final class StreakSeriesTest extends TestCase
         $this->kit(sharedLimit: -1);
     }
 
-    public function testTheReminderIsOfferedWhenTheFirstRunBegins(): void
+    public function testTheReminderIsOfferedWhenARunBegins(): void
     {
         $kit = $this->kit();
         $kit->progression->remindAt($this->ref('member:2'), 'daily', '20:00');
@@ -368,9 +545,63 @@ final class StreakSeriesTest extends TestCase
         $kit->record('k1', 'member:1', 'game.played', '2026-11-02 10:00');
         $kit->record('k2', 'member:2', 'game.played', '2026-11-02 10:00');
         $kit->record('k3', 'member:1', 'game.played', '2026-11-03 10:00');
+        // The 4th forgiven by the grace, the 5th missed: the run of the 6th is a new one, which the gesture finds broken.
         $kit->record('k4', 'member:1', 'game.played', '2026-11-06 10:00');
+        $kit->record('k5', 'member:1', 'game.played', '2026-11-07 10:00');
 
-        self::assertSame(['started daily member:1 20759 2026-11-02 10:00', 'started weekly member:1 2966 2026-11-02 10:00', 'started weekly member:2 2966 2026-11-02 10:00'], $this->told($kit, 'started'));
+        self::assertSame([
+            'started daily member:1 20759 2026-11-02 10:00',
+            'started weekly member:1 2966 2026-11-02 10:00',
+            'started weekly member:2 2966 2026-11-02 10:00',
+            'started daily member:1 20763 2026-11-06 10:00 resumed',
+        ], $this->told($kit, 'started'));
+    }
+
+    public function testTheReminderIsOfferedWhenARunBeginsAfterTheSweepFoundTheLastOneBroken(): void
+    {
+        $kit = $this->kit();
+        $kit->record('k1', 'member:1', 'game.played', '2026-11-02 10:00');
+        $kit->clock->set('2026-11-05 12:00 UTC');
+        self::assertSame(1, $kit->progression->sweep());
+        self::assertSame(0, $kit->progression->streak($this->ref('member:1'), 'daily')->current);
+
+        $kit->record('k2', 'member:1', 'game.played', '2026-11-08 10:00');
+        $kit->record('k3', 'member:1', 'game.played', '2026-11-09 10:00');
+        $kit->progression->remindAt($this->ref('member:1'), 'daily', '20:00');
+        $kit->clock->set('2026-11-12 12:00 UTC');
+        $kit->progression->sweep();
+        $kit->record('k4', 'member:1', 'game.played', '2026-11-12 10:00');
+
+        // The run of the 12th begins too, but the member has turned the reminder on: there is nothing left to offer.
+        self::assertSame(['started daily member:1 20759 2026-11-02 10:00', 'started daily member:1 20765 2026-11-08 10:00 resumed'], $this->told($kit, 'started daily'));
+    }
+
+    public function testARunThatGoesOnIsNotBegunAgain(): void
+    {
+        $kit = $this->kit();
+        $kit->record('k1', 'member:1', 'game.played', '2026-11-02 10:00');
+        // The 3rd forgiven by the grace: the run goes on, whatever the gestures that come.
+        $kit->record('k2', 'member:1', 'game.played', '2026-11-04 10:00');
+        $kit->record('k3', 'member:1', 'game.played', '2026-11-04 18:00');
+
+        self::assertSame(['started daily member:1 20759 2026-11-02 10:00'], $this->told($kit, 'started daily'));
+    }
+
+    public function testAGestureTakenBackAndMadeAgainBeginsTheRunAgain(): void
+    {
+        $kit = $this->kit();
+        $kit->record('k1', 'member:1', 'game.played', '2026-11-02 10:00');
+        $kit->clock->set('2026-11-05 12:00 UTC');
+        $kit->progression->sweep();
+        $kit->record('k2', 'member:1', 'game.played', '2026-11-08 10:00');
+        $kit->recorder->clear();
+        $kit->journal->cancel('k2');
+        self::assertSame([], $kit->recorder->told);
+
+        // Taken back, the run of the 8th is gone; made again, it begins once more.
+        $kit->record('k3', 'member:1', 'game.played', '2026-11-08 11:00');
+
+        self::assertSame(['started daily member:1 20765 2026-11-08 11:00 resumed'], $this->told($kit, 'started daily'));
     }
 
     public function testTheReminderOfAStreakInDanger(): void
@@ -533,13 +764,13 @@ final class StreakSeriesTest extends TestCase
         self::assertInstanceOf(Reminder::class, new Reminder('daily', $member, 0));
     }
 
-    private function kit(int $sharedLimit = Progression::SHARED_LIMIT): Kit
+    private function kit(int $sharedLimit = Progression::SHARED_LIMIT, SharedStreakLock $sharedLock = new InMemorySharedStreakLock()): Kit
     {
         return new Kit(Tracks::fromArray([], 'UTC'), StreakRules::fromArray([
             'daily' => ['verbs' => ['game.played'], 'grace' => ['allowed' => 1, 'window' => 7], 'catch_up' => '06:00', 'pause_per_year' => 3],
             'weekly' => ['verbs' => ['game.played'], 'unit' => 'week', 'grace' => ['allowed' => 1, 'window' => 4]],
             'club' => ['verbs' => ['session.played'], 'schedule' => ['mon', 'wed', 'fri']],
-        ], 'UTC'), new ContextTimezone('timezone', new DateTimeZone('UTC')), dayStarts: new ContextDayStart('day_start'), sharedLimit: $sharedLimit);
+        ], 'UTC'), new ContextTimezone('timezone', new DateTimeZone('UTC')), dayStarts: new ContextDayStart('day_start'), sharedLimit: $sharedLimit, sharedLock: $sharedLock);
     }
 
     /**
@@ -557,6 +788,19 @@ final class StreakSeriesTest extends TestCase
     private function told(Kit $kit, string $what): array
     {
         return array_values(array_filter($kit->recorder->told, static fn (string $told): bool => str_starts_with($told, $what.' ')));
+    }
+
+    /**
+     * The run the shared streak was last seen on, and the last unit both members were active.
+     *
+     * @return array{int, ?int}
+     */
+    private function sharedRun(Kit $kit, string $key): array
+    {
+        $shared = $kit->streakStore->shared($key);
+        self::assertNotNull($shared);
+
+        return [$shared->current, $shared->lastActive];
     }
 
     private function shared(Kit $kit, string $key): StreakStatus

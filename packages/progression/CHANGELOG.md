@@ -18,6 +18,25 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   recorded in a `Build\Application`; a draft saved with a `trialBudget` is a trial character, from nothing, never
   applied. `Build\DraftsCodec` keeps them in a JSON column. `Exception\DraftRefused` carries the problems of a draft
   refused.
+- An `Excuse` may name the members it excuses (120-46): its last argument, each member once, a thousand at most; every
+  member when it names none. `Excuse::covers()`, `names()` and `without()`; `Progression::excusesOf()` lists those that
+  name a member, for an export, and erasing a member takes them out of each, removing an excuse that named only them.
+- `ProgressionObserver::sharedStreakBroken()` receives a `Streak\SharedStreakBroken` (120-47) once a shared streak's
+  run breaks, found by either member's gesture or by the sweep, which now counts it among the streaks broken; like the
+  status, it never says which member missed the day. `SharedStreak` keeps the run it was last seen on (`$current`,
+  `$lastActive`, `isAlive()`, `seenAt()`).
+- The limit of shared streaks holds under a lock (120-48, security): `Progression::invite()` checks both members and
+  writes the invitation under a `Contract\SharedStreakLock` of both, `Progression`'s new last argument.
+  `Lock\InMemorySharedStreakLock`, the default, holds within one process; `Lock\SymfonySharedStreakLock` holds across
+  processes on a `symfony/lock` factory, now suggested, its locks taken in the order of their names.
+
+### Changed
+
+- `ProgressionObserver::streakStarted()` is also told when a run begins after one that broke (120-44), and
+  `StreakStarted::$resumed` tells it from the first; the member with a reminder is still told nothing. The pause stays
+  off by default (`pause_per_year` 0, 120-45).
+- `ProgressionObserver` gains `sharedStreakBroken()`, and `Store\StreakStore` gains `seeShared()` and `aliveShared()`
+  and takes a member out of the excuses in `eraseMember()`: an observer or a store of the application's own adds them.
 
 ## 0.4.0-alpha - 2026-12-16
 
