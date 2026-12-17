@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25becdbfdd45e56e2b2f84abce4ab21684d83312816f01bc0a87aa5fb6cc553a -->
+<!-- phil-dev source-sha256=3ad596bc806d3ccd51b84962acdd6dce4fa8fd785ebda7daac76016db19258d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/escape-room` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
@@ -21,6 +23,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   choix montrés, celui retenu et le moment.
 - `Game::toArray()` écrit le journal des choix sous `choices` ; `Game::fromArray()` relit une partie écrite sans lui
   avec un journal vide.
+
+### Modifié
+
+- Accepte `tilttek/puzzle-builder` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
 
 ## 0.1.1-alpha - 2026-12-01
 

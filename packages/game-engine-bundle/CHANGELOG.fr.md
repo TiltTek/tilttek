@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d69fe225a9917cf5de5c75ad3e6446f4d93592f8394844ad4ec36e47c57e12b8 -->
+<!-- phil-dev source-sha256=3a6d737d9b723a173e9e0d45cbbcf00e28464b33df7af7e8af0009fc6ef162de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,7 @@ La prochaine version est la 0.3.0-alpha.
 - Exige `tilttek/game-engine` 0.2.0-alpha, pour son `Tables::finishedLogPage()` et ses `LogPages`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Accepte `tilttek/game-engine` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b79714cf5531ec7a3244a3043d7dbf3af86b574ce72477eca2fa41010c8b2c44 -->
+<!-- phil-dev source-sha256=f25017ee124c4a2f552d2021e759d718ecf3916234642a38ab24cea5a3d2f83a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.0-alpha : `DailyGames::finishedLog()` donne des 
 
 - `DailyGames::finishedLog()` donne les `LogPages` de `tilttek/game-engine`, le journal lu une page à la fois, plus le
   `GameLog` entier ; exige `tilttek/game-engine` 0.2.0-alpha.
+
+### Sécurité
+
+- Exige `tilttek/game-engine` 0.2.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.3-alpha - 2026-12-16
 

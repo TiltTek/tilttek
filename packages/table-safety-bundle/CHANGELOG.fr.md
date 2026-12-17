@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b6c7633f75102c3b0bf2c030bf10ac3d232ac1854b0dcf4ae465e1d08b37445 -->
+<!-- phil-dev source-sha256=8e86f0b7bfd0ed73e1230c85e699252ff937f5548658dcd459f95b204cf50f8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,10 @@ l'application.
   dit que le participant a pris part, nommé dans `table_sessions` ; sans lui, chaque séance est inconnue et répond 404.
   La commande `tilttek:table-safety:purge-feedback` supprime les étoiles et les souhaits plus vieux que
   `feedback_retention`, 180 jours par défaut (audit T-26).
+- Exige `phil/content-warnings-bundle` 0.2.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
+- Exige `tilttek/table-safety` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Ajouté
 

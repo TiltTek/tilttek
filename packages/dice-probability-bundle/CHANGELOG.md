@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.6-alpha.
+The next version is 0.2.0-alpha.
 
 ### Added
 
@@ -20,6 +20,7 @@ The next version is 0.1.6-alpha.
 ### Changed
 
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- Accepts `tilttek/dice-probability` 0.2, the minor version its main branch opens, as well as 0.1.4.
 
 ### Security
 
@@ -33,6 +34,8 @@ The next version is 0.1.6-alpha.
   accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high),
   `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and
   `CVE-2026-150267`.
+- Requires `phil/rate-limit` 0.1.3-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/dice-bundle` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.5-alpha - 2026-12-16
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - Roll modes, `RollMode`, as Foundry VTT names them: public, game master (`/gmroll`), blind (`/blindroll`) and for

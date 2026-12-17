@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - A proof page shared by the rolls of `tilttek/dice`, the hidden rolls of `tilttek/secret-rolls` and the draws of

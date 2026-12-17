@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85acf999a8941376e5da8b9c10465d5f110b2489b5ca4ca8483ac11b4b88e7bf -->
+<!-- phil-dev source-sha256=883beca6c1ec50c51392eab3f161ab7082303ad71278b1925712af8c99069b94 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/progression-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.5.0-alpha.
 
 ### Ajouté
 
@@ -31,6 +33,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   qui nomment le membre, et l'effacement le retire de chacune, en supprimant l'excuse qui ne nommait que lui ; le rapport
   nomme aussi `tilttek_progression_streak_excuse`.
 - `StreakStarted` est aussi réparti quand une série d'un membre commence après une série brisée (120-44).
+- Accepte `tilttek/progression` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que 0.4.
 
 ## 0.4.0-alpha - 2026-12-16
 

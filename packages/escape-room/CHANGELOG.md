@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `Room::$resetSeconds`, 0 to 14 400: the time the staff needs to set the room again once a team leaves.
@@ -18,6 +20,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   now, and keeps in `Game::$choices` a `ChoiceMade` per pick: the puzzle, the options shown, the one picked and when.
 - `Game::toArray()` writes the journal of choices under `choices`; `Game::fromArray()` reads a game written without it
   with an empty journal.
+
+### Changed
+
+- Accepts `tilttek/puzzle-builder` 0.2, the minor version its main branch opens, as well as 0.1.1.
 
 ## 0.1.1-alpha - 2026-12-01
 

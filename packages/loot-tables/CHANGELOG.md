@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next release is 0.5.0-alpha, and the branch alias moves to `0.5.x-dev`.
+The next version is 0.5.0-alpha.
 
 ### Added
 

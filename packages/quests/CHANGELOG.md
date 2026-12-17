@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.1-alpha.
+
 ### Security
 
 - `DailyDraw` ranks the quests of the day under a key that HKDF-SHA256 derives from the salt with the label

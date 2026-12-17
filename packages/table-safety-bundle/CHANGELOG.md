@@ -27,6 +27,9 @@ The next version is 0.3.0-alpha: it requires the next minor version of `tilttek/
   part in, named in `table_sessions`; without it, every session is unknown and answers 404. The command
   `tilttek:table-safety:purge-feedback` deletes the stars and wishes older than `feedback_retention`, 180 days by
   default (audit T-26).
+- Requires `phil/content-warnings-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer
+  accepted.
+- Requires `tilttek/table-safety` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ### Added
 

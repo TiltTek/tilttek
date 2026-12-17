@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28882980700b0366f2b75246dadb1a807002200744cf0eba76ac7ebcd615f65c -->
+<!-- phil-dev source-sha256=347c4407cd5ebdade8835699249432d433e874c901d52fe1cf3c5832f33fbcaf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha, et l'alias de branche passe à `0.3.x-dev`.
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 

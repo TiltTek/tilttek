@@ -28,8 +28,8 @@
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/activity-bundle": "^0.2.4@dev",
-        "tilttek/reading-quests": "^0.1.1@dev"
+        "tilttek/activity-bundle": "^0.2.5@dev",
+        "tilttek/reading-quests": "^0.1.2@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",

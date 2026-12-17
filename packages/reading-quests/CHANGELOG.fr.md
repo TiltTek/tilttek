@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36fd8137ab3da667ddd71f258a76c09160db61b1bb84c78bd70170289a647582 -->
+<!-- phil-dev source-sha256=9715e6ab81d976b38e35e78aa8bbda6ded0c92f007d24985919ea1db33a94594 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.1.2-alpha.
 - `ReadingRecorder::record()` et la documentation de l'enregistrement demandent à l'application d'écrire le journal et
   la progression dans une même transaction : une progression refusée à sa version laisse sinon le crédit de son pas dans
   le journal (audit T-59).
+- Exige `tilttek/quests` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

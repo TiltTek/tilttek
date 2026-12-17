@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8cdca1d17036a023c680e1970866188b03c4612b59023746810adbc0b0c03f7b -->
+<!-- phil-dev source-sha256=9ae4996b86a962a75c125b39de66eac0901ce6a54a60b2031bbea3f03aaf59e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/escape-room-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.5.0-alpha.
 
 Exige la prochaine version mineure de `tilttek/escape-room`, qui apporte les choix d'une énigme et le temps de remise en
 place d'une salle.
@@ -23,6 +25,8 @@ place d'une salle.
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Accepte `tilttek/escape-room` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
+- Accepte `tilttek/puzzle-builder` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
 
 ### Corrigé
 

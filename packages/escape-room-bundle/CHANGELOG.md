@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.0-alpha.
+
 Requires the next minor version of `tilttek/escape-room`, which brings the options of a puzzle and the time to set a
 room again.
 
@@ -21,6 +23,8 @@ room again.
 ### Changed
 
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- Accepts `tilttek/escape-room` 0.2, the minor version its main branch opens, as well as 0.1.1.
+- Accepts `tilttek/puzzle-builder` 0.2, the minor version its main branch opens, as well as 0.1.1.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c623f0291336f9a0ff8d5a07847d3d6f2cd05921885ea78f86ea070fe8badd02 -->
+<!-- phil-dev source-sha256=e2aa99927af598e20bc960e865af6b3038cb85a56aa0207dc8ee9eafbfcdddef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.6-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
@@ -22,6 +22,7 @@ La prochaine version est la 0.1.6-alpha.
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Accepte `tilttek/dice-probability` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.4.
 
 ### Sécurité
 
@@ -35,6 +36,10 @@ La prochaine version est la 0.1.6-alpha.
   antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé),
   `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
   `CVE-2026-151222` et `CVE-2026-150267`.
+- Exige `phil/rate-limit` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `tilttek/dice-bundle` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.5-alpha - 2026-12-16
 

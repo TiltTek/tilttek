@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.0-alpha.
+
 ### Added
 
 - Drafts and trial characters (cat. 13, live role-play): `Build\Purchase` and `Build\Catalog` say what the experience of
