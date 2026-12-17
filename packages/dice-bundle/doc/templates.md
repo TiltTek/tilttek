@@ -63,3 +63,28 @@ The template escapes its texts for HTML itself, inside an `autoescape 'html'` bl
 autoescaping off: `dice_roll_detail()` says its output is safe HTML, and the texts of a roll come from what members
 type. Override the template as any bundle's, in `templates/bundles/TilttekDiceBundle/roll_detail.html.twig`, and keep
 that block.
+
+## The proof page
+
+One page proves a roll of `tilttek/dice`, a hidden roll of `tilttek/secret-rolls` and a draw of `tilttek/loot-tables`
+the same way, so that a player learns to read it once. The application verifies with the library's own verifier, then
+builds the `Proof` from what the library publishes:
+
+```php
+use Tilttek\DiceBundle\Application\Proof;
+
+$proof = Proof::ofRoll($roll->toArray(), $dice->verify(/* … */));                         // tilttek/dice
+$proof = Proof::ofSecretRoll($opening, $commitment, $verifier->verifyPublished($opening, $commitment)); // tilttek/secret-rolls
+$proof = Proof::ofLootDraw($draw->proof(), $drawer->verify($box, $draw->proof()));        // tilttek/loot-tables
+```
+
+```twig
+{{ dice_proof(proof) }}
+```
+
+The page, `@TilttekDice/proof.html.twig`, shows the verdict in words with `role="status"`, the expression, what was
+published before the roll (the commitments), what the reveal published (seed, client seed, nonce, rounding, and the
+scene and position of a hidden roll, or the box and its fingerprint of a draw), the outcome, and how to compute the
+proof again without trusting the page. Its words — the verdict, the titles, the labels and the recipe — go through the
+translator in the configured domain; the values, the instructions rolled and the tables drawn are data and stay as they
+are. Like the detail of a roll, the page escapes its texts itself.

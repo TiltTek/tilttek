@@ -277,7 +277,8 @@ final class SceneJournalTest extends TestCase
      */
     private function rehash(array $entry): array
     {
-        $entry['hash'] = Encoding::hash([Encoding::VERSION, $entry['scene'], $entry['position'], $entry['kind'], $entry['roll'], $entry['commitment'], $entry['roller'], $entry['opening'], $entry['at'], $entry['previous']]);
+        $hashed = [Encoding::VERSION, $entry['scene'], $entry['position'], $entry['kind'], $entry['roll'], $entry['commitment'], $entry['roller'], $entry['opening'], $entry['at'], $entry['previous']];
+        $entry['hash'] = Encoding::hash(null === ($entry['mode'] ?? null) ? $hashed : [...$hashed, $entry['mode']]);
 
         return $entry;
     }

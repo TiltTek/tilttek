@@ -6,6 +6,7 @@
 | `Infrastructure\DependencyInjection\DiceServices` | The services, and the factories of the custom dice, notations and dialects |
 | `Application\DiceRolls` | The service the application calls |
 | `Application\Replay` | A recorded roll rolled again, and whether it matches |
+| `Application\Proof`, `ProofKind` | The proof page of a roll, a hidden roll or a loot draw: published, revealed, outcome, verdict, recipe |
 | `Application\DiceMacros` | The macros of the sites, the tables and the members, defined and resolved |
 | `Application\MacroShelves` | The site, the table and the member whose macros an input names |
 | `Application\MacroResolution`, `MacroSession` | Internal: the macros of one input looked for, expanded and counted |

@@ -17,7 +17,8 @@ $hidden = $rolls->roll(
 — the seed, the roll's identifier as the client seed, nonce 0 and the rounding of its divisions —, keeps the
 `HiddenRoll` sealed in the store and appends the entry of its commitment to the scene's journal. The `HiddenRoll`
 returned is the game master's: `$hidden->opening->totals()` gives the totals, `$hidden->opening->result` the whole
-result as `PoolResult::toArray()` writes it.
+result as `PoolResult::toArray()` writes it. A roll is the game master's unless another mode is given: see
+[Roll modes](roll-modes.md) for public, blind and self rolls, and what each person is shown.
 
 The identifier of a roll is derived from its scene and its position in the journal: 32 hexadecimal digits, the first
 half of the SHA-256 of `["tilttek-secret-rolls/1", scene, position]`. It is known before the roll is made, which

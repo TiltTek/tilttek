@@ -18,6 +18,7 @@ use Tilttek\Dice\Result\PoolResult;
 use Tilttek\Dice\Result\RolledDie;
 use Tilttek\DiceBundle\Application\Accessibility;
 use Tilttek\DiceBundle\Application\DiceRolls;
+use Tilttek\DiceBundle\Application\Proof;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 use Twig\Environment;
@@ -31,7 +32,8 @@ use Twig\Environment;
  * - `dice_roll(expression, locale)` rolls it;
  * - `dice_roll_detail(result, member, locale)` shows every die of a roll, how the result came, a face by its label and
  *   its shape as well as its colour, and the member's dice appearance, its ink readable on its colour; a fourth
- *   argument, `'high-contrast'` or `'standard'`, passes the viewer's accessibility to the appearance.
+ *   argument, `'high-contrast'` or `'standard'`, passes the viewer's accessibility to the appearance;
+ * - `dice_proof(proof)` shows the proof page of a roll, a hidden roll revealed or a loot draw revealed, a `Proof`.
  *
  * The words of the detail — dropped, rerolled, exploded, success, failure — and the labels of the faces go through the
  * translator, in the configured domain, when there is one.
@@ -39,6 +41,8 @@ use Twig\Environment;
 final readonly class DiceExtension
 {
     public const string TEMPLATE = '@TilttekDice/roll_detail.html.twig';
+
+    public const string PROOF_TEMPLATE = '@TilttekDice/proof.html.twig';
 
     public function __construct(
         private DiceRolls $dice,
@@ -79,6 +83,37 @@ final readonly class DiceExtension
     public function detail(Environment $twig, PoolResult $result, ?ResourceReference $member = null, ?string $locale = null, Accessibility|string|null $viewer = null): string
     {
         return $twig->render(self::TEMPLATE, ['roll' => $this->view($result, $member, $locale, $viewer)]);
+    }
+
+    #[AsTwigFunction('dice_proof', needsEnvironment: true, isSafe: ['html'])]
+    public function proof(Environment $twig, Proof $proof): string
+    {
+        return $twig->render(self::PROOF_TEMPLATE, ['proof' => $this->proofView($proof)]);
+    }
+
+    /**
+     * What the proof page shows, its words through the translator; the values, and the labels of the outcome — the
+     * instructions rolled, the tables drawn —, are data and stay as they are.
+     *
+     * @return array{kind: string, verified: bool, verdict: string, expression: string, sections: list<array{title: string, rows: list<array{label: string, value: string}>}>, check: string, recipe: string}
+     */
+    public function proofView(Proof $proof): array
+    {
+        $translated = fn (array $row): array => ['label' => $this->text($row['label']), 'value' => $row['value']];
+
+        return [
+            'kind' => $proof->kind->value,
+            'verified' => $proof->verified,
+            'verdict' => $this->text($proof->verified ? 'The roll checks out against what was published before it.' : 'The roll does not check out against what was published before it.'),
+            'expression' => $proof->expression,
+            'sections' => [
+                ['title' => $this->text('Published before the roll'), 'rows' => array_map($translated, $proof->published)],
+                ['title' => $this->text('Revealed after the roll'), 'rows' => array_map($translated, $proof->revealed)],
+                ['title' => $this->text('Outcome'), 'rows' => $proof->outcome],
+            ],
+            'check' => $this->text('Check it yourself'),
+            'recipe' => $this->text($proof->kind->recipe()),
+        ];
     }
 
     /**

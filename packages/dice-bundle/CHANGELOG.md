@@ -8,6 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- A proof page shared by the rolls of `tilttek/dice`, the hidden rolls of `tilttek/secret-rolls` and the draws of
+  `tilttek/loot-tables`: `Application\Proof` reads what each library publishes — `Proof::ofRoll()`,
+  `Proof::ofSecretRoll()`, `Proof::ofLootDraw()` — and `dice_proof(proof)` shows the verdict, what was published before
+  the roll, what the reveal published, the outcome, and how to check it alone. The bundle requires neither library: the
+  verdict is the one their verifiers give. A proof that does not read throws `InvalidProof`.
+
 ### Security
 
 - Refuses `symfony/form` and `symfony/validator` before 8.2.2 when installed: the package runs them when the application

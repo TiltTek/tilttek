@@ -23,6 +23,7 @@ use Tilttek\SecretRolls\Journal\EntryKind;
 use Tilttek\SecretRolls\Journal\JournalEntry;
 use Tilttek\SecretRolls\Journal\SceneJournal;
 use Tilttek\SecretRolls\RollCommitment;
+use Tilttek\SecretRolls\RollMode;
 use Tilttek\SecretRolls\RollOpening;
 use Tilttek\SecretRolls\RollVerifier;
 use Tilttek\SecretRolls\SecretRolls;
@@ -355,5 +356,107 @@ final class SecretRollsTest extends TestCase
         }
 
         return $store;
+    }
+
+    public function testABlindRollIsSeenByNoOneBeforeItsReveal(): void
+    {
+        $table = new Table();
+        $hidden = $table->rolls->roll('cave', '1d20', 'seat:2', 'Is the floor trapped?', mode: RollMode::Blind);
+
+        self::assertNull($table->rolls->view($hidden->roll(), 'seat:2'), 'The player who rolled does not see a blind roll.');
+        self::assertNull($table->rolls->view($hidden->roll(), 'seat:gm', gameMaster: true), 'The game master does not see a blind roll.');
+        self::assertNull($table->rolls->view($hidden->roll(), 'seat:2', gameMaster: true), 'A game master who rolled blind does not see it either.');
+        self::assertNull($table->rolls->view($hidden->roll(), 'seat:3'));
+        self::assertNull($table->rolls->view($hidden->roll()));
+
+        [$entry] = $table->published;
+        self::assertSame(RollMode::Blind, $entry->mode, 'The table knows a blind roll was made.');
+        self::assertNull($entry->opening);
+
+        $table->rolls->reveal('cave', $hidden->roll());
+
+        foreach ([[null, false], ['seat:2', false], ['seat:gm', true], ['seat:3', false]] as [$viewer, $gameMaster]) {
+            self::assertSame($hidden->opening, $table->rolls->view($hidden->roll(), $viewer, $gameMaster));
+        }
+
+        self::assertSame([], $table->rolls->journal('cave')->problems());
+    }
+
+    public function testAGameMasterRollIsSeenByTheGameMasterAndWhoeverRolled(): void
+    {
+        $table = new Table();
+        $roll = $table->rolls->roll('cave', '1d20', 'seat:2', mode: RollMode::GameMaster)->roll();
+
+        self::assertNotNull($table->rolls->view($roll, 'seat:2'));
+        self::assertNotNull($table->rolls->view($roll, 'seat:gm', gameMaster: true));
+        self::assertNull($table->rolls->view($roll, 'seat:3'));
+        self::assertNull($table->rolls->view($roll));
+        self::assertSame(RollMode::GameMaster, $table->rolls->roll('cave', '1d6')->mode, "A roll is the game master's unless told otherwise.");
+    }
+
+    public function testARollForOneselfIsSeenByWhoeverRolledAlone(): void
+    {
+        $table = new Table();
+        $roll = $table->rolls->roll('cave', '1d20', 'seat:2', mode: RollMode::SelfOnly)->roll();
+
+        self::assertNotNull($table->rolls->view($roll, 'seat:2'));
+        self::assertNull($table->rolls->view($roll, 'seat:gm', gameMaster: true));
+        self::assertNull($table->rolls->view($roll, 'seat:3'));
+
+        $table->rolls->close('cave', $roll);
+        self::assertNotNull($table->rolls->view($roll, 'seat:gm', gameMaster: true), 'Revealed at the closing, everyone sees it.');
+    }
+
+    public function testARollForOneselfNamesItsRoller(): void
+    {
+        $table = new Table();
+
+        try {
+            $table->rolls->roll('cave', '1d20', mode: RollMode::SelfOnly);
+            self::fail('A roll for oneself without a roller was made.');
+        } catch (InvalidSecretRoll $invalidSecretRoll) {
+            self::assertSame('A roll for oneself names its roller, the only one to see it.', $invalidSecretRoll->getMessage());
+        }
+
+        self::assertSame([], $table->published);
+    }
+
+    public function testAPublicRollIsRevealedAtOnceAndChecksOut(): void
+    {
+        $table = new Table();
+        $first = $table->rolls->roll('cave', '1d6');
+        $hidden = $table->rolls->roll('cave', '1d20+2', 'seat:2', at: Table::at(), mode: RollMode::Public);
+
+        [, $committed, $revealed] = $table->published;
+        self::assertSame(EntryKind::Committed, $committed->kind);
+        self::assertSame(RollMode::Public, $committed->mode);
+        self::assertSame(EntryKind::Revealed, $revealed->kind);
+        self::assertSame(3, $revealed->position);
+        self::assertSame($committed->hash, $revealed->previous);
+        self::assertEquals(Table::at(), $revealed->at);
+        self::assertSame($hidden->opening, $revealed->opening);
+        self::assertSame($hidden->opening, $table->rolls->view($hidden->roll(), 'seat:3'));
+        self::assertNull($table->rolls->view($first->roll(), 'seat:3'));
+        self::assertSame([], $table->rolls->journal('cave')->problems());
+        self::assertTrue(new RollVerifier()->verifyPublished($revealed->opening->toArray(), (string) $committed->commitment));
+
+        $this->expectException(SecretRollRefused::class);
+        $table->rolls->reveal('cave', $hidden->roll());
+    }
+
+    public function testAPublicRollReadsOnlyTheHeadOfItsScene(): void
+    {
+        $store = new HeadOnlyStore(new InMemorySecretRollStore());
+        $rolls = new SecretRolls($store);
+
+        $rolls->roll('cave', '1d6', mode: RollMode::Public);
+        $rolls->roll('cave', '1d6', mode: RollMode::Public);
+
+        self::assertSame(4, $store->head('cave')->length);
+    }
+
+    public function testARollTheStoreDoesNotKeepShowsNothing(): void
+    {
+        self::assertNull(new Table()->rolls->view(str_repeat('a', 32), 'seat:2', gameMaster: true));
     }
 }

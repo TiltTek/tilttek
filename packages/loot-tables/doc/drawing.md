@@ -30,6 +30,10 @@ A draw is verifiable when the result could not have been chosen. The library fol
    proof that does not read — a field missing, of another type, a seed that is not hexadecimal — is false, never an
    exception. So is a proof whose client seed a reveal refuses — empty, longer than 256 bytes or not UTF-8 text —: it
    is checked before the dice are rolled again, so that a proof sent in a public request costs no more than a reveal.
+6. **Show.** The proof page of `tilttek/dice-bundle` shows a draw the way it shows a roll of `tilttek/dice` and a
+   hidden roll of `tilttek/secret-rolls`: `Proof::ofLootDraw($draw->proof(), $drawer->verify($box, $draw->proof()))`,
+   then `dice_proof(proof)` in a template. It gives the verdict, the commitments shown before the payment, the seeds,
+   the rewards, and how the buyer computes it all again.
 
 The draw is made once: whoever draws keeps the result and gives it again when asked, rather than revealing a second
 time.

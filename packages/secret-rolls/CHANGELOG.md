@@ -6,6 +6,24 @@ All notable changes to `tilttek/secret-rolls` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Roll modes, `RollMode`, as Foundry VTT names them: public, game master (`/gmroll`), blind (`/blindroll`) and for
+  oneself (`/selfroll`); `RollMode::fromCommand()` reads a chat command, its short forms included, and
+  `RollMode::command()` writes it. `SecretRolls::roll()` takes the mode last, the game master's by default: a public
+  roll is revealed at once, the others are committed alike and revealed alike. A roll for oneself names its roller.
+- `SecretRolls::view()`: what a person is shown of a roll — its opening once revealed, or before when its mode shows it
+  to them. A blind roll is shown to no one, the game master included, until it is revealed.
+- The committed entry of the journal publishes the mode with the commitment, and its hash covers it, so that the mode
+  cannot be changed afterwards. `HiddenRoll` keeps its mode, and writes it in `toArray()`.
+
+### Changed
+
+- An entry written before the modes keeps its hash and reads with no mode; a hidden roll stored before them reads as
+  the game master's.
+
 ## 0.2.4-alpha - 2026-12-08
 
 ### Added

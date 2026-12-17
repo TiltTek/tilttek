@@ -14,6 +14,7 @@ use Tilttek\SecretRolls\Exception\InvalidSecretRoll;
 use Tilttek\SecretRolls\Instant;
 use Tilttek\SecretRolls\Journal\EntryKind;
 use Tilttek\SecretRolls\Journal\JournalEntry;
+use Tilttek\SecretRolls\RollMode;
 use Tilttek\SecretRolls\Tests\Unit\Fixture\Table;
 
 #[CoversClass(JournalEntry::class)]
@@ -24,10 +25,32 @@ final class JournalEntryTest extends TestCase
         $hidden = new Table()->rolls->roll('cave', '1d6', 'gm', at: Table::at());
         $entry = JournalEntry::committed($hidden, JournalEntry::GENESIS);
 
-        self::assertSame(['scene' => 'cave', 'position' => 1, 'kind' => 'committed', 'roll' => $hidden->roll(), 'commitment' => $hidden->commitment()->hex, 'roller' => 'gm', 'opening' => null, 'at' => '2026-11-12T20:00:00.000000Z', 'previous' => JournalEntry::GENESIS, 'hash' => $entry->hash], $entry->toArray());
-        self::assertSame(Encoding::hash(['tilttek-secret-rolls/1', 'cave', 1, 'committed', $hidden->roll(), $hidden->commitment()->hex, 'gm', null, '2026-11-12T20:00:00.000000Z', JournalEntry::GENESIS]), $entry->hash);
+        self::assertSame(['scene' => 'cave', 'position' => 1, 'kind' => 'committed', 'roll' => $hidden->roll(), 'commitment' => $hidden->commitment()->hex, 'roller' => 'gm', 'mode' => 'gm', 'opening' => null, 'at' => '2026-11-12T20:00:00.000000Z', 'previous' => JournalEntry::GENESIS, 'hash' => $entry->hash], $entry->toArray());
+        self::assertSame(Encoding::hash(['tilttek-secret-rolls/1', 'cave', 1, 'committed', $hidden->roll(), $hidden->commitment()->hex, 'gm', null, '2026-11-12T20:00:00.000000Z', JournalEntry::GENESIS, 'gm']), $entry->hash);
         self::assertTrue($entry->holds());
         self::assertEquals($entry, JournalEntry::fromArray($entry->toArray()));
+
+        $blind = JournalEntry::committed(new Table()->rolls->roll('cave', '1d6', 'gm', at: Table::at(), mode: RollMode::Blind), JournalEntry::GENESIS);
+        self::assertSame(RollMode::Blind, $blind->mode);
+        self::assertSame(RollMode::Blind, JournalEntry::fromArray($blind->toArray())->mode);
+
+        $changed = $blind->toArray();
+        $changed['mode'] = 'public';
+        self::assertFalse(JournalEntry::fromArray($changed)->holds(), 'The mode published with a commitment cannot be changed afterwards.');
+    }
+
+    public function testAnEntryWrittenBeforeTheModesKeepsItsHash(): void
+    {
+        $hidden = new Table()->rolls->roll('cave', '1d6', 'gm', at: Table::at());
+        $data = JournalEntry::committed($hidden, JournalEntry::GENESIS)->toArray();
+        unset($data['mode']);
+        $data['hash'] = Encoding::hash(['tilttek-secret-rolls/1', 'cave', 1, 'committed', $hidden->roll(), $hidden->commitment()->hex, 'gm', null, '2026-11-12T20:00:00.000000Z', JournalEntry::GENESIS]);
+
+        $entry = JournalEntry::fromArray($data);
+
+        self::assertNull($entry->mode);
+        self::assertTrue($entry->holds());
+        self::assertNull($entry->toArray()['mode']);
     }
 
     public function testARevealedEntryCarriesTheOpening(): void
@@ -86,15 +109,19 @@ final class JournalEntryTest extends TestCase
         yield 'a committed entry without commitment' => [static fn (array $data): array => array_replace($data, ['commitment' => null]), 'A committed entry does not hold these fields.'];
         yield 'a committed entry without roll' => [static fn (array $data): array => array_replace($data, ['roll' => null]), 'A committed entry'];
         yield 'a committed entry with a roller of numbers' => [static fn (array $data): array => array_replace($data, ['roller' => 1]), 'A committed entry'];
+        yield 'a committed entry with an unknown mode' => [static fn (array $data): array => array_replace($data, ['mode' => 'whispered']), 'A committed entry'];
+        yield 'a committed entry with a mode of numbers' => [static fn (array $data): array => array_replace($data, ['mode' => 1]), 'A committed entry'];
+        yield 'a revealed entry with a mode' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'roller' => null, 'opening' => new Table()->rolls->roll('cave', '1d6')->opening->toArray()]), 'A revealed entry'];
+        yield 'a closing with a mode' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'roll' => null, 'commitment' => null, 'roller' => null]), 'A closed entry'];
         yield 'a committed entry with an opening' => [static fn (array $data): array => array_replace($data, ['opening' => []]), 'A committed entry'];
-        yield 'a revealed entry without opening' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'roller' => null]), 'A revealed entry'];
-        yield 'a revealed entry with a roller' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'opening' => []]), 'A revealed entry'];
-        yield 'a revealed entry without roll' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'roller' => null, 'opening' => [], 'roll' => null]), 'A revealed entry'];
-        yield 'a revealed entry without commitment' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'roller' => null, 'opening' => [], 'commitment' => null]), 'A revealed entry'];
-        yield 'a closing with a roll' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'commitment' => null, 'roller' => null]), 'A closed entry'];
-        yield 'a closing with a commitment' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'roll' => null, 'roller' => null]), 'A closed entry'];
-        yield 'a closing with a roller' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'roll' => null, 'commitment' => null]), 'A closed entry'];
-        yield 'a closing with an opening' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'roll' => null, 'commitment' => null, 'roller' => null, 'opening' => []]), 'A closed entry'];
+        yield 'a revealed entry without opening' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'mode' => null, 'roller' => null]), 'A revealed entry'];
+        yield 'a revealed entry with a roller' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'mode' => null, 'opening' => []]), 'A revealed entry'];
+        yield 'a revealed entry without roll' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'mode' => null, 'roller' => null, 'opening' => [], 'roll' => null]), 'A revealed entry'];
+        yield 'a revealed entry without commitment' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'mode' => null, 'roller' => null, 'opening' => [], 'commitment' => null]), 'A revealed entry'];
+        yield 'a closing with a roll' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'mode' => null, 'commitment' => null, 'roller' => null]), 'A closed entry'];
+        yield 'a closing with a commitment' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'mode' => null, 'roll' => null, 'roller' => null]), 'A closed entry'];
+        yield 'a closing with a roller' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'mode' => null, 'roll' => null, 'commitment' => null]), 'A closed entry'];
+        yield 'a closing with an opening' => [static fn (array $data): array => array_replace($data, ['kind' => 'closed', 'mode' => null, 'roll' => null, 'commitment' => null, 'roller' => null, 'opening' => []]), 'A closed entry'];
         yield 'a short roll' => [static fn (array $data): array => array_replace($data, ['roll' => 'abc']), 'The roll of an entry'];
         yield 'a roll with a prefix' => [static fn (array $data): array => array_replace($data, ['roll' => 'zz'.str_repeat('a', 32)]), 'The roll of an entry'];
         yield 'a roll too long' => [static fn (array $data): array => array_replace($data, ['roll' => str_repeat('a', 33)]), 'The roll of an entry'];
@@ -105,7 +132,7 @@ final class JournalEntryTest extends TestCase
         yield 'a bad time' => [static fn (array $data): array => array_replace($data, ['at' => 'now']), 'A time is'];
         yield 'a bad previous hash' => [static fn (array $data): array => array_replace($data, ['previous' => 'abc']), 'A previous hash is'];
         yield 'a bad hash' => [static fn (array $data): array => array_replace($data, ['hash' => 'abc']), 'A hash is'];
-        yield 'a bad opening' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'roller' => null, 'opening' => ['roll' => 'x']]), 'An opening holds'];
+        yield 'a bad opening' => [static fn (array $data): array => array_replace($data, ['kind' => 'revealed', 'mode' => null, 'roller' => null, 'opening' => ['roll' => 'x']]), 'An opening holds'];
     }
 
     /**
