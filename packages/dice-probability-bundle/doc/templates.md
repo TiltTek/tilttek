@@ -6,6 +6,8 @@
 |---|---|
 | `tilttek_dice_distribution(expression, locale = null, rounding = null)` | The `Distribution` of an expression |
 | `tilttek_dice_versus(first, second, locale = null, rounding = null)` | The `Versus` of two expressions |
+| `tilttek_dice_duels(dice, locale = null, rounding = null)` | The `Duels` of named expressions, `{A: '1d{a}', B: '1d{b}'}` |
+| `tilttek_dice_combinations(dice, total, locale = null)` | The `Combination` list behind a total of a set of dice: their `faces` and `ways` |
 | `tilttek_dice_probabilities(expression, versus = null, show = 'exactly', locale = null, rounding = null)` | The table and the chart, rendered |
 | `fraction\|tilttek_dice_fraction(digits = 12)` | A probability in its lowest terms, `4/9`; null when its denominator is longer than the digits, or a term longer than twice the digits before it is reduced |
 
@@ -15,6 +17,12 @@
 
 {{ tilttek_dice_probabilities('1d20+5', '2d10+4') }}
 {{ tilttek_dice_probabilities('3d6', show: 'at_least') }}
+
+<ul>
+{% for combination in tilttek_dice_combinations('2d6', 7) %}
+    <li>{{ combination.faces|join(' and ') }}: {{ combination.ways }} rolls</li>
+{% endfor %}
+</ul>
 ```
 
 The rounding is `floor`, `ceil`, `round`, `towards_zero` or `away_from_zero`. An invalid expression throws, as a roll

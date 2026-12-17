@@ -10,6 +10,7 @@ use RoundingMode;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Exception\InvalidExpression;
 use Tilttek\Dice\Limits;
+use Tilttek\DiceProbability\Combination;
 use Tilttek\DiceProbability\Event\AnyOf;
 use Tilttek\DiceProbability\Event\Count;
 use Tilttek\DiceProbability\Event\OfAKind;
@@ -17,6 +18,7 @@ use Tilttek\DiceProbability\Probabilities;
 use Tilttek\DiceProbability\Settings;
 use Tilttek\DiceProbabilityBundle\Application\DiceStatistics;
 use Tilttek\DiceProbabilityBundle\Application\Exception\GroupsTooCostly;
+use Tilttek\DiceProbabilityBundle\Application\Exception\TooManyCombinations;
 use Tilttek\DiceProbabilityBundle\Application\Exception\TooManyOutcomes;
 use Tilttek\DiceProbabilityBundle\Application\GroupSearch;
 use Tilttek\DiceProbabilityBundle\Application\Rounding;
@@ -24,6 +26,7 @@ use Tilttek\DiceProbabilityBundle\Application\Rounding;
 #[CoversClass(DiceStatistics::class)]
 #[CoversClass(Rounding::class)]
 #[CoversClass(TooManyOutcomes::class)]
+#[CoversClass(TooManyCombinations::class)]
 final class DiceStatisticsTest extends TestCase
 {
     public function testADistributionReadInALanguage(): void
@@ -54,6 +57,40 @@ final class DiceStatisticsTest extends TestCase
     public function testAnEventOnASetOfDice(): void
     {
         self::assertSame('156/216', (string) $this->statistics()->chance(new AnyOf(Count::atLeastOne(1), OfAKind::double()), '3W6', 'de')->probability);
+    }
+
+    public function testDiceRolledTwoByTwo(): void
+    {
+        $duels = $this->statistics()->duels(['four' => '1W4', 'six' => '1W6'], 'de');
+
+        self::assertTrue($duels->beats('six', 'four'));
+        self::assertNull($duels->cycle());
+        self::assertSame([1, 2], $this->statistics(Rounding::Ceil)->duels(['a' => '1d6/4', 'b' => '1d4'])->dice['a']->values());
+        self::assertSame([0, 1], $this->statistics(Rounding::Ceil)->duels(['a' => '1d6/4', 'b' => '1d4'], rounding: Rounding::Floor)->dice['a']->values());
+    }
+
+    public function testTheCombinationsBehindATotal(): void
+    {
+        $combinations = $this->statistics()->combinations('2W6', 7, 'de');
+
+        self::assertSame([[1, 6], [2, 5], [3, 4]], array_map(static fn (Combination $combination): array => $combination->faces, $combinations));
+        self::assertCount(3, new DiceStatistics(new DiceRoller(), new Probabilities(), maxOutcomes: 3)->combinations('2d6', 7));
+
+        try {
+            new DiceStatistics(new DiceRoller(), new Probabilities(), maxOutcomes: 2)->combinations('2d6', 7);
+            self::fail('A seven stands on three combinations.');
+        } catch (TooManyCombinations $tooManyCombinations) {
+            self::assertSame('The total 7 of "2d6" stands on 3 combinations; at most 2 are listed.', $tooManyCombinations->getMessage());
+            self::assertSame('refusal.combinations', $tooManyCombinations->key());
+            self::assertSame(['%combinations%' => 3, '%limit%' => 2], $tooManyCombinations->parameters());
+        }
+    }
+
+    public function testTheCombinationsOfTheCostliestGroupsAreRefused(): void
+    {
+        $this->expectException(GroupsTooCostly::class);
+
+        new DiceStatistics(new DiceRoller(), new Probabilities(), groups: new GroupSearch(samples: 50, workLimit: 1))->combinations('12d6g12', 42);
     }
 
     public function testADistributionOfTooManyValuesIsRefused(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\AccessibleDiceBundle\Tests\Unit\Application;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\AccessibleDiceBundle\Application\RollAnnouncer;
 use Tilttek\AccessibleDiceBundle\Application\Words;
@@ -63,5 +64,41 @@ final class RollAnnouncerTest extends TestCase
         $nothing = new PoolResult(new Pool(new Constant(0)), [new ExpressionResult(new Constant(0), new TextResult(''))]);
         self::assertSame('0: No result.', new RollAnnouncer()->announce($nothing));
         self::assertSame('0 : Aucun résultat.', new RollAnnouncer(new Words(Dice::translator()))->announce($nothing));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function lines(): iterable
+    {
+        yield 'a positive total' => ['2d1+3', '2d1+3: 1, 1, modifier +3, total 5.'];
+        yield 'a total of zero' => ['1d1-1', "1d1-1: 1, modifier \u{2212}1, total 0."];
+        yield 'a negative total' => ['1d1-4', "1d1-4: 1, modifier \u{2212}4, total \u{2212}3."];
+        yield 'a negated die' => ['-1d1+2', '-1d1+2: 1, modifier +2, total 1.'];
+        yield 'a constant taken from a constant' => ['1d1-(2-5)', '1d1-(2-5): 1, modifier +3, total 4.'];
+        yield 'a negated constant' => ['1d1+-2', "1d1+-2: 1, modifier \u{2212}2, total \u{2212}1."];
+        yield 'a modifier of zero' => ['1d1+2-2', '1d1+2-2: 1, modifier 0, total 1.'];
+        yield 'a modifier before the dice' => ['3+1d1', '3+1d1: 1, modifier +3, total 4.'];
+        yield 'no modifier' => ['2d1', '2d1: 1, 1, total 2.'];
+        yield 'two sets of dice' => ['1d1-2d1', "1d1-2d1: 1, 1, 1, total \u{2212}1."];
+        yield 'a product is no modifier' => ['1d1*3', '1d1*3: 1, total 3.'];
+        yield 'a modifier beside a product' => ['1d1*3-5', "1d1*3-5: 1, modifier \u{2212}5, total \u{2212}2."];
+    }
+
+    #[DataProvider('lines')]
+    public function testARollOnOneLineWithTheModifierAndTheSignedTotal(string $expression, string $line): void
+    {
+        self::assertSame($line, new RollAnnouncer()->line(Dice::roll($expression)));
+    }
+
+    public function testTheLineIsTranslatedAndKeepsTheSentenceOfWhatGivesNoTotal(): void
+    {
+        $announcer = new RollAnnouncer(new Words(Dice::translator()));
+
+        self::assertSame("1d1-4 : 1, modificateur \u{2212}4, total \u{2212}3. 1d1 : 1, total 1.", $announcer->line(Dice::roll('1d1-4; 1d1')));
+        self::assertSame('1d1-4: 1, modifier −4, total −3.', $announcer->line(Dice::roll('1d1-4'), 'en'));
+        self::assertSame('"fire": Result: fire. 3: Total 3.', new RollAnnouncer()->line(Dice::roll('"fire"; 3')));
+        $labels = array_map(static fn (RolledDie $die): string => $die->face->label ?? '', ($gems = Dice::roll('2d{gem}'))->results[0]->result->sets()[0]->dice);
+        self::assertSame(\sprintf('2d{gem}: %1$s. Result: %1$s.', implode(', ', $labels)), new RollAnnouncer()->line($gems));
     }
 }

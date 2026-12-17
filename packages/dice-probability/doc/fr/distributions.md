@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=900a3655d8392e23adefc8d109163502772d119e55453973b0a9935bc2bd7c7c -->
+<!-- phil-dev source-sha256=fe1d29675125012462d0028a2b010ed680935e947c361a3680e2965b10e46e27 -->
 # Distributions
 
 ## `Probabilities::distribution()`
@@ -62,6 +62,28 @@ Un résultat qui ne peut pas être lancé rend la distribution impossible : une 
 pas être lancés une fois leur nombre connu, un dé personnalisé inconnu. La bibliothèque lève alors `CannotCompute`, dont
 l'exception précédente est le `CannotRoll` du jet. Les faces d'un dé personnalisé qui ne portent aucune valeur n'ont pas
 de distribution non plus, pas plus qu'un texte, une liste ou `repeat()`, dont les résultats ne sont pas des nombres.
+
+## Les combinaisons derrière un total
+
+```php
+public function combinations(Node|Pool $dice, int $total): array
+```
+
+Pourquoi un 7 sort plus souvent qu'un 12 sur `2d6` : six jets le donnent, trois combinaisons de faces de deux façons
+chacune, quand un 12 n'est qu'un double six.
+
+```php
+foreach ($probabilities->combinations($dice->parse('2d6'), 7) as $combination) {
+    implode(' ', $combination->faces).' ×'.$combination->ways; // "1 6 ×2", "2 5 ×2", "3 4 ×2"
+}
+```
+
+Chaque `Combination` a ses `faces`, en ordre croissant, ses `ways` — les jets qui les montrent, chaque arrangement pesé
+par ses faces — et son `total()` ; la liste vient en ordre croissant des faces, et est vide quand le total ne peut pas
+sortir. Leurs façons s'additionnent au poids du total dans la distribution. Les dés forment un seul ensemble dont les
+faces s'additionnent : `2d6`, ou `3d6r1` dont les faces relancées sont celles qui comptent ; toute autre expression, ou
+un dé dont les faces ne sont pas connues, est refusé avec `CannotCompute`, comme des combinaisons qui demanderaient plus
+que la limite de travail pour être listées.
 
 ## Exemples
 

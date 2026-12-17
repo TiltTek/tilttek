@@ -1,15 +1,16 @@
-<!-- phil-dev source-sha256=a511565ceb9c7ed9da2efdd9a0c33eb270e2c019eec91b5118d5257bc2b376f3 -->
+<!-- phil-dev source-sha256=7f08f11b0917ee1b9e12b7f48ff09a4600ced95d3a12b470ec2ab1e3808d4afa -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `TilttekDiceProbabilityBundle` | Le bundle : sa configuration et ses services |
-| `Application\DiceStatistics` | Distributions, comparaisons et événements d'expressions écrites en texte |
+| `Application\DiceStatistics` | Distributions, comparaisons, duels, événements et combinaisons d'expressions écrites en texte |
 | `Application\Rounding` | Les modes d'arrondi par nom : `floor`, `ceil`, `round`, `towards_zero`, `away_from_zero` |
 | `Application\GroupSearch` | Pèse la recherche des groupes d'une expression avant qu'elle soit estimée |
 | `Application\Exception\Refusal` | Un refus du bundle : la clé et les paramètres de sa raison traduite |
 | `Application\Exception\GroupsTooCostly` | Des groupes dont la recherche dépasserait `group_work_limit` |
 | `Application\Exception\TooManyOutcomes` | Une distribution de plus de valeurs que `max_outcomes` |
+| `Application\Exception\TooManyCombinations` | Un total de plus de combinaisons que `max_outcomes` |
 | `Application\Exception\Throttled` | Un calcul que la limite de débit a refusé |
 | `Infrastructure\DependencyInjection\ProbabilityServices` | Enregistre les services |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Nomme les composants du kit d'après le sous-répertoire du Toolkit, sauf si `kit_subdirectory` le dit |

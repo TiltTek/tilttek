@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=027f4a77b59f2b9a3c3ba687afe9ed9f41113192f950dbe27f8bbdead18acc37 -->
+<!-- phil-dev source-sha256=9dd342b7144a94f57b71ed874aa020b1d56e43b7de0b24f3908ef5b620a43daf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/dice-probability` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Ajouté
+
+- `Chance::withinTurns($turns)` : la chance de réussir au moins une fois en autant d'essais, 1 − (1 − p)ⁿ — un 5 ou un
+  6 sur un d6 vaut 19/27 en trois tours — ; les `turns` qu'elle couvre, et la marge d'une estimation élargie d'autant.
+- L'événement `Distinct`, pour le problème d'occupation : combien de valeurs différentes les dés montrent — les trois
+  symboles d'un dé qui porte chacun deux fois, tous réunis en quatre lancers, 36 fois sur 81.
+- `Probabilities::duels()` et `Duels`, pour les dés intransitifs : des expressions nommées lancées deux à deux,
+  `beats()`, et le plus court `cycle()` de dés qui battent chacun le suivant.
+- `Probabilities::combinations()` et `Combination` : les faces derrière un total d'un ensemble de dés et les jets qui
+  donnent chacune — un 7 sur 2d6, c'est 1 et 6, 2 et 5, 3 et 4, deux jets chacune.
+- `Faces::distinct()`.
 
 ## 0.1.5-alpha - 2026-11-24
 

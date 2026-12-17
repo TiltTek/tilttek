@@ -25,7 +25,8 @@ multisets of the dice, never over every roll.
 | Exact distributions: arithmetic, functions, dice, rerolls, explosions, floors, transformations, filters, keep and drop, successes and failures, judgements of the whole set, counts and sides rolled first | Implemented and tested |
 | At least, at most, mean, variance, standard deviation, a validator's probability | Implemented and tested |
 | Events: counts of a face or a validator, dice of a kind, straights, all equal, all different, all matching, composed | Implemented and tested |
-| Two expressions compared | Implemented and tested |
+| Two expressions compared; intransitive dice found by duels | Implemented and tested |
+| How many different values the dice show (occupancy); the chance of succeeding within so many turns; the combinations behind a total | Implemented and tested |
 | Explosions to a depth with what remains; seeded estimates with their margin | Implemented and tested |
 | Exact numbers of any size | Implemented and tested |
 

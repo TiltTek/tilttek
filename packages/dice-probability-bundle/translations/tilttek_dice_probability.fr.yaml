@@ -27,6 +27,7 @@ versus:
 error:
     expression: '« %expression% » n’a pas de probabilités : %reason%'
 refusal:
+    combinations: 'ce total repose sur %combinations% combinaisons ; au plus %limit% sont énumérées.'
     groups: 'trouver les groupes d’autant de dés serait trop long ; lancez-en moins.'
     outcomes: 'sa distribution a %outcomes% valeurs ; au plus %limit% sont dessinées.'
     throttled: 'trop de calculs ont été demandés en peu de temps ; réessayez dans un instant.'

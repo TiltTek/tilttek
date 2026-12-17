@@ -8,19 +8,23 @@ use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Exception\InvalidExpression;
 use Tilttek\Dice\Exception\LimitExceeded;
 use Tilttek\DiceProbability\Chance;
+use Tilttek\DiceProbability\Combination;
 use Tilttek\DiceProbability\Distribution;
+use Tilttek\DiceProbability\Duels;
 use Tilttek\DiceProbability\Event\Event;
 use Tilttek\DiceProbability\Exception\CannotCompute;
 use Tilttek\DiceProbability\Probabilities;
 use Tilttek\DiceProbability\Versus;
 use Tilttek\DiceProbabilityBundle\Application\Exception\GroupsTooCostly;
+use Tilttek\DiceProbabilityBundle\Application\Exception\TooManyCombinations;
 use Tilttek\DiceProbabilityBundle\Application\Exception\TooManyOutcomes;
 
 /**
  * The probabilities of expressions written as text, read with the application's notations and custom dice: the
- * distribution of one, two against each other, and an event on a set of dice. An expression whose groups would take
- * too long to search, as `GroupSearch` weighs them, is refused before the library rolls it; a distribution of more
- * values than `maxOutcomes` is refused: its table and its chart would be too long to draw.
+ * distribution of one, two or more against each other, an event on a set of dice, and the combinations behind a total.
+ * An expression whose groups would take too long to search, as `GroupSearch` weighs them, is refused before the
+ * library rolls it; a distribution of more values, or a total of more combinations, than `maxOutcomes` is refused: its
+ * table, its chart or its list would be too long to draw.
  */
 final readonly class DiceStatistics
 {
@@ -83,6 +87,46 @@ final readonly class DiceStatistics
         $this->groups->check($pool, $dice);
 
         return $this->probabilities->chance($event, $pool);
+    }
+
+    /**
+     * Named expressions rolled two by two, to find dice that beat each other in a loop.
+     *
+     * @param array<array-key, string> $dice the expressions by name
+     *
+     * @throws InvalidExpression
+     * @throws LimitExceeded
+     * @throws CannotCompute
+     * @throws GroupsTooCostly
+     * @throws TooManyOutcomes
+     */
+    public function duels(array $dice, ?string $locale = null, ?Rounding $rounding = null): Duels
+    {
+        return new Duels(array_map(fn (string $expression): Distribution => $this->distribution($expression, $locale, $rounding), $dice));
+    }
+
+    /**
+     * The combinations of faces behind a total of a set of dice, each with the number of rolls that give it.
+     *
+     * @return list<Combination>
+     *
+     * @throws InvalidExpression
+     * @throws LimitExceeded
+     * @throws CannotCompute
+     * @throws GroupsTooCostly
+     * @throws TooManyCombinations
+     */
+    public function combinations(string $dice, int $total, ?string $locale = null): array
+    {
+        $pool = $this->dice->parse($dice, $locale);
+        $this->groups->check($pool, $dice);
+        $combinations = $this->probabilities->combinations($pool, $total);
+
+        if (\count($combinations) > $this->maxOutcomes) {
+            throw new TooManyCombinations($dice, $total, \count($combinations), $this->maxOutcomes);
+        }
+
+        return $combinations;
     }
 
     /**

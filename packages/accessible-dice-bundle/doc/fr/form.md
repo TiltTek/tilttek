@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9dba2b6e1deb83401340e0a213452f8f2c4a5f2775f244879a93cac04faa1648 -->
+<!-- phil-dev source-sha256=ad2ecbe9cc2e254b44b62a82fea742d27d577cb6a1d6785528772c2f031a0400 -->
 # Le formulaire
 
 ```twig
@@ -50,6 +50,24 @@ lancez plutôt dans la tour de la table : `$tower->roll($table, $dice->expressio
 La phrase nomme chaque dé — la face d'un dé personnalisé par son libellé —, dit un dé qui n'a pas compté, puis le total
 ou ce que le jet a donné : `Aelis rolled. 2d6+1: 4, 3. Total 8.` Le formulaire annonce le `result` qu'on lui donne ;
 `accessible_dice_announcement(result, name)` donne la même phrase ailleurs, et `RollAnnouncer` en PHP.
+
+## Le jet sur une ligne
+
+`accessible_dice_line(result, locale = null)`, ou `RollAnnouncer::line()` en PHP, écrit un jet sur une ligne de texte
+qui se lit de la même façon sur la page et par un lecteur d'écran : les dés, le modificateur qui s'y ajoute et le
+total, tous deux avec leur signe.
+
+```text
+2d6+3: 4, 5, modifier +3, total 12.
+1d4-4: 4, modifier −4, total 0.
+1d4-5: 2, modifier −5, total −3.
+```
+
+Un nombre négatif prend le signe moins, U+2212, que les lecteurs d'écran disent « moins », là où un trait d'union peut
+être lu comme un tiret ou pas du tout ; un total nul s'écrit `0`, sans signe. Le modificateur est la somme des
+constantes ajoutées à l'expression ou retirées en tête, `2d6+1-3` donnant `−2` ; un produit ou une division n'est pas
+un modificateur, et une expression sans constante n'en a pas. Une instruction qui ne donne pas de total — un texte, une
+liste, des faces personnalisées sans valeur — garde la phrase de l'annonce.
 
 ## Les faces d'un dé personnalisé
 

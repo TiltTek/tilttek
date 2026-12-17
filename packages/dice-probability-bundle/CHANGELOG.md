@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.6-alpha.
 
+### Added
+
+- `DiceStatistics::duels()` and `combinations()`, and the Twig functions `tilttek_dice_duels()` and
+  `tilttek_dice_combinations()`: named expressions rolled two by two, and the combinations of faces behind a total. A
+  total of more combinations than `max_outcomes` is refused with `TooManyCombinations`, its reason
+  `refusal.combinations` translated.
+
 ### Changed
 
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.

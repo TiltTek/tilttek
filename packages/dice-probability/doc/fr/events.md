@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3d582b570d291eab7138494fbd16c82dabe68e2170662054a1b0ce6edc29f72 -->
+<!-- phil-dev source-sha256=f69c0c8081bf264c1e02345f7ebca8f38bd0adf3116438f69685649101076924 -->
 # Événements
 
 ## `Probabilities::chance()`
@@ -30,6 +30,7 @@ Une `Chance` a sa `probability`, une `Fraction` exacte, son `estimate` et sa `ma
 | `new AllEqual()` | Tous les dés montrent la même valeur |
 | `new AllDifferent()` | Deux dés ne montrent jamais la même valeur |
 | `new AllMatch($validator)` | Tous les dés correspondent : tous au-dessus de 3 avec `new Comparison(Comparator::Greater, 3)` |
+| `Distinct::exactly($k)`, `Distinct::atLeast($k)`, `Distinct::atMost($k)`, `new Distinct($comparator, $k)` | Les dés montrent ce nombre de valeurs différentes : le problème d'occupation |
 | `new AnyOf($event, …)`, `new AllOf($event, …)`, `new Not($event)` | Des événements composés |
 
 Les faces sont données par un entier (`Count::atLeastOne(1)`) ou par un validateur de `tilttek/dice` : `Comparison`,
@@ -47,8 +48,50 @@ $oneOrDouble = new AnyOf(Count::atLeastOne(1), OfAKind::double());
 (string) $probabilities->chance($oneOrDouble, $dice->parse('4d6'))->probability; // "1176/1296"
 ```
 
+## Combien de valeurs différentes
+
+`Distinct` compte les valeurs que montrent les dés, peu importe combien de dés montrent chacune : les cases qu'occupe
+un lancer de billes. Pour ouvrir un portail, le soleil, la lune et l'étoile doivent tous être réunis en quatre lancers
+d'un dé qui porte chaque symbole sur deux faces, un symbole restant acquis une fois obtenu :
+
+```php
+$symbols = new DieDefinition('symbols',
+    new Face('sun', 'Sun', 1), new Face('sun-again', 'Sun', 1),
+    new Face('moon', 'Moon', 2), new Face('moon-again', 'Moon', 2),
+    new Face('star', 'Star', 3), new Face('star-again', 'Star', 3),
+);
+$portal = new Probabilities(new CustomDice($symbols))
+    ->chance(Distinct::atLeast(3), new DiceRoller(customDice: new CustomDice($symbols))->parse('4d{symbols}'));
+
+(string) $portal->probability;           // "576/1296"
+(string) $portal->probability->reduced(); // "4/9": 36 of the 81 sequences of symbols
+```
+
+Sur `3d6`, une seule valeur sort dans 6 jets sur 216, deux dans 90, trois dans 120 ; toutes les faces d'un d6 en six
+lancers, dans 720 sur 46 656.
+
+## En un certain nombre de tours
+
+`Chance::withinTurns($turns)` est la chance de réussir au moins une fois en autant d'essais indépendants, un par tour :
+1 − (1 − p)ⁿ. Une rune se déchiffre sur un 5 ou un 6, un essai par tour :
+
+```php
+$rune = $probabilities->chance(Count::atLeastOne(new Comparison(Comparator::GreaterOrEqual, 5)), $dice->parse('1d6'));
+
+(string) $rune->withinTurns(1)->probability->reduced();               // "1/3"
+(string) $rune->withinTurns(2)->probability->reduced();               // "5/9"
+(string) $rune->withinTurns(3)->probability->reduced();               // "19/27"
+(string) $rune->withinTurns(3)->probability->complement()->reduced(); // "8/27": still to decipher after three turns
+```
+
+Les `turns` de la chance disent combien d'essais elle couvre, et se multiplient quand `withinTurns()` est rappelée. Ce
+qui reste d'une explosion est pris sur les tours de la même façon. Une chance estimée garde son estimation, et sa
+`margin()` est celle d'un essai multipliée par les tours : 1 − (1 − p)ⁿ s'éloigne au plus n fois plus que p. Moins
+d'un tour est refusé avec une `InvalidArgumentException`.
+
 ## `Faces`
 
 Ce qu'un événement juge : combien de dés montrent chaque valeur. `Faces::of([3, 1, 3])` compte une liste de valeurs ;
-`counts`, `dice()`, `showing($value)`, `matching($validator)`, `mostOfAKind()` et `longestRun()` la lisent. Un événement
-de l'application implémente `Event` avec ces membres ; voir [Points d'extension](extension-points.md).
+`counts`, `dice()`, `showing($value)`, `matching($validator)`, `distinct()`, `mostOfAKind()` et `longestRun()` la
+lisent. Un événement de l'application implémente `Event` avec ces membres ; voir
+[Points d'extension](extension-points.md).

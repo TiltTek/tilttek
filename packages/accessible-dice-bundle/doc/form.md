@@ -50,6 +50,24 @@ The sentence names every die — a face of a custom die by its label —, says a
 or what the roll gave: `Aelis rolled. 2d6+1: 4, 3. Total 8.` The form announces the `result` it is given;
 `accessible_dice_announcement(result, name)` gives the same sentence elsewhere, and `RollAnnouncer` in PHP.
 
+## The roll on one line
+
+`accessible_dice_line(result, locale = null)`, or `RollAnnouncer::line()` in PHP, writes a roll on one line of text
+that reads the same on the page and through a screen reader: the dice, the modifier added to them and the total, both
+with their sign.
+
+```text
+2d6+3: 4, 5, modifier +3, total 12.
+1d4-4: 4, modifier −4, total 0.
+1d4-5: 2, modifier −5, total −3.
+```
+
+A negative number takes the minus sign, U+2212, which screen readers say as "minus", where a hyphen may be read as a
+dash or not at all; a total of zero is written `0`, without a sign. The modifier is the sum of the constants added to or
+taken from the expression at its top, `2d6+1-3` giving `−2`; a product or a division is no modifier, and an expression
+without constants has none. An instruction that gives no total — a text, a list, custom faces without values — keeps
+the sentence of the announcement.
+
 ## The faces of a custom die
 
 ```twig

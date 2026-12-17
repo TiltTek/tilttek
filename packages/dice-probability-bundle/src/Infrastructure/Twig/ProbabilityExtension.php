@@ -6,11 +6,14 @@ namespace Tilttek\DiceProbabilityBundle\Infrastructure\Twig;
 
 use Tilttek\Dice\Exception\InvalidExpression;
 use Tilttek\Dice\Exception\LimitExceeded;
+use Tilttek\DiceProbability\Combination;
 use Tilttek\DiceProbability\Distribution;
+use Tilttek\DiceProbability\Duels;
 use Tilttek\DiceProbability\Exact\Fraction;
 use Tilttek\DiceProbability\Exception\CannotCompute;
 use Tilttek\DiceProbability\Versus;
 use Tilttek\DiceProbabilityBundle\Application\DiceStatistics;
+use Tilttek\DiceProbabilityBundle\Application\Exception\TooManyCombinations;
 use Tilttek\DiceProbabilityBundle\Application\Exception\TooManyOutcomes;
 use Tilttek\DiceProbabilityBundle\Application\Rounding;
 use Twig\Attribute\AsTwigFilter;
@@ -18,8 +21,8 @@ use Twig\Attribute\AsTwigFunction;
 use Twig\Environment;
 
 /**
- * The probabilities in templates: `tilttek_dice_distribution()` and `tilttek_dice_versus()` give the library's
- * results, `tilttek_dice_probabilities()` draws them as the bundle's table and chart, the `tilttek_dice_fraction`
+ * The probabilities in templates: `tilttek_dice_distribution()`, `tilttek_dice_versus()`, `tilttek_dice_duels()` and
+ * `tilttek_dice_combinations()` give the library's results, `tilttek_dice_probabilities()` draws them as the bundle's table and chart, the `tilttek_dice_fraction`
  * filter writes a probability in its lowest terms within a bounded work, and `tilttek_dice_probability_kit()` names a component of the UX
  * kit the templates draw with.
  */
@@ -73,6 +76,34 @@ final readonly class ProbabilityExtension
     public function versus(string $first, string $second, ?string $locale = null, ?string $rounding = null): Versus
     {
         return $this->statistics->compare($first, $second, $locale, null === $rounding ? null : Rounding::from($rounding));
+    }
+
+    /**
+     * @param array<array-key, string> $dice the expressions by name
+     *
+     * @throws InvalidExpression
+     * @throws LimitExceeded
+     * @throws CannotCompute
+     * @throws TooManyOutcomes
+     */
+    #[AsTwigFunction('tilttek_dice_duels')]
+    public function duels(array $dice, ?string $locale = null, ?string $rounding = null): Duels
+    {
+        return $this->statistics->duels($dice, $locale, null === $rounding ? null : Rounding::from($rounding));
+    }
+
+    /**
+     * @return list<Combination>
+     *
+     * @throws InvalidExpression
+     * @throws LimitExceeded
+     * @throws CannotCompute
+     * @throws TooManyCombinations
+     */
+    #[AsTwigFunction('tilttek_dice_combinations')]
+    public function combinations(string $dice, int $total, ?string $locale = null): array
+    {
+        return $this->statistics->combinations($dice, $total, $locale);
     }
 
     /**

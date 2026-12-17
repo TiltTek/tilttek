@@ -60,6 +60,27 @@ custom die — makes the distribution impossible: `CannotCompute`, whose previou
 roll. The faces of a custom die that carry no value have no distribution either, nor a text, a list or `repeat()`,
 whose results are not numbers.
 
+## The combinations behind a total
+
+```php
+public function combinations(Node|Pool $dice, int $total): array
+```
+
+Why a 7 comes up more often than a 12 on `2d6`: six rolls give it, three combinations of faces two ways each, where a
+12 is a double six alone.
+
+```php
+foreach ($probabilities->combinations($dice->parse('2d6'), 7) as $combination) {
+    implode(' ', $combination->faces).' ×'.$combination->ways; // "1 6 ×2", "2 5 ×2", "3 4 ×2"
+}
+```
+
+Each `Combination` has its `faces`, in ascending order, its `ways` — the rolls that show them, every arrangement
+weighed by its faces — and its `total()`; the list comes in ascending order of the faces, and is empty when the total
+cannot be rolled. Their ways add up to the weight of the total in the distribution. The dice are one set whose faces add
+up: `2d6`, or `3d6r1` whose rerolled faces are those that count; any other expression, or a die whose faces are not
+known, is refused with `CannotCompute`, as are combinations that would take more than the work limit to list.
+
 ## Examples
 
 ```php

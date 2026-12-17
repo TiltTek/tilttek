@@ -3,12 +3,13 @@
 | Type | Role |
 |---|---|
 | `TilttekDiceProbabilityBundle` | The bundle: its configuration and its services |
-| `Application\DiceStatistics` | Distributions, comparisons and events of expressions written as text |
+| `Application\DiceStatistics` | Distributions, comparisons, duels, events and combinations of expressions written as text |
 | `Application\Rounding` | The rounding modes by name: `floor`, `ceil`, `round`, `towards_zero`, `away_from_zero` |
 | `Application\GroupSearch` | Weighs the search of the groups of an expression before it is estimated |
 | `Application\Exception\Refusal` | A refusal of the bundle: the key and the parameters of its translated reason |
 | `Application\Exception\GroupsTooCostly` | Groups whose search would pass `group_work_limit` |
 | `Application\Exception\TooManyOutcomes` | A distribution of more values than `max_outcomes` |
+| `Application\Exception\TooManyCombinations` | A total of more combinations than `max_outcomes` |
 | `Application\Exception\Throttled` | A computation the rate limit refused |
 | `Infrastructure\DependencyInjection\ProbabilityServices` | Registers the services |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Names the components of the kit after the Toolkit's subdirectory, unless `kit_subdirectory` says it |
