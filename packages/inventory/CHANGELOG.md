@@ -6,6 +6,25 @@ All notable changes to `tilttek/inventory` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next release is 0.3.0-alpha, and the branch alias moves to `0.3.x-dev`.
+
+### Added
+
+- Hidden items: `Item::$hidden` and `Item::withHidden()`, `Inventories::add(..., hidden: true)`, `hide()` and
+  `reveal()`, logged and told as `Change::Hidden` and `Change::Revealed`. A hidden item stays hidden when it moves,
+  splits, is equipped or is transferred.
+- The public views, for whoever may not see what is hidden: `publicItems()`, `publicItemsAt()`, `publicLoad()`,
+  `publicLoads()` and `publicFill()`, which leave out the hidden items and all a hidden container holds.
+
+### Security
+
+- A public total never gives a hidden item away: the public load counts its total, its band and its room without the
+  hidden items, a carrier of hidden items only has no public load, and the public fill of a hidden container is
+  refused as if it did not exist. The full views, `load()`, `loads()` and `fill()`, still count them, as the carrying
+  rules do.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Added

@@ -8,7 +8,8 @@ use Tilttek\LootTables\Exception\InvalidLoot;
 
 /**
  * A table rolled with one die: as many entries as the die has sides, the entry of face 1 first. A table of six
- * entries is rolled with a d6, of ten with a d10, of twenty with a d20.
+ * entries is rolled with a d6, of ten with a d10, of twenty with a d20. Its provenance says where it comes from and
+ * under which licence.
  */
 final readonly class LootTable
 {
@@ -37,6 +38,7 @@ final readonly class LootTable
         public string $key,
         public string $name,
         array $entries,
+        public ?Provenance $provenance = null,
     ) {
         if (1 !== preg_match(LootEntry::KEY_PATTERN, $key)) {
             throw InvalidLoot::because(\sprintf('"%s" is not the key of a table: 1 to 64 lowercase letters, digits, "_" or "-".', $key));
@@ -69,7 +71,7 @@ final readonly class LootTable
      *
      * @throws InvalidLoot
      */
-    public static function ofTexts(string $key, string $name, array $texts): self
+    public static function ofTexts(string $key, string $name, array $texts, ?Provenance $provenance = null): self
     {
         $entries = [];
 
@@ -77,7 +79,7 @@ final readonly class LootTable
             $entries[] = new LootEntry((string) ($index + 1), $text);
         }
 
-        return new self($key, $name, $entries);
+        return new self($key, $name, $entries, $provenance);
     }
 
     /**

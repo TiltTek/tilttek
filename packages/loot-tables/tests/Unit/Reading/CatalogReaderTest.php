@@ -41,6 +41,24 @@ final class CatalogReaderTest extends TestCase
         self::assertSame('3', $catalog->box('3')->key);
     }
 
+    public function testTheProvenanceOfATable(): void
+    {
+        $entries = [['key' => 'a', 'name' => 'A'], ['key' => 'b', 'name' => 'B']];
+        $catalog = new CatalogReader()->read(['tables' => [
+            'hats' => ['name' => 'Hats', 'entries' => $entries, 'provenance' => ['licence' => 'CC-BY-4.0', 'source' => 'Hats of the Realm by Ada', 'url' => 'https://example.com/hats', 'version' => '2']],
+            'rings' => ['name' => 'Rings', 'entries' => $entries, 'provenance' => ['licence' => 'MIT', 'source' => 'Our own']],
+            'cups' => ['name' => 'Cups', 'entries' => $entries],
+        ]]);
+
+        $hats = $catalog->table('hats')->provenance;
+        self::assertNotNull($hats);
+        self::assertSame(['CC-BY-4.0', 'Hats of the Realm by Ada', 'https://example.com/hats', '2'], [$hats->licence, $hats->source, $hats->url, $hats->version]);
+        $rings = $catalog->table('rings')->provenance;
+        self::assertNotNull($rings);
+        self::assertSame(['MIT', 'Our own', null, null], [$rings->licence, $rings->source, $rings->url, $rings->version]);
+        self::assertNull($catalog->table('cups')->provenance);
+    }
+
     public function testAnEmptyCatalogue(): void
     {
         $catalog = new CatalogReader()->read([]);
@@ -66,6 +84,12 @@ final class CatalogReaderTest extends TestCase
         yield 'an image that is no text' => [['tables' => ['rings' => ['name' => 'Rings', 'entries' => [['key' => 'a', 'name' => 'A', 'image' => 3]]]]], 'tables.rings.entries.0.image is a text.'];
         yield 'a slot that is no text' => [['tables' => ['rings' => ['name' => 'Rings', 'entries' => [['key' => 'a', 'name' => 'A', 'slot' => true]]]]], 'tables.rings.entries.0.slot is a text.'];
         yield 'a table without a name' => [['tables' => ['rings' => ['entries' => $table['entries']]]], 'tables.rings.name is a text.'];
+        yield 'a provenance that is no map' => [['tables' => ['rings' => [...$table, 'provenance' => 'MIT']]], 'tables.rings.provenance is a map.'];
+        yield 'a provenance without a licence' => [['tables' => ['rings' => [...$table, 'provenance' => ['source' => 'Ours']]]], 'tables.rings.provenance.licence is a text.'];
+        yield 'a provenance without a source' => [['tables' => ['rings' => [...$table, 'provenance' => ['licence' => 'MIT']]]], 'tables.rings.provenance.source is a text.'];
+        yield 'a URL that is no text' => [['tables' => ['rings' => [...$table, 'provenance' => ['licence' => 'MIT', 'source' => 'Ours', 'url' => 1]]]], 'tables.rings.provenance.url is a text.'];
+        yield 'a version that is no text' => [['tables' => ['rings' => [...$table, 'provenance' => ['licence' => 'MIT', 'source' => 'Ours', 'version' => 2]]]], 'tables.rings.provenance.version is a text.'];
+        yield 'a URL that is no web address' => [['tables' => ['rings' => [...$table, 'provenance' => ['licence' => 'MIT', 'source' => 'Ours', 'url' => 'javascript:alert(1)']]]], 'The URL of the source of a table is an http or https URL'];
         yield 'boxes that are no map' => [['tables' => ['rings' => $table], 'boxes' => 'box'], 'boxes is a map.'];
         yield 'a box that is no map' => [['boxes' => ['box' => 1]], 'boxes.box is a map.'];
         yield 'a box without tables' => [['boxes' => ['box' => ['name' => 'Box']]], 'boxes.box.tables is a list.'];

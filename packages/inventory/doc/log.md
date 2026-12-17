@@ -28,6 +28,7 @@ closes. A reason is 1 to 200 characters of UTF-8 without control characters nor 
 | `Decreased`, `Removed` | The item | Units taken away | Its place | — |
 | `Moved` | The item that arrived: the new key for part of a stack | Units moved | The old place | The new place |
 | `Equipped`, `Unequipped` | The item | — | — | — |
+| `Hidden`, `Revealed` | The item | — | — | — |
 | `TransferredOut` | The item, in the source | Units sent | Its place | The destination inventory's reference |
 | `TransferredIn` | The item that arrived, in the destination | Units received | The source inventory's reference | Its place |
 | `Forgotten` | The item its erased carrier held | Its quantity | `carrier` | `stash` |

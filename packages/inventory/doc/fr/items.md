@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=560a5f402c05ac48d3d244c0c23d8e214454f2b2f2e60fdebb123b5ae794ce11 -->
+<!-- phil-dev source-sha256=350a463fc854b296d1c164729c6269bcee3a47f2f6cd01c36cc95c9987696fec -->
 # Objets et lieux
 
 ## Inventaires
@@ -114,6 +114,31 @@ Seul un objet sur un porteur est équipé (`Refusal::NotCarried` pour un objet d
 objet qui se déplace, ou qui passe à un autre inventaire, n'est plus équipé ; équiper un objet équipé ne change rien et
 ne journalise rien. La bibliothèque enregistre l'état ; ce que fait un objet équipé — une armure, un bonus, une
 condition — relève de l'application.
+
+## Les objets cachés
+
+Un objet peut être caché des vues publiques (l'anneau maudit que personne n'a encore démasqué, l'idole qu'un personnage
+garde pour lui), avec tout ce qu'il contient quand c'est un contenant :
+
+```php
+$inventories->add($inventory, 'idol', 'Golden idol', 1, new Burden(6), Place::carriedBy($ada), hidden: true);
+$inventories->hide($inventory, 'ring', $gm);
+$inventories->reveal($inventory, 'ring', $gm);
+```
+
+Un objet caché pèse toujours sur son porteur : `load()`, `loads()` et `fill()` le comptent, et les règles refusent ce
+qu'il surcharge. Les vues publiques l'omettent, ainsi que tout ce qui est dans un contenant caché, à toute profondeur :
+
+| Vue publique | Ce qu'elle omet |
+|---|---|
+| `publicItems()`, `publicItemsAt()` | Les objets cachés et ce que contiennent les contenants cachés |
+| `publicLoad()`, `publicLoads()` | Leur poids ou leurs emplacements : le total, le palier et la marge sont ceux de ce qui se voit, pour qu'un total qui ne correspond pas aux objets montrés ne trahisse jamais un objet caché ; un porteur qui ne porte que des objets cachés n'a pas de charge publique |
+| `publicFill()` | Ce qui est caché dans un contenant ; un contenant caché, ou dans un contenant caché, est inconnu (`UnknownInventory`), comme s'il n'était pas là |
+
+Un objet caché le reste quand il se déplace, se divise, change de quantité, est équipé ou passe à un autre inventaire ;
+cacher un objet caché, ou révéler un objet visible, ne change rien et ne journalise rien. Cacher et révéler sont
+journalisés : le journal est pour qui peut tout voir. La bibliothèque ne décide de la vue de personne : l'application
+montre les vues complètes au meneur et au porteur, et les vues publiques aux autres.
 
 ## Le transfert
 

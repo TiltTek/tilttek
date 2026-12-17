@@ -71,7 +71,8 @@ final readonly class LootBox
     /**
      * The fingerprint of the box as it stands: the SHA-256, in hexadecimal, of its key and name, and of each table in
      * order with its key, its name and each entry in order — key, name, image and slot. Any change to what the box gives
-     * changes it, so that a draw committed to a box is a draw of that version of the box, rewards included.
+     * changes it, so that a draw committed to a box is a draw of that version of the box, rewards included. The
+     * provenance of the tables is left out: it says where a table comes from, not what it gives.
      */
     public function fingerprint(): string
     {
@@ -82,6 +83,44 @@ final readonly class LootBox
         ], $this->tables);
 
         return hash('sha256', self::FINGERPRINT.json_encode([$this->key, $this->name, $tables], \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * The licences of its tables, each once, in the order of the tables: more than one, and an export or a sheet of the
+     * box names each table's own.
+     *
+     * @return list<string>
+     */
+    public function licences(): array
+    {
+        $licences = [];
+
+        foreach ($this->tables as $table) {
+            if ($table->provenance instanceof Provenance && !\in_array($table->provenance->licence, $licences, true)) {
+                $licences[] = $table->provenance->licence;
+            }
+        }
+
+        return $licences;
+    }
+
+    /**
+     * Its tables without a provenance, each once, in the order of the tables: what is still to be traced before the box
+     * is sold.
+     *
+     * @return list<LootTable>
+     */
+    public function unattributed(): array
+    {
+        $tables = [];
+
+        foreach ($this->tables as $table) {
+            if (!$table->provenance instanceof Provenance && !\in_array($table, $tables, true)) {
+                $tables[] = $table;
+            }
+        }
+
+        return $tables;
     }
 
     /**

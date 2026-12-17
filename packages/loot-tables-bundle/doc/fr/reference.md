@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aea485a4917eae49265262da47027d0fd8203d299c9b772351d4f641da3b070c -->
+<!-- phil-dev source-sha256=4e3c15f25a126add5ddcac578a7b412b29d5b42448de671034c3c3eab740f05e -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -28,4 +28,5 @@
 | `Infrastructure\Form\PhysicalDiceType` | type de formulaire | Le formulaire des dés physiques, un champ par unité |
 | `Infrastructure\Twig\Components\PhysicalDiceComponent` | composant Twig | `TilttekLootTables:PhysicalDice`, le formulaire sur la page de la caisse |
 | `Infrastructure\Twig\Components\CommitmentsComponent` | composant Twig | `TilttekLootTables:Commitments`, les tirages de l'acheteur |
+| `Infrastructure\Twig\Components\OddsComponent` | composant Twig | `TilttekLootTables:Odds`, les chances d'une boîte avant un achat |
 | `Infrastructure\Pdf\LootSheetPdf` | `final readonly class` | La fiche de production des tirages d'une commande |

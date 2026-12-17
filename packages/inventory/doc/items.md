@@ -110,6 +110,31 @@ Only an item on a carrier is equipped (`Refusal::NotCarried` for an item in the 
 moves, or goes to another inventory, is no longer equipped; equipping an equipped item changes nothing and logs nothing.
 The library records the state; what an equipped item does — armour, a bonus, a condition — is the application's.
 
+## Hidden items
+
+An item may be hidden from the public views — the cursed ring nobody has found out yet, the idol a character keeps to
+itself —, with all it holds when it is a container:
+
+```php
+$inventories->add($inventory, 'idol', 'Golden idol', 1, new Burden(6), Place::carriedBy($ada), hidden: true);
+$inventories->hide($inventory, 'ring', $gm);
+$inventories->reveal($inventory, 'ring', $gm);
+```
+
+A hidden item still weighs on its carrier: `load()`, `loads()` and `fill()` count it, and the rules refuse what it
+overloads. The public views leave it out, and everything inside a hidden container, however deep:
+
+| Public view | What it leaves out |
+|---|---|
+| `publicItems()`, `publicItemsAt()` | The hidden items and what hidden containers hold |
+| `publicLoad()`, `publicLoads()` | Their weight or slots: the total, the band and the room are those of what is seen, so that a total that does not add up to the items shown never gives a hidden one away; a carrier of hidden items only has no public load |
+| `publicFill()` | What is hidden inside a container; a hidden container, or one inside a hidden container, is unknown (`UnknownInventory`), as if it were not there |
+
+A hidden item stays hidden when it moves, splits, changes quantity, is equipped or goes to another inventory; hiding a
+hidden item, or revealing a visible one, changes nothing and logs nothing. Hiding and revealing are logged, so the log
+is for whoever may see everything. The library decides no one's sight: the application shows the full views to the game
+master and to the carrier, and the public views to the others.
+
 ## Transferring
 
 `transfer()` takes an item, or part of a stack, to another inventory, under its key or `$as`, in the stash when no place

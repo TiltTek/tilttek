@@ -1,9 +1,41 @@
-<!-- phil-dev source-sha256=010a7f9f64e72c959366d023f64cbde876270fb7e95979d61989650bfe5eefd6 -->
+<!-- phil-dev source-sha256=a4c60d662d4934c48797bd1ae6e12ffcd250ff260810113d334bd6d2fc38bfaf -->
 # Écrans
 
-Le bundle dessine deux écrans : les tirages d'une commande sur la page de l'acheteur, et le formulaire des dés
-physiques sur la page de la caisse. Leurs mots sont dans le domaine `tilttek_loot_tables`, en anglais et en français.
-Aucun des deux n'a besoin de JavaScript.
+Le bundle dessine trois écrans : les chances d'une boîte sur la page du produit, les tirages d'une commande sur la page
+de l'acheteur, et le formulaire des dés physiques sur la page de la caisse. Leurs mots sont dans le domaine
+`tilttek_loot_tables`, en anglais et en français. Aucun n'a besoin de JavaScript.
+
+## Les chances avant un achat
+
+```twig
+<twig:TilttekLootTables:Odds box="starter" boxes="{{ quantity }}" />
+```
+
+Un composant Twig, `TilttekLootTables:Odds`, pour la page du produit, montré avant que l'acheteur paie. Chaque table de
+la boîte, une seule fois, est une `Card` du kit UX :
+
+- son titre nomme la table ;
+- d'où elle vient : sa licence, sa source (un lien quand la provenance donne une URL) et sa version, ou le fait que la
+  table n'en donne pas ;
+- un tableau de ses objets (ses entrées du même nom sont un seul objet), chacun avec ses faces sur les faces du dé,
+  `4 sur 6`, et sa chance ;
+- combien de fois l'achat la lance, et la chance que le même objet revienne parmi ces jets : le problème des
+  anniversaires, que l'acheteur sous-estime quand plusieurs faces donnent le même objet.
+
+Sous les tables, la chance qu'au moins une table donne deux fois le même objet.
+
+| Propriété | Ce qu'elle contient |
+|---|---|
+| `box` | La clé de la boîte dans le catalogue |
+| `boxes` | Les boîtes achetées, 1 par défaut ; ramenées entre 1 et 100, car une quantité lue d'une requête peut valoir n'importe quoi |
+| `id` | L'identifiant de la section, `tilttek-loot-odds` par défaut ; son titre est `<id>-title` |
+
+Une chance est un pourcentage à une décimale, jamais arrondi à 0 ou à 100 quand elle n'est ni l'un ni l'autre : `< 0,1`
+et `> 99,9` en tiennent lieu. Une boîte que le catalogue ne contient pas dit qu'elle n'est pas vendue ici. La recette
+dont il se sert est `Card`, avec `Card:Header`, `Card:Title` et `Card:Content`.
+
+Les classes, pour le styler : `tilttek-loot-odds`, `__empty`, `__intro`, `__tables`, `__table`, `__provenance`,
+`__objects`, `__repeat` et `__any`. Chaque table porte sa clé dans `data-table`.
 
 ## Les tirages de l'acheteur
 
@@ -75,6 +107,8 @@ bouton. La page de la caisse décide qui peut saisir des dés, comme toute page 
 
 ## Accessibilité
 
+- Les chances forment une section avec son titre, une liste de tables, chacune avec un titre du niveau suivant ; les
+  objets sont un tableau avec sa légende et les en-têtes de ses colonnes et de ses lignes.
 - Les tirages de l'acheteur forment une section avec son titre, une liste ordonnée de tirages, chacun avec un titre du
   niveau suivant.
 - Où en est un tirage est dit en mots dans son badge, jamais par une couleur seule.

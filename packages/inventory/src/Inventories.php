@@ -29,7 +29,9 @@ use Tilttek\Inventory\Rules\StaticRuleBook;
  * ```
  *
  * The library decides no permission: the application checks who may act before it calls, and gives the acting
- * reference as `$by`, which the log and the events carry.
+ * reference as `$by`, which the log and the events carry. It decides who may see a hidden item neither: the public
+ * views — `publicItems()`, `publicLoad()`, `publicFill()` — leave hidden items out, and the application shows them to
+ * whoever may not see what is hidden.
  */
 final readonly class Inventories
 {
@@ -131,7 +133,7 @@ final readonly class Inventories
     }
 
     /**
-     * Adds an item under a new key, in the stash when no place is given.
+     * Adds an item under a new key, in the stash when no place is given, hidden from the public views if asked.
      */
     public function add(
         ResourceReference $inventory,
@@ -143,10 +145,11 @@ final readonly class Inventories
         ?Container $container = null,
         ?ResourceReference $by = null,
         ?string $reason = null,
+        bool $hidden = false,
     ): Item {
         $opened = $this->inventory($inventory);
         $place ??= Place::stash();
-        $item = new Item($inventory, $key, $name, $quantity, $burden, $place, $this->clock->now(), $container);
+        $item = new Item($inventory, $key, $name, $quantity, $burden, $place, $this->clock->now(), $container, hidden: $hidden);
         $this->checkReason($reason);
         $this->vacant($inventory, $key);
         $packing = $this->packing($inventory);
@@ -283,6 +286,23 @@ final readonly class Inventories
     }
 
     /**
+     * Hides the item from the public views — a secret the carrier keeps, a cursed ring not yet found out —, with all it
+     * holds when it is a container. It still weighs on its carrier, and the rules still refuse what it overloads.
+     */
+    public function hide(ResourceReference $inventory, string $key, ?ResourceReference $by = null): Item
+    {
+        return $this->setHidden($inventory, $this->item($inventory, $key), true, Change::Hidden, $by);
+    }
+
+    /**
+     * Shows the item again in the public views.
+     */
+    public function reveal(ResourceReference $inventory, string $key, ?ResourceReference $by = null): Item
+    {
+        return $this->setHidden($inventory, $this->item($inventory, $key), false, Change::Revealed, $by);
+    }
+
+    /**
      * Moves an item, or part of a stack, to another inventory — a character's share of the party's loot, the gear left
      * at the inn —, under its key or `$as`, in the stash when no place is given. A container moves only once empty.
      */
@@ -367,6 +387,28 @@ final readonly class Inventories
     }
 
     /**
+     * The items anyone may see, the earliest added first: neither the hidden ones nor what a hidden container holds.
+     *
+     * @return list<Item>
+     */
+    public function publicItems(ResourceReference $inventory): array
+    {
+        $visible = $this->packing($inventory)->visible();
+
+        return array_values(array_filter($this->items($inventory), static fn (Item $item): bool => $visible->item($item->key) instanceof Item));
+    }
+
+    /**
+     * The items anyone may see directly at a place, the earliest added first; none inside a hidden container.
+     *
+     * @return list<Item>
+     */
+    public function publicItemsAt(ResourceReference $inventory, Place $place): array
+    {
+        return array_values(array_filter($this->publicItems($inventory), static fn (Item $item): bool => $item->place->equals($place)));
+    }
+
+    /**
      * What a carrier carries in the inventory, weighed by its system's rules, or null when the inventory has no system
      * or its system declares no carrying rules.
      */
@@ -396,6 +438,62 @@ final readonly class Inventories
         $packing = $this->packing($inventory);
 
         return array_map(fn (ResourceReference $carrier): Load => $this->weigh($opened, $packing, $carrier, $rules), $packing->carriers());
+    }
+
+    /**
+     * The load of a carrier as anyone may see it: its total, its band and its room counted without the hidden items,
+     * so that a total, a band or a room that does not add up to the items shown never gives a hidden one away. Null
+     * when the inventory is not weighed.
+     */
+    public function publicLoad(ResourceReference $inventory, ResourceReference $carrier): ?Load
+    {
+        $opened = $this->inventory($inventory);
+        $rules = $this->rulesOf($opened);
+
+        return $rules instanceof CarryRules ? $this->weigh($opened, $this->packing($inventory)->visible(), $carrier, $rules) : null;
+    }
+
+    /**
+     * The public load of each carrier holding an item anyone may see, in the order of their references; none when the
+     * inventory is not weighed.
+     *
+     * @return list<Load>
+     */
+    public function publicLoads(ResourceReference $inventory): array
+    {
+        $opened = $this->inventory($inventory);
+        $rules = $this->rulesOf($opened);
+
+        if (!$rules instanceof CarryRules) {
+            return [];
+        }
+
+        $visible = $this->packing($inventory)->visible();
+
+        return array_map(fn (ResourceReference $carrier): Load => $this->weigh($opened, $visible, $carrier, $rules), $visible->carriers());
+    }
+
+    /**
+     * What a container anyone may see holds, counted without the hidden items. A hidden container, or one inside a
+     * hidden container, is unknown here, as if it were not there.
+     *
+     * @throws UnknownInventory
+     * @throws InventoryRefused when the item holds nothing
+     */
+    public function publicFill(ResourceReference $inventory, string $key): Fill
+    {
+        $item = $this->item($inventory, $key);
+        $visible = $this->packing($inventory)->visible();
+
+        if (!$visible->item($key) instanceof Item) {
+            throw UnknownInventory::item($inventory->toString(), $key);
+        }
+
+        if (!$item->isContainer()) {
+            throw InventoryRefused::because(Refusal::NotAContainer);
+        }
+
+        return $visible->fill($item);
     }
 
     /**
@@ -447,6 +545,19 @@ final readonly class Inventories
         }
 
         $changed = $item->withEquipped($equipped);
+        $this->store->saveItem($changed);
+        $this->record($inventory, $change, $item->key, null, null, null, $by, null);
+
+        return $changed;
+    }
+
+    private function setHidden(ResourceReference $inventory, Item $item, bool $hidden, Change $change, ?ResourceReference $by): Item
+    {
+        if ($item->hidden === $hidden) {
+            return $item;
+        }
+
+        $changed = $item->withHidden($hidden);
         $this->store->saveItem($changed);
         $this->record($inventory, $change, $item->key, null, null, null, $by, null);
 

@@ -9,6 +9,7 @@ use Tilttek\LootTables\LootBox;
 use Tilttek\LootTables\LootCatalog;
 use Tilttek\LootTables\LootEntry;
 use Tilttek\LootTables\LootTable;
+use Tilttek\LootTables\Provenance;
 
 /**
  * Reads a catalogue from plain arrays, as a decoded YAML or JSON document gives them:
@@ -20,6 +21,7 @@ use Tilttek\LootTables\LootTable;
  *         entries:
  *             - { key: helmet, name: Helmet, image: /loot/helmet.png, slot: head }
  *             - { key: hood, name: Hood, slot: head }
+ *         provenance: { licence: CC-BY-4.0, source: Hats of the Realm by Ada, url: https://example.com/hats, version: '2' }
  * boxes:
  *     starter:
  *         name: Starter box
@@ -65,7 +67,18 @@ final readonly class CatalogReader
             $entries[] = new LootEntry($this->string($entry['key'] ?? null, $path.'.key'), $this->string($entry['name'] ?? null, $path.'.name'), $this->optional($entry['image'] ?? null, $path.'.image'), $this->optional($entry['slot'] ?? null, $path.'.slot'));
         }
 
-        return new LootTable($key, $this->string($table['name'] ?? null, \sprintf('tables.%s.name', $key)), $entries);
+        return new LootTable($key, $this->string($table['name'] ?? null, \sprintf('tables.%s.name', $key)), $entries, $this->provenance($table['provenance'] ?? null, \sprintf('tables.%s.provenance', $key)));
+    }
+
+    private function provenance(mixed $value, string $path): ?Provenance
+    {
+        if (null === $value) {
+            return null;
+        }
+
+        $provenance = $this->map($value, $path);
+
+        return new Provenance($this->string($provenance['licence'] ?? null, $path.'.licence'), $this->string($provenance['source'] ?? null, $path.'.source'), $this->optional($provenance['url'] ?? null, $path.'.url'), $this->optional($provenance['version'] ?? null, $path.'.version'));
     }
 
     /**

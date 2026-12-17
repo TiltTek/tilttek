@@ -37,6 +37,7 @@ identifiers only.
 | `Item`, `Burden`, `Place`: items, their quantities, burdens and places; adding, increasing, decreasing, removing | Implemented and tested |
 | `Container`, `Fill`: containers, their bounds, nesting and contents that weigh nothing | Implemented and tested |
 | Moving whole or part of a stack, equipping, transferring to another inventory | Implemented and tested |
+| Hidden items, left out of the public items, loads and fills | Implemented and tested |
 | `CarryRules`, `LoadBand`, `Measure`, `Load`: the load of each carrier by the system's rules | Implemented and tested |
 | `LogEntry`: the log of every change, bounded | Implemented and tested |
 | `Contract\InventoryStore`, with `Store\InMemoryInventoryStore` | Implemented and tested |
@@ -52,7 +53,7 @@ identifiers only.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
-| [Items and places](doc/items.md) | Inventories, items, burdens, places, containers, moving, equipping and transferring. |
+| [Items and places](doc/items.md) | Inventories, items, burdens, places, containers, moving, equipping, hidden items and transferring. |
 | [Carrying rules and loads](doc/carrying.md) | What a system counts, load bands, capacities, loads and container fills. |
 | [The log and erasure](doc/log.md) | The log of every change, the events, and erasing a reference. |
 | [Character sheets](doc/character-sheet.md) | The optional integration with `tilttek/character-sheet`: the gear of an inventory on a sheet, the capacity read from it. |

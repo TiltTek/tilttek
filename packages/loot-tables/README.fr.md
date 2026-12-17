@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cacc7b2ab39a4a24cf59419aabb9f380b4a01046c917ef817ecbff3bba4ff52d -->
+<!-- phil-dev source-sha256=162d4ff0d60aa39ca450736c4bd567fed6865738eb2013fabf9cdbb970f198fe -->
 # tilttek/loot-tables
 
 **Des tables de butin lancées avec n'importe quel dé : engagées avant, révélées après, et vérifiables par tous.**
@@ -26,14 +26,18 @@ C'est une bibliothèque PHP simple qui dépend seulement de `tilttek/dice`.
 | Tirages vérifiables : tirage en attente, révélation, preuve et vérification | Implémenté et testé |
 | Résultats de dés physiques, textes tirés d'une liste | Implémenté et testé |
 | Codes de boutique et textes de tirage, écrits et relus, testés par fuzzing | Implémenté et testé |
+| Provenance et licence de chaque table | Implémenté et testé |
+| Chances avant un achat : chance de chaque objet, le même objet deux fois | Implémenté et testé |
+| Paliers relevés par des jets bonus, et leurs chances | Implémenté et testé |
 
 ## Documentation
 
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, installation et un premier tirage. |
-| [Tables et boîtes](doc/fr/tables-and-boxes.md) | `LootEntry`, `LootTable`, `LootBox`, `LootCatalog`, `CatalogReader`, et leurs limites. |
+| [Tables et boîtes](doc/fr/tables-and-boxes.md) | `LootEntry`, `LootTable`, `LootBox`, `Provenance`, `LootCatalog`, `CatalogReader`, et leurs limites. |
 | [Tirer](doc/fr/drawing.md) | `PendingDraw`, `LootDrawer`, `RevealedDraw`, la preuve et sa vérification, les dés physiques. |
+| [Chances et paliers](doc/fr/odds.md) | `TableOdds`, `BoxOdds`, la chance du même objet deux fois, `BonusRolls` et `TierClimb`. |
 | [Codes](doc/fr/codes.md) | `ShopCode` et `DrawText`. |
 | [Exceptions](doc/fr/exceptions.md) | `LootException` et ses classes. |
 | [Points d'extension](doc/fr/extension-points.md) | Où l'application se branche. |

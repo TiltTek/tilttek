@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c67ebfa9ce053c9e3c8938cb564d26c373760bf795c5615ae9fc95582d2bac2 -->
+<!-- phil-dev source-sha256=0e366768757dffcd273afe534311ceddccdf5e744f5f7ae1b1e1d44cb0a93c14 -->
 # Tables et boîtes
 
 ## Entrées
@@ -20,8 +20,26 @@ nom compte 1 à 200 caractères, et chaque clé d'entrée n'y paraît qu'une foi
 
 - `sides()` : les faces de son dé.
 - `entry($face)` : l'entrée d'une face, `InvalidLoot` pour une face que le dé n'a pas.
-- `LootTable::ofTexts($key, $name, $texts)` : une table de textes, chacun étant une entrée dont la clé est sa face ; la
-  liste dans laquelle un texte est tiré, comme une épitaphe parmi celles qu'offre un produit.
+- `LootTable::ofTexts($key, $name, $texts, $provenance)` : une table de textes, chacun étant une entrée dont la clé est
+  sa face ; la liste dans laquelle un texte est tiré, comme une épitaphe parmi celles qu'offre un produit.
+- `provenance` : d'où vient la table et sous quelle licence, une `Provenance`, ou `null` pour une table encore à
+  retracer.
+
+## Provenance
+
+Une `Provenance` nomme la source et la licence d'une table, pour qu'une fiche de boîte, une page de produit ou un
+export montre celles de chaque table et ne fasse jamais passer des tables de licences différentes pour une seule :
+
+| Propriété | Contrat |
+|---|---|
+| `licence` | un identifiant SPDX comme `CC-BY-4.0`, ou la licence en toutes lettres : 1 à 100 caractères UTF-8, non vide |
+| `source` | l'œuvre et ses auteurs d'où vient la table : 1 à 200 caractères UTF-8, non vide |
+| `url` | où la source est publiée, une URL `http` ou `https` de 1 à 2048 caractères ASCII visibles, ou `null` |
+| `version` | l'édition ou la version de la source, 1 à 64 caractères, ou `null` |
+
+L'URL n'est qu'une adresse web : une page y renvoie, et une URL `javascript:` ou `data:` est refusée avant d'en
+atteindre une. La provenance décrit la table, pas ce qu'elle donne : elle n'entre pas dans l'empreinte d'une boîte, si
+bien qu'une licence corrigée après l'engagement d'un tirage ne change pas le tirage.
 
 ## Boîtes
 
@@ -32,6 +50,9 @@ peut revenir plus d'une fois. Dix est le nombre d'instructions que `tilttek/dice
 - `dice()` : les faces de chaque dé, dans l'ordre des tables.
 - `pool()` : les dés tels que `tilttek/dice` les lance, une instruction par table.
 - `LootBox::single($table)` : une boîte d'une seule table, pour un texte tiré d'une liste.
+- `licences()` : les licences de ses tables, chacune une fois, dans l'ordre des tables ; s'il y en a plus d'une, ce qui
+  montre la boîte nomme celle de chaque table.
+- `unattributed()` : ses tables sans provenance, chacune une fois, ce qui reste à retracer avant de vendre la boîte.
 
 ## Catalogues
 
@@ -51,6 +72,7 @@ tables:
         entries:
             - { key: helmet, name: Helmet, image: /loot/helmet.png, slot: head }
             - { key: hood, name: Hood, slot: head }
+        provenance: { licence: CC-BY-4.0, source: Hats of the Realm by Ada, url: 'https://example.com/hats', version: '2' }
 boxes:
     starter:
         name: Starter box
@@ -58,4 +80,4 @@ boxes:
 ```
 
 Une valeur illisible est refusée avec `InvalidLoot`, qui nomme son chemin : `tables.headgear.entries.0.key is a text.`
-Une clé numérique est lue comme son texte.
+Une clé numérique est lue comme son texte ; une version est un texte, donc `'2'` et non `2`.

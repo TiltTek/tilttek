@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e795826286d8bca710136ae695b24b76db42581167810a8d7e99139c5523d11 -->
+<!-- phil-dev source-sha256=28dad022fee0da8b662605421eee51113ebf82e4784f587116a81f191d7f3d0e -->
 # tilttek/inventory
 
 **Suivez ce que les personnages et les groupes portent en jeu : quantités d'objets, contenants, qui tient quoi, poids
@@ -40,6 +40,7 @@ jamais un nom, un courriel ni un compte, et ses événements ne portent que des 
 | `Item`, `Burden`, `Place` : les objets, leurs quantités, leurs encombrements et leurs lieux ; ajouter, augmenter, diminuer, retirer | Implémenté et testé |
 | `Container`, `Fill` : les contenants, leurs limites, leur emboîtement et les contenus qui ne pèsent rien | Implémenté et testé |
 | Déplacer une pile entière ou en partie, équiper, transférer à un autre inventaire | Implémenté et testé |
+| Les objets cachés, omis des objets, charges et remplissages publics | Implémenté et testé |
 | `CarryRules`, `LoadBand`, `Measure`, `Load` : la charge de chaque porteur selon les règles du système | Implémenté et testé |
 | `LogEntry` : le journal de chaque changement, borné | Implémenté et testé |
 | `Contract\InventoryStore`, avec `Store\InMemoryInventoryStore` | Implémenté et testé |
@@ -55,7 +56,7 @@ jamais un nom, un courriel ni un compte, et ses événements ne portent que des 
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le câblage. |
-| [Objets et lieux](doc/fr/items.md) | Les inventaires, les objets, les encombrements, les lieux, les contenants, le déplacement, l'équipement et le transfert. |
+| [Objets et lieux](doc/fr/items.md) | Les inventaires, les objets, les encombrements, les lieux, les contenants, le déplacement, l'équipement, les objets cachés et le transfert. |
 | [Règles de transport et charges](doc/fr/carrying.md) | Ce que compte un système, les paliers de charge, les capacités, les charges et le remplissage des contenants. |
 | [Le journal et l'effacement](doc/fr/log.md) | Le journal de chaque changement, les événements et l'effacement d'une référence. |
 | [Fiches de personnage](doc/fr/character-sheet.md) | L'intégration facultative avec `tilttek/character-sheet` : l'équipement d'un inventaire sur une fiche, la capacité lue sur elle. |

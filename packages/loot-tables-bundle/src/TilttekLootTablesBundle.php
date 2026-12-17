@@ -23,6 +23,7 @@ use Tilttek\LootTablesBundle\Infrastructure\DependencyInjection\LootServices;
  *             entries:
  *                 - { key: helmet, name: Helmet, image: /loot/helmet.png, slot: head }
  *                 - { key: hood, name: Hood, image: /loot/hood.png, slot: head }
+ *             provenance: { licence: CC-BY-4.0, source: Hats of the Realm by Ada }
  *     boxes:
  *         starter: { name: Starter box, tables: [headgear, headgear] }
  * ```
@@ -48,7 +49,7 @@ final class TilttekLootTablesBundle extends AbstractBundle
         $definition->rootNode()
             ->children()
                 ->arrayNode('tables')
-                    ->info('The tables, by key: a name and one entry per side of the die — a key, a name, and an image and a slot.')
+                    ->info('The tables, by key: a name, one entry per side of the die — a key, a name, and an image and a slot —, and where the table comes from.')
                     ->useAttributeAsKey('key')
                     ->normalizeKeys(false)
                     ->arrayPrototype()
@@ -63,6 +64,15 @@ final class TilttekLootTablesBundle extends AbstractBundle
                                         ->scalarNode('image')->defaultNull()->end()
                                         ->scalarNode('slot')->defaultNull()->end()
                                     ->end()
+                                ->end()
+                            ->end()
+                            ->arrayNode('provenance')
+                                ->info('The source and the licence of the table, shown with its odds.')
+                                ->children()
+                                    ->scalarNode('licence')->info('An SPDX identifier such as "CC-BY-4.0", or the licence in words.')->isRequired()->cannotBeEmpty()->end()
+                                    ->scalarNode('source')->info('The work and its authors the table comes from.')->isRequired()->cannotBeEmpty()->end()
+                                    ->scalarNode('url')->info('Where the source is published, an http or https URL.')->defaultNull()->end()
+                                    ->scalarNode('version')->info('The edition or version of the source, as a text.')->defaultNull()->end()
                                 ->end()
                             ->end()
                         ->end()

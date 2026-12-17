@@ -242,6 +242,34 @@ final class LootTablesBundleTest extends KernelTestCase
         self::assertStringContainsString('[OK]', $tester->getDisplay());
     }
 
+    public function testTheBuyerSeesTheOddsBeforeBuyingWithTheSourceOfEachTable(): void
+    {
+        $html = $this->service(Environment::class)->createTemplate('{{ component("TilttekLootTables:Odds", {box: "starter", boxes: 2, id: "odds"}) }}')->render();
+
+        self::assertStringNotContainsString('data-controller', $html);
+        self::assertStringContainsString('<section id="odds" class="tilttek-loot-odds" aria-labelledby="odds-title">', $html);
+        self::assertStringContainsString('<h2 id="odds-title">Chances de Starter box</h2>', $html);
+        self::assertStringContainsString('avant d’acheter 2 boîte(s)', $html);
+        self::assertMatchesRegularExpression('{<li data-slot="card" data-size="sm" class="isCard isSmall tilttek-loot-odds__table" data-table="rings">}', $html);
+        self::assertMatchesRegularExpression('{<h3 data-slot="card-title" class="isCardTitle">\s*Hats\s*</h3>}', $html);
+        self::assertStringContainsString('<p class="tilttek-loot-odds__provenance">Source et licence non indiquées pour cette table.</p>', $html);
+        self::assertStringContainsString('<dt>Licence</dt>', $html);
+        self::assertStringContainsString('<dd>CC-BY-4.0</dd>', $html);
+        self::assertStringContainsString('<dd><a href="https://example.com/hats?a=1&amp;b=2" rel="external noopener noreferrer">Hats of the Realm by Ada</a> (version 2)</dd>', $html);
+        self::assertStringContainsString('<caption>Objets de la table, lancée avec un d6</caption>', $html);
+        self::assertStringContainsString('<tr><th scope="row">Copper ring</th><td>1 sur 6</td><td>16,7 %</td></tr>', $html);
+        self::assertStringContainsString('Lancée 2 fois pour cet achat : 16,7 % de chance que le même objet revienne.', $html);
+        self::assertStringContainsString('Chance qu’au moins une table donne deux fois le même objet : 30,6 %.', $html);
+    }
+
+    public function testTheOddsOfABoxNotSoldHereSaySo(): void
+    {
+        $html = $this->service(Environment::class)->createTemplate('{{ component("TilttekLootTables:Odds", {box: "mystery"}) }}')->render();
+
+        self::assertStringContainsString('<h2 id="tilttek-loot-odds-title">Chances</h2>', $html);
+        self::assertStringContainsString('<p class="tilttek-loot-odds__empty">Cette boîte n’est pas vendue ici.</p>', $html);
+    }
+
     public function testAnOrderWithoutDrawsSaysSo(): void
     {
         $html = $this->service(Environment::class)->createTemplate('{{ component("TilttekLootTables:Commitments", {order: "404"}) }}')->render();

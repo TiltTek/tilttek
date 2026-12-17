@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69f930dc23d79acb919cb8693889a7a39d187baa1a8356bb1acc096fd5f98eaf -->
+<!-- phil-dev source-sha256=212823c0583baf6da45c2191170beb509ba6287231e53eef21d592cecc28d1d7 -->
 # Le journal et l'effacement
 
 ## Le journal
@@ -30,6 +30,7 @@ caractère de contrôle ni espace en bordure.
 | `Decreased`, `Removed` | L'objet | Unités retirées | Son lieu | — |
 | `Moved` | L'objet arrivé : la nouvelle clé pour une partie d'une pile | Unités déplacées | L'ancien lieu | Le nouveau lieu |
 | `Equipped`, `Unequipped` | L'objet | — | — | — |
+| `Hidden`, `Revealed` | L'objet | — | — | — |
 | `TransferredOut` | L'objet, dans la source | Unités envoyées | Son lieu | La référence de l'inventaire de destination |
 | `TransferredIn` | L'objet arrivé, dans la destination | Unités reçues | La référence de l'inventaire source | Son lieu |
 | `Forgotten` | L'objet que tenait son porteur effacé | Sa quantité | `carrier` | `stash` |

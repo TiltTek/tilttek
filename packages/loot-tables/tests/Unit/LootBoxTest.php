@@ -10,6 +10,7 @@ use Tilttek\LootTables\Exception\InvalidLoot;
 use Tilttek\LootTables\LootBox;
 use Tilttek\LootTables\LootEntry;
 use Tilttek\LootTables\LootTable;
+use Tilttek\LootTables\Provenance;
 use Tilttek\LootTables\Tests\Unit\Fixture\Loot;
 
 #[CoversClass(LootBox::class)]
@@ -65,6 +66,29 @@ final class LootBoxTest extends TestCase
         foreach ($others as $case => $other) {
             self::assertNotSame($fingerprint, $other->fingerprint(), $case);
         }
+    }
+
+    public function testTheProvenanceOfItsTablesLeavesTheFingerprintAlone(): void
+    {
+        $table = Loot::table('t1', 6);
+        $traced = new LootTable('t1', 'T1', $table->entries, new Provenance('CC-BY-4.0', 'Rings of the Realm'));
+
+        self::assertSame(new LootBox('box', 'The box', [$table])->fingerprint(), new LootBox('box', 'The box', [$traced])->fingerprint());
+    }
+
+    public function testTheLicencesOfItsTablesAndTheTablesStillToTrace(): void
+    {
+        $rings = Loot::table('rings', 6);
+        $cc = new LootTable('hats', 'Hats', Loot::table('hats', 4)->entries, new Provenance('CC-BY-4.0', 'Hats of the Realm'));
+        $ours = new LootTable('cups', 'Cups', Loot::table('cups', 4)->entries, new Provenance('1', 'Our own'));
+        $alsoCc = new LootTable('mugs', 'Mugs', Loot::table('mugs', 4)->entries, new Provenance('CC-BY-4.0', 'Mugs of the Realm'));
+        $boots = Loot::table('boots', 8);
+        $box = new LootBox('box', 'The box', [$rings, $cc, $rings, $ours, $alsoCc, $cc, $boots]);
+
+        self::assertSame(['CC-BY-4.0', '1'], $box->licences());
+        self::assertSame([$rings, $boots], $box->unattributed());
+        self::assertSame([], new LootBox('box', 'The box', [$rings])->licences());
+        self::assertSame([], new LootBox('box', 'The box', [$cc])->unattributed());
     }
 
     public function testABoxOfOneTable(): void

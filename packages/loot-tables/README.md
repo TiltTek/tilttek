@@ -24,14 +24,18 @@ It is a plain PHP library that depends only on `tilttek/dice`.
 | Verifiable draws: pending draw, reveal, proof and verification | Implemented and tested |
 | Results of physical dice, texts drawn from a list | Implemented and tested |
 | Shop codes and draw texts, written and read back, fuzzed | Implemented and tested |
+| Provenance and licence of each table | Implemented and tested |
+| Odds before a purchase: chances of each object, the same object twice | Implemented and tested |
+| Tiers raised by bonus rolls, and their odds | Implemented and tested |
 
 ## Documentation
 
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and a first draw. |
-| [Tables and boxes](doc/tables-and-boxes.md) | `LootEntry`, `LootTable`, `LootBox`, `LootCatalog`, `CatalogReader`, and their limits. |
+| [Tables and boxes](doc/tables-and-boxes.md) | `LootEntry`, `LootTable`, `LootBox`, `Provenance`, `LootCatalog`, `CatalogReader`, and their limits. |
 | [Drawing](doc/drawing.md) | `PendingDraw`, `LootDrawer`, `RevealedDraw`, the proof and its verification, physical dice. |
+| [Odds and tiers](doc/odds.md) | `TableOdds`, `BoxOdds`, the chance of the same object twice, `BonusRolls` and `TierClimb`. |
 | [Codes](doc/codes.md) | `ShopCode` and `DrawText`. |
 | [Exceptions](doc/exceptions.md) | `LootException` and its classes. |
 | [Extension points](doc/extension-points.md) | Where the application plugs in. |

@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\LootTables\Exception\InvalidLoot;
 use Tilttek\LootTables\LootEntry;
 use Tilttek\LootTables\LootTable;
+use Tilttek\LootTables\Provenance;
 use Tilttek\LootTables\Tests\Unit\Fixture\Loot;
 
 #[CoversClass(LootTable::class)]
@@ -25,6 +26,16 @@ final class LootTableTest extends TestCase
         self::assertSame(['helmet', 'hood'], array_map(static fn (LootEntry $entry): string => $entry->key, $table->entries));
         self::assertSame('helmet', $table->entry(1)->key);
         self::assertSame('hood', $table->entry(2)->key);
+    }
+
+    public function testATableNamesWhereItComesFrom(): void
+    {
+        $provenance = new Provenance('CC-BY-4.0', 'Epitaphs of the Realm');
+
+        self::assertNull(Loot::table('rings', 6)->provenance);
+        self::assertSame($provenance, new LootTable('rings', 'Rings', Loot::table('rings', 6)->entries, $provenance)->provenance);
+        self::assertSame($provenance, LootTable::ofTexts('epitaphs', 'Epitaphs', ['Here lies a hero.', 'Gone fishing.'], $provenance)->provenance);
+        self::assertNull(LootTable::ofTexts('epitaphs', 'Epitaphs', ['Here lies a hero.', 'Gone fishing.'])->provenance);
     }
 
     public function testATableOfAThousandEntries(): void

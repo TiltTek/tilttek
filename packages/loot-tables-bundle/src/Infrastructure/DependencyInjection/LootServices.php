@@ -34,6 +34,7 @@ use Tilttek\LootTablesBundle\Infrastructure\Form\PhysicalDiceType;
 use Tilttek\LootTablesBundle\Infrastructure\Memory\InMemoryLootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Pdf\LootSheetPdf;
 use Tilttek\LootTablesBundle\Infrastructure\Twig\Components\CommitmentsComponent;
+use Tilttek\LootTablesBundle\Infrastructure\Twig\Components\OddsComponent;
 use Tilttek\LootTablesBundle\Infrastructure\Twig\Components\PhysicalDiceComponent;
 use Tilttek\LootTablesBundle\Infrastructure\Twig\KitComponents;
 use Tilttek\LootTablesBundle\Infrastructure\Workflow\CommitOnPlace;
@@ -43,7 +44,7 @@ use Tilttek\LootTablesBundle\Infrastructure\Workflow\CommitOnPlace;
  * the container is compiled; the drawer of the library; the cryptographic source of the seeds; the store of the draws;
  * the commitments and the listener that makes them when an order is placed, the option drawer the commerce core calls
  * once an order is paid, the buyer's answer to a new commitment offered when a box changed, the entry of physical dice, the results and what is printed of them; and, when their packages
- * are installed, the form of the physical dice, the components of the register and of the buyer's page, the command
+ * are installed, the form of the physical dice, the components of the register, of the buyer's page and of the odds before a purchase, the command
  * that rolls a draw again, and the production sheet.
  */
 final class LootServices
@@ -117,6 +118,9 @@ final class LootServices
             $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
             $container->register(CommitmentsComponent::class, CommitmentsComponent::class)
                 ->setArguments([new Reference(OrderRepository::class), new Reference(LootResults::class), new Reference(KitComponents::class)])
+                ->setAutoconfigured(true);
+            $container->register(OddsComponent::class, OddsComponent::class)
+                ->setArguments([new Reference(LootCatalog::class), new Reference(KitComponents::class)])
                 ->setAutoconfigured(true);
         }
 

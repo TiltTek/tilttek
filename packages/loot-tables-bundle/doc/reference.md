@@ -27,4 +27,5 @@
 | `Infrastructure\Form\PhysicalDiceType` | form type | The form of the physical dice, one field per unit |
 | `Infrastructure\Twig\Components\PhysicalDiceComponent` | Twig component | `TilttekLootTables:PhysicalDice`, the form on the register's page |
 | `Infrastructure\Twig\Components\CommitmentsComponent` | Twig component | `TilttekLootTables:Commitments`, the buyer's draws |
+| `Infrastructure\Twig\Components\OddsComponent` | Twig component | `TilttekLootTables:Odds`, the odds of a box before a purchase |
 | `Infrastructure\Pdf\LootSheetPdf` | `final readonly class` | The production sheet of an order's draws |
