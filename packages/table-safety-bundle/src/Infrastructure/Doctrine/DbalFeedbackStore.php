@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\TableSafetyBundle\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
@@ -15,7 +16,8 @@ use Tilttek\TableSafety\Feedback\StarsAndWishes;
 
 /**
  * The stars and wishes in `tilttek_table_safety_feedback`, through a DBAL connection: one row per table, session and
- * participant, with the moment of their first stars or wishes. A session's feedback is read in the order of the participants' references, not of their answers.
+ * participant, with the moment of their first stars or wishes. A session's feedback is read in the order of the
+ * participants' references, not of their answers.
  */
 final readonly class DbalFeedbackStore implements FeedbackStore
 {
@@ -58,6 +60,12 @@ final readonly class DbalFeedbackStore implements FeedbackStore
     public function eraseParticipant(ResourceReference $participant): int
     {
         return (int) $this->connection->delete(TableSafetyTables::FEEDBACK, ['participant' => $participant->toString()]);
+    }
+
+    #[Override]
+    public function purge(DateTimeImmutable $before): int
+    {
+        return (int) $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE given_at < ?', TableSafetyTables::FEEDBACK), [Rows::utc($before)], [Types::DATETIME_IMMUTABLE]);
     }
 
     /**

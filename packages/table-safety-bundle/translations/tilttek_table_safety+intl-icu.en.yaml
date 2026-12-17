@@ -160,6 +160,9 @@ check_in:
     none: No check-in asked yet.
     asked: 'Asked at {time}.'
     attention: Someone asked to slow down or stop.
+    refused:
+        check-in-over: 'Your answer was not counted: the game master asked again. Answer the new check-in.'
+        check-in-answered: 'You already answered this check-in. To say more, raise another signal.'
 pact:
     title: The table's pact
 game_master:

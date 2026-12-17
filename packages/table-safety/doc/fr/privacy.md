@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=752dd36ffd2f138694d7ff1720650e70e4b8167561c841b4c3eef237fea99dfb -->
+<!-- phil-dev source-sha256=eaebd755b7cdae97554c90cfbc68fee40ee866634154494efcf2a893ebb7d323 -->
 # Vie privée
 
 Les réponses des outils de sécurité disent ce qui blesse une personne. La bibliothèque en garde le minimum, pour leur
@@ -83,7 +83,8 @@ Ce que le seuil ne cache pas :
 | Signaux | `SignalStore` | seulement pour un signal nominatif |
 
 Un participant qui quitte une table retire ses réponses de celle-ci avec `TableSafety::leave()`. Les signaux servent
-pendant la partie : une application les purge après un temps avec `SignalStore::purge()`.
+pendant la partie : une application les purge après un temps avec `SignalStore::purge()`, et les étoiles et les
+souhaits avec `FeedbackStore::purge()`.
 
 ## Export et effacement
 

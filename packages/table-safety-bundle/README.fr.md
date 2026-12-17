@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ecfe387b6171c1077bb6b7d556209cdb060e4b71174e9e7a87b1cf9595b8b22 -->
+<!-- phil-dev source-sha256=bb77c51cc0d737a1f32b632af40364e479730456bc2dde65c390cf5a4459994c -->
 # tilttek/table-safety-bundle
 
 **Les outils de sécurité des tables de jeu de rôle dans une application Symfony : les écrans où les participants
@@ -14,8 +14,9 @@ les signaux en arrière-plan, ajoute chaque nouveau signal dès qu'il est levé 
 X, les lignes et voiles et la liste de consentement s'impriment en cartes vierges pour une table jouée en personne, en
 page ou, avec `phil/paged-media`, en PDF. Avec un hub Mercure, chaque signal est diffusé sur le sujet privé de sa table
 — ou de son meneur de jeu, pour un signal discret — avec des identifiants seulement. L'application dit qui participe à
-une table et qui la mène par une seule interface ; une commande purge les vieux signaux ; et les réponses d'un
-participant sont exportées et effacées avec son compte par `phil/privacy-bundle`.
+une table et qui la mène, et quelles séances elle a tenues, par deux interfaces ; des commandes purgent les vieux
+signaux et les vieilles étoiles et vieux souhaits ; et les réponses d'un participant sont exportées et effacées avec son
+compte par `phil/privacy-bundle`.
 
 Il s'adresse à une application Symfony qui fait tourner des tables — un club, un congrès, un site de jeu par message,
 une table virtuelle — et veut leurs outils de sécurité sans exposer qui a dit quoi. La bibliothèque seule convient à une
@@ -38,7 +39,7 @@ lorsqu'ils sont installés ou configurés.
 | Les signaux diffusés sur Mercure, et l'abonnement de chaque lecteur | Implémenté et testé |
 | Le contrôleur Stimulus des signaux | Implémenté |
 | Les cartes imprimables — carte X, lignes et voiles, liste de consentement — en page et en PDF | Implémenté et testé |
-| La commande `tilttek:table-safety:purge-signals` | Implémenté et testé |
+| Les commandes `tilttek:table-safety:purge-signals` et `tilttek:table-safety:purge-feedback` | Implémenté et testé |
 | Export et effacement d'un participant pour `phil/privacy-bundle` | Implémenté et testé |
 | La recette Symfony Flex, dans `recipe/` | Préparée, non publiée |
 
@@ -52,7 +53,7 @@ lorsqu'ils sont installés ou configurés.
 | [Temps réel](doc/fr/real-time.md) | Les signaux diffusés sur Mercure, les sujets et les abonnements. |
 | [Base de données](doc/fr/database.md) | Les quatre tables et leurs clés. |
 | [Mettre à niveau](doc/fr/upgrading.md) | Les migrations qu'une application exécute quand les tables changent. |
-| [Vie privée](doc/fr/privacy.md) | Ce qui reste anonyme, l'export et l'effacement des données d'un participant, et la purge des signaux. |
+| [Vie privée](doc/fr/privacy.md) | Ce qui reste anonyme, l'export et l'effacement des données d'un participant, et la purge des signaux et des étoiles et souhaits. |
 | [Points d'extension](doc/fr/extension-points.md) | Remplacer l'accès, un stockage, le catalogue, les gabarits. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et tester une application qui l'utilise. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
@@ -69,6 +70,7 @@ Tilttek\TableSafetyBundle\TilttekTableSafetyBundle::class => ['all' => true],
 # config/packages/tilttek_table_safety.yaml
 tilttek_table_safety:
     table_access: App\TableSafety\TableAccess
+    table_sessions: App\TableSafety\TableSessions
     mercure: { hub: mercure.hub.default }
 
 # config/routes/tilttek_table_safety.yaml

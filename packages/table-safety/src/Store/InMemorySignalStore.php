@@ -39,19 +39,23 @@ final class InMemorySignalStore implements SignalStore
     }
 
     #[Override]
-    public function lastCheckIn(ResourceReference $table): array
+    public function lastCheckIn(ResourceReference $table): ?Signal
     {
-        $found = [];
+        return array_find(array_reverse($this->ordered($table)), static fn (Signal $signal): bool => SignalKind::CheckIn === $signal->kind);
+    }
 
-        foreach ($this->ordered($table) as $signal) {
-            if (SignalKind::CheckIn === $signal->kind) {
-                $found = [$signal];
-            } elseif ([] !== $found && $signal->kind->isAnswer()) {
-                $found[] = $signal;
+    #[Override]
+    public function countAnswers(ResourceReference $table, string $checkIn): array
+    {
+        $counts = [];
+
+        foreach ($this->signals[$table->toString()] ?? [] as $signal) {
+            if ($checkIn === $signal->checkIn) {
+                $counts[$signal->kind->value] = ($counts[$signal->kind->value] ?? 0) + 1;
             }
         }
 
-        return $found;
+        return $counts;
     }
 
     #[Override]

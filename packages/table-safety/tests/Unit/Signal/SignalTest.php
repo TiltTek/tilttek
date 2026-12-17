@@ -34,6 +34,7 @@ final class SignalTest extends TestCase
             'raised_at' => '2026-11-12T20:00:00+00:00',
             'raised_by' => null,
             'acknowledged_at' => null,
+            'check_in' => null,
         ], $signal->toArray());
     }
 
@@ -75,18 +76,9 @@ final class SignalTest extends TestCase
         }
     }
 
-    public function testTheAnswersToTheLastCheckInAreCounted(): void
+    public function testTheAnswersToACheckInAreCounted(): void
     {
-        $tally = CheckInTally::of([
-            $this->signal(SignalKind::AllGood, '19:00'),
-            $this->signal(SignalKind::CheckIn, '19:30'),
-            $this->signal(SignalKind::NotOkay, '19:31'),
-            $this->signal(SignalKind::CheckIn, '20:00'),
-            $this->signal(SignalKind::AllGood, '20:01'),
-            $this->signal(SignalKind::AllGood, '20:01'),
-            $this->signal(SignalKind::XCard, '20:02'),
-            $this->signal(SignalKind::Unsure, '20:03'),
-        ]);
+        $tally = CheckInTally::counted($this->signal(SignalKind::CheckIn, '20:00'), [SignalKind::AllGood->value => 2, SignalKind::Unsure->value => 1, SignalKind::XCard->value => 4]);
 
         self::assertEquals(new DateTimeImmutable('2026-11-12 20:00'), $tally->askedAt);
         self::assertSame(2, $tally->allGood);
@@ -98,7 +90,7 @@ final class SignalTest extends TestCase
 
     public function testNothingIsCountedWithoutACheckIn(): void
     {
-        $tally = CheckInTally::of([$this->signal(SignalKind::AllGood, '19:00'), $this->signal(SignalKind::NotOkay, '19:01')]);
+        $tally = CheckInTally::counted(null, [SignalKind::AllGood->value => 1, SignalKind::NotOkay->value => 1]);
 
         self::assertNull($tally->askedAt);
         self::assertSame(0, $tally->answers());
@@ -107,12 +99,35 @@ final class SignalTest extends TestCase
 
     public function testAllGoodNeedsNoAttention(): void
     {
-        $tally = CheckInTally::of([$this->signal(SignalKind::CheckIn, '19:00'), $this->signal(SignalKind::AllGood, '19:01')]);
+        $checkIn = $this->signal(SignalKind::CheckIn, '19:00');
+        $tally = CheckInTally::counted($checkIn, [SignalKind::AllGood->value => 1]);
 
         self::assertSame(1, $tally->answers());
         self::assertFalse($tally->needsAttention());
-        self::assertTrue(CheckInTally::of([$this->signal(SignalKind::CheckIn, '19:00'), $this->signal(SignalKind::NotOkay, '19:01')])->needsAttention());
-        self::assertSame(1, CheckInTally::of([$this->signal(SignalKind::CheckIn, '19:00'), $this->signal(SignalKind::NotOkay, '19:01')])->notOkay);
+        self::assertTrue(CheckInTally::counted($checkIn, [SignalKind::NotOkay->value => 1])->needsAttention());
+        $notOkay = CheckInTally::counted($checkIn, [SignalKind::NotOkay->value => 1]);
+        self::assertSame([0, 0, 1, 1], [$notOkay->allGood, $notOkay->unsure, $notOkay->notOkay, $notOkay->answers()]);
+    }
+
+    public function testOnlyAnAnswerNamesACheckIn(): void
+    {
+        $table = ResourceReference::of('table', '7');
+        $answer = new Signal(self::ID, $table, SignalKind::Unsure, Audience::Table, new DateTimeImmutable(), checkIn: self::ID);
+
+        self::assertSame(self::ID, $answer->checkIn);
+        self::assertSame(self::ID, $answer->toArray()['check_in']);
+        self::assertSame(self::ID, $answer->acknowledge(new DateTimeImmutable())->checkIn);
+        self::assertSame(self::ID, $answer->anonymous()->checkIn);
+        self::assertNull(new Signal(self::ID, $table, SignalKind::Unsure, Audience::Table, new DateTimeImmutable())->toArray()['check_in']);
+
+        foreach ([[SignalKind::XCard, self::ID], [SignalKind::AllGood, 'ABCDEF0123456789abcdef0123456789'], [SignalKind::NotOkay, self::ID."\n"]] as [$kind, $checkIn]) {
+            try {
+                new Signal(self::ID, $table, $kind, Audience::Table, new DateTimeImmutable(), checkIn: $checkIn);
+                self::fail(\sprintf('A "%s" naming "%s" is refused.', $kind->value, $checkIn));
+            } catch (InvalidAnswer $invalidAnswer) {
+                self::assertSame('Only an answer names a check-in, by its 32 hexadecimal characters.', $invalidAnswer->getMessage());
+            }
+        }
     }
 
     private function signal(SignalKind $kind, string $at): Signal

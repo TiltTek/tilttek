@@ -19,6 +19,7 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Tilttek\TableSafety\Exception\NotGameMaster;
+use Tilttek\TableSafety\Exception\StaleCheckIn;
 use Tilttek\TableSafety\Exception\ToolNotEnabled;
 use Tilttek\TableSafety\Signal\Signal;
 use Tilttek\TableSafety\Signal\SignalKind;
@@ -31,7 +32,9 @@ use Tilttek\TableSafetyBundle\Infrastructure\Mercure\SignalSubscriptions;
  * - `GET /table-safety/{table}`: what the table agreed, its tools, the signals the table sees, and a button per
  *   signal — plain forms that work without JavaScript;
  * - `POST /table-safety/{table}/signals`: raises a signal, then returns to the screen, or answers the JSON of the signal
- *   to a script; a participant who raises more than the cadence allows is answered 429;
+ *   to a script; a participant who raises more than the cadence allows is answered 429. An answer sends the check-in
+ *   its form showed, `check_in`: one to a check-in that is over, or past the answers a participant gives to one
+ *   check-in, is refused — 409 to a script, the screen with the reason otherwise;
  * - `GET /table-safety/{table}/signals?after=…`: the signals the viewer sees, after a moment, as JSON;
  * - `POST /table-safety/{table}/signals/{id}/acknowledge`: the game master marks a signal as seen;
  * - `GET /table-safety/{table}/subscription[?game-master=1]`: renews the viewer's subscription to the hub, their role
@@ -49,6 +52,12 @@ final readonly class TableController
 
     public const string SUBSCRIPTION = 'tilttek_table_safety_subscription';
 
+    /** Why an answer was refused: its check-in is over. */
+    public const string OVER = 'check-in-over';
+
+    /** Why an answer was refused: the participant gave every answer they may to its check-in. */
+    public const string ANSWERED = 'check-in-answered';
+
     public function __construct(
         private Screens $screens,
         private TableSafety $safety,
@@ -57,6 +66,7 @@ final readonly class TableController
         private Views $views,
         private SignalSubscriptions $subscriptions,
         private ?RateLimiterFactoryInterface $cadence = null,
+        private ?RateLimiterFactoryInterface $answers = null,
     ) {
     }
 
@@ -73,6 +83,8 @@ final readonly class TableController
             'signal_kinds' => $this->views->signalKinds($reference, $gameMaster),
             'agreement' => $this->views->agreement($reference, $request->getLocale(), $gameMaster),
             'signals' => $this->safety->signals($reference, false),
+            'check_in_id' => $this->safety->lastCheckIn($reference)?->id,
+            'refused' => self::refusal($request),
             'live' => $this->views->live($reference, false, $this->subscriptions->subscribe($reference, false), $this->subscriptions->renewIn()),
         ]);
     }
@@ -84,20 +96,27 @@ final readonly class TableController
         $this->screens->assertToken($request, Screens::SIGNAL_TOKEN);
         $this->assertCadence($reference, $participant);
         $kind = SignalKind::tryFrom($request->request->getString('kind')) ?? throw new BadRequestHttpException('No such signal.');
+        $checkIn = $kind->isAnswer() ? $request->request->getString('check_in') : '';
+        $route = 'game-master' === $request->request->getString('return') && $this->screens->isGameMaster($reference) ? GameMasterController::SCREEN : self::SCREEN;
+
+        // Only an answer to the last check-in uses up the participant's answers; one to an older check-in is refused below.
+        if ($this->safety->lastCheckIn($reference)?->id === $checkIn && !$this->admitsAnswer($reference, $participant, $checkIn)) {
+            return $this->refused($request, $route, $reference, self::ANSWERED, 'You already answered this check-in.');
+        }
 
         try {
-            $signal = $this->safety->raise($reference, $participant, $kind, $this->screens->isGameMaster($reference), $this->clock->now());
+            $signal = $this->safety->raise($reference, $participant, $kind, $this->screens->isGameMaster($reference), $this->clock->now(), '' === $checkIn ? null : $checkIn);
         } catch (ToolNotEnabled $toolNotEnabled) {
             throw new BadRequestHttpException($toolNotEnabled->getMessage(), $toolNotEnabled);
         } catch (NotGameMaster $notGameMaster) {
             throw new AccessDeniedHttpException($notGameMaster->getMessage(), $notGameMaster);
+        } catch (StaleCheckIn $staleCheckIn) {
+            return $this->refused($request, $route, $reference, self::OVER, $staleCheckIn->getMessage());
         }
 
         if (Screens::wantsJson($request)) {
             return Screens::negotiated(new JsonResponse(['signal' => $signal->toArray()], Response::HTTP_CREATED));
         }
-
-        $route = 'game-master' === $request->request->getString('return') && $this->screens->isGameMaster($reference) ? GameMasterController::SCREEN : self::SCREEN;
 
         return Screens::negotiated(new RedirectResponse($this->urls->generate($route, ['table' => $reference->toString(), 'raised' => $kind->value]), Response::HTTP_SEE_OTHER));
     }
@@ -146,6 +165,37 @@ final readonly class TableController
         }
 
         return Screens::negotiated(new RedirectResponse($this->urls->generate(GameMasterController::SCREEN, ['table' => $reference->toString()]), Response::HTTP_SEE_OTHER));
+    }
+
+    /**
+     * Why the last answer was refused, from the query, when it is one of the reasons the screens tell; empty otherwise.
+     */
+    public static function refusal(Request $request): string
+    {
+        $reason = $request->query->getString('refused');
+
+        return \in_array($reason, [self::OVER, self::ANSWERED], true) ? $reason : '';
+    }
+
+    /**
+     * Whether the participant may still answer the check-in: the answers limiter counts, under the check-in and the
+     * participant, what the anonymous answers themselves never say.
+     */
+    private function admitsAnswer(ResourceReference $table, ResourceReference $participant, string $checkIn): bool
+    {
+        return !$this->answers instanceof RateLimiterFactoryInterface || $this->answers->create($table->toString().' '.$checkIn.' '.$participant->toString())->consume()->isAccepted();
+    }
+
+    /**
+     * An answer refused: 409 with the reason to a script, the screen saying why otherwise.
+     */
+    private function refused(Request $request, string $route, ResourceReference $table, string $reason, string $message): Response
+    {
+        if (Screens::wantsJson($request)) {
+            return Screens::negotiated(new JsonResponse(['error' => $message, 'refused' => $reason], Response::HTTP_CONFLICT));
+        }
+
+        return Screens::negotiated(new RedirectResponse($this->urls->generate($route, ['table' => $table->toString(), 'refused' => $reason]), Response::HTTP_SEE_OTHER));
     }
 
     /**

@@ -6,6 +6,40 @@ All notable changes to `tilttek/table-safety` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha: an answer names its check-in, `SignalStore::lastCheckIn()` gives the check-in alone,
+and `SignalStore` and `FeedbackStore` gain a method each.
+
+### Security
+
+- An answer to a check-in names the check-in its form showed, `Signal::$checkIn`: `TableSafety::raise()` takes its
+  identifier last and refuses the answer with `StaleCheckIn` unless that check-in is still the table's last one, and
+  the tally counts only the answers that name the last check-in. An answer from a screen left open while the game
+  master asked again, or kept in the same second as the new check-in, no longer counts for the new one (audit T-57,
+  T-87).
+- `TableSafety::checkIn()` counts the answers where they are kept, through `SignalStore::countAnswers()`, and
+  `TableSafety::lastCheckIn()` tells whether a check-in is open without reading its answers: showing a screen no longer
+  reads every answer to the last check-in (audit T-15, T-20).
+- `FeedbackStore::purge()` deletes the stars and wishes last given before a moment, so that an application bounds how
+  long it keeps them (audit T-26).
+
+### Added
+
+- `TableSafety::lastCheckIn()`, `SignalStore::countAnswers()` and `FeedbackStore::purge()`, in the stores in memory
+  too; `Signal::$checkIn`, given as `check_in` by `Signal::toArray()`; `CheckInTally::counted()`;
+  `Exception\StaleCheckIn`.
+
+### Changed
+
+- `SignalStore::lastCheckIn()` returns the last check-in alone, or null, rather than the check-in followed by every
+  answer after it.
+- `TableSafety::raise()` refuses an answer that does not name the table's last check-in.
+
+### Removed
+
+- `CheckInTally::of()`: `CheckInTally::counted()` takes the check-in and the counts of the store.
+
 ## 0.4.0-alpha - 2026-12-16
 
 `SignalStore` gains methods and an argument, `Feedback` a moment, and the summary of

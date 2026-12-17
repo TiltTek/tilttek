@@ -19,7 +19,7 @@ use Doctrine\DBAL\Types\Types;
  * - `tilttek_table_safety_participation`: each participant's lines and veils, checklist and session zero at each
  *   table, as JSON, one row per table and participant;
  * - `tilttek_table_safety_signal`: the signals raised during play — the author's reference only on a named signal —,
- *   ordered by the microsecond they were raised at;
+ *   ordered by the microsecond they were raised at, an answer with the check-in it answers, `check_in`;
  * - `tilttek_table_safety_feedback`: the stars and wishes of each session, one row per table, session and participant,
  *   with the moment of the first ones, `first_given_at`.
  */
@@ -84,9 +84,11 @@ final class TableSafetyTables
                 ->addColumn(Column::editor()->setUnquotedName('raised_us')->setTypeName(Types::BIGINT)->create())
                 ->addColumn(self::string('raised_by', self::REFERENCE_LENGTH, false))
                 ->addColumn(self::date('acknowledged_at', false))
+                ->addColumn(self::string('check_in', 32, false))
                 ->addPrimaryKeyConstraint(self::primary('id'))
                 ->addIndex(self::index('tilttek_table_safety_signal_table', 'table_ref', 'raised_us'))
                 ->addIndex(self::index('tilttek_table_safety_signal_raised_by', 'raised_by'))
+                ->addIndex(self::index('tilttek_table_safety_signal_check_in', 'check_in', 'kind'))
                 ->create());
         }
 

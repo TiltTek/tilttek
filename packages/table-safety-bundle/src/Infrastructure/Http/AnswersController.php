@@ -20,6 +20,8 @@ use Tilttek\TableSafety\Exception\TableSafetyException;
 use Tilttek\TableSafety\Feedback\Feedback;
 use Tilttek\TableSafety\SafetyTool;
 use Tilttek\TableSafety\TableSafety;
+use Tilttek\TableSafetyBundle\Application\Contract\TableSessions;
+use Tilttek\TableSafetyBundle\Application\NoTableSessions;
 use Tilttek\TableSafetyBundle\Infrastructure\Form\SessionZeroType;
 use Tilttek\TableSafetyBundle\Infrastructure\Form\StarsAndWishesType;
 use Tilttek\TableSafetyBundle\Infrastructure\Form\ThemeAnswers;
@@ -30,7 +32,8 @@ use Tilttek\TableSafetyBundle\Infrastructure\Form\ThemeAnswersType;
  *
  * - `GET|POST /table-safety/{table}/answers`: their lines and veils and their consent checklist;
  * - `GET|POST /table-safety/{table}/session-zero`: their answers to the table's session zero;
- * - `GET|POST /table-safety/{table}/feedback/{session}`: their stars and wishes after a session.
+ * - `GET|POST /table-safety/{table}/feedback/{session}`: their stars and wishes after a session the application's
+ *   `TableSessions` says they took part in; any other session is not found.
  *
  * A saved form returns to its page; a refused one is shown again with the reason.
  */
@@ -48,6 +51,7 @@ final readonly class AnswersController
         private FormFactoryInterface $forms,
         private ClockInterface $clock,
         private UrlGeneratorInterface $urls,
+        private TableSessions $sessions = new NoTableSessions(),
     ) {
     }
 
@@ -123,6 +127,10 @@ final readonly class AnswersController
 
         if (!$this->safety->settings($reference)->uses(SafetyTool::StarsAndWishes)) {
             throw new NotFoundHttpException('This table gives no stars and wishes.');
+        }
+
+        if (!$this->sessions->tookPart($reference, $session, $participant)) {
+            throw new NotFoundHttpException('No such session of this table for this participant.');
         }
 
         $form = $this->forms->createNamed('stars_and_wishes', StarsAndWishesType::class);

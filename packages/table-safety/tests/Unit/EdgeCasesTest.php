@@ -139,14 +139,8 @@ final class EdgeCasesTest extends TestCase
 
     public function testTheAnswersOfACheckInAreAllAdded(): void
     {
-        $at = static fn (SignalKind $kind, string $time): Signal => new Signal(Signal::newId(), ResourceReference::of('table', '7'), $kind, Audience::Table, new DateTimeImmutable('2026-11-12 '.$time));
-        $tally = CheckInTally::of([
-            $at(SignalKind::CheckIn, '19:00'),
-            $at(SignalKind::AllGood, '19:01'),
-            $at(SignalKind::Unsure, '19:02'),
-            $at(SignalKind::NotOkay, '19:03'),
-            $at(SignalKind::NotOkay, '19:04'),
-        ]);
+        $checkIn = new Signal(Signal::newId(), ResourceReference::of('table', '7'), SignalKind::CheckIn, Audience::Table, new DateTimeImmutable('2026-11-12 19:00'));
+        $tally = CheckInTally::counted($checkIn, [SignalKind::AllGood->value => 1, SignalKind::Unsure->value => 1, SignalKind::NotOkay->value => 2]);
 
         self::assertSame(4, $tally->answers());
     }

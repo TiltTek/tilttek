@@ -14,6 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\RateLimiter\Storage\CacheStorage;
 use Tilttek\TableSafety\Contract\SignalObserver;
 use Tilttek\TableSafety\Contract\SignalStore;
 use Tilttek\TableSafety\SafetyTool;
@@ -100,6 +101,8 @@ final class TilttekTableSafetyBundleTest extends TestCase
         self::assertEquals([new Reference('mercure.hub.default'), new Reference(SignalTopics::class), new Reference('clock'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MercureSignalObserver::class)->getArguments());
         self::assertSame(['id' => TableSafetyServices::CADENCE, 'policy' => 'sliding_window', 'limit' => 3, 'interval' => '20 seconds'], $container->getDefinition(TableSafetyServices::CADENCE)->getArgument(0));
         self::assertEquals([new Reference('cache.app')], $container->getDefinition(TableSafetyServices::CADENCE.'.storage')->getArguments());
+        self::assertSame(CacheStorage::class, $container->getDefinition(TableSafetyServices::CHECK_IN_ANSWERS.'.storage')->getClass());
+        self::assertEquals([new Reference('cache.app')], $container->getDefinition(TableSafetyServices::CHECK_IN_ANSWERS.'.storage')->getArguments());
         self::assertSame('layout.html.twig', $container->getDefinition(Screens::class)->getArgument(3));
         self::assertSame('2 weeks', $container->getDefinition(PurgeSignalsCommand::class)->getArgument(2));
         self::assertSame(5, $container->getDefinition(TableSafety::class)->getArgument(7));
@@ -148,6 +151,8 @@ final class TilttekTableSafetyBundleTest extends TestCase
             [['mercure' => ['subscription_lifetime' => 3_600]]],
             [['cadence' => ['limit' => 1, 'seconds' => 1]]],
             [['cadence' => ['limit' => 1_000, 'seconds' => 3_600]]],
+            [['cadence' => ['answers' => 1]]],
+            [['cadence' => ['answers' => 10]]],
         ];
         $refused = [
             ['mercure' => ['subscription_lifetime' => 29]],
@@ -156,6 +161,8 @@ final class TilttekTableSafetyBundleTest extends TestCase
             ['cadence' => ['limit' => 1_001]],
             ['cadence' => ['seconds' => 0]],
             ['cadence' => ['seconds' => 3_601]],
+            ['cadence' => ['answers' => 0]],
+            ['cadence' => ['answers' => 11]],
         ];
 
         foreach ($accepted as $config) {

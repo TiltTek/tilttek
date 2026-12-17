@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1260a5a0554f4fbd64aa2bf6b30537a40b9e883f8f83b1b3b82b4c4a384e9d72 -->
+<!-- phil-dev source-sha256=9f8d65ea7bd560dcc3d2f2825b2f5d5eada80e4bfca3046fa162b978ca0f9ea9 -->
 # Base de données
 
 Le bundle ajoute quatre tables au schéma que l'ORM génère pour sa connexion, par `TableSafetySchemaListener` :
@@ -7,9 +7,10 @@ Le bundle ajoute quatre tables au schéma que l'ORM génère pour sa connexion, 
 |---|---|---|
 | `tilttek_table_safety_table` | `table_ref` | les réglages de chaque table, en JSON |
 | `tilttek_table_safety_participation` | `table_ref`, `participant` | les lignes et voiles, la liste et la séance zéro de chaque participant, en JSON, le moment de leur première réponse et celui de leur dernier changement |
-| `tilttek_table_safety_signal` | `id` | les signaux : table, genre, auditoire, le moment et sa microseconde, l'auteur d'un signal nominatif, le moment où il a été vu |
+| `tilttek_table_safety_signal` | `id` | les signaux : table, genre, auditoire, le moment et sa microseconde, l'auteur d'un signal nominatif, le moment où il a été vu, le point d'étape auquel répond une réponse |
 | `tilttek_table_safety_feedback` | `table_ref`, `session`, `participant` | les étoiles et souhaits de chaque participant pour chaque séance, en JSON, quand il en a donné pour la première fois et quand il les a changés pour la dernière |
 
 Les participations et les étoiles et souhaits sont indexés par participant, pour un export ou un effacement ; les
-signaux par table et microseconde, pour les derniers d'une table, et par auteur. L'auteur d'un signal anonyme est null.
+signaux par table et microseconde, pour les derniers d'une table, par auteur, et par point d'étape et genre, pour compter
+les réponses à un point d'étape sans les lire. L'auteur d'un signal anonyme est null.
 Les moments sont écrits en UTC, à la seconde près ; la microseconde garde l'ordre de deux signaux de la même seconde.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90ac689a74ec2906f0b67fb2bfc8234e66c6c0b2064f698c3d19102af74f8697 -->
+<!-- phil-dev source-sha256=6a7a865792f84f5d5969d5405a8b64ce45f4c6eb2bc7c1299f70b5e4afc49c3a -->
 # Vie privée
 
 ## Ce qui reste anonyme
@@ -38,3 +38,17 @@ php bin/console tilttek:table-safety:purge-signals --retention="7 days"
 ```
 
 Lancez-la depuis un cron ou Symfony Scheduler.
+
+## La purge des étoiles et des souhaits
+
+Les étoiles et les souhaits servent les séances suivantes d'une table. `tilttek:table-safety:purge-feedback` supprime
+ceux dont le dernier envoi date de plus de `feedback_retention` (180 jours par défaut), ou de la conservation qu'on lui
+donne :
+
+```sh
+php bin/console tilttek:table-safety:purge-feedback
+php bin/console tilttek:table-safety:purge-feedback --retention="90 days"
+```
+
+Ils ne sont gardés que pour une séance à laquelle le `TableSessions` de l'application dit que le participant a pris
+part : un participant ne peut remplir la base, ni son propre export, de séances qui n'ont jamais eu lieu.

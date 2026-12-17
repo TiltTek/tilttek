@@ -17,6 +17,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Tilttek\TableSafety\Boundary;
+use Tilttek\TableSafety\Feedback\StarsAndWishes;
 use Tilttek\TableSafety\LinesAndVeils;
 use Tilttek\TableSafety\Signal\SignalKind;
 use Tilttek\TableSafety\Store\InMemoryFeedbackStore;
@@ -24,11 +25,15 @@ use Tilttek\TableSafety\Store\InMemoryParticipationStore;
 use Tilttek\TableSafety\Store\InMemorySignalStore;
 use Tilttek\TableSafety\Store\InMemoryTableStore;
 use Tilttek\TableSafety\TableSafety;
+use Tilttek\TableSafetyBundle\Application\NoTableSessions;
+use Tilttek\TableSafetyBundle\Infrastructure\Console\PurgeFeedbackCommand;
 use Tilttek\TableSafetyBundle\Infrastructure\Console\PurgeSignalsCommand;
 use Tilttek\TableSafetyBundle\Infrastructure\Privacy\TableSafetyPrivacy;
 
 #[CoversClass(TableSafetyPrivacy::class)]
 #[CoversClass(PurgeSignalsCommand::class)]
+#[CoversClass(PurgeFeedbackCommand::class)]
+#[CoversClass(NoTableSessions::class)]
 final class IntegrationsTest extends TestCase
 {
     public function testAParticipantIsExportedAndErased(): void
@@ -72,5 +77,34 @@ final class IntegrationsTest extends TestCase
 
         self::assertSame(Command::INVALID, $command(new SymfonyStyle(new ArrayInput([]), $output), 'yesterday'));
         self::assertStringContainsString('The retention is a number and a unit', $output->fetch());
+    }
+
+    public function testOldStarsAndWishesArePurged(): void
+    {
+        $feedback = new InMemoryFeedbackStore();
+        $safety = new TableSafety(BaseCatalogue::load(), new InMemoryTableStore(), new InMemoryParticipationStore(), new InMemorySignalStore(), $feedback);
+        $table = ResourceReference::of('table', '7');
+        $ana = ResourceReference::of('member', 'ana');
+        $safety->giveFeedback($table, 's1', $ana, new StarsAndWishes(['The heist']), new DateTimeImmutable('2026-01-01 20:00:00 UTC'));
+        $safety->giveFeedback($table, 's2', $ana, new StarsAndWishes(['The bard']), new DateTimeImmutable('2026-11-10 20:00:00 UTC'));
+
+        $command = new PurgeFeedbackCommand($feedback, new MockClock('2026-11-12 20:00:00 UTC'), '180 days');
+
+        $output = new BufferedOutput();
+        self::assertSame(Command::SUCCESS, $command(new SymfonyStyle(new ArrayInput([]), $output)));
+        self::assertStringContainsString('1 stars and wishes given before 2026-05-16T20:00:00+00:00 deleted.', $output->fetch());
+        self::assertCount(1, $feedback->ofParticipant($ana));
+
+        self::assertSame(Command::SUCCESS, $command(new SymfonyStyle(new ArrayInput([]), $output), '1 day'));
+        self::assertStringContainsString('1 stars and wishes given before 2026-11-11T20:00:00+00:00 deleted.', $output->fetch());
+        self::assertSame([], $feedback->ofParticipant($ana));
+
+        self::assertSame(Command::INVALID, $command(new SymfonyStyle(new ArrayInput([]), $output), 'forever'));
+        self::assertStringContainsString('The retention is a number and a unit, such as "180 days".', $output->fetch());
+    }
+
+    public function testAnApplicationThatNamesNoSessionHasNone(): void
+    {
+        self::assertFalse(new NoTableSessions()->tookPart(ResourceReference::of('table', '7'), 's1', ResourceReference::of('member', 'ana')));
     }
 }

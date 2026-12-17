@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fe3f2972a4e0afa7937cfd98ffb9262188a42f16004cceb65a393189bdc943d -->
+<!-- phil-dev source-sha256=1d59dfa3957e918291d7a5c0a21f95f9f15132e25c3c6e6b0a75c0a9e885566a -->
 # Installation
 
 ```sh
@@ -46,6 +46,30 @@ final readonly class Tables implements TableAccess
 ```yaml
 tilttek_table_safety:
     table_access: App\TableSafety\Tables
+```
+
+## Les séances d'une table
+
+Les étoiles et les souhaits sont donnés après une séance, dont la clé est dans le chemin. Implémentez `TableSessions`
+pour qu'ils ne soient gardés que pour une séance de la table à laquelle le participant a pris part ; sans lui, chaque
+séance est inconnue et la page répond 404, pour que personne ne remplisse la base de séances qui n'ont jamais eu lieu.
+
+```php
+use Phil\Resource\ResourceReference;
+use Tilttek\TableSafetyBundle\Application\Contract\TableSessions;
+
+final readonly class Sessions implements TableSessions
+{
+    public function tookPart(ResourceReference $table, string $session, ResourceReference $participant): bool
+    {
+        // Whether the session is one of the table's, and the participant was at it.
+    }
+}
+```
+
+```yaml
+tilttek_table_safety:
+    table_sessions: App\TableSafety\Sessions
 ```
 
 ## Les tables

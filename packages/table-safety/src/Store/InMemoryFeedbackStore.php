@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\TableSafety\Store;
 
+use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\TableSafety\Contract\FeedbackStore;
@@ -64,5 +65,21 @@ final class InMemoryFeedbackStore implements FeedbackStore
         }
 
         return $erased;
+    }
+
+    #[Override]
+    public function purge(DateTimeImmutable $before): int
+    {
+        $purged = 0;
+
+        foreach ($this->feedback as $table => $sessions) {
+            foreach ($sessions as $session => $feedback) {
+                $kept = array_filter($feedback, static fn (Feedback $given): bool => $given->givenAt >= $before);
+                $purged += \count($feedback) - \count($kept);
+                $this->feedback[$table][$session] = $kept;
+            }
+        }
+
+        return $purged;
     }
 }

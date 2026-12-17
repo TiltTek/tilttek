@@ -8,7 +8,7 @@ use DateTimeImmutable;
 
 /**
  * The answers to the last check-in of a table, counted without saying who gave which: how many are all good, unsure
- * or not okay since the game master asked. Without a check-in, nothing is counted.
+ * or not okay among those that name it. Without a check-in, nothing is counted.
  */
 final readonly class CheckInTally
 {
@@ -21,23 +21,17 @@ final readonly class CheckInTally
     }
 
     /**
-     * @param list<Signal> $signals the table's signals, in the order they were raised
+     * The tally of a check-in from the number of each answer to it, by the value of their kind; nothing without one.
+     *
+     * @param array<string, int> $counts
      */
-    public static function of(array $signals): self
+    public static function counted(?Signal $checkIn, array $counts = []): self
     {
-        $askedAt = null;
-        $counts = [SignalKind::AllGood->value => 0, SignalKind::Unsure->value => 0, SignalKind::NotOkay->value => 0];
-
-        foreach ($signals as $signal) {
-            if (SignalKind::CheckIn === $signal->kind) {
-                $askedAt = $signal->raisedAt;
-                $counts = array_map(static fn (): int => 0, $counts);
-            } elseif (null !== $askedAt && $signal->kind->isAnswer()) {
-                ++$counts[$signal->kind->value];
-            }
+        if (!$checkIn instanceof Signal) {
+            return new self(null, 0, 0, 0);
         }
 
-        return new self($askedAt, $counts[SignalKind::AllGood->value], $counts[SignalKind::Unsure->value], $counts[SignalKind::NotOkay->value]);
+        return new self($checkIn->raisedAt, $counts[SignalKind::AllGood->value] ?? 0, $counts[SignalKind::Unsure->value] ?? 0, $counts[SignalKind::NotOkay->value] ?? 0);
     }
 
     public function answers(): int

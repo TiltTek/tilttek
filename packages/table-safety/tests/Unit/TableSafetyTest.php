@@ -15,12 +15,14 @@ use Tilttek\TableSafety\ConsentChecklist;
 use Tilttek\TableSafety\ConsentLevel;
 use Tilttek\TableSafety\Exception\InvalidAnswer;
 use Tilttek\TableSafety\Exception\NotGameMaster;
+use Tilttek\TableSafety\Exception\StaleCheckIn;
 use Tilttek\TableSafety\Exception\ToolNotEnabled;
 use Tilttek\TableSafety\Feedback\StarsAndWishes;
 use Tilttek\TableSafety\LinesAndVeils;
 use Tilttek\TableSafety\SafetyTool;
 use Tilttek\TableSafety\SessionZero\Templates;
 use Tilttek\TableSafety\Signal\Audience;
+use Tilttek\TableSafety\Signal\CheckInTally;
 use Tilttek\TableSafety\Signal\Signal;
 use Tilttek\TableSafety\Signal\SignalKind;
 use Tilttek\TableSafety\Store\InMemoryFeedbackStore;
@@ -35,6 +37,7 @@ use Tilttek\TableSafety\Tests\Unit\Fixture\RecordingObserver;
 #[CoversClass(TableSafety::class)]
 #[CoversClass(ToolNotEnabled::class)]
 #[CoversClass(NotGameMaster::class)]
+#[CoversClass(StaleCheckIn::class)]
 final class TableSafetyTest extends TestCase
 {
     private InMemoryParticipationStore $participations;
@@ -327,7 +330,8 @@ final class TableSafetyTest extends TestCase
         self::assertSame($this->ana, $signal->raisedBy);
         self::assertSame(Audience::GameMaster, $signal->audience);
 
-        self::assertTrue($this->safety->raise($this->table, $this->ana, SignalKind::NotOkay, false, $this->now)->isAnonymous());
+        $checkIn = $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+        self::assertTrue($this->safety->raise($this->table, $this->ana, SignalKind::NotOkay, false, $this->now, $checkIn->id)->isAnonymous());
     }
 
     public function testOnlyTheGameMasterAsksForACheckIn(): void
@@ -356,7 +360,7 @@ final class TableSafetyTest extends TestCase
     public function testAScreenReadsTheLastSignalsOnly(): void
     {
         for ($i = 0; $i <= TableSafety::SIGNALS_LIMIT; ++$i) {
-            $this->safety->raise($this->table, $this->ana, SignalKind::AllGood, false, $this->now->modify('+'.$i.' seconds'));
+            $this->safety->raise($this->table, $this->ana, SignalKind::Pause, false, $this->now->modify('+'.$i.' seconds'));
         }
 
         $signals = $this->safety->signals($this->table, true);
@@ -404,7 +408,7 @@ final class TableSafetyTest extends TestCase
             $alerts[] = $this->safety->raise($this->table, $this->ana, SignalKind::Pause, false, $this->now->modify(\sprintf('+%d seconds', $i)));
         }
 
-        $this->safety->raise($this->table, $this->ana, SignalKind::AllGood, false, $this->now->modify('+1 hour'));
+        $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now->modify('+1 hour'));
 
         self::assertEquals(\array_slice($alerts, 0, TableSafety::UNACKNOWLEDGED_PAGE), $this->safety->unacknowledged($this->table));
         self::assertEquals(\array_slice($alerts, TableSafety::UNACKNOWLEDGED_PAGE), $this->safety->unacknowledged($this->table, TableSafety::UNACKNOWLEDGED_PAGE));
@@ -432,21 +436,82 @@ final class TableSafetyTest extends TestCase
 
     public function testTheCheckInIsCounted(): void
     {
-        $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
-        $this->safety->raise($this->table, $this->ana, SignalKind::Unsure, false, $this->now->modify('+1 second'));
+        self::assertNull($this->safety->lastCheckIn($this->table));
+        self::assertEquals(CheckInTally::counted(null), $this->safety->checkIn($this->table));
+
+        $asked = $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+        $answer = $this->safety->raise($this->table, $this->ana, SignalKind::Unsure, false, $this->now->modify('+1 second'), $asked->id);
 
         $tally = $this->safety->checkIn($this->table);
 
+        self::assertSame($asked->id, $answer->checkIn);
+        self::assertEquals($asked, $this->safety->lastCheckIn($this->table));
         self::assertSame(1, $tally->unsure);
+        self::assertSame(1, $tally->answers());
         self::assertEquals($this->now, $tally->askedAt);
+    }
+
+    public function testAnAnswerFromAFormShownBeforeTheCheckInWasAskedAgainIsRefused(): void
+    {
+        $first = $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+        $this->safety->raise($this->table, $this->ana, SignalKind::NotOkay, false, $this->now, $first->id);
+        $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+
+        try {
+            $this->safety->raise($this->table, $this->ana, SignalKind::NotOkay, false, $this->now, $first->id);
+            self::fail('An answer to the check-in before is refused.');
+        } catch (StaleCheckIn $staleCheckIn) {
+            self::assertSame('The check-in answered is over: answer the last one.', $staleCheckIn->getMessage());
+        }
+
+        $tally = $this->safety->checkIn($this->table);
+        self::assertSame(0, $tally->answers());
+        self::assertFalse($tally->needsAttention());
+        self::assertCount(3, $this->safety->signals($this->table, true));
+    }
+
+    public function testAnAnswerNamesTheLastCheckIn(): void
+    {
+        foreach ([null, str_repeat('a', 32)] as $checkIn) {
+            try {
+                $this->safety->raise($this->table, $this->ana, SignalKind::AllGood, false, $this->now, $checkIn);
+                self::fail('An answer without a check-in is refused.');
+            } catch (StaleCheckIn $staleCheckIn) {
+                self::assertSame(null === $checkIn ? 'An answer names the check-in it answers.' : 'The check-in answered is over: answer the last one.', $staleCheckIn->getMessage());
+            }
+        }
+
+        $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+        $this->expectException(StaleCheckIn::class);
+        $this->expectExceptionMessageIsOrContains('An answer names the check-in it answers.');
+
+        $this->safety->raise($this->table, $this->ana, SignalKind::AllGood, false, $this->now);
+    }
+
+    public function testOnlyTheAnswersThatNameTheLastCheckInAreCounted(): void
+    {
+        $first = $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+        $last = $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+        // An answer to the first check-in kept at the very moment of the last, as a slow request would leave it.
+        $this->signals->add(new Signal(Signal::newId(), $this->table, SignalKind::NotOkay, Audience::Table, $this->now, checkIn: $first->id));
+        $this->signals->add(new Signal(Signal::newId(), $this->table, SignalKind::Unsure, Audience::Table, $this->now->modify('+1 second')));
+
+        $this->safety->raise($this->table, $this->ana, SignalKind::AllGood, false, $this->now, $last->id);
+
+        $tally = $this->safety->checkIn($this->table);
+
+        self::assertSame(1, $tally->allGood);
+        self::assertSame(0, $tally->unsure);
+        self::assertSame(0, $tally->notOkay);
+        self::assertFalse($tally->needsAttention());
     }
 
     public function testTheLastCheckInIsCountedHoweverManySignalsFollowIt(): void
     {
-        $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
+        $asked = $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now);
 
         for ($i = 1; $i <= TableSafety::SIGNALS_LIMIT + 5; ++$i) {
-            $this->safety->raise($this->table, $this->ana, 0 === $i % 5 ? SignalKind::NotOkay : SignalKind::AllGood, false, $this->now->modify(\sprintf('+%d seconds', $i)));
+            $this->safety->raise($this->table, $this->ana, 0 === $i % 5 ? SignalKind::NotOkay : SignalKind::AllGood, false, $this->now->modify(\sprintf('+%d seconds', $i)), $asked->id);
         }
 
         $tally = $this->safety->checkIn($this->table);

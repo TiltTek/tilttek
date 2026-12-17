@@ -134,32 +134,37 @@ abstract class StoresTestCase extends TestCase
         self::assertSame([], $store->recent(ResourceReference::of('table', '9')));
     }
 
-    public function testTheLastCheckInIsReadWithEveryAnswerAfterIt(): void
+    public function testTheLastCheckInIsReadWithoutItsAnswers(): void
     {
         $store = $this->signals();
         $table = ResourceReference::of('table', '7');
-        $last = $this->signal('7', SignalKind::CheckIn, '20:10');
-        $answers = [];
+        $second = new DateTimeImmutable('2026-11-12 20:00:10.200000 UTC');
+        $first = new Signal(Signal::newId(), $table, SignalKind::CheckIn, Audience::Table, $second);
+        $last = new Signal(Signal::newId(), $table, SignalKind::CheckIn, Audience::Table, $second->modify('+300 milliseconds'));
+        $answer = static fn (SignalKind $kind, Signal $checkIn, string $after): Signal => new Signal(Signal::newId(), $table, $kind, Audience::Table, $second->modify($after), checkIn: $checkIn->id);
 
-        for ($i = 11; $i <= 59; ++$i) {
-            $answers[] = $this->signal('7', 0 === $i % 2 ? SignalKind::AllGood : SignalKind::Unsure, \sprintf('20:%02d', $i));
-        }
-
-        $store->add($this->signal('7', SignalKind::NotOkay, '19:59'));
-        $store->add($this->signal('7', SignalKind::CheckIn, '20:00'));
-        $store->add($this->signal('7', SignalKind::NotOkay, '20:01'));
         $store->add($last);
-        $store->add($this->signal('7', SignalKind::XCard, '20:30'));
-
-        foreach (array_reverse($answers) as $answer) {
-            $store->add($answer);
-        }
-
+        $store->add($first);
         $store->add($this->signal('8', SignalKind::CheckIn, '20:20'));
 
-        self::assertSame([], $store->lastCheckIn(ResourceReference::of('table', '9')));
-        self::assertEquals([$last, ...$answers], $store->lastCheckIn($table));
-        self::assertCount(1, $store->lastCheckIn(ResourceReference::of('table', '8')));
+        // Answers to the first check-in, one of them kept after the last check-in was asked, in the same second.
+        $store->add($answer(SignalKind::NotOkay, $first, '+100 milliseconds'));
+        $store->add($answer(SignalKind::NotOkay, $first, '+500 milliseconds'));
+        $store->add($this->signal('7', SignalKind::Unsure, '19:59'));
+
+        for ($i = 0; $i < 7; ++$i) {
+            $store->add($answer(0 === $i % 3 ? SignalKind::Unsure : SignalKind::AllGood, $last, \sprintf('+%d seconds', $i + 1)));
+        }
+
+        self::assertNull($store->lastCheckIn(ResourceReference::of('table', '9')));
+        self::assertSame($last->id, $store->lastCheckIn($table)?->id);
+        self::assertSame(SignalKind::CheckIn, $store->lastCheckIn(ResourceReference::of('table', '8'))?->kind);
+        $counts = $store->countAnswers($table, $last->id);
+        ksort($counts);
+        self::assertSame([SignalKind::AllGood->value => 4, SignalKind::Unsure->value => 3], $counts);
+        self::assertSame([SignalKind::NotOkay->value => 2], $store->countAnswers($table, $first->id));
+        self::assertSame([], $store->countAnswers(ResourceReference::of('table', '8'), $last->id));
+        self::assertSame($last->id, $store->recent($table)[\count($store->recent($table)) - 1]->checkIn);
     }
 
     public function testTheRecentSignalsOfAnAudienceAreLeftOutBeforeTheLimit(): void
@@ -301,6 +306,20 @@ abstract class StoresTestCase extends TestCase
 
         self::assertEquals([$feedback], $store->ofSession(ResourceReference::of('table', '7'), 's1'));
         self::assertEquals([$feedback], $store->ofParticipant(ResourceReference::of('member', 'ana')));
+    }
+
+    public function testOldFeedbackIsPurged(): void
+    {
+        $store = $this->feedback();
+        $at = static fn (string $moment): DateTimeImmutable => new DateTimeImmutable('2026-11-12 '.$moment.' UTC');
+        $given = static fn (string $session, string $moment): Feedback => new Feedback(ResourceReference::of('table', '7'), $session, ResourceReference::of('member', 'ana'), new StarsAndWishes(['The heist']), $at($moment), $at('19:00:00'));
+        $store->save($given('s1', '20:00:00'));
+        $store->save($given('s2', '21:00:00'));
+        $store->save($given('s3', '22:00:00'));
+
+        self::assertSame(1, $store->purge($at('21:00:00')));
+        self::assertSame(['s2', 's3'], array_map(static fn (Feedback $feedback): string => $feedback->session, $store->ofParticipant(ResourceReference::of('member', 'ana'))));
+        self::assertSame(0, $store->purge($at('21:00:00')));
     }
 
     public function testAParticipantsFeedbackIsFoundAndErased(): void

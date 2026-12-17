@@ -83,6 +83,8 @@ final readonly class GameMasterController
             'signal_kinds' => $this->views->signalKinds($reference, true),
             'signals' => array_reverse($this->safety->signals($reference, true)),
             'check_in' => $this->safety->checkIn($reference),
+            'check_in_id' => $this->safety->lastCheckIn($reference)?->id,
+            'refused' => TableController::refusal($request),
             'agreement' => $this->views->agreement($reference, $request->getLocale(), true),
             'pact' => $this->views->pact($reference),
             'session' => $session,

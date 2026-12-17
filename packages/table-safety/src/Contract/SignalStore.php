@@ -50,12 +50,17 @@ interface SignalStore
     public function countUnacknowledged(ResourceReference $table): int;
 
     /**
-     * The table's last check-in followed by every answer raised after it, in the order they were raised; empty when the
-     * table has no check-in. Nothing is left out, however many signals followed the check-in: the tally needs them all.
-     *
-     * @return list<Signal>
+     * The table's last check-in, without its answers; null when the table has none.
      */
-    public function lastCheckIn(ResourceReference $table): array;
+    public function lastCheckIn(ResourceReference $table): ?Signal;
+
+    /**
+     * How many answers of each kind name the table's check-in, by the value of their kind, counted where they are kept:
+     * a kind nobody answered may be left out. However many answers there are, none is read.
+     *
+     * @return array<string, int>
+     */
+    public function countAnswers(ResourceReference $table, string $checkIn): array;
 
     /**
      * @return list<Signal> the named signals the participant raised, at every table

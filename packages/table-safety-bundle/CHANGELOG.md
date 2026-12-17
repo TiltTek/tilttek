@@ -8,17 +8,45 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha: it requires the next minor version of `tilttek/table-safety`,
+`tilttek_table_safety_signal` gains a column, and the stars and wishes need the application's `TableSessions`.
+
+### Security
+
+- An answer to a check-in sends the check-in its page showed, kept in the new column `check_in`, and counts for that
+  one alone: an answer from a screen left open while the game master asked again is refused — the page says why, a
+  script is answered 409 — and no longer counts for the new check-in. The tally no longer takes the answers raised
+  after the check-in at the second, which counted those of the check-in before in the same second (audit T-57, T-87).
+- The screens tell whether a check-in is open without reading its answers, and the game master's screen counts them in
+  the database, through the new index on `check_in` and `kind`: answers piling up no longer weigh on every screen of
+  the table (audit T-15, T-20).
+- A participant gives one answer to a check-in, `cadence.answers`, counted for a day under the check-in and the
+  participant, with `symfony/rate-limiter` installed; a further answer is refused, so that one person cannot tip the
+  tally (audit T-15, T-20).
+- The stars and wishes are kept only for a session the application's new `TableSessions` says the participant took
+  part in, named in `table_sessions`; without it, every session is unknown and answers 404. The command
+  `tilttek:table-safety:purge-feedback` deletes the stars and wishes older than `feedback_retention`, 180 days by
+  default (audit T-26).
+
+### Added
+
+- `TableSessions` and `NoTableSessions`; the options `table_sessions`, `cadence.answers` and `feedback_retention`; the
+  command `tilttek:table-safety:purge-feedback`.
+
+### Changed
+
+- `/table-safety/{table}/feedback/{session}` answers 404 for a session the application's `TableSessions` does not
+  confirm, and for every session without one.
+- An answer to a check-in without the identifier of the table's last check-in, `check_in`, is refused.
+- The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
+  one.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+
 ### Fixed
 
 - Raising a signal and marking one seen answer with `Vary: Accept`, since each chooses between a redirection and JSON
   by that header: a shared cache no longer serves one to a request that asked for the other. Their redirections are
   also private and never stored.
-
-### Changed
-
-- The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
-  one.
-- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ## 0.2.0-alpha - 2026-12-16
 

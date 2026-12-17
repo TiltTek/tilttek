@@ -1,5 +1,28 @@
-<!-- phil-dev source-sha256=afe6647dc31cc607868dc1b7945d10c0fbee0f5b4ba98e628c5caf9117f7a4d4 -->
+<!-- phil-dev source-sha256=442550ba158a59fe176dac4a424231b1537e53a5270b54bdd84e92cb75a068ab -->
 # Mettre à niveau
+
+## Les réponses qui nomment leur point d'étape
+
+`tilttek_table_safety_signal` gagne une colonne, `check_in`, et un index sur elle : le point d'étape auquel une réponse
+répond, par lequel `tilttek/table-safety` 0.5 compte, dans la base. Les formulaires des écrans l'envoient. Une réponse
+gardée avant n'en a pas et ne compte plus : seul le dernier point d'étape d'une table est compté, et en demander un
+nouveau après la mise à niveau ne laisse rien derrière.
+
+```php
+public function up(Schema $schema): void
+{
+    $this->addSql('ALTER TABLE tilttek_table_safety_signal ADD check_in VARCHAR(32) DEFAULT NULL');
+    $this->addSql('CREATE INDEX tilttek_table_safety_signal_check_in ON tilttek_table_safety_signal (check_in, kind)');
+}
+```
+
+## Les séances d'une table
+
+Les étoiles et les souhaits ne sont gardés que pour une séance à laquelle le `TableSessions` de l'application dit que le
+participant a pris part ; nommez-le dans `table_sessions`, sinon `/table-safety/{table}/feedback/{session}` répond 404
+pour chaque séance (voir [Installation](installation.md#les-séances-dune-table)).
+`tilttek:table-safety:purge-feedback` supprime les étoiles et les souhaits plus vieux que `feedback_retention`, 180
+jours par défaut : lancez-la avec la purge des signaux.
 
 ## Les abonnements renouvelés à chaque période
 

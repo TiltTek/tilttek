@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30db31fa3b0339c76bbe3429d46f7ff6ec63ae96912c5f93bc2ce7722e014126 -->
+<!-- phil-dev source-sha256=4d9273a1d2ab9ad01caaee45526b9ced39b65fcc0d1e7ea4099c83832765c303 -->
 # Écrans
 
 ## Les routes
@@ -31,6 +31,11 @@ pour qu'un cache partagé ne serve jamais la redirection à un script ni le JSON
 plus de signaux que la [cadence](configuration.md) ne le permet reçoit 429, avec `Retry-After`, pour que personne
 n'inonde les écrans.
 
+Une réponse à un point d'étape envoie le point d'étape que montrait sa page, et ne compte que pour lui. Quand le meneur
+a redemandé depuis, ou que le participant a déjà donné les réponses que `cadence.answers` lui permet, une par défaut, la
+réponse est refusée : la page revient en disant pourquoi, et un script reçoit 409 avec la raison, `check-in-over` ou
+`check-in-answered`.
+
 Ce que la table a convenu, dans `_agreement.html.twig`, ne dit jamais qui a donné quelle réponse, et dépend du lecteur.
 Le meneur de jeu voit la liste protectrice : chaque ligne, chaque voile et chaque niveau de la liste dès la première
 réponse, pour qu'il les garde hors de la partie tout de suite. Les joueurs voient le sommaire montré aux gens,
@@ -44,7 +49,8 @@ chaque voile.
 groupés par catégorie, puis les thèmes propres à la table. `session_zero.html.twig` montre les questions de la table,
 avec une phrase et un lien qui renvoient un besoin de sécurité vers les lignes et voiles et la liste de consentement, que
 le meneur voit dès la première réponse, alors que les réponses de la séance zéro attendent un groupe de participants ;
-`feedback.html.twig`, deux zones de texte, une étoile ou un souhait par ligne. Chaque page dit qui voit les réponses.
+`feedback.html.twig`, pour une séance à laquelle le `TableSessions` de l'application dit que le participant a pris part,
+deux zones de texte, une étoile ou un souhait par ligne. Chaque page dit qui voit les réponses.
 
 ## L'écran du meneur de jeu
 
