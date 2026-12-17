@@ -33,7 +33,7 @@ final readonly class SeatOfTheMember implements ViewerResolver
         $member = $this->security->getUser();
         $seat = null === $member ? null : $this->seating->seatOf($gameId, $member);
 
-        return null === $seat ? Viewer::denied() : Viewer::seat($seat, $this->seating->preferences($member), log: true);
+        return null === $seat ? Viewer::denied() : Viewer::seat($seat, $this->seating->preferences($member));
     }
 }
 ```
@@ -42,10 +42,11 @@ final readonly class SeatOfTheMember implements ViewerResolver
 the game shows a null seat, and `Viewer::denied()` no one. Without a resolver, `view.audience` opens the audience view
 of every table to anyone; otherwise no one reads a table.
 
-Reading the whole log of a finished table is a permission of its own, `log: true`, which neither factory gives by
-default: the log holds every move as it was made — the text of a role-playing scene's notes, where the view shows
-their number. The resolver above lets the players at the table read it; an application gives it to the audience only
-when every move of its games may be public, and `view.audience_log` does so without a resolver.
+Reading the whole log of a finished table is a permission of its own, `log`: the log holds every move as it was made
+— the text of a role-playing scene's notes, where the view shows their number. `Viewer::seat()` gives it by default,
+so the players at the table read the log of their game, as the resolver above does; `log: false` takes it from a seat.
+`Viewer::audience()` does not give it: an application gives `log: true` to the audience only when every move of its
+games may be public, and `view.audience_log` does so without a resolver.
 
 ## The endpoints
 

@@ -19,6 +19,6 @@ final class WikiConflict extends RuntimeException implements CampaignWikiExcepti
 
     public static function name(string $key, string $campaign): self
     {
-        return new self(\sprintf('Another page of the campaign %s holds the name "%s".', $campaign, $key));
+        return new self(\sprintf('The name "%s" is unavailable in the campaign %s.', $key, $campaign));
     }
 }

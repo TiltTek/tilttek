@@ -8,7 +8,7 @@ namespace Tilttek\GameEngineBundle\Application;
  * Who reads a table: a seat, with the preferences its player chose; the audience, which sees what the game shows a
  * null seat; or no one, refused. Reading the whole log of a finished table is a permission of its own: the log holds
  * every move as it was made — the text of a role-playing scene's notes, where the view shows their number —, so a
- * viewer reads it only when the resolver says so.
+ * seat reads it unless the resolver says otherwise, and the audience only when the resolver says so.
  */
 final readonly class Viewer
 {
@@ -27,7 +27,7 @@ final readonly class Viewer
     /**
      * @param array<string, mixed> $preferences
      */
-    public static function seat(string $seat, array $preferences = [], bool $log = false): self
+    public static function seat(string $seat, array $preferences = [], bool $log = true): self
     {
         return new self(true, $seat, $preferences, $log);
     }

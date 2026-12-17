@@ -103,10 +103,10 @@ final class GameTablesTest extends TestCase
         self::assertSame([], Viewer::audience()->preferences);
         self::assertEquals([false, null, []], [Viewer::denied()->allowed, Viewer::denied()->seat, Viewer::denied()->preferences]);
 
-        self::assertFalse(Viewer::seat('ann')->log);
+        self::assertTrue(Viewer::seat('ann')->log, 'A player reads the log of the games played at the table.');
         self::assertFalse(Viewer::audience()->log);
         self::assertFalse(Viewer::denied()->log);
-        self::assertTrue(Viewer::seat('ann', log: true)->log);
+        self::assertFalse(Viewer::seat('ann', log: false)->log);
         self::assertTrue(Viewer::audience(log: true)->log);
 
         self::assertEquals(Viewer::audience(), new AudienceViewerResolver(true)->resolve('table:1'));

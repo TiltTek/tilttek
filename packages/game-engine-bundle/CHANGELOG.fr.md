@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eff5ba2a715460c56d8c21b5ae813d1a26103a73cb45239290003eb57936e38e -->
+<!-- phil-dev source-sha256=7db79e57038571d503d5bcf1d2db5938aaa241fd70f186e94020d43b7e2169c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,8 +22,10 @@ La prochaine version est la 0.3.0-alpha.
   coup `from` de la requête, 1 par défaut, et `next`, le début de la page suivante, nul sur la dernière ; un `from` hors
   du journal reçoit 400. Un lecteur met les pages bout à bout avant de les rejouer. `GameTables::finishedLogPage()`
   donne la même page.
-- `Viewer::seat()` et `Viewer::audience()` prennent un dernier argument, `log`, faux par défaut : un résolveur donne
-  `log: true` aux lecteurs qui peuvent lire le journal entier d'une table terminée.
+- `Viewer::seat()` et `Viewer::audience()` prennent un dernier argument, `log`, qui dit si le lecteur peut lire le
+  journal entier d'une table terminée : vrai par défaut pour un siège, si bien que les joueurs d'une table lisent le
+  journal de leur partie, faux pour le public. Un résolveur donne `log: false` à un siège qui ne le peut pas, et
+  `log: true` à un public qui le peut.
 - Exige `tilttek/game-engine` 0.1.3-alpha, pour son `Tables::finishedLogPage()`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
@@ -32,8 +34,8 @@ La prochaine version est la 0.3.0-alpha.
 
 - Le public autorisé à lire la vue d'une table ne lit plus son journal entier une fois la partie terminée : le journal
   contient chaque coup tel qu'il a été joué — le texte des notes d'une scène de jeu de rôle, dont la vue ne montre que
-  le nombre. Le point d'accès du journal répond 403 à un lecteur dont le `Viewer` n'a pas reçu `log: true` (audit
-  T-42).
+  le nombre. Le point d'accès du journal répond 403 à un lecteur dont le `Viewer` n'a pas la permission `log`, le public
+  par défaut (audit T-42).
 - Le point d'accès du journal ne tient plus en mémoire le journal entier d'une table terminée, ni son JSON : une longue
   partie pouvait épuiser la mémoire du serveur à chaque lecture. Il lit au plus 256 coups par requête (audit T-46).
 

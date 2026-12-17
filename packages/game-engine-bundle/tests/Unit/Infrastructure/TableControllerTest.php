@@ -208,7 +208,7 @@ final class TableControllerTest extends TestCase
     {
         $this->finish();
 
-        foreach ([Viewer::audience(), Viewer::seat('ann')] as $viewer) {
+        foreach ([Viewer::audience(), Viewer::seat('ann', log: false)] as $viewer) {
             $controller = new TableController($this->tables, new Seats($viewer));
             $response = $controller->log('table:1', new Request());
 
@@ -218,9 +218,11 @@ final class TableControllerTest extends TestCase
             self::assertSame(200, $controller->view('table:1')->getStatusCode());
         }
 
-        $response = new TableController($this->tables, new Seats(Viewer::audience(log: true)))->log('table:1', new Request());
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame(self::SEED, $this->body($response)['seed']);
+        foreach ([Viewer::audience(log: true), Viewer::seat('ann')] as $viewer) {
+            $response = new TableController($this->tables, new Seats($viewer))->log('table:1', new Request());
+            self::assertSame(200, $response->getStatusCode());
+            self::assertSame(self::SEED, $this->body($response)['seed']);
+        }
     }
 
     public function testTheLogOfALongGameIsReadPageByPage(): void

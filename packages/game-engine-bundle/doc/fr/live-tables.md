@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd39c7b836404de565333c2d9421e841a6545b80ddfa51c02a1b08b78267fb66 -->
+<!-- phil-dev source-sha256=14fe1d56a08bbcd58fa1984edb844202a61fb7ae21de0dc11545d72744c600ce -->
 # Tables en direct
 
 La page d'un joueur montre la table, s'abonne à son sujet Mercure, et relit la vue de son siège à chaque mise à jour.
@@ -35,7 +35,7 @@ final readonly class SeatOfTheMember implements ViewerResolver
         $member = $this->security->getUser();
         $seat = null === $member ? null : $this->seating->seatOf($gameId, $member);
 
-        return null === $seat ? Viewer::denied() : Viewer::seat($seat, $this->seating->preferences($member), log: true);
+        return null === $seat ? Viewer::denied() : Viewer::seat($seat, $this->seating->preferences($member));
     }
 }
 ```
@@ -44,10 +44,12 @@ final readonly class SeatOfTheMember implements ViewerResolver
 ce que le jeu montre à un siège null, et `Viewer::denied()` personne. Sans résolveur, `view.audience` ouvre la vue du
 public de chaque table à tous ; sinon, personne ne lit une table.
 
-Lire le journal entier d'une table terminée est une permission à part, `log: true`, qu'aucune des deux fabriques ne
-donne par défaut : le journal contient chaque coup tel qu'il a été joué — le texte des notes d'une scène de jeu de rôle,
-dont la vue ne montre que le nombre. Le résolveur ci-dessus laisse les joueurs de la table le lire ; une application ne
-la donne au public que lorsque chaque coup de ses jeux peut être public, et `view.audience_log` le fait sans résolveur.
+Lire le journal entier d'une table terminée est une permission à part, `log` : le journal contient chaque coup tel qu'il
+a été joué — le texte des notes d'une scène de jeu de rôle, dont la vue ne montre que le nombre. `Viewer::seat()` la
+donne par défaut, si bien que les joueurs de la table lisent le journal de leur partie, comme avec le résolveur
+ci-dessus ; `log: false` la retire à un siège. `Viewer::audience()` ne la donne pas : une application ne donne
+`log: true` au public que lorsque chaque coup de ses jeux peut être public, et `view.audience_log` le fait sans
+résolveur.
 
 ## Les points de terminaison
 

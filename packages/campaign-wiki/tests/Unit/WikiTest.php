@@ -107,7 +107,7 @@ final class WikiTest extends TestCase
             $this->wiki->create('count', 'c1', 'Count Ash', aliases: ['the  duke']);
             self::fail('The name was taken.');
         } catch (WikiRefused $wikiRefused) {
-            self::assertSame('Another page of the campaign holds the name "the duke" already.', $wikiRefused->getMessage());
+            self::assertSame('The name "the duke" is unavailable in the campaign.', $wikiRefused->getMessage());
         }
 
         self::assertNull($this->store->page('count'));
@@ -115,16 +115,26 @@ final class WikiTest extends TestCase
         self::assertSame('ash', $this->wiki->create('ash', 'c2', 'Duke Orlo')->id, 'Another campaign may hold the name.');
     }
 
-    public function testANameASecretPageHoldsIsRefusedWithoutItsIdentifier(): void
+    public function testANameASecretPageHoldsIsRefusedInTheWordsOfAnyOther(): void
     {
         $this->wiki->create('traitor-7f3a', 'c1', 'The Masked One', secret: 'cult');
+        $this->wiki->create('inn', 'c1', 'The Green Inn');
 
-        try {
-            $this->wiki->create('guess', 'c1', 'The Masked One');
-            self::fail('The name was taken.');
-        } catch (WikiRefused $wikiRefused) {
-            self::assertStringNotContainsString('traitor-7f3a', $wikiRefused->getMessage());
+        $refusals = [];
+
+        foreach (['The Masked One', 'The Green Inn'] as $name) {
+            try {
+                $this->wiki->create('guess', 'c1', $name);
+                self::fail('The name was taken.');
+            } catch (WikiRefused $wikiRefused) {
+                $refusals[] = str_replace(mb_strtolower($name), '<name>', $wikiRefused->getMessage());
+                self::assertStringNotContainsString('traitor-7f3a', $wikiRefused->getMessage());
+                self::assertStringNotContainsStringIgnoringCase('page', $wikiRefused->getMessage(), 'Nor that a page holds it.');
+            }
         }
+
+        self::assertSame(['The name "<name>" is unavailable in the campaign.', 'The name "<name>" is unavailable in the campaign.'], $refusals, 'A secret page is not told apart.');
+        self::assertNull($this->store->page('guess'));
     }
 
     public function testASecretNotOfTheCampaignIsRefused(): void
@@ -237,7 +247,7 @@ final class WikiTest extends TestCase
         $this->wiki->create('ash', 'c1', 'Ash');
 
         $this->expectException(WikiRefused::class);
-        $this->expectExceptionMessageIsOrContains('Another page of the campaign holds the name "duke" already.');
+        $this->expectExceptionMessageIsOrContains('The name "duke" is unavailable in the campaign.');
 
         $this->wiki->rename('ash', 1, 'DUKE');
     }
