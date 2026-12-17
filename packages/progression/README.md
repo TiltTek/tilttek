@@ -49,6 +49,7 @@ the runs.
 | `ProgressionProjection`: the activity turned into experience and streaks, level changes, milestones, cancellations and rebuilds | Implemented and tested |
 | `Progression`: standings, seasons past, milestones, streaks, freezes, pauses, excuses, shared streaks, reminders, sweep, erasure | Implemented and tested |
 | Three stores and their in-memory implementations, with the contracts any store passes | Implemented and tested |
+| `Catalog`, `Build`, `Drafts`, `DraftsCodec`: drafts over the same experience, trial characters, applied by the game master | Implemented and tested |
 | Exceptions under one `ProgressionException` interface | Implemented and tested |
 
 ## Documentation
@@ -61,6 +62,7 @@ the runs.
 | [Milestones](doc/milestones.md) | Steps of experience or level worth a reward, told once. |
 | [Streaks](doc/streaks.md) | Days or weeks in a row, the member's timezone, catch-up, schedules, grace, frozen, paused and excused days, shared streaks, reminders and the sweep. |
 | [The projection](doc/projection.md) | How the journal is read, what is told, cancellations and rebuilds. |
+| [Drafts and trial characters](doc/drafts.md) | What the experience buys, drafts over the same experience, trial characters, and the build the game master applies. |
 | [Erasure](doc/erasure.md) | What erasing a member removes. |
 | [Writing a store](doc/writing-a-store.md) | The three store contracts an application's storage implements. |
 | [Extension points](doc/extension-points.md) | What an application gives the library: stores, seasons, timezones, the observer, the clock. |

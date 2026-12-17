@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=699ecd23450ec13a5a7c753b7b42c950a23902cd0a93a2285fa5e63ebcebe6b7 -->
+<!-- phil-dev source-sha256=c8b3c5c58d82028d0196480ef7dbcf2c10726145134b36e564e5cb86927d27b6 -->
 # Référence
 
 | Type | Rôle |
@@ -33,4 +33,9 @@
 | `Store\ExperienceStore`, `Store\InMemoryExperienceStore`, `Store\Total` | Où les gains sont gardés ; un total |
 | `Store\MilestoneStore`, `Store\InMemoryMilestoneStore` | Où les jalons atteints sont gardés |
 | `Store\StreakStore`, `Store\InMemoryStreakStore` | Où les séries sont gardées |
-| `Exception\ProgressionException` et ses quatre exceptions | [Exceptions](exceptions.md) |
+| `Build\Purchase`, `Build\Catalog` | Ce que l'expérience d'une piste achète dans un jeu |
+| `Build\Build` | Les rangs qu'un personnage tient, ou tiendrait |
+| `Build\Drafts`, `Build\Draft`, `Build\Application` | Les brouillons et personnages d'essai d'un personnage ; le brouillon appliqué |
+| `Build\Problem`, `Build\Flaw` | Pourquoi un brouillon ne tient pas ensemble |
+| `Build\DraftsCodec` | La forme stockée des brouillons |
+| `Exception\ProgressionException` et ses cinq exceptions | [Exceptions](exceptions.md) |

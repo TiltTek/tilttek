@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=264acc3473a9aed3758d479ce0a9bac0a346174196daa088d384c2c337b48e32 -->
+<!-- phil-dev source-sha256=18ff660115874b45bd175d7c5407dcee28899abf89e8c2595c7cb668db757852 -->
 # tilttek/progression
 
 **De l'expérience qui s'accumule en niveaux, des saisons qui font recommencer une piste, et des séries comptées dans la
@@ -52,6 +52,7 @@ jours, excuse les pannes, garde les séries partagées et les rappels, balaie le
 | `ProgressionProjection` : l'activité transformée en expérience et en séries, changements de niveau, jalons, annulations et reconstructions | Implémenté et testé |
 | `Progression` : positions, saisons passées, jalons, séries, gels, pauses, excuses, séries partagées, rappels, balayage, effacement | Implémenté et testé |
 | Trois magasins et leurs implémentations en mémoire, avec les contrats que tout magasin respecte | Implémenté et testé |
+| `Catalog`, `Build`, `Drafts`, `DraftsCodec` : brouillons sur la même expérience, personnages d'essai, appliqués par le meneur | Implémenté et testé |
 | Exceptions sous une seule interface `ProgressionException` | Implémenté et testé |
 
 ## Documentation
@@ -64,6 +65,7 @@ jours, excuse les pannes, garde les séries partagées et les rappels, balaie le
 | [Jalons](doc/fr/milestones.md) | Des étapes d'expérience ou de niveau qui méritent une récompense, annoncées une fois. |
 | [Séries](doc/fr/streaks.md) | Jours ou semaines consécutifs, le fuseau horaire du membre, le rattrapage, les calendriers, la grâce, les jours gelés, en pause et excusés, les séries partagées, les rappels et le balayage. |
 | [La projection](doc/fr/projection.md) | Comment le journal est lu, ce qui est annoncé, les annulations et les reconstructions. |
+| [Brouillons et personnages d'essai](doc/fr/drafts.md) | Ce que l'expérience achète, les brouillons sur la même expérience, les personnages d'essai, et la construction que le meneur applique. |
 | [Effacement](doc/fr/erasure.md) | Ce qu'effacer un membre retire. |
 | [Écrire un magasin](doc/fr/writing-a-store.md) | Les trois contrats de magasin que le stockage d'une application implémente. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application donne à la bibliothèque : magasins, saisons, fuseaux horaires, l'observateur, l'horloge. |

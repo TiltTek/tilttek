@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84cddef355b799c21f95705e5262db2b99c9dca4a7c39fa4a043548de3f2d37a -->
+<!-- phil-dev source-sha256=348fb8eed0b7a92f0447e8e0e4326358fa30860900cb2345cb211f9dd5a9eeae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/progression` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Brouillons et personnages d'essai (cat. 13, GN) : `Build\Purchase` et `Build\Catalog` disent ce que l'expérience
+  d'une piste achète dans un jeu — jusqu'à 500 achats à un coût par rang, 1 à 100 rangs, n'exigeant que des achats
+  déclarés avant eux, remboursés ou non — ; `Build\Build` tient les rangs d'un personnage ; `Build\Drafts` garde jusqu'à
+  10 brouillons sur la même expérience, chaque enregistrement d'un nom à sa version suivante, en vérifie un par
+  `problems()` (`Build\Problem`, `Build\Flaw` : inconnu, trop de rangs, exigence manquante, remboursement, budget
+  dépassé) et laisse le meneur l'appliquer par `apply()`, consigné dans une `Build\Application` ; un brouillon
+  enregistré avec un `trialBudget` est un personnage d'essai, à partir de rien, jamais appliqué. `Build\DraftsCodec`
+  les garde dans une colonne JSON. `Exception\DraftRefused` porte les problèmes d'un brouillon refusé.
 
 ## 0.4.0-alpha - 2026-12-16
 
