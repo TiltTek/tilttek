@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c906a64407f56e0c543705915264346805515b775c438089bb64f2f2083f029b -->
+<!-- phil-dev source-sha256=b5e9fc0ddf34780403e2724f12fa62feb56fcbcb0831e506d7266aecd6a6634c -->
 # tilttek/exchange-bundle
 
 **Récompenses, dons de points et échanges d'objets entre les membres d'une application Symfony, gardés en base de
@@ -102,7 +102,7 @@ Ensuite, `bin/console doctrine:migrations:diff` écrit la migration des tables, 
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4.6.
+PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine DBAL 4.6.
 
 ## Contribuer
 

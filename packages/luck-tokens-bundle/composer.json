@@ -41,6 +41,9 @@
         "symfony/process": "^8.2",
         "symfony/security-core": "^8.2.2"
     },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
     "suggest": {
         "doctrine/orm": "To add the tokens' tables to the schema the ORM generates, and so to the migrations",
         "phil/privacy-bundle": "To erase a member's tokens with the rest of their account",

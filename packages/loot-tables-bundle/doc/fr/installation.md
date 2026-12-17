@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=1060f74c4bb0778aa26d71f632d9c12505f34f3331d64f9b041a171e622112ef -->
+<!-- phil-dev source-sha256=c553b0e505d57b45b229c5c2351c9863c510d72adae6a274d99a35e7093f2e20 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec l'extension sodium, Symfony 8.2 avec son composant Workflow, Doctrine ORM 3.8 et
+PHP 8.5 ou plus récent avec l'extension sodium, Symfony 8.2.2 avec son composant Workflow, Doctrine ORM 3.8 et
 DoctrineBundle, `phil/commerce-bundle`, dont le bundle utilise le workflow de commande et les tireurs d'options, et
 `tilttek/loot-tables`. Les écrans et la fiche de production sont facultatifs : le
 bundle enregistre chacun quand ses paquets sont installés.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2bbcde9d501c4da47394b50355809c5b4572bb7a767fe67fa8e1877bee50f888 -->
+<!-- phil-dev source-sha256=1d977b1f035ad4dbac8653bea9b47ef8787dd3a2199b18a15ca3be96098ccff2 -->
 # tilttek/game-engine-bundle
 
 **Des tables en ligne pour Symfony sur tilttek/game-engine : des journaux sur Doctrine DBAL, des états dans un cache
@@ -74,7 +74,7 @@ public function move(GameTables $tables, string $table, Request $request): Respo
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente.
 
 ## Contribuer
 

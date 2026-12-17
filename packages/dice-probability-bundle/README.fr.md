@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f258a2a343406760d6ed25684a908cde9b17784b50a32284ccb5b87efd919a5e -->
+<!-- phil-dev source-sha256=348ead74a44cea15b276c2f7a58d712b5763ee8199b3d601da77d983f5d186c9 -->
 # tilttek/dice-probability-bundle
 
 **Les probabilités d'expressions de dés sur une page Symfony : un tableau toujours présent, un graphique, et un
@@ -69,9 +69,9 @@ php bin/console ux:install alert card chart field input radio-group table --kit=
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, `tilttek/dice-probability` et `tilttek/dice-bundle` ; Twig, le traducteur, Symfony
-UX et les recettes du kit PHIL UX pour les gabarits et le composant, avec `symfony/rate-limiter` pour sa limite de
-débit ; `ext-gmp` pour les longues fractions.
+PHP 8.5 ou plus récent, Symfony 8.2.2, `tilttek/dice-probability` et `tilttek/dice-bundle` ; Twig, le traducteur,
+Symfony UX et les recettes du kit PHIL UX pour les gabarits et le composant, avec `symfony/rate-limiter` pour sa limite
+de débit ; `ext-gmp` pour les longues fractions.
 
 ## Contribuer
 

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- PHP 8.5 or later and Symfony 8.2.
+- PHP 8.5 or later and Symfony 8.2.2.
 - `tilttek/generator` and `tilttek/dice`, which Composer installs with the bundle.
 - For the integrations, each optional: `symfony/framework-bundle` for the draw API and its routes,
   `symfony/rate-limiter` for its rate limits, `symfony/console` for the commands, `symfony/twig-bundle` for the Twig

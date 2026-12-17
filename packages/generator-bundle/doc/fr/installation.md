@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=b3ce5235f191d035f1c8b227b0f0a070677a7b04e780be87891d49a3dec4e389 -->
+<!-- phil-dev source-sha256=0ab9bf5d8efe73ec933de28a16dc463ea60c2bab6cc7f7ca2283cd656859a225 -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent et Symfony 8.2.
+- PHP 8.5 ou plus récent et Symfony 8.2.2.
 - `tilttek/generator` et `tilttek/dice`, que Composer installe avec le bundle.
 - Pour les intégrations, chacune facultative : `symfony/framework-bundle` pour l'API de tirage et ses routes,
   `symfony/rate-limiter` pour ses limites de débit, `symfony/console` pour les commandes, `symfony/twig-bundle` pour la

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=125c5e0d5e146664998d3a06ed368da0e43b280eca03b97d74d8207ba779c51a -->
+<!-- phil-dev source-sha256=be0de6fa0b6c162e1e50369e13ff1560e2d42ee368c6c7433f8b59c7738219c2 -->
 # tilttek/activity-bundle
 
 **L'activité des membres d'une application Symfony, enregistrée une seule fois dans la base de données, pour que chaque
@@ -90,7 +90,7 @@ Ensuite, `bin/console doctrine:migrations:diff` écrit la migration des deux tab
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4.6.
+PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine DBAL 4.6.
 
 ## Contribuer
 

@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=1bf17edb0469e76c130f4812f3e2269c7f861da6c998c0d713a6d25d09c1797e -->
+<!-- phil-dev source-sha256=653fe0b81f54ec51b39788f28d9632ab8de79706827fa59c2a6a0e58d65e2367 -->
 # Installation
 
 ```sh
 composer require tilttek/dice-tower-bundle
 ```
 
-Le bundle exige PHP 8.5 ou une version plus récente, Symfony 8.2 et `tilttek/dice-bundle`, dont le journal garde les
+Le bundle exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 et `tilttek/dice-bundle`, dont le journal garde les
 jets. Enregistrez les deux :
 
 ```php

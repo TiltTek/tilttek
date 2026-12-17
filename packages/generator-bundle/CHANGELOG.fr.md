@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b16da64543e05f52091e3b0a663378f6ed480ee044d8ece293df290ded6c22c3 -->
+<!-- phil-dev source-sha256=acd41e34e890c65607c10d462503085bb018670b36df6537bb1bce68c07f570e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/generator-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `symfony/http-foundation` et `symfony/routing` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et
+  `CVE-2026-149621`.
 
 ## 0.2.5-alpha - 2026-12-01
 

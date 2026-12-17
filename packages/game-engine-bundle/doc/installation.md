@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- PHP 8.5 or later and Symfony 8.2 or later.
+- PHP 8.5 or later and Symfony 8.2.2 or later.
 - `tilttek/game-engine` and `doctrine/dbal`, which Composer installs with the bundle.
 - For the integrations, each optional: `symfony/cache` for the state cache, `symfony/lock` for the lock of the tables,
   `symfony/mercure-bundle` for the publication of every change, `symfony/framework-bundle` for the endpoints and their

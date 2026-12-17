@@ -68,7 +68,7 @@ $tower->roll(ResourceReference::of('table', '7'), '1d20+5', ResourceReference::o
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, `tilttek/dice-bundle`, Doctrine ORM for the log and a Mercure hub for the live entries;
+PHP 8.5 or later, Symfony 8.2.2, `tilttek/dice-bundle`, Doctrine ORM for the log and a Mercure hub for the live entries;
 Twig, Symfony UX and the recipes of the PHIL UX kit for the overlay.
 
 ## Contributing

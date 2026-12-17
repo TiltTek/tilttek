@@ -17,6 +17,12 @@ Development only.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 
+### Security
+
+- Refuses `symfony/security-core` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Added

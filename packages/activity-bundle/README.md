@@ -86,7 +86,7 @@ Then `bin/console doctrine:migrations:diff` writes the migration of the two tabl
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, Doctrine DBAL 4.6.
+PHP 8.5 or later, Symfony 8.2.2, Doctrine DBAL 4.6.
 
 ## Contributing
 

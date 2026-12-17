@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=e07fc7d7fdf24c9197122ae6e2c445107429dc833501d5452861595406ed289c -->
+<!-- phil-dev source-sha256=d36fbcc95e2789e916009aa07e31e9fb6921d3eb5ba82c9d17e7ff95fe1b7204 -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent, Symfony 8.2, Doctrine ORM 3.8 avec DoctrineBundle 3.
+- PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine ORM 3.8 avec DoctrineBundle 3.
 - `tilttek/dice` et `phil/resource` 0.1, installés avec le bundle.
 - Facultatifs : Symfony Form pour le champ, Symfony Validator pour la contrainte, TwigBundle pour les gabarits, Symfony
   Translation pour les mots d'un lancer et les libellés des faces.

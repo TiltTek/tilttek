@@ -66,7 +66,7 @@ php bin/console ux:install alert card chart field input radio-group table --kit=
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, `tilttek/dice-probability` and `tilttek/dice-bundle`; Twig, the translator, Symfony UX
+PHP 8.5 or later, Symfony 8.2.2, `tilttek/dice-probability` and `tilttek/dice-bundle`; Twig, the translator, Symfony UX
 and the recipes of the PHIL UX kit for the templates and the component, with `symfony/rate-limiter` for its rate limit;
 `ext-gmp` for the long fractions.
 

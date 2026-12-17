@@ -43,6 +43,9 @@
         "symfony/webhook": "^8.2.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "symfony/webhook": "<8.2.2"
+    },
     "suggest": {
         "doctrine/orm": "To add the journal's tables to the schema the ORM generates, and so to the migrations",
         "phil/privacy-bundle": "To export and erase a member's activity with the rest of their account",

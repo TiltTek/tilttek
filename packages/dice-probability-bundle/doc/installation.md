@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2, `tilttek/dice-probability` and `tilttek/dice-bundle`, whose `DiceRoller` reads the
+PHP 8.5 or later, Symfony 8.2.2, `tilttek/dice-probability` and `tilttek/dice-bundle`, whose `DiceRoller` reads the
 expressions with the application's notations, limits and custom dice. Twig, the translator and Symfony UX are optional:
 
 | Package | For |

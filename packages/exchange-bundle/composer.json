@@ -44,6 +44,9 @@
         "symfony/options-resolver": "^8.2",
         "tilttek/points-bundle": "^0.3@dev"
     },
+    "conflict": {
+        "symfony/form": "<8.2.2"
+    },
     "suggest": {
         "doctrine/orm": "To add the exchanges' tables to the schema the ORM generates, and so to the migrations",
         "phil/privacy-bundle": "To export and erase a member's exchanges with the rest of their account",

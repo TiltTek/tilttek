@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a25a5e00db78dc6484eab41bbf96ae66adcdf97416c5f70846e875b5b15d26b -->
+<!-- phil-dev source-sha256=bc9b2bf7d87fc53be2ff4d8f529c7ee026558efc418e43fd28cc676fb376f6c7 -->
 # tilttek/leaderboards-bundle
 
 **Des classements pour une application Symfony, tenus à jour à partir de l'activité de ses membres, chaque membre
@@ -97,7 +97,7 @@ tilttek_leaderboards:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4.6.
+PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine DBAL 4.6.
 
 ## Contribuer
 

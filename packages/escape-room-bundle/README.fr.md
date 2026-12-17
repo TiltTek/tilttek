@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d4bc49d11f5adc6d48acc878374f91a1ea8b7122ce628fbc9a5be9faece79c5 -->
+<!-- phil-dev source-sha256=d82835b7ef462ef1974cb8d42142a0c47e8b3bb26a596b6febe1e0fe84121255 -->
 # tilttek/escape-room-bundle
 
 **Des escape games dans une application Symfony : la console de l'animateur, l'écran d'indices en temps réel, des séances
@@ -85,7 +85,7 @@ $desk->start('g-01J8', 'cell', ResourceReference::of('team', 'owls'));
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2, Doctrine DBAL 4.6.
+PHP 8.5 ou une version plus récente, Symfony 8.2.2, Doctrine DBAL 4.6.
 
 ## Contribuer
 

@@ -53,6 +53,7 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
+        "symfony/routing": "<8.2.2",
         "twig/twig": "<3.31.1"
     },
     "suggest": {

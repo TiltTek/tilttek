@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=0b330dd0202638f70e40a371e1b1bebb67439229583a696abf8229cc2ad0c189 -->
+<!-- phil-dev source-sha256=ec5328f31f3ed2beec07ad9c103035096577773de94116e7d690abb8c1f21a0c -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4.6.
+- PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine DBAL 4.6.
 - `tilttek/luck-tokens`, les jetons eux-mêmes, et `phil/resource`, dont les références nomment les tables et les
   détenteurs.
 - `psr/event-dispatcher` ; FrameworkBundle fournit le répartiteur, et son service `clock` date les entrées.

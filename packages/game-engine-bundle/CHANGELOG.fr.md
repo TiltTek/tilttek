@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eff5ba2a715460c56d8c21b5ae813d1a26103a73cb45239290003eb57936e38e -->
+<!-- phil-dev source-sha256=cc2649d64650867bab8712a5421244bc4d7cbee68028ba6b370c0c85a5e10fef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,12 @@ La prochaine version est la 0.3.0-alpha.
   T-42).
 - Le point d'accès du journal ne tient plus en mémoire le journal entier d'une table terminée, ni son JSON : une longue
   partie pouvait épuiser la mémoire du serveur à chaque lecture. Il lit au plus 256 coups par requête (audit T-46).
+- Refuse `symfony/http-foundation` et `symfony/routing` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
+  l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
+  (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et
+  `CVE-2026-149621`.
 
 ## 0.2.5-alpha - 2026-12-16
 

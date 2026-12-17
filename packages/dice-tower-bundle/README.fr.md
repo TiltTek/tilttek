@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fabbb0be0498c1d948ce4011cdecc551dc36c2c97d71f69d3cf1cfdae17ed1de -->
+<!-- phil-dev source-sha256=0200536c5858c0995cf2899e43f4e652ef688c5b395466d784291d93de838dfd -->
 # tilttek/dice-tower-bundle
 
 **La tour de dés partagée d'une table : chaque jet est vu par tous les joueurs de la table, dans l'ordre, au fil de sa chute.**
@@ -70,7 +70,7 @@ $tower->roll(ResourceReference::of('table', '7'), '1d20+5', ResourceReference::o
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2, `tilttek/dice-bundle`, Doctrine ORM pour le journal et un hub
+PHP 8.5 ou une version plus récente, Symfony 8.2.2, `tilttek/dice-bundle`, Doctrine ORM pour le journal et un hub
 Mercure pour les entrées en direct ; Twig, Symfony UX et les recettes du kit PHIL UX pour la surcouche.
 
 ## Contribuer

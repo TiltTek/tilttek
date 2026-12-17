@@ -4,7 +4,7 @@
 composer require tilttek/dice-tower-bundle
 ```
 
-The bundle needs PHP 8.5 or later, Symfony 8.2 and `tilttek/dice-bundle`, whose journal holds the rolls. Register
+The bundle needs PHP 8.5 or later, Symfony 8.2.2 and `tilttek/dice-bundle`, whose journal holds the rolls. Register
 both:
 
 ```php

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ec4f110a3464c9340d9fcebf8d8c703ad2658dabbe395c27e949f59b4c7736a -->
+<!-- phil-dev source-sha256=c963a52a8310790ff238e000d822ed4cae1fed97d838e9cbde6c14cf6ac40325 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,11 @@ La prochaine version est la 0.1.6-alpha.
   acceptées. `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il
   accompagne : `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`,
   `CVE-2026-152734` et `CVE-2026-153407`.
+- Refuse `symfony/http-foundation` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603` (élevé),
+  `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` et `CVE-2026-150267`.
 
 ## 0.1.5-alpha - 2026-12-16
 
