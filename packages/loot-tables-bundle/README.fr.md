@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d26dd80c466d1224ab0955e2d6cb8a938197027c6e1dee371a113076bd836e8 -->
+<!-- phil-dev source-sha256=2ed1ff8c784e6163168979836ca6aeb57556cca5ee0bd73edc392fac8f925624 -->
 # tilttek/loot-tables-bundle
 
 **Des tables de butin pour Symfony et ses commandes de commerce : engagées au moment de la commande, tirées une fois
@@ -93,7 +93,7 @@ php bin/console tilttek:loot-tables:replay <draw>  # rolls a revealed draw again
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec sodium, Symfony 8.2 avec son composant Workflow, Doctrine ORM 3.8,
+PHP 8.5 ou plus récent avec sodium, Symfony 8.2.2 avec son composant Workflow, Doctrine ORM 3.8,
 `phil/commerce-bundle` et `tilttek/loot-tables` ; le composant Form, Symfony UX avec le kit PHIL UX, le composant
 Console et `phil/paged-media` pour le formulaire, les composants, la commande de relance et la fiche de production.
 

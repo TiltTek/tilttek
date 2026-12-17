@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=709aea373518af6840cba45fae5cec15cdc5ebaa29427a392ad9c7f1b029bcac -->
+<!-- phil-dev source-sha256=17149f60f229810851a7ccc15756b4a23e8ae34702cae940e743064c98a1796b -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4.6.
+- PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine DBAL 4.6.
 - `tilttek/exchange`, les échanges eux-mêmes, et `tilttek/points`, le registre sur lequel ils déplacent des points.
 - Les services `Points` et `Currencies`, que `tilttek/points-bundle` enregistre ; gardez son registre sur la même
   connexion que les échanges, pour que les points bougent dans la transaction de l'échange. Le conteneur refuse de se

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- PHP 8.5 or later, Symfony 8.2, Doctrine DBAL 4.6.
+- PHP 8.5 or later, Symfony 8.2.2, Doctrine DBAL 4.6.
 - `tilttek/exchange`, the exchanges themselves, and `tilttek/points`, the ledger they move points on.
 - The `Points` and `Currencies` services, which `tilttek/points-bundle` registers; keep its ledger on the same
   connection as the exchanges so that the points move in the exchange's transaction. The container refuses to

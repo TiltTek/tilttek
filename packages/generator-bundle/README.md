@@ -89,7 +89,7 @@ bin/console tilttek:generator:draw name.short --count=5 --unique
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2.
+PHP 8.5 or later, Symfony 8.2.2.
 
 ## Contributing
 

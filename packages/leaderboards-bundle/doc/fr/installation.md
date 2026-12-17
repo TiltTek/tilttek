@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=67d3daeb3103b5f2f6dd9350724549e95761331559d4b133fff06dc96ee9d681 -->
+<!-- phil-dev source-sha256=acea289987b9435dbc2df8af5b490408ffab94977fd63dd203cbf04ad557191b -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent, Symfony 8.2, Doctrine DBAL 4.6 et `doctrine/doctrine-bundle`.
+- PHP 8.5 ou plus récent, Symfony 8.2.2, Doctrine DBAL 4.6 et `doctrine/doctrine-bundle`.
 - `tilttek/activity-bundle`, pour garder le journal d'activité que lit la projection.
 - Facultatifs : `doctrine/orm` (les tables dans le schéma généré), `symfony/console` (les commandes),
   `symfony/twig-bundle` et `symfony/translation` (les gabarits), `symfony/ux-twig-component` et les recettes `Card`,

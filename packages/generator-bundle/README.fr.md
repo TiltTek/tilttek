@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d480cd8ec6c3e70daabaed670a029d606e0d1b589812b20847f1f7348f77afe -->
+<!-- phil-dev source-sha256=37303787b919476389e97cc66076a9ea9c5fc4ba56a00d436c6e9b9b3079f79c -->
 # tilttek/generator-bundle
 
 **Des générateurs aléatoires pour Symfony : les listes et les gabarits de l'application, tirés dans ses pages, son
@@ -93,7 +93,7 @@ bin/console tilttek:generator:draw name.short --count=5 --unique
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2.
+PHP 8.5 ou plus récent, Symfony 8.2.2.
 
 ## Contribuer
 

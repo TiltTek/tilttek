@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=6d0f46317cbf62ccaee466cd8766fd0b5d9aa93923ee739c70e4c7be0d600b89 -->
+<!-- phil-dev source-sha256=37bcd30cd4038c3e3ceccfb3d03100f1f9abc23bbda7c4d493c1e28d9f7087c1 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2, `tilttek/dice-probability` et `tilttek/dice-bundle`, dont le `DiceRoller` lit les
+PHP 8.5 ou plus récent, Symfony 8.2.2, `tilttek/dice-probability` et `tilttek/dice-bundle`, dont le `DiceRoller` lit les
 expressions avec les notations, les limites et les dés personnalisés de l'application. Twig, le traducteur et Symfony
 UX sont facultatifs :
 

@@ -42,6 +42,9 @@ The next release is 0.3.0-alpha: six columns are added to the table of the draws
   to the buyer and refuses the draw until they answer. Accepted, the unit is drawn under the new commitment and its
   proof verifies against it; refused, the unit is never drawn and its share is refunded. Before, the unit stayed
   undrawn, with nothing for the buyer to do and nothing refunded.
+- Refuses `symfony/form` before 8.2.2 when installed: the package runs it when the application has it, and the security
+  releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The
+  advisories fixed: `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`.
 
 ## 0.2.2-alpha - 2026-12-16
 

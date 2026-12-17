@@ -34,6 +34,11 @@ The next version is 0.3.0-alpha.
   endpoint answers 403 to a reader whose `Viewer` lacks the `log` permission, the audience by default (audit T-42).
 - The log endpoint no longer holds the whole log of a finished table, nor its JSON, in memory: a long game could
   exhaust the memory of the server at each read. It reads at most 256 moves per request (audit T-46).
+- Refuses `symfony/http-foundation` and `symfony/routing` before 8.2.2 when installed: the package runs them when the
+  application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high),
+  `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`.
 
 ## 0.2.5-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbdb09fe12b0da217ad039670753f5e31b575c8b534871c7214fbf1d6ebbe1a0 -->
+<!-- phil-dev source-sha256=c7f9b5e676107b236333819273ff1bf28660649773834492583219e8c3a70aa5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,12 @@ La prochaine version est la 0.3.0-alpha.
   émis en `tilttek--dice-tower-bundle--tower:drop`. `tilttek/dice-tower` ne sort plus ; il n'y a pas d'alias.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Sécurité
+
+- Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.2.0-alpha - 2026-12-16
 

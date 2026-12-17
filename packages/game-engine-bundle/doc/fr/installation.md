@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=203e66f566ef2657a29442b6a53a3cd3700e0fdd79d5c71e3fb861049c56f2e5 -->
+<!-- phil-dev source-sha256=39070498a5651b7eb9751efd63b43f3859ba03ce34cb668d72864d477c33866a -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente.
+- PHP 8.5 ou une version plus récente, et Symfony 8.2.2 ou une version plus récente.
 - `tilttek/game-engine` et `doctrine/dbal`, que Composer installe avec le bundle.
 - Pour les intégrations, chacune facultative : `symfony/cache` pour le cache d'états, `symfony/lock` pour le verrou des
   tables, `symfony/mercure-bundle` pour la publication de chaque changement, `symfony/framework-bundle` pour les points

@@ -6,6 +6,14 @@ All notable changes to `tilttek/activity-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Refuses `symfony/webhook` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/webhook` `CVE-2026-149651`.
+
 ## 0.2.4-alpha - 2026-12-16
 
 ### Changed

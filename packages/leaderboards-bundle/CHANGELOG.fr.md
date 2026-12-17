@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45c23b9a8e4ab85c0a863d17b480bde208fb0aa3aaf318a8fa4b668a6147ade7 -->
+<!-- phil-dev source-sha256=5ba3ef9da16c02c491ba629645f2cae4ec8c9e37f1825a34e07731e2a05ef9c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+
+### Sécurité
+
+- Refuse `symfony/cache` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/cache` `CVE-2026-149635` (élevé) et `CVE-2026-149637` (élevé).
 
 ## 0.3.0-alpha - 2026-12-16
 

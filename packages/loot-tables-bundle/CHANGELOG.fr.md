@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf3e6d6f2ed62ece067246b5bdb94222b62a2cb213eb6a7473aee5862f0eee80 -->
+<!-- phil-dev source-sha256=321dd980da79c8e301ba72780f7cce2fe60dd06aea3d62578eaed568b1a88b65 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,6 +46,9 @@ La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table de
   l'unité est tirée sous le nouvel engagement et sa preuve se vérifie par rapport à lui ; refusé, l'unité n'est jamais
   tirée et sa part est remboursée. Avant, l'unité restait à tirer, sans rien à faire pour l'acheteur ni rien de
   remboursé.
+- Refuse `symfony/form` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
 
 ## 0.2.2-alpha - 2026-12-16
 
