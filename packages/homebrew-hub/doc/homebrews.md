@@ -90,6 +90,9 @@ the table follows the homebrew:
 
 - the rules of the release join the table's rules under the identifier of the homebrew, a dot and their own:
   `gritty-healing.rest`. The table's own rules and those of other homebrews stay as they are;
+- the subscription keeps the identifiers of the rules the release brought, and only those are replaced or taken out
+  later: a rule the table named `gritty-healing.house` itself, or the rules of a homebrew `gritty-healing.extra`, stay;
+- a release that brings a rule of the identifier of one the table holds and the subscription did not bring is refused;
 - adopting another release of the same homebrew — later or earlier — puts its rules where the first rule of the
   release before stood, or after the others when none is left;
 - the variants of the release join those of the table; the game system of the release becomes the table's when the
@@ -102,8 +105,9 @@ table holds is refused, as is a retired homebrew; a table follows 20 homebrews a
 refuses — too many rules, a variant the game system does not offer, a rulebook changed meanwhile — goes through as its
 own exception, and nothing is kept.
 
-`Adoption::drop()` stops following a homebrew and takes its rules out of the table's rules; the variants it brought stay,
-for the game master to drop with `tilttek/table-rules`. A table left with neither rule nor variant is refused.
+`Adoption::drop()` stops following a homebrew and takes the rules it brought out of the table's rules; the variants it
+brought stay, for the game master to drop with `tilttek/table-rules`. A table left with neither rule nor variant is
+refused.
 
 ## Subscriptions
 

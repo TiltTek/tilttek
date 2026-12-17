@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5560903656cb2bd1f06001782fbc16530c3defdb7f97ed5183810c0e4f9c9ff -->
+<!-- phil-dev source-sha256=77243929653c847a6cc5d1cf277256905d76649d1f40169f70a9bacbc0b2052c -->
 # Créations maison et adoption
 
 Une création maison est un ensemble de règles maison qu'un auteur partage sur le hub pour que n'importe quelle table les
@@ -97,6 +97,11 @@ règles d'une table, et la table suit la création :
 
 - les règles de la version rejoignent celles de la table sous l'identifiant de la création, un point et le leur :
   `gritty-healing.rest`. Les règles propres de la table et celles d'autres créations restent telles quelles ;
+- l'abonnement garde les identifiants des règles que la version a apportées, et seules celles-là sont remplacées ou
+  retirées plus tard : une règle que la table a nommée `gritty-healing.house` elle-même, ou les règles d'une création
+  `gritty-healing.extra`, restent ;
+- une version qui apporte une règle de l'identifiant d'une règle que la table détient sans que l'abonnement l'ait
+  apportée est refusée ;
 - adopter une autre version de la même création — plus récente ou plus ancienne — met ses règles là où se trouvait la
   première règle de la version précédente, ou après les autres quand il n'en reste aucune ;
 - les variantes de la version rejoignent celles de la table ; le système de jeu de la version devient celui de la table
@@ -109,9 +114,9 @@ la version que la table détient est refusé, tout comme une création retirée 
 `tilttek/table-rules` refuse — trop de règles, une variante que le système de jeu n'offre pas, un livre de règles changé
 entre-temps — passe comme sa propre exception, et rien n'est gardé.
 
-`Adoption::drop()` cesse de suivre une création maison et retire ses règles de celles de la table ; les variantes qu'elle
-a apportées restent, pour que le maître de jeu les retire avec `tilttek/table-rules`. Une table laissée sans règle ni
-variante est refusée.
+`Adoption::drop()` cesse de suivre une création maison et retire les règles qu'elle a apportées de celles de la table ;
+les variantes qu'elle a apportées restent, pour que le maître de jeu les retire avec `tilttek/table-rules`. Une table
+laissée sans règle ni variante est refusée.
 
 ## Abonnements
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=883f21e1ae70fbc481ba86b711151dd0677046d148d4c8146e8cdf5599cee7f0 -->
+<!-- phil-dev source-sha256=2833b331929a63325b8ee6a533dd08ddca3470f08450a695d17eea681a158080 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,20 @@ Tous les changements notables de `tilttek/reference-tables` seront consignés da
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha : un document est refusé au-delà d'une nouvelle borne sur ce que contiennent
+ses tables.
+
+### Sécurité
+
+- `Format\TableReader` construisait chaque table d'un document avant que `TableCatalogue` refuse une clé donnée deux
+  fois, et ne bornait le document qu'en octets : des alias YAML répétaient des tables et des listes de rangées pour
+  quelques octets chacun, et le lecteur les construisait toutes. Une table dont une table précédente a la clé est
+  maintenant refusée avant d'être construite, à `tables[N].key`, et les rangées des tables d'un document et les champs
+  de chacune sont comptés, avant la construction de chaque table, au regard de `TableReader::MAX_CELLS`, 100 000 par
+  défaut, ou du `maxCells` donné au constructeur (audit T-37).
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

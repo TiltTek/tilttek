@@ -279,6 +279,8 @@ final class ValuesTest extends TestCase
         yield 'subscription of a long homebrew' => [static fn (): Subscription => new Subscription('table-1', str_repeat('h', 49), 1, $at, 'gm-1'), 'The identifier of a homebrew is 1 to 48 letters'];
         yield 'subscription by no one' => [static fn (): Subscription => new Subscription('table-1', 'gritty', 1, $at, 'gm 1'), 'The identifier of who adopted a homebrew is 1 to 128 letters'];
         yield 'subscription at a negative version' => [static fn (): Subscription => new Subscription('table-1', 'gritty', 1, $at, 'gm-1', -1), 'The version of a subscription is 0 or more.'];
+        yield 'subscription of too many rules' => [static fn (): Subscription => new Subscription('table-1', 'gritty', 1, $at, 'gm-1', rules: array_map(static fn (int $rule): string => 'gritty.r'.$rule, range(1, 201))), 'A subscription holds 200 rules at most.'];
+        yield 'subscription of a rule that is not one' => [static fn (): Subscription => new Subscription('table-1', 'gritty', 1, $at, 'gm-1', rules: ['gritty.rest', 'a rule']), 'The identifier of a rule of a subscription is 1 to 128 letters'];
         yield 'search of no system' => [static fn (): HomebrewSearch => new HomebrewSearch(system: 'srd 5'), 'The identifier of a game system is 1 to 128 letters'];
         yield 'search of a long tag' => [static fn (): HomebrewSearch => new HomebrewSearch(tag: str_repeat('t', 49)), 'The identifier of a tag is 1 to 48 letters'];
         yield 'search of no author' => [static fn (): HomebrewSearch => new HomebrewSearch(author: 'a@b'), 'The identifier of an author is 1 to 128 letters'];
@@ -396,7 +398,7 @@ final class ValuesTest extends TestCase
     {
         $subscription = new Subscription('table-1', 'gritty', 1, $this->at, 'gm-1', 2);
         $later = $this->at->modify('+1 day');
-        $moved = $subscription->adopting(3, $later, 'gm-2');
+        $moved = $subscription->adopting(3, $later, 'gm-2', ['gritty.rest']);
 
         self::assertSame(3, $moved->release);
         self::assertSame($later, $moved->adoptedAt);
@@ -404,7 +406,10 @@ final class ValuesTest extends TestCase
         self::assertSame(2, $moved->version);
         self::assertSame(7, $moved->withVersion(7)->version);
         self::assertSame(3, $moved->withVersion(7)->release);
-        self::assertSame(['table' => 'table-1', 'homebrew' => 'gritty', 'release' => 3, 'adoptedAt' => '2027-02-02T10:00:00+00:00', 'adoptedBy' => 'gm-2'], $moved->toArray());
+        self::assertSame(['gritty.rest'], $moved->withVersion(7)->rules);
+        self::assertSame(['table' => 'table-1', 'homebrew' => 'gritty', 'release' => 3, 'adoptedAt' => '2027-02-02T10:00:00+00:00', 'adoptedBy' => 'gm-2', 'rules' => ['gritty.rest']], $moved->toArray());
+        self::assertSame([], $subscription->rules);
+        self::assertCount(200, new Subscription('table-1', 'gritty', 1, $this->at, 'gm-1', rules: array_map(static fn (int $rule): string => 'gritty.r'.$rule, range(1, 200)))->rules);
         self::assertSame(50, new Subscription('table-1', 'gritty', 50, $this->at, 'gm-1')->release);
     }
 

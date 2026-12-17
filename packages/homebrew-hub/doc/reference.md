@@ -21,7 +21,7 @@ Every public type of the package, with its role. The types marked internal may c
 | Type | Role |
 |---|---|
 | `Adoption` | The service of a table's homebrews: adopt a release, drop a homebrew, read the subscriptions. |
-| `Subscription` | A table that follows a homebrew, at the release it adopted. |
+| `Subscription` | A table that follows a homebrew, at the release it adopted, with the rules that release brought. |
 | `View\SubscriptionView` | A homebrew a table follows, where the table stands, and what a later release changes. |
 | `View\SubscriptionState` | Up to date, update available, or retired. |
 

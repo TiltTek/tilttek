@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d9f482a4b840ceeaf29833dd841db29d7729354bebe3c0788736e6b7bf93144 -->
+<!-- phil-dev source-sha256=9c7723186a4bdb6cea182fdb410a035941dd2ee221af82e4bbe4e989251b85e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,26 @@ Tous les changements notables de `tilttek/homebrew-hub` seront consignés dans c
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha : `Subscription::adopting()` prend les règles que la version a apportées, et un
+dépôt d'abonnements les garde.
+
+### Sécurité
+
+- `Adoption` remplaçait ou retirait, à une adoption ou à un abandon, toute règle dont l'identifiant commençait par celui
+  de la création et un point : les règles que la table avait nommées ainsi elle-même, et celles d'une création dont
+  l'identifiant prolonge le sien — `grit` et `grit.ty` —, étaient perdues. `Subscription::$rules` garde maintenant les
+  identifiants des règles que la version adoptée a apportées, et seules celles-là sont remplacées ou retirées ; une
+  version qui apporte une règle de l'identifiant d'une règle que la table détient sans que l'abonnement l'ait apportée
+  est refusée par `HomebrewRefused` (audit T-35).
+
+### Modifié
+
+- `Subscription` prend et donne `rules`, jusqu'à 200 identifiants, et `toArray()` les contient ;
+  `Subscription::adopting()` les prend en quatrième argument. Un `Contract\SubscriptionStore` les garde avec
+  l'abonnement.
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

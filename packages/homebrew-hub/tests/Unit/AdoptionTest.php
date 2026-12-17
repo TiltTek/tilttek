@@ -147,11 +147,14 @@ final class AdoptionTest extends TestCase
     public function testTheRulesAlreadyHeldAreNotPublishedAgain(): void
     {
         $this->publish('gritty', ['rest' => 'Rests take a week.']);
-        $this->rules->publish('table-1', 'gm-1', [new Rule('gritty.rest', 'Rest', 'Rests take a week.', 'healing')]);
+        $this->publish('gritty', ['rest' => 'Rests take two weeks.']);
+        $this->publish('gritty', ['rest' => 'Rests take a week.']);
+        $this->adoption->adopt('table-1', 'gm-1', 'gritty', 1);
 
-        $subscription = $this->adoption->adopt('table-1', 'gm-1', 'gritty');
+        $subscription = $this->adoption->adopt('table-1', 'gm-1', 'gritty', 3);
 
-        self::assertSame(1, $subscription->release);
+        self::assertSame(3, $subscription->release);
+        self::assertSame(['gritty.rest'], $subscription->rules);
         self::assertSame(1, $this->current('table-1')->number);
     }
 
@@ -365,6 +368,66 @@ final class AdoptionTest extends TestCase
         self::assertSame(['phones', 'gritty.dice'], $this->ids($this->current('table-1')));
     }
 
+    public function testTheSubscriptionHoldsTheRulesItBrought(): void
+    {
+        $this->publish('gritty', ['rest' => 'Rests take a week.', 'potions' => 'Potions heal half.']);
+        $this->publish('gritty', ['wounds' => 'Wounds linger.']);
+
+        self::assertSame(['gritty.wounds'], $this->adoption->adopt('table-1', 'gm-1', 'gritty')->rules);
+        self::assertSame(['gritty.rest', 'gritty.potions'], $this->adoption->adopt('table-1', 'gm-1', 'gritty', 1)->rules);
+    }
+
+    public function testAdoptingAndDroppingKeepTheTableRulesUnderTheIdentifierOfTheHomebrew(): void
+    {
+        $this->rules->publish('table-1', 'gm-1', [new Rule('gritty.house', 'House', 'Our own rule.')]);
+        $this->publish('gritty', ['rest' => 'Rests take a week.']);
+        $this->publish('gritty', ['potions' => 'Potions heal half.']);
+
+        $this->adoption->adopt('table-1', 'gm-1', 'gritty', 1);
+        self::assertSame(['gritty.house', 'gritty.rest'], $this->ids($this->current('table-1')));
+
+        $this->adoption->adopt('table-1', 'gm-1', 'gritty', 2);
+        self::assertSame(['gritty.house', 'gritty.potions'], $this->ids($this->current('table-1')));
+
+        $this->adoption->drop('table-1', 'gm-1', 'gritty');
+        self::assertSame(['gritty.house'], $this->ids($this->current('table-1')));
+    }
+
+    public function testAHomebrewNestedUnderTheIdentifierOfAnotherKeepsItsRules(): void
+    {
+        $this->rules->publish('table-1', 'gm-1', [new Rule('phones', 'Phones', 'Phones in the bag.')]);
+        $this->publish('grit', ['rest' => 'Rests take a week.']);
+        $this->publish('grit.ty', ['dice' => 'Roll in the open.']);
+        $this->adoption->adopt('table-1', 'gm-1', 'grit');
+        $this->adoption->adopt('table-1', 'gm-1', 'grit.ty');
+        $this->publish('grit', ['rest' => 'Rests take two weeks.']);
+
+        $this->adoption->adopt('table-1', 'gm-1', 'grit');
+        self::assertSame(['phones', 'grit.rest', 'grit.ty.dice'], $this->ids($this->current('table-1')));
+
+        $this->adoption->drop('table-1', 'gm-1', 'grit');
+        self::assertSame(['phones', 'grit.ty.dice'], $this->ids($this->current('table-1')));
+    }
+
+    public function testAnAdoptionIsRefusedWhenItsRulesCollideWithRulesItDidNotBring(): void
+    {
+        $this->rules->publish('table-1', 'gm-1', [new Rule('gritty.rest', 'Rest', 'Our own rest.')]);
+        $this->publish('gritty', ['rest' => 'Rests take a week.']);
+        $this->publish('grit', ['ty.dice' => 'Roll behind a screen.']);
+        $this->publish('grit.ty', ['dice' => 'Roll in the open.']);
+        $this->rules->publish('table-2', 'gm-1', [new Rule('phones', 'Phones', 'Phones in the bag.')]);
+        $this->adoption->adopt('table-2', 'gm-1', 'grit.ty');
+        $this->observed->take();
+
+        $this->assertThrows(HomebrewRefused::class, 'The rule gritty.rest of the table table-1 did not come from the homebrew gritty.', fn (): mixed => $this->adoption->adopt('table-1', 'gm-1', 'gritty'));
+        $this->assertThrows(HomebrewRefused::class, 'The rule grit.ty.dice of the table table-2 did not come from the homebrew grit.', fn (): mixed => $this->adoption->adopt('table-2', 'gm-1', 'grit'));
+        self::assertSame('Our own rest.', $this->current('table-1')->rules[0]->text);
+        self::assertSame(['phones', 'grit.ty.dice'], $this->ids($this->current('table-2')));
+        self::assertNull($this->subscriptions->subscription('table-1', 'gritty'));
+        self::assertNull($this->subscriptions->subscription('table-2', 'grit'));
+        self::assertSame([], $this->observed->take());
+    }
+
     public function testADropWithoutObserverWorks(): void
     {
         $this->rules->publish('table-1', 'gm-1', [new Rule('phones', 'Phones', 'Phones in the bag.')]);
@@ -412,7 +475,7 @@ final class AdoptionTest extends TestCase
 
         $this->publish('later', ['rule' => 'Later, changed.'], variants: ['flanking']);
         $this->hub->retire('retired', 'author-1');
-        $this->subscriptions->save($this->subscriptions->subscription('table-1', 'gone')?->adopting(7, $this->now->now(), 'gm-1') ?? self::fail('The table follows gone.'));
+        $this->subscriptions->save($this->subscriptions->subscription('table-1', 'gone')?->adopting(7, $this->now->now(), 'gm-1', ['gone.rule']) ?? self::fail('The table follows gone.'));
 
         $views = $this->adoption->subscriptions('table-1');
         $byHomebrew = array_combine(array_map(static fn (SubscriptionView $view): string => $view->subscription->homebrew, $views), $views);

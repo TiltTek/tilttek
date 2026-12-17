@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a80655189a2e0ea54e353399559f53730efb974ebb4ac9ee915a556ab141e067 -->
+<!-- phil-dev source-sha256=398d100821e667ec2cd8aa4d974b91a0914c764190bdd1e8834d52caab6b89ef -->
 # Le format
 
 Un site déclare ses tables dans des documents du format `tilttek-reference-tables/1`, écrits en YAML ou en JSON.
@@ -13,6 +13,12 @@ Un site déclare ses tables dans des documents du format `tilttek-reference-tabl
 
 Un document fait 2 Mio au plus, ou la taille donnée au constructeur du lecteur. Le YAML est lu par `symfony/yaml`, les
 objets et les autres types PHP refusés ; le JSON est lu jusqu'à une profondeur de 64 au plus.
+
+Un alias YAML répète une liste entière de rangées pour quelques octets, aussi la borne en octets ne borne pas ce que
+contiennent les tables. Le lecteur compte, avant de construire chaque table, ses rangées et les champs de chaque rangée,
+et refuse un document dont les tables en contiennent plus de 100 000 ensemble, `TableReader::MAX_CELLS`, ou le nombre
+donné à son constructeur comme `maxCells`. Une table dont une table précédente du document a la clé est refusée avant
+d'être construite.
 
 ## Le document
 

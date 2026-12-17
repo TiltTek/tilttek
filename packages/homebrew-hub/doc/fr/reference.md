@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3427242de45b3f483113fbe6a621c717a5f5358f63721c00778e49ac98718cda -->
+<!-- phil-dev source-sha256=a60af6abf9494befed744adf6a787f6fb2393e81d5c99747c7e630280cb300bb -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -22,7 +22,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | Type | Rôle |
 |---|---|
 | `Adoption` | Le service des créations maison d'une table : adopter une version, abandonner une création, lire les abonnements. |
-| `Subscription` | Une table qui suit une création maison, à la version qu'elle a adoptée. |
+| `Subscription` | Une table qui suit une création maison, à la version qu'elle a adoptée, avec les règles que celle-ci a apportées. |
 | `View\SubscriptionView` | Une création maison qu'une table suit, où en est la table, et ce qu'une version plus récente change. |
 | `View\SubscriptionState` | À jour, mise à jour disponible, ou retirée. |
 

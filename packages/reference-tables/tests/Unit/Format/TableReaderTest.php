@@ -191,7 +191,9 @@ final class TableReaderTest extends TestCase
         yield 'no tables' => [['tables' => []] + $minimal, 'tables: a list of 1 to 2000 items is expected.'];
         yield 'tables as a mapping' => [['tables' => ['a' => $table]] + $minimal, 'tables: a list of 1 to 2000 items is expected.'];
         yield 'tables as a text' => [['tables' => 'all'] + $minimal, 'tables: a list of 1 to 2000 items is expected.'];
-        yield 'a table twice' => [['tables' => [$table, $table]] + $minimal, 'tables: the catalogue has the table "t" twice.'];
+        yield 'a table twice' => [['tables' => [$table, $table]] + $minimal, 'tables[1].key: the catalogue has the table "t" twice.'];
+        yield 'a table twice, the second one bad' => [['tables' => [$table, ['columns' => []] + $table]] + $minimal, 'tables[1].key: the catalogue has the table "t" twice.'];
+        yield 'a table numbered twice' => [['tables' => [['key' => 12] + $table, ['key' => 12] + $table]] + $minimal, 'tables[1].key: the catalogue has the table "12" twice.'];
         yield 'a table as a text' => [['tables' => ['t']] + $minimal, 'tables[0]: a mapping of names to values is expected.'];
         yield 'an unknown table field' => [$with(['colour' => 'red']), 'tables[0]: "colour" is not one of key, names, description'];
         yield 'no table key' => [['tables' => [array_diff_key($table, ['key' => true])]] + $minimal, 'tables[0].key: a text is expected.'];
@@ -250,6 +252,78 @@ final class TableReaderTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         new TableReader()->catalogue($document);
+    }
+
+    public function testRefusesATableRepeatedByAnAliasBeforeBuildingIt(): void
+    {
+        $rows = implode('', array_map(static fn (int $value): string => \sprintf("      - {range: '%d', result: r}\n", $value), range(1, 1000)));
+        $yaml = "format: tilttek-reference-tables/1\nsource: {title: Test, licence: owned}\ntables:\n  - &t\n    key: t\n    names: T\n    columns: [{key: result, names: Result}]\n    rows:\n".$rows.str_repeat("  - *t\n", 127);
+
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains('tables[1].key: the catalogue has the table "t" twice.');
+
+        new TableReader()->parse($yaml, Syntax::Yaml);
+    }
+
+    public function testRefusesRowsRepeatedByAnAliasPastItsBoundOfCells(): void
+    {
+        $rows = implode('', array_map(static fn (int $value): string => \sprintf("  - {range: '%d', result: r}\n", $value), range(1, 1000)));
+        $tables = implode('', array_map(static fn (int $index): string => \sprintf("  - {key: t%d, names: T, columns: [{key: result, names: Result}], rows: *rows}\n", $index), range(1, 34)));
+        $yaml = "format: tilttek-reference-tables/1\nsource: {title: Test, licence: owned}\nrepeated: &rows\n".$rows."tables:\n".$tables;
+        $reader = new TableReader();
+        $document = $reader->decode($yaml, Syntax::Yaml);
+        unset($document['repeated']);
+
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains('tables[33]: the tables hold more than 100000 rows and cells together.');
+
+        $reader->catalogue($document);
+    }
+
+    public function testCountsEveryRowAndCellAgainstItsBound(): void
+    {
+        $document = self::minimal();
+        $document['tables'][0]['rows'] = array_map(static fn (int $value): array => ['range' => (string) $value, 'result' => 'r'], range(1, 1000));
+        $document['tables'][1] = ['key' => 'u', 'rows' => [['range' => '1']]] + $document['tables'][0];
+
+        self::assertCount(2, new TableReader(maxCells: 3_002)->catalogue($document));
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains('tables[1]: the tables hold more than 3001 rows and cells together.');
+
+        new TableReader(maxCells: 3_001)->catalogue($document);
+    }
+
+    public function testRefusesATableOverItsBoundOfCellsBeforeItsOwnRefusals(): void
+    {
+        $document = self::minimal();
+        $document['tables'][0]['rows'] = ['one', 'two'];
+
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains('tables[0]: the tables hold more than 1 rows and cells together.');
+
+        new TableReader(maxCells: 1)->catalogue($document);
+    }
+
+    public function testCountsARowThatIsNotAMappingOnce(): void
+    {
+        $document = self::minimal();
+        $document['tables'][0]['rows'] = ['one', 'two'];
+
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains('tables[0].rows[0]: a mapping of names to values is expected.');
+
+        new TableReader(maxCells: 2)->catalogue($document);
+    }
+
+    public function testCountsNoRowForATableWithoutAList(): void
+    {
+        $document = self::minimal();
+        $document['tables'][1] = ['key' => 'u', 'rows' => 'all'] + $document['tables'][0];
+
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains('tables[1].rows: a list of 1 to 1000 items is expected.');
+
+        new TableReader(maxCells: 2)->catalogue($document);
     }
 
     public function testGivesTheRefusalItReplaces(): void
