@@ -10,6 +10,7 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Tilttek\GameEngine\Engine;
+use Tilttek\GameEngine\Exception\ConcurrentMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
 use Tilttek\GameEngine\Exception\UnknownTable;
 use Tilttek\GameEngine\Games;
@@ -18,9 +19,9 @@ use Tilttek\GameEngine\Tables;
 
 /**
  * Replays the log of a table from its first move, against the commitment to its seed when one is given, and tells
- * what it leads to: a log that no longer replays, or whose seed is not the one committed to, fails the command. It
- * reads the log through the library's `Tables`, on the server, a game that goes on included, and never prints the
- * seed: only its commitment.
+ * what it leads to: a log that no longer replays, whose seed is not the one committed to, or that changed while it was
+ * read, fails the command. It reads the log through the library's `Tables`, on the server, a game that goes on
+ * included, a page at a time — never the whole log at once —, and never prints the seed: only its commitment.
  */
 #[AsCommand('tilttek:game-engine:verify', 'Replays the log of a game table and verifies it against the commitment to its seed')]
 final readonly class VerifyCommand
@@ -41,9 +42,8 @@ final readonly class VerifyCommand
     ): int {
         try {
             $log = $this->tables->log($table);
-            $game = $this->games->get($log->game);
-            $state = null === $commitment ? $this->engine->replay($game, $log) : $this->engine->verify($game, $log, $commitment);
-        } catch (InvalidGame|UnknownTable $exception) {
+            $state = $this->engine->replayPages($this->games->get($log->header->game), $log, $commitment);
+        } catch (ConcurrentMove|InvalidGame|UnknownTable $exception) {
             $io->error($exception->getMessage());
 
             return Command::FAILURE;
@@ -51,7 +51,7 @@ final readonly class VerifyCommand
 
         $io->definitionList(
             ['Table' => $table],
-            ['Game' => \sprintf('%s, version %s', $log->game, $log->version)],
+            ['Game' => \sprintf('%s, version %s', $log->header->game, $log->header->version)],
             ['Moves' => (string) $log->sequence()],
             ['Phase' => $state->phase],
             ['Outcome' => $state->outcome instanceof Outcome ? \sprintf('%s (%s)', $state->outcome->reason, $state->outcome->hasWinners() ? implode(', ', $state->outcome->winners) : 'no winner') : 'not over'],

@@ -13,6 +13,8 @@ use Tilttek\GameEngine\GameDefinition;
 use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\Games;
 use Tilttek\GameEngine\GameState;
+use Tilttek\GameEngine\LogPage;
+use Tilttek\GameEngine\LogPages;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Option;
 use Tilttek\GameEngine\OptionValues;
@@ -44,6 +46,8 @@ use Tilttek\GameEngine\TurnOrder;
 #[CoversClass(Randomness::class)]
 #[CoversClass(Tables::class)]
 #[CoversClass(InMemoryLogStore::class)]
+#[CoversClass(LogPages::class)]
+#[CoversClass(LogPage::class)]
 final class FinishTest extends TestCase
 {
     private const string SEED = '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff';
@@ -193,6 +197,38 @@ final class FinishTest extends TestCase
                 self::fail(\sprintf('"%s" was accepted.', $message));
             } catch (InvalidGame $exception) {
                 self::assertStringStartsWith($message, $exception->getMessage());
+            }
+        }
+    }
+
+    public function testALogReadInPagesIsReplayedAndVerifiedWithoutBeingLoadedWhole(): void
+    {
+        $race = new Race();
+        $engine = new Engine();
+        $table = $engine->start($race, 'table:1', ['ann', 'bob'], [], self::SEED);
+
+        foreach (['ann', 'bob', 'ann', 'bob', 'ann'] as $seat) {
+            $table = $engine->play($race, $table, new Move('race.step', $seat, ['steps' => 1]));
+        }
+
+        $store = new InMemoryLogStore();
+        $store->create($table->log);
+
+        $other = new GameLog('table:2', 'race', '1', str_repeat('ab', 32), ['ann', 'bob'], $table->log->options, $table->log->moves);
+        $store->create($other);
+        $tables = new Tables(new Games($race), $store, pageMoves: 2);
+        $commitment = $table->log->commitment();
+
+        self::assertEquals($table->state, $engine->replayPages($race, $tables->log('table:1')));
+        self::assertEquals($table->state, $engine->replayPages($race, $tables->log('table:1'), $commitment));
+        self::assertEquals($engine->replay($race, $other), $engine->replayPages($race, $tables->log('table:2'), $other->commitment()));
+
+        foreach ([['table:2', $commitment], ['table:1', strtoupper($commitment)]] as [$gameId, $claimed]) {
+            try {
+                $engine->replayPages($race, $tables->log($gameId), $claimed);
+                self::fail('A log was verified against another commitment.');
+            } catch (InvalidGame $exception) {
+                self::assertSame(\sprintf('The seed of the table "%s" is not the one it committed to.', $gameId), $exception->getMessage());
             }
         }
     }

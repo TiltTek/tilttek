@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6789a759578dd7ef07fd788908423911bf25670bbe8be2a0a9da4cf94e1f25e7 -->
+<!-- phil-dev source-sha256=25680263a6952f925052b872edcf16dd6769c153f81a3e8bce0473e105d5b725 -->
 # tilttek/game-engine
 
 **Une machine à états pour les jeux de table en ligne et les scènes de jeu de rôle, sans une seule règle de jeu :
@@ -82,8 +82,8 @@ $state = $tables->play('scene:12', Move::transition('start-encounter', 'seat:gm'
 $state->turn->toAct();                       // ['seat:ann']
 $tables->view('scene:12', 'seat:bob');       // what Bob sees
 $tables->commitment('scene:12');             // shown to the players from the opening
-$tables->finishedLog('scene:12');            // seed included, once the game is over, to verify every draw
-$tables->finishedLogPage('scene:12', 1);     // the same, 256 moves at a time
+$tables->finishedLog('scene:12');            // seed included, once the game is over, read a page at a time
+$tables->finishedLogPage('scene:12', 1);     // one page of it, 256 moves at most
 ```
 
 ## Prérequis

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6a7edc66ea4284822d626225151c7f49ae5bf59001d4d1b4f3b90931f155d18 -->
+<!-- phil-dev source-sha256=d69fe225a9917cf5de5c75ad3e6446f4d93592f8394844ad4ec36e47c57e12b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.3.0-alpha.
 
 - `view.audience_log` : sans résolveur, laisse aussi le public lire le journal entier de chaque table terminée ;
   désactivé par défaut.
+- `log_page` : le nombre maximal de coups d'une page de journal, de 1 à 256 (la valeur par défaut), donné au `Tables`
+  de la bibliothèque : le point d'accès du journal, `GameTables` et la commande `verify` n'en tiennent jamais plus à la
+  fois.
 
 ### Modifié
 
@@ -26,7 +29,11 @@ La prochaine version est la 0.3.0-alpha.
   journal entier d'une table terminée : vrai par défaut pour un siège, si bien que les joueurs d'une table lisent le
   journal de leur partie, faux pour le public. Un résolveur donne `log: false` à un siège qui ne le peut pas, et
   `log: true` à un public qui le peut.
-- Exige `tilttek/game-engine` 0.1.3-alpha, pour son `Tables::finishedLogPage()`.
+- `GameTables::log()` et `GameTables::finishedLog()` donnent les `LogPages` de `tilttek/game-engine`, plus un
+  `GameLog` : les coups sont lus page par page à mesure qu'on les parcourt.
+- `tilttek:game-engine:verify` lit le journal une page à la fois, jamais le journal entier d'un coup, et échoue quand il
+  a changé pendant la lecture : un coup joué entre-temps.
+- Exige `tilttek/game-engine` 0.2.0-alpha, pour son `Tables::finishedLogPage()` et ses `LogPages`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
 
@@ -37,7 +44,8 @@ La prochaine version est la 0.3.0-alpha.
   le nombre. Le point d'accès du journal répond 403 à un lecteur dont le `Viewer` n'a pas la permission `log`, le public
   par défaut (audit T-42).
 - Le point d'accès du journal ne tient plus en mémoire le journal entier d'une table terminée, ni son JSON : une longue
-  partie pouvait épuiser la mémoire du serveur à chaque lecture. Il lit au plus 256 coups par requête (audit T-46).
+  partie pouvait épuiser la mémoire du serveur à chaque lecture. Il lit au plus 256 coups par requête (audit T-46),
+  `log_page` une fois réglé.
 - Refuse `symfony/http-foundation` et `symfony/routing` avant la 8.2.2 quand ils sont installés : le paquet s'en sert à
   l'exécution quand l'application les a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
   versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`

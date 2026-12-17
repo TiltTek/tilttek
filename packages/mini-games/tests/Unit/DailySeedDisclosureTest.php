@@ -55,7 +55,7 @@ final class DailySeedDisclosureTest extends TestCase
         }
 
         $this->now = new DateTimeImmutable('2026-11-25T00:00:00-05:00');
-        self::assertSame(new DailySeed(self::SECRET)->for('bulls-and-cows', $day), $tables->finishedLog($table)->seed);
+        self::assertSame(new DailySeed(self::SECRET)->for('bulls-and-cows', $day), $tables->finishedLog($table)->header->seed);
     }
 
     public function testTheDayIsCountedInTheTimezoneGiven(): void

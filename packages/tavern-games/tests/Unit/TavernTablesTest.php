@@ -47,7 +47,7 @@ final class TavernTablesTest extends TestCase
 
         self::assertSame(20, $state->options->int('target'));
         self::assertSame(['seat' => 'ann', 'sequence' => 0], $this->timer->running('t-1'));
-        self::assertSame(self::SEED, $this->tables->log('t-1')->seed);
+        self::assertSame(self::SEED, $this->tables->log('t-1')->header->seed);
     }
 
     public function testAnUnknownGameIsRefused(): void
@@ -93,8 +93,9 @@ final class TavernTablesTest extends TestCase
         $state = $this->tavern->timeout('t-1', 'ann', 0);
 
         self::assertSame(1, $state->sequence);
-        self::assertSame(TavernGame::TIMEOUT, $this->tables->log('t-1')->moves[0]->move->type);
-        self::assertNull($this->tables->log('t-1')->moves[0]->move->seat);
+        $first = $this->tables->log('t-1')->moves()->current();
+        self::assertSame(TavernGame::TIMEOUT, $first->move->type);
+        self::assertNull($first->move->seat);
         self::assertSame(['seat' => 'bob', 'sequence' => 1], $this->timer->running('t-1'));
     }
 

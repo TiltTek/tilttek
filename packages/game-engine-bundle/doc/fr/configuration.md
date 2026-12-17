@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b462640cc0d91e878f8a813369bd2dd46fad88553ca174b5db37c8686385600d -->
+<!-- phil-dev source-sha256=f0a072390c6a6a13cfdb257b9d56579bc8a010b3fcb770d220d77c95e89a8d3b -->
 # Configuration
 
 La configuration du bundle se trouve sous `tilttek_game_engine` ; chaque option a une valeur par défaut :
@@ -23,6 +23,7 @@ tilttek_game_engine:
         resolver: App\Game\SeatOfTheMember
         audience: false
         audience_log: false
+    log_page: 256
     roleplaying_scene: false
     translation_domain: tilttek_game_engine
     kit_subdirectory: ~
@@ -43,6 +44,7 @@ tilttek_game_engine:
 | `view.resolver` | `null` | Le service qui implémente `ViewerResolver` et nomme le siège du joueur courant. |
 | `view.audience` | `false` | Sans résolveur, laisse n'importe qui lire la vue du public de chaque table ; sinon, personne ne lit une table. |
 | `view.audience_log` | `false` | Sans résolveur, laisse aussi ce public lire le journal entier de chaque table terminée, chaque coup tel qu'il a été joué. |
+| `log_page` | `256` | Le nombre maximal de coups d'une page de journal, de 1 à 256 : le point d'accès du journal, `GameTables` et la commande `verify` n'en tiennent jamais plus à la fois. |
 | `roleplaying_scene` | `false` | Enregistre le jeu prêt à l'emploi de la bibliothèque pour les phases d'une scène de jeu de rôle. |
 | `translation_domain` | `tilttek_game_engine` | Le domaine de traduction des textes du gabarit. |
 | `kit_subdirectory` | `null` | Le sous-répertoire des composants où les recettes du kit sont installées ; celui du Toolkit de Symfony UX quand c'est `null`. |

@@ -31,9 +31,6 @@ final class CountingLogStore implements LogStore
 
     public bool $keep = false;
 
-    /** @var ?Closure(): void runs once before the next whole log is loaded */
-    public ?Closure $beforeLoading = null;
-
     public function __construct(
         public readonly InMemoryLogStore $inner = new InMemoryLogStore(),
     ) {
@@ -47,12 +44,6 @@ final class CountingLogStore implements LogStore
     public function load(string $gameId): ?GameLog
     {
         ++$this->loads;
-        $change = $this->beforeLoading;
-        $this->beforeLoading = null;
-
-        if ($change instanceof Closure) {
-            $change();
-        }
 
         return $this->inner->load($gameId);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\GameEngine;
 
 use Tilttek\GameEngine\Contract\Game;
+use Tilttek\GameEngine\Exception\ConcurrentMove;
 use Tilttek\GameEngine\Exception\GameOver;
 use Tilttek\GameEngine\Exception\IllegalMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
@@ -186,11 +187,27 @@ final readonly class Engine
      */
     public function verify(Game $game, GameLog $log, string $commitment): GameState
     {
-        if (!hash_equals($log->commitment(), $commitment)) {
-            throw InvalidGame::because(\sprintf('The seed of the table "%s" is not the one it committed to.', $log->gameId));
-        }
+        $this->checkCommitment($log->header(), $commitment);
 
         return $this->replay($game, $log);
+    }
+
+    /**
+     * The state a log read page by page leads to, as `replay()` gives it, or `verify()` when a commitment is given: one
+     * page of moves held at a time, never the whole log.
+     *
+     * @param ?string $commitment the commitment the players were shown, `LogPages::commitment()`
+     *
+     * @throws InvalidGame    when the seed is not the one committed to, or when the log cannot be replayed
+     * @throws ConcurrentMove when the log changed while its pages were read
+     */
+    public function replayPages(Game $game, LogPages $pages, ?string $commitment = null): GameState
+    {
+        if (null !== $commitment) {
+            $this->checkCommitment($pages->header, $commitment);
+        }
+
+        return $this->advance($game, $pages->header, $this->setup($game, $pages->header), $pages->moves());
     }
 
     /**
@@ -208,6 +225,16 @@ final readonly class Engine
         $this->seated($state, $seat);
 
         return $game->view($state, $seat, Preferences::resolve($game->definition()->preferences, $preferences));
+    }
+
+    /**
+     * @throws InvalidGame when the seed of the log is not the one committed to
+     */
+    private function checkCommitment(LogHeader $header, string $commitment): void
+    {
+        if (!hash_equals($header->commitment(), $commitment)) {
+            throw InvalidGame::because(\sprintf('The seed of the table "%s" is not the one it committed to.', $header->gameId));
+        }
     }
 
     /**

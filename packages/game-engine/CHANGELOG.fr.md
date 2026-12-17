@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23d40faa917f786673962a7f1bdeb81b9b880700f48d6eaa80506d126b98a86c -->
+<!-- phil-dev source-sha256=3a28489b331be96a28f56037f013dcdf9204813358c57117e4901b07a4f5eb70 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha : `Tables::log()` et `Tables::finishedLog()` donnent des `LogPages` au lieu
+d'un `GameLog`.
 
 ### Ajouté
 
@@ -17,12 +18,28 @@ La prochaine version est la 0.1.3-alpha.
   compris, et au plus `LogPage::MAX_MOVES` (256) coups à partir d'une place donnée, lus fenêtre par fenêtre dans le
   magasin —, refusé comme `finishedLog()` et avec `ConcurrentMove` quand le journal a changé pendant la lecture de la
   page ; `LoggedMove::toArray()`.
+- `LogPages` : le journal d'une table lu une page à la fois, chaque page lue dans le magasin seulement quand on
+  l'atteint, et `moves()`, tous les coups dans l'ordre sans tenir plus d'une page à la fois ; `Engine::replayPages()`
+  le rejoue, et le vérifie contre un engagement quand on en donne un, comme `replay()` et `verify()` le font d'un
+  `GameLog`.
+- `Tables` prend un dernier argument, `pageMoves`, le nombre maximal de coups d'une page, de 1 à `LogPage::MAX_MOVES`
+  (la valeur par défaut) ; `LogPage` prend la même taille en dernier argument, et `LogPage::checkSize()` refuse une
+  taille hors bornes.
+
+### Modifié
+
+- `Tables::log()` et `Tables::finishedLog()` donnent des `LogPages`, plus le `GameLog` entier : l'en-tête est lu à
+  l'appel, les coups page par page à mesure qu'on les parcourt, et chaque page lève `ConcurrentMove` quand le journal
+  a changé depuis la lecture de son en-tête — un autre germe ou une autre révision. `GameLog::fromArray()` relit
+  toujours les coups mis bout à bout ; `Tables` n'appelle plus `LogStore::load()`.
 
 ### Sécurité
 
 - Montrer le journal d'une table terminée n'oblige plus à le tenir en entier : une longue partie, jusqu'à 100 000 coups
   de 16 Kio, pouvait épuiser la mémoire du processus qui le montrait. `finishedLogPage()` donne une page bornée qui
   garde les vérifications de `finishedLog()` (audit T-46).
+- `log()` et `finishedLog()` non plus, que le serveur appelle pour vérifier un journal : elles le lisent une page à la
+  fois, si bien que le rejeu d'un long journal ne tient qu'une page de coups à la fois.
 
 ## 0.1.2-alpha - 2026-12-16
 

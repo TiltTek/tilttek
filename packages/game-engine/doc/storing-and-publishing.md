@@ -11,8 +11,9 @@ keeps their logs in a `Contract\LogStore`, their states in a `Contract\StateCach
 | `undo()` | Takes the last move back, refused with `GameOver` once the game is over |
 | `state()` | The current state |
 | `view()` | What a seat sees, shaped by its player's preferences, or the audience |
-| `log()` | The whole log of a table, every move included |
-| `finishedLog()` | The whole log of a table whose game is over, seed included, refused with `GameInProgress` while it goes on |
+| `log()` | The log of a table, every move included, read a page at a time as `LogPages` |
+| `finishedLog()` | The log of a table whose game is over, seed included, read a page at a time as `LogPages`; refused with `GameInProgress` while it goes on |
+| `finishedLogPage()` | One page of that log, from a given move |
 | `header()` | What the log holds besides its moves: seed, seats, options, number of moves and revision |
 | `commitment()` | The commitment to the seed, read from the header |
 | `reset()` | Lets go of the states it keeps, between two requests of a worker |

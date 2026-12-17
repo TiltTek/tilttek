@@ -147,7 +147,8 @@ final class DailyGamesTest extends TestCase
 
         $log = $this->daily->finishedLog('bulls-and-cows', $this->day, 'u-1', Day::fromString('2026-11-25'));
 
-        self::assertSame(new DailySeed(self::SECRET)->for('bulls-and-cows', $this->day), $log->seed);
+        self::assertSame(new DailySeed(self::SECRET)->for('bulls-and-cows', $this->day), $log->header->seed);
+        self::assertCount($log->sequence(), iterator_to_array($log->moves()));
     }
 
     public function testTheSeedIsNotShownTheSameDay(): void

@@ -181,6 +181,22 @@ final class LogTest extends TestCase
         }
 
         self::assertSame(LogPage::MAX_MOVES + 1, new LogPage($long, 1, $full)->next());
+        self::assertSame([LogPage::MAX_MOVES, 4], [new LogPage($long, 1, $full)->size, new LogPage($long, 1, \array_slice($full, 0, 4), 4)->size]);
+        self::assertSame(3, new LogPage($header, 1, [new LoggedMove(1, new Move('race.step', 'ann')), $moves[0]], 2)->next());
+        self::assertSame(3, new LogPage($header, 2, [$moves[0]], 1)->next());
+
+        foreach ([[0, 'A page of a log holds 1 to 256 moves, not 0.'], [LogPage::MAX_MOVES + 1, 'A page of a log holds 1 to 256 moves, not 257.'], [2, 'The page of the log of the table "table:1" from the move 2 holds 1 moves, not 2.']] as [$size, $message]) {
+            try {
+                new LogPage($header, 2, [$moves[0]], $size);
+                self::fail('A page of a wrong size was accepted.');
+            } catch (InvalidGame $invalidGame) {
+                self::assertSame($message, $invalidGame->getMessage());
+            }
+        }
+
+        // Bounds of a size: 1 and `MAX_MOVES` are accepted.
+        LogPage::checkSize(1);
+        LogPage::checkSize(LogPage::MAX_MOVES);
         self::assertNull(new LogPage($long, 2, [...\array_slice($full, 1), new LoggedMove(LogPage::MAX_MOVES + 1, new Move('race.step', 'ann'))])->next());
     }
 

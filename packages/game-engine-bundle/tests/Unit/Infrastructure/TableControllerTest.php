@@ -92,7 +92,7 @@ final class TableControllerTest extends TestCase
         self::assertSame(hash('sha256', self::SEED), $log['commitment']);
         self::assertSame($this->tables->finishedLogPage('table:1')->toArray(), $log);
         self::assertSame([$whole->sequence(), 1, null], [$log['total'], $log['from'], $log['next']]);
-        self::assertSame($whole->toArray()['moves'], $log['moves']);
+        self::assertSame(array_map(static fn (LoggedMove $move): array => $move->toArray(), array_values(iterator_to_array($whole->moves()))), $log['moves']);
     }
 
     public function testTheLogOfATableOpenedAgainMeanwhileIsNotShown(): void

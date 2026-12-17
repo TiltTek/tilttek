@@ -75,12 +75,12 @@ registers a service `Tilttek\GameEngine\Contract\SeedDisclosure`, the bundle giv
 finished table whose seed other tables share — the daily games of `tilttek/mini-games`, with their
 `DailySeedDisclosure` — keeps its log until the disclosure lets it go. Once the game is over, and its seed not withheld,
 it answers the log a page at a time — never held whole, so that a long game cannot exhaust the memory of the server:
-the header as plain values with its commitment, `total` the number of moves, and at most 256 moves from the move
-`from`, 1 by default, with `next`, where the next page starts, null on the last. The reader follows `next`, checks that
-every page holds the same commitment, puts the moves end to end and replays them to check that every draw came from the
-seed the players were shown at the opening — `tilttek:game-engine:verify` does it on the server. A `from` that is not a
-move of the log, or the one after the last, is answered 400, and a reader the resolver did not give `log: true` is
-answered 403.
+the header as plain values with its commitment, `total` the number of moves, and at most `log_page` moves (256 by
+default) from the move `from`, 1 by default, with `next`, where the next page starts, null on the last. The reader
+follows `next`, checks that every page holds the same commitment, puts the moves end to end and replays them to check
+that every draw came from the seed the players were shown at the opening — `tilttek:game-engine:verify` does it on the
+server. A `from` that is not a move of the log, or the one after the last, is answered 400, and a reader the resolver
+did not give `log: true` is answered 403.
 
 Both answer 403 when the resolver refuses the reader or names a seat not at the table, 404 for a table that does not
 exist, and 500 for a table whose log cannot be replayed; every answer is JSON, `Cache-Control: no-store, private`, and
@@ -91,10 +91,11 @@ the seat it knows and the number of moves the player saw. `GameTables::undo()` t
 and throws `GameOver` once the game is over: by then the log endpoint may have shown the seed, which tells every draw
 to come.
 
-`GameTables::log()` and `GameTables::finishedLog()` give the log of a table, seed included, only once its game is
-over: while it goes on, both throw `GameInProgress` of `tilttek/game-engine`, so no caller of the service shows the seed
-too early. A server-side tool that must read the log of a game still going on — a replay, an audit — reads it from the
-library's `Tables`, as `tilttek:game-engine:verify` does, and never shows the seed.
+`GameTables::log()` and `GameTables::finishedLog()` give the log of a table, seed included, a page at a time as
+`LogPages` of `tilttek/game-engine`, only once its game is over: while it goes on, both throw `GameInProgress` of
+`tilttek/game-engine`, so no caller of the service shows the seed too early. A server-side tool that must read the log
+of a game still going on — a replay, an audit — reads it from the library's `Tables`, as `tilttek:game-engine:verify`
+does, and never shows the seed.
 
 ## The template and the Stimulus controller
 
