@@ -373,7 +373,7 @@ final readonly class Presence
             $members[] = $shown;
         }
 
-        return new PresenceView($table->id, $reader->id, $table->status, $table->label, $table->closed, $present, $members, $table->version);
+        return new PresenceView($table->id, $reader->id, $table->status, $table->label, $table->closed, $present, $members);
     }
 
     /**

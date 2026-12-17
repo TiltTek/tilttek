@@ -6,6 +6,17 @@ All notable changes to `tilttek/factions` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `View\RosterView::$version` becomes nullable, and is null in a player's view.
+
+### Security
+
+- `Factions::playerView()` gave the roster's version, which every change raises, a secret one too: a player who saw it
+  rise while nothing they were shown changed knew the game master had moved something hidden — a secret faction, a
+  secret relation, another character's standing or rank. A player's view now leaves the version null; the game
+  master's view keeps it (audit T-85).
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

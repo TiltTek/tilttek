@@ -8,7 +8,9 @@ use Tilttek\TablePresence\TableStatus;
 
 /**
  * A table's presence as one viewer sees it at a moment: the table's status and label, whether it is closed, how many
- * members the viewer sees at the table, each member in order, and the version read.
+ * members the viewer sees at the table, and each member in order.
+ *
+ * It holds no version of the table: every heartbeat raises it, those of members hidden from the viewer included.
  */
 final readonly class PresenceView
 {
@@ -23,7 +25,6 @@ final readonly class PresenceView
         public bool $closed,
         public int $present,
         public array $members,
-        public int $version,
     ) {
     }
 
@@ -36,7 +37,7 @@ final readonly class PresenceView
     }
 
     /**
-     * @return array{table: string, viewer: string, status: string, label: string, closed: bool, present: int, members: list<array{member: string, role: string, state: string, self: bool, backIn: ?int, connections: ?int}>, version: int}
+     * @return array{table: string, viewer: string, status: string, label: string, closed: bool, present: int, members: list<array{member: string, role: string, state: string, self: bool, backIn: ?int, connections: ?int}>}
      */
     public function toArray(): array
     {
@@ -48,7 +49,6 @@ final readonly class PresenceView
             'closed' => $this->closed,
             'present' => $this->present,
             'members' => array_map(static fn (MemberPresence $member): array => $member->toArray(), $this->members),
-            'version' => $this->version,
         ];
     }
 }

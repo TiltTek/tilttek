@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=025614a5704669c07e0e44e2cde7b4e6e53352310fe4121872ed11b9cf66b6c0 -->
+<!-- phil-dev source-sha256=3a3297b0a729d30360b446eefeb8614d185c8882d7fa656aa9cdf93052fe5366 -->
 # Présence
 
 Une table a de 1 à 40 membres, en ordre, chacun nommé par un identifiant opaque : de 1 à 128 lettres, chiffres, `_`,
@@ -70,7 +70,8 @@ visibilité. Chaque membre se voit tel qu'il est.
 ou `Offline` —, s'il s'agit de l'observateur, les secondes avant son retour prévu pendant une pause, arrondies à
 l'excès, et, pour l'observateur seul, ses connexions vivantes. `PresenceView::$present` compte les membres que
 l'observateur voit à la table. Aucune vue ne contient jamais le moment d'une dernière connexion : l'absence d'un membre
-n'est jamais datée pour les autres.
+n'est jamais datée pour les autres. Elle ne contient pas non plus la version de la table : chaque battement l'augmente,
+y compris ceux d'un membre caché à l'observateur, et la version dirait que ce membre est là.
 
 `online()` liste les membres à la table maintenant, quoi que voient les autres, pour les règles propres du serveur —
 si le maître de jeu est là, qui peut prendre la scène. Elle n'est jamais montrée telle quelle.

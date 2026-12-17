@@ -653,7 +653,7 @@ final class FactionsTest extends TestCase
 
         self::assertSame([
             'campaign' => 'campaign-1',
-            'version' => 1,
+            'version' => null,
             'scale' => [
                 'min' => -3,
                 'max' => 3,
@@ -737,6 +737,21 @@ final class FactionsTest extends TestCase
         ]));
 
         self::assertSame(['guild watch'], array_map(static fn (Relation $relation): string => $relation->key, $this->factions->playerView('campaign-1')->relations));
+    }
+
+    public function testASecretChangeLeavesThePlayerViewUnchanged(): void
+    {
+        $this->created();
+        $before = $this->factions->playerView('campaign-1', 'char-1')->toArray();
+
+        $this->factions->shift('campaign-1', 'cult', Subject::party(), 2, $this->reason(), self::GM);
+        $this->factions->setStanding('campaign-1', 'guild', Subject::character('char-2'), 3, $this->reason(), self::GM);
+        $this->factions->relate('campaign-1', new Relation('cult', 'watch', Stance::Hostile), $this->reason(), self::GM);
+
+        $after = $this->factions->playerView('campaign-1', 'char-1');
+        self::assertNull($after->version);
+        self::assertSame($before, $after->toArray());
+        self::assertSame(4, $this->factions->view('campaign-1', self::GM)->version);
     }
 
     public function testThePlayerViewChecksTheCharacterEvenWithoutAFaction(): void

@@ -66,7 +66,8 @@ member sees themselves as they are.
 `View\MemberPresence` holds the member, their role, their state — `Online`, `Away`, `OnBreak` or `Offline` —, whether
 it is the viewer, the seconds until their expected return while on a break, rounded up, and, for the viewer alone, their
 live connections. `PresenceView::$present` counts the members the viewer sees at the table. No view ever holds the
-moment of a last connection: a member's absence is never dated for others.
+moment of a last connection: a member's absence is never dated for others. Nor does it hold the table's version: every
+heartbeat raises it, those of a member hidden from the viewer included, so the version would tell that member is there.
 
 `online()` lists the members at the table now, whoever sees them, for the server's own rules — whether the game master
 is there, who may take the scene. It is never shown as it is.
