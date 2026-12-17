@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cd6f44f8257a67f1e449c9c2f125b92da0638988b645f3c78e2226c3484be31 -->
+<!-- phil-dev source-sha256=e41434d9d0a827d3bf52421d8e1d6ab34c6dfd8e81c6fb90ad5cc4fc8d8a7a70 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -7,6 +7,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Point | Ce qu'une application donne | Fourni |
 |---|---|---|
 | `Contract\AnswerCheck` | La façon dont les propositions d'une énigme sont vérifiées | `Answer\AnswerKey` |
+| `Cipher\GameCipher` | Un chiffre de jeu à elle | `Cipher\Caesar`, `Cipher\Vigenere`, `Cipher\Pigpen` |
 | `Contract\GuessLimiter` | Combien de propositions une équipe fait sur une énigme dans une période | `Limiter\RateLimiterGuessLimiter`, `Limiter\InMemoryGuessLimiter` |
 | `Psr\EventDispatcher\EventDispatcherInterface` | Où vont les événements | aucun : rien n'est envoyé |
 | `Psr\Clock\ClockInterface` | L'heure de chaque coup | `Symfony\Component\Clock\NativeClock` |
@@ -30,6 +31,44 @@ Un `Contract\GuessLimiter` compte une tentative par appel sous une clé et répo
 `Allowance::granted()`, ou `Allowance::refused($retryAfter)`. Ses comptes vivent là où chaque *worker* les lit. Un
 limiteur qui borne aussi une équipe sur toutes les énigmes construit sa propre clé à partir de celle qu'on lui donne,
 soit `scenario|team|puzzle` (`PuzzleEngine::key()`).
+
+## Les chiffres de jeu dans le courrier d'une campagne
+
+`Cipher\GameCipher` a le `name()` et le `encipher()` de `Tilttek\InCharacterMail\Contract\GameCipherInterface`, sans
+dépendre de tilttek/in-character-mail. Une application qui se sert des deux lui passe les chiffres par un petit
+adaptateur :
+
+```php
+use Tilttek\InCharacterMail\Contract\GameCipherInterface;
+use Tilttek\InCharacterMail\InCharacterMail;
+use Tilttek\PuzzleBuilder\Cipher\Caesar;
+use Tilttek\PuzzleBuilder\Cipher\GameCipher;
+use Tilttek\PuzzleBuilder\Cipher\Vigenere;
+
+final readonly class MailCipher implements GameCipherInterface
+{
+    public function __construct(private GameCipher $cipher)
+    {
+    }
+
+    public function name(): string
+    {
+        return $this->cipher->name();
+    }
+
+    public function encipher(string $plainText, string $key): string
+    {
+        return $this->cipher->encipher($plainText, $key);
+    }
+}
+
+$mail = new InCharacterMail($store, [new MailCipher(new Caesar()), new MailCipher(new Vigenere())]);
+```
+
+Le pigpen accepte une clé vide, mais une lettre d'in-character-mail en porte toujours une : donnez-lui un mot-clé.
+
+Un chiffre à soi implémente `Cipher\GameCipher`, chiffre toujours de la même façon le même texte avec la même clé, et
+lance `Exception\InvalidCipher` pour ce qu'il ne lit pas.
 
 ## Les événements
 

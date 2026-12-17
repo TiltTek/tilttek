@@ -13,6 +13,10 @@ hands it out; the graph is checked when the scenario is made: no cycle, and no p
 The answers stay on the server. A guess is checked there, compared in constant time, and nothing sent to the browser —
 the view of a game, the events — holds an answer or anything that checks one.
 
+Before the game, whoever prepares it writes a text in a game cipher — Caesar, Vigenère, pigpen —, checks that a board
+covered exactly, as a tiling, has one solution once its clue is given, and that the letters handed to a team spell no
+second word of the lexicon.
+
 It is a plain PHP library and keeps nothing: each move takes the team's progress and gives the progress to store after
 it, and its events let an application, or a bundle, push the moves to the players' screens. It is the puzzle engine of
 escape rooms and murder mysteries, which add their own rules on top.
@@ -28,6 +32,9 @@ escape rooms and murder mysteries, which add their own rules on top.
 | `Contract\GuessLimiter`, with `Limiter\RateLimiterGuessLimiter` and `Limiter\InMemoryGuessLimiter` | Implemented and tested |
 | `View\ScenarioView`, `View\PuzzleView`: what the players see, without answers | Implemented and tested |
 | Events dispatched through PSR-14, naming identifiers only | Implemented and tested |
+| `Cipher\Caesar`, `Cipher\Vigenere`, `Cipher\Pigpen`: game ciphers, under `Cipher\GameCipher` | Implemented and tested |
+| `Uniqueness\CoverSearch`: whether a board covered exactly has one solution, with or without its clue | Implemented and tested |
+| `Uniqueness\TileAnagrams`: a second word in the letter tiles handed to a team | Implemented and tested |
 | Exceptions under one `PuzzleBuilderException` interface | Implemented and tested |
 
 ## Documentation
@@ -36,6 +43,8 @@ escape rooms and murder mysteries, which add their own rules on top.
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
 | [Usage](doc/usage.md) | Scenarios, answers, guesses, hints, unlocks, the host's moves, storing a game and the view. |
+| [Game ciphers](doc/ciphers.md) | Caesar, Vigenère and pigpen: keys, what is turned and kept, the glyphs of pigpen. |
+| [One solution](doc/uniqueness.md) | A board covered exactly, its clues and copies of pieces; a second word in the letters handed out. |
 | [Security](doc/security.md) | Why the answers stay on the server, the limit of guesses, and the bounds of every input. |
 | [Drives and safeguards](doc/drives-and-safeguards.md) | Where the library stands in Tilttek's grid of drives, and the rules it keeps. |
 | [Extension points](doc/extension-points.md) | Checks of answers, limiters, events, and the games built on the engine. |

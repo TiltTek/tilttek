@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f22495ca1d4354925cd46b5878b1743471209df0569ce5a8041e76e74bcfaa4 -->
+<!-- phil-dev source-sha256=a442ce622848c926319b3c0d33c0675b7ddc1f7e253f7e85c2a642f9881c7942 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `tilttek/puzzle-builder` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `Cipher\Caesar`, `Cipher\Vigenere` et `Cipher\Pigpen`, sous `Cipher\GameCipher` : des chiffres de jeu qui chiffrent
+  et déchiffrent un texte de 20 000 caractères avec une clé de 100, en ne touchant qu'aux lettres `A` à `Z`, accents
+  retirés ; la casse gardée par César et Vigenère ; le pigpen rempli à partir d'un mot-clé, en texte ou en
+  `Cipher\PigpenGlyph` pour une application qui le dessine. Leurs `name()` et `encipher()` ont la forme du contrat de
+  chiffre de tilttek/in-character-mail. `Exception\InvalidCipher` pour un texte ou une clé refusés.
+- `Uniqueness\CoverSearch`, `Uniqueness\CoverProblem`, `Uniqueness\Placement`, `Uniqueness\CoverReport` et
+  `Uniqueness\Outcome` : si un plateau à couvrir exactement — un pavage, une boîte de pièces — n'a qu'une solution,
+  par l'algorithme X borné en solutions et en étapes ; les exemplaires d'une pièce non distingués, des pièces
+  comptées, des indices donnés par `CoverProblem::with()` ; `Unique` et `Impossible` seulement au terme d'une
+  recherche, `Ambiguous` dès une seconde solution.
+- `Uniqueness\TileAnagrams` : les mots d'un lexique formés avec toutes les tuiles de lettres distribuées à une équipe,
+  des tuiles de quatre lettres au plus comme `QU` posées entières, comparés par l'`Answer\AnswerNormalizer` de
+  l'énigme, et les mots autres que la réponse.
 
 ## 0.1.1-alpha - 2026-11-20
 

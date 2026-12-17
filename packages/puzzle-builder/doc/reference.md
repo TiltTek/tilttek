@@ -22,6 +22,18 @@
 | `Limiter\Allowance` | Whether a guess is checked now, and when it will be |
 | `Limiter\RateLimiterGuessLimiter` | Guesses counted by a limiter of `symfony/rate-limiter` |
 | `Limiter\InMemoryGuessLimiter` | Guesses counted in a fixed window, in memory |
+| `Cipher\GameCipher` | A game cipher: its name, how it enciphers and deciphers a text with a key |
+| `Cipher\Caesar` | Every letter moved by the same shift |
+| `Cipher\Vigenere` | Each letter moved by the next letter of a keyword |
+| `Cipher\Pigpen` | Each letter as the outline of its cell in four grids, perhaps filled from a keyword |
+| `Cipher\PigpenGlyph` | One letter in pigpen: its outline and its dot |
+| `Cipher\PigpenShape` | The thirteen outlines of the pigpen cells, each with the character that draws it |
+| `Uniqueness\CoverProblem` | A board to cover exactly: its cells, placements, counted pieces and clues |
+| `Uniqueness\Placement` | One way to lay a piece: the cells it covers and its kind of piece |
+| `Uniqueness\CoverSearch` | Algorithm X, bounded in solutions and in steps |
+| `Uniqueness\CoverReport` | The solutions found, whether the search ended, its steps and its outcome |
+| `Uniqueness\Outcome` | `Unique`, `Ambiguous`, `Impossible` or `Undecided` |
+| `Uniqueness\TileAnagrams` | The words of a lexicon spelled with every tile handed out |
 | `Contract\AnswerCheck` | How the guesses of a puzzle are checked |
 | `Contract\GuessLimiter` | How many guesses a team makes on a puzzle in a period |
 | `Event\PuzzleSolved` | A puzzle solved or skipped |
@@ -32,14 +44,16 @@
 | `Event\PuzzleOpened` | A puzzle opened by a solve or by the host |
 | `Event\ScenarioCompleted` | A scenario ended |
 
-`Instant` is internal: the one way the library writes a time, in UTC.
+`Instant` is internal: the one way the library writes a time, in UTC. So are `Cipher\Alphabet`, the letters the
+ciphers turn, and `Uniqueness\CoverWalk`, one run of a search.
 
 ## Exceptions
 
 | Exception | Thrown when |
 |---|---|
 | `Exception\PuzzleBuilderException` | The interface of every exception of the library |
-| `Exception\InvalidScenario` | A scenario, a puzzle, an answer key, a hint, an unlock or a limiter the library refuses |
+| `Exception\InvalidScenario` | A scenario, a puzzle, an answer key, a hint, an unlock or a limiter the library refuses; a board, a placement, a search, tiles or an answer to check out of their bounds |
+| `Exception\InvalidCipher` | A text or a key a game cipher refuses: not UTF-8, too long, or a key out of its shape |
 | `Exception\InvalidAnswer` | A guess not UTF-8, empty once normalized, or longer than 200 characters |
 | `Exception\InvalidProgress` | A stored progress that does not read back against its scenario |
 | `Exception\PuzzleRefused` | A move the game does not allow: a puzzle unknown, locked, solved, open already or without a hint left; a team named by an email address |

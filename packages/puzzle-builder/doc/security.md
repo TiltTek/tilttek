@@ -36,9 +36,22 @@ A guess refused as malformed still counts against the limit: sending empty guess
 | Hints of a puzzle | 10, each 2 000 characters |
 | Puzzles a puzzle requires | 50 |
 | Guesses kept in a progress for a puzzle | 1 000 000 |
+| A text of a game cipher, its key | 20 000 and 100 characters, UTF-8 |
+| A board covered exactly | 2 000 cells, 50 000 placements, names of 64 bytes |
+| A search for solutions | 1 000 solutions, 10 000 000 steps, 100 000 by default |
+| Tiles handed to a team | 50, each of 4 letters |
 
 Checking a scenario visits each puzzle and each requirement a bounded number of times: a cycle is found in one walk of
 the graph, and reachability in at most one pass per puzzle. The benchmarks measure the largest scenario.
+
+A search for the solutions of a board stops at its limit of steps and answers `Undecided`: a board too large costs a
+bounded time, never an endless one. Spelling a word with tiles keeps each state that failed, so tiles laid in another
+order are not tried again.
+
+## Game ciphers protect nothing
+
+Caesar, Vigenère and pigpen make puzzles: anyone who knows them reads the text by hand. The answer of a puzzle written
+in one stays in its `Answer\AnswerKey`, on the server; the enciphered text is what the players are meant to see.
 
 ## Members
 
