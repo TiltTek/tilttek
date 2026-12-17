@@ -9,8 +9,8 @@ use Tilttek\PlayLog\Exception\InvalidPlay;
 use Tilttek\PlayLog\Internal\Identifier;
 
 /**
- * Which plays to read: those of a member, those waiting for a member's confirmation, those a member recorded, or those
- * of a group — always one of them, so that a store reads them by an index — narrowed to a game and to a period. A
+ * Which plays to read: those of a member, those waiting for a member's confirmation, those a member recorded, those
+ * where a member declined their seat, or those of a group — always one of them, so that a store reads them by an index — narrowed to a game and to a period. A
  * period leaves out the plays whose date is unknown.
  */
 final readonly class PlayQuery
@@ -55,6 +55,16 @@ final readonly class PlayQuery
     }
 
     /**
+     * The plays where the member declined their seat and has not lifted their refusal.
+     *
+     * @throws InvalidPlay when the member is not an identifier
+     */
+    public static function declinedBy(string $member): self
+    {
+        return new self(PlayQueryKind::Declined, Identifier::check($member, 'a member'));
+    }
+
+    /**
      * The plays of the group.
      *
      * @throws InvalidPlay when the group is not an identifier
@@ -93,6 +103,7 @@ final readonly class PlayQuery
             PlayQueryKind::Pending => false === $play->seat($this->subject)?->confirmed,
             PlayQueryKind::RecordedBy => $this->subject === $play->recordedBy,
             PlayQueryKind::Group => $this->subject === $play->group,
+            PlayQueryKind::Declined => $play->declinedBy($this->subject),
         };
 
         return $subject && (null === $this->game || $this->game === $play->game) && $this->inPeriod($play->playedAt);

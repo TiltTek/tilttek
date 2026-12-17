@@ -141,9 +141,11 @@ final class InMemoryPlayStoreTest extends TestCase
         $store = new InMemoryPlayStore();
         $store->save(new Play('p1', 'tide', 'ana', [new Seat('ana', confirmed: true), new Seat('bo')], group: 'club'));
         $store->save(new Play('p2', 'ebb', 'bo', [new Seat('bo', confirmed: true), new Seat('ana', confirmed: true)]));
-        $store->save(new Play('p3', 'tide', 'cy', [new Seat('cy', confirmed: true)], group: 'club'));
+        $store->save(new Play('p3', 'tide', 'cy', [new Seat('cy', confirmed: true)], group: 'club', declined: ['dee']));
 
         self::assertSame(['p1', 'p2'], $this->ids($store->plays(PlayQuery::ofMember('ana'), 10)));
+        self::assertSame(['p3'], $this->ids($store->plays(PlayQuery::declinedBy('dee'), 10)));
+        self::assertSame([], $this->ids($store->plays(PlayQuery::declinedBy('cy'), 10)));
         self::assertSame(['p2'], $this->ids($store->plays(PlayQuery::ofMember('bo'), 10)));
         self::assertSame(['p1'], $this->ids($store->plays(PlayQuery::pendingFor('bo'), 10)));
         self::assertSame([], $this->ids($store->plays(PlayQuery::pendingFor('ana'), 10)));

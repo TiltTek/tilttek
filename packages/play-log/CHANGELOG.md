@@ -6,6 +6,30 @@ All notable changes to `tilttek/play-log` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: a correction naming a member who declined their seat is refused, and a store reads
+the new `PlayQueryKind::Declined`.
+
+### Security
+
+- A correction could give back a seat its member had declined: the member who recorded the play named them again, and
+  the consent linked them at once, or their seat waited for them anew. `PlayLog::decline()` now keeps the member in
+  `Play::$declined`, and a correction naming them is refused with `PlayRefused`, whatever the consent, until the
+  member lifts their refusal with `PlayLog::lift()`; the refusals of a correction are those of the play kept, its own
+  never read (audit T-67).
+
+### Added
+
+- `Play::$declined`, `Play::declinedBy()` and `Play::withDeclined()`: the members who declined their seat, who hold
+  none and are given once; `Play::seenBy()` shows a reader other than the recorder only their own refusal.
+- `PlayLog::lift()`: the member lifts their refusal; lifting a refusal not given changes nothing.
+- `PlayQuery::declinedBy()` and `PlayQueryKind::Declined`: the plays where the member declined their seat.
+
+### Changed
+
+- `PlayLog::forget()` drops the refusals of the member after making their seats anonymous, within the same limit.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

@@ -29,6 +29,9 @@ final readonly class Play
 
     public ?string $place;
 
+    /** @var list<string> */
+    public array $declined;
+
     /**
      * @param string             $id         the identifier of the play, chosen by the application
      * @param string             $game       the identifier of the game in the catalogue
@@ -38,6 +41,8 @@ final readonly class Play
      * @param ?int               $minutes    how long it lasted, 1 to 1440, when known
      * @param ?string            $group      the group it belongs to, when it was played as one
      * @param ?string            $place      where it took place, one line of at most 120 characters
+     * @param list<string>       $declined   the members who declined their seat: no correction names them again until
+     *                                       they lift their refusal
      *
      * @throws InvalidPlay when a value is out of its shape or its bounds
      */
@@ -52,6 +57,7 @@ final readonly class Play
         public ?string $group = null,
         ?string $place = null,
         public int $version = 0,
+        array $declined = [],
     ) {
         Identifier::check($id, 'a play');
         Identifier::game($game);
@@ -89,7 +95,17 @@ final readonly class Play
             throw InvalidPlay::because('The version of a play is 0 or more.');
         }
 
+        foreach ($declined as $member) {
+            if (isset($members[Identifier::check($member, 'a member')])) {
+                throw InvalidPlay::because(\sprintf('The member %s declined their seat of the play: they hold none, and decline once.', $member));
+            }
+
+            // Marked as held so that a member declining twice is refused by the same check.
+            $members[$member] = $member;
+        }
+
         $this->seats = $seats;
+        $this->declined = $declined;
         $this->place = null === $place ? null : Text::line($place, self::MAX_PLACE, 'place of a play');
     }
 
@@ -148,8 +164,9 @@ final readonly class Play
     }
 
     /**
-     * The play as the viewer reads it: the member who recorded it reads every seat as entered; anyone else reads the
-     * seats not confirmed as anonymous, but their own. Null reads as anyone.
+     * The play as the viewer reads it: the member who recorded it reads every seat as entered and who declined one;
+     * anyone else reads the seats not confirmed as anonymous, but their own, and of the refusals only their own. Null
+     * reads as anyone.
      */
     public function seenBy(?string $viewer): self
     {
@@ -163,7 +180,15 @@ final readonly class Play
             $seats[] = $seat->confirmed || null === $seat->member || $viewer === $seat->member ? $seat : $seat->anonymised();
         }
 
-        return $this->withSeats($seats);
+        return $this->withSeats($seats)->withDeclined(\in_array($viewer, $this->declined, true) ? [$viewer] : []);
+    }
+
+    /**
+     * Whether the member declined their seat and has not lifted their refusal.
+     */
+    public function declinedBy(string $member): bool
+    {
+        return \in_array($member, $this->declined, true);
     }
 
     /**
@@ -173,11 +198,21 @@ final readonly class Play
      */
     public function withSeats(array $seats): self
     {
-        return new self($this->id, $this->game, $this->recordedBy, $seats, $this->result, $this->playedAt, $this->minutes, $this->group, $this->place, $this->version);
+        return new self($this->id, $this->game, $this->recordedBy, $seats, $this->result, $this->playedAt, $this->minutes, $this->group, $this->place, $this->version, $this->declined);
     }
 
     public function withVersion(int $version): self
     {
-        return new self($this->id, $this->game, $this->recordedBy, $this->seats, $this->result, $this->playedAt, $this->minutes, $this->group, $this->place, $version);
+        return new self($this->id, $this->game, $this->recordedBy, $this->seats, $this->result, $this->playedAt, $this->minutes, $this->group, $this->place, $version, $this->declined);
+    }
+
+    /**
+     * @param list<string> $declined
+     *
+     * @throws InvalidPlay when a member holds a seat or is given twice
+     */
+    public function withDeclined(array $declined): self
+    {
+        return new self($this->id, $this->game, $this->recordedBy, $this->seats, $this->result, $this->playedAt, $this->minutes, $this->group, $this->place, $this->version, $declined);
     }
 }

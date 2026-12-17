@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=850428e1307319b6427ec2c4fef387d6e897dee4b5a76a4cb05c557eaa94af1f -->
+<!-- phil-dev source-sha256=a0abf44d0782153abc83134e4fedf9b7084e0b751005d8dc8ab4f88153c397f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `tilttek/play-log` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : une correction qui nomme un membre ayant refusé sa place est refusée, et un
+stockage lit le nouveau `PlayQueryKind::Declined`.
+
+### Sécurité
+
+- Une correction pouvait rendre une place que son membre avait refusée : le membre qui avait enregistré la partie le
+  nommait de nouveau, et le consentement le liait d'un coup, ou sa place l'attendait de nouveau. `PlayLog::decline()`
+  garde maintenant le membre dans `Play::$declined`, et une correction qui le nomme est refusée par `PlayRefused`, quel
+  que soit le consentement, tant que le membre n'a pas levé son refus par `PlayLog::lift()` ; les refus d'une
+  correction sont ceux de la partie gardée, les siens n'étant jamais lus (audit T-67).
+
+### Ajouté
+
+- `Play::$declined`, `Play::declinedBy()` et `Play::withDeclined()` : les membres qui ont refusé leur place, qui n'en
+  détiennent aucune et sont donnés une fois ; `Play::seenBy()` ne montre à un lecteur autre que celui qui l'a
+  enregistrée que son propre refus.
+- `PlayLog::lift()` : le membre lève son refus ; lever un refus qui n'a pas été donné ne change rien.
+- `PlayQuery::declinedBy()` et `PlayQueryKind::Declined` : les parties où le membre a refusé sa place.
+
+### Modifié
+
+- `PlayLog::forget()` retire les refus du membre après avoir rendu ses places anonymes, dans la même limite.
 
 ## 0.1.0-alpha - 2026-11-27
 

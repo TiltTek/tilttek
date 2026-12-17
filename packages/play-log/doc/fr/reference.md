@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44b339c526b6f6d4b0efc811b28557300d6c86d671e4e421fe5fd0ed3880298b -->
+<!-- phil-dev source-sha256=2aecd112a89f1c599f5d78e3fe5bc580386a8c968d2b651b3bb081413bef7879 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -7,11 +7,11 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 
 | Type | Rôle |
 |---|---|
-| `PlayLog` | Le service : enregistrer, corriger, supprimer, confirmer, refuser, lire et oublier. |
-| `Play` | Un jeu joué une fois : son jeu, le membre qui l'a enregistrée, ses places, son résultat, sa date, ses minutes, son groupe et son lieu. |
+| `PlayLog` | Le service : enregistrer, corriger, supprimer, confirmer, refuser, lever un refus, lire et oublier. |
+| `Play` | Un jeu joué une fois : son jeu, le membre qui l'a enregistrée, ses places, son résultat, sa date, ses minutes, son groupe et son lieu, et les membres qui ont refusé leur place. |
 | `Seat` | Un membre ou un joueur anonyme, avec un score, s'il a gagné, et si le membre l'a confirmée. |
 | `Result` | Compétitif, une victoire coopérative, une défaite coopérative, ou inachevée. |
-| `PlayQuery` | Quelles parties lire : d'un membre, en attente d'un membre, enregistrées par un membre, ou d'un groupe, par jeu et par période. |
+| `PlayQuery` | Quelles parties lire : d'un membre, en attente d'un membre, enregistrées par un membre, refusées par un membre, ou d'un groupe, par jeu et par période. |
 | `PlayQueryKind` | De qui une requête lit les parties. |
 
 ## Statistiques

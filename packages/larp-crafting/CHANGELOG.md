@@ -6,6 +6,26 @@ All notable changes to `tilttek/larp-crafting` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: the inventory keeps a craft without time under `<key>/craft`, no longer under the key
+itself.
+
+### Security
+
+- A key could name the step of another craft: a craft without time under `k1/finish` took the place of the finish of
+  the timed craft `k1`, which was then marked finished while its items were never given, the refusal of the inventory
+  passing unseen. Every craft of the inventory now ends with the suffix of its step — `<key>/craft`, `<key>/start`,
+  `<key>/finish` —; a step the inventory already recorded is taken only when it is the step asked, a start that gave
+  items or a finish that gives other items being refused with `LarpCraftRefused`; and `CraftFinished` of a timed craft
+  is dispatched by the request that gave its items, once they are given (audit T-61).
+
+### Changed
+
+- A craft without time is applied to the inventory under `<key>/craft`; its `Crafted` event of `tilttek/crafting`
+  carries that key. An inventory that kept such crafts under the key alone crafts them again if they are asked anew
+  after a cut.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

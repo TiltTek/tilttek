@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0234a5e92f8814ce1083c7e21b0e3fc823be6d50d65301a7e59973800c144cee -->
+<!-- phil-dev source-sha256=af4aa86b6e9fdf0f306064e69f3ae4a9edd75ac3dbb59d5715939d81b58d5b9c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `tilttek/larp-crafting` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : l'inventaire garde une fabrication sans durée sous `<clé>/craft`, et non plus
+sous la clé elle-même.
+
+### Sécurité
+
+- Une clé pouvait nommer l'étape d'une autre fabrication : une fabrication sans durée sous `k1/finish` prenait la place
+  de la fin de la fabrication minutée `k1`, qui était alors marquée terminée sans que ses objets soient jamais donnés,
+  le refus de l'inventaire passant inaperçu. Chaque fabrication de l'inventaire se termine maintenant par le suffixe de
+  son étape — `<clé>/craft`, `<clé>/start`, `<clé>/finish` — ; une étape que l'inventaire a déjà enregistrée n'est
+  reprise que si c'est l'étape demandée, un démarrage qui a donné des objets ou une fin qui donne d'autres objets étant
+  refusé par `LarpCraftRefused` ; et `CraftFinished` d'une fabrication minutée est envoyé par la requête qui a donné
+  ses objets, une fois qu'ils le sont (audit T-61).
+
+### Modifié
+
+- Une fabrication sans durée est appliquée à l'inventaire sous `<clé>/craft` ; son événement `Crafted` de
+  `tilttek/crafting` porte cette clé. Un inventaire qui gardait ces fabrications sous la clé seule les fabrique de
+  nouveau si elles sont redemandées après une coupure.
 
 ## 0.1.0-alpha - 2026-12-08
 

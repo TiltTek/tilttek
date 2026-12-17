@@ -23,11 +23,13 @@ change them, and its CHANGELOG says how.
 - `plays()` gives the plays a `PlayQuery` matches, at most the limit, the latest first, those whose date is unknown
   last, then by identifier. `PlayQuery::matches()` states what each query means; a store reads it from `kind`,
   `subject`, `game`, `from` and `until`, by an index on the members of the confirmed seats, the members of the
-  waiting seats, the member who recorded the play and the group, each with the date.
+  waiting seats, the members who declined their seat, the member who recorded the play and the group, each with the
+  date.
 
 `Store\InMemoryPlayStore` keeps the plays in memory, as long as the object lasts: it is for tests. An application
-keeps them in its database; a play holds strings, integers, booleans, a date and an enumeration, and its seats keep
-their order.
+keeps them in its database; a play holds strings, integers, booleans, a date and an enumeration, its seats keep
+their order, and the members who declined their seat are kept with it: a store that loses them lets a correction link
+them again.
 
 ## The consent
 

@@ -20,4 +20,7 @@ enum PlayQueryKind: string
 
     /** The plays of the group. */
     case Group = 'group';
+
+    /** The plays where the member declined their seat and has not lifted their refusal. */
+    case Declined = 'declined';
 }

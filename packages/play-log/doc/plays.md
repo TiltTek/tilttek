@@ -60,14 +60,19 @@ A member's seat counts for them only once it is confirmed. The log sets the conf
 - the seat of the member who records the play is confirmed at once;
 - the seat of another member is confirmed when the application's `Contract\PlayerConsent` says that member agreed
   beforehand to be linked to the plays of the member who records it, and waits for them otherwise;
-- a correction keeps the seats confirmed before, and treats a member it adds as on recording.
+- a correction keeps the seats confirmed before, and treats a member it adds as on recording;
+- a correction never names a member who declined their seat of the play, whatever the consent: it is refused until
+  that member lifts their refusal.
 
 `PlayLog::confirm()` confirms the member's own seat; confirming it again changes nothing. `PlayLog::decline()` makes
 it anonymous, whether it was confirmed or not: its score and its win stay, so that the play still reads the same, and
-it no longer counts for the member.
+it no longer counts for the member. The play keeps the member in `Play::$declined`, the correction's own list never
+read, so that the member who recorded it cannot link them again. `PlayLog::lift()` is the member's own way back: their
+refusal lifted, a correction may name them again, as on recording; lifting a refusal not given changes nothing.
 
 `Play::seenBy()` gives the play as a reader sees it: the member who recorded it reads every seat as entered; anyone
-else, and null for a reader who is not signed in, reads the seats that are not confirmed as anonymous, but their own.
+else, and null for a reader who is not signed in, reads the seats that are not confirmed as anonymous, but their own,
+and of the refusals only their own.
 Which plays a member may open — their own, those of a group they belong to — is the application's decision.
 
 ## Reading
@@ -80,6 +85,7 @@ once, the latest first, those whose date is unknown last, then by identifier:
 | `PlayQuery::ofMember($member)` | Where the member holds a confirmed seat. |
 | `PlayQuery::pendingFor($member)` | Where the member holds a seat they have not confirmed: the plays to ask them about. |
 | `PlayQuery::recordedBy($member)` | That the member recorded. |
+| `PlayQuery::declinedBy($member)` | Where the member declined their seat and has not lifted their refusal. |
 | `PlayQuery::ofGroup($group)` | Of the group. |
 
 `forGame()` narrows a query to one game, and `between()` to a period, from its start, included, to its end, excluded;
@@ -88,6 +94,7 @@ either may be open. A period leaves out the plays whose date is unknown.
 ## Forgetting a member
 
 `PlayLog::forget()` forgets a member, up to a number of plays at once, from 1 to 1000: it deletes the plays they
-recorded, then makes their seats of the others' plays anonymous, confirmed or not. It returns how many plays it
+recorded, makes their seats of the others' plays anonymous, confirmed or not, then drops their refusals, which name
+them. It returns how many plays it
 deleted or changed; an application calls it again until it returns 0, from a task when a member has many plays. The
 plays another member recorded keep their scores and results, so that their statistics stay true.

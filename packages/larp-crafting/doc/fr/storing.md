@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63029c03a3261bff8d48fe9463d239987e2c98da5b57bb802b145a7b27bf8b25 -->
+<!-- phil-dev source-sha256=6f3fbcf8c8040828ad3facc1c3251557f799f36f7ca175b0a8ed60fba0bd1ede -->
 # Stockage
 
 `Contract\JobStoreInterface` garde un `Job` par clé :
@@ -22,5 +22,5 @@ refuse toute autre clé, tout autre type ou toute date qui ne se relit pas au m�
 ## Ce qui est gardé, et où
 
 Le magasin des fabrications garde les fabrications ; l'inventaire garde les objets et ses propres fabrications sous
-`<clé>`, `<clé>/start` et `<clé>/finish`. Aucun ne garde le nom d'un joueur : le détenteur est une référence que
+`<clé>/craft`, `<clé>/start` et `<clé>/finish`. Aucun ne garde le nom d'un joueur : le détenteur est une référence que
 l'application résout. Oublier un détenteur, c'est oublier ses fabrications dans les deux.
