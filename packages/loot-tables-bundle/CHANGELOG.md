@@ -19,6 +19,11 @@ The next release is 0.3.0-alpha: six columns are added to the table of the draws
 - `LootDraw::offer()`, `accept()`, `refuse()`, `isBoundTo()`, `awaitsAnswer()`, `isRefused()`, `answer()`,
   `answeredAt()`, `offeredCommitment()`, `offeredAt()` and `firstCommitment()`; the enum `ReengagementAnswer`;
   `LootDraw::REFUSED`, what the order line keeps of a unit refunded.
+- The component `TilttekLootTables:Odds`, for the product page: before the purchase of 1 to 100 boxes, each table of
+  the box with its source and licence, the chance of each object, and the chance that the same object comes back over
+  the boxes bought — the birthday problem —, through `BoxOdds` of `tilttek/loot-tables` 0.5.
+- `tables.*.provenance` in the configuration: the `licence`, the `source`, and the `url` and the `version` of a table,
+  checked when the container is compiled.
 - The component `TilttekLootTables:Commitments` shows the new commitment offered and asks for the buyer's answer, then
   the first commitment beside the one accepted, or the unit refunded.
 
@@ -30,6 +35,7 @@ The next release is 0.3.0-alpha: six columns are added to the table of the draws
 - Once a new commitment is accepted, `LootDraw::commitment()`, `boxCommitment()`, `shownCommitment()`, `pending()` and
   `revealedSeed()` give those of the new seed; `firstCommitment()` keeps the one shown when the order was placed.
 - `LootOptionDrawer` takes `SecureSeeds` as its last argument, for the seeds of the new commitments.
+- Requires `tilttek/loot-tables` 0.5, for the odds and the provenance of the tables.
 - Requires `phil/money` 0.2, in which the share of a unit is counted, rather than only for development.
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
   one.

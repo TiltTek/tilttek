@@ -1,0 +1,57 @@
+{#
+ # The odds of a box before the purchase, each table a card of the UX kit: where the table comes from and its licence,
+ # each object with its faces out of the sides of the die and its chance, how many times the purchase rolls the table
+ # and the chance that the same object comes back. Nothing here needs JavaScript.
+ #}
+{%- set domain = 'tilttek_loot_tables' -%}
+{#- Inside the cards, `this` is the recipe's component: the percentages are read from this one. -#}
+{%- set component = this -%}
+{%- set odds = this.odds -%}
+{%- set decimal = 'odds.decimal'|trans({}, domain) -%}
+{%- set kit = {card: this.kit('Card'), header: this.kit('Card:Header'), title: this.kit('Card:Title'), content: this.kit('Card:Content')} -%}
+{%- set id = attributes.all.id ?? 'tilttek-loot-odds' -%}
+<section id="{{ id }}"{{ attributes.without('id').defaults({class: 'tilttek-loot-odds', 'aria-labelledby': id ~ '-title'}) }}>
+    {%- if odds is null %}
+    <h2 id="{{ id }}-title">{{ 'odds.title_unknown'|trans({}, domain) }}</h2>
+    <p class="tilttek-loot-odds__empty">{{ 'odds.unknown'|trans({}, domain) }}</p>
+    {%- else %}
+    <h2 id="{{ id }}-title">{{ 'odds.title'|trans({'%box%': odds.box.name}, domain) }}</h2>
+    <p class="tilttek-loot-odds__intro">{{ 'odds.intro'|trans({'%boxes%': odds.boxes}, domain) }}</p>
+    <ul class="tilttek-loot-odds__tables">
+        {%- for repeat in odds.tables %}
+        {%- set table = repeat.odds.table %}
+        {% component (kit.card) with {as: 'li', size: 'sm', class: 'tilttek-loot-odds__table', 'data-table': table.key} %}{% block content %}
+            {% component (kit.header) %}{% block content %}
+                {% component (kit.title) with {level: 3} %}{% block content %}{{ table.name }}{% endblock %}{% endcomponent %}
+            {% endblock %}{% endcomponent %}
+            {% component (kit.content) %}{% block content %}
+                {%- set provenance = table.provenance %}
+                {%- if provenance is null %}
+                <p class="tilttek-loot-odds__provenance">{{ 'odds.untraced'|trans({}, domain) }}</p>
+                {%- else %}
+                <dl class="tilttek-loot-odds__provenance">
+                    <dt>{{ 'odds.licence'|trans({}, domain) }}</dt>
+                    <dd>{{ provenance.licence }}</dd>
+                    <dt>{{ 'odds.source'|trans({}, domain) }}</dt>
+                    <dd>{% if provenance.url is not null %}<a href="{{ provenance.url }}" rel="external noopener noreferrer">{{ provenance.source }}</a>{% else %}{{ provenance.source }}{% endif %}{% if provenance.version is not null %} {{ 'odds.version'|trans({'%version%': provenance.version}, domain) }}{% endif %}</dd>
+                </dl>
+                {%- endif %}
+                <table class="tilttek-loot-odds__objects">
+                    <caption>{{ 'odds.objects'|trans({'%sides%': table.sides}, domain) }}</caption>
+                    <thead>
+                        <tr><th scope="col">{{ 'odds.object'|trans({}, domain) }}</th><th scope="col">{{ 'odds.faces'|trans({}, domain) }}</th><th scope="col">{{ 'odds.chance'|trans({}, domain) }}</th></tr>
+                    </thead>
+                    <tbody>
+                        {%- for object in repeat.odds.objects %}
+                        <tr><th scope="row">{{ object.name }}</th><td>{{ 'odds.faces_of'|trans({'%faces%': object.faces, '%sides%': object.sides}, domain) }}</td><td>{{ 'odds.percent'|trans({'%percent%': component.percent(object.chance, decimal)}, domain) }}</td></tr>
+                        {%- endfor %}
+                    </tbody>
+                </table>
+                <p class="tilttek-loot-odds__repeat">{{ 'odds.repeat'|trans({'%draws%': repeat.draws, '%percent%': component.percent(repeat.chance, decimal)}, domain) }}</p>
+            {% endblock %}{% endcomponent %}
+        {% endblock %}{% endcomponent %}
+        {%- endfor %}
+    </ul>
+    <p class="tilttek-loot-odds__any">{{ 'odds.any'|trans({'%percent%': component.percent(odds.anyRepeat, decimal)}, domain) }}</p>
+    {%- endif %}
+</section>

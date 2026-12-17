@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc896e6b472057be4da7ae7aeb8adb7627872e2c41a65dc5744b7e4a6de84602 -->
+<!-- phil-dev source-sha256=f7cf473449b6c01f1a936aa21f55b7b83f1c6ad23cf6a2eeecc1e97bc315e5cb -->
 # Configuration
 
 ```yaml
@@ -13,6 +13,7 @@ tilttek_loot_tables:
                 - { key: bone, name: Bone ring, slot: finger }
                 - { key: glass, name: Glass ring, slot: finger }
                 - { key: none, name: No ring }
+            provenance: { licence: CC-BY-4.0, source: Rings of the Realm by Ada, url: 'https://example.com/rings', version: '2' }
     boxes:
         starter: { name: Starter box, tables: [rings, rings] }
     require_commitment: true
@@ -24,7 +25,7 @@ tilttek_loot_tables:
 
 | Clé | Valeur par défaut | Sens |
 |---|---|---|
-| `tables` | `{}` | Les tables, par clé : un `name` et ses `entries`, une par face du dé, chacune avec une `key`, un `name`, une `image` et un `slot` |
+| `tables` | `{}` | Les tables, par clé : un `name` et ses `entries`, une par face du dé, chacune avec une `key`, un `name`, une `image` et un `slot` ; et sa `provenance`, une `licence` et une `source`, et une `url` et une `version`, montrée avec ses chances |
 | `boxes` | `{}` | Les boîtes, par clé : un `name` et les clés des `tables` que lance un produit, dans l'ordre |
 | `require_commitment` | `true` | Si un tirage est refusé à moins d'avoir été engagé au moment de la commande ; désactivé, il est engagé et révélé d'un coup |
 | `commit_on_place` | `true` | Si les tirages d'une commande sont engagés dès que le workflow de commande du noyau du commerce la passe ; désactivé, l'application appelle `LootCommitments::commit()` |
@@ -33,8 +34,8 @@ tilttek_loot_tables:
 | `kit_subdirectory` | `null` | Où sont les recettes du kit UX, sous le répertoire des composants ; le sous-répertoire de `ux_toolkit` quand la valeur est `null` |
 
 Les clés gardent leurs traits d'union. Les tables et les boîtes sont lues par `CatalogReader` à la compilation du
-conteneur : une clé, un nom, un dé ou une boîte que la bibliothèque refuse fait échouer la compilation avec son
-`InvalidLoot`, jamais une vente.
+conteneur : une clé, un nom, un dé, une boîte ou une provenance que la bibliothèque refuse fait échouer la compilation
+avec son `InvalidLoot`, jamais une vente. Une version est un texte : `'2'`, et non `2`.
 
 ## Services
 
@@ -55,6 +56,7 @@ conteneur : une clé, un nom, un dé ou une boîte que la bibliothèque refuse f
 | `Tilttek\LootTablesBundle\Infrastructure\Form\PhysicalDiceType` | Étiqueté `form.type`, avec le composant Form : le formulaire des dés physiques |
 | `Tilttek\LootTablesBundle\Infrastructure\Twig\Components\PhysicalDiceComponent` | Avec TwigComponent : `TilttekLootTables:PhysicalDice` |
 | `Tilttek\LootTablesBundle\Infrastructure\Twig\Components\CommitmentsComponent` | Avec TwigComponent : `TilttekLootTables:Commitments` |
+| `Tilttek\LootTablesBundle\Infrastructure\Twig\Components\OddsComponent` | Avec TwigComponent : `TilttekLootTables:Odds` |
 | `Tilttek\LootTablesBundle\Infrastructure\Twig\KitComponents` | Avec TwigComponent : les noms des recettes du kit UX |
 | `Tilttek\LootTablesBundle\Infrastructure\Console\ReplayDrawCommand` | Avec le composant Console : `tilttek:loot-tables:replay` |
 | `Tilttek\LootTablesBundle\Infrastructure\Pdf\LootSheetPdf` (public) | Avec `phil/paged-media` : la fiche de production |

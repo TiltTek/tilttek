@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=321dd980da79c8e301ba72780f7cce2fe60dd06aea3d62578eaed568b1a88b65 -->
+<!-- phil-dev source-sha256=f3c62fbbcff6fb26ae24fad71bb23eb7e9d49884775012c5006afe68842a72d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table de
 - `LootDraw::offer()`, `accept()`, `refuse()`, `isBoundTo()`, `awaitsAnswer()`, `isRefused()`, `answer()`,
   `answeredAt()`, `offeredCommitment()`, `offeredAt()` et `firstCommitment()` ; l'énumération `ReengagementAnswer` ;
   `LootDraw::REFUSED`, ce que garde la ligne de commande d'une unité remboursée.
+- Le composant `TilttekLootTables:Odds`, pour la page du produit : avant l'achat de 1 à 100 boîtes, chaque table de la
+  boîte avec sa source et sa licence, la chance de chaque objet, et la chance que le même objet revienne sur les boîtes
+  achetées (le problème des anniversaires), par `BoxOdds` de `tilttek/loot-tables` 0.5.
+- `tables.*.provenance` dans la configuration : la `licence`, la `source`, et l'`url` et la `version` d'une table,
+  vérifiées à la compilation du conteneur.
 - Le composant `TilttekLootTables:Commitments` montre le nouvel engagement offert et demande la réponse de l'acheteur,
   puis le premier engagement à côté de celui qui a été accepté, ou l'unité remboursée.
 
@@ -32,6 +37,7 @@ La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table de
 - Une fois un nouvel engagement accepté, `LootDraw::commitment()`, `boxCommitment()`, `shownCommitment()`, `pending()`
   et `revealedSeed()` donnent ceux du nouveau germe ; `firstCommitment()` garde celui montré au moment de la commande.
 - `LootOptionDrawer` prend `SecureSeeds` en dernier argument, pour les germes des nouveaux engagements.
+- Exige `tilttek/loot-tables` 0.5, pour les chances et la provenance des tables.
 - Exige `phil/money` 0.2, dans lequel se compte la part d'une unité, au lieu de seulement pour le développement.
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.

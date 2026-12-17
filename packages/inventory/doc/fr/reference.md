@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c620cb4f6582afa3a357c2dc84ffcc7e273624b092d40d9bfea15ce24a8129a -->
+<!-- phil-dev source-sha256=533dff700aa5dc00b919b915c4837430c07bb482bb01e474b8b488882f6756df -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -7,7 +7,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Inventories` | Ouvre, exécute, lit et efface les inventaires, leurs objets, leurs charges et leurs journaux |
 | `Inventory` | Un inventaire : référence, propriétaire, nom, système de jeu, moment d'ouverture |
-| `Item` | Un objet sous une clé : nom, quantité, encombrement, lieu, contenant, équipé, moment d'ajout |
+| `Item` | Un objet sous une clé : nom, quantité, encombrement, lieu, contenant, équipé, caché, moment d'ajout |
 | `Burden` | Ce que pèse une unité et les emplacements qu'occupe une pile |
 | `Place` | La réserve, un porteur ou un contenant, écrit et relu sous forme de texte |
 | `Container` | Ce qui fait d'un objet un contenant : ses limites et si son contenu pèse |

@@ -34,4 +34,8 @@ enum Change: string
     case TransferredIn = 'transferred_in';
 
     case Forgotten = 'forgotten';
+
+    case Hidden = 'hidden';
+
+    case Revealed = 'revealed';
 }

@@ -49,7 +49,7 @@ final readonly class Shop implements SellableOptions
                 ['key' => 'cap', 'name' => 'Cap', 'image' => '/loot/cap.png', 'slot' => 'head'],
                 ['key' => 'pot', 'name' => 'Pot', 'image' => '/loot/pot.png', 'slot' => 'head'],
                 ['key' => 'bare', 'name' => 'Bare head'],
-            ]],
+            ], 'provenance' => ['licence' => 'CC-BY-4.0', 'source' => 'Hats of the Realm by Ada', 'url' => 'https://example.com/hats?a=1&b=2', 'version' => '2']],
         ],
         'boxes' => [
             'starter' => ['name' => 'Starter box', 'tables' => ['rings', 'hats']],

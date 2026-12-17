@@ -1,8 +1,40 @@
 # Screens
 
-The bundle draws two screens: the draws of an order on the buyer's page, and the form of the physical dice on the
-register's page. Their words are in the `tilttek_loot_tables` domain, in English and French. Neither needs
-JavaScript.
+The bundle draws three screens: the odds of a box on the product page, the draws of an order on the buyer's page, and
+the form of the physical dice on the register's page. Their words are in the `tilttek_loot_tables` domain, in English
+and French. None needs JavaScript.
+
+## The odds before a purchase
+
+```twig
+<twig:TilttekLootTables:Odds box="starter" boxes="{{ quantity }}" />
+```
+
+A Twig component, `TilttekLootTables:Odds`, for the product page, shown before the buyer pays. Each table of the box,
+once, is a `Card` of the UX kit:
+
+- its title names the table;
+- where it comes from: its licence, its source — a link when the provenance gives a URL — and its version, or that the
+  table gives none;
+- a table of its objects — its entries of the same name are one object —, each with its faces out of the sides of the
+  die, `4 in 6`, and its chance;
+- how many times the purchase rolls it, and the chance that the same object comes back among those rolls: the birthday
+  problem, which a buyer underestimates when several faces give the same object.
+
+Below the tables, the chance that at least one table gives the same object twice.
+
+| Property | What it holds |
+|---|---|
+| `box` | The key of the box in the catalogue |
+| `boxes` | The boxes bought, 1 by default; brought within 1 to 100, as a quantity read from a request may be anything |
+| `id` | The identifier of the section, `tilttek-loot-odds` by default; its heading is `<id>-title` |
+
+A chance is a percentage of one decimal, never rounded to 0 or to 100 when it is neither: `< 0.1` and `> 99.9` stand
+for them. A box the catalogue does not hold says that it is not sold here. The recipe it draws with is `Card`, with
+`Card:Header`, `Card:Title` and `Card:Content`.
+
+The classes, to style it: `tilttek-loot-odds`, `__empty`, `__intro`, `__tables`, `__table`, `__provenance`,
+`__objects`, `__repeat` and `__any`. Each table carries its key in `data-table`.
 
 ## The buyer's draws
 
@@ -74,6 +106,8 @@ register's page decides who may enter dice, as any page of the register.
 
 ## Accessibility
 
+- The odds are a section with its heading, a list of tables, each with a heading of the next level; the objects are a
+  table with its caption and the headers of its columns and rows.
 - The buyer's draws are a section with its heading, an ordered list of draws, each with a heading of the next level.
 - Where a draw stands is said in words in its badge, never by a colour alone.
 - The commitment and the seed are in `code` elements, under the terms of a description list.

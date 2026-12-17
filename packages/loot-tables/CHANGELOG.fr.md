@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5ecca827f0da45656da1a5852b34c3caab0ce7923631bb13f2d1f6b04fd30a5 -->
+<!-- phil-dev source-sha256=9877ed090ea3b7b15674bc1c6266f9b2a6675d23f145b268f936e557437f3bb0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,29 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha.
+La prochaine version est la 0.5.0-alpha, et l'alias de branche passe à `0.5.x-dev`.
+
+### Ajouté
+
+- `Provenance` : la source et la licence d'une table — un identifiant SPDX ou la licence en toutes lettres, l'œuvre et
+  ses auteurs, une URL `http` ou `https` et une version —, donnée à `LootTable` et à `LootTable::ofTexts()` et lue par
+  `CatalogReader` sous `provenance`. Elle n'entre pas dans l'empreinte d'une boîte.
+- `LootBox::licences()`, les licences de ses tables chacune une fois, et `LootBox::unattributed()`, ses tables sans
+  provenance.
+- `Odds\TableOdds` et `Odds\ObjectOdds` : les objets d'une table — ses entrées du même nom — avec les faces qui donnent
+  chacun ; `repeatChance()`, la chance que le même objet revienne sur 1 à 1000 jets, le problème des anniversaires.
+- `Odds\BoxOdds` et `Odds\TableRepeat` : ce qu'un achat de 1 à 100 boîtes lance de chaque table et sa chance de
+  répétition, montrés avant l'achat ; `anyRepeat()` pour l'achat entier.
+- `Tier\BonusRolls` et `Tier\TierClimb` : des jets bonus qui relèvent le palier d'une table lue comme une échelle, le
+  premier palier et les bonus gardés à part, les réussites au-delà du dernier palier comptées comme perdues ; `odds()`,
+  la chance de chaque palier atteint, avant tout jet.
+
+### Sécurité
+
+- L'URL de la source d'une table n'est qu'une adresse `http` ou `https`, pour qu'une URL `javascript:` ou `data:` d'un
+  catalogue n'atteigne jamais le lien d'une page qui montre la provenance.
+
+## 0.4.0-alpha - 2026-12-08
 
 ### Ajouté
 

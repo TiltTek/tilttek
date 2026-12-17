@@ -6,7 +6,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Inventories` | Opens, runs, reads and erases inventories, their items, loads and logs |
 | `Inventory` | An inventory: reference, owner, name, game system, opening moment |
-| `Item` | An item under a key: name, quantity, burden, place, container, equipped, adding moment |
+| `Item` | An item under a key: name, quantity, burden, place, container, equipped, hidden, adding moment |
 | `Burden` | What one unit weighs and the slots a stack takes |
 | `Place` | The stash, a carrier or a container, written and read back as text |
 | `Container` | What makes an item a container: its bounds and whether its contents weigh |

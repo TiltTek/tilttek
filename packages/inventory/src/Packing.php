@@ -50,6 +50,14 @@ final readonly class Packing
         return new self([...$this->items, $item->key => $item]);
     }
 
+    /**
+     * The packing as anyone may see it: without the hidden items, nor what a hidden container holds, however deep.
+     */
+    public function visible(): self
+    {
+        return new self(array_filter($this->items, fn (Item $item): bool => !$item->hidden && array_all($this->chain($item->place), static fn (Item $container): bool => !$container->hidden)));
+    }
+
     public function without(string $key): self
     {
         $items = $this->items;

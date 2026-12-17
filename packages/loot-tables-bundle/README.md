@@ -12,7 +12,9 @@ keeps its faces and the names of its entries, or the text drawn, and the bundle 
 seed, in Doctrine. A box changed between the order and the payment is not drawn: a new commitment, from a new seed, is
 shown to the buyer, who accepts it through `LootReengagements` to be drawn, or refuses it to be refunded. At a
 convention, `PhysicalDice` enters the dice a buyer rolled in front of the cashier, one shop code per unit, through the
-form `PhysicalDiceType` that the register's page draws with `<twig:TilttekLootTables:PhysicalDice>`. On the buyer's
+form `PhysicalDiceType` that the register's page draws with `<twig:TilttekLootTables:PhysicalDice>`. On the product
+page, `<twig:TilttekLootTables:Odds>` shows, before the purchase, where each table comes from and under which licence,
+the chance of each object, and the chance that the same object comes back over the boxes bought. On the buyer's
 page, `<twig:TilttekLootTables:Commitments>` shows the commitments, then the seeds revealed and the entries, drawn with
 the recipes of the UX kit. `LootResults` gives production, receipts and buyers the entries with their images and slots,
 the shop code, whether a draw checks out, and the draw rolled again from its seed, which `tilttek:loot-tables:replay`
@@ -31,6 +33,7 @@ sheet.
 | Texts drawn among the entries of a text option | Implemented and tested |
 | Physical dice entered at a register | Implemented and tested |
 | Draws kept in Doctrine with their proof, results, shop codes and verification | Implemented and tested |
+| The odds of a box before a purchase: the source and licence of each table, the chance of each object and of the same object twice | Implemented and tested |
 | The buyer's draws without JavaScript: commitments, then seeds and entries, on the recipes of the UX kit | Implemented and tested |
 | The form of the physical dice and its component, for a register | Implemented and tested |
 | What is printed of each unit, read from the results, and the production sheet in PDF, with `phil/paged-media` | Implemented and tested |
@@ -44,7 +47,7 @@ sheet.
 | [Drawing orders](doc/drawing-orders.md) | The drawers of the options, the commitments when the order is placed, the server's seed alone, the reveal after payment, texts drawn from a list. |
 | [Physical dice](doc/physical-dice.md) | `PhysicalDice` at a register. |
 | [Results](doc/results.md) | `LootResults`, the stored draws, their verification, and a draw rolled again from its seed. |
-| [Screens](doc/screens.md) | The buyer's draws and the form of the physical dice. |
+| [Screens](doc/screens.md) | The odds before a purchase, the buyer's draws and the form of the physical dice. |
 | [Production sheet](doc/production-sheet.md) | `LootPrint`, what is printed of each unit, and `LootSheetPdf`, the draws of an order in PDF. |
 | [Exceptions](doc/exceptions.md) | `LootDrawRefused` and the exceptions of the library. |
 | [Extension points](doc/extension-points.md) | Where the application plugs in. |
@@ -80,6 +83,9 @@ $optionDraws->draw($order, $payments->summary($order)); // once it is paid
 ```
 
 ```twig
+{# the product page: the source and licence of each table, and the odds of the boxes bought #}
+<twig:TilttekLootTables:Odds box="starter" boxes="{{ quantity }}" />
+
 {# the order page: the commitments before the payment, the seeds and the entries after #}
 <twig:TilttekLootTables:Commitments order="{{ order.number }}" />
 ```

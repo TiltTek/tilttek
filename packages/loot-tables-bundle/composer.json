@@ -31,7 +31,7 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/service-contracts": "^3.8",
         "symfony/workflow": "^8.2.2",
-        "tilttek/loot-tables": "^0.4@dev"
+        "tilttek/loot-tables": "^0.5@dev"
     },
     "require-dev": {
         "ext-zlib": "*",
@@ -68,7 +68,7 @@
         "symfony/console": "For the command that rolls a revealed draw again from its seed and checks it against its commitment",
         "symfony/form": "For PhysicalDiceType, the form of the physical dice at a register, with symfony/options-resolver",
         "symfony/translation": "To translate the form, the components and their messages, in English and French",
-        "symfony/ux-twig-component": "For <twig:TilttekLootTables:Commitments>, the buyer's draws, and <twig:TilttekLootTables:PhysicalDice>, the form of the physical dice on the register's page"
+        "symfony/ux-twig-component": "For <twig:TilttekLootTables:Odds>, the odds before a purchase, <twig:TilttekLootTables:Commitments>, the buyer's draws, and <twig:TilttekLootTables:PhysicalDice>, the form of the physical dice on the register's page"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
