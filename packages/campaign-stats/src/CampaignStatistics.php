@@ -25,7 +25,8 @@ final readonly class CampaignStatistics
         Guard::identifier($campaign, 'A campaign');
         [$sessions, $sessionsTruncated] = $this->read($this->source->sessions($campaign, $period));
         [$milestones, $milestonesTruncated] = $this->read($this->source->milestones($campaign, $period));
-        [$rolls, $rollsTruncated] = $this->read($this->source->rolls($campaign, $period));
+        // Over a period the table's dice are withheld: two periods that overlap but for one roll would tell it apart.
+        [$rolls, $rollsTruncated] = $period instanceof Period ? [[], false] : $this->read($this->source->rolls($campaign, null));
 
         $held = 0;
         $cancelled = 0;
@@ -87,7 +88,7 @@ final readonly class CampaignStatistics
             $last,
             $attendance,
             $milestones,
-            DiceSummary::of($rolls),
+            $period instanceof Period ? null : DiceSummary::ofTable($rolls),
             $sessionsTruncated || $milestonesTruncated || $rollsTruncated,
         );
     }

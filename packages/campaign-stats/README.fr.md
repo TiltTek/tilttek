@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ded1bfed9eac89e8a370aee8abd268b74863cedc47af7d02f690dd3305de5c0 -->
+<!-- phil-dev source-sha256=2270aedd53038528eb6f5470890918caa2b70f14ff6f36d502498ae2d975396a -->
 # tilttek/campaign-stats
 
 **Statistiques de campagne.**
@@ -20,7 +20,8 @@ progression et les dés là où ils sont gardés.
 - **Les dés de la table, additionnés** : les lancers par sorte de dé, leur moyenne à côté de celle d'un dé équilibré,
   combien de fois chacun est tombé sur sa plus haute et sa plus basse face.
 - **Bienveillant envers les joueurs** : la chance d'un joueur aux dés n'est montrée qu'à ce joueur, jamais à la
-  table ; aucun chiffre ne classe les morts des personnages.
+  table, et les dés de la table cachent un dé lancé surtout par un joueur ; aucun chiffre ne classe les morts des
+  personnages.
 - **Borné et vérifié** : au plus 10 000 éléments lus de chaque source pour un résultat, qui dit s'il y en avait
   davantage ; des entrées bornées ; passé au fuzz.
 - **Sûr en worker** : des valeurs immuables, un service sans état.

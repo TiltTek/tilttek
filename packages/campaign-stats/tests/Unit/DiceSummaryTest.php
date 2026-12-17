@@ -51,6 +51,31 @@ final class DiceSummaryTest extends TestCase
         self::assertSame(4.5, $tally->average());
     }
 
+    public function testTheTableShowsADieThreePlayersShare(): void
+    {
+        $summary = DiceSummary::ofTable([
+            new Roll('ana', 20, 20),
+            new Roll('ana', 20, 1),
+            new Roll('bo', 20, 7),
+            new Roll('cy', 20, 12),
+            new Roll('ana', 6, 6),
+            new Roll('bo', 6, 2),
+        ]);
+
+        self::assertSame([20], array_map(static fn (DieTally $tally): int => $tally->faces, $summary->dice));
+        self::assertSame([4, 40], [$summary->die(20)?->rolls, $summary->die(20)?->total]);
+        self::assertSame(3, DiceSummary::TABLE_MIN_PLAYERS);
+    }
+
+    public function testTheTableHidesADieOnePlayerRolledMostOf(): void
+    {
+        $rolls = [new Roll('ana', 8, 8), new Roll('ana', 8, 7), new Roll('bo', 8, 1), new Roll('cy', 8, 2)];
+
+        self::assertSame(4, DiceSummary::ofTable($rolls)->rolls(), 'Half the rolls is not more than half.');
+        self::assertSame(0, DiceSummary::ofTable([...$rolls, new Roll('ana', 8, 3)])->rolls());
+        self::assertSame(0, DiceSummary::ofTable([new Roll('1', 4, 1), new Roll('2', 4, 2), new Roll('1', 4, 3)])->rolls());
+    }
+
     public function testNoRollGivesNoDie(): void
     {
         $summary = DiceSummary::of([]);

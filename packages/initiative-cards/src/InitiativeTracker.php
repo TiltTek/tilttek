@@ -363,7 +363,9 @@ final readonly class InitiativeTracker
     }
 
     /**
-     * What the viewer may see: every combatant for the game master, the combatants not hidden for anyone else.
+     * What the viewer may see: every combatant, the draw pile and the version for the game master; the combatants not
+     * hidden for anyone else, since a hidden combatant drawing its cards shortens the pile and every change raises the
+     * version.
      *
      * @param ?string $viewer the member who looks, or null for a spectator
      *
@@ -390,7 +392,14 @@ final readonly class InitiativeTracker
             );
         }
 
-        return new InitiativeView($encounter->id, $encounter->round, $slots, \count($encounter->drawPile), $encounter->ended, $encounter->version);
+        return new InitiativeView(
+            $encounter->id,
+            $encounter->round,
+            $slots,
+            $all ? \count($encounter->drawPile) : null,
+            $encounter->ended,
+            $all ? $encounter->version : null,
+        );
     }
 
     /**

@@ -79,7 +79,9 @@ see, as an `InitiativeView` whose `toArray()` is sent to them:
   and holds the turn.
 
 The game master's view holds every combatant, each marked hidden or not; anyone else's, or a spectator's, leaves the
-hidden ones out. The `TurnStarted` and `CombatantJoined` events say when the combatant is hidden, so that an application
-does not tell the players.
+hidden ones out. The cards left in the draw pile and the version are the game master's alone: a hidden combatant drawing
+its cards shortens the pile, and every change raises the version, so anyone else's view leaves both null rather than
+tell that a hidden combatant arrived. The `TurnStarted` and `CombatantJoined` events say when the combatant is hidden,
+so that an application does not tell the players.
 
 `end()` closes the encounter: it changes no more, and has no current turn.

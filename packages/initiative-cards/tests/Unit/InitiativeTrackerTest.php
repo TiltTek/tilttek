@@ -873,10 +873,12 @@ final class InitiativeTrackerTest extends TestCase
                 ['combatant' => 'a', 'face' => 'QS', 'acted' => false, 'defeated' => false, 'current' => false, 'hidden' => false],
                 ['combatant' => 'b', 'face' => null, 'acted' => false, 'defeated' => true, 'current' => false, 'hidden' => false],
             ],
-            'drawPile' => 1,
+            'drawPile' => null,
             'ended' => false,
-            'version' => 2,
+            'version' => null,
         ], $player->toArray());
+        self::assertSame(1, $master->drawPile);
+        self::assertSame(2, $master->version);
         self::assertEquals(
             [
                 new Slot('orc', 'KS', false, false, true, true),
@@ -885,6 +887,19 @@ final class InitiativeTrackerTest extends TestCase
             ],
             $master->slots,
         );
+    }
+
+    public function testAHiddenArrivalLeavesThePlayersViewUnchanged(): void
+    {
+        $this->seed(['KS', 'QS', '2H', '3C'], [$this->hero('a')]);
+        $this->tracker->deal('fight', self::GM);
+        $before = $this->tracker->view('fight', 'p-a');
+
+        $this->tracker->join('fight', new Combatant('orc', self::GM, hidden: true), self::GM);
+
+        self::assertEquals($before, $this->tracker->view('fight', 'p-a'));
+        self::assertEquals($before, $this->tracker->view('fight'));
+        self::assertSame(2, $this->tracker->view('fight', self::GM)->drawPile);
     }
 
     public function testTheViewShowsTheTurnAndWhoActed(): void

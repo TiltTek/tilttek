@@ -7,6 +7,9 @@ namespace Tilttek\InitiativeCards\View;
 /**
  * What one viewer may see of an encounter: the round, the slots in turn order — without the hidden combatants, unless
  * the viewer is the game master — the cards left to draw, whether it has ended, and the version it was read at.
+ *
+ * The cards left and the version are the game master's alone: a hidden combatant drawing its cards shortens the pile,
+ * and every change raises the version, so anyone else's view has neither.
  */
 final readonly class InitiativeView
 {
@@ -17,16 +20,16 @@ final readonly class InitiativeView
         public string $encounter,
         public int $round,
         public array $slots,
-        public int $drawPile,
+        public ?int $drawPile,
         public bool $ended,
-        public int $version,
+        public ?int $version,
     ) {
     }
 
     /**
      * The view as plain data, to send to the viewer.
      *
-     * @return array{encounter: string, round: int, slots: list<array{combatant: string, face: ?string, acted: bool, defeated: bool, current: bool, hidden: bool}>, drawPile: int, ended: bool, version: int}
+     * @return array{encounter: string, round: int, slots: list<array{combatant: string, face: ?string, acted: bool, defeated: bool, current: bool, hidden: bool}>, drawPile: ?int, ended: bool, version: ?int}
      */
     public function toArray(): array
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\CampaignStats\Tests\Unit;
 
 use DateTimeImmutable;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +43,7 @@ final class CampaignStatisticsTest extends TestCase
         self::assertEquals(new DateTimeImmutable('2026-09-05 19:00 UTC'), $summary->firstSession);
         self::assertEquals(new DateTimeImmutable('2026-10-17 19:00 UTC'), $summary->lastSession);
         self::assertFalse($summary->truncated);
-        self::assertSame(4, $summary->dice->rolls());
+        self::assertSame(4, $summary->dice?->rolls());
     }
 
     public function testAttendanceGoesFromTheMostSessionsThenByIdentifier(): void
@@ -81,7 +82,7 @@ final class CampaignStatisticsTest extends TestCase
         self::assertSame(1, $summary->cancelled);
         self::assertSame(200, $summary->minutes);
         self::assertSame(['The bridge held'], array_map(static fn (Milestone $milestone): string => $milestone->label, $summary->milestones));
-        self::assertSame(1, $summary->dice->rolls());
+        self::assertNull($summary->dice);
         self::assertSame(2, $summary->attendanceOf('ana')?->held);
     }
 
@@ -123,7 +124,7 @@ final class CampaignStatisticsTest extends TestCase
         self::assertNull($summary->lastSession);
         self::assertSame([], $summary->attendance);
         self::assertSame([], $summary->milestones);
-        self::assertSame([], $summary->dice->dice);
+        self::assertSame([], $summary->dice?->dice);
         self::assertFalse($summary->truncated);
     }
 
@@ -144,16 +145,16 @@ final class CampaignStatisticsTest extends TestCase
         for ($n = 1; $n <= 3; ++$n) {
             $source->addSession('c', Session::held('s-'.$n, $at, 60, []))
                 ->addMilestone('c', new Milestone(MilestoneKind::Story, 'Step '.$n, $at))
-                ->addRoll('c', $at, new Roll('ana', 6, $n));
+                ->addRoll('c', $at, new Roll('p-'.$n, 6, $n));
         }
 
         $exact = new CampaignStatistics($source, 3)->summary('c');
         self::assertFalse($exact->truncated);
-        self::assertSame([3, 3, 3], [$exact->held, \count($exact->milestones), $exact->dice->rolls()]);
+        self::assertSame([3, 3, 3], [$exact->held, \count($exact->milestones), $exact->dice?->rolls()]);
 
         $short = new CampaignStatistics($source, 2)->summary('c');
         self::assertTrue($short->truncated);
-        self::assertSame([2, 2, 2], [$short->held, \count($short->milestones), $short->dice->rolls()]);
+        self::assertSame([2, 2, 0], [$short->held, \count($short->milestones), $short->dice?->rolls()]);
 
         foreach (['sessions', 'milestones', 'rolls'] as $longer) {
             self::assertTrue(new CampaignStatistics($this->longer($longer, $at), 1)->summary('c')->truncated, $longer);
@@ -222,7 +223,7 @@ final class CampaignStatisticsTest extends TestCase
 
         $period = Period::between(new DateTimeImmutable('2026-10-01 UTC'), new DateTimeImmutable('2026-10-31 UTC'));
         self::assertSame(1, new CampaignStatistics($this->campaign())->luckOf('ember', 'ana', 'ana', $period)->rolls());
-        self::assertSame(0, new CampaignStatistics($this->campaign())->luckOf('ember', 'cy', 'cy')->rolls());
+        self::assertSame(0, new CampaignStatistics($this->campaign())->luckOf('ember', 'dee', 'dee')->rolls());
     }
 
     public function testNobodyElseSeesAPlayersLuck(): void
@@ -274,8 +275,44 @@ final class CampaignStatisticsTest extends TestCase
         $dice = new CampaignStatistics($this->campaign())->summary('ember')->dice;
 
         self::assertInstanceOf(DiceSummary::class, $dice);
-        self::assertSame(3, $dice->die(20)?->rolls);
-        self::assertSame(1, $dice->die(6)?->rolls);
+        self::assertSame(4, $dice->die(20)?->rolls);
+        self::assertNull($dice->die(6), 'Bo alone rolled the d6.');
+    }
+
+    public function testOverlappingPeriodsTellNoPlayersRoll(): void
+    {
+        $statistics = new CampaignStatistics($this->campaign());
+        $first = Period::between(new DateTimeImmutable('2026-09-01 UTC'), new DateTimeImmutable('2026-09-30 UTC'));
+        $wider = Period::between(new DateTimeImmutable('2026-09-01 UTC'), new DateTimeImmutable('2026-10-31 UTC'));
+
+        self::assertNull($statistics->summary('ember', $first)->dice);
+        self::assertNull($statistics->summary('ember', $wider)->dice);
+    }
+
+    public function testTheRollsAreNotReadOverAPeriod(): void
+    {
+        $source = new class implements CampaignSource {
+            public function sessions(string $campaign, ?Period $period): iterable
+            {
+                return [];
+            }
+
+            public function milestones(string $campaign, ?Period $period): iterable
+            {
+                return [];
+            }
+
+            public function rolls(string $campaign, ?Period $period): iterable
+            {
+                throw new LogicException('The rolls were read.');
+            }
+        };
+        $period = Period::between(new DateTimeImmutable('2026-09-01 UTC'), new DateTimeImmutable('2026-09-30 UTC'));
+
+        $summary = new CampaignStatistics($source)->summary('c', $period);
+
+        self::assertNull($summary->dice);
+        self::assertFalse($summary->truncated);
     }
 
     private function campaign(): InMemoryCampaignSource
@@ -301,6 +338,7 @@ final class CampaignStatisticsTest extends TestCase
             ->addRoll('ember', $later, new Roll('bo', 20, 7))
             ->addRoll('ember', $october, new Roll('ana', 20, 1))
             ->addRoll('ember', $later, new Roll('bo', 6, 4))
+            ->addRoll('ember', $later, new Roll('cy', 20, 12))
             ->addRoll('other', $later, new Roll('ana', 20, 20));
     }
 

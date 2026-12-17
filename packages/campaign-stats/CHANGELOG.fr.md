@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2efdc43a84e108858da153cbee220f393b2abb80daed11bc27ebffa6fa9ab954 -->
+<!-- phil-dev source-sha256=8a534481482768589e896043c6c35dde203978b3bba6621debca74cde5c464e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/campaign-stats` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `CampaignSummary::$dice` devient nullable, et vaut null sur une période.
+
+### Ajouté
+
+- `DiceSummary::ofTable()` et `DiceSummary::TABLE_MIN_PLAYERS` : les dés de la table, une sorte de dé omise quand moins
+  de trois joueurs l'ont lancée ou qu'un joueur en a lancé plus de la moitié.
+
+### Sécurité
+
+- `CampaignStatistics::summary()` donnait les dés de la table sur n'importe quelle période, et chaque sorte de dé, même
+  lancée par un seul joueur : un joueur pouvait lire la chance d'un autre dans un dé que celui-ci lançait seul, ou dans
+  deux périodes qui se recoupent à un lancer près. Les dés de la table ne viennent plus que sur toute la vie de la
+  campagne, nuls sur une période sans que les lancers soient lus, et une sorte de dé n'est montrée que si trois joueurs
+  ou plus l'ont lancée et qu'aucun n'en a lancé plus de la moitié (audit T-86).
 
 ## 0.1.0-alpha - 2026-12-11
 

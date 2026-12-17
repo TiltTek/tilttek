@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f67b77da07a6db105d3c409c1f1828ce4542bdf7a73abcb61e92d5b3c8754c6 -->
+<!-- phil-dev source-sha256=53ea74a8172f0fcb4cd9fb31a533fdf424eb79fce82aea8251d83e4066a8993a -->
 # Statistiques
 
 ## Lire la campagne
@@ -32,7 +32,7 @@ imprimables sans espace : un UUID, un ULID, un nombre ou un slug.
 | `attendance` | Une `Attendance` pour chaque joueur venu : `attended` sur `held`, et `rate()` de 0 à 1. Le plus de séances d'abord, puis par identifiant dans l'ordre des octets. |
 | `attendanceOf($player)` | La présence d'un joueur, ou nulle s'il n'est jamais venu. |
 | `milestones`, `milestonesOf($kind)` | Les étapes dans l'ordre où elles ont été atteintes ; à la même date, dans l'ordre où la source les a fournies. |
-| `dice` | Les lancers de toute la table, en `DiceSummary`. |
+| `dice` | Les lancers de toute la table sur toute la vie de la campagne, en `DiceSummary`, chaque sorte de dé montrée seulement quand assez de joueurs la partagent ; nul sur une période. |
 | `truncated` | Si une source contenait plus que ce que les statistiques ont lu : les chiffres ne couvrent alors qu'une partie de la période. |
 
 ## Bornes
@@ -47,7 +47,16 @@ plus courte pour couvrir le reste.
 lancers, leur total, combien sont tombés sur la plus haute face et sur 1, `average()` et `expectedAverage()`, la
 moyenne d'un dé équilibré.
 
-Le bilan additionne les dés de toute la table, jamais ceux d'un seul joueur. `luckOf($campaign, $viewer, $player)`
+Le bilan additionne les dés de toute la table, jamais ceux d'un seul joueur, et empêche qu'on en déduise la chance d'un
+joueur :
+
+- les dés de la table ne viennent que sur toute la vie de la campagne : sur une période, `dice` est nul et les lancers
+  ne sont pas lus, puisque deux périodes qui se recoupent à un lancer près isoleraient ce lancer ;
+- `DiceSummary::ofTable()` omet une sorte de dé lancée par moins de `DiceSummary::TABLE_MIN_PLAYERS`, trois, joueurs,
+  ou dont un joueur a lancé plus de la moitié : un joueur qui retirerait ses propres lancers lirait ceux d'un autre seul.
+
+Les chiffres changent encore à mesure que la table lance : qui lit le bilan avant et après un lancer qu'il a vu
+n'apprend rien que la table n'ait vu. `luckOf($campaign, $viewer, $player)`
 donne à un joueur ses propres dés et lance `PrivateLuck` quand celui qui regarde est quelqu'un d'autre : la chance d'un
 joueur devient un chiffre dont la table se moque, alors elle reste à ce joueur.
 

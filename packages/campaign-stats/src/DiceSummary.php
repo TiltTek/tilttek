@@ -10,6 +10,12 @@ namespace Tilttek\CampaignStats;
 final readonly class DiceSummary
 {
     /**
+     * The fewest players who rolled a kind of die for the table's tally of it to be shown: below three, a player who
+     * takes their own rolls away reads another's alone.
+     */
+    public const int TABLE_MIN_PLAYERS = 3;
+
+    /**
      * @param list<DieTally> $dice
      */
     private function __construct(public array $dice)
@@ -42,6 +48,33 @@ final readonly class DiceSummary
         }
 
         return new self($dice);
+    }
+
+    /**
+     * The table's dice, shown to every player: a kind of die is left out when fewer than three players rolled it, or
+     * one player rolled more than half of it, since its tally would tell that player's luck — the dominance and
+     * threshold rules of statistical disclosure control.
+     *
+     * @param iterable<Roll> $rolls
+     */
+    public static function ofTable(iterable $rolls): self
+    {
+        /** @var array<int, array<int|string, int>> $byPlayer rolls of each player, by faces */
+        $byPlayer = [];
+        $all = [];
+
+        foreach ($rolls as $roll) {
+            $byPlayer[$roll->faces][$roll->player] ??= 0;
+            ++$byPlayer[$roll->faces][$roll->player];
+            $all[] = $roll;
+        }
+
+        $shared = array_filter(
+            $byPlayer,
+            static fn (array $players): bool => \count($players) >= self::TABLE_MIN_PLAYERS && 2 * max($players) <= array_sum($players),
+        );
+
+        return self::of(array_filter($all, static fn (Roll $roll): bool => isset($shared[$roll->faces])));
     }
 
     public function rolls(): int
