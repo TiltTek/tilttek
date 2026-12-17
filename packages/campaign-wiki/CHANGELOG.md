@@ -14,6 +14,10 @@ The next version is 0.1.2-alpha.
 
 - The `WikiRefused` raised for a name another page holds no longer gives that page's identifier: the caller learned
   the identifier of a secret page by trying one of its names (audit T-80).
+- The `WikiRefused` raised for a name another page holds, and the store's `WikiConflict` for a name taken meanwhile,
+  say only that the name is unavailable — `The name "…" is unavailable in the campaign.` —, no longer that another page
+  of the campaign holds it, which may be a secret one. Names stay unique in the whole campaign, secret pages included
+  (follows audit T-80).
 
 ## 0.1.1-alpha - 2026-12-16
 

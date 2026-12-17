@@ -431,7 +431,8 @@ final readonly class Wiki
     {
         foreach ($this->store->pagesNamed($page->campaign, $page->nameKeys()) as $key => $holder) {
             if ($holder->id !== $page->id) {
-                throw WikiRefused::because(\sprintf('Another page of the campaign holds the name "%s" already.', $key));
+                // The same words whoever holds the name: a secret page is neither named nor told apart.
+                throw WikiRefused::because(\sprintf('The name "%s" is unavailable in the campaign.', $key));
             }
         }
     }

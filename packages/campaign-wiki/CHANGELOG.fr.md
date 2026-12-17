@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0caebae17e53c058382454e0fb021ce3c594e2d0bf2778278e2147add8e26914 -->
+<!-- phil-dev source-sha256=d0d853a89451e397f1c7586fb2fb4e1563916bbc066578db66a65c0135790a33 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -16,6 +16,10 @@ La prochaine version est la 0.1.2-alpha.
 
 - La `WikiRefused` levée pour un nom qu'une autre page porte ne donne plus l'identifiant de cette page : l'appelant
   apprenait l'identifiant d'une page secrète en essayant un de ses noms (audit T-80).
+- La `WikiRefused` levée pour un nom qu'une autre page porte, et la `WikiConflict` du stockage pour un nom pris
+  entre-temps, disent seulement que le nom est indisponible — `The name "…" is unavailable in the campaign.` —, et
+  non plus qu'une autre page de la campagne le porte, qui peut être secrète. Les noms restent uniques dans toute la
+  campagne, pages secrètes comprises (suite de l'audit T-80).
 
 ## 0.1.1-alpha - 2026-12-16
 

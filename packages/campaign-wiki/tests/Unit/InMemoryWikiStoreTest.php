@@ -93,7 +93,7 @@ final class InMemoryWikiStoreTest extends TestCase
             $this->store->save(new Page('p2', 'c1', 'Count', aliases: ['ORLO']));
             self::fail('The name is held.');
         } catch (WikiConflict $wikiConflict) {
-            self::assertSame('Another page of the campaign c1 holds the name "orlo".', $wikiConflict->getMessage());
+            self::assertSame('The name "orlo" is unavailable in the campaign c1.', $wikiConflict->getMessage());
         }
 
         self::assertNull($this->store->page('p2'));
