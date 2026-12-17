@@ -13,7 +13,7 @@ use Tilttek\LarpCrafting\Exception\InvalidLarpCrafting;
  */
 final class Text
 {
-    /** The longest key of a craft: room is kept for the suffixes `/start` and `/finish` of its inventory crafts. */
+    /** The longest key of a craft: room is kept for the suffixes `/craft`, `/start` and `/finish` of its inventory. */
     public const int MAX_KEY_LENGTH = 184;
 
     private const string CODE = '/^(?=.{1,96}\z)[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)*\z/';

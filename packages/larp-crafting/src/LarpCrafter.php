@@ -29,11 +29,13 @@ use Tilttek\LarpCrafting\Exception\LarpCraftRefused;
  * Crafting on the field of a live-action game: what a recipe would take and whether the character may craft it here,
  * the recipes they may start now, and the crafts themselves under a key.
  *
- * A recipe that takes no time is crafted at once by `tilttek/crafting`. A timed recipe takes its ingredients at the
- * start, in one craft of the inventory under `<key>/start`, and gives its items once ready and collected, in a second
- * one under `<key>/finish`; an interrupted craft loses its ingredients. Each step is kept in the job store over the
- * version it came from, and a step asked again after a cut — the same key, holder, recipe and repetitions — resumes
- * it without moving any item twice.
+ * A recipe that takes no time is crafted at once by `tilttek/crafting`, in a craft of the inventory under `<key>/craft`.
+ * A timed recipe takes its ingredients at the start, in one craft of the inventory under `<key>/start`, and gives its
+ * items once ready and collected, in a second one under `<key>/finish`; an interrupted craft loses its ingredients.
+ * Every craft of the inventory ends with the suffix of its step, so that no key, whatever its text, names the step of
+ * another craft; a step the inventory already recorded is taken only if it is the step asked. Each step is kept in
+ * the job store over the version it came from, and a step asked again after a cut — the same key, holder, recipe and
+ * repetitions — resumes it without moving any item twice.
  */
 final readonly class LarpCrafter
 {
@@ -108,14 +110,15 @@ final readonly class LarpCrafter
 
         if (!$rules->isTimed()) {
             $this->check($holder, $rules, $skills, $context, false);
-            $craft = $this->crafting(fn (): Craft => $this->crafter->craft($holder, $recipe, $key, $times, $selection));
+            $craft = $this->crafting(fn (): Craft => $this->crafter->craft($holder, $recipe, $key.'/craft', $times, $selection));
 
             return $this->begin(new Job($key, $holder, $recipe, $times, JobState::Finished, $craft->consumed, $craft->used, $craft->returned, $craft->produced, $craft->at, $craft->at, $craft->at, $craft->evolved), true);
         }
 
         $started = $this->inventory->find($key.'/start') ?? $this->take($holder, $recipe, $key, $rules, $skills, $context, $times, $selection);
 
-        if (!$started->isFor($holder, $recipe, $times)) {
+        // A start gives nothing back: a craft giving items under the key was not made by a start.
+        if (!$started->isFor($holder, $recipe, $times) || [] !== $started->returned || [] !== $started->produced) {
             throw LarpCraftRefused::because(\sprintf('The key "%s" already made another craft.', $key));
         }
 
@@ -127,9 +130,11 @@ final readonly class LarpCrafter
 
     /**
      * Finishes a timed craft whose game time has passed and gives its items, in a craft of the inventory under
-     * `<key>/finish` dated when it was ready. A finished craft asked again is returned, its items given once.
+     * `<key>/finish` dated when it was ready; `CraftFinished` is dispatched once they are given. A finished craft asked
+     * again is returned, its items given once.
      *
-     * @throws LarpCraftRefused when no craft has the key, it is not ready yet, or it was interrupted
+     * @throws LarpCraftRefused when no craft has the key, it is not ready yet, it was interrupted, or the inventory
+     *                          recorded another craft under `<key>/finish`
      */
     public function collect(string $key): Job
     {
@@ -141,7 +146,6 @@ final readonly class LarpCrafter
             try {
                 $this->jobs->save($finished);
                 $job = $finished;
-                $this->dispatcher->dispatch(new CraftFinished($job->holder->toString(), $job->recipe, $key));
             } catch (JobConflict $conflict) {
                 $job = $this->job($key);
 
@@ -156,7 +160,7 @@ final readonly class LarpCrafter
         }
 
         if (!$job->isInstant()) {
-            $this->inventory->apply(new Craft($key.'/finish', $job->holder, $job->recipe, $job->times, [], [], $job->returned, $job->produced, $job->readyAt, $job->evolved));
+            $this->give($job);
         }
 
         return $job;
@@ -234,6 +238,35 @@ final readonly class LarpCrafter
         }
 
         return $craft;
+    }
+
+    /**
+     * Gives the items of a finished timed craft, once: `CraftFinished` goes with the request that gave them.
+     *
+     * @throws LarpCraftRefused when the inventory recorded another craft under `<key>/finish`
+     */
+    private function give(Job $job): void
+    {
+        $finish = new Craft($job->key.'/finish', $job->holder, $job->recipe, $job->times, [], [], $job->returned, $job->produced, $job->readyAt, $job->evolved);
+
+        if ($this->inventory->apply($finish)) {
+            $this->dispatcher->dispatch(new CraftFinished($job->holder->toString(), $job->recipe, $job->key));
+        } else {
+            $this->given($finish, $job->key);
+        }
+    }
+
+    /**
+     * @throws LarpCraftRefused when the inventory recorded another craft under the key of the finish
+     */
+    private function given(Craft $finish, string $key): void
+    {
+        $recorded = $this->inventory->find($finish->key) ?? throw LarpCraftRefused::because(\sprintf('The key "%s" is recorded, yet its craft cannot be read.', $finish->key));
+
+        // The finish of a craft is the same whichever request recorded it, its date included: the time it was ready.
+        if ($recorded->toArray() !== $finish->toArray()) {
+            throw LarpCraftRefused::because(\sprintf('The key "%s" holds another craft: the items of "%s" are not given.', $finish->key, $key));
+        }
     }
 
     /**

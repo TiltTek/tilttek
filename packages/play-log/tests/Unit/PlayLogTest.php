@@ -332,6 +332,72 @@ final class PlayLogTest extends TestCase
         self::assertEquals([new SeatUnlinked('p1', 'tide', 'cy')], $this->observed->take());
     }
 
+    public function testACorrectionNeverNamesAgainAMemberWhoDeclined(): void
+    {
+        $this->log->record($this->play());
+        $declined = $this->log->decline('p1', 'cy');
+        $this->observed->take();
+
+        self::assertSame(['cy'], $declined->declined);
+
+        try {
+            $this->log->correct(new Play('p1', 'tide', 'ana', [new Seat('ana'), new Seat('cy', 5, true)], version: $declined->version), 'ana');
+            self::fail('A correction names again a member who declined.');
+        } catch (PlayRefused $playRefused) {
+            self::assertSame('The member cy declined their seat of the play p1: only they lift their refusal.', $playRefused->getMessage());
+        }
+
+        self::assertSame([], $this->observed->take());
+        self::assertSame($declined->version, $this->log->play('p1')->version);
+        self::assertNull($this->log->play('p1')->seat('cy'));
+    }
+
+    public function testACorrectionKeepsTheRefusalsOfThePlayKept(): void
+    {
+        $this->log->record($this->play());
+        $declined = $this->log->decline('p1', 'cy');
+
+        $corrected = $this->log->correct(new Play('p1', 'tide', 'ana', [new Seat('ana'), new Seat()], version: $declined->version, declined: ['bo']), 'ana');
+
+        self::assertSame(['cy'], $corrected->declined);
+    }
+
+    public function testALiftedRefusalLetsACorrectionNameTheMemberAgain(): void
+    {
+        $this->log->record($this->play());
+        $this->log->decline('p1', 'cy');
+
+        $this->observed->take();
+        $lifted = $this->log->lift('p1', 'cy');
+
+        self::assertSame([], $lifted->declined);
+        self::assertSame([], $this->observed->take());
+        self::assertSame($lifted, $this->log->lift('p1', 'cy'));
+
+        $corrected = $this->log->correct(new Play('p1', 'tide', 'ana', [new Seat('ana'), new Seat('cy')], version: $lifted->version), 'ana');
+
+        self::assertTrue($corrected->seat('cy')?->confirmed);
+        self::assertEquals([new PlayCorrected('p1', 'tide', 'ana'), new SeatLinked('p1', 'tide', 'cy')], $this->observed->take());
+    }
+
+    public function testLiftingTakesAMember(): void
+    {
+        $this->log->record($this->play());
+
+        $this->expectException(InvalidPlay::class);
+
+        $this->log->lift('p1', 'c y');
+    }
+
+    public function testLiftingKeepsTheOtherRefusals(): void
+    {
+        $this->log->record($this->play());
+        $this->log->decline('p1', 'bo');
+        $this->log->decline('p1', 'cy');
+
+        self::assertSame(['cy'], $this->log->lift('p1', 'bo')->declined);
+    }
+
     public function testDecliningAPendingSeatTellsNothing(): void
     {
         $this->log->record($this->play());
@@ -364,6 +430,68 @@ final class PlayLogTest extends TestCase
             new SeatUnlinked('p3', 'ebb', 'ana'),
         ], $this->observed->take());
         self::assertSame(0, $this->log->forget('ana', 10));
+    }
+
+    public function testForgettingDropsTheRefusalsOfTheMember(): void
+    {
+        foreach (['p1', 'p2', 'p3'] as $id) {
+            $this->log->record(new Play($id, 'tide', 'cy', [new Seat('cy'), new Seat('ana'), new Seat('bo')]));
+            $this->log->decline($id, 'ana');
+            $this->log->decline($id, 'bo');
+        }
+
+        $this->observed->take();
+
+        self::assertSame(2, $this->log->forget('ana', 2));
+        self::assertSame(1, $this->log->forget('ana', 2));
+        self::assertSame(0, $this->log->forget('ana', 2));
+        self::assertSame([], $this->observed->take());
+
+        foreach (['p1', 'p2', 'p3'] as $id) {
+            self::assertSame(['bo'], $this->log->play($id)->declined);
+        }
+    }
+
+    public function testForgettingStopsAtTheLimitBeforeTheRefusals(): void
+    {
+        $this->log->record(new Play('p1', 'tide', 'cy', [new Seat('cy'), new Seat('ana')]));
+        $this->log->record(new Play('p2', 'tide', 'cy', [new Seat('cy'), new Seat('ana')]));
+        $this->log->decline('p2', 'ana');
+
+        self::assertSame(1, $this->log->forget('ana', 1));
+        self::assertSame(['ana'], $this->log->play('p2')->declined);
+        self::assertSame(1, $this->log->forget('ana', 1));
+        self::assertSame([], $this->log->play('p2')->declined);
+    }
+
+    public function testForgettingDropsTheRefusalsWithinTheRoomLeft(): void
+    {
+        $this->log->record(new Play('p1', 'tide', 'cy', [new Seat('cy'), new Seat('ana')]));
+
+        foreach (['p2', 'p3'] as $id) {
+            $this->log->record(new Play($id, 'tide', 'cy', [new Seat('cy'), new Seat('ana')]));
+            $this->log->decline($id, 'ana');
+        }
+
+        self::assertSame(2, $this->log->forget('ana', 2));
+        self::assertCount(1, array_filter(['p2', 'p3'], fn (string $id): bool => $this->log->play($id)->declinedBy('ana')));
+    }
+
+    public function testForgettingReadsEveryRefusalBeforeDroppingThem(): void
+    {
+        $store = new LazyStore();
+        $log = new PlayLog($store, $this->catalog);
+
+        foreach (['p1', 'p2'] as $id) {
+            $log->record(new Play($id, 'tide', 'cy', [new Seat('cy'), new Seat('ana')]));
+            $log->decline($id, 'ana');
+        }
+
+        $store->journal = [];
+
+        self::assertSame(2, $log->forget('ana', 10));
+        self::assertSame(['read p1', 'read p2', 'save p1', 'save p2'], $store->journal);
+        self::assertSame([], $log->play('p1')->declined);
     }
 
     public function testForgettingGoesByBatches(): void

@@ -32,7 +32,26 @@ final class ValuesTest extends TestCase
     {
         $play = new Play('p1', 'game', 'ana', [new Seat()]);
 
-        self::assertSame([Result::Competitive, null, null, null, null, 0], [$play->result, $play->playedAt, $play->minutes, $play->group, $play->place, $play->version]);
+        self::assertSame([Result::Competitive, null, null, null, null, 0, []], [$play->result, $play->playedAt, $play->minutes, $play->group, $play->place, $play->version, $play->declined]);
+    }
+
+    public function testAPlayKnowsWhoDeclined(): void
+    {
+        $play = new Play('p1', 'game', 'ana', [new Seat('ana')], declined: ['bo', 'cy']);
+
+        self::assertSame(['bo', 'cy'], $play->declined);
+        self::assertTrue($play->declinedBy('cy'));
+        self::assertFalse($play->declinedBy('ana'));
+    }
+
+    public function testOnlyTheRecorderAndTheMemberReadARefusal(): void
+    {
+        $play = new Play('p1', 'game', 'ana', [new Seat('ana', confirmed: true)], declined: ['bo', 'cy']);
+
+        self::assertSame(['bo', 'cy'], $play->seenBy('ana')->declined);
+        self::assertSame(['cy'], $play->seenBy('cy')->declined);
+        self::assertSame([], $play->seenBy('dee')->declined);
+        self::assertSame([], $play->seenBy(null)->declined);
     }
 
     /**
@@ -53,6 +72,9 @@ final class ValuesTest extends TestCase
         yield 'a recorder as an address' => [static fn (): Play => new Play('p1', 'game', 'ana@example.org', [new Seat()]), 'The identifier of a member is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.'];
         yield 'a group out of shape' => [static fn (): Play => new Play('p1', 'game', 'ana', [new Seat()], group: 'a group'), 'The identifier of a group is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.'];
         yield 'a long place' => [static fn (): Play => new Play('p1', 'game', 'ana', [new Seat()], place: str_repeat('é', 121)), 'The place of a play is 1 to 120 characters.'];
+        yield 'a declined member holding a seat' => [static fn (): Play => new Play('p1', 'game', 'ana', [new Seat('bo')], declined: ['bo']), 'The member bo declined their seat of the play: they hold none, and decline once.'];
+        yield 'a member declining twice' => [static fn (): Play => new Play('p1', 'game', 'ana', [new Seat()], declined: ['bo', 'cy', 'bo']), 'The member bo declined their seat of the play: they hold none, and decline once.'];
+        yield 'a declined member as an address' => [static fn (): Play => new Play('p1', 'game', 'ana', [new Seat()], declined: ['bo@example.org']), 'The identifier of a member is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.'];
         yield 'a seat as an address' => [static fn (): Seat => new Seat('bo@example.org'), 'The identifier of a member is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.'];
         yield 'a confirmed anonymous seat' => [static fn (): Seat => new Seat(null, null, false, true), 'An anonymous seat is never confirmed.'];
         yield 'a score too low' => [static fn (): Seat => new Seat(null, -1_000_000_001), 'A score is from -1000000000 to 1000000000.'];
@@ -168,16 +190,18 @@ final class ValuesTest extends TestCase
     public function testACopyChangesOnlyWhatItSays(): void
     {
         $at = new DateTimeImmutable('2027-03-01 20:00 UTC');
-        $play = new Play('p1', 'game', 'ana', [new Seat('ana')], Result::Unfinished, $at, 30, 'club', 'Home', 1);
+        $play = new Play('p1', 'game', 'ana', [new Seat('ana')], Result::Unfinished, $at, 30, 'club', 'Home', 1, ['cy']);
         $seats = $play->withSeats([new Seat('bo')]);
         $versioned = $play->withVersion(5);
+        $declined = $play->withDeclined(['bo']);
 
-        foreach ([$seats, $versioned] as $copy) {
+        foreach ([$seats, $versioned, $declined] as $copy) {
             self::assertSame(['p1', 'game', 'ana', Result::Unfinished, $at, 30, 'club', 'Home'], [$copy->id, $copy->game, $copy->recordedBy, $copy->result, $copy->playedAt, $copy->minutes, $copy->group, $copy->place]);
         }
 
-        self::assertSame([['bo'], 1], [$this->members($seats), $seats->version]);
-        self::assertSame([['ana'], 5], [$this->members($versioned), $versioned->version]);
+        self::assertSame([['bo'], 1, ['cy']], [$this->members($seats), $seats->version, $seats->declined]);
+        self::assertSame([['ana'], 5, ['cy']], [$this->members($versioned), $versioned->version, $versioned->declined]);
+        self::assertSame([['ana'], 1, ['bo']], [$this->members($declined), $declined->version, $declined->declined]);
     }
 
     /**

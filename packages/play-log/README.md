@@ -16,7 +16,8 @@ holds:
 Players stay anonymous by default. The member who records a play is linked to their own seat; the seat of another
 member waits for that member to confirm it, unless the application says they agreed beforehand. Until then, whoever
 else reads the play sees that seat anonymous, and the play counts for no one but the members who confirmed. A member
-declines a seat, which becomes anonymous with its score kept, and a member who leaves is forgotten: the plays they
+declines a seat, which becomes anonymous with its score kept and which no correction gives back to them until they lift
+their refusal, and a member who leaves is forgotten: the plays they
 recorded are deleted and their seats of the others become anonymous.
 
 Statistics are computed when asked, never kept: for a member or a group, over a period, the plays, the wins, the
@@ -35,8 +36,8 @@ It is a plain PHP library: two services, value objects, ports and a store kept i
 | Part | State |
 |---|---|
 | `Play`, `Seat`, `Result`: a play, its seats and how it ended, bounded and checked | Implemented and tested |
-| `PlayLog`: record, correct, delete, confirm, decline and forget, with their events and the members' consent | Implemented and tested |
-| `PlayQuery`: the plays of a member, waiting for a member, recorded by a member, or of a group, by game and period | Implemented and tested |
+| `PlayLog`: record, correct, delete, confirm, decline, lift a refusal and forget, with their events and the members' consent | Implemented and tested |
+| `PlayQuery`: the plays of a member, waiting for a member, recorded by a member, declined by a member, or of a group, by game and period | Implemented and tested |
 | `PlayStatistics`: the statistics of a member or a group, computed when asked and bounded | Implemented and tested |
 | `Store\InMemoryPlayStore`: the store of the tests | Implemented and tested |
 | A Symfony bundle: the Doctrine store, Messenger, the forms and the Twig components | Not started |

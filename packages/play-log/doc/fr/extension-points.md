@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1389ebe9c12480074f8a3c55005755823d5b46dd4cee1c0fe2b0cd4cf458b1d9 -->
+<!-- phil-dev source-sha256=9d6f69b6ec6958ddf36d829fc12bf0faab6d3b996bfa266bf092a1523a7c8250 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -24,12 +24,13 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 - `plays()` donne les parties qu'une `PlayQuery` retient, au plus la limite, les plus récentes d'abord, celles dont la
   date est inconnue en dernier, puis par identifiant. `PlayQuery::matches()` énonce ce que veut dire chaque requête ; un
   stockage la lit à partir de `kind`, `subject`, `game`, `from` et `until`, par un index sur les membres des places
-  confirmées, les membres des places en attente, le membre qui a enregistré la partie et le groupe, chacun avec la
-  date.
+  confirmées, les membres des places en attente, les membres qui ont refusé leur place, le membre qui a enregistré la
+  partie et le groupe, chacun avec la date.
 
 `Store\InMemoryPlayStore` garde les parties en mémoire, aussi longtemps que l'objet vit : il sert aux tests. Une
 application les garde dans sa base de données ; une partie contient des chaînes, des entiers, des booléens, une date et
-une énumération, et ses places gardent leur ordre.
+une énumération, ses places gardent leur ordre, et les membres qui ont refusé leur place sont gardés avec elle : un
+stockage qui les perd laisse une correction les lier de nouveau.
 
 ## Le consentement
 

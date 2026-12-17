@@ -29,7 +29,8 @@ use Tilttek\PlayLog\Internal\Identifier;
  *
  * A seat of the member who records the play is confirmed at once; the seat of another member is confirmed when the
  * application's consent allows it, and waits for that member otherwise. The confirmation the caller gives a seat is
- * never read.
+ * never read. A member who declines their seat is kept as having declined it: no correction names them again in that
+ * play, whatever the consent, until they lift their refusal.
  */
 final readonly class PlayLog
 {
@@ -92,12 +93,13 @@ final readonly class PlayLog
     }
 
     /**
-     * Replaces a play with its correction, made on the version read. The seats the members confirmed stay confirmed.
+     * Replaces a play with its correction, made on the version read. The seats the members confirmed stay confirmed,
+     * and the refusals are those of the play kept: the correction's own are not read.
      *
      * @throws InvalidPlay   when the member is not an identifier
      * @throws PlayNotFound  when no play has the identifier
-     * @throws PlayRefused   when the member did not record the play, the correction changes who recorded it, or it
-     *                       changes the game for a hidden one
+     * @throws PlayRefused   when the member did not record the play, the correction changes who recorded it, names a
+     *                       member who declined their seat, or changes the game for a hidden one
      * @throws EntryNotFound when it changes the game for one the catalogue does not hold
      * @throws PlayConflict  when the play changed since it was read
      */
@@ -110,11 +112,17 @@ final readonly class PlayLog
             throw PlayRefused::because('A correction keeps the member who recorded the play.');
         }
 
+        foreach ($play->seats as $seat) {
+            if (null !== $seat->member && $before->declinedBy($seat->member)) {
+                throw PlayRefused::because(\sprintf('The member %s declined their seat of the play %s: only they lift their refusal.', $seat->member, $play->id));
+            }
+        }
+
         if ($play->game !== $before->game) {
             $this->refuseHidden($play->game);
         }
 
-        return $this->keep($before, $this->linked($play, $before), true);
+        return $this->keep($before, $this->linked($play->withDeclined($before->declined), $before), true);
     }
 
     /**
@@ -152,7 +160,8 @@ final readonly class PlayLog
     }
 
     /**
-     * The member declines their seat, confirmed or not: it becomes anonymous, its score and its win stay.
+     * The member declines their seat, confirmed or not: it becomes anonymous, its score and its win stay, and no
+     * correction names them again in the play until they lift their refusal.
      *
      * @throws InvalidPlay  when the member is not an identifier
      * @throws PlayNotFound when no play has the identifier
@@ -162,13 +171,33 @@ final readonly class PlayLog
     public function decline(string $id, string $member): Play
     {
         $before = $this->play($id);
+        $declined = $this->replaced($before, $member, $this->seatOf($before, $member)->anonymised());
 
-        return $this->keep($before, $this->replaced($before, $member, $this->seatOf($before, $member)->anonymised()), false);
+        return $this->keep($before, $declined->withDeclined([...$before->declined, $member]), false);
     }
 
     /**
-     * Forgets a member, up to a number of plays: deletes the plays they recorded, then makes their seats of the others
-     * anonymous. It returns how many plays it deleted or changed, at most the limit: call it again until it returns 0.
+     * The member lifts the refusal they gave by declining their seat: a correction may name them again, their seat
+     * then waiting for their confirmation or the consent. Lifting a refusal not given changes nothing.
+     *
+     * @throws InvalidPlay  when the member is not an identifier
+     * @throws PlayNotFound when no play has the identifier
+     * @throws PlayConflict when the play changed meanwhile
+     */
+    public function lift(string $id, string $member): Play
+    {
+        $before = $this->play($id);
+
+        if (!$before->declinedBy(Identifier::check($member, 'a member'))) {
+            return $before;
+        }
+
+        return $this->keep($before, $this->lifted($before, $member), false);
+    }
+
+    /**
+     * Forgets a member, up to a number of plays: deletes the plays they recorded, makes their seats of the others
+     * anonymous, then drops their refusals, which name them. It returns how many plays it deleted or changed, at most the limit: call it again until it returns 0.
      *
      * @param int $limit 1 to 1000
      *
@@ -186,8 +215,23 @@ final readonly class PlayLog
         }
 
         $done += $this->anonymise($member, PlayQuery::ofMember($member), $limit - $done);
+        $done += $this->anonymise($member, PlayQuery::pendingFor($member), $limit - $done);
 
-        return $done + $this->anonymise($member, PlayQuery::pendingFor($member), $limit - $done);
+        if ($done >= $limit) {
+            return $done;
+        }
+
+        foreach (iterator_to_array($this->store->plays(PlayQuery::declinedBy($member), $limit - $done), false) as $play) {
+            $this->keep($play, $this->lifted($play, $member), false);
+            ++$done;
+        }
+
+        return $done;
+    }
+
+    private function lifted(Play $play, string $member): Play
+    {
+        return $play->withDeclined(array_values(array_filter($play->declined, static fn (string $declined): bool => $declined !== $member)));
     }
 
     /**

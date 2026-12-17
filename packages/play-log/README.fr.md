@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d185a32a4fc653176f8c8f6f7080a83341594124747356769bf95c94700d51d0 -->
+<!-- phil-dev source-sha256=67d8291e6f54a580a0c8c7e9568ae1c348cc471aff12ce14ebda2606073b3139 -->
 # tilttek/play-log
 
 **Journaliser qui a joué à quel jeu, quand, pendant combien de temps, avec les scores et les gagnants ; les joueurs
@@ -17,8 +17,9 @@ Une partie contient :
 Les joueurs restent anonymes par défaut. Le membre qui enregistre une partie est lié à sa propre place ; la place d'un
 autre membre attend que ce membre la confirme, sauf si l'application dit qu'il a donné son accord d'avance. Jusque-là,
 quiconque lit la partie voit cette place anonyme, et la partie ne compte pour personne d'autre que les membres qui ont
-confirmé. Un membre refuse une place, qui devient anonyme avec son score conservé, et un membre qui part est oublié :
-les parties qu'il a enregistrées sont supprimées et ses places dans celles des autres deviennent anonymes.
+confirmé. Un membre refuse une place, qui devient anonyme avec son score conservé et qu'aucune correction ne lui rend
+tant qu'il n'a pas levé son refus, et un membre qui part est oublié : les parties qu'il a enregistrées sont supprimées
+et ses places dans celles des autres deviennent anonymes.
 
 Les statistiques sont calculées sur demande, jamais conservées : pour un membre ou un groupe, sur une période, les
 parties, les victoires, les minutes, chaque jeu avec ses parties, ses victoires, ses minutes, sa dernière date et son
@@ -39,8 +40,8 @@ les tests.
 | Partie | État |
 |---|---|
 | `Play`, `Seat`, `Result` : une partie, ses places et sa fin, bornées et vérifiées | Implémenté et testé |
-| `PlayLog` : enregistrer, corriger, supprimer, confirmer, refuser et oublier, avec leurs événements et le consentement des membres | Implémenté et testé |
-| `PlayQuery` : les parties d'un membre, en attente d'un membre, enregistrées par un membre, ou d'un groupe, par jeu et par période | Implémenté et testé |
+| `PlayLog` : enregistrer, corriger, supprimer, confirmer, refuser, lever un refus et oublier, avec leurs événements et le consentement des membres | Implémenté et testé |
+| `PlayQuery` : les parties d'un membre, en attente d'un membre, enregistrées par un membre, refusées par un membre, ou d'un groupe, par jeu et par période | Implémenté et testé |
 | `PlayStatistics` : les statistiques d'un membre ou d'un groupe, calculées sur demande et bornées | Implémenté et testé |
 | `Store\InMemoryPlayStore` : le stockage des tests | Implémenté et testé |
 | Un bundle Symfony : le stockage Doctrine, Messenger, les formulaires et les composants Twig | Non commencé |

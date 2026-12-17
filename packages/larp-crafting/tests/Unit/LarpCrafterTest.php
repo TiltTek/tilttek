@@ -167,11 +167,11 @@ final class LarpCrafterTest extends TestCase
         self::assertSame(0, $this->held('red-herb'));
         self::assertSame($job, $this->jobs->find('k1'));
         self::assertEquals([new CraftStarted('character:7', 'healing-potion', 'k1'), new CraftFinished('character:7', 'healing-potion', 'k1')], $this->events->events);
-        self::assertSame(['k1'], $this->inventory->applied);
+        self::assertSame(['k1/craft'], $this->inventory->applied);
 
         self::assertSame($job, $this->crafter->start($this->smith, 'healing-potion', 'k1', Skills::none(), CraftingContext::downtime()));
         self::assertSame($job, $this->crafter->collect('k1'));
-        self::assertSame(['k1'], $this->inventory->applied);
+        self::assertSame(['k1/craft'], $this->inventory->applied);
         self::assertCount(2, $this->events->events);
         self::assertSame([], $this->crafter->running($this->smith));
     }
@@ -376,7 +376,7 @@ final class LarpCrafterTest extends TestCase
 
         self::assertSame(1, $this->held('healing-potion'));
         self::assertSame(JobState::Finished, $job->state);
-        self::assertSame(['k1'], $this->inventory->applied);
+        self::assertSame(['k1/craft'], $this->inventory->applied);
     }
 
     public function testAStartRacingAnotherWithTheSameKeyReturnsTheCraftKeptFirst(): void
@@ -491,7 +491,81 @@ final class LarpCrafterTest extends TestCase
 
         self::assertSame($other, $job);
         self::assertSame(1, $this->held('iron-sword'));
+        self::assertEquals(new CraftFinished('character:7', 'iron-sword', 'k1'), $this->events->events[1]);
+
+        $this->crafter->collect('k1');
+
+        self::assertSame(1, $this->held('iron-sword'));
+        self::assertCount(2, $this->events->events);
+    }
+
+    public function testAKeyNeverNamesTheStepOfAnotherCraft(): void
+    {
+        $this->crafter->start($this->smith, 'iron-sword', 'k1', $this->skills, $this->forge);
+        $this->crafter->start($this->smith, 'healing-potion', 'k1/finish', $this->skills, $this->forge);
+
+        $this->clock->modify('+30 minutes');
+
+        $job = $this->crafter->collect('k1');
+
+        self::assertSame(JobState::Finished, $job->state);
+        self::assertSame(1, $this->held('iron-sword'));
+        self::assertSame(['k1/start', 'k1/finish/craft', 'k1/finish'], $this->inventory->applied);
+    }
+
+    public function testItemsAreNotTakenAsGivenWhenAnotherCraftHoldsTheFinishKey(): void
+    {
+        $this->crafter->start($this->smith, 'iron-sword', 'k1', $this->skills, $this->forge);
+        $this->inventory->inventory->apply(new Craft('k1/finish', $this->smith, 'iron-sword', 1, [], [], [], [new ItemQuantity('slag')], new DateTimeImmutable('2027-07-14 10:30:00 UTC')));
+        $this->clock->modify('+30 minutes');
+
+        try {
+            $this->crafter->collect('k1');
+            self::fail('Items not given are not taken as given.');
+        } catch (LarpCraftRefused $larpCraftRefused) {
+            self::assertSame('The key "k1/finish" holds another craft: the items of "k1" are not given.', $larpCraftRefused->getMessage());
+        }
+
+        self::assertSame(0, $this->held('iron-sword'));
         self::assertCount(1, $this->events->events);
+    }
+
+    public function testAFinishRecordedByAnotherRequestIsTakenAsGiven(): void
+    {
+        $this->crafter->start($this->smith, 'iron-sword', 'k1', $this->skills, $this->forge);
+        $this->clock->modify('+30 minutes');
+        $this->inventory->inventory->apply(new Craft('k1/finish', $this->smith, 'iron-sword', 1, [], [], [new ItemQuantity('slag')], [new ItemQuantity('iron-sword')], new DateTimeImmutable('2027-07-14 10:30:00 UTC')));
+
+        self::assertSame(JobState::Finished, $this->crafter->collect('k1')->state);
+        self::assertSame(1, $this->held('iron-sword'));
+        self::assertCount(1, $this->events->events);
+    }
+
+    public function testAFinishThatCannotBeReadIsRefused(): void
+    {
+        $this->crafter->start($this->smith, 'iron-sword', 'k1', $this->skills, $this->forge);
+        $this->clock->modify('+30 minutes');
+        $this->inventory->inventory->apply(new Craft('k1/finish', $this->smith, 'iron-sword', 1, [], [], [new ItemQuantity('slag')], [new ItemQuantity('iron-sword')], new DateTimeImmutable('2027-07-14 10:30:00 UTC')));
+        $this->inventory->blindFinds = 1;
+
+        $this->expectExceptionObject(LarpCraftRefused::because('The key "k1/finish" is recorded, yet its craft cannot be read.'));
+        $this->crafter->collect('k1');
+    }
+
+    public function testIngredientsTakenByACraftThatGaveItemsAreNotResumed(): void
+    {
+        $this->inventory->inventory->apply(new Craft('k1/start', $this->smith, 'iron-sword', 1, [new ItemQuantity('iron', 2)], [], [], [new ItemQuantity('iron-sword')], new DateTimeImmutable('2027-07-14 09:50:00 UTC')));
+
+        $this->expectExceptionObject(LarpCraftRefused::because('The key "k1" already made another craft.'));
+        $this->crafter->start($this->smith, 'iron-sword', 'k1', $this->skills, $this->forge);
+    }
+
+    public function testIngredientsTakenByACraftThatGaveBackItemsAreNotResumed(): void
+    {
+        $this->inventory->inventory->apply(new Craft('k1/start', $this->smith, 'iron-sword', 1, [new ItemQuantity('iron', 2)], [], [new ItemQuantity('slag')], [], new DateTimeImmutable('2027-07-14 09:50:00 UTC')));
+
+        $this->expectExceptionObject(LarpCraftRefused::because('The key "k1" already made another craft.'));
+        $this->crafter->start($this->smith, 'iron-sword', 'k1', $this->skills, $this->forge);
     }
 
     public function testACollectRacingAnInterruptionGivesNothing(): void

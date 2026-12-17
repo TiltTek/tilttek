@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d03a6ff625f5f280f0175dd0b94adb3702707009ea6e4d4d4c5e232682cb5aa -->
+<!-- phil-dev source-sha256=ae807b814d98ded37cc301d7df03f3e5421847fdd91005095257bc512314c88e -->
 # Parties
 
 ## Une partie
@@ -63,16 +63,21 @@ l'appelant :
 - la place du membre qui enregistre la partie est confirmée aussitôt ;
 - la place d'un autre membre est confirmée quand le `Contract\PlayerConsent` de l'application dit que ce membre a
   accepté d'avance d'être lié aux parties du membre qui l'enregistre, et attend sa confirmation sinon ;
-- une correction garde les places confirmées auparavant, et traite un membre qu'elle ajoute comme à l'enregistrement.
+- une correction garde les places confirmées auparavant, et traite un membre qu'elle ajoute comme à l'enregistrement ;
+- une correction ne nomme jamais un membre qui a refusé sa place dans la partie, quel que soit le consentement : elle
+  est refusée tant que ce membre n'a pas levé son refus.
 
 `PlayLog::confirm()` confirme la place du membre lui-même ; la confirmer de nouveau ne change rien. `PlayLog::decline()`
 la rend anonyme, qu'elle ait été confirmée ou non : son score et sa victoire restent, de sorte que la partie se lit
-toujours de la même façon, et elle ne compte plus pour le membre.
+toujours de la même façon, et elle ne compte plus pour le membre. La partie garde le membre dans `Play::$declined`, la
+liste de la correction n'étant jamais lue, de sorte que le membre qui l'a enregistrée ne peut pas le lier de nouveau.
+`PlayLog::lift()` est le seul retour du membre : son refus levé, une correction peut le nommer de nouveau, comme à
+l'enregistrement ; lever un refus qui n'a pas été donné ne change rien.
 
 `Play::seenBy()` donne la partie telle qu'un lecteur la voit : le membre qui l'a enregistrée lit chaque place comme
 saisie ; toute autre personne, et null pour un lecteur qui n'est pas connecté, lit anonymes les places qui ne sont pas
-confirmées, sauf la sienne. Les parties qu'un membre peut ouvrir — les siennes, celles d'un groupe auquel il appartient
-— sont la décision de l'application.
+confirmées, sauf la sienne, et des refus seulement le sien. Les parties qu'un membre peut ouvrir — les siennes, celles
+d'un groupe auquel il appartient — sont la décision de l'application.
 
 ## Lire
 
@@ -85,6 +90,7 @@ identifiant :
 | `PlayQuery::ofMember($member)` | Où le membre détient une place confirmée. |
 | `PlayQuery::pendingFor($member)` | Où le membre détient une place qu'il n'a pas confirmée : les parties sur lesquelles l'interroger. |
 | `PlayQuery::recordedBy($member)` | Que le membre a enregistrées. |
+| `PlayQuery::declinedBy($member)` | Où le membre a refusé sa place sans avoir levé son refus. |
 | `PlayQuery::ofGroup($group)` | Du groupe. |
 
 `forGame()` restreint une requête à un jeu, et `between()` à une période, de son début, inclus, à sa fin, exclue ; l'un
@@ -93,7 +99,8 @@ ou l'autre peut être ouvert. Une période exclut les parties dont la date est i
 ## Oublier un membre
 
 `PlayLog::forget()` oublie un membre, jusqu'à un nombre de parties à la fois, de 1 à 1000 : elle supprime les parties
-qu'il a enregistrées, puis rend anonymes ses places dans les parties des autres, confirmées ou non. Elle retourne le
+qu'il a enregistrées, rend anonymes ses places dans les parties des autres, confirmées ou non, puis retire ses refus,
+qui le nomment. Elle retourne le
 nombre de parties qu'elle a supprimées ou changées ; une application l'appelle de nouveau jusqu'à ce qu'elle retourne 0,
 depuis une tâche quand un membre a beaucoup de parties. Les parties qu'un autre membre a enregistrées gardent leurs
 scores et leurs résultats, de sorte que ses statistiques restent justes.

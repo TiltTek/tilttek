@@ -20,6 +20,6 @@ back and refuses any other key, type or date that does not read back to the same
 
 ## What is kept, and where
 
-The job store keeps the crafts; the inventory keeps the items and its own crafts under `<key>`, `<key>/start` and
-`<key>/finish`. Neither keeps a player's name: the holder is a reference the application resolves. Forgetting a holder
+The job store keeps the crafts; the inventory keeps the items and its own crafts under `<key>/craft`, `<key>/start`
+and `<key>/finish`. Neither keeps a player's name: the holder is a reference the application resolves. Forgetting a holder
 means forgetting their crafts in both.

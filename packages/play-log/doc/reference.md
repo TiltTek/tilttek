@@ -6,11 +6,11 @@ Every public type of the package, with its role. The types marked internal may c
 
 | Type | Role |
 |---|---|
-| `PlayLog` | The service: record, correct, delete, confirm, decline, read and forget. |
-| `Play` | A game played once: its game, the member who recorded it, its seats, its result, its date, minutes, group and place. |
+| `PlayLog` | The service: record, correct, delete, confirm, decline, lift a refusal, read and forget. |
+| `Play` | A game played once: its game, the member who recorded it, its seats, its result, its date, minutes, group and place, and the members who declined their seat. |
 | `Seat` | A member or an anonymous player, with a score, whether they won, and whether the member confirmed it. |
 | `Result` | Competitive, a cooperative win, a cooperative loss, or unfinished. |
-| `PlayQuery` | Which plays to read: of a member, waiting for a member, recorded by a member, or of a group, by game and period. |
+| `PlayQuery` | Which plays to read: of a member, waiting for a member, recorded by a member, declined by a member, or of a group, by game and period. |
 | `PlayQueryKind` | Whose plays a query reads. |
 
 ## Statistics
