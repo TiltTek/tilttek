@@ -92,7 +92,7 @@ abstract class StreakStoreTestCase extends TestCase
         $store = $this->store();
         $outage = new Excuse('outage', new DateTimeImmutable('2026-12-12 22:00 UTC'), new DateTimeImmutable('2026-12-13 03:00 UTC'), ['daily', 'weekly']);
         $closure = new Excuse('closure', new DateTimeImmutable('2026-12-24 00:00 UTC'), new DateTimeImmutable('2026-12-27 00:00 UTC'));
-        $same = new Excuse('another', new DateTimeImmutable('2026-12-24 00:00 UTC'), new DateTimeImmutable('2026-12-25 00:00 UTC'));
+        $same = new Excuse('another', new DateTimeImmutable('2026-12-24 00:00 UTC'), new DateTimeImmutable('2026-12-25 00:00 UTC'), [], [self::ref('member:2'), self::ref('member:1')]);
 
         self::assertSame([], $store->excuses());
         // Given out of order, so that only the order by start, then key, lists them right.
@@ -131,6 +131,33 @@ abstract class StreakStoreTestCase extends TestCase
         self::assertFalse($store->unshare('s1'));
         self::assertNull($store->shared('s1'));
         self::assertEquals([$other], $store->sharedWith(self::ref('member:1')));
+    }
+
+    public function testTheRunASharedStreakWasSeenOn(): void
+    {
+        $store = $this->store();
+        $store->share(new SharedStreak('s2', 'daily', self::ref('member:1'), self::ref('member:2'), new DateTimeImmutable('2026-11-02 10:00 UTC'), new DateTimeImmutable('2026-11-02 11:00 UTC')));
+        $store->share(new SharedStreak('s1', 'daily', self::ref('member:3'), self::ref('member:4'), new DateTimeImmutable('2026-11-02 10:00 UTC'), new DateTimeImmutable('2026-11-02 11:00 UTC')));
+        $store->share(new SharedStreak('s3', 'weekly', self::ref('member:1'), self::ref('member:3'), new DateTimeImmutable('2026-11-02 10:00 UTC'), new DateTimeImmutable('2026-11-02 11:00 UTC')));
+        $store->share(new SharedStreak('s4', 'daily', self::ref('member:5'), self::ref('member:6'), new DateTimeImmutable('2026-11-02 10:00 UTC')));
+
+        self::assertSame([], $store->aliveShared('daily'));
+        $store->seeShared('s2', 3, 20762);
+        $store->seeShared('s1', 1, 20761);
+        $store->seeShared('s3', 2, 2966);
+        $store->seeShared('s9', 1, 20761);
+        self::assertNull($store->shared('s9'));
+        self::assertSame([[3, 20762], [0, null]], array_map(static fn (?SharedStreak $shared): array => [$shared?->current, $shared?->lastActive], [$store->shared('s2'), $store->shared('s4')]));
+        self::assertSame(['s1', 's2'], array_map(static fn (SharedStreak $shared): string => $shared->key, $store->aliveShared('daily')));
+        self::assertEquals([$store->shared('s3')], $store->aliveShared('weekly'));
+
+        // Broken, a run is no longer alive; accepted later, a shared streak keeps the run it was seen on.
+        $store->seeShared('s1', 0, null);
+        $store->seeShared('s4', 1, 20763);
+        self::assertTrue($store->acceptShared('s4', new DateTimeImmutable('2026-11-03 09:00 UTC')));
+        self::assertSame(['s2', 's4'], array_map(static fn (SharedStreak $shared): string => $shared->key, $store->aliveShared('daily')));
+        self::assertSame([1, 20763], [$store->shared('s4')?->current, $store->shared('s4')?->lastActive]);
+        self::assertSame([1, 20763], [$store->sharedWith(self::ref('member:6'))[0]->current, $store->sharedWith(self::ref('member:6'))[0]->lastActive]);
     }
 
     public function testReminders(): void
@@ -215,8 +242,11 @@ abstract class StreakStoreTestCase extends TestCase
         $store->share(new SharedStreak('s1', 'daily', self::ref('member:2'), self::ref('member:1'), new DateTimeImmutable('2026-10-01 10:00 UTC')));
         $store->share(new SharedStreak('s2', 'daily', self::ref('member:2'), self::ref('member:3'), new DateTimeImmutable('2026-10-01 10:00 UTC')));
         $store->excuse(new Excuse('outage', new DateTimeImmutable('2026-10-01 10:00 UTC'), new DateTimeImmutable('2026-10-01 12:00 UTC')));
+        $store->excuse(new Excuse('pair', new DateTimeImmutable('2026-10-01 10:00 UTC'), new DateTimeImmutable('2026-10-01 12:00 UTC'), ['daily'], [self::ref('member:1'), self::ref('member:2')]));
+        $store->excuse(new Excuse('alone', new DateTimeImmutable('2026-10-01 10:00 UTC'), new DateTimeImmutable('2026-10-01 12:00 UTC'), [], [self::ref('member:1')]));
+        $store->excuse(new Excuse('other', new DateTimeImmutable('2026-10-01 10:00 UTC'), new DateTimeImmutable('2026-10-01 12:00 UTC'), [], [self::ref('member:2')]));
 
-        self::assertSame(7, $store->eraseMember(self::ref('member:1')));
+        self::assertSame(9, $store->eraseMember(self::ref('member:1')));
         self::assertSame([], $store->units('daily', self::ref('member:1')));
         self::assertSame([], $store->frozen('daily', self::ref('member:1')));
         self::assertSame([], $store->paused('daily', self::ref('member:1')));
@@ -229,7 +259,11 @@ abstract class StreakStoreTestCase extends TestCase
         self::assertNotNull($store->state('daily', self::ref('member:2')));
         self::assertNotNull($store->reminder('daily', self::ref('member:2')));
         self::assertNotNull($store->shared('s2'));
-        self::assertCount(1, $store->excuses());
+        self::assertEquals([
+            new Excuse('other', new DateTimeImmutable('2026-10-01 10:00 UTC'), new DateTimeImmutable('2026-10-01 12:00 UTC'), [], [self::ref('member:2')]),
+            new Excuse('outage', new DateTimeImmutable('2026-10-01 10:00 UTC'), new DateTimeImmutable('2026-10-01 12:00 UTC')),
+            new Excuse('pair', new DateTimeImmutable('2026-10-01 10:00 UTC'), new DateTimeImmutable('2026-10-01 12:00 UTC'), ['daily'], [self::ref('member:2')]),
+        ], $store->excuses());
         self::assertSame(0, $store->eraseMember(self::ref('member:1')));
     }
 

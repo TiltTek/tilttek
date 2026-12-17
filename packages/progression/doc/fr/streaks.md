@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dd785c363efca2fc1e554e119937ca560f16e2579009f5e9f1a01ffdafe977c -->
+<!-- phil-dev source-sha256=d53d4f5a87e10f319cb1690579f6e1ac39a9af366811bc0290afa156c3c462bd -->
 # Séries
 
 Une `StreakRule` compte les jours (ou les semaines ISO, avec `StreakUnit::Week`) consécutifs où un membre fait l'un des
@@ -95,6 +95,12 @@ comme le fait un jour gelé. Elle peut nommer les séries qu'elle excuse, toutes
 au plus une année. Les excuses sont gardées à part du journal : le balayage, les lectures et une reconstruction les
 voient toutes. `lift()` en retire une, donnée par erreur ; `excuses()` les énumère.
 
+Une excuse peut aussi nommer les membres qu'elle excuse (les joueurs d'un tournoi tenu ailleurs, les bénévoles d'un
+événement) : `new Excuse('tournament', $from, $until, ['daily-play'], [$alice, $bob])` garde leurs séries et celles de
+personne d'autre. Elle nomme chaque membre une fois, mille au plus ; au-delà, les jours gelés des membres conviennent
+mieux. `excusesOf($member)` énumère celles qui nomment le membre, pour une exportation ; l'effacer le retire de chacune,
+et une excuse qui ne nommait que lui part avec lui, plutôt que de devenir celle de tous les membres.
+
 ## Séries partagées
 
 Deux membres peuvent tenir une série ensemble : elle n'avance que les jours où les deux font le geste. L'un invite
@@ -106,14 +112,27 @@ l'autre a manqué est manqué, pardonné par la grâce ou brisant la série. `sh
 pour que personne ne soit blâmé de l'avoir brisée. L'un ou l'autre membre y met fin avec `leave()`, qui refuse ou
 retire aussi une invitation.
 
-Un membre fait partie d'au plus cinq séries partagées, invitations comprises (le dernier argument de `Progression`
-change la limite), et deux membres partagent une série une seule fois. Le statut d'une série partagée est compté quand
-il est lu ; sa rupture n'est pas annoncée.
+Un membre fait partie d'au plus cinq séries partagées, invitations comprises (l'argument `sharedLimit` de `Progression`
+change la limite), et deux membres partagent une série une seule fois. Les deux sont vérifiés, et l'invitation écrite,
+sous un verrou des deux membres : deux invitations au même instant ne peuvent pas dépasser la limite ensemble. Le
+dernier argument de `Progression` est ce `Contract\SharedStreakLock` : `Lock\InMemorySharedStreakLock`, par défaut,
+tient dans un seul processus ; une application servie par plusieurs processus donne `Lock\SymfonySharedStreakLock` sur
+une fabrique de `symfony/lock` dont tous partagent le magasin (Redis, la base de données, ou un dossier sur un seul
+hôte). Les verrous sont pris dans l'ordre de leurs noms, pour que deux invitations entre les mêmes membres, faites en
+sens contraires, ne s'attendent jamais l'une l'autre.
+
+Le statut d'une série partagée est compté quand il est lu ; le magasin garde aussi la série où elle a été vue la
+dernière fois, mise à jour par chaque geste de l'un ou l'autre membre et par le balayage, pour annoncer sa rupture une
+seule fois : `ProgressionObserver::sharedStreakBroken()` reçoit un `SharedStreakBroken` avec la série partagée, la
+série que les deux avaient atteinte et le dernier jour où les deux ont été actifs. Comme le statut, il ne dit jamais
+quel membre a manqué le jour : l'application avertit les deux de la même façon.
 
 ## Le rappel d'une série en danger
 
-Le rappel est désactivé tant que le membre ne l'active pas. Quand sa première série commence,
-`ProgressionObserver::streakStarted()` en est averti (sauf s'il a déjà un rappel) : le moment de le lui offrir.
+Le rappel est désactivé tant que le membre ne l'active pas. Quand une de ses séries commence (sa première, ou une
+nouvelle après une série brisée), `ProgressionObserver::streakStarted()` en est averti, sauf s'il a déjà un rappel : le
+moment de le lui offrir. `StreakStarted::$resumed` distingue le second cas du premier, pour un message qui lui souhaite
+un bon retour.
 `$progression->remindAt($member, 'daily-play', '20:00')` l'active à cette heure de la journée du membre,
 `stopReminding()` le désactive, `reminder()` le lit.
 
@@ -128,4 +147,5 @@ neutre. Un observateur qui échoue est averti de nouveau à la ronde suivante.
 Une série se brise une seule fois, et `ProgressionObserver::streakBroken()` en est averti. Cela se produit au prochain
 geste du membre, quand il trouve terminée la série en cours, ou par `$progression->sweep()`. L'application lance ce
 balayage une fois par heure, puisque les membres vivent dans des fuseaux horaires différents ; il n'examine que les
-séries encore en vie dont la dernière unité active est passée. Une annulation recompte une série sans annonce.
+séries encore en vie dont la dernière unité active est passée, et les séries partagées encore en vie à leur dernière
+lecture. Une annulation recompte une série, et les séries partagées qu'elle a fait avancer, sans annonce.

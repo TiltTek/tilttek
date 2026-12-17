@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18ff660115874b45bd175d7c5407dcee28899abf89e8c2595c7cb668db757852 -->
+<!-- phil-dev source-sha256=02ee51e2e46fb88998f6c2ec14eee4748fe5112255b1d3cef7220a891e8bb0e5 -->
 # tilttek/progression
 
 **De l'expérience qui s'accumule en niveaux, des saisons qui font recommencer une piste, et des séries comptées dans la
@@ -26,7 +26,8 @@ l'intègre à Symfony et garde la progression dans Doctrine DBAL. Une applicatio
 seule et écrit ses propres magasins, ou utilise ceux en mémoire.
 
 C'est une bibliothèque PHP simple dont les dépendances sont `tilttek/activity`, le journal que lisent ses règles et ses
-séries, `phil/resource`, la référence opaque d'un membre ou d'un objet, et `psr/clock`. Les membres sont des références
+séries, `phil/resource`, la référence opaque d'un membre ou d'un objet, et `psr/clock` ; `symfony/lock`, suggéré, tient
+la limite des séries partagées entre les processus d'une application. Les membres sont des références
 que donne l'application, `member:44` : la bibliothèque ne lit jamais un nom, un courriel ou un compte.
 
 La conception est petite : un `Track` contient une `Curve`, ses `ExperienceRule`, son `SeasonSchedule` et ses
@@ -45,8 +46,8 @@ jours, excuse les pannes, garde les séries partagées et les rappels, balaie le
 | `Season`, `CalendarSeasons`, `NamedSeasons` : saisons par mois, trimestre ou année, ou nommées | Implémenté et testé |
 | `StreakRule`, `StreakRules`, `StreakUnit`, `Grace`, `StreakCalculator`, `StreakKeeper` : séries de jours ou de semaines, grâce, unités gelées, le balayage | Implémenté et testé |
 | `Schedule`, rattrapage, pauses, `Excuse` : les jours que demande une série, le geste de la veille, la pause d'un membre, les jours excusés par le site | Implémenté et testé |
-| `SharedStreak`, `SharedStreakStatus` : séries que deux membres tiennent ensemble, sans jamais montrer qui a manqué un jour | Implémenté et testé |
-| `Reminder`, `StreakStarted`, `StreakInDanger` : le rappel offert quand une première série commence, donné à l'heure du membre | Implémenté et testé |
+| `SharedStreak`, `SharedStreakStatus`, `SharedStreakBroken` : séries que deux membres tiennent ensemble, sans jamais montrer qui a manqué un jour, leur rupture annoncée une fois ; la limite tenue sous un verrou | Implémenté et testé |
+| `Reminder`, `StreakStarted`, `StreakInDanger` : le rappel offert quand une série commence, la première ou une reprise, donné à l'heure du membre | Implémenté et testé |
 | `TimezoneResolver`, `FixedTimezone`, `ContextTimezone` : le fuseau horaire du membre | Implémenté et testé |
 | `DayStartResolver`, `FixedDayStart`, `ContextDayStart` : l'heure où commence la journée du membre | Implémenté et testé |
 | `ProgressionProjection` : l'activité transformée en expérience et en séries, changements de niveau, jalons, annulations et reconstructions | Implémenté et testé |

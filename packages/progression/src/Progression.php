@@ -7,11 +7,13 @@ namespace Tilttek\Progression;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Tilttek\Progression\Contract\SharedStreakLock;
 use Tilttek\Progression\Exception\InvalidProgression;
 use Tilttek\Progression\Exception\StreakRefused;
 use Tilttek\Progression\Exception\UnknownStreak;
 use Tilttek\Progression\Exception\UnknownTrack;
 use Tilttek\Progression\Experience\Gain;
+use Tilttek\Progression\Lock\InMemorySharedStreakLock;
 use Tilttek\Progression\Season\Season;
 use Tilttek\Progression\Season\SeasonSchedule;
 use Tilttek\Progression\Store\ExperienceStore;
@@ -50,7 +52,9 @@ final readonly class Progression
     public const int SHARED_LIMIT = 5;
 
     /**
-     * @param int $sharedLimit the shared streaks a member may be part of, invitations included
+     * @param int              $sharedLimit the shared streaks a member may be part of, invitations included
+     * @param SharedStreakLock $sharedLock  keeps two invitations of a member apart, so that the limit holds; the
+     *                                      default holds within one process
      */
     public function __construct(
         private Tracks $tracks,
@@ -60,6 +64,7 @@ final readonly class Progression
         private StreakStore $streakStore,
         private ClockInterface $clock,
         private int $sharedLimit = self::SHARED_LIMIT,
+        private SharedStreakLock $sharedLock = new InMemorySharedStreakLock(),
     ) {
         if ($sharedLimit < 0) {
             throw InvalidProgression::because(\sprintf('A member shares 0 streaks or more; %d is not.', $sharedLimit));
@@ -256,8 +261,8 @@ final readonly class Progression
     }
 
     /**
-     * Excuses a stretch of time — an outage, a closure —: the streaks it names do not break over it, for any member,
-     * and do not grow; false when an excuse with its key is kept already.
+     * Excuses a stretch of time — an outage, a closure —: the streaks it names do not break over it, for the members
+     * it names or for every member, and do not grow; false when an excuse with its key is kept already.
      */
     public function excuse(Excuse $excuse): bool
     {
@@ -281,8 +286,19 @@ final readonly class Progression
     }
 
     /**
+     * The excuses that name the member, for their export: those of every member are the site's.
+     *
+     * @return list<Excuse>
+     */
+    public function excusesOf(ResourceReference $member): array
+    {
+        return array_values(array_filter($this->streakStore->excuses(), static fn (Excuse $excuse): bool => $excuse->names($member)));
+    }
+
+    /**
      * Invites a member to keep a streak with another: it counts nothing until the invitee accepts. Neither may be
-     * part of more shared streaks than the limit, and two members share a streak once.
+     * part of more shared streaks than the limit, and two members share a streak once: both are checked and the
+     * invitation written under the lock of both members.
      *
      * @throws UnknownStreak
      * @throws InvalidProgression when the key is not 1 to 255 bytes, or both members are the same
@@ -291,6 +307,16 @@ final readonly class Progression
     public function invite(string $key, string $streak, ResourceReference $inviter, ResourceReference $invitee): SharedStreak
     {
         $shared = new SharedStreak($key, $this->streaks->rules()->get($streak)->name, $inviter, $invitee, $this->clock->now());
+
+        return $this->sharedLock->hold([$inviter, $invitee], fn (): SharedStreak => $this->share($shared));
+    }
+
+    /**
+     * @throws StreakRefused
+     */
+    private function share(SharedStreak $shared): SharedStreak
+    {
+        [$streak, $inviter, $invitee] = [$shared->streak, $shared->inviter, $shared->invitee];
 
         foreach ([$inviter, $invitee] as $member) {
             $current = $this->streakStore->sharedWith($member);
@@ -305,7 +331,7 @@ final readonly class Progression
         }
 
         if (!$this->streakStore->share($shared)) {
-            throw StreakRefused::because(\sprintf('A shared streak is already kept under "%s".', $key));
+            throw StreakRefused::because(\sprintf('A shared streak is already kept under "%s".', $shared->key));
         }
 
         return $shared;
@@ -434,7 +460,7 @@ final readonly class Progression
 
     /**
      * Erases the member: the experience they and their gestures earned, their milestones, their streaks with their
-     * pauses and reminders, and the streaks they share.
+     * pauses and reminders, and the streaks they share; the excuses that name them no longer do.
      */
     public function erase(ResourceReference $member): Erasure
     {

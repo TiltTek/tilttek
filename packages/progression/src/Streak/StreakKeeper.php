@@ -17,7 +17,8 @@ use Tilttek\Progression\Store\StreakStore;
  * units kept without a gesture — frozen, paused, excused by the site —, the streaks two members share, the sweep that
  * finds the streaks broken since the members' last gestures, and the reminders of a streak in danger.
  *
- * A streak breaks once: the member is told when a gesture or the sweep finds the run they were on over.
+ * A streak breaks once: the member is told when a gesture or the sweep finds the run they were on over; the two
+ * members of a shared streak are told together, by the same means.
  */
 final readonly class StreakKeeper
 {
@@ -35,25 +36,29 @@ final readonly class StreakKeeper
 
     /**
      * Makes the unit of the gesture active — its own, or with a catch-up run out the one it is recorded in —, then
-     * brings the member's state up to `now`, the moment it is recorded.
+     * brings the member's state, and the shared streaks of theirs it moves, up to `now`, the moment it is recorded.
      *
-     * @param bool $announce whether a run found broken, or a first run begun, is told to the observer
+     * @param bool $announce whether a run found broken, or a run begun, is told to the observer
      * @param int  $dayStart the minutes after midnight the member's day starts at
      */
     public function record(StreakRule $rule, ResourceReference $member, string $activity, DateTimeImmutable $occurredAt, DateTimeZone $timezone, DateTimeImmutable $now, bool $announce, int $dayStart = 0): void
     {
         $this->store->add(new StreakGesture($rule->name, $member, $activity, $rule->unitOf($occurredAt, $now, $timezone, $dayStart), $occurredAt));
         $this->refresh($rule, $member, $now, [$timezone, $dayStart], $announce);
+        $this->refreshSharedOf($rule, $member, $now, $announce);
     }
 
     /**
-     * Removes the gestures of a cancelled activity and brings the states they touched up to `now`, silently.
+     * Removes the gestures of a cancelled activity and brings the states they touched, and the shared streaks, up to
+     * `now`, silently.
      */
     public function cancel(string $activity, DateTimeImmutable $now): void
     {
         foreach ($this->store->remove($activity) as $gesture) {
             try {
-                $this->refresh($this->rules->get($gesture->streak), $gesture->member, $now, null, false);
+                $rule = $this->rules->get($gesture->streak);
+                $this->refresh($rule, $gesture->member, $now, null, false);
+                $this->refreshSharedOf($rule, $gesture->member, $now, false);
             } catch (UnknownStreak) {
                 // A streak the configuration no longer has: its gesture is gone, nothing is left to count.
             }
@@ -190,7 +195,7 @@ final readonly class StreakKeeper
     }
 
     /**
-     * Finds the streaks broken since the members' last gestures and tells the observer of each.
+     * Finds the streaks broken since the members' last gestures, shared ones included, and tells the observer of each.
      *
      * @return int how many broke
      */
@@ -202,6 +207,12 @@ final readonly class StreakKeeper
             // A timezone and a day start move the current unit by one at most: the states active before it may have broken.
             foreach ($this->store->alive($rule->name, $rule->unit->index($now, new DateTimeZone('UTC'))) as $state) {
                 if ($this->refresh($rule, $state->member, $now, null, true)) {
+                    ++$broken;
+                }
+            }
+
+            foreach ($this->store->aliveShared($rule->name) as $shared) {
+                if ($this->refreshShared($shared, $now, true)) {
                     ++$broken;
                 }
             }
@@ -270,7 +281,7 @@ final readonly class StreakKeeper
     /**
      * Brings the member's state up to `now`: a run that was alive and is over is told to the observer when
      * `announce` says so, before the state is saved, so that a failed observer is told again by the next refresh; so
-     * is the member's first run, begun, when they have no reminder yet.
+     * is a run begun — the member's first, or one after a run that broke — when they have no reminder yet.
      *
      * @param array{DateTimeZone, int}|null $day the timezone and day start of the gesture; the last one's when null
      *
@@ -296,12 +307,46 @@ final readonly class StreakKeeper
             $this->observer?->streakBroken(new StreakBroken($rule->name, $member, $state->current, $state->lastActive, $now));
         }
 
+        $begun = null !== $status->start && (!$state instanceof StreakState || !$state->isAlive() || $broke);
+
         // The moment to offer the reminder, which stays off until the member turns it on.
-        if (null !== $status->start && $announce && !$state instanceof StreakState && !$this->store->reminder($rule->name, $member) instanceof Reminder) {
-            $this->observer?->streakStarted(new StreakStarted($rule->name, $member, $status->start, $now));
+        if ($begun && $announce && !$this->store->reminder($rule->name, $member) instanceof Reminder) {
+            $this->observer?->streakStarted(new StreakStarted($rule->name, $member, $status->start, $now, $state instanceof StreakState));
         }
 
         $this->store->save(new StreakState($rule->name, $member, $status->current, $status->best, $status->start, $units[\count($units) - 1], $timezone->getName(), $dayStart));
+
+        return $broke;
+    }
+
+    /**
+     * Brings the accepted shared streaks of the member and the streak up to `now`.
+     */
+    private function refreshSharedOf(StreakRule $rule, ResourceReference $member, DateTimeImmutable $now, bool $announce): void
+    {
+        foreach ($this->store->sharedWith($member) as $shared) {
+            if ($shared->streak === $rule->name && $shared->isAccepted()) {
+                $this->refreshShared($shared, $now, $announce);
+            }
+        }
+    }
+
+    /**
+     * Brings the shared streak up to `now`, as `refresh()` does a member's state: a run that was alive and is over is
+     * told before the run seen is noted.
+     *
+     * @return bool whether its run broke
+     */
+    private function refreshShared(SharedStreak $shared, DateTimeImmutable $now, bool $announce): bool
+    {
+        $status = $this->shared($shared, $now)->status;
+        $broke = $shared->isAlive() && (null === $status->start || $status->start > $shared->lastActive);
+
+        if ($broke && $announce) {
+            $this->observer?->sharedStreakBroken(new SharedStreakBroken($shared, $shared->current, (int) $shared->lastActive, $now));
+        }
+
+        $this->store->seeShared($shared->key, $status->current, $status->lastActive);
 
         return $broke;
     }
@@ -316,7 +361,7 @@ final readonly class StreakKeeper
         $kept = [...$this->store->frozen($rule->name, $member), ...$this->store->paused($rule->name, $member)];
 
         foreach ($this->store->excuses() as $excuse) {
-            if ($excuse->excuses($rule->name)) {
+            if ($excuse->excuses($rule->name) && $excuse->covers($member)) {
                 $kept = [...$kept, ...$excuse->units($rule->unit, $timezone, $dayStart)];
             }
         }

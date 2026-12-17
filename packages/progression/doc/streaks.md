@@ -88,6 +88,12 @@ frozen day does. It may name the streaks it excuses, all of them when it names n
 are kept apart from the journal: the sweep, the reads and a rebuild all see them. `lift()` takes one back, given by
 mistake; `excuses()` lists them.
 
+An excuse may also name the members it excuses — the players of a tournament held away, the volunteers of an event:
+`new Excuse('tournament', $from, $until, ['daily-play'], [$alice, $bob])` keeps their streaks and no one else's. It
+names each member once, a thousand at most; past that, the members' own frozen days serve better. `excusesOf($member)`
+lists those that name the member, for an export; erasing the member takes them out of each, and an excuse that named
+only them leaves with them, rather than becoming every member's.
+
 ## Shared streaks
 
 Two members may keep a streak together: it moves on only on the days both make the gesture. One invites —
@@ -98,14 +104,25 @@ or breaking the run. `sharedStreak($key)` and `sharedStreaks($member)` give a `S
 on together, never which of them missed a day, so that no one is blamed for breaking it. Either member ends it with
 `leave()`, which also declines or takes back an invitation.
 
-A member is part of five shared streaks at most, invitations included — `Progression`'s last argument changes the
-limit —, and two members share a streak once. The status of a shared streak is counted when it is read; its break is
-not announced.
+A member is part of five shared streaks at most, invitations included — `Progression`'s `sharedLimit` argument changes
+the limit —, and two members share a streak once. Both are checked, and the invitation written, under a lock of both
+members: two invitations at the same instant cannot pass the limit together. `Progression`'s last argument is that
+`Contract\SharedStreakLock`: `Lock\InMemorySharedStreakLock`, the default, holds within one process; an application
+served by several processes gives `Lock\SymfonySharedStreakLock` on a `symfony/lock` factory whose store they all share
+— Redis, the database, or a directory on one host. The locks are taken in the order of their names, so that two
+invitations between the same members, made in opposite directions, never wait for each other.
+
+The status of a shared streak is counted when it is read; the store also keeps the run it was last seen on, brought up
+to date by each gesture of either member and by the sweep, to tell its break once:
+`ProgressionObserver::sharedStreakBroken()` receives a `SharedStreakBroken` with the shared streak, the run the two had
+reached and the last day both were active. Like the status, it never says which member missed the day: the application
+tells both the same.
 
 ## The reminder of a streak in danger
 
-The reminder is off until the member turns it on. When their first run on a streak begins,
-`ProgressionObserver::streakStarted()` is told — unless they already have a reminder —: the moment to offer it.
+The reminder is off until the member turns it on. When a run of theirs begins — their first on the streak, or one after
+a run that broke —, `ProgressionObserver::streakStarted()` is told, unless they already have a reminder: the moment to
+offer it. `StreakStarted::$resumed` tells the second case from the first, for a message that welcomes them back.
 `$progression->remindAt($member, 'daily-play', '20:00')` turns it on at that time of the member's day,
 `stopReminding()` turns it off, `reminder()` reads it.
 
@@ -119,5 +136,5 @@ the next round.
 
 A streak breaks once, and `ProgressionObserver::streakBroken()` is told: by the member's next gesture, when it finds
 the run they were on over, or by `$progression->sweep()`, which the application runs once an hour — members live across
-timezones — and which looks only at the streaks still alive whose last active unit is past. A cancellation recounts a
-streak silently.
+timezones — and which looks only at the streaks still alive whose last active unit is past, and at the shared streaks
+whose run was alive when last seen. A cancellation recounts a streak, and the shared streaks it moved, silently.

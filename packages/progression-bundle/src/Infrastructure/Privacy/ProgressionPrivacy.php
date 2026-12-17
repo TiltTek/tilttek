@@ -15,6 +15,7 @@ use Phil\Resource\ResourceReference;
 use Tilttek\Progression\Experience\Gain;
 use Tilttek\Progression\Progression;
 use Tilttek\Progression\ReachedMilestone;
+use Tilttek\Progression\Streak\Excuse;
 use Tilttek\Progression\Streak\SharedStreakStatus;
 use Tilttek\Progression\Streak\StreakStatus;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\ProgressionTables;
@@ -23,12 +24,19 @@ use Tilttek\ProgressionBundle\Infrastructure\Doctrine\ProgressionTables;
  * The progression's part of an access or erasure request. The data subject is a member, referenced under the kind the
  * configuration names (`member` by default). The export lists the member's experience gains and those their gestures
  * brought to a character, the milestones they reached and those their gestures reached for a character, where they
- * stand with each streak, the days they paused, the reminders they turned on and the streaks they share: what the
- * erasure deletes, with their streaks — gestures, frozen days and states. A shared streak leaves with either member.
+ * stand with each streak, the days they paused, the reminders they turned on, the excuses that name them, and the
+ * streaks they share — the other member masked, whose reference is theirs to ask for —: what the erasure deletes, with
+ * their streaks — gestures, frozen days and states. A shared streak leaves with either member; an excuse that named
+ * only them leaves with them.
  */
 final readonly class ProgressionPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
     public const string MODULE = 'tilttek_progression';
+
+    /**
+     * What stands for the other member of a shared streak in the export.
+     */
+    public const string MASKED = '[masked]';
 
     public function __construct(
         private Progression $progression,
@@ -43,7 +51,7 @@ final readonly class ProgressionPrivacy implements PersonalDataExporter, Persona
     }
 
     /**
-     * @return array{}|array{gains: list<array{track: string, rule: string, subject: string, member: string, activity: string, amount: int, occurred_at: string, season: string}>, milestones: list<array{track: string, milestone: string, subject: string, member: string, season: string, reached_at: string, activity: string}>, streaks: list<array{streak: string, current: int, best: int}>, pauses: array<string, list<string>>, reminders: array<string, string>, shared: list<array{key: string, streak: string, with: string, invited_at: string, accepted_at: ?string, current: int, best: int}>}
+     * @return array{}|array{gains: list<array{track: string, rule: string, subject: string, member: string, activity: string, amount: int, occurred_at: string, season: string}>, milestones: list<array{track: string, milestone: string, subject: string, member: string, season: string, reached_at: string, activity: string}>, streaks: list<array{streak: string, current: int, best: int}>, pauses: array<string, list<string>>, reminders: array<string, string>, excuses: list<array{key: string, from: string, until: string, streaks: list<string>}>, shared: list<array{key: string, streak: string, role: string, with: string, invited_at: string, accepted_at: ?string, current: int, best: int}>}
      */
     #[Override]
     public function export(DataSubject $subject): array
@@ -64,9 +72,10 @@ final readonly class ProgressionPrivacy implements PersonalDataExporter, Persona
             }
         }
 
+        $excuses = $this->progression->excusesOf($member);
         $shared = $this->progression->sharedStreaks($member);
 
-        if ([] === $gains && [] === $milestones && [] === $streaks && [] === $pauses && [] === $reminders && [] === $shared) {
+        if ([] === $gains && [] === $milestones && [] === $streaks && [] === $pauses && [] === $reminders && [] === $excuses && [] === $shared) {
             return [];
         }
 
@@ -76,10 +85,17 @@ final readonly class ProgressionPrivacy implements PersonalDataExporter, Persona
             'streaks' => array_map(static fn (StreakStatus $status): array => ['streak' => $status->streak, 'current' => $status->current, 'best' => $status->best], $streaks),
             'pauses' => $pauses,
             'reminders' => $reminders,
+            'excuses' => array_map(static fn (Excuse $excuse): array => [
+                'key' => $excuse->key,
+                'from' => $excuse->from->format(\DATE_ATOM),
+                'until' => $excuse->until->format(\DATE_ATOM),
+                'streaks' => $excuse->streaks,
+            ], $excuses),
             'shared' => array_map(static fn (SharedStreakStatus $status): array => [
                 'key' => $status->shared->key,
                 'streak' => $status->shared->streak,
-                'with' => ($status->shared->inviter->equals($member) ? $status->shared->invitee : $status->shared->inviter)->toString(),
+                'role' => $status->shared->inviter->equals($member) ? 'inviter' : 'invitee',
+                'with' => self::MASKED,
                 'invited_at' => $status->shared->invitedAt->format(\DATE_ATOM),
                 'accepted_at' => $status->shared->acceptedAt?->format(\DATE_ATOM),
                 'current' => $status->status->current,
@@ -100,6 +116,7 @@ final readonly class ProgressionPrivacy implements PersonalDataExporter, Persona
             ProgressionTables::FREEZES => ErasureEffect::Deleted,
             ProgressionTables::STATES => ErasureEffect::Deleted,
             ProgressionTables::PAUSES => ErasureEffect::Deleted,
+            ProgressionTables::EXCUSES => ErasureEffect::Deleted,
             ProgressionTables::SHARED => ErasureEffect::Deleted,
             ProgressionTables::REMINDERS => ErasureEffect::Deleted,
         ]);

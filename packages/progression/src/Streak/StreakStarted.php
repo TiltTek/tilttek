@@ -8,8 +8,8 @@ use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 
 /**
- * A member's first run on a streak began: the moment to offer them the reminder of a streak in danger, which stays off
- * until they turn it on.
+ * A member's run on a streak began — their first, or one after a run that broke —: the moment to offer them the
+ * reminder of a streak in danger, which stays off until they turn it on.
  */
 final readonly class StreakStarted
 {
@@ -18,6 +18,7 @@ final readonly class StreakStarted
         public ResourceReference $member,
         public int $unit,
         public DateTimeImmutable $at,
+        public bool $resumed = false,
     ) {
     }
 }

@@ -79,17 +79,21 @@ final class TablesTest extends TestCase
         self::assertSame([64, 320], $this->lengths($pauses, 'streak', 'member'));
 
         $excuses = $schema->getTable(ProgressionTables::EXCUSES);
-        self::assertSame(['excuse_key', 'from_at', 'until_at', 'streaks'], $this->columns($excuses));
+        self::assertSame(['excuse_key', 'from_at', 'until_at', 'streaks', 'members'], $this->columns($excuses));
+        self::assertFalse($excuses->getColumn('members')->getNotnull());
         self::assertSame(['excuse_key'], $this->primary($excuses));
         self::assertSame([255], $this->lengths($excuses, 'excuse_key'));
 
         $shared = $schema->getTable(ProgressionTables::SHARED);
-        self::assertSame(['share_key', 'streak', 'inviter', 'invitee', 'invited_at', 'accepted_at'], $this->columns($shared));
+        self::assertSame(['share_key', 'streak', 'inviter', 'invitee', 'invited_at', 'accepted_at', 'current_run', 'last_active'], $this->columns($shared));
+        self::assertEquals(0, $shared->getColumn('current_run')->getDefault());
+        self::assertTrue($shared->getColumn('current_run')->getNotnull());
+        self::assertFalse($shared->getColumn('last_active')->getNotnull());
         self::assertSame(['share_key'], $this->primary($shared));
         self::assertSame([255, 64, 320, 320], $this->lengths($shared, 'share_key', 'streak', 'inviter', 'invitee'));
         self::assertFalse($shared->getColumn('accepted_at')->getNotnull());
         self::assertTrue($shared->getColumn('invited_at')->getNotnull());
-        self::assertSame(['tilttek_progression_shared_streak_inviter', 'tilttek_progression_shared_streak_invitee', 'primary'], $this->indexes($shared));
+        self::assertSame(['tilttek_progression_shared_streak_inviter', 'tilttek_progression_shared_streak_invitee', 'tilttek_progression_shared_streak_alive', 'primary'], $this->indexes($shared));
 
         $reminders = $schema->getTable(ProgressionTables::REMINDERS);
         self::assertSame(['streak', 'member', 'minutes', 'last_unit'], $this->columns($reminders));

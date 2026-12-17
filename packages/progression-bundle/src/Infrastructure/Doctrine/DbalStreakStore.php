@@ -19,8 +19,9 @@ use Tilttek\Progression\Streak\StreakState;
 
 /**
  * The streaks in seven tables, through a DBAL connection: the gestures, one row per streak and activity; the frozen
- * and the paused units; the state of each member's streak, written over in a transaction; the excuses and the shared
- * streaks, by key; and the reminders, one per member and streak.
+ * and the paused units; the state of each member's streak, written over in a transaction; the excuses, by key, with
+ * the members they name; the shared streaks, by key, with the run each was last seen on; and the reminders, one per
+ * member and streak.
  */
 final readonly class DbalStreakStore implements StreakStore
 {
@@ -28,7 +29,9 @@ final readonly class DbalStreakStore implements StreakStore
 
     private const string STATE_COLUMNS = 'streak, member, current_run, best_run, run_start, last_active, timezone, day_start';
 
-    private const string SHARED_COLUMNS = 'share_key, streak, inviter, invitee, invited_at, accepted_at';
+    private const string SHARED_COLUMNS = 'share_key, streak, inviter, invitee, invited_at, accepted_at, current_run, last_active';
+
+    private const string EXCUSE_COLUMNS = 'excuse_key, from_at, until_at, streaks, members';
 
     public function __construct(
         private Connection $connection,
@@ -119,9 +122,9 @@ final readonly class DbalStreakStore implements StreakStore
     public function excuse(Excuse $excuse): bool
     {
         return 0 < $this->connection->executeStatement(
-            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (excuse_key, from_at, until_at, streaks) VALUES (?, ?, ?, ?)', ProgressionTables::EXCUSES), 'excuse_key'),
-            [$excuse->key, Rows::utc($excuse->from), Rows::utc($excuse->until), json_encode($excuse->streaks, \JSON_THROW_ON_ERROR)],
-            [ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE, ParameterType::STRING],
+            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?)', ProgressionTables::EXCUSES, self::EXCUSE_COLUMNS), 'excuse_key'),
+            [$excuse->key, Rows::utc($excuse->from), Rows::utc($excuse->until), json_encode($excuse->streaks, \JSON_THROW_ON_ERROR), self::members($excuse)],
+            [ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE, ParameterType::STRING, ParameterType::STRING],
         );
     }
 
@@ -134,19 +137,16 @@ final readonly class DbalStreakStore implements StreakStore
     #[Override]
     public function excuses(): array
     {
-        return array_map(
-            static fn (array $row): Excuse => new Excuse(Rows::text($row['excuse_key']), Rows::date($row['from_at']), Rows::date($row['until_at']), Rows::names($row['streaks'])),
-            $this->connection->fetchAllAssociative(\sprintf('SELECT excuse_key, from_at, until_at, streaks FROM %s ORDER BY from_at, excuse_key', ProgressionTables::EXCUSES)),
-        );
+        return self::excusesOn($this->connection);
     }
 
     #[Override]
     public function share(SharedStreak $shared): bool
     {
         return 0 < $this->connection->executeStatement(
-            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?)', ProgressionTables::SHARED, self::SHARED_COLUMNS), 'share_key'),
-            [$shared->key, $shared->streak, $shared->inviter->toString(), $shared->invitee->toString(), Rows::utc($shared->invitedAt), $shared->acceptedAt instanceof DateTimeImmutable ? Rows::utc($shared->acceptedAt) : null],
-            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE],
+            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', ProgressionTables::SHARED, self::SHARED_COLUMNS), 'share_key'),
+            [$shared->key, $shared->streak, $shared->inviter->toString(), $shared->invitee->toString(), Rows::utc($shared->invitedAt), $shared->acceptedAt instanceof DateTimeImmutable ? Rows::utc($shared->acceptedAt) : null, $shared->current, $shared->lastActive],
+            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE, ParameterType::INTEGER, ParameterType::INTEGER],
         );
     }
 
@@ -168,6 +168,21 @@ final readonly class DbalStreakStore implements StreakStore
         $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE share_key = ?', self::SHARED_COLUMNS, ProgressionTables::SHARED), [$key]);
 
         return false === $row ? null : $this->hydrateShared($row);
+    }
+
+    #[Override]
+    public function seeShared(string $key, int $current, ?int $lastActive): void
+    {
+        $this->connection->executeStatement(\sprintf('UPDATE %s SET current_run = ?, last_active = ? WHERE share_key = ?', ProgressionTables::SHARED), [$current, $lastActive, $key], [ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING]);
+    }
+
+    #[Override]
+    public function aliveShared(string $streak): array
+    {
+        return array_map(
+            $this->hydrateShared(...),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE streak = ? AND current_run > 0 ORDER BY share_key', self::SHARED_COLUMNS, ProgressionTables::SHARED), [$streak]),
+        );
     }
 
     #[Override]
@@ -267,12 +282,49 @@ final readonly class DbalStreakStore implements StreakStore
         return $this->connection->transactional(static function (Connection $connection) use ($member): int {
             $erased = Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE inviter = ? OR invitee = ?', ProgressionTables::SHARED), [$member->toString(), $member->toString()]));
 
+            // The excuses are the site's, few: read in full, rather than searched in a JSON column each platform reads its own way.
+            foreach (self::excusesOn($connection) as $excuse) {
+                if (!$excuse->names($member)) {
+                    continue;
+                }
+
+                $without = $excuse->without($member);
+                $erased += $without instanceof Excuse
+                    ? Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET members = ? WHERE excuse_key = ?', ProgressionTables::EXCUSES), [self::members($without), $excuse->key]))
+                    : Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE excuse_key = ?', ProgressionTables::EXCUSES), [$excuse->key]));
+            }
+
             foreach ([ProgressionTables::GESTURES, ProgressionTables::FREEZES, ProgressionTables::PAUSES, ProgressionTables::STATES, ProgressionTables::REMINDERS] as $table) {
                 $erased += Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', $table), [$member->toString()]));
             }
 
             return $erased;
         });
+    }
+
+    /**
+     * @return list<Excuse>
+     */
+    private static function excusesOn(Connection $connection): array
+    {
+        return array_map(
+            static fn (array $row): Excuse => new Excuse(
+                Rows::text($row['excuse_key']),
+                Rows::date($row['from_at']),
+                Rows::date($row['until_at']),
+                Rows::names($row['streaks']),
+                null === $row['members'] ? [] : array_map(ResourceReference::fromString(...), Rows::names($row['members'])),
+            ),
+            $connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s ORDER BY from_at, excuse_key', self::EXCUSE_COLUMNS, ProgressionTables::EXCUSES)),
+        );
+    }
+
+    /**
+     * The members an excuse names, as a JSON list of references.
+     */
+    private static function members(Excuse $excuse): string
+    {
+        return json_encode(array_map(static fn (ResourceReference $member): string => $member->toString(), $excuse->members), \JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -287,6 +339,8 @@ final readonly class DbalStreakStore implements StreakStore
             ResourceReference::fromString(Rows::text($row['invitee'])),
             Rows::date($row['invited_at']),
             null === $row['accepted_at'] ? null : Rows::date($row['accepted_at']),
+            Rows::integer($row['current_run']),
+            null === $row['last_active'] ? null : Rows::integer($row['last_active']),
         );
     }
 

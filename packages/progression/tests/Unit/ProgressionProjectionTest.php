@@ -278,8 +278,8 @@ final class ProgressionProjectionTest extends TestCase
         $kit->recorder->clear();
         $projection->apply(new Entry(99, EntryKind::Recorded, Activity::of('k5', 'member:1', 'game.played', new DateTimeImmutable('2026-11-06 11:00 UTC'), quantity: 2), new DateTimeImmutable('2026-11-06 10:00 UTC')));
         $projection->apply(new Entry(100, EntryKind::Cancelled, Activity::of('k5', 'member:1', 'game.played', new DateTimeImmutable('2026-11-06 11:00 UTC'), quantity: 2), new DateTimeImmutable('2026-11-06 12:00 UTC')));
-        // An entry written at the moment of the reset is not a replay; the streak broke on the fifth, once the third activity was taken back: a gesture after the rebuild tells it.
-        self::assertSame(['up player member:1  4→5 k5', 'broken daily member:1 1 20761 2026-11-06 10:00', 'down player member:1  5→4 k5'], $kit->recorder->told);
+        // An entry written at the moment of the reset is not a replay; the streak broke on the fifth, once the third activity was taken back: a gesture after the rebuild tells it, and the run it begins.
+        self::assertSame(['up player member:1  4→5 k5', 'broken daily member:1 1 20761 2026-11-06 10:00', 'started daily member:1 20763 2026-11-06 10:00 resumed', 'down player member:1  5→4 k5'], $kit->recorder->told);
     }
 
     public function testARebuildTellsNoBrokenStreak(): void

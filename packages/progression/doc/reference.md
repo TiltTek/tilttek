@@ -4,7 +4,7 @@
 |---|---|
 | `Progression` | Standings, seasons past, milestones, gains, resets, streaks, freezes, pauses, excuses, shared streaks, reminders, sweep, erasure |
 | `ProgressionProjection` | The activity turned into experience and streaks, cancellations, rebuilds |
-| `ProgressionObserver` | Told of the level changes, milestones, first runs begun, streaks in danger and broken streaks |
+| `ProgressionObserver` | Told of the level changes, milestones, runs begun, streaks in danger, broken streaks and broken shared streaks |
 | `Curve`, `Level` | The experience each level starts at; where experience stands |
 | `Track`, `Tracks`, `Subject` | A line of progression and whom it rewards; the tracks of an application |
 | `Milestone`, `ReachedMilestone` | A step worth a reward; a step reached |
@@ -23,9 +23,10 @@
 | `Streak\StreakCalculator`, `Streak\StreakStatus` | Counting the runs; where a member stands with a streak |
 | `Streak\StreakKeeper` | The gestures, the states, the kept units, the shared streaks, the sweep and the reminders |
 | `Streak\Schedule` | The days of the week a daily streak asks for |
-| `Streak\Excuse` | A stretch of time the site excuses |
-| `Streak\SharedStreak`, `Streak\SharedStreakStatus` | A streak two members keep together; where it stands |
-| `Streak\Reminder`, `Streak\StreakStarted`, `Streak\StreakInDanger` | A member's reminder; a first run begun; a streak in danger |
+| `Streak\Excuse` | A stretch of time the site excuses, for every member or those it names |
+| `Streak\SharedStreak`, `Streak\SharedStreakStatus`, `Streak\SharedStreakBroken` | A streak two members keep together; where it stands; its break |
+| `Streak\Reminder`, `Streak\StreakStarted`, `Streak\StreakInDanger` | A member's reminder; a run begun, first or resumed; a streak in danger |
+| `Contract\SharedStreakLock`, `Lock\InMemorySharedStreakLock`, `Lock\SymfonySharedStreakLock` | The lock that keeps two invitations of a member apart; in one process; on `symfony/lock` |
 | `Streak\StreakState`, `Streak\StreakGesture`, `Streak\StreakBroken` | A streak's state; an active unit; a run broken |
 | `Streak\TimezoneResolver`, `Streak\FixedTimezone`, `Streak\ContextTimezone` | The timezone of a member's day |
 | `Contract\DayStartResolver`, `Streak\FixedDayStart`, `Streak\ContextDayStart` | When a member's day starts |

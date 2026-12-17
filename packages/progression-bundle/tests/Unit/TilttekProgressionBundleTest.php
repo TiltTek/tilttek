@@ -15,6 +15,8 @@ use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Progression\Contract\DayStartResolver;
 use Tilttek\Progression\Exception\InvalidProgression;
+use Tilttek\Progression\Lock\InMemorySharedStreakLock;
+use Tilttek\Progression\Lock\SymfonySharedStreakLock;
 use Tilttek\Progression\Progression;
 use Tilttek\Progression\ProgressionProjection;
 use Tilttek\Progression\Store\ExperienceStore;
@@ -58,7 +60,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame([
             'service_container', DbalExperienceStore::class, DbalMilestoneStore::class, DbalStreakStore::class, ProgressionSchemaListener::class,
             Tracks::class, StreakRules::class, 'tilttek_progression.timezone', TimezoneResolver::class, 'tilttek_progression.day_start', DispatchingObserver::class, StreakKeeper::class,
-            Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
+            ProgressionServices::SHARED_LOCK, Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
         foreach ([ExperienceStore::class => DbalExperienceStore::class, MilestoneStore::class => DbalMilestoneStore::class, StreakStore::class => DbalStreakStore::class] as $port => $store) {
@@ -80,7 +82,9 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertEquals([new Reference('tilttek_progression.timezone')], $container->getDefinition(TimezoneResolver::class)->getArguments());
         self::assertEquals([new Reference(EventDispatcherInterface::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
         self::assertEquals([new Reference(StreakRules::class), new Reference(StreakStore::class), new Reference(DispatchingObserver::class)], $container->getDefinition(StreakKeeper::class)->getArguments());
-        self::assertEquals([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock'), 5], $container->getDefinition(Progression::class)->getArguments());
+        self::assertEquals([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock'), 5, new Reference(ProgressionServices::SHARED_LOCK)], $container->getDefinition(Progression::class)->getArguments());
+        self::assertSame(SymfonySharedStreakLock::class, $container->getDefinition(ProgressionServices::SHARED_LOCK)->getClass());
+        self::assertEquals([new Reference('lock.factory')], $container->getDefinition(ProgressionServices::SHARED_LOCK)->getArguments());
         self::assertTrue($container->getDefinition(Progression::class)->isPublic());
         self::assertEquals([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), 'progression', new Reference(DayStartResolver::class)], $container->getDefinition(ProgressionProjection::class)->getArguments());
         self::assertSame([FixedDayStart::class, 'at'], $container->getDefinition('tilttek_progression.day_start')->getFactory());
@@ -138,7 +142,7 @@ final class TilttekProgressionBundleTest extends TestCase
                 'daily' => ['verbs' => ['game.played'], 'grace' => ['allowed' => 1, 'window' => 7]],
                 'club' => ['verbs' => ['session.played'], 'schedule' => ['mon', 'fri'], 'catch_up' => '06:00', 'pause_per_year' => 14],
             ],
-            'shared_streaks' => ['limit' => 2],
+            'shared_streaks' => ['limit' => 2, 'lock_factory' => 'unused'],
             'timezone_context' => 'timezone',
             'day_start' => '04:00',
             'day_start_context' => 'day_start',
@@ -149,7 +153,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame([
             'service_container', InMemoryExperienceStore::class, InMemoryMilestoneStore::class, InMemoryStreakStore::class,
             Tracks::class, StreakRules::class, 'tilttek_progression.timezone', TimezoneResolver::class, 'tilttek_progression.day_start', DayStartResolver::class, DispatchingObserver::class, StreakKeeper::class,
-            Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
+            ProgressionServices::SHARED_LOCK, Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryStreakStore::class)->getArguments());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryExperienceStore::class)->getTags());
@@ -179,6 +183,9 @@ final class TilttekProgressionBundleTest extends TestCase
             'club' => ['verbs' => ['session.played'], 'schedule' => ['mon', 'fri'], 'catch_up' => '06:00', 'pause_per_year' => 14, 'unit' => 'day', 'context' => []],
         ], $container->getDefinition(StreakRules::class)->getArgument(0));
         self::assertSame(2, $container->getDefinition(Progression::class)->getArgument(6));
+        // In memory, the lock of the process is enough: there is no other to share the stores with.
+        self::assertSame(InMemorySharedStreakLock::class, $container->getDefinition(ProgressionServices::SHARED_LOCK)->getClass());
+        self::assertSame([], $container->getDefinition(ProgressionServices::SHARED_LOCK)->getArguments());
         self::assertSame('America/Toronto', $container->getDefinition(StreakRules::class)->getArgument(1));
         self::assertSame(['America/Toronto'], $container->getDefinition('tilttek_progression.timezone')->getArguments());
         self::assertSame(ContextTimezone::class, $container->getDefinition(TimezoneResolver::class)->getClass());
@@ -193,6 +200,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.dbal.gamification_connection')], $other->getDefinition(DbalStreakStore::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'postGenerateSchema', 'connection' => 'gamification']]], $other->getDefinition(ProgressionSchemaListener::class)->getTags());
         self::assertTrue($this->load(['store' => 'doctrine'])->hasDefinition(DbalExperienceStore::class));
+        self::assertEquals([new Reference('lock.shared_streaks.factory')], $this->load(['shared_streaks' => ['lock_factory' => 'lock.shared_streaks.factory']])->getDefinition(ProgressionServices::SHARED_LOCK)->getArguments());
     }
 
     public function testTheEdgesOfTheConfiguration(): void
@@ -293,6 +301,7 @@ final class TilttekProgressionBundleTest extends TestCase
         yield 'pause per year below' => [['streaks' => ['daily' => ['verbs' => ['a'], 'pause_per_year' => -1]]]];
         yield 'pause per year above' => [['streaks' => ['daily' => ['verbs' => ['a'], 'pause_per_year' => 367]]]];
         yield 'shared limit' => [['shared_streaks' => ['limit' => -1]]];
+        yield 'empty lock factory' => [['shared_streaks' => ['lock_factory' => '']]];
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e07eac2f50862991c936a66894aa89f7eab048f94cd19ab4ce2c10f323d4fa22 -->
+<!-- phil-dev source-sha256=bc5647081f42b6e97ae843f0421b16821473fb3e40687ca51a6d28af872ff90b -->
 # Effacement
 
 `$progression->erase($member)` retire :
@@ -9,6 +9,8 @@
 - ses gestes de série, ses unités gelées et en pause, ses états et ses rappels, et les séries qu'il partage (la série
   partagée de l'autre membre prend fin avec elle).
 
-Il retourne un `Erasure` avec les trois décomptes. Les excuses restent : elles sont celles du site. Le journal
+Il retourne un `Erasure` avec les trois décomptes, les excuses dont le membre a été retiré comptées avec les séries.
+Les excuses restent, elles sont celles du site, mais ne nomment plus le membre ; celle qui ne nommait que lui est
+supprimée. Le journal
 d'activité est effacé par `tilttek/activity` ; l'expérience d'un objet gagnée grâce aux gestes d'autres membres reste.
 `tilttek/progression-bundle` enregistre cet effacement comme module de `phil/privacy-bundle`.

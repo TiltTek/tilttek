@@ -1,6 +1,6 @@
 {
     "name": "tilttek/progression",
-    "description": "Levels and streaks for members: experience earned from their activity, level curves, seasons, milestones with rewards, and streaks in each member's day.",
+    "description": "Levels and streaks for members: experience from their activity, level curves, seasons, milestones, and streaks in each member's day, shared, paused, excused or on a schedule.",
     "license": "MIT",
     "type": "library",
     "keywords": [
@@ -27,7 +27,11 @@
         "tilttek/activity": "^0.1@dev"
     },
     "require-dev": {
-        "phpunit/phpunit": "^13.4"
+        "phpunit/phpunit": "^13.4",
+        "symfony/lock": "^8.2"
+    },
+    "suggest": {
+        "symfony/lock": "For SymfonySharedStreakLock, which keeps two invitations of a member apart across processes, so that the limit of shared streaks holds"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

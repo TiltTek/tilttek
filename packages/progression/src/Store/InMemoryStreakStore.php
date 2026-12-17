@@ -244,6 +244,23 @@ final class InMemoryStreakStore implements StreakStore
     }
 
     #[Override]
+    public function seeShared(string $key, int $current, ?int $lastActive): void
+    {
+        if (isset($this->shared[$key])) {
+            $this->shared[$key] = $this->shared[$key]->seenAt($current, $lastActive);
+        }
+    }
+
+    #[Override]
+    public function aliveShared(string $streak): array
+    {
+        $alive = array_filter($this->shared, static fn (SharedStreak $shared): bool => $shared->streak === $streak && $shared->isAlive());
+        ksort($alive, \SORT_STRING);
+
+        return array_values($alive);
+    }
+
+    #[Override]
     public function sharedWith(ResourceReference $member): array
     {
         $shared = array_filter($this->shared, static fn (SharedStreak $shared): bool => $shared->involves($member));
@@ -326,8 +343,22 @@ final class InMemoryStreakStore implements StreakStore
         $this->states = array_filter($this->states, static fn (StreakState $state): bool => !$state->member->equals($member));
         $this->shared = array_filter($this->shared, static fn (SharedStreak $shared): bool => !$shared->involves($member));
         $this->reminders = array_filter($this->reminders, static fn (Reminder $reminder): bool => !$reminder->member->equals($member));
+        $excused = 0;
 
-        return $count - $this->count();
+        foreach ($this->excuses as $key => $excuse) {
+            if ($excuse->names($member)) {
+                ++$excused;
+                $without = $excuse->without($member);
+
+                if ($without instanceof Excuse) {
+                    $this->excuses[$key] = $without;
+                } else {
+                    unset($this->excuses[$key]);
+                }
+            }
+        }
+
+        return $count - $this->count() + $excused;
     }
 
     /**

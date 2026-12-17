@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=348fb8eed0b7a92f0447e8e0e4326358fa30860900cb2345cb211f9dd5a9eeae -->
+<!-- phil-dev source-sha256=700085a77a876b97279c4d529856d458af1a1218375696bbb19bb4e6c3f28f6e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   dépassé) et laisse le meneur l'appliquer par `apply()`, consigné dans une `Build\Application` ; un brouillon
   enregistré avec un `trialBudget` est un personnage d'essai, à partir de rien, jamais appliqué. `Build\DraftsCodec`
   les garde dans une colonne JSON. `Exception\DraftRefused` porte les problèmes d'un brouillon refusé.
+- Une `Excuse` peut nommer les membres qu'elle excuse (120-46) : son dernier argument, chaque membre une fois, mille au
+  plus ; tous les membres quand elle n'en nomme aucun. `Excuse::covers()`, `names()` et `without()` ;
+  `Progression::excusesOf()` énumère celles qui nomment un membre, pour une exportation, et l'effacement d'un membre le
+  retire de chacune, en supprimant l'excuse qui ne nommait que lui.
+- `ProgressionObserver::sharedStreakBroken()` reçoit un `Streak\SharedStreakBroken` (120-47) une fois brisée la série
+  d'une série partagée, trouvée par le geste de l'un ou l'autre membre ou par le balayage, qui la compte désormais parmi
+  les séries brisées ; comme le statut, il ne dit jamais quel membre a manqué le jour. `SharedStreak` garde la série où
+  elle a été vue la dernière fois (`$current`, `$lastActive`, `isAlive()`, `seenAt()`).
+- La limite des séries partagées tient sous un verrou (120-48, sécurité) : `Progression::invite()` vérifie les deux
+  membres et écrit l'invitation sous un `Contract\SharedStreakLock` des deux, nouveau dernier argument de
+  `Progression`. `Lock\InMemorySharedStreakLock`, par défaut, tient dans un seul processus ;
+  `Lock\SymfonySharedStreakLock` tient entre les processus sur une fabrique de `symfony/lock`, désormais suggéré, ses
+  verrous pris dans l'ordre de leurs noms.
+
+### Modifié
+
+- `ProgressionObserver::streakStarted()` est aussi averti quand une série commence après une série brisée (120-44), et
+  `StreakStarted::$resumed` la distingue de la première ; le membre qui a un rappel n'est toujours averti de rien. La
+  pause reste désactivée par défaut (`pause_per_year` 0, 120-45).
+- `ProgressionObserver` gagne `sharedStreakBroken()`, et `Store\StreakStore` gagne `seeShared()` et `aliveShared()` et
+  retire un membre des excuses dans `eraseMember()` : un observateur ou un magasin propre à l'application les ajoute.
 
 ## 0.4.0-alpha - 2026-12-16
 

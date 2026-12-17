@@ -10,7 +10,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\ProgressionTables;
 
 /**
- * A SQLite database in memory with the progression's tables.
+ * A SQLite database with the progression's tables, in memory or in a file.
  */
 final class Database
 {
@@ -20,8 +20,23 @@ final class Database
 
     public static function connection(): Connection
     {
-        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        return self::create(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+    }
 
+    /**
+     * A SQLite database in a file, which several processes open at once: its journal written ahead, so that they read
+     * while one writes.
+     */
+    public static function file(string $path): Connection
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $path]);
+        $connection->executeStatement('PRAGMA journal_mode = WAL');
+
+        return self::create($connection);
+    }
+
+    private static function create(Connection $connection): Connection
+    {
         foreach ($connection->getDatabasePlatform()->getCreateTablesSQL(ProgressionTables::configure(new Schema())->getTables()) as $sql) {
             $connection->executeStatement($sql);
         }

@@ -16,6 +16,20 @@ return [
                     '\\$unit = \\$next < \\$count \\? \\$active\\[\\$next\\] : \\$end \\+ 1;',
                 ],
             ],
+            // `StreakKeeper::refreshSharedOf()` passes over the shared streaks of other streaks and those not accepted yet
+            // only to spare their reads: refreshed, they would be noted on the run they already show, and said nothing.
+            'LogicalAnd' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$shared->streak === \\$rule->name && \\$shared->isAccepted\\(\\).*',
+                ],
+            ],
+            // `SymfonySharedStreakLock` releases its locks itself, in `finally`: a lock released on its destruction as well
+            // finds itself released already.
+            'FalseValue' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*createLock\\(\\$resource, self::TTL, autoRelease: false\\).*',
+                ],
+            ],
             // The hours and minutes `StreakUnit` reads are digits, from `format('G')`, `format('i')` or a pattern that
             // admits only digits: PHP multiplies and adds them as integers with or without the cast.
             'CastInt' => [

@@ -9,6 +9,7 @@ use RuntimeException;
 use Tilttek\Progression\LevelChange;
 use Tilttek\Progression\ProgressionObserver;
 use Tilttek\Progression\ReachedMilestone;
+use Tilttek\Progression\Streak\SharedStreakBroken;
 use Tilttek\Progression\Streak\StreakBroken;
 use Tilttek\Progression\Streak\StreakInDanger;
 use Tilttek\Progression\Streak\StreakStarted;
@@ -59,10 +60,17 @@ final class Recorder implements ProgressionObserver
     }
 
     #[Override]
+    public function sharedStreakBroken(SharedStreakBroken $broken): void
+    {
+        $this->fail();
+        $this->told[] = \sprintf('shared-broken %s %s %d %d %s', $broken->shared->key, $broken->shared->streak, $broken->length, $broken->lastActive, $broken->at->format('Y-m-d H:i'));
+    }
+
+    #[Override]
     public function streakStarted(StreakStarted $started): void
     {
         $this->fail();
-        $this->told[] = \sprintf('started %s %s %d %s', $started->streak, $started->member->toString(), $started->unit, $started->at->format('Y-m-d H:i'));
+        $this->told[] = \sprintf('started %s %s %d %s', $started->streak, $started->member->toString(), $started->unit, $started->at->format('Y-m-d H:i')).($started->resumed ? ' resumed' : '');
     }
 
     #[Override]

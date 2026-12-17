@@ -20,6 +20,7 @@ use Tilttek\Progression\Streak\SharedStreak;
 use Tilttek\Progression\Streak\StreakCalculator;
 use Tilttek\Progression\Streak\StreakRule;
 use Tilttek\Progression\Streak\StreakRules;
+use Tilttek\Progression\Streak\StreakStarted;
 use Tilttek\Progression\Streak\StreakUnit;
 
 #[CoversClass(Schedule::class)]
@@ -30,8 +31,17 @@ use Tilttek\Progression\Streak\StreakUnit;
 #[CoversClass(StreakRules::class)]
 #[CoversClass(StreakCalculator::class)]
 #[CoversClass(StreakRefused::class)]
+#[CoversClass(StreakStarted::class)]
 final class StreakOptionsTest extends TestCase
 {
+    public function testAStartedStreakIsAFirstRunUnlessSaidToResume(): void
+    {
+        $member = ResourceReference::fromString('member:1');
+
+        self::assertFalse(new StreakStarted('daily', $member, 20760, $this->at('2026-11-02 10:00'))->resumed);
+        self::assertTrue(new StreakStarted('daily', $member, 20760, $this->at('2026-11-02 10:00'), true)->resumed);
+    }
+
     public function testASchedule(): void
     {
         $schedule = Schedule::of(['fri', 'mon', 'wed', 'mon']);
@@ -99,6 +109,37 @@ final class StreakOptionsTest extends TestCase
         self::assertCount(366, new Excuse('k', $this->at('2026-01-01 00:00'), $this->at('2027-01-02 00:00'))->units(StreakUnit::Day, $utc, 0));
     }
 
+    public function testAnExcuseOfSomeMembers(): void
+    {
+        [$one, $two, $three] = [$this->ref('member:1'), $this->ref('member:2'), $this->ref('member:3')];
+        $everyone = new Excuse('k', $this->at('2026-12-12 22:00'), $this->at('2026-12-13 00:00'));
+        $pair = new Excuse('k', $this->at('2026-12-12 22:00'), $this->at('2026-12-13 00:00'), ['daily'], [$one, $two, $this->ref('member:1')]);
+
+        self::assertSame([], $everyone->members);
+        self::assertTrue($everyone->covers($three));
+        self::assertFalse($everyone->names($three));
+        self::assertEquals([$one, $two], $pair->members);
+        self::assertTrue($pair->covers($two));
+        self::assertTrue($pair->names($two));
+        self::assertFalse($pair->covers($three));
+        self::assertFalse($pair->names($three));
+
+        // Taken out, a member leaves the others named; the last one takes the excuse with them, which would otherwise
+        // be every member's.
+        self::assertEquals(new Excuse('k', $pair->from, $pair->until, ['daily'], [$two]), $pair->without($one));
+        self::assertNull(new Excuse('k', $pair->from, $pair->until, [], [$two])->without($two));
+        self::assertSame($pair, $pair->without($three));
+        self::assertSame($everyone, $everyone->without($three));
+        self::assertCount(Excuse::MAX_MEMBERS, new Excuse('k', $pair->from, $pair->until, [], $this->members(Excuse::MAX_MEMBERS))->members);
+    }
+
+    public function testAnExcuseOfTooManyMembers(): void
+    {
+        $this->expectExceptionObject(InvalidProgression::because('An excuse names at most 1000 members.'));
+
+        new Excuse('k', $this->at('2026-12-12 22:00'), $this->at('2026-12-13 00:00'), [], $this->members(Excuse::MAX_MEMBERS + 1));
+    }
+
     /**
      * @return iterable<string, array{string, string, string, list<string>, string}>
      */
@@ -135,6 +176,14 @@ final class StreakOptionsTest extends TestCase
         $accepted = $shared->accepted($this->at('2026-11-03 10:00'));
         self::assertTrue($accepted->isAccepted());
         self::assertEquals(new SharedStreak($shared->key, 'daily', $this->ref('member:1'), $this->ref('member:2'), $this->at('2026-11-02 10:00'), $this->at('2026-11-03 10:00')), $accepted);
+
+        // The run seen goes along with the acceptance, and the acceptance with the run seen.
+        self::assertFalse($shared->isAlive());
+        $seen = $accepted->seenAt(3, 20762);
+        self::assertTrue($seen->isAlive());
+        self::assertEquals(new SharedStreak($shared->key, 'daily', $this->ref('member:1'), $this->ref('member:2'), $this->at('2026-11-02 10:00'), $this->at('2026-11-03 10:00'), 3, 20762), $seen);
+        self::assertEquals($seen, $shared->seenAt(3, 20762)->accepted($this->at('2026-11-03 10:00')));
+        self::assertFalse($seen->seenAt(0, 20762)->isAlive());
     }
 
     /**
@@ -250,6 +299,14 @@ final class StreakOptionsTest extends TestCase
     private function ref(string $reference): ResourceReference
     {
         return ResourceReference::fromString($reference);
+    }
+
+    /**
+     * @return list<ResourceReference>
+     */
+    private function members(int $count): array
+    {
+        return array_map(static fn (int $id): ResourceReference => ResourceReference::of('member', (string) $id), range(1, $count));
     }
 
     private function at(string $moment): DateTimeImmutable
