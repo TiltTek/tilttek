@@ -50,9 +50,10 @@ planned session; a series without one has none. Each `Reminder` names the series
 reminder is due, and the members to remind: the game master who runs the session, then the players, without those who
 said they are absent.
 
-A page is read from at most 1000 planned sessions of every series, by start then by identifier. When the window holds
-more, the page's `next` is a `ReminderCursor`, the session the read stopped at: passed back with the same window, it
-gives the next page; on the last page, it is null. A page may hold no reminder and still have a `next`.
+A page holds at most 1000 reminders: the store's `toRemind()` gives only the planned sessions whose reminder is due in
+the window, by start then by identifier, so that the sessions of a series without a reminder, or not due yet, never
+take up a page. When the window holds more, the page's `next` is a `ReminderCursor`, the session the read stopped at:
+passed back with the same window, it gives the next page; on the last page, it is null.
 
 The scheduler keeps nothing between calls: the application's scheduled task reads every page of its window, then passes
 the end of the window as the start of the next one, so that each reminder is due once and the sessions of one series

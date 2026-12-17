@@ -957,15 +957,32 @@ final class SessionSchedulerTest extends TestCase
         $reminders = new SessionScheduler($store, $this->clock)->reminders($this->at('2027-03-01 00:00'), $this->at('2027-03-31 00:00'))->reminders;
 
         self::assertSame([self::FIRST, self::SECOND, self::THIRD], array_map(static fn (Reminder $reminder): string => $reminder->session, $reminders));
+        self::assertSame(['s1' => 1], $store->seriesRead);
+
+        // A store that read the sessions before their series changed: the scheduler checks each reminder again.
+        $store->stale = true;
+        $store->seriesRead = [];
+
+        $scheduler = new SessionScheduler($store, $this->clock);
+
+        self::assertSame([self::FIRST, self::SECOND, self::THIRD], array_map(static fn (Reminder $reminder): string => $reminder->session, $scheduler->reminders($this->at('2027-03-01 00:00'), $this->at('2027-03-31 00:00'))->reminders));
         self::assertSame(['s1' => 1, 'ghost' => 1], $store->seriesRead);
+        self::assertSame([self::FIRST], array_map(static fn (Reminder $reminder): string => $reminder->session, $scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'))->reminders));
+        self::assertSame([], $scheduler->reminders($this->at('2027-03-05 13:00'), $this->at('2027-03-05 14:00'))->reminders);
+        self::assertSame([], $scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 12:59:59'))->reminders);
     }
 
     public function testTheSessionsOfOneSeriesNoLongerPushTheRemindersOfAnotherOutOfTheWindow(): void
     {
         $this->planned(reminder: 6);
 
+        $this->scheduler->createSeries(new Series('crowd', 'c2', 'gm', $this->at('2027-03-05 13:00:01'), RecurrenceRule::parse('FREQ=WEEKLY'), [], reminder: 1));
+        // Not due in the window: these never take up a read.
+        $this->store->save(new Session('crowd:late', 'crowd', $this->at('2027-03-05 14:00:01'), 60));
+        $this->store->save(new Session('crowd:held', 'crowd', $this->at('2027-03-05 13:00:01'), 60, status: SessionStatus::Held));
+
         for ($index = 0; $index < SessionScheduler::MAX_READ; ++$index) {
-            $this->store->save(new Session(\sprintf('crowd:%04d', $index), 'crowd', $this->at('2027-03-05 12:00')->modify(\sprintf('+%d seconds', $index)), 60));
+            $this->store->save(new Session(\sprintf('crowd:%04d', $index), 'crowd', $this->at('2027-03-05 13:00:01')->modify(\sprintf('+%d seconds', $index)), 60));
         }
 
         $store = new CountingStore($this->store);
@@ -973,8 +990,9 @@ final class SessionSchedulerTest extends TestCase
 
         $first = $scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'));
 
-        self::assertSame([], $first->reminders);
-        self::assertSame(['crowd:0999', '2027-03-05 12:16:39'], [$first->next?->session, $first->next?->startsAt->format('Y-m-d H:i:s')]);
+        self::assertCount(SessionScheduler::MAX_READ, $first->reminders);
+        self::assertSame(['crowd:0000', 'crowd:0999'], [$first->reminders[0]->session, $first->reminders[SessionScheduler::MAX_READ - 1]->session]);
+        self::assertSame(['crowd:0999', '2027-03-05 13:16:40'], [$first->next?->session, $first->next?->startsAt->format('Y-m-d H:i:s')]);
 
         $second = $scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'), $first->next);
 
@@ -987,13 +1005,16 @@ final class SessionSchedulerTest extends TestCase
     {
         $this->planned(reminder: 6);
 
+        $this->scheduler->createSeries(new Series('crowd', 'c2', 'gm', $this->at('2027-03-05 18:00'), RecurrenceRule::parse('FREQ=WEEKLY'), [], reminder: 5));
+
         for ($index = 1; $index < SessionScheduler::MAX_READ; ++$index) {
             $this->store->save(new Session(\sprintf('crowd:%04d', $index), 'crowd', $this->at('2027-03-05 18:00'), 60));
         }
 
         $page = $this->scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'));
 
-        self::assertSame([self::FIRST], array_map(static fn (Reminder $reminder): string => $reminder->session, $page->reminders));
+        self::assertCount(SessionScheduler::MAX_READ, $page->reminders);
+        self::assertSame(self::FIRST, array_last($page->reminders)->session);
         self::assertNull($page->next);
     }
 

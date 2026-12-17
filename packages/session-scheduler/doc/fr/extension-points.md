@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91f355214972ab4f470d6fc96270408b232706beeed6b25d6df0597fd3a41d5c -->
+<!-- phil-dev source-sha256=b44ea5ed062761b35c8d2098e500686a73a0d3ae2f3555931f44e39ca2c9ec1e -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -24,6 +24,10 @@ version mineure peut les changer, et son CHANGELOG dit comment.
   identifiant. `SessionQuery::matches()` dit ce que veut dire chaque requête ; un stockage la lit à partir de `series`,
   `from`, `through`, `status`, et `afterStart` avec `afterSession`, qui ne gardent que les séances après celle-là par
   début puis par identifiant, par un index sur la série avec le début, et un sur le début avec l'identifiant ;
+- `toRemind()` donne les séances planifiées dont le rappel est dû après un moment jusqu'à un autre, comme le dit
+  `Series::reminderDue()` — `reminder` heures avant le début —, dans les séries qui en fixent un, par début puis par
+  identifiant, au plus la limite, et après le `ReminderCursor` donné. Un stockage en base de données joint chaque
+  séance à sa série, pour que les séances sans rappel dû n'occupent jamais la limite ;
 - `countComing()` compte les séances planifiées commençant après un moment auxquelles un membre a dit qu'il vient, dans
   toutes les séries, seulement celles auxquelles le membre joue encore ou qu'il dirige : dans une série dont les
   joueurs comptent le membre, ou une séance dont le maître de jeu (son remplaçant, sinon celui de la série) est le

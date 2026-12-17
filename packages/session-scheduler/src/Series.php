@@ -108,6 +108,15 @@ final readonly class Series
         return [] !== $this->recurrence()->between($moment, $moment, 1);
     }
 
+    /**
+     * When the reminder of a session starting at a moment is due, the series' reminder hours before it, or null for a
+     * series without one: the moment every store and the scheduler compare with a window of reminders.
+     */
+    public function reminderDue(DateTimeInterface $startsAt): ?DateTimeImmutable
+    {
+        return null === $this->reminder ? null : DateTimeImmutable::createFromInterface($startsAt)->modify(\sprintf('-%d hours', $this->reminder));
+    }
+
     public function withVersion(int $version): self
     {
         return new self($this->id, $this->campaign, $this->gameMaster, $this->start, $this->rule, $this->players, $this->minutes, $this->quorum, $this->notice, $this->reminder, $version);

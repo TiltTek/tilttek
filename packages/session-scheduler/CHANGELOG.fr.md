@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26b60a39abd79948fff19e9fb023fab6b6bbe8ebba31c6a051d2521ea83668d3 -->
+<!-- phil-dev source-sha256=b433130f851653252d625528b727ba8b5e6e6ba757fae7c4e36d42860d1f4fae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,12 +17,19 @@ La prochaine version est la 0.2.0-alpha.
   arrêtée, où commence la page suivante.
 - `SessionQuery::after()`, avec `afterStart` et `afterSession` : une lecture qui reprend après une séance, par début puis
   par identifiant.
+- `Contract\SessionStore::toRemind()` : les séances planifiées dont le rappel est dû dans une fenêtre, par début puis
+  par identifiant, après un `ReminderCursor` ; un stockage en base de données joint chaque séance à sa série. Un
+  stockage de l'application l'implémente. `Store\InMemorySessionStore` le fait.
+- `Series::reminderDue()` : le moment où le rappel d'une séance commençant à un moment est dû, ou null pour une série
+  sans rappel.
 
 ### Modifié
 
 - `SessionScheduler::reminders()` prend un dernier argument, un `ReminderCursor` ou null, et retourne une
   `ReminderPage` au lieu d'une liste : la tâche planifiée lit toutes les pages de sa fenêtre, en repassant `next`
   jusqu'à ce qu'il soit null, avant de passer à la fenêtre suivante.
+- `reminders()` lit les séances à rappeler par `SessionStore::toRemind()` : une page contient au plus 1000 rappels, là
+  où elle était lue dans au plus 1000 séances planifiées de toutes les séries, celles sans rappel dû comprises.
 - `Contract\SessionStore::sessions()` respecte `afterStart` et `afterSession`, et `countComing()` ne compte que les
   séances auxquelles le membre joue encore ou qu'il dirige : un stockage de l'application fait les deux.
 

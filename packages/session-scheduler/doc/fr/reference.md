@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fde15aff4c5a2da68ce79942a8919ebeb60cc509ce8291c8b21d428e6b08fa5 -->
+<!-- phil-dev source-sha256=5da4c5f70cb1361c7c3a1106087009679bd2857d3a6c4f64944eb9735e772cdd -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -22,7 +22,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 
 | Type | Rôle |
 |---|---|
-| `Contract\SessionStore` | Garde les séries et les séances à une version, lit les séances par requête et compte les séances à venir d'un membre. |
+| `Contract\SessionStore` | Garde les séries et les séances à une version, lit les séances par requête et celles à rappeler, et compte les séances à venir d'un membre. |
 | `Contract\SessionObserver` | Reçoit les événements d'une série. |
 | `Contract\DateProposer` | Propose aux membres les dates d'une proposition. |
 | `Store\InMemorySessionStore` | Les séries et les séances en mémoire, pour les tests. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f621e80e210c9385b9b810dabd8b189d647c889897ecff3d26d1d954f97c12b6 -->
+<!-- phil-dev source-sha256=4fa326512a9b8e1e888816004ed8e9cd69bbaf4a24e9574302ca8d98429033ba -->
 # Présence et rappels
 
 ## Vient et absent
@@ -51,10 +51,11 @@ une séance planifiée ; une série sans rappel n'en a aucun. Chaque `Reminder` 
 moment où le rappel est dû et les membres à rappeler : le maître de jeu qui dirige la séance, puis les joueurs, sans
 ceux qui ont dit qu'ils sont absents.
 
-Une page est lue dans au plus 1000 séances planifiées de toutes les séries, par début puis par identifiant. Quand la
-fenêtre en contient plus, le `next` de la page est un `ReminderCursor`, la séance où la lecture s'est arrêtée : repassé
-avec la même fenêtre, il donne la page suivante ; sur la dernière page, il est null. Une page peut ne contenir aucun
-rappel et avoir quand même un `next`.
+Une page contient au plus 1000 rappels : le `toRemind()` du stockage ne donne que les séances planifiées dont le rappel
+est dû dans la fenêtre, par début puis par identifiant, pour que les séances d'une série sans rappel, ou pas encore dues,
+n'occupent jamais une page. Quand la fenêtre en contient plus, le `next` de la page est un `ReminderCursor`, la séance
+où la lecture s'est arrêtée : repassé avec la même fenêtre, il donne la page suivante ; sur la dernière page, il est
+null.
 
 Le planificateur ne garde rien entre les appels : la tâche planifiée de l'application lit toutes les pages de sa
 fenêtre, puis passe la fin de la fenêtre comme début de la suivante, pour que chaque rappel soit dû une fois et que les

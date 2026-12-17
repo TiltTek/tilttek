@@ -496,11 +496,12 @@ final readonly class SessionScheduler
     }
 
     /**
-     * A page of the reminders due after one moment through another, the earliest due first, read from at most 1000
-     * planned sessions. The application's scheduled task reads the window page by page, passing each page's `next`
-     * back, until a page has none; only then does it pass the end of the window as the start of the next one, so that
-     * each reminder is due once and the sessions of one series never push those of another out of the window. A
-     * reminder is due the series' reminder hours before a planned session; a series without one has none.
+     * A page of the reminders due after one moment through another, the earliest due first: at most 1000, the store
+     * giving only the planned sessions whose reminder is due in the window. The application's scheduled task reads the
+     * window page by page, passing each page's `next` back, until a page has none; only then does it pass the end of the
+     * window as the start of the next one, so that each reminder is due once and the sessions of one series never push
+     * those of another out of the window. A reminder is due the series' reminder hours before a planned session; a
+     * series without one has none.
      *
      * @throws InvalidSchedule when the window ends before it starts, or is longer than 31 days
      */
@@ -512,16 +513,10 @@ final readonly class SessionScheduler
 
         $series = [];
         $reminders = [];
-        $query = SessionQuery::starting($after, DateTimeImmutable::createFromInterface($through)->modify(\sprintf('+%d hours', Series::MAX_REMINDER)), SessionStatus::Planned);
-
-        if ($cursor instanceof ReminderCursor) {
-            $query = $query->after($cursor->startsAt, $cursor->session);
-        }
-
         // One session more than a page tells whether the window holds another.
         $sessions = [];
 
-        foreach ($this->store->sessions($query, self::MAX_READ + 1) as $session) {
+        foreach ($this->store->toRemind($after, $through, self::MAX_READ + 1, $cursor) as $session) {
             $sessions[] = $session;
         }
 
@@ -536,13 +531,14 @@ final readonly class SessionScheduler
         foreach ($page as $session) {
             $of = $series[$session->series] ??= $this->store->series($session->series);
 
-            if (null === $of?->reminder) {
+            if (!$of instanceof Series) {
                 continue;
             }
 
-            $dueAt = $session->startsAt->modify(\sprintf('-%d hours', $of->reminder));
+            // The series may have changed since the store read the session: its reminder is checked again.
+            $dueAt = $of->reminderDue($session->startsAt);
 
-            if ($dueAt > $after && $dueAt <= $through) {
+            if ($dueAt instanceof DateTimeImmutable && $dueAt > $after && $dueAt <= $through) {
                 $reminders[] = new Reminder($of->id, $session->id, $session->startsAt, $dueAt, $this->reminded($of, $session));
             }
         }

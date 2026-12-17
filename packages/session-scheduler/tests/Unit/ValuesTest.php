@@ -47,6 +47,7 @@ final class ValuesTest extends TestCase
         self::assertSame(48, $series->notice);
         self::assertSame(6, $series->reminder);
         self::assertSame(3, $series->version);
+        self::assertSame('2027-03-05T13:00:00+00:00', $series->reminderDue(new DateTimeImmutable('2027-03-05 19:00+00:00'))?->format('c'));
 
         $next = $series->withVersion(4);
         self::assertSame(4, $next->version);
@@ -64,6 +65,7 @@ final class ValuesTest extends TestCase
         self::assertSame(24, $series->notice);
         self::assertNull($series->reminder);
         self::assertSame(0, $series->version);
+        self::assertNull($series->reminderDue(new DateTimeImmutable('2027-03-05 19:00')));
     }
 
     public function testASeriesAcceptsItsBounds(): void

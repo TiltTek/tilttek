@@ -21,7 +21,7 @@ Every public type of the package, with its role. The types marked internal may c
 
 | Type | Role |
 |---|---|
-| `Contract\SessionStore` | Keeps the series and sessions at a version, reads sessions by query and counts a member's sessions to come. |
+| `Contract\SessionStore` | Keeps the series and sessions at a version, reads sessions by query and those to remind, and counts a member's sessions to come. |
 | `Contract\SessionObserver` | Told of the events of a series. |
 | `Contract\DateProposer` | Puts the dates of a proposal to the members. |
 | `Store\InMemorySessionStore` | The series and sessions in memory, for tests. |

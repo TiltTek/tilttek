@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\SessionScheduler\Exception\InvalidSchedule;
 use Tilttek\SessionScheduler\Exception\ScheduleConflict;
+use Tilttek\SessionScheduler\ReminderCursor;
 use Tilttek\SessionScheduler\Reply;
 use Tilttek\SessionScheduler\Series;
 use Tilttek\SessionScheduler\Session;
@@ -135,6 +136,35 @@ final class InMemorySessionStoreTest extends TestCase
 
         self::assertSame(['b', 'c'], $this->ids($store->sessions(new SessionQuery()->after(new DateTimeImmutable('2027-03-05 19:00'), 'a'), 10)));
         self::assertSame(['c'], $this->ids($store->sessions(new SessionQuery()->after(new DateTimeImmutable('2027-03-05 19:00'), 'b'), 10)));
+    }
+
+    public function testTheSessionsToRemindAreThoseWhoseReminderIsDueInTheWindow(): void
+    {
+        $store = new InMemorySessionStore();
+        $store->saveSeries(new Series('s1', 'c1', 'gm', new DateTimeImmutable('2027-03-05 19:00'), RecurrenceRule::parse('FREQ=WEEKLY'), [], reminder: 6));
+        $store->saveSeries(new Series('s2', 'c2', 'gm', new DateTimeImmutable('2027-03-05 19:00'), RecurrenceRule::parse('FREQ=WEEKLY'), []));
+        $store->save($this->session('b', '2027-03-05'));
+        $store->save($this->session('a', '2027-03-05'));
+        $store->save($this->session('c', '2027-03-06'));
+        $store->save(new Session('held', 's1', new DateTimeImmutable('2027-03-05 19:00'), 60, status: SessionStatus::Held));
+        $store->save($this->session('quiet', '2027-03-05', 's2'));
+        $store->save($this->session('ghost', '2027-03-05', 'gone'));
+
+        $after = new DateTimeImmutable('2027-03-05 12:00');
+        $through = new DateTimeImmutable('2027-03-05 13:00');
+
+        self::assertSame(['a', 'b'], $this->ids($store->toRemind($after, $through, 10)));
+        self::assertSame(['a'], $this->ids($store->toRemind($after, $through, 1)));
+        self::assertSame(['b'], $this->ids($store->toRemind($after, $through, 10, new ReminderCursor(new DateTimeImmutable('2027-03-05 19:00'), 'a'))));
+        self::assertSame([], $this->ids($store->toRemind($after, new DateTimeImmutable('2027-03-05 12:59:59'), 10)));
+        self::assertSame([], $this->ids($store->toRemind($through, new DateTimeImmutable('2027-03-05 14:00'), 10)));
+        self::assertSame(['a', 'b', 'c'], $this->ids($store->toRemind($after, new DateTimeImmutable('2027-03-06 13:00'), 10)));
+        self::assertSame(['c'], $this->ids($store->toRemind($after, new DateTimeImmutable('2027-03-06 13:00'), 10, new ReminderCursor(new DateTimeImmutable('2027-03-05 19:00'), 'b'))));
+
+        $this->expectException(InvalidSchedule::class);
+        $this->expectExceptionMessageIsOrContains('A store reads at least one session at once.');
+
+        $store->toRemind($after, $through, 0);
     }
 
     /**
