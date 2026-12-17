@@ -48,7 +48,9 @@ application, which checks `canSee()`.
 | `Change` | Player |
 |---|---|
 | `Created`, `Edited`, `Removed` | — |
-| `Revealed`, `Concealed`, `Staged`, `Unstaged` | The player, or none for everyone |
+| `Revealed`, `Concealed`, `Staged`, `Unstaged`, `Withdrawn` | The player, or none for everyone |
 | `Seen`, `Forgotten` | The player |
 
 `Revealed`, `Concealed`, `Staged` and `Unstaged` are told once per player of the audience, or once for everyone.
+`Unstaged` is a staged reveal withdrawn by `unstage()`; `Withdrawn`, one withdrawn on its release because the handout
+is revealed to as many audiences as the limit allows.

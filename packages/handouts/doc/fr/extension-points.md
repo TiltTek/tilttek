@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6b0d888cb72722fff965e392527773c3e36e0a87f88af44763b508ea573329d -->
+<!-- phil-dev source-sha256=6b0f642ec6eb79d49289a0b9147ac0b48195c8243d8f3b28f5c89efc41af57e4 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -52,8 +52,9 @@ appels. Un écran qui le reçoit lit le document par l'application, qui vérifie
 | `Change` | Joueur |
 |---|---|
 | `Created`, `Edited`, `Removed` | — |
-| `Revealed`, `Concealed`, `Staged`, `Unstaged` | Le joueur, ou aucun pour toute la table |
+| `Revealed`, `Concealed`, `Staged`, `Unstaged`, `Withdrawn` | Le joueur, ou aucun pour toute la table |
 | `Seen`, `Forgotten` | Le joueur |
 
 `Revealed`, `Concealed`, `Staged` et `Unstaged` sont communiqués une fois par joueur de l'audience, ou une fois pour
-toute la table.
+toute la table. `Unstaged` est une révélation planifiée retirée par `unstage()` ; `Withdrawn`, une révélation retirée à
+son déclenchement parce que le document est révélé à autant d'audiences que la limite le permet.
