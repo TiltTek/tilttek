@@ -51,7 +51,7 @@ use Twig\Attribute\AsTwigFunction;
  * the endpoints, and — when their components are installed — the controller of the views, the commands, the schema
  * listener of the ORM and the Twig functions.
  *
- * @phpstan-type GameEngineConfig array{store: string, connection: string, cache: array{pool: ?string, lifetime: ?int}, lock: array{factory: ?string, ttl: float}, mercure: array{enabled: bool, hub: string, topic: string, private: bool}, view: array{audience: bool, audience_log: bool, resolver: ?string}, roleplaying_scene: bool, translation_domain: string, kit_subdirectory: ?string}
+ * @phpstan-type GameEngineConfig array{store: string, connection: string, cache: array{pool: ?string, lifetime: ?int}, lock: array{factory: ?string, ttl: float}, mercure: array{enabled: bool, hub: string, topic: string, private: bool}, view: array{audience: bool, audience_log: bool, resolver: ?string}, log_page: int, roleplaying_scene: bool, translation_domain: string, kit_subdirectory: ?string}
  */
 final class GameEngineServices
 {
@@ -90,6 +90,7 @@ final class GameEngineServices
             new Reference(TablePublisher::class),
             new Reference(Engine::class),
             new Reference(SeedDisclosure::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            $config['log_page'],
         ]);
         $container->register(GameTables::class, GameTables::class)
             ->setArguments([new Reference(Tables::class), $lock])

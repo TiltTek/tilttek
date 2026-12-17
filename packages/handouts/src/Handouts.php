@@ -276,7 +276,7 @@ final readonly class Handouts
     /**
      * Reveals the staged reveals of every table whose moment has come, the earliest first, at most the limit's release
      * batch: the application's scheduler calls it again while it reveals as many. A reveal that would take the handout
-     * beyond its limit of audiences is withdrawn instead, told as unstaged.
+     * beyond its limit of audiences is withdrawn instead, told as `Change::Withdrawn`.
      *
      * @return list<Disclosure>
      *
@@ -292,7 +292,7 @@ final readonly class Handouts
     /**
      * Reveals what was staged on the cue for the table's handouts, the earliest staged first, at most the limit's
      * release batch: what remains stays staged for the next call. A reveal that would take the handout beyond its limit
-     * of audiences is withdrawn instead, told as unstaged.
+     * of audiences is withdrawn instead, told as `Change::Withdrawn`.
      *
      * @return list<Disclosure>
      *
@@ -432,7 +432,7 @@ final readonly class Handouts
                 // withdrawn, so that it does not stay due ahead of the others.
                 if (!$this->canDiscloseTo($handout, $staged->key())) {
                     $this->store->removeStaged($staged->handout->toString(), $staged->key());
-                    $this->tell($handout, Change::Unstaged, $staged->player, $actor);
+                    $this->tell($handout, Change::Withdrawn, $staged->player, $actor);
 
                     continue;
                 }

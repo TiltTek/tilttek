@@ -22,6 +22,7 @@ tilttek_game_engine:
         resolver: App\Game\SeatOfTheMember
         audience: false
         audience_log: false
+    log_page: 256
     roleplaying_scene: false
     translation_domain: tilttek_game_engine
     kit_subdirectory: ~
@@ -42,6 +43,7 @@ tilttek_game_engine:
 | `view.resolver` | `null` | The service implementing `ViewerResolver`, which names the seat of the current player. |
 | `view.audience` | `false` | Without a resolver, lets anyone read the audience view of every table; no one reads a table otherwise. |
 | `view.audience_log` | `false` | Without a resolver, lets that audience read the whole log of every finished table too, every move as it was made. |
+| `log_page` | `256` | The most moves a page of a log holds, 1 to 256: the endpoint of the log, `GameTables` and the `verify` command never hold more of a log at once. |
 | `roleplaying_scene` | `false` | Registers the library's ready game for the phases of a role-playing scene. |
 | `translation_domain` | `tilttek_game_engine` | The translation domain of the template's texts. |
 | `kit_subdirectory` | `null` | The subdirectory of the components where the recipes of the kit are installed; that of the Symfony UX Toolkit when `null`. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eda0c25e083e53be3454bbaf9a9407dc12f797c46a2eb7408505920b47cfce1a -->
+<!-- phil-dev source-sha256=b79714cf5531ec7a3244a3043d7dbf3af86b574ce72477eca2fa41010c8b2c44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/mini-games` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `DailyGames::finishedLog()` donne des `LogPages` au lieu d'un `GameLog`.
+
+### Modifié
+
+- `DailyGames::finishedLog()` donne les `LogPages` de `tilttek/game-engine`, le journal lu une page à la fois, plus le
+  `GameLog` entier ; exige `tilttek/game-engine` 0.2.0-alpha.
 
 ## 0.1.3-alpha - 2026-12-16
 

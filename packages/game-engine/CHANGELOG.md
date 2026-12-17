@@ -8,19 +8,33 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.3-alpha.
+The next version is 0.2.0-alpha: `Tables::log()` and `Tables::finishedLog()` give `LogPages` instead of a `GameLog`.
 
 ### Added
 
 - `LogPage` and `Tables::finishedLogPage()`: the log of a finished table a page at a time — its header, seed included,
   and at most `LogPage::MAX_MOVES` (256) moves from a given place, read window by window from the store —, refused as
   `finishedLog()` is and with `ConcurrentMove` when the log changed while the page was read; `LoggedMove::toArray()`.
+- `LogPages`: the log of a table read a page at a time, each page read from the store only when it is reached, and
+  `moves()`, every move in order with one page held at a time; `Engine::replayPages()` replays it, and verifies it
+  against a commitment when one is given, as `replay()` and `verify()` do a `GameLog`.
+- `Tables` takes a last argument, `pageMoves`, the most moves a page holds, 1 to `LogPage::MAX_MOVES` (the default);
+  `LogPage` takes the same size as its last argument, and `LogPage::checkSize()` refuses one out of bounds.
+
+### Changed
+
+- `Tables::log()` and `Tables::finishedLog()` give `LogPages`, no longer the whole `GameLog`: the header is read when
+  they are called, the moves page by page as they are gone through, and each page throws `ConcurrentMove` when the log
+  changed since its header was read — another seed or another revision. `GameLog::fromArray()` still reads back the
+  moves put end to end; `LogStore::load()` is no longer called by `Tables`.
 
 ### Security
 
 - Showing the log of a finished table no longer needs to hold it whole: a long game, up to 100,000 moves of 16 KiB,
   could exhaust the memory of the process that showed it. `finishedLogPage()` gives a bounded page that keeps the
   checks of `finishedLog()` (audit T-46).
+- Nor do `log()` and `finishedLog()`, which the server calls to verify a log: they read it a page at a time, so a
+  replay of a long log holds one page of moves at once.
 
 ## 0.1.2-alpha - 2026-12-16
 

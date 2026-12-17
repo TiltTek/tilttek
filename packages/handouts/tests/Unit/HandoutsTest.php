@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\Handouts\Attachment;
 use Tilttek\Handouts\Audience;
+use Tilttek\Handouts\Change;
 use Tilttek\Handouts\Disclosure;
 use Tilttek\Handouts\Exception\HandoutRefused;
 use Tilttek\Handouts\Exception\InvalidHandout;
@@ -323,7 +324,7 @@ final class HandoutsTest extends TestCase
         self::assertFalse($handouts->canSee($this->letter, $this->bo));
         self::assertSame(['player:12'], array_map(static fn (Disclosure $d): string => $d->key(), $handouts->audience($this->letter)));
         self::assertSame([], $handouts->staged($this->letter));
-        self::assertSame(['handout:4 campaign:3 unstaged player:13 player:1', 'handout:5 campaign:3 revealed - -'], $this->recorder->summary());
+        self::assertSame(['handout:4 campaign:3 withdrawn player:13 player:1', 'handout:5 campaign:3 revealed - -'], $this->recorder->summary());
     }
 
     public function testAReleaseRevealsAgainToAnAudienceAlreadyHeldAtTheLimit(): void
@@ -341,7 +342,7 @@ final class HandoutsTest extends TestCase
 
     public function testAWithdrawnReleaseLeavesItsPlaceInTheBatch(): void
     {
-        $handouts = new Handouts($this->store, $this->clock, new Limits(audiencePerHandout: 1, releaseBatch: 1));
+        $handouts = new Handouts($this->store, $this->clock, new Limits(audiencePerHandout: 1, releaseBatch: 1), new MediaTypes(), [$this->recorder]);
         $handouts->create($this->letter, $this->table, 'Letter', 'x');
 
         $map = ResourceReference::of('handout', '5');
@@ -352,8 +353,13 @@ final class HandoutsTest extends TestCase
         $handouts->stage($map, Audience::everyone(), Trigger::at($this->clock->now()));
         $handouts->reveal($this->letter, Audience::players($this->ada));
 
+        $this->recorder->clear();
+
         self::assertSame(['handout:5 *'], array_map(static fn (Disclosure $d): string => $d->handout->toString().' '.$d->key(), $handouts->releaseDue()));
         self::assertSame([], $handouts->staged($this->letter));
+        // Withdrawn by the limit, not by the game master: the game master tells the two apart.
+        self::assertSame(['handout:4 campaign:3 withdrawn player:13 -', 'handout:5 campaign:3 revealed - -'], $this->recorder->summary());
+        self::assertSame('withdrawn', Change::Withdrawn->value);
     }
 
     public function testARefilledBatchTakesOnlyThePlacesLeft(): void

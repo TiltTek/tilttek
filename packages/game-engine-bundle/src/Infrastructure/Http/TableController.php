@@ -24,10 +24,10 @@ use Tilttek\GameEngineBundle\Infrastructure\Mercure\TableTopic;
  * - `GET /{table}`: the view of the seat the application's `ViewerResolver` gives — or the audience's —, with the
  *   number of moves, the phase, the round, the seats that may act, the outcome and its statistics once the game is over,
  *   the commitment to the seed and the Mercure topic of the table;
- * - `GET /{table}/log?from=n`: a page of the log of a table whose game is over, seed included, at most
- *   `LogPage::MAX_MOVES` moves from the move `n` — 1 by default — and where the next page starts, which the reader
- *   puts end to end and replays to verify every draw against the commitment; the log is never held whole, so that a
- *   long game cannot exhaust the memory of the server. It answers 403 to a reader the resolver did not let read the
+ * - `GET /{table}/log?from=n`: a page of the log of a table whose game is over, seed included, at most `log_page`
+ *   moves (256 by default) from the move `n`, 1 by default, and where the next page starts, which the reader puts end
+ *   to end and replays to verify every draw against the commitment; the log is never held whole, so that a long game
+ *   cannot exhaust the memory of the server. It answers 403 to a reader the resolver did not let read the
  *   log, which the view alone never does; 400 for a page that does not start within the log; 409 while the game goes
  *   on, since the seed would tell the draws to come, while the `SeedDisclosure` of the tables withholds a seed other
  *   tables share, and when the table changed while the page was read.

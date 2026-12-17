@@ -7,6 +7,7 @@ namespace Tilttek\SessionScheduler\Contract;
 use DateTimeInterface;
 use Tilttek\SessionScheduler\Exception\InvalidSchedule;
 use Tilttek\SessionScheduler\Exception\ScheduleConflict;
+use Tilttek\SessionScheduler\ReminderCursor;
 use Tilttek\SessionScheduler\Series;
 use Tilttek\SessionScheduler\Session;
 use Tilttek\SessionScheduler\SessionQuery;
@@ -54,6 +55,20 @@ interface SessionStore
      * @throws InvalidSchedule when the limit is below 1
      */
     public function sessions(SessionQuery $query, int $limit): iterable;
+
+    /**
+     * The planned sessions whose reminder is due after one moment through another, in every series that sets one — due
+     * as `Series::reminderDue()` says —, the earliest start first, then by identifier; at most the limit. Given the
+     * cursor of a previous read, only the sessions after it in that order. A store in a database joins each session to
+     * its series, so that the sessions without a reminder due never take up the limit.
+     *
+     * @param int $limit 1 or more
+     *
+     * @return iterable<Session>
+     *
+     * @throws InvalidSchedule when the limit is below 1
+     */
+    public function toRemind(DateTimeInterface $after, DateTimeInterface $through, int $limit, ?ReminderCursor $cursor = null): iterable;
 
     /**
      * How many planned sessions starting after the moment the member said they are coming to, in every series, counting

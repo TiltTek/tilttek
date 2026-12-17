@@ -25,7 +25,7 @@ in its share.
 | `view($game, $day, $player, $preferences)` | What the player sees of their table |
 | `share($game, $day, $player)` | The player's result to share |
 | `ending($game, $day, $player, $best)` | How the game ended for the player, or null while it goes on |
-| `finishedLog($game, $day, $player, $today)` | The log of the finished table, seed included, once the day is over |
+| `finishedLog($game, $day, $player, $today)` | The log of the finished table, seed included, read a page at a time (`LogPages`), once the day is over |
 
 The table's identifier is `daily:<game>:<day>:<player>`, from `DailyGames::tableId()`. The player's identifier is an
 opaque value of the application — an ASCII letter, then letters, digits, `:`, `.`, `_` or `-` —, never a name or an

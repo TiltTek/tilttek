@@ -9,8 +9,8 @@ use Tilttek\GameEngine\Exception\GameInProgress;
 use Tilttek\GameEngine\Exception\IllegalMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
 use Tilttek\GameEngine\Exception\UnknownTable;
-use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\GameState;
+use Tilttek\GameEngine\LogPages;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Outcome;
 use Tilttek\GameEngine\Tables;
@@ -148,8 +148,8 @@ final readonly class DailyGames
     }
 
     /**
-     * The finished log of the player's table, seed included, to verify every draw — once the day is over only, since
-     * every player of the day shares its seed.
+     * The finished log of the player's table, seed included, read page by page, to verify every draw — once the day is
+     * over only, since every player of the day shares its seed.
      *
      * @param Day $today the current day, in the timezone the days are counted in
      *
@@ -159,7 +159,7 @@ final readonly class DailyGames
      * @throws InvalidGame
      * @throws UnknownTable
      */
-    public function finishedLog(string $game, Day $day, string $player, Day $today): GameLog
+    public function finishedLog(string $game, Day $day, string $player, Day $today): LogPages
     {
         if (!$day->isBefore($today)) {
             throw SeedNotRevealable::until($game, $day->value);

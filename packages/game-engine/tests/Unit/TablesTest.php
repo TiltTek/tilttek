@@ -20,6 +20,7 @@ use Tilttek\GameEngine\GameState;
 use Tilttek\GameEngine\LoggedMove;
 use Tilttek\GameEngine\LogHeader;
 use Tilttek\GameEngine\LogPage;
+use Tilttek\GameEngine\LogPages;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Scene\RoleplayingScene;
 use Tilttek\GameEngine\Snapshot;
@@ -35,6 +36,7 @@ use Tilttek\GameEngine\Tests\Unit\Fixture\RecordingPublisher;
 
 #[CoversClass(Tables::class)]
 #[CoversClass(LogPage::class)]
+#[CoversClass(LogPages::class)]
 #[CoversClass(Games::class)]
 #[CoversClass(TableUpdate::class)]
 #[CoversClass(InMemoryLogStore::class)]
@@ -97,7 +99,7 @@ final class TablesTest extends TestCase
         self::assertEquals(new TableUpdate('table:1', 7, 'race', 4, [], true), $last);
         self::assertSame(['ann'], $this->tables->state('table:1')->outcome?->winners);
         self::assertSame(0, $this->logs->read);
-        self::assertSame(1, $this->logs->loads);
+        self::assertSame(0, $this->logs->loads);
     }
 
     public function testAStateIsReadFromTheHeaderAndTheMovesMadeSinceTheCachedOne(): void
@@ -475,7 +477,7 @@ final class TablesTest extends TestCase
             self::assertSame('The game at the table "table:1" is over.', $illegalMove->getMessage());
         }
 
-        self::assertSame(self::SEED, $this->tables->finishedLog('table:1')->seed);
+        self::assertSame(self::SEED, $this->tables->finishedLog('table:1')->header->seed);
         self::assertSame(7, $this->tables->log('table:1')->sequence());
         self::assertSame(7, $this->tables->header('table:1')->revision - 2);
         self::assertCount($updates, $this->publisher->updates);
@@ -493,20 +495,20 @@ final class TablesTest extends TestCase
         }
 
         $this->finishRace();
-        self::assertEquals($this->logs->inner->load('table:1'), $this->tables->finishedLog('table:1'));
+        self::assertEquals($this->logs->inner->load('table:1'), $this->whole($this->tables->finishedLog('table:1')));
 
         // The table is opened again under its identifier between the read of its state and the read of its log, with
         // another seed, or with the same seed and no move: neither log is shown for the finished one.
         $other = 'ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100';
 
         foreach ([$other, self::SEED] as $seed) {
-            $this->logs->beforeLoading = function () use ($seed): void {
+            $this->logs->whileReading = function () use ($seed): void {
                 $this->logs->inner->reset();
                 $this->tables()->open('race', 'table:1', ['ann', 'bob'], ['target' => 10], $seed);
             };
 
             try {
-                $this->tables->finishedLog('table:1');
+                iterator_to_array($this->tables->finishedLog('table:1'));
                 self::fail('The log of a table opened again was shown.');
             } catch (ConcurrentMove $concurrentMove) {
                 self::assertSame('The log of the table "table:1" changed during each of 1 reads.', $concurrentMove->getMessage());
@@ -553,7 +555,7 @@ final class TablesTest extends TestCase
         self::assertSame(['table:1:7'], $disclosure->asked);
         $this->tables->open('race', 'table:2', ['ann', 'bob'], ['target' => 10], self::SEED);
         $this->finishRace('table:2');
-        self::assertSame(self::SEED, $this->tables->finishedLog('table:2')->seed);
+        self::assertSame(self::SEED, $this->tables->finishedLog('table:2')->header->seed);
 
         try {
             $this->tables->finishedLogPage('table:1');
@@ -640,6 +642,98 @@ final class TablesTest extends TestCase
         self::assertSame(self::SEED, $this->tables->finishedLogPage('table:1')->header->seed);
     }
 
+    public function testTheLogOfATableIsReadInPagesOfItsSize(): void
+    {
+        $this->tables = $this->tables(pageMoves: 3);
+        $this->tables->open('race', 'table:1', ['ann', 'bob'], ['target' => 10], self::SEED);
+
+        $empty = $this->tables->log('table:1');
+
+        self::assertSame([1], array_keys(iterator_to_array($empty)));
+        self::assertSame([], iterator_to_array($empty->moves()));
+
+        foreach (['ann', 'bob', 'ann', 'bob'] as $seat) {
+            $this->tables->play('table:1', new Move('race.step', $seat, ['steps' => 1]));
+        }
+
+        // A game that goes on: its log, for the server, read three moves at a time and never loaded whole.
+        $this->logs->loads = 0;
+        $this->logs->windows = [];
+
+        $log = $this->tables->log('table:1');
+
+        self::assertSame([], $this->logs->windows);
+        self::assertSame([4, hash('sha256', self::SEED)], [$log->sequence(), $log->commitment()]);
+
+        $pages = iterator_to_array($log);
+
+        self::assertSame([1, 4], array_keys($pages));
+        self::assertSame([[1, 3, 4], [4, 1, null]], array_map(static fn (LogPage $page): array => [$page->from, \count($page->moves), $page->next()], array_values($pages)));
+        self::assertSame([[1, 3], [4, 4]], $this->logs->windows);
+        self::assertSame(0, $this->logs->loads);
+        self::assertSame([1, 2, 3, 4], array_keys(iterator_to_array($log->moves())));
+        self::assertEquals($this->logs->inner->load('table:1'), $this->whole($log));
+
+        try {
+            $this->tables->finishedLog('table:1');
+            self::fail('The log of a game that goes on was shown.');
+        } catch (GameInProgress) {
+            $this->finishRace();
+        }
+
+        $finished = $this->tables->finishedLog('table:1');
+        self::assertEquals($this->logs->inner->load('table:1'), $this->whole($finished));
+        self::assertCount(3, $this->tables->finishedLogPage('table:1')->moves);
+
+        foreach ([0, LogPage::MAX_MOVES + 1] as $size) {
+            try {
+                $this->tables(pageMoves: $size);
+                self::fail('A size of page out of bounds was accepted.');
+            } catch (InvalidGame $invalidGame) {
+                self::assertSame(\sprintf('A page of a log holds 1 to 256 moves, not %d.', $size), $invalidGame->getMessage());
+            }
+        }
+
+        self::assertSame(LogPage::MAX_MOVES, $this->tables(pageMoves: LogPage::MAX_MOVES)->finishedLogPage('table:1')->size);
+        self::assertSame(1, $this->tables(pageMoves: 1)->finishedLogPage('table:1')->size);
+    }
+
+    public function testALogThatChangesWhileItsPagesAreReadIsRefused(): void
+    {
+        $this->tables = $this->tables(pageMoves: 2);
+        $this->tables->open('race', 'table:1', ['ann', 'bob'], ['target' => 10], self::SEED);
+
+        foreach (['ann', 'bob', 'ann'] as $seat) {
+            $this->tables->play('table:1', new Move('race.step', $seat, ['steps' => 1]));
+        }
+
+        $log = $this->tables->log('table:1');
+        $read = [];
+
+        try {
+            foreach ($log as $page) {
+                $read[] = $page->from;
+                // Another process makes a move once the first page is read.
+                $this->tables()->play('table:1', new Move('race.step', 'bob', ['steps' => 1]));
+            }
+
+            self::fail('A log that changed while it was read was given whole.');
+        } catch (ConcurrentMove $concurrentMove) {
+            self::assertSame('The log of the table "table:1" changed during each of 1 reads.', $concurrentMove->getMessage());
+            self::assertSame([1], $read);
+        }
+    }
+
+    /**
+     * The log its pages put end to end.
+     */
+    private function whole(LogPages $pages): GameLog
+    {
+        $header = $pages->header;
+
+        return new GameLog($header->gameId, $header->game, $header->version, $header->seed, $header->seats, $header->options, array_values(iterator_to_array($pages->moves())));
+    }
+
     private function finishRace(string $table = 'table:1'): void
     {
         while (!$this->tables->state($table)->isOver()) {
@@ -719,9 +813,9 @@ final class TablesTest extends TestCase
         self::assertNull($cache->get('table:1'));
     }
 
-    private function tables(): Tables
+    private function tables(int $pageMoves = LogPage::MAX_MOVES): Tables
     {
-        return new Tables(new Games($this->race, new RoleplayingScene()), $this->logs, $this->cache, $this->publisher);
+        return new Tables(new Games($this->race, new RoleplayingScene()), $this->logs, $this->cache, $this->publisher, pageMoves: $pageMoves);
     }
 
     private function staleHeader(string $gameId = 'table:1'): LogHeader

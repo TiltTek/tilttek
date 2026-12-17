@@ -21,7 +21,11 @@ enum Change: string
 
     case Staged = 'staged';
 
+    /** A staged reveal withdrawn by `Handouts::unstage()`. */
     case Unstaged = 'unstaged';
+
+    /** A staged reveal withdrawn on its release, the handout revealed to as many audiences as the limit allows. */
+    case Withdrawn = 'withdrawn';
 
     case Seen = 'seen';
 

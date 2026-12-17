@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Tilttek\GameEngineBundle\Tests\Unit\Infrastructure;
 
+use Closure;
 use Doctrine\DBAL\DriverManager;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Tilttek\GameEngine\Contract\LogStore;
+use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\Games;
+use Tilttek\GameEngine\LoggedMove;
+use Tilttek\GameEngine\LogHeader;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Scene\RoleplayingScene;
 use Tilttek\GameEngine\Store\InMemoryLogStore;
@@ -99,6 +105,83 @@ final class CommandsTest extends TestCase
         self::assertStringContainsString('scene-ended (no winner)', $command->getDisplay());
         self::assertStringContainsString('Moves', $command->getDisplay());
         self::assertMatchesRegularExpression('/Moves\s+1\b/', $command->getDisplay());
+    }
+
+    public function testALongLogIsVerifiedPageByPageAndRefusedWhenItChangesMeanwhile(): void
+    {
+        $games = new Games(new RoleplayingScene());
+        $logs = new class implements LogStore {
+            public InMemoryLogStore $inner;
+
+            /** @var list<array{int, int}> */
+            public array $windows = [];
+
+            /** @var ?Closure(): void runs once, while the moves of the next window are read */
+            public ?Closure $whileReading = null;
+
+            public function __construct()
+            {
+                $this->inner = new InMemoryLogStore();
+            }
+
+            public function create(GameLog $log): void
+            {
+                $this->inner->create($log);
+            }
+
+            public function load(string $gameId): ?GameLog
+            {
+                throw new LogicException('The whole log was loaded.');
+            }
+
+            public function header(string $gameId): ?LogHeader
+            {
+                return $this->inner->header($gameId);
+            }
+
+            public function moves(string $gameId, int $from, int $to): iterable
+            {
+                $this->windows[] = [$from, $to];
+                $change = $this->whileReading;
+                $this->whileReading = null;
+
+                if ($change instanceof Closure) {
+                    $change();
+                }
+
+                return $this->inner->moves($gameId, $from, $to);
+            }
+
+            public function append(LogHeader $read, LoggedMove $move): void
+            {
+                $this->inner->append($read, $move);
+            }
+
+            public function removeLast(LogHeader $read): void
+            {
+                $this->inner->removeLast($read);
+            }
+        };
+        $library = new Tables($games, $logs, pageMoves: 2);
+        $library->open('roleplaying-scene', 'scene:1', ['gm', 'ann'], [], self::SEED);
+
+        for ($act = 1; $act <= 4; ++$act) {
+            $library->play('scene:1', new Move('scene.act', 'ann', ['summary' => 'Act '.$act]));
+        }
+
+        $command = $this->tester(new VerifyCommand(new Tables($games, $logs, pageMoves: 2), $games));
+        $logs->windows = [];
+
+        self::assertSame(Command::SUCCESS, $command->execute(['table' => 'scene:1', '--commitment' => hash('sha256', self::SEED)]));
+        self::assertMatchesRegularExpression('/Moves\s+4\s*\n/', $command->getDisplay());
+        self::assertSame([[1, 2], [3, 4]], $logs->windows);
+
+        $logs->whileReading = static function () use ($library): void {
+            $library->play('scene:1', new Move('scene.act', 'ann', ['summary' => 'Meanwhile']));
+        };
+
+        self::assertSame(Command::FAILURE, $command->execute(['table' => 'scene:1']));
+        self::assertStringContainsString('The log of the table "scene:1" changed during each of 1 reads.', $command->getDisplay());
     }
 
     private function tester(SetupCommand|VerifyCommand $command): CommandTester

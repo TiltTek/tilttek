@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f46add892b47d2ddf91d1e18d802c507bbc2de4bae0ad9c1b5f8239835af2531 -->
+<!-- phil-dev source-sha256=ffbc0e3faa379df5e70cac38a297a75982371400cb08fe8236932c29cb534ece -->
 # Le journal et le rejeu
 
 ## Le journal est la vérité
@@ -45,6 +45,13 @@ $state = $engine->verify($game, $log, $commitment);  // once the game is over
 refuse avec `InvalidGame` un germe qui n'est pas celui de l'engagement — un hasard tiré de nouveau d'un autre germe
 jusqu'à ce qu'un résultat plaise à quelqu'un — ainsi qu'un journal qui ne se rejoue pas.
 
+`replayPages()` fait de même avec les `LogPages` que donnent `Tables::log()` et `Tables::finishedLog()`, en ne tenant
+qu'une page de coups à la fois : l'engagement est facultatif, et sans lui le journal est seulement rejoué.
+
+```php
+$state = $engine->replayPages($game, $tables->finishedLog('table:42'), $commitment);
+```
+
 ## Rejouer
 
 ```php
@@ -85,17 +92,34 @@ germe compris, peut être montré à quiconque pour vérifier ses tirages, et le
 repris alors permettrait à un joueur de rejouer en les connaissant. Aucun coup n'est fait non plus : le moteur refuse
 tout coup à une table terminée avec `IllegalMove`.
 
-`Tables::finishedLog()` est le journal à montrer : elle lève `GameInProgress` tant que la partie continue, et
-`ConcurrentMove` quand le journal qu'elle lit n'est pas celui de l'état terminé — un autre germe ou un autre nombre de
-coups, comme lorsqu'une table est rouverte sous le même identifiant entre les deux lectures —, de sorte que le germe
-d'une table qui continue n'est jamais montré.
+`Tables::finishedLog()` est le journal à montrer : elle lève `GameInProgress` tant que la partie continue. Elle donne des
+`LogPages`, jamais le journal entier : l'en-tête, germe compris, lu une fois, puis les coups une page à la fois à mesure
+qu'on les parcourt, chaque page lue fenêtre par fenêtre dans le magasin. Chaque page lève `ConcurrentMove` quand le
+journal n'est plus celui de l'état terminé — un autre germe ou une autre révision, comme lorsqu'une table est rouverte
+sous le même identifiant pendant la lecture —, de sorte que le germe d'une table qui continue n'est jamais montré.
+`Tables::log()` donne de la même façon le journal de n'importe quelle table, partie en cours comprise, pour le serveur
+seulement.
 
-`Tables::finishedLogPage()` montre le même journal une page à la fois, pour un point d'accès qui ne doit pas tenir un
-long journal en entier : une `LogPage` contient l'en-tête, germe compris, et au plus `LogPage::MAX_MOVES` coups — 256,
-environ 4 Mio de JSON aux charges les plus grosses — à partir de la place demandée, lus fenêtre par fenêtre dans le
-magasin. Elle est refusée comme `finishedLog()`, et avec `ConcurrentMove` quand le journal a changé pendant la lecture
-de la page. Le lecteur suit `next()` depuis le coup 1 jusqu'à ce qu'il soit nul, vérifie que chaque page porte le même
-engagement, met les coups bout à bout et les relit avec `GameLog::fromArray()` :
+Une page contient au plus la taille donnée au constructeur de `Tables`, `pageMoves` : `LogPage::MAX_MOVES` par défaut
+— 256, environ 4 Mio de JSON aux charges les plus grosses —, 1 au moins.
+
+```php
+$tables = new Tables($games, $logs, pageMoves: 64);
+
+foreach ($tables->finishedLog('table:42') as $from => $page) {
+    // $page->moves: at most 64 moves from the move $from
+}
+
+foreach ($tables->finishedLog('table:42')->moves() as $sequence => $move) {
+    // every move in order, one page held at a time
+}
+```
+
+`Tables::finishedLogPage()` donne une de ces pages, pour un point d'accès qui ne doit pas tenir un long journal en
+entier : une `LogPage` contient l'en-tête, germe compris, et les coups à partir de la place demandée. Elle est refusée
+comme `finishedLog()`, et avec `ConcurrentMove` quand le journal a changé pendant la lecture de la page. Le lecteur suit
+`next()` depuis le coup 1 jusqu'à ce qu'il soit nul, vérifie que chaque page porte le même engagement, met les coups
+bout à bout et les relit avec `GameLog::fromArray()` :
 
 ```php
 $page = $tables->finishedLogPage('table:42');          // moves 1 to 256

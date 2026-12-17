@@ -8,6 +8,7 @@ use Closure;
 use DateTimeInterface;
 use Override;
 use Tilttek\SessionScheduler\Contract\SessionStore;
+use Tilttek\SessionScheduler\ReminderCursor;
 use Tilttek\SessionScheduler\Series;
 use Tilttek\SessionScheduler\Session;
 use Tilttek\SessionScheduler\SessionQuery;
@@ -64,6 +65,12 @@ final class Interleaved implements SessionStore
     public function sessions(SessionQuery $query, int $limit): iterable
     {
         return $this->store->sessions($query, $limit);
+    }
+
+    #[Override]
+    public function toRemind(DateTimeInterface $after, DateTimeInterface $through, int $limit, ?ReminderCursor $cursor = null): iterable
+    {
+        return $this->store->toRemind($after, $through, $limit, $cursor);
     }
 
     #[Override]

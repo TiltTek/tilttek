@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ada1629520f397248f2b1133f0e4e6746d92a9cc2afaf2005e4855f84e273682 -->
+<!-- phil-dev source-sha256=f61be39783e310467f36d2703ed4225c1862a67877208bcf418d8fe610c38e63 -->
 # Jeux quotidiens
 
 `DailyGames` donne à chaque joueur d'une journée le même jeu de chaque mini-jeu, à une table qui lui est propre.
@@ -27,7 +27,7 @@ premier jour, qui est le 1 : le numéro du jeu quotidien, montré dans son parta
 | `view($game, $day, $player, $preferences)` | Ce que le joueur voit de sa table |
 | `share($game, $day, $player)` | Le résultat du joueur à partager |
 | `ending($game, $day, $player, $best)` | Comment la partie s'est terminée pour le joueur, ou nul tant qu'elle se poursuit |
-| `finishedLog($game, $day, $player, $today)` | Le journal de la table terminée, graine comprise, une fois la journée terminée |
+| `finishedLog($game, $day, $player, $today)` | Le journal de la table terminée, graine comprise, lu une page à la fois (`LogPages`), une fois la journée terminée |
 
 L'identifiant de la table est `daily:<game>:<day>:<player>`, de `DailyGames::tableId()`. L'identifiant du joueur est une
 valeur opaque de l'application — une lettre ASCII, puis des lettres, des chiffres, `:`, `.`, `_` ou `-` —, jamais un nom

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=344561b4e27df54c01f16e7a8aa6a1e138c176afdefae19b80246b13a53ebed2 -->
+<!-- phil-dev source-sha256=6894a8a490fe3fb0d854b88863a27cbdf70963d3ba2300af948c63e59e891bec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha : `Change` a un nouveau cas, `Withdrawn`, qu'un `match` sur ses cas doit
+traiter.
+
+### Ajouté
+
+- `Change::Withdrawn` : une révélation planifiée retirée à son déclenchement, le document étant révélé à autant
+  d'audiences que la limite le permet, distincte de `Change::Unstaged`, qu'annonce `unstage()`.
 
 ### Sécurité
 
 - `cue()` et `releaseDue()` vérifient de nouveau la limite d'audiences avant de révéler : les révélations planifiées
   et les divulgations étaient bornées à part, aussi un document pouvait finir révélé à deux fois
   `Limits::$audiencePerHandout` audiences. Une révélation planifiée qui dépasserait la limite est retirée, annoncée
-  comme `Change::Unstaged`, et laisse sa place dans le lot à la suivante ; révéler de nouveau à une audience à qui le
+  comme `Change::Withdrawn`, et laisse sa place dans le lot à la suivante ; révéler de nouveau à une audience à qui le
   document est déjà révélé reste permis (audit T-53).
 
 ## 0.1.0-alpha - 2026-11-26

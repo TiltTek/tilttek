@@ -43,6 +43,13 @@ $state = $engine->verify($game, $log, $commitment);  // once the game is over
 refuses with `InvalidGame` a seed that is not the one committed to — chance drawn again from another seed until a
 result pleased someone — as well as a log that does not replay.
 
+`replayPages()` does the same with the `LogPages` that `Tables::log()` and `Tables::finishedLog()` give, holding one
+page of moves at a time: the commitment is optional, and without it the log is only replayed.
+
+```php
+$state = $engine->replayPages($game, $tables->finishedLog('table:42'), $commitment);
+```
+
 ## Replaying
 
 ```php
@@ -80,17 +87,33 @@ Once the game is over, every undo throws `GameOver`, whoever asks. The log of a 
 shown to anyone to verify its draws, and the seed tells every draw to come: a move taken back then would let a player
 play again knowing them. No move is made either: the engine refuses any move at a finished table with `IllegalMove`.
 
-`Tables::finishedLog()` is the log to show: it throws `GameInProgress` while the game goes on, and `ConcurrentMove`
-when the log it reads is not the one of the finished state — another seed or another number of moves, as when a table
-is opened again under the same identifier between the two reads —, so that the seed of a table that goes on is never
-shown.
+`Tables::finishedLog()` is the log to show: it throws `GameInProgress` while the game goes on. It gives `LogPages`,
+never the whole log: the header, seed included, read once, then the moves a page at a time as they are gone through,
+each page read window by window from the store. Each page throws `ConcurrentMove` when the log is no longer the one of
+the finished state — another seed or another revision, as when a table is opened again under the same identifier while
+it is read —, so that the seed of a table that goes on is never shown. `Tables::log()` gives the log of any table the
+same way, a game that goes on included, for the server only.
 
-`Tables::finishedLogPage()` shows the same log a page at a time, for an endpoint that must not hold a long log whole:
-a `LogPage` holds the header, seed included, and at most `LogPage::MAX_MOVES` moves — 256, about 4 MiB of JSON at the
-largest payloads — from the place it is asked for, read window by window from the store. It is refused as
-`finishedLog()` is, and with `ConcurrentMove` when the log changed while the page was read. The reader follows
-`next()` from the move 1 until it is null, checks that every page holds the same commitment, puts the moves end to end
-and reads them back with `GameLog::fromArray()`:
+A page holds at most the size given to the constructor of `Tables`, `pageMoves`: `LogPage::MAX_MOVES` by default — 256,
+about 4 MiB of JSON at the largest payloads —, 1 at least.
+
+```php
+$tables = new Tables($games, $logs, pageMoves: 64);
+
+foreach ($tables->finishedLog('table:42') as $from => $page) {
+    // $page->moves: at most 64 moves from the move $from
+}
+
+foreach ($tables->finishedLog('table:42')->moves() as $sequence => $move) {
+    // every move in order, one page held at a time
+}
+```
+
+`Tables::finishedLogPage()` gives one of these pages, for an endpoint that must not hold a long log whole: a `LogPage`
+holds the header, seed included, and the moves from the place it is asked for. It is refused as `finishedLog()` is, and
+with `ConcurrentMove` when the log changed while the page was read. The reader follows `next()` from the move 1 until it
+is null, checks that every page holds the same commitment, puts the moves end to end and reads them back with
+`GameLog::fromArray()`:
 
 ```php
 $page = $tables->finishedLogPage('table:42');          // moves 1 to 256

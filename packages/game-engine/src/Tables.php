@@ -40,6 +40,12 @@ final class Tables
     /** @var array<string, Snapshot> */
     private array $read = [];
 
+    /**
+     * @param int $pageMoves the most moves a page of a log holds, 1 to `LogPage::MAX_MOVES`: `log()`, `finishedLog()`
+     *                       and `finishedLogPage()` never hold more of a log at once
+     *
+     * @throws InvalidGame when the size of a page is out of bounds
+     */
     public function __construct(
         private readonly Games $games,
         private readonly LogStore $logs,
@@ -47,7 +53,9 @@ final class Tables
         private readonly TablePublisher $publisher = new NullTablePublisher(),
         private readonly Engine $engine = new Engine(),
         private readonly ?SeedDisclosure $disclosure = null,
+        private readonly int $pageMoves = LogPage::MAX_MOVES,
     ) {
+        LogPage::checkSize($pageMoves);
     }
 
     /**
@@ -143,53 +151,40 @@ final class Tables
     }
 
     /**
-     * The whole log of a table, every move included.
+     * The log of a table, every move included, a game that goes on as well: what the server replays to verify it, read
+     * page by page as it is gone through.
      *
      * @throws UnknownTable
      */
-    public function log(string $gameId): GameLog
+    public function log(string $gameId): LogPages
     {
-        return $this->logs->load($gameId) ?? throw UnknownTable::table($gameId);
+        return $this->pages($this->header($gameId));
     }
 
     /**
-     * The whole log of a table whose game is over, seed included, as its players are shown it to verify every draw: the
-     * log read is the one of the finished state — same seed, same number of moves —, so that a table opened again under
-     * the same identifier between the two reads never has its seed shown.
+     * The log of a table whose game is over, seed included, as its players are shown it to verify every draw, read page
+     * by page as it is gone through: the log read is the one of the finished state — same seed, same revision —, so
+     * that a table opened again under the same identifier while it is read never has its seed shown.
      *
      * A table whose seed the `SeedDisclosure` given to the constructor withholds is refused, game over or not.
      *
      * @throws GameInProgress when the game goes on: the seed would tell the draws to come
      * @throws SeedWithheld   when the disclosure withholds the seed of the table
-     * @throws ConcurrentMove when the log read is not the one of the finished state
+     * @throws ConcurrentMove when the log changed during each read of the state; each page throws it too when the
+     *                        log changed since
      * @throws InvalidGame    when the log cannot be replayed
      * @throws UnknownTable
      */
-    public function finishedLog(string $gameId): GameLog
+    public function finishedLog(string $gameId): LogPages
     {
-        [$header, $state] = $this->current($gameId);
-
-        if (!$state->isOver()) {
-            throw GameInProgress::table($gameId);
-        }
-
-        if ($this->disclosure instanceof SeedDisclosure && !$this->disclosure->mayShow($header)) {
-            throw SeedWithheld::table($gameId);
-        }
-
-        $log = $this->log($gameId);
-
-        if ($log->sequence() !== $header->sequence || !hash_equals($header->commitment(), $log->commitment())) {
-            throw ConcurrentMove::unsettled($gameId, 1);
-        }
-
-        return $log;
+        return $this->pages($this->finished($gameId));
     }
 
     /**
-     * A page of the log of a table whose game is over: the header, seed included, and at most `LogPage::MAX_MOVES`
-     * moves from `$from`, read window by window from the store, never the whole log. Refused as `finishedLog()` is, and
-     * with `ConcurrentMove` when the log changed while the page was read, so that each page is one of the finished log.
+     * A page of the log of a table whose game is over: the header, seed included, and at most the size of a page — the
+     * last argument of the constructor — of moves from `$from`, read window by window from the store, never the whole
+     * log. Refused as `finishedLog()` is, and with `ConcurrentMove` when the log changed while the page was read, so
+     * that each page is one of the finished log.
      *
      * @param int $from the place of the first move, from 1 to the number of moves plus 1
      *
@@ -201,29 +196,7 @@ final class Tables
      */
     public function finishedLogPage(string $gameId, int $from = 1): LogPage
     {
-        [$header, $state] = $this->current($gameId);
-
-        if (!$state->isOver()) {
-            throw GameInProgress::table($gameId);
-        }
-
-        if ($this->disclosure instanceof SeedDisclosure && !$this->disclosure->mayShow($header)) {
-            throw SeedWithheld::table($gameId);
-        }
-
-        $moves = [];
-
-        foreach ($this->logs->moves($gameId, $from, min($header->sequence, $from + LogPage::MAX_MOVES - 1)) as $move) {
-            $moves[] = $move;
-        }
-
-        $now = $this->header($gameId);
-
-        if ($now->revision !== $header->revision || !hash_equals($header->commitment(), $now->commitment())) {
-            throw ConcurrentMove::unsettled($gameId, 1);
-        }
-
-        return new LogPage($header, $from, $moves);
+        return $this->page($this->finished($gameId), $from);
     }
 
     /**
@@ -349,6 +322,60 @@ final class Tables
         }
 
         return null;
+    }
+
+    /**
+     * The header of a finished table whose seed may be shown.
+     *
+     * @throws GameInProgress
+     * @throws SeedWithheld
+     * @throws ConcurrentMove
+     * @throws InvalidGame
+     * @throws UnknownTable
+     */
+    private function finished(string $gameId): LogHeader
+    {
+        [$header, $state] = $this->current($gameId);
+
+        if (!$state->isOver()) {
+            throw GameInProgress::table($gameId);
+        }
+
+        if ($this->disclosure instanceof SeedDisclosure && !$this->disclosure->mayShow($header)) {
+            throw SeedWithheld::table($gameId);
+        }
+
+        return $header;
+    }
+
+    private function pages(LogHeader $header): LogPages
+    {
+        return new LogPages($header, fn (int $from): LogPage => $this->page($header, $from));
+    }
+
+    /**
+     * A page of the log the header was read from, refused once read when the log is no longer that one: another seed
+     * or another revision.
+     *
+     * @throws ConcurrentMove
+     * @throws InvalidGame
+     * @throws UnknownTable
+     */
+    private function page(LogHeader $header, int $from): LogPage
+    {
+        $moves = [];
+
+        foreach ($this->logs->moves($header->gameId, $from, min($header->sequence, $from + $this->pageMoves - 1)) as $move) {
+            $moves[] = $move;
+        }
+
+        $now = $this->header($header->gameId);
+
+        if ($now->revision !== $header->revision || !hash_equals($header->commitment(), $now->commitment())) {
+            throw ConcurrentMove::unsettled($header->gameId, 1);
+        }
+
+        return new LogPage($header, $from, $moves, $this->pageMoves);
     }
 
     private function remember(Snapshot $snapshot): Snapshot

@@ -73,7 +73,7 @@ final class TilttekGameEngineBundleTest extends TestCase
         self::assertTrue($container->getAlias(StateCache::class)->isPublic());
         self::assertSame(NullTablePublisher::class, (string) $container->getAlias(TablePublisher::class));
         self::assertTrue($container->getAlias(TablePublisher::class)->isPublic());
-        self::assertEquals([new Reference(Games::class), new Reference(LogStore::class), new Reference(StateCache::class), new Reference(TablePublisher::class), new Reference(Engine::class), new Reference(SeedDisclosure::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(Tables::class)->getArguments());
+        self::assertEquals([new Reference(Games::class), new Reference(LogStore::class), new Reference(StateCache::class), new Reference(TablePublisher::class), new Reference(Engine::class), new Reference(SeedDisclosure::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), 256], $container->getDefinition(Tables::class)->getArguments());
         self::assertEquals([new Reference(Tables::class), null], $container->getDefinition(GameTables::class)->getArguments());
         self::assertTrue($container->getDefinition(GameTables::class)->isPublic());
         self::assertFalse($container->hasAlias(TableLock::class));
@@ -147,10 +147,12 @@ final class TilttekGameEngineBundleTest extends TestCase
 
     public function testTheSmallestValuesTheConfigurationAllows(): void
     {
-        $container = $this->load([['store' => 'doctrine', 'cache' => ['lifetime' => 1]]]);
+        $container = $this->load([['store' => 'doctrine', 'cache' => ['lifetime' => 1], 'log_page' => 1]]);
 
         self::assertSame(DbalLogStore::class, (string) $container->getAlias(LogStore::class));
         self::assertEquals([new Reference('cache.app'), 1, null], $container->getDefinition(CacheStateCache::class)->getArguments());
+        self::assertSame(1, $container->getDefinition(Tables::class)->getArgument(6));
+        self::assertSame(256, $this->load([['log_page' => 256]])->getDefinition(Tables::class)->getArgument(6));
     }
 
     public function testTheGamesAreGatheredByName(): void
@@ -170,7 +172,7 @@ final class TilttekGameEngineBundleTest extends TestCase
             }
         }
 
-        foreach ([['cache' => ['lifetime' => 0]], ['lock' => ['ttl' => 0.5]], ['store' => 'files'], ['connection' => '']] as $config) {
+        foreach ([['cache' => ['lifetime' => 0]], ['lock' => ['ttl' => 0.5]], ['store' => 'files'], ['connection' => ''], ['log_page' => 0], ['log_page' => 257]] as $config) {
             try {
                 $this->load([$config]);
                 self::fail(\sprintf('"%s" was accepted.', var_export($config, true)));

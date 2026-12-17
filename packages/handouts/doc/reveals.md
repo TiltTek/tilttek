@@ -83,8 +83,9 @@ $handouts->releaseDue();
 
 Staged reveals and disclosures are bounded apart, so a release checks the limit of audiences again: a staged reveal
 for an audience the handout is not revealed to yet, when it is revealed to `Limits::$audiencePerHandout` audiences
-already, is withdrawn instead, told as `Change::Unstaged`, and its place in the batch goes to the next one. Revealing
-again to an audience already revealed to stays allowed.
+already, is withdrawn instead, told as `Change::Withdrawn` — not `Unstaged`, which `unstage()` tells, so that the game
+master sees the limit at work —, and its place in the batch goes to the next one. Revealing again to an audience
+already revealed to stays allowed.
 
 A released reveal is acted by the reference that calls `cue()` or `releaseDue()` with one, or else by the one that
 staged it.

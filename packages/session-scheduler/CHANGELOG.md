@@ -16,12 +16,19 @@ The next version is 0.2.0-alpha.
   where the next page starts.
 - `SessionQuery::after()`, with `afterStart` and `afterSession`: a read that goes on after a session, by start then by
   identifier.
+- `Contract\SessionStore::toRemind()`: the planned sessions whose reminder is due in a window, by start then by
+  identifier, after a `ReminderCursor`; a store in a database joins each session to its series. A store of the
+  application implements it. `Store\InMemorySessionStore` does.
+- `Series::reminderDue()`: when the reminder of a session starting at a moment is due, or null for a series without
+  one.
 
 ### Changed
 
 - `SessionScheduler::reminders()` takes a last argument, a `ReminderCursor` or null, and returns a `ReminderPage`
   instead of a list: the scheduled task reads every page of its window, passing `next` back until it is null, before it
   moves to the next window.
+- `reminders()` reads the sessions to remind from `SessionStore::toRemind()`: a page holds at most 1000 reminders,
+  where it was read from at most 1000 planned sessions of every series, those without a reminder due included.
 - `Contract\SessionStore::sessions()` honours `afterStart` and `afterSession`, and `countComing()` counts only the
   sessions the member still plays in or runs: a store of the application does both.
 

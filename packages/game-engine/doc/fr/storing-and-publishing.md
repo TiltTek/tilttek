@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdc39f9ceaed79a8e493d3d0d8f00584edf2d405e88f312182b5023fa2bb5b8f -->
+<!-- phil-dev source-sha256=0bb34444b10b123270e52de0646385f5a0020214817ccbe29ad7bdbad0a4bdcd -->
 # Conserver et publier
 
 `Tables` fait tourner les tables d'une application : il les ouvre, joue et reprend leurs coups par le moteur, garde
@@ -12,8 +12,9 @@ leurs journaux dans un `Contract\LogStore`, leurs états dans un `Contract\State
 | `undo()` | Reprend le dernier coup, refusé avec `GameOver` une fois la partie terminée |
 | `state()` | L'état courant |
 | `view()` | Ce qu'un siège voit, façonné par les préférences de son joueur, ou le public |
-| `log()` | Le journal entier d'une table, tous ses coups compris |
-| `finishedLog()` | Le journal entier d'une table dont la partie est terminée, germe compris, refusé avec `GameInProgress` tant qu'elle continue |
+| `log()` | Le journal d'une table, tous ses coups compris, lu une page à la fois en `LogPages` |
+| `finishedLog()` | Le journal d'une table dont la partie est terminée, germe compris, lu une page à la fois en `LogPages` ; refusé avec `GameInProgress` tant qu'elle continue |
+| `finishedLogPage()` | Une page de ce journal, à partir d'un coup donné |
 | `header()` | Ce que le journal contient en plus de ses coups : germe, sièges, options, nombre de coups et révision |
 | `commitment()` | L'engagement sur le germe, lu depuis l'en-tête |
 | `reset()` | Lâche les états qu'elle garde, entre deux requêtes d'un *worker* |

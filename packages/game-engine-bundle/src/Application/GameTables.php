@@ -12,9 +12,9 @@ use Tilttek\GameEngine\Exception\IllegalMove;
 use Tilttek\GameEngine\Exception\InvalidGame;
 use Tilttek\GameEngine\Exception\SeedWithheld;
 use Tilttek\GameEngine\Exception\UnknownTable;
-use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\GameState;
 use Tilttek\GameEngine\LogPage;
+use Tilttek\GameEngine\LogPages;
 use Tilttek\GameEngine\Move;
 use Tilttek\GameEngine\Tables;
 use Tilttek\GameEngineBundle\Application\Contract\TableLock;
@@ -103,37 +103,39 @@ final readonly class GameTables
     }
 
     /**
-     * The log of a table, seed included: what the players are shown once the game is over, never before. It is
-     * refused while the game goes on, since the seed would tell the draws to come: the same as `finishedLog()`.
+     * The log of a table, seed included, read page by page: what the players are shown once the game is over, never
+     * before. It is refused while the game goes on, since the seed would tell the draws to come: the same as
+     * `finishedLog()`.
      *
      * @throws GameInProgress when the game goes on
      * @throws SeedWithheld   when the disclosure of the tables withholds its seed
-     * @throws ConcurrentMove when the log read is not the one of the finished state
+     * @throws ConcurrentMove when the log changed while it was read, as each page tells
      * @throws InvalidGame
      * @throws UnknownTable
      */
-    public function log(string $gameId): GameLog
+    public function log(string $gameId): LogPages
     {
         return $this->tables->finishedLog($gameId);
     }
 
     /**
-     * The log of a table whose game is over, seed included, checked to be the one of its finished state.
+     * The log of a table whose game is over, seed included, read page by page, each checked to be one of its finished
+     * state.
      *
      * @throws GameInProgress when the game goes on
      * @throws SeedWithheld   when the disclosure of the tables withholds its seed
-     * @throws ConcurrentMove when the log read is not the one of the finished state
+     * @throws ConcurrentMove when the log changed while it was read, as each page tells
      * @throws InvalidGame
      * @throws UnknownTable
      */
-    public function finishedLog(string $gameId): GameLog
+    public function finishedLog(string $gameId): LogPages
     {
         return $this->tables->finishedLog($gameId);
     }
 
     /**
-     * A page of the log of a table whose game is over, seed included: at most `LogPage::MAX_MOVES` moves from `$from`,
-     * never the whole log held at once.
+     * A page of the log of a table whose game is over, seed included: at most `log_page` moves from `$from`, never the
+     * whole log held at once.
      *
      * @throws GameInProgress when the game goes on
      * @throws SeedWithheld   when the disclosure of the tables withholds its seed
