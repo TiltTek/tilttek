@@ -24,9 +24,10 @@ use Tilttek\Quiz\View\ResultView;
  * Each play belongs to its player, who alone answers and reads it.
  *
  * A member's first play of a quiz is the one that counts; a later one is for practice, or refused, by `Replays`. The
- * results are held back until the play is over, unless `Feedback` shows them after each answer. The end of a play
- * dispatches `QuizCompleted`, then `PerfectScore` for a perfect one, by `PerfectScoreRule`: once per quiz and member by
- * default.
+ * results are held back until the play is over, unless `Feedback` shows them after each answer. Those of a practice
+ * play are held back as well while the play that counts is not over: practice never tells the answers it asks for. The
+ * end of a play dispatches `QuizCompleted`, then `PerfectScore` for a perfect one, by `PerfectScoreRule`: once per quiz
+ * and member by default.
  *
  * It keeps no state between calls: the plays live in the store.
  */
@@ -78,7 +79,8 @@ final readonly class SelfPacedQuizzes
     /**
      * Answers the current question of the player's play, and shows the next one. It returns the result of the answer
      * when the answers are shown: after each one under `Feedback::AfterEachAnswer`, else for the last only, which ends
-     * the play; null otherwise.
+     * the play; null otherwise, and always for a practice play while the play that counts is not over, whose
+     * `QuizCompleted` is then never perfect and whose `PerfectScore` is never dispatched.
      */
     public function answer(string $play, string $player, Answer $answer): ?AnswerResult
     {
@@ -86,12 +88,14 @@ final readonly class SelfPacedQuizzes
         $quiz = $this->quiz($current->quiz);
         $result = $current->answer($quiz, $player, $answer, $this->clock->now());
         $this->plays->save($current);
+        $heldBack = $this->countedPlayIsOpen($current);
 
         if (!$current->isFinished()) {
-            return Feedback::AfterEachAnswer === $this->feedback ? $result : null;
+            return Feedback::AfterEachAnswer === $this->feedback && !$heldBack ? $result : null;
         }
 
-        $perfect = $current->isPerfect();
+        // The events of a practice play held back say nothing of its score either: a celebration would tell it.
+        $perfect = $current->isPerfect() && !$heldBack;
         $practice = $current->isPractice();
         $this->events->dispatch(new QuizCompleted($quiz->id, $current->id, $player, $perfect, $practice));
 
@@ -99,7 +103,7 @@ final readonly class SelfPacedQuizzes
             $this->events->dispatch(new PerfectScore($quiz->id, $current->id, $player, $practice));
         }
 
-        return $result;
+        return $heldBack ? null : $result;
     }
 
     /**
@@ -117,7 +121,8 @@ final readonly class SelfPacedQuizzes
     }
 
     /**
-     * The results of the player's answers: once the play is over, or as they come under `Feedback::AfterEachAnswer`.
+     * The results of the player's answers: once the play is over, or as they come under `Feedback::AfterEachAnswer`;
+     * for a practice play, once the play that counts is over too.
      *
      * @return list<AnswerResult>
      */
@@ -128,7 +133,7 @@ final readonly class SelfPacedQuizzes
 
     /**
      * What the result template shows of the player's play: once it is over, or as it goes under
-     * `Feedback::AfterEachAnswer`.
+     * `Feedback::AfterEachAnswer`; for a practice play, once the play that counts is over too.
      */
     public function result(string $play, string $player): ResultView
     {
@@ -152,7 +157,26 @@ final readonly class SelfPacedQuizzes
             throw QuizRefused::because(\sprintf('The results of the play %s are shown once it is over.', $play->id));
         }
 
+        if ($this->countedPlayIsOpen($play)) {
+            throw QuizRefused::because(\sprintf('The results of the practice play %s are shown once the play that counts is over.', $play->id));
+        }
+
         return $play;
+    }
+
+    /**
+     * Whether the play is practice while the member's play that counts is still open: the answers it would show are
+     * those the open play asks for. A play that counts erased with the member holds nothing back.
+     */
+    private function countedPlayIsOpen(Play $play): bool
+    {
+        if (!$play->isPractice()) {
+            return false;
+        }
+
+        $counted = $this->plays->findAttempt($play->quiz, $play->player->id, 1);
+
+        return $counted instanceof Play && !$counted->isFinished();
     }
 
     private function quiz(string $quiz): Quiz

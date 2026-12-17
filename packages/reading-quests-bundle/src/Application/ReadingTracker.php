@@ -22,8 +22,10 @@ use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
  * Records where a reader is in a book: the stored reading read, the position and its activities recorded by
  * `ReadingRecorder`, the reading stored at its new progress, then `ReadingStarted` and `ReadingCompleted` dispatched.
  *
- * The time is the clock's, never the browser's. The journal is written before the reading: a request that meets a
- * conflict stores nothing, and the same position recorded again counts nothing twice. It keeps no state between calls.
+ * The time is the clock's, never the browser's. The journal and the reading are written as one unit of the repository:
+ * a request that meets a conflict stores nothing and credits nothing, its journal entries undone with the transaction
+ * when the journal shares the readings' connection, and the same position recorded again counts nothing twice. It keeps
+ * no state between calls.
  */
 final readonly class ReadingTracker
 {
@@ -50,8 +52,12 @@ final readonly class ReadingTracker
     {
         $reader = Readers::reference($reader);
         $stored = $this->readings->current($reader, $document->id) ?? StoredReading::first();
-        $update = $this->recorder->record($stored->progress, $document, $reader, $position, $this->clock->now(), $this->completionPercent, $stored->reading);
-        $this->readings->save($reader, $document->id, $stored->withProgress($update->update->progress));
+        $update = $this->readings->atomically(function () use ($reader, $document, $position, $stored): ReadingUpdate {
+            $update = $this->recorder->record($stored->progress, $document, $reader, $position, $this->clock->now(), $this->completionPercent, $stored->reading);
+            $this->readings->save($reader, $document->id, $stored->withProgress($update->update->progress));
+
+            return $update;
+        });
 
         foreach ($update->update->events as $event) {
             $this->dispatcher?->dispatch($event);

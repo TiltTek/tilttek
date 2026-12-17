@@ -6,6 +6,22 @@ All notable changes to `tilttek/quiz` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `Contract\PlayStore` gains `findAttempt()`, which every store implements.
+
+### Security
+
+- A practice play told its results while the member's play that counts was still open: under
+  `Feedback::AfterEachAnswer` each answer, and in every case the last one and `results()` and `result()`, showed which
+  answers were right, to be used in the play that counts. `SelfPacedQuizzes` now holds back the results of a practice
+  play — `answer()` returns null, `results()` and `result()` refuse it with `QuizRefused` — until the play that counts
+  is over; its `QuizCompleted` is then never perfect and no `PerfectScore` is dispatched for it (audit T-56).
+
+### Added
+
+- `Contract\PlayStore::findAttempt()`: a member's play of a quiz at an attempt, which `InMemoryPlayStore` implements.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

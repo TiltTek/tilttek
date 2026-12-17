@@ -4,6 +4,25 @@ All notable changes to `tilttek/reading-quests-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `Domain\Repository\ReadingRepository` gains `atomically()`, which every repository
+implements.
+
+### Security
+
+- A position refused by `ReadingConflict` left its credit in the activity journal: `ReadingTracker::record()` wrote the
+  journal, then the reading at its version, and a reading stored first by another request kept the step out of the
+  progress but not out of the journal. The journal and the reading are now written in one transaction,
+  `ReadingRepository::atomically()`, which `DbalReadingRepository` runs on its connection: a refused save undoes the
+  activities of the step, when `tilttek/activity-bundle` keeps the journal on the same connection, as it does by
+  default (audit T-59).
+
+### Added
+
+- `Domain\Repository\ReadingRepository::atomically()`: a work run in one transaction with the saves of the
+  repository; `InMemoryReadingRepository` runs it as is.
+
 ## 0.1.2-alpha - 2026-12-16
 
 ### Changed

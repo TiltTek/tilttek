@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\ReadingQuestsBundle\Domain\Repository;
 
+use Closure;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
 
@@ -26,4 +27,16 @@ interface ReadingRepository
      * @throws ReadingConflict when another request stored it first
      */
     public function save(string $reader, string $book, StoredReading $reading): StoredReading;
+
+    /**
+     * Runs the work as one unit with the store's writes: the work's writes on the store's connection, the activity
+     * journal's among them, are undone when it throws, a refused `save()` included.
+     *
+     * @template T
+     *
+     * @param Closure(): T $work
+     *
+     * @return T
+     */
+    public function atomically(Closure $work): mixed;
 }

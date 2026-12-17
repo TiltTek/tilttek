@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=896ca0d46764866947075f368a9a530591a79e1798cb4c277e3438490fa7c84c -->
+<!-- phil-dev source-sha256=c7ab9c5a69803333060569ee14446c15448be3bdb923df73f684f95b46c59769 -->
 # Référence
 
 | Classe | Rôle |
@@ -8,7 +8,7 @@
 | `Application\ReaderGoals` | Fixe, remplace, retire et lit l'objectif annuel d'un lecteur. |
 | `Application\Readers` | Vérifie un lecteur comme les dépôts l'indexent ; interne. |
 | `Domain\ValueObject\StoredReading` | Une lecture telle qu'elle est gardée : son numéro, sa progression, sa version. |
-| `Domain\Repository\ReadingRepository` | Le contrat des lectures : la dernière lecture d'un livre, une lecture sauvegardée à sa version. |
+| `Domain\Repository\ReadingRepository` | Le contrat des lectures : la dernière lecture d'un livre, une lecture sauvegardée à sa version, un travail fait dans une même transaction que les sauvegardes. |
 | `Domain\Repository\GoalRepository` | Le contrat des objectifs : un par lecteur et par année. |
 | `Domain\Exception\ReadingConflict` | Une lecture gardée d'abord par une autre requête ; sous `ReadingQuestsExceptionInterface`. |
 | `Infrastructure\DependencyInjection\ReadingQuestsServices` | Enregistre les services d'après la configuration, vérifiée à la compilation du conteneur. |

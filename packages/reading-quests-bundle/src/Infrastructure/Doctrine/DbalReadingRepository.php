@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine;
 
+use Closure;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\RetryableException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -67,6 +68,15 @@ final readonly class DbalReadingRepository implements ReadingRepository
         }
 
         return new StoredReading($reading->reading, $reading->progress, $reading->version + 1);
+    }
+
+    /**
+     * Runs the work in a transaction of the connection, which a refused save rolls back.
+     */
+    #[Override]
+    public function atomically(Closure $work): mixed
+    {
+        return $this->connection->transactional(static fn (): mixed => $work());
     }
 
     /**

@@ -46,6 +46,12 @@ final class RacingPlayStore implements PlayStore
     }
 
     #[Override]
+    public function findAttempt(string $quiz, string $player, int $attempt): ?Play
+    {
+        return $this->inner->findAttempt($quiz, $player, $attempt);
+    }
+
+    #[Override]
     public function add(Play $play): void
     {
         $this->inner->add($play);

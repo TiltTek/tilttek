@@ -56,6 +56,12 @@ dispatches `PerfectScore`, with `practice` true for those that do not count, so 
 leaves them out. Two plays started at once never both count: the store refuses a second play at the same attempt, and
 `start()` counts again and takes the next attempt, up to `SelfPacedQuizzes::ATTEMPTS` times.
 
+A practice play tells nothing while the member's play that counts is not over: its answers would be those the open play
+asks for. `answer()` returns null for each of its answers, the last included, whatever the `Feedback`, and `results()`
+and `result()` refuse it with `QuizRefused` until the play that counts is over; its `QuizCompleted` is then never
+perfect, and no `PerfectScore` is dispatched for it, since a celebration would tell its score. Once the play that counts
+is over, or erased with the member, the practice plays show as any other.
+
 ### Erasing a member
 
 `SelfPacedQuizzes::erasePlayer()` deletes every play of a member and returns how many there were, when their account is
