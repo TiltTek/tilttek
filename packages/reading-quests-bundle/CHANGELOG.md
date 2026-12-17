@@ -17,6 +17,8 @@ implements.
   `ReadingRepository::atomically()`, which `DbalReadingRepository` runs on its connection: a refused save undoes the
   activities of the step, when `tilttek/activity-bundle` keeps the journal on the same connection, as it does by
   default (audit T-59).
+- Requires `tilttek/activity-bundle` 0.2.5-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/reading-quests` 0.1.2-alpha, its latest security release; earlier versions are no longer accepted.
 
 ### Added
 

@@ -32,6 +32,7 @@ The next version is 0.3.0-alpha.
   while it was read: a move made meanwhile.
 - Requires `tilttek/game-engine` 0.2.0-alpha, for its `Tables::finishedLogPage()` and its `LogPages`.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- Accepts `tilttek/game-engine` 0.2, the minor version its main branch opens, as well as 0.1.3.
 
 ### Security
 

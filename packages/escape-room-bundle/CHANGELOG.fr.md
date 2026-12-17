@@ -25,6 +25,8 @@ place d'une salle.
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Accepte `tilttek/escape-room` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
+- Accepte `tilttek/puzzle-builder` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
 
 ### Corrigé
 

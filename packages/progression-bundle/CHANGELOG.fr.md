@@ -33,6 +33,7 @@ La prochaine version est la 0.5.0-alpha.
   qui nomment le membre, et l'effacement le retire de chacune, en supprimant l'excuse qui ne nommait que lui ; le rapport
   nomme aussi `tilttek_progression_streak_excuse`.
 - `StreakStarted` est aussi réparti quand une série d'un membre commence après une série brisée (120-44).
+- Accepte `tilttek/progression` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que 0.4.
 
 ## 0.4.0-alpha - 2026-12-16
 

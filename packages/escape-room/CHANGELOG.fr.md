@@ -24,6 +24,10 @@ La prochaine version est la 0.2.0-alpha.
 - `Game::toArray()` écrit le journal des choix sous `choices` ; `Game::fromArray()` relit une partie écrite sans lui
   avec un journal vide.
 
+### Modifié
+
+- Accepte `tilttek/puzzle-builder` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.1.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Sécurité

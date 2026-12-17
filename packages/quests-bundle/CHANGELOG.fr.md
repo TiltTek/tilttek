@@ -17,6 +17,8 @@ La prochaine version est la 0.4.2-alpha.
   HKDF-SHA256 dérive de `draw.salt` (`%kernel.secret%` par défaut), et non plus sous le secret lui-même : les quêtes du
   jour de chaque membre changent une fois, le jour de la mise à jour, et une reconstruction rejoue les tirages passés
   sous la nouvelle clé.
+- Exige `tilttek/quests` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.1-alpha - 2026-12-16
 

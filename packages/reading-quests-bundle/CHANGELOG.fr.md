@@ -20,6 +20,10 @@ implémente.
   transaction, `ReadingRepository::atomically()`, que `DbalReadingRepository` fait sur sa connexion : une sauvegarde
   refusée défait les activités du pas, quand `tilttek/activity-bundle` garde le journal sur la même connexion, comme il
   le fait par défaut (audit T-59).
+- Exige `tilttek/activity-bundle` 0.2.5-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `tilttek/reading-quests` 0.1.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Ajouté
 

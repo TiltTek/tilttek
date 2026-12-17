@@ -16,6 +16,8 @@ La prochaine version est la 0.1.2-alpha.
 - `ReadingRecorder::record()` et la documentation de l'enregistrement demandent à l'application d'écrire le journal et
   la progression dans une même transaction : une progression refusée à sa version laisse sinon le crédit de son pas dans
   le journal (audit T-59).
+- Exige `tilttek/quests` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

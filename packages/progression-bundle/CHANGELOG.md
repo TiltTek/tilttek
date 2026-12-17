@@ -31,6 +31,7 @@ The next version is 0.5.0-alpha.
   excuses that name the member, and the erasure takes them out of each, deleting an excuse that named only them; the
   report names `tilttek_progression_streak_excuse` too.
 - `StreakStarted` is also dispatched when a member's run begins after one that broke (120-44).
+- Accepts `tilttek/progression` 0.5, the minor version its main branch opens, as well as 0.4.
 
 ## 0.4.0-alpha - 2026-12-16
 

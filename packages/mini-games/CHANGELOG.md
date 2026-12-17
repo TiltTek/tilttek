@@ -15,6 +15,10 @@ The next version is 0.2.0-alpha: `DailyGames::finishedLog()` gives `LogPages` in
 - `DailyGames::finishedLog()` gives the `LogPages` of `tilttek/game-engine`, the log read a page at a time, no longer
   the whole `GameLog`; requires `tilttek/game-engine` 0.2.0-alpha.
 
+### Security
+
+- Requires `tilttek/game-engine` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Security
