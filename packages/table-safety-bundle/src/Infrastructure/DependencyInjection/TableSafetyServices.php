@@ -34,8 +34,11 @@ use Tilttek\TableSafety\Store\InMemoryTableStore;
 use Tilttek\TableSafety\TableSafety;
 use Tilttek\TableSafety\TableSettings;
 use Tilttek\TableSafetyBundle\Application\Contract\TableAccess;
+use Tilttek\TableSafetyBundle\Application\Contract\TableSessions;
 use Tilttek\TableSafetyBundle\Application\NoTableAccess;
+use Tilttek\TableSafetyBundle\Application\NoTableSessions;
 use Tilttek\TableSafetyBundle\Application\SignalTopics;
+use Tilttek\TableSafetyBundle\Infrastructure\Console\PurgeFeedbackCommand;
 use Tilttek\TableSafetyBundle\Infrastructure\Console\PurgeSignalsCommand;
 use Tilttek\TableSafetyBundle\Infrastructure\Doctrine\DbalFeedbackStore;
 use Tilttek\TableSafetyBundle\Infrastructure\Doctrine\DbalParticipationStore;
@@ -61,18 +64,24 @@ use Tilttek\TableSafetyBundle\Infrastructure\Twig\KitComponents;
 use Tilttek\TableSafetyBundle\Infrastructure\Twig\TableSafetyExtension;
 
 /**
- * @phpstan-type TableSafetyConfig array{store: string, connection: string, table_access: ?string, layout: string, defaults: array{tools: list<string>, named_signals: bool, signals_seen_by: string, template: string}, mercure: array{hub: ?string, hub_name: ?string, topic_prefix: string, subscription_lifetime: int}, cadence: array{limit: int, seconds: int}, retention: string, feedback_threshold: positive-int, kit_subdirectory: ?string, privacy: array{participant_kind: string}}
+ * @phpstan-type TableSafetyConfig array{store: string, connection: string, table_access: ?string, table_sessions: ?string, layout: string, defaults: array{tools: list<string>, named_signals: bool, signals_seen_by: string, template: string}, mercure: array{hub: ?string, hub_name: ?string, topic_prefix: string, subscription_lifetime: int}, cadence: array{limit: int, seconds: int, answers: int}, retention: string, feedback_retention: string, feedback_threshold: positive-int, kit_subdirectory: ?string, privacy: array{participant_kind: string}}
  *
  * The bundle's services: the four stores on Doctrine DBAL or in memory, `TableSafety` with the catalogue of
  * `phil/content-warnings-bundle` — or the base list without it — and the configured defaults, the application's
- * `TableAccess`, the signals pushed to Mercure when a hub is named, the forms, the screens and their controllers, the
- * cadence of the signals when `symfony/rate-limiter` is installed, the Twig functions, the command that purges old signals, and — when their packages are installed — the schema listener
+ * `TableAccess` and `TableSessions`, the signals pushed to Mercure when a hub is named, the forms, the screens and their controllers, the
+ * cadence of the signals and the answers to a check-in when `symfony/rate-limiter` is installed, the Twig functions, the commands that purge old signals and stars and wishes, and — when their packages are installed — the schema listener
  * and the privacy module.
  */
 final class TableSafetyServices
 {
     /** The limiter of the signals a participant raises at a table, when `symfony/rate-limiter` is installed. */
     public const string CADENCE = 'tilttek_table_safety.cadence';
+
+    /**
+     * The limiter of the answers a participant gives to one check-in, when `symfony/rate-limiter` is installed: a day
+     * outlasts any check-in still open.
+     */
+    public const string CHECK_IN_ANSWERS = 'tilttek_table_safety.check_in_answers';
 
     private const array STORES = [
         TableStore::class => [InMemoryTableStore::class, DbalTableStore::class],
@@ -133,6 +142,13 @@ final class TableSafetyServices
             $container->setAlias(TableAccess::class, $config['table_access']);
         }
 
+        if (null === $config['table_sessions']) {
+            $container->register(NoTableSessions::class, NoTableSessions::class);
+            $container->setAlias(TableSessions::class, NoTableSessions::class);
+        } else {
+            $container->setAlias(TableSessions::class, $config['table_sessions']);
+        }
+
         self::screens($container, $config, $hub);
         self::integrations($container, $config);
     }
@@ -190,21 +206,27 @@ final class TableSafetyServices
         $container->register(Views::class, Views::class)->setArguments([new Reference(TableSafety::class), new Reference('router')]);
 
         $cadence = null;
+        $answers = null;
 
         if (class_exists(RateLimiterFactory::class)) {
             $container->register(self::CADENCE, RateLimiterFactory::class)->setArguments([
                 ['id' => self::CADENCE, 'policy' => 'sliding_window', 'limit' => $config['cadence']['limit'], 'interval' => \sprintf('%d seconds', $config['cadence']['seconds'])],
                 $container->register(self::CADENCE.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
             ]);
+            $container->register(self::CHECK_IN_ANSWERS, RateLimiterFactory::class)->setArguments([
+                ['id' => self::CHECK_IN_ANSWERS, 'policy' => 'fixed_window', 'limit' => $config['cadence']['answers'], 'interval' => '1 day'],
+                $container->register(self::CHECK_IN_ANSWERS.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
+            ]);
             $cadence = new Reference(self::CADENCE);
+            $answers = new Reference(self::CHECK_IN_ANSWERS);
         }
 
         $container->register(TableController::class, TableController::class)
-            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), $cadence])
+            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), $cadence, $answers])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
         $container->register(AnswersController::class, AnswersController::class)
-            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('form.factory'), new Reference('clock'), new Reference('router')])
+            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('form.factory'), new Reference('clock'), new Reference('router'), new Reference(TableSessions::class)])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
         if (class_exists(Document::class)) {
@@ -236,6 +258,9 @@ final class TableSafetyServices
             $container->register(PurgeSignalsCommand::class, PurgeSignalsCommand::class)
                 ->setArguments([new Reference(SignalStore::class), new Reference('clock'), $config['retention']])
                 ->addTag('console.command', ['command' => 'tilttek:table-safety:purge-signals', 'description' => 'Deletes the signals older than the retention']);
+            $container->register(PurgeFeedbackCommand::class, PurgeFeedbackCommand::class)
+                ->setArguments([new Reference(FeedbackStore::class), new Reference('clock'), $config['feedback_retention']])
+                ->addTag('console.command', ['command' => 'tilttek:table-safety:purge-feedback', 'description' => 'Deletes the stars and wishes older than the retention']);
         }
 
         // The privacy module, when `phil/privacy-bundle` is installed: a participant's answers leave with their account.

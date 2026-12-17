@@ -6,6 +6,7 @@ change them, and its CHANGELOG says how.
 | To | Do |
 |---|---|
 | Say who takes part in a table and who runs it | Implement `TableAccess` and name it in `table_access` |
+| Say which sessions a table holds and who took part in them | Implement `TableSessions` and name it in `table_sessions` |
 | Keep the data elsewhere | Alias a contract of `tilttek/table-safety` — `TableStore`, `ParticipationStore`, `SignalStore`, `FeedbackStore` — to your service |
 | Push the signals elsewhere | Alias `SignalObserver` to your service and give `TableSafety` a reference to it |
 | Use other themes | Configure the catalogue of `phil/content-warnings-bundle` |

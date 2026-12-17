@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6234e9f7ca263f07e691bfcd67d04ffc5ffd873d775ef132b1f816fbbca00c81 -->
+<!-- phil-dev source-sha256=03cff8e6e5a21ff5f29d5bc22ce4d6bd2de0130b3b9457516186b1f939cf5adb -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -8,6 +8,8 @@ Chaque classe du bundle, avec son rôle.
 | `TilttekTableSafetyBundle` | Le bundle et sa configuration. |
 | `Application\Contract\TableAccess` | Qui participe à une table et qui la mène, fourni par l'application. |
 | `Application\NoTableAccess` | L'accès d'une application qui n'en a nommé aucun : personne. |
+| `Application\Contract\TableSessions` | Quelles séances une table tient et qui y a pris part, selon l'application. |
+| `Application\NoTableSessions` | Les séances d'une application qui n'en a nommé aucune : aucune. |
 | `Application\SignalTopics` | Les sujets des signaux d'une table, renommés à chaque période de la durée des abonnements. |
 | `Infrastructure\DependencyInjection\TableSafetyServices` | Les services que câble la configuration. |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Nomme les recettes du kit d'après le sous-répertoire du Toolkit. |
@@ -31,5 +33,6 @@ Chaque classe du bundle, avec son rôle.
 | `Infrastructure\Mercure\SignalSubscriptions` | L'abonnement d'un lecteur, jusqu'à la fin de sa période. |
 | `Infrastructure\Privacy\TableSafetyPrivacy` | L'export et l'effacement d'un participant pour `phil/privacy-bundle`. |
 | `Infrastructure\Console\PurgeSignalsCommand` | `tilttek:table-safety:purge-signals`. |
+| `Infrastructure\Console\PurgeFeedbackCommand` | `tilttek:table-safety:purge-feedback`. |
 | `Infrastructure\Twig\TableSafetyExtension` | `table_safety_kit()` et `table_safety_tools()`. |
 | `Infrastructure\Twig\KitComponents` | Les noms des recettes du kit. |

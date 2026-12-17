@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b0eb5d6ef1f0fdff4134f9a08e56e4b116cfc6d6f395e8ab167aaf3a19bd7a9 -->
+<!-- phil-dev source-sha256=dc65e40f74134a49f9ddb57ce84de0a0013c722c9dd0cfea94671617df12c871 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,40 @@
 Tous les changements notables de `tilttek/table-safety` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha : une réponse nomme son point d'étape, `SignalStore::lastCheckIn()` donne le
+point d'étape seul, et `SignalStore` et `FeedbackStore` gagnent chacun une méthode.
+
+### Sécurité
+
+- Une réponse à un point d'étape nomme le point d'étape que montrait son formulaire, `Signal::$checkIn` :
+  `TableSafety::raise()` prend son identifiant en dernier et refuse la réponse par `StaleCheckIn` si ce point d'étape
+  n'est plus le dernier de la table, et le décompte ne compte que les réponses qui nomment le dernier point d'étape. La
+  réponse d'un écran resté ouvert pendant que le meneur redemandait, ou gardée dans la même seconde que le nouveau
+  point d'étape, ne compte plus pour le nouveau (audit T-57, T-87).
+- `TableSafety::checkIn()` compte les réponses là où elles sont gardées, par `SignalStore::countAnswers()`, et
+  `TableSafety::lastCheckIn()` dit si un point d'étape est ouvert sans lire ses réponses : afficher un écran ne lit plus
+  chaque réponse au dernier point d'étape (audit T-15, T-20).
+- `FeedbackStore::purge()` supprime les étoiles et les souhaits donnés pour la dernière fois avant un moment, pour
+  qu'une application borne le temps où elle les garde (audit T-26).
+
+### Ajouté
+
+- `TableSafety::lastCheckIn()`, `SignalStore::countAnswers()` et `FeedbackStore::purge()`, dans les stockages en
+  mémoire aussi ; `Signal::$checkIn`, donné comme `check_in` par `Signal::toArray()` ; `CheckInTally::counted()` ;
+  `Exception\StaleCheckIn`.
+
+### Modifié
+
+- `SignalStore::lastCheckIn()` retourne le dernier point d'étape seul, ou null, plutôt que le point d'étape suivi de
+  chaque réponse qui le suit.
+- `TableSafety::raise()` refuse une réponse qui ne nomme pas le dernier point d'étape de la table.
+
+### Retiré
+
+- `CheckInTally::of()` : `CheckInTally::counted()` prend le point d'étape et les comptes du stockage.
 
 ## 0.4.0-alpha - 2026-12-16
 

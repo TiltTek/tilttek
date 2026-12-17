@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbfa28d677a3f316d4950b74136a6275afd5dd40b0e6d9b89760b1805f62b19e -->
+<!-- phil-dev source-sha256=dead979db6c8f78474974b02a5718125535efc81a2ff7ae6af06d682611f060f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -40,3 +40,4 @@ Chaque type public du paquet, avec son rôle.
 | `Exception\InvalidAnswer` | Une valeur que la bibliothèque refuse. |
 | `Exception\ToolNotEnabled` | Un outil que la table n'utilise pas. |
 | `Exception\NotGameMaster` | Un point d'étape demandé par quelqu'un d'autre que le meneur de jeu. |
+| `Exception\StaleCheckIn` | Une réponse à un point d'étape qui n'est plus le dernier de la table, ou à aucun. |

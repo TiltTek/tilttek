@@ -160,6 +160,9 @@ check_in:
     none: Aucun point d'étape demandé pour l'instant.
     asked: 'Demandé à {time}.'
     attention: Quelqu'un a demandé de ralentir ou d'arrêter.
+    refused:
+        check-in-over: "Votre réponse n'a pas été comptée : le meneur a redemandé. Répondez au nouveau point d'étape."
+        check-in-answered: "Vous avez déjà répondu à ce point d'étape. Pour en dire plus, levez un autre signal."
 pact:
     title: Le pacte de la table
 game_master:

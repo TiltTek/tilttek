@@ -37,3 +37,16 @@ php bin/console tilttek:table-safety:purge-signals --retention="7 days"
 ```
 
 Run it from a cron or Symfony Scheduler.
+
+## The purge of stars and wishes
+
+The stars and wishes serve the next sessions of a table. `tilttek:table-safety:purge-feedback` deletes those last
+given more than `feedback_retention` ago (180 days by default), or than the retention it is given:
+
+```sh
+php bin/console tilttek:table-safety:purge-feedback
+php bin/console tilttek:table-safety:purge-feedback --retention="90 days"
+```
+
+They are kept only for a session the application's `TableSessions` says the participant took part in: a participant
+cannot fill the database, nor their own export, with sessions that never happened.

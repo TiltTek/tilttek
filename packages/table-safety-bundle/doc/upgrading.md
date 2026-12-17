@@ -1,5 +1,27 @@
 # Upgrading
 
+## The answers that name their check-in
+
+`tilttek_table_safety_signal` gains a column, `check_in`, and an index on it: the check-in an answer answers, which
+`tilttek/table-safety` 0.5 counts by, in the database. The forms of the screens send it. An answer kept before has
+none and no longer counts: only the last check-in of a table is counted, and asking for a new one after the upgrade
+leaves nothing behind.
+
+```php
+public function up(Schema $schema): void
+{
+    $this->addSql('ALTER TABLE tilttek_table_safety_signal ADD check_in VARCHAR(32) DEFAULT NULL');
+    $this->addSql('CREATE INDEX tilttek_table_safety_signal_check_in ON tilttek_table_safety_signal (check_in, kind)');
+}
+```
+
+## The sessions of a table
+
+The stars and wishes are kept only for a session the application's `TableSessions` says the participant took part in;
+name it in `table_sessions`, or `/table-safety/{table}/feedback/{session}` answers 404 for every session (see
+[Installation](installation.md#the-sessions-of-a-table)). `tilttek:table-safety:purge-feedback` deletes the stars and
+wishes older than `feedback_retention`, 180 days by default: run it with the purge of the signals.
+
 ## The subscriptions renewed at each period
 
 The topics of a table now end with the number of their period (see [Real time](real-time.md#the-topics)), and the

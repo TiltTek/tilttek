@@ -22,8 +22,11 @@ use Tilttek\TableSafety\SafetyTool;
 use Tilttek\TableSafety\SessionZero\Templates;
 use Tilttek\TableSafety\TableSafety;
 use Tilttek\TableSafety\TableSettings;
+use Tilttek\TableSafetyBundle\Application\Contract\TableSessions;
 use Tilttek\TableSafetyBundle\Application\NoTableAccess;
+use Tilttek\TableSafetyBundle\Application\NoTableSessions;
 use Tilttek\TableSafetyBundle\Application\SignalTopics;
+use Tilttek\TableSafetyBundle\Infrastructure\Console\PurgeFeedbackCommand;
 use Tilttek\TableSafetyBundle\Infrastructure\Console\PurgeSignalsCommand;
 use Tilttek\TableSafetyBundle\Infrastructure\DependencyInjection\TableSafetyServices;
 use Tilttek\TableSafetyBundle\Infrastructure\Doctrine\TableSafetySchemaListener;
@@ -64,6 +67,8 @@ final class TableSafetyServicesTest extends TestCase
         }
 
         self::assertTrue($container->hasDefinition(NoTableAccess::class));
+        self::assertSame(NoTableSessions::class, (string) $container->getAlias(TableSessions::class));
+        self::assertSame(NoTableSessions::class, $container->getDefinition(NoTableSessions::class)->getClass());
         self::assertTrue($container->getDefinition(TableSafety::class)->isPublic());
         self::assertEquals(new Reference(TableSettings::class.'.defaults'), $container->getDefinition(TableSafety::class)->getArgument(6));
 
@@ -100,6 +105,22 @@ final class TableSafetyServicesTest extends TestCase
         $this->assertScreens($container);
     }
 
+    public function testTheApplicationNamesItsSessionsAndTheAnswersToACheckIn(): void
+    {
+        $container = $this->load([['table_sessions' => 'app.sessions', 'cadence' => ['answers' => 3], 'feedback_retention' => '2 weeks']]);
+
+        self::assertSame('app.sessions', (string) $container->getAlias(TableSessions::class));
+        self::assertFalse($container->hasDefinition(NoTableSessions::class));
+        $answers = $container->getDefinition(TableSafetyServices::CHECK_IN_ANSWERS)->getArgument(0);
+        self::assertIsArray($answers);
+        self::assertSame(3, $answers['limit']);
+        self::assertSame('2 weeks', $container->getDefinition(PurgeFeedbackCommand::class)->getArgument(2));
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('The retention is a number and a unit, such as "180 days".');
+        $this->load([['feedback_retention' => 'forever']]);
+    }
+
     public function testTheStoreIsOneOfTheTwoTheBundleKnows(): void
     {
         self::assertTrue($this->load([['store' => 'doctrine']])->hasDefinition(TableSafetySchemaListener::class));
@@ -131,12 +152,13 @@ final class TableSafetyServicesTest extends TestCase
         self::assertEquals([new Reference(TableSafety::class), new Reference('router')], $container->getDefinition(Views::class)->getArguments());
 
         $table = $container->getDefinition(TableController::class);
-        self::assertEquals([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), new Reference(TableSafetyServices::CADENCE)], $table->getArguments());
+        self::assertEquals([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), new Reference(TableSafetyServices::CADENCE), new Reference(TableSafetyServices::CHECK_IN_ANSWERS)], $table->getArguments());
+        self::assertSame(['id' => TableSafetyServices::CHECK_IN_ANSWERS, 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], $container->getDefinition(TableSafetyServices::CHECK_IN_ANSWERS)->getArgument(0));
         self::assertTrue($table->hasTag('controller.service_arguments'));
         self::assertTrue($table->isPublic());
 
         $answers = $container->getDefinition(AnswersController::class);
-        self::assertEquals([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('form.factory'), new Reference('clock'), new Reference('router')], $answers->getArguments());
+        self::assertEquals([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('form.factory'), new Reference('clock'), new Reference('router'), new Reference(TableSessions::class)], $answers->getArguments());
         self::assertTrue($answers->hasTag('controller.service_arguments'));
         self::assertTrue($answers->isPublic());
 
@@ -158,6 +180,8 @@ final class TableSafetyServicesTest extends TestCase
         self::assertSame(class_exists(Document::class), $container->hasDefinition(SafetyCardsPdf::class));
 
         self::assertSame([['command' => 'tilttek:table-safety:purge-signals', 'description' => 'Deletes the signals older than the retention']], $container->getDefinition(PurgeSignalsCommand::class)->getTag('console.command'));
+        self::assertSame([['command' => 'tilttek:table-safety:purge-feedback', 'description' => 'Deletes the stars and wishes older than the retention']], $container->getDefinition(PurgeFeedbackCommand::class)->getTag('console.command'));
+        self::assertEquals([new Reference(FeedbackStore::class), new Reference('clock'), '180 days'], $container->getDefinition(PurgeFeedbackCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(TableSafetyPrivacy::class)->isPublic());
     }
 

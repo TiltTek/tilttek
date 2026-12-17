@@ -65,14 +65,16 @@ final class TestKernel extends Kernel implements CompilerPassInterface
     }
 
     /**
-     * The cadence of the signals counted in memory: the application's cache is emptied after each request, and one on
+     * The cadence of the signals and the answers to a check-in counted in memory: the application's cache is emptied after each request, and one on
      * disk would carry the count of a test into the next.
      */
     #[Override]
     public function process(ContainerBuilder $container): void
     {
-        if ($container->hasDefinition(TableSafetyServices::CADENCE.'.storage')) {
-            $container->getDefinition(TableSafetyServices::CADENCE.'.storage')->setClass(InMemoryStorage::class)->setArguments([]);
+        foreach ([TableSafetyServices::CADENCE, TableSafetyServices::CHECK_IN_ANSWERS] as $limiter) {
+            if ($container->hasDefinition($limiter.'.storage')) {
+                $container->getDefinition($limiter.'.storage')->setClass(InMemoryStorage::class)->setArguments([]);
+            }
         }
     }
 
@@ -136,7 +138,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
         $container->extension('twig', ['default_path' => '%kernel.project_dir%/templates', 'paths' => [$this->installRecipes()], 'strict_variables' => true]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
-        $container->extension('tilttek_table_safety', ['table_access' => Tables::class, 'mercure' => ['hub' => HubInterface::class]]);
+        $container->extension('tilttek_table_safety', ['table_access' => Tables::class, 'table_sessions' => Tables::class, 'mercure' => ['hub' => HubInterface::class]]);
 
         $services = $container->services();
         $services->set(Tables::class)->public();

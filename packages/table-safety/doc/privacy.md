@@ -76,7 +76,8 @@ What the threshold does not hide:
 | Signals | `SignalStore` | only on a named signal |
 
 A participant who leaves a table takes their answers off it with `TableSafety::leave()`. The signals serve during play:
-an application purges them after a while with `SignalStore::purge()`.
+an application purges them after a while with `SignalStore::purge()`, and the stars and wishes with
+`FeedbackStore::purge()`.
 
 ## Export and erasure
 

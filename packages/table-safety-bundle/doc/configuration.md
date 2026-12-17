@@ -5,6 +5,7 @@ tilttek_table_safety:
     store: doctrine                   # or memory, for tests
     connection: default               # the Doctrine DBAL connection
     table_access: App\TableSafety\Tables
+    table_sessions: App\TableSafety\Sessions
     layout: base.html.twig            # the template the screens extend, block "body"
     defaults:                         # what a table that chose nothing uses
         tools: [lines-and-veils, consent-checklist, session-zero, x-card, script-change, open-door, check-in, stars-and-wishes]
@@ -19,7 +20,9 @@ tilttek_table_safety:
     cadence:                          # with symfony/rate-limiter: how many signals a participant raises at a table
         limit: 10
         seconds: 60
+        answers: 1                    # how many answers a participant gives to one check-in
     retention: 30 days                # how long a signal is kept before the purge
+    feedback_retention: 180 days      # how long stars and wishes are kept before the purge
     feedback_threshold: 3             # the stars and wishes of a session are shown in groups of this many participants
     kit_subdirectory: null            # where the kit's recipes are; the Toolkit's subdirectory when null
     privacy:
@@ -31,6 +34,7 @@ tilttek_table_safety:
 | `store` | `doctrine` | Where the settings, answers and signals are kept. |
 | `connection` | `default` | The Doctrine DBAL connection of the stores. |
 | `table_access` | none | The service implementing `TableAccess`; every screen is refused without it. |
+| `table_sessions` | none | The service implementing `TableSessions`, which says which sessions a table holds and who took part in them; without it, every session is unknown and no stars and wishes are kept. |
 | `layout` | `base.html.twig` | The template the screens extend. |
 | `defaults.tools` | every tool | The tools of a table that chose nothing; an unknown name is refused. |
 | `defaults.named_signals` | `false` | Whether a signal says who raised it. |
@@ -41,7 +45,9 @@ tilttek_table_safety:
 | `mercure.topic_prefix` | `urn:tilttek:table-safety:` | The prefix of the topics. |
 | `mercure.subscription_lifetime` | `300` | How many seconds a subscription lasts, from 30 to 3,600: a viewer who lost their role stops receiving its signals within this time. See [Real time](real-time.md#the-subscriptions). |
 | `cadence.limit`, `cadence.seconds` | `10`, `60` | How many signals a participant raises at a table in a sliding window of seconds, past which they are answered 429; counted in the `cache.app` pool, with `symfony/rate-limiter` installed. |
+| `cadence.answers` | `1` | How many answers a participant gives to one check-in, from 1 to 10, past which an answer is refused; counted in the `cache.app` pool for a day, under the check-in and the participant, never on the answer, with `symfony/rate-limiter` installed. |
 | `retention` | `30 days` | A number and a unit — minutes, hours, days, weeks or months. |
+| `feedback_retention` | `180 days` | How long stars and wishes are kept after they were last given, before `tilttek:table-safety:purge-feedback` deletes them; a number and a unit. |
 | `feedback_threshold` | `3` | How many participants' stars and wishes a summary waits for, and gathers in whole groups of; at least 1. A table never chooses it. |
 | `kit_subdirectory` | none | The subdirectory of the kit's recipes under the components directory. |
 | `privacy.participant_kind` | `member` | The kind of the participant reference of a data subject. |

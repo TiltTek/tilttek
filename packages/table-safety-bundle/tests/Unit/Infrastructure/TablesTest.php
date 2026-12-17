@@ -24,13 +24,14 @@ final class TablesTest extends TestCase
             $columns[trim($column->getObjectName()->toString(), '"')] = $column->getNotnull();
         }
 
-        self::assertSame(['id' => true, 'table_ref' => true, 'kind' => true, 'audience' => true, 'raised_at' => true, 'raised_us' => true, 'raised_by' => false, 'acknowledged_at' => false], $columns);
+        self::assertSame(['id' => true, 'table_ref' => true, 'kind' => true, 'audience' => true, 'raised_at' => true, 'raised_us' => true, 'raised_by' => false, 'acknowledged_at' => false, 'check_in' => false], $columns);
         self::assertSame(['id'], array_map(static fn (object $name): string => trim($name->toString(), '"'), $signals->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
 
         $indexes = array_map(static fn (object $index): string => trim($index->getObjectName()->toString(), '"'), $signals->getIndexes());
         sort($indexes);
         self::assertContains('tilttek_table_safety_signal_table', $indexes);
         self::assertContains('tilttek_table_safety_signal_raised_by', $indexes);
+        self::assertContains('tilttek_table_safety_signal_check_in', $indexes);
 
         $participations = $manager->introspectTableByUnquotedName(TableSafetyTables::PARTICIPATIONS);
         self::assertSame(['table_ref', 'participant'], array_map(static fn (object $name): string => trim($name->toString(), '"'), $participations->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
@@ -56,6 +57,7 @@ final class TablesTest extends TestCase
         self::assertSame(32, $lengths[TableSafetyTables::SIGNALS.'.id']);
         self::assertSame(32, $lengths[TableSafetyTables::SIGNALS.'.kind']);
         self::assertSame(16, $lengths[TableSafetyTables::SIGNALS.'.audience']);
+        self::assertSame(32, $lengths[TableSafetyTables::SIGNALS.'.check_in']);
         self::assertSame(64, $lengths[TableSafetyTables::FEEDBACK.'.session']);
     }
 

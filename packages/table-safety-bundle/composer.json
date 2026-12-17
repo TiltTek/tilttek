@@ -72,9 +72,9 @@
         "phil/paged-media": "For the printable cards of a table as a PDF: the X-card, the sheet of the lines and veils and that of the consent checklist",
         "phil/privacy-bundle": "To export and erase a participant's answers, stars and wishes and named signals with the rest of their account",
         "phil/ux-kit-bundle": "For the recipes Card, Badge, Button and Alert the screens are built of, through the Symfony UX Toolkit",
-        "symfony/console": "For the command that purges the signals older than the retention",
+        "symfony/console": "For the commands that purge the signals and the stars and wishes older than their retention",
         "symfony/mercure-bundle": "For the hub each signal is pushed to and the authorization cookie of the viewers",
-        "symfony/rate-limiter": "For the cadence of the signals: how many a participant raises at a table in a window of time",
+        "symfony/rate-limiter": "For the cadence of the signals, how many a participant raises at a table in a window of time, and the answers a participant gives to one check-in",
         "symfony/stimulus-bundle": "For the controller that sends the signals in the background and announces each new one",
         "symfony/ux-twig-component": "For the screens, built of the recipes of a kit of the Symfony UX Toolkit"
     },

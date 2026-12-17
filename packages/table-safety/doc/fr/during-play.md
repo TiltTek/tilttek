@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4742b6d6ce3e5e9cfe44b17db2a54726c6b632dc684dd41642d09aa53f2b3b3 -->
+<!-- phil-dev source-sha256=895ac4ce83cdc70ca723c139715557afe65441ead8b6c361b1c72cabcd01b8e7 -->
 # Pendant la partie
 
 ## Les signaux
@@ -66,7 +66,17 @@ l'auditoire et les moments — la référence de l'auteur seulement pour un sign
 
 ## Points d'étape
 
-`TableSafety::checkIn()` compte les réponses données depuis le dernier point d'étape, sans dire qui a donné quoi :
+Une réponse nomme le point d'étape auquel elle répond : son formulaire envoie l'identifiant du point d'étape qu'il
+montrait, que `TableSafety::raise()` prend en dernier, et la réponse est refusée par `StaleCheckIn` si ce point d'étape
+n'est plus le dernier de la table. La réponse d'un écran resté ouvert pendant que le meneur redemandait ne compte jamais
+pour le nouveau point d'étape.
+
+```php
+$asked = $safety->lastCheckIn($table); // the last check-in, without its answers; null if none
+$safety->raise($table, $participant, SignalKind::Unsure, false, $now, $asked->id);
+```
+
+`TableSafety::checkIn()` compte les réponses au dernier point d'étape, sans dire qui a donné quoi :
 
 ```php
 $tally = $safety->checkIn($table);
@@ -76,7 +86,9 @@ $tally->allGood;           // 3
 $tally->needsAttention();  // true when someone is unsure or not okay
 ```
 
-Une réponse compte une fois par signal ; un point d'étape demandé de nouveau recommence le décompte. Le décompte lit le
-dernier point d'étape et chaque réponse qui le suit par `SignalStore::lastCheckIn()`, quel que soit le nombre de signaux
-levés depuis ; seule la liste de `TableSafety::signals()` s'arrête aux `TableSafety::SIGNALS_LIMIT` derniers, 100, pour
-un écran.
+Une réponse compte une fois par signal, pour le seul point d'étape qu'elle nomme ; un point d'étape demandé de nouveau
+recommence le décompte. Le stockage compte les réponses au dernier point d'étape, `SignalStore::countAnswers()`, sans
+les lire : quel que soit le nombre de réponses reçues, afficher un écran coûte autant. Seule la liste de
+`TableSafety::signals()` s'arrête aux `TableSafety::SIGNALS_LIMIT` derniers, 100, pour un écran. Le nombre de réponses
+d'un participant à un point d'étape revient à l'application, puisqu'une réponse anonyme ne dit pas qui l'a donnée :
+`tilttek/table-safety-bundle` en permet une.

@@ -12,8 +12,9 @@ signal is a plain form. A Stimulus controller sends the signals in the backgroun
 announces it to screen readers. The X-card, the lines and veils and the consent checklist print as blank cards for a
 table played in person, as a page or, with `phil/paged-media`, as a PDF. With a Mercure hub, each signal is pushed to
 the private topic of its table — or of its game master, for a discreet signal — with identifiers only. The application
-says who takes part in a table and who runs it through one interface; a command purges old signals; and a participant's
-answers are exported and erased with their account through `phil/privacy-bundle`.
+says who takes part in a table and who runs it, and which sessions it held, through two interfaces; commands purge old
+signals and stars and wishes; and a participant's answers are exported and erased with their account through
+`phil/privacy-bundle`.
 
 It is for a Symfony application that runs tables — a club, a convention, a play-by-post site, a virtual tabletop — and
 wants their safety tools without exposing who said what. The library alone suits an application without Symfony.
@@ -34,7 +35,7 @@ form, HTTP, routing and CSRF components, and Twig; the ORM, the console, the Mer
 | The signals pushed to Mercure, and the subscription of each viewer | Implemented and tested |
 | The Stimulus controller of the signals | Implemented |
 | The printable cards — X-card, lines and veils, consent checklist — as a page and as a PDF | Implemented and tested |
-| The command `tilttek:table-safety:purge-signals` | Implemented and tested |
+| The commands `tilttek:table-safety:purge-signals` and `tilttek:table-safety:purge-feedback` | Implemented and tested |
 | Export and erasure of a participant for `phil/privacy-bundle` | Implemented and tested |
 | The Symfony Flex recipe, in `recipe/` | Prepared, not published |
 
@@ -48,7 +49,7 @@ form, HTTP, routing and CSRF components, and Twig; the ORM, the console, the Mer
 | [Real time](doc/real-time.md) | The signals pushed to Mercure, the topics and the subscriptions. |
 | [Database](doc/database.md) | The four tables and their keys. |
 | [Upgrading](doc/upgrading.md) | The migrations an application runs when the tables change. |
-| [Privacy](doc/privacy.md) | What stays anonymous, a participant's export and erasure, and the purge of signals. |
+| [Privacy](doc/privacy.md) | What stays anonymous, a participant's export and erasure, and the purge of signals and stars and wishes. |
 | [Extension points](doc/extension-points.md) | Replacing the access, a store, the catalogue, the templates. |
 | [Testing](doc/testing.md) | The bundle's tests, and testing an application that uses it. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
@@ -65,6 +66,7 @@ Tilttek\TableSafetyBundle\TilttekTableSafetyBundle::class => ['all' => true],
 # config/packages/tilttek_table_safety.yaml
 tilttek_table_safety:
     table_access: App\TableSafety\TableAccess
+    table_sessions: App\TableSafety\TableSessions
     mercure: { hub: mercure.hub.default }
 
 # config/routes/tilttek_table_safety.yaml

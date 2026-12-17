@@ -379,7 +379,7 @@ final class TableSafetyBundleTest extends WebTestCase
         $oldest = $safety->raise($table, $ana, SignalKind::XCard, false, $start);
 
         for ($i = 1; $i <= TableSafety::UNACKNOWLEDGED_PAGE + TableSafety::SIGNALS_LIMIT; ++$i) {
-            $safety->raise($table, $ana, $i <= TableSafety::UNACKNOWLEDGED_PAGE ? SignalKind::Pause : SignalKind::AllGood, false, $start->modify(\sprintf('+%d seconds', $i)));
+            $safety->raise($table, $ana, $i <= TableSafety::UNACKNOWLEDGED_PAGE ? SignalKind::Pause : SignalKind::CheckIn, $i > TableSafety::UNACKNOWLEDGED_PAGE, $start->modify(\sprintf('+%d seconds', $i)));
         }
 
         $this->tables->gameMaster = true;
@@ -417,6 +417,87 @@ final class TableSafetyBundleTest extends WebTestCase
         $this->tables->participant = 'member:bo';
         $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), 'kind' => 'x-card'], server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(201);
+    }
+
+    public function testAnAnswerCountsForTheCheckInItsFormShowed(): void
+    {
+        $this->tables->gameMaster = true;
+        $first = $this->safety()->raise(ResourceReference::of('table', '7'), ResourceReference::of('member', 'bo'), SignalKind::CheckIn, true, new DateTimeImmutable('2026-11-12 19:59:00 UTC'));
+        $this->client->request('GET', '/table-safety/table:7/game-master');
+        self::assertSelectorExists('form[data-tilttek-table-safety-signal] input[name="check_in"][value="'.$first->id.'"]');
+        self::assertSelectorNotExists('form[data-tilttek-table-safety-signal]:has(input[value="check-in"]) input[name="check_in"]');
+
+        $this->tables->gameMaster = false;
+        $crawler = $this->client->request('GET', '/table-safety/table:7');
+        $stale = $crawler->filter('form[data-tilttek-table-safety-signal]')->reduce(static fn (Crawler $node): bool => 'not-okay' === $node->filter('input[name="kind"]')->attr('value'))->form();
+        self::assertSame($first->id, $stale->getValues()['check_in']);
+        self::assertSelectorNotExists('form[data-tilttek-table-safety-signal]:has(input[value="x-card"]) input[name="check_in"]');
+
+        // The game master asks again while the participant's screen still shows the first check-in.
+        $this->safety()->raise(ResourceReference::of('table', '7'), ResourceReference::of('member', 'bo'), SignalKind::CheckIn, true, new DateTimeImmutable('2026-11-12 20:00:00 UTC'));
+        $this->client->submit($stale);
+        self::assertResponseRedirects('/table-safety/table:7?refused=check-in-over', 303);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role="alert"]', 'Your answer was not counted: the game master asked again.');
+
+        $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), 'kind' => 'not-okay', 'check_in' => $first->id], server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(['error' => 'The check-in answered is over: answer the last one.', 'refused' => 'check-in-over'], $this->json());
+        $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), 'kind' => 'not-okay'], server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(409);
+
+        $tally = $this->safety()->checkIn(ResourceReference::of('table', '7'));
+        self::assertSame(0, $tally->answers());
+
+        $this->client->request('GET', '/table-safety/table:7?refused=elsewhere');
+        self::assertSelectorNotExists('[role="alert"]');
+    }
+
+    public function testAParticipantAnswersACheckInOnce(): void
+    {
+        $checkIn = $this->safety()->raise(ResourceReference::of('table', '7'), ResourceReference::of('member', 'bo'), SignalKind::CheckIn, true, new DateTimeImmutable('2026-11-12 19:59:00 UTC'));
+        $answer = ['kind' => 'all-good', 'check_in' => $checkIn->id];
+
+        $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), ...$answer], server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(201);
+        $body = $this->json();
+        self::assertIsArray($body['signal']);
+        self::assertSame($checkIn->id, $body['signal']['check_in']);
+
+        $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), ...$answer, 'kind' => 'not-okay'], server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(['error' => 'You already answered this check-in.', 'refused' => 'check-in-answered'], $this->json());
+        $this->assertVariesOnAccept();
+
+        $this->tables->gameMaster = true;
+        $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), ...$answer, 'return' => 'game-master']);
+        self::assertResponseRedirects('/table-safety/table:7/game-master?refused=check-in-answered', 303);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role="alert"]', 'You already answered this check-in.');
+
+        $this->tables->gameMaster = false;
+        $this->tables->participant = 'member:bo';
+
+        $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), ...$answer, 'kind' => 'unsure'], server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(201);
+
+        $tally = $this->safety()->checkIn(ResourceReference::of('table', '7'));
+        self::assertSame(1, $tally->allGood);
+        self::assertSame(1, $tally->unsure);
+        self::assertSame(0, $tally->notOkay);
+    }
+
+    public function testStarsAndWishesAreKeptOnlyForASessionTheParticipantTookPartIn(): void
+    {
+        $this->tables->sessions = ['s1'];
+        $this->client->request('GET', '/table-safety/table:7/feedback/s2');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('POST', '/table-safety/table:7/feedback/s2', ['stars_and_wishes' => ['stars' => 'The heist']]);
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame([], $this->safety()->export(ResourceReference::of('member', 'ana'))['feedback']);
+
+        $this->client->request('GET', '/table-safety/table:7/feedback/s1');
+        self::assertResponseIsSuccessful();
     }
 
     public function testASubscriptionIsRenewedWithTheViewersRoleCheckedAgain(): void

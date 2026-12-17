@@ -1,5 +1,7 @@
 tilttek_table_safety:
     # The service that says who takes part in a table and who runs it; every screen is refused without it.
     # table_access: App\TableSafety\TableAccess
+    # The service that says which sessions a table held and who took part; no stars and wishes are kept without it.
+    # table_sessions: App\TableSafety\TableSessions
     layout: base.html.twig
     # mercure: { hub: mercure.hub.default }

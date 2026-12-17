@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tilttek\TableSafetyBundle\Infrastructure\Http;
 
-use DateTimeImmutable;
 use Phil\ContentWarnings\Theme;
 use Phil\Resource\ResourceReference;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Tilttek\TableSafety\ConsentLevel;
 use Tilttek\TableSafety\SafetyTool;
 use Tilttek\TableSafety\SessionZero\QuestionKind;
+use Tilttek\TableSafety\Signal\Signal;
 use Tilttek\TableSafety\Signal\SignalKind;
 use Tilttek\TableSafety\TableSafety;
 
@@ -30,14 +30,14 @@ final readonly class Views
 
     /**
      * The signals the viewer may raise now: those of the table's tools, the check-in for the game master alone, and the
-     * answers to a check-in while one is open.
+     * answers to a check-in while one is open — known without reading its answers.
      *
      * @return list<SignalKind>
      */
     public function signalKinds(ResourceReference $table, bool $gameMaster): array
     {
         $settings = $this->safety->settings($table);
-        $open = $settings->uses(SafetyTool::CheckIn) && $this->safety->checkIn($table)->askedAt instanceof DateTimeImmutable;
+        $open = $settings->uses(SafetyTool::CheckIn) && $this->safety->lastCheckIn($table) instanceof Signal;
 
         return array_values(array_filter(
             SignalKind::cases(),

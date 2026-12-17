@@ -17,12 +17,13 @@ use Tilttek\TableSafety\Signal\SignalKind;
 
 /**
  * The signals in `tilttek_table_safety_signal`, through a DBAL connection. An anonymous signal's row has no author;
- * the last signals of a table, and its last check-in with every answer after it, are read through the index on the
- * table and the microsecond they were raised at, so that two signals of the same second keep their order. The moments read back are to the second.
+ * the last signals of a table, and its last check-in, are read through the index on the table and the microsecond they
+ * were raised at, so that two signals of the same second keep their order. The moments read back are to the second.
+ * The answers to a check-in are counted in the database by the check-in their row names, never read.
  */
 final readonly class DbalSignalStore implements SignalStore
 {
-    private const string COLUMNS = 'id, table_ref, kind, audience, raised_at, raised_by, acknowledged_at';
+    private const string COLUMNS = 'id, table_ref, kind, audience, raised_at, raised_by, acknowledged_at, check_in';
 
     public function __construct(
         private Connection $connection,
@@ -41,7 +42,8 @@ final readonly class DbalSignalStore implements SignalStore
             'raised_us' => Rows::microseconds($signal->raisedAt),
             'raised_by' => $signal->raisedBy?->toString(),
             'acknowledged_at' => $signal->acknowledgedAt instanceof DateTimeImmutable ? Rows::utc($signal->acknowledgedAt) : null,
-        ], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::INTEGER, ParameterType::STRING, Types::DATETIME_IMMUTABLE]);
+            'check_in' => $signal->checkIn,
+        ], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::INTEGER, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::STRING]);
     }
 
     #[Override]
@@ -96,24 +98,25 @@ final readonly class DbalSignalStore implements SignalStore
     }
 
     #[Override]
-    public function lastCheckIn(ResourceReference $table): array
+    public function lastCheckIn(ResourceReference $table): ?Signal
     {
-        $checkIn = $this->where('table_ref = ? AND kind = ?', [$table->toString(), SignalKind::CheckIn->value], 'raised_us DESC, id DESC', 1)[0] ?? null;
+        return $this->where('table_ref = ? AND kind = ?', [$table->toString(), SignalKind::CheckIn->value], 'raised_us DESC, id DESC', 1)[0] ?? null;
+    }
 
-        if (!$checkIn instanceof Signal) {
-            return [];
-        }
-
-        $raisedUs = Rows::microseconds($checkIn->raisedAt);
-        $answers = $this->where(
-            'table_ref = ? AND kind IN (?, ?, ?) AND (raised_us > ? OR (raised_us = ? AND id > ?))',
-            [$table->toString(), SignalKind::AllGood->value, SignalKind::Unsure->value, SignalKind::NotOkay->value, $raisedUs, $raisedUs, $checkIn->id],
-            'raised_us, id',
-            null,
-            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING],
+    #[Override]
+    public function countAnswers(ResourceReference $table, string $checkIn): array
+    {
+        $counts = [];
+        $rows = $this->connection->fetchAllAssociative(
+            \sprintf('SELECT kind, COUNT(*) AS answers FROM %s WHERE check_in = ? AND table_ref = ? GROUP BY kind', TableSafetyTables::SIGNALS),
+            [$checkIn, $table->toString()],
         );
 
-        return [$checkIn, ...$answers];
+        foreach ($rows as $row) {
+            $counts[Rows::text($row['kind'])] = Rows::integer($row['answers']);
+        }
+
+        return $counts;
     }
 
     #[Override]
@@ -181,6 +184,7 @@ final readonly class DbalSignalStore implements SignalStore
                 Rows::date($row['raised_at']),
                 null === $row['raised_by'] ? null : ResourceReference::fromString(Rows::text($row['raised_by'])),
                 null === $row['acknowledged_at'] ? null : Rows::date($row['acknowledged_at']),
+                null === $row['check_in'] ? null : Rows::text($row['check_in']),
             );
         }
 

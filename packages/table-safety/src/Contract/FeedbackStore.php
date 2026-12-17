@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\TableSafety\Contract;
 
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Tilttek\TableSafety\Feedback\Feedback;
 
@@ -31,4 +32,9 @@ interface FeedbackStore
      * Deletes the participant's feedback at every table; the number deleted.
      */
     public function eraseParticipant(ResourceReference $participant): int;
+
+    /**
+     * Deletes the feedback of every table last given before a moment; the number deleted.
+     */
+    public function purge(DateTimeImmutable $before): int;
 }

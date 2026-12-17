@@ -39,3 +39,4 @@ Every public type of the package, with its role.
 | `Exception\InvalidAnswer` | A value the library refuses. |
 | `Exception\ToolNotEnabled` | A tool the table does not use. |
 | `Exception\NotGameMaster` | A check-in asked by someone else than the game master. |
+| `Exception\StaleCheckIn` | An answer to a check-in that is no longer the table's last one, or to none. |

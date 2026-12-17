@@ -65,7 +65,17 @@ moments — the author's reference only on a named signal.
 
 ## Check-ins
 
-`TableSafety::checkIn()` counts the answers given since the last check-in, without saying who gave which:
+An answer names the check-in it answers: its form sends the identifier of the check-in it showed, which
+`TableSafety::raise()` takes last, and the answer is refused with `StaleCheckIn` unless that check-in is still the
+table's last one. An answer from a screen left open while the game master asked again never counts for the new
+check-in.
+
+```php
+$asked = $safety->lastCheckIn($table); // the last check-in, without its answers; null if none
+$safety->raise($table, $participant, SignalKind::Unsure, false, $now, $asked->id);
+```
+
+`TableSafety::checkIn()` counts the answers to the last check-in, without saying who gave which:
 
 ```php
 $tally = $safety->checkIn($table);
@@ -75,6 +85,8 @@ $tally->allGood;           // 3
 $tally->needsAttention();  // true when someone is unsure or not okay
 ```
 
-An answer counts once per signal; a check-in asked again starts the count over. The tally reads the last check-in and
-every answer after it through `SignalStore::lastCheckIn()`, however many signals followed; only the list of
-`TableSafety::signals()` stops at the last `TableSafety::SIGNALS_LIMIT`, 100, for a screen.
+An answer counts once per signal, for the check-in it names alone; a check-in asked again starts the count over. The
+store counts the answers to the last check-in, `SignalStore::countAnswers()`, without reading them: however many
+answers a check-in received, showing a screen costs the same. Only the list of `TableSafety::signals()` stops at the
+last `TableSafety::SIGNALS_LIMIT`, 100, for a screen. How many answers a participant gives to one check-in is the
+application's to bound, since an anonymous answer does not say who gave it: `tilttek/table-safety-bundle` allows one.

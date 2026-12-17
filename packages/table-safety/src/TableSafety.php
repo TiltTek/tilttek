@@ -13,6 +13,7 @@ use Tilttek\TableSafety\Contract\SignalObserver;
 use Tilttek\TableSafety\Contract\SignalStore;
 use Tilttek\TableSafety\Contract\TableStore;
 use Tilttek\TableSafety\Exception\NotGameMaster;
+use Tilttek\TableSafety\Exception\StaleCheckIn;
 use Tilttek\TableSafety\Exception\ToolNotEnabled;
 use Tilttek\TableSafety\Feedback\Feedback;
 use Tilttek\TableSafety\Feedback\FeedbackSummary;
@@ -36,7 +37,7 @@ use Tilttek\TableSafety\Signal\SignalKind;
  */
 final readonly class TableSafety
 {
-    /** How many signals a screen reads at most; a check-in's tally reads every answer. */
+    /** How many signals a screen reads at most; a check-in's tally counts every answer to it. */
     public const int SIGNALS_LIMIT = 100;
 
     /** How many of the alerts not seen yet a page of the game master's screen lists. */
@@ -153,9 +154,11 @@ final readonly class TableSafety
 
     /**
      * Raises a signal at the table: anonymous unless the table chose named signals, seen by whom the table's settings
-     * say. Only the game master asks for a check-in.
+     * say. Only the game master asks for a check-in. An answer names the check-in its form showed, `$checkIn`, and is
+     * refused unless that one is still the table's last: an answer from a form shown before the game master asked
+     * again never counts for the new check-in.
      */
-    public function raise(ResourceReference $table, ResourceReference $participant, SignalKind $kind, bool $gameMaster, DateTimeImmutable $at): Signal
+    public function raise(ResourceReference $table, ResourceReference $participant, SignalKind $kind, bool $gameMaster, DateTimeImmutable $at, ?string $checkIn = null): Signal
     {
         $settings = $this->settings($table);
 
@@ -167,7 +170,8 @@ final readonly class TableSafety
             throw NotGameMaster::for($kind);
         }
 
-        $signal = new Signal(Signal::newId(), $table, $kind, $settings->audienceOf($kind), $at, $settings->names($kind) ? $participant : null);
+        $answered = $kind->isAnswer() ? $this->answered($table, $checkIn) : null;
+        $signal = new Signal(Signal::newId(), $table, $kind, $settings->audienceOf($kind), $at, $settings->names($kind) ? $participant : null, checkIn: $answered);
         $this->signals->add($signal);
         $this->observer?->raised($signal);
 
@@ -224,11 +228,22 @@ final readonly class TableSafety
     }
 
     /**
-     * The answers to the table's last check-in, counted: every one of them, however many signals followed.
+     * The table's last check-in, without its answers: whether one is open; null when the game master never asked.
+     */
+    public function lastCheckIn(ResourceReference $table): ?Signal
+    {
+        return $this->signals->lastCheckIn($table);
+    }
+
+    /**
+     * The answers to the table's last check-in, counted where they are kept: every one that names it, however many
+     * signals followed, and none of an earlier check-in.
      */
     public function checkIn(ResourceReference $table): CheckInTally
     {
-        return CheckInTally::of($this->signals->lastCheckIn($table));
+        $checkIn = $this->signals->lastCheckIn($table);
+
+        return CheckInTally::counted($checkIn, $checkIn instanceof Signal ? $this->signals->countAnswers($table, $checkIn->id) : []);
     }
 
     /**
@@ -269,7 +284,7 @@ final readonly class TableSafety
      * Everything kept about the participant: their answers at each table, the named signals they raised and their
      * stars and wishes.
      *
-     * @return array{participations: list<array{table: string, lines_and_veils: array<string, string>, consent: array<string, string>, session_zero: array<string, string|list<string>>, first_answered_at: string, updated_at: string}>, signals: list<array{id: string, table: string, kind: string, audience: string, raised_at: string, raised_by: ?string, acknowledged_at: ?string}>, feedback: list<array{table: string, session: string, stars: list<string>, wishes: list<string>, first_given_at: string, given_at: string}>}
+     * @return array{participations: list<array{table: string, lines_and_veils: array<string, string>, consent: array<string, string>, session_zero: array<string, string|list<string>>, first_answered_at: string, updated_at: string}>, signals: list<array{id: string, table: string, kind: string, audience: string, raised_at: string, raised_by: ?string, acknowledged_at: ?string, check_in: ?string}>, feedback: list<array{table: string, session: string, stars: list<string>, wishes: list<string>, first_given_at: string, given_at: string}>}
      */
     public function export(ResourceReference $participant): array
     {
@@ -316,6 +331,20 @@ final readonly class TableSafety
         usort($participations, Participation::inOrderOfFirstAnswer(...));
 
         return $participations;
+    }
+
+    /**
+     * The identifier of the check-in an answer counts for: the one its form showed, while it is the table's last.
+     */
+    private function answered(ResourceReference $table, ?string $checkIn): string
+    {
+        $last = $this->signals->lastCheckIn($table);
+
+        if (null === $checkIn || $last?->id !== $checkIn) {
+            throw StaleCheckIn::answered($checkIn);
+        }
+
+        return $checkIn;
     }
 
     private function assertUses(ResourceReference $table, SafetyTool $tool): void

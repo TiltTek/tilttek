@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e64cfb911fdec5af393ee156c8478ab2ca96e8e569f35c64f5a3d050899fc28 -->
+<!-- phil-dev source-sha256=73e44cbdf1d48ece0910119570d9821b3beb787446c859571577cd56b298bb27 -->
 # Écrire un stockage
 
 `TableSafety` garde ses données par quatre contrats, sous `Tilttek\TableSafety\Contract`. La bibliothèque fournit un
@@ -28,9 +28,12 @@ Ce que fait chaque implémentation :
   l'auditoire.
 - `SignalStore::unacknowledged()` liste les alertes de la table — les genres de `SignalKind::alerts()` — pas encore
   vues, la plus ancienne d'abord, à partir d'un décalage et dans une limite ; `countUnacknowledged()` les compte toutes.
-- `SignalStore::lastCheckIn()` donne le dernier point d'étape de la table suivi de chaque réponse levée après lui,
-  dans le même ordre, sans limite : le décompte d'un point d'étape a besoin de toutes, quel que soit le nombre de
-  signaux levés depuis. Il ne donne rien pour une table sans point d'étape.
+- `SignalStore::lastCheckIn()` donne le dernier point d'étape de la table seul, ou null pour une table qui n'en a pas ;
+  deux points d'étape de la même seconde gardent leur ordre. `countAnswers()` compte les réponses de la table qui
+  nomment un point d'étape, `Signal::$checkIn`, par genre, dans le stockage — un stockage SQL par `GROUP BY` — sans
+  les lire.
+- Un `FeedbackStore` supprime dans `purge()` les étoiles et les souhaits donnés pour la dernière fois avant un moment, et
+  retourne leur nombre.
 - `SignalStore::acknowledge()` marque un signal une seule fois et le retourne, ou retourne null.
 - `eraseParticipant()` et `forgetParticipant()` retournent le nombre d'enregistrements qu'elles ont changés, et ne
   changent rien la deuxième fois.
