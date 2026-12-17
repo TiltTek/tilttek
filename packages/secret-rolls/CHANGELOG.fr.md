@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Ajouté
 
 - Les modes de jet, `RollMode`, comme Foundry VTT les nomme : public, meneur (`/gmroll`), aveugle (`/blindroll`) et

@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.0-alpha.
+
 ### Ajouté
 
 - `shared_streaks.lock_factory` (`lock.factory`) : la fabrique de verrous Symfony sous laquelle `Progression::invite()`

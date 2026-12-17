@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `Room::$resetSeconds`, 0 to 14 400: the time the staff needs to set the room again once a team leaves.

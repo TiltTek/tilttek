@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table des tirages, et l'alias de branche passe à
 `0.3.x-dev`.
 

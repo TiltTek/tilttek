@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.2-alpha.
+
 ### Sécurité
 
 - Avec la prochaine version de `tilttek/quests`, les tirages des quêtes du jour sont calculés sous une clé que

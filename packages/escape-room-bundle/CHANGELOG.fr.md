@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.0-alpha.
+
 Exige la prochaine version mineure de `tilttek/escape-room`, qui apporte les choix d'une énigme et le temps de remise en
 place d'une salle.
 

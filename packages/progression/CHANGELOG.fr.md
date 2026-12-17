@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.0-alpha.
+
 ### Ajouté
 
 - Brouillons et personnages d'essai (cat. 13, GN) : `Build\Purchase` et `Build\Catalog` disent ce que l'expérience

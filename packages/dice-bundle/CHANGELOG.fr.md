@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Ajouté
 
 - Une page de preuve commune aux jets de `tilttek/dice`, aux jets cachés de `tilttek/secret-rolls` et aux tirages de

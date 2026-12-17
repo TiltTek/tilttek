@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 The next release is 0.3.0-alpha: six columns are added to the table of the draws, and the branch alias moves to
 `0.3.x-dev`.
 

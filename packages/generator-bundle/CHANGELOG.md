@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.6-alpha.
+
 ### Security
 
 - Refuses `symfony/http-foundation` and `symfony/routing` before 8.2.2 when installed: the package runs them when the

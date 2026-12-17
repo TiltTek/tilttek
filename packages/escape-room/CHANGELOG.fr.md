@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.0-alpha.
+
 ### Ajouté
 
 - `Room::$resetSeconds`, de 0 à 14 400 : le temps qu'il faut au personnel pour remettre la salle en place après le

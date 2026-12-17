@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.1-alpha.
+
 ### Sécurité
 
 - `DailyDraw` classe les quêtes du jour sous une clé que HKDF-SHA256 dérive du sel avec l'étiquette

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `Cipher\Caesar`, `Cipher\Vigenere` and `Cipher\Pigpen`, under `Cipher\GameCipher`: game ciphers that encipher and

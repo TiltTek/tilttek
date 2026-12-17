@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.0-alpha.
+
 La prochaine version est la 0.5.0-alpha, et l'alias de branche passe à `0.5.x-dev`.
 
 ### Ajouté

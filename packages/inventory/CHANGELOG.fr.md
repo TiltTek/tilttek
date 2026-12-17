@@ -9,6 +9,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 La prochaine version est la 0.3.0-alpha, et l'alias de branche passe à `0.3.x-dev`.
 
 ### Ajouté

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.2-alpha.
+
 ### Security
 
 - With the next release of `tilttek/quests`, the draws of the quests of the day are keyed on a key derived from

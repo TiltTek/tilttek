@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.0-alpha.
+
 Requires the next minor version of `tilttek/escape-room`, which brings the options of a puzzle and the time to set a
 room again.
 
