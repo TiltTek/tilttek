@@ -7,7 +7,7 @@
 | `Application\ReaderGoals` | Sets, replaces, removes and reads a reader's yearly goal. |
 | `Application\Readers` | Checks a reader as the repositories key it; internal. |
 | `Domain\ValueObject\StoredReading` | A reading as it is stored: its number, its progress, its version. |
-| `Domain\Repository\ReadingRepository` | The contract of the readings: the latest reading of a book, a reading saved at its version. |
+| `Domain\Repository\ReadingRepository` | The contract of the readings: the latest reading of a book, a reading saved at its version, a work run in one transaction with the saves. |
 | `Domain\Repository\GoalRepository` | The contract of the goals: one per reader and year. |
 | `Domain\Exception\ReadingConflict` | A reading stored by another request first; under `ReadingQuestsExceptionInterface`. |
 | `Infrastructure\DependencyInjection\ReadingQuestsServices` | Registers the services from the configuration, checked when the container is compiled. |

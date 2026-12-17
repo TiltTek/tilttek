@@ -6,6 +6,7 @@ namespace Tilttek\ReadingQuestsBundle\Tests\Unit\Infrastructure;
 
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use RuntimeException;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
 use Tilttek\ReadingQuestsBundle\Infrastructure\Memory\InMemoryReadingRepository;
 use Tilttek\ReadingQuestsBundle\Tests\Unit\Fixture\Shelf;
@@ -29,6 +30,21 @@ final class InMemoryReadingRepositoryTest extends ReadingRepositoryContract
 
         self::assertNull($repository->current('a', "b\nc"));
         self::assertNotNull($repository->current("a\nb", 'c'));
+    }
+
+    public function testAWorkThatThrowsKeepsWhatItWrote(): void
+    {
+        $repository = new InMemoryReadingRepository();
+
+        try {
+            $repository->atomically(static function () use ($repository): never {
+                $repository->save(Shelf::READER, 'zine', new StoredReading(1, Shelf::progressAt(1)));
+
+                throw new RuntimeException('Refused.');
+            });
+        } catch (RuntimeException) {
+            self::assertNotNull($repository->current(Shelf::READER, 'zine'));
+        }
     }
 
     #[Override]

@@ -31,6 +31,18 @@ final class InMemoryPlayStore implements PlayStore
     }
 
     #[Override]
+    public function findAttempt(string $quiz, string $player, int $attempt): ?Play
+    {
+        foreach ($this->plays as $play) {
+            if ($play->quiz === $quiz && $play->player->id === $player && $play->attempt === $attempt) {
+                return clone $play;
+            }
+        }
+
+        return null;
+    }
+
+    #[Override]
     public function add(Play $play): void
     {
         if (isset($this->plays[$play->id])) {

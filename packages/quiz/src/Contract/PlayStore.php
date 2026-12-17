@@ -22,6 +22,11 @@ interface PlayStore
     public function countOf(string $quiz, string $player): int;
 
     /**
+     * The player's play of the quiz at that attempt, over or not; the play that counts is at attempt 1.
+     */
+    public function findAttempt(string $quiz, string $player, int $attempt): ?Play;
+
+    /**
      * Keeps a new play, at version 1.
      *
      * @throws QuizConflict when a play has its identifier already, or when the player has a play of the quiz at its

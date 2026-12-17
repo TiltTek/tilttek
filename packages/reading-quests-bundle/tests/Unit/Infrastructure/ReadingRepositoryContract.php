@@ -96,6 +96,16 @@ abstract class ReadingRepositoryContract extends TestCase
         self::assertSame([3, 50], [$repository->current(Shelf::READER, Shelf::BOOK)?->reading, $repository->current(Shelf::READER, Shelf::BOOK)?->progress->furthestPercent]);
     }
 
+    public function testTheWorkRunAtomicallyGivesWhatItReturns(): void
+    {
+        $repository = $this->repository();
+
+        $saved = $repository->atomically(static fn (): StoredReading => $repository->save(Shelf::READER, Shelf::BOOK, new StoredReading(1, Shelf::progressAt(1))));
+
+        self::assertSame(1, $saved->version);
+        self::assertSame(1, $repository->current(Shelf::READER, Shelf::BOOK)?->version);
+    }
+
     public function testReadersAndBooksAreKeptApart(): void
     {
         $repository = $this->repository();

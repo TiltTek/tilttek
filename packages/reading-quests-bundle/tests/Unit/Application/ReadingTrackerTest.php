@@ -13,6 +13,8 @@ use Symfony\Component\Clock\MockClock;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
+use Tilttek\ActivityBundle\Infrastructure\Doctrine\ActivityTables;
+use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalActivityLog;
 use Tilttek\ReadingQuests\Book;
 use Tilttek\ReadingQuests\Exception\InvalidReadingQuest;
 use Tilttek\ReadingQuests\Exception\UnknownBook;
@@ -23,7 +25,10 @@ use Tilttek\ReadingQuests\ReadingRecorder;
 use Tilttek\ReadingQuests\ReadingVerbs;
 use Tilttek\ReadingQuestsBundle\Application\ReadingTracker;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
+use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
+use Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine\DbalReadingRepository;
 use Tilttek\ReadingQuestsBundle\Infrastructure\Memory\InMemoryReadingRepository;
+use Tilttek\ReadingQuestsBundle\Tests\Unit\Fixture\Database;
 use Tilttek\ReadingQuestsBundle\Tests\Unit\Fixture\Racing;
 use Tilttek\ReadingQuestsBundle\Tests\Unit\Fixture\Recorder;
 use Tilttek\ReadingQuestsBundle\Tests\Unit\Fixture\Shelf;
@@ -136,6 +141,38 @@ final class ReadingTrackerTest extends TestCase
 
         self::assertSame(0, $again->gained);
         self::assertSame(100, $this->journal->totals(Filter::all()->verbs(ReadingVerbs::READ))->quantity);
+    }
+
+    public function testARefusedSaveLeavesNoCreditInAJournalOnTheSameConnection(): void
+    {
+        $connection = Database::connection();
+
+        $schema = ActivityTables::configure($connection->createSchemaManager()->introspectSchema());
+
+        foreach ($connection->getDatabasePlatform()->getCreateTablesSQL([$schema->getTable(ActivityTables::ENTRIES), $schema->getTable(ActivityTables::CHECKPOINTS)]) as $sql) {
+            $connection->executeStatement($sql);
+        }
+
+        $this->journal = new Journal(new DbalActivityLog($connection, $this->clock), $this->clock);
+        $racing = new Racing(new DbalReadingRepository($connection));
+        $tracker = new ReadingTracker($racing, $this->recorder(), $this->clock, $this->dispatcher);
+        $racing->theirs = new StoredReading(1, Shelf::progressAt(1));
+
+        try {
+            $tracker->record(Shelf::READER, Shelf::document(), Shelf::at(2));
+            self::fail('The other request stored the reading first.');
+        } catch (ReadingConflict) {
+            self::assertSame([], $this->dispatcher->events);
+        }
+
+        self::assertSame(0, $this->journal->totals(Filter::all()->verbs(ReadingVerbs::READ))->quantity);
+        self::assertSame(25, $tracker->current(Shelf::READER, Shelf::BOOK)->progress->furthestPercent);
+
+        $again = $tracker->record(Shelf::READER, Shelf::document(), Shelf::at(2));
+
+        self::assertSame(50, $again->gained);
+        self::assertSame(50, $this->journal->totals(Filter::all()->verbs(ReadingVerbs::READ))->quantity);
+        self::assertSame(2, $tracker->current(Shelf::READER, Shelf::BOOK)->version);
     }
 
     public function testABookNeverOpenedIsAtItsFirstReading(): void

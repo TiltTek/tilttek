@@ -6,7 +6,7 @@ in its own storage by implementing the contracts.
 | Contract | What it keeps |
 |---|---|
 | `Contract\QuizCatalog` | The quizzes, by identifier; read only |
-| `Contract\PlayStore` | The plays at one's own pace, counted by quiz and member, and erased by member |
+| `Contract\PlayStore` | The plays at one's own pace, counted by quiz and member, found by attempt, and erased by member |
 | `Contract\LiveSessionStore` | The live sessions, found by identifier or by the PIN of a session that is not over |
 
 ## Versions
@@ -40,8 +40,9 @@ A play carries its `attempt` at the quiz, and `PlayStore::countOf($quiz, $player
 member started. `add()` refuses with `QuizConflict` a play whose member has a play of the same quiz at the same
 attempt: `SelfPacedQuizzes::start()` then counts again and takes the next attempt, up to `SelfPacedQuizzes::ATTEMPTS`
 times, so that two plays started at once never both count as the first. A store backed by a database holds this with a
-unique index on the quiz, the player and the attempt. `erasePlayer($player)` deletes every play of a member and
-returns how many there were.
+unique index on the quiz, the player and the attempt. `findAttempt($quiz, $player, $attempt)` finds a member's play at
+an attempt, by that index: `SelfPacedQuizzes` reads the play that counts, at attempt 1, before it shows a practice
+play. `erasePlayer($player)` deletes every play of a member and returns how many there were.
 
 ## What a store keeps
 

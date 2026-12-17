@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58eda54633eb9f47d458b3f4fd5b21b1b559fc476e649e269b759fc865afb98a -->
+<!-- phil-dev source-sha256=7131cadd34f7a556c8a24af74025a7f2866df890ace459ff769fcb57ce25830e -->
 # Stockage
 
 La bibliothèque donne trois dépôts en mémoire, pour les tests et les scripts ; une application garde ses
@@ -7,7 +7,7 @@ jeux-questionnaires, ses parties et ses sessions dans son propre stockage en imp
 | Contrat | Ce qu'il garde |
 |---|---|
 | `Contract\QuizCatalog` | Les jeux-questionnaires, par identifiant ; en lecture seule |
-| `Contract\PlayStore` | Les parties à son rythme, comptées par jeu-questionnaire et par membre, et effacées par membre |
+| `Contract\PlayStore` | Les parties à son rythme, comptées par jeu-questionnaire et par membre, trouvées par tentative, et effacées par membre |
 | `Contract\LiveSessionStore` | Les sessions en direct, retrouvées par identifiant ou par le NIP d'une session non terminée |
 
 ## Les versions
@@ -43,8 +43,9 @@ jeu-questionnaire un membre a démarrées. `add()` refuse avec `QuizConflict` un
 du même jeu-questionnaire à la même tentative : `SelfPacedQuizzes::start()` compte alors de nouveau et prend la
 tentative suivante, jusqu'à `SelfPacedQuizzes::ATTEMPTS` fois, pour que deux parties démarrées en même temps ne
 comptent jamais toutes deux comme la première. Un dépôt adossé à une base de données tient cela par un index unique sur
-le jeu-questionnaire, le joueur et la tentative. `erasePlayer($player)` supprime toutes les parties d'un membre et
-renvoie combien il y en avait.
+le jeu-questionnaire, le joueur et la tentative. `findAttempt($quiz, $player, $attempt)` trouve la partie d'un membre à
+une tentative, par cet index : `SelfPacedQuizzes` lit la partie qui compte, à la tentative 1, avant de montrer une
+partie d'entraînement. `erasePlayer($player)` supprime toutes les parties d'un membre et renvoie combien il y en avait.
 
 ## Ce que garde un dépôt
 

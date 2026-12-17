@@ -216,7 +216,71 @@ final class SelfPacedQuizzesTest extends TestCase
         self::assertSame(3, $third->attempt);
 
         $this->playPerfectly('play-2');
-        self::assertEquals([new QuizCompleted('trivia', 'play-2', 'member:44', true, true)], $this->events->events);
+        self::assertEquals([new QuizCompleted('trivia', 'play-2', 'member:44', false, true)], $this->events->events);
+    }
+
+    public function testAPracticePlayTellsNothingWhileThePlayThatCountsIsOpen(): void
+    {
+        $this->quizzes->start('play-1', 'trivia', Player::member('member:44'));
+        $this->quizzes->answer('play-1', 'member:44', ChoiceAnswer::of('b'));
+        $this->quizzes->start('play-2', 'trivia', Player::member('member:44'));
+
+        self::assertNull($this->quizzes->answer('play-2', 'member:44', ChoiceAnswer::of('b')));
+        self::assertNull($this->quizzes->answer('play-2', 'member:44', new NumberAnswer(1974)));
+        self::assertTrue($this->quizzes->play('play-2', 'member:44')->isFinished());
+        $this->assertHeldBack('play-2');
+
+        $this->quizzes->answer('play-1', 'member:44', new NumberAnswer(1974));
+
+        self::assertCount(2, $this->quizzes->results('play-2', 'member:44'));
+        self::assertTrue($this->quizzes->result('play-2', 'member:44')->practice);
+    }
+
+    public function testThePerfectPracticeOfAnOpenPlayIsNotCelebrated(): void
+    {
+        $this->quizzes = $this->quizzes(perfectScore: PerfectScoreRule::EveryPerfectPlay);
+        $this->quizzes->start('play-1', 'trivia', Player::member('member:44'));
+        $this->quizzes->start('play-2', 'trivia', Player::member('member:44'));
+        $this->playPerfectly('play-2');
+        $this->quizzes->start('play-3', 'trivia', Player::member('member:44'));
+        $this->playPerfectly('play-1');
+        $this->playPerfectly('play-3');
+
+        self::assertEquals([
+            new QuizCompleted('trivia', 'play-2', 'member:44', false, true),
+            new QuizCompleted('trivia', 'play-1', 'member:44', true),
+            new PerfectScore('trivia', 'play-1', 'member:44'),
+            new QuizCompleted('trivia', 'play-3', 'member:44', true, true),
+            new PerfectScore('trivia', 'play-3', 'member:44', true),
+        ], $this->events->events);
+        self::assertTrue($this->quizzes->play('play-2', 'member:44')->isPerfect());
+    }
+
+    public function testAPracticePlayTellsNoAnswerAsItGoesWhileThePlayThatCountsIsOpen(): void
+    {
+        $quizzes = $this->quizzes(feedback: Feedback::AfterEachAnswer);
+        $quizzes->start('play-1', 'trivia', Player::member('member:44'));
+        $quizzes->start('play-2', 'trivia', Player::member('member:44'));
+
+        self::assertNull($quizzes->answer('play-2', 'member:44', ChoiceAnswer::of('b')));
+        $this->assertHeldBack('play-2', $quizzes);
+        self::assertNotNull($quizzes->answer('play-1', 'member:44', ChoiceAnswer::of('b')));
+        self::assertCount(1, $quizzes->results('play-1', 'member:44'));
+
+        $quizzes->answer('play-1', 'member:44', new NumberAnswer(1974));
+
+        self::assertNotNull($quizzes->answer('play-2', 'member:44', new NumberAnswer(1974)));
+        self::assertCount(2, $quizzes->results('play-2', 'member:44'));
+    }
+
+    public function testAPracticePlayIsShownOnceThePlayThatCountsIsErased(): void
+    {
+        $this->plays->add(Play::start('play-2', Quizzes::trivia(), Player::member('member:44'), $this->clock->now(), 2));
+
+        $this->quizzes->answer('play-2', 'member:44', ChoiceAnswer::of('b'));
+
+        self::assertNotNull($this->quizzes->answer('play-2', 'member:44', new NumberAnswer(1974)));
+        self::assertCount(2, $this->quizzes->results('play-2', 'member:44'));
     }
 
     public function testEveryPerfectPlayMayBeSaidWithItsPractice(): void
@@ -385,6 +449,13 @@ final class SelfPacedQuizzesTest extends TestCase
         self::assertSame(1, $this->plays->countOf('trivia', 'n'));
         self::assertSame(1, $this->plays->countOf('other', 'm'));
         self::assertSame(0, $this->plays->countOf('other', 'n'));
+        self::assertSame('a', $this->plays->findAttempt('trivia', 'm', 1)?->id);
+        self::assertSame('d', $this->plays->findAttempt('trivia', 'm', 2)?->id);
+        self::assertSame('b', $this->plays->findAttempt('trivia', 'n', 1)?->id);
+        self::assertSame('c', $this->plays->findAttempt('other', 'm', 1)?->id);
+        self::assertNull($this->plays->findAttempt('other', 'n', 1));
+        self::assertNull($this->plays->findAttempt('trivia', 'n', 2));
+        self::assertNotSame($this->plays->findAttempt('trivia', 'm', 1), $this->plays->findAttempt('trivia', 'm', 1));
 
         $this->expectException(QuizConflict::class);
         $this->expectExceptionMessageIsOrContains('The player m has a play of the quiz trivia at attempt 2 already.');
@@ -398,6 +469,23 @@ final class SelfPacedQuizzesTest extends TestCase
 
         self::assertSame(0, $this->plays->find('play-1')?->position());
         self::assertNull($this->plays->find('nope'));
+    }
+
+    private function assertHeldBack(string $play, ?SelfPacedQuizzes $quizzes = null): void
+    {
+        $quizzes ??= $this->quizzes;
+
+        foreach ([
+            static fn (): mixed => $quizzes->results($play, 'member:44'),
+            static fn (): mixed => $quizzes->result($play, 'member:44'),
+        ] as $read) {
+            try {
+                $read();
+                self::fail('A practice play was shown while the play that counts is open.');
+            } catch (QuizRefused $quizRefused) {
+                self::assertSame(\sprintf('The results of the practice play %s are shown once the play that counts is over.', $play), $quizRefused->getMessage());
+            }
+        }
     }
 
     private function quizzes(

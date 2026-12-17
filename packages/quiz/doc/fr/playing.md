@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5579296c22271f53602fbba689f4acc87ba3c369bf55b8c798a98f92f0a26437 -->
+<!-- phil-dev source-sha256=039c83ca4f896140d5d8d9980621e2f25b0aa1f4084bdda74c67f32cd046accd -->
 # Jouer
 
 ## À son rythme
@@ -60,6 +60,13 @@ elle est parfaite. Un jeu-questionnaire dont l'entraînement mérite aussi des f
 vrai pour celles qui ne comptent pas, pour qu'un écouteur qui attribue un insigne les laisse tout de même de côté. Deux
 parties démarrées en même temps ne comptent jamais toutes deux : le dépôt refuse une seconde partie à la même
 tentative, et `start()` compte de nouveau et prend la tentative suivante, jusqu'à `SelfPacedQuizzes::ATTEMPTS` fois.
+
+Une partie d'entraînement ne dit rien tant que la partie qui compte du membre n'est pas terminée : ses réponses seraient
+celles que demande la partie ouverte. `answer()` renvoie null pour chacune de ses réponses, la dernière comprise, quel
+que soit le `Feedback`, et `results()` et `result()` la refusent avec `QuizRefused` jusqu'à la fin de la partie qui
+compte ; son `QuizCompleted` n'est alors jamais parfait, et aucun `PerfectScore` n'est envoyé pour elle, puisqu'une
+célébration dirait son score. Une fois la partie qui compte terminée, ou effacée avec le membre, les parties
+d'entraînement se montrent comme les autres.
 
 ### Effacer un membre
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a49b0c3575cd44d2b963ce21e8bb8acb21a7aa4c337cdcb5d9a135ac9ad71746 -->
+<!-- phil-dev source-sha256=ad83d9cf09404bec2506c35b8117ea59826af584cd0df6c9b874e56bdb82cad1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `tilttek/quiz` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `Contract\PlayStore` gagne `findAttempt()`, que tout dépôt implémente.
+
+### Sécurité
+
+- Une partie d'entraînement disait ses résultats tant que la partie qui compte du membre restait ouverte : sous
+  `Feedback::AfterEachAnswer` chaque réponse, et dans tous les cas la dernière ainsi que `results()` et `result()`,
+  montraient quelles réponses étaient justes, à reprendre dans la partie qui compte. `SelfPacedQuizzes` retient
+  maintenant les résultats d'une partie d'entraînement — `answer()` renvoie null, `results()` et `result()` la refusent
+  avec `QuizRefused` — jusqu'à la fin de la partie qui compte ; son `QuizCompleted` n'est alors jamais parfait et aucun
+  `PerfectScore` n'est envoyé pour elle (audit T-56).
+
+### Ajouté
+
+- `Contract\PlayStore::findAttempt()` : la partie d'un membre à un jeu-questionnaire à une tentative, que
+  `InMemoryPlayStore` implémente.
 
 ## 0.1.1-alpha - 2026-11-25
 

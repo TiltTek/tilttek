@@ -89,7 +89,9 @@ $result->gained;                                          // pages or minutes co
 
 The journal is written before anything is stored. When it refuses an activity — a position dated outside its window,
 thirty days before its clock by default —, the progress is not stored, and the same call made again counts nothing
-twice.
+twice. The application writes the journal and the progress in one transaction: when the progress is refused — another
+request stored it first —, the activities of the step are undone with it, and no step the stored progress never took
+stays credited. `tilttek/reading-quests-bundle` does so.
 
 ### One progress at a time
 

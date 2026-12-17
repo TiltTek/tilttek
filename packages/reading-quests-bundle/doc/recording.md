@@ -38,6 +38,12 @@ once. The reading is then written where it is still at the version it was read a
 `ReadingConflict` and stores nothing. The application catches it and records the position again, or tells the reader
 to reload: nothing is counted twice either way.
 
+The journal and the reading are written in one transaction, `ReadingRepository::atomically()`: a writer refused by
+`ReadingConflict` leaves no activity in the journal either, so a step the stored reading never took is never credited.
+The journal is in the transaction when `tilttek_activity.connection` names the same connection as
+`tilttek_reading_quests.connection`, as both do by default; on two connections, an activity of a refused writer stays.
+With `store: memory`, for tests, nothing is undone.
+
 ```php
 try {
     $tracker->record($reader, $document, $position);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\ReadingQuestsBundle\Infrastructure\Memory;
 
+use Closure;
 use Override;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
 use Tilttek\ReadingQuestsBundle\Domain\Repository\ReadingRepository;
@@ -39,6 +40,15 @@ final class InMemoryReadingRepository implements ReadingRepository
         $this->readings[$reader][$book][$reading->reading] = $saved;
 
         return $saved;
+    }
+
+    /**
+     * Runs the work as is: memory has no transaction, and a journal in memory keeps what it was given.
+     */
+    #[Override]
+    public function atomically(Closure $work): mixed
+    {
+        return $work();
     }
 
     public function reset(): void

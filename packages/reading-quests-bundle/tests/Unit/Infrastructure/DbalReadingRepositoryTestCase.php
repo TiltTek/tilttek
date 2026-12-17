@@ -7,6 +7,7 @@ namespace Tilttek\ReadingQuestsBundle\Tests\Unit\Infrastructure;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\ReadingProgress\Exception\InvalidProgress;
+use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
 use Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine\DbalReadingRepository;
 use Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine\ReadingTables;
@@ -22,6 +23,22 @@ abstract class DbalReadingRepositoryTestCase extends ReadingRepositoryContract
     protected function setUp(): void
     {
         $this->connection = $this->connection();
+    }
+
+    public function testAWorkThatThrowsLeavesNoWriteOfTheConnection(): void
+    {
+        $repository = $this->repository();
+
+        try {
+            $repository->atomically(static fn (): array => [
+                $repository->save(Shelf::READER, 'zine', new StoredReading(1, Shelf::progressAt(1))),
+                $repository->save(Shelf::READER, Shelf::BOOK, new StoredReading(1, Shelf::progressAt(2), 1)),
+            ]);
+            self::fail('The second save is refused.');
+        } catch (ReadingConflict) {
+            self::assertNull($repository->current(Shelf::READER, 'zine'));
+            self::assertFalse($this->connection->isTransactionActive());
+        }
     }
 
     public function testEveryReadingOfAReaderByBookThenNumber(): void

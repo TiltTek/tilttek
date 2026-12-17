@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8723a09ec1cf35bca6f4fe2893871a18182b631fc3c0b226761581b0afe3109e -->
+<!-- phil-dev source-sha256=35d7c02d6e7fabfdf9ccaa732c4832efb2b48a7abd966ad53a14e299a18ec1b4 -->
 # Enregistrer la lecture
 
 Une quête de lecture compte ce que mesure `phil/reading-progress` : le pourcentage le plus avancé qu'un lecteur a
@@ -96,7 +96,9 @@ $result->gained;                                          // pages or minutes co
 
 Le journal est écrit avant que quoi que ce soit soit stocké. Quand il refuse une activité — une position datée hors de
 sa fenêtre, trente jours avant son horloge par défaut —, la progression n'est pas stockée, et le même appel refait ne
-compte rien en double.
+compte rien en double. L'application écrit le journal et la progression dans une même transaction : quand la
+progression est refusée — une autre requête l'a gardée en premier —, les activités du pas sont défaites avec elle, et
+aucun pas que la progression gardée n'a jamais fait ne reste crédité. `tilttek/reading-quests-bundle` le fait.
 
 ### Une progression à la fois
 

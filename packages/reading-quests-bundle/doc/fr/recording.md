@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35131fd071544fa23cf2d234bf04d22cbb55c86b6a25133ada9c4d0b47957d45 -->
+<!-- phil-dev source-sha256=2436702ef3c23a74d869c85810f6c64a7c370c8ea5e0a4f1d378c8cdbc349148 -->
 # Enregistrer la lecture
 
 `Tilttek\ReadingQuestsBundle\Application\ReadingTracker` enregistre où un lecteur est rendu dans un livre. L'application
@@ -39,6 +39,12 @@ quantité atteinte, si bien que le même pas compte une seule fois. La lecture e
 la version à laquelle elle a été lue ; le second rédacteur rencontre `ReadingConflict` et ne garde rien. L'application
 l'attrape et enregistre de nouveau la position, ou invite le lecteur à recharger : rien n'est compté deux fois dans
 les deux cas.
+
+Le journal et la lecture sont écrits dans une même transaction, `ReadingRepository::atomically()` : un rédacteur refusé
+par `ReadingConflict` ne laisse non plus aucune activité dans le journal, si bien qu'un pas que la lecture gardée n'a
+jamais fait n'est jamais crédité. Le journal est dans la transaction quand `tilttek_activity.connection` nomme la même
+connexion que `tilttek_reading_quests.connection`, comme les deux le font par défaut ; sur deux connexions, une activité
+d'un rédacteur refusé reste. Avec `store: memory`, pour les tests, rien n'est défait.
 
 ```php
 try {

@@ -30,7 +30,8 @@ final readonly class ReadingRecorder
      * reading, then records the activities of the step in the journal.
      *
      * The journal is written first: when it refuses an activity, nothing is to be stored, and the same call made again
-     * with the same progress counts nothing twice.
+     * with the same progress counts nothing twice. The application runs this call and the write of the progress in
+     * one transaction, so that a progress refused at its version leaves no credit in the journal.
      *
      * @throws UnknownBook         when the shelf holds no book of the document
      * @throws InvalidReadingQuest see `ReadingActivities::between()`
