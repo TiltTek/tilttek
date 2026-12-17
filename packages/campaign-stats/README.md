@@ -18,8 +18,8 @@ kept.
   order they were reached, to build the campaign's recap from.
 - **The table's dice, added up**: the rolls by kind of die, their average beside a fair die's, how often each came up
   at its highest and its lowest face.
-- **Kind to the players**: a player's luck with the dice is shown to that player alone, never to the table; no
-  figure ranks the characters' deaths.
+- **Kind to the players**: a player's luck with the dice is shown to that player alone, never to the table, and
+  the table's dice hide a die one player mostly rolled; no figure ranks the characters' deaths.
 - **Bounded and checked**: at most 10 000 items read from each source for one result, which says when there were
   more; bounded input; fuzzed.
 - **Worker-safe**: immutable values, a stateless service.

@@ -9,7 +9,8 @@ use DateTimeImmutable;
 /**
  * The story of a campaign in numbers, over a period or its whole life, computed when asked.
  *
- * It holds no ranking of character deaths and no luck of one player: the dice are added up for the whole table.
+ * It holds no ranking of character deaths and no luck of one player: the dice are added up for the whole table, over
+ * the campaign's whole life only, each kind of die shown when enough players share it; over a period they are null.
  */
 final readonly class CampaignSummary
 {
@@ -30,7 +31,7 @@ final readonly class CampaignSummary
         public ?DateTimeImmutable $lastSession,
         public array $attendance,
         public array $milestones,
-        public DiceSummary $dice,
+        public ?DiceSummary $dice,
         public bool $truncated,
     ) {
     }

@@ -6,6 +6,23 @@ All notable changes to `tilttek/campaign-stats` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `CampaignSummary::$dice` becomes nullable, and is null over a period.
+
+### Added
+
+- `DiceSummary::ofTable()` and `DiceSummary::TABLE_MIN_PLAYERS`: the table's dice, a kind of die left out when fewer
+  than three players rolled it or one player rolled more than half of it.
+
+### Security
+
+- `CampaignStatistics::summary()` gave the table's dice over any period, and every kind of die, even one a single player
+  rolled: a player could read another's luck from a die that player alone rolled, or from two periods that overlap but
+  for one roll. The table's dice now come over the campaign's whole life alone, null over a period without the rolls
+  being read, and a kind of die is shown only when three players or more rolled it and none more than half of it (audit
+  T-86).
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

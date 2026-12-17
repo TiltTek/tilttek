@@ -6,7 +6,8 @@ declare(strict_types=1);
  * The fuzz target of the statistics, run by `phil-dev fuzz`: each group of four bytes is a session or a roll — the
  * first byte picks which and the day, the others its length, its players or its die. Any input gives a summary or the
  * library's own exception, never another error. Each session counts once, held or cancelled; no player comes to more
- * sessions than were held; the dice add up to the rolls given; the attendance stays in its order.
+ * sessions than were held; a kind of die is shown, with all its rolls, only when three players or more rolled it and
+ * none more than half of it; the attendance stays in its order.
  */
 use Tilttek\CampaignStats\Attendance;
 use Tilttek\CampaignStats\CampaignStatistics;
@@ -22,7 +23,8 @@ $config->setTarget(static function (string $input): void {
     $source = new InMemoryCampaignSource();
     $start = new DateTimeImmutable('2026-01-01 19:00 UTC');
     $sessions = [];
-    $rolls = 0;
+    /** @var array<int, array<string, int>> $rolls rolls of each player, by faces */
+    $rolls = [];
 
     try {
         foreach (str_split($input, 4) as $chunk) {
@@ -45,7 +47,7 @@ $config->setTarget(static function (string $input): void {
                     break;
                 default:
                     $source->addRoll('c', $on, new Roll('p'.($a % 8), $b, $c));
-                    ++$rolls;
+                    $rolls[$b]['p'.($a % 8)] = ($rolls[$b]['p'.($a % 8)] ?? 0) + 1;
             }
         }
     } catch (CampaignStatsExceptionInterface) {
@@ -58,8 +60,21 @@ $config->setTarget(static function (string $input): void {
         throw new LogicException('A session is counted twice or left out.');
     }
 
-    if ($summary->dice->rolls() !== $rolls) {
-        throw new LogicException('The dice do not add up to the rolls given.');
+    $shown = [];
+    foreach ($rolls as $faces => $players) {
+        if (count($players) >= 3 && 2 * max($players) <= array_sum($players)) {
+            $shown[$faces] = array_sum($players);
+        }
+    }
+
+    ksort($shown);
+    $tallies = [];
+    foreach ($summary->dice->dice ?? [] as $tally) {
+        $tallies[$tally->faces] = $tally->rolls;
+    }
+
+    if ($tallies !== $shown) {
+        throw new LogicException("A die is shown that tells one player's luck, or one shared is left out.");
     }
 
     $previous = null;
