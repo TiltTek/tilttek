@@ -6,6 +6,16 @@ All notable changes to `tilttek/game-shelf` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha: `GameShelves::bringable()` no longer reads a private shelf.
+
+### Security
+
+- `GameShelves::bringable()` gave the games of every member named, whatever the visibility of their shelf: the
+  suggestions of a game night, which name who can bring each game, revealed the games held on a private shelf. Only the
+  shelves their members show to the other signed-in members are now read; a private shelf gives nothing (audit T-74).
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=050a49088a5f0fda9b018aab31d5c6a91e2558d434c51fd3d98f54458555f16a -->
+<!-- phil-dev source-sha256=804e0a5e180c10c3e844022ff01ee508358bba9f5a2ed76348aa1e66a7935b8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `tilttek/friend-challenges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha : `FriendChallenges::report()` ne refuse plus le signalement d'un défi qui
+n'existe pas.
+
+### Ajouté
+
+- `Challenge::isVisibleTo()` : si un membre peut voir le défi et ses preuves, n'importe qui quand il est ouvert, sinon
+  les membres qu'il nomme.
+
+### Sécurité
+
+- `FriendChallenges::report()` refusait le signalement d'un défi ou d'une preuve qui n'existait pas, et transmettait
+  celui d'un défi entre amis : n'importe quel membre apprenait ainsi si un défi privé, ou l'une de ses preuves,
+  existait. Un membre qui ne peut pas voir le défi, et ne modère pas, reçoit désormais la même réponse dans les deux
+  cas : son signalement parvient quand même aux modérateurs, et celui d'un défi ou d'une preuve qui n'existe pas est
+  écarté en silence. Une note refusée l'est avant que le défi soit lu (audit T-77).
 
 ## 0.2.1-alpha - 2026-12-16
 

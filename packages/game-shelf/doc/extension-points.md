@@ -77,7 +77,8 @@ final readonly class MemberShelves implements ShelfReader
 
 Both libraries take the identifiers of the catalogue for the games, and members without "@": the values pass as they
 are. `bringable()` reads at most 2000 members and gives at most 10 000 games at once, more than a game night asks for.
-A copy that is not owned, or whose member keeps it at home with `bringable: false`, is never given.
+A copy that is not owned, or whose member keeps it at home with `bringable: false`, is never given, nor is a copy on a
+shelf its member keeps private: only the shelves shown to the other signed-in members are read.
 
 ## Worker-safe
 

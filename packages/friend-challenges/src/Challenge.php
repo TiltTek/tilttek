@@ -407,6 +407,14 @@ final readonly class Challenge
     }
 
     /**
+     * Whether the member may see the challenge and its proofs: anyone when it is open, otherwise the members it names.
+     */
+    public function isVisibleTo(ResourceReference $member): bool
+    {
+        return Visibility::Open === $this->visibility || $this->involves($member);
+    }
+
+    /**
      * The member leaves the challenge, before their erasure: the open or frozen challenge they created is removed, its
      * prize given back to them; their proofs waiting for their review in an open or frozen challenge are removed. A
      * settled challenge, or one where nothing of theirs waits, stays as it is.

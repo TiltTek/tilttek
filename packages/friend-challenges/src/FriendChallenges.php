@@ -233,20 +233,34 @@ final readonly class FriendChallenges
     /**
      * Sends a member's report of the challenge, or of one of its proofs, to the moderators of the site.
      *
-     * @throws ChallengeRefused when the challenge or the proof does not exist
-     * @throws InvalidChallenge when the note is not one the library takes, or the reporter is of the kind `erased`
+     * A reporter who may not see the challenge — between friends, not naming them, and not a moderator — learns
+     * nothing of it: the report of a challenge or a proof that does not exist is dropped as silently as theirs reaches
+     * the moderators. Only a reporter who sees the challenge is told a proof does not exist.
+     *
+     * @throws ChallengeRefused when the reporter sees the challenge and the proof does not exist
+     * @throws InvalidChallenge when the report is not one the library takes, or the reporter is of the kind `erased`
      */
     public function report(string $id, ResourceReference $reporter, ReportReason $reason, ?string $proof = null, string $note = ''): void
     {
         Check::notErased($reporter, 'The author of a report');
 
-        $challenge = $this->get($id);
+        // Built first, so that a note refused is refused alike whether the challenge exists or not.
+        $report = new Report($id, $reporter, $reason, $this->clock->now(), $proof, $note);
+        $challenge = $this->store->get($id);
 
-        if (null !== $proof && !$challenge->proof($proof) instanceof Proof) {
-            throw ChallengeRefused::unknownProof($id, $proof);
+        if (!$challenge instanceof Challenge) {
+            return;
         }
 
-        $this->moderation->report(new Report($id, $reporter, $reason, $this->clock->now(), $proof, $note));
+        if (null !== $proof && !$challenge->proof($proof) instanceof Proof) {
+            if ($challenge->isVisibleTo($reporter) || $this->moderation->mayModerate($reporter)) {
+                throw ChallengeRefused::unknownProof($id, $proof);
+            }
+
+            return;
+        }
+
+        $this->moderation->report($report);
     }
 
     /**

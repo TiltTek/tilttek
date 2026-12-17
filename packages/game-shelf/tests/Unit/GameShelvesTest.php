@@ -294,6 +294,10 @@ final class GameShelvesTest extends TestCase
         $this->shelves->place('m2', new Copy('c1', 'harbour'));
         $this->shelves->place('m3', new Copy('c1', 'tide'));
 
+        foreach (['m1', 'm2', 'm3'] as $member) {
+            $this->shelves->share($member, Visibility::Members, Visibility::Private);
+        }
+
         $games = static fn (iterable $given): array => array_map(
             static fn (BringableGame $game): string => $game->owner.':'.$game->game,
             [...$given],
@@ -304,6 +308,24 @@ final class GameShelvesTest extends TestCase
         self::assertSame(['m1:harbour'], $games($this->shelves->bringable(['m1', 'm2'], 1)));
         self::assertSame([], $games($this->shelves->bringable([], 1)));
         self::assertCount(4, $games($this->shelves->bringable(['m1', 'm2', 'm3'], GameShelves::MAX_BRINGABLE)));
+    }
+
+    public function testAPrivateShelfGivesNoGameToBring(): void
+    {
+        $this->shelves->place('hidden', new Copy('c1', 'harbour'));
+        $this->shelves->place('members', new Copy('c1', 'tide'));
+        $this->shelves->share('members', Visibility::Members, Visibility::Private);
+        $this->shelves->place('public', new Copy('c1', 'ebb'));
+        $this->shelves->share('public', Visibility::Public, Visibility::Private);
+        $this->shelves->place('wishlist', new Copy('c1', 'lanterns'));
+        $this->shelves->share('wishlist', Visibility::Private, Visibility::Public);
+
+        $given = array_map(
+            static fn (BringableGame $game): string => $game->owner.':'.$game->game,
+            [...$this->shelves->bringable(['hidden', 'members', 'public', 'wishlist'], 100)],
+        );
+
+        self::assertSame(['members:tide', 'public:ebb'], $given);
     }
 
     public function testTheGamesOfTooManyMembersAreNotRead(): void

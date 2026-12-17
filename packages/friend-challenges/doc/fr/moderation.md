@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6877590e437303016684d68646fd7f473cca3bb6b7f4f53593c019caebee71b0 -->
+<!-- phil-dev source-sha256=009ed5042cfd116b55f3403ceafafab90ff7d16704398caa8ccf1ab229c25758 -->
 # Modération
 
 La modération du site reste celle du site : sa file, ses règles, ses avis. La bibliothèque lui envoie les signalements
@@ -16,6 +16,12 @@ Tout membre signale un défi, ou l'une de ses preuves, avec une raison choisie d
 `Cheating`, `Unsafe`, `Inappropriate`, `Other` — et une note facultative de 500 caractères au plus. La bibliothèque
 vérifie que le défi et la preuve existent et passe un `Report` à `Moderation::report()`, avec son heure en UTC ; elle
 n'en conserve rien.
+
+Un membre qui ne peut pas voir le défi — entre amis, sans le nommer, et sans être modérateur — n'en apprend rien par un
+signalement : le sien parvient quand même aux modérateurs, et le signalement d'un défi ou d'une preuve qui n'existe pas
+est écarté tout aussi silencieusement. Seul un membre qui voit le défi, ou un modérateur, est refusé avec
+`ChallengeRefused` quand la preuve n'existe pas. Une note que la bibliothèque ne prend pas est refusée de la même façon,
+que le défi existe ou non.
 
 ## Ce que fait un modérateur
 

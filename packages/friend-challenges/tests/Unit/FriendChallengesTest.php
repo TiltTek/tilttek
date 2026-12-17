@@ -539,16 +539,51 @@ final class FriendChallengesTest extends TestCase
         self::assertNull($w->moderation->reports[1]->proof);
     }
 
-    public function testAReportOfAnUnknownProofIsRefused(): void
+    public function testAReportOfAnUnknownProofIsRefusedToWhoSeesTheChallenge(): void
+    {
+        $w = new World();
+        $w->challenges->create($w->draft(), World::ana());
+        $w->challenges->create($w->draft('c2', visibility: Visibility::Open), World::ana());
+
+        foreach ([['c1', World::cy()], ['c1', World::mo()], ['c2', World::eve()]] as [$id, $reporter]) {
+            try {
+                $w->challenges->report($id, $reporter, ReportReason::Cheating, 'p9');
+                self::fail(\sprintf('%s sees the challenge %s.', $reporter->toString(), $id));
+            } catch (ChallengeRefused $challengeRefused) {
+                self::assertStringContainsString('p9', $challengeRefused->getMessage());
+            }
+        }
+
+        self::assertSame([], $w->moderation->reports);
+    }
+
+    public function testAReporterWhoMayNotSeeTheChallengeLearnsNothingOfIt(): void
+    {
+        $w = new World();
+        $w->challenges->create($w->draft(), World::ana());
+        $w->challenges->join('c1', World::bea());
+        $w->challenges->submitProof('c1', 'p1', World::bea(), 'upload:44');
+
+        $w->challenges->report('c9', World::eve(), ReportReason::Spam);
+        $w->challenges->report('c1', World::eve(), ReportReason::Cheating, 'p9');
+        $w->challenges->report('c1', World::eve(), ReportReason::Cheating, 'p1');
+
+        self::assertCount(1, $w->moderation->reports);
+        self::assertSame(['c1', 'member:eve', 'p1'], [$w->moderation->reports[0]->challenge, $w->moderation->reports[0]->reporter->toString(), $w->moderation->reports[0]->proof]);
+    }
+
+    public function testAReportWithANoteRefusedIsRefusedWhetherTheChallengeExistsOrNot(): void
     {
         $w = new World();
         $w->challenges->create($w->draft(), World::ana());
 
-        try {
-            $w->challenges->report('c1', World::cy(), ReportReason::Cheating, 'p9');
-            self::fail('The proof does not exist.');
-        } catch (ChallengeRefused) {
-            self::assertSame([], $w->moderation->reports);
+        foreach (['c1', 'c9'] as $id) {
+            try {
+                $w->challenges->report($id, World::eve(), ReportReason::Other, note: str_repeat('a', Report::NOTE_LENGTH + 1));
+                self::fail('The note is too long.');
+            } catch (InvalidChallenge) {
+                self::assertSame([], $w->moderation->reports);
+            }
         }
     }
 

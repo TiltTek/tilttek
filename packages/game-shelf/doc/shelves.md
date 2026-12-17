@@ -120,5 +120,7 @@ The application renders a view, never the shelf itself, to whoever is not its me
 
 `bringable()` gives the games the members named own and can bring to a game night, as `BringableGame`: once per
 member and game, however many copies they hold, member after member in the order given, up to the limit. It reads at
-most 2000 members and gives at most 10 000 games at once. [Extension points](extension-points.md#a-game-nights-shelves)
+most 2000 members and gives at most 10 000 games at once. Only the shelves their members show to the other signed-in
+members, `Visibility::Members` or `Visibility::Public`, are read: a private shelf gives nothing, so that the
+suggestions of a night never reveal a private collection. [Extension points](extension-points.md#a-game-nights-shelves)
 shows the adapter of a game night's port.

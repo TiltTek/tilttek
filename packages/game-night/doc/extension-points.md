@@ -41,6 +41,10 @@ night. No event carries an address or a name, and none is repeated.
 the game in the catalogue and its owner. It gives at most the limit it is asked for; `Choice\GameChooser` reads no
 more than 1000 games.
 
+The suggestions show each game's owners to the other members of the night: an adapter gives only the games of the
+shelves their members show to the other members, never those of a private collection. `GameShelves::bringable()` of
+`tilttek/game-shelf` reads only those shelves.
+
 ## The play log
 
 `Contract\PlayJournal::record()` receives a `PlayedGame`, once its night, table, players and guests were checked.

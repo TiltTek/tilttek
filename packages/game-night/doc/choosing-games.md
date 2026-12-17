@@ -22,7 +22,8 @@ its minutes and its confirmed members.
 ## The shelves
 
 The games of the members are read through `Contract\ShelfReader`, at most 1000 of them: the library never reads a
-member's collection otherwise. A game a member not named in the criteria owns is left out.
+member's collection otherwise. A game a member not named in the criteria owns is left out. The reader gives only the
+games of the shelves their members show to the other members: a suggestion names its owners.
 
 ## Which games are suggested
 

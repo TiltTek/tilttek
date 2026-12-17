@@ -16,6 +16,11 @@ Any member reports a challenge, or one of its proofs, with a reason chosen from 
 that the challenge and the proof exist and passes a `Report` to `Moderation::report()`, with its time in UTC; it keeps
 nothing of it.
 
+A member who may not see the challenge — between friends, not naming them, and not a moderator — learns nothing of it
+from a report: their report still reaches the moderators, and the report of a challenge or a proof that does not exist
+is dropped as silently. Only a member who sees the challenge, or a moderator, is refused with `ChallengeRefused`
+when the proof does not exist. A note the library does not take is refused alike, whether the challenge exists or not.
+
 ## What a moderator does
 
 | Move | From | What it does to the prize |

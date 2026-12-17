@@ -199,7 +199,8 @@ final readonly class GameShelves
 
     /**
      * The games the members own and can bring to a game night, once per member and game, member after member in the
-     * order given; read it through the adapter of a game night's port.
+     * order given; read it through the adapter of a game night's port. Only the shelves their members show to the other
+     * signed-in members are read: the suggestions of a night must not reveal a private collection.
      *
      * @param list<string> $members at most 2000
      * @param int          $limit   1 to 10 000, the most games given
@@ -231,9 +232,15 @@ final readonly class GameShelves
     private function games(array $members, int $limit): iterable
     {
         foreach ($members as $member) {
+            $shelf = $this->store->shelf($member);
+
+            if (!$shelf->shelfVisibility->shows(Viewer::Member)) {
+                continue;
+            }
+
             $given = [];
 
-            foreach ($this->store->shelf($member)->bringable() as $copy) {
+            foreach ($shelf->bringable() as $copy) {
                 if (isset($given[$copy->game])) {
                     continue;
                 }
