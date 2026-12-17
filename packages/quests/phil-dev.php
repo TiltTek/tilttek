@@ -36,5 +36,5 @@ return [
             ]],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['HKDF']],
 ];

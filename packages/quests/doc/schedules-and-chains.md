@@ -51,7 +51,9 @@ $quests->drawnToday($member, 'tonight'); // DrawnQuests: the codes, the day, unt
 - **The draw is computed, never kept**: it depends on the pool, the day, the member, the quest and the site's salt
   only. The same day always gives the same quests, a rebuild replays the draws as they were, and adding a quest to a
   pool leaves most draws as they were. Changing the salt or the pools changes the past draws a rebuild replays.
-- **The salt is the site's secret**: without it, anyone computes every member's quests of the day.
+- **The salt is the site's secret**: without it, anyone computes every member's quests of the day. The draws are
+  keyed on a key derived from it by HKDF-SHA256 with the label `DailyDraw::KEY_USAGE`, never on the salt itself, so
+  that the same secret may serve other uses.
 - **A quest of a pool counts for a member only on the days it is drawn for them**: on the other days, its status is
   closed to them, the board leaves it out, and accepting or abandoning it is refused. A pool the draw has no number
   for draws none, and without a draw no quest of a pool counts.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8e846870d8daf49ca5bb70606184eb8eb30aa92f47fb7e8d0b44a7f61d5c5fc -->
+<!-- phil-dev source-sha256=4d8f2bc059268ba8f2862b3d89d71fdd161bf19d1787ce64edab576a008358ff -->
 # Configuration
 
 ```yaml
@@ -62,9 +62,10 @@ chaque membre en tire tant chaque jour, les mêmes toute la journée, à partir 
 `draw.pools`, aucune ne compte.
 
 Les tirages sont calculés à partir du groupe, du jour, du membre, de la quête et de `draw.salt`, jamais gardés : une
-reconstruction les rejoue tels qu'ils étaient. Le sel est `%kernel.secret%` par défaut ; le changer (ou changer le
-secret) change les tirages, y compris les tirages passés qu'une reconstruction rejoue. Un groupe, une heure de bascule
-ou un fuseau mal écrit échoue à la compilation du conteneur.
+reconstruction les rejoue tels qu'ils étaient. Le sel est `%kernel.secret%` par défaut, et les tirages sont calculés
+sous une clé que HKDF-SHA256 en dérive avec une étiquette propre, jamais sous le secret lui-même ; le changer (ou
+changer le secret) change les tirages, y compris les tirages passés qu'une reconstruction rejoue. Un groupe, une heure
+de bascule ou un fuseau mal écrit échoue à la compilation du conteneur.
 
 ## Les quêtes qui reviennent
 

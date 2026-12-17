@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cffebc150f7805977f71a0bc9576caa74f0eadfd6a476b134893ba95ae200df -->
+<!-- phil-dev source-sha256=1232ce5b15781065b02fd07e9f50af2b789f94b1ba13aa9da03f54f8c65eb037 -->
 # Calendriers et enchaînements
 
 ## Quand une quête est ouverte
@@ -56,7 +56,9 @@ $quests->drawnToday($member, 'tonight'); // DrawnQuests: the codes, the day, unt
   site. Le même jour donne toujours les mêmes quêtes, une reconstruction rejoue les tirages tels qu'ils étaient, et
   ajouter une quête à un groupe laisse la plupart des tirages tels qu'ils étaient. Changer le sel ou les groupes change
   les tirages passés qu'une reconstruction rejoue.
-- **Le sel est le secret du site** : sans lui, n'importe qui calcule les quêtes du jour de chaque membre.
+- **Le sel est le secret du site** : sans lui, n'importe qui calcule les quêtes du jour de chaque membre. Les tirages
+  sont calculés sous une clé que HKDF-SHA256 en dérive avec l'étiquette `DailyDraw::KEY_USAGE`, jamais sous le sel
+  lui-même, pour que le même secret puisse servir à d'autres usages.
 - **Une quête d'un groupe ne compte pour un membre que les jours où elle est tirée pour lui** : les autres jours, son
   statut lui est fermé, le tableau la laisse de côté, et l'accepter ou l'abandonner est refusé. Un groupe pour lequel
   le tirage n'a pas de nombre n'en tire aucune, et sans tirage aucune quête d'un groupe ne compte.

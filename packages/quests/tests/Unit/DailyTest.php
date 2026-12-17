@@ -399,15 +399,19 @@ final class DailyTest extends TestCase
         $kit = $this->drawing(5);
         $kit->at('2026-12-10 12:00');
 
-        $expected = [];
+        self::assertSame('tilttek_quests.daily_draw', DailyDraw::KEY_USAGE);
+        self::assertSame(
+            $this->order(hash_hkdf('sha256', 'salt', 32, DailyDraw::KEY_USAGE)),
+            $kit->quests->drawnToday(Kit::ref('member:ada'), 'tonight')?->quests,
+        );
+    }
 
-        foreach (['q1', 'q2', 'q3', 'q4', 'q5'] as $code) {
-            $expected[$code] = hash_hmac('sha256', json_encode(['tonight', '2026-12-10', 'member:ada', $code], \JSON_THROW_ON_ERROR), 'salt');
-        }
+    public function testTheDrawIsNotKeyedOnTheSaltItself(): void
+    {
+        $kit = $this->drawing(5);
+        $kit->at('2026-12-10 12:00');
 
-        asort($expected, \SORT_STRING);
-
-        self::assertSame(array_keys($expected), $kit->quests->drawnToday(Kit::ref('member:ada'), 'tonight')?->quests);
+        self::assertNotSame($this->order('salt'), $kit->quests->drawnToday(Kit::ref('member:ada'), 'tonight')?->quests);
     }
 
     public function testOnlyTheQuestsDrawnCountForTheMember(): void
@@ -585,6 +589,22 @@ final class DailyTest extends TestCase
         $kit->at('2026-12-10 12:00');
 
         self::assertCount(5, $kit->quests->drawnToday(Kit::ref('member:ada'), 'tonight')->quests ?? []);
+    }
+
+    /**
+     * @return list<string> the quests q1 to q5 of Ada's pool on 2026-12-10, ranked under a key
+     */
+    private function order(string $key): array
+    {
+        $ranks = [];
+
+        foreach (['q1', 'q2', 'q3', 'q4', 'q5'] as $code) {
+            $ranks[$code] = hash_hmac('sha256', json_encode(['tonight', '2026-12-10', 'member:ada', $code], \JSON_THROW_ON_ERROR), $key);
+        }
+
+        asort($ranks, \SORT_STRING);
+
+        return array_keys($ranks);
     }
 
     /**
