@@ -6,6 +6,23 @@ All notable changes to `tilttek/puzzle-builder` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Cipher\Caesar`, `Cipher\Vigenere` and `Cipher\Pigpen`, under `Cipher\GameCipher`: game ciphers that encipher and
+  decipher a text of 20 000 characters with a key of 100, turning the letters `A` to `Z` only, accents dropped; the
+  case kept by Caesar and Vigenère; pigpen filled from a keyword, as text or as `Cipher\PigpenGlyph` for an
+  application that draws it. Their `name()` and `encipher()` have the shape of the cipher contract of
+  tilttek/in-character-mail. `Exception\InvalidCipher` for a text or a key refused.
+- `Uniqueness\CoverSearch`, `Uniqueness\CoverProblem`, `Uniqueness\Placement`, `Uniqueness\CoverReport` and
+  `Uniqueness\Outcome`: whether a board covered exactly — a tiling, a box of pieces — has one solution, with
+  Algorithm X bounded in solutions and steps; copies of a piece not told apart, pieces counted, clues given with
+  `CoverProblem::with()`; `Unique` and `Impossible` only from a search that ended, `Ambiguous` from a second solution.
+- `Uniqueness\TileAnagrams`: the words of a lexicon spelled with every letter tile handed to a team, tiles of up to
+  four letters such as `QU` laid whole, compared through the puzzle's `Answer\AnswerNormalizer`, and the words other
+  than the answer.
+
 ## 0.1.1-alpha - 2026-11-20
 
 ### Security

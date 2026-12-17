@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35184024e6bc96ec1256c29ef92706cc09a7e6cdea699c2f2b936d49ee8b5683 -->
+<!-- phil-dev source-sha256=65a57c6c47676e6b335a881221ad351b80678f185a961b5d1cf86176bfcfccc2 -->
 # Sécurité
 
 ## Les réponses restent sur le serveur
@@ -38,10 +38,23 @@ contourne pas.
 | Les indices d'une énigme | 10, chacun de 2 000 caractères |
 | Les énigmes qu'une énigme exige | 50 |
 | Les propositions gardées dans un avancement pour une énigme | 1 000 000 |
+| Un texte d'un chiffre de jeu, sa clé | 20 000 et 100 caractères, UTF-8 |
+| Un plateau à couvrir exactement | 2 000 cases, 50 000 placements, noms de 64 octets |
+| Une recherche de solutions | 1 000 solutions, 10 000 000 d'étapes, 100 000 par défaut |
+| Les tuiles distribuées à une équipe | 50, chacune de 4 lettres |
 
 Vérifier un scénario visite chaque énigme et chaque exigence un nombre borné de fois : un cycle se trouve en un seul
 parcours du graphe, et l'accessibilité en une passe par énigme au plus. Les bancs d'essai mesurent le plus grand
 scénario.
+
+Une recherche des solutions d'un plateau s'arrête à sa limite d'étapes et répond `Undecided` : un plateau trop grand
+coûte un temps borné, jamais infini. Former un mot avec des tuiles garde chaque état qui a échoué, pour que des tuiles
+posées dans un autre ordre ne soient pas essayées de nouveau.
+
+## Les chiffres de jeu ne protègent rien
+
+César, Vigenère et pigpen font des énigmes : qui les connaît lit le texte à la main. La réponse d'une énigme écrite dans
+l'un d'eux reste dans sa `Answer\AnswerKey`, sur le serveur ; le texte chiffré est ce que les joueurs doivent voir.
 
 ## Les membres
 
