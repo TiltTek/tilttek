@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c963a52a8310790ff238e000d822ed4cae1fed97d838e9cbde6c14cf6ac40325 -->
+<!-- phil-dev source-sha256=c623f0291336f9a0ff8d5a07847d3d6f2cd05921885ea78f86ea070fe8badd02 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.6-alpha.
+
+### Ajouté
+
+- `DiceStatistics::duels()` et `combinations()`, et les fonctions Twig `tilttek_dice_duels()` et
+  `tilttek_dice_combinations()` : des expressions nommées lancées deux à deux, et les combinaisons de faces derrière un
+  total. Un total de plus de combinaisons que `max_outcomes` est refusé avec `TooManyCombinations`, sa raison
+  `refusal.combinations` traduite.
 
 ### Modifié
 

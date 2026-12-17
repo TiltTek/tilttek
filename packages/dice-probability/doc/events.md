@@ -28,6 +28,7 @@ A `Chance` has its `probability`, an exact `Fraction`, its `estimate` and `margi
 | `new AllEqual()` | Every die shows the same value |
 | `new AllDifferent()` | No two dice show the same value |
 | `new AllMatch($validator)` | Every die matches: all above 3 with `new Comparison(Comparator::Greater, 3)` |
+| `Distinct::exactly($k)`, `Distinct::atLeast($k)`, `Distinct::atMost($k)`, `new Distinct($comparator, $k)` | The dice show that many different values: the occupancy problem |
 | `new AnyOf($event, …)`, `new AllOf($event, …)`, `new Not($event)` | Events composed |
 
 The faces are given as an integer — `Count::atLeastOne(1)` — or as a validator of `tilttek/dice`: `Comparison`, `Range`,
@@ -45,8 +46,49 @@ $oneOrDouble = new AnyOf(Count::atLeastOne(1), OfAKind::double());
 (string) $probabilities->chance($oneOrDouble, $dice->parse('4d6'))->probability; // "1176/1296"
 ```
 
+## How many different values
+
+`Distinct` counts the values the dice show, whatever how many dice show each: the boxes a throw of balls occupies. To
+open a portal, the sun, the moon and the star must all be gathered in four throws of a die that bears each symbol on
+two faces, a symbol kept once it is thrown:
+
+```php
+$symbols = new DieDefinition('symbols',
+    new Face('sun', 'Sun', 1), new Face('sun-again', 'Sun', 1),
+    new Face('moon', 'Moon', 2), new Face('moon-again', 'Moon', 2),
+    new Face('star', 'Star', 3), new Face('star-again', 'Star', 3),
+);
+$portal = new Probabilities(new CustomDice($symbols))
+    ->chance(Distinct::atLeast(3), new DiceRoller(customDice: new CustomDice($symbols))->parse('4d{symbols}'));
+
+(string) $portal->probability;           // "576/1296"
+(string) $portal->probability->reduced(); // "4/9": 36 of the 81 sequences of symbols
+```
+
+On `3d6`, one value is shown in 6 rolls of 216, two in 90, three in 120; every face of a d6 in six throws, in 720 of
+46 656.
+
+## Within so many turns
+
+`Chance::withinTurns($turns)` is the chance of succeeding at least once in so many independent tries, one a turn:
+1 − (1 − p)ⁿ. A rune is deciphered on a 5 or a 6, one try a turn:
+
+```php
+$rune = $probabilities->chance(Count::atLeastOne(new Comparison(Comparator::GreaterOrEqual, 5)), $dice->parse('1d6'));
+
+(string) $rune->withinTurns(1)->probability->reduced();               // "1/3"
+(string) $rune->withinTurns(2)->probability->reduced();               // "5/9"
+(string) $rune->withinTurns(3)->probability->reduced();               // "19/27"
+(string) $rune->withinTurns(3)->probability->complement()->reduced(); // "8/27": still to decipher after three turns
+```
+
+The `turns` of the chance say how many tries it covers, and multiply when `withinTurns()` is called again. What remains
+of an explosion is taken over the turns the same way. An estimated chance keeps its estimate, and its `margin()` is
+that of one try times the turns: 1 − (1 − p)ⁿ moves at most n times as far as p. Fewer than one turn is refused with
+an `InvalidArgumentException`.
+
 ## `Faces`
 
 What an event judges: how many dice show each value. `Faces::of([3, 1, 3])` counts a list of values; `counts`,
-`dice()`, `showing($value)`, `matching($validator)`, `mostOfAKind()` and `longestRun()` read it. An event of the
-application implements `Event` with these — see [Extension points](extension-points.md).
+`dice()`, `showing($value)`, `matching($validator)`, `distinct()`, `mostOfAKind()` and `longestRun()` read it. An
+event of the application implements `Event` with these — see [Extension points](extension-points.md).

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3397f93470776687611701da95a2cd6ff96f4a411c4c5b861970d68e37727200 -->
+<!-- phil-dev source-sha256=fbbcd2a01afb37ac4f49920da63686d5531854003740c4c569af595520f7e5ae -->
 # Gabarits
 
 ## Fonctions Twig
@@ -7,6 +7,8 @@
 |---|---|
 | `tilttek_dice_distribution(expression, locale = null, rounding = null)` | La `Distribution` d'une expression |
 | `tilttek_dice_versus(first, second, locale = null, rounding = null)` | Le `Versus` de deux expressions |
+| `tilttek_dice_duels(dice, locale = null, rounding = null)` | Les `Duels` d'expressions nommées, `{A: '1d{a}', B: '1d{b}'}` |
+| `tilttek_dice_combinations(dice, total, locale = null)` | La liste des `Combination` derrière un total d'un ensemble de dés : leurs `faces` et leurs `ways` |
 | `tilttek_dice_probabilities(expression, versus = null, show = 'exactly', locale = null, rounding = null)` | Le tableau et le graphique, rendus |
 | `fraction\|tilttek_dice_fraction(digits = 12)` | Une probabilité sous sa forme irréductible, `4/9` ; null quand son dénominateur a plus de chiffres que `digits`, ou qu'un terme a plus du double de chiffres avant d'être réduit |
 
@@ -16,6 +18,12 @@
 
 {{ tilttek_dice_probabilities('1d20+5', '2d10+4') }}
 {{ tilttek_dice_probabilities('3d6', show: 'at_least') }}
+
+<ul>
+{% for combination in tilttek_dice_combinations('2d6', 7) %}
+    <li>{{ combination.faces|join(' and ') }}: {{ combination.ways }} rolls</li>
+{% endfor %}
+</ul>
 ```
 
 L'arrondi est `floor`, `ceil`, `round`, `towards_zero` ou `away_from_zero`. Une expression invalide lève une exception,

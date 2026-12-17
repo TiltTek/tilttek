@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03afbae5cbe1011b4b4eb5f6097ba05f034522b59741591723b316301e629a89 -->
+<!-- phil-dev source-sha256=9b3b0c541c7a1381ef9f1ca0d35e6972143abad1371bcb31a34fe98914bc50b0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `RollAnnouncer::line()` et la fonction Twig `accessible_dice_line()` : un jet sur une ligne de texte, pour la page
+  comme pour les lecteurs d'écran — les dés, le modificateur et le total, tous deux avec leur signe, un négatif avec le
+  signe moins (U+2212) qu'un lecteur d'écran dit « moins » : `1d4-5 : 2, modificateur −5, total −3.` Un total nul
+  s'écrit `0`.
 
 ### Modifié
 

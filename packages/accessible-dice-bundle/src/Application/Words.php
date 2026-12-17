@@ -37,6 +37,8 @@ final readonly class Words
         'roll.nothing' => 'No result',
         'roll.dropped' => '%die% not counted',
         'roll.by' => '%name% rolled. %roll%',
+        'line.dice' => '%expression%: %dice%, total %total%.',
+        'line.modified' => '%expression%: %dice%, modifier %modifier%, total %total%.',
     ];
 
     public function __construct(

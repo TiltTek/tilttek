@@ -27,11 +27,13 @@ use Tilttek\DiceProbability\Event\AllMatch;
 use Tilttek\DiceProbability\Event\AllOf;
 use Tilttek\DiceProbability\Event\AnyOf;
 use Tilttek\DiceProbability\Event\Count;
+use Tilttek\DiceProbability\Event\Distinct;
 use Tilttek\DiceProbability\Event\Event;
 use Tilttek\DiceProbability\Event\Faces;
 use Tilttek\DiceProbability\Event\Not;
 use Tilttek\DiceProbability\Event\OfAKind;
 use Tilttek\DiceProbability\Event\Straight;
+use Tilttek\DiceProbability\Exact\Natural;
 use Tilttek\DiceProbability\Exception\CannotCompute;
 use Tilttek\DiceProbability\Probabilities;
 use Tilttek\DiceProbability\Settings;
@@ -39,6 +41,7 @@ use Tilttek\DiceProbability\Tests\Unit\Fixture\LoadedDie;
 
 #[CoversClass(Faces::class)]
 #[CoversClass(Count::class)]
+#[CoversClass(Distinct::class)]
 #[CoversClass(OfAKind::class)]
 #[CoversClass(Straight::class)]
 #[CoversClass(AllEqual::class)]
@@ -232,9 +235,46 @@ final class EventsTest extends TestCase
         new Faces([4 => -1]);
     }
 
+    /**
+     * The occupancy problem: how many different faces a throw of dice shows.
+     */
+    public function testHowManyDifferentValuesTheDiceShow(): void
+    {
+        $probabilities = new Probabilities();
+        $threeDice = new DiceRoller()->parse('3d6');
+
+        self::assertSame('6/216', (string) $probabilities->chance(Distinct::exactly(1), $threeDice)->probability);
+        self::assertSame('90/216', (string) $probabilities->chance(Distinct::exactly(2), $threeDice)->probability);
+        self::assertSame('120/216', (string) $probabilities->chance(Distinct::exactly(3), $threeDice)->probability);
+        self::assertSame('96/216', (string) $probabilities->chance(Distinct::atMost(2), $threeDice)->probability);
+        // Every face of a d6 seen in six throws: 6! of the 6⁶ rolls.
+        self::assertSame('720/46656', (string) $probabilities->chance(Distinct::atLeast(6), new DiceRoller()->parse('6d6'))->probability);
+
+        // The sun, the moon and the star, each on two faces, all gathered in four throws: 36 of the 81 sequences.
+        $symbols = new DieDefinition('symbols', new Face('sun', 'Sun', 1), new Face('sun-again', 'Sun', 1), new Face('moon', 'Moon', 2), new Face('moon-again', 'Moon', 2), new Face('star', 'Star', 3), new Face('star-again', 'Star', 3));
+        $portal = new Probabilities(new CustomDice($symbols))->chance(Distinct::atLeast(3), new DiceRoller(customDice: new CustomDice($symbols))->parse('4d{symbols}'));
+        self::assertSame('576/1296', (string) $portal->probability);
+        self::assertSame('4/9', (string) $portal->probability->reduced());
+        self::assertSame('36/81', (string) $portal->probability->over(Natural::of(81)));
+    }
+
     public function testEventsSayWhatTheyMatch(): void
     {
         $faces = Faces::of([2, 2, 5]);
+
+        self::assertSame(2, $faces->distinct());
+        self::assertSame(0, Faces::of([])->distinct());
+        self::assertTrue(Distinct::exactly(2)->matches($faces));
+        self::assertFalse(Distinct::exactly(1)->matches($faces));
+        self::assertTrue(Distinct::atMost(2)->matches($faces));
+        self::assertFalse(Distinct::atMost(1)->matches($faces));
+        self::assertTrue(Distinct::atLeast(2)->matches($faces));
+        self::assertFalse(Distinct::atLeast(3)->matches($faces));
+        self::assertSame(Comparator::GreaterOrEqual, Distinct::atLeast(2)->comparator);
+        self::assertSame(Comparator::LessOrEqual, Distinct::atMost(2)->comparator);
+        self::assertSame(Comparator::Equal, Distinct::exactly(2)->comparator);
+        self::assertSame(2, Distinct::exactly(2)->values);
+        self::assertTrue(Distinct::exactly(0)->matches(Faces::of([])));
 
         self::assertTrue(Count::atLeastOne(5)->matches($faces));
         self::assertFalse(Count::atLeastOne(6)->matches($faces));
@@ -288,6 +328,7 @@ final class EventsTest extends TestCase
      */
     public static function invalidEvents(): iterable
     {
+        yield 'negative number of values' => [static fn (): Distinct => Distinct::atLeast(-1), 'An event counts zero values or more; -1 is not.'];
         yield 'negative count' => [static fn (): Count => Count::atLeast(-1, 6), 'An event counts zero dice or more; -1 is not.'];
         yield 'one of a kind' => [static fn (): OfAKind => new OfAKind(1), 'Dice of a kind are two or more; 1 is not.'];
         yield 'straight of one' => [static fn (): Straight => new Straight(1), 'A straight runs over two values or more; 1 is not.'];

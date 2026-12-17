@@ -67,6 +67,8 @@ final class AccessibleDiceExtensionTest extends TestCase
         self::assertSame('3: Total 3.', $extension->announcement(Dice::roll('3')));
         self::assertSame('Brom rolled. 3: Total 3.', $extension->announcement(Dice::roll('3'), 'Brom'));
         self::assertSame('3 : Total 3.', $this->extension(new Words(Dice::translator()))->announcement(Dice::roll('3'), locale: 'fr'));
+        self::assertSame("1d1-3: 1, modifier \u{2212}3, total \u{2212}2.", $extension->line(Dice::roll('1d1-3')));
+        self::assertSame("1d1-3 : 1, modificateur \u{2212}3, total \u{2212}2.", $this->extension(new Words(Dice::translator()))->line(Dice::roll('1d1-3'), 'fr'));
         self::assertSame(['Pearl', 'Void'], array_map(static fn (object $face): string => $face->label, \array_slice($extension->faces('gem'), 1)));
         self::assertSame('Rubis', $this->extension(new Words(Dice::translator()))->faces('gem', 'fr')[0]->label);
     }

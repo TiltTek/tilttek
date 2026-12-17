@@ -76,6 +76,14 @@ final readonly class Faces
     }
 
     /**
+     * How many different values the dice show: the boxes occupied, in the occupancy problem.
+     */
+    public function distinct(): int
+    {
+        return \count($this->counts);
+    }
+
+    /**
      * The largest number of dice showing the same value.
      */
     public function mostOfAKind(): int

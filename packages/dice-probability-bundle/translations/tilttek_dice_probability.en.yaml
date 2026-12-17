@@ -27,6 +27,7 @@ versus:
 error:
     expression: '"%expression%" has no probabilities: %reason%'
 refusal:
+    combinations: 'the total stands on %combinations% combinations; at most %limit% are listed.'
     groups: 'finding the groups of so many dice would take too long; roll fewer of them.'
     outcomes: 'its distribution has %outcomes% values; at most %limit% are drawn.'
     throttled: 'too many computations were asked for in a short time; try again in a moment.'

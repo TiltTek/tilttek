@@ -34,6 +34,11 @@ final class ProbabilityExtensionTest extends TestCase
         self::assertSame('20/36', (string) $extension->versus('1d6/4', '1d6/4', rounding: 'ceil')->tie);
         self::assertSame('18/36', (string) $extension->versus('1d6/4', '1d6/4')->tie);
         self::assertSame('20/36', (string) $extension->versus('1W6/4', '1W6/4', 'de', 'ceil')->tie);
+        self::assertTrue($extension->duels(['four' => '1W4', 'six' => '1W6'], 'de')->beats('six', 'four'));
+        self::assertSame([0, 1], $extension->duels(['a' => '1d6/4', 'b' => '1d4'])->dice['a']->values());
+        self::assertSame([1, 2], $extension->duels(['a' => '1d6/4', 'b' => '1d4'], rounding: 'ceil')->dice['a']->values());
+        self::assertSame([6, 6], $extension->combinations('2W6', 12, 'de')[0]->faces);
+        self::assertCount(3, $extension->combinations('2d6', 7));
     }
 
     public function testAFractionInItsLowestTermsWhenItIsShortEnough(): void

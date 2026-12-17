@@ -6,6 +6,22 @@ All notable changes to `tilttek/dice-probability` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Added
+
+- `Chance::withinTurns($turns)`: the chance of succeeding at least once in so many tries, 1 − (1 − p)ⁿ — a 5 or a 6
+  on a d6 is 19/27 within three turns —; the `turns` it covers, and the margin of an estimate widened by them.
+- The `Distinct` event, for the occupancy problem: how many different values the dice show — the three symbols of a
+  die bearing each twice, all gathered in four throws, 36 times in 81.
+- `Probabilities::duels()` and `Duels`, for intransitive dice: named expressions rolled two by two, `beats()`, and the
+  shortest `cycle()` of dice each beating the next.
+- `Probabilities::combinations()` and `Combination`: the faces behind a total of a set of dice and the rolls that give
+  each — a 7 on 2d6 is 1 and 6, 2 and 5, 3 and 4, two rolls each.
+- `Faces::distinct()`.
+
 ## 0.1.5-alpha - 2026-11-24
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a716027b7fe02c4a68b81f2843c34fe3fc0a5e598bf84a73c55a2866ff210aed -->
+<!-- phil-dev source-sha256=8feca0117b272d4a76bd6fa0841a4a090cdea95a10835a11b242b0b4db66c821 -->
 # tilttek/dice-probability
 
 **Les probabilités exactes d'une expression de dés : chaque total sous forme de fraction, et la chance d'un double.**
@@ -28,7 +28,8 @@ sélections (garder et retirer des dés) parcourent les multiensembles triés de
 | Distributions exactes : arithmétique, fonctions, dés, relances, explosions, planchers, transformations, filtres, garder et retirer, succès et échecs, jugements de l'ensemble, nombres de dés et de faces lancés d'abord | Implémenté et testé |
 | Au moins, au plus, moyenne, variance, écart type, probabilité d'un validateur | Implémenté et testé |
 | Événements : nombre d'une face ou d'un validateur, dés identiques, suites, toutes égales, toutes différentes, toutes conformes, composés | Implémenté et testé |
-| Comparaison de deux expressions | Implémenté et testé |
+| Comparaison de deux expressions ; dés intransitifs trouvés par duels | Implémenté et testé |
+| Combien de valeurs différentes les dés montrent (occupation) ; la chance de réussir en un certain nombre de tours ; les combinaisons derrière un total | Implémenté et testé |
 | Explosions jusqu'à une profondeur avec ce qui reste ; estimations avec germe et leur marge | Implémenté et testé |
 | Nombres exacts de toute taille | Implémenté et testé |
 

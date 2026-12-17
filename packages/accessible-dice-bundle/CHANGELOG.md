@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Added
+
+- `RollAnnouncer::line()` and the Twig function `accessible_dice_line()`: a roll on one line of text, for the page and
+  screen readers alike — the dice, the modifier and the total, both with their sign, a negative one with the minus
+  sign (U+2212) a screen reader says as "minus": `1d4-5: 2, modifier −5, total −3.` A total of zero is written `0`.
+
 ### Changed
 
 - The package is now called `tilttek/accessible-dice-bundle`, as its class `TilttekAccessibleDiceBundle` and its type

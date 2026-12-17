@@ -23,6 +23,9 @@ roll:
     nothing: Aucun résultat
     dropped: '%die% non compté'
     by: '%name% a lancé. %roll%'
+line:
+    dice: '%expression% : %dice%, total %total%.'
+    modified: '%expression% : %dice%, modificateur %modifier%, total %total%.'
 form:
     dice: Dé
     faces: 'Faces du %die%'

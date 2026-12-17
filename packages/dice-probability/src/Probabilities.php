@@ -21,6 +21,7 @@ use Tilttek\Dice\Limits;
 use Tilttek\Dice\Rolling\Roller;
 use Tilttek\DiceProbability\Computation\Budget;
 use Tilttek\DiceProbability\Computation\Calculator;
+use Tilttek\DiceProbability\Computation\Combinations;
 use Tilttek\DiceProbability\Computation\Multisets;
 use Tilttek\DiceProbability\Computation\Sampler;
 use Tilttek\DiceProbability\Computation\TooLarge;
@@ -126,6 +127,53 @@ final readonly class Probabilities
             } catch (Unsupported) {
                 return new Chance(new Fraction(Natural::of($this->sampler->hits($node, $event)), Natural::of($this->settings->samples)), $this->estimate(EstimateReason::Unsupported));
             }
+        } catch (CannotRoll $cannotRoll) {
+            throw CannotCompute::cannotRoll($cannotRoll);
+        }
+    }
+
+    /**
+     * Several named expressions rolled two by two, to find a die that beats another that beats a third that beats the
+     * first.
+     *
+     * @param array<array-key, Node|Pool> $dice by name, at least two
+     *
+     * @throws CannotCompute
+     * @throws LimitExceeded
+     */
+    public function duels(array $dice, RoundingMode $rounding = RoundingMode::NegativeInfinity): Duels
+    {
+        return new Duels(array_map(fn (Node|Pool $expression): Distribution => $this->distribution($expression, $rounding), $dice));
+    }
+
+    /**
+     * The combinations of faces behind a total of a set of dice — `2d6`, or `3d6r1` whose rerolled faces are those that
+     * count —, each with the number of rolls that give it: a 7 on 2d6 is 1 and 6, 2 and 5, 3 and 4, two rolls each,
+     * where a 12 is a double six alone. Their ways add up to the weight of the total in `distribution()`.
+     *
+     * @return list<Combination> in ascending order of their faces; empty when the total cannot be rolled
+     *
+     * @throws CannotCompute when the expression is not one set of dice that only rerolls, its faces carry no value, a
+     *                       face cannot be rolled, or the combinations would go past the work limit
+     * @throws LimitExceeded when the dice go past a limit
+     */
+    public function combinations(Node|Pool $dice, int $total): array
+    {
+        $node = $this->single($dice);
+
+        if (!$node instanceof Dice || !$this->judgedByFaces($node->modifiers)) {
+            throw CannotCompute::notCombined();
+        }
+
+        try {
+            $budget = new Budget($this->settings->workLimit);
+            [$faces] = $this->calculator->faces($node->die, $node->modifiers->reroll, $budget);
+
+            return Combinations::totalling($faces, $node->count, $total, $budget);
+        } catch (TooLarge) {
+            throw CannotCompute::tooManyCombinations($this->settings->workLimit);
+        } catch (Unsupported) {
+            throw CannotCompute::notCombined();
         } catch (CannotRoll $cannotRoll) {
             throw CannotCompute::cannotRoll($cannotRoll);
         }

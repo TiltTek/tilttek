@@ -24,6 +24,7 @@ use Twig\Environment;
  *   region where a result is announced — the one the form was answered with, then each roll of a dice tower on the
  *   same page;
  * - `accessible_dice_announcement(result, name)` gives the sentence a roll is announced with;
+ * - `accessible_dice_line(result)` writes a roll on one line: the dice, the modifier and the signed total;
  * - `accessible_dice_faces(die)` describes the faces of a custom die.
  */
 final readonly class AccessibleDiceExtension
@@ -107,6 +108,12 @@ final readonly class AccessibleDiceExtension
     public function announcement(PoolResult $result, ?string $name = null, ?string $locale = null): string
     {
         return $this->announcer->announce($result, $name, $locale);
+    }
+
+    #[AsTwigFunction('accessible_dice_line')]
+    public function line(PoolResult $result, ?string $locale = null): string
+    {
+        return $this->announcer->line($result, $locale);
     }
 
     /**
