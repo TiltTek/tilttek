@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97acf2a2472b7dd21964076cf2fd5c82156b365249c994fa9b04eb9c34e883e8 -->
+<!-- phil-dev source-sha256=cf3e6d6f2ed62ece067246b5bdb94222b62a2cb213eb6a7473aee5862f0eee80 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,8 @@ La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table de
 - Exige `phil/money` 0.2, dans lequel se compte la part d'une unité, au lieu de seulement pour le développement.
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Sécurité
 

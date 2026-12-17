@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfc7b52bbaa1523a38509e182b2a177c5ce3e7969b7a8d92176cbe6d0a10a9a5 -->
+<!-- phil-dev source-sha256=8cdca1d17036a023c680e1970866188b03c4612b59023746810adbc0b0c03f7b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ place d'une salle.
   choix montrés pour chaque énigme à choix multiple, par identifiant d'énigme.
 - `GameDesk::choose()`, qui joue le choix retenu par une équipe et garde au journal de la partie les choix montrés et
   celui retenu, et `GameDesk::readyAt()`, le moment où la salle est prête pour l'équipe suivante.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Corrigé
 

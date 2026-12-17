@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ca90a2d3739fffc37dc261ff90dc3fb0b047f1cd3ceb31943fe988a96d07e27 -->
+<!-- phil-dev source-sha256=9c53be04fb5be2fbc7f12fb0c7ab03eb779c219f339f8a7db71185009e5c1469 -->
 # Modèle de menace
 
 [English](THREAT_MODEL.md)
@@ -32,9 +32,9 @@ portée ici, à moins qu'un paquet Tilttek leur passe des données qu'ils ne pro
 - Le plus : `dice`, `dice-probability`, `generator`, puis `loot-tables` et les bundles qui les exposent.
 - Dans la portée, mais moins exposés : les paquets de ludification, dont les données sont surtout les propres événements
   de l'application.
-- Hors de portée : les ressources côté client de `accessible-dice` au-delà du HTML qu'elles émettent ; l'outillage de
-  développement (`vendor-bin/`, `bin/`, `phil-dev.php`) ; les jeux de données d'essai et les applications de test sous
-  `packages/*/tests/` ; les tables aléatoires livrées comme données dans `packages/generator/tables/`.
+- Hors de portée : les ressources côté client de `accessible-dice-bundle` au-delà du HTML qu'elles émettent ;
+  l'outillage de développement (`vendor-bin/`, `bin/`, `phil-dev.php`) ; les jeux de données d'essai et les applications
+  de test sous `packages/*/tests/` ; les tables aléatoires livrées comme données dans `packages/generator/tables/`.
 
 ## Hypothèses
 

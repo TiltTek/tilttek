@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c11a6b0deba6e2c379f4636803c63371b55901f878768b93a14e2918762ba669 -->
+<!-- phil-dev source-sha256=67d3daeb3103b5f2f6dd9350724549e95761331559d4b133fff06dc96ee9d681 -->
 # Installation
 
 ## Prérequis
@@ -36,5 +36,5 @@ calendrier, ou exécutez `tilttek:leaderboards:snapshot`, `tilttek:leaderboards:
 Pour l'écran de ligue, installez les recettes du kit ([Gabarits](templates.md#the-recipes-of-the-kit)) :
 
 ```sh
-bin/console ux:install card badge empty --kit=github.com/parler-haut-interagir-librement/ux-kit
+bin/console ux:install card badge empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```

@@ -62,7 +62,7 @@ controller is registered by StimulusBundle from the package's `assets/package.js
 
 ```sh
 composer require symfony/stimulus-bundle symfony/ux-twig-component symfony/ux-toolkit
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ## Optional packages

@@ -11,7 +11,7 @@ each when its packages are installed.
 |---|---|
 | `symfony/form`, `symfony/options-resolver` | `PhysicalDiceType`, the form of the physical dice |
 | `symfony/ux-twig-component`, `symfony/twig-bundle` | `TilttekLootTables:Commitments`, the buyer's draws, and `TilttekLootTables:PhysicalDice`, the form on the register's page |
-| `phil/ux-kit` | The recipes `Card` and `Badge` the buyer's draws are drawn with, through the Symfony UX Toolkit |
+| `phil/ux-kit-bundle` | The recipes `Card` and `Badge` the buyer's draws are drawn with, through the Symfony UX Toolkit |
 | `symfony/console` | `tilttek:loot-tables:replay`, the command that rolls a draw again |
 | `symfony/translation` | The words of the form and the components, in English and French |
 | `phil/paged-media` | `LootSheetPdf`, the production sheet |

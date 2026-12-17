@@ -42,7 +42,7 @@ final class TestKernel extends Kernel
      */
     public static function kit(): string
     {
-        foreach ([__DIR__.'/../../../vendor/phil/ux-kit', __DIR__.'/../../../../../vendor/phil/ux-kit'] as $kit) {
+        foreach ([__DIR__.'/../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'] as $kit) {
             if (is_file($kit.'/manifest.json')) {
                 return $kit;
             }

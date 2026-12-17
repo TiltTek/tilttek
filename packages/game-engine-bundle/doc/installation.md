@@ -82,5 +82,5 @@ the controller in `assets/controllers.json`:
 The template of a table is built of the recipes Card and Badge of the PHIL UX kit, installed by the Symfony UX Toolkit:
 
 ```sh
-php bin/console ux:install card badge --kit phil/ux-kit
+php bin/console ux:install card badge --kit phil/ux-kit-bundle
 ```

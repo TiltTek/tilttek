@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9da5f7f7b2fd9bf40d18275f6d558d655c06aaba9866554055c7810681ffa2e4 -->
+<!-- phil-dev source-sha256=f258a2a343406760d6ed25684a908cde9b17784b50a32284ccb5b87efd919a5e -->
 # tilttek/dice-probability-bundle
 
 **Les probabilités d'expressions de dés sur une page Symfony : un tableau toujours présent, un graphique, et un
@@ -59,7 +59,7 @@ return [
 ```
 
 ```sh
-php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```twig

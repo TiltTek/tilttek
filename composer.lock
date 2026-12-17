@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e58b5fc8a5d5fc456ed37a8b306e1b10",
+    "content-hash": "505accbb06766eaea4b118ae90436b4f",
     "packages": [],
     "packages-dev": [
         {
@@ -3720,18 +3720,12 @@
             "published-time": "2026-12-16T03:41:57+00:00"
         },
         {
-            "name": "phil/ux-kit",
-            "version": "0.9.1-alpha",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/parler-haut-interagir-librement/ux-kit.git",
-                "reference": "da2d613b0390e5962e7515c8a017f5e8742a9f40"
-            },
+            "name": "phil/ux-kit-bundle",
+            "version": "dev-main",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ux-kit/zipball/da2d613b0390e5962e7515c8a017f5e8742a9f40",
-                "reference": "da2d613b0390e5962e7515c8a017f5e8742a9f40",
-                "shasum": ""
+                "type": "path",
+                "url": "../../Phil/phil/packages/ux-kit-bundle",
+                "reference": "a0160fb4ebaab1845408ff07bc71a852777317e2"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3764,7 +3758,7 @@
                 "symfony/routing": "^8.2.2",
                 "symfony/twig-bundle": "^8.2",
                 "symfony/ux-image": "^3.9",
-                "symfony/ux-twig-component": "^3.9",
+                "symfony/ux-twig-component": "^3.9.1",
                 "symfony/web-link": "^8.2",
                 "symfony/yaml": "^8.2",
                 "twig/extra-bundle": "^3.31",
@@ -3791,10 +3785,14 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Phil\\UxKit\\": "src/"
+                    "Phil\\UxKitBundle\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Phil\\UxKitBundle\\Tests\\": "tests/"
+                }
+            },
             "license": [
                 "MIT"
             ],
@@ -3816,12 +3814,10 @@
                 "twig-component",
                 "ux-toolkit"
             ],
-            "support": {
-                "issues": "https://github.com/parler-haut-interagir-librement/ux-kit/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/ux-kit/tree/0.9.1-alpha"
-            },
-            "time": "2026-12-16T22:00:00+00:00",
-            "published-time": "2026-12-16T17:47:01+00:00"
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "php-webdriver/webdriver",
@@ -12001,7 +11997,7 @@
         "phil/spaced-repetition": 20,
         "phil/svg-sanitizer": 20,
         "phil/url": 20,
-        "phil/ux-kit": 20
+        "phil/ux-kit-bundle": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

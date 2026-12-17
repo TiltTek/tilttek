@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=486aebba90264f8332443e505d7d0bdea0a7272976c6d6f72f04e8e24f4f1a88 -->
+<!-- phil-dev source-sha256=10917ad2ac1e685d6790ff6e78a1d2d83ce72ebfa57595c41b31e428a69c29ac -->
 # Tests
 
 ## Les tests du bundle
@@ -12,9 +12,9 @@ Les tests unitaires vérifient la configuration et les services, `DiceStatistics
 poids des groupes, les fonctions Twig et les bornes des fractions, avec et sans `ext-gmp`, les noms des composants du
 kit, la limite de débit par réseau, et les résultats, les refus et les erreurs du composant. Le test fonctionnel démarre
 une petite application (TilttekDiceBundle avec un dé personnalisé, Twig, TwigComponent et LiveComponent, en français)
-avec les recettes du kit PHIL UX, de `phil/ux-kit`, copiées là où `ux:install` les met, à la racine du répertoire des
-composants et dans un sous-répertoire, et produit le rendu du composant, du tableau, du graphique, des erreurs et des
-refus, en moins d'une seconde pour les groupes qui coûtent le plus.
+avec les recettes du kit PHIL UX, de `phil/ux-kit-bundle`, copiées là où `ux:install` les met, à la racine du répertoire
+des composants et dans un sous-répertoire, et produit le rendu du composant, du tableau, du graphique, des erreurs et
+des refus, en moins d'une seconde pour les groupes qui coûtent le plus.
 
 ## Tester les pages qui montrent des probabilités
 

@@ -1,6 +1,6 @@
 # The probabilities of the dice expressions, read with the notations and limits of tilttek/dice-bundle. The table, the
 # chart and the component are drawn with recipes of the PHIL UX kit:
-#     php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit
+#     php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 tilttek_dice_probability:
     # How a division rounds when the expression does not say: floor, ceil, round, towards_zero or away_from_zero.
     rounding: floor

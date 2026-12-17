@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad594a18ad1abd2ce9298ad9376dea98bec815632dd622c3b3f5ec9a1a6e971a -->
+<!-- phil-dev source-sha256=dbdb09fe12b0da217ad039670753f5e31b575c8b534871c7214fbf1d6ebbe1a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.3.0-alpha.
   son type `symfony-bundle` : son espace de noms est `Tilttek\DiceTowerBundle\`, ses ressources
   `@tilttek/dice-tower-bundle` et son contrôleur Stimulus `tilttek--dice-tower-bundle--tower`, dont les jets sont
   émis en `tilttek--dice-tower-bundle--tower:drop`. `tilttek/dice-tower` ne sort plus ; il n'y a pas d'alias.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.2.0-alpha - 2026-12-16
 

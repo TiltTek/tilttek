@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74157dfba02becc4f9fc434075a35198c2b792884bbf467454d38b373eeaeb97 -->
+<!-- phil-dev source-sha256=1060f74c4bb0778aa26d71f632d9c12505f34f3331d64f9b041a171e622112ef -->
 # Installation
 
 ## Prérequis
@@ -12,7 +12,7 @@ bundle enregistre chacun quand ses paquets sont installés.
 |---|---|
 | `symfony/form`, `symfony/options-resolver` | `PhysicalDiceType`, le formulaire des dés physiques |
 | `symfony/ux-twig-component`, `symfony/twig-bundle` | `TilttekLootTables:Commitments`, les tirages de l'acheteur, et `TilttekLootTables:PhysicalDice`, le formulaire sur la page de la caisse |
-| `phil/ux-kit` | Les recettes `Card` et `Badge` avec lesquelles les tirages de l'acheteur sont dessinés, par le Toolkit de Symfony UX |
+| `phil/ux-kit-bundle` | Les recettes `Card` et `Badge` avec lesquelles les tirages de l'acheteur sont dessinés, par le Toolkit de Symfony UX |
 | `symfony/console` | `tilttek:loot-tables:replay`, la commande qui relance un tirage |
 | `symfony/translation` | Les mots du formulaire et des composants, en anglais et en français |
 | `phil/paged-media` | `LootSheetPdf`, la fiche de production |

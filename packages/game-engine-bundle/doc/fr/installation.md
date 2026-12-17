@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=715ca416e0f2a04f1f249a2357920111ebb54e3b648d806602f288ce5ffdb645 -->
+<!-- phil-dev source-sha256=203e66f566ef2657a29442b6a53a3cd3700e0fdd79d5c71e3fb861049c56f2e5 -->
 # Installation
 
 ## Prérequis
@@ -84,5 +84,5 @@ Le gabarit d'une table est construit avec les recettes Card et Badge du kit PHIL
 Symfony UX :
 
 ```sh
-php bin/console ux:install card badge --kit phil/ux-kit
+php bin/console ux:install card badge --kit phil/ux-kit-bundle
 ```

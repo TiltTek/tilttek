@@ -42,7 +42,7 @@
         "phil/spaced-repetition": "^0.1@dev",
         "phil/svg-sanitizer": "^0.1@dev",
         "phil/url": "^0.2@dev",
-        "phil/ux-kit": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.9@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
@@ -142,6 +142,13 @@
             "options": {
                 "symlink": true
             }
+        },
+        {
+            "type": "path",
+            "url": "../../Phil/phil/packages/ux-kit-bundle",
+            "options": {
+                "symlink": true
+            }
         }
     ],
     "minimum-stability": "dev",
@@ -219,7 +226,7 @@
         "taint": "@php vendor/bin/phil-dev taint",
         "test": "@php vendor/bin/phil-dev test",
         "test:browser": [
-            "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/accessible-dice/tests/Browser",
+            "npm ci --ignore-scripts --no-audit --no-fund --prefix packages/accessible-dice-bundle/tests/Browser",
             "vendor/bin/phpunit --configuration=phpunit.browser.dist.xml"
         ],
         "test:integration": "@php vendor/bin/phil-dev test --suite=Integration",

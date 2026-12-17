@@ -33,6 +33,7 @@ The next release is 0.3.0-alpha: six columns are added to the table of the draws
 - Requires `phil/money` 0.2, in which the share of a unit is counted, rather than only for development.
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
   one.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ### Security
 

@@ -23,7 +23,7 @@ covered mutants.
 
 `tests/Functional` boots an application with FrameworkBundle, DoctrineBundle on SQLite, TwigBundle, Twig components, an
 in-memory lock and a Mercure hub that records: the tables are created by the command, a table is played and published,
-read from the endpoints, its template rendered with the recipes Card and Badge of `phil/ux-kit`, a development
+read from the endpoints, its template rendered with the recipes Card and Badge of `phil/ux-kit-bundle`, a development
 requirement read from `vendor/`, its log verified, and no move taken back once its game is over.
 
 `tests/Benchmark/StorageBench.php` measures a move appended to the log and a log of 100 moves read back, on SQLite in

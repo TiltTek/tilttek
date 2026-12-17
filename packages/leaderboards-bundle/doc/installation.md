@@ -33,5 +33,5 @@ slide the windows ([Scheduling](scheduling.md)).
 For the league screen, install the recipes of the kit ([Templates](templates.md#the-recipes-of-the-kit)):
 
 ```sh
-bin/console ux:install card badge empty --kit=github.com/parler-haut-interagir-librement/ux-kit
+bin/console ux:install card badge empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```

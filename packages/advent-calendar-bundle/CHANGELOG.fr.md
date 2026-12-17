@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39ba116c55b6bda79e80bd1be4530a4dd382f02fd8143a1ee2e89704cb0b531f -->
+<!-- phil-dev source-sha256=0b22c0e25b3c9aaa99d095c74c2fbfc5435fc37c85b88af88c9820fb02153dfd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/advent-calendar-bundle` sont consigné
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Corrigé
 

@@ -84,7 +84,7 @@ final class TestKernel extends Kernel
         $target = rtrim($this->root().'/templates/components/'.$this->subdirectory, '/');
 
         // The kit among the development requirements of the monorepo, or of the package alone.
-        $kit = is_dir(__DIR__.'/../../../../../vendor/phil/ux-kit') ? __DIR__.'/../../../../../vendor/phil/ux-kit' : __DIR__.'/../../../vendor/phil/ux-kit';
+        $kit = is_dir(__DIR__.'/../../../../../vendor/phil/ux-kit-bundle') ? __DIR__.'/../../../../../vendor/phil/ux-kit-bundle' : __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
         foreach (KitComponents::RECIPES as $recipe) {
             $source = $kit.'/'.$recipe.'/templates/components';

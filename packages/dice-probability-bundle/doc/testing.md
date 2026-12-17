@@ -11,7 +11,7 @@ The unit tests check the configuration and the services, `DiceStatistics` with i
 weight of the groups, the Twig functions and the bounds of the fractions, with and without `ext-gmp`, the names of the
 kit's components, the rate limit by network, and the component's results, refusals and errors. The functional test
 boots a small application — TilttekDiceBundle with a custom die, Twig, TwigComponent and LiveComponent, in French —
-with the recipes of the PHIL UX kit, from `phil/ux-kit`, copied where `ux:install` puts them, at the root of the
+with the recipes of the PHIL UX kit, from `phil/ux-kit-bundle`, copied where `ux:install` puts them, at the root of the
 components directory and in a subdirectory, and renders the component, the table, the chart, the errors and the
 refusals, within a second for the groups that cost the most.
 
