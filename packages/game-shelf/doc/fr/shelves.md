@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d70c44558e484427badb98146ba0cc518617ce6ec0c1dc838becdfae482b3b2 -->
+<!-- phil-dev source-sha256=00c73771a6e6e27086957adae3faa41c030a327192deb03c8ecba51a9f1aa7e7 -->
 # Étagères
 
 Un membre a une étagère, lue par `GameShelves::shelf()` : un membre qui n'a jamais rien gardé a une étagère vide à la
@@ -124,6 +124,9 @@ L'application produit le rendu d'une vue, jamais celui de l'étagère elle-même
 
 `bringable()` donne les jeux que les membres nommés possèdent et peuvent apporter à une soirée de jeux, sous forme de
 `BringableGame` : une fois par membre et par jeu, quel que soit le nombre d'exemplaires détenus, membre après membre
-dans l'ordre donné, jusqu'à la limite. Elle lit au plus 2000 membres et donne au plus 10 000 jeux à la fois.
+dans l'ordre donné, jusqu'à la limite. Elle lit au plus 2000 membres et donne au plus 10 000 jeux à la fois. Seules
+les étagères que leur membre montre aux autres membres connectés, `Visibility::Members` ou `Visibility::Public`, sont
+lues : une étagère privée ne donne rien, pour que les suggestions d'une soirée ne révèlent jamais une collection
+privée.
 Les [points d'extension](extension-points.md#les-étagères-dune-soirée-de-jeux) montrent l'adaptateur du port d'une
 soirée de jeux.

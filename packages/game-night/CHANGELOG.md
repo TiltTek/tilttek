@@ -6,6 +6,17 @@ All notable changes to `tilttek/game-night` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha: the contract of a port is stated, the code does not change.
+
+### Security
+
+- `Contract\ShelfReader` did not say whose games it may give: an adapter that read every shelf let the suggestions,
+  which name who can bring each game, reveal a private collection. The port now states that it gives only the games of
+  the shelves their members show to the other members; `GameShelves::bringable()` of `tilttek/game-shelf` 0.2 reads
+  only those (audit T-74).
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

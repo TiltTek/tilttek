@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b0b097cfedc30574a23a3cf60c39a197cae913b0e7937c21bd80bdc20722f37 -->
+<!-- phil-dev source-sha256=81a122424bf38d84c27d954f6d88c260189c02c65018dca406fd85551eb4d99c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/game-shelf` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : `GameShelves::bringable()` ne lit plus une étagère privée.
+
+### Sécurité
+
+- `GameShelves::bringable()` donnait les jeux de chaque membre nommé, quelle que soit la visibilité de son étagère : les
+  suggestions d'une soirée de jeux, qui nomment qui peut apporter chaque jeu, révélaient les jeux d'une étagère privée.
+  Seules les étagères que leur membre montre aux autres membres connectés sont désormais lues ; une étagère privée ne
+  donne rien (audit T-74).
 
 ## 0.1.0-alpha - 2026-11-27
 

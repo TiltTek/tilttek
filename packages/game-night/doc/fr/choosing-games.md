@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b97de2d180059629d78633afeef0a2035f7266b7cf06aa7bef3a25f24d5afe29 -->
+<!-- phil-dev source-sha256=b25a53388788795569782c4b65fe6fc2745008cce023bc419537f50adb6e3a08 -->
 # Choisir des jeux
 
 `Choice\GameChooser` suggère des jeux pour une table, parmi les jeux que les membres peuvent apporter et ceux que le
@@ -23,7 +23,8 @@ toute la soirée, ses minutes et ses membres confirmés.
 ## Les étagères
 
 Les jeux des membres sont lus par `Contract\ShelfReader`, 1000 au plus : la bibliothèque ne lit jamais autrement la
-collection d'un membre. Un jeu que possède un membre non nommé dans les critères est écarté.
+collection d'un membre. Un jeu que possède un membre non nommé dans les critères est écarté. Le lecteur ne donne que
+les jeux des étagères que leur membre montre aux autres membres : une suggestion nomme ses propriétaires.
 
 ## Quels jeux sont suggérés
 

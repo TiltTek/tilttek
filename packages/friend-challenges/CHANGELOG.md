@@ -6,6 +6,24 @@ All notable changes to `tilttek/friend-challenges` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha: `FriendChallenges::report()` no longer refuses the report of a challenge that does not
+exist.
+
+### Added
+
+- `Challenge::isVisibleTo()`: whether a member may see the challenge and its proofs, anyone when it is open, otherwise
+  the members it names.
+
+### Security
+
+- `FriendChallenges::report()` refused the report of a challenge or a proof that did not exist, and passed on that of a
+  challenge between friends: any member learned from it whether a private challenge, or one of its proofs, existed.
+  A member who may not see the challenge, nor moderates, now gets the same answer either way: their report still
+  reaches the moderators, and that of a challenge or a proof that does not exist is dropped silently. A note refused is
+  refused before the challenge is read (audit T-77).
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Changed

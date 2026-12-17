@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffb4a59b00bdfbb11cf802f5f2a46895ec59e3be0ec1f7064267144804037245 -->
+<!-- phil-dev source-sha256=d922cf37e67e66dbb585b116723ebb01f372813184749cdb853217672b1b5960 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -43,6 +43,10 @@ soirée. Aucun événement ne porte une adresse ni un nom, et aucun n'est répé
 `Contract\ShelfReader::games()` donne les jeux que les membres nommés peuvent apporter, sous forme de
 `Choice\OwnedGame` : l'identifiant du jeu dans le catalogue et son propriétaire. Il en donne au plus la limite qu'on lui
 demande ; `Choice\GameChooser` ne lit pas plus de 1000 jeux.
+
+Les suggestions montrent les propriétaires de chaque jeu aux autres membres de la soirée : un adaptateur ne donne que
+les jeux des étagères que leur membre montre aux autres membres, jamais ceux d'une collection privée.
+`GameShelves::bringable()` de `tilttek/game-shelf` ne lit que ces étagères.
 
 ## Le journal des parties
 

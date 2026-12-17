@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36d8ffd3bc6c5d08da709f6ce083b458d4397977cf5fde213c1f0067d5371604 -->
+<!-- phil-dev source-sha256=6bfc4dbecd943dbf25386e7f0b186818b7673ebba73faeb6db9e74b2c4457157 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -83,7 +83,8 @@ final readonly class MemberShelves implements ShelfReader
 Les deux bibliothèques prennent les identifiants du catalogue pour les jeux, et des membres sans « @ » : les valeurs
 passent telles quelles. `bringable()` lit au plus 2000 membres et donne au plus 10 000 jeux à la fois, plus que ce
 qu'une soirée de jeux demande. Un exemplaire qui n'est pas possédé, ou que son membre garde à la maison avec
-`bringable: false`, n'est jamais donné.
+`bringable: false`, n'est jamais donné, pas plus qu'un exemplaire d'une étagère que son membre garde privée : seules les
+étagères montrées aux autres membres connectés sont lues.
 
 ## Sûr avec les workers
 
