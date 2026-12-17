@@ -37,7 +37,7 @@ each new roll; relays carry each entry to other channels, through adapters of th
 
 ```sh
 composer require tilttek/dice-tower-bundle symfony/mercure-bundle
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```php

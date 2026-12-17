@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5538192296de88dfd087c381c52e3db7c8652d72d0814165038b8750a461856d -->
+<!-- phil-dev source-sha256=eff5ba2a715460c56d8c21b5ae813d1a26103a73cb45239290003eb57936e38e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,8 @@ La prochaine version est la 0.3.0-alpha.
 - `Viewer::seat()` et `Viewer::audience()` prennent un dernier argument, `log`, faux par défaut : un résolveur donne
   `log: true` aux lecteurs qui peuvent lire le journal entier d'une table terminée.
 - Exige `tilttek/game-engine` 0.1.3-alpha, pour son `Tables::finishedLogPage()`.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ### Sécurité
 

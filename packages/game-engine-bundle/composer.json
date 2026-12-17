@@ -32,7 +32,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "psr/log": "^3.0",
@@ -58,7 +58,7 @@
     },
     "suggest": {
         "doctrine/orm": "To add the tables of the logs to the schema the ORM generates, and so to the migrations",
-        "phil/ux-kit": "For the recipes Card and Badge the template of a table is built of, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes Card and Badge the template of a table is built of, through the Symfony UX Toolkit",
         "symfony/asset-mapper": "For the Stimulus controller that reads the view again at each update",
         "symfony/cache": "To cache the states of the tables in a pool shared by every process",
         "symfony/console": "For the commands that create the tables of the logs and verify a log",

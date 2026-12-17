@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=357ab4fe5fdd1a8f02a532038b5223be46e2b2f6668f4f32a99234b515cd3d6e -->
+<!-- phil-dev source-sha256=f3b8df5d90422fd8ad914dd0a19553d7c0222fa49a8c65af70c30eb1ffed29ab -->
 # Accessibilité
 
 ## Des chiffres lisibles
@@ -27,8 +27,8 @@ Dans tous les cas, les faces sont `solid` et perdent leur texture, qui brouiller
 
 L'apparence ne fait qu'habiller les dés. Le moteur de rendu garde :
 
-- la valeur de chaque dé en texte — le chiffre sur la face, et le résultat annoncé comme `tilttek/accessible-dice`
-  l'annonce —, jamais par sa seule couleur ;
+- la valeur de chaque dé en texte — le chiffre sur la face, et le résultat annoncé comme
+  `tilttek/accessible-dice-bundle` l'annonce —, jamais par sa seule couleur ;
 - les couleurs du système sous `forced-colors: active`, où les propriétés personnalisées cèdent la place à `Canvas` et
   `CanvasText` ;
 - l'immobilité des dés sous `prefers-reduced-motion: reduce`, quelle que soit la matière.

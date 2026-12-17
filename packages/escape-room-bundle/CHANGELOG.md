@@ -18,6 +18,10 @@ room again.
 - `GameDesk::choose()`, which plays the option a team picked and keeps the options shown and the pick in the game's
   journal, and `GameDesk::readyAt()`, when the room is ready for the next team.
 
+### Changed
+
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+
 ### Fixed
 
 - The console's actions and the team's consent answer with `Vary: Accept`, since each chooses between a redirection

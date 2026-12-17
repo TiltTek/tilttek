@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=caa02240311011c143c2c0f573030c0db4e1d7da0fe24e46eca881fa9e529a44 -->
+<!-- phil-dev source-sha256=6d0f46317cbf62ccaee466cd8766fd0b5d9aa93923ee739c70e4c7be0d600b89 -->
 # Installation
 
 ## Prérequis
@@ -45,7 +45,7 @@ Le tableau, le graphique et le composant sont dessinés avec des recettes du kit
 installe dans l'application, rien n'étant produit depuis `vendor/` :
 
 ```sh
-php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les recettes deviennent les composants propres de l'application, mis en forme par phil-ux, la feuille de style de

@@ -16,6 +16,7 @@ The next version is 0.3.0-alpha.
   `symfony-bundle` say: its namespace is `Tilttek\DiceTowerBundle\`, its assets `@tilttek/dice-tower-bundle` and its
   Stimulus controller `tilttek--dice-tower-bundle--tower`, whose rolls are dispatched as
   `tilttek--dice-tower-bundle--tower:drop`. `tilttek/dice-tower` is no longer released; there is no alias.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ## 0.2.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15c3dc1d2847911bdea5526d5aff89115f0471a5d95978cd1c7feb99ee557ee8 -->
+<!-- phil-dev source-sha256=45c23b9a8e4ab85c0a863d17b480bde208fb0aa3aaf318a8fa4b668a6147ade7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/leaderboards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.3.0-alpha - 2026-12-16
 

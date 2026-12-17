@@ -24,6 +24,7 @@ The next version is 0.3.0-alpha.
 - `Viewer::seat()` and `Viewer::audience()` take a last argument, `log`, false by default: a resolver gives
   `log: true` to the readers who may read the whole log of a finished table.
 - Requires `tilttek/game-engine` 0.1.3-alpha, for its `Tables::finishedLogPage()`.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
 
 ### Security
 

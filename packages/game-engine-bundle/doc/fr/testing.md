@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70770be3cfacf95c0992559568ac4195610b900bd1bfca6dca5a95fddf6d9535 -->
+<!-- phil-dev source-sha256=fe0087e4ad7195e877111dfe03a1985e4ea4327236fe69525a5afd1787143ee3 -->
 # Tests
 
 ## Les tests du paquet
@@ -25,8 +25,8 @@ continue, les commandes, les fonctions Twig et la configuration. `tests/js` vér
 `tests/Functional` démarre une application avec FrameworkBundle, DoctrineBundle sur SQLite, TwigBundle, les composants
 Twig, un verrou en mémoire et un concentrateur Mercure qui enregistre : les tables sont créées par la commande, une
 table est jouée et publiée, lue depuis les points de terminaison, son gabarit rendu avec les recettes Card et Badge de
-`phil/ux-kit`, une exigence de développement lue dans `vendor/`, son journal vérifié, et aucun coup repris une fois sa
-partie terminée.
+`phil/ux-kit-bundle`, une exigence de développement lue dans `vendor/`, son journal vérifié, et aucun coup repris une
+fois sa partie terminée.
 
 `tests/Benchmark/StorageBench.php` mesure un coup ajouté au journal et un journal de 100 coups relu, sur SQLite en
 mémoire, et un état mis dans un pool de tableau et relu : environ 22 µs, 0,34 ms, 9 µs et 13 µs sur PHP 8.5 sans son

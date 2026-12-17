@@ -30,7 +30,7 @@ unless a Tilttek package passes them input they do not promise to handle.
 
 - Most: `dice`, `dice-probability`, `generator`, then `loot-tables` and the bundles that expose them.
 - In scope but less exposed: the gamification packages, whose input is mostly the application's own events.
-- Out of scope: `accessible-dice` front-end assets beyond the HTML they emit; development tooling (`vendor-bin/`,
+- Out of scope: `accessible-dice-bundle` front-end assets beyond the HTML they emit; development tooling (`vendor-bin/`,
   `bin/`, `phil-dev.php`); test fixtures and test applications under `packages/*/tests/`; the random tables shipped as
   data in `packages/generator/tables/`.
 

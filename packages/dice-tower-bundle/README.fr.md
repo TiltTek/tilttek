@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66736d36bb3d2c8a69743c07c8f0f289c894b60fbffa048b2cc2da0e2739c01d -->
+<!-- phil-dev source-sha256=fabbb0be0498c1d948ce4011cdecc551dc36c2c97d71f69d3cf1cfdae17ed1de -->
 # tilttek/dice-tower-bundle
 
 **La tour de dés partagée d'une table : chaque jet est vu par tous les joueurs de la table, dans l'ordre, au fil de sa chute.**
@@ -39,7 +39,7 @@ vers d'autres canaux, par des adaptateurs qui sont des paquets à part.
 
 ```sh
 composer require tilttek/dice-tower-bundle symfony/mercure-bundle
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```php

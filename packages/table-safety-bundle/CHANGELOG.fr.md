@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6e5e1e31f299a5e1725587f3a5346963716fa87009ef97a6069ab2157a73448 -->
+<!-- phil-dev source-sha256=e2e2eed5724c295a5f2dd9320b3c867afe083da70ad0768e72dbe97ad20162d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.2.0-alpha - 2026-12-16
 

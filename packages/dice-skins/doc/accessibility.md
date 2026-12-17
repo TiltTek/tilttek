@@ -25,7 +25,7 @@ In every case the faces are `solid` and lose their texture, which would blur the
 
 The appearance only dresses the dice. The renderer keeps:
 
-- the value of each die in text — the number on the face, and the result announced as `tilttek/accessible-dice`
+- the value of each die in text — the number on the face, and the result announced as `tilttek/accessible-dice-bundle`
   announces it —, never in its colour alone;
 - the system colours under `forced-colors: active`, where the custom properties give way to `Canvas` and `CanvasText`;
 - the stillness of the dice under `prefers-reduced-motion: reduce`, whatever the material.

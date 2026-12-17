@@ -56,7 +56,7 @@ return [
 ```
 
 ```sh
-php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```twig

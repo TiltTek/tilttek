@@ -46,12 +46,12 @@ final class TestKernel extends Kernel
     public static function kit(): ?string
     {
         foreach (['phil', 'phil-prerelease'] as $monorepo) {
-            if (is_file($kit = __DIR__.'/../../../../../../../Phil/'.$monorepo.'/packages/ux-kit/manifest.json')) {
+            if (is_file($kit = __DIR__.'/../../../../../../../Phil/'.$monorepo.'/packages/ux-kit-bundle/manifest.json')) {
                 return \dirname($kit);
             }
         }
 
-        foreach ([__DIR__.'/../../../../../vendor/phil/ux-kit', __DIR__.'/../../../vendor/phil/ux-kit'] as $kit) {
+        foreach ([__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'] as $kit) {
             if (is_file($kit.'/manifest.json')) {
                 return $kit;
             }

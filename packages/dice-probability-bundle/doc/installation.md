@@ -43,7 +43,7 @@ The table, the chart and the component are drawn with recipes of the PHIL UX kit
 installs in the application, nothing being rendered from `vendor/`:
 
 ```sh
-php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipes become the application's own components, styled by phil-ux, the stylesheet of `phil/ux-css`; an

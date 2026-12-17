@@ -37,7 +37,7 @@
         "tilttek/dice-bundle": "^0.2.4@dev"
     },
     "require-dev": {
-        "phil/ux-kit": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
@@ -56,7 +56,7 @@
         "twig/twig": "<3.31.1"
     },
     "suggest": {
-        "phil/ux-kit": "For the Card recipe the overlay is drawn with, installed by the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the Card recipe the overlay is drawn with, installed by the Symfony UX Toolkit",
         "symfony/mercure-bundle": "For the hub each new entry is pushed to and the authorization cookie of the viewers",
         "symfony/messenger": "To reach the relays through a message bus rather than during the roll",
         "symfony/routing": "For the route of the entries a viewer missed",

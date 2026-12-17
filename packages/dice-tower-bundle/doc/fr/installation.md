@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5df90260d96ad9546e11e690638be6ace247e3cbb130e82f8bc9c5e4f5eba2b1 -->
+<!-- phil-dev source-sha256=1bf17edb0469e76c130f4812f3e2269c7f861da6c998c0d713a6d25d09c1797e -->
 # Installation
 
 ```sh
@@ -64,7 +64,7 @@ est enregistré par StimulusBundle à partir du `assets/package.json` du paquet 
 
 ```sh
 composer require symfony/stimulus-bundle symfony/ux-twig-component symfony/ux-toolkit
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ## Paquets facultatifs

@@ -43,7 +43,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/privacy-bundle": "^0.6@dev",
-        "phil/ux-kit": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2.2",
         "symfony/clock": "^8.2",
@@ -60,7 +60,7 @@
     "suggest": {
         "doctrine/orm": "To edit the calendars in the database, with their form, and to add the table of the openings to the schema the ORM generates, and so to the migrations",
         "phil/privacy-bundle": "To export and erase a member's openings with the rest of their account",
-        "phil/ux-kit": "For the recipes Card, Badge, Button and Alert the screen is built of, and Celebration for a first opening, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes Card, Badge, Button and Alert the screen is built of, and Celebration for a first opening, through the Symfony UX Toolkit",
         "symfony/console": "For the commands that list the calendars, show the boxes of one and check those of the database",
         "symfony/stimulus-bundle": "For the controller that opens a box in the background and announces it",
         "symfony/ux-twig-component": "For the screen, built of the recipes of a kit of the Symfony UX Toolkit"

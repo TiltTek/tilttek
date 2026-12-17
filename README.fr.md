@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21fae3740223a32fc6364b617586b97ff2bd564ef53d527757e56e00b29b4e7c -->
+<!-- phil-dev source-sha256=50eed10cfc1c84487b31ebbc76207fb5f091799d89754d8025595b3ebbcafad4 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -25,7 +25,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/dice-probability-bundle`](https://github.com/TiltTek/dice-probability-bundle) | Les probabilités d'une expression de dés dans Symfony : un tableau et un graphique accessibles en Twig, mis à jour pendant la saisie. |
 | [`tilttek/loot-tables`](https://github.com/TiltTek/loot-tables) | Des tables de butin lancées avec n'importe quel dé, tirées d'une façon que chacun peut vérifier, dés physiques compris. |
 | [`tilttek/loot-tables-bundle`](https://github.com/TiltTek/loot-tables-bundle) | Des boîtes de butin vendues dans les commandes Symfony : engagées à la commande, tirées une fois payées, dés physiques à la caisse, et la preuve de chaque tirage gardée. |
-| [`tilttek/accessible-dice`](https://github.com/TiltTek/accessible-dice) | Un formulaire de dés accessible pour Symfony, avec ou sans JavaScript : grandes cibles, faces dites par libellé, forme et valeur, résultats annoncés aux lecteurs d'écran. |
+| [`tilttek/accessible-dice-bundle`](https://github.com/TiltTek/accessible-dice-bundle) | Un formulaire de dés accessible pour Symfony, avec ou sans JavaScript : grandes cibles, faces dites par libellé, forme et valeur, résultats annoncés aux lecteurs d'écran. |
 | [`tilttek/secret-rolls`](https://github.com/TiltTek/secret-rolls) | Les jets cachés du meneur, engagés avant d'être faits et vérifiables par les joueurs après leur dévoilement. |
 | [`tilttek/dice-jail`](https://github.com/TiltTek/dice-jail) | Les dés malchanceux mis en prison et vérifiés par un test statistique juste, expliqué simplement, qui ne déclare jamais un dé pipé sans preuve. |
 | [`tilttek/dice-tower-bundle`](https://github.com/TiltTek/dice-tower-bundle) | Une tour de dés partagée par une table dans Symfony : chaque jet vu de tous, en direct et dans l'ordre, et les jets manqués relus dans le journal. |

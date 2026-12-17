@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dff7fbd6a67ceca89bda9da4841fbdd3c09ef285ea2efee2df0611c0b52a599 -->
+<!-- phil-dev source-sha256=f7d51f5d32975fb68d89e9a240ad9446a2ea9de71b68f885aa7299c5ba80d1fc -->
 # Gabarits
 
 ## Fonctions Twig
@@ -126,7 +126,7 @@ dont les recettes portent les mêmes noms et les mêmes propriétés), que l'app
 rendu par `symfony/ux-twig-component` :
 
 ```sh
-bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit
+bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les gabarits nomment les recettes d'après le sous-répertoire de la configuration `ux_toolkit` de l'application

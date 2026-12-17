@@ -95,7 +95,7 @@ The templates are built of the recipes `Card`, `Badge`, `Button`, `Alert` and `C
 the application installs through the Symfony UX Toolkit:
 
 ```sh
-php bin/console ux:install card badge button alert celebration --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card badge button alert celebration --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The Stimulus controllers are in `assets/` of the bundle, as `@tilttek/escape-room`; with StimulusBundle and

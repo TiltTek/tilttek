@@ -35,7 +35,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/privacy-bundle": "^0.6@dev",
-        "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/console": "^8.2",
@@ -58,7 +58,7 @@
     "suggest": {
         "doctrine/orm": "To add the leaderboards' tables to the schema the ORM generates, and so to the migrations",
         "phil/privacy-bundle": "To export and erase a member's scores, placings, choice of appearance, tiers and divisions with the rest of their account",
-        "phil/ux-kit": "For the recipes Card, Badge and Empty of the league screen and the ranking of teams, and Celebration for a member who reached the top, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes Card, Badge and Empty of the league screen and the ranking of teams, and Celebration for a member who reached the top, through the Symfony UX Toolkit",
         "symfony/cache": "To keep the scores in the sorted sets of Valkey, connected from a DSN with the redis extension, Relay or Predis",
         "symfony/console": "For the commands that take the snapshots due and show a board",
         "symfony/scheduler": "To take the snapshots and settle the weeks of the leagues due from Symfony Scheduler",

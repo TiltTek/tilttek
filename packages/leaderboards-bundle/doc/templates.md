@@ -120,7 +120,7 @@ whose recipes bear the same names and props —, which the application installs,
 `symfony/ux-twig-component`:
 
 ```sh
-bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit
+bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The templates name the recipes after the subdirectory of the application's `ux_toolkit` configuration —
