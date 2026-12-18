@@ -39,7 +39,7 @@ The next version is 0.3.0-alpha: six columns are added to the table of the draws
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
   one.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
-- Accepts `phil/commerce-bundle` 0.6, the minor version its main branch opens, as well as 0.5.8.
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
 
 ### Security
 
