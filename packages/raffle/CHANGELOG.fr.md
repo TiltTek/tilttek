@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0329c470c90fea9ab3b4af462ed4c9764abd16435dac49af8dccd6f5d836e2ef -->
+<!-- phil-dev source-sha256=b42847f8ee1516dc3fdb8e908df7f2d23ce53c07325f8863e8aa3ac88b3c6339 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/raffle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.3-alpha - 2026-12-16
 

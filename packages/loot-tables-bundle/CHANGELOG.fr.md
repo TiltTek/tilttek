@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afd40249c310891f11b95147466179b26417b6d3b24307f958e6848aeb42e998 -->
+<!-- phil-dev source-sha256=d479b610f0b73099f9d5161d7cc1b0f8a0aea1fd1166fa353c879d97978950d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,7 @@ La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table de
   plus ancienne.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- Accepte `phil/commerce-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.8.
 
 ### Sécurité
 
