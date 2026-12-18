@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7f9b5e676107b236333819273ff1bf28660649773834492583219e8c3a70aa5 -->
+<!-- phil-dev source-sha256=b536f6898a38798ad35ca77e1744cd6587876c4afdd69873f7702fdfc08e5c25 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-tower-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Modifié
 
@@ -19,17 +17,17 @@ La prochaine version est la 0.3.0-alpha.
   émis en `tilttek--dice-tower-bundle--tower:drop`. `tilttek/dice-tower` ne sort plus ; il n'y a pas d'alias.
 - Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
   nomment aussi.
+- `TowerDropRepository` a `generation()` et `renew()`, `TowerPublisher` a `renewed()`, `TowerTopics` prend le journal
+  des tours et donne un sujet à une génération, et `TowerDrop::drop()` prend la position, après la table. La réponse de
+  la route des entrées manquées porte `hub`, l'adresse à laquelle s'abonner.
+- Les dépendances de développement prennent `phil/ux-kit` 0.9, la version mineure publiée le 2026-12-11, et aucune plus
+  ancienne.
 
 ### Sécurité
 
 - Refuse `symfony/routing` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
   l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
   plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` et `CVE-2026-149621`.
-
-## 0.2.0-alpha - 2026-12-16
-
-### Sécurité
-
 - Les positions d'une tour sont comptées par table, à partir de 1, par un curseur que chaque table garde dans la
   nouvelle table `tilttek_dice_tower_cursor` et que le stockage avance dans une transaction : jusqu'ici, elles étaient
   tirées d'une seule séquence pour toutes les tours, si bien que les trous entre les entrées d'une table disaient à
@@ -47,14 +45,6 @@ La prochaine version est la 0.3.0-alpha.
   `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
   `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
   `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
-
-### Modifié
-
-- `TowerDropRepository` a `generation()` et `renew()`, `TowerPublisher` a `renewed()`, `TowerTopics` prend le journal
-  des tours et donne un sujet à une génération, et `TowerDrop::drop()` prend la position, après la table. La réponse de
-  la route des entrées manquées porte `hub`, l'adresse à laquelle s'abonner.
-- Les dépendances de développement prennent `phil/ux-kit` 0.9, la version mineure publiée le 2026-12-11, et aucune plus
-  ancienne.
 
 ## 0.1.4-alpha - 2026-12-11
 
