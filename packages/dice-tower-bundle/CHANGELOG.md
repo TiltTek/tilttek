@@ -6,9 +6,7 @@ All notable changes to `tilttek/dice-tower-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Changed
 
@@ -17,17 +15,16 @@ The next version is 0.3.0-alpha.
   Stimulus controller `tilttek--dice-tower-bundle--tower`, whose rolls are dispatched as
   `tilttek--dice-tower-bundle--tower:drop`. `tilttek/dice-tower` is no longer released; there is no alias.
 - The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- `TowerDropRepository` has `generation()` and `renew()`, `TowerPublisher` has `renewed()`, `TowerTopics` takes the
+  log of the towers and gives a topic at a generation, and `TowerDrop::drop()` takes the position, after the table. The
+  answer of the route of the missed entries carries `hub`, the address to subscribe to.
+- The development requirements take `phil/ux-kit` 0.9, the minor version published on 2026-12-11, and no earlier one.
 
 ### Security
 
 - Refuses `symfony/routing` before 8.2.2 when installed: the package runs it when the application has it, and the
   security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
   The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`.
-
-## 0.2.0-alpha - 2026-12-16
-
-### Security
-
 - The positions of a tower are counted per table, from 1, by a cursor each table keeps in the new table
   `tilttek_dice_tower_cursor` and the store advances in a transaction: until now they were drawn from one sequence for
   every tower, so that the gaps between a table's entries told its viewers how much the other tables rolled.
@@ -44,13 +41,6 @@ The next version is 0.3.0-alpha.
   `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/http-kernel` `CVE-2026-149617` (high),
   `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and
   `CVE-2026-151743`.
-
-### Changed
-
-- `TowerDropRepository` has `generation()` and `renew()`, `TowerPublisher` has `renewed()`, `TowerTopics` takes the
-  log of the towers and gives a topic at a generation, and `TowerDrop::drop()` takes the position, after the table. The
-  answer of the route of the missed entries carries `hub`, the address to subscribe to.
-- The development requirements take `phil/ux-kit` 0.9, the minor version published on 2026-12-11, and no earlier one.
 
 ## 0.1.4-alpha - 2026-12-11
 
