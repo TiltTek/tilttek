@@ -1,0 +1,1 @@
+{"version":1,"game":"passes","template":3,"id":"b","name":"B","player":null,"values":{"faction":"West","class":"Mage","7":7}}

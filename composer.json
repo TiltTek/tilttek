@@ -37,6 +37,7 @@
         "phil/rate-limit": "^0.1.1@dev",
         "phil/reading-progress": "^0.1@dev",
         "phil/recurrence": "^0.1@dev",
+        "phil/reporting-bundle": "^0.4@dev",
         "phil/reservation": "^0.1@dev",
         "phil/resource": "^0.1@dev",
         "phil/spaced-repetition": "^0.1@dev",
