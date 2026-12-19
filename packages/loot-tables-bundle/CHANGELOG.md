@@ -6,9 +6,9 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.3.0-alpha - 2026-12-18
 
-The next version is 0.3.0-alpha: six columns are added to the table of the draws.
+Six columns are added to the table of the draws.
 
 ### Added
 

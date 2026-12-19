@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c7723186a4bdb6cea182fdb410a035941dd2ee221af82e4bbe4e989251b85e6 -->
+<!-- phil-dev source-sha256=e364b796e37e6ac0ad72f7822b41995d19a25db6abb7d1902b05de2fdbf36962 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/homebrew-hub` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `Subscription::adopting()` prend les règles que la version a apportées, et un
+`Subscription::adopting()` prend les règles que la version a apportées, et un
 dépôt d'abonnements les garde.
 
 ### Sécurité

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81a122424bf38d84c27d954f6d88c260189c02c65018dca406fd85551eb4d99c -->
+<!-- phil-dev source-sha256=279e59f6d2defdf0f9715495c0bbaa6ce363da8d78ecfc7c5e7877a8ffdf4426 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/game-shelf` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `GameShelves::bringable()` ne lit plus une étagère privée.
+`GameShelves::bringable()` ne lit plus une étagère privée.
 
 ### Sécurité
 

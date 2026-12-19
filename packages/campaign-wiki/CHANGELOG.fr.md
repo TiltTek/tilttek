@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0d853a89451e397f1c7586fb2fb4e1563916bbc066578db66a65c0135790a33 -->
+<!-- phil-dev source-sha256=4b48c05c6f316f7fdeeef99ba18f18f3b682984501ec738bb16026f26b18d8b1 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -8,9 +8,7 @@ Tous les changements notables de `tilttek/campaign-wiki` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-18
 
 ### Sécurité
 

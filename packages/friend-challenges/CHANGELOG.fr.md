@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=804e0a5e180c10c3e844022ff01ee508358bba9f5a2ed76348aa1e66a7935b8a -->
+<!-- phil-dev source-sha256=a35997fe82b80a8a54d6dcc0982dd905815d0d50eb725cffdcc646cbff1830a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/friend-challenges` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.0-alpha - 2026-12-18
 
-La prochaine version est la 0.3.0-alpha : `FriendChallenges::report()` ne refuse plus le signalement d'un défi qui
+`FriendChallenges::report()` ne refuse plus le signalement d'un défi qui
 n'existe pas.
 
 ### Ajouté

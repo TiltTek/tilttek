@@ -6,9 +6,9 @@ All notable changes to `tilttek/play-log` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: a correction naming a member who declined their seat is refused, and a store reads
+A correction naming a member who declined their seat is refused, and a store reads
 the new `PlayQueryKind::Declined`.
 
 ### Security

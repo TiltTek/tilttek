@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=807616fe7b3aaa932edc459b54675514db408c401b2cc358e37d7c4b64736e17 -->
+<!-- phil-dev source-sha256=92d8879ae9b959b6803174793f9d61719a3bcbcffc93271d9ee16398bd7a0d4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/factions` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `View\RosterView::$version` devient nullable, et vaut null dans la vue d'un
+`View\RosterView::$version` devient nullable, et vaut null dans la vue d'un
 joueur.
 
 ### Sécurité

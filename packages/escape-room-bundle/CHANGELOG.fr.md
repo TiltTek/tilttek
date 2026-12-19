@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ae4996b86a962a75c125b39de66eac0901ce6a54a60b2031bbea3f03aaf59e4 -->
+<!-- phil-dev source-sha256=943d6c2a59d9a95de4db2034ca061abf855796e99b59734afb6c2439fb20124c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/escape-room-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-18
 
 Exige la prochaine version mineure de `tilttek/escape-room`, qui apporte les choix d'une énigme et le temps de remise en
 place d'une salle.

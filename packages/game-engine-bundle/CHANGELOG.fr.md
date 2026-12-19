@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a6d737d9b723a173e9e0d45cbbcf00e28464b33df7af7e8af0009fc6ef162de -->
+<!-- phil-dev source-sha256=f78f0855afeb90a387cc9da00fe2e4389b805340dddadcf89c800a3fdbe9c259 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/game-engine-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

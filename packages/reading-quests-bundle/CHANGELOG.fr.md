@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a53ee2e6bb5c75a89a523be198f31a11cf6dbf6a2678516e3da24b8834066a98 -->
+<!-- phil-dev source-sha256=9a57c7fcff92f4409158d851f14e3b63c4f5efb22cb63af956a13646ce38a7a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/reading-quests-bundle` seront consign�
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `Domain\Repository\ReadingRepository` gagne `atomically()`, que tout dépôt
+`Domain\Repository\ReadingRepository` gagne `atomically()`, que tout dépôt
 implémente.
 
 ### Sécurité

@@ -6,9 +6,9 @@ All notable changes to `tilttek/homebrew-hub` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: `Subscription::adopting()` takes the rules the release brought, and a store of
+`Subscription::adopting()` takes the rules the release brought, and a store of
 subscriptions keeps them.
 
 ### Security

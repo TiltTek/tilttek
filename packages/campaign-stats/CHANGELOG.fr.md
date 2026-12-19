@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a534481482768589e896043c6c35dde203978b3bba6621debca74cde5c464e1 -->
+<!-- phil-dev source-sha256=b0cae1034cc0802e7f97b566c06289f5f9b4307f24e7b2bf0e3a15fe06f63cad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/campaign-stats` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `CampaignSummary::$dice` devient nullable, et vaut null sur une période.
+`CampaignSummary::$dice` devient nullable, et vaut null sur une période.
 
 ### Ajouté
 

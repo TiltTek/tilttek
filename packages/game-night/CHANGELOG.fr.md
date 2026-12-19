@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5c00b2dd2478c9ca902c2f76138193ef76e3dac57d36db2c904e2053d901a2b -->
+<!-- phil-dev source-sha256=7022e8496156b74d22002534d700381dbdbd60328fcbc28577d65a0145ceddf1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/game-night` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-18
 
-La prochaine version est la 0.1.1-alpha : le contrat d'un port est précisé, le code ne change pas.
+Le contrat d'un port est précisé, le code ne change pas.
 
 ### Sécurité
 

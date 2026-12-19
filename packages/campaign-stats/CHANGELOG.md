@@ -6,9 +6,9 @@ All notable changes to `tilttek/campaign-stats` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: `CampaignSummary::$dice` becomes nullable, and is null over a period.
+`CampaignSummary::$dice` becomes nullable, and is null over a period.
 
 ### Added
 

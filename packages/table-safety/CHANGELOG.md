@@ -6,9 +6,9 @@ All notable changes to `tilttek/table-safety` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.5.0-alpha - 2026-12-18
 
-The next version is 0.5.0-alpha: an answer names its check-in, `SignalStore::lastCheckIn()` gives the check-in alone,
+An answer names its check-in, `SignalStore::lastCheckIn()` gives the check-in alone,
 and `SignalStore` and `FeedbackStore` gain a method each.
 
 ### Security

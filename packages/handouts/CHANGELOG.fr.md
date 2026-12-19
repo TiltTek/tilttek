@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6894a8a490fe3fb0d854b88863a27cbdf70963d3ba2300af948c63e59e891bec -->
+<!-- phil-dev source-sha256=1fe0b28fb1718688cdb92c9673b34cab92fb6f05ffd1c4df63bb37e7554946df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/handouts` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `Change` a un nouveau cas, `Withdrawn`, qu'un `match` sur ses cas doit
+`Change` a un nouveau cas, `Withdrawn`, qu'un `match` sur ses cas doit
 traiter.
 
 ### Ajouté

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1d44f1ddd1a5bdb51c248dccb6ee36e275aa36fd128ffa8dc47f4d01ed95ce7 -->
+<!-- phil-dev source-sha256=f6314729a179b4cd65d3347249822866fbde504f765943220b938027933edd7b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/puzzle-builder` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Ajouté
 

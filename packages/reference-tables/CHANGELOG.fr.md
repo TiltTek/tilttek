@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2833b331929a63325b8ee6a533dd08ddca3470f08450a695d17eea681a158080 -->
+<!-- phil-dev source-sha256=bd79dbeac4863d390d92e2956924870c3598d38367e95a13dd1edd13c42bb0d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/reference-tables` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : un document est refusé au-delà d'une nouvelle borne sur ce que contiennent
+Un document est refusé au-delà d'une nouvelle borne sur ce que contiennent
 ses tables.
 
 ### Sécurité

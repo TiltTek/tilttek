@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9715e6ab81d976b38e35e78aa8bbda6ded0c92f007d24985919ea1db33a94594 -->
+<!-- phil-dev source-sha256=b0f2e0e2ba0268a3492b355ddba43f25bf561b790509c2908dad5cbfce12b72b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/reading-quests` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-18
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e8916c34577fdbd4d53129ea918a6687e7c168e62016524b4bd726bfeafdabd -->
+<!-- phil-dev source-sha256=c49248dc441391bb0311e644ede768b1ca9b6767ee11ce36364e0ad4745eb56f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-probability` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-18
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a28489b331be96a28f56037f013dcdf9204813358c57117e4901b07a4f5eb70 -->
+<!-- phil-dev source-sha256=be071c1ea302e99fbd5c0ac8e3d258c88fac53863ff120b566eac2db07714d5f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/game-engine` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `Tables::log()` et `Tables::finishedLog()` donnent des `LogPages` au lieu
+`Tables::log()` et `Tables::finishedLog()` donnent des `LogPages` au lieu
 d'un `GameLog`.
 
 ### Ajouté

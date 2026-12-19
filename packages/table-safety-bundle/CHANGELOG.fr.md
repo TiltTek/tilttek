@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e86f0b7bfd0ed73e1230c85e699252ff937f5548658dcd459f95b204cf50f8e -->
+<!-- phil-dev source-sha256=3ca48f117f9e77ee5ba250b1e8d0c4eb8b414ef57c5ea7ff26589806ac006414 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.0-alpha - 2026-12-18
 
-La prochaine version est la 0.3.0-alpha : elle exige la prochaine version mineure de `tilttek/table-safety`,
+Elle exige la prochaine version mineure de `tilttek/table-safety`,
 `tilttek_table_safety_signal` gagne une colonne, et les étoiles et les souhaits ont besoin du `TableSessions` de
 l'application.
 

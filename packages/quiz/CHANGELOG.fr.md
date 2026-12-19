@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad83d9cf09404bec2506c35b8117ea59826af584cd0df6c9b874e56bdb82cad1 -->
+<!-- phil-dev source-sha256=516c09193c1b150416eeec5ae3e8a6bc5d68c8524474e602b20f12d48b630922 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/quiz` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `Contract\PlayStore` gagne `findAttempt()`, que tout dépôt implémente.
+`Contract\PlayStore` gagne `findAttempt()`, que tout dépôt implémente.
 
 ### Sécurité
 

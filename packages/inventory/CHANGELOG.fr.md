@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=347c4407cd5ebdade8835699249432d433e874c901d52fe1cf3c5832f33fbcaf -->
+<!-- phil-dev source-sha256=83c70b879cf94e4beccad2bb321f8cce0e95f224135973732e5d1e6c286463ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/inventory` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

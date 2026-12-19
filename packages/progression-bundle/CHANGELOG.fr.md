@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=883beca6c1ec50c51392eab3f161ab7082303ad71278b1925712af8c99069b94 -->
+<!-- phil-dev source-sha256=c628969e237cb606c4af49a16523d4397e15488df61115596c84dfce8ecb30b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/progression-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-18
 
 ### Ajouté
 

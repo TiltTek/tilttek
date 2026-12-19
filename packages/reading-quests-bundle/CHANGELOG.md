@@ -4,9 +4,9 @@ All notable changes to `tilttek/reading-quests-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: `Domain\Repository\ReadingRepository` gains `atomically()`, which every repository
+`Domain\Repository\ReadingRepository` gains `atomically()`, which every repository
 implements.
 
 ### Security

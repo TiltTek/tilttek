@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e1554cf920d375f72b9e167d010b4011b0f85088bcf4237af340aa49ad1d4a4 -->
+<!-- phil-dev source-sha256=7a6f96ff65c0b1243d793ced31936662189825cdabac4b81a01e5ea835f5c776 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/initiative-cards` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `View\InitiativeView::$drawPile` et `$version` acceptent maintenant null, et
+`View\InitiativeView::$drawPile` et `$version` acceptent maintenant null, et
 valent null dans toute vue autre que celle du maître de jeu.
 
 ### Sécurité

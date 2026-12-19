@@ -6,9 +6,9 @@ All notable changes to `tilttek/friend-challenges` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.3.0-alpha - 2026-12-18
 
-The next version is 0.3.0-alpha: `FriendChallenges::report()` no longer refuses the report of a challenge that does not
+`FriendChallenges::report()` no longer refuses the report of a challenge that does not
 exist.
 
 ### Added

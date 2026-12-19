@@ -6,9 +6,9 @@ All notable changes to `tilttek/table-safety-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.3.0-alpha - 2026-12-18
 
-The next version is 0.3.0-alpha: it requires the next minor version of `tilttek/table-safety`,
+It requires the next minor version of `tilttek/table-safety`,
 `tilttek_table_safety_signal` gains a column, and the stars and wishes need the application's `TableSessions`.
 
 ### Security

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=698637c4ca54dfa7a6a8e50215799ef6348529aff1314473e21ea5cf37f26cea -->
+<!-- phil-dev source-sha256=906bb1f7bca4eac58d6da9c291bd5641ebce4a8b299ef44f1fbd84c79b7ce2f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-18
 
 ### Ajouté
 

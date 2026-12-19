@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9a8c716b2405bfd5f0bb17abaec9cb947e63b09333afab01726d2e187b3204c -->
+<!-- phil-dev source-sha256=c3b702c7405ff933bc42b619fc38510f2c4fc052acc64957fa5a1c34782317e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/loot-tables` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-18
 
 ### Ajouté
 

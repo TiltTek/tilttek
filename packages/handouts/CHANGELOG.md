@@ -6,9 +6,9 @@ All notable changes to `tilttek/handouts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: `Change` has a new case, `Withdrawn`, which a `match` over its cases must handle.
+`Change` has a new case, `Withdrawn`, which a `match` over its cases must handle.
 
 ### Added
 

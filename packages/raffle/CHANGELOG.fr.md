@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b42847f8ee1516dc3fdb8e908df7f2d23ce53c07325f8863e8aa3ac88b3c6339 -->
+<!-- phil-dev source-sha256=700e658ddd8ec1284b8dc9949068f5486b246d70756368531611e117194a5a90 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/raffle` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-18
 
 ### Modifié
 

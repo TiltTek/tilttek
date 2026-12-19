@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16ae7f6bc73eb8e8f94e838a941b3040e1435d2160bf76a77ca24bbff123d58d -->
+<!-- phil-dev source-sha256=f65da82869e3d4a44cf3224b6ce4bf1ae0974ab16d58a0f7b2ac28fe6755e210 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/table-presence` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : `View\PresenceView` perd `$version`, et son `toArray()` la clé `version`.
+`View\PresenceView` perd `$version`, et son `toArray()` la clé `version`.
 
 ### Sécurité
 

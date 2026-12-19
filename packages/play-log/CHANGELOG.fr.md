@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0abf44d0782153abc83134e4fedf9b7084e0b751005d8dc8ab4f88153c397f1 -->
+<!-- phil-dev source-sha256=43420323669cd9660d590f6002052478b9c69ce9e94129deceb8ad99db537a97 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/play-log` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : une correction qui nomme un membre ayant refusé sa place est refusée, et un
+Une correction qui nomme un membre ayant refusé sa place est refusée, et un
 stockage lit le nouveau `PlayQueryKind::Declined`.
 
 ### Sécurité

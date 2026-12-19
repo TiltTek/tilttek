@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af4aa86b6e9fdf0f306064e69f3ae4a9edd75ac3dbb59d5715939d81b58d5b9c -->
+<!-- phil-dev source-sha256=90e2b42390deefd63f067ff583079688767c22b92cdc095e305c193ed8a18e18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/larp-crafting` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-18
 
-La prochaine version est la 0.2.0-alpha : l'inventaire garde une fabrication sans durée sous `<clé>/craft`, et non plus
+L'inventaire garde une fabrication sans durée sous `<clé>/craft`, et non plus
 sous la clé elle-même.
 
 ### Sécurité

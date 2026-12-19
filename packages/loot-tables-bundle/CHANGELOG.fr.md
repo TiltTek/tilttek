@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6577f1add0fb2fcd05dc599e23a46666428dd87b3da863686ee553acbc1e5ec2 -->
+<!-- phil-dev source-sha256=04fd798a7e9241ed7256b5b6db54b591cbf00f83e077ca971d5c08e73bf8991f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.0-alpha - 2026-12-18
 
-La prochaine version est la 0.3.0-alpha : six colonnes s'ajoutent à la table des tirages.
+Six colonnes s'ajoutent à la table des tirages.
 
 ### Ajouté
 

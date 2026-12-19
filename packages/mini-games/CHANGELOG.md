@@ -6,9 +6,9 @@ All notable changes to `tilttek/mini-games` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: `DailyGames::finishedLog()` gives `LogPages` instead of a `GameLog`.
+`DailyGames::finishedLog()` gives `LogPages` instead of a `GameLog`.
 
 ### Changed
 

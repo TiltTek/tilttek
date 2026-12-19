@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc65e40f74134a49f9ddb57ce84de0a0013c722c9dd0cfea94671617df12c871 -->
+<!-- phil-dev source-sha256=1f283da1f2c7da993d7e53de84f397c334552c37f9a5a9b632b44f8120ecfa8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `tilttek/table-safety` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.5.0-alpha - 2026-12-18
 
-La prochaine version est la 0.5.0-alpha : une réponse nomme son point d'étape, `SignalStore::lastCheckIn()` donne le
+Une réponse nomme son point d'étape, `SignalStore::lastCheckIn()` donne le
 point d'étape seul, et `SignalStore` et `FeedbackStore` gagnent chacun une méthode.
 
 ### Sécurité

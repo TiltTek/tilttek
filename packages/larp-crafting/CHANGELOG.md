@@ -6,9 +6,9 @@ All notable changes to `tilttek/larp-crafting` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: the inventory keeps a craft without time under `<key>/craft`, no longer under the key
+The inventory keeps a craft without time under `<key>/craft`, no longer under the key
 itself.
 
 ### Security

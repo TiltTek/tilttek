@@ -6,9 +6,9 @@ All notable changes to `tilttek/table-presence` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-18
 
-The next version is 0.2.0-alpha: `View\PresenceView` loses `$version`, and its `toArray()` the `version` key.
+`View\PresenceView` loses `$version`, and its `toArray()` the `version` key.
 
 ### Security
 
