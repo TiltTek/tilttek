@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=039f1124d9b94b321fd410536604269c771f3db4011aff8cd3a60028551f3224 -->
+<!-- phil-dev source-sha256=5d723b9aa76624328974ee2c430511a072d324546868e18af3d82042282633db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/larp-rules-quiz` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `tilttek/quiz` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-08
 

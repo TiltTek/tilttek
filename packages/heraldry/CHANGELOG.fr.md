@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e3f72aefdac966b18fab4e0236f206c1c79872365475e6a68013db677bcd103 -->
+<!-- phil-dev source-sha256=7df0c105bdf2425ff2c7043db26c4871798da87c42d0356b17c33715c120fa42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/heraldry` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/svg-sanitizer` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-11-20
 

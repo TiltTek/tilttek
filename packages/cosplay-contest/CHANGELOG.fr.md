@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4dbeebea783bf80028c569b77a217830fd5b2805131539248bc4109f2fe1e8ab -->
+<!-- phil-dev source-sha256=fbfeb8fb3324998fa6520995c8d4170d6bf53cd3e3131e5918f6f1b2e2c807d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/cosplay-contest` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/proposal-review` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

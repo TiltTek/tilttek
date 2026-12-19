@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1241b50131ac9f0bfbe8fd1093fb0318736063ddcf7e8d34d0e23fcc76367305 -->
+<!-- phil-dev source-sha256=cfa874dab08425f29a68ed64818948e990bf81e450187603e081fbe289820851 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   plus ancienne.
 - Les dépendances de développement prennent `phil/checkin-bundle` 0.3.1-alpha, la version corrective publiée le
   2026-12-16, et aucune plus ancienne.
+- Exige `phil/checkin` 0.3, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

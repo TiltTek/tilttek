@@ -28,7 +28,7 @@
     },
     "require-dev": {
         "ext-dom": "*",
-        "phil/svg-sanitizer": "^0.1@dev",
+        "phil/svg-sanitizer": "^0.2@dev",
         "phpunit/phpunit": "^13.4"
     },
     "minimum-stability": "dev",

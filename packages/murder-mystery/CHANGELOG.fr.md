@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92238c3019ae40051b090c19787443a4a7bcb76876006e71caa1da1d0bcb3293 -->
+<!-- phil-dev source-sha256=a1d6615a6527efa7df42b9e2cbfff4037d48444e7c6983ebaa4979451a6a6ff1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/murder-mystery` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `tilttek/puzzle-builder` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbc0e9614d8e1ca0f4896b4c38364d8aae26446a4ab0c022b9b5759827a9ae96 -->
+<!-- phil-dev source-sha256=174e403da6addedbcab7f6546664a2b85f5852323c654b5231d98f8f49bdc2ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/flashcards` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `tilttek/reference-tables` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-08
 

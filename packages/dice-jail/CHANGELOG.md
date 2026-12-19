@@ -6,6 +6,12 @@ All notable changes to `tilttek/dice-jail` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `tilttek/dice-probability` 0.2, the minor version published on 2026-12-18, and no earlier one.
+
 ## 0.1.1-alpha - 2026-11-24
 
 ### Changed

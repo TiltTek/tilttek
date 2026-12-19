@@ -6,6 +6,12 @@ All notable changes to `tilttek/murder-mystery` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Requires `tilttek/puzzle-builder` 0.2, the minor version published on 2026-12-18, and no earlier one.
+
 ## 0.2.0-alpha - 2026-12-16
 
 `accuse()` returns an `Accusation` instead of a `Party`.

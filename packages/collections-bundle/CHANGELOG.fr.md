@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8641ade8167348391417a45ecd94d55e57c3ccb0bef0e36b43dca7a508d743c -->
+<!-- phil-dev source-sha256=41106b42d7f0991fd500fd04bb8897bba998e3e3f5bb5aad8be08c69fa857af2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ Développement seulement.
 - Exige `tilttek/collections` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 - Les dépendances de développement prennent `tilttek/exchange` 0.4, la version mineure publiée le 2026-12-15, et aucune
   plus ancienne.
+- Les dépendances de développement prennent `tilttek/dice-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ### Ajouté
 

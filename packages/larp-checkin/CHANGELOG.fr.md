@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85b80137d0acab60a19bd62c37c2f42c5f8ddab9e185928255301d564c9b2514 -->
+<!-- phil-dev source-sha256=ac576677618a0f98713648c301d45665bfadad419c7347080d4072b7c12cd33d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/larp-checkin` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `phil/checkin` 0.3 et `phil/checkin-bundle` 0.4, les versions mineures publiées le 2026-12-18, et aucune plus
+  ancienne.
+- Les dépendances de développement prennent `tilttek/quiz` 0.2, la version mineure publiée le 2026-12-18, et aucune plus
+  ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

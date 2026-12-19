@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d019dea7bcf5c678e663570630ced8db2aae829fc869f06db125bc8a5edf18b -->
+<!-- phil-dev source-sha256=a82bc730aec786eeec0bdc37ebdf30656ff209310a275bd2b7b12d2436e14aa9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `tilttek/collections` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `tilttek/dice-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-11-20
 
