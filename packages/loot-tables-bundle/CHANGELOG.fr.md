@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04fd798a7e9241ed7256b5b6db54b591cbf00f83e077ca971d5c08e73bf8991f -->
+<!-- phil-dev source-sha256=da6889a89c4f0d589053573a6853b3b650dfe94376b256f69e002a85625987c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.0-alpha - 2026-12-18
 

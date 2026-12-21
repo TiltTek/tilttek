@@ -8,6 +8,6 @@
         "sort-packages": true
     },
     "conflict": {
-        "twig/twig": "<3.31.1"
+        "twig/twig": "<3.32.1"
     }
 }

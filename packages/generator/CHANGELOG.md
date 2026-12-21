@@ -6,6 +6,15 @@ All notable changes to `tilttek/generator` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
+  `CVE-2026-156286`. `CVE-2026-156288` touched the templates this package renders in a sandbox: the result of an
+  operator, such as `[object] + []`, printed an object whose `__toString()` the policy does not allow.
+
 ## 0.2.5-alpha - 2026-12-08
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d59dfa3957e918291d7a5c0a21f95f9f15132e25c3c6e6b0a75c0a9e885566a -->
+<!-- phil-dev source-sha256=2867eb3541ce0a0d5e957b7b4fb2a2e91e9af9d39d1e917d465e47efe6fe500e -->
 # Installation
 
 ```sh
@@ -100,6 +100,6 @@ composer require phil/paged-media
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.31.1, avec les sessions,
+PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.32.1, avec les sessions,
 les formulaires et la protection CSRF de FrameworkBundle. Mercure, la console, l'ORM, `phil/paged-media` et
 `phil/privacy-bundle` sont facultatifs.

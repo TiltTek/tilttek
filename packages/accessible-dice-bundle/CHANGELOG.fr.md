@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cf20bd031aff8da2fb3de5a7e3c883fa5c12403252c92f8aa8c34429b935c16 -->
+<!-- phil-dev source-sha256=c61ddb4f21121d76e8169e7421d71c6ae200531efe5c4711bd4c0ede7d004619 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/accessible-dice-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.1.7-alpha - 2026-12-18
 

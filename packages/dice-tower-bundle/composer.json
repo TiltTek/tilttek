@@ -50,11 +50,11 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "conflict": {
         "symfony/routing": "<8.2.2",
-        "twig/twig": "<3.31.1"
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/ux-kit-bundle": "For the Card recipe the overlay is drawn with, installed by the Symfony UX Toolkit",

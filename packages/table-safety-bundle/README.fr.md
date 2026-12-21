@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb77c51cc0d737a1f32b632af40364e479730456bc2dde65c390cf5a4459994c -->
+<!-- phil-dev source-sha256=d7c9450f271bb55434fac9db5907791141c271763296ddb7583e70391e761919 -->
 # tilttek/table-safety-bundle
 
 **Les outils de sécurité des tables de jeu de rôle dans une application Symfony : les écrans où les participants
@@ -82,7 +82,7 @@ Un participant de `table:7` ouvre alors `/table-safety/table:7` ; son meneur de 
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.31.1.
+PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.32.1.
 
 ## Contribuer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b536f6898a38798ad35ca77e1744cd6587876c4afdd69873f7702fdfc08e5c25 -->
+<!-- phil-dev source-sha256=04286bd10dcce419df510571d195d31dbcd305f3b26e09241b91a04b7624e4d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/dice-tower-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.0-alpha - 2026-12-18
 

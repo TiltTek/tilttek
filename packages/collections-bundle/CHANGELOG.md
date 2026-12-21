@@ -8,8 +8,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-Development only.
-
 ### Changed
 
 - The `foil` columns of `tilttek_collections_copy` and `tilttek_collections_completion`, false by default, `foil` in
@@ -30,6 +28,12 @@ Development only.
   `tilttek/activity-bundle`, `DbalLootStore` and `InMemoryLootStore`; the privacy module exports and erases the
   drops.
 - `levels`, `foil_rewards` and `version` of a set and `foil_chance` of a pack in the configured catalog.
+
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
 
 ## 0.2.3-alpha - 2026-11-29
 

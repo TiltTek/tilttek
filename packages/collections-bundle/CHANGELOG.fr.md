@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41106b42d7f0991fd500fd04bb8897bba998e3e3f5bb5aad8be08c69fa857af2 -->
+<!-- phil-dev source-sha256=71e31b09beb2a1bbc1711beac38720f5a304e06ee43adc45f5c7937913586bd8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,8 +8,6 @@ Tous les changements notables de `tilttek/collections-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
-
-Développement seulement.
 
 ### Modifié
 
@@ -33,6 +31,12 @@ Développement seulement.
   `tilttek/activity-bundle`, `DbalLootStore` et `InMemoryLootStore` ; le module de vie privée exporte et efface les
   objets tombés.
 - `levels`, `foil_rewards` et `version` d'un ensemble et `foil_chance` d'un paquet dans le catalogue configuré.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.3-alpha - 2026-11-29
 

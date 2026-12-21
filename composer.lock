@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "15c3424c1fbf1de3c02176796011ac52",
+    "content-hash": "4006d4bab14f53b88b4672660fe13103",
     "packages": [],
     "packages-dev": [
         {
@@ -2686,7 +2686,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges",
-                "reference": "2100c1ba1598bbe2aa05c63490a2eedce3674f81"
+                "reference": "6252711b432f356c9f0c53cf19fa51f0527529fd"
             },
             "require": {
                 "ext-dom": "*",
@@ -2697,7 +2697,7 @@
                 "ext-sodium": "*",
                 "ext-zlib": "*",
                 "phil/safe-http": "^0.5.1@dev",
-                "phil/url": "^0.2@dev",
+                "phil/url": "^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "symfony/clock": "^8.2",
@@ -2705,6 +2705,7 @@
                 "web-token/jwt-library": "^4.3.1"
             },
             "require-dev": {
+                "opis/json-schema": "^2.6.3",
                 "phpunit/phpunit": "^13.4",
                 "symfony/http-client": "^8.2.2",
                 "symfony/http-client-contracts": "^3.8"
@@ -2712,7 +2713,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.5.x-dev"
+                    "dev-main": "0.6.x-dev"
                 }
             },
             "autoload": {
@@ -2757,12 +2758,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges-bundle",
-                "reference": "41b877cb3de6dd68e19221387760066360f874cb"
+                "reference": "a699364a1a3415f667eb500486146eed19792730"
             },
             "require": {
-                "phil/open-badges": "^0.5.2@dev",
+                "phil/open-badges": "^0.6@dev",
                 "phil/safe-http": "^0.5.1@dev",
-                "phil/url": "^0.2@dev",
+                "phil/url": "^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "symfony/cache-contracts": "^3.8",
@@ -2973,14 +2974,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "964109419e8a7711fa4f57ad919580bc37bf4bc6"
+                "reference": "b491571dd11d595d435be1fecdda7d324a4dd56d"
             },
             "require": {
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
                 "monolog/monolog": "^3.13",
                 "phil/email-address": "^0.1.1@dev",
-                "phil/url": "^0.1.6@dev || ^0.2@dev",
+                "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "psr/log": "^3.0",
@@ -3014,7 +3015,7 @@
                 "ext-zip": "*",
                 "phil/legal-notices": "^0.1@dev || ^0.2@dev",
                 "phil/outbox": "^0.3@dev",
-                "phil/outbox-bundle": "^0.2@dev",
+                "phil/outbox-bundle": "^0.3@dev",
                 "phpunit/phpunit": "^13.4",
                 "psr/cache": "^3.0",
                 "symfony/asset-mapper": "^8.2",
@@ -3975,11 +3976,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/ux-kit-bundle",
-                "reference": "a0160fb4ebaab1845408ff07bc71a852777317e2"
+                "reference": "305c5afbcabcdf958ec0faad4db7c82d3093816e"
             },
             "require": {
                 "ext-mbstring": "*",
-                "phil/url": "^0.2@dev",
+                "phil/url": "^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "psr/log": "^3.0",
@@ -3995,7 +3996,7 @@
                 "liip/imagine-bundle": "^2.19",
                 "phil/almanac": "^0.2@dev",
                 "phil/qr-code-bundle": "^0.1@dev",
-                "phil/structured-data": "^0.1@dev",
+                "phil/structured-data": "^0.2@dev",
                 "php-webdriver/webdriver": "^1.16",
                 "phpunit/phpunit": "^13.4",
                 "psr/container": "^2.0",
@@ -4006,13 +4007,15 @@
                 "symfony/framework-bundle": "^8.2",
                 "symfony/panther": "^2.4",
                 "symfony/routing": "^8.2.2",
+                "symfony/translation": "^8.2",
                 "symfony/twig-bundle": "^8.2",
                 "symfony/ux-image": "^3.9",
                 "symfony/ux-twig-component": "^3.9.1",
                 "symfony/web-link": "^8.2",
                 "symfony/yaml": "^8.2",
                 "twig/extra-bundle": "^3.31",
-                "twig/html-extra": "^3.31.1"
+                "twig/html-extra": "^3.31.1",
+                "twig/intl-extra": "^3.31"
             },
             "suggest": {
                 "ext-gd": "To compare the screenshots of the browser test case of src/Test/ with their references",
@@ -4054,7 +4057,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "PHIL UX kit for the Symfony UX Toolkit: the same recipes as the Shadcn kit, styled with phil-ux, plus responsive image recipes, installed with ux:install --kit.",
+            "description": "PHIL UX kit for the Symfony UX Toolkit: recipes styled with phil-ux, plus responsive image recipes, installed with ux:install --kit.",
             "homepage": "https://ph-il.ca",
             "keywords": [
                 "accessibility",
@@ -11854,16 +11857,16 @@
         },
         {
             "name": "twig/html-extra",
-            "version": "v3.31.1",
+            "version": "v3.32.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/html-extra.git",
-                "reference": "e25770102c1447ba769fedb76552864a7c82d900"
+                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/e25770102c1447ba769fedb76552864a7c82d900",
-                "reference": "e25770102c1447ba769fedb76552864a7c82d900",
+                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/1831727b582e0e12f4bf57dd81a80735c8d887df",
+                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df",
                 "shasum": ""
             },
             "require": {
@@ -11906,7 +11909,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/twigphp/html-extra/tree/v3.31.1"
+                "source": "https://github.com/twigphp/html-extra/tree/v3.32.0"
             },
             "funding": [
                 {
@@ -11918,21 +11921,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T11:48:58+00:00",
-            "published-time": "2026-11-24T12:48:56+00:00"
+            "time": "2026-12-06T22:05:29+00:00",
+            "published-time": "2026-12-19T18:44:05+00:00"
         },
         {
             "name": "twig/twig",
-            "version": "v3.31.1",
+            "version": "v3.32.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/Twig.git",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132"
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/Twig/zipball/6f6ec372231b53d1d564567a78beb8844cafa132",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132",
+                "url": "https://api.github.com/repos/twigphp/Twig/zipball/8e37d923b298a6a82023b741ec49db46bf443689",
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689",
                 "shasum": ""
             },
             "require": {
@@ -11987,7 +11990,7 @@
             ],
             "support": {
                 "issues": "https://github.com/twigphp/Twig/issues",
-                "source": "https://github.com/twigphp/Twig/tree/v3.31.1"
+                "source": "https://github.com/twigphp/Twig/tree/v3.32.1"
             },
             "funding": [
                 {
@@ -11999,8 +12002,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T12:48:40+00:00",
-            "published-time": "2026-11-24T12:48:53+00:00"
+            "time": "2026-12-21T07:59:46+00:00",
+            "published-time": "2026-12-21T08:00:16+00:00"
         },
         {
             "name": "web-token/jwt-library",

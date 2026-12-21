@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37bcd30cd4038c3e3ceccfb3d03100f1f9abc23bbda7c4d493c1e28d9f7087c1 -->
+<!-- phil-dev source-sha256=b8bb07faf11b276b34a9ea9a3979354700a911de44fabe45e92717782ec3c362 -->
 # Installation
 
 ## Prérequis
@@ -15,8 +15,8 @@ UX sont facultatifs :
 | `symfony/translation` | Les mots du tableau, du graphique et du composant, en anglais et en français |
 | `ext-gmp` | Les fractions dont les termes ont plus de 18 chiffres, écrites sous leur forme irréductible |
 
-Symfony UX 3.8.1 ou plus récent (TwigComponent 3.8) et Twig 3.31.1 ou plus récent, pour leurs correctifs de sécurité : les
-versions plus anciennes sont refusées.
+Symfony UX 3.8.1 ou plus récent (TwigComponent 3.8) et Twig 3.32.1 ou plus récent, pour leurs correctifs de sécurité :
+les versions plus anciennes sont refusées.
 
 ## Installer
 

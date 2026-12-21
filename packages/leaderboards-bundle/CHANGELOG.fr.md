@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fd8f4e83d3c02268f5e811bb0b00218229e0f694918aa1797ff167bb4932a9f -->
+<!-- phil-dev source-sha256=1f955636feef4c0f8030983af101d829b9df567ca6f0f758cf92a994a8b2f33f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/leaderboards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.1-alpha - 2026-12-18
 

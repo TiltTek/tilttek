@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7372712b7c0a5259e99c687dbfed954c339ada798dfb9883107ae594d22cc07f -->
+<!-- phil-dev source-sha256=aa53db7a265a8c4228bedbadbd939061bcb5abdce7b79a8a5678538efe3928e4 -->
 # Installation
 
 ```sh
@@ -82,6 +82,6 @@ sans état de FrameworkBundle, ajoutez-le à `framework.csrf_protection.stateles
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.31.1, avec la protection
+PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.32.1, avec la protection
 CSRF et les formulaires de FrameworkBundle. L'ORM, la console, les composants Twig et `phil/privacy-bundle` sont
 facultatifs.

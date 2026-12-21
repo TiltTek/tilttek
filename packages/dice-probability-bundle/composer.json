@@ -45,13 +45,13 @@
         "symfony/ux-live-component": "^3.9.1",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "conflict": {
         "symfony/http-foundation": "<8.2.2",
         "symfony/ux-live-component": "<3.9.1",
         "symfony/ux-twig-component": "<3.9.1",
-        "twig/twig": "<3.31.1"
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "ext-gmp": "To write the long fractions of the probabilities in their lowest terms",

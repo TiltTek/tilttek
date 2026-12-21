@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a730d3b29029a964d77171acab4df89f5897c7fa3109e691a00a50e55dbfc9b0 -->
+<!-- phil-dev source-sha256=8b049fbb011cdd00af6dcd3af2b16612060321c0d6dd789949fd8d73fef1309a -->
 # tilttek/advent-calendar-bundle
 
 **Des calendriers de l'avent dans une application Symfony : une case par jour, un écran qui fonctionne sans JavaScript,
@@ -86,7 +86,7 @@ Un membre ouvre alors `/advent-calendar/advent-2026`, et l'application accorde c
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.31.1.
+PHP 8.5 ou une version plus récente avec `ext-intl`, Symfony 8.2.2, Doctrine DBAL 4.6, Twig 3.32.1.
 
 ## Contribuer
 

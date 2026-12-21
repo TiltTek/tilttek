@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2d8cd7137a586d7c7f39e3682439abf62aabddfbe5e60921f581624fbd1fe0a -->
+<!-- phil-dev source-sha256=b1e797e18a20e61363ad8057bc806ad5f0f7e99a6f77fad18c65883ccfb75cec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Exige `tilttek/badges` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.3.2-alpha - 2026-11-25
 

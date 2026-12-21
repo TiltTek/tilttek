@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfb2a2a990b83261233f60f9db916f0037b795d7f4a26b0a5d8bc8dac62e6dd6 -->
+<!-- phil-dev source-sha256=e371910fe4fdd8ac8b9b5ffeae9f3b1081e9962f33eaf39078ba1c54a9796fbd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/advent-calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.1.4-alpha - 2026-12-18
 

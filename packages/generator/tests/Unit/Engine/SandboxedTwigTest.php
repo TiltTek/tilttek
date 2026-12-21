@@ -12,6 +12,7 @@ use Tilttek\Generator\Engine\SandboxPolicy;
 use Tilttek\Generator\Tests\Unit\Fixture\SpyLoader;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityNotAllowedFilterError;
+use Twig\Sandbox\SecurityNotAllowedMethodError;
 use Twig\Sandbox\SecurityNotAllowedTagError;
 
 #[CoversClass(SandboxedTwig::class)]
@@ -61,6 +62,24 @@ final class SandboxedTwigTest extends TestCase
         $this->expectException(SecurityNotAllowedFilterError::class);
 
         $twig->sandbox->render('main');
+    }
+
+    /**
+     * CVE-2026-156288, fixed in Twig 3.32.1: the result of an operator escaped the check of `__toString()`.
+     */
+    public function testAnObjectIsNotPrintedThroughTheResultOfAnOperator(): void
+    {
+        $twig = new SandboxedTwig(new ArrayLoader(['main' => '{{ ([object] + [])|join }}']));
+        $object = new class {
+            public function __toString(): string
+            {
+                return 'secret';
+            }
+        };
+
+        $this->expectException(SecurityNotAllowedMethodError::class);
+
+        $twig->sandbox->render('main', ['object' => $object]);
     }
 
     public function testAnUndefinedVariableIsAnError(): void

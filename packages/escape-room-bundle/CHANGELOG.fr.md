@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=943d6c2a59d9a95de4db2034ca061abf855796e99b59734afb6c2439fb20124c -->
+<!-- phil-dev source-sha256=6bf89d0b175d49a1a7286856736d41aeed6ba06303bb9247ec219aaf2e9b0b81 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/escape-room-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.5.0-alpha - 2026-12-18
 

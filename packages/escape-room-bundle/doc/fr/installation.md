@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=1cfd98be858f164f6b6e016d7b76bd8d1cd7b00ae226ecbdf815bfaa6082ff56 -->
+<!-- phil-dev source-sha256=e6499c8fcd3d7d2c38b97e929c20d75d67543083cce236d4b5e49ce5569687aa -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `sodium`.
 - `tilttek/escape-room` 0.1 et `tilttek/puzzle-builder` 0.1.
-- Doctrine DBAL 4.6, Twig 3.31.1, et le conteneur, le noyau HTTP, le routage et la protection CSRF de Symfony 8.2.2.
+- Doctrine DBAL 4.6, Twig 3.32.1, et le conteneur, le noyau HTTP, le routage et la protection CSRF de Symfony 8.2.2.
 - Facultatifs : l'ORM Doctrine, pour les tables du schéma généré ; Symfony Console, Scheduler, Mercure et Rate Limiter ;
   les composants Twig et le kit PHIL UX, pour les écrans ; `phil/reservation`, pour les réservations ;
   `phil/privacy-bundle`, pour l'export et l'effacement d'un membre.
