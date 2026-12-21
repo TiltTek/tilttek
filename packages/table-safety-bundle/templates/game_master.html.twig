@@ -49,7 +49,7 @@
             <li>{{ 'count'|trans({label: ('signals.kinds.unsure'|trans({}, domain)), count: check_in.unsure}, domain) }}</li>
             <li>{{ 'count'|trans({label: ('signals.kinds.not-okay'|trans({}, domain)), count: check_in.notOkay}, domain) }}</li>
         </ul>
-        {%- if check_in.needsAttention %}{% component (table_safety_kit('Alert')) with {variant: 'destructive'} %}{% block content %}{{ 'check_in.attention'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
+        {%- if check_in.needsAttention %}{% component (table_safety_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ 'check_in.attention'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
         {%- endif %}
     </section>
     {{ include('@TilttekTableSafety/_agreement.html.twig') }}

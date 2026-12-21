@@ -147,7 +147,7 @@ final class DiceProbabilityBundleTest extends KernelTestCase
     {
         $html = $this->render('ui', "{{ component('TilttekDiceProbability:Distribution', {expression: '2x6'}) }}");
 
-        self::assertStringContainsString('<div data-slot="alert" data-variant="destructive" class="isAlert isDanger tilttek-dice-probability__error" role="status"><div data-slot="alert-description" class="isAlertDescription">', $html);
+        self::assertStringContainsString('<div data-slot="alert" class="isDanger tilttek-dice-probability__error"><div data-slot="alert-description">', $html);
         self::assertStringContainsString('2x6', $html);
         self::assertStringNotContainsString('tilttek-dice-probabilities"', $html);
     }
@@ -156,7 +156,7 @@ final class DiceProbabilityBundleTest extends KernelTestCase
     {
         $html = $this->render('', "{{ component('TilttekDiceProbability:Distribution', {expression: '1d6', versus: '2x6'}) }}");
 
-        self::assertStringContainsString('<div data-slot="alert-description" class="isAlertDescription">', $html);
+        self::assertStringContainsString('<div data-slot="alert-description">', $html);
         self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 1d6</caption>', $html);
     }
 

@@ -1,6 +1,6 @@
 {#
- # The confirmation that a form was saved, announced politely.
+ # The confirmation that a form was saved. Rendered with the page, it is read in its flow and takes no live role.
  #}
-{% component (table_safety_kit('Alert')) with {role: 'status'} %}{% block content %}
+{% component (table_safety_kit('Alert')) %}{% block content %}
     {% component (table_safety_kit('Alert:Title')) %}{% block content %}{{ 'saved'|trans({}, 'tilttek_table_safety') }}{% endblock %}{% endcomponent %}
 {% endblock %}{% endcomponent %}

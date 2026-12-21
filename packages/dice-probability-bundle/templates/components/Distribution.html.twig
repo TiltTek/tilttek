@@ -35,7 +35,7 @@
     <div class="tilttek-dice-probability__results" aria-live="polite">
         {%- for failure in this.failures %}
         {%- set reason = failure.key is null ? failure.message : failure.key|trans(failure.parameters, domain) %}
-        {% component (tilttek_dice_probability_kit('Alert')) with {variant: 'destructive', role: 'status', class: 'tilttek-dice-probability__error'} -%}
+        {% component (tilttek_dice_probability_kit('Alert')) with {variant: 'danger', class: 'tilttek-dice-probability__error'} -%}
         {%- block content -%}
             {%- component (tilttek_dice_probability_kit('Alert:Description')) %}{% block content %}{{ 'error.expression'|trans({'%expression%': failure.expression, '%reason%': reason}, domain) }}{% endblock %}{% endcomponent -%}
         {%- endblock -%}

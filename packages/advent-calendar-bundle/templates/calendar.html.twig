@@ -17,7 +17,7 @@
     <p class="tilttek-advent-calendar__visitor">{{ 'calendar.visitor'|trans({}, domain) }}</p>
     {%- endif %}
     {%- if refused %}
-    {% component (advent_calendar_kit('Alert')) with {variant: 'destructive', id: 'tilttek-advent-calendar-refused'} %}{% block content %}
+    {% component (advent_calendar_kit('Alert')) with {variant: 'danger', id: 'tilttek-advent-calendar-refused'} %}{% block content %}
         {% component (advent_calendar_kit('Alert:Title')) %}{% block content %}{{ 'calendar.refused.title'|trans({day: refused.day}, domain) }}{% endblock %}{% endcomponent %}
         {%- set last_day = refused.window.until|date_modify('-1 day')|date('Y-m-d', calendar.timezone) %}
         {%- set dates = refused.state.value == 'locked' ? {opens: date(refused.date ~ ' 12:00', 'UTC')} : (refused.state.value == 'missed' ? {last: date(last_day ~ ' 12:00', 'UTC')} : {}) %}

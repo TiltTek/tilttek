@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e2947603d04cc0147a603819bca8a58e6d5e44dd9c68b2f767dd5275afdd377 -->
+<!-- phil-dev source-sha256=43234042db235a7b6a2e02e081ce6970f9893e740e7e8274f7515c4db2180c5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les écrans suivent les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : les signaux `x-card`, `open-door` et
+  `not-okay` et l'alerte d'un point d'étape qui demande de l'attention sont en `danger`, qui remplace `destructive` ; la
+  confirmation d'un formulaire enregistré et le refus d'une réponse, rendus avec la page, n'ont plus de rôle live.
 
 ### Sécurité
 

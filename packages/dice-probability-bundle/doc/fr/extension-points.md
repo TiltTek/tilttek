@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6b11ec029e27d7cabcb43d7baf9b162191fe6e79df906fcfe71edeac02daf0d -->
+<!-- phil-dev source-sha256=804b985880a74c6ad3a22ee60bdca567b70eac98cc0bb0b9f01329ca6e8f10fe -->
 # Points d'extension
 
 ## Gabarits
@@ -18,8 +18,8 @@ Un gabarit de remplacement garde le tableau : c'est la forme accessible du graph
 ## Les recettes du kit UX
 
 Les recettes que `ux:install` a copiées sont celles de l'application : changez leur Twig, ou installez-les depuis
-`github.com/parler-haut-interagir-librement/ux-kit-shadcn` ou un autre kit aux mêmes noms et aux mêmes propriétés. Le
-bundle a besoin de `Alert`, `Card`, `Chart`, `Field`, `Input`, `RadioGroup` et `Table`, avec leurs parties.
+`phil/ux-kit-bundle` (`github.com/parler-haut-interagir-librement/ux-kit-bundle`) ou un autre kit aux mêmes noms et aux
+mêmes propriétés. Le bundle a besoin de `Alert`, `Card`, `Chart`, `Field`, `Input`, `RadioGroup` et `Table`, avec leurs parties.
 
 ## Traductions
 

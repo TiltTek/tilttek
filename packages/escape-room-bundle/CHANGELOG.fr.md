@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bf89d0b175d49a1a7286856736d41aeed6ba06303bb9247ec219aaf2e9b0b81 -->
+<!-- phil-dev source-sha256=6888fb93f870c0cacd87ea322fcccd6656d55e92b42fa5fe152c6143f20f542b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/escape-room-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- La console suit les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : le bouton qui met fin à la partie et le
+  refus d'un geste sont en `danger`, qui remplace `destructive` ; le refus, rendu avec la page, n'a plus de rôle live.
 
 ### Sécurité
 

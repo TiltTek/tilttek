@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- The screens follow the new `Button` and `Alert` of `phil/ux-kit-bundle`: the signals `x-card`, `open-door` and
+  `not-okay` and the alert of a check-in that needs attention are in `danger`, which replaces `destructive`; the
+  confirmation of a saved form and the refusal of an answer, rendered with the page, no longer have a live role.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

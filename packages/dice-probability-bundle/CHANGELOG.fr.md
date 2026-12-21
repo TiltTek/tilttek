@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0edd1b650d9cb8f9f649c0eea9c0d7f57a71775eb1e234ad202282bbc408716 -->
+<!-- phil-dev source-sha256=fa6737dbc4e0bae1e09b5be4673f24d9de62bb61381561b2ff6a0533b3c144f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/dice-probability-bundle` sont consign�
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- L'alerte d'une expression sans probabilités prend la variante `danger` du nouvel `Alert` de `phil/ux-kit-bundle`, qui
+  remplace `destructive` ; elle n'a plus de rôle `status` à elle, puisque la région des résultats l'annonce déjà.
 
 ### Sécurité
 

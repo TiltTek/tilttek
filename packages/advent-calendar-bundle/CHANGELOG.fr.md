@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e371910fe4fdd8ac8b9b5ffeae9f3b1081e9962f33eaf39078ba1c54a9796fbd -->
+<!-- phil-dev source-sha256=857159e3e3d6e048d6066bac7d168c2470158d23c49171090cdaa77391e44afb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/advent-calendar-bundle` sont consigné
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- L'alerte d'une ouverture refusée prend la variante `danger` du nouvel `Alert` de `phil/ux-kit-bundle`, qui remplace
+  `destructive`.
 
 ### Sécurité
 

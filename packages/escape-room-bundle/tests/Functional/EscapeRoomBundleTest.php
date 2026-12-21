@@ -152,7 +152,8 @@ final class EscapeRoomBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(303);
         $this->assertVariesOnAccept();
         $this->client->followRedirect();
-        self::assertSelectorExists('[role="alert"]');
+        self::assertSelectorExists('[data-slot="alert"].isDanger');
+        self::assertSelectorNotExists('[role="alert"]', 'rendered with the page, the refusal is read in its flow');
     }
 
     public function testTheConsoleIsTheHostsOnly(): void

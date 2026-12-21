@@ -19,7 +19,7 @@
     <h1>{{ 'console.title'|trans({'{room}': game.room}, domain) }}</h1>
     <div data-tilttek--escape-room--console-target="panel">
     {%- if refused != '' %}
-        {% component (tilttek_escape_room_kit('Alert')) with {variant: 'destructive'} %}{% block content %}<p>{{ refused }}</p>{% endblock %}{% endcomponent %}
+        {% component (tilttek_escape_room_kit('Alert')) with {variant: 'danger'} %}{% block content %}<p>{{ refused }}</p>{% endblock %}{% endcomponent %}
     {%- endif %}
     {{ include('@TilttekEscapeRoom/_screen.html.twig', {celebrate: false}) }}
     <p class="tilttek-escape-room__totals">{{ 'console.totals'|trans({'{played}': tilttek_escape_room_clock(game.played), '{penalty}': tilttek_escape_room_clock(game.penalty), '{hints}': game.hints, '{skips}': game.skips}, domain) }}</p>
@@ -73,7 +73,7 @@
             </form>
             <form method="post" action="{{ actions.abandon }}" data-action="tilttek--escape-room--console#send">
                 <input type="hidden" name="_token" value="{{ token }}">
-                {% component (tilttek_escape_room_kit('Button')) with {type: 'submit', variant: 'destructive'} %}{% block content %}{{ 'console.abandon'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (tilttek_escape_room_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ 'console.abandon'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             </form>
         </section>
     {%- endif %}

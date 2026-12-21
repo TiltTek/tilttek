@@ -16,8 +16,8 @@ An override keeps the table: it is the accessible form of the chart. It names th
 
 ## The recipes of the UX kit
 
-The recipes `ux:install` copied are the application's: change their Twig, or install them from
-`github.com/parler-haut-interagir-librement/ux-kit-shadcn` or another kit with the same names and props. The bundle
+The recipes `ux:install` copied are the application's: change their Twig, or install them from `phil/ux-kit-bundle`
+(`github.com/parler-haut-interagir-librement/ux-kit-bundle`) or another kit with the same names and props. The bundle
 needs `Alert`, `Card`, `Chart`, `Field`, `Input`, `RadioGroup` and `Table`, with their parts.
 
 ## Translations

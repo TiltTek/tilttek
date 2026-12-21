@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- The console follows the new `Button` and `Alert` of `phil/ux-kit-bundle`: the button that ends the game and the
+  refusal of a move are in `danger`, which replaces `destructive`; the refusal, rendered with the page, no longer has a
+  live role.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
