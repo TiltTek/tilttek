@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f955636feef4c0f8030983af101d829b9df567ca6f0f758cf92a994a8b2f33f -->
+<!-- phil-dev source-sha256=363dcb3bc9f1a2878a5234fcae98bc75c1dd94d46230c82879394612608c7047 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `tilttek/leaderboards-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- La page des gabarits ne nomme plus que le kit PHIL UX, celui dont les recettes construisent le paquet : le kit
+  Shadcn n'est plus présenté comme en produisant le même rendu.
 
 ### Sécurité
 
