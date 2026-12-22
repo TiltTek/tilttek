@@ -115,9 +115,8 @@ Its root carries `data-board`, `data-period` and `data-summit`.
 ## The recipes of the kit
 
 The league screen and the ranking of teams are built of the recipes `Card`, `Badge` and `Empty`, and the celebration of
-the recipe `Celebration`, of a kit of the Symfony UX Toolkit — the PHIL UX kit, styled by phil-ux, or the Shadcn kit,
-whose recipes bear the same names and props —, which the application installs, then renders through
-`symfony/ux-twig-component`:
+the recipe `Celebration`, of the PHIL UX kit of the Symfony UX Toolkit, styled by phil-ux, which the application
+installs, then renders through `symfony/ux-twig-component`:
 
 ```sh
 bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle

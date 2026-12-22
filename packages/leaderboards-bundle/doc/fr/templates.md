@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7d51f5d32975fb68d89e9a240ad9446a2ea9de71b68f885aa7299c5ba80d1fc -->
+<!-- phil-dev source-sha256=e281f15ad2b67766de4fccbc4d739791c6d91b4da740794d988300afc48c7a8d -->
 # Gabarits
 
 ## Fonctions Twig
@@ -121,9 +121,8 @@ et, pour une ligue, le palier atteint. Sa racine porte `data-board`, `data-perio
 ## Les recettes du kit
 
 L'écran de ligue et le classement d'équipes sont construits des recettes `Card`, `Badge` et `Empty`, et la célébration
-de la recette `Celebration`, d'un kit de Symfony UX Toolkit (le kit PHIL UX, mis en forme par phil-ux, ou le kit Shadcn,
-dont les recettes portent les mêmes noms et les mêmes propriétés), que l'application installe, puis dont elle produit le
-rendu par `symfony/ux-twig-component` :
+de la recette `Celebration`, du kit PHIL UX de Symfony UX Toolkit, mis en forme par phil-ux, que l'application
+installe, puis dont elle produit le rendu par `symfony/ux-twig-component` :
 
 ```sh
 bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
