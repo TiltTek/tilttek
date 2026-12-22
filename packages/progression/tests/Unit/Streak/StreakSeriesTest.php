@@ -820,4 +820,15 @@ final class StreakSeriesTest extends TestCase
     {
         return new DateTimeImmutable($moment.' UTC');
     }
+
+    public function testAPauseEndsOnItsDayWhereTheClocksChangeAtMidnight(): void
+    {
+        $kit = $this->kit();
+        $member = $this->ref('member:1');
+        $zone = new DateTimeZone('America/Havana');
+        $kit->record('k1', 'member:1', 'game.played', '2026-03-06 15:00', context: ['timezone' => 'America/Havana']);
+        $kit->clock->set('2026-03-06 16:00 UTC');
+
+        self::assertSame(1, $kit->progression->pause($member, 'daily', new DateTimeImmutable('2026-03-07', $zone), new DateTimeImmutable('2026-03-08', $zone)));
+    }
 }

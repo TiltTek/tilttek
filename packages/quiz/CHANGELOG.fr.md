@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=585670f2fd67869935874bda1498185b4d9aa7ef2307f921197e3a5b2912ec88 -->
+<!-- phil-dev source-sha256=60765952191d204da72df8fe0d7dd3360ab2eb0d1ecf6f6967a6ac64f10b127c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- L'échéance d'une question est juste autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un :
+  l'écart était d'une heure.
 
 ### Sécurité
 

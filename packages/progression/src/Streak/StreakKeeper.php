@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Progression\Streak;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Resource\ResourceReference;
@@ -109,7 +110,7 @@ final readonly class StreakKeeper
             throw StreakRefused::because('A pause ends after it starts, and starts no earlier than today.');
         }
 
-        $units = range($this->unitOf($rule, $member, $from), $this->unitOf($rule, $member, $until->modify('-1 second')));
+        $units = range($this->unitOf($rule, $member, $from), $this->unitOf($rule, $member, $until->sub(new DateInterval('PT1S'))));
         $byYear = [];
 
         foreach (array_unique([...$this->store->paused($rule->name, $member), ...$units]) as $unit) {

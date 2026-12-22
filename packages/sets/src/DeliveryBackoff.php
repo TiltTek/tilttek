@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Sets;
 
+use DateInterval;
 use DateTimeImmutable;
 use Tilttek\Sets\Exception\InvalidSet;
 
@@ -63,7 +64,7 @@ final readonly class DeliveryBackoff
      */
     public function nextAttempt(int $failures, DateTimeImmutable $now): DateTimeImmutable
     {
-        return $now->modify(\sprintf('+%d seconds', $this->delay($failures)));
+        return $now->add(new DateInterval(\sprintf('PT%dS', $this->delay($failures))));
     }
 
     /**

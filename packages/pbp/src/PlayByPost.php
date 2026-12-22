@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Pbp;
 
+use DateInterval;
 use DateTimeImmutable;
 use Random\Engine\Secure;
 use Random\Randomizer;
@@ -604,7 +605,7 @@ final readonly class PlayByPost
             return $turn?->member === $member ? $turn->dueAt : null;
         }
 
-        return $waitingSince?->modify(\sprintf('+%d hours', $game->paceHours));
+        return $waitingSince?->add(new DateInterval(\sprintf('PT%dH', $game->paceHours)));
     }
 
     private function turnAt(Scene $scene, Game $game, DateTimeImmutable $at): ?Turn
@@ -621,7 +622,7 @@ final readonly class PlayByPost
             $member = $scene->participants[($scene->turnIndex + $step) % $count];
 
             if (!$this->isAbsent($game->id, $member, $at)) {
-                return new Turn($member, $since, $since->modify(\sprintf('+%d hours', $game->paceHours)));
+                return new Turn($member, $since, $since->add(new DateInterval(\sprintf('PT%dH', $game->paceHours))));
             }
         }
 

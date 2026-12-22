@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Fixed
+
+- The last day of a period is right around a change of time, when the clock runs in a timezone that has one: it was an
+  hour off.
+
 ### Security
 
 - Requires `phil/reporting-bundle` 0.4.4-alpha, its latest security release; earlier versions are no longer accepted.

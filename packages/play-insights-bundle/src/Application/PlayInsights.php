@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\PlayInsightsBundle\Application;
 
+use DateInterval;
 use DateTimeZone;
 use Phil\ReportingBundle\Domain\ValueObject\Period;
 use Tilttek\PlayInsightsBundle\Application\Contract\TallyStore;
@@ -124,6 +125,6 @@ final readonly class PlayInsights
 
     private function lastDay(Period $period): string
     {
-        return $period->end->modify('-1 second')->setTimezone($this->timeZone)->format('Y-m-d');
+        return $period->end->sub(new DateInterval('PT1S'))->setTimezone($this->timeZone)->format('Y-m-d');
     }
 }

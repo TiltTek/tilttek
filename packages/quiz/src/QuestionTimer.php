@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Quiz;
 
+use DateInterval;
 use DateTimeImmutable;
 
 /**
@@ -51,7 +52,7 @@ final readonly class QuestionTimer
      */
     public function deadline(): ?DateTimeImmutable
     {
-        return null === $this->limit ? null : $this->shownAt->modify(\sprintf('+%d seconds', $this->limit));
+        return null === $this->limit ? null : $this->shownAt->add(new DateInterval(\sprintf('PT%dS', $this->limit)));
     }
 
     private function milliseconds(DateTimeImmutable $moment): int

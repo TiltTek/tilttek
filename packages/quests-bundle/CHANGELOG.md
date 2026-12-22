@@ -15,6 +15,11 @@ The next version is 0.4.3-alpha.
 - The board of a member's quests has a budget of queries in the tests. The development requirements take
   `phil/dev-tools` 0.9, which counts them.
 
+### Fixed
+
+- A quest that comes back at computed dates, in a timezone other than the clock's, starts at its midnight around a
+  change of time, when the clock runs in a timezone that has one: it was an hour off.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

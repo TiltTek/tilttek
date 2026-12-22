@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\TablePresence;
 
+use DateInterval;
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use Tilttek\TablePresence\Contract\BlockList;
@@ -238,7 +239,7 @@ final readonly class Presence
 
         $before = $this->editable($id);
         $target = $this->member($before, $member);
-        $backAt = null === $breakMinutes ? null : $this->clock->now()->modify(\sprintf('+%d minutes', $breakMinutes));
+        $backAt = null === $breakMinutes ? null : $this->clock->now()->add(new DateInterval(\sprintf('PT%dM', $breakMinutes)));
         if ($availability === $target->availability && !$backAt instanceof DateTimeImmutable && !$target->backAt instanceof DateTimeImmutable) {
             return $before;
         }

@@ -313,4 +313,20 @@ final class StreakOptionsTest extends TestCase
     {
         return new DateTimeImmutable($moment.' UTC');
     }
+
+    public function testTheDaysOfAnExcuseAreRightWhereTheClocksChangeAtMidnight(): void
+    {
+        $zone = new DateTimeZone('America/Havana');
+
+        self::assertCount(1, new Excuse('k', new DateTimeImmutable('2026-03-07', $zone), new DateTimeImmutable('2026-03-08', $zone))->units(StreakUnit::Day, $zone, 0));
+    }
+
+    public function testTheTimeToCatchUpLastsItsMinutesWhenTheClocksGoBack(): void
+    {
+        $zone = new DateTimeZone('America/Toronto');
+        $recordedAt = new DateTimeImmutable('2026-11-01T01:30:00-05:00')->setTimezone($zone);
+        $rule = new StreakRule('daily', ['game.played'], catchUp: 120);
+
+        self::assertSame(StreakUnit::Day->index($recordedAt, $zone), $rule->unitOf(new DateTimeImmutable('2026-10-31 23:45', $zone), $recordedAt, $zone, 0));
+    }
 }

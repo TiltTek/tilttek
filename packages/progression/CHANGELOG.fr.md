@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=841dc9c2e243af40f3eea1154a2007b0870a1c27327f83536121f5f34d23ed62 -->
+<!-- phil-dev source-sha256=ef609e07607bad887af3f62870aba1818bdee3ce8a3fd019a366a04c96710fda -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/progression` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Corrigé
+
+- Les jours d'une excuse ou d'une pause et le temps de rattrapage sont justes autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.5.0-alpha - 2026-12-18
 

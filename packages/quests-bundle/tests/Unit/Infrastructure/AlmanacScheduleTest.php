@@ -88,4 +88,11 @@ final class AlmanacScheduleTest extends TestCase
 
         new AlmanacScheduleReader()->read(['recurs' => $recurs], new DateTimeZone('UTC'));
     }
+
+    public function testAQuestDoesNotComeBackAnHourEarlyWhenTheClocksGoBack(): void
+    {
+        $schedule = new AlmanacSchedule(new Definition('quest', 'Quest', RuleParser::parse('11-01')), new DateTimeZone('America/Costa_Rica'));
+
+        self::assertNull($schedule->occurrenceAt(new DateTimeImmutable('2026-11-01T01:59:59-04:00')->setTimezone(new DateTimeZone('America/Toronto'))), 'a second before midnight in Costa Rica');
+    }
 }

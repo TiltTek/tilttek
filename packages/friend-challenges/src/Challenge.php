@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\FriendChallenges;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Tilttek\FriendChallenges\Exception\ChallengeRefused;
@@ -93,7 +94,7 @@ final readonly class Challenge
             $draft->prize,
             $at,
             $draft->endsAt,
-            $draft->endsAt->modify(\sprintf('+%d seconds', $rules->review)),
+            $draft->endsAt->add(new DateInterval(\sprintf('PT%dS', $rules->review))),
             $draft->invitees,
             [],
             [],

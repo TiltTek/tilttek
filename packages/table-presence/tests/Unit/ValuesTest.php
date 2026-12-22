@@ -389,4 +389,11 @@ final class ValuesTest extends TestCase
     {
         return new DateTimeImmutable('2027-01-01 19:00:00', new DateTimeZone('UTC'))->modify(\sprintf('+%d seconds', $seconds));
     }
+
+    public function testTheLastContactFollowsTheTimeoutWhenTheClocksGoBack(): void
+    {
+        $seen = new DateTimeImmutable('2026-11-01T01:59:55-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($seen->getTimestamp() + 10, new Member('ada', connections: [new Connection('tab-1', $seen)])->lastContact(new PresencePolicy(timeout: 10))?->getTimestamp());
+    }
 }

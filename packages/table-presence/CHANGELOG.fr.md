@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f65da82869e3d4a44cf3224b6ce4bf1ae0974ab16d58a0f7b2ac28fe6755e210 -->
+<!-- phil-dev source-sha256=5e3836149a71c5b8fc00eeb3a45c581bc8daf2d36113e9e1e3b537599d34b664 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/table-presence` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- Une pause et le délai d'une connexion durent le temps prévu autour d'un changement d'heure, quand l'horloge est dans
+  un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.2.0-alpha - 2026-12-18
 

@@ -823,4 +823,15 @@ final class PresenceTest extends TestCase
     {
         return array_map(static fn (Connection $connection): string => $connection->id, $this->member($table, $member)->connections);
     }
+
+    public function testABreakLastsItsMinutesWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $this->presence = new Presence($this->store, $clock, $this->observed, $this->blocked);
+        $this->open();
+
+        $table = $this->presence->setAvailability('table', 'ada', Availability::OnBreak, 30);
+
+        self::assertSame($clock->now()->getTimestamp() + 1_800, $this->member($table, 'ada')->backAt?->getTimestamp());
+    }
 }

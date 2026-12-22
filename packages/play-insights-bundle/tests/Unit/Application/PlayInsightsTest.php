@@ -158,4 +158,12 @@ final class PlayInsightsTest extends TestCase
     {
         return new Period(new DateTimeImmutable('2026-12-'.$first, new DateTimeZone(self::ZONE)), new DateTimeImmutable('2026-12-'.$end, new DateTimeZone(self::ZONE)));
     }
+
+    public function testTheLastDayIsRightWhereTheClocksChangeAtMidnight(): void
+    {
+        $zone = new DateTimeZone('America/Havana');
+        $insights = new PlayInsights(new InMemoryTallyStore(), $zone);
+
+        self::assertSame(['2026-03-07'], $insights->days(new Period(new DateTimeImmutable('2026-03-07', $zone), new DateTimeImmutable('2026-03-08', $zone))));
+    }
 }

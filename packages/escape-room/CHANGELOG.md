@@ -6,6 +6,15 @@ All notable changes to `tilttek/escape-room` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- The time the room is ready and the end of a game out of time are right around a change of time, when the clock runs in
+  a timezone that has one: it was an hour off.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Added

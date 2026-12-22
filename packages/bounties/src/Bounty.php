@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Bounties;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Tilttek\Bounties\Exception\BountyRefused;
@@ -69,7 +70,7 @@ final readonly class Bounty
             throw InvalidBounty::because(\sprintf('A bounty is %d to %d points; %d is not.', $rules->smallestPrize, $rules->largestPrize, $draft->prize->amount));
         }
 
-        return new self($draft->id, $sponsor, $draft->subject, $draft->reason, $draft->prize, $at, $draft->endsAt, $draft->endsAt->modify(\sprintf('+%d seconds', $rules->grace)), [], [], BountyState::Open, null, 1);
+        return new self($draft->id, $sponsor, $draft->subject, $draft->reason, $draft->prize, $at, $draft->endsAt, $draft->endsAt->add(new DateInterval(\sprintf('PT%dS', $rules->grace))), [], [], BountyState::Open, null, 1);
     }
 
     /**

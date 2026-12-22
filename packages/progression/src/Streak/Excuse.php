@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Progression\Streak;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Resource\ResourceReference;
@@ -124,6 +125,6 @@ final readonly class Excuse
     public function units(StreakUnit $unit, DateTimeZone $timezone, int $dayStart): array
     {
         // The end is excluded: an outage until midnight does not touch the next day.
-        return range($unit->index($this->from, $timezone, $dayStart), $unit->index($this->until->modify('-1 second'), $timezone, $dayStart));
+        return range($unit->index($this->from, $timezone, $dayStart), $unit->index($this->until->sub(new DateInterval('PT1S')), $timezone, $dayStart));
     }
 }

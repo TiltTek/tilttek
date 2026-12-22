@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Progression\Streak;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Tilttek\Activity\Activity;
@@ -70,7 +71,7 @@ final readonly class StreakRule
     {
         $unit = $this->unit->index($occurredAt, $timezone, $dayStart);
 
-        if (null === $this->catchUp || $unit >= $this->unit->index($recordedAt->modify(\sprintf('-%d minutes', $this->catchUp)), $timezone, $dayStart)) {
+        if (null === $this->catchUp || $unit >= $this->unit->index($recordedAt->sub(new DateInterval(\sprintf('PT%dM', $this->catchUp))), $timezone, $dayStart)) {
             return $unit;
         }
 
