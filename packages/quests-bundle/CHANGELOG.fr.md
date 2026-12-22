@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ebb63374ec70d564a5f93ed3c72cebe3443be9fd4d12571e731249bbcd658b42 -->
+<!-- phil-dev source-sha256=68e84e6a277ebbb5eb09f23e1e5a123832ce9a534cc33f661923b5935c12ee0b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.3-alpha.
+
+### Modifié
+
+- Le tableau des quêtes d'un membre a un budget de requêtes dans les tests. Les exigences de développement prennent
+  `phil/dev-tools` 0.9, qui les compte.
 
 ### Sécurité
 

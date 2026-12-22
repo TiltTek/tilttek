@@ -13,6 +13,8 @@ The next version is 0.3.3-alpha.
 ### Changed
 
 - Requires `tilttek/badges` 0.4, the minor version published on 2026-12-15, and no earlier one.
+- The overview of a member's badges has a budget of queries in the tests: one for the awards, then one per criterion
+  that reads the activity. The development requirements take `phil/dev-tools` 0.9, which counts them.
 
 ### Security
 

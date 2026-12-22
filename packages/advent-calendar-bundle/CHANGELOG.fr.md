@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45f4925d84ff088ed6f20c1957ec4c42937d90f0cb7f8cb13cb39c364396b7e4 -->
+<!-- phil-dev source-sha256=1329f202ecbcb6d2e23ed3718eecb80e28f8857373fc964469e285a0506fca34 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.2.0-alpha.
   `destructive`.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- La page d'un calendrier a un budget de requêtes dans les tests : une seule, quel que soit le nombre de cases. Les
+  exigences de développement prennent `phil/dev-tools` 0.9, qui les compte.
 
 ### Sécurité
 

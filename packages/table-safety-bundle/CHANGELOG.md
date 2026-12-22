@@ -16,6 +16,8 @@ The next version is 0.3.1-alpha.
   `not-okay` and the alert of a check-in that needs attention are in `danger`, which replaces `destructive`; the
   confirmation of a saved form and the refusal of an answer, rendered with the page, no longer have a live role.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- The game master's page has a budget of queries in the tests: thirteen, whatever the number of alerts. The
+  development requirements take `phil/dev-tools` 0.9, which counts them.
 
 ### Security
 

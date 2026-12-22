@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9837922ab4f4958bb3a12508e1e683fb7440e9ce66efcf63cfed88baf342cd0 -->
+<!-- phil-dev source-sha256=78c17f2a71d81638ba438509fa1b9b3af8359162f628024082894d29f5b84896 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/badges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- `Badges::overview()` lit les attributions du membre une seule fois, et non plus une fois par badge du catalogue.
 
 ## 0.4.0-alpha - 2026-12-15
 

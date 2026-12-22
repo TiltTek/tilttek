@@ -10,6 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\OpenBadges\Jwt\JwtVerifier;
 use Phil\OpenBadges\Key\Ed25519Signer;
 use Phil\OpenBadges\Recipient;
@@ -46,6 +47,8 @@ use Twig\Environment;
 #[CoversClass(TilttekBadgesBundle::class)]
 final class BadgesBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -101,6 +104,21 @@ final class BadgesBundleTest extends KernelTestCase
         $overview = $this->service('twig', Environment::class)->render('@TilttekBadges/overview.html.twig', ['standings' => $badges->overview($member)]);
         self::assertStringContainsString('<progress max="2" value="1">1 / 2</progress>', $overview);
         self::assertStringContainsString('is-earned', $overview);
+    }
+
+    public function testTheOverviewReadsAFixedNumberOfQueries(): void
+    {
+        $journal = $this->service(Journal::class, Journal::class);
+        $journal->record(Activity::of('c1', 'member:1', 'news.commented', new DateTimeImmutable('2026-11-04 20:00:00 UTC')));
+        $journal->record(Activity::of('v1', 'member:1', 'site.visited', new DateTimeImmutable('2026-11-05 20:00:00 UTC')));
+
+        $badges = $this->service(Badges::class, Badges::class);
+        $twig = $this->service('twig', Environment::class);
+
+        // The awards of the member, then one query per criterion of the catalogue that reads their activity.
+        $overview = $this->assertQueryBudget(3, static fn (): string => $twig->render('@TilttekBadges/overview.html.twig', ['standings' => $badges->overview(ResourceReference::of('member', '1'))]));
+
+        self::assertGreaterThan(0, substr_count($overview, '<progress max="2" value="1">1 / 2</progress>'));
     }
 
     public function testABadgeIsIssuedAsAnOpenBadgesCredential(): void

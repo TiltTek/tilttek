@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84a80eea3f229017cf0ef327b7a55010361510a70e0deebd70bbd8773e244c14 -->
+<!-- phil-dev source-sha256=62aacf916920023c8fc8dc10f4e110280dc7a6c6fd6565870ac3375924e8ea18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.3.3-alpha.
 ### Modifié
 
 - Exige `tilttek/badges` 0.4, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- L'aperçu des badges d'un membre a un budget de requêtes dans les tests : une pour les attributions, puis une par
+  critère qui lit l'activité. Les exigences de développement prennent `phil/dev-tools` 0.9, qui les compte.
 
 ### Sécurité
 

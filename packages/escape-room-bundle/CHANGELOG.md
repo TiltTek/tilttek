@@ -15,6 +15,8 @@ The next version is 0.5.1-alpha.
 - The console follows the new `Button` and `Alert` of `phil/ux-kit-bundle`: the button that ends the game and the
   refusal of a move are in `danger`, which replaces `destructive`; the refusal, rendered with the page, no longer has a
   live role.
+- The leaderboard has a budget of queries in the tests: one, whatever the number of teams. The development
+  requirements take `phil/dev-tools` 0.9, which counts them.
 
 ### Security
 

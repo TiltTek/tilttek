@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b112d143395a9aee5c9f1d3c9b8a59fd8dc73cee1e5c2503d7bc058859d7b4d9 -->
+<!-- phil-dev source-sha256=13b89d93ad3c5401767b5da16454823b985592a94e51a7cc5a830d75cbb06100 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.3.1-alpha.
   confirmation d'un formulaire enregistré et le refus d'une réponse, rendus avec la page, n'ont plus de rôle live.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- La page de la personne qui mène le jeu a un budget de requêtes dans les tests : treize, quel que soit le nombre
+  d'alertes. Les exigences de développement prennent `phil/dev-tools` 0.9, qui les compte.
 
 ### Sécurité
 

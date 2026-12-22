@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de563cdd6a8c36ded1e3ccfd1d9f8a9ec4baf9b75fd4935e6fc9879297a6da16 -->
+<!-- phil-dev source-sha256=31730ff0ac858b9764dadbe0301b623ac2df6e725b81c4a1d1de98cd40e4917d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.5.1-alpha.
 
 - La console suit les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : le bouton qui met fin à la partie et le
   refus d'un geste sont en `danger`, qui remplace `destructive` ; le refus, rendu avec la page, n'a plus de rôle live.
+- Le classement a un budget de requêtes dans les tests : une seule, quel que soit le nombre d'équipes. Les exigences
+  de développement prennent `phil/dev-tools` 0.9, qui les compte.
 
 ### Sécurité
 

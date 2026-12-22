@@ -7,12 +7,14 @@ namespace Tilttek\AdventCalendarBundle\Tests\Functional;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -54,6 +56,8 @@ use Tilttek\AdventCalendarBundle\TilttekAdventCalendarBundle;
 #[CoversClass(Policies::class)]
 final class AdventCalendarBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private const string ANN = 'member:44';
 
     private KernelBrowser $client;
@@ -102,6 +106,13 @@ final class AdventCalendarBundleTest extends WebTestCase
         self::assertSelectorNotExists('.tilttek-advent-calendar__surprise');
         self::assertSelectorExists('[data-controller="celebration"][data-celebration-autoplay-value="false"][data-celebration-effect-value="fireworks"]');
         self::assertStringNotContainsString('points', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheCalendarReadsTheOpeningsOfItsBoxesTogether(): void
+    {
+        $page = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/advent-calendar/advent-2026', server: ['HTTP_X_MEMBER' => self::ANN]));
+
+        self::assertCount(4, $page->filter('ol.tilttek-advent-calendar__boxes > li'));
     }
 
     public function testAnUnknownOrUnpublishedCalendarIsNotFound(): void
