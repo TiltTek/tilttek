@@ -15,6 +15,8 @@ The next version is 0.2.0-alpha.
 - The alert of a refused opening takes the `danger` variant of the new `Alert` of `phil/ux-kit-bundle`, which replaces
   `destructive`.
 - The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- The page of a calendar has a budget of queries in the tests: one, whatever the number of boxes. The development
+  requirements take `phil/dev-tools` 0.9, which counts them.
 
 ### Security
 

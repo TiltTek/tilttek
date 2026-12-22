@@ -36,3 +36,5 @@ if ('-1' !== $memoryLimit && ini_parse_quantity($memoryLimit) < 1 << 30) {
 }
 
 require $root.'/vendor/autoload.php';
+
+require __DIR__.'/DevTools/autoload.php';

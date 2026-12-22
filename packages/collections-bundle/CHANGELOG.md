@@ -21,6 +21,8 @@ The next version is 0.3.0-alpha.
   one.
 - The development requirements take `tilttek/dice-bundle` 0.3, the minor version published on 2026-12-18, and no earlier
   one.
+- The album has a budget of queries in the tests: two, whatever the number of copies. The development requirements
+  take `phil/dev-tools` 0.9, which counts them.
 
 ### Added
 

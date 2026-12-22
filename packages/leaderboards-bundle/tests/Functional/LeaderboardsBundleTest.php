@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\PrivacyBundle\Application\SubjectErasure;
 use Phil\PrivacyBundle\Application\SubjectExport;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
@@ -45,6 +46,8 @@ use Twig\Environment;
 #[CoversClass(TilttekLeaderboardsBundle::class)]
 final class LeaderboardsBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -118,6 +121,20 @@ final class LeaderboardsBundleTest extends KernelTestCase
 
         self::assertTrue($leaderboards->report('level', ResourceReference::of('member', '1'), 12));
         self::assertSame(12, $leaderboards->rank('level', ResourceReference::of('member', '1'))?->value);
+    }
+
+    public function testAStandingReadsAFixedNumberOfQueries(): void
+    {
+        $journal = $this->service(Journal::class, Journal::class);
+
+        foreach (range(1, 8) as $number) {
+            $journal->record(Activity::of('g'.$number, 'member:'.$number, 'game.played', new DateTimeImmutable('2026-11-02 20:00:00 UTC'), quantity: $number));
+        }
+
+        $template = $this->service('twig', Environment::class)->createTemplate("{{ include('@TilttekLeaderboards/standing.html.twig', {standing: tilttek_leaderboards_standing('games-month', 'member:4', limit: 8)}) }}");
+        $html = $this->assertQueryBudget(8, static fn (): string => $template->render());
+
+        self::assertStringContainsString('8 members ranked', trim((string) preg_replace('/\s+/', ' ', strip_tags($html))));
     }
 
     public function testAStandingIsRenderedByEachMembersChoice(): void

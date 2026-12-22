@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=315bccc8a9af2b6734d8d477a1232696d098af3f2c0c59c78964fd4c5c17801a -->
+<!-- phil-dev source-sha256=b35e56796d0a146a56d947c62ea4ba8f509cd28803227723965adafa4753917a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.3.0-alpha.
   plus ancienne.
 - Les dépendances de développement prennent `tilttek/dice-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- L'album a un budget de requêtes dans les tests : deux, quel que soit le nombre d'exemplaires. Les exigences de
+  développement prennent `phil/dev-tools` 0.9, qui les compte.
 
 ### Ajouté
 

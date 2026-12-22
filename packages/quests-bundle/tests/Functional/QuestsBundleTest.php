@@ -10,6 +10,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use Override;
 use Phil\Almanac\Almanac;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\PrivacyBundle\Application\SubjectErasure;
 use Phil\PrivacyBundle\Application\SubjectExport;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
@@ -44,6 +45,8 @@ use Twig\Environment;
 #[CoversClass(TilttekQuestsBundle::class)]
 final class QuestsBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -108,6 +111,19 @@ final class QuestsBundleTest extends KernelTestCase
         $show = new CommandTester(new Application(self::$kernel ?? throw new LogicException())->find('tilttek:quests:show'));
         self::assertSame(0, $show->execute(['member' => 'member:1']));
         self::assertStringContainsString('completed', $show->getDisplay());
+    }
+
+    public function testTheBoardStaysWithinItsBudgetOfQueries(): void
+    {
+        $quests = $this->service(Quests::class, Quests::class);
+        $member = ResourceReference::of('member', '1');
+        $this->service(Journal::class, Journal::class)->record(Activity::of('g1', 'member:1', 'game.won', new DateTimeImmutable('2026-11-07 04:00:00 UTC')));
+        $twig = $this->service('twig', Environment::class);
+
+        // Two or three queries per quest under way in the catalogue: the enrolment, the completion and the contributions.
+        $list = $this->assertQueryBudget(10, static fn (): string => $twig->render('@TilttekQuests/list.html.twig', ['statuses' => $quests->board($member)]));
+
+        self::assertStringContainsString('data-quest="first-steps"', $list);
     }
 
     public function testAQuestComesBackAtTheDatesTheAlmanacComputes(): void

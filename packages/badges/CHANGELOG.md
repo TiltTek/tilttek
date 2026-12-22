@@ -6,6 +6,14 @@ All notable changes to `tilttek/badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Changed
+
+- `Badges::overview()` reads the member's awards once, no longer once per badge of the catalog.
+
 ## 0.4.0-alpha - 2026-12-15
 
 ### Added

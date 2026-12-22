@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.3-alpha.
 
+### Changed
+
+- The board of a member's quests has a budget of queries in the tests. The development requirements take
+  `phil/dev-tools` 0.9, which counts them.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

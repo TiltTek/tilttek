@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\PrivacyBundle\Application\SubjectErasure;
 use Phil\PrivacyBundle\Application\SubjectExport;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
@@ -42,6 +43,8 @@ use Twig\Environment;
 #[CoversClass(TilttekCollectionsBundle::class)]
 final class CollectionsBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -104,6 +107,21 @@ final class CollectionsBundleTest extends KernelTestCase
         self::assertStringContainsString('<td>Matelot</td>', $odds);
         self::assertStringContainsString('<td>75 %</td>', $odds);
         self::assertStringContainsString('<td>25 %</td>', $odds);
+    }
+
+    public function testTheAlbumReadsAFixedNumberOfQueries(): void
+    {
+        $collections = $this->service(Collections::class, Collections::class);
+        $member = ResourceReference::of('member', '1');
+
+        foreach (['pirate', 'deckhand', 'pirate', 'pirate'] as $copy => $item) {
+            $collections->grant($member, $item, Source::Gift, 'gift:'.$copy);
+        }
+
+        $twig = $this->service('twig', Environment::class);
+        $album = $this->assertQueryBudget(2, static fn (): string => $twig->render('@TilttekCollections/album.html.twig', ['album' => $collections->album($member)]));
+
+        self::assertStringContainsString('+2 double(s)', $album);
     }
 
     public function testAPackIsOpenedAndChecked(): void

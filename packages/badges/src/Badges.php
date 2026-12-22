@@ -94,13 +94,14 @@ final readonly class Badges
     public function overview(ResourceReference $member): array
     {
         $standings = [];
+        $held = array_count_values(array_map(static fn (Award $award): string => $award->badge, $this->awards->of($member)));
 
         foreach ($this->catalog()->all() as $badge) {
             if ($badge->draft && !$this->onTeam($member)) {
                 continue;
             }
 
-            $standing = new Standing($badge, $this->evaluator->progress($badge, $member), \count($this->awards->of($member, $badge->code)));
+            $standing = new Standing($badge, $this->evaluator->progress($badge, $member), $held[$badge->code] ?? 0);
 
             if ((!$badge->hidden && !$badge->archived) || $standing->isEarned()) {
                 $standings[] = $standing;

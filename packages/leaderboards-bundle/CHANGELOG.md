@@ -14,6 +14,8 @@ The next version is 0.3.2-alpha.
 
 - The templates page names only the PHIL UX kit, the one whose recipes the package is built of: the Shadcn kit
   is no longer said to render them alike.
+- A standing has a budget of queries in the tests: eight, whatever the number of members ranked. The development
+  requirements take `phil/dev-tools` 0.9, which counts them.
 
 ### Security
 

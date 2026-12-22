@@ -48,6 +48,7 @@
         "ext-zlib": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/paged-media": "^0.2@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/ux-kit-bundle": "^0.10@dev",

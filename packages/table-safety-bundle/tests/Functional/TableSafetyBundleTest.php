@@ -7,6 +7,7 @@ namespace Tilttek\TableSafetyBundle\Tests\Functional;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -61,6 +62,8 @@ use Twig\Environment;
 #[CoversClass(CardsController::class)]
 final class TableSafetyBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     private Tables $tables;
@@ -368,6 +371,21 @@ final class TableSafetyBundleTest extends WebTestCase
         $this->tables->gameMaster = false;
         $this->client->request('POST', '/table-safety/table:7/signals/'.str_repeat('a', 32).'/acknowledge', ['_token' => $token]);
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testTheGameMastersPageReadsAFixedNumberOfQueries(): void
+    {
+        $safety = $this->safety();
+        $start = new DateTimeImmutable('2026-11-12 19:00:00 UTC');
+
+        foreach (range(1, 20) as $number) {
+            $safety->raise(ResourceReference::of('table', '7'), ResourceReference::of('member', 'ana'), SignalKind::Pause, false, $start->modify(\sprintf('+%d seconds', $number)));
+        }
+
+        $this->tables->gameMaster = true;
+        $page = $this->assertQueryBudget(13, fn (): Crawler => $this->client->request('GET', '/table-safety/table:7/game-master'));
+
+        self::assertCount(20, $page->filter('section[aria-labelledby="tilttek-table-safety-waiting"] li'));
     }
 
     public function testTheAlertsWaitingAreListedByPage(): void

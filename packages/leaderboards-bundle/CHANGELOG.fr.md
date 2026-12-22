@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1eaf2c083d8275d0b1954a89b5c0c59a6110aeee0173e602db3e6a0b855b4019 -->
+<!-- phil-dev source-sha256=cf71aa60b0c84228c39c0a99566b6e6c82410f8ef304842f71125ee2812c309b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.3.2-alpha.
 
 - La page des gabarits ne nomme plus que le kit PHIL UX, celui dont les recettes construisent le paquet : le kit
   Shadcn n'est plus présenté comme en produisant le même rendu.
+- Un classement a un budget de requêtes dans les tests : huit, quel que soit le nombre de membres classés. Les
+  exigences de développement prennent `phil/dev-tools` 0.9, qui les compte.
 
 ### Sécurité
 

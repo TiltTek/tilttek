@@ -7,6 +7,7 @@ namespace Tilttek\EscapeRoomBundle\Tests\Functional;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -51,6 +52,8 @@ use Tilttek\EscapeRoomBundle\TilttekEscapeRoomBundle;
 #[CoversClass(EscapeRoomExtension::class)]
 final class EscapeRoomBundleTest extends WebTestCase
 {
+    use QueryBudget;
+
     private KernelBrowser $client;
 
     private Access $access;
@@ -247,6 +250,26 @@ final class EscapeRoomBundleTest extends WebTestCase
 
         $this->client->request('GET', '/escape-room/leaderboard/vault');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testTheLeaderboardReadsAFixedNumberOfQueries(): void
+    {
+        $clock = self::getContainer()->get('clock');
+        self::assertInstanceOf(MockClock::class, $clock);
+
+        for ($number = 2; $number <= 5; ++$number) {
+            $id = 'g-'.$number;
+            $this->desk->start($id, 'crypt', ResourceReference::of('team', 'team-'.$number));
+            $clock->sleep(70);
+            $this->desk->guess($id, 'candle', 'wick');
+            $this->desk->guess($id, 'crest', 'lion');
+            $this->desk->guess($id, 'tomb', '1347');
+            $this->desk->consent($id, true);
+        }
+
+        $page = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/escape-room/leaderboard/crypt'));
+
+        self::assertCount(4, $page->filter('tbody tr'));
     }
 
     public function testAConsentSentWhileTheGameIsErasedIsAConflict(): void
