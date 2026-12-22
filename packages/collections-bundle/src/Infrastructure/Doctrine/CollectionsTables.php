@@ -29,6 +29,8 @@ final class CollectionsTables
 {
     public const string COPIES = 'tilttek_collections_copy';
 
+    public const string CLAIMS = 'tilttek_collections_claim';
+
     public const string COMPLETIONS = 'tilttek_collections_completion';
 
     public const string OPENINGS = 'tilttek_collections_opening';
@@ -69,7 +71,6 @@ final class CollectionsTables
                 ->addColumn(self::string('item', 64))
                 ->addColumn(self::string('owner', self::REFERENCE_LENGTH))
                 ->addColumn(self::string('source', 16))
-                ->addColumn(self::string('copy_key', self::KEY_LENGTH))
                 ->addColumn(self::date('acquired_at'))
                 ->addColumn(self::boolean('tradable'))
                 ->addColumn(self::boolean('moved'))
@@ -77,6 +78,18 @@ final class CollectionsTables
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->addIndex(self::index(self::COPIES.'_owner', 'owner', 'acquired_at'))
                 ->addIndex(self::index(self::COPIES.'_source', 'source', 'acquired_at'))
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::CLAIMS)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::CLAIMS)
+                ->addColumn(self::string('copy_key', self::KEY_LENGTH))
+                ->addColumn(self::string('copy', 32))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('copy_key')->create())
+                ->addIndex(self::index(self::CLAIMS.'_copy', 'copy'))
+                ->addIndex(self::index(self::CLAIMS.'_member', 'member'))
                 ->create());
         }
 

@@ -15,8 +15,8 @@ use Tilttek\Collections\Store\CompletionStore;
 use Tilttek\Collections\Store\CopyStore;
 
 /**
- * What the collections keep of a member, for an access or an erasure request: their copies, the sets they completed,
- * the packs they opened, the dice they chose and the items their activity dropped. Erasing a member removes all of it; the copies they traded away
+ * What the collections keep of a member, for an access or an erasure request: their copies, the keys that gave them
+ * one, the sets they completed, the packs they opened, the dice they chose and the items their activity dropped. Erasing a member removes all of it; the copies they traded away
  * belong to other members and stay theirs, without a trace of where they came from.
  */
 final readonly class MemberData
@@ -31,12 +31,13 @@ final readonly class MemberData
     }
 
     /**
-     * @return array{copies: list<array{id: string, item: string, owner: string, source: string, key: string, acquired_at: string, tradable: bool, moved: bool, foil: bool}>, completions: list<array{set: string, member: string, completed_at: string, foil: bool}>, openings: list<array{key: string, member: string, pack: string, seed: string, commitment: string, client_seed: string, items: list<string>, copies: list<string>, opened_at: string}>, choices: list<array{member: string, sides: int, copy: string}>, drops: list<array{activity: string, member: string, day: string, verb: string, item: string, seed: string, copy: string, dropped_at: string}>}
+     * @return array{copies: list<array{id: string, item: string, owner: string, source: string, acquired_at: string, tradable: bool, moved: bool, foil: bool}>, claims: list<array{key: string, copy: string}>, completions: list<array{set: string, member: string, completed_at: string, foil: bool}>, openings: list<array{key: string, member: string, pack: string, seed: string, commitment: string, client_seed: string, items: list<string>, copies: list<string>, opened_at: string}>, choices: list<array{member: string, sides: int, copy: string}>, drops: list<array{activity: string, member: string, day: string, verb: string, item: string, seed: string, copy: string, dropped_at: string}>}
      */
     public function export(ResourceReference $member): array
     {
         return [
             'copies' => array_map(static fn (Copy $copy): array => $copy->toArray(), $this->copies->ofMember($member)),
+            'claims' => $this->copies->claimsOf($member),
             'completions' => array_map(static fn (SetCompletion $completion): array => $completion->toArray(), $this->completions->ofMember($member)),
             'openings' => array_map(static fn (PackOpening $opening): array => $opening->toArray(), $this->openings->ofMember($member)),
             'choices' => array_map(static fn (DieChoice $choice): array => $choice->toArray(), $this->choices->ofMember($member)),

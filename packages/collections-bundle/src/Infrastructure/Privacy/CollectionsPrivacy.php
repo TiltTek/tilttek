@@ -38,7 +38,7 @@ final readonly class CollectionsPrivacy implements PersonalDataExporter, Persona
     }
 
     /**
-     * @return array{}|array{copies: list<array{id: string, item: string, owner: string, source: string, key: string, acquired_at: string, tradable: bool, moved: bool, foil: bool}>, completions: list<array{set: string, member: string, completed_at: string, foil: bool}>, openings: list<array{key: string, member: string, pack: string, seed: string, commitment: string, client_seed: string, items: list<string>, copies: list<string>, opened_at: string}>, choices: list<array{member: string, sides: int, copy: string}>, drops: list<array{activity: string, member: string, day: string, verb: string, item: string, seed: string, copy: string, dropped_at: string}>}
+     * @return array{}|array{copies: list<array{id: string, item: string, owner: string, source: string, acquired_at: string, tradable: bool, moved: bool, foil: bool}>, claims: list<array{key: string, copy: string}>, completions: list<array{set: string, member: string, completed_at: string, foil: bool}>, openings: list<array{key: string, member: string, pack: string, seed: string, commitment: string, client_seed: string, items: list<string>, copies: list<string>, opened_at: string}>, choices: list<array{member: string, sides: int, copy: string}>, drops: list<array{activity: string, member: string, day: string, verb: string, item: string, seed: string, copy: string, dropped_at: string}>}
      */
     #[Override]
     public function export(DataSubject $subject): array
@@ -55,6 +55,7 @@ final readonly class CollectionsPrivacy implements PersonalDataExporter, Persona
 
         return ErasureReport::of(self::MODULE, [
             CollectionsTables::COPIES => ErasureEffect::Deleted,
+            CollectionsTables::CLAIMS => ErasureEffect::Deleted,
             CollectionsTables::COMPLETIONS => ErasureEffect::Deleted,
             CollectionsTables::OPENINGS => ErasureEffect::Deleted,
             CollectionsTables::CHOICES => ErasureEffect::Deleted,

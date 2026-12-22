@@ -33,14 +33,22 @@ use Tilttek\Collections\Tests\Unit\Fixture\RacingCopyStore;
 #[CoversClass(CopyMove::class)]
 final class CollectionsTest extends TestCase
 {
+    public function testACopyMayBeGivenTheIdentifierDrawnBeforehand(): void
+    {
+        $kit = Kit::standard();
+        $id = Copy::newId();
+
+        self::assertSame($id, $kit->collections->grant(Kit::ref('member:1'), 'pirate', Source::Purchase, 'order:1', id: $id)->id);
+    }
+
     public function testAKeyGivesOneCopyHoweverManyTimesItIsGiven(): void
     {
         $kit = Kit::standard();
         $member = Kit::ref('member:1');
 
         $copy = $kit->collections->grant($member, 'pirate', Source::Purchase, 'order:1');
-        self::assertSame(Copy::idFor(CollectionKey::fromString('order:1')), $copy->id);
-        self::assertSame(['pirate', 'member:1', Source::Purchase, 'order:1', '2026-11-07 12:00', true, false], [$copy->item, $copy->owner->toString(), $copy->source, $copy->key, $copy->acquiredAt->format('Y-m-d H:i'), $copy->tradable, $copy->moved]);
+        self::assertSame([['key' => 'order:1', 'copy' => $copy->id]], $kit->copies->claimsOf($member));
+        self::assertSame(['pirate', 'member:1', Source::Purchase, '2026-11-07 12:00', true, false], [$copy->item, $copy->owner->toString(), $copy->source, $copy->acquiredAt->format('Y-m-d H:i'), $copy->tradable, $copy->moved]);
         self::assertEquals($copy, $kit->collections->grant($member, 'pirate', Source::Purchase, CollectionKey::fromString('order:1'), new DateTimeImmutable('2027-01-01')));
         self::assertSame(['granted pirate to member:1'], $kit->recorder->events());
 
@@ -89,7 +97,7 @@ final class CollectionsTest extends TestCase
         self::assertFalse($kit->collections->grant($member, 'pirate', Source::Reward, 'quest:1', tradable: false)->tradable);
         self::assertFalse($kit->collections->grant($member, 'medal', Source::Reward, 'quest:2')->tradable);
         self::assertTrue($kit->collections->isTradable($kit->collections->grant($member, 'pirate', Source::Reward, 'quest:3')->id));
-        self::assertFalse($kit->collections->isTradable(Copy::idFor(CollectionKey::fromString('quest:1'))));
+        self::assertFalse($kit->collections->isTradable($kit->copies->given(CollectionKey::fromString('quest:1'))->id ?? ''));
         self::assertFalse($kit->collections->isTradable('nothing'));
     }
 
@@ -140,13 +148,13 @@ final class CollectionsTest extends TestCase
         $at = new DateTimeImmutable('2026-11-02 10:00 UTC');
 
         $copies = $kit->collections->grantSet($member, 'frost', Source::Exchange, 'exchange:9', $at);
-        self::assertSame(['exchange:9#frost-d6'], array_map(static fn (Copy $copy): string => $copy->key, $copies));
+        self::assertSame([['key' => 'exchange:9#frost-d6', 'copy' => $copies[0]->id]], $kit->copies->claimsOf($copies[0]->owner));
         self::assertSame($at, $copies[0]->acquiredAt);
         self::assertSame(['granted frost-d6 to member:1', 'completed frost by member:1 at 2026-11-02 10:00: '], $kit->recorder->events());
 
         $kit->clock->set('2026-11-09 00:00 UTC');
         $crew = $kit->collections->grantSet($member, 'crew', Source::Purchase, CollectionKey::fromString('order:2'));
-        self::assertSame(['order:2#deckhand', 'order:2#pirate', 'order:2#captain'], array_map(static fn (Copy $copy): string => $copy->key, $crew));
+        self::assertSame(array_map(static fn (Copy $copy): string => $copy->id, $crew), array_map(static fn (string $item): ?string => $kit->copies->given(CollectionKey::fromString('order:2')->derive($item))?->id, ['deckhand', 'pirate', 'captain']));
         self::assertSame('2026-11-09', $crew[2]->acquiredAt->format('Y-m-d'));
         self::assertSame([Source::Purchase], array_values(array_unique(array_map(static fn (Copy $copy): Source => $copy->source, $crew), \SORT_REGULAR)));
     }
@@ -157,7 +165,7 @@ final class CollectionsTest extends TestCase
         $member = Kit::ref('member:1');
 
         $copies = $kit->collections->welcome($member, 'welcome:member:1', new DateTimeImmutable('2026-10-01 UTC'));
-        self::assertSame(['welcome:member:1#ember#ember-d6', 'welcome:member:1#ember#ember-d20'], array_map(static fn (Copy $copy): string => $copy->key, $copies));
+        self::assertSame(array_map(static fn (Copy $copy): string => $copy->id, $copies), array_map(static fn (string $item): ?string => $kit->copies->given(CollectionKey::fromString('welcome:member:1')->derive('ember')->derive($item))?->id, ['ember-d6', 'ember-d20']));
         self::assertSame([Source::Welcome, Source::Welcome], array_map(static fn (Copy $copy): Source => $copy->source, $copies));
         self::assertSame('2026-10-01', $copies[1]->acquiredAt->format('Y-m-d'));
         self::assertCount(2, $kit->collections->welcome($member, 'welcome:member:1'));

@@ -41,8 +41,13 @@ final class TablesTest extends TestCase
         $schema = CollectionsTables::configure(new Schema());
 
         $copies = $schema->getTable(CollectionsTables::COPIES);
-        self::assertSame(['id', 'item', 'owner', 'source', 'copy_key', 'acquired_at', 'tradable', 'moved', 'foil'], $this->columns($copies));
-        self::assertSame([32, 64, 320, 16, 300], $this->lengths($copies, 'id', 'item', 'owner', 'source', 'copy_key'));
+        self::assertSame(['id', 'item', 'owner', 'source', 'acquired_at', 'tradable', 'moved', 'foil'], $this->columns($copies));
+        self::assertSame([32, 64, 320, 16], $this->lengths($copies, 'id', 'item', 'owner', 'source'));
+        $claims = $schema->getTable(CollectionsTables::CLAIMS);
+        self::assertSame(['copy_key', 'copy', 'member'], $this->columns($claims));
+        self::assertSame([300, 32, 320], $this->lengths($claims, 'copy_key', 'copy', 'member'));
+        self::assertTrue($claims->hasIndex('tilttek_collections_claim_copy'));
+        self::assertTrue($claims->hasIndex('tilttek_collections_claim_member'));
         self::assertSame([Types::DATETIME_IMMUTABLE, Types::BOOLEAN, Types::BOOLEAN, Types::BOOLEAN], $this->types($copies, 'acquired_at', 'tradable', 'moved', 'foil'));
         self::assertSame([null, null, false], [$copies->getColumn('tradable')->getDefault(), $copies->getColumn('moved')->getDefault(), $copies->getColumn('foil')->getDefault()]);
         self::assertSame(['id'], $this->primary($copies));
@@ -91,7 +96,7 @@ final class TablesTest extends TestCase
     {
         $schema = CollectionsTables::configure(new Schema());
 
-        self::assertCount(7, CollectionsTables::configure($schema)->getTables());
+        self::assertCount(8, CollectionsTables::configure($schema)->getTables());
     }
 
     public function testTheTablesJoinTheSchemaOfTheirConnectionOnly(): void

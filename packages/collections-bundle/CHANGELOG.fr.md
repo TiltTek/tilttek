@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71e31b09beb2a1bbc1711beac38720f5a304e06ee43adc45f5c7937913586bd8 -->
+<!-- phil-dev source-sha256=315bccc8a9af2b6734d8d477a1232696d098af3f2c0c59c78964fd4c5c17801a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Modifié
 
 - Les colonnes `foil` de `tilttek_collections_copy` et de `tilttek_collections_completion`, fausses par défaut, `foil`
@@ -18,7 +20,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement acceptent `tilttek/exchange` 0.3, la version mineure de sa branche principale, en
   plus de la 0.2.
-- Exige `tilttek/collections` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 - Les dépendances de développement prennent `tilttek/exchange` 0.4, la version mineure publiée le 2026-12-15, et aucune
   plus ancienne.
 - Les dépendances de développement prennent `tilttek/dice-bundle` 0.3, la version mineure publiée le 2026-12-18, et
@@ -34,6 +35,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Sécurité
 
+- Les clés quittent `tilttek_collections_copy` pour la nouvelle table `tilttek_collections_claim`, exportées et effacées
+  avec le membre à qui chacune a donné un exemplaire, jamais montrées à qui détient l'exemplaire après un échange. La
+  migration que génère `doctrine:migrations:diff` demande une instruction de plus pour reporter les clés : voir la page
+  sur la base de données. Exige `tilttek/collections` 0.4.
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.

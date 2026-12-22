@@ -16,6 +16,8 @@ use Tilttek\Activity\Activity;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\EntryKind;
 use Tilttek\Activity\Verb;
+use Tilttek\Collections\CollectionKey;
+use Tilttek\Collections\CopyMove;
 use Tilttek\Collections\Exception\InvalidCollection;
 use Tilttek\Collections\Loot\ActivityLoot;
 use Tilttek\Collections\Loot\InMemoryLootStore;
@@ -240,7 +242,7 @@ final class ActivityLootTest extends TestCase
         $drop = $this->loot([new LootRule('quest.completed', $draw)])->roll($activity) ?? self::fail('Nothing dropped.');
         $odds = $this->kit->collections->catalog->catalog()->odds();
         self::assertSame($odds->draw($randomizer)->code, $drop->item);
-        self::assertSame('#loot/'.hash('sha256', 'a1'), $this->kit->collections->copy($drop->copy)->key);
+        self::assertSame($drop->copy, $this->kit->copies->given(CollectionKey::internal('loot/'.hash('sha256', 'a1')))?->id);
     }
 
     public function testTheOddsOfARuleAreThoseOfItsSetsAndWeights(): void
@@ -268,6 +270,19 @@ final class ActivityLootTest extends TestCase
         self::assertSame(1, $loot->forget(null));
         self::assertNull($this->drops->find('a1'));
         self::assertNull($this->kit->copies->find($drop->copy));
+    }
+
+    public function testADropReplayedNamesTheCopyThatWasTradedAway(): void
+    {
+        $loot = $this->loot([new LootRule('quest.completed', 10_000)]);
+        $activity = $this->activity('a1', 'member:1', 'quest.completed', '2026-12-12 12:00:00 UTC');
+        $drop = $loot->roll($activity) ?? self::fail('Nothing dropped.');
+        $this->kit->collections->move([new CopyMove($drop->copy, Kit::ref('member:1'), Kit::ref('member:2'))]);
+        $loot->forget(null);
+
+        $replayed = $loot->roll($this->activity('a1', 'member:1', 'quest.completed', '2026-12-12 12:00:00 UTC')) ?? self::fail('Nothing dropped.');
+        self::assertSame($drop->copy, $replayed->copy);
+        self::assertSame([], $this->kit->collections->copiesOf(Kit::ref('member:1')));
     }
 
     public function testTheCancellationOfAnActivityThatNeverDroppedGivesNothing(): void

@@ -21,18 +21,23 @@ CREATE TABLE advent_opening (
     day SMALLINT NOT NULL,
     opened_at TIMESTAMP NOT NULL,
     delivered BOOLEAN NOT NULL DEFAULT FALSE,
+    surprise JSON DEFAULT NULL,
     PRIMARY KEY (calendar, member, day)
 );
 
-INSERT INTO advent_opening (calendar, member, day, opened_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING;
+INSERT INTO advent_opening (calendar, member, day, opened_at, surprise) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING;
 UPDATE advent_opening SET delivered = TRUE WHERE calendar = ? AND member = ? AND day = ?;
 ```
 
 The `delivered` column keeps whether the opening's `BoxOpened` was dispatched; a table written for 0.1 gains it with
 `DEFAULT TRUE` for the rows already there, whose events were dispatched, then `DEFAULT FALSE` for the new ones.
 
+The `surprise` column keeps `Surprise::toArray()`, what the box held when it was opened, and is read back with
+`Surprise::of()`. A table written for 0.2 gains it empty: such an opening shows the calendar's current surprise, and
+only once the box's current window has started.
+
 The member is kept as `ResourceReference::toString()` and read back with `ResourceReference::fromString()`; the
-moment keeps its offset. `Opening::toArray()` gives the four columns.
+moment keeps its offset. `Opening::toArray()` gives every column but `delivered`.
 
 The library's tests hold `OpeningStoreTestCase`, the contract every store passes; copy it into the application's tests
 and extend it with the store to check.

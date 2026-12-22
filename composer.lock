@@ -2758,7 +2758,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges-bundle",
-                "reference": "a699364a1a3415f667eb500486146eed19792730"
+                "reference": "678ec50ddb21cd83f3f8cfb91f5f45074e70f33a"
             },
             "require": {
                 "phil/open-badges": "^0.6@dev",
@@ -2772,7 +2772,7 @@
                 "symfony/http-foundation": "^8.2.2",
                 "symfony/http-kernel": "^8.2.2",
                 "symfony/routing": "^8.2.2",
-                "twig/twig": "^3.31.1"
+                "twig/twig": "^3.32.1"
             },
             "require-dev": {
                 "ext-openssl": "*",
@@ -2974,7 +2974,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "b491571dd11d595d435be1fecdda7d324a4dd56d"
+                "reference": "25ee598cac0e74fa5f0a56ddf2700d660bc0e46e"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3001,7 +3001,7 @@
                 "symfony/uid": "^8.2",
                 "symfony/workflow": "^8.2.2",
                 "symfony/yaml": "^8.2",
-                "twig/twig": "^3.31.1"
+                "twig/twig": "^3.32.1"
             },
             "conflict": {
                 "symfony/mailer": "<8.2.2",
@@ -3976,7 +3976,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/ux-kit-bundle",
-                "reference": "305c5afbcabcdf958ec0faad4db7c82d3093816e"
+                "reference": "66761d79df8e43883a888bcc6aadacc9fa5b1fc2"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3989,7 +3989,7 @@
                 "symfony/dependency-injection": "^8.2",
                 "symfony/http-foundation": "^8.2.2",
                 "symfony/http-kernel": "^8.2.2",
-                "twig/twig": "^3.31.1"
+                "twig/twig": "^3.32.1"
             },
             "require-dev": {
                 "ext-gd": "*",

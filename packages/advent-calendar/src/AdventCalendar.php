@@ -23,6 +23,9 @@ use Tilttek\AdventCalendar\Exception\BoxNotOpenable;
  * again. An opening may thus be told more than once — two requests at the same moment, a listener that failed after
  * granting —: the listeners are idempotent, by `BoxOpened::idempotencyKey()`. The service keeps no state between two
  * calls.
+ *
+ * An opened box keeps the surprise it held when it was opened. An opening kept without one, before 0.3, gives the
+ * calendar's current surprise only once its current window has started: a box scheduled again later stays closed.
  */
 final readonly class AdventCalendar
 {
@@ -34,21 +37,21 @@ final readonly class AdventCalendar
     }
 
     /**
-     * @throws BoxNotOpenable when the box was never opened and its window is not open now
+     * @throws BoxNotOpenable when the box was never opened and its window is not open now, or when its opening was kept
+     *                        without its surprise and its current window has not started
      */
     public function open(Calendar $calendar, ResourceReference $member, int $day): OpenedBox
     {
-        $surprise = $calendar->surprise($day);
+        $current = $calendar->surprise($day);
+        $now = $this->clock->now();
+        $window = $calendar->window($day);
         $previous = $this->openings->find($calendar->id, $member, $day);
 
         if ($previous instanceof Opening) {
             $this->tell($calendar, $member);
 
-            return new OpenedBox($previous, $surprise, false);
+            return new OpenedBox($previous, $this->surpriseOf($calendar, $previous, $now) ?? throw BoxNotOpenable::notYet($calendar->id, $day, $window->from), false);
         }
-
-        $now = $this->clock->now();
-        $window = $calendar->window($day);
 
         if (!$window->hasStarted($now)) {
             throw BoxNotOpenable::notYet($calendar->id, $day, $window->from);
@@ -58,19 +61,19 @@ final readonly class AdventCalendar
             throw BoxNotOpenable::missed($calendar->id, $day, $window->until);
         }
 
-        $opening = new Opening($calendar->id, $member, $day, $now);
+        $opening = new Opening($calendar->id, $member, $day, $now, $current);
 
         $first = $this->openings->add($opening);
         $kept = $first ? $opening : $this->openings->find($calendar->id, $member, $day) ?? $opening;
         $this->tell($calendar, $member);
 
-        return new OpenedBox($kept, $surprise, $first);
+        return new OpenedBox($kept, $kept->surprise ?? $current, $first);
     }
 
     /**
      * Tells every opening of the member in the calendar not yet delivered, as `open()` does; returns how many were
      * settled. An application calls it to resume after a listener failed. An opening of a day the calendar no longer
-     * holds is let go without the listeners.
+     * holds is let go without the listeners; one kept without its surprise waits for the current window of its box.
      */
     public function deliver(Calendar $calendar, ResourceReference $member): int
     {
@@ -124,6 +127,7 @@ final readonly class AdventCalendar
      */
     private function tell(Calendar $calendar, ResourceReference $member): int
     {
+        $now = $this->clock->now();
         $failure = null;
         $settled = 0;
 
@@ -133,8 +137,14 @@ final readonly class AdventCalendar
             }
 
             if ($opening->day <= $calendar->days()) {
+                $surprise = $this->surpriseOf($calendar, $opening, $now);
+
+                if (!$surprise instanceof Surprise) {
+                    continue;
+                }
+
                 try {
-                    $this->dispatcher->dispatch(new BoxOpened($opening->calendar, $opening->member, $opening->day, $calendar->surprise($opening->day), $opening->openedAt));
+                    $this->dispatcher->dispatch(new BoxOpened($opening->calendar, $opening->member, $opening->day, $surprise, $opening->openedAt));
                 } catch (Throwable $thrown) {
                     $failure ??= $thrown;
 
@@ -153,13 +163,29 @@ final readonly class AdventCalendar
         return $settled;
     }
 
+    /**
+     * The surprise the opening may show now; null while an opening kept without its surprise is ahead of its window.
+     */
+    private function surpriseOf(Calendar $calendar, Opening $opening, DateTimeImmutable $now): ?Surprise
+    {
+        if ($opening->surprise instanceof Surprise) {
+            return $opening->surprise;
+        }
+
+        return $calendar->window($opening->day)->hasStarted($now) ? $calendar->surprise($opening->day) : null;
+    }
+
     private function view(Calendar $calendar, int $day, ?Opening $opening, DateTimeImmutable $now): BoxView
     {
         $window = $calendar->window($day);
         $date = $calendar->dateOf($day);
 
         if ($opening instanceof Opening) {
-            return new BoxView($day, $date, BoxState::Opened, $window, $calendar->surprise($day), $opening->openedAt);
+            $surprise = $this->surpriseOf($calendar, $opening, $now);
+
+            if ($surprise instanceof Surprise) {
+                return new BoxView($day, $date, BoxState::Opened, $window, $surprise, $opening->openedAt);
+            }
         }
 
         $state = match (true) {

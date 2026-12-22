@@ -59,7 +59,7 @@ final class CollectionsBundleTest extends KernelTestCase
         $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
         $schema = new SchemaTool($entityManager)->getSchemaFromMetadata([]);
 
-        foreach ([CollectionsTables::COPIES, CollectionsTables::COMPLETIONS, CollectionsTables::OPENINGS, CollectionsTables::CHOICES, CollectionsTables::DAILY, CollectionsTables::DEFINITIONS] as $table) {
+        foreach ([CollectionsTables::COPIES, CollectionsTables::CLAIMS, CollectionsTables::COMPLETIONS, CollectionsTables::OPENINGS, CollectionsTables::CHOICES, CollectionsTables::DAILY, CollectionsTables::DEFINITIONS] as $table) {
             self::assertTrue($schema->hasTable($table));
         }
 
@@ -143,9 +143,9 @@ final class CollectionsBundleTest extends KernelTestCase
         $collections->welcome(ResourceReference::of('member', '8'), 'welcome:8');
 
         $export = $this->service(SubjectExport::class, SubjectExport::class)->export(DataSubject::fromString('7'));
-        $copies = $export['tilttek_collections']['copies'] ?? null;
-        self::assertIsArray($copies);
-        self::assertSame(['welcome:7#ember#ember-d6'], array_column($copies, 'key'));
+        $claims = $export['tilttek_collections']['claims'] ?? null;
+        self::assertIsArray($claims);
+        self::assertSame(['welcome:7#ember#ember-d6'], array_column($claims, 'key'));
 
         $this->service(SubjectErasure::class, SubjectErasure::class)->erase(DataSubject::fromString('7'));
         self::assertSame([], $collections->copiesOf(ResourceReference::of('member', '7')));

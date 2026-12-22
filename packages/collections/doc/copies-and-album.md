@@ -3,11 +3,12 @@
 ## A copy per key
 
 A member owns copies of items: two copies of an item make a double. `Collections::grant(member, item, source, key)`
-gives one, under a key from what makes it unique — `order:2026-0193:line:2`, `quest:first-steps:member:44` —: the
-same key given again returns the copy it gave, so that a task run twice or a message delivered twice gives one copy.
-The copy's identifier, 32 hexadecimal digits, derives from the key; outside the library a copy is known as
-`collection-copy:<identifier>`. A key that gave a copy of another item, or to another member who still has it, is
-refused.
+gives one, under a key from what makes it unique — `order:2026-0193:line:2`, `quest:first-steps:member:44` —: the same
+key given again returns the copy it gave, so that a task run twice or a message delivered twice gives one copy. The
+copy's identifier, 32 hexadecimal digits, is drawn at random, and the copy does not carry its key: the store keeps the
+key apart, with the member it gave the copy to, so that a copy traded away tells nothing of its first member. Outside
+the library a copy is known as `collection-copy:<identifier>`. A key that gave a copy of another item, or to another
+member who still has it, is refused.
 
 An application key is 1 to 200 bytes, without whitespace, control characters or `#`. The keys the library derives
 carry `#`: `<key>#<item>` for a set given whole, `<key>#<set>#<item>` on arrival, `<key>#<place>` for a pack, and

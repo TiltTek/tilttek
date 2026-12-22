@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=872d59238bb542ca3b8fca503f23a1d493ef2fef3a1103d66c9ad5d0e8265d21 -->
+<!-- phil-dev source-sha256=abbea4c22fc7d1d5a54262f5868048b98ec743a38e0254d1a9a071f000a27beb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- Accepte aussi `tilttek/collections` 0.4.
 - Les dépendances de développement prennent `tilttek/collections` 0.3 et `tilttek/quests` 0.4, les versions mineures
   publiées le 2026-12-15, et aucune plus ancienne.
 

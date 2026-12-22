@@ -10,6 +10,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\TestCase;
 use Tilttek\AdventCalendar\Contract\OpeningStore;
 use Tilttek\AdventCalendar\Opening;
+use Tilttek\AdventCalendar\Surprise;
 use Tilttek\AdventCalendarBundle\Application\Contract\MemberOpenings;
 
 /**
@@ -19,6 +20,15 @@ use Tilttek\AdventCalendarBundle\Application\Contract\MemberOpenings;
 abstract class OpeningStoreTestCase extends TestCase
 {
     abstract protected function store(): OpeningStore&MemberOpenings;
+
+    public function testTheSurpriseAnOpeningHeldIsKept(): void
+    {
+        $store = $this->store();
+        $ann = ResourceReference::of('member', '44');
+        $store->add(new Opening('advent', $ann, 3, new DateTimeImmutable('2026-12-03 15:00:00 UTC'), Surprise::points(50, 'xp')));
+
+        self::assertEquals(Surprise::points(50, 'xp'), $store->find('advent', $ann, 3)?->surprise);
+    }
 
     public function testAnOpeningIsKeptOnceAndReadBack(): void
     {
@@ -31,7 +41,7 @@ abstract class OpeningStoreTestCase extends TestCase
 
         $opening = $store->find('advent', $ann, 3);
         self::assertInstanceOf(Opening::class, $opening);
-        self::assertSame(['calendar' => 'advent', 'member' => 'member:44', 'day' => 3, 'opened_at' => '2026-12-03T15:00:00+00:00'], $opening->toArray());
+        self::assertSame(['calendar' => 'advent', 'member' => 'member:44', 'day' => 3, 'opened_at' => '2026-12-03T15:00:00+00:00', 'surprise' => null], $opening->toArray());
         self::assertSame(0, $opening->openedAt->getTimezone()->getOffset($opening->openedAt));
         self::assertNull($store->find('advent', $ann, 4));
         self::assertNull($store->find('other', $ann, 3));

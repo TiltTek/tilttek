@@ -10,6 +10,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- Also accepts `tilttek/collections` 0.4.
 - The development requirements take `tilttek/collections` 0.3 and `tilttek/quests` 0.4, the minor versions published on
   2026-12-15, and no earlier ones.
 

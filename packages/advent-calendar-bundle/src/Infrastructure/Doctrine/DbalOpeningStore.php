@@ -14,6 +14,8 @@ use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\AdventCalendar\Contract\OpeningStore;
 use Tilttek\AdventCalendar\Opening;
+use Tilttek\AdventCalendar\Surprise;
+use Tilttek\AdventCalendar\SurpriseKind;
 use Tilttek\AdventCalendarBundle\Application\Contract\MemberOpenings;
 use UnexpectedValueException;
 
@@ -47,7 +49,8 @@ final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
                 'member' => $opening->member->toString(),
                 'day' => $opening->day,
                 'opened_at' => $opening->openedAt->setTimezone(new DateTimeZone('UTC')),
-            ], [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, Types::DATETIME_IMMUTABLE]));
+                'surprise' => $opening->surprise?->toArray(),
+            ], [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, Types::DATETIME_IMMUTABLE, Types::JSON]));
         } catch (UniqueConstraintViolationException) {
             return false;
         }
@@ -98,7 +101,7 @@ final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
     private function where(string $condition, array $parameters, array $types = []): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            \sprintf('SELECT calendar, member, day, opened_at FROM %s WHERE %s ORDER BY calendar, day', AdventCalendarTables::OPENINGS, $condition),
+            \sprintf('SELECT calendar, member, day, opened_at, surprise FROM %s WHERE %s ORDER BY calendar, day', AdventCalendarTables::OPENINGS, $condition),
             $parameters,
             $types,
         );
@@ -108,6 +111,7 @@ final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
             ResourceReference::fromString($this->text($row['member'])),
             $this->day($row['day']),
             new DateTimeImmutable($this->text($row['opened_at']), new DateTimeZone('UTC')),
+            $this->surprise($row['surprise']),
         ), $rows);
     }
 
@@ -123,6 +127,21 @@ final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
         }
 
         return $day;
+    }
+
+    private function surprise(mixed $value): ?Surprise
+    {
+        $kept = $this->connection->convertToPHPValue($value, Types::JSON);
+
+        if (null === $kept) {
+            return null;
+        }
+
+        if (!\is_array($kept) || !\is_string($kept['kind'] ?? null) || !\is_string($kept['reference'] ?? null) || !\is_int($kept['quantity'] ?? null)) {
+            throw new UnexpectedValueException('The surprise of an opening is not a kind, a reference and a quantity.');
+        }
+
+        return Surprise::of(SurpriseKind::from($kept['kind']), $kept['reference'], $kept['quantity']);
     }
 
     private function text(mixed $value): string

@@ -74,5 +74,12 @@ return [
             ['identifier' => 'booleanAnd.leftNotBoolean', 'path' => 'src/TilttekCollectionsBundle.php', 'count' => 1],
         ],
     ],
+    'infection' => [
+        'mutators' => [
+            // The size of a batch of identifiers only spreads the same deletions over more or fewer statements.
+            'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*array_chunk\\(\\$ids, 500\\).*']],
+            'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['.*array_chunk\\(\\$ids, 500\\).*']],
+        ],
+    ],
     'docs' => ['public' => true],
 ];

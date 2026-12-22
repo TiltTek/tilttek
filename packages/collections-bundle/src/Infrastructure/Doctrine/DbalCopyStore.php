@@ -5,23 +5,26 @@ declare(strict_types=1);
 namespace Tilttek\CollectionsBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\Collections\CollectionKey;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\Source;
 use Tilttek\Collections\Store\CopyStore;
 
 /**
- * The copies in `tilttek_collections_copy`, through a DBAL connection: one row per identifier, inserted by a statement
- * that writes nothing when the row is already there; a copy changes hands by an update that names its owner, so that
+ * The copies in `tilttek_collections_copy`, through a DBAL connection: one row per identifier. The key
+ * each was given under is in `tilttek_collections_claim`, with the member it was given to, inserted first by a
+ * statement that writes nothing when the key is already there; a copy changes hands by an update that names its owner, so that
  * two trades of the same copy cannot both pass.
  */
 final readonly class DbalCopyStore implements CopyStore
 {
-    private const string COLUMNS = 'id, item, owner, source, copy_key, acquired_at, tradable, moved, foil';
+    private const string COLUMNS = 'id, item, owner, source, acquired_at, tradable, moved, foil';
 
     public function __construct(
         private Connection $connection,
@@ -29,12 +32,40 @@ final readonly class DbalCopyStore implements CopyStore
     }
 
     #[Override]
-    public function add(Copy $copy): bool
+    public function add(Copy $copy, CollectionKey $key): bool
     {
-        return 0 < $this->connection->executeStatement(
-            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', CollectionsTables::COPIES, self::COLUMNS), 'id'),
-            [$copy->id, $copy->item, $copy->owner->toString(), $copy->source->value, $copy->key, Rows::utc($copy->acquiredAt), $copy->tradable, $copy->moved, $copy->foil],
-            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::BOOLEAN, ParameterType::BOOLEAN, ParameterType::BOOLEAN],
+        return $this->connection->transactional(static function (Connection $connection) use ($copy, $key): bool {
+            $claimed = $connection->executeStatement(
+                Rows::ignoring($connection->getDatabasePlatform(), \sprintf('INTO %s (copy_key, copy, member) VALUES (?, ?, ?)', CollectionsTables::CLAIMS), 'copy_key'),
+                [$key->value, $copy->id, $copy->owner->toString()],
+            );
+
+            if (0 === Rows::integer($claimed)) {
+                return false;
+            }
+
+            $connection->executeStatement(
+                \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', CollectionsTables::COPIES, self::COLUMNS),
+                [$copy->id, $copy->item, $copy->owner->toString(), $copy->source->value, Rows::utc($copy->acquiredAt), $copy->tradable, $copy->moved, $copy->foil],
+                [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::BOOLEAN, ParameterType::BOOLEAN, ParameterType::BOOLEAN],
+            );
+
+            return true;
+        });
+    }
+
+    #[Override]
+    public function given(CollectionKey $key): ?Copy
+    {
+        return $this->read(\sprintf('WHERE id = (SELECT copy FROM %s WHERE copy_key = ?)', CollectionsTables::CLAIMS), [$key->value])[0] ?? null;
+    }
+
+    #[Override]
+    public function claimsOf(ResourceReference $member): array
+    {
+        return array_map(
+            static fn (array $row): array => ['key' => Rows::text($row['copy_key']), 'copy' => Rows::text($row['copy'])],
+            $this->connection->fetchAllAssociative(\sprintf('SELECT copy_key, copy FROM %s WHERE member = ? ORDER BY copy_key', CollectionsTables::CLAIMS), [$member->toString()]),
         );
     }
 
@@ -61,46 +92,61 @@ final readonly class DbalCopyStore implements CopyStore
     }
 
     #[Override]
-    public function takeBack(string $id, ResourceReference $member): bool
+    public function takeBack(CollectionKey $key, ResourceReference $member): bool
     {
-        return 0 < $this->connection->executeStatement(
-            \sprintf('DELETE FROM %s WHERE id = ? AND owner = ? AND moved = ?', CollectionsTables::COPIES),
-            [$id, $member->toString(), false],
-            [ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN],
-        );
+        $copy = $this->given($key);
+
+        return $copy instanceof Copy && 0 < $this->remove('id = ? AND owner = ? AND moved = ?', [$copy->id, $member->toString(), false], [ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN]);
     }
 
     #[Override]
     public function consume(string $id, ResourceReference $member): bool
     {
-        return 0 < $this->connection->executeStatement(
-            \sprintf('DELETE FROM %s WHERE id = ? AND owner = ?', CollectionsTables::COPIES),
-            [$id, $member->toString()],
-        );
+        return 0 < $this->remove('id = ? AND owner = ?', [$id, $member->toString()]);
     }
 
     #[Override]
     public function forget(Source $source, ?DateTimeImmutable $since): int
     {
         if (!$since instanceof DateTimeImmutable) {
-            return Rows::integer($this->connection->executeStatement(
-                \sprintf('DELETE FROM %s WHERE source = ? AND moved = ?', CollectionsTables::COPIES),
-                [$source->value, false],
-                [ParameterType::STRING, ParameterType::BOOLEAN],
-            ));
+            return $this->remove('source = ? AND moved = ?', [$source->value, false], [ParameterType::STRING, ParameterType::BOOLEAN]);
         }
 
-        return Rows::integer($this->connection->executeStatement(
-            \sprintf('DELETE FROM %s WHERE source = ? AND moved = ? AND acquired_at >= ?', CollectionsTables::COPIES),
-            [$source->value, false, Rows::utc($since)],
-            [ParameterType::STRING, ParameterType::BOOLEAN, Types::DATETIME_IMMUTABLE],
-        ));
+        return $this->remove('source = ? AND moved = ? AND acquired_at >= ?', [$source->value, false, Rows::utc($since)], [ParameterType::STRING, ParameterType::BOOLEAN, Types::DATETIME_IMMUTABLE]);
     }
 
     #[Override]
     public function eraseOwner(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE owner = ?', CollectionsTables::COPIES), [$member->toString()]));
+        return $this->connection->transactional(function (Connection $connection) use ($member): int {
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', CollectionsTables::CLAIMS), [$member->toString()]);
+
+            return $this->remove('owner = ?', [$member->toString()]);
+        });
+    }
+
+    /**
+     * Removes the copies a condition names, then the keys whose copy is gone; returns how many copies.
+     *
+     * @param list<mixed>                $parameters
+     * @param list<ParameterType|string> $types
+     */
+    private function remove(string $where, array $parameters, array $types = []): int
+    {
+        return $this->connection->transactional(static function (Connection $connection) use ($where, $parameters, $types): int {
+            $ids = $connection->fetchFirstColumn(\sprintf('SELECT id FROM %s WHERE %s', CollectionsTables::COPIES, $where), $parameters, $types);
+            $removed = Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', CollectionsTables::COPIES, $where), $parameters, $types));
+
+            foreach (array_chunk($ids, 500) as $chunk) {
+                $connection->executeStatement(
+                    \sprintf('DELETE FROM %1$s WHERE copy IN (?) AND NOT EXISTS (SELECT 1 FROM %2$s WHERE %2$s.id = %1$s.copy)', CollectionsTables::CLAIMS, CollectionsTables::COPIES),
+                    [$chunk],
+                    [ArrayParameterType::STRING],
+                );
+            }
+
+            return $removed;
+        });
     }
 
     /**
@@ -116,7 +162,6 @@ final readonly class DbalCopyStore implements CopyStore
                 Rows::text($row['item']),
                 Rows::reference($row['owner']),
                 Source::from(Rows::text($row['source'])),
-                Rows::text($row['copy_key']),
                 Rows::date($row['acquired_at']),
                 Rows::boolean($row['tradable']),
                 Rows::boolean($row['moved']),

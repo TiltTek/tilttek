@@ -33,18 +33,19 @@ final readonly class Collections
      * Gives a member a copy of an item under a key; the same key given again returns the copy it gave. A copy given
      * with `$tradable` false stays bound to its member — an item earned by a quest, for instance —; an item the
      * catalog marks as not tradable is bound whatever is asked. A foil copy counts as the item, and towards the foil set.
+     * `$id` is one `Copy::newId()` drew, for a caller that wrote it down before giving the copy.
      *
      * @throws NotFound          when the catalog has no such item
      * @throws CollectionRefused when the key gave a copy of another item, or to another member
      */
-    public function grant(ResourceReference $member, string $item, Source $source, string|CollectionKey $key, ?DateTimeImmutable $at = null, bool $tradable = true, bool $foil = false): Copy
+    public function grant(ResourceReference $member, string $item, Source $source, string|CollectionKey $key, ?DateTimeImmutable $at = null, bool $tradable = true, bool $foil = false, ?string $id = null): Copy
     {
         $definition = $this->catalog->catalog()->item($item);
         $key = \is_string($key) ? CollectionKey::fromString($key) : $key;
-        $copy = new Copy(Copy::idFor($key), $item, $member, $source, $key->value, $at ?? $this->clock->now(), $definition->tradable && $tradable, foil: $foil);
+        $copy = new Copy($id ?? Copy::newId(), $item, $member, $source, $at ?? $this->clock->now(), $definition->tradable && $tradable, foil: $foil);
 
-        if (!$this->copies->add($copy)) {
-            $given = $this->copies->find($copy->id);
+        if (!$this->copies->add($copy, $key)) {
+            $given = $this->copies->given($key);
 
             if ($given?->item !== $item || (!$given->moved && !$given->owner->equals($member))) {
                 throw CollectionRefused::because(\sprintf('The key "%s" already gave another copy.', $key->value));
@@ -156,7 +157,7 @@ final readonly class Collections
      */
     public function takeBack(ResourceReference $member, string|CollectionKey $key): bool
     {
-        return $this->copies->takeBack(Copy::idFor(\is_string($key) ? CollectionKey::fromString($key) : $key), $member);
+        return $this->copies->takeBack(\is_string($key) ? CollectionKey::fromString($key) : $key, $member);
     }
 
     /**

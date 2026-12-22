@@ -9,7 +9,8 @@ use Tilttek\AdventCalendar\Opening;
 
 /**
  * Where the openings are kept. One opening at most per calendar, member and day: `add()` is the guard that makes an
- * opening happen once, even when two requests race. Each opening is kept with whether its `BoxOpened` was delivered.
+ * opening happen once, even when two requests race. Each opening is kept with its surprise, given back as it was — null
+ * when it was kept without one —, and with whether its `BoxOpened` was delivered.
  */
 interface OpeningStore
 {

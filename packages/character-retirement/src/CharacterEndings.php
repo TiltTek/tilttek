@@ -80,7 +80,8 @@ final readonly class CharacterEndings
         $endings = $this->store->endingsOf($sheet);
         foreach ($endings as $ending) {
             if ($ending->isOpen()) {
-                throw EndingRefused::because(\sprintf('The character of the sheet %s already ended in the campaign %s and has not come back.', $sheet, $ending->campaign));
+                // The open ending may belong to a campaign the caller has no part in: never name it.
+                throw EndingRefused::because(\sprintf('The character of the sheet %s already ended and has not come back.', $sheet));
             }
         }
 

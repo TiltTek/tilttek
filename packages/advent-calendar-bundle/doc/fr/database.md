@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d33018da12ee32d0e810dd5a1995e3b870918d5b611516d6da44c328c838422e -->
+<!-- phil-dev source-sha256=6d15e6c96cfb2d474fa18b0ba9dd12c051f5f3316a4794930b55bd2413fcfa61 -->
 # Base de données
 
 ## `tilttek_advent_calendar_opening`
@@ -14,6 +14,7 @@ ne demande pas de la supprimer. Sans l'ORM, créez-la à partir de `AdventCalend
 | `day` | `smallint` | La case. |
 | `opened_at` | `datetime_immutable` | Quand elle a été ouverte pour la première fois, en UTC, à la seconde. |
 | `delivered` | `boolean`, faux par défaut | Si son `BoxOpened` a été envoyé sans exception. |
+| `surprise` | `json`, facultatif | La surprise que la case contenait à son ouverture ; nulle pour une ligne plus ancienne que la colonne. |
 
 La clé primaire `(calendar, member, day)` est la garde qui fait qu'une ouverture n'arrive qu'une fois : deux requêtes
 qui ouvrent la même case en même temps insèrent toutes deux, l'une gagne, et l'autre apprend que la case était déjà

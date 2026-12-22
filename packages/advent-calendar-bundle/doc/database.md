@@ -13,6 +13,7 @@ does not ask to drop it. Without the ORM, create it from `AdventCalendarTables::
 | `day` | `smallint` | The box. |
 | `opened_at` | `datetime_immutable` | When it was first opened, in UTC, to the second. |
 | `delivered` | `boolean`, false by default | Whether its `BoxOpened` was dispatched without an exception. |
+| `surprise` | `json`, nullable | The surprise the box held when it was opened; null for a row older than the column. |
 
 The primary key `(calendar, member, day)` is the guard that makes an opening happen once: two requests that open the
 same box at once both insert, one wins, and the other is told the box was opened already. The insert runs in a

@@ -36,7 +36,7 @@
         "symfony/routing": "^8.2.2",
         "symfony/security-csrf": "^8.2",
         "symfony/service-contracts": "^3.8",
-        "tilttek/advent-calendar": "^0.2@dev",
+        "tilttek/advent-calendar": "^0.3@dev",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {

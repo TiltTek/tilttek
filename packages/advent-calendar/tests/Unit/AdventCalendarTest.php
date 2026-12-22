@@ -207,14 +207,14 @@ final class AdventCalendarTest extends TestCase
 
     public function testARequestThatLosesTheRaceAnswersTheOtherOpening(): void
     {
-        $other = new Opening('advent-2026', $this->member, 3, new DateTimeImmutable('2026-12-03 09:59:59', new DateTimeZone('Europe/Paris')));
+        $other = new Opening('advent-2026', $this->member, 3, new DateTimeImmutable('2026-12-03 09:59:59', new DateTimeZone('Europe/Paris')), Surprise::badge('kept'));
         $advent = new AdventCalendar(new RacingOpeningStore($other), $this->clock, $this->events);
 
         $opened = $advent->open($this->calendar(), $this->member, 3);
 
         self::assertFalse($opened->first);
         self::assertSame($other, $opened->opening);
-        self::assertSame('badge-3', $opened->surprise->reference);
+        self::assertSame('kept', $opened->surprise->reference);
         // The other request's opening is still undelivered here: it is told, at least once.
         self::assertCount(1, $this->events->events);
     }
@@ -299,6 +299,57 @@ final class AdventCalendarTest extends TestCase
 
         self::assertSame(2, $this->advent->erase($this->member));
         self::assertSame(BoxState::Openable, $this->advent->box($calendar, $this->member, 1)->state);
+    }
+
+    public function testARescheduledBoxKeepsItsNewSurpriseUntilItsDate(): void
+    {
+        $this->advent->open($this->calendar(), $this->member, 3);
+        $later = $this->rescheduled();
+
+        self::assertSame('badge-3', $this->advent->box($later, $this->member, 3)->surprise?->reference);
+        self::assertSame('badge-3', $this->advent->boxes($later, $this->member)[2]->surprise?->reference);
+        $again = $this->advent->open($later, $this->member, 3);
+        self::assertFalse($again->first);
+        self::assertSame('badge-3', $again->surprise->reference);
+    }
+
+    public function testAnOpeningNotYetToldTellsTheSurpriseItHeld(): void
+    {
+        $this->store->add(new Opening('advent-2026', $this->member, 3, $this->clock->now(), Surprise::badge('held')));
+
+        self::assertSame(1, $this->advent->deliver($this->rescheduled(), $this->member));
+        $event = $this->events->events[0];
+        self::assertInstanceOf(BoxOpened::class, $event);
+        self::assertSame('held', $event->surprise->reference);
+    }
+
+    public function testAnOpeningKeptWithoutItsSurpriseWaitsForTheCurrentWindow(): void
+    {
+        $this->store->add(new Opening('advent-2026', $this->member, 3, $this->clock->now()));
+        $this->store->add(new Opening('advent-2026', $this->member, 4, $this->clock->now(), Surprise::badge('held')));
+
+        $later = $this->rescheduled();
+
+        $box = $this->advent->box($later, $this->member, 3);
+        self::assertSame([BoxState::Locked, null, null], [$box->state, $box->surprise, $box->openedAt]);
+        self::assertSame(1, $this->advent->deliver($later, $this->member));
+
+        try {
+            $this->advent->open($later, $this->member, 3);
+            self::fail('The box opened ahead of its date.');
+        } catch (BoxNotOpenable) {
+            self::assertCount(1, $this->events->events);
+        }
+
+        $this->clock->modify('2027-12-03 00:00:00');
+        self::assertSame('next-3', $this->advent->open($later, $this->member, 3)->surprise->reference);
+        self::assertSame(BoxState::Opened, $this->advent->box($later, $this->member, 3)->state);
+        self::assertSame([], $this->store->undelivered($this->member));
+    }
+
+    private function rescheduled(): Calendar
+    {
+        return Calendar::of('advent-2026', 'Europe/Paris', '2027-12-01', array_map(static fn (int $day): Surprise => Surprise::badge('next-'.$day), range(1, 24)));
     }
 
     private function calendar(?OpeningPolicy $policy = null): Calendar

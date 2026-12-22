@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 use Tilttek\Activity\Filter;
+use Tilttek\Collections\CollectionKey;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\CopyMove;
 use Tilttek\Collections\Daily\Daily;
@@ -138,7 +139,7 @@ final class DailyTest extends TestCase
 
         $copy = $kit->daily->claim($member);
         self::assertSame(['captain', Source::Daily, '2026-11-07 12:00'], [$copy->item, $copy->source, $copy->acquiredAt->format('Y-m-d H:i')]);
-        self::assertSame('#daily/2026-11-07/'.hash('sha256', 'member:1'), $copy->key);
+        self::assertSame($copy->id, $kit->copies->given(CollectionKey::internal('daily/2026-11-07/'.hash('sha256', 'member:1')))?->id);
         self::assertEquals($copy, $kit->daily->claim($member, new DateTimeImmutable('2026-11-07 20:00 UTC')));
         self::assertSame('pirate', $kit->daily->claim($member, new DateTimeImmutable('2026-11-08 06:00 UTC'))->item);
         self::assertSame('captain', $kit->daily->claim(Kit::ref('member:2'), new DateTimeImmutable('2026-11-07 18:00 UTC'))->item);
