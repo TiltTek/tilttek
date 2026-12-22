@@ -11,7 +11,8 @@ use Tilttek\Conditions\Exception\InvalidCondition;
  * The conditions of a game system, declared by the site: built once from its system data, and read by the service.
  *
  * A condition brings only conditions of the catalogue, and only ones without a value; no condition brings itself back
- * through others.
+ * through others. An immunity names a condition of the catalogue too, and never comes back to the condition that gives
+ * it, through immunities or conditions brought: which one stands would then depend on nothing but chance.
  */
 final readonly class ConditionCatalogue
 {
@@ -25,7 +26,8 @@ final readonly class ConditionCatalogue
      * @param list<ConditionDefinition> $definitions
      *
      * @throws InvalidCondition when there are too many, an identifier comes twice, or a condition brings one that is
-     *                          missing, has a value, or brings it back
+     *                          missing, has a value, or brings it back, or gives an immunity to one that
+     *                          is missing or comes back to it
      */
     public function __construct(array $definitions)
     {
@@ -49,6 +51,12 @@ final readonly class ConditionCatalogue
                     throw InvalidCondition::because(\sprintf('The condition %s brings %s, which has a value.', $definition->id, $implied));
                 }
             }
+
+            foreach ($definition->immunities as $immunity) {
+                if (!isset($byId[$immunity])) {
+                    throw InvalidCondition::because(\sprintf('The condition %s gives an immunity to %s, which the catalogue lacks.', $definition->id, $immunity));
+                }
+            }
         }
 
         $this->definitions = $byId;
@@ -56,6 +64,11 @@ final readonly class ConditionCatalogue
             if (\in_array($id, $this->implied($definition->implies), true)) {
                 throw InvalidCondition::because(\sprintf('The condition %s brings itself back through others.', $id));
             }
+        }
+
+        $settled = [];
+        foreach (array_keys($byId) as $id) {
+            $this->settle($id, $settled);
         }
     }
 
@@ -82,13 +95,14 @@ final readonly class ConditionCatalogue
 
     /**
      * Every condition the given ones bring, through others too, each once, in the order met; the given ones are not in
-     * it unless another brings them.
+     * it unless another brings them. A condition of `$except` is not brought, nor what it alone would bring.
      *
-     * @param list<string> $ids
+     * @param list<string>         $ids
+     * @param array<string, mixed> $except by identifier
      *
      * @return list<string>
      */
-    public function implied(array $ids): array
+    public function implied(array $ids, array $except = []): array
     {
         $found = [];
         $queue = [];
@@ -100,7 +114,7 @@ final readonly class ConditionCatalogue
 
         while ([] !== $queue) {
             $id = array_shift($queue);
-            if (isset($found[$id])) {
+            if (isset($found[$id]) || isset($except[$id])) {
                 continue;
             }
 
@@ -111,5 +125,29 @@ final readonly class ConditionCatalogue
         }
 
         return array_values($found);
+    }
+
+    /**
+     * Follows what a condition brings and gives an immunity to, and refuses to meet it again on the way. Conditions that
+     * bring one another in a circle were refused before, so the circle met has an immunity in it.
+     *
+     * @param array<string, bool> $settled the conditions met, true once everything they lead to is followed
+     *
+     * @throws InvalidCondition when the condition is met again
+     */
+    private function settle(string $id, array &$settled): void
+    {
+        $settled[$id] = false;
+        foreach ([...$this->definitions[$id]->implies, ...$this->definitions[$id]->immunities] as $next) {
+            if (!isset($settled[$next])) {
+                $this->settle($next, $settled);
+            }
+
+            if (!$settled[$next]) {
+                throw InvalidCondition::because(\sprintf('The immunities come back to the condition %s through others.', $next));
+            }
+        }
+
+        $settled[$id] = true;
     }
 }

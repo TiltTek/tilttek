@@ -22,12 +22,10 @@ return [
     'docs' => ['public' => true, 'translations' => 'blocking'],
     'infection' => [
         'mutators' => [
-            // `isset()` is true for `false` as for `true`: the value only marks the instance, or the implied condition,
-            // as seen.
+            // `isset()` is true for `false` as for `true`: the value only marks the instance, as seen.
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$seen\\[\\$condition->id\\] = true;.*',
-                    '.*\\$seen\\[\\$implied\\] = true;.*',
                 ],
             ],
             // A condition that sums or decays has a value (the definition refuses it otherwise), and so has each of its

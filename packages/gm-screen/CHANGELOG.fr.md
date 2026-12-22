@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97d566f45529c56428e62e11c995adbebb28a15ebebed63cffaba6acc2eaf875 -->
+<!-- phil-dev source-sha256=c1725d5af6c0280feb859f428fe2ceb3b595209fb530005cb7eb878c1cd12db1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ### Modifié
 
+- Accepte `tilttek/conditions` 0.3.
 - Exige `tilttek/reference-tables` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-08

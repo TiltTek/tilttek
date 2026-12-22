@@ -7,7 +7,7 @@ Every public type of the package, with its role. The types marked internal may c
 | Type | Role |
 |---|---|
 | `ConditionCatalogue` | The conditions of a game system, and the ones each brings. |
-| `ConditionDefinition` | A condition: stacking, value, decay, modifiers, conditions brought and duration. |
+| `ConditionDefinition` | A condition: stacking, value, decay, modifiers, conditions brought, immunities and duration. |
 | `Stacking` | What a new application does to one in place. |
 | `Decay` | How a value falls at the affected character's turns. |
 | `Duration` | How long a condition lasts, and what is left of it. |
@@ -26,7 +26,7 @@ Every public type of the package, with its role. The types marked internal may c
 | `ActiveCondition` | One application: instance, condition, value, source, duration left and end. |
 | `EndReason` | Removed, expired, decayed or replaced. |
 | `View\ConditionsView` | A character's conditions to show the table, and the next end in real time. |
-| `View\ConditionState` | One condition in the view, applied or brought. |
+| `View\ConditionState` | One condition in the view, applied or brought, in force or suspended by an immunity. |
 
 ## Effects
 
@@ -51,6 +51,7 @@ The optional integration with `tilttek/character-sheet`, which the package only 
 |---|---|
 | `Contract\ConditionStore` | Keeps each character's conditions at a version. |
 | `Contract\ConditionObserver` | Told of the events of the conditions. |
+| `Contract\ImmunityProvider` | Says what a character is immune to by nature or by what it wears. |
 | `Store\InMemoryConditionStore` | The conditions in memory, for tests. |
 
 ## Events
@@ -78,3 +79,4 @@ The optional integration with `tilttek/character-sheet`, which the package only 
 |---|---|
 | `Internal\Identifier` | The shape of an identifier. |
 | `Internal\Millis` | Instants as milliseconds since the epoch. |
+| `Internal\Standing` | Which of a character's conditions are in force, and its immunities. |

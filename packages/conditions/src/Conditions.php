@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use Tilttek\Conditions\Contract\ConditionObserver;
 use Tilttek\Conditions\Contract\ConditionStore;
+use Tilttek\Conditions\Contract\ImmunityProvider;
 use Tilttek\Conditions\Effect\AppliedModifier;
 use Tilttek\Conditions\Effect\EffectCalculator;
 use Tilttek\Conditions\Effect\StatValue;
@@ -21,6 +22,7 @@ use Tilttek\Conditions\Exception\ConditionRefused;
 use Tilttek\Conditions\Exception\InvalidCondition;
 use Tilttek\Conditions\Internal\Identifier;
 use Tilttek\Conditions\Internal\Millis;
+use Tilttek\Conditions\Internal\Standing;
 use Tilttek\Conditions\View\ConditionState;
 use Tilttek\Conditions\View\ConditionsView;
 
@@ -44,6 +46,7 @@ final readonly class Conditions
         private ClockInterface $clock,
         private ?ConditionObserver $observer = null,
         private EffectCalculator $calculator = new EffectCalculator(),
+        private ?ImmunityProvider $immunities = null,
     ) {
     }
 
@@ -68,7 +71,8 @@ final readonly class Conditions
      * @throws InvalidCondition  when an identifier is not one, the value is missing, given or out of its bounds, or the
      *                           duration counts the turns of a source not given
      * @throws ConditionNotFound when the catalogue has no such condition
-     * @throws ConditionRefused  when the character has the most conditions, or the most instances of this one
+     * @throws ConditionRefused  when the character is immune to it, or has the most conditions, or the most instances
+     *                           of this one
      * @throws ConditionConflict when the conditions changed since they were read
      */
     public function apply(string $character, string $condition, ?int $value = null, ?Duration $duration = null, ?string $source = null): CharacterConditions
@@ -79,6 +83,10 @@ final readonly class Conditions
         $now = $this->clock->now();
         $events = [];
         $active = $this->pruned($before, Millis::of($now), $events);
+        if (isset($this->standing($before->character, $active)->immunities[$condition])) {
+            throw ConditionRefused::because(\sprintf('The character %s is immune to %s.', $before->character, $condition));
+        }
+
         $expiresAt = DurationKind::RealTime === $duration->kind ? Millis::at(Millis::of($now) + $duration->amount) : null;
         $existing = array_values(array_filter($active, static fn (ActiveCondition $one): bool => $one->condition === $condition));
         $first = $existing[0] ?? null;
@@ -293,7 +301,7 @@ final readonly class Conditions
 
     /**
      * The character's conditions to show the table: those past their end in real time left out, even before
-     * `expire()` ends them.
+     * `expire()` ends them, and those an immunity suspends told apart.
      *
      * @throws InvalidCondition when the identifier is not one
      */
@@ -301,16 +309,17 @@ final readonly class Conditions
     {
         $conditions = $this->conditions($character);
         $active = $this->current($conditions);
+        $standing = $this->standing($conditions->character, $active);
         $states = [];
         $ends = [];
         foreach ($active as $one) {
-            $states[] = new ConditionState($one->condition, $one->id, $one->value, $one->source, $one->duration, $one->expiresAt);
+            $states[] = new ConditionState($one->condition, $one->id, $one->value, $one->source, $one->duration, $one->expiresAt, suspendedBy: $standing->immunities[$one->condition] ?? null);
             if ($one->expiresAt instanceof DateTimeImmutable) {
                 $ends[] = Millis::of($one->expiresAt);
             }
         }
 
-        foreach ($this->implied($active) as $implied => $by) {
+        foreach ($standing->implied as $implied => $by) {
             $states[] = new ConditionState($implied, null, null, null, null, null, $by);
         }
 
@@ -318,25 +327,35 @@ final readonly class Conditions
     }
 
     /**
-     * Whether the character has the condition, applied or brought by another, and not past its end in real time.
+     * Whether the character has the condition, applied or brought by another, neither past its end in real time nor
+     * suspended by an immunity.
      *
      * @throws InvalidCondition when an identifier is not one
      */
     public function has(string $character, string $condition): bool
     {
-        $active = $this->current($this->conditions($character));
-        foreach ($active as $one) {
-            if ($one->condition === $condition) {
-                return true;
-            }
-        }
+        $standing = $this->standing($character, $this->current($this->conditions($character)));
 
-        return isset($this->implied($active)[$condition]);
+        return isset($standing->implied[$condition]) || array_any($standing->active, static fn (ActiveCondition $one): bool => $one->condition === $condition);
+    }
+
+    /**
+     * What the character is immune to: its own immunities, and those its conditions in force give, applied or brought.
+     *
+     * @return array<string, list<string>> by condition, the conditions that give the immunity, none when it is the
+     *                                     character's own alone
+     *
+     * @throws InvalidCondition when an identifier is not one
+     */
+    public function immunities(string $character): array
+    {
+        return $this->standing($character, $this->current($this->conditions($character)))->immunities;
     }
 
     /**
      * The modifiers in force on the character: those of each application, by its value, in the order applied, then
-     * those of the conditions they bring, once each. A condition the catalogue no longer has modifies nothing.
+     * those of the conditions they bring, once each. A condition the catalogue no longer has modifies nothing, nor does one
+     * the character is immune to.
      *
      * @return list<AppliedModifier>
      *
@@ -344,15 +363,15 @@ final readonly class Conditions
      */
     public function modifiers(string $character): array
     {
-        $active = $this->current($this->conditions($character));
+        $standing = $this->standing($character, $this->current($this->conditions($character)));
         $modifiers = [];
-        foreach ($active as $one) {
+        foreach ($standing->active as $one) {
             foreach ($this->catalogue->find($one->condition)->modifiers ?? [] as $modifier) {
                 $modifiers[] = new AppliedModifier($modifier, $one->condition, $one->id, $modifier->amountFor($one->value));
             }
         }
 
-        foreach (array_keys($this->implied($active)) as $implied) {
+        foreach (array_keys($standing->implied) as $implied) {
             foreach ($this->catalogue->get($implied)->modifiers as $modifier) {
                 $modifiers[] = new AppliedModifier($modifier, $implied, null, $modifier->amountFor(null));
             }
@@ -524,26 +543,18 @@ final readonly class Conditions
     }
 
     /**
-     * The conditions the applications bring and that are not applied themselves, each with the applied conditions that
-     * bring it, in the order met.
-     *
      * @param list<ActiveCondition> $active
      *
-     * @return array<string, list<string>>
+     * @throws InvalidCondition when an immunity of the character is not an identifier
      */
-    private function implied(array $active): array
+    private function standing(string $character, array $active): Standing
     {
-        $applied = array_unique(array_map(static fn (ActiveCondition $one): string => $one->condition, $active));
-        $implied = [];
-        foreach ($applied as $condition) {
-            foreach ($this->catalogue->implied([$condition]) as $brought) {
-                if (!\in_array($brought, $applied, true)) {
-                    $implied[$brought][] = $condition;
-                }
-            }
+        $own = $this->immunities?->immunities($character) ?? [];
+        foreach ($own as $immunity) {
+            Identifier::check($immunity, 'an immunity');
         }
 
-        return $implied;
+        return Standing::of($this->catalogue, $active, $own);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f1fd470fc18d35ebae5f121335d87933ae61b7aff708a56d0a7b7e8bd393ab5 -->
+<!-- phil-dev source-sha256=5b6f5e6e4e368c7f7e5bcb106122f818bb4b226de9e0d56b0efa60595ff0d040 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/conditions` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `ConditionDefinition::$immunities`, jusqu'à 64 : les conditions qu'un personnage ne subit plus tant qu'il a celle-ci,
+  vérifiées par le catalogue, qui refuse des immunités revenant à la condition qui les donne.
+- `Contract\ImmunityProvider` : ce contre quoi un personnage est immunisé par nature ou par ce qu'il porte, passé à
+  `Conditions`.
+- `Conditions::immunities()` : ce contre quoi un personnage est immunisé en ce moment, et les conditions qui le disent.
+- `ConditionState::$suspendedBy` et `isSuspended()` : une condition en place qu'une immunité retient.
+
+### Modifié
+
+- `Conditions::apply()` refuse, avec `ConditionRefused`, une condition contre laquelle le personnage est immunisé. Une
+  condition en place avant l'immunité est suspendue : elle ne modifie rien, n'entraîne rien et `has()` ne la voit plus,
+  tandis que sa durée et son déclin continuent, et elle compte de nouveau si l'immunité se termine avant elle.
 
 ## 0.2.0-alpha - 2026-12-08
 

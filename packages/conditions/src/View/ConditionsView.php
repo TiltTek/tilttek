@@ -26,15 +26,15 @@ final readonly class ConditionsView
     }
 
     /**
-     * Whether the character has the condition, applied or brought by another.
+     * Whether the character has the condition, applied or brought by another, and not suspended by an immunity.
      */
     public function has(string $condition): bool
     {
-        return array_any($this->conditions, static fn (ConditionState $state): bool => $state->condition === $condition);
+        return array_any($this->conditions, static fn (ConditionState $state): bool => $state->condition === $condition && !$state->isSuspended());
     }
 
     /**
-     * @return array{character: string, conditions: list<array{condition: string, instance: ?string, value: ?int, source: ?string, remaining: ?array{kind: string, amount: int, boundary: string, anchor: string}, expiresAt: ?string, impliedBy: list<string>}>, nextExpiry: ?string, version: int}
+     * @return array{character: string, conditions: list<array{condition: string, instance: ?string, value: ?int, source: ?string, remaining: ?array{kind: string, amount: int, boundary: string, anchor: string}, expiresAt: ?string, impliedBy: list<string>, suspendedBy: ?list<string>}>, nextExpiry: ?string, version: int}
      */
     public function toArray(): array
     {
