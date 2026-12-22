@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Changed
+
+- The alert of a refused opening takes the `danger` variant of the new `Alert` of `phil/ux-kit-bundle`, which replaces
+  `destructive`.
+- The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
@@ -18,11 +24,6 @@ The next version is 0.2.0-alpha.
 - The column `surprise` of `tilttek_advent_calendar_opening`, nullable, keeps what each box held when it was opened, so
   that a calendar scheduled again reveals nothing ahead of its date: generate the migration with
   `doctrine:migrations:diff`. The member's export holds it. Requires `tilttek/advent-calendar` 0.3.
-
-### Changed
-
-- The alert of a refused opening takes the `danger` variant of the new `Alert` of `phil/ux-kit-bundle`, which replaces
-  `destructive`.
 
 ## 0.1.4-alpha - 2026-12-18
 

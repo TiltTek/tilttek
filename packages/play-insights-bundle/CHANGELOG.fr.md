@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3b2c2396951b9e7e7b6e2047c476c8db1121e8e73f43b5355e286a7a59a4eb5 -->
+<!-- phil-dev source-sha256=6f93fb4b325d096496330a7c808351a4fb48cabf0f1c1264d5e25080dd7fdc23 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/play-insights-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/reporting-bundle` 0.4.4-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

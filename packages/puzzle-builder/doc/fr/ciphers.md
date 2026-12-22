@@ -15,7 +15,7 @@ même texte avec la même clé donne toujours le même résultat.
 use Tilttek\PuzzleBuilder\Cipher\Vigenere;
 
 $vigenere = new Vigenere();
-$vigenere->encipher('Meet me at the old oak', 'TILTTEK');   // le texte remis aux joueurs
+$vigenere->encipher('Meet me at the old oak', 'TILTTEK');   // the text handed to the players
 $vigenere->decipher($enciphered, 'TILTTEK');                // "Meet me at the old oak"
 ```
 

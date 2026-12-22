@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.2-alpha.
+
 ### Changed
 
 - The templates page names only the PHIL UX kit, the one whose recipes the package is built of: the Shadcn kit

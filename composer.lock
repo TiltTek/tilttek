@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4006d4bab14f53b88b4672660fe13103",
+    "content-hash": "74f9a0d638c6d4689785fb14ec316cbc",
     "packages": [],
     "packages-dev": [
         {
@@ -3976,7 +3976,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/ux-kit-bundle",
-                "reference": "66761d79df8e43883a888bcc6aadacc9fa5b1fc2"
+                "reference": "f96100d7611c45e71f83d0a72c5bdd1e5cabf483"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -4033,7 +4033,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.9.x-dev"
+                    "dev-main": "0.10.x-dev"
                 }
             },
             "autoload": {

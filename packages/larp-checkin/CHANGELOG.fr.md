@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac576677618a0f98713648c301d45665bfadad419c7347080d4072b7c12cd33d -->
+<!-- phil-dev source-sha256=c8a73a1bd3f92b17d41d42f870c6ab038bb4c9867aba2c4c9f4a440e1db93743 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,19 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.2-alpha.
+
 ### Modifié
 
 - Exige `phil/checkin` 0.3 et `phil/checkin-bundle` 0.4, les versions mineures publiées le 2026-12-18, et aucune plus
   ancienne.
 - Les dépendances de développement prennent `tilttek/quiz` 0.2, la version mineure publiée le 2026-12-18, et aucune plus
   ancienne.
+
+### Sécurité
+
+- Exige `tilttek/larp-rules-quiz` 0.1.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

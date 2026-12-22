@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.1-alpha.
+
 ### Changed
 
 - The console follows the new `Button` and `Alert` of `phil/ux-kit-bundle`: the button that ends the game and the

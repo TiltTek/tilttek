@@ -38,7 +38,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/paged-media": "^0.2@dev",
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",

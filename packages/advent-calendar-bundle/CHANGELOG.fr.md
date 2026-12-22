@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=768b1b144b154873f8c79bf2a2aed8684d6d0122e7946dcbfd77a46fa32d7d05 -->
+<!-- phil-dev source-sha256=45f4925d84ff088ed6f20c1957ec4c42937d90f0cb7f8cb13cb39c364396b7e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.0-alpha.
 
+### Modifié
+
+- L'alerte d'une ouverture refusée prend la variante `danger` du nouvel `Alert` de `phil/ux-kit-bundle`, qui remplace
+  `destructive`.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+
 ### Sécurité
 
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
@@ -19,11 +26,6 @@ La prochaine version est la 0.2.0-alpha.
 - La colonne `surprise` de `tilttek_advent_calendar_opening`, facultative, garde ce que chaque case contenait à son
   ouverture : un calendrier reprogrammé ne révèle rien avant sa date. Générez la migration par
   `doctrine:migrations:diff`. L'export du membre la contient. Exige `tilttek/advent-calendar` 0.3.
-
-### Modifié
-
-- L'alerte d'une ouverture refusée prend la variante `danger` du nouvel `Alert` de `phil/ux-kit-bundle`, qui remplace
-  `destructive`.
 
 ## 0.1.4-alpha - 2026-12-18
 

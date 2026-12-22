@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c17312aa02d75195689f74f23b9dbf14ae49ffb17815f91f89f6710e9ce2287 -->
+<!-- phil-dev source-sha256=ca91f6ba832e2dfb7701819b176715606d4c4046c35670150b9b2c248321fbc7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/character-sheet` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

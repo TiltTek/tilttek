@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=665c5584dc89677f9b1afe926cfb224c932558b03cba4c7648a9a87939e52045 -->
+<!-- phil-dev source-sha256=ccb3ebf871352a2acc8d3434a38d03ed8438eeb2d2521be49ccb4e7dcb86baed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/encounter` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

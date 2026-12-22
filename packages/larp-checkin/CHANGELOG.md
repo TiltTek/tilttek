@@ -8,11 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
 ### Changed
 
 - Requires `phil/checkin` 0.3 and `phil/checkin-bundle` 0.4, the minor versions published on 2026-12-18, and no earlier
   ones.
 - The development requirements take `tilttek/quiz` 0.2, the minor version published on 2026-12-18, and no earlier one.
+
+### Security
+
+- Requires `tilttek/larp-rules-quiz` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-16
 

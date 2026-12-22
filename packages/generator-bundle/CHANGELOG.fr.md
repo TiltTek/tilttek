@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9d30dc807ab3dbe0ac97102f1b613863d0a3d4b91b1fa7bb0b673a3608b895c -->
+<!-- phil-dev source-sha256=5b2e3ab7dcceb0db8355663685ed57db0e68fe83ca6e095f53907312b4af0423 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.7-alpha.
+
 ### Sécurité
 
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `tilttek/generator` 0.2.6-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.6-alpha - 2026-12-18
 

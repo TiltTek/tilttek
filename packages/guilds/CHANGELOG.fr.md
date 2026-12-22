@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c96583079c08ef223fabcb599fadc5444afe551b2a1c02439fb94271f080b00d -->
+<!-- phil-dev source-sha256=154a12ee27414b75fdb81b8b0ac5afd53a1b6a9ffc3f998be80dee7567a2a8b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.2-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `tilttek/leaderboards` 0.4, la version mineure publiée le 2026-12-16, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Exige `tilttek/quests` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 
