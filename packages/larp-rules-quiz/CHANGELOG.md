@@ -8,9 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-### Changed
+The next version is 0.1.1-alpha.
 
-- Requires `tilttek/quiz` 0.2, the minor version published on 2026-12-18, and no earlier one.
+### Security
+
+- Requires `tilttek/quiz` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-12-08
 

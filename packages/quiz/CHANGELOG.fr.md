@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf57b0e00bf084fde3ad98424e72f1869940d934126ca8ac2ac08e29e06fdffd -->
+<!-- phil-dev source-sha256=585670f2fd67869935874bda1498185b4d9aa7ef2307f921197e3a5b2912ec88 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/quiz` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 

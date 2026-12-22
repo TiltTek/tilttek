@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec82097b307d626dc0ff19bcb6f0b8f7f651ced737372be78e3aaa87c8af59db -->
+<!-- phil-dev source-sha256=3030411c2102dc7eb7fe375857ada2f71d3ed74be1b701c1565e061bb7372835 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/rules-lookup` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

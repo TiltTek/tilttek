@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa6737dbc4e0bae1e09b5be4673f24d9de62bb61381561b2ff6a0533b3c144f1 -->
+<!-- phil-dev source-sha256=10c84d856a46bc7a36acb03e3ed62a40cdb1703f9deb8417f0a62ad299c2ee3d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/dice-probability-bundle` sont consign�
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.1-alpha.
 
 ### Modifié
 
@@ -19,6 +21,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `tilttek/dice-bundle` 0.3.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.0-alpha - 2026-12-18
 

@@ -41,8 +41,8 @@ $board = new CoverProblem(['a1', 'a2', 'a3', 'b1', 'b2', 'b3'], [
 ]);
 $search = new CoverSearch();
 
-$search->search($board)->outcome;                // Outcome::Ambiguous : deux pavages trouvés, assez pour le dire
-$search->search($board, 10)->solutions;          // les trois pavages
+$search->search($board)->outcome;                // Outcome::Ambiguous: two tilings found, enough to say so
+$search->search($board, 10)->solutions;          // the three tilings
 $search->search($board->with('h-a1'))->outcome;  // Outcome::Unique
 ```
 
@@ -92,7 +92,7 @@ use Tilttek\PuzzleBuilder\Uniqueness\TileAnagrams;
 
 $anagrams = new TileAnagrams();
 $anagrams->solutions(['C', 'H', 'I', 'E', 'N'], $lexicon);              // ['chien', 'niche', 'chine']
-$anagrams->alternatives(['C', 'H', 'I', 'E', 'N'], 'chien', $lexicon);  // ['niche', 'chine'] : à accepter, ou à écarter par un indice
+$anagrams->alternatives(['C', 'H', 'I', 'E', 'N'], 'chien', $lexicon);  // ['niche', 'chine']: to accept, or to rule out with a clue
 ```
 
 - Une tuile peut porter jusqu'à quatre lettres, comme `QU` : elle se pose entière. Avec `QU`, `A`, `I` et `S`, `QUAIS`

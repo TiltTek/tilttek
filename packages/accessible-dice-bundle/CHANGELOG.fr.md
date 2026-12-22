@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c61ddb4f21121d76e8169e7421d71c6ae200531efe5c4711bd4c0ede7d004619 -->
+<!-- phil-dev source-sha256=78c207b6fdd98d377eed25255411b8beacfbeefaa2e98c2525b717431d24d8ca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.8-alpha.
+
 ### Sécurité
 
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `tilttek/dice-bundle` 0.3.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.7-alpha - 2026-12-18
 

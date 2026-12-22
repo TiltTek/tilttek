@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3bedb432686f38c6e4aced3df0d0e6abad343159a8e32e3ecaca8978e0aa22f -->
+<!-- phil-dev source-sha256=9ca823b1a933a3fcef1bac512b15a30e025463042ff70d859e3c6d4a6e41ff10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/party` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

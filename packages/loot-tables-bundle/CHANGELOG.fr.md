@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da6889a89c4f0d589053573a6853b3b650dfe94376b256f69e002a85625987c3 -->
+<!-- phil-dev source-sha256=b55d6a3ed365c0e6f60407cb56b9109068388e614871dcc93be6f5894eda02bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

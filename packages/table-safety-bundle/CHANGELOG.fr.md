@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43234042db235a7b6a2e02e081ce6970f9893e740e7e8274f7515c4db2180c5d -->
+<!-- phil-dev source-sha256=b112d143395a9aee5c9f1d3c9b8a59fd8dc73cee1e5c2503d7bc058859d7b4d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,17 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.1-alpha.
+
 ### Modifié
 
 - Les écrans suivent les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : les signaux `x-card`, `open-door` et
   `not-okay` et l'alerte d'un point d'étape qui demande de l'attention sont en `danger`, qui remplace `destructive` ; la
   confirmation d'un formulaire enregistré et le refus d'une réponse, rendus avec la page, n'ont plus de rôle live.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- Exige `phil/content-warnings-bundle` 0.2.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-18
 

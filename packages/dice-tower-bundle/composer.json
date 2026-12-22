@@ -34,10 +34,10 @@
         "symfony/http-kernel": "^8.2.2",
         "symfony/mercure": "^0.10",
         "tilttek/dice": "^0.3@dev",
-        "tilttek/dice-bundle": "^0.3@dev"
+        "tilttek/dice-bundle": "^0.3.1@dev"
     },
     "require-dev": {
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",

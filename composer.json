@@ -43,7 +43,7 @@
         "phil/spaced-repetition": "^0.1@dev",
         "phil/svg-sanitizer": "^0.1@dev",
         "phil/url": "^0.2@dev",
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",

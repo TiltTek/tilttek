@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d723b9aa76624328974ee2c430511a072d324546868e18af3d82042282633db -->
+<!-- phil-dev source-sha256=143a890ebe68acb70aeb518cb5ca4c14780bf167d6080bb4267395005eef3a56 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-### Modifié
+La prochaine version est la 0.1.1-alpha.
 
-- Exige `tilttek/quiz` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
+### Sécurité
+
+- Exige `tilttek/quiz` 0.2.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-08
 

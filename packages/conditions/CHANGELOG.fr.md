@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=264cafd0ae7914bed0a8a3766ccdf30e876c9faab5662d33bc665de2049a2f48 -->
+<!-- phil-dev source-sha256=1f1fd470fc18d35ebae5f121335d87933ae61b7aff708a56d0a7b7e8bd393ab5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/conditions` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-08
 
 ### Ajouté
 
