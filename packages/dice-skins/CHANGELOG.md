@@ -12,8 +12,7 @@ The next version is 0.1.2-alpha.
 
 ### Changed
 
-- Also accepts `tilttek/collections` 0.4.
-- Requires `tilttek/collections` 0.3, the minor version published on 2026-12-15, and no earlier one.
+- Requires `tilttek/collections` 0.4, the minor version released with it and its security fix, and no earlier one.
 - The development requirements take `tilttek/dice-bundle` 0.3, the minor version published on 2026-12-18, and no earlier
   one.
 

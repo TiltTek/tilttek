@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47a1deece9e859f3ef692faa4334e89c1e926ac52e6253705747c80666611a86 -->
+<!-- phil-dev source-sha256=53045a16bfb00602f58be83ac7c14532be9fa6ab3d478e088aa95964123ae986 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,8 @@ La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
-- Accepte aussi `tilttek/collections` 0.4.
-- Exige `tilttek/collections` 0.3, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
+- Exige `tilttek/collections` 0.4, la version mineure sortie en même temps et son correctif de sécurité, et aucune plus
+  ancienne.
 - Les dépendances de développement prennent `tilttek/dice-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
 
