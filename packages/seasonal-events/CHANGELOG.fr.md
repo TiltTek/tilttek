@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abbea4c22fc7d1d5a54262f5868048b98ec743a38e0254d1a9a071f000a27beb -->
+<!-- phil-dev source-sha256=a9f8fd9e0ad8fa32bf47959db133cd64e72d599b041fee58c7c2784ff44a53b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `tilttek/seasonal-events` sont consignés dans 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
