@@ -1,21 +1,26 @@
-<!-- phil-dev source-sha256=aef10832a0f137ef681ef645528f98f7fb2a4f7e053c4f9c79ffc4799654ddfc -->
+<!-- phil-dev source-sha256=57a5ca7e77399de33f47a254158451579af3fe1c6107376cd23fa1070237513a -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `LuckTokens` | Octroie, dépense, passe et rafraîchit des jetons ; donne les soldes et le registre ; efface un membre |
 | `TableRules` | Les sortes de jetons d'une table et ses meneurs de jeu ; lues à partir de valeurs simples ou de JSON |
-| `TokenKind` | Une sorte de jeton : clé, nom, plafond, portée, rafraîchissement, conservation, octrois, transferts |
+| `TokenKind` | Une sorte de jeton : clé, nom, plafond, portée, rafraîchissement, conservation, octrois, transferts, chance évolutive |
 | `HolderScope` | `Character` ou `Player` |
 | `Refresh` | `Never` ou `EachSession` |
 | `GrantPolicy` | `GameMasters` ou `Anyone` |
 | `Receipt` | Les entrées qu'une opération a écrites, le solde qu'elle a laissé, et s'il s'agissait d'une reprise |
 | `Balance` | Combien de jetons d'une sorte un détenteur a |
 | `Ledger\LedgerEntry` | Une entrée du registre : position, opération, type, sorte, détenteur, changement, solde, acteur, heure, raison, session |
-| `Ledger\EntryType` | `Granted`, `Spent`, `TransferredOut`, `TransferredIn`, `Refreshed` ou `SessionStarted` |
+| `Ledger\EntryType` | `Granted`, `Spent`, `TransferredOut`, `TransferredIn`, `Refreshed`, `SessionStarted` ou `Adjusted` |
+| `Luck\EvolvingLuck` | La règle selon laquelle un jet donne ou prend des jetons, par zones de son étendue |
+| `Luck\LuckZone` | `Low`, `Middle` ou `High` |
+| `Luck\Roll` | Un résultat, avec le plus bas et le plus haut possibles |
+| `Luck\LuckShift` | Pourquoi un jet a changé les jetons : la règle, la zone, le changement demandé et le jet |
 | `Event\TokensGranted` | Des jetons octroyés |
 | `Event\TokensSpent` | Des jetons dépensés |
 | `Event\TokensTransferred` | Des jetons passés d'un détenteur à un autre |
+| `Event\LuckShifted` | Un jet compté par la chance évolutive d'une sorte |
 | `Event\SessionStarted` | Une session commencée, avec ses rafraîchissements |
 | `Event\HolderErased` | Un membre effacé sous un pseudonyme, avec le nombre d'entrées réécrites |
 | `Contract\TokenRules` | Les règles des tables |
@@ -33,7 +38,7 @@
 |---|---|
 | `Exception\LuckTokensException` | L'interface de toutes les exceptions de la bibliothèque |
 | `Exception\InvalidTokenRule` | Une sorte, des règles, un montant, un identifiant, une raison ou une entrée de registre que la bibliothèque refuse |
-| `Exception\TokenRefused` | Une opération que les règles n'autorisent pas : une table ou une sorte inconnue, un acteur qui n'en a pas le droit, le plafond, un solde trop bas, un transfert non permis, un identifiant réutilisé, une session déjà commencée, un registre plein |
+| `Exception\TokenRefused` | Une opération que les règles n'autorisent pas : une table ou une sorte inconnue, un acteur qui n'en a pas le droit, le plafond, un solde trop bas, un transfert non permis, un jet pour une sorte sans chance évolutive, un identifiant réutilisé, une session déjà commencée, un registre plein |
 | `Exception\LedgerConflict` | D'autres écrivains ont tenu le registre occupé trois fois de suite |
 
 Rien n'est écrit quand une exception est lancée. Chaque message dit ce qui était attendu, comme

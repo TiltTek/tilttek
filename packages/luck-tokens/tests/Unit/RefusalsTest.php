@@ -41,7 +41,7 @@ final class RefusalsTest extends TestCase
         yield 'an identifier' => [static fn (string $text): string => LedgerEntry::identifier($text, 'An operation'), 'An operation is named by 1 to 64 characters among letters, digits, ".", "_", ":" and "-"; "%s" is not.'];
         yield 'a key' => [static fn (string $text): TokenKind => new TokenKind($text, 'Fate', 3), 'The key of a token is 1 to 64 characters among a-z, 0-9 and inner "-"; "%s" is not.'];
         yield 'a field of the rules' => [static fn (string $text): TableRules => TableRules::fromArray(Table::ref('table:1'), [$text => 1]), 'The field "%s" of the rules is not one of kinds, game_masters.'];
-        yield 'a field of a kind' => [static fn (string $text): TableRules => TableRules::fromArray(Table::ref('table:1'), ['kinds' => [['key' => 'fate', 'name' => 'Fate', 'cap' => 3, $text => 1]]]), 'The field "%s" of a kind of token is not one of key, name, cap, scope, refresh, refresh_to, carry_over, grants, transferable.'];
+        yield 'a field of a kind' => [static fn (string $text): TableRules => TableRules::fromArray(Table::ref('table:1'), ['kinds' => [['key' => 'fate', 'name' => 'Fate', 'cap' => 3, $text => 1]]]), 'The field "%s" of a kind of token is not one of key, name, cap, scope, refresh, refresh_to, carry_over, grants, transferable, evolving_luck.'];
         yield 'the key in a message' => [static fn (string $text): TableRules => TableRules::fromArray(Table::ref('table:1'), ['kinds' => [['key' => $text, 'cap' => 3]]]), 'The field "name" of the token "%s" is a text.'];
     }
 

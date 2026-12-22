@@ -37,6 +37,23 @@ final class RowsTest extends TestCase
         Rows::integer($value);
     }
 
+    public function testValuesAreReadFromJson(): void
+    {
+        self::assertNull(Rows::values(null));
+        self::assertSame(['rule' => 'thirds', 'asked' => -1], Rows::values('{"rule": "thirds", "asked": -1}'));
+    }
+
+    #[TestWith(['thirds'])]
+    #[TestWith(['1'])]
+    #[TestWith(['null'])]
+    public function testATextThatIsNotAnObjectOfJsonIsRefused(string $value): void
+    {
+        $this->expectException(InvalidTokenRule::class);
+        $this->expectExceptionMessageIsOrContains('A column of the tokens holds an object of JSON.');
+
+        Rows::values($value);
+    }
+
     public function testATextIsAText(): void
     {
         $this->expectException(InvalidTokenRule::class);

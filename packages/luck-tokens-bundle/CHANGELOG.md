@@ -6,6 +6,21 @@ All notable changes to `tilttek/luck-tokens-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `evolving_luck` in the kinds of a table, and `LockedLuckTokens::adjust()`: a roll changes the luck left for the next
+  ones, as `tilttek/luck-tokens` 0.2 counts it.
+
+### Changed
+
+- `tilttek_luck_tokens_entry` has a nullable column `luck`, the reason of a change by a roll: run
+  `doctrine:migrations:diff` and the migration before the new version writes. The entries already there keep null.
+- Requires `tilttek/luck-tokens` 0.2.
+
 ## 0.1.3-alpha - 2026-12-18
 
 Development only.

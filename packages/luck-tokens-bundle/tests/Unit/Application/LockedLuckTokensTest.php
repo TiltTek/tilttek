@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\SharedLockInterface;
 use Tilttek\LuckTokens\Exception\TokenRefused;
+use Tilttek\LuckTokens\Luck\Roll;
 use Tilttek\LuckTokens\LuckTokens;
 use Tilttek\LuckTokens\Store\InMemoryTokenLedger;
 use Tilttek\LuckTokens\Store\InMemoryTokenRules;
@@ -44,6 +45,10 @@ final class LockedLuckTokensTest extends TestCase
         self::assertSame(1, $locked->spend($table, 'fate', $ana, 1, $ana, 'op-2', 'Reroll')->balance());
         self::assertSame([self::ANA], $held->keys);
         self::assertSame('Reroll', $locked->spend($table, 'fate', $ana, 1, $ana, 'op-2', 'Reroll')->entries[0]->reason);
+
+        $adjusted = $locked->adjust($table, 'fate', $bo, new Roll(6, 1, 6), Table::gm(), 'op-roll', 'Attack');
+        self::assertSame([1, 'Attack'], [$adjusted->balance(), $adjusted->entries[0]->reason]);
+        self::assertSame([self::BO], $held->keys);
 
         $locked->grant($table, 'bennies', $bo, 2, Table::gm(), 'op-3');
         $store->calls = [];

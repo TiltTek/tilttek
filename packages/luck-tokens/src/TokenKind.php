@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\LuckTokens;
 
 use Tilttek\LuckTokens\Exception\InvalidTokenRule;
+use Tilttek\LuckTokens\Luck\EvolvingLuck;
 
 /**
  * A kind of token a table hands out — inspiration, fate points, bennies, luck —: its key and its name, who holds it,
@@ -15,6 +16,8 @@ use Tilttek\LuckTokens\Exception\InvalidTokenRule;
  * nothing —; a kind refreshed each session then brings them up to `$refreshTo` when they hold less. Inspiration is
  * kept and never refreshed; three bennies come back each session and none is kept; fate points come back up to the
  * refresh and those above it are kept.
+ *
+ * A kind with an evolving luck also follows the rolls of its holder: see `LuckTokens::adjust()`.
  */
 final readonly class TokenKind
 {
@@ -35,6 +38,7 @@ final readonly class TokenKind
         public ?int $carryOver = null,
         public GrantPolicy $grants = GrantPolicy::GameMasters,
         public bool $transferable = false,
+        public ?EvolvingLuck $evolvingLuck = null,
     ) {
         if (1 !== preg_match('/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/D', $key)) {
             throw InvalidTokenRule::because(\sprintf('The key of a token is 1 to 64 characters among a-z, 0-9 and inner "-"; "%s" is not.', mb_substr($key, 0, 32)));
@@ -72,7 +76,7 @@ final readonly class TokenKind
     }
 
     /**
-     * @return array{key: string, name: string, cap: int, scope: string, refresh: string, refresh_to: int, carry_over: int|null, grants: string, transferable: bool}
+     * @return array{key: string, name: string, cap: int, scope: string, refresh: string, refresh_to: int, carry_over: int|null, grants: string, transferable: bool, evolving_luck: array{rule: string, low_to: int, high_from: int, low: int, middle: int, high: int}|null}
      */
     public function toArray(): array
     {
@@ -86,6 +90,7 @@ final readonly class TokenKind
             'carry_over' => $this->carryOver,
             'grants' => $this->grants->value,
             'transferable' => $this->transferable,
+            'evolving_luck' => $this->evolvingLuck?->toArray(),
         ];
     }
 }

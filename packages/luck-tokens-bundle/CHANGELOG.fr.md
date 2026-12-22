@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5360566998dcf0572d9bf474acd1f40b9e84ac2d6cd0e88c5a269e9d5370a77 -->
+<!-- phil-dev source-sha256=534e7fdec7c61881b91351741f7d3e085194bb217cc2e03f9ab3e5ee5dcd5349 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `tilttek/luck-tokens-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `evolving_luck` dans les sortes d'une table, et `LockedLuckTokens::adjust()` : un jet change la chance qui reste pour
+  les suivants, comme la compte `tilttek/luck-tokens` 0.2.
+
+### Modifié
+
+- `tilttek_luck_tokens_entry` a une colonne `luck` qui accepte null, la raison d'un changement par un jet : lancez
+  `doctrine:migrations:diff` et la migration avant que la nouvelle version n'écrive. Les entrées déjà là gardent null.
+- Exige `tilttek/luck-tokens` 0.2.
 
 ## 0.1.3-alpha - 2026-12-18
 

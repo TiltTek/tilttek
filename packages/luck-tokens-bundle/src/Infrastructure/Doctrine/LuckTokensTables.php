@@ -47,6 +47,11 @@ final class LuckTokensTables
      */
     public const int TIME_LENGTH = 27;
 
+    /**
+     * Why a roll changed the luck, as JSON: the rule, of 64 characters, the zone and four integers.
+     */
+    public const int LUCK_LENGTH = 255;
+
     private function __construct()
     {
     }
@@ -90,6 +95,7 @@ final class LuckTokensTables
                 ->addColumn(self::string('written_at', self::TIME_LENGTH, $binary))
                 ->addColumn(self::string('reason', LedgerEntry::MAX_REASON_LENGTH, null, true))
                 ->addColumn(self::string('session_key', self::IDENTIFIER_LENGTH, $binary, true))
+                ->addColumn(self::string('luck', self::LUCK_LENGTH, $binary, true))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('table_ref', 'position')->create())
                 ->addIndex(self::index(self::ENTRIES.'_balance', 'table_ref', 'token_kind', 'holder', 'position'))
                 ->addIndex(self::index(self::ENTRIES.'_operation', 'table_ref', 'operation_id', 'position'))

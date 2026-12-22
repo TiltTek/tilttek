@@ -85,7 +85,7 @@ final class TilttekLuckTokensBundleTest extends TestCase
                 'game_masters' => ['member:7'],
                 'kinds' => [
                     ['key' => 'inspiration', 'name' => 'Inspiration', 'cap' => 1, 'transferable' => true],
-                    ['key' => 'bennies', 'name' => 'Bennies', 'cap' => 5, 'scope' => 'player', 'refresh' => 'each-session', 'refresh_to' => 3, 'carry_over' => 0, 'grants' => 'anyone'],
+                    ['key' => 'bennies', 'name' => 'Bennies', 'cap' => 5, 'scope' => 'player', 'refresh' => 'each-session', 'refresh_to' => 3, 'carry_over' => 0, 'grants' => 'anyone', 'evolving_luck' => ['rule' => 'streak', 'low_to' => 10, 'high_from' => 90, 'low' => 2, 'middle' => -1, 'high' => 0]],
                 ],
             ],
         ];

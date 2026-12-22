@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=604f2f9c1f20b9df792b4e1e57d8f64f9b6d5eec24e40bdac13b1be4341bf6f4 -->
+<!-- phil-dev source-sha256=0d7142703b576e0b75926036ea41c70372f27a4ab18fabb1742f7e5d0ad07c73 -->
 # Configuration
 
 ```yaml
@@ -15,6 +15,8 @@ tilttek_luck_tokens:
                 - { key: inspiration, name: Inspiration, cap: 1, transferable: true }
                 - { key: bennies, name: Bennies, cap: 5, scope: player, refresh: each-session, refresh_to: 3,
                     carry_over: 0, grants: anyone, transferable: true }
+                - { key: luck, name: Luck, cap: 10,
+                    evolving_luck: { rule: thirds, low_to: 33, high_from: 67, low: -1, middle: 0, high: 1 } }
     clock: clock                  # the service of a Psr\Clock\ClockInterface
     max_entries: 100000           # the most entries the ledger of a table takes
     holder_access: self           # or security, or service
@@ -46,8 +48,8 @@ tilttek_luck_tokens:
 | `privacy.member_kind` | `member` | La sorte de la référence que représente un sujet de données de `phil/privacy-bundle`. |
 
 Une sorte de jeton prend `key`, `name` et `cap`, et facultativement `scope` (`character` ou `player`), `refresh`
-(`never` ou `each-session`), `refresh_to`, `carry_over`, `grants` (`game-masters` ou `anyone`) et `transferable` ; une
-clé omise prend la valeur par défaut de la bibliothèque.
+(`never` ou `each-session`), `refresh_to`, `carry_over`, `grants` (`game-masters` ou `anyone`), `transferable` et
+`evolving_luck`, dont seul `rule` est obligatoire ; une clé omise prend la valeur par défaut de la bibliothèque.
 
 ## Vérifié à la compilation du conteneur
 

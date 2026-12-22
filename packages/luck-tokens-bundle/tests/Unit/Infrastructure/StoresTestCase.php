@@ -14,6 +14,9 @@ use Tilttek\LuckTokens\Exception\InvalidTokenRule;
 use Tilttek\LuckTokens\Exception\LedgerConflict;
 use Tilttek\LuckTokens\Ledger\EntryType;
 use Tilttek\LuckTokens\Ledger\LedgerEntry;
+use Tilttek\LuckTokens\Luck\LuckShift;
+use Tilttek\LuckTokens\Luck\LuckZone;
+use Tilttek\LuckTokens\Luck\Roll;
 use Tilttek\LuckTokens\LuckTokens;
 use Tilttek\LuckTokens\Receipt;
 use Tilttek\LuckTokens\Store\InMemoryTokenLedger;
@@ -66,6 +69,21 @@ abstract class StoresTestCase extends TestCase
         self::assertSame([], $ledger->entries(Table::ref('table:2')));
         self::assertSame([], $ledger->operation(Table::ref('table:2'), 'op-1'));
         self::assertSame([], $ledger->operation($table, 'OP-1'), 'An operation identifier is compared byte by byte.');
+    }
+
+    public function testTheLedgerKeepsWhyARollChangedTheLuck(): void
+    {
+        $ledger = $this->ledger();
+        $table = Table::ref('table:1');
+        $ana = Table::ref('member:ana');
+        $longest = new LuckShift(str_repeat('r', 64), LuckZone::Middle, -100, new Roll(-999_999_999, -1_000_000_000, -999_999_998));
+        $entry = new LedgerEntry($table, 1, 'op-1', EntryType::Adjusted, 'fate', $ana, 0, 0, Table::gm(), new DateTimeImmutable('2026-11-13 20:00 UTC'), luck: $longest);
+
+        $ledger->append($table, 0, [$entry]);
+
+        self::assertEquals([$entry], $ledger->entries($table));
+        $ledger->eraseHolder($ana, Table::ref('erased:1'));
+        self::assertEquals($longest, $ledger->entries($table)[0]->luck);
     }
 
     public function testTheLedgerIndexesTheBalancesTheHoldersAndTheSessions(): void

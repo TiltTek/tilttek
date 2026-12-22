@@ -14,6 +14,7 @@ A table's `TableRules` list the kinds of tokens it hands out, 16 at most, and it
 | `carry_over` | How many a holder keeps from one session to the next, 0 to the cap, or null for all | null |
 | `grants` | `game-masters` or `anyone` | `game-masters` |
 | `transferable` | Whether they pass from one holder to another | false |
+| `evolving_luck` | The rule by which a roll gives or takes these tokens, see [Luck that evolves](#luck-that-evolves) | null |
 
 Some tables, written as `TableRules::fromJson()` reads them:
 
@@ -51,6 +52,44 @@ $tokens->transfer($table, 'bennies', $ana, $bo, 1, $ana, 'op-3');
 An amount is 1 to the cap of its kind. A reason, if given, is 1 to 280 characters without control characters. Each
 operation returns a `Receipt`: the entries it wrote, the balance it left its first holder, and `replayed` when it had
 been done already.
+
+## Luck that evolves
+
+A kind with `evolving_luck` moves with the rolls of its holders: a high roll leaves more luck for the next ones, a low
+one less — or the reverse, for a table that consoles bad rolls.
+
+```json
+{"key": "luck", "name": "Luck", "cap": 10,
+ "evolving_luck": {"rule": "thirds", "low_to": 33, "high_from": 67, "low": -1, "middle": 0, "high": 1}}
+```
+
+| Field | Meaning | Default |
+|---|---|---|
+| `rule` | The name of the rule, kept in the ledger, with the characters of a key | — |
+| `low_to` | The percentage of the range up to which a result is low, 0 to 99 | 33 |
+| `high_from` | The percentage from which a result is high, above `low_to` and up to 100 | 67 |
+| `low`, `middle`, `high` | The tokens each zone gives, or takes under zero, 100 at most | -1, 0, 1 |
+
+```php
+use Tilttek\LuckTokens\Luck\Roll;
+
+$receipt = $tokens->adjust($table, 'luck', $ana, new Roll(result: 18, lowest: 1, highest: 20), $gm, 'op-4');
+
+$entry = $receipt->entries[0];
+$entry->change;          // 1, or 0 when Ana had 10 already
+$entry->luck->zone;      // LuckZone::High
+$entry->luck->rule;      // 'thirds'
+$entry->luck->asked;     // 1
+```
+
+The percentages measure the way from the lowest to the highest result, not the odds: on 2d6, the middle zone comes up
+more often than the two others. The change stops at zero and at the cap, and the entry is written even when nothing
+changes: `asked` beside `change` tells a holder why a good roll gave nothing. Since the entry keeps the rule, the zone
+and the roll, a rule changed later rewrites nothing.
+
+A roll can give tokens, so it is counted by whoever may grant them: a game master, or, for a kind granted by `anyone`,
+an actor who controls the holder. The library does not roll: the application gives it a roll it made itself, from
+`tilttek/dice` for example, never a number a browser sends.
 
 ## The identifier of an operation
 

@@ -14,6 +14,8 @@ tilttek_luck_tokens:
                 - { key: inspiration, name: Inspiration, cap: 1, transferable: true }
                 - { key: bennies, name: Bennies, cap: 5, scope: player, refresh: each-session, refresh_to: 3,
                     carry_over: 0, grants: anyone, transferable: true }
+                - { key: luck, name: Luck, cap: 10,
+                    evolving_luck: { rule: thirds, low_to: 33, high_from: 67, low: -1, middle: 0, high: 1 } }
     clock: clock                  # the service of a Psr\Clock\ClockInterface
     max_entries: 100000           # the most entries the ledger of a table takes
     holder_access: self           # or security, or service
@@ -45,8 +47,8 @@ tilttek_luck_tokens:
 | `privacy.member_kind` | `member` | The kind of the reference a data subject of `phil/privacy-bundle` stands for. |
 
 A kind of token takes `key`, `name` and `cap`, and optionally `scope` (`character` or `player`), `refresh` (`never` or
-`each-session`), `refresh_to`, `carry_over`, `grants` (`game-masters` or `anyone`) and `transferable`; a key left out
-takes the library's default.
+`each-session`), `refresh_to`, `carry_over`, `grants` (`game-masters` or `anyone`), `transferable` and
+`evolving_luck`, of which only `rule` is required; a key left out takes the library's default.
 
 ## Checked when the container is compiled
 

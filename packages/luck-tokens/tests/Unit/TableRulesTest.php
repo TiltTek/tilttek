@@ -12,6 +12,7 @@ use Tilttek\LuckTokens\Exception\InvalidTokenRule;
 use Tilttek\LuckTokens\Exception\TokenRefused;
 use Tilttek\LuckTokens\GrantPolicy;
 use Tilttek\LuckTokens\HolderScope;
+use Tilttek\LuckTokens\Luck\EvolvingLuck;
 use Tilttek\LuckTokens\Refresh;
 use Tilttek\LuckTokens\TableRules;
 use Tilttek\LuckTokens\Tests\Unit\Fixture\Table;
@@ -28,8 +29,8 @@ final class TableRulesTest extends TestCase
         $rules = TableRules::fromJson(Table::ref('table:1'), Table::RULES);
 
         self::assertSame(['inspiration', 'bennies', 'fate'], array_map(static fn (TokenKind $kind): string => $kind->key, $rules->kinds()));
-        self::assertSame(['key' => 'bennies', 'name' => 'Bennies', 'cap' => 5, 'scope' => 'player', 'refresh' => 'each-session', 'refresh_to' => 3, 'carry_over' => 0, 'grants' => 'anyone', 'transferable' => true], $rules->kind('bennies')->toArray());
-        self::assertSame(['key' => 'inspiration', 'name' => 'Inspiration', 'cap' => 1, 'scope' => 'character', 'refresh' => 'never', 'refresh_to' => 0, 'carry_over' => null, 'grants' => 'game-masters', 'transferable' => true], $rules->kind('inspiration')->toArray());
+        self::assertSame(['key' => 'bennies', 'name' => 'Bennies', 'cap' => 5, 'scope' => 'player', 'refresh' => 'each-session', 'refresh_to' => 3, 'carry_over' => 0, 'grants' => 'anyone', 'transferable' => true, 'evolving_luck' => null], $rules->kind('bennies')->toArray());
+        self::assertSame(['key' => 'inspiration', 'name' => 'Inspiration', 'cap' => 1, 'scope' => 'character', 'refresh' => 'never', 'refresh_to' => 0, 'carry_over' => null, 'grants' => 'game-masters', 'transferable' => true, 'evolving_luck' => null], $rules->kind('inspiration')->toArray());
         self::assertTrue($rules->isGameMaster(Table::gm()));
         self::assertFalse($rules->isGameMaster(Table::ref('member:ana')));
         self::assertSame(['member:gm'], $rules->toArray()['game_masters']);
@@ -39,6 +40,18 @@ final class TableRulesTest extends TestCase
         $empty = TableRules::fromArray(Table::ref('table:2'), []);
         self::assertSame(['kinds' => [], 'game_masters' => []], $empty->toArray());
         self::assertFalse($empty->isGameMaster(Table::gm()));
+    }
+
+    public function testAnEvolvingLuckIsReadWithItsDefaultsAndWrittenBack(): void
+    {
+        $read = static fn (string $luck): TableRules => TableRules::fromJson(Table::ref('table:1'), '{"kinds": [{"key": "luck", "name": "Luck", "cap": 3, "evolving_luck": '.$luck.'}]}');
+
+        self::assertEquals(new EvolvingLuck('thirds'), $read('{"rule": "thirds"}')->kind('luck')->evolvingLuck);
+        self::assertNull($read('null')->kind('luck')->evolvingLuck);
+
+        $rules = $read('{"rule": "consolation", "low_to": 10, "high_from": 90, "low": 2, "middle": -1, "high": 0}');
+        self::assertSame(['rule' => 'consolation', 'low_to' => 10, 'high_from' => 90, 'low' => 2, 'middle' => -1, 'high' => 0], $rules->kind('luck')->toArray()['evolving_luck']);
+        self::assertEquals($rules, TableRules::fromArray(Table::ref('table:1'), $rules->toArray()));
     }
 
     public function testAKindNotHandedOutIsRefused(): void
@@ -86,7 +99,7 @@ final class TableRulesTest extends TestCase
         yield 'too many masters' => ['{"game_masters": ['.$masters.']}', 'A table has 16 game masters at most.'];
         yield 'two kinds of a key' => ['{"kinds": ['.$kind.'}, '.$kind.'}]}', 'Two kinds of tokens have the key "luck".'];
         yield 'a kind not an object' => ['{"kinds": ["luck"]}', 'A kind of token is an object of fields.'];
-        yield 'a kind of unknown field' => ['{"kinds": [{"key": "luck", "colour": "red"}]}', 'The field "colour" of a kind of token is not one of key, name, cap, scope, refresh, refresh_to, carry_over, grants, transferable.'];
+        yield 'a kind of unknown field' => ['{"kinds": [{"key": "luck", "colour": "red"}]}', 'The field "colour" of a kind of token is not one of key, name, cap, scope, refresh, refresh_to, carry_over, grants, transferable, evolving_luck.'];
         yield 'no key' => ['{"kinds": [{"name": "Luck"}]}', 'The field "key" of a kind of token is a text.'];
         yield 'no name' => ['{"kinds": [{"key": "luck", "cap": 3}]}', 'The field "name" of the token "luck" is a text.'];
         yield 'no cap' => ['{"kinds": [{"key": "luck", "name": "Luck"}]}', 'The field "cap" of the token "luck" is an integer.'];
@@ -98,6 +111,10 @@ final class TableRulesTest extends TestCase
         yield 'a scope not a text' => ['{"kinds": ['.$kind.', "scope": 1}]}', 'The field "scope" of the token "luck" is one of character, player.'];
         yield 'a refresh not known' => ['{"kinds": ['.$kind.', "refresh": "daily"}]}', 'The field "refresh" of the token "luck" is one of never, each-session.'];
         yield 'a grant policy not known' => ['{"kinds": ['.$kind.', "grants": "players"}]}', 'The field "grants" of the token "luck" is one of game-masters, anyone.'];
+        yield 'an evolving luck not an object' => ['{"kinds": ['.$kind.', "evolving_luck": "thirds"}]}', 'The field "evolving_luck" of the token "luck" is an object of fields, or null.'];
+        yield 'an evolving luck of unknown field' => ['{"kinds": ['.$kind.', "evolving_luck": {"zones": 3}}]}', 'The field "zones" of the evolving luck of the token "luck" is not one of rule, low_to, high_from, low, middle, high.'];
+        yield 'an evolving luck without a rule' => ['{"kinds": ['.$kind.', "evolving_luck": {}}]}', 'The field "rule" of the evolving luck of the token "luck" is a text.'];
+        yield 'a zone as text' => ['{"kinds": ['.$kind.', "evolving_luck": {"rule": "r", "high": "1"}}]}', 'The field "high" of the evolving luck of the token "luck" is an integer.'];
         yield 'a kind refused' => ['{"kinds": ['.$kind.', "carry_over": 4}]}', 'A holder carries 0 to 3 "luck" to the next session, or all of them; not 4.'];
         yield 'a long key quoted short' => ['{"kinds": [{"key": "'.str_repeat('k', 40).'"}]}', 'The field "name" of the token "'.str_repeat('k', 32).'" is a text.'];
     }

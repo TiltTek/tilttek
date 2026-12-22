@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6047b2131abc9b3d5cfe2d6f15f338d8c2f7c945f40d484bb0c06f5313763140 -->
+<!-- phil-dev source-sha256=e4ad87ad38bb1c950bcbe8bb0a0160d8bf1fd6470974e9e148fdbb5031863af0 -->
 # Événements
 
 `LuckTokens` répartit ses événements au répartiteur d'événements de l'application, une fois leurs entrées écrites,
@@ -9,6 +9,7 @@ jamais pour une opération envoyée de nouveau :
 | `Tilttek\LuckTokens\Event\TokensGranted` | Des jetons octroyés |
 | `Tilttek\LuckTokens\Event\TokensSpent` | Des jetons dépensés |
 | `Tilttek\LuckTokens\Event\TokensTransferred` | Des jetons passés d'un détenteur à un autre |
+| `Tilttek\LuckTokens\Event\LuckShifted` | Un jet compté par la chance évolutive d'une sorte, qu'il ait changé le solde ou non |
 | `Tilttek\LuckTokens\Event\SessionStarted` | Une session commencée, avec ses rafraîchissements |
 | `Tilttek\LuckTokens\Event\HolderErased` | Un membre effacé sous un pseudonyme ; il ne nomme ni le membre ni une table |
 

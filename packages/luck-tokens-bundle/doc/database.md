@@ -4,7 +4,7 @@
 
 | Table | Holds |
 |---|---|
-| `tilttek_luck_tokens_entry` | One row per entry of every ledger: the table and the position — the primary key —, the operation, the type, the kind, the holder, the change (`delta`), the balance, the actor, the time, the reason and the session |
+| `tilttek_luck_tokens_entry` | One row per entry of every ledger: the table and the position — the primary key —, the operation, the type, the kind, the holder, the change (`delta`), the balance, the actor, the time, the reason, the session and, for a change by a roll, its `luck` as JSON |
 | `tilttek_luck_tokens_rules` | The rules of each table as JSON, with `rules: doctrine` |
 
 `LuckTokensSchemaListener` adds them to the schema the ORM generates for the tokens' connection, the rules' table only

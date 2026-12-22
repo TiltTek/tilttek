@@ -9,11 +9,13 @@ use Phil\Resource\InvalidResource;
 use Phil\Resource\ResourceReference;
 use Tilttek\LuckTokens\Exception\InvalidTokenRule;
 use Tilttek\LuckTokens\Instant;
+use Tilttek\LuckTokens\Luck\LuckShift;
+use Tilttek\LuckTokens\Luck\Roll;
 
 /**
  * One line of the ledger of a table, never changed nor removed: its position, the operation that wrote it, what it
  * records, the kind of token and its holder, the change — positive or negative — and the balance it leaves, who did
- * it and when, in UTC, and the reason or the session given. A session's start has no kind; its holder is the game
+ * it and when, in UTC, the reason or the session given, and for a roll that changes the luck, why it does. A session's start has no kind; its holder is the game
  * master who started it. The erasure of a member is the one rewriting: `pseudonymized()` gives the entry with a
  * pseudonym in place of the member.
  */
@@ -21,7 +23,7 @@ final readonly class LedgerEntry
 {
     public const int MAX_REASON_LENGTH = 280;
 
-    private const array FIELDS = ['table', 'position', 'operation', 'type', 'kind', 'holder', 'change', 'balance', 'actor', 'at', 'reason', 'session'];
+    private const array FIELDS = ['table', 'position', 'operation', 'type', 'kind', 'holder', 'change', 'balance', 'actor', 'at', 'reason', 'session', 'luck'];
 
     public DateTimeImmutable $at;
 
@@ -42,6 +44,7 @@ final readonly class LedgerEntry
         DateTimeImmutable $at,
         public ?string $reason = null,
         public ?string $session = null,
+        public ?LuckShift $luck = null,
     ) {
         if ($position < 1) {
             throw InvalidTokenRule::because(\sprintf('The position of a ledger entry is 1 or more; not %d.', $position));
@@ -53,6 +56,10 @@ final readonly class LedgerEntry
 
         if ((EntryType::SessionStarted === $type) !== (null === $kind) || (EntryType::SessionStarted === $type && null === $session)) {
             throw InvalidTokenRule::because('An entry names its kind of token, except the start of a session, which names its session instead.');
+        }
+
+        if ((EntryType::Adjusted === $type) !== $luck instanceof LuckShift) {
+            throw InvalidTokenRule::because('An entry says why the luck changed when, and only when, a roll adjusted it.');
         }
 
         self::identifier($operation, 'An operation');
@@ -93,19 +100,22 @@ final readonly class LedgerEntry
     }
 
     /**
-     * What the operation asked, to tell the same operation sent again from another one under the same identifier.
+     * What the operation asked, to tell the same operation sent again from another one under the same identifier. For a
+     * roll, that is the roll and not the change made, which depends on the balance and the rule of the moment.
      */
     public function intent(): string
     {
-        return self::intentOf($this->type, $this->kind, $this->holder, abs($this->change), $this->actor, $this->session);
+        return $this->luck instanceof LuckShift
+            ? self::intentOf($this->type, $this->kind, $this->holder, 0, $this->actor, $this->session, $this->luck->roll)
+            : self::intentOf($this->type, $this->kind, $this->holder, abs($this->change), $this->actor, $this->session);
     }
 
     /**
      * The intent of an entry not written yet, as `intent()` gives it once written.
      */
-    public static function intentOf(EntryType $type, ?string $kind, ResourceReference $holder, int $amount, ResourceReference $actor, ?string $session = null): string
+    public static function intentOf(EntryType $type, ?string $kind, ResourceReference $holder, int $amount, ResourceReference $actor, ?string $session = null, ?Roll $roll = null): string
     {
-        return implode('|', [$type->value, $kind ?? '', $holder->toString(), $amount, $actor->toString(), $session ?? '']);
+        return implode('|', [$type->value, $kind ?? '', $holder->toString(), $amount, $actor->toString(), $session ?? '', ...($roll instanceof Roll ? [$roll->result, $roll->lowest, $roll->highest] : [])]);
     }
 
     /**
@@ -134,11 +144,12 @@ final readonly class LedgerEntry
             $this->at,
             $holder ? null : $this->reason,
             $this->session,
+            $this->luck,
         );
     }
 
     /**
-     * @return array{table: string, position: int, operation: string, type: string, kind: string|null, holder: string, change: int, balance: int, actor: string, at: string, reason: string|null, session: string|null}
+     * @return array{table: string, position: int, operation: string, type: string, kind: string|null, holder: string, change: int, balance: int, actor: string, at: string, reason: string|null, session: string|null, luck: array{rule: string, zone: string, asked: int, result: int, lowest: int, highest: int}|null}
      */
     public function toArray(): array
     {
@@ -155,11 +166,13 @@ final readonly class LedgerEntry
             'at' => Instant::write($this->at),
             'reason' => $this->reason,
             'session' => $this->session,
+            'luck' => $this->luck?->toArray(),
         ];
     }
 
     /**
-     * The entry as `toArray()` wrote it, from the application's storage.
+     * The entry as `toArray()` wrote it, from the application's storage; `luck` may be missing, as in the entries written
+     * before the library knew it.
      *
      * @param array<array-key, mixed> $row
      *
@@ -167,6 +180,8 @@ final readonly class LedgerEntry
      */
     public static function fromArray(array $row): self
     {
+        $row += ['luck' => null];
+
         if (self::FIELDS !== array_keys($row)) {
             throw InvalidTokenRule::because(\sprintf('A ledger entry has the fields %s, in that order.', implode(', ', self::FIELDS)));
         }
@@ -175,8 +190,8 @@ final readonly class LedgerEntry
 
         if (!$type instanceof EntryType || !\is_int($row['position']) || !\is_int($row['change']) || !\is_int($row['balance'])
             || !\is_string($row['operation']) || !\is_string($row['at'])
-            || null !== $row['kind'] && !\is_string($row['kind']) || null !== $row['reason'] && !\is_string($row['reason']) || null !== $row['session'] && !\is_string($row['session'])) {
-            throw InvalidTokenRule::because('A ledger entry holds a type, integers for its position, change and balance, texts for its operation and time, and a text or null for its kind, reason and session.');
+            || null !== $row['kind'] && !\is_string($row['kind']) || null !== $row['reason'] && !\is_string($row['reason']) || null !== $row['session'] && !\is_string($row['session']) || null !== $row['luck'] && !\is_array($row['luck'])) {
+            throw InvalidTokenRule::because('A ledger entry holds a type, integers for its position, change and balance, texts for its operation and time, and a text or null for its kind, reason and session, and an array or null for its luck.');
         }
 
         return new self(
@@ -192,6 +207,7 @@ final readonly class LedgerEntry
             Instant::read($row['at']),
             $row['reason'],
             $row['session'],
+            null === $row['luck'] ? null : LuckShift::fromArray($row['luck']),
         );
     }
 
