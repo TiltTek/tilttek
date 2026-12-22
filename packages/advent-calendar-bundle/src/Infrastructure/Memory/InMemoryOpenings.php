@@ -38,7 +38,7 @@ final class InMemoryOpenings implements OpeningStore, MemberOpenings, ResetInter
     #[Override]
     public function add(Opening $opening): bool
     {
-        $opening = new Opening($opening->calendar, $opening->member, $opening->day, $opening->openedAt->setTimezone(new DateTimeZone('UTC')));
+        $opening = new Opening($opening->calendar, $opening->member, $opening->day, $opening->openedAt->setTimezone(new DateTimeZone('UTC')), $opening->surprise);
 
         if (!$this->store->add($opening)) {
             return false;

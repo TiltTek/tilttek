@@ -40,8 +40,8 @@ final class IntegrationsTest extends TestCase
         $advent->open(Calendars::advent(), ResourceReference::of('member', '45'), 1);
 
         self::assertSame(['openings' => [
-            ['calendar' => 'a-first', 'member' => 'member:44', 'day' => 1, 'opened_at' => '2026-12-03T15:00:00+00:00'],
-            ['calendar' => 'advent-2026', 'member' => 'member:44', 'day' => 2, 'opened_at' => '2026-12-03T15:00:00+00:00'],
+            ['calendar' => 'a-first', 'member' => 'member:44', 'day' => 1, 'opened_at' => '2026-12-03T15:00:00+00:00', 'surprise' => ['kind' => 'points', 'reference' => 'points', 'quantity' => 10]],
+            ['calendar' => 'advent-2026', 'member' => 'member:44', 'day' => 2, 'opened_at' => '2026-12-03T15:00:00+00:00', 'surprise' => ['kind' => 'points', 'reference' => 'points', 'quantity' => 20]],
         ]], $privacy->export($subject));
         self::assertSame([], new AdventCalendarPrivacy($advent, $openings, 'player')->export($subject));
 

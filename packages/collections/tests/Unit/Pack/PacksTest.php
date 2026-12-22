@@ -62,7 +62,7 @@ final class PacksTest extends TestCase
         self::assertSame('my lucky words', $opening->clientSeed);
         self::assertSame($pending->commitment(), $opening->commitment);
         self::assertSame(Packs::commitment($seed), $opening->commitment);
-        self::assertSame(['shop:1#1', 'shop:1#2', 'shop:1#3'], array_map(static fn (string $id): string => $kit->collections->copy($id)->key, $opening->copies));
+        self::assertSame($opening->copies, array_map(static fn (string $place): ?string => $kit->copies->given(CollectionKey::fromString('shop:1')->derive($place))?->id, ['1', '2', '3']));
         self::assertSame([Source::Pack], array_values(array_unique(array_map(static fn (string $id): Source => $kit->collections->copy($id)->source, $opening->copies), \SORT_REGULAR)));
         self::assertSame($opening->items, array_map(static fn (string $id): string => $kit->collections->copy($id)->item, $opening->copies));
         self::assertSame(['shop:1', 'member:1', 'booster', '2026-11-07 12:00'], [$opening->key, $opening->member->toString(), $opening->pack, $opening->openedAt->format('Y-m-d H:i')]);
@@ -200,10 +200,10 @@ final class PacksTest extends TestCase
         $opening = $packs->open($packs->commit($member, 'crew-pack', 'shop:1'), 'mine');
         $given = $kit->collections->copiesOf($member);
 
-        self::assertSame([Copy::idFor(CollectionKey::fromString('shop:1')->derive('1')), Copy::idFor(CollectionKey::fromString('shop:1')->derive('2'))], $opening->copies);
+        self::assertSame([$kit->copies->given(CollectionKey::fromString('shop:1')->derive('1'))?->id, $kit->copies->given(CollectionKey::fromString('shop:1')->derive('2'))?->id], $opening->copies);
         self::assertSame($items, $opening->items);
-        self::assertSame($opening->copies, array_map(static fn (Copy $copy): string => $copy->id, $given));
-        self::assertSame($items, array_map(static fn (Copy $copy): string => $copy->item, $given));
+        self::assertEqualsCanonicalizing($opening->copies, array_map(static fn (Copy $copy): string => $copy->id, $given));
+        self::assertEqualsCanonicalizing($items, array_map(static fn (Copy $copy): string => $copy->item, $given));
         self::assertSame($opening->copies, $store->inner->find('shop:1')?->copies);
     }
 

@@ -7,6 +7,7 @@ namespace Tilttek\Collections\Store;
 use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\Collections\CollectionKey;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\Source;
 
@@ -20,16 +21,40 @@ final class InMemoryCopyStore implements CopyStore
      */
     private array $copies = [];
 
+    /**
+     * @var array<string, array{key: string, copy: string, member: ResourceReference}>
+     */
+    private array $claims = [];
+
     #[Override]
-    public function add(Copy $copy): bool
+    public function add(Copy $copy, CollectionKey $key): bool
     {
-        if (isset($this->copies[$copy->id])) {
+        // The prefix keeps a key made of digits a string.
+        if (isset($this->claims['k'.$key->value])) {
             return false;
         }
 
+        $this->claims['k'.$key->value] = ['key' => $key->value, 'copy' => $copy->id, 'member' => $copy->owner];
         $this->copies[$copy->id] = $copy;
 
         return true;
+    }
+
+    #[Override]
+    public function given(CollectionKey $key): ?Copy
+    {
+        $claim = $this->claims['k'.$key->value] ?? null;
+
+        return null === $claim ? null : $this->find($claim['copy']);
+    }
+
+    #[Override]
+    public function claimsOf(ResourceReference $member): array
+    {
+        $claims = array_filter($this->claims, static fn (array $claim): bool => $claim['member']->equals($member));
+        ksort($claims, \SORT_STRING);
+
+        return array_values(array_map(static fn (array $claim): array => ['key' => $claim['key'], 'copy' => $claim['copy']], $claims));
     }
 
     #[Override]
@@ -62,15 +87,15 @@ final class InMemoryCopyStore implements CopyStore
     }
 
     #[Override]
-    public function takeBack(string $id, ResourceReference $member): bool
+    public function takeBack(CollectionKey $key, ResourceReference $member): bool
     {
-        $copy = $this->find($id);
+        $copy = $this->given($key);
 
         if (!$copy instanceof Copy || $copy->moved || !$copy->owner->equals($member)) {
             return false;
         }
 
-        unset($this->copies[$id]);
+        $this->remove([$copy->id => $copy]);
 
         return true;
     }
@@ -78,11 +103,13 @@ final class InMemoryCopyStore implements CopyStore
     #[Override]
     public function consume(string $id, ResourceReference $member): bool
     {
-        if (true !== $this->find($id)?->owner->equals($member)) {
+        $copy = $this->find($id);
+
+        if (!$copy instanceof Copy || !$copy->owner->equals($member)) {
             return false;
         }
 
-        unset($this->copies[$id]);
+        $this->remove([$id => $copy]);
 
         return true;
     }
@@ -94,7 +121,7 @@ final class InMemoryCopyStore implements CopyStore
             $this->copies,
             static fn (Copy $copy): bool => $source === $copy->source && !$copy->moved && (!$since instanceof DateTimeImmutable || $copy->acquiredAt->getTimestamp() >= $since->getTimestamp()),
         );
-        $this->copies = array_diff_key($this->copies, $forgotten);
+        $this->remove($forgotten);
 
         return \count($forgotten);
     }
@@ -103,7 +130,8 @@ final class InMemoryCopyStore implements CopyStore
     public function eraseOwner(ResourceReference $member): int
     {
         $erased = array_filter($this->copies, static fn (Copy $copy): bool => $copy->owner->equals($member));
-        $this->copies = array_diff_key($this->copies, $erased);
+        $this->remove($erased);
+        $this->claims = array_filter($this->claims, static fn (array $claim): bool => !$claim['member']->equals($member));
 
         return \count($erased);
     }
@@ -115,5 +143,15 @@ final class InMemoryCopyStore implements CopyStore
     public function reset(): void
     {
         $this->copies = [];
+        $this->claims = [];
+    }
+
+    /**
+     * @param array<string, Copy> $copies
+     */
+    private function remove(array $copies): void
+    {
+        $this->copies = array_diff_key($this->copies, $copies);
+        $this->claims = array_filter($this->claims, static fn (array $claim): bool => !isset($copies[$claim['copy']]));
     }
 }

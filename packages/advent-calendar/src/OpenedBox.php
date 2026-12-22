@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\AdventCalendar;
 
 /**
- * What opening a box gives: the opening recorded, its surprise, and whether this call opened it — false when the member
+ * What opening a box gives: the opening recorded, the surprise it held, and whether this call opened it — false when the member
  * had opened it before, which grants nothing again.
  */
 final readonly class OpenedBox

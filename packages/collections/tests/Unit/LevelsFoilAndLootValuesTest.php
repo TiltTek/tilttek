@@ -133,7 +133,7 @@ final class LevelsFoilAndLootValuesTest extends TestCase
 
     public function testAFoilCopyWritesItselfOutAndStaysFoilWhenItMoves(): void
     {
-        $copy = new Copy('c1', 'pirate', Kit::ref('member:1'), Source::Loot, 'k', new DateTimeImmutable('2026-12-12 12:00:00 UTC'), foil: true);
+        $copy = new Copy('c1', 'pirate', Kit::ref('member:1'), Source::Loot, new DateTimeImmutable('2026-12-12 12:00:00 UTC'), foil: true);
 
         self::assertTrue($copy->toArray()['foil']);
         self::assertSame('loot', $copy->toArray()['source']);

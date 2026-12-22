@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80b7424c2a75c099c3d19d583f1fdb9a8fd0bba88200dd60d4e988650b3e03fd -->
+<!-- phil-dev source-sha256=87d65a99da65cd93b63ea7d2ffefd88f8c3d671de4c9ac26eefc1b758081e4c8 -->
 # Les exemplaires et l'album
 
 ## Un exemplaire par clé
@@ -7,7 +7,9 @@ Un membre possède des exemplaires d'objets : deux exemplaires d'un objet font u
 `Collections::grant(member, item, source, key)` en remet un, sous une clé tirée de ce qui le rend unique —
 `order:2026-0193:line:2`, `quest:first-steps:member:44` — : la même clé donnée de nouveau renvoie l'exemplaire qu'elle
 a remis. Une tâche exécutée deux fois ou un message livré deux fois remet ainsi un seul exemplaire. L'identifiant de
-l'exemplaire, 32 chiffres hexadécimaux, découle de la clé ; hors de la bibliothèque, un exemplaire est connu sous le nom
+l'exemplaire, 32 chiffres hexadécimaux, est tiré au hasard, et l'exemplaire ne porte pas sa clé : le stockage garde la
+clé à part, avec le membre à qui elle a remis l'exemplaire, si bien qu'un exemplaire échangé ne dit rien de son premier
+membre. Hors de la bibliothèque, un exemplaire est connu sous le nom
 `collection-copy:<identifier>`. Une clé qui a remis un exemplaire d'un autre objet, ou à un autre membre qui l'a
 encore, est refusée.
 

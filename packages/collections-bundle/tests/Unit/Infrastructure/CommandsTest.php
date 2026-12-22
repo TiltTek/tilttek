@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tilttek\Collections\CollectionKey;
-use Tilttek\Collections\Copy;
 use Tilttek\Collections\Daily\DailyPick;
 use Tilttek\Collections\Daily\PickOrigin;
 use Tilttek\Collections\Source;
@@ -75,7 +74,7 @@ final class CommandsTest extends TestCase
         self::assertSame([Source::Granted, true], [$copy->source, $copy->tradable]);
 
         self::assertSame(0, $tester->execute(['member' => 'member:1', 'item' => 'deckhand', '--key' => 'gift:1', '--source' => 'gift', '--bound' => true]));
-        $gift = $kit->collections->copy(Copy::idFor(CollectionKey::fromString('gift:1')));
+        $gift = $kit->copies->given(CollectionKey::fromString('gift:1')) ?? self::fail('No gift.');
         self::assertSame([Source::Gift, false], [$gift->source, $gift->tradable]);
 
         foreach ([[['member' => 'member:1', 'item' => 'pirate', '--key' => 'k', '--source' => 'stolen'], '"stolen" is not a source: welcome, daily, pack, reward, exchange, purchase, gift, granted, loot.'], [['member' => 'nobody', 'item' => 'pirate', '--key' => 'k'], 'is not a resource reference'], [['member' => 'member:1', 'item' => 'parrot', '--key' => 'k'], 'No item is named "parrot".'], [['member' => 'member:1', 'item' => 'pirate'], 'A collection key is 1 to 200 bytes; this one is 0.']] as [$input, $message]) {

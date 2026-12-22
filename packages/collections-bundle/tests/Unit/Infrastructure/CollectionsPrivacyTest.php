@@ -34,12 +34,13 @@ final class CollectionsPrivacyTest extends TestCase
 
         self::assertSame('tilttek_collections', $privacy->module()->value);
         self::assertSame([], $privacy->export(DataSubject::fromString('9')));
-        self::assertSame(['copies' => [$copy->toArray()], 'completions' => [], 'openings' => [], 'choices' => [], 'drops' => []], $privacy->export(DataSubject::fromString('7')));
+        self::assertSame(['copies' => [$copy->toArray()], 'claims' => [['key' => 'k1', 'copy' => $copy->id]], 'completions' => [], 'openings' => [], 'choices' => [], 'drops' => []], $privacy->export(DataSubject::fromString('7')));
         self::assertSame([], new CollectionsPrivacy($kit->data, 'user')->export(DataSubject::fromString('7')));
 
         $report = $privacy->erase(DataSubject::fromString('7'));
         self::assertSame([
             'tilttek_collections_copy' => ErasureEffect::Deleted,
+            'tilttek_collections_claim' => ErasureEffect::Deleted,
             'tilttek_collections_completion' => ErasureEffect::Deleted,
             'tilttek_collections_opening' => ErasureEffect::Deleted,
             'tilttek_collections_choice' => ErasureEffect::Deleted,

@@ -6,6 +6,21 @@ All notable changes to `tilttek/advent-calendar` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Security
+
+- An opening keeps the surprise its box held (`Opening::$surprise`), and shows and tells that one: a calendar scheduled
+  again, or whose surprises changed, no longer reveals a new surprise ahead of its date to the members who had opened
+  the box before. An opening kept without its surprise shows the current one only once the current window has started.
+
+### Changed
+
+- `Contract\OpeningStore` gives each opening back with its surprise: a store written for 0.2 gains a nullable column.
+  `Opening::toArray()` holds `surprise`.
+
 ## 0.2.0-alpha - 2026-11-14
 
 ### Changed

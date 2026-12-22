@@ -108,7 +108,7 @@ final class ValuesTest extends TestCase
         $event = new BoxOpened('advent-2026', $member, 3, Surprise::badge('a'), $at);
 
         self::assertSame('advent:advent-2026:member:7:3', $event->idempotencyKey());
-        self::assertSame(['calendar' => 'advent-2026', 'member' => 'member:7', 'day' => 3, 'opened_at' => '2026-12-03T08:00:00+00:00'], new Opening('advent-2026', $member, 3, $at)->toArray());
+        self::assertSame(['calendar' => 'advent-2026', 'member' => 'member:7', 'day' => 3, 'opened_at' => '2026-12-03T08:00:00+00:00', 'surprise' => null], new Opening('advent-2026', $member, 3, $at)->toArray());
     }
 
     public function testAView(): void

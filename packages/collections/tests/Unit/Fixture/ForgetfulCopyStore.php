@@ -7,6 +7,7 @@ namespace Tilttek\Collections\Tests\Unit\Fixture;
 use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\Collections\CollectionKey;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\Source;
 use Tilttek\Collections\Store\CopyStore;
@@ -18,9 +19,21 @@ use Tilttek\Collections\Store\CopyStore;
 final class ForgetfulCopyStore implements CopyStore
 {
     #[Override]
-    public function add(Copy $copy): bool
+    public function add(Copy $copy, CollectionKey $key): bool
     {
         return false;
+    }
+
+    #[Override]
+    public function given(CollectionKey $key): ?Copy
+    {
+        return null;
+    }
+
+    #[Override]
+    public function claimsOf(ResourceReference $member): array
+    {
+        return [];
     }
 
     #[Override]
@@ -42,7 +55,7 @@ final class ForgetfulCopyStore implements CopyStore
     }
 
     #[Override]
-    public function takeBack(string $id, ResourceReference $member): bool
+    public function takeBack(CollectionKey $key, ResourceReference $member): bool
     {
         return false;
     }

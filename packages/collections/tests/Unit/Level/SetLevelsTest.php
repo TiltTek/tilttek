@@ -9,7 +9,6 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Collections\Collections;
-use Tilttek\Collections\Copy;
 use Tilttek\Collections\Exception\CollectionRefused;
 use Tilttek\Collections\Exception\NotFound;
 use Tilttek\Collections\FixedCatalog;
@@ -203,7 +202,7 @@ final class SetLevelsTest extends TestCase
      */
     private function keys(ResourceReference $member): array
     {
-        $keys = array_map(static fn (Copy $copy): string => $copy->key, $this->kit->collections->copiesOf($member));
+        $keys = array_column($this->kit->copies->claimsOf($member), 'key');
         sort($keys);
 
         return $keys;

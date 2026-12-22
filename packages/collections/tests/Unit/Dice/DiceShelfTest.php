@@ -27,7 +27,7 @@ final class DiceShelfTest extends TestCase
 
         $frost = $kit->collections->grantSet($member, 'frost', Source::Exchange, 'exchange:1')[0];
 
-        self::assertSame(['ember-d6', 'ember-d20', 'frost-d6'], array_map(static fn (Copy $copy): string => $copy->item, $kit->dice->dice($member)));
+        self::assertEqualsCanonicalizing(['ember-d6', 'ember-d20', 'frost-d6'], array_map(static fn (Copy $copy): string => $copy->item, $kit->dice->dice($member)));
         self::assertNull($chosen(6));
 
         $choice = $kit->dice->choose($member, $frost->id);

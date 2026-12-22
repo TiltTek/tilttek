@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0209198b6e24ac5d84f98c849abf7b14c6ad14c97aae38d1d14974a31f7d0e7 -->
+<!-- phil-dev source-sha256=34b35868ffaf75d0fab39df9483baa0b472930e47a284e19dfdf8fcdb6fca67e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/advent-calendar` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- Une ouverture garde la surprise que sa case contenait (`Opening::$surprise`), et c'est elle qui est montrée et
+  annoncée : un calendrier reprogrammé, ou dont les surprises ont changé, ne révèle plus une nouvelle surprise avant sa
+  date aux membres qui avaient déjà ouvert la case. Une ouverture gardée sans sa surprise ne montre la surprise courante
+  qu'une fois la fenêtre courante commencée.
+
+### Modifié
+
+- `Contract\OpeningStore` rend chaque ouverture avec sa surprise : un stockage écrit pour la 0.2 gagne une colonne
+  facultative. `Opening::toArray()` contient `surprise`.
 
 ## 0.2.0-alpha - 2026-11-14
 

@@ -158,7 +158,7 @@ final class CharacterEndingsTest extends TestCase
         $this->endings->end('ending-1', 'sheet-1', 'campaign-7', Fate::Died, $this->at('2026-11-29'));
 
         $this->expectException(EndingRefused::class);
-        $this->expectExceptionMessageIsOrContains('The character of the sheet sheet-1 already ended in the campaign campaign-7 and has not come back.');
+        $this->expectExceptionMessageIsOrContains('The character of the sheet sheet-1 already ended and has not come back.');
 
         $this->endings->end('ending-2', 'sheet-1', 'campaign-8', Fate::Died, $this->at('2026-11-30'));
     }

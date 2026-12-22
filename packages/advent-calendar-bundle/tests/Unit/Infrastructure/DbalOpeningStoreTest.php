@@ -12,6 +12,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Tilttek\AdventCalendar\AdventCalendar;
@@ -38,7 +39,7 @@ final class DbalOpeningStoreTest extends OpeningStoreTestCase
         $table = $this->connection?->createSchemaManager()->introspectTableByUnquotedName(AdventCalendarTables::OPENINGS);
 
         self::assertNotNull($table);
-        self::assertSame(['"calendar"', '"member"', '"day"', '"opened_at"', '"delivered"'], array_map(static fn (Column $column): string => $column->getObjectName()->toString(), $table->getColumns()));
+        self::assertSame(['"calendar"', '"member"', '"day"', '"opened_at"', '"delivered"', '"surprise"'], array_map(static fn (Column $column): string => $column->getObjectName()->toString(), $table->getColumns()));
         self::assertSame(64, $table->getColumn('calendar')->getLength());
         self::assertSame(320, $table->getColumn('member')->getLength());
         self::assertSame(['"calendar"', '"member"', '"day"'], array_map(static fn (UnqualifiedName $column): string => $column->toString(), $table->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
@@ -102,6 +103,23 @@ final class DbalOpeningStoreTest extends OpeningStoreTestCase
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('A text column of the openings holds int.');
+
+        $store->openingsOf('advent', ResourceReference::of('member', '44'));
+    }
+
+    #[TestWith(['[]'])]
+    #[TestWith(['"badge"'])]
+    #[TestWith(['{"kind":1,"reference":"b","quantity":1}'])]
+    #[TestWith(['{"kind":"badge","reference":1,"quantity":1}'])]
+    #[TestWith(['{"kind":"badge","reference":"b","quantity":"1"}'])]
+    public function testASurpriseOutOfItsShapeIsReported(string $surprise): void
+    {
+        $store = $this->store();
+        $this->assertInstanceOf(Connection::class, $this->connection);
+        $this->connection->executeStatement(\sprintf("INSERT INTO %s (calendar, member, day, opened_at, surprise) VALUES ('advent', 'member:44', 1, '2026-12-01 00:00:00', ?)", AdventCalendarTables::OPENINGS), [$surprise]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('The surprise of an opening is not a kind, a reference and a quantity.');
 
         $store->openingsOf('advent', ResourceReference::of('member', '44'));
     }

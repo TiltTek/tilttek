@@ -10,6 +10,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- Also accepts `tilttek/collections` 0.4.
 - Requires `tilttek/collections` 0.3, the minor version published on 2026-12-15, and no earlier one.
 - The development requirements take `tilttek/dice-bundle` 0.3, the minor version published on 2026-12-18, and no earlier
   one.

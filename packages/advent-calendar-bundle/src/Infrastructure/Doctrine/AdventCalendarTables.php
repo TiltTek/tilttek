@@ -15,8 +15,7 @@ use Doctrine\DBAL\Types\Types;
  * The table of the openings, `tilttek_advent_calendar_opening`, added to the schema Doctrine generates so that the
  * application's migrations create it: one row per calendar, member and day — its primary key is the guard that makes
  * an opening happen once, even when two requests race —, with the moment it was opened, whether its `BoxOpened` was
- * delivered, and an index on the member
- * for their export and erasure. The openings are many and only ever read by these keys: they go through DBAL, not the
+ * delivered, the surprise it held — null for a row older than the column —, and an index on the member for their export and erasure. The openings are many and only ever read by these keys: they go through DBAL, not the
  * ORM.
  */
 final class AdventCalendarTables
@@ -47,6 +46,7 @@ final class AdventCalendarTables
             ->addColumn(Column::editor()->setUnquotedName('day')->setTypeName(Types::SMALLINT)->create())
             ->addColumn(Column::editor()->setUnquotedName('opened_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create())
             ->addColumn(Column::editor()->setUnquotedName('delivered')->setTypeName(Types::BOOLEAN)->setDefaultValue(false)->create())
+            ->addColumn(Column::editor()->setUnquotedName('surprise')->setTypeName(Types::JSON)->setNotNull(false)->create())
             ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('calendar', 'member', 'day')->create())
             ->addIndex(Index::editor()->setUnquotedName('tilttek_advent_calendar_opening_member')->setUnquotedColumnNames('member')->create())
             ->create());

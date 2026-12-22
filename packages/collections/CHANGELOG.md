@@ -6,6 +6,23 @@ All notable changes to `tilttek/collections` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- A copy no longer carries the key it was given under, and its identifier is drawn at random (`Copy::newId()`) instead
+  of deriving from that key: the member who receives a copy in a trade, and their export, can no longer find out who had
+  it first. The key is kept apart with the member it was given to, exported to them alone (`claims`) and erased with
+  them.
+
+### Changed
+
+- `Copy::$key` and `Copy::idFor()` are removed. `Store\CopyStore`: `add($copy, $key)`, `takeBack($key, $member)`,
+  `given($key)` and `claimsOf($member)`; `eraseOwner()` also erases the keys of the copies the member traded away.
+- `Collections::grant()` accepts the identifier of the copy, drawn beforehand.
+
 ## 0.3.0-alpha - 2026-12-15
 
 ### Changed

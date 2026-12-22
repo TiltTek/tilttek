@@ -258,19 +258,20 @@ final class ValuesTest extends TestCase
         }
     }
 
-    public function testACopyIsKnownByTheKeyItWasGivenUnder(): void
+    public function testACopyIsKnownByAnIdentifierDrawnAtRandom(): void
     {
-        $id = Copy::idFor(CollectionKey::fromString('order:12'));
-        self::assertSame(substr(hash('sha256', 'order:12'), 0, 32), $id);
+        $id = Copy::newId();
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $id);
+        self::assertNotSame($id, Copy::newId());
 
-        $copy = new Copy($id, 'pirate', Kit::ref('member:1'), Source::Purchase, 'order:12', new DateTimeImmutable('2026-11-07 12:00:00', new DateTimeZone('America/Toronto')));
+        $copy = new Copy($id, 'pirate', Kit::ref('member:1'), Source::Purchase, new DateTimeImmutable('2026-11-07 12:00:00', new DateTimeZone('America/Toronto')));
         self::assertSame('collection-copy:'.$id, $copy->reference()->toString());
         self::assertTrue($copy->tradable);
         self::assertFalse($copy->moved);
 
         $moved = $copy->movedTo(Kit::ref('member:2'));
-        self::assertSame(['id' => $id, 'item' => 'pirate', 'owner' => 'member:2', 'source' => 'purchase', 'key' => 'order:12', 'acquired_at' => '2026-11-07T12:00:00-05:00', 'tradable' => true, 'moved' => true, 'foil' => false], $moved->toArray());
-        self::assertFalse(new Copy($id, 'medal', Kit::ref('member:1'), Source::Reward, 'k', new DateTimeImmutable(), false)->movedTo(Kit::ref('member:2'))->tradable);
+        self::assertSame(['id' => $id, 'item' => 'pirate', 'owner' => 'member:2', 'source' => 'purchase', 'acquired_at' => '2026-11-07T12:00:00-05:00', 'tradable' => true, 'moved' => true, 'foil' => false], $moved->toArray());
+        self::assertFalse(new Copy($id, 'medal', Kit::ref('member:1'), Source::Reward, new DateTimeImmutable(), false)->movedTo(Kit::ref('member:2'))->tradable);
     }
 
     public function testRecordsWriteThemselvesOut(): void

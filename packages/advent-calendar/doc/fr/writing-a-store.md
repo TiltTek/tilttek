@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b29daca94514d3d0af3f7bed18166c4eb7b0bb97a97f333a3a3d0115754a9a20 -->
+<!-- phil-dev source-sha256=7e524eea8783415032948826b92be18de660c632e56db78f4635eaacb1605447 -->
 # Écrire un magasin
 
 Une application garde les ouvertures dans son propre stockage en implémentant `Contract\OpeningStore` :
@@ -23,18 +23,23 @@ CREATE TABLE advent_opening (
     day SMALLINT NOT NULL,
     opened_at TIMESTAMP NOT NULL,
     delivered BOOLEAN NOT NULL DEFAULT FALSE,
+    surprise JSON DEFAULT NULL,
     PRIMARY KEY (calendar, member, day)
 );
 
-INSERT INTO advent_opening (calendar, member, day, opened_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING;
+INSERT INTO advent_opening (calendar, member, day, opened_at, surprise) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING;
 UPDATE advent_opening SET delivered = TRUE WHERE calendar = ? AND member = ? AND day = ?;
 ```
 
 La colonne `delivered` garde si le `BoxOpened` de l'ouverture a été envoyé ; une table écrite pour 0.1 la reçoit avec
 `DEFAULT TRUE` pour les lignes déjà là, dont les événements ont été envoyés, puis `DEFAULT FALSE` pour les nouvelles.
 
-Le membre est gardé sous la forme `ResourceReference::toString()` et relu avec `ResourceReference::fromString()` ; le
-moment garde son décalage. `Opening::toArray()` donne les quatre colonnes.
+La colonne `surprise` garde `Surprise::toArray()`, ce que la case contenait à son ouverture, et se relit par
+`Surprise::of()`. Une table écrite pour 0.2 la reçoit vide : une telle ouverture montre la surprise courante du
+calendrier, et seulement une fois la fenêtre courante de la case commencée.
 
-Les tests de la bibliothèque contiennent `OpeningStoreTestCase`, le contrat que réussit tout magasin ; copiez-le dans les
-tests de l'application et étendez-le avec le magasin à vérifier.
+Le membre est gardé sous la forme `ResourceReference::toString()` et relu avec `ResourceReference::fromString()` ; le
+moment garde son décalage. `Opening::toArray()` donne toutes les colonnes sauf `delivered`.
+
+Les tests de la bibliothèque contiennent `OpeningStoreTestCase`, le contrat que réussit tout magasin ; copiez-le dans
+les tests de l'application et étendez-le avec le magasin à vérifier.

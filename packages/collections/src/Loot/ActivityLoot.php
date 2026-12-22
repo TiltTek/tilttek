@@ -127,13 +127,14 @@ final readonly class ActivityLoot
         }
 
         $copyKey = $this->copyKey($key);
-        $drop = new LootDrop($key, $activity->member, $day, $activity->verb->value, $item, $seed, Copy::idFor($copyKey), $activity->occurredAt);
+        $copy = $this->collections->copies->given($copyKey)->id ?? Copy::newId();
+        $drop = new LootDrop($key, $activity->member, $day, $activity->verb->value, $item, $seed, $copy, $activity->occurredAt);
 
         if (!$this->drops->add($drop)) {
             return $this->drops->find($key);
         }
 
-        $this->collections->grant($activity->member, $item, Source::Loot, $copyKey, $activity->occurredAt);
+        $this->collections->grant($activity->member, $item, Source::Loot, $copyKey, $activity->occurredAt, id: $copy);
 
         return $drop;
     }
