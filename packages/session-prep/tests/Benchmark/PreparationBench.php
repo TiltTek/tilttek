@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\SessionPrep\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\SessionPrep\ChecklistItem;
 use Tilttek\SessionPrep\Clue;
 use Tilttek\SessionPrep\NonPlayerCharacter;
@@ -58,11 +60,8 @@ final class PreparationBench
         return $this->preparer->markSecret('prep-1', 'x25', false, 'member-1')->version;
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchCarryOver(): int
     {
         $id = 'next-'.++$this->next;
@@ -71,11 +70,8 @@ final class PreparationBench
         return \count($this->preparer->carryOver('prep-1', $id, 'member-1')->scenes);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchCheckTheLargest(): int
     {
         return $this->largest->withTitle('Renamed')->version;

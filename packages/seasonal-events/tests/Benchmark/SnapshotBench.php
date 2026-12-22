@@ -6,6 +6,8 @@ namespace Tilttek\SeasonalEvents\Tests\Benchmark;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\SeasonalEvents\Content;
 use Tilttek\SeasonalEvents\Multiplier;
@@ -43,21 +45,15 @@ final readonly class SnapshotBench
         $this->events = new SeasonalEvents(new InMemorySeasonCatalogue($seasons), new MockClock($this->moment));
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchSnapshot(): int
     {
         return \count($this->events->at()->items());
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchAnnounced(): int
     {
         return \count($this->events->announced());

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Raffle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Raffle\Entrants;
 use Tilttek\Raffle\RaffleProof;
 use Tilttek\Raffle\Raffles;
@@ -53,21 +55,15 @@ final class RaffleBench
         $this->raffles->enter('bench', 'member-'.++$this->entrant);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchDraw20Among100000(): void
     {
         Selection::draw(str_repeat('ab', 32), $this->crowd, 20);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchCheckAProofOf10000Entrants(): void
     {
         $this->verifier->problems(RaffleProof::fromJson($this->proof));

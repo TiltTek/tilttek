@@ -26,6 +26,7 @@
         "tilttek/reference-tables": "^0.2@dev"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "tilttek/rpg-systems": "^0.1@dev"
     },

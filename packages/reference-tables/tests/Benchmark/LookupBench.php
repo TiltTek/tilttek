@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\ReferenceTables\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 use Symfony\Component\Yaml\Yaml;
@@ -69,21 +71,15 @@ final readonly class LookupBench
         return new TableRoller()->roll($this->catalogue->get('large'), $this->randomizer)->position;
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchSearch(): int
     {
         return \count(new TableSearch()->search($this->catalogue, 'résultat 99', 'fr', 100));
     }
 
-    /**
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchReadYaml(): int
     {
         return \count(new TableReader(16 * 1024 * 1024)->parse($this->yaml, Syntax::Yaml));

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\SecretRolls\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\SecretRolls\HiddenRoll;
 use Tilttek\SecretRolls\Journal\SceneJournal;
 use Tilttek\SecretRolls\RollVerifier;
@@ -52,11 +54,8 @@ final class SecretRollsBench
         $this->verifier->verify($this->hidden->opening, $this->hidden->commitment());
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchCheckTheExportOf500Rolls(): void
     {
         SceneJournal::fromJson($this->export)->problems($this->verifier);

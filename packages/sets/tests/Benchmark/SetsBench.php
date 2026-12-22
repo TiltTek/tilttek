@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Sets\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Sets\Evaluation;
 use Tilttek\Sets\Holdings;
 use Tilttek\Sets\SetDefinition;
@@ -40,21 +42,15 @@ final class SetsBench
         $this->holdings = Holdings::withLevels($levels);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchEvaluate1000MembersAnd20Tiers(): void
     {
         $this->evaluation = $this->set->evaluate($this->holdings);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchReadADefinitionOf1000Members(): void
     {
         SetDefinition::fromJson($this->json);

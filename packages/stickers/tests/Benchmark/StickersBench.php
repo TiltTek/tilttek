@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Stickers\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Tilttek\Stickers\Limits;
 use Tilttek\Stickers\PlacementRequest;
@@ -41,21 +43,15 @@ final readonly class StickersBench
         }
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(100)]
+    #[Iterations(3)]
     public function benchShowASurfaceOf100Placements(): void
     {
         $this->stickers->onSurface($this->profile);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1000)]
+    #[Iterations(3)]
     public function benchReadAPlacementRequest(): void
     {
         PlacementRequest::fromJson('{"sticker":"s1","surface":"message:9f","x":500,"y":250,"scale":120,"rotation":-15}');

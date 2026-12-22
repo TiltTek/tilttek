@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Downtime\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Downtime\Activity;
 use Tilttek\Downtime\Band;
 use Tilttek\Downtime\Contract\Roller;
@@ -67,21 +69,15 @@ final readonly class AdvanceBench
         return new Activity($key, 'Activity', Activity::MAX_DAYS, $outcomes, Resolution::rolled('1d16', array_reverse($bands)), [Cost::perDay('gp', 5)]);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchAdvanceTheLargestCampaign(): int
     {
         return \count($this->downtime->advance('campaign-1', 1, 'member-1'));
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchCheckTheLargestRules(): int
     {
         return \count(new SystemRules('system-1', $this->activities)->activities());

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Celebrations\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\Celebrations\Achievement;
@@ -43,31 +45,22 @@ final class InboxBench
         }
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchCount(): int
     {
         return $this->celebrations->count($this->member);
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchNext(): int
     {
         return $this->celebrations->next($this->member)->remaining ?? 0;
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchReceiveAtTheBound(): int
     {
         ++$this->next;

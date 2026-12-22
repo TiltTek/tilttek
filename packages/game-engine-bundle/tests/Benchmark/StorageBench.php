@@ -6,6 +6,8 @@ namespace Tilttek\GameEngineBundle\Tests\Benchmark;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Tilttek\GameEngine\Engine;
 use Tilttek\GameEngine\GameLog;
@@ -66,22 +68,16 @@ final class StorageBench
         $this->cache->put($this->state);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(200)]
+    #[Iterations(3)]
     public function benchAppendAMove(): void
     {
         $this->store->append($this->appended, new LoggedMove($this->appended->sequence + 1, new Move('scene.note', 'ann', ['text' => 'A note.'])));
         $this->appended = $this->appended->appended();
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchLoadALogOf100Moves(): void
     {
         $this->store->load('scene:100');

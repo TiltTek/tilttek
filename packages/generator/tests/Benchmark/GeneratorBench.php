@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Tests\Benchmark;
 
 use Generator as Provider;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 use Tilttek\Generator\Draw;
@@ -16,9 +20,8 @@ use Tilttek\Generator\Loading\Reader;
  * A generator draws results on each click of a game master: a template picks entries of lists, by weight or by tag,
  * and rolls dice. Draws of 1 and 100 results, unique or not, from lists of 10 and 10 000 entries are measured, and the
  * cost of building a generator on a catalog.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class GeneratorBench
 {
     private Generator $generator;
@@ -65,13 +68,9 @@ final class GeneratorBench
         $this->unique = $params['unique'];
     }
 
-    /**
-     * @ParamProviders("draws")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('draws')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchDraw(): void
     {
         $this->generator->draw('npc', new Draw($this->count, $this->unique));
@@ -79,13 +78,10 @@ final class GeneratorBench
 
     /**
      * Words invented by a Markov chain learnt from the entries of a list.
-     *
-     * @ParamProviders("draws")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('draws')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchInvent(): void
     {
         $this->generator->draw('word', new Draw($this->count, $this->unique));
@@ -93,13 +89,10 @@ final class GeneratorBench
 
     /**
      * Loops whose turns and assignments count as steps, with `replace` and `join` bounded.
-     *
-     * @ParamProviders("draws")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('draws')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchLoop(): void
     {
         $this->generator->draw('loop', new Draw($this->count, $this->unique));
@@ -107,25 +100,18 @@ final class GeneratorBench
 
     /**
      * A generator with a state, each result going on from the one before.
-     *
-     * @ParamProviders("draws")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('draws')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchRemember(): void
     {
         $this->generator->draw('days', new Draw($this->count, $this->unique, state: ['day' => '1']));
     }
 
-    /**
-     * @ParamProviders("catalogs")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('catalogs')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchBuild(): void
     {
         new Generator(new Reader()->catalog($this->catalog));

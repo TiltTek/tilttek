@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\WargameArmy\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\WargameArmy\ArmyList;
 use Tilttek\WargameArmy\ArmyValidator;
 use Tilttek\WargameArmy\Catalog\InMemoryCatalogueProvider;
@@ -54,31 +56,22 @@ final class WargameArmyBench
         $this->json = $this->catalogue->toJson();
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchValidate4000UnitsAnd200Constraints(): void
     {
         $this->validation = $this->validator->validate($this->list);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchExport4000UnitsAsHtml(): void
     {
         new HtmlExport()->render($this->list, $this->catalogue);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchReadACatalogueOf2000Units(): void
     {
         Catalogue::fromJson($this->json);

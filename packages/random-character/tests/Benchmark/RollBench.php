@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\RandomCharacter\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 use Symfony\Component\Yaml\Yaml;
@@ -78,11 +80,8 @@ final readonly class RollBench
         return \count($this->roller->roll($this->rules, 'table 7')->stats);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchReadYaml(): int
     {
         return \count(new RulesReader()->parse($this->yaml, Syntax::Yaml));

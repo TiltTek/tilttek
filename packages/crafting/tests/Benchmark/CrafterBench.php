@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Crafting\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\Crafting\Crafter;
@@ -59,41 +61,29 @@ final class CrafterBench
         }
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchCraftable(): int
     {
         return \count($this->crafter->craftable($this->holder));
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchClosest(): int
     {
         return \count($this->crafter->closest($this->holder));
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchPreview(): bool
     {
         return $this->crafter->preview($this->holder, 'recipe-1')->isCraftable();
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchCraft(): string
     {
         $this->inventory->put($this->holder, 'item-1', 2);

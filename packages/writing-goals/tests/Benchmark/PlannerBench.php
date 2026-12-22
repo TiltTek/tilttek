@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\WritingGoals\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Tilttek\WritingGoals\Curve;
 use Tilttek\WritingGoals\Day;
@@ -41,17 +42,13 @@ final readonly class PlannerBench
         $this->year = $year;
     }
 
-    /**
-     * @Revs(200)
-     */
+    #[Revs(200)]
     public function benchAMonth(): void
     {
         $this->planner->plan($this->month, Progress::none(), Day::fromString('2026-01-15'));
     }
 
-    /**
-     * @Revs(20)
-     */
+    #[Revs(20)]
     public function benchTenYears(): void
     {
         $this->planner->plan($this->decade, $this->year, Day::fromString('2027-01-01'));

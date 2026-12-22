@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\LootTables\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 use Tilttek\LootTables\Code\DrawText;
@@ -46,41 +48,29 @@ final readonly class LootDrawerBench
         $this->result = $revealed->result;
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(200)]
+    #[Iterations(3)]
     public function benchReveal(): void
     {
         $this->drawer->reveal($this->box, $this->pending, 'buyer');
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(200)]
+    #[Iterations(3)]
     public function benchVerify(): void
     {
         $this->drawer->verify($this->box, $this->proof);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1000)]
+    #[Iterations(3)]
     public function benchShopCode(): void
     {
         ShopCode::read($this->box, ShopCode::write($this->result));
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1000)]
+    #[Iterations(3)]
     public function benchDrawText(): void
     {
         DrawText::read($this->box, DrawText::write($this->result), DrawSource::Verifiable);

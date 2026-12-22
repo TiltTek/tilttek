@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tilttek\MathTrade\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 use Tilttek\MathTrade\Offer;
@@ -19,9 +23,8 @@ use Tilttek\MathTrade\WantGroup;
  * A convention's trade: 1 000 offers from about 330 participants of three offers each, every offer wishing for 20 or
  * 100 others, one line in five a group of three, and one game for every two offers, so that copies and their guards
  * are common. Solving it must take a fraction of a second; reading it from JSON, a few tens of milliseconds.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class TradeSolverBench
 {
     private TradeList $list;
@@ -75,25 +78,17 @@ final class TradeSolverBench
         $this->json = new TradeListJson()->encode($this->list);
     }
 
-    /**
-     * @ParamProviders("sizes")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sizes')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchSolve(): void
     {
         new TradeSolver()->solve($this->list, 'bench');
     }
 
-    /**
-     * @ParamProviders("sizes")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sizes')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchDecode(): void
     {
         new TradeListJson()->decode($this->json);

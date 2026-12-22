@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Tests\Benchmark;
 
 use Generator as Provider;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Generator\Import\PerchanceImporter;
 use Tilttek\Generator\Import\TraceryImporter;
 
 /**
  * An author brings a grammar or tables written for another tool: the import of 10 and 1000 symbols or sections, each
  * with ten rules or entries that reference others, is measured.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class ImportBench
 {
     private string $tracery = '{}';
@@ -38,25 +41,17 @@ final class ImportBench
         $this->perchance = $tables;
     }
 
-    /**
-     * @ParamProviders("sizes")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sizes')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchTracery(): void
     {
         new TraceryImporter()->import($this->tracery);
     }
 
-    /**
-     * @ParamProviders("sizes")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sizes')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchPerchance(): void
     {
         new PerchanceImporter()->import($this->perchance);
