@@ -12,7 +12,8 @@ negative years, moons and their phases, eras, seasons, a calendar with a festiva
 the array form and its refusals, linked calendars, the agenda with reminders once and recurring, the current date and
 its pace, and ages. The Gregorian model is checked against PHP's own dates — day numbers and weekdays — and property
 tests turn random days over a million years into dates and back, and every date of forty years into its day and back.
-In the monorepo, Infection holds the library at 100 % of covered mutants.
+The moon of the Earth is checked against the example of Jean Meeus's "Astronomical Algorithms" and a day pinned by the
+tests of `suncalc`. In the monorepo, Infection holds the library at 100 % of covered mutants.
 
 `tests/Fuzz/calendar.php` is the fuzz target of `CalendarCodec`: any JSON is refused with the library's exceptions, or
 gives a calendar that writes itself back to the same array and whose day 0 goes to its date and back. `composer fuzz`

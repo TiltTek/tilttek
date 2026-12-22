@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ec5998cc5dc616fe10848137d235e04296673d80b593bd413ce1ada87782f59 -->
+<!-- phil-dev source-sha256=9acf75bad8b2c3d255f06d4e5a6104af09dc1ffe096c5db7919bd7e5949a39d2 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -10,6 +10,8 @@ Chaque type public du paquet, avec son rôle.
 | `LeapRule`, `LeapCycle` | Quelles années sont bissextiles, par cycles et exceptions |
 | `Moon`, `Phase` | Une lune avec son propre cycle, et ses huit phases |
 | `Conjunctions` | Les jours où deux lunes montrent la même phase, ou la preuve qu'elles ne le font jamais |
+| `Earth\MoonHorizon`, `Earth\Place` | Quand la lune de la Terre se lève à un lieu, pour une campagne sur Terre |
+| `Earth\MoonDay`, `Earth\MoonPresence` | Le lever et le coucher de la lune dans un jour civil, ou le côté où elle reste toute la journée |
 | `Era`, `EraYear` | Une ère qui numérote de nouveau les années, et une année telle qu'une ère la numérote |
 | `Season`, `SeasonAt` | Une saison, et la saison d'un jour avec sa zone climatique |
 | `Day` | Un jour d'un calendrier comme nombre entier, comparé par ses méthodes |

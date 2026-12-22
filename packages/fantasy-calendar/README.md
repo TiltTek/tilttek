@@ -31,6 +31,7 @@ licensed world is shipped.
 | `Calendars`, `Link`: linked calendars, parents and children, conversions | Implemented and tested |
 | `Reminder`, `Recurrence`, `Agenda`, `Contract\ReminderSource`, `Store\InMemoryReminders` | Implemented and tested |
 | `CurrentDate`, `Pace`, `Lifespan`: the date that moves on, ages | Implemented and tested |
+| `Earth\MoonHorizon`: the next moonrise at a place, for a campaign set on Earth | Implemented and tested |
 | Hours and minutes within a day | Not started |
 | A store of reminders on Doctrine DBAL, a Symfony bundle, a calendar view | Not started: adapters of the application, or of a future bundle |
 
@@ -42,6 +43,7 @@ licensed world is shipped.
 | [Defining a calendar](doc/defining-a-calendar.md) | Months, weeks, leap years, moons, eras, seasons, the array form and the Gregorian model. |
 | [Days and dates](doc/days-and-dates.md) | Day numbers, dates, weekdays, comparing days, negative years and bounds. |
 | [Moons, eras and seasons](doc/moons-eras-seasons.md) | Moon phases, two moons together, years in eras, seasons, climate zones and the season port. |
+| [Moonrise on Earth](doc/moonrise-on-earth.md) | The hour the real moon rises over a place, for a campaign set on Earth, and what it is worth. |
 | [Linked calendars](doc/linked-calendars.md) | Calendars joined by a common day, parents and children, conversions. |
 | [Reminders](doc/reminders.md) | Reminders once or recurring, the agenda and the reminder port. |
 | [Time and ages](doc/time-and-ages.md) | The current date and its pace, ages and lifespans. |
