@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\TablePresence;
 
+use DateInterval;
 use DateTimeImmutable;
 use Tilttek\TablePresence\Exception\InvalidPresence;
 use Tilttek\TablePresence\Internal\Identifier;
@@ -98,7 +99,7 @@ final readonly class Member
     {
         $last = $this->departedAt;
         foreach ($this->connections as $connection) {
-            $end = $connection->lastSeen->modify(\sprintf('+%d seconds', $policy->timeout));
+            $end = $connection->lastSeen->add(new DateInterval(\sprintf('PT%dS', $policy->timeout)));
             if (!$last instanceof DateTimeImmutable || Millis::of($end) > Millis::of($last)) {
                 $last = $end;
             }

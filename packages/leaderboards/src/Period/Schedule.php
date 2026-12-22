@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Leaderboards\Period;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Tilttek\Leaderboards\Exception\InvalidLeaderboard;
@@ -102,7 +103,7 @@ final readonly class Schedule
         return match ($this->kind) {
             PeriodKind::Ever, PeriodKind::Window => null,
             PeriodKind::Season => array_last(array_filter($this->seasons, static fn (Period $season): bool => $season->isOverAt($moment))),
-            default => $this->calendar($this->bounds($moment)[1]->modify('-1 second')),
+            default => $this->calendar($this->bounds($moment)[1]->sub(new DateInterval('PT1S'))),
         };
     }
 

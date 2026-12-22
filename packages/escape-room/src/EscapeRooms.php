@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\EscapeRoom;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Resource\ResourceReference;
@@ -162,9 +163,9 @@ final readonly class EscapeRooms
     public function readyAt(Room $room, Game $game): DateTimeImmutable
     {
         $timer = $this->timer($room, $game);
-        $leaves = $game->endedAt ?? ($game->paused() ? $this->clock->now()->modify(\sprintf('+%d seconds', $timer->remaining)) : $game->startedAt->modify(\sprintf('+%d seconds', $room->duration + $game->pausedSeconds)));
+        $leaves = $game->endedAt ?? ($game->paused() ? $this->clock->now()->add(new DateInterval(\sprintf('PT%dS', $timer->remaining))) : $game->startedAt->add(new DateInterval(\sprintf('PT%dS', $room->duration + $game->pausedSeconds))));
 
-        return $leaves->modify(\sprintf('+%d seconds', $room->resetSeconds))->setTimezone(new DateTimeZone('UTC'));
+        return $leaves->add(new DateInterval(\sprintf('PT%dS', $room->resetSeconds)))->setTimezone(new DateTimeZone('UTC'));
     }
 
     /**
@@ -312,7 +313,7 @@ final readonly class EscapeRooms
             throw GameRefused::timeLeft($room->id);
         }
 
-        return $this->end($room, $game, GameOutcome::TimeUp, $game->startedAt->modify(\sprintf('+%d seconds', $room->duration + $game->pausedSeconds)));
+        return $this->end($room, $game, GameOutcome::TimeUp, $game->startedAt->add(new DateInterval(\sprintf('PT%dS', $room->duration + $game->pausedSeconds))));
     }
 
     /**

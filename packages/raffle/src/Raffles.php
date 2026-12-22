@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Raffle;
 
+use DateInterval;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Random\Engine\Secure;
@@ -134,7 +135,7 @@ final readonly class Raffles
 
         $now = $this->clock->now();
         $chain = SeedSource::Beacon === $raffle->source ? $this->beacon()->chain() : null;
-        $round = $chain?->firstRoundAfter($now->modify(\sprintf('+%d seconds', $this->margin)));
+        $round = $chain?->firstRoundAfter($now->add(new DateInterval(\sprintf('PT%dS', $this->margin))));
         $sealed = $raffle->sealed(Entrants::hash($raffle->id, $entrants), $now, $chain, $round);
         $this->store->save($sealed);
 

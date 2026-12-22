@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44b738e5dc0e5541d76701d8fdbd90df101f8648454364874f8f4d424308efe4 -->
+<!-- phil-dev source-sha256=b3a2829e7cb0d77e30f00a0e50f7baa21eb127a8b47c2675da7788c58c84927a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/leaderboards` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- La période précédente est juste autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un :
+  l'écart était d'une heure.
 
 ## 0.4.0-alpha - 2026-12-16
 

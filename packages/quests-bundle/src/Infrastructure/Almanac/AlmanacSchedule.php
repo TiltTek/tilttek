@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\QuestsBundle\Infrastructure\Almanac;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
@@ -32,7 +33,7 @@ final readonly class AlmanacSchedule implements Schedule
     public function occurrenceAt(DateTimeImmutable $moment): ?Occurrence
     {
         try {
-            $date = $this->almanac->between($moment, $moment->modify('+1 second'))[0] ?? null;
+            $date = $this->almanac->between($moment, $moment->add(new DateInterval('PT1S')))[0] ?? null;
         } catch (OutOfRange) {
             $date = null;
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Sets;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Resource\ResourceReference;
@@ -289,7 +290,7 @@ final readonly class Sets
         foreach ($completions as $completion) {
             $now = $this->clock->now();
 
-            if ($claims instanceof DeliveryClaims && !$claims->claimDelivery($completion, $now, $now->modify(\sprintf('+%d seconds', self::CLAIM_SECONDS)))) {
+            if ($claims instanceof DeliveryClaims && !$claims->claimDelivery($completion, $now, $now->add(new DateInterval(\sprintf('PT%dS', self::CLAIM_SECONDS))))) {
                 continue;
             }
 

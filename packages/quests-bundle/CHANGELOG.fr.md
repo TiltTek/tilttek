@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68e84e6a277ebbb5eb09f23e1e5a123832ce9a534cc33f661923b5935c12ee0b -->
+<!-- phil-dev source-sha256=e010293ae16204d67c9eb75c1a1dd20f9b2b0ef6d1946f0b3ceb44145ada41d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.4.3-alpha.
 
 - Le tableau des quêtes d'un membre a un budget de requêtes dans les tests. Les exigences de développement prennent
   `phil/dev-tools` 0.9, qui les compte.
+
+### Corrigé
+
+- Une quête qui revient à des dates calculées, dans un autre fuseau que celui de l'horloge, commence à son minuit autour
+  d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

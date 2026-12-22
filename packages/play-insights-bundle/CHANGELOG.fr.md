@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f93fb4b325d096496330a7c808351a4fb48cabf0f1c1264d5e25080dd7fdc23 -->
+<!-- phil-dev source-sha256=dfc9f7f3ffec1446b6c9683aea37c9a49a15e81e8c758cb43c13b7a3c5afd766 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Le dernier jour d'une période est juste autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a
+  un : l'écart était d'une heure.
 
 ### Sécurité
 

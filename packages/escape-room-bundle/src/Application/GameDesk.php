@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\EscapeRoomBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
@@ -378,7 +379,7 @@ final readonly class GameDesk
             return null;
         }
 
-        return $game->game->startedAt->modify(\sprintf('+%d seconds', $game->room->duration + $game->game->pausedSeconds));
+        return $game->game->startedAt->add(new DateInterval(\sprintf('PT%dS', $game->room->duration + $game->game->pausedSeconds)));
     }
 
     /**

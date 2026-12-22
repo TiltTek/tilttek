@@ -18,6 +18,11 @@ The next version is 0.5.1-alpha.
 - The leaderboard has a budget of queries in the tests: one, whatever the number of teams. The development
   requirements take `phil/dev-tools` 0.9, which counts them.
 
+### Fixed
+
+- The deadline of a game is right around a change of time, when the clock runs in a timezone that has one: it was an
+  hour off.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,

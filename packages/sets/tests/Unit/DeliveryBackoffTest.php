@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Sets\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,7 @@ final class DeliveryBackoffTest extends TestCase
         self::assertSame(7, $backoff->delay(1));
         self::assertSame(7, $backoff->delay(5));
         self::assertSame(25, new DeliveryBackoff(10, 25)->delay(3));
+        self::assertSame(1, new DeliveryBackoff(1, 25)->delay(1));
     }
 
     public function testTheNextAttemptComesAfterTheDelay(): void
@@ -73,5 +75,13 @@ final class DeliveryBackoffTest extends TestCase
         $this->expectExceptionMessageIsOrContains('Failures are reported from the first one at the earliest; 0 is not.');
 
         new DeliveryBackoff(reportAfter: 0);
+    }
+
+    public function testTheNextAttemptComesAfterTheDelayWhenTheClocksGoBack(): void
+    {
+        $now = new DateTimeImmutable('2026-11-01T01:59:50-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $backoff = new DeliveryBackoff();
+
+        self::assertSame($now->getTimestamp() + $backoff->delay(1), $backoff->nextAttempt(1, $now)->getTimestamp());
     }
 }

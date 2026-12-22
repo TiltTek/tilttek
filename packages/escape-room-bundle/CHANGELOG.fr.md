@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31730ff0ac858b9764dadbe0301b623ac2df6e725b81c4a1d1de98cd40e4917d -->
+<!-- phil-dev source-sha256=a8b125128b649551502e5fdfc823e77b25d60a6b7f09cc5d79974ec3b12a731f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.5.1-alpha.
   refus d'un geste sont en `danger`, qui remplace `destructive` ; le refus, rendu avec la page, n'a plus de rôle live.
 - Le classement a un budget de requêtes dans les tests : une seule, quel que soit le nombre d'équipes. Les exigences
   de développement prennent `phil/dev-tools` 0.9, qui les compte.
+
+### Corrigé
+
+- L'échéance d'une partie est juste autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un :
+  l'écart était d'une heure.
 
 ### Sécurité
 

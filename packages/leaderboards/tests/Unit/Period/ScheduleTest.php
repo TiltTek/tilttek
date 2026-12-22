@@ -230,4 +230,11 @@ final class ScheduleTest extends TestCase
     {
         return new DateTimeImmutable($moment.' UTC');
     }
+
+    public function testThePreviousPeriodIsRightWhereTheClocksChangeAtMidnight(): void
+    {
+        $zone = new DateTimeZone('America/Havana');
+
+        self::assertSame('2026-03-07', new Schedule(PeriodKind::Day, $zone)->previous(new DateTimeImmutable('2026-03-08 12:00', $zone))?->code);
+    }
 }

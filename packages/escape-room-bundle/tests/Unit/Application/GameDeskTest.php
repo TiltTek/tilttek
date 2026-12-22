@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\EscapeRoomBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,6 +15,7 @@ use Tilttek\EscapeRoom\Event\GameFinished;
 use Tilttek\EscapeRoom\Event\HintRequested;
 use Tilttek\EscapeRoom\Exception\GameRefused;
 use Tilttek\EscapeRoom\Exception\InvalidRoom;
+use Tilttek\EscapeRoom\Game;
 use Tilttek\EscapeRoom\GameOutcome;
 use Tilttek\EscapeRoomBundle\Application\ConfiguredRoomCatalog;
 use Tilttek\EscapeRoomBundle\Application\Exception\DeskRefused;
@@ -433,5 +435,14 @@ final class GameDeskTest extends TestCase
 
         self::assertSame([], $kit->publisher->moves);
         self::assertTrue($kit->desk->game('g-1')->game->over());
+    }
+
+    public function testTheDeadlineIsRightWhenTheClocksGoBack(): void
+    {
+        $stored = $this->kit->desk->start('g-1', 'crypt', $this->team);
+        $start = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $game = new Game($stored->room->id, $this->team, null, $start, $stored->game->progress);
+
+        self::assertSame($start->getTimestamp() + $stored->room->duration, GameDesk::deadline(new StoredGame('g-1', $stored->room, $game))?->getTimestamp());
     }
 }

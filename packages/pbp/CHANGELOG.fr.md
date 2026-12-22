@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f798d29efa6034ca632e6e6bab54f16ee8f99d0b0c5486a5c462bf2810c0c4c6 -->
+<!-- phil-dev source-sha256=cf36658b6ddd75e0dd5dadde42d6681aa92a242222f6118a930e738d0cf5001f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/pbp` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- Un tour dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart
+  était d'une heure.
 
 ## 0.2.0-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=700e658ddd8ec1284b8dc9949068f5486b246d70756368531611e117194a5a90 -->
+<!-- phil-dev source-sha256=3560db0a8397592965b156f9cc09bc634a4e08ecabc561a384ad055e25508673 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/raffle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Corrigé
+
+- La marge avant le tour de balise d'un tirage dure le temps prévu autour d'un changement d'heure, quand l'horloge est
+  dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.1.4-alpha - 2026-12-18
 

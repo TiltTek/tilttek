@@ -6,6 +6,15 @@ All notable changes to `tilttek/table-presence` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- A break and the timeout of a connection last the time set around a change of time, when the clock runs in a timezone
+  that has one: it was an hour off.
+
 ## 0.2.0-alpha - 2026-12-18
 
 `View\PresenceView` loses `$version`, and its `toArray()` the `version` key.

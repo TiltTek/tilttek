@@ -703,4 +703,20 @@ final class EscapeRoomsTest extends TestCase
 
         $this->rooms->readyAt(new Room('cell', 'The cell', $this->room->scenario), $game);
     }
+
+    public function testTheReadyTimeOfTheRoomIsRightWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $rooms = new EscapeRooms(new PuzzleEngine(new InMemoryGuessLimiter(100, 60, $clock), $this->events, $clock), $this->events, $clock);
+        $start = $clock->now()->getTimestamp();
+        $game = $rooms->start($this->room, $this->team);
+        $ready = $start + $this->room->duration + $this->room->resetSeconds;
+
+        self::assertSame($ready, $rooms->readyAt($this->room, $game)->getTimestamp());
+        self::assertSame($ready, $rooms->readyAt($this->room, $rooms->pause($this->room, $game, $this->host))->getTimestamp());
+
+        $clock->sleep($this->room->duration);
+
+        self::assertSame($start + $this->room->duration, $rooms->expire($this->room, $game)->endedAt?->getTimestamp());
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Quiz\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Quiz\QuestionTimer;
@@ -35,5 +36,12 @@ final class QuestionTimerTest extends TestCase
         self::assertNull($timer->remaining($shown->modify('+1 day')));
         self::assertFalse($timer->isOver($shown->modify('+1 day')));
         self::assertNull($timer->deadline());
+    }
+
+    public function testTheDeadlineIsRightWhenTheClocksGoBack(): void
+    {
+        $shown = new DateTimeImmutable('2026-11-01T01:59:50-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($shown->getTimestamp() + 20, new QuestionTimer($shown, 20)->deadline()?->getTimestamp());
     }
 }

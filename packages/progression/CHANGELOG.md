@@ -6,6 +6,15 @@ All notable changes to `tilttek/progression` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.1-alpha.
+
+### Fixed
+
+- The days of an excuse or a pause and the time to catch up are right around a change of time, when the clock runs in a
+  timezone that has one: it was an hour off.
+
 ## 0.5.0-alpha - 2026-12-18
 
 ### Added

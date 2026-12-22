@@ -6,6 +6,7 @@ namespace Tilttek\Pbp\Tests\Unit;
 
 use Closure;
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -720,5 +721,14 @@ final class PlayByPostTest extends TestCase
         }
 
         self::fail('Expected '.$class.': '.$message);
+    }
+
+    public function testATurnLastsItsHoursWhenTheClocksGoBack(): void
+    {
+        $since = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $this->pbp->openScene(new Scene('night', 'g', 'Night', $since, ['a'], TurnMode::Ordered), 'gm');
+        $turn = $this->pbp->turn('night', $since);
+
+        self::assertSame($since->getTimestamp() + 24 * 3_600, $turn?->dueAt->getTimestamp());
     }
 }

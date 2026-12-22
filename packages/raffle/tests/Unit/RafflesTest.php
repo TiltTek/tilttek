@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Raffle\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -489,5 +490,19 @@ final class RafflesTest extends TestCase
         $this->store->add($open->sealed(Entrants::hash('seedless', []), $this->clock->now, FakeBeacon::chainOfTests(), 5)->drawn($this->clock->now));
 
         self::assertSame([], $this->raffles->proof('seedless')->drawn);
+    }
+
+    public function testTheMarginLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $this->clock->now = new DateTimeImmutable('2026-11-01T01:59:45-04:00');
+        $this->raffles->open('utc', Stake::Prize);
+        $this->raffles->enter('utc', 'm-1');
+        $this->raffles->open('local', Stake::Prize);
+        $this->raffles->enter('local', 'm-1');
+
+        $round = $this->raffles->seal('utc')->round;
+        $this->clock->now = $this->clock->now->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($round, $this->raffles->seal('local')->round);
     }
 }
