@@ -19,7 +19,8 @@ Un gabarit de remplacement garde le tableau : c'est la forme accessible du graph
 
 Les recettes que `ux:install` a copiées sont celles de l'application : changez leur Twig, ou installez-les depuis
 `phil/ux-kit-bundle` (`github.com/parler-haut-interagir-librement/ux-kit-bundle`) ou un autre kit aux mêmes noms et aux
-mêmes propriétés. Le bundle a besoin de `Alert`, `Card`, `Chart`, `Field`, `Input`, `RadioGroup` et `Table`, avec leurs parties.
+mêmes propriétés. Le bundle a besoin de `Alert`, `Card`, `Chart`, `Field`, `Input`, `RadioGroup` et `Table`, avec
+leurs parties.
 
 ## Traductions
 
