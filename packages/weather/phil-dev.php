@@ -21,6 +21,10 @@ return [
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => ['.*file_get_contents\\(\\$path, length: self::LENGTH \\+ 1\\).*'],
             ],
+            // `PrevailingWind::of()`: no wind has a steadiness of exactly the threshold, a limit on rounding alone.
+            'LessThan' => [
+                'ignoreSourceCodeByRegex' => ['.*if \\(\\$steadiness < self::CANCELLED\\) \\{'],
+            ],
         ],
     ],
     'phpstan' => [

@@ -68,6 +68,23 @@ The neighbours are what keeps the weather continuous: write them as the sky woul
 drizzle, drizzle to rain, rain to a downpour — and a season's weights say how often each comes. A zone with a high
 persistence keeps its weather for days; a low one changes it often.
 
+### A weather that never changes
+
+A condition whose neighbours the season does not bring stays for as long as the season does: with `clear: 5, rain: 5`
+and rain next to fair and storm only, a first day of rain is followed by rain alone. `WeatherTable::absorbing()` lists
+these conditions, to show whoever writes the climates:
+
+```php
+foreach (WeatherTable::absorbing($climates) as $absorbing) {
+    // $absorbing->zone 'plain', ->season 'autumn', ->condition 'rain', ->enteredFrom ['fair', 'storm']
+}
+```
+
+`enteredFrom` names the conditions that turn into it: ones the season does not bring, left by another season or zone.
+Bringing one neighbour, even with a weight of 1, opens a way out and clears the warning. The climates are not refused:
+a season of fog alone, or a rain that lasts until the story ends it, may be what the game master wants. The shipped
+climates have none.
+
 ## The shipped climates
 
 `Climates::default()` reads `data/climates.yaml`, which `Climates::file()` names, to copy and adapt. Its sixteen
