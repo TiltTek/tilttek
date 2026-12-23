@@ -28,9 +28,10 @@ use Tilttek\ProgressionBundle\Tests\Unit\Infrastructure\Database;
 final class SharedLimitRaceTest extends TestCase
 {
     /**
-     * How long before the processes start together, in seconds: enough for each one to boot on a busy machine.
+     * How long the processes have to boot, in seconds. They start together once they are all ready, however busy the
+     * machine is.
      */
-    private const float LEAD = 2.0;
+    private const float BOOT = 60.0;
 
     /**
      * @return iterable<string, array{bool, int, int, int}>
@@ -83,15 +84,22 @@ final class SharedLimitRaceTest extends TestCase
     private function race(string $database, string $locks, int $limit, int $workers, int $invitations): array
     {
         $autoload = \dirname((string) new ReflectionClass(ClassLoader::class)->getFileName(), 2).'/autoload.php';
-        $start = (string) (microtime(true) + self::LEAD);
+        $signal = \dirname($database).'/start';
         $processes = [];
 
         for ($worker = 1; $worker <= $workers; ++$worker) {
-            $process = new Process([\PHP_BINARY, __DIR__.'/Worker/invitations.php', $autoload, $database, (string) $worker, (string) $invitations, (string) $limit, $start, $locks]);
+            $process = new Process([\PHP_BINARY, __DIR__.'/Worker/invitations.php', $autoload, $database, (string) $worker, (string) $invitations, (string) $limit, $signal, $locks]);
             $process->start();
             $processes[] = $process;
         }
 
+        $deadline = microtime(true) + self::BOOT;
+
+        while (\count((array) glob($signal.'-*')) < $workers && microtime(true) < $deadline) {
+            usleep(1_000);
+        }
+
+        touch($signal);
         [$passed, $refused] = [0, 0];
 
         foreach ($processes as $process) {

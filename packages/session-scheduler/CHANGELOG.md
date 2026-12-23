@@ -14,6 +14,9 @@ The next version is 0.2.1-alpha.
 
 - The end of a session, the notice of an absence and the moment of a reminder count elapsed hours and minutes when the
   clocks change: they were an hour off that day.
+- `SessionScheduler::postpone()` refuses, with a `ScheduleRefused`, to move more than 100 sessions, before any of them
+  moves: it moved the first 100 and left the others, so that two sessions and their reminders could fall at the same
+  moment.
 
 ## 0.2.0-alpha - 2026-12-18
 

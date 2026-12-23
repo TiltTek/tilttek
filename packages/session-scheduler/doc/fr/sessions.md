@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3e139c9530288be457eda726a040c1f9f011b1039d78c4a11a680451da8332f -->
+<!-- phil-dev source-sha256=b9df7eb762e3bc75b0c9bb82eaf9c854e202db7665cafcbb3064e0d2413c2a99 -->
 # Séries et séances
 
 ## Une série
@@ -55,8 +55,10 @@ est marquée hors calendrier quand le nouveau début n'est pas une occurrence de
 ne change rien.
 
 `postpone($session, $days, $by)` déplace une séance planifiée et chaque séance planifiée suivante de sa série de 1 à 366
-jours, sur l'horloge murale du fuseau horaire de chaque séance : leur espacement reste. Au plus 100 séances bougent en
-un appel. Un report de semaines entières d'une règle hebdomadaire garde les séances dans le calendrier.
+jours, sur l'horloge murale du fuseau horaire de chaque séance : leur espacement reste. Un report de semaines entières
+d'une règle hebdomadaire garde les séances dans le calendrier. Quand plus de 100 séances sont à déplacer, le report est
+refusé par un `ScheduleRefused` avant qu'aucune ne bouge : une série déplacée en partie pourrait mettre deux séances au
+même moment.
 
 ## Annuler, tenir et remplacer
 

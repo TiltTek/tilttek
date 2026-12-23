@@ -51,8 +51,9 @@ replies given for the old start are dropped: the members answer again. The sessi
 start is not an occurrence of the rule; moving it to the start it has changes nothing.
 
 `postpone($session, $days, $by)` moves a planned session and every later planned session of its series by 1 to 366
-days, on the wall clock of each session's time zone: their spacing stays. At most 100 sessions move in one call. A
-postponement by whole weeks of a weekly rule keeps the sessions on the calendar.
+days, on the wall clock of each session's time zone: their spacing stays. A postponement by whole weeks of a weekly rule
+keeps the sessions on the calendar. When more than 100 sessions are to move, the postponement is refused with a
+`ScheduleRefused` before any of them moves: a series moved in part could put two sessions at the same moment.
 
 ## Cancelling, holding and substitutes
 

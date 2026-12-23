@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 /*
- * One process of the race on the limit of shared streaks: waits for the moment every process starts at, then invites
- * the same member as many times as it is told, each time from an inviter of its own; the insertion of a shared streak
- * is delayed, so that the processes read the member's shared streaks before any of them writes one. Prints how many
- * invitations passed and how many were refused, as JSON.
+ * One process of the race on the limit of shared streaks: says it is ready, waits for the signal every process starts
+ * at, then invites the same member as many times as it is told, each time from an inviter of its own; the insertion of
+ * a shared streak is delayed, so that the processes read the member's shared streaks before any of them writes one.
+ * Prints how many invitations passed and how many were refused, as JSON.
  *
- * php invitations.php <autoload> <SQLite file> <worker> <invitations> <limit> <start, a Unix time> [<lock directory>]
+ * php invitations.php <autoload> <SQLite file> <worker> <invitations> <limit> <signal file> [<lock directory>]
  */
 
 use Doctrine\DBAL\Configuration;
@@ -30,7 +30,7 @@ use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalStreakStore;
 use Tilttek\ProgressionBundle\Tests\Integration\SlowSharing;
 
 $arguments = array_map(static fn (mixed $argument): string => is_string($argument) ? $argument : '', array_values((array) ($_SERVER['argv'] ?? [])));
-[, $autoload, $database, $worker, $invitations, $limit, $start] = $arguments + ['', '', '', '', '0', '0', '0'];
+[, $autoload, $database, $worker, $invitations, $limit, $signal] = $arguments + ['', '', '', '', '0', '0', ''];
 $lockDirectory = $arguments[7] ?? '';
 
 require $autoload;
@@ -45,7 +45,18 @@ $progression = new Progression(Tracks::fromArray([], 'UTC'), new StreakKeeper($r
 $popular = ResourceReference::of('member', 'popular');
 $result = ['passed' => 0, 'refused' => 0];
 
-time_sleep_until((float) $start);
+touch($signal.'-'.$worker);
+$deadline = microtime(true) + 60.0;
+
+while (!file_exists($signal)) {
+    if (microtime(true) > $deadline) {
+        fwrite(\STDERR, 'The signal to start never came.');
+
+        exit(1);
+    }
+
+    usleep(1_000);
+}
 
 for ($invitation = 0; $invitation < (int) $invitations; ++$invitation) {
     try {
