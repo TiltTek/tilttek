@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79f9aeffb543f3495d93d9d29c36c8195ac7b89b0e7c996ce27bba95f54ae0c4 -->
+<!-- phil-dev source-sha256=6c4ce3b4c497c55e4beb9adecad52c5989e2b095b1ec8495dfd2f495f7c24b29 -->
 # Référence
 
 ## Le générateur
@@ -9,7 +9,7 @@
 | `Draw` | Un tirage demandé : un nombre, l'unicité, un germe et l'état que le dernier tirage a laissé. |
 | `DrawResult` | Les résultats d'un tirage, le nombre demandé, s'il est incomplet, l'état où reste un générateur à mémoire, et les attributions que les résultats ont utilisées. |
 | `Tables` | Les tables aléatoires que la bibliothèque livre dans `tables/` : leurs noms, leurs langues, et le répertoire et les fichiers de chaque langue. |
-| `Limits` | Les bornes de profondeur, de tirages, de temps, de tentatives, de résultats, de cases, de pas, d'octets et de mémoire. |
+| `Limits` | Les bornes de profondeur, de tirages, de temps, de tentatives, de résultats, de cases, de pas, d'octets et de mémoire ; des fichiers lus, des gabarits compilés et des lettres apprises. |
 | `MapSchema` | La forme JSON d'une carte, versionnée, et son schéma JSON. |
 | `Timer`, `SystemTimer` | L'horloge monotone en millisecondes de la limite de temps. |
 
@@ -65,11 +65,13 @@
 | `Producer` | Interne : compile les gabarits, les vérifie et produit le rendu des résultats. |
 | `Run` | Interne : le hasard, les tirages, les pas, la mémoire, le temps et les langues d'un résultat. |
 | `StepVisitor`, `StepNode` | Interne : le pas compilé à chaque tour d'une boucle et après chaque affectation d'un gabarit. |
+| `ReserveVisitor`, `ReserveNode` | Interne : la vérification de la mémoire compilée avant chaque copie que fait une expression. |
+| `MemoryMeter` | Interne : la mémoire qu'a prise un résultat ou un tirage. |
 | `MarkovModel` | Interne : ce qu'une liste de Markov a appris de ses entrées, et les mots qu'elle écrit. |
 | `SandboxPolicy` | Interne : ce qu'un gabarit peut utiliser. |
 | `SandboxedTwig` | Interne : l'environnement Twig dédié aux gabarits et le `Twig\Sandbox\Sandbox` qui les rend. |
 | `ReferenceCollector` | Interne : les noms et les fonctionnalités du bac à sable qu'utilise un gabarit. |
-| `GeneratorExtension` | Interne : les fonctions et les filtres des gabarits, `replace` et `join` bornés, et les pas. |
+| `GeneratorExtension` | Interne : les fonctions et les filtres des gabarits, `replace` et `join` bornés, les pas et les vérifications de la mémoire. |
 
 ## Exceptions (`Tilttek\Generator\Exception`)
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Generator\Engine;
 
+use Closure;
 use Random\Randomizer;
 use Tilttek\Generator\Exception\LimitExceeded;
 use Tilttek\Generator\Limits;
@@ -18,11 +19,13 @@ use Tilttek\Generator\Timer;
  */
 final class Run
 {
+    private const int MEGABYTE = 1_048_576;
+
     private int $picks = 0;
 
     private int $steps = 0;
 
-    private readonly int $memory;
+    private readonly MemoryMeter $memory;
 
     /**
      * @var list<string>
@@ -34,7 +37,8 @@ final class Run
     private readonly float $drawStarted;
 
     /**
-     * @param ?float $drawStarted when the draw this result belongs to started; when this result starts if null
+     * @param ?float       $drawStarted when the draw this result belongs to started; when this result starts if null
+     * @param ?MemoryMeter $drawMemory  the memory that draw has taken; this result's alone if null
      */
     public function __construct(
         public readonly Randomizer $randomizer,
@@ -42,10 +46,11 @@ final class Run
         private readonly Timer $timer,
         private readonly string $locale,
         ?float $drawStarted = null,
+        private readonly ?MemoryMeter $drawMemory = null,
     ) {
         $this->started = $timer->now();
         $this->drawStarted = $drawStarted ?? $this->started;
-        $this->memory = memory_get_usage();
+        $this->memory = new MemoryMeter($drawMemory);
     }
 
     /**
@@ -58,15 +63,47 @@ final class Run
             throw LimitExceeded::of('steps per result', $this->limits->steps);
         }
 
-        if (memory_get_usage() - $this->memory > $this->limits->megabytes * 1_048_576) {
-            throw LimitExceeded::of('megabytes per result', $this->limits->megabytes);
-        }
-
+        $this->reserve();
         $this->checkTime();
     }
 
     /**
-     * Counts one pick, roll or call, and stops the result past the limits of picks or time.
+     * Stops the result when the memory it has taken — or the whole draw has — would pass its limit with these bytes
+     * more. The clock is not read: an expression calls this for each text it copies.
+     */
+    public function reserve(int $bytes = 0): void
+    {
+        if ($this->memory->grown() + $bytes > $this->limits->megabytes * self::MEGABYTE) {
+            throw LimitExceeded::of('megabytes per result', $this->limits->megabytes);
+        }
+
+        if ($this->drawMemory instanceof MemoryMeter && $this->drawMemory->grown() + $bytes > $this->limits->drawMegabytes * self::MEGABYTE) {
+            throw LimitExceeded::of('megabytes per draw', $this->limits->drawMegabytes);
+        }
+    }
+
+    /**
+     * Does work whose memory the engine keeps for the next draws, and that no limit of a result or a draw counts.
+     *
+     * @template T
+     *
+     * @param-immediately-invoked-callable $work
+     *
+     * @param Closure(): T $work
+     *
+     * @return T
+     */
+    public function apart(Closure $work): mixed
+    {
+        $before = memory_get_usage();
+        $result = $work();
+        $this->memory->leaveOut(memory_get_usage() - $before);
+
+        return $result;
+    }
+
+    /**
+     * Counts one pick, roll or call, and stops the result past the limits of picks, memory or time.
      */
     public function tick(): void
     {
@@ -74,6 +111,7 @@ final class Run
             throw LimitExceeded::of('picks per result', $this->limits->picks);
         }
 
+        $this->reserve();
         $this->checkTime();
     }
 

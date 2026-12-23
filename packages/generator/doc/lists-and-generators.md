@@ -26,6 +26,11 @@ of their paths. `Reader` reads documents already decoded, by the name of their s
 an `InvalidDefinition` that says where: `inn.yaml > generators > inn > fields > staff: …`. Two lists or two generators
 of the same name are an error, wherever they are.
 
+`FileLoader` takes `Limits` as its second argument, and refuses a loading of too many files, of files too long or of
+too many values ([Limits](drawing.md#limits)): a file past its limit is not decoded. YAML aliases that repeat a list
+count each time they are used. The loading bounds what one call costs; it does not make a file from a stranger a file to
+trust.
+
 ## Names
 
 A name is made of letters, digits, `_` and `-`, in parts joined by dots: `name.fantasy.elf.female.first`. The dots
@@ -90,6 +95,10 @@ and the word it invents carries the tags the pick asked for, so that `|article` 
 attempt at a word counts as a pick: a pick tries `MarkovChain::ATTEMPTS` (50) times for each word it asks for, and a
 single pick that invents nothing new fails with `ExhaustedList`. A list of few or very short entries invents few words:
 lower the order, or allow the entries.
+
+A list learns at its first pick, once by set of tags, and the generator keeps what it learnt. A list of more letters
+than `Limits::$letters` is refused with `LimitExceeded` before it learns; all those kept stay under the same limit, the
+oldest leaving first and learning again, the same, at their next pick.
 
 ## Generators
 

@@ -5,10 +5,18 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Tests\Unit\Engine;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Random\Randomizer;
+use ReflectionProperty;
+use Tilttek\Dice\DiceRoller;
+use Tilttek\Generator\Definition\Entry;
 use Tilttek\Generator\Draw;
 use Tilttek\Generator\Engine\GeneratorExtension;
+use Tilttek\Generator\Engine\MemoryMeter;
 use Tilttek\Generator\Engine\Producer;
+use Tilttek\Generator\Engine\ReserveNode;
+use Tilttek\Generator\Engine\ReserveVisitor;
 use Tilttek\Generator\Engine\Run;
 use Tilttek\Generator\Engine\StepNode;
 use Tilttek\Generator\Engine\StepVisitor;
@@ -16,10 +24,14 @@ use Tilttek\Generator\Exception\GenerationFailed;
 use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Exception\LimitExceeded;
 use Tilttek\Generator\Generator;
+use Tilttek\Generator\Grammar\Grammars;
 use Tilttek\Generator\Limits;
 use Tilttek\Generator\Tests\Unit\Fixture\Catalogs;
 use Tilttek\Generator\Tests\Unit\Fixture\Documents;
 use Tilttek\Generator\Tests\Unit\Fixture\SteppingTimer;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Source;
 
 /**
  * The budget of a result checked inside its templates: the steps of loops and assignments, the memory and the time at
@@ -28,12 +40,20 @@ use Tilttek\Generator\Tests\Unit\Fixture\SteppingTimer;
 #[CoversClass(Run::class)]
 #[CoversClass(StepVisitor::class)]
 #[CoversClass(StepNode::class)]
+#[CoversClass(MemoryMeter::class)]
+#[CoversClass(ReserveVisitor::class)]
+#[CoversClass(ReserveNode::class)]
 #[CoversClass(GeneratorExtension::class)]
 #[CoversClass(Producer::class)]
 #[CoversClass(Limits::class)]
 final class BudgetTest extends TestCase
 {
     private const array ABC = ['l' => ['a', 'b', 'c']];
+
+    /**
+     * `s`, a text of 256 KiB made in 18 assignments.
+     */
+    private const string LONG = "{% set s = 'a' %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}{% set s = s ~ s %}";
 
     private const string NESTED = "{% for x in pick('l', 3) %}{% for y in pick('l', 3) %}.{% endfor %}{% endfor %}";
 
@@ -260,7 +280,7 @@ final class BudgetTest extends TestCase
 
     public function testTheNewLimitsAreAtLeastOne(): void
     {
-        foreach (['steps', 'bytes', 'megabytes'] as $limit) {
+        foreach (['steps', 'bytes', 'megabytes', 'drawMegabytes', 'files', 'fileBytes', 'loadBytes', 'values', 'templates', 'templateBytes', 'catalogBytes', 'letters'] as $limit) {
             try {
                 new Limits(...[$limit => 0]);
                 self::fail(\sprintf('The limit "%s" took 0.', $limit));
@@ -270,7 +290,250 @@ final class BudgetTest extends TestCase
         }
 
         $limits = new Limits();
-        self::assertSame([10_000, 65_536, 16], [$limits->steps, $limits->bytes, $limits->megabytes]);
+        self::assertSame([10_000, 65_536, 16, 64], [$limits->steps, $limits->bytes, $limits->megabytes, $limits->drawMegabytes]);
+        self::assertSame([1000, 2_097_152, 16_777_216, 1_000_000], [$limits->files, $limits->fileBytes, $limits->loadBytes, $limits->values]);
+        self::assertSame([5000, 65_536, 1_048_576, 100_000], [$limits->templates, $limits->templateBytes, $limits->catalogBytes, $limits->letters]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function expressionsThatGrow(): iterable
+    {
+        yield 'concatenations' => [self::LONG.'{{ ['.implode(', ', array_fill(0, 8, 's ~ s')).']|length }}'];
+        yield 'interpolations' => [self::LONG.'{{ ['.implode(', ', array_fill(0, 8, '"#{s}#{s}"')).']|length }}'];
+        yield 'outputs' => [self::LONG.str_repeat('{{ s }}', 8)];
+        yield 'filters' => [self::LONG.'{{ ['.implode(', ', array_fill(0, 8, 's|upper')).']|length }}'];
+        yield 'replacements' => [self::LONG.'{{ ['.implode(', ', array_fill(0, 8, "s|replace({'a': 'c'})")).']|length }}'];
+        yield 'joins' => [self::LONG.'{{ ['.implode(', ', array_fill(0, 8, "[s, s]|join('')")).']|length }}'];
+        yield 'spreads' => ["{% set a = pick('many', 1000) %}{{ [".implode(', ', array_fill(0, 100, '...a')).']|length }}'];
+        yield 'picks' => ['{{ ['.implode(', ', array_fill(0, 2500, "pick('few', 17)")).']|length }}'];
+        yield 'arrays nested at each assignment' => ['{% set a = [] %}'.str_repeat("{% for x in pick('l', 3) %}", 7).'{% set a = [a'.str_repeat(', 1', 63).'] %}'.str_repeat('{% endfor %}', 7).'{{ a|length }}'];
+        yield 'a captured text' => [self::LONG.'{% set x %}'.str_repeat('{{ s }}', 8).'{% endset %}{{ x|length }}'];
+    }
+
+    #[DataProvider('expressionsThatGrow')]
+    public function testAnExpressionStopsAtTheLimitOfMemory(string $template): void
+    {
+        $entries = static fn (int $count): array => array_map(static fn (int $entry): string => 'e'.$entry, range(1, $count));
+        $limits = new Limits(picks: 100_000, milliseconds: 60_000, bytes: 10_000_000, megabytes: 1);
+        $generator = Catalogs::generator(self::ABC + ['few' => $entries(17), 'many' => $entries(1000)], ['g' => ['templates' => $template]], limits: $limits);
+
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per result', 1));
+
+        $generator->draw('g');
+    }
+
+    public function testTheCopiesThatCleanATextAreReserved(): void
+    {
+        // The text of an entry is not the result's: the output takes its bytes once, and its cleaning twice more.
+        $lists = static fn (int $bytes): array => ['long' => [str_repeat('a', $bytes)]];
+        $generators = ['g' => ['templates' => "{{ pick('long') }}"]];
+
+        self::assertSame(300_000, \strlen(Documents::text(Catalogs::generator($lists(300_000), $generators, limits: new Limits(megabytes: 1))->draw('g')->first())));
+
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per result', 1));
+
+        Catalogs::generator($lists(400_000), $generators, limits: new Limits(megabytes: 1))->draw('g');
+    }
+
+    public function testACopyIsMeasuredByWhatItHolds(): void
+    {
+        self::assertSame(4, GeneratorExtension::copyBytes('éa ', 1));
+        self::assertSame(12, GeneratorExtension::copyBytes('éa ', 3));
+        self::assertSame(6, GeneratorExtension::copyBytes(new Entry('é'), 3));
+        self::assertSame(120, GeneratorExtension::copyBytes(['a', 'bbbb', []], 3));
+
+        foreach ([null, 12, 1.5, true, new Limits()] as $value) {
+            self::assertSame(0, GeneratorExtension::copyBytes($value, 3));
+        }
+    }
+
+    public function testTheValuesOfAnExpressionAreLeftAsTheyAre(): void
+    {
+        $templates = [
+            "{{ none ~ 'a' ~ 1 ~ true ~ 1.5 }}" => 'a111.5',
+            "{{ x|default('z')|upper }}" => 'Z',
+            '{% apply upper|title %}ab cd{% endapply %}' => 'Ab Cd',
+            "{% set e = pick('l', where: {}, not: ['b', 'c']) %}{{ e ~ e }}{{ e }}{{ e|upper }}{{ e.text }}" => 'aaaAa',
+            '{{ 1 + 2.5 }}' => '3.5',
+            "{{ ({a: 'x'} + {b: 'y'})|join(',') }}" => 'x,y',
+            "{{ [...['a', 'b'], ...['c']]|join(',') }}" => 'a,b,c',
+            "{{ [1, 2, 3]|slice(1)|join(',') }}" => '2,3',
+        ];
+
+        foreach ($templates as $template => $expected) {
+            self::assertSame($expected, $this->generator($template)->draw('g')->first(), $template);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, int, string}>
+     */
+    public static function copies(): iterable
+    {
+        yield 'both sides of a concatenation' => ['{{ (a ~ b)|length }}', 2, ', 1)'];
+        yield 'both sides of a union' => ['{{ (a + b)|length }}', 2, ', 1)'];
+        yield 'a spread' => ['{{ [...a]|length }}', 1, ', 1)'];
+        yield 'an output' => ['{{ a }}', 1, ', 1)'];
+        yield 'a constant' => ["{{ ('a' ~ 'b')|length|abs }}", 1, ', 1)'];
+        yield 'a filter that makes no text' => ['{% if a|length %}{% endif %}', 0, ', 1)'];
+
+        foreach (['capitalize', 'title', 'upper', 'lower', 'trim', 'slice(1)', 'upper_first', 'elide', 'article', 'agree', 'plural'] as $filter) {
+            yield 'the filter '.$filter => ['{% if a|'.$filter.' %}{% endif %}', 1, ', 3)'];
+        }
+    }
+
+    #[DataProvider('copies')]
+    public function testEachCopyIsReservedOnce(string $template, int $expected, string $end): void
+    {
+        $producer = new Producer(Catalogs::of(), new Limits(), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+        $twig = new ReflectionProperty($producer, 'twig')->getValue($producer);
+        self::assertInstanceOf(Environment::class, $twig);
+        // The output that ends some of the templates is reserved too.
+        $outputs = str_contains($template, '|length') && str_starts_with($template, '{{') && !str_contains($template, '|abs') ? 1 : 0;
+        $twig->setLoader(new ArrayLoader(['g' => $template]));
+        $compiled = $twig->compileSource(new Source($template, 'g'));
+
+        self::assertSame($expected + $outputs, substr_count($compiled, ']->reserve('), $compiled);
+        self::assertStringContainsString(0 === $expected ? '' : $end, $compiled);
+    }
+
+    public function testTheMemoryIsCheckedAfterTheSandbox(): void
+    {
+        self::assertSame(10, new ReserveVisitor()->getPriority());
+    }
+
+    public function testAResultAloneIsBoundByItsOwnMemoryOnly(): void
+    {
+        $run = new Run(new Randomizer(), new Limits(megabytes: 2, drawMegabytes: 1), new SteppingTimer(0.0), 'en');
+        $run->reserve(1_500_000);
+
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per result', 2));
+
+        $run->reserve(2_200_000);
+    }
+
+    public function testWhatTheEngineKeepsIsCountedByNoLimit(): void
+    {
+        $draw = new MemoryMeter();
+        $run = new Run(new Randomizer(), new Limits(megabytes: 1, drawMegabytes: 1), new SteppingTimer(0.0), 'en', drawMemory: $draw);
+        $kept = $run->apart(static fn (): string => str_repeat('a', 3_000_000));
+        $run->reserve(900_000);
+        self::assertSame(3_000_000, \strlen($kept));
+        self::assertLessThan(100_000, abs($draw->grown()));
+
+        // What is freed apart loosens nothing either.
+        $run->apart(static function () use (&$kept): void {
+            $kept = '';
+        });
+        self::assertLessThan(100_000, abs($draw->grown()));
+
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per result', 1));
+
+        $run->reserve(1_100_000);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function bodiesThatGrow(): iterable
+    {
+        $vars = ['v' => self::LONG.'{{ s }}'];
+
+        yield 'grid' => [['vars' => $vars, 'map' => ['layout' => 'square', 'width' => 4, 'height' => 4, 'cell' => '{{ v }}']]];
+        yield 'graph' => [['vars' => $vars, 'map' => ['layout' => 'graph', 'nodes' => 16, 'cell' => '{{ v }}']]];
+        yield 'fields' => [['vars' => $vars, 'fields' => array_fill_keys(array_map(static fn (int $field): string => 'f'.$field, range(1, 16)), '{{ v }}')]];
+    }
+
+    /**
+     * @param array<string, mixed> $definition
+     */
+    #[DataProvider('bodiesThatGrow')]
+    public function testTheCellsAndFieldsAResultKeepsCountInItsMemory(array $definition): void
+    {
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per result', 1));
+
+        Catalogs::generator([], ['g' => $definition], limits: new Limits(megabytes: 1))->draw('g');
+    }
+
+    public function testTheResultsOfADrawCountTogetherInItsMemory(): void
+    {
+        // An entry printed twice: a result keeps two megabytes of its own.
+        $generator = Catalogs::generator(['long' => [str_repeat('a', 1_000_000)]], ['g' => ['templates' => "{{ pick('long') }}{{ pick('long') }}"]]);
+        self::assertCount(20, $generator->draw('g', new Draw(20))->results);
+        // A draw starts from nothing, whatever the last one took.
+        self::assertCount(20, $generator->draw('g', new Draw(20))->results);
+
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per draw', 64));
+
+        $generator->draw('g', new Draw(40));
+    }
+
+    public function testTheResultsOfAGeneratorWithAStateCountTogetherToo(): void
+    {
+        $definition = ['state' => ['n' => ['start' => '1', 'next' => '{{ state.n + 1 }}']], 'templates' => "{{ pick('long') }}{{ pick('long') }}"];
+
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per draw', 64));
+
+        Catalogs::generator(['long' => [str_repeat('a', 1_000_000)]], ['g' => $definition])->draw('g', new Draw(40));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function filtersThatUnfold(): iterable
+    {
+        // Fourteen doublings of an array that holds itself twice: 49 149 values and arrays, a few hundred bytes.
+        $doubled = static fn (string $start): string => '{% set a = '.$start.' %}'.str_repeat('{% set a = [a, a] %}', 14);
+
+        yield 'not' => [$doubled("['x']")."{{ pick('l', not: a) }}"];
+        yield 'where' => [$doubled("['x']")."{{ pick('l', where: {kind: a})|length }}"];
+        yield 'empty arrays' => [$doubled('[]')."{{ pick('l', not: a) }}"];
+    }
+
+    #[DataProvider('filtersThatUnfold')]
+    public function testTheValuesAFilterUnfoldsAreCounted(string $template): void
+    {
+        $lists = ['l' => [['text' => 'a', 'tags' => ['kind' => 'x']]]];
+
+        $this->expectExceptionObject(LimitExceeded::of('values per filter', 10_000));
+
+        Catalogs::generator($lists, ['g' => ['templates' => $template]])->draw('g');
+    }
+
+    public function testAFilterHoldsAsManyValuesAsTheLimitOfSteps(): void
+    {
+        // Two arrays and three texts, in their order: five values.
+        $template = "{{ pick('l', not: ['a', ['b', ['x']]]) }}";
+        self::assertSame('c', $this->generator($template, new Limits(steps: 5))->draw('g')->first());
+        // Each filter counts its own.
+        self::assertSame('cc', $this->generator($template.$template, new Limits(steps: 5))->draw('g')->first());
+
+        $this->expectExceptionObject(LimitExceeded::of('values per filter', 4));
+
+        $this->generator($template, new Limits(steps: 4))->draw('g');
+    }
+
+    public function testTheTimeIsCheckedBeforeAFilterUnfolds(): void
+    {
+        $reads = static function (string $not): int {
+            $timer = new SteppingTimer(0.0);
+            Catalogs::generator(self::ABC, ['g' => ['templates' => "{{ pick('l', 1, not: ".$not.')|length }}']], timer: $timer)->draw('g');
+
+            return $timer->reads;
+        };
+
+        self::assertSame($reads('[]') + 1, $reads("['a']"));
+        self::assertSame($reads('[]'), $reads("'a'"));
+    }
+
+    public function testAFilterRefusesWhatIsNotAText(): void
+    {
+        $this->expectException(GenerationFailed::class);
+        $this->expectExceptionMessageIsOrContains('A text is expected, not null.');
+
+        $this->generator("{{ pick('l', not: ['a', [none]]) }}")->draw('g');
     }
 
     private function generator(string $template, Limits $limits = new Limits()): Generator

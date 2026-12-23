@@ -60,7 +60,7 @@ text of 1 to `Draw::SEED_LENGTH` (256) characters in UTF-8; any other is refused
 
 ## Limits
 
-`Limits` stops a generator gone wild; past a limit, the draw fails with `LimitExceeded`.
+`Limits` stops a generator gone wild. Past one of these limits, the draw fails with `LimitExceeded`:
 
 | Limit | Default | What it bounds |
 |---|---|---|
@@ -71,9 +71,28 @@ text of 1 to `Draw::SEED_LENGTH` (256) characters in UTF-8; any other is refused
 | `results` | 100 | Results asked of one draw. |
 | `cells` | 2500 | Cells of a map or nodes of a graph. |
 | `drawMilliseconds` | 1000 | Time spent on the whole draw — every result, and every attempt of a unique draw —, checked like the time of a result. |
-| `steps` | 10000 | Turns of every `for` loop and `{% set %}` assignments of one result. |
+| `steps` | 10000 | Turns of every `for` loop and `{% set %}` assignments of one result; and the values and arrays that one `where:` or `not:` of a pick holds. |
 | `bytes` | 65536 | The longest text, in bytes of UTF-8, that `replace` or `join` returns, measured before it is made. |
-| `megabytes` | 16 | The memory one result may grow by, checked at each step. |
+| `megabytes` | 16 | The memory one result may grow by, checked at each step and pick, and before a text or an array is copied. |
+| `drawMegabytes` | 64 | The memory the whole draw may grow by, the results already made included, checked with that of a result. |
+| `letters` | 100000 | The letters a Markov list learns from, the end of each entry included; and those of all the lists the generator keeps learnt. |
+
+These bound what is read and compiled, before any draw. A loading past one of them is an `InvalidDefinition`, a catalog
+an `InvalidCatalog`:
+
+| Limit | Default | What it bounds |
+|---|---|---|
+| `files` | 1000 | The files one call of `FileLoader` reads. |
+| `fileBytes` | 2097152 | The bytes of one file, read no further. |
+| `loadBytes` | 16777216 | The bytes of all the files of one call. |
+| `values` | 1000000 | The values and arrays the documents of one call hold, YAML aliases unfolded. |
+| `templates` | 5000 | The templates of a catalog: templates, variables, fields, cells and values of a state. |
+| `templateBytes` | 65536 | The bytes of one template, the filters of its generator included. |
+| `catalogBytes` | 1048576 | The bytes of all the templates of a catalog. |
+
+`Generator` takes the limits of the draws and of the templates, `FileLoader` those of the files: an application that
+raises them gives the same `Limits` to both. What the generator keeps from one draw to the next — the entries of a list
+filtered by tag, what a Markov list learnt — counts in the memory of no result and no draw.
 
 Every template is compiled when the generator is built, so that the time limit counts the drawing only, not the first
 compilation of a template. Without a cache directory (`$cache`, the last argument of `Generator`), Twig loads each

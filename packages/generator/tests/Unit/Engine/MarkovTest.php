@@ -59,6 +59,44 @@ final class MarkovTest extends TestCase
         $generator->draw('g');
     }
 
+    public function testAListThatWouldLearnTooManyLettersIsRefused(): void
+    {
+        // Eleven letters by entry with its end: 100 001 letters in all.
+        $entries = [...array_map(static fn (int $entry): string => 'n'.str_pad((string) $entry, 9, '0', \STR_PAD_LEFT), range(1, 9090)), 'abcdefghij'];
+        $lists = ['n' => ['entries' => $entries, 'markov' => ['order' => 1, 'max_length' => 30]]];
+
+        $this->expectExceptionObject(LimitExceeded::of('letters learnt by a list', 100_000));
+        Catalogs::generator($lists, ['g' => ['templates' => "{{ pick('n') }}"]], limits: new Limits(milliseconds: 60_000, drawMilliseconds: 60_000))->draw('g');
+    }
+
+    public function testTheLettersLearntAreCountedWithTheEndOfEachWord(): void
+    {
+        $lists = ['n' => ['entries' => ['éa', 'éé'], 'markov' => ['order' => 1, 'min_length' => 1, 'allow_entries' => true]]];
+        $generators = ['g' => ['templates' => "{{ pick('n')|length }}"]];
+
+        self::assertNotNull(Catalogs::generator($lists, $generators, limits: new Limits(letters: 6))->draw('g')->first());
+
+        $this->expectExceptionObject(LimitExceeded::of('letters learnt by a list', 5));
+        Catalogs::generator($lists, $generators, limits: new Limits(letters: 5))->draw('g');
+    }
+
+    public function testWhatAListLearnsIsNotTheMemoryOfAResult(): void
+    {
+        // Two lists that learn more than a megabyte each, and take turns under the limit of letters.
+        $words = static fn (string $seed): array => array_map(static fn (int $word): string => substr(strtr(hash('sha256', $seed.$word), '0123456789', 'ghijklmnop'), 0, 19), range(1, 500));
+        $markov = ['order' => 3, 'max_length' => 30];
+        $lists = ['a' => ['entries' => $words('a'), 'markov' => $markov], 'b' => ['entries' => $words('b'), 'markov' => $markov], 'long' => [str_repeat('a', 400_000)]];
+        $turns = str_repeat("{{ pick('a', 1)|length }}{{ pick('b', 1)|length }}", 2);
+        $generators = ['g' => ['templates' => $turns], 'long' => ['templates' => $turns."{{ pick('long') }}"]];
+        $generator = Catalogs::generator($lists, $generators, limits: new Limits(milliseconds: 60_000, drawMilliseconds: 60_000, megabytes: 1, drawMegabytes: 1, letters: 10_000));
+
+        self::assertSame('1111', $generator->draw('g')->first());
+
+        // The turns loosen nothing: a text past the limit still is.
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per result', 1));
+        $generator->draw('long');
+    }
+
     public function testEachAttemptCountsAsAPick(): void
     {
         $generator = Catalogs::generator(['n' => ['entries' => ['abc'], 'markov' => ['order' => 1]]], ['g' => ['templates' => "{{ pick('n') }}"]], limits: new Limits(picks: 49));

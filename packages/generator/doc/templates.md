@@ -65,18 +65,22 @@ The sandbox bounds what a template reaches; the limits bound what it costs, insi
 templates:
 
 - each turn of a `for` loop and each `{% set %}` is a step, counted against `Limits::$steps`; at each step the memory
-  the result has grown by is checked against `Limits::$megabytes`, and its time and the draw's against their limits;
+  the result has grown by is checked against `Limits::$megabytes`, the draw's against `Limits::$drawMegabytes`, and
+  their times against their limits;
+- the same memory is checked at each pick, and inside an expression before a text or an array is copied: by `~` or an
+  interpolation, by a filter that rewrites a text, by `+` or `...` on arrays, by an output;
 - each pick, roll, `between` and generator called counts against `Limits::$picks` and checks the times too;
+- the values that `where:` and `not:` hold, whatever the arrays they are nested in, are at most `Limits::$steps` by pick;
 - `replace` and `join` refuse to make a text longer than `Limits::$bytes`, measured before the text is made: `replace`
   from the occurrences of each search in the text and the length its replacement adds, `join` from its parts and its
   glues;
 - the range operator `..` is refused, and loops go over the lists that picks made.
 
-A loop that never picks stops at its step limit; a text that doubles at each assignment stops at the step that
-crosses the memory limit. Past any of them the draw fails with `LimitExceeded`. Twig's sandbox, a dedicated Twig
-environment and these limits together let an application load templates written by others — its members, or the
-authors of an imported grammar — and draw from them within a bounded cost; the [checks](#the-checks) still run on
-every template before any draw.
+A loop that never picks stops at its step limit; a text that doubles at each assignment stops at the step that crosses
+the memory limit, and one that a single expression repeats stops before the copy that would. Past any of them the draw
+fails with `LimitExceeded`. Twig's sandbox, a dedicated Twig environment and these limits together let an application
+load templates written by others — its members, or the authors of an imported grammar — and draw from them within a
+bounded cost; the [checks](#the-checks) still run on every template before any draw.
 
 ## The checks
 
