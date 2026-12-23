@@ -729,6 +729,20 @@ final class SessionSchedulerTest extends TestCase
         self::assertEquals([new AbsenceAnnounced('s1', self::FIRST, 'p1', false), new AbsenceAnnounced('s1', self::FIRST, 'p2', true), new QuorumLost('s1', self::FIRST)], $this->observed->take());
     }
 
+    public function testTheNoticeIsElapsedTimeWhenTheClocksChange(): void
+    {
+        $this->scheduler->createSeries($this->series(rule: 'FREQ=DAILY'));
+        $this->scheduler->plan('s1', $this->at('2027-03-15 00:00'), 'gm');
+
+        $session = 's1:20270314T230000Z';
+
+        $this->clock->modify('2027-03-13 18:00');
+        self::assertSame(Reply::Absent, $this->scheduler->absent($session, 'p1')->reply('p1'));
+
+        $this->clock->modify('2027-03-13 18:00:01');
+        self::assertSame(Reply::AbsentLate, $this->scheduler->absent($session, 'p2')->reply('p2'));
+    }
+
     public function testTheGameMasterWhoRunsASessionSaysTheyAreAbsent(): void
     {
         $this->planned();

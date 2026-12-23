@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=046e6cefbea00e35240c87c70bdeec402a3af29501b02e3dbfd3f20857a2e974 -->
+<!-- phil-dev source-sha256=e30686052bd4dbc4ee6e8a8662d2799534a64237aaffce74ae253c1a1d2f3298 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/session-scheduler` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- La fin d'une séance, le préavis d'une absence et le moment d'un rappel comptent des heures et des minutes écoulées
+  quand l'heure change : ils étaient décalés d'une heure ce jour-là.
 
 ## 0.2.0-alpha - 2026-12-18
 

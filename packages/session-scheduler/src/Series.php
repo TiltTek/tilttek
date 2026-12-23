@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\SessionScheduler;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Phil\Recurrence\Recurrence;
@@ -114,7 +115,7 @@ final readonly class Series
      */
     public function reminderDue(DateTimeInterface $startsAt): ?DateTimeImmutable
     {
-        return null === $this->reminder ? null : DateTimeImmutable::createFromInterface($startsAt)->modify(\sprintf('-%d hours', $this->reminder));
+        return null === $this->reminder ? null : DateTimeImmutable::createFromInterface($startsAt)->sub(new DateInterval(\sprintf('PT%dH', $this->reminder)));
     }
 
     public function withVersion(int $version): self

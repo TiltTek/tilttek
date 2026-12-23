@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\SessionScheduler;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Psr\Clock\ClockInterface;
@@ -406,7 +407,7 @@ final readonly class SessionScheduler
             return $before;
         }
 
-        $late = $this->now() > $before->startsAt->modify(\sprintf('-%d hours', $series->notice));
+        $late = $this->now() > $before->startsAt->sub(new DateInterval(\sprintf('PT%dH', $series->notice)));
         $kept = $this->store->save($before->withReply($member, $late ? Reply::AbsentLate : Reply::Absent));
 
         if ($member === ($before->gameMaster ?? $series->gameMaster)) {

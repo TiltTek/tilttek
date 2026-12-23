@@ -6,6 +6,15 @@ All notable changes to `tilttek/session-scheduler` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- The end of a session, the notice of an absence and the moment of a reminder count elapsed hours and minutes when the
+  clocks change: they were an hour off that day.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Added

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\SessionScheduler;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Tilttek\SessionScheduler\Exception\InvalidSchedule;
@@ -70,7 +71,7 @@ final readonly class Session
 
     public function endsAt(): DateTimeImmutable
     {
-        return $this->startsAt->modify(\sprintf('+%d minutes', $this->minutes));
+        return $this->startsAt->add(new DateInterval(\sprintf('PT%dM', $this->minutes)));
     }
 
     /**
