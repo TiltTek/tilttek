@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=278e9c7fd763701e31e2dcda19bcc067601154ec4a96f2ab3e76af2890792865 -->
+<!-- phil-dev source-sha256=e944bf3ddbc01bee4ff6ab3a8abf95ae6822a05d103b14228b785c853b454711 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- Exige `tilttek/generator` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Ajouté
 
