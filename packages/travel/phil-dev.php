@@ -11,12 +11,17 @@ return [
     'docs' => ['public' => true, 'translations' => 'blocking'],
     'fuzz' => [
         'targets' => [
+            'geometry' => 'tests/Fuzz/geometry.php',
             'journey' => 'tests/Fuzz/journey.php',
         ],
         'corpus' => 'tests/Fuzz/corpus',
     ],
     'infection' => [
         'mutators' => [
+            // A crossing over the edge covers more than half the map: its way east is never zero.
+            'LessThan' => [
+                'ignoreSourceCodeByRegex' => ['.*= \\$eastward < 0'],
+            ],
             // A leg the group stands at the end of has nothing left to cover: skipped, or crossed in zero minutes
             // with nothing left to cost, it moves the group the same.
             'GreaterThanOrEqualTo' => [

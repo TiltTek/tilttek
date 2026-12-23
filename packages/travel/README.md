@@ -23,8 +23,11 @@ time the table takes to play it.
   terrains and transports to start with, tied to no published game.
 - **Fictional and real time**: stages start and end in fictional minutes, with the days to move a calendar forward by;
   a log keeps the real time each stage was played at.
-- **No real place needed**: distances are whole metres along a route, never coordinates on a map.
-- **Exact and checked**: integer arithmetic only, so a journey cuts at the same metre on every machine; bounded input;
+- **Around the journey**: the stretch two groups share, the detour to a spring, a voyage over the edge of the map kept as
+  one leg, the time a tide leaves on an island, a wreck adrift from watch to watch.
+- **No real place needed**: a journey counts whole metres along a route; its optional map is flat and invented, never
+  latitudes and longitudes.
+- **Exact and checked**: stages are cut in integer arithmetic only, at the same metre on every machine; bounded input;
   fuzzed.
 - **Worker-safe**: immutable values, a stateless planner.
 
@@ -39,7 +42,9 @@ time the table takes to play it.
 | `Planner`, `Journey`, `Stage`: the stages, their hazards and the rest of a journey | Implemented and tested, fuzzed |
 | `TravelLog`: the stages played and their real time | Implemented and tested |
 | `StandardRules`: rules, terrains and transports to start with | Implemented and tested |
-| The geometric extras: shared stretches, detours, the map's edge, tides, drifting wrecks | Not started |
+| `Itinerary`, `SharedStretch`: the stretches two journeys share | Implemented and tested |
+| `Map\`: tracks and detours, crossings over the edge of the map | Implemented and tested, fuzzed |
+| `Sea\`: causeways and tides, drifting wrecks | Implemented and tested, fuzzed |
 | The bundle: the calendar moved forward, the weather along the way | Not started |
 
 ## Documentation
@@ -48,9 +53,10 @@ time the table takes to play it.
 |---|---|
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Journeys](doc/journeys.md) | Routes, transports, rules, stages, hazards, hazard tables, the seed and the two times. |
+| [Maps, tides and drift](doc/geometry.md) | Shared stretches, detours, the edge of the map, tides and drifting wrecks. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and when it is stable. |
 | [Exceptions](doc/exceptions.md) | The exceptions and their messages. |
-| [Testing](doc/testing.md) | The tests and the fuzz target. |
+| [Testing](doc/testing.md) | The tests and the fuzz targets. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
 
 ## Quick start

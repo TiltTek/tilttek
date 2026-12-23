@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b07e667f3cecc6b877c5154a66a0330551770ea15ca89627ba4c4517a6080691 -->
+<!-- phil-dev source-sha256=34fae89b86f913af8abb4dee2aea87a0ea54666850cfdf9f96f2ded10b831735 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -19,6 +19,19 @@ Chaque type public du paquet, avec son rôle.
 | `Journey` | Un voyage planifié et ce qui le rejoue : `stage()`, `lastStage()`, `endsAt()`, `minutes()`, `days()`, `rations()`, `fatigue()`, `hazardous()`. |
 | `Stage` | Une étape : positions, temps fictifs, déplacement et retard, danger, fatigue, rations, arrivée, case de la table de dangers. |
 | `TravelLog` | Les étapes jouées et leur heure réelle : `of()`, `played()`, `next()`, `playedStages()`, `playedAt()`, `fictionalNow()`, `realSeconds()`. |
+| `Itinerary` | Un itinéraire et les lieux que joignent ses tronçons : `positions`, `reversed()`, `sharedWith()`. |
+| `SharedStretch` | Un tronçon que deux itinéraires parcourent : ses lieux, ses positions sur chacun, s'ils vont dans le même sens. |
+| `Map\MapPoint` | Un endroit sur une carte plate et inventée : mètres à l'est et au nord ; `equals()`, `metresTo()`. |
+| `Map\Track` | Un sentier tel qu'il est dessiné : `through()`, `route()`, `detourTo()`. |
+| `Map\Detour` | Un détour : où il quitte le sentier, à quelle distance est le lieu, les mètres qu'il ajoute. |
+| `Map\WrappedMap` | Une carte dont les bords est et ouest ne font qu'un : `place()`, `crossing()`. |
+| `Map\Crossing` | Le chemin le plus court entre deux lieux d'une telle carte : ses mètres, ses traits ; `leg()`. |
+| `Map\Stroke` | Une ligne droite à dessiner. |
+| `Sea\Causeway` | Une chaussée que chaque marée basse dégage : `visit()`. |
+| `Sea\CausewayVisit` | Une traversée et le retour avant la mer : ouverture, marée basse, départ, dernière minute pour repartir, minutes sur place. |
+| `Sea\Current` | Un cap, une vitesse et leurs minutes. |
+| `Sea\Drift` | Une épave laissée aux courants : `marks()`, `at()`. |
+| `Sea\DriftMark` | Où se trouve l'épave à une minute fictive. |
 | `Exception\TravelExceptionInterface` | Toute exception de la bibliothèque. |
 | `Exception\InvalidTravel` | Une valeur hors de sa forme ou de ses bornes. |
 | `Exception\ImpassableTerrain` | Un terrain que le transport ne franchit pas. |

@@ -6,6 +6,24 @@ All notable changes to `tilttek/travel` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Itinerary` and `SharedStretch`: a route with the places its legs join, and the stretches two itineraries both travel,
+  whichever way each goes.
+- `Map\MapPoint`, `Map\Track` and `Map\Detour`: a trail drawn on a flat, invented map, where to leave it to reach a
+  place such as a spring, and the metres the side trip adds.
+- `Map\WrappedMap`, `Map\Crossing` and `Map\Stroke`: the shortest way between two places of a map whose east and west
+  edges join, drawn as two strokes over the edge and kept as one leg.
+- `Sea\Causeway` and `Sea\CausewayVisit`: a causeway each low tide clears, the last minute to start back and the minutes
+  to spend on the other side.
+- `Sea\Drift`, `Sea\Current` and `Sea\DriftMark`: a wreck carried by the currents, with a dated mark at the end of each
+  watch and its place at any minute between.
+- A fuzz target, `geometry`.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added
