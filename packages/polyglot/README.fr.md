@@ -3,8 +3,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/polyglot/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/polyglot)
 
-**Montrer à chaque joueur seulement les mots que comprend son personnage : langues, écritures, compréhension partielle, et
-des mots masqués qui n'atteignent jamais la page.**
+**Montrer à chaque joueur seulement les mots que comprend son personnage : langues, écritures, compréhension partielle,
+et des mots masqués qui n'atteignent jamais la page.**
 
 tilttek/polyglot est une bibliothèque PHP pour les jeux où un message en nain n'est pas lu par toute la table.
 L'application donne à chaque personnage ses langues — ce qu'il parle, comprend, lit et écrit, chacun en maîtrise de

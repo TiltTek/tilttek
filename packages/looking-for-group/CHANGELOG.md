@@ -12,10 +12,10 @@ The next version is 0.1.0-alpha.
 
 ### Added
 
-- `PostKind`, `Seats` and `TableDetails`: a table looking for players or players looking for a table, 1 to 20 seats,
-  a group meeting only the tables it fits at; systems of `tilttek/rpg-systems`, BCP 47 languages, safety tools of
-  `tilttek/table-safety`, each kept once; `TableDetails::criteria()` under the criteria `lfg.*` of `phil/listings`, a regional language under
-  its base language too.
+- `PostKind`, `Seats` and `TableDetails`: a table looking for players or players looking for a table, 1 to 20 seats, a
+  group meeting only the tables it fits at; systems of `tilttek/rpg-systems`, BCP 47 languages, safety tools of
+  `tilttek/table-safety`, each kept once; `TableDetails::criteria()` under the criteria `lfg.*` of `phil/listings`, a
+  regional language under its base language too.
 - `SafetyToolPolicy` and `Exception\SafetyToolRequired`: a table names a safety tool as the site chooses, optional,
   recommended (the default) or required.
 - `TableTemplate`, with `TableTemplate::introductory()`: a table posted again from a template, under the criterion

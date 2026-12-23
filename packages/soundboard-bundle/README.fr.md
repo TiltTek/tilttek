@@ -64,8 +64,8 @@ tilttek_soundboard:
 ```
 
 Le lecteur est alors à `/soundboard/table:7`, et la télécommande à `/soundboard/table:7/remote` ; une page de
-l'application les dessine avec `{{ soundboard_player('table:7') }}` et `{{ soundboard_remote('table:7') }}`. Le lecteur a
-besoin de son contrôleur Stimulus : voir [Installation](doc/fr/installation.md#les-contrôleurs-stimulus).
+l'application les dessine avec `{{ soundboard_player('table:7') }}` et `{{ soundboard_remote('table:7') }}`. Le lecteur
+a besoin de son contrôleur Stimulus : voir [Installation](doc/fr/installation.md#les-contrôleurs-stimulus).
 
 ## Prérequis
 

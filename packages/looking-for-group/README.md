@@ -2,7 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/looking-for-group/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/looking-for-group)
 
-**The values of looking for group: posts of tables and players by system, language and place or online, with seats, safety tools and weekly availability compared across time zones.**
+**The values of looking for group: posts of tables and players by system, language and place or online, with seats,
+safety tools and weekly availability compared across time zones.**
 
 tilttek/looking-for-group is a plain PHP library of the values that finding players, or a table, is made of: a game
 master's table with open seats, players looking for one, the systems, languages, place, safety tools and week each

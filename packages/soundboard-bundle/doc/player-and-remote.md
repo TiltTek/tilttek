@@ -13,7 +13,8 @@
 remote control (403). No answer is cached: each carries the listener's subscription or token.
 
 Both pages extend the template of `layout`, which has a `title` and a `body` block; the bundle's own is a bare HTML
-document that loads no script, with which the player plays nothing: name a layout of the application. To draw them in a page of the application instead, call the Twig functions:
+document that loads no script, with which the player plays nothing: name a layout of the application. To draw them in a
+page of the application instead, call the Twig functions:
 
 ```twig
 {{ soundboard_player('table:7') }}

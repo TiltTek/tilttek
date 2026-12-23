@@ -76,6 +76,6 @@ and punctuation are kept.
 
 ## Obscured words
 
-The default `GlyphObscurer` replaces each character of a word, or of a run of symbols, by `•`, or by the glyph given: the reader sees how long
-the words are, never their letters. An application that would rather hide the length too, or show the words of an
-invented language, gives the interpreter its own `Obscurer`.
+The default `GlyphObscurer` replaces each character of a word, or of a run of symbols, by `•`, or by the glyph given:
+the reader sees how long the words are, never their letters. An application that would rather hide the length too, or
+show the words of an invented language, gives the interpreter its own `Obscurer`.

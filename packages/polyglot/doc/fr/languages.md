@@ -81,6 +81,6 @@ façon, au tirage du mot qui serait à cette place. Les espaces et la ponctuatio
 
 ## Les mots masqués
 
-Le `GlyphObscurer` par défaut remplace chaque caractère d'un mot, ou d'une suite de symboles, par `•`, ou par le glyphe donné : le lecteur voit la
-longueur des mots, jamais leurs lettres. Une application qui préfère cacher aussi la longueur, ou montrer les mots d'une
-langue inventée, donne à l'interprète son propre `Obscurer`.
+Le `GlyphObscurer` par défaut remplace chaque caractère d'un mot, ou d'une suite de symboles, par `•`, ou par le glyphe
+donné : le lecteur voit la longueur des mots, jamais leurs lettres. Une application qui préfère cacher aussi la
+longueur, ou montrer les mots d'une langue inventée, donne à l'interprète son propre `Obscurer`.
