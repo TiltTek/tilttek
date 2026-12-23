@@ -9,6 +9,7 @@ use Phil\Resource\InvalidResource;
 use Phil\Resource\ResourceReference;
 use Tilttek\LuckTokens\Exception\InvalidTokenRule;
 use Tilttek\LuckTokens\Exception\TokenRefused;
+use Tilttek\LuckTokens\Luck\EvolvingLuck;
 
 /**
  * The tokens of a table: the kinds it hands out and its game masters. Read from plain values or from JSON — a form of
@@ -19,7 +20,7 @@ use Tilttek\LuckTokens\Exception\TokenRefused;
  *      "game_masters": ["member:7"]}
  *
  * A field of a kind left out takes its default: `character`, `never`, 0, all carried over, granted by the game masters,
- * not transferable. Whatever the input, the reader gives rules or refuses with `InvalidTokenRule`.
+ * not transferable, no evolving luck. Whatever the input, the reader gives rules or refuses with `InvalidTokenRule`.
  */
 final readonly class TableRules
 {
@@ -33,7 +34,9 @@ final readonly class TableRules
 
     private const array FIELDS = ['kinds', 'game_masters'];
 
-    private const array KIND_FIELDS = ['key', 'name', 'cap', 'scope', 'refresh', 'refresh_to', 'carry_over', 'grants', 'transferable'];
+    private const array KIND_FIELDS = ['key', 'name', 'cap', 'scope', 'refresh', 'refresh_to', 'carry_over', 'grants', 'transferable', 'evolving_luck'];
+
+    private const array LUCK_FIELDS = ['rule', 'low_to', 'high_from', 'low', 'middle', 'high'];
 
     /** @var array<string, TokenKind> */
     private array $kinds;
@@ -168,6 +171,27 @@ final readonly class TableRules
             $carryOver,
             self::choice(GrantPolicy::class, $definition, 'grants', GrantPolicy::GameMasters, $where),
             self::flag($definition, 'transferable', $where),
+            isset($definition['evolving_luck']) ? self::readLuck($definition['evolving_luck'], $where) : null,
+        );
+    }
+
+    private static function readLuck(mixed $definition, string $token): EvolvingLuck
+    {
+        $where = 'the evolving luck of '.$token;
+
+        if (!\is_array($definition)) {
+            throw InvalidTokenRule::because(\sprintf('The field "evolving_luck" of %s is an object of fields, or null.', $token));
+        }
+
+        self::fields($definition, self::LUCK_FIELDS, $where);
+
+        return new EvolvingLuck(
+            self::text($definition, 'rule', $where),
+            self::integer($definition, 'low_to', 33, $where),
+            self::integer($definition, 'high_from', 67, $where),
+            self::integer($definition, 'low', -1, $where),
+            self::integer($definition, 'middle', 0, $where),
+            self::integer($definition, 'high', 1, $where),
         );
     }
 

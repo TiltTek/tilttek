@@ -25,6 +25,7 @@ exchanged.
 |---|---|
 | `LuckTokens`: grants, spendings, transfers and the start of a session, idempotent, checked against the rules | Implemented and tested |
 | `TokenKind`, `TableRules`: the kinds of a table, their cap, carry-over, refresh, grants and transfers; read from JSON | Implemented and tested |
+| `LuckTokens::adjust()`, `Luck\EvolvingLuck`: a roll changes the luck left for the next ones, by zones, each change explained in the ledger | Implemented and tested |
 | `Ledger\LedgerEntry`, `Ledger\EntryType`, `Receipt`, `Balance`: the append-only ledger and what an operation wrote | Implemented and tested |
 | `Event\TokensGranted`, `TokensSpent`, `TokensTransferred`, `SessionStarted`, dispatched through PSR-14 | Implemented and tested |
 | `eraseHolder()`: a member erased under a pseudonym, and `Event\HolderErased` | Implemented and tested |
@@ -36,7 +37,7 @@ exchanged.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
-| [Usage](doc/usage.md) | The kinds of tokens, granting, spending, passing, sessions, reading the ledger, and erasing a member. |
+| [Usage](doc/usage.md) | The kinds of tokens, granting, spending, passing, luck that evolves, sessions, reading the ledger, and erasing a member. |
 | [Accessibility](doc/accessibility.md) | Showing balances and announcing what changes. |
 | [Extension points](doc/extension-points.md) | The ports, writing a ledger, and the events. |
 | [Testing](doc/testing.md) | The library's tests, fuzz target and benchmarks. |

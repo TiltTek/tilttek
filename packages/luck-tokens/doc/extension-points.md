@@ -48,6 +48,7 @@ Each event is dispatched once its entries are in the ledger, never for an operat
 | `Event\TokensGranted` | The entry, and `amount()` |
 | `Event\TokensSpent` | The entry, and `amount()`, always positive |
 | `Event\TokensTransferred` | The entries out and in, and `amount()` |
+| `Event\LuckShifted` | The entry, with its `luck`, and `change()`, zero included |
 | `Event\SessionStarted` | The entry of the start, and the refreshes |
 | `Event\HolderErased` | The pseudonym and the number of entries rewritten; never the member nor a table |
 

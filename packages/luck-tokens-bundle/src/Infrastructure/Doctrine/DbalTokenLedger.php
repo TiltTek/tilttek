@@ -27,7 +27,7 @@ use Tilttek\LuckTokens\Ledger\LedgerEntry;
  */
 final readonly class DbalTokenLedger implements TokenLedger
 {
-    private const string COLUMNS = 'table_ref, position, operation_id, entry_type, token_kind, holder, delta, balance, actor, written_at, reason, session_key';
+    private const string COLUMNS = 'table_ref, position, operation_id, entry_type, token_kind, holder, delta, balance, actor, written_at, reason, session_key, luck';
 
     public function __construct(
         private Connection $connection,
@@ -171,6 +171,7 @@ final readonly class DbalTokenLedger implements TokenLedger
             'written_at' => $values['at'],
             'reason' => $values['reason'],
             'session_key' => $values['session'],
+            'luck' => null === $values['luck'] ? null : json_encode($values['luck'], \JSON_THROW_ON_ERROR),
         ];
     }
 
@@ -194,6 +195,7 @@ final readonly class DbalTokenLedger implements TokenLedger
             'at' => $row['written_at'],
             'reason' => $row['reason'],
             'session' => $row['session_key'],
+            'luck' => Rows::values($row['luck']),
         ]), $rows);
     }
 }

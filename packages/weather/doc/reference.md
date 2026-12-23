@@ -15,7 +15,14 @@ Every public type of the package, with its role.
 | `Zone` | A climate zone: its labels, its seasons, its persistence and its daily roll. |
 | `SeasonalClimate` | What a season brings to a zone: its range of temperatures and the weights of its conditions. |
 | `WeatherTable` | Writes climates as a table with a memory of `tilttek/generator`: a catalog, a document or a YAML file; the shipped files. |
+| `AbsorbingCondition` | A condition that never turns into another in a season of a zone, and those that lead to it. |
+| `Snow\SnowReading` | The snow measured at a place, and its distance from the spot of an estimate. |
+| `Snow\SnowEstimate` | The snow at a spot between readings, or the reading of the spot itself. |
+| `Wind\WindReading` | Where a wind came from during a watch, and how long. |
+| `Wind\PrevailingWind` | The circular mean of several winds, its steadiness and its readings. |
+| `Wind\CompassPoint` | The eight points of the compass. |
 | `Exception\WeatherException` | The interface of every exception of the library. |
 | `Exception\InvalidClimate` | Climates that cannot be used. |
 | `Exception\UnknownClimate` | A name the climates do not declare. |
 | `Exception\InvalidState` | A state that cannot be read. |
+| `Exception\InvalidReading` | Readings of snow or of wind that cannot be used. |

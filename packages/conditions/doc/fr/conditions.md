@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1104dca65c18e27cbd4f8145de6f5bbb6b00cbba5a9ed404e44dfdbc1345dda6 -->
+<!-- phil-dev source-sha256=f72e58d22302614eb853a49f7120201ceb816f1985817dca37047b521ee7995b -->
 # Conditions et effets
 
 ## Le catalogue
@@ -26,6 +26,7 @@ new ConditionDefinition(
 | Valeur la plus haute d'une condition | 100 |
 | Modificateurs d'une condition | 32 |
 | Conditions qu'une condition entraîne | 16 |
+| Immunités qu'une condition donne | 64 |
 | Instances d'une condition qui se cumule à part | 2 à 16 |
 
 Le catalogue refuse un identifiant en double, une condition qui en entraîne une qu'il n'a pas ou une dotée d'une valeur,
@@ -104,6 +105,37 @@ Les conditions entraînées n'ont ni valeur, ni instance, ni durée à elles ; e
 entraînent. `has()` les voit, la vue les liste après les applications avec les conditions qui les entraînent, et leurs
 modificateurs ne comptent qu'une fois, peu importe combien de conditions les entraînent. Une condition appliquée pour
 elle-même n'est pas listée de nouveau comme entraînée.
+
+## Immunités
+
+Une condition donne des immunités contre d'autres tant qu'elle dure — une rage contre la peur, pétrifié contre le
+poison :
+
+```php
+new ConditionDefinition('raging', duration: Duration::rounds(10), immunities: ['frightened', 'charmed']);
+```
+
+Ce contre quoi un personnage est immunisé par nature ou par ce qu'il porte vient de l'application, par
+`Contract\ImmunityProvider`, passé comme dernier argument de `Conditions` ; la bibliothèque le demande à chaque appel,
+et n'en garde rien.
+
+| La condition | Ce qui se passe |
+|---|---|
+| Appliquée à un personnage immunisé contre elle | `apply()` la refuse avec `ConditionRefused` ; rien n'est écrit. |
+| En place quand l'immunité arrive | Elle est suspendue : elle ne modifie rien, n'entraîne rien et ne donne aucune immunité, et `has()` ne la voit pas. |
+| Entraînée par une autre en place | Elle est laissée de côté, avec ses modificateurs et ce qu'elle entraînerait ; celle qui l'entraîne reste. |
+
+Une condition suspendue n'est pas retirée : sa durée et son déclin continuent, et quand l'immunité se termine avant
+elle — la rage passée, l'amulette retirée —, ce qu'il en reste compte de nouveau. Pour y mettre fin pour de bon, comme
+le fait un antidote, appelez `remove()`.
+
+`immunities()` donne ce contre quoi le personnage est immunisé, chaque fois avec les conditions qui le disent — une
+liste vide pour sa propre immunité —, et la vue marque chaque condition suspendue de la même liste dans `suspendedBy`,
+null pour une condition en vigueur, pour montrer au joueur « suspendue : rage ».
+
+Le catalogue refuse une immunité contre une condition qu'il n'a pas, et des immunités qui reviennent à la condition qui
+les donne, directement ou par des conditions entraînées : deux conditions immunisées l'une contre l'autre ne diraient
+pas laquelle tient. Une définition refuse une immunité contre elle-même ou contre une condition qu'elle entraîne.
 
 ## Modificateurs
 

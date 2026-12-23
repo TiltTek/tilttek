@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=872018de451093e1e6aa2fad992ba9f632c5beb5c2edffe1643ec7cfcfe60715 -->
+<!-- phil-dev source-sha256=e418516cc57aa22b376d3ffb20ae218d3a87b824118bea2ecb6619cc017c458f -->
 # Utilisation
 
 ## Les sortes de jetons
@@ -15,6 +15,7 @@ plus. Un `TokenKind` a :
 | `carry_over` | Combien un détenteur en garde d'une session à la suivante, de 0 au plafond, ou null pour tous | null |
 | `grants` | `game-masters` ou `anyone` | `game-masters` |
 | `transferable` | S'ils passent d'un détenteur à un autre | false |
+| `evolving_luck` | La règle selon laquelle un jet donne ou prend de ces jetons, voir [La chance évolutive](#la-chance-évolutive) | null |
 
 Quelques tables, écrites comme `TableRules::fromJson()` les lit :
 
@@ -52,6 +53,44 @@ $tokens->transfer($table, 'bennies', $ana, $bo, 1, $ana, 'op-3');
 Un montant va de 1 au plafond de sa sorte. Une raison, si elle est donnée, compte de 1 à 280 caractères, sans caractère
 de contrôle. Chaque opération retourne un `Receipt` : les entrées qu'elle a écrites, le solde qu'elle a laissé à son
 premier détenteur, et `replayed` quand elle avait déjà été faite.
+
+## La chance évolutive
+
+Une sorte avec `evolving_luck` bouge avec les jets de ses détenteurs : un jet haut laisse plus de chance pour les
+suivants, un jet bas en laisse moins — ou l'inverse, pour une table qui console les mauvais jets.
+
+```json
+{"key": "luck", "name": "Luck", "cap": 10,
+ "evolving_luck": {"rule": "thirds", "low_to": 33, "high_from": 67, "low": -1, "middle": 0, "high": 1}}
+```
+
+| Champ | Sens | Valeur par défaut |
+|---|---|---|
+| `rule` | Le nom de la règle, gardé dans le registre, avec les caractères d'une clé | — |
+| `low_to` | Le pourcentage de l'étendue jusqu'où un résultat est bas, de 0 à 99 | 33 |
+| `high_from` | Le pourcentage à partir duquel un résultat est haut, au-dessus de `low_to` et jusqu'à 100 | 67 |
+| `low`, `middle`, `high` | Les jetons que chaque zone donne, ou prend sous zéro, 100 au plus | -1, 0, 1 |
+
+```php
+use Tilttek\LuckTokens\Luck\Roll;
+
+$receipt = $tokens->adjust($table, 'luck', $ana, new Roll(result: 18, lowest: 1, highest: 20), $gm, 'op-4');
+
+$entry = $receipt->entries[0];
+$entry->change;          // 1, or 0 when Ana had 10 already
+$entry->luck->zone;      // LuckZone::High
+$entry->luck->rule;      // 'thirds'
+$entry->luck->asked;     // 1
+```
+
+Les pourcentages mesurent le chemin du résultat le plus bas au plus haut, pas les probabilités : sur 2d6, la zone
+médiane sort plus souvent que les deux autres. Le changement s'arrête à zéro et au plafond, et l'entrée est écrite même
+quand rien ne change : `asked` à côté de `change` dit à un détenteur pourquoi un bon jet n'a rien donné. Puisque
+l'entrée garde la règle, la zone et le jet, une règle changée plus tard ne réécrit rien.
+
+Un jet peut donner des jetons, il est donc compté par qui peut les octroyer : un meneur de jeu, ou, pour une sorte
+octroyée par `anyone`, un acteur qui contrôle le détenteur. La bibliothèque ne lance pas les dés : l'application lui
+donne un jet qu'elle a fait elle-même, avec `tilttek/dice` par exemple, jamais un nombre envoyé par un navigateur.
 
 ## L'identifiant d'une opération
 

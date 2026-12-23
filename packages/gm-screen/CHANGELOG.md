@@ -6,6 +6,14 @@ All notable changes to `tilttek/gm-screen` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- Accepts `tilttek/conditions` 0.3.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Changed

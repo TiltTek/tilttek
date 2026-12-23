@@ -34,6 +34,8 @@ draws a `Forecast` of `Day`s from a `WeatherState`.
 | The weather as a table with a memory of `tilttek/generator`: transitions through neighbours, persistence, temperatures within the season, a new season reached day by day | Implemented and tested |
 | `Weather`: forecasts from a state, labels in a language, reproducible from a seed, within the generator's limits | Implemented and tested |
 | Generator files in English and French, for an application that loads its generators from files | Implemented and tested |
+| `WeatherTable::absorbing()`: the conditions the weather would never leave, to warn whoever writes the climates | Implemented and tested |
+| `Snow\SnowEstimate`, `Wind\PrevailingWind`: the snow between two shelters, the prevailing wind of several watches | Implemented and tested |
 | Exceptions under one `WeatherException` interface | Implemented and tested |
 
 ## Documentation
@@ -43,6 +45,7 @@ draws a `Forecast` of `Day`s from a `WeatherState`.
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Forecasting](doc/forecasting.md) | `Weather`, `WeatherState`, `Forecast` and `Day`; seeds, seasons, journeys; keeping the state with `tilttek/generator-bundle`. |
 | [Climates](doc/climates.md) | The YAML document of the climates, the shipped zones, and how a day follows from the day before. |
+| [Snow and wind](doc/snow-and-wind.md) | The snow between two shelters, and the prevailing wind of several watches. |
 | [Extension points](doc/extension-points.md) | The climates, the randomness and the limits an application gives. |
 | [Exceptions](doc/exceptions.md) | `WeatherException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests, and how to test code that forecasts. |

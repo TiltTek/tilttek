@@ -9,6 +9,7 @@ use Phil\Resource\ResourceReference;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\LockInterface;
 use Tilttek\LuckTokens\Event\HolderErased;
+use Tilttek\LuckTokens\Luck\Roll;
 use Tilttek\LuckTokens\LuckTokens;
 use Tilttek\LuckTokens\Receipt;
 
@@ -20,7 +21,7 @@ use Tilttek\LuckTokens\Receipt;
  *
  * | Operation | Holder scope | Table scope |
  * |---|---|---|
- * | `grant()`, `spend()` | the holder | the table |
+ * | `grant()`, `spend()`, `adjust()` | the holder | the table |
  * | `transfer()` | both holders, in the order of their references | the table |
  * | `startSession()` | the table | the table |
  * | `eraseHolder()` | the member | the member |
@@ -63,6 +64,14 @@ final readonly class LockedLuckTokens
     public function transfer(ResourceReference $table, string $kind, ResourceReference $from, ResourceReference $to, int $amount, ResourceReference $actor, string $operation, ?string $reason = null): Receipt
     {
         return $this->locked($this->keys($table, $from, $to), fn (): Receipt => $this->tokens->transfer($table, $kind, $from, $to, $amount, $actor, $operation, $reason));
+    }
+
+    /**
+     * @see LuckTokens::adjust()
+     */
+    public function adjust(ResourceReference $table, string $kind, ResourceReference $holder, Roll $roll, ResourceReference $actor, string $operation, ?string $reason = null): Receipt
+    {
+        return $this->locked($this->keys($table, $holder), fn (): Receipt => $this->tokens->adjust($table, $kind, $holder, $roll, $actor, $operation, $reason));
     }
 
     /**

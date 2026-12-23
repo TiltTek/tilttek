@@ -32,6 +32,7 @@ final class TokenKindTest extends TestCase
             'carry_over' => null,
             'grants' => 'game-masters',
             'transferable' => false,
+            'evolving_luck' => null,
         ], $kind->toArray());
     }
 
@@ -46,7 +47,7 @@ final class TokenKindTest extends TestCase
         self::assertSame([3, 3, 3], [$bennies->atSessionStart(0), $bennies->atSessionStart(3), $bennies->atSessionStart(5)]);
         self::assertSame([3, 3, 7], [$fate->atSessionStart(0), $fate->atSessionStart(2), $fate->atSessionStart(7)]);
         self::assertSame([0, 2, 2], [$luck->atSessionStart(0), $luck->atSessionStart(2), $luck->atSessionStart(9)]);
-        self::assertSame(['player', 'each-session', 3, 0, 'anyone', true], array_values(\array_slice($bennies->toArray(), 3)));
+        self::assertSame(['player', 'each-session', 3, 0, 'anyone', true, null], array_values(\array_slice($bennies->toArray(), 3)));
     }
 
     public function testTheLimitsAreTaken(): void

@@ -6,6 +6,25 @@ All notable changes to `tilttek/luck-tokens` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Luck\EvolvingLuck` and `TokenKind::$evolvingLuck`, `evolving_luck` in the rules: a roll changes the luck left for the
+  next ones, by the zone it falls in — low, middle or high —, two percentages of the range of the roll.
+- `LuckTokens::adjust()`, with `Luck\Roll`: counts a roll of a holder, never under zero nor over the cap, and writes an
+  entry even when nothing changes.
+- `Ledger\EntryType::Adjusted`, `LedgerEntry::$luck` and `Luck\LuckShift`: the rule, the zone, the change asked and the
+  roll, kept beside the change made. An entry written before reads back without it.
+- `Event\LuckShifted`, once the entry is written.
+
+### Changed
+
+- `TokenKind::toArray()` and `LedgerEntry::toArray()` have one more field, `evolving_luck` and `luck`: a
+  `Contract\TokenLedger` of the application keeps the second in a new nullable column.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Changed

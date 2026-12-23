@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=769584d84f6c18a7bd039c5caed0ae475b1b54d1478d638028806e6b0e543c96 -->
+<!-- phil-dev source-sha256=b2aef16ab3dce899f4865a11ba241d62243f6d71870d52ee14b6db2a2a286d1e -->
 # tilttek/weather
 
 **La météo dans le monde de jeu, jour après jour, à la suite de la veille.**
@@ -38,6 +38,8 @@ La conception est petite : un `ClimateReader` lit des `Climates` (`Condition`, `
 | La météo comme table à mémoire de `tilttek/generator` : transitions par les voisins, persistance, températures dans la saison, nouvelle saison atteinte jour après jour | Implémenté et testé |
 | `Weather` : prévisions à partir d'un état, libellés dans une langue, reproductibles à partir d'un germe, dans les limites du générateur | Implémenté et testé |
 | Fichiers de générateurs en anglais et en français, pour une application qui charge ses générateurs depuis des fichiers | Implémenté et testé |
+| `WeatherTable::absorbing()` : les conditions dont la météo ne sortirait jamais, pour avertir la personne qui écrit les climats | Implémenté et testé |
+| `Snow\SnowEstimate`, `Wind\PrevailingWind` : la neige entre deux refuges, le vent dominant de plusieurs quarts de veille | Implémenté et testé |
 | Exceptions sous une seule interface `WeatherException` | Implémenté et testé |
 
 ## Documentation
@@ -47,6 +49,7 @@ La conception est petite : un `ClimateReader` lit des `Climates` (`Condition`, `
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Prévisions](doc/fr/forecasting.md) | `Weather`, `WeatherState`, `Forecast` et `Day` ; germes, saisons, voyages ; garder l'état avec `tilttek/generator-bundle`. |
 | [Climats](doc/fr/climates.md) | Le document YAML des climats, les zones livrées, et comment un jour suit le jour d'avant. |
+| [Neige et vent](doc/fr/snow-and-wind.md) | La neige entre deux refuges, et le vent dominant de plusieurs quarts de veille. |
 | [Points d'extension](doc/fr/extension-points.md) | Les climats, le hasard et les limites qu'une application donne. |
 | [Exceptions](doc/fr/exceptions.md) | `WeatherException` et ses exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, et comment tester du code qui fait des prévisions. |

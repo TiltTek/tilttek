@@ -60,6 +60,7 @@ final class LuckTokensTest extends TestCase
             'at' => '2026-11-14T00:30:00.250000Z',
             'reason' => 'A clever plan',
             'session' => null,
+            'luck' => null,
         ], $granted->entries[0]->toArray());
 
         $spent = $t->tokens->spend($t->table, 'fate', $ana, 1, $ana, 'op-2');

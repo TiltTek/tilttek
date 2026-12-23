@@ -31,7 +31,7 @@ $this->tokens->spend($table, 'fate', $member, 1, $member, $operation, 'Reroll');
 
 | Operation | `holder` scope | `table` scope |
 |---|---|---|
-| `grant()`, `spend()` | the holder | the table |
+| `grant()`, `spend()`, `adjust()` | the holder | the table |
 | `transfer()` | both holders, in the order of their references | the table |
 | `startSession()` | the table | the table |
 | `eraseHolder()` | the member | the member |

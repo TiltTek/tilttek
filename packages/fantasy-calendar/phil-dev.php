@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['Meeus']],
     'fuzz' => [
         'targets' => [
             'calendar' => 'tests/Fuzz/calendar.php',
@@ -47,7 +47,13 @@ return [
                     '.*for \\(\\$before = 0; \\$before < \\$date->month - 1; \\+\\+\\$before\\) \\{',
                     // `LeapRule::__construct()`: the entry of the period itself is never read, only those before it.
                     '.*for \\(\\$year = 0; \\$year < \\$period; \\+\\+\\$year\\) \\{',
+                    // `MoonHorizon::day()`: a step more, from the end of the day to that same end, crosses nothing.
+                    '.*for \\(\\$from = \\$start; \\$from < \\$end; \\$from \\+= self::STEP\\) \\{',
                 ],
+            ],
+            // `MoonHorizon::up()`: at a whole second, two floating-point altitudes are never exactly equal.
+            'GreaterThanOrEqualTo' => [
+                'ignoreSourceCodeByRegex' => ['.*return \\$moon->altitudeOver\\(\\$this->place\\) >= .*'],
             ],
             'LessThanOrEqualTo' => [
                 'ignoreSourceCodeByRegex' => [
@@ -79,6 +85,8 @@ return [
                     '.*\\(int\\) \\$match\\[1\\] \\* \\$denominator.*',
                     // `Moon::nextTogether()`: `array_search()` always finds a case among the cases of its enum.
                     '.*\\$eighth = \\(int\\) array_search\\(.*',
+                    // `MoonHorizon::timestamp()`: PHP compares a text of digits with an integer as a number.
+                    '.*\\$year = \\(int\\) \\$moment->format\\(\'Y\'\\);',
                 ],
             ],
             'ConcatOperandRemoval' => [

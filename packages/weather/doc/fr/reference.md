@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acd0461f52494e39ec1633d9d30bbabdf0d0329ab30a67c5947523b7c74cf14f -->
+<!-- phil-dev source-sha256=692a2c8c55a2c547c3ef5963710b2b01c8dbf36dc082984e5882f8b98aff0214 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -16,7 +16,14 @@ Chaque type public du paquet, avec son rôle.
 | `Zone` | Une zone climatique : ses libellés, ses saisons, sa persistance et son lancer quotidien. |
 | `SeasonalClimate` | Ce qu'une saison apporte à une zone : sa plage de températures et les poids de ses conditions. |
 | `WeatherTable` | Écrit des climats sous forme de table à mémoire de `tilttek/generator` : un catalogue, un document ou un fichier YAML ; les fichiers livrés. |
+| `AbsorbingCondition` | Une condition qui ne devient jamais une autre dans une saison d'une zone, et celles qui y mènent. |
+| `Snow\SnowReading` | La neige mesurée à un lieu, et sa distance de l'endroit d'une estimation. |
+| `Snow\SnowEstimate` | La neige à un endroit entre des relevés, ou le relevé de l'endroit lui-même. |
+| `Wind\WindReading` | D'où venait un vent pendant un quart de veille, et combien de temps. |
+| `Wind\PrevailingWind` | La moyenne circulaire de plusieurs vents, sa constance et ses relevés. |
+| `Wind\CompassPoint` | Les huit points de la rose des vents. |
 | `Exception\WeatherException` | L'interface de chaque exception de la bibliothèque. |
 | `Exception\InvalidClimate` | Des climats inutilisables. |
 | `Exception\UnknownClimate` | Un nom que les climats ne déclarent pas. |
 | `Exception\InvalidState` | Un état illisible. |
+| `Exception\InvalidReading` | Des relevés de neige ou de vent inutilisables. |

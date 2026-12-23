@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48d708581b01913faa9c29fc1a5d0e002cfc1124785d6f118fad0a90ae8359a1 -->
+<!-- phil-dev source-sha256=500aecf167750134e8091864049849f3cf68b1a36e667fbec6a7959b8735eeee -->
 # tilttek/luck-tokens
 
 **Jetons de chance, d'inspiration ou de destin qu'une table distribue et dépense, chaque mouvement dans un registre en
@@ -29,6 +29,7 @@ gagnent pas par l'activité et ne s'échangent pas.
 |---|---|
 | `LuckTokens` : octrois, dépenses, transferts et début d'une session, idempotents, vérifiés selon les règles | Implémenté et testé |
 | `TokenKind`, `TableRules` : les sortes de jetons d'une table, leur plafond, leur conservation, leur rafraîchissement, leurs octrois et leurs transferts ; lus à partir de JSON | Implémenté et testé |
+| `LuckTokens::adjust()`, `Luck\EvolvingLuck` : un jet change la chance qui reste pour les suivants, par zones, chaque changement expliqué dans le registre | Implémenté et testé |
 | `Ledger\LedgerEntry`, `Ledger\EntryType`, `Receipt`, `Balance` : le registre en ajout seulement et ce qu'une opération a écrit | Implémenté et testé |
 | `Event\TokensGranted`, `TokensSpent`, `TokensTransferred`, `SessionStarted`, répartis par PSR-14 | Implémenté et testé |
 | `eraseHolder()` : un membre effacé sous un pseudonyme, et `Event\HolderErased` | Implémenté et testé |
@@ -40,7 +41,7 @@ gagnent pas par l'activité et ne s'échangent pas.
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le câblage. |
-| [Utilisation](doc/fr/usage.md) | Les sortes de jetons, octroyer, dépenser, passer, les sessions, lire le registre, et effacer un membre. |
+| [Utilisation](doc/fr/usage.md) | Les sortes de jetons, octroyer, dépenser, passer, la chance évolutive, les sessions, lire le registre, et effacer un membre. |
 | [Accessibilité](doc/fr/accessibility.md) | Afficher les soldes et annoncer ce qui change. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, écrire un registre, et les événements. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, sa cible de fuzzing et ses bancs d'essai. |

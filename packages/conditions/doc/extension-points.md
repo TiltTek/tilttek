@@ -7,6 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|
 | Keep the conditions | Implement `Contract\ConditionStore`, and pass it to `Conditions`. |
 | Act on what happened | Implement `Contract\ConditionObserver`, and pass it to `Conditions`. |
+| Say what a character is immune to | Implement `Contract\ImmunityProvider`, and pass it to `Conditions`. |
 | Declare the system's conditions | Build a `ConditionCatalogue` of `ConditionDefinition`s, and pass it to `Conditions`. |
 | Round as the system does | Pass an `Effect\EffectCalculator` with its `Rounding` to `Conditions`. |
 | Give the time | Pass a PSR-20 `ClockInterface`. |

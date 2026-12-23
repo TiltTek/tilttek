@@ -115,9 +115,44 @@ final class WeatherTable
     }
 
     /**
+     * The conditions that never turn into another in their season of their zone, to warn whoever writes the climates that
+     * the weather would no longer change there. A season of a single condition is always one of them; an endless rain
+     * may also be what the story asks for, so the climates that hold some are not refused.
+     *
+     * @return list<AbsorbingCondition> by zone, season and condition, in the order declared
+     */
+    public static function absorbing(Climates $climates): array
+    {
+        $absorbing = [];
+
+        foreach ($climates->zones() as $zone) {
+            foreach ($zone->seasons as $season => $climate) {
+                $targets = [];
+                $sources = [];
+
+                foreach (self::transitions($climates, $zone, $climate) as ['text' => $to, 'tags' => ['from' => [$from]]]) {
+                    $targets[$from][] = $to;
+
+                    if ($from !== $to) {
+                        $sources[$to][] = $from;
+                    }
+                }
+
+                foreach ($targets as $condition => $moves) {
+                    if ([$condition] === $moves) {
+                        $absorbing[] = new AbsorbingCondition($zone->id, $season, $condition, $sources[$condition] ?? []);
+                    }
+                }
+            }
+        }
+
+        return $absorbing;
+    }
+
+    /**
      * The moves of every condition in one season of one zone, tagged with the condition they leave.
      *
-     * @return list<array{text: string, weight: int, tags: array{from: list<string>}}>
+     * @return list<array{text: string, weight: int, tags: array{from: array{string}}}>
      */
     private static function transitions(Climates $climates, Zone $zone, SeasonalClimate $climate): array
     {

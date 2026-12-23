@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=545b146ee2182e712087f987d4b1802ff2687aa8dbfc0ab4311b5942ad55870b -->
+<!-- phil-dev source-sha256=19da93a13d75aec8be8e734eef4e1df40b4d8d387892b7e98604ab75ed70809f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/luck-tokens` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Luck\EvolvingLuck` et `TokenKind::$evolvingLuck`, `evolving_luck` dans les règles : un jet change la chance qui reste
+  pour les suivants, selon la zone où il tombe — basse, médiane ou haute —, à deux pourcentages de l'étendue du jet.
+- `LuckTokens::adjust()`, avec `Luck\Roll` : compte un jet d'un détenteur, jamais sous zéro ni au-dessus du plafond, et
+  écrit une entrée même quand rien ne change.
+- `Ledger\EntryType::Adjusted`, `LedgerEntry::$luck` et `Luck\LuckShift` : la règle, la zone, le changement demandé et
+  le jet, gardés à côté du changement fait. Une entrée écrite avant se relit sans eux.
+- `Event\LuckShifted`, une fois l'entrée écrite.
+
+### Modifié
+
+- `TokenKind::toArray()` et `LedgerEntry::toArray()` ont un champ de plus, `evolving_luck` et `luck` : un
+  `Contract\TokenLedger` de l'application garde le second dans une nouvelle colonne qui accepte null.
 
 ## 0.1.2-alpha - 2026-11-25
 

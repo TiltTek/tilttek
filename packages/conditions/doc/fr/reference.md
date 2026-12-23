@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5352a47550713ec420df78c50daff4c4f27f804b38dfa0fab6a2394d38ab12e2 -->
+<!-- phil-dev source-sha256=ebf8c4dbc074743f280dc11ebe1c20e6fa7c4c067cdf1fdba78ea8064b0af22f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -8,7 +8,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | Type | Rôle |
 |---|---|
 | `ConditionCatalogue` | Les conditions d'un système de jeu, et celles que chacune entraîne. |
-| `ConditionDefinition` | Une condition : cumul, valeur, déclin, modificateurs, conditions entraînées et durée. |
+| `ConditionDefinition` | Une condition : cumul, valeur, déclin, modificateurs, conditions entraînées, immunités et durée. |
 | `Stacking` | Ce qu'une nouvelle application fait à celle en place. |
 | `Decay` | Comment une valeur baisse aux tours du personnage touché. |
 | `Duration` | La durée d'une condition, et ce qu'il en reste. |
@@ -27,7 +27,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | `ActiveCondition` | Une application : instance, condition, valeur, source, durée restante et fin. |
 | `EndReason` | Retirée, expirée, déclinée ou remplacée. |
 | `View\ConditionsView` | Les conditions d'un personnage à montrer à la table, et la prochaine fin en temps réel. |
-| `View\ConditionState` | Une condition dans la vue, appliquée ou entraînée. |
+| `View\ConditionState` | Une condition dans la vue, appliquée ou entraînée, en vigueur ou suspendue par une immunité. |
 
 ## Effets
 
@@ -52,6 +52,7 @@ L'intégration facultative avec `tilttek/character-sheet`, que le paquet ne fait
 |---|---|
 | `Contract\ConditionStore` | Garde les conditions de chaque personnage à une version. |
 | `Contract\ConditionObserver` | Reçoit les événements des conditions. |
+| `Contract\ImmunityProvider` | Dit contre quoi un personnage est immunisé par nature ou par ce qu'il porte. |
 | `Store\InMemoryConditionStore` | Les conditions en mémoire, pour les tests. |
 
 ## Événements
@@ -79,3 +80,4 @@ L'intégration facultative avec `tilttek/character-sheet`, que le paquet ne fait
 |---|---|
 | `Internal\Identifier` | La forme d'un identifiant. |
 | `Internal\Millis` | Des instants en millisecondes depuis l'époque. |
+| `Internal\Standing` | Lesquelles des conditions d'un personnage sont en vigueur, et ses immunités. |

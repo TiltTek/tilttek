@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec7dcca25972db67ce672b7b0e8d99de750a6b34a8a604b96f5a7527d705e6e8 -->
+<!-- phil-dev source-sha256=8ee082d9982c905c90b0d8f32835e862a148d19a204aff9024984b8df06c6474 -->
 # tilttek/fantasy-calendar
 
 **Tenez le temps d'un monde imaginaire : ses propres mois, semaines, années bissextiles, lunes, ères et saisons, des
@@ -33,6 +33,7 @@ copier ; aucun calendrier d'un monde sous licence n'est livré.
 | `Calendars`, `Link` : calendriers liés, parents et enfants, conversions | Implémenté et testé |
 | `Reminder`, `Recurrence`, `Agenda`, `Contract\ReminderSource`, `Store\InMemoryReminders` | Implémenté et testé |
 | `CurrentDate`, `Pace`, `Lifespan` : la date qui avance, les âges | Implémenté et testé |
+| `Earth\MoonHorizon` : le prochain lever de lune à un lieu, pour une campagne sur Terre | Implémenté et testé |
 | Heures et minutes dans un jour | Non commencé |
 | Un magasin de rappels sur Doctrine DBAL, un bundle Symfony, une vue de calendrier | Non commencé : des adaptateurs de l'application, ou d'un futur bundle |
 
@@ -44,6 +45,7 @@ copier ; aucun calendrier d'un monde sous licence n'est livré.
 | [Définir un calendrier](doc/fr/defining-a-calendar.md) | Mois, semaines, années bissextiles, lunes, ères, saisons, la forme en tableau et le modèle grégorien. |
 | [Jours et dates](doc/fr/days-and-dates.md) | Numéros de jour, dates, jours de la semaine, comparaison de jours, années négatives et bornes. |
 | [Lunes, ères et saisons](doc/fr/moons-eras-seasons.md) | Phases de lune, deux lunes ensemble, années dans les ères, saisons, zones climatiques et port des saisons. |
+| [Lever de lune sur Terre](doc/fr/moonrise-on-earth.md) | L'heure où la vraie lune se lève à un lieu, pour une campagne sur Terre, et ce qu'elle vaut. |
 | [Calendriers liés](doc/fr/linked-calendars.md) | Calendriers joints par un jour commun, parents et enfants, conversions. |
 | [Rappels](doc/fr/reminders.md) | Rappels uniques ou récurrents, l'agenda et le port des rappels. |
 | [Temps et âges](doc/fr/time-and-ages.md) | La date courante et son rythme, les âges et les durées de vie. |

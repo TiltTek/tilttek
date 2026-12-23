@@ -9,6 +9,8 @@ Every public type of the package, with its role.
 | `LeapRule`, `LeapCycle` | Which years are leap, by cycles and exceptions |
 | `Moon`, `Phase` | A moon with its own cycle, and its eight phases |
 | `Conjunctions` | The days two moons show the same phase, or the proof that they never do |
+| `Earth\MoonHorizon`, `Earth\Place` | When the moon of the Earth rises over a place, for a campaign set on Earth |
+| `Earth\MoonDay`, `Earth\MoonPresence` | The rise and the set of the moon in a civil day, or where it stays all day |
 | `Era`, `EraYear` | An era that numbers the years again, and a year as an era numbers it |
 | `Season`, `SeasonAt` | A season, and the season of a day with its climate zone |
 | `Day` | A day of a calendar as a whole number, compared by its methods |

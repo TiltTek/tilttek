@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=841b9b040c2e5779222c257f4d81632799655fbed9cd6a19639deb90cd62e5f9 -->
+<!-- phil-dev source-sha256=545c566ed409f225d1aae6af21251c0f394de4f2da1b2d0a95e3dfaee063099e -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -50,6 +50,7 @@ Chaque événement est réparti une fois ses entrées dans le registre, jamais p
 | `Event\TokensGranted` | L'entrée, et `amount()` |
 | `Event\TokensSpent` | L'entrée, et `amount()`, toujours positif |
 | `Event\TokensTransferred` | Les entrées sortante et entrante, et `amount()` |
+| `Event\LuckShifted` | L'entrée, avec sa `luck`, et `change()`, zéro compris |
 | `Event\SessionStarted` | L'entrée du début, et les rafraîchissements |
 | `Event\HolderErased` | Le pseudonyme et le nombre d'entrées réécrites ; jamais le membre ni une table |
 

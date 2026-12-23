@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f65683d220674d9c0a13083b952dcf2fac4885aafa17cd34286e79c9d02f9e6 -->
+<!-- phil-dev source-sha256=2b656108c39f132f442a93e4d284cf549d5c971ada4d280deb1d32b11428a72f -->
 # Climats
 
 ## Le document
@@ -69,6 +69,23 @@ Chaque jour :
 Les voisins sont ce qui garde la météo continue : écrivez-les comme le ciel bougerait (beau temps vers couvert, couvert
 vers bruine, bruine vers pluie, pluie vers averse), et les poids d'une saison disent la fréquence de chacun. Une zone à
 forte persistance garde sa météo des jours durant ; une zone à faible persistance la change souvent.
+
+### Une météo qui ne change plus
+
+Une condition dont la saison n'apporte aucun voisin reste aussi longtemps que la saison : avec `clear: 5, rain: 5` et
+une pluie voisine du beau temps et de l'orage seulement, un premier jour de pluie n'est suivi que de pluie.
+`WeatherTable::absorbing()` énumère ces conditions, pour les montrer à la personne qui écrit les climats :
+
+```php
+foreach (WeatherTable::absorbing($climates) as $absorbing) {
+    // $absorbing->zone 'plain', ->season 'autumn', ->condition 'rain', ->enteredFrom ['fair', 'storm']
+}
+```
+
+`enteredFrom` nomme les conditions qui la deviennent : des conditions que la saison n'apporte pas, laissées par une
+autre saison ou une autre zone. Apporter un voisin, même avec un poids de 1, ouvre une sortie et lève l'avertissement.
+Les climats ne sont pas refusés : une saison de brouillard seul, ou une pluie qui dure jusqu'à ce que l'histoire y
+mette fin, peut être ce que veut le meneur de jeu. Les climats livrés n'en ont aucune.
 
 ## Les climats livrés
 

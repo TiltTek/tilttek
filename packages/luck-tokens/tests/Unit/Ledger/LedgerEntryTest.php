@@ -13,6 +13,9 @@ use Tilttek\LuckTokens\Exception\InvalidTokenRule;
 use Tilttek\LuckTokens\Instant;
 use Tilttek\LuckTokens\Ledger\EntryType;
 use Tilttek\LuckTokens\Ledger\LedgerEntry;
+use Tilttek\LuckTokens\Luck\LuckShift;
+use Tilttek\LuckTokens\Luck\LuckZone;
+use Tilttek\LuckTokens\Luck\Roll;
 use Tilttek\LuckTokens\Tests\Unit\Fixture\Table;
 
 #[CoversClass(LedgerEntry::class)]
@@ -84,8 +87,8 @@ final class LedgerEntryTest extends TestCase
     public static function refusedRows(): iterable
     {
         $row = self::entry()->toArray();
-        $fields = 'A ledger entry has the fields table, position, operation, type, kind, holder, change, balance, actor, at, reason, session, in that order.';
-        $types = 'A ledger entry holds a type, integers for its position, change and balance, texts for its operation and time, and a text or null for its kind, reason and session.';
+        $fields = 'A ledger entry has the fields table, position, operation, type, kind, holder, change, balance, actor, at, reason, session, luck, in that order.';
+        $types = 'A ledger entry holds a type, integers for its position, change and balance, texts for its operation and time, and a text or null for its kind, reason and session, and an array or null for its luck.';
 
         yield 'a field missing' => [array_diff_key($row, ['session' => true]), $fields];
         yield 'a field more' => [[...$row, 'extra' => 1], $fields];
@@ -100,6 +103,9 @@ final class LedgerEntryTest extends TestCase
         yield 'a kind not a text' => [[...$row, 'kind' => 1], $types];
         yield 'a reason not a text' => [[...$row, 'reason' => 1], $types];
         yield 'a session not a text' => [[...$row, 'session' => 1], $types];
+        yield 'a luck not an array' => [[...$row, 'luck' => 'low'], $types];
+        yield 'a luck on a grant' => [[...$row, 'luck' => self::luck()->toArray()], 'An entry says why the luck changed when, and only when, a roll adjusted it.'];
+        yield 'a roll without its luck' => [[...$row, 'type' => 'adjusted'], 'An entry says why the luck changed when, and only when, a roll adjusted it.'];
         yield 'a table not a reference' => [[...$row, 'table' => 'table'], '"table" is not a resource reference of the form "kind:identifier".'];
         yield 'a table not a text' => [[...$row, 'table' => 1], '"" is not a resource reference'];
         yield 'a holder not a reference' => [[...$row, 'holder' => 'ana'], '"ana" is not a resource reference'];
@@ -121,6 +127,27 @@ final class LedgerEntryTest extends TestCase
         LedgerEntry::fromArray($row);
     }
 
+    public function testAnEntryOfARollKeepsWhyTheLuckChanged(): void
+    {
+        $entry = self::entry(type: EntryType::Adjusted, change: -1, balance: 0, luck: self::luck());
+        $row = $entry->toArray();
+
+        self::assertSame(['rule' => 'thirds', 'zone' => 'low', 'asked' => -2, 'result' => 3, 'lowest' => 2, 'highest' => 12], $row['luck']);
+        self::assertEquals($entry, LedgerEntry::fromArray($row));
+        self::assertSame('adjusted|fate|member:ana|0|member:gm||3|2|12', $entry->intent());
+        self::assertEquals($entry->luck, $entry->pseudonymized(Table::ref('member:ana'), Table::ref('erased:1'))->luck);
+    }
+
+    public function testAnEntryWrittenBeforeTheLuckWasKeptIsRead(): void
+    {
+        self::assertEquals(self::entry(), LedgerEntry::fromArray(array_diff_key(self::entry()->toArray(), ['luck' => true])));
+    }
+
+    private static function luck(): LuckShift
+    {
+        return new LuckShift('thirds', LuckZone::Low, -2, new Roll(3, 2, 12));
+    }
+
     private static function entry(
         int $position = 1,
         string $operation = 'op-1',
@@ -131,7 +158,8 @@ final class LedgerEntryTest extends TestCase
         DateTimeImmutable $at = new DateTimeImmutable('2026-11-13 20:15:03.25 UTC'),
         ?string $reason = null,
         ?string $session = null,
+        ?LuckShift $luck = null,
     ): LedgerEntry {
-        return new LedgerEntry(Table::ref('table:1'), $position, $operation, $type, $kind, Table::ref('member:ana'), $change, $balance, Table::gm(), $at, $reason, $session);
+        return new LedgerEntry(Table::ref('table:1'), $position, $operation, $type, $kind, Table::ref('member:ana'), $change, $balance, Table::gm(), $at, $reason, $session, $luck);
     }
 }

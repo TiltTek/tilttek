@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98b7e7d795ac5b18bb2784394be44498c3fcac6bf06be10e14fe2846269891c4 -->
+<!-- phil-dev source-sha256=7562bd87933a8a38372fe0108d8e384a2288abb4bcaf4103a3db8e86534a1b4a -->
 # Verrous
 
 Le registre refuse déjà deux écrivains après la même position, et la bibliothèque le relit, trois fois en tout. C'est
@@ -33,7 +33,7 @@ $this->tokens->spend($table, 'fate', $member, 1, $member, $operation, 'Reroll');
 
 | Opération | Portée `holder` | Portée `table` |
 |---|---|---|
-| `grant()`, `spend()` | le détenteur | la table |
+| `grant()`, `spend()`, `adjust()` | le détenteur | la table |
 | `transfer()` | les deux détenteurs, dans l'ordre de leurs références | la table |
 | `startSession()` | la table | la table |
 | `eraseHolder()` | le membre | le membre |

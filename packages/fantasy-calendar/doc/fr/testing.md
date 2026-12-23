@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b117a3c892cdef7b4a0f1eca797722103fe11bc6764c8e10bbde5a914917d73 -->
+<!-- phil-dev source-sha256=2238d417ecfbb9c8fe58d720a8f2195534a60ba8e1c12aa2e748917d0bd69931 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -13,8 +13,9 @@ décomptes sur les années négatives, lunes et leurs phases, ères, saisons, un
 et des jours bissextiles seuls, la forme en tableau et ses refus, calendriers liés, l'agenda avec des rappels uniques et
 récurrents, la date courante et son rythme, et les âges. Le modèle grégorien est vérifié contre les dates de PHP
 lui-même — numéros de jour et jours de la semaine —, et des tests de propriétés transforment des jours tirés au hasard
-sur un million d'années en dates et inversement, et chaque date de quarante ans en son jour et inversement. Dans le
-monodépôt, Infection maintient la bibliothèque à 100 % des mutants couverts.
+sur un million d'années en dates et inversement, et chaque date de quarante ans en son jour et inversement. La lune
+de la Terre est vérifiée contre l'exemple d'« Astronomical Algorithms » de Jean Meeus et un jour que fixent les tests de
+`suncalc`. Dans le monodépôt, Infection maintient la bibliothèque à 100 % des mutants couverts.
 
 `tests/Fuzz/calendar.php` est la cible de fuzzing de `CalendarCodec` : tout JSON est refusé avec les exceptions de la
 bibliothèque, ou donne un calendrier qui s'écrit de nouveau dans le même tableau et dont le jour 0 va à sa date et

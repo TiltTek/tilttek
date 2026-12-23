@@ -6,6 +6,17 @@ All notable changes to `tilttek/fantasy-calendar` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Earth\MoonHorizon` and `Earth\Place`, for a campaign set on Earth: the next moonrise after a moment at a place,
+  whatever the midnights between them, whether the moon is up, and the rise and the set of a civil day, in the time zone
+  of the moment, from the year 1000 to 2999.
+- `Earth\MoonDay` and `Earth\MoonPresence`: a day the moon crosses the horizon, stays above it or stays below it.
+
 ## 0.1.1-alpha - 2026-12-15
 
 ### Added

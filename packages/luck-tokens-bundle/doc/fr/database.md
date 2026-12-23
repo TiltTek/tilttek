@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=1816e754007e4337d2efb74cc609c703bcc2f47eba23bac94151c21c794e1058 -->
+<!-- phil-dev source-sha256=966dbd1c91589fcb19a00ed351d1aa7971f61f9072b102dd01cc33335c6edf06 -->
 # Les registres dans la base de données
 
 ## Les tables
 
 | Table | Contient |
 |---|---|
-| `tilttek_luck_tokens_entry` | Une ligne par entrée de chaque registre : la table et la position — la clé primaire —, l'opération, le type, la sorte, le détenteur, le changement (`delta`), le solde, l'acteur, l'heure, la raison et la session |
+| `tilttek_luck_tokens_entry` | Une ligne par entrée de chaque registre : la table et la position — la clé primaire —, l'opération, le type, la sorte, le détenteur, le changement (`delta`), le solde, l'acteur, l'heure, la raison, la session et, pour un changement par un jet, sa `luck` en JSON |
 | `tilttek_luck_tokens_rules` | Les règles de chaque table en JSON, avec `rules: doctrine` |
 
 `LuckTokensSchemaListener` les ajoute au schéma que l'ORM génère pour la connexion des jetons, la table des règles

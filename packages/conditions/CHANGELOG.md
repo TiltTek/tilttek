@@ -6,6 +6,24 @@ All notable changes to `tilttek/conditions` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `ConditionDefinition::$immunities`, up to 64: the conditions a character no longer suffers while it has this one,
+  checked by the catalogue, which refuses immunities that come back to the condition that gives them.
+- `Contract\ImmunityProvider`: what a character is immune to by nature or by what it wears, passed to `Conditions`.
+- `Conditions::immunities()`: what a character is immune to now, and the conditions that say so.
+- `ConditionState::$suspendedBy` and `isSuspended()`: a condition in place that an immunity holds back.
+
+### Changed
+
+- `Conditions::apply()` refuses, with `ConditionRefused`, a condition the character is immune to. One in place before
+  the immunity is suspended: it modifies nothing, brings nothing and `has()` no longer sees it, while its duration and
+  its decay run on, and it counts again if the immunity ends first.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Added

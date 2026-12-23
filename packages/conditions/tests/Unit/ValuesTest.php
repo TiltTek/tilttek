@@ -167,6 +167,12 @@ final class ValuesTest extends TestCase
         yield 'separate with too many' => [static fn (): ConditionDefinition => new ConditionDefinition('poisoned', Stacking::Separate, maxInstances: 17), 'A condition that stacks separately has 2 to 16 instances; any other has 1.'];
         yield 'replace with two' => [static fn (): ConditionDefinition => new ConditionDefinition('poisoned', maxInstances: 2), 'A condition that stacks separately has 2 to 16 instances; any other has 1.'];
         yield 'replace with zero' => [static fn (): ConditionDefinition => new ConditionDefinition('poisoned', maxInstances: 0), 'A condition that stacks separately has 2 to 16 instances; any other has 1.'];
+        $immune = 'The condition a gives an immunity to b twice, to itself or to one it brings.';
+        yield 'an immunity twice' => [static fn (): ConditionDefinition => new ConditionDefinition('a', immunities: ['b', 'b']), $immune];
+        yield 'an immunity to what it brings' => [static fn (): ConditionDefinition => new ConditionDefinition('a', implies: ['b'], immunities: ['b']), $immune];
+        yield 'an immunity to itself' => [static fn (): ConditionDefinition => new ConditionDefinition('a', immunities: ['a']), 'The condition a gives an immunity to a twice, to itself or to one it brings.'];
+        yield 'an immunity not an identifier' => [static fn (): ConditionDefinition => new ConditionDefinition('a', immunities: ['b c']), 'The identifier of an immunity'];
+        yield 'too many immunities' => [static fn (): ConditionDefinition => new ConditionDefinition('a', immunities: array_map(static fn (int $i): string => 'c'.$i, range(1, 65))), 'A condition gives an immunity to 64 others at most.'];
     }
 
     /**
@@ -205,6 +211,10 @@ final class ValuesTest extends TestCase
         self::assertFalse($plain->hasValue());
         self::assertSame([], $plain->modifiers);
         self::assertSame([], $plain->implies);
+        self::assertSame([], $plain->immunities);
+
+        $immunities = array_map(static fn (int $i): string => 'c'.$i, range(1, 64));
+        self::assertSame($immunities, new ConditionDefinition('petrified', immunities: $immunities)->immunities);
         self::assertNull($plain->duration);
         self::assertNull($plain->decay);
 
@@ -252,6 +262,9 @@ final class ValuesTest extends TestCase
         self::assertSame(['unconscious', 'blinded', 'prone', 'off-guard'], $catalogue->implied(['dying']));
         self::assertSame(['off-guard', 'immobilized', 'blinded', 'prone'], $catalogue->implied(['grabbed', 'unconscious']));
         self::assertSame([], $catalogue->implied(['blinded', 'missing']));
+        self::assertSame(['unconscious', 'blinded', 'off-guard'], $catalogue->implied(['dying'], ['prone' => []]));
+        self::assertSame(['blinded'], $catalogue->implied(['unconscious'], ['prone' => [], 'off-guard' => []]));
+        self::assertSame([], $catalogue->implied(['dying'], ['unconscious' => []]));
 
         $this->expectException(ConditionNotFound::class);
         $this->expectExceptionMessageIsOrContains('The catalogue has no condition missing.');
@@ -267,6 +280,9 @@ final class ValuesTest extends TestCase
         yield 'missing' => [[new ConditionDefinition('dying', implies: ['unconscious'])], 'The condition dying brings unconscious, which the catalogue lacks.'];
         yield 'valued' => [[new ConditionDefinition('dying', implies: ['wounded']), new ConditionDefinition('wounded', maxValue: 3)], 'The condition dying brings wounded, which has a value.'];
         yield 'loop' => [[new ConditionDefinition('a', implies: ['b']), new ConditionDefinition('b', implies: ['c']), new ConditionDefinition('c', implies: ['a'])], 'The condition a brings itself back through others.'];
+        yield 'an immunity missing' => [[new ConditionDefinition('petrified', immunities: ['poisoned'])], 'The condition petrified gives an immunity to poisoned, which the catalogue lacks.'];
+        yield 'immunities to each other' => [[new ConditionDefinition('hasted', immunities: ['slowed']), new ConditionDefinition('slowed', immunities: ['hasted'])], 'The immunities come back to the condition hasted through others.'];
+        yield 'an immunity to what brings it back' => [[new ConditionDefinition('calm'), new ConditionDefinition('a', implies: ['calm'], immunities: ['b']), new ConditionDefinition('b', implies: ['c']), new ConditionDefinition('c', implies: ['a'])], 'The immunities come back to the condition a through others.'];
     }
 
     /**

@@ -47,6 +47,11 @@ final class TokenRefused extends DomainException implements LuckTokensException
         return new self(\sprintf('The token "%s" is not passed from one holder to another.', $kind));
     }
 
+    public static function noEvolvingLuck(string $kind): self
+    {
+        return new self(\sprintf('The token "%s" does not follow the rolls: its kind has no evolving luck.', $kind));
+    }
+
     public static function sameHolder(ResourceReference $holder): self
     {
         return new self(\sprintf('%s cannot pass tokens to themselves.', $holder->toString()));

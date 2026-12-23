@@ -17,6 +17,8 @@ game system: the site declares the conditions of its system in a catalogue, and 
 - **Modifiers.** Add, multiply by a percentage, raise to a floor, lower to a cap, or override, by the condition's value
   when asked; additions of one type keep only their highest bonus and lowest penalty. The statistics come out with the
   modifiers that made the difference, to show the player why.
+- **Immunities.** A condition, or the character itself, holds others back: a new one is refused, one in place is
+  suspended and counts again if the immunity ends first.
 - **Safe to retry.** A turn boundary or a time advance carries an identifier: told twice, it counts once.
 
 The service reads the time from a PSR-20 clock and from nothing else. It tells when the next condition in real time
@@ -31,6 +33,7 @@ It is a plain PHP library: one service, a calculator, value objects, ports and a
 |---|---|
 | `ConditionDefinition`, `ConditionCatalogue`, `Modifier`, `Decay`, `Duration`: the system's conditions, bounded and checked | Implemented and tested |
 | `Conditions`: apply by the stacking rule, remove, set a value, turns, rounds, game time, real-time expiry | Implemented and tested |
+| Immunities, given by a condition or by `Contract\ImmunityProvider`: refused, suspended, shown | Implemented and tested |
 | `Effect\EffectCalculator`: the statistics once the conditions are counted, with the system's rounding | Implemented and tested |
 | `View\ConditionsView`: the conditions to show the table, and the next end in real time | Implemented and tested |
 | `Store\InMemoryConditionStore`: the store of the tests | Implemented and tested |
@@ -42,7 +45,7 @@ It is a plain PHP library: one service, a calculator, value objects, ports and a
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
-| [Conditions and effects](doc/conditions.md) | The catalogue, stacking, values and decay, durations, turns and ticks, modifiers and the view. |
+| [Conditions and effects](doc/conditions.md) | The catalogue, stacking, values and decay, durations, turns and ticks, immunities, modifiers and the view. |
 | [Character sheets](doc/character-sheet.md) | The optional integration with `tilttek/character-sheet`: a sheet computed with its conditions. |
 | [Extension points](doc/extension-points.md) | The store, the observer and its events, the clock, the catalogue and the rounding. |
 | [Exceptions](doc/exceptions.md) | `ConditionsException` and its exceptions. |

@@ -15,6 +15,11 @@ enum EntryType: string
     case TransferredIn = 'transferred-in';
 
     /**
+     * A roll counted by the evolving luck of the kind, even when it changes nothing.
+     */
+    case Adjusted = 'adjusted';
+
+    /**
      * A holder's tokens set at the start of a session, by carry-over and refresh.
      */
     case Refreshed = 'refreshed';

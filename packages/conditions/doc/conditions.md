@@ -24,6 +24,7 @@ new ConditionDefinition(
 | Highest value of a condition | 100 |
 | Modifiers of a condition | 32 |
 | Conditions a condition brings | 16 |
+| Immunities a condition gives | 64 |
 | Instances of a condition that stacks separately | 2 to 16 |
 
 The catalogue refuses an identifier twice, a condition that brings one it lacks or one with a value, and a condition
@@ -98,6 +99,35 @@ A condition brings others while it lasts: dying brings unconscious, which brings
 brought have no value, instance or duration of their own; they end with the ones that bring them. `has()` sees them, the
 view lists them after the applications with the conditions that bring them, and their modifiers count once, however
 many conditions bring them. A condition applied in its own right is not listed again as brought.
+
+## Immunities
+
+A condition gives immunities to others for as long as it lasts — a rage to fear, petrified to poison:
+
+```php
+new ConditionDefinition('raging', duration: Duration::rounds(10), immunities: ['frightened', 'charmed']);
+```
+
+What a character is immune to by nature or by what it wears comes from the application, through
+`Contract\ImmunityProvider`, passed as the last argument of `Conditions`; the library asks it at each call, and keeps
+none of it.
+
+| The condition | What happens |
+|---|---|
+| Applied to a character immune to it | `apply()` refuses it with `ConditionRefused`; nothing is written. |
+| In place when the immunity comes | It is suspended: it modifies nothing, brings nothing and gives no immunity, and `has()` does not see it. |
+| Brought by another in place | It is left out, with its modifiers and what it would bring; the one that brings it stays. |
+
+A suspended condition is not removed: its duration and its decay run on, and when the immunity ends first — the rage
+over, the amulet taken off —, what is left of it counts again. To end it for good, as an antidote does, call `remove()`.
+
+`immunities()` gives what the character is immune to, each with the conditions that say so — an empty list for its own
+immunity —, and the view marks each suspended condition with the same list in `suspendedBy`, null for one in force, to
+show the player "suspended: raging".
+
+The catalogue refuses an immunity to a condition it lacks, and immunities that come back to the condition that gives
+them, directly or through conditions brought: two conditions immune to one another would have no answer to which one
+stands. A definition refuses an immunity to itself or to a condition it brings.
 
 ## Modifiers
 

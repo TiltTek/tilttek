@@ -14,6 +14,7 @@ use Tilttek\LuckTokens\Contract\HolderAccess;
 use Tilttek\LuckTokens\Contract\TokenLedger;
 use Tilttek\LuckTokens\Contract\TokenRules;
 use Tilttek\LuckTokens\Event\HolderErased;
+use Tilttek\LuckTokens\Event\LuckShifted;
 use Tilttek\LuckTokens\Event\SessionStarted;
 use Tilttek\LuckTokens\Event\TokensGranted;
 use Tilttek\LuckTokens\Event\TokensSpent;
@@ -23,11 +24,14 @@ use Tilttek\LuckTokens\Exception\LedgerConflict;
 use Tilttek\LuckTokens\Exception\TokenRefused;
 use Tilttek\LuckTokens\Ledger\EntryType;
 use Tilttek\LuckTokens\Ledger\LedgerEntry;
+use Tilttek\LuckTokens\Luck\EvolvingLuck;
+use Tilttek\LuckTokens\Luck\LuckShift;
+use Tilttek\LuckTokens\Luck\Roll;
 use Tilttek\LuckTokens\Store\SelfAccess;
 
 /**
- * The tokens of a table — luck, inspiration, fate —, granted, spent and passed, and set again at the start of each
- * session, every move an entry of the table's ledger.
+ * The tokens of a table — luck, inspiration, fate —, granted, spent and passed, moved by the rolls of a kind whose luck
+ * evolves, and set again at the start of each session, every move an entry of the table's ledger.
  *
  * Each operation carries an identifier chosen by the caller: sent again — a double click, a retried request —, it
  * writes nothing more and gives back what it wrote; the same identifier with other values is refused. A balance never
@@ -187,6 +191,52 @@ final readonly class LuckTokens
     }
 
     /**
+     * Counts a roll of a holder for a kind whose luck evolves: the zone the roll falls in gives or takes tokens, never
+     * under zero nor over the cap. The entry keeps the rule, the zone and the change asked beside the change made, and
+     * is written even when nothing changes, so that the ledger explains every roll counted.
+     *
+     * A roll may give tokens, so it is counted by whoever may grant them: a game master, or for a kind granted by
+     * anyone, an actor who controls the holder. The application vouches for the roll.
+     *
+     * @throws TokenRefused     when the kind has no evolving luck, the actor may not, or the identifier names another
+     *                          operation
+     * @throws InvalidTokenRule when the identifier or the reason is not one the library takes
+     * @throws LedgerConflict   when other writers kept the ledger busy three times in a row
+     */
+    public function adjust(ResourceReference $table, string $kind, ResourceReference $holder, Roll $roll, ResourceReference $actor, string $operation, ?string $reason = null): Receipt
+    {
+        $intent = LedgerEntry::intentOf(EntryType::Adjusted, $kind, $holder, 0, $actor, null, $roll);
+
+        return $this->write(
+            $table,
+            $operation,
+            $actor,
+            $reason,
+            static fn (array $done): bool => $done[0]->intent() === $intent,
+            function (TableRules $rules, Closure $held, Closure $entry) use ($kind, $holder, $roll, $actor): array {
+                $token = $rules->kind($kind);
+
+                if (!$token->evolvingLuck instanceof EvolvingLuck) {
+                    throw TokenRefused::noEvolvingLuck($kind);
+                }
+
+                if (GrantPolicy::GameMasters === $token->grants && !$rules->isGameMaster($actor)) {
+                    throw TokenRefused::notGameMaster($actor, \sprintf('counts the rolls for "%s"', $kind));
+                }
+
+                $this->mayMove($rules, $actor, $holder);
+                $shift = $token->evolvingLuck->shiftFor($roll);
+                $before = $held($kind, $holder);
+                // A cap lowered since leaves a balance above it, which a roll does not cut down.
+                $after = max(0, min($before + $shift->asked, max($before, $token->cap)));
+
+                return [$entry(EntryType::Adjusted, $kind, $holder, $after - $before, $after, null, $shift)];
+            },
+            static fn (array $entries): LuckShifted => new LuckShifted($entries[0]),
+        );
+    }
+
+    /**
      * Starts a session: a game master sets every holder's tokens by the carry-over and the refresh of each kind. The
      * holders are those of the ledger, and those given — players joining the table, who receive the refresh.
      *
@@ -310,9 +360,9 @@ final readonly class LuckTokens
     }
 
     /**
-     * @param Closure(list<LedgerEntry>): bool                                                                                                                                 $matches
-     * @param Closure(TableRules, Closure(string, ResourceReference): int, Closure(EntryType, ?string, ResourceReference, int, int, ?string=): LedgerEntry): list<LedgerEntry> $build
-     * @param Closure(list<LedgerEntry>): object                                                                                                                               $event
+     * @param Closure(list<LedgerEntry>): bool                                                                                                                                              $matches
+     * @param Closure(TableRules, Closure(string, ResourceReference): int, Closure(EntryType, ?string, ResourceReference, int, int, ?string=, ?LuckShift=): LedgerEntry): list<LedgerEntry> $build
+     * @param Closure(list<LedgerEntry>): object                                                                                                                                            $event
      */
     private function write(ResourceReference $table, string $operation, ResourceReference $actor, ?string $reason, Closure $matches, Closure $build, Closure $event): Receipt
     {
@@ -337,12 +387,12 @@ final readonly class LuckTokens
             // The ledger's limit is checked at each entry built, before the next: a session of many holders stops at the
             // first entry past it rather than building them all.
             $maxEntries = $this->maxEntries;
-            $entry = static function (EntryType $type, ?string $kind, ResourceReference $holder, int $change, int $balance, ?string $session = null) use ($table, $operation, $actor, $reason, $at, $last, $maxEntries, &$position): LedgerEntry {
+            $entry = static function (EntryType $type, ?string $kind, ResourceReference $holder, int $change, int $balance, ?string $session = null, ?LuckShift $luck = null) use ($table, $operation, $actor, $reason, $at, $last, $maxEntries, &$position): LedgerEntry {
                 if ($position >= $maxEntries) {
                     throw TokenRefused::ledgerFull($table, $last);
                 }
 
-                return new LedgerEntry($table, ++$position, $operation, $type, $kind, $holder, $change, $balance, $actor, $at, $reason, $session);
+                return new LedgerEntry($table, ++$position, $operation, $type, $kind, $holder, $change, $balance, $actor, $at, $reason, $session, $luck);
             };
             $held = fn (string $kind, ResourceReference $holder): int => $this->ledger->balance($table, $kind, $holder);
             $entries = $build($rules, $held, $entry);

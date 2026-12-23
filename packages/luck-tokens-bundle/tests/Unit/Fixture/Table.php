@@ -17,7 +17,7 @@ final class Table
             "kinds": [
                 {"key": "inspiration", "name": "Inspiration", "cap": 1, "transferable": true},
                 {"key": "bennies", "name": "Bennies", "cap": 5, "scope": "player", "refresh": "each-session", "refresh_to": 3, "carry_over": 0, "grants": "anyone", "transferable": true},
-                {"key": "fate", "name": "Fate points", "cap": 1000, "refresh": "each-session", "refresh_to": 3}
+                {"key": "fate", "name": "Fate points", "cap": 1000, "refresh": "each-session", "refresh_to": 3, "evolving_luck": {"rule": "thirds"}}
             ],
             "game_masters": ["member:gm"]
         }

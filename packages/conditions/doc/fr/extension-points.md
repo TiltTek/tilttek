@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f7c8ce4be776e86d428585651f8722e8030b87e7360b6669b63c492aa3b4af2 -->
+<!-- phil-dev source-sha256=b49cb09584eeef19f3a3286ba774fff852217769c0df708232f55d718f1f0d21 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -8,6 +8,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|
 | Garder les conditions | Implémentez `Contract\ConditionStore`, et passez-le à `Conditions`. |
 | Agir sur ce qui s'est passé | Implémentez `Contract\ConditionObserver`, et passez-le à `Conditions`. |
+| Dire contre quoi un personnage est immunisé | Implémentez `Contract\ImmunityProvider`, et passez-le à `Conditions`. |
 | Déclarer les conditions du système | Construisez un `ConditionCatalogue` de `ConditionDefinition`, et passez-le à `Conditions`. |
 | Arrondir comme le système | Passez à `Conditions` un `Effect\EffectCalculator` avec son `Rounding`. |
 | Donner l'heure | Passez une `ClockInterface` PSR-20. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5096c25188f334b2d63ee5031112ca2847a3e64dba0b0f433b6e179e6213fd1a -->
+<!-- phil-dev source-sha256=9bfc7be6a31910ad52f8cd3eca14ad0856fb8dcbb81066ea6584e3e7c735820d -->
 # tilttek/conditions
 
 **Suivez les conditions des personnages pendant le jeu : leur durée en rounds ou en temps, leur cumul, leur déclin et
@@ -20,6 +20,8 @@ applique leurs règles.
   selon la valeur de la condition sur demande ; les ajouts d'un même type ne gardent que leur meilleur bonus et leur
   pire pénalité. Les statistiques sortent avec les modificateurs qui ont fait la différence, pour montrer au joueur
   pourquoi.
+- **Immunités.** Une condition, ou le personnage lui-même, en retient d'autres : une nouvelle est refusée, une en place
+  est suspendue et compte de nouveau si l'immunité se termine avant elle.
 - **Sûre à rejouer.** Une frontière de tour ou une avance du temps porte un identifiant : annoncée deux fois, elle ne
   compte qu'une fois.
 
@@ -37,6 +39,7 @@ mémoire pour les tests.
 |---|---|
 | `ConditionDefinition`, `ConditionCatalogue`, `Modifier`, `Decay`, `Duration` : les conditions du système, bornées et vérifiées | Implémenté et testé |
 | `Conditions` : appliquer selon la règle de cumul, retirer, fixer une valeur, tours, rounds, temps de jeu, expiration en temps réel | Implémenté et testé |
+| Immunités, données par une condition ou par `Contract\ImmunityProvider` : refus, suspension, affichage | Implémenté et testé |
 | `Effect\EffectCalculator` : les statistiques une fois les conditions comptées, avec l'arrondi du système | Implémenté et testé |
 | `View\ConditionsView` : les conditions à montrer à la table, et la prochaine fin en temps réel | Implémenté et testé |
 | `Store\InMemoryConditionStore` : le magasin des tests | Implémenté et testé |
@@ -48,7 +51,7 @@ mémoire pour les tests.
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le raccordement. |
-| [Conditions et effets](doc/fr/conditions.md) | Le catalogue, le cumul, les valeurs et le déclin, les durées, les tours et les tics, les modificateurs et la vue. |
+| [Conditions et effets](doc/fr/conditions.md) | Le catalogue, le cumul, les valeurs et le déclin, les durées, les tours et les tics, les immunités, les modificateurs et la vue. |
 | [Fiches de personnage](doc/fr/character-sheet.md) | L'intégration facultative avec `tilttek/character-sheet` : une fiche calculée avec ses conditions. |
 | [Points d'extension](doc/fr/extension-points.md) | Le magasin, l'observateur et ses événements, l'horloge, le catalogue et l'arrondi. |
 | [Exceptions](doc/fr/exceptions.md) | `ConditionsException` et ses exceptions. |

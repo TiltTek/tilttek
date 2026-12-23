@@ -8,6 +8,7 @@ operation sent again:
 | `Tilttek\LuckTokens\Event\TokensGranted` | Tokens granted |
 | `Tilttek\LuckTokens\Event\TokensSpent` | Tokens spent |
 | `Tilttek\LuckTokens\Event\TokensTransferred` | Tokens passed from one holder to another |
+| `Tilttek\LuckTokens\Event\LuckShifted` | A roll counted by the evolving luck of a kind, whether it changed the balance or not |
 | `Tilttek\LuckTokens\Event\SessionStarted` | A session started, with its refreshes |
 | `Tilttek\LuckTokens\Event\HolderErased` | A member erased under a pseudonym; it names neither the member nor a table |
 
