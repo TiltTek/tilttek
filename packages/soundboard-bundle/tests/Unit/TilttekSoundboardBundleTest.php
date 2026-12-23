@@ -215,6 +215,7 @@ final class TilttekSoundboardBundleTest extends TestCase
 
         $assets = new ContainerBuilder();
         $assets->registerExtension($this->named('asset_mapper'));
+
         $extension->prepend($assets);
         self::assertSame([['paths' => [TilttekSoundboardBundle::CONTROLLERS_DIR => '@tilttek/soundboard-bundle']]], $assets->getExtensionConfig('asset_mapper'));
     }

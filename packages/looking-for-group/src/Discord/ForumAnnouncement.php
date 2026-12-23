@@ -69,7 +69,7 @@ final readonly class ForumAnnouncement
             'Systems: '.implode(', ', $names),
             'Languages: '.implode(', ', $details->languages),
             (PostKind::Table === $details->kind ? 'Open seats: ' : 'Players: ').$details->seats->count,
-            'Where: '.(null === $this->location->area ? 'online' : self::escaped($this->location->area)),
+            'Where: '.(null === $this->location->area ? 'online' : $this->escaped($this->location->area)),
         ];
 
         if ($details->forBeginners) {
@@ -108,7 +108,7 @@ final readonly class ForumAnnouncement
     /**
      * Every ASCII punctuation escaped, which Discord's Markdown then shows as itself, a bare address included.
      */
-    private static function escaped(string $text): string
+    private function escaped(string $text): string
     {
         return addcslashes($text, '!../:..@[..`{..~');
     }
