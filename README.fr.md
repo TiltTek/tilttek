@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9e2a6b6c6e88d56ba6557393ac1cc4133f40cf79cba66c7b09f949906d7c62e -->
+<!-- phil-dev source-sha256=bfe7338defbfb7fcfa8701625d8b2ea8916a23560bebfc30f7146befd570741d -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -116,6 +116,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/soundboard`](https://github.com/TiltTek/soundboard) | Ambiances et effets sonores pour une séance : une boucle de fond avec des sons tirés au hasard par-dessus, et des sons courts joués par qui en a le droit. |
 | [`tilttek/token-maker`](https://github.com/TiltTek/token-maker) | Des jetons de table virtuelle faits à partir d'une image : recadrés, masqués en rond avec un anneau de couleur, exportés à la taille d'une case de la carte, et réutilisables comme modèles. |
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
+| [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | De courts conseils pour les meneurs de jeu, choisis selon la situation du moment, comme un joueur discret ou un combat qui traîne, et écrits avec leurs sources citées. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
 | [`tilttek/mini-games`](https://github.com/TiltTek/mini-games) | De petits jeux joués seul, avec un jeu du jour que tous partagent, des résultats partagés sans divulgâcher et aucune série qui punit un jour manqué. |
 | [`tilttek/tournament`](https://github.com/TiltTek/tournament) | Mener des tournois en rondes suisses, en poules ou à élimination, avec des appariements justes, des joueurs qui abandonnent et des départages déclarés dans l'ordre. |
