@@ -29,6 +29,7 @@
         "phil/content-warnings": "^0.1@dev",
         "phil/content-warnings-bundle": "^0.2.1@dev",
         "phil/dev-tools": "^0.9@alpha",
+        "phil/listings": "^0.1@dev",
         "phil/money": "^0.2@dev",
         "phil/open-badges-bundle": "^0.1@dev",
         "phil/paged-media": "^0.2@dev",

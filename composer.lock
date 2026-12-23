@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1b5713536fba8ca7e5148632feb91893",
+    "content-hash": "41e11fb3ad81a7d3db7cc5ce8399b8f2",
     "packages": [],
     "packages-dev": [
         {
@@ -2700,6 +2700,67 @@
             },
             "time": "2026-11-11T06:11:30+00:00",
             "published-time": "2026-11-11T13:30:23+00:00"
+        },
+        {
+            "name": "phil/listings",
+            "version": "0.1.0-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/listings.git",
+                "reference": "ce9915812246a38fc435cd852d87009fad77cded"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/listings/zipball/ce9915812246a38fc435cd852d87009fad77cded",
+                "reference": "ce9915812246a38fc435cd852d87009fad77cded",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": ">=8.5",
+                "psr/clock": "^1.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\Listings\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "The core of listings — classified ads, job offers, searches for partners: bounded kinds, typed criteria that meet a search, an area shown to all and an exact place shown to accepted respondents, expiry with reminders and extensions, moderation before or after publication, and responses that put two consenting members in touch",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "classifieds",
+                "job-board",
+                "listings",
+                "matchmaking",
+                "moderation"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/listings/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/listings/tree/0.1.0-alpha"
+            },
+            "time": "2026-11-11T06:11:30+00:00",
+            "published-time": "2026-11-11T13:30:54+00:00"
         },
         {
             "name": "phil/money",
@@ -12323,6 +12384,7 @@
         "phil/content-warnings": 20,
         "phil/content-warnings-bundle": 20,
         "phil/dev-tools": 15,
+        "phil/listings": 20,
         "phil/money": 20,
         "phil/open-badges-bundle": 20,
         "phil/paged-media": 20,
