@@ -6,6 +6,15 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- `LootDraw` keeps `createdAt()`, `revealedAt()`, `offeredAt()` and `answeredAt()` in UTC and gives them in UTC: under a
+  PHP time zone other than UTC, they came back shifted, or an hour off the night the clocks go back. The columns do not
+  change; an application whose clock does not give UTC converts the draws already kept once, as
+  [the installation](doc/installation.md#upgrading-from-031-alpha) describes.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Changed

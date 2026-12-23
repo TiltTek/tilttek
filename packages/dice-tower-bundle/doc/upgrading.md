@@ -1,5 +1,24 @@
 # Upgrading
 
+## From 0.2.1
+
+`dropped_at` holds UTC, and `TowerDrop::droppedAt()` gives it in UTC. Until 0.2.1, it held the wall clock of the time
+zone of the application's clock, which Doctrine read back in PHP's time zone. The column does not change:
+`doctrine:migrations:diff` finds nothing.
+
+An application whose clock gives UTC has nothing to do. Another converts the drops already kept once, in a migration
+run while no roll is dropped. From America/Toronto, on PostgreSQL:
+
+```sql
+UPDATE tilttek_dice_tower_drop SET dropped_at = (dropped_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+On MySQL, once its time zone tables are loaded, without which `CONVERT_TZ()` gives `NULL`:
+
+```sql
+UPDATE tilttek_dice_tower_drop SET dropped_at = CONVERT_TZ(dropped_at, 'America/Toronto', 'UTC');
+```
+
 ## From 0.1.4 to 0.1.5
 
 ### The positions, counted per table

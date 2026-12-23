@@ -1,5 +1,24 @@
-<!-- phil-dev source-sha256=c6bcd46cd49b168570828ea296cdb9c8197839373f821351e74cd2af0ae8911e -->
+<!-- phil-dev source-sha256=b305d069e0aa4a607c2a2ee67b0803dc91d6c839c629d31ad28715e946d35831 -->
 # Mise à niveau
+
+## Depuis la 0.2.1
+
+`dropped_at` est en UTC, et `TowerDrop::droppedAt()` la donne en UTC. Jusqu'à la 0.2.1, elle gardait l'heure locale du
+fuseau de l'horloge de l'application, que Doctrine relisait dans le fuseau de PHP. La colonne ne change pas :
+`doctrine:migrations:diff` ne trouve rien.
+
+Une application dont l'horloge donne l'UTC n'a rien à faire. Une autre convertit une fois les dépôts déjà gardés, dans
+une migration lancée pendant qu'aucun jet n'est déposé. Depuis America/Toronto, sur PostgreSQL :
+
+```sql
+UPDATE tilttek_dice_tower_drop SET dropped_at = (dropped_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+Sur MySQL, une fois ses tables de fuseaux chargées, sans lesquelles `CONVERT_TZ()` donne `NULL` :
+
+```sql
+UPDATE tilttek_dice_tower_drop SET dropped_at = CONVERT_TZ(dropped_at, 'America/Toronto', 'UTC');
+```
 
 ## De 0.1.4 à 0.1.5
 

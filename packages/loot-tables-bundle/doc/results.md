@@ -51,4 +51,4 @@ A `LootDraw` is the draw of one unit:
 | `clientSeedOfReveal()` | the client seed the roll takes: the identifier of the draw |
 | `texts()` | the entries a text was committed with |
 | `isRevealed()`, `drawn()`, `proof()`, `result($box)` | what it gave, once revealed or entered |
-| `createdAt()`, `revealedAt()` | when |
+| `createdAt()`, `revealedAt()` | when, in UTC |

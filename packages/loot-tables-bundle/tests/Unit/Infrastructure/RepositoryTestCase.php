@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\LootTablesBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use Override;
 use PHPUnit\Framework\TestCase;
 use Tilttek\LootTables\Draw\DrawSource;
 use Tilttek\LootTables\Draw\LootDrawer;
@@ -22,14 +24,28 @@ abstract class RepositoryTestCase extends TestCase
 {
     private const string SEED = '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff';
 
+    private string $timeZone;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        $this->timeZone = date_default_timezone_get();
+    }
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        date_default_timezone_set($this->timeZone);
+    }
+
     public function testADrawIsReadBackAsItWasSaved(): void
     {
         $repository = $this->repository();
         $box = Shop::catalog()->box('starter');
-        $committed = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $committed = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08T10:00:00Z'));
 
         $repository->save($committed);
-        $text = LootDraw::commit('1042', 'product:epitaph', 'epitaph', 1, 'loot-text', PendingDraw::restore(self::SEED), Shop::drawers()->boxOf('loot-text', Shop::EPITAPHS), Shop::EPITAPHS, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $text = LootDraw::commit('1042', 'product:epitaph', 'epitaph', 1, 'loot-text', PendingDraw::restore(self::SEED), Shop::drawers()->boxOf('loot-text', Shop::EPITAPHS), Shop::EPITAPHS, new DateTimeImmutable('2026-11-08T10:00:00Z'));
         $repository->save($text);
         $this->clear();
 
@@ -44,7 +60,7 @@ abstract class RepositoryTestCase extends TestCase
         self::assertNull($repository->get('0123456789abcdef0123456789abcdef'));
 
         $revealed = new LootDrawer()->reveal($box, $read->pending(), $read->clientSeedOfReveal());
-        $read->reveal($revealed, 'drawn', new DateTimeImmutable('2026-11-08 11:00:00'));
+        $read->reveal($revealed, 'drawn', new DateTimeImmutable('2026-11-08T11:00:00Z'));
         $repository->save($read);
         $this->clear();
 
@@ -62,8 +78,8 @@ abstract class RepositoryTestCase extends TestCase
         $repository = $this->repository();
         $box = Shop::catalog()->box('starter');
         $giant = Shop::catalog()->box('giant');
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
-        $draw->offer(PendingDraw::restore(str_repeat('ab', 32)), $giant, new DateTimeImmutable('2026-11-09 09:00:00'));
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08T10:00:00Z'));
+        $draw->offer(PendingDraw::restore(str_repeat('ab', 32)), $giant, new DateTimeImmutable('2026-11-09T09:00:00Z'));
 
         $repository->save($draw);
         $this->clear();
@@ -74,7 +90,7 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame(PendingDraw::restore(str_repeat('ab', 32))->commitmentTo($giant), $offered->offeredCommitment());
         self::assertSame('2026-11-09 09:00:00', $offered->offeredAt()?->format('Y-m-d H:i:s'));
 
-        $offered->accept(new DateTimeImmutable('2026-11-09 09:30:00'));
+        $offered->accept(new DateTimeImmutable('2026-11-09T09:30:00Z'));
         $repository->save($offered);
         $this->clear();
 
@@ -87,11 +103,34 @@ abstract class RepositoryTestCase extends TestCase
         self::assertTrue($accepted->isBoundTo($giant));
     }
 
+    public function testTheDatesAreReadBackInUtcWhateverPhpsTimeZone(): void
+    {
+        date_default_timezone_set('America/Toronto');
+        $repository = $this->repository();
+        $box = Shop::catalog()->box('starter');
+        // 01:30 comes twice in Toronto that night: only UTC tells the two apart.
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-01T01:30:00-04:00'));
+        $draw->offer(PendingDraw::restore(str_repeat('ab', 32)), $box, new DateTimeImmutable('2026-11-01T01:30:00-05:00'));
+        $draw->accept(new DateTimeImmutable('2026-11-01T09:00:00+01:00'));
+        $draw->reveal(new LootDrawer()->reveal($box, $draw->pending(), $draw->clientSeedOfReveal()), 'drawn', new DateTimeImmutable('2026-11-01T09:00:00', new DateTimeZone('UTC')));
+
+        $repository->save($draw);
+        $this->clear();
+        date_default_timezone_set('Asia/Tokyo');
+
+        $read = $repository->get($draw->id());
+        self::assertInstanceOf(LootDraw::class, $read);
+        self::assertSame(
+            ['2026-11-01 05:30:00 UTC', '2026-11-01 06:30:00 UTC', '2026-11-01 08:00:00 UTC', '2026-11-01 09:00:00 UTC'],
+            array_map(static fn (?DateTimeImmutable $at): ?string => $at?->format('Y-m-d H:i:s e'), [$read->createdAt(), $read->offeredAt(), $read->answeredAt(), $read->revealedAt()]),
+        );
+    }
+
     public function testTheDrawsOfAnOrderByLineOptionAndUnit(): void
     {
         $repository = $this->repository();
         $box = Shop::catalog()->box('starter');
-        $at = new DateTimeImmutable('2026-11-08 10:00:00');
+        $at = new DateTimeImmutable('2026-11-08T10:00:00Z');
 
         foreach ([['b', 'loot', 2], ['a', 'z', 1], ['c', 'a', 1], ['b', 'loot', 10], ['b', 'loot', 1], ['a', 'm', 1], ['b', 'a', 3]] as [$line, $option, $unit]) {
             $repository->save(LootDraw::physical('1042', 'product:'.$line, $option, $unit, 'loot-box:starter', LootResult::ofFaces($box, [1, 1], DrawSource::Physical), 'x', $at));

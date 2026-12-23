@@ -6,6 +6,14 @@ All notable changes to `tilttek/dice-tower-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- `TowerDrop` keeps `droppedAt()` in UTC and gives it in UTC: under a PHP time zone other than UTC, it came back
+  shifted, or an hour off the night the clocks go back. The column does not change; an application whose clock does not
+  give UTC converts the drops already kept once; see [Upgrading](doc/upgrading.md#from-021).
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed
