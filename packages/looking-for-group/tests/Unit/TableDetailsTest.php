@@ -60,6 +60,11 @@ final class TableDetailsTest extends TestCase
         self::assertNull($details->availability);
     }
 
+    public function testTwoRegionsOfALanguageShareItsBaseChoice(): void
+    {
+        self::assertSame(['fr-ca', 'fr', 'fr-fr', 'zh-hant-tw', 'zh'], Values::languageChoices(['fr-ca', 'fr-fr', 'zh-hant-tw']));
+    }
+
     public function testARegionalLanguageIsListedWithItsBaseLanguage(): void
     {
         $details = new TableDetails(PostKind::Table, ['srd-5.2'], ['fr_CA', 'fr-FR', 'en', 'zh-Hant-TW'], Seats::of(4));

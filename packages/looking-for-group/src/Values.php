@@ -103,7 +103,7 @@ final class Values
 
         foreach ($languages as $language) {
             $choices[] = $language;
-            $choices[] = explode('-', $language, 2)[0];
+            $choices[] = explode('-', $language)[0];
         }
 
         return array_values(array_unique($choices));
