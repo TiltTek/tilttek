@@ -48,13 +48,18 @@ final readonly class Interpreter
             $isWord = isset($match['word']);
 
             if ($this->draw($best->seed, $got + $missed) < $bestProficiency) {
-                $got += (int) $isWord;
+                if ($isWord) {
+                    ++$got;
+                }
 
                 return $match[0];
             }
 
-            $missed += (int) $isWord;
-            $symbolsMissed = $symbolsMissed || !$isWord;
+            if ($isWord) {
+                ++$missed;
+            } else {
+                $symbolsMissed = true;
+            }
 
             return $this->obscurer->obscure($match[0], $best);
         }, $best->content);
