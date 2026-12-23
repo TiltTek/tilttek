@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1329f202ecbcb6d2e23ed3718eecb80e28f8857373fc964469e285a0506fca34 -->
+<!-- phil-dev source-sha256=5e81d6e046dbb99f507bcc6f38f09165c771a7ca1f5d824ca2ed2d29496f075e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/advent-calendar-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-22
 
 ### Modifié
 

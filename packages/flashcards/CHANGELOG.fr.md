@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=174e403da6addedbcab7f6546664a2b85f5852323c654b5231d98f8f49bdc2ff -->
+<!-- phil-dev source-sha256=bdada1d276acd66e361cd02986be44b065b524b9d51f154c350128dad819f1b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/flashcards` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

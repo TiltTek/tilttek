@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbfeb8fb3324998fa6520995c8d4170d6bf53cd3e3131e5918f6f1b2e2c807d1 -->
+<!-- phil-dev source-sha256=d9f9f86e2b81d151ab49389222c7439d3544d8b7c4b8d02b4554d1853d2f1021 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `tilttek/cosplay-contest` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

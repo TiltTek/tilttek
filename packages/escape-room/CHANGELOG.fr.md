@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bdb6ba965fa1732d24bc00315de3825a0627d6472d7f9c2d65b1e20f82e64ae -->
+<!-- phil-dev source-sha256=28cc78698f977fed50d39b80aee0bd1143d1053bea4abb8837f3b1547576de39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/escape-room` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-22
 
 ### Corrigé
 

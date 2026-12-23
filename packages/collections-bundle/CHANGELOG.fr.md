@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b35e56796d0a146a56d947c62ea4ba8f509cd28803227723965adafa4753917a -->
+<!-- phil-dev source-sha256=1c496c4bdcaa045ea41193bb1f816c2e9f04d62854c6b8043267b3356e37324a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/collections-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-22
 
 ### Modifié
 

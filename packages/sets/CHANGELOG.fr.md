@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4263f9e4302488c0ff6c35d856d7fc05641df333a909cca302c7edccb357dcea -->
+<!-- phil-dev source-sha256=2d228947ccb6a1a56285d64cb3cee961bcb0a5790115ccb019c2ff95e838c954 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/sets` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.3-alpha.
+## 0.3.3-alpha - 2026-12-22
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0dab991ecdb5e1da256b550ba92d9473f2434a9e07e78753041b0246bff34d93 -->
+<!-- phil-dev source-sha256=cc1fe49d5d1fc604dad138ff5da4733e06d5e6ef475c1cdebf392faf11d1cc31 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/bingo` sont consignés dans ce fichier
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.3-alpha.
+## 0.2.3-alpha - 2026-12-22
 
 ### Sécurité
 

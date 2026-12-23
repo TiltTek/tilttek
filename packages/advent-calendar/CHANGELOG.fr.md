@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34b35868ffaf75d0fab39df9483baa0b472930e47a284e19dfdf8fcdb6fca67e -->
+<!-- phil-dev source-sha256=76d8b2d56ee26343e8534934814f1ea4a3b34a87969718afe81d36e33aed4aa3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/advent-calendar` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-22
 
 ### Sécurité
 

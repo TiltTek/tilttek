@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e010293ae16204d67c9eb75c1a1dd20f9b2b0ef6d1946f0b3ceb44145ada41d5 -->
+<!-- phil-dev source-sha256=d8628ffef8f6e595d1c2082628807a5081083bfd125c5ba70cfc07f2f7ace350 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.3-alpha.
+## 0.4.3-alpha - 2026-12-22
 
 ### Modifié
 

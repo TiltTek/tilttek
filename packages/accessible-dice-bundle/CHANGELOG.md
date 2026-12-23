@@ -6,9 +6,7 @@ All notable changes to `tilttek/accessible-dice-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.8-alpha.
+## 0.1.8-alpha - 2026-12-22
 
 ### Security
 

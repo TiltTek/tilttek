@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13b89d93ad3c5401767b5da16454823b985592a94e51a7cc5a830d75cbb06100 -->
+<!-- phil-dev source-sha256=d23754b614256b3158d45dd778e31173c4d2913568f4283c5b4b8a23243153c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-22
 
 ### Modifié
 
