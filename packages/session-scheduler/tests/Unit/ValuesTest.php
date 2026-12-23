@@ -121,6 +121,15 @@ final class ValuesTest extends TestCase
         self::assertCount(3, $series->recurrence()->between(null, null, 3));
     }
 
+    public function testHoursAndMinutesAreElapsedTimeWhenTheClocksChange(): void
+    {
+        $toronto = new DateTimeZone('America/Toronto');
+        $session = new Session('s1:1', 's1', new DateTimeImmutable('2027-11-07 00:30', $toronto), 180);
+
+        self::assertSame('2027-11-07T02:30:00-05:00', $session->endsAt()->format('c'));
+        self::assertSame('2027-11-06T20:00:00-04:00', self::aSeries(reminder: 24)->reminderDue(new DateTimeImmutable('2027-11-07 19:00', $toronto))?->format('c'));
+    }
+
     public function testASessionKeepsItsValues(): void
     {
         $start = new DateTimeImmutable('2027-03-05 19:00', new DateTimeZone('America/Toronto'));
