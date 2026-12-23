@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1725d5af6c0280feb859f428fe2ceb3b595209fb530005cb7eb878c1cd12db1 -->
+<!-- phil-dev source-sha256=8e2db5d596d9aaaae90db732a2ee287951410440369f276f7f0fccd54935d94f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,11 +7,18 @@ Tous les changements notables de `tilttek/gm-screen` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.1-alpha - 2026-12-22
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
 - Accepte `tilttek/conditions` 0.3.
+
+## 0.1.1-alpha - 2026-12-22
+
+### Modifié
+
 - Exige `tilttek/reference-tables` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-08
