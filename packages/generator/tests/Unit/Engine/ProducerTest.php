@@ -59,6 +59,17 @@ final class ProducerTest extends TestCase
         self::assertCount(Producer::POOLS_PER_LIST, $pools['w']);
     }
 
+    public function testTheEntriesOfATagFilterAreKeptOnce(): void
+    {
+        $producer = new Producer(Catalogs::of(['l' => ['a']], ['g' => ['templates' => "{{ pick('l') }}{{ pick('l') }}"]]), new Limits(), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+        $producer->draw('g', new Draw(2), new Randomizer());
+
+        $pools = new ReflectionProperty($producer, 'pools')->getValue($producer);
+        self::assertIsArray($pools);
+        self::assertIsArray($pools['l']);
+        self::assertCount(1, $pools['l']);
+    }
+
     public function testTheModelsKeptStayUnderTheLimitOfLetters(): void
     {
         // Each list learns from nine letters and three ends of words: twelve, and two lists fill the limit.
@@ -77,6 +88,18 @@ final class ProducerTest extends TestCase
         self::assertSame(['b', 'c'], $this->models($producer));
         $producer->draw('g', new Draw(), new Randomizer());
         self::assertSame(['a', 'b'], $this->models($producer));
+    }
+
+    public function testAsManyModelsLeaveAsANewOneNeeds(): void
+    {
+        // Three letters and an end for each of the first two lists, eleven and an end for the last.
+        $markov = ['order' => 1, 'min_length' => 1, 'allow_entries' => true];
+        $lists = ['a' => ['entries' => ['abc'], 'markov' => $markov], 'b' => ['entries' => ['abc'], 'markov' => $markov], 'long' => ['entries' => ['abcdefghijk'], 'markov' => $markov]];
+        $producer = new Producer(Catalogs::of($lists, ['g' => ['templates' => "{{ pick('a')|length }}{{ pick('b')|length }}{{ pick('long')|length }}"]]), new Limits(letters: 14), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+
+        $producer->draw('g', new Draw(), new Randomizer());
+
+        self::assertSame(['long'], $this->models($producer));
     }
 
     public function testTheModelsKeptAreABoundedNumber(): void

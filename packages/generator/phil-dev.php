@@ -18,18 +18,21 @@ return [
         ],
     ],
     'infection' => [
+        'timeout' => 90,
         'mutators' => [
             // The clock in milliseconds: dividing the nanoseconds by one million plus or minus one changes the scale by
-            // a millionth, which no test can measure on a time limit. The lowest length of a file read, which a limit of at
-            // least 1 never comes to. The megabyte of the memory a result may grow by, one
-            // more or less: the memory is measured in bytes, and no template stops on a byte. The count of a reference
-            // that has no method, which nothing reads. The memory of the draws: `Producer::pool()` finds
-            // the entries of a list already filtered by the tags a draw asks for; comparing another field of the memory
-            // never finds anything, and the entries are filtered again, the same: only the cost changes.
+            // a millionth, which no test can measure on a time limit. How far past a limit `FileLoader` reads: one more
+            // or two, the limit is passed, and a limit is never under 0. The memory a result may grow by, a megabyte of
+            // one byte more or less, or a check of a byte more or less: it is measured in bytes, and no template stops
+            // on a byte. The count of a reference that has no method, which nothing reads. The memory of the draws:
+            // `Producer::pool()` finds the entries of a list already filtered by the tags a draw asks for; comparing
+            // another field of the memory never finds anything, and the entries are filtered again, the same: only the
+            // cost changes.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     'private const int MEGABYTE = 1_048_576;',
-                    '.*length: max\\(0, \\$this->limits->fileBytes \\+ 1\\).*',
+                    'public function reserve\\(int \\$bytes = 0\\): void',
+                    '.*return max\\(1, \\$limit < \\\\PHP_INT_MAX \\? \\$limit \\+ 1 : \\$limit\\);',
                     '.*public int \\$count = 1\\).*',
                     'return hrtime\\(true\\) / 1_000_000;',
                     '.*\\$pool = array_find\\(\\$this->pools\\[\\$list->name\\] \\?\\? \\[\\], static fn \\(array \\$pool\\): bool => \\$pool\\[0\\] === \\$tags\\);',
@@ -39,7 +42,8 @@ return [
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     'private const int MEGABYTE = 1_048_576;',
-                    '.*length: max\\(0, \\$this->limits->fileBytes \\+ 1\\).*',
+                    'public function reserve\\(int \\$bytes = 0\\): void',
+                    '.*return max\\(1, \\$limit < \\\\PHP_INT_MAX \\? \\$limit \\+ 1 : \\$limit\\);',
                     '.*public int \\$count = 1\\).*',
                     'return hrtime\\(true\\) / 1_000_000;',
                 ],

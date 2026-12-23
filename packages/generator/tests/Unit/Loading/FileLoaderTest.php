@@ -183,6 +183,13 @@ final class FileLoaderTest extends TestCase
         new FileLoader()->read([$this->directory.'/aliases.yaml']);
     }
 
+    public function testTheLargestIntegerLiftsALimit(): void
+    {
+        $paths = [$this->directory.'/b.yaml', $this->directory.'/nested/c.yml'];
+
+        self::assertSame(new FileLoader()->read($paths), $this->loader(new Limits(fileBytes: \PHP_INT_MAX, values: \PHP_INT_MAX))->read($paths));
+    }
+
     private function loader(Limits $limits): FileLoader
     {
         return new FileLoader(limits: $limits);

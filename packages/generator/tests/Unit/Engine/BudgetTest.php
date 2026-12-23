@@ -31,6 +31,8 @@ use Tilttek\Generator\Tests\Unit\Fixture\Documents;
 use Tilttek\Generator\Tests\Unit\Fixture\SteppingTimer;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
+use Twig\Node\Expression\Variable\ContextVariable;
+use Twig\Node\PrintNode;
 use Twig\Source;
 
 /**
@@ -399,6 +401,21 @@ final class BudgetTest extends TestCase
         self::assertStringContainsString(0 === $expected ? '' : $end, $compiled);
     }
 
+    public function testAnExpressionThatGivesNoValueIsLeftAsItIs(): void
+    {
+        $visitor = new ReserveVisitor();
+        $environment = new Environment(new ArrayLoader());
+        $yielded = new ContextVariable('s', 1);
+        $yielded->setAttribute('is_generator', true);
+        self::assertSame($yielded, $visitor->leaveNode(new PrintNode($yielded, 1), $environment)->getNode('expr'));
+
+        // A node two parents share is visited twice, and reserved once.
+        $shared = $visitor->leaveNode(new PrintNode(new ContextVariable('s', 1), 1), $environment);
+        $reserved = $shared->getNode('expr');
+        self::assertInstanceOf(ReserveNode::class, $reserved);
+        self::assertSame($reserved, $visitor->leaveNode($shared, $environment)->getNode('expr'));
+    }
+
     public function testTheMemoryIsCheckedAfterTheSandbox(): void
     {
         self::assertSame(10, new ReserveVisitor()->getPriority());
@@ -412,6 +429,31 @@ final class BudgetTest extends TestCase
         $this->expectExceptionObject(LimitExceeded::of('megabytes per result', 2));
 
         $run->reserve(2_200_000);
+    }
+
+    public function testAStepChecksTheMemory(): void
+    {
+        $run = new Run(new Randomizer(), new Limits(megabytes: 1), new SteppingTimer(0.0), 'en');
+        $run->step();
+        $kept = str_repeat('a', 2_000_000);
+
+        try {
+            $run->step();
+            self::fail('The step went past the limit of memory.');
+        } catch (LimitExceeded $limitExceeded) {
+            self::assertSame(LimitExceeded::of('megabytes per result', 1)->getMessage(), $limitExceeded->getMessage());
+        }
+
+        self::assertSame(2_000_000, \strlen($kept));
+    }
+
+    public function testACopyCountsInTheMemoryOfTheDrawBeforeItIsMade(): void
+    {
+        $run = new Run(new Randomizer(), new Limits(megabytes: 4, drawMegabytes: 1), new SteppingTimer(0.0), 'en', drawMemory: new MemoryMeter());
+
+        $this->expectExceptionObject(LimitExceeded::of('megabytes per draw', 1));
+
+        $run->reserve(2_000_000);
     }
 
     public function testWhatTheEngineKeepsIsCountedByNoLimit(): void

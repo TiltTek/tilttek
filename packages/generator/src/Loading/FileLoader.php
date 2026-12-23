@@ -128,7 +128,7 @@ final readonly class FileLoader
      */
     private function contents(string $file): string
     {
-        $contents = @file_get_contents($file, length: max(0, $this->limits->fileBytes + 1));
+        $contents = @file_get_contents($file, length: self::past($this->limits->fileBytes));
 
         if (false === $contents) {
             throw InvalidDefinition::at($file, 'the file cannot be read');
@@ -151,7 +151,17 @@ final readonly class FileLoader
             return 1;
         }
 
-        return iterator_count(new LimitIterator(new RecursiveIteratorIterator(new RecursiveArrayIterator($document, RecursiveArrayIterator::CHILD_ARRAYS_ONLY), RecursiveIteratorIterator::SELF_FIRST), 0, $limit + 1));
+        return iterator_count(new LimitIterator(new RecursiveIteratorIterator(new RecursiveArrayIterator($document, RecursiveArrayIterator::CHILD_ARRAYS_ONLY), RecursiveIteratorIterator::SELF_FIRST), 0, self::past($limit)));
+    }
+
+    /**
+     * One more than a limit, enough to see it passed; the largest integer, which nothing passes, stays as it is.
+     *
+     * @return positive-int
+     */
+    private static function past(int $limit): int
+    {
+        return max(1, $limit < \PHP_INT_MAX ? $limit + 1 : $limit);
     }
 
     private function decode(string $file, string $contents): mixed
