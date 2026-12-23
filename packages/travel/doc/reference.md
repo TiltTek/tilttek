@@ -18,6 +18,19 @@ Every public type of the package, with its role.
 | `Journey` | A planned journey and what replays it: `stage()`, `lastStage()`, `endsAt()`, `minutes()`, `days()`, `rations()`, `fatigue()`, `hazardous()`. |
 | `Stage` | One stage: positions, fictional times, moving and delay, hazard, fatigue, rations, arrival, cell of the hazard table. |
 | `TravelLog` | The stages played and their real time: `of()`, `played()`, `next()`, `playedStages()`, `playedAt()`, `fictionalNow()`, `realSeconds()`. |
+| `Itinerary` | A route and the places its legs join: `positions`, `reversed()`, `sharedWith()`. |
+| `SharedStretch` | A stretch two itineraries travel: its places, its positions on each, whether they go the same way. |
+| `Map\MapPoint` | A spot on a flat, invented map: metres east and north; `equals()`, `metresTo()`. |
+| `Map\Track` | A trail as drawn: `through()`, `route()`, `detourTo()`. |
+| `Map\Detour` | A side trip: where it leaves the track, how far the place is, the metres it adds. |
+| `Map\WrappedMap` | A map whose east and west edges are one: `place()`, `crossing()`. |
+| `Map\Crossing` | The shortest way between two places of a wrapped map: its metres, its strokes; `leg()`. |
+| `Map\Stroke` | A straight line to draw. |
+| `Sea\Causeway` | A causeway cleared by each low tide: `visit()`. |
+| `Sea\CausewayVisit` | A crossing and the return before the sea: opening, low tide, departure, last minute to leave, minutes there. |
+| `Sea\Current` | A heading, a speed and their minutes. |
+| `Sea\Drift` | A wreck left to the currents: `marks()`, `at()`. |
+| `Sea\DriftMark` | Where the wreck is at a fictional minute. |
 | `Exception\TravelExceptionInterface` | Every exception of the library. |
 | `Exception\InvalidTravel` | A value out of its shape or its bounds. |
 | `Exception\ImpassableTerrain` | A terrain the transport cannot cross. |

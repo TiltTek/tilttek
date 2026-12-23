@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aedd7ff1c85e446d26c98e57b234b6b70fc4a60dd865d3fc08b2b24f77217c08 -->
+<!-- phil-dev source-sha256=72aaaecb42d82a83eb7e036d42c3bb905839c3980883a2f948c24fb4733814a7 -->
 # tilttek/travel
 
 **Les voyages, leurs durées et leurs dangers.**
@@ -26,10 +26,13 @@ le même voyage, et le temps fictif passé sur la route reste distinct du temps 
   des règles, des terrains et des transports standard pour commencer, liés à aucun jeu publié.
 - **Temps fictif et temps réel** : les étapes commencent et finissent en minutes fictives, avec les jours dont avancer
   un calendrier ; un journal garde l'heure réelle à laquelle chaque étape a été jouée.
-- **Aucun lieu réel requis** : les distances sont des mètres entiers le long d'un itinéraire, jamais des coordonnées
-  sur une carte.
-- **Exact et vérifié** : de l'arithmétique entière seulement, si bien qu'un voyage se coupe au même mètre sur toute
-  machine ; des entrées bornées ; passé au fuzz.
+- **Autour du voyage** : le tronçon que deux groupes partagent, le détour vers une source, une traversée par le bord de
+  la carte gardée en un seul tronçon, le temps qu'une marée laisse sur une île, une épave à la dérive de veille en
+  veille.
+- **Aucun lieu réel requis** : un voyage compte des mètres entiers le long d'un itinéraire ; sa carte, facultative, est
+  plate et inventée, jamais des latitudes et des longitudes.
+- **Exact et vérifié** : les étapes se découpent en arithmétique entière seulement, au même mètre sur toute machine ;
+  des entrées bornées ; passé au fuzz.
 - **Sûr en worker** : des valeurs immuables, un planificateur sans état.
 
 ## État
@@ -43,7 +46,9 @@ le même voyage, et le temps fictif passé sur la route reste distinct du temps 
 | `Planner`, `Journey`, `Stage` : les étapes, leurs dangers et la suite d'un voyage | Implémenté et testé, passé au fuzz |
 | `TravelLog` : les étapes jouées et leur heure réelle | Implémenté et testé |
 | `StandardRules` : des règles, des terrains et des transports pour commencer | Implémenté et testé |
-| Les extras géométriques : tronçons communs, détours, bord de la carte, marées, épaves à la dérive | Pas commencé |
+| `Itinerary`, `SharedStretch` : les tronçons que deux voyages partagent | Implémenté et testé |
+| `Map\` : sentiers et détours, traversées par le bord de la carte | Implémenté et testé, passé au fuzz |
+| `Sea\` : chaussées et marées, épaves à la dérive | Implémenté et testé, passé au fuzz |
 | Le bundle : le calendrier avancé, la météo en chemin | Pas commencé |
 
 ## Documentation
@@ -52,9 +57,10 @@ le même voyage, et le temps fictif passé sur la route reste distinct du temps 
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Voyages](doc/fr/journeys.md) | Itinéraires, transports, règles, étapes, dangers, les tables de dangers, la graine et les deux temps. |
+| [Cartes, marées et dérive](doc/fr/geometry.md) | Tronçons communs, détours, bord de la carte, marées et épaves à la dérive. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
 | [Exceptions](doc/fr/exceptions.md) | Les exceptions et leurs messages. |
-| [Tests](doc/fr/testing.md) | Les tests et la cible de fuzz. |
+| [Tests](doc/fr/testing.md) | Les tests et les cibles de fuzz. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
 
 ## Démarrage rapide
