@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\Bingo\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Tilttek\Activity\Activity;
@@ -65,31 +67,22 @@ final class BingoBench
         $this->bingo->deal('con', 'member:1');
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(200)]
+    #[Iterations(3)]
     public function benchLayoutOf5x5From500(): void
     {
         $this->dealer->layout($this->game, 42);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1000)]
+    #[Iterations(3)]
     public function benchCheckEveryPattern(): ?WinPattern
     {
         return $this->patterns->matched($this->ticked);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(200)]
+    #[Iterations(3)]
     public function benchRecordAGesture(): void
     {
         $this->bingo->record(Activity::of('k'.++$this->gesture, 'member:1', 'booth.visited', new DateTimeImmutable('2026-11-12 20:00:00 UTC'), 'booth:'.(1 + $this->gesture % 500)));

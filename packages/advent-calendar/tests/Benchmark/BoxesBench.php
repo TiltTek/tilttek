@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\AdventCalendar\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Clock\MockClock;
@@ -46,17 +47,13 @@ final readonly class BoxesBench
         $this->advent->open($this->december, $this->member, 1);
     }
 
-    /**
-     * @Revs(200)
-     */
+    #[Revs(200)]
     public function benchTwentyFourBoxes(): void
     {
         $this->advent->boxes($this->december, $this->member);
     }
 
-    /**
-     * @Revs(50)
-     */
+    #[Revs(50)]
     public function benchNinetyTwoBoxes(): void
     {
         $this->advent->boxes($this->longest, $this->member);

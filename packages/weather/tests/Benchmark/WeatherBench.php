@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tilttek\Weather\Tests\Benchmark;
 
 use Generator as Provider;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 use Tilttek\Generator\Limits;
@@ -15,9 +19,8 @@ use Tilttek\Weather\WeatherState;
 /**
  * A campaign asks for the weather of a day, a week or a season: forecasts of 1, 7 and 90 days from the shipped
  * climates are measured, and the cost of building a `Weather`, which reads the climates and checks the generator.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class WeatherBench
 {
     private Weather $weather;
@@ -39,25 +42,17 @@ final class WeatherBench
         $this->days = $params['days'];
     }
 
-    /**
-     * @ParamProviders("forecasts")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('forecasts')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchForecast(): void
     {
         $this->weather->forecast(new WeatherState('temperate', 'autumn', 'fog', 9), $this->days);
     }
 
-    /**
-     * @ParamProviders("builds")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('builds')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchBuild(): void
     {
         new Weather(Climates::default(), 'fr');

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\GameEngine\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\GameEngine\Engine;
 use Tilttek\GameEngine\GameLog;
 use Tilttek\GameEngine\Move;
@@ -39,21 +41,15 @@ final class ReplayBench
         $this->engine->play($this->scene, $table, new Move('scene.note', 'ann', ['text' => 'A note.']));
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchReplay100Moves(): void
     {
         $this->engine->replay($this->scene, $this->tables[100]->log);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchReplay1000Moves(): void
     {
         $this->engine->replay($this->scene, $this->tables[1000]->log);

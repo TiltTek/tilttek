@@ -27,6 +27,7 @@
         "psr/event-dispatcher": "^1.0"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/mercure": "^0.10",
         "twig/twig": "^3.32.1"

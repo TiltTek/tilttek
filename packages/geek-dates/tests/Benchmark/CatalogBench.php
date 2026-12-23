@@ -6,6 +6,8 @@ namespace Tilttek\GeekDates\Tests\Benchmark;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\GeekDates\Catalog;
 
 /**
@@ -23,31 +25,22 @@ final readonly class CatalogBench
         $this->catalog = Catalog::shipped($this->zone);
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchBuildTheShippedCatalog(): void
     {
         Catalog::shipped($this->zone);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(200)]
+    #[Iterations(3)]
     public function benchTheDatesOfADay(): void
     {
         $this->catalog->on(new DateTimeImmutable('2026-05-25', $this->zone));
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchTheDatesOfAYear(): void
     {
         $this->catalog->year(2026);

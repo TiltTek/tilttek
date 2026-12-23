@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tilttek\Dice\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 use Tilttek\Dice\DiceRoller;
@@ -15,9 +19,8 @@ use Tilttek\Dice\Limits;
  * Every roll of a table is parsed from what a player typed, then rolled: a plain roll, an expression of exploding and
  * kept dice, a pool of several expressions, an expression of modifiers, instructions that speak of each other, the
  * most groups of twelve dice, and the largest roll the limits allow.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class DiceRollerBench
 {
     private readonly DiceRoller $dice;
@@ -44,25 +47,17 @@ final class DiceRollerBench
         $this->pool = $this->dice->parse($this->input);
     }
 
-    /**
-     * @ParamProviders("inputs")
-     *
-     * @Revs(100)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('inputs')]
+    #[Revs(100)]
+    #[Iterations(3)]
     public function benchParse(): void
     {
         $this->dice->parse($this->input);
     }
 
-    /**
-     * @ParamProviders("inputs")
-     *
-     * @Revs(100)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('inputs')]
+    #[Revs(100)]
+    #[Iterations(3)]
     public function benchRoll(): void
     {
         $this->dice->roll($this->pool, $this->randomizer);

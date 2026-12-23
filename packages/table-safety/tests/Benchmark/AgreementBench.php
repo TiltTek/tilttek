@@ -6,6 +6,9 @@ namespace Tilttek\TableSafety\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ContentWarnings\BaseCatalogue;
 use Phil\ContentWarnings\Catalogue;
 use Phil\Resource\ResourceReference;
@@ -21,9 +24,8 @@ use Tilttek\TableSafety\TableAgreement;
  * What a table's screen computes at each display: the agreement of its participants — every one of them answering
  * every theme of the base list, lines and veils and checklist — and the warning preferences it stands for; and what a
  * store does at each read: a participant's answers read back from their array.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class AgreementBench
 {
     /** @var list<Participation> */
@@ -79,21 +81,15 @@ final class AgreementBench
         yield 'a convention table of 30' => ['participants' => 30];
     }
 
-    /**
-     * @ParamProviders("provideTables")
-     *
-     * @Revs(50)
-     */
+    #[ParamProviders('provideTables')]
+    #[Revs(50)]
     public function benchAgreement(): void
     {
         TableAgreement::of($this->participations)->preferences();
     }
 
-    /**
-     * @ParamProviders("provideTables")
-     *
-     * @Revs(200)
-     */
+    #[ParamProviders('provideTables')]
+    #[Revs(200)]
     public function benchReadingAnswersBack(): void
     {
         LinesAndVeils::fromArray($this->stored);

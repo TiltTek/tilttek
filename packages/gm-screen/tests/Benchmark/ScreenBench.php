@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\GmScreen\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\GmScreen\Contract\ConditionIndex;
 use Tilttek\GmScreen\Contract\TableIndex;
 use Tilttek\GmScreen\GmScreens;
@@ -51,21 +53,15 @@ final class ScreenBench
         $this->largest = $this->screens->create(new Screen('screen-1', 'campaign-1', 'member-1', 'The keep', array_reverse($panels)));
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchView(): int
     {
         return \count($this->screens->view('screen-1', 'member-1')->panels);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchMoveAPanel(): int
     {
         $placement = 0 === $this->next++ % 2 ? Placement::before('p0') : null;
@@ -73,11 +69,8 @@ final class ScreenBench
         return $this->screens->movePanel('screen-1', 'p47', $placement, 'member-1')->version;
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchCheckTheLargest(): int
     {
         return \count($this->largest->withTitle('The tower')->ordered());

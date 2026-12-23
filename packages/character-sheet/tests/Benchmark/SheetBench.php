@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\CharacterSheet\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\CharacterSheet\CharacterSheet;
 use Tilttek\CharacterSheet\Formula;
 use Tilttek\CharacterSheet\Item;
@@ -65,31 +67,22 @@ final readonly class SheetBench
         $this->sheet = new CharacterSheet('sheet-1', 'member-1', 'bench', 'Bench', array_fill_keys($keys, 14), 11, $items, ['hit_points' => 12, 'ki' => 2]);
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(100)]
+    #[Iterations(3)]
     public function benchCompute(): void
     {
         new SheetCalculator()->compute($this->sheet, $this->rules);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchRules(): void
     {
         new SheetRules($this->system, $this->formulas, ['hit_points', 'ki', 'slots', 'skill_1'], 20);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1000)]
+    #[Iterations(3)]
     public function benchParse(): void
     {
         Formula::parse('str_mod + clamp(level / 4 + 2, 2, 6) + gear.skill_3');

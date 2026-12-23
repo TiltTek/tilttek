@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\Quiz\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Quiz\Answer\ChoiceAnswer;
 use Tilttek\Quiz\Live\LiveSession;
 use Tilttek\Quiz\Player;
@@ -79,41 +81,29 @@ final class QuizBench
         $this->filter = WordListFilter::defaults();
     }
 
-    /**
-     * @Revs(500)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(500)]
+    #[Iterations(3)]
     public function benchAnswerInASessionOf1000(): void
     {
         $this->answering->answer($this->quiz, 'member:'.(++$this->player % LiveSession::MOST_PLAYERS + 1), ChoiceAnswer::of('b'), $this->now);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchStandingsOf1000After10Questions(): void
     {
         $this->session->leaderboard();
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchTeamStandingsOf1000In10Teams(): void
     {
         $this->teams->teamLeaderboard();
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1000)]
+    #[Iterations(3)]
     public function benchFilterAPseudonym(): void
     {
         $this->filter->allows('Pixel Wanderer 42');

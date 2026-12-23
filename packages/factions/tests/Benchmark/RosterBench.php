@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Factions\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\Factions\Faction;
 use Tilttek\Factions\Factions;
@@ -63,31 +65,22 @@ final class RosterBench
         $this->reason = new Reason('Bench', 'session-1');
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchGameMasterView(): int
     {
         return \count($this->factions->view('campaign-1', 'member-1')->toArray()['factions']);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchPlayerView(): int
     {
         return \count($this->factions->playerView('campaign-1', 'c7')->toArray()['relations']);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchShiftAStanding(): int
     {
         $steps = 0 === $this->next++ % 2 ? 1 : -1;

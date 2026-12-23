@@ -6,6 +6,9 @@ namespace Tilttek\Badges\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Entry;
@@ -22,9 +25,8 @@ use Tilttek\Badges\Store\InMemoryProgressStore;
  * awards whose notice is due, withdrawn and undelivered, with none due —, over the stores in memory: one activity that
  * reaches no target among twenty counted badges, the delivery alone, and the activity of a verb no badge counts, on a
  * store holding 1 000 and 10 000 awards across a hundred members.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class ProjectionBench
 {
     private const int BADGES = 20;
@@ -79,31 +81,22 @@ final class ProjectionBench
         }
     }
 
-    /**
-     * @ParamProviders("provideStores")
-     *
-     * @Revs(200)
-     */
+    #[ParamProviders('provideStores')]
+    #[Revs(200)]
     public function benchApplyCounted(): void
     {
         $this->projection->apply($this->entry('game.played'));
     }
 
-    /**
-     * @ParamProviders("provideStores")
-     *
-     * @Revs(200)
-     */
+    #[ParamProviders('provideStores')]
+    #[Revs(200)]
     public function benchApplyUncounted(): void
     {
         $this->projection->apply($this->entry('site.visited'));
     }
 
-    /**
-     * @ParamProviders("provideStores")
-     *
-     * @Revs(200)
-     */
+    #[ParamProviders('provideStores')]
+    #[Revs(200)]
     public function benchDeliver(): void
     {
         $this->projection->deliver($this->member);

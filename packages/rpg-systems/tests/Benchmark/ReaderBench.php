@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\RpgSystems\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Symfony\Component\Yaml\Yaml;
 use Tilttek\RpgSystems\Attribution\AttributionRenderer;
 use Tilttek\RpgSystems\Format\Syntax;
@@ -37,22 +39,16 @@ final readonly class ReaderBench
         $this->system = new SystemReader()->system($document);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchReadYaml(): void
     {
         $reader = new SystemReader();
         $reader->system($reader->decode($this->yaml, Syntax::Yaml));
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchReadJson(): void
     {
         $reader = new SystemReader();

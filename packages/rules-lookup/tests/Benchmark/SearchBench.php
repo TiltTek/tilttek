@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\RulesLookup\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\RpgSystems\Licence;
 use Tilttek\RpgSystems\Provenance;
 use Tilttek\RpgSystems\Translations;
@@ -47,51 +49,36 @@ final readonly class SearchBench
         $this->lookup = new RulesLookup(new InMemoryRuleStore(...$rules));
     }
 
-    /**
-     * @Revs(2)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(2)]
+    #[Iterations(3)]
     public function benchBuildTheStore(): void
     {
         new InMemoryRuleStore(...$this->rules);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchSearchTwoWords(): void
     {
         $this->lookup->search(new RuleQuery('concentration spell'));
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchSearchTheStartOfAWord(): void
     {
         $this->lookup->search(new RuleQuery('creature conc', 'fr_CA'));
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchFoldAnAccentedQuery(): void
     {
         new RuleQuery('ÉPÉE à deux mains, Créature Aveuglée', 'fr_CA');
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchListACategory(): void
     {
         $this->lookup->search(new RuleQuery('', category: 'c7', limit: 100));

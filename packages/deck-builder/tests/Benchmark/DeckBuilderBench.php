@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\DeckBuilder\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\DeckBuilder\Card;
 use Tilttek\DeckBuilder\Catalog\InMemoryCardCatalog;
 use Tilttek\DeckBuilder\Catalog\InMemoryFormatCatalog;
@@ -54,31 +56,22 @@ final class DeckBuilderBench
         $this->on = new DateTimeImmutable('2026-11-13');
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchValidate1000CardsWithACollection(): void
     {
         $this->validation = $this->validator->validate($this->deck, $this->on, $this->owned);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchDiffTwoVersionsOf1000Cards(): void
     {
         DeckDiff::between($this->deck, $this->other);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchReadADeckOf1000Cards(): void
     {
         Deck::fromJson($this->json);

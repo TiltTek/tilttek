@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tilttek\DiceProbability\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Expression\Pool;
 use Tilttek\DiceProbability\Event\AnyOf;
@@ -15,9 +19,8 @@ use Tilttek\DiceProbability\Probabilities;
 /**
  * The exact distributions a page of statistics asks for: a sum of plain dice, kept dice, successes counted, exploding
  * dice down to the depth of the settings, two expressions compared, and the chance of an event on a handful of dice.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class ProbabilitiesBench
 {
     private readonly DiceRoller $dice;
@@ -44,37 +47,25 @@ final class ProbabilitiesBench
         $this->pool = $this->dice->parse($params['input']);
     }
 
-    /**
-     * @ParamProviders("expressions")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('expressions')]
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchDistribution(): void
     {
         $this->probabilities->distribution($this->pool)->mean();
     }
 
-    /**
-     * @ParamProviders("hands")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('hands')]
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchChance(): void
     {
         $this->probabilities->chance(new AnyOf(Count::atLeastOne(1), OfAKind::double()), $this->pool);
     }
 
-    /**
-     * @ParamProviders("rivals")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('rivals')]
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchCompare(): void
     {
         $this->probabilities->compare($this->pool, $this->twoD10);

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\Rating\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Rating\Contract\RatingSystem;
 use Tilttek\Rating\Elo\EloSystem;
 use Tilttek\Rating\Elo\KFactor;
@@ -41,31 +43,22 @@ final readonly class RatingBench
         $this->source = new ListSource($results);
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchElo10000Results(): void
     {
         $this->replay(new EloSystem(KFactor::chess()));
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchOpenSkillPlackettLuce10000Results(): void
     {
         $this->replay(new OpenSkillSystem());
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchOpenSkillThurstoneMosteller10000Results(): void
     {
         $this->replay(new OpenSkillSystem(OpenSkillModel::ThurstoneMosteller));

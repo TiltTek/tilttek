@@ -27,6 +27,7 @@
         "tilttek/rpg-systems": "^0.1.1@dev"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

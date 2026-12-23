@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Tournament\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Tilttek\Tournament\Outcome;
 use Tilttek\Tournament\Records;
 use Tilttek\Tournament\Result;
@@ -45,51 +47,36 @@ final readonly class PairingBench
         $this->fieldRecords = $this->played($this->field);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchSwissSixteenExact(): void
     {
         new SwissPairer()->pair($this->sixteen, $this->sixteenRecords);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchSwissSixtyFourBounded(): void
     {
         new SwissPairer()->pair($this->sixtyFour, $this->sixtyFourRecords);
     }
 
-    /**
-     * @Revs(2)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(2)]
+    #[Iterations(3)]
     public function benchSwissFiveHundredTwelveBounded(): void
     {
         new SwissPairer()->pair($this->field, $this->fieldRecords);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchBergerTableOfTwenty(): void
     {
         BergerTable::rounds($this->participants(20), 2);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchStandingsOfFiveHundredTwelve(): void
     {
         new StandingsCalculator(new Tiebreakers()->get(['buchholz', 'sonneborn-berger', 'wins']), 'seed')->compute($this->field, $this->fieldRecords);

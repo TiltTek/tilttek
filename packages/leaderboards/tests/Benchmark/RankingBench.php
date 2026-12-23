@@ -7,6 +7,9 @@ namespace Tilttek\Leaderboards\Tests\Benchmark;
 use DateTimeImmutable;
 use Generator;
 use LogicException;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Tilttek\Leaderboards\Boards;
 use Tilttek\Leaderboards\Circle;
@@ -22,9 +25,8 @@ use Tilttek\Leaderboards\Tests\Unit\Fixture\RespConnection;
  * the first lines among a circle of thirty — a division —, on boards of 1 000 and 10 000 members with two tie-breaks.
  * The store in memory orders its scores at each read; Valkey reads its sorted set by its index, when
  * `PHIL_TEST_VALKEY_URL` names a server, whose keys under `{bench-*}` it keeps from one run to the next.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class RankingBench
 {
     private ScoreStore $store;
@@ -77,41 +79,29 @@ final class RankingBench
         }
     }
 
-    /**
-     * @ParamProviders("provideBoards")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('provideBoards')]
+    #[Revs(20)]
     public function benchTopTen(): void
     {
         $this->store->top('games', '2026-11', 10, $this->ranking);
     }
 
-    /**
-     * @ParamProviders("provideBoards")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('provideBoards')]
+    #[Revs(20)]
     public function benchRankOfAMember(): void
     {
         $this->store->ahead($this->member, $this->ranking);
     }
 
-    /**
-     * @ParamProviders("provideBoards")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('provideBoards')]
+    #[Revs(20)]
     public function benchParticipants(): void
     {
         $this->store->participants('games', '2026-11');
     }
 
-    /**
-     * @ParamProviders("provideBoards")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('provideBoards')]
+    #[Revs(20)]
     public function benchDivisionOfThirty(): void
     {
         $this->store->top('games', '2026-11', 30, $this->ranking, $this->division);

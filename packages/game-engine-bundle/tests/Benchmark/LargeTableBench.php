@@ -6,6 +6,8 @@ namespace Tilttek\GameEngineBundle\Tests\Benchmark;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Tilttek\GameEngine\Games;
 use Tilttek\GameEngine\Move;
@@ -51,11 +53,8 @@ final readonly class LargeTableBench
         $this->tables()->state('scene:long');
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchReadTheViewOfASeat(): void
     {
         $tables = $this->tables();
@@ -64,21 +63,15 @@ final readonly class LargeTableBench
         $tables->commitment('scene:long');
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchPlayAMove(): void
     {
         $this->tables()->play('scene:long', new Move('scene.note', 'ann', ['text' => 'A note.']));
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchReplayTheLog(): void
     {
         new Tables($this->games, $this->store)->state('scene:long');
