@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfce9c27b79953ee19a6d88800562692d5663a19033bf40dc52cfaf58170fb1d -->
+<!-- phil-dev source-sha256=e9e2a6b6c6e88d56ba6557393ac1cc4133f40cf79cba66c7b09f949906d7c62e -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -147,6 +147,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Suivre ce que font les personnages entre les séances : activités que déclare le système de jeu, avec leurs jours, leurs coûts et leurs résultats, dans un journal par personnage. |
 | [`tilttek/factions`](https://github.com/TiltTek/factions) | Suivre où en sont le groupe et chaque personnage avec les factions d'une campagne : paliers nommés, rangs, relations entre factions, chaque changement avec sa raison. |
 | [`tilttek/player-knowledge`](https://github.com/TiltTek/player-knowledge) | Garder des secrets loin des joueurs dont les personnages ne les ont jamais appris : révélés à un, à certains ou à tous, datés, partagés en jeu, à part de ce que savent les joueurs. |
+| [`tilttek/polyglot`](https://github.com/TiltTek/polyglot) | Montrer à chaque joueur seulement les mots que comprend son personnage : langues, écritures, compréhension partielle, et des mots masqués qui n'atteignent jamais la page. |
 | [`tilttek/campaign-wiki`](https://github.com/TiltTek/campaign-wiki) | Gardez le monde d'une campagne dans un seul wiki : des pages liées en tapant leur nom, des secrets du maître de jeu cachés par bloc jusqu'à leur révélation, lu comme chaque joueur le voit. |
 | [`tilttek/journal`](https://github.com/TiltTek/journal) | Gardez l'histoire d'une campagne dans un seul journal : résumés de séance rédigés à partir du jeu, journaux de personnage et solo, secrets cachés par bloc, lus selon ce que chaque joueur peut voir. |
 | [`tilttek/journal-bundle`](https://github.com/TiltTek/journal-bundle) | Conservez le journal d'une campagne en sûreté dans Symfony : entrées et blocs enregistrés sous version, évènements émis, entrées d'un joueur exportées et effacées sur demande. |
