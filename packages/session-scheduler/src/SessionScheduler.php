@@ -250,15 +250,16 @@ final readonly class SessionScheduler
 
     /**
      * Postpones a planned session and every later planned session of its series by so many days, on the wall clock of
-     * each one's time zone: the spacing between them is kept. At most 100 sessions move; the replies are dropped.
+     * each one's time zone: the spacing between them is kept, and the replies are dropped. Past 100 sessions to move,
+     * nothing is: the last ones moved would fall on those left behind.
      *
      * @param int $days 1 to 366
      *
      * @return list<Session> the sessions moved, the earliest first
      *
      * @throws ScheduleNotFound when no session or series has the identifier
-     * @throws ScheduleRefused  when the member is not the series' game master, or the session is not planned or has
-     *                          started
+     * @throws ScheduleRefused  when the member is not the series' game master, the session is not planned or has
+     *                          started, or more than 100 sessions are to move
      * @throws InvalidSchedule  when the days are out of their bounds
      * @throws ScheduleConflict when a session changed meanwhile
      */
@@ -267,9 +268,20 @@ final readonly class SessionScheduler
         [$first, $series] = $this->upcoming($session);
         $this->refuseOthers($series, $by);
         $days = $this->bounded($days, self::MAX_POSTPONE, 'A postponement in days');
+        $sessions = [];
+
+        // One session more than may move tells whether the series holds another.
+        foreach ($this->store->sessions(SessionQuery::ofSeries($series->id, $first->startsAt, null, SessionStatus::Planned), self::MAX_PLAN + 1) as $later) {
+            $sessions[] = $later;
+        }
+
+        if (\count($sessions) > self::MAX_PLAN) {
+            throw ScheduleRefused::because(\sprintf('A postponement moves at most %d sessions, and more are planned from this one on: none was moved.', self::MAX_PLAN));
+        }
+
         $moved = [];
 
-        foreach ($this->store->sessions(SessionQuery::ofSeries($series->id, $first->startsAt, null, SessionStatus::Planned), self::MAX_PLAN) as $later) {
+        foreach ($sessions as $later) {
             $startsAt = $later->startsAt->modify(\sprintf('+%d days', $days));
             $moved[] = $kept = $this->store->save($later->movedTo($startsAt, !$series->isOccurrence($startsAt)));
             $this->tell(new SessionRescheduled($series->id, $kept->id, $kept->offCalendar));

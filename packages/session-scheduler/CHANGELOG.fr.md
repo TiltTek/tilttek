@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e30686052bd4dbc4ee6e8a8662d2799534a64237aaffce74ae253c1a1d2f3298 -->
+<!-- phil-dev source-sha256=7ebdd6fc6961c8fae944787d4a0a8969f2b23f22e24c1f35815519db74af6925 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.2.1-alpha.
 
 - La fin d'une séance, le préavis d'une absence et le moment d'un rappel comptent des heures et des minutes écoulées
   quand l'heure change : ils étaient décalés d'une heure ce jour-là.
+- `SessionScheduler::postpone()` refuse, par un `ScheduleRefused`, de déplacer plus de 100 séances, avant qu'aucune ne
+  bouge : il déplaçait les 100 premières et laissait les autres, si bien que deux séances et leurs rappels pouvaient
+  tomber au même moment.
 
 ## 0.2.0-alpha - 2026-12-18
 

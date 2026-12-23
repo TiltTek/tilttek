@@ -468,7 +468,33 @@ final class SessionSchedulerTest extends TestCase
         $this->scheduler->plan('s1', $this->at('2027-12-31'), 'gm', 100);
         $this->scheduler->plan('s1', $this->at('2027-12-31'), 'gm', 100);
 
-        self::assertCount(100, $this->scheduler->postpone(self::FIRST, 1, 'gm'));
+        $sessions = $this->ids($this->scheduler->sessions(SessionQuery::ofSeries('s1')));
+
+        self::assertCount(200, $sessions);
+        self::assertSame(\array_slice($sessions, 100), $this->ids($this->scheduler->postpone($sessions[100], 1, 'gm')));
+    }
+
+    public function testAPostponementOfMoreThanAHundredSessionsIsRefusedBeforeAnyMoves(): void
+    {
+        $this->scheduler->createSeries($this->series(rule: 'FREQ=DAILY'));
+        $this->scheduler->plan('s1', $this->at('2027-12-31'), 'gm', 100);
+        $this->scheduler->plan('s1', $this->at('2027-12-31'), 'gm', 1);
+
+        $this->observed->take();
+        $before = $this->scheduler->sessions(SessionQuery::ofSeries('s1'));
+
+        $store = new CountingStore($this->store);
+
+        try {
+            new SessionScheduler($store, $this->clock, $this->observed)->postpone(self::FIRST, 1, 'gm');
+            self::fail('A postponement leaves the sessions after the hundredth behind.');
+        } catch (ScheduleRefused $scheduleRefused) {
+            self::assertSame('A postponement moves at most 100 sessions, and more are planned from this one on: none was moved.', $scheduleRefused->getMessage());
+        }
+
+        self::assertSame([SessionScheduler::MAX_PLAN + 1], $store->limits);
+        self::assertEquals($before, $this->scheduler->sessions(SessionQuery::ofSeries('s1')));
+        self::assertSame([], $this->observed->take());
     }
 
     public function testASessionIsCancelled(): void
