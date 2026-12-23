@@ -1,0 +1,78 @@
+{#
+ # The remote control of a table, a card of the UX kit: a form per button, so that it works without JavaScript; the
+ # Stimulus controller sends them without leaving the page and says what was sent. A player sees the short sounds the
+ # board lets them play, a hidden one by a placeholder; the game master also sees the ambiences, the playlists, their
+ # tracks and the stops.
+ #
+ # remote: the view of SoundboardViews::remote()
+ #}
+{%- set domain = 'tilttek_soundboard' -%}
+{%- set controller = 'tilttek--soundboard-bundle--remote' -%}
+{%- set id = 'tilttek-soundboard-remote-' ~ remote.table|url_encode -%}
+{% component (soundboard_kit('Card')) with {
+    as: 'section',
+    class: 'tilttek-soundboard-remote',
+    'aria-labelledby': id ~ '-title',
+    'data-controller': controller,
+    ('data-' ~ controller ~ '-failed-value'): 'remote.failed'|trans({}, domain),
+    ('data-' ~ controller ~ '-sent-value'): {
+        effect: 'remote.sent.effect'|trans({}, domain),
+        ambience: 'remote.sent.ambience'|trans({}, domain),
+        playlist: 'remote.sent.playlist'|trans({}, domain),
+        track: 'remote.sent.track'|trans({}, domain),
+        stop: 'remote.sent.stop'|trans({}, domain),
+    }|json_encode(constant('JSON_UNESCAPED_UNICODE')),
+} -%}
+{%- block content -%}
+    {%- component (soundboard_kit('Card:Header')) %}{% block content -%}
+        {%- component (soundboard_kit('Card:Title')) with {id: id ~ '-title'} %}{% block content %}{{ 'remote.title'|trans({}, domain) }}{% endblock %}{% endcomponent -%}
+    {%- endblock %}{% endcomponent -%}
+    {%- component (soundboard_kit('Card:Content')) %}{% block content %}
+        <p class="tilttek-soundboard-remote__status" role="status" data-{{ controller }}-target="status">{% if remote.sent is not null %}{{ ('remote.sent.' ~ remote.sent)|trans({}, domain) }}{% endif %}</p>
+        <section aria-labelledby="{{ id }}-effects">
+            <h3 id="{{ id }}-effects">{{ 'remote.effects'|trans({}, domain) }}</h3>
+            {% if remote.effects is empty %}<p>{{ 'remote.no_effects'|trans({}, domain) }}</p>{% else %}
+            <ul class="tilttek-soundboard-remote__buttons">
+                {%- for effect in remote.effects %}
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'effect', key: effect.key}, label: (effect.emoji is not null ? effect.emoji ~ ' ' : '') ~ (effect.name ?? 'remote.hidden'|trans({'%number%': loop.index}, domain))}) }}</li>
+                {%- endfor %}
+            </ul>
+            {% endif %}
+        </section>
+        {% if remote.game_master %}
+        <section aria-labelledby="{{ id }}-ambiences">
+            <h3 id="{{ id }}-ambiences">{{ 'remote.ambiences'|trans({}, domain) }}</h3>
+            <ul class="tilttek-soundboard-remote__buttons">
+                {%- for ambience in remote.ambiences %}
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'ambience', key: ambience.key}, label: ambience.name}) }}</li>
+                {%- endfor %}
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'stop', channel: 'ambience'}, label: 'remote.stop.ambience'|trans({}, domain), variant: 'outline'}) }}</li>
+            </ul>
+        </section>
+        <section aria-labelledby="{{ id }}-playlists">
+            <h3 id="{{ id }}-playlists">{{ 'remote.playlists'|trans({}, domain) }}</h3>
+            {%- for playlist in remote.playlists %}
+            <h4 id="{{ id }}-playlist-{{ playlist.key }}">{{ playlist.name }} <small>({{ ('remote.mode.' ~ playlist.mode)|trans({}, domain) }})</small></h4>
+            <ul class="tilttek-soundboard-remote__buttons" aria-labelledby="{{ id }}-playlist-{{ playlist.key }}">
+                {%- if playlist.mode != 'on-demand' %}
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'playlist', key: playlist.key}, label: 'remote.start'|trans({'%name%': playlist.name}, domain)}) }}</li>
+                {%- endif %}
+                {%- for track in playlist.tracks %}
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'track', key: playlist.key, track: track.index}, label: 'remote.track'|trans({'%name%': track.name}, domain), variant: 'secondary'}) }}</li>
+                {%- endfor %}
+            </ul>
+            {%- endfor %}
+        </section>
+        <section aria-labelledby="{{ id }}-silence">
+            <h3 id="{{ id }}-silence">{{ 'remote.silence'|trans({}, domain) }}</h3>
+            <ul class="tilttek-soundboard-remote__buttons">
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'stop', channel: 'music'}, label: 'remote.stop.music'|trans({}, domain), variant: 'outline'}) }}</li>
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'stop', channel: 'effects'}, label: 'remote.stop.effects'|trans({}, domain), variant: 'outline'}) }}</li>
+                <li>{{ include('@TilttekSoundboard/_press.html.twig', {remote: remote, controller: controller, fields: {action: 'stop'}, label: 'remote.stop.all'|trans({}, domain), variant: 'danger'}) }}</li>
+            </ul>
+        </section>
+        {% endif %}
+        <p><a href="{{ remote.player_url }}">{{ 'remote.player'|trans({}, domain) }}</a></p>
+    {% endblock %}{% endcomponent -%}
+{%- endblock -%}
+{%- endcomponent %}

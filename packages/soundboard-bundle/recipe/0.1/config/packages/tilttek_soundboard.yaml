@@ -1,0 +1,10 @@
+# The soundboard of each table. The pages are drawn with the Card and Button recipes of the PHIL UX kit:
+#     php bin/console ux:install card button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+tilttek_soundboard:
+    # The service, a TableAccess, that seats the current viewer at a table; nobody listens without it.
+    # table_access: App\Table\TableMembers
+    # The template the pages extend; the player needs one that loads the application's JavaScript.
+    # layout: base.html.twig
+    # Each cue is pushed to the Mercure hub of symfony/mercure-bundle; without it, nothing is pushed.
+    hub: Symfony\Component\Mercure\HubInterface
+    tables: {}

@@ -1,0 +1,29 @@
+{
+    "name": "@tilttek/soundboard-bundle",
+    "description": "The soundboard's Stimulus controllers: the player that plays each cue of a table at the listener's volumes, and the game master's remote control",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "symfony": {
+        "controllers": {
+            "player": {
+                "main": "src/player_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            },
+            "remote": {
+                "main": "src/remote_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

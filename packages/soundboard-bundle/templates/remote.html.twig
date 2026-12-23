@@ -1,0 +1,14 @@
+{#
+ # The page of the remote control, in the layout of the configuration.
+ #
+ # layout: the template extended
+ # seat: the listener at the table
+ # sent: the action the form just sent, or null
+ #}
+{% extends layout %}
+
+{% block title %}{{ 'remote.title'|trans({}, 'tilttek_soundboard') }}{% endblock %}
+
+{% block body %}
+    <main>{{ soundboard_remote(seat, sent) }}</main>
+{% endblock %}

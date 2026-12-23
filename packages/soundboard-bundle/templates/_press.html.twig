@@ -1,0 +1,17 @@
+{#
+ # One button of the remote control: a form of its own, with the CSRF token, sent without JavaScript too. Symfony's
+ # csrf-protection script draws the token of the field that names it.
+ #
+ # remote: the view of SoundboardViews::remote()
+ # controller: the identifier of the Stimulus controller of the remote control
+ # fields: the fields of the press, by name
+ # label: the words of the button
+ # variant: the variant of the Button recipe, primary when left out
+ #}
+<form method="post" action="{{ remote.action_url }}" data-action="submit->{{ controller }}#press">
+    <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ remote.token }}">
+    {%- for name, value in fields %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {%- endfor %}
+    {% component (soundboard_kit('Button')) with {type: 'submit', variant: variant ?? 'primary'} %}{% block content %}{{ label }}{% endblock %}{% endcomponent %}
+</form>

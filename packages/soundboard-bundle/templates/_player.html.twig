@@ -1,0 +1,48 @@
+{#
+ # The player of a table, a card of the UX kit. The browser plays nothing before the listener joins, as browsers ask;
+ # the Stimulus controller then subscribes to the table's topic and plays each cue at the listener's own volumes,
+ # which only their browser keeps. Each cue is announced in words: a hidden sound by a placeholder.
+ #
+ # player: the view of SoundboardViews::player()
+ #}
+{%- set domain = 'tilttek_soundboard' -%}
+{%- set controller = 'tilttek--soundboard-bundle--player' -%}
+{%- set id = 'tilttek-soundboard-player-' ~ player.table|url_encode -%}
+{% component (soundboard_kit('Card')) with {
+    as: 'section',
+    class: 'tilttek-soundboard-player',
+    'aria-labelledby': id ~ '-title',
+    'data-controller': controller,
+    ('data-' ~ controller ~ '-hub-value'): player.hub ?? '',
+    ('data-' ~ controller ~ '-table-value'): player.table,
+    ('data-' ~ controller ~ '-hidden-value'): 'player.hidden'|trans({}, domain),
+    ('data-' ~ controller ~ '-joined-value'): 'player.joined'|trans({}, domain),
+    ('data-' ~ controller ~ '-offline-value'): 'player.offline'|trans({}, domain),
+    ('data-' ~ controller ~ '-refused-value'): 'player.refused'|trans({}, domain),
+    ('data-' ~ controller ~ '-blocked-value'): 'player.blocked'|trans({}, domain),
+    ('data-' ~ controller ~ '-failed-value'): 'player.failed'|trans({}, domain),
+    ('data-' ~ controller ~ '-silence-value'): 'player.silence'|trans({}, domain),
+} -%}
+{%- block content -%}
+    {%- component (soundboard_kit('Card:Header')) %}{% block content -%}
+        {%- component (soundboard_kit('Card:Title')) with {id: id ~ '-title'} %}{% block content %}{{ 'player.title'|trans({}, domain) }}{% endblock %}{% endcomponent -%}
+        {%- component (soundboard_kit('Card:Description')) %}{% block content %}{{ 'player.intro'|trans({}, domain) }}{% endblock %}{% endcomponent -%}
+    {%- endblock %}{% endcomponent -%}
+    {%- component (soundboard_kit('Card:Content')) %}{% block content %}
+        <p class="tilttek-soundboard-player__script" data-{{ controller }}-target="script">{{ 'player.script'|trans({}, domain) }}</p>
+        {% if player.hub is null %}<p class="tilttek-soundboard-player__offline">{{ 'player.no_hub'|trans({}, domain) }}</p>{% endif %}
+        {% component (soundboard_kit('Button')) with {'data-action': controller ~ '#join', ('data-' ~ controller ~ '-target'): 'join', hidden: true} %}{% block content %}{{ 'player.join'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        <fieldset class="tilttek-soundboard-player__mixer">
+            <legend>{{ 'player.mixer'|trans({}, domain) }}</legend>
+            {%- for channel in ['master', 'music', 'ambience', 'effects'] %}
+            <p>
+                <label for="{{ id }}-{{ channel }}">{{ ('player.channel.' ~ channel)|trans({}, domain) }}</label>
+                <input type="range" id="{{ id }}-{{ channel }}" min="0" max="100" step="5" value="100" data-channel="{{ channel }}" data-{{ controller }}-target="volume" data-action="input->{{ controller }}#mix">
+            </p>
+            {%- endfor %}
+        </fieldset>
+        <p class="tilttek-soundboard-player__status" role="status" data-{{ controller }}-target="status"></p>
+        {% if player.remote_url is not null %}<p><a href="{{ player.remote_url }}">{{ 'player.remote'|trans({}, domain) }}</a></p>{% endif %}
+    {% endblock %}{% endcomponent -%}
+{%- endblock -%}
+{%- endcomponent %}

@@ -1,0 +1,15 @@
+{#
+ # The page the player and the remote control are drawn in when the application names no layout of its own: a layout
+ # of the application has a "title" and a "body" block.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request ? app.request.locale : 'en' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+</head>
+<body>
+    {% block body %}{% endblock %}
+</body>
+</html>

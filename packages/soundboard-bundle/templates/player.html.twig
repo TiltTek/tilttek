@@ -1,0 +1,13 @@
+{#
+ # The page of the player, in the layout of the configuration.
+ #
+ # layout: the template extended
+ # seat: the listener at the table
+ #}
+{% extends layout %}
+
+{% block title %}{{ 'player.title'|trans({}, 'tilttek_soundboard') }}{% endblock %}
+
+{% block body %}
+    <main>{{ soundboard_player(seat) }}</main>
+{% endblock %}

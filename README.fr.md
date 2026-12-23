@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60cfad34e6b1dd2c1dea8a5f0f8d5b7722e6915c067b5390602eabe6aa3df887 -->
+<!-- phil-dev source-sha256=92d080a6ebf2d12f57e5d80901e52de994f77a96fdd17f5378c3c4c407347ae6 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -114,6 +114,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Tenir les scores à partir d'une feuille déclarée par jeu comme des données : totaux, rangs et départages calculés et expliqués à chaque saisie, scores d'équipe, et une feuille vierge à imprimer. |
 | [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Révéler des aides de jeu à tous les joueurs ou à certains, maintenant, à un moment fixé ou sur un signal en cours de partie, et suivre quelle révision chaque joueur a vue. |
 | [`tilttek/soundboard`](https://github.com/TiltTek/soundboard) | Ambiances et effets sonores pour une séance : une boucle de fond avec des sons tirés au hasard par-dessus, et des sons courts joués par qui en a le droit. |
+| [`tilttek/soundboard-bundle`](https://github.com/TiltTek/soundboard-bundle) | La planche sonore d'une table dans une application Symfony : un lecteur dans chaque navigateur, avec ses propres volumes, et la télécommande du meneur de jeu, en direct par Mercure. |
 | [`tilttek/token-maker`](https://github.com/TiltTek/token-maker) | Des jetons de table virtuelle faits à partir d'une image : recadrés, masqués en rond avec un anneau de couleur, exportés à la taille d'une case de la carte, et réutilisables comme modèles. |
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
 | [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | De courts conseils pour les meneurs de jeu, choisis selon la situation du moment, comme un joueur discret ou un combat qui traîne, et écrits avec leurs sources citées. |

@@ -1,0 +1,48 @@
+player:
+    title: Table sound
+    intro: The table's music, ambience and sounds, played by your browser at your own volumes.
+    script: The player needs JavaScript to play the table's sound.
+    no_hub: "This site does not push the table's sound live: nothing will play."
+    join: Join the table's sound
+    joined: You hear the table's sound.
+    offline: Connection lost; sounds played meanwhile are missed.
+    refused: The table's sound stopped; reload the page to hear it again.
+    blocked: Your browser blocked the sound; allow this site to play sound, then reload the page.
+    failed: A sound could not be played.
+    silence: Silence.
+    hidden: A hidden sound
+    mixer: Your volumes
+    channel:
+        master: All sounds
+        music: Music
+        ambience: Ambience
+        effects: Sound effects
+    remote: Open the remote control
+remote:
+    title: Remote control
+    effects: Sound effects
+    no_effects: The board has no sound effect yet.
+    hidden: 'Hidden sound %number%'
+    ambiences: Ambiences
+    playlists: Music
+    silence: Silence
+    start: 'Play %name%'
+    track: 'Play the track %name%'
+    mode:
+        sequential: in order
+        shuffle: shuffled
+        simultaneous: all at once
+        on-demand: on demand
+    stop:
+        ambience: Stop the ambience
+        music: Stop the music
+        effects: Stop the sound effects
+        all: Stop everything
+    sent:
+        effect: Sound effect sent.
+        ambience: Ambience started.
+        playlist: Music started.
+        track: Track started.
+        stop: Silence sent.
+    failed: The remote control could not send it; try again.
+    player: Back to the player
