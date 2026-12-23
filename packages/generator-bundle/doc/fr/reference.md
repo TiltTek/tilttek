@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5265fbbde79e2196db5d27b1a90c109c07152ccccada9cbdaa2d1ca52c06994 -->
+<!-- phil-dev source-sha256=112ff31dfeec4f37b7e6f516100e4362475635f603b1cdccb5958e7780c01681 -->
 # Référence
 
 | Type | Rôle |
@@ -15,6 +15,7 @@
 | `Application\Exception\AccessDenied` | Un tirage que l'API refuse. |
 | `Application\Exception\InvalidDrawRequest` | Des paramètres illisibles. |
 | `Application\Exception\InvalidStateKey` | Une clé d'état vide ou trop longue. |
+| `Application\Exception\StateNotKept` | Un état que son stockage n'a pas pu garder ou oublier. |
 | `Infrastructure\Catalog\CachedCatalog` | Le catalogue des fichiers, mis en cache, rafraîchi en mode débogage. |
 | `Infrastructure\Catalog\FileChanges` | Demande aux fichiers du catalogue s'ils ont changé, chaque fois que le cache est lu en mode débogage. |
 | `Infrastructure\State\CacheStateStore` | Les états dans un pool de cache PSR-6, sans expiration. |

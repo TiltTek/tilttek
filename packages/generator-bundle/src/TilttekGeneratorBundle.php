@@ -85,7 +85,16 @@ final class TilttekGeneratorBundle extends AbstractBundle
                         ->integerNode('draw_milliseconds')->info('The time of a whole draw: every result, and every attempt of a unique draw.')->min(1)->defaultValue(1000)->end()
                         ->integerNode('steps')->info('The turns of every loop and the assignments of one result.')->min(1)->defaultValue(10_000)->end()
                         ->integerNode('bytes')->info('The longest text a replace or a join returns, in bytes.')->min(1)->defaultValue(65_536)->end()
-                        ->integerNode('megabytes')->info('The memory one result may grow by, checked at each step.')->min(1)->defaultValue(16)->end()
+                        ->integerNode('megabytes')->info('The memory one result may grow by, checked at each step, pick and copy of a text.')->min(1)->defaultValue(16)->end()
+                        ->integerNode('draw_megabytes')->info('The memory a whole draw may grow by, its results included.')->min(1)->defaultValue(64)->end()
+                        ->integerNode('files')->info('The files one loading reads.')->min(1)->defaultValue(1000)->end()
+                        ->integerNode('file_bytes')->info('The bytes of one file.')->min(1)->defaultValue(2_097_152)->end()
+                        ->integerNode('load_bytes')->info('The bytes of all the files of one loading.')->min(1)->defaultValue(16_777_216)->end()
+                        ->integerNode('values')->info('The values and arrays the files of one loading hold, their YAML aliases unfolded.')->min(1)->defaultValue(1_000_000)->end()
+                        ->integerNode('templates')->info('The templates of the catalog.')->min(1)->defaultValue(5000)->end()
+                        ->integerNode('template_bytes')->info('The bytes of one template, its filters included.')->min(1)->defaultValue(65_536)->end()
+                        ->integerNode('catalog_bytes')->info('The bytes of all the templates of the catalog.')->min(1)->defaultValue(1_048_576)->end()
+                        ->integerNode('letters')->info('The letters a Markov list learns from, and those of all the lists kept learnt.')->min(1)->defaultValue(100_000)->end()
                     ->end()
                 ->end()
                 ->scalarNode('cache')
@@ -193,7 +202,7 @@ final class TilttekGeneratorBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{paths: ?list<string>, locale: string, aspirated: list<string>, stressed_a: list<string>, limits: array{depth: int, picks: int, milliseconds: int, attempts: int, results: int, cells: int, draw_milliseconds: int, steps: int, bytes: int, megabytes: int}, cache: string, tables: bool, tables_locale: string, state: array{store: string, pool: string, lock: ?string}, api: array{enabled: bool, max_count: int, public: list<string>, rate_limiter: ?string, public_limit: array{limit: int, interval: string}, clients: array<string, array{token: string, generators: list<string>, rate_limiter: ?string}>}} $config */
+        /** @var array{paths: ?list<string>, locale: string, aspirated: list<string>, stressed_a: list<string>, limits: array{depth: int, picks: int, milliseconds: int, attempts: int, results: int, cells: int, draw_milliseconds: int, steps: int, bytes: int, megabytes: int, draw_megabytes: int, files: int, file_bytes: int, load_bytes: int, values: int, templates: int, template_bytes: int, catalog_bytes: int, letters: int}, cache: string, tables: bool, tables_locale: string, state: array{store: string, pool: string, lock: ?string}, api: array{enabled: bool, max_count: int, public: list<string>, rate_limiter: ?string, public_limit: array{limit: int, interval: string}, clients: array<string, array{token: string, generators: list<string>, rate_limiter: ?string}>}} $config */
         GeneratorServices::register($builder, $config);
     }
 }

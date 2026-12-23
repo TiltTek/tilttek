@@ -12,7 +12,9 @@ use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Generator;
 use Tilttek\Generator\Loading\FileLoader;
 use Tilttek\GeneratorBundle\Application\Contract\StateLock;
+use Tilttek\GeneratorBundle\Application\Contract\StateStore;
 use Tilttek\GeneratorBundle\Application\Exception\InvalidStateKey;
+use Tilttek\GeneratorBundle\Application\Exception\StateNotKept;
 use Tilttek\GeneratorBundle\Application\MemoryTables;
 use Tilttek\GeneratorBundle\Infrastructure\State\InMemoryStateStore;
 
@@ -157,6 +159,50 @@ final class MemoryTablesTest extends TestCase
         self::assertSame([['day' => '42', 'season' => 'summer']], $lock->after);
     }
 
+    public function testAStateNotKeptIsAnErrorThatReleasesTheLock(): void
+    {
+        $store = new class implements StateStore {
+            public function load(string $generator, string $key): ?array
+            {
+                return null;
+            }
+
+            public function save(string $generator, string $key, array $state): void
+            {
+                throw StateNotKept::saving($generator);
+            }
+
+            public function forget(string $generator, string $key): void
+            {
+                throw StateNotKept::forgetting($generator);
+            }
+        };
+        $lock = new class implements StateLock {
+            public int $released = 0;
+
+            public function hold(string $generator, string $key, Closure $work): mixed
+            {
+                try {
+                    return $work();
+                } finally {
+                    ++$this->released;
+                }
+            }
+        };
+        $tables = $this->tables($store, $lock);
+
+        foreach (['kept' => static fn (): DrawResult => $tables->draw('days', 'campaign'), 'forgotten' => static fn () => $tables->forget('days', 'campaign')] as $verb => $closure) {
+            try {
+                $closure();
+                self::fail(\sprintf('The state was said %s.', $verb));
+            } catch (StateNotKept $stateNotKept) {
+                self::assertSame(\sprintf('The state of the generator "days" could not be %s.', $verb), $stateNotKept->getMessage());
+            }
+        }
+
+        self::assertSame(2, $lock->released);
+    }
+
     public function testAnInvalidKeyTakesNoLock(): void
     {
         $lock = new class implements StateLock {
@@ -182,7 +228,7 @@ final class MemoryTablesTest extends TestCase
         self::assertSame(0, $lock->held);
     }
 
-    private function tables(InMemoryStateStore $store, ?StateLock $lock = null): MemoryTables
+    private function tables(StateStore $store, ?StateLock $lock = null): MemoryTables
     {
         $fixture = \dirname(__DIR__, 2).'/Fixture';
 

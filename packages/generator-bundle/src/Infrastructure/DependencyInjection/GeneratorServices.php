@@ -18,6 +18,7 @@ use Tilttek\Generator\Grammar\French;
 use Tilttek\Generator\Grammar\Grammars;
 use Tilttek\Generator\Grammar\Spanish;
 use Tilttek\Generator\Limits;
+use Tilttek\Generator\Loading\FileLoader;
 use Tilttek\Generator\Tables;
 use Tilttek\GeneratorBundle\Application\ApiAccess;
 use Tilttek\GeneratorBundle\Application\Client;
@@ -41,7 +42,7 @@ use Twig\Attribute\AsTwigFunction;
  * optional lock and the tables with a memory, the access to the draw API and its rate limits, and — when their components are installed — the
  * controller of the API, the commands and the Twig function. The dice of `tilttek/dice-bundle` roll in the templates when it is installed.
  *
- * @phpstan-type Config array{paths: ?list<string>, locale: string, aspirated: list<string>, stressed_a: list<string>, limits: array{depth: int, picks: int, milliseconds: int, attempts: int, results: int, cells: int, draw_milliseconds: int, steps: int, bytes: int, megabytes: int}, cache: string, tables: bool, tables_locale: string, state: array{store: string, pool: string, lock: ?string}, api: array{enabled: bool, max_count: int, public: list<string>, rate_limiter: ?string, public_limit: array{limit: int, interval: string}, clients: array<string, array{token: string, generators: list<string>, rate_limiter: ?string}>}}
+ * @phpstan-type Config array{paths: ?list<string>, locale: string, aspirated: list<string>, stressed_a: list<string>, limits: array{depth: int, picks: int, milliseconds: int, attempts: int, results: int, cells: int, draw_milliseconds: int, steps: int, bytes: int, megabytes: int, draw_megabytes: int, files: int, file_bytes: int, load_bytes: int, values: int, templates: int, template_bytes: int, catalog_bytes: int, letters: int}, cache: string, tables: bool, tables_locale: string, state: array{store: string, pool: string, lock: ?string}, api: array{enabled: bool, max_count: int, public: list<string>, rate_limiter: ?string, public_limit: array{limit: int, interval: string}, clients: array<string, array{token: string, generators: list<string>, rate_limiter: ?string}>}}
  */
 final class GeneratorServices
 {
@@ -59,7 +60,7 @@ final class GeneratorServices
     {
         $container->register(CachedCatalog::class, CachedCatalog::class)
             ->setFactory([self::class, 'catalog'])
-            ->setArguments([$config['paths'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', $config['tables'], $config['tables_locale']]);
+            ->setArguments([$config['paths'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', $config['tables'], $config['tables_locale'], new Reference(Limits::class)]);
         $container->register(Limits::class, Limits::class)->setArguments(array_values($config['limits']));
         $container->register(Grammars::class, Grammars::class)->setFactory([self::class, 'grammars'])->setArguments([$config['aspirated'], $config['stressed_a']]);
         $container->register(GeneratorFactory::class, GeneratorFactory::class)->setArguments([
@@ -117,16 +118,17 @@ final class GeneratorServices
 
     /**
      * The catalog of the configured paths, or of `config/generators` of the project when no path is configured and
-     * that directory exists; and of the library's random tables in their language, when asked.
+     * that directory exists; and of the library's random tables in their language, when asked. Its files are read within
+     * the limits.
      *
      * @param ?list<string> $paths
      */
-    public static function catalog(?array $paths, string $projectDirectory, string $cacheFile, bool $debug, bool $tables = false, string $tablesLocale = 'en'): CachedCatalog
+    public static function catalog(?array $paths, string $projectDirectory, string $cacheFile, bool $debug, bool $tables = false, string $tablesLocale = 'en', Limits $limits = new Limits()): CachedCatalog
     {
         $default = $projectDirectory.'/config/generators';
         $paths ??= is_dir($default) ? [$default] : [];
 
-        return new CachedCatalog($tables ? [...$paths, Tables::directory($tablesLocale)] : $paths, $cacheFile, $debug);
+        return new CachedCatalog($tables ? [...$paths, Tables::directory($tablesLocale)] : $paths, $cacheFile, $debug, new FileLoader(limits: $limits));
     }
 
     /**

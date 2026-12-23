@@ -57,8 +57,8 @@ final class TilttekGeneratorBundleTest extends TestCase
             array_keys($container->getDefinitions()),
         );
         self::assertSame([GeneratorServices::class, 'catalog'], $container->getDefinition(CachedCatalog::class)->getFactory());
-        self::assertSame([null, '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', false, 'en'], $container->getDefinition(CachedCatalog::class)->getArguments());
-        self::assertSame([8, 1000, 250, 10, 100, 2500, 1000, 10_000, 65_536, 16], $container->getDefinition(Limits::class)->getArguments());
+        self::assertEquals([null, '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', false, 'en', new Reference(Limits::class)], $container->getDefinition(CachedCatalog::class)->getArguments());
+        self::assertSame([8, 1000, 250, 10, 100, 2500, 1000, 10_000, 65_536, 16, 64, 1000, 2_097_152, 16_777_216, 1_000_000, 5000, 65_536, 1_048_576, 100_000], $container->getDefinition(Limits::class)->getArguments());
         self::assertSame([GeneratorServices::class, 'grammars'], $container->getDefinition(Grammars::class)->getFactory());
         self::assertSame([[], []], $container->getDefinition(Grammars::class)->getArguments());
         self::assertEquals([
@@ -102,7 +102,7 @@ final class TilttekGeneratorBundleTest extends TestCase
             'locale' => 'fr',
             'aspirated' => ['hobgobelin'],
             'stressed_a' => ['Ánima'],
-            'limits' => ['depth' => 1, 'picks' => 2, 'milliseconds' => 3, 'attempts' => 4, 'results' => 5, 'cells' => 6, 'draw_milliseconds' => 7, 'steps' => 8, 'bytes' => 9, 'megabytes' => 10],
+            'limits' => ['depth' => 1, 'picks' => 2, 'milliseconds' => 3, 'attempts' => 4, 'results' => 5, 'cells' => 6, 'draw_milliseconds' => 7, 'steps' => 8, 'bytes' => 9, 'megabytes' => 10, 'draw_megabytes' => 11, 'files' => 12, 'file_bytes' => 13, 'load_bytes' => 14, 'values' => 15, 'templates' => 16, 'template_bytes' => 17, 'catalog_bytes' => 18, 'letters' => 19],
             'cache' => '/srv/twig',
             'tables' => true,
             'tables_locale' => 'fr',
@@ -119,10 +119,10 @@ final class TilttekGeneratorBundleTest extends TestCase
             ],
         ]);
 
-        self::assertSame([['/srv/generators'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', true, 'fr'], $container->getDefinition(CachedCatalog::class)->getArguments());
+        self::assertEquals([['/srv/generators'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', true, 'fr', new Reference(Limits::class)], $container->getDefinition(CachedCatalog::class)->getArguments());
         self::assertEquals([new Reference('cache.states')], $container->getDefinition(CacheStateStore::class)->getArguments());
         self::assertEquals(new Definition(SymfonyStateLock::class, [new Reference('lock.factory')]), $container->getDefinition(MemoryTables::class)->getArgument(2));
-        self::assertSame([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], $container->getDefinition(Limits::class)->getArguments());
+        self::assertSame(range(1, 19), $container->getDefinition(Limits::class)->getArguments());
         self::assertFalse($container->hasDefinition(GeneratorServices::PUBLIC_LIMITER));
         self::assertSame([['hobgobelin'], ['Ánima']], $container->getDefinition(Grammars::class)->getArguments());
         self::assertSame(['fr', '/srv/twig'], [$container->getDefinition(GeneratorFactory::class)->getArgument(2), $container->getDefinition(GeneratorFactory::class)->getArgument(5)]);
@@ -169,7 +169,7 @@ final class TilttekGeneratorBundleTest extends TestCase
 
     public function testEachLimitMayBeOne(): void
     {
-        self::assertSame([1, 1, 1, 1, 1, 1, 1, 1, 1, 1], $this->load(['limits' => ['depth' => 1, 'picks' => 1, 'milliseconds' => 1, 'attempts' => 1, 'results' => 1, 'cells' => 1, 'draw_milliseconds' => 1, 'steps' => 1, 'bytes' => 1, 'megabytes' => 1], 'api' => ['max_count' => 1, 'public_limit' => ['limit' => 1]]])->getDefinition(Limits::class)->getArguments());
+        self::assertSame(array_fill(0, 19, 1), $this->load(['limits' => ['depth' => 1, 'picks' => 1, 'milliseconds' => 1, 'attempts' => 1, 'results' => 1, 'cells' => 1, 'draw_milliseconds' => 1, 'steps' => 1, 'bytes' => 1, 'megabytes' => 1, 'draw_megabytes' => 1, 'files' => 1, 'file_bytes' => 1, 'load_bytes' => 1, 'values' => 1, 'templates' => 1, 'template_bytes' => 1, 'catalog_bytes' => 1, 'letters' => 1], 'api' => ['max_count' => 1, 'public_limit' => ['limit' => 1]]])->getDefinition(Limits::class)->getArguments());
     }
 
     public function testTwigCompilesIntoTheCacheDirectoryByDefault(): void
@@ -211,7 +211,7 @@ final class TilttekGeneratorBundleTest extends TestCase
 
     public function testTheLimitsAreAtLeastOne(): void
     {
-        foreach (['depth', 'picks', 'milliseconds', 'attempts', 'results', 'cells', 'draw_milliseconds', 'steps', 'bytes', 'megabytes'] as $limit) {
+        foreach (['depth', 'picks', 'milliseconds', 'attempts', 'results', 'cells', 'draw_milliseconds', 'steps', 'bytes', 'megabytes', 'draw_megabytes', 'files', 'file_bytes', 'load_bytes', 'values', 'templates', 'template_bytes', 'catalog_bytes', 'letters'] as $limit) {
             try {
                 $this->load(['limits' => [$limit => 0]]);
                 self::fail(\sprintf('The limit of %s took 0.', $limit));

@@ -58,4 +58,5 @@ Sunny
  // State: {"cell":"13"}
 ```
 
-A key without a store of the states — no `psr/cache` and the `cache` store — is an error.
+A key without a store of the states — no `psr/cache` and the `cache` store — is an error, and so is a state the store
+could not keep or forget.

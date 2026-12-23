@@ -6,12 +6,16 @@ namespace Tilttek\GeneratorBundle\Tests\Unit\Infrastructure;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\CacheItem;
+use Tilttek\GeneratorBundle\Application\Exception\StateNotKept;
 use Tilttek\GeneratorBundle\Infrastructure\State\CacheStateStore;
 use Tilttek\GeneratorBundle\Infrastructure\State\InMemoryStateStore;
 
 #[CoversClass(CacheStateStore::class)]
 #[CoversClass(InMemoryStateStore::class)]
+#[CoversClass(StateNotKept::class)]
 final class StateStoresTest extends TestCase
 {
     public function testACachePoolKeepsTheStatesByGeneratorAndKey(): void
@@ -49,6 +53,39 @@ final class StateStoresTest extends TestCase
 
         $pool->save($pool->getItem($key)->set([]));
         self::assertSame([], $store->load('weather', 'campaign'));
+    }
+
+    public function testAStateThePoolDoesNotKeepIsAnError(): void
+    {
+        $pool = self::createStub(CacheItemPoolInterface::class);
+        $pool->method('getItem')->willReturn(new CacheItem());
+        $pool->method('save')->willReturn(false);
+
+        $this->expectExceptionObject(StateNotKept::saving('weather'));
+
+        new CacheStateStore($pool)->save('weather', 'Ada', ['cell' => '10']);
+    }
+
+    public function testAStateThePoolDoesNotForgetIsAnError(): void
+    {
+        $pool = self::createStub(CacheItemPoolInterface::class);
+        $pool->method('deleteItem')->willReturn(false);
+
+        try {
+            new CacheStateStore($pool)->forget('weather', 'Ada');
+            self::fail('The state was said forgotten.');
+        } catch (StateNotKept $stateNotKept) {
+            // Neither the key nor the state: a key may name a person.
+            self::assertSame('The state of the generator "weather" could not be forgotten.', $stateNotKept->getMessage());
+        }
+    }
+
+    public function testForgettingAStateThatDoesNotExistSucceeds(): void
+    {
+        $store = new CacheStateStore(new ArrayAdapter());
+        $store->forget('weather', 'campaign');
+
+        self::assertNull($store->load('weather', 'campaign'));
     }
 
     public function testMemoryKeepsTheStatesUntilItIsReset(): void

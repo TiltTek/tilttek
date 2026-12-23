@@ -27,6 +27,15 @@ tilttek_generator:
         steps: 10000
         bytes: 65536
         megabytes: 16
+        draw_megabytes: 64
+        files: 1000
+        file_bytes: 2097152
+        load_bytes: 16777216
+        values: 1000000
+        templates: 5000
+        template_bytes: 65536
+        catalog_bytes: 1048576
+        letters: 100000
 
     # The directory of Twig's compiled templates, loaded from their files rather than by eval().
     cache: '%kernel.cache_dir%/tilttek_generator/twig'
@@ -72,7 +81,7 @@ tilttek_generator:
 | `locale` | `en` | The default language of the grammar filters. |
 | `aspirated` | `[]` | Words added to the French grammar's list of aspirated h. |
 | `stressed_a` | `[]` | Words added to the Spanish grammar's list of feminine words whose first syllable is a stressed a (`el ánima`, `un ánima`), compared without regard to case. |
-| `limits.*` | as shown | The `Limits` of `tilttek/generator`, each at least 1. |
+| `limits.*` | as shown | The [`Limits` of `tilttek/generator`](https://github.com/TiltTek/generator/blob/main/doc/drawing.md#limits), each at least 1: those of the draws, and those of the files, the templates and the Markov lists of the catalog. |
 | `cache` | `%kernel.cache_dir%/tilttek_generator/twig` | The directory where Twig writes the compiled templates of the generators, which it then loads from their files, never by `eval()`; `true` names the default. `false` and an empty text are refused: there is always a directory. |
 | `tables` | `false` | Whether the library's random tables of `tables/` are read after the paths; an application's list or generator named like one of them is then an error. |
 | `tables_locale` | `en` | The language of the random tables, `en` or `fr`; both versions have the same names, state values and fields. |
@@ -122,5 +131,5 @@ or a directory of the paths changes, even in the second the cache was written. O
 changing the files.
 
 The generator keeps between requests only the entries of each list filtered by tag, at most 64 filters by list, with
-what a Markov list learnt from them, and nothing of a draw: it is safe in a worker. The states live in their store, not
-in a service.
+what the Markov lists learnt, under `limits.letters` all together, and nothing of a draw: it is safe in a worker. The
+states live in their store, not in a service.

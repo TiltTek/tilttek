@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee01fb5f1ba67a1ab4b4640c66c2835029ace0bfdfe55ee309f2b47a5f081c85 -->
+<!-- phil-dev source-sha256=39b0a4fdff83e3f39dd067d6128fe6fa5bba56cfa559c485be1b0a8566937468 -->
 # Configuration
 
 ```yaml
@@ -28,6 +28,15 @@ tilttek_generator:
         steps: 10000
         bytes: 65536
         megabytes: 16
+        draw_megabytes: 64
+        files: 1000
+        file_bytes: 2097152
+        load_bytes: 16777216
+        values: 1000000
+        templates: 5000
+        template_bytes: 65536
+        catalog_bytes: 1048576
+        letters: 100000
 
     # The directory of Twig's compiled templates, loaded from their files rather than by eval().
     cache: '%kernel.cache_dir%/tilttek_generator/twig'
@@ -73,7 +82,7 @@ tilttek_generator:
 | `locale` | `en` | La langue par défaut des filtres de grammaire. |
 | `aspirated` | `[]` | Des mots ajoutés à la liste des h aspirés de la grammaire française. |
 | `stressed_a` | `[]` | Des mots ajoutés à la liste de la grammaire espagnole des mots féminins dont la première syllabe est un a accentué (`el ánima`, `un ánima`), comparés sans tenir compte de la casse. |
-| `limits.*` | comme montré | Les `Limits` de `tilttek/generator`, chacune d'au moins 1. |
+| `limits.*` | comme montré | Les [`Limits` de `tilttek/generator`](https://github.com/TiltTek/generator/blob/main/doc/fr/drawing.md#limites), chacune d'au moins 1 : celles des tirages, et celles des fichiers, des gabarits et des listes de Markov du catalogue. |
 | `cache` | `%kernel.cache_dir%/tilttek_generator/twig` | Le répertoire où Twig écrit les gabarits compilés des générateurs, qu'il charge ensuite de leurs fichiers, jamais par `eval()` ; `true` nomme la valeur par défaut. `false` et un texte vide sont refusés : il y a toujours un répertoire. |
 | `tables` | `false` | Si les tables aléatoires de `tables/` de la bibliothèque sont lues après les chemins ; une liste ou un générateur de l'application nommé comme l'une d'elles est alors une erreur. |
 | `tables_locale` | `en` | La langue des tables aléatoires, `en` ou `fr` ; les deux versions ont les mêmes noms, les mêmes valeurs d'état et les mêmes champs. |
@@ -123,5 +132,5 @@ quand un fichier ou un répertoire des chemins change, même dans la seconde où
 débogage, videz le cache après avoir modifié les fichiers.
 
 D'une requête à l'autre, le générateur ne garde que les entrées de chaque liste filtrées par étiquette, au plus 64
-filtres par liste, avec ce qu'une liste de Markov en a appris, et rien d'un tirage : il est sûr dans un *worker*. Les
-états vivent dans leur stockage, pas dans un service.
+filtres par liste, avec ce que les listes de Markov ont appris, sous `limits.letters` toutes ensemble, et rien d'un
+tirage : il est sûr dans un *worker*. Les états vivent dans leur stockage, pas dans un service.

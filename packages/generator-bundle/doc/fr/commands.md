@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7323f864b16a185bb2cc795d52282ec7425323c64155a311c03c36eb48924e6a -->
+<!-- phil-dev source-sha256=8d3a8159a60e77f85ec4541bac1b51dad5630ef4c2569a930adffe3789061a8d -->
 # Commandes
 
 Les commandes sont enregistrées quand `symfony/console` est installé.
@@ -60,4 +60,5 @@ Sunny
  // State: {"cell":"13"}
 ```
 
-Une clé sans stockage des états (ni `psr/cache` ni autre stockage que `cache`) est une erreur.
+Une clé sans stockage des états (ni `psr/cache` ni autre stockage que `cache`) est une erreur, de même
+qu'un état que le stockage n'a pas pu garder ou oublier.

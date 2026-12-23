@@ -13,11 +13,13 @@ use Tilttek\Dice\Custom\CustomDice;
 use Tilttek\Dice\Custom\DieDefinition;
 use Tilttek\Dice\Custom\Face;
 use Tilttek\Dice\DiceRoller;
+use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Grammar\Grammars;
 use Tilttek\Generator\Limits;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\CachedCatalog;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\FileChanges;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\GeneratorFactory;
+use Tilttek\GeneratorBundle\Infrastructure\DependencyInjection\GeneratorServices;
 use Tilttek\GeneratorBundle\Tests\Fixture\Files;
 
 #[CoversClass(CachedCatalog::class)]
@@ -49,6 +51,20 @@ final class CachedCatalogTest extends TestCase
         file_put_contents($this->directory.'/generators/more.yaml', "lists:\n  more: [x]\n");
         self::assertSame(['name.syllable'], array_keys($catalog->catalog()->lists()));
         self::assertSame(['more', 'name.syllable'], array_keys($catalog->fresh()->lists()));
+    }
+
+    public function testADocumentRefusedIsNotWrittenInTheCache(): void
+    {
+        $catalog = GeneratorServices::catalog([$this->directory.'/generators'], $this->directory, $this->directory.'/cache/catalog.php', false, limits: new Limits(fileBytes: 10));
+
+        try {
+            $catalog->catalog();
+            self::fail('A file past the limit was read.');
+        } catch (InvalidDefinition $invalidDefinition) {
+            self::assertStringEndsWith('/names.yaml: the file takes more than 10 bytes', $invalidDefinition->getMessage());
+        }
+
+        self::assertFileDoesNotExist($this->directory.'/cache/catalog.php');
     }
 
     public function testInDebugTheCacheFollowsTheFiles(): void

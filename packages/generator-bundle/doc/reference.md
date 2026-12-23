@@ -14,6 +14,7 @@
 | `Application\Exception\AccessDenied` | A draw the API refuses. |
 | `Application\Exception\InvalidDrawRequest` | Parameters it cannot read. |
 | `Application\Exception\InvalidStateKey` | A key of a state that is empty or too long. |
+| `Application\Exception\StateNotKept` | A state its store could not keep or forget. |
 | `Infrastructure\Catalog\CachedCatalog` | The catalog of the files, cached, refreshed in debug. |
 | `Infrastructure\Catalog\FileChanges` | Asks the files of the catalog whether they changed, each time the cache is read in debug. |
 | `Infrastructure\State\CacheStateStore` | The states in a PSR-6 cache pool, without expiry. |
