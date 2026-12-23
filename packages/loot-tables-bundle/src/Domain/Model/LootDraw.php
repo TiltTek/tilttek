@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\LootTablesBundle\Domain\Model;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Tilttek\LootTables\Draw\DrawSource;
 use Tilttek\LootTables\Draw\LootResult;
@@ -26,6 +27,8 @@ use Tilttek\LootTablesBundle\Domain\ReengagementAnswer;
  * When the box changed between the order and the payment, the draw is offered again: a new seed, committed to the box
  * as it stands, shown to the buyer, who accepts it — the unit is then drawn under that commitment — or refuses it — the
  * unit is never drawn, and refunded. The first commitment stays kept, as shown.
+ *
+ * Its dates are kept and given in UTC, whatever the time zone of those it is given.
  */
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
@@ -48,7 +51,7 @@ final class LootDraw
     #[ORM\Column(name: 'drawn', type: 'text', nullable: true)]
     private ?string $drawn = null;
 
-    #[ORM\Column(name: 'revealed_at', nullable: true)]
+    #[ORM\Column(name: 'revealed_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $revealedAt = null;
 
     // A fresh seed, never the first: the shop knew the first one when the box changed, and could have chosen the change.
@@ -61,13 +64,13 @@ final class LootDraw
     #[ORM\Column(name: 'offered_box_commitment', length: 64, nullable: true)]
     private ?string $offeredBoxCommitment = null;
 
-    #[ORM\Column(name: 'offered_at', nullable: true)]
+    #[ORM\Column(name: 'offered_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $offeredAt = null;
 
     #[ORM\Column(name: 'answer', length: 16, nullable: true, enumType: ReengagementAnswer::class)]
     private ?ReengagementAnswer $answer = null;
 
-    #[ORM\Column(name: 'answered_at', nullable: true)]
+    #[ORM\Column(name: 'answered_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $answeredAt = null;
 
     /**
@@ -96,7 +99,7 @@ final class LootDraw
         // Nullable for physical dice and for the draws committed before the column was added.
         #[ORM\Column(name: 'box_commitment', length: 64, nullable: true)]
         private readonly ?string $boxCommitment,
-        #[ORM\Column(name: 'created_at')]
+        #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
         private readonly DateTimeImmutable $createdAt,
     ) {
     }
@@ -118,7 +121,7 @@ final class LootDraw
      */
     public static function commit(string $order, string $line, string $option, int $unit, string $drawer, PendingDraw $pending, LootBox $box, ?array $texts, DateTimeImmutable $at): self
     {
-        return new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, $pending->seed->hex(), $pending->commitment()->hex, $texts, $pending->commitmentTo($box), $at);
+        return new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, $pending->seed->hex(), $pending->commitment()->hex, $texts, $pending->commitmentTo($box), self::utc($at));
     }
 
     /**
@@ -126,7 +129,7 @@ final class LootDraw
      */
     public static function physical(string $order, string $line, string $option, int $unit, string $drawer, LootResult $result, string $drawn, DateTimeImmutable $at): self
     {
-        $draw = new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, null, null, null, null, $at);
+        $draw = new self(self::idOf($order, $line, $option, $unit), $order, $line, $option, $unit, $drawer, null, null, null, null, self::utc($at));
         $draw->enter($result, $drawn, $at);
 
         return $draw;
@@ -169,7 +172,7 @@ final class LootDraw
         $this->result = ['source' => DrawSource::Verifiable->value, 'faces' => $revealed->result->faces()];
         $this->proof = $proof;
         $this->drawn = $drawn;
-        $this->revealedAt = $at;
+        $this->revealedAt = self::utc($at);
     }
 
     /**
@@ -208,7 +211,7 @@ final class LootDraw
         $this->offeredSeed = $seed;
         $this->offeredCommitment = $pending->commitment()->hex;
         $this->offeredBoxCommitment = $pending->commitmentTo($box);
-        $this->offeredAt = $at;
+        $this->offeredAt = self::utc($at);
         $this->answer = null;
         $this->answeredAt = null;
     }
@@ -244,7 +247,7 @@ final class LootDraw
         $this->checkOpen();
         $this->result = ['source' => DrawSource::Physical->value, 'faces' => $result->faces()];
         $this->drawn = $drawn;
-        $this->revealedAt = $at;
+        $this->revealedAt = self::utc($at);
     }
 
     public function id(): string
@@ -420,6 +423,11 @@ final class LootDraw
         return $this->revealedAt;
     }
 
+    private static function utc(DateTimeImmutable $at): DateTimeImmutable
+    {
+        return $at->setTimezone(new DateTimeZone('UTC'));
+    }
+
     private function checkOpen(): void
     {
         if ($this->isRevealed()) {
@@ -448,6 +456,6 @@ final class LootDraw
         }
 
         $this->answer = $answer;
-        $this->answeredAt = $at;
+        $this->answeredAt = self::utc($at);
     }
 }

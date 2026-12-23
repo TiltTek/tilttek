@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\DiceTowerBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Override;
 use PHPUnit\Framework\TestCase;
 use Tilttek\DiceTowerBundle\Domain\Contract\TowerDropRepository;
 use Tilttek\DiceTowerBundle\Domain\Model\TowerDrop;
@@ -16,12 +17,26 @@ use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\Tower;
  */
 abstract class TowerDropRepositoryTestCase extends TestCase
 {
+    private string $timeZone;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        $this->timeZone = date_default_timezone_get();
+    }
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        date_default_timezone_set($this->timeZone);
+    }
+
     public function testEachDropIsKeptAfterTheLastOneOfItsTable(): void
     {
         $repository = $this->repository();
-        $first = $repository->append(Tower::table(), 'aaaa', Tower::member(), new DateTimeImmutable('2026-11-12 20:00:00'));
-        $other = $repository->append(Tower::table('8'), 'bbbb', null, new DateTimeImmutable('2026-11-12 20:01:00'));
-        $second = $repository->append(Tower::table(), 'cccc', null, new DateTimeImmutable('2026-11-12 20:02:00'));
+        $first = $repository->append(Tower::table(), 'aaaa', Tower::member(), new DateTimeImmutable('2026-11-12T20:00:00Z'));
+        $other = $repository->append(Tower::table('8'), 'bbbb', null, new DateTimeImmutable('2026-11-12T20:01:00Z'));
+        $second = $repository->append(Tower::table(), 'cccc', null, new DateTimeImmutable('2026-11-12T20:02:00Z'));
         $this->clear();
 
         self::assertSame([1, 1, 2], [$first->position(), $other->position(), $second->position()]);
@@ -34,15 +49,28 @@ abstract class TowerDropRepositoryTestCase extends TestCase
         self::assertNull($repository->at(Tower::table('8'), 2));
     }
 
+    public function testTheDateOfADropIsReadBackInUtcWhateverPhpsTimeZone(): void
+    {
+        date_default_timezone_set('America/Toronto');
+        $repository = $this->repository();
+        // 01:30 comes twice in Toronto that night: only UTC tells the two apart.
+        $dropped = $repository->append(Tower::table(), 'aaaa', null, new DateTimeImmutable('2026-11-01T01:30:00-05:00'));
+        $this->clear();
+        date_default_timezone_set('Asia/Tokyo');
+
+        self::assertSame('2026-11-01 06:30:00 UTC', $dropped->droppedAt()->format('Y-m-d H:i:s e'));
+        self::assertSame('2026-11-01 06:30:00 UTC', $repository->at(Tower::table(), 1)?->droppedAt()->format('Y-m-d H:i:s e'));
+    }
+
     public function testAnErasedDropsPositionIsNeverGivenAgain(): void
     {
         $repository = $this->repository();
-        $repository->append(Tower::table(), 'aaaa', null, new DateTimeImmutable('2026-11-12 20:00:00'));
-        $repository->append(Tower::table(), 'bbbb', Tower::member(), new DateTimeImmutable('2026-11-12 20:00:00'));
+        $repository->append(Tower::table(), 'aaaa', null, new DateTimeImmutable('2026-11-12T20:00:00Z'));
+        $repository->append(Tower::table(), 'bbbb', Tower::member(), new DateTimeImmutable('2026-11-12T20:00:00Z'));
         $repository->eraseRoller(Tower::member());
         $this->clear();
 
-        self::assertSame(3, $repository->append(Tower::table(), 'cccc', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+        self::assertSame(3, $repository->append(Tower::table(), 'cccc', null, new DateTimeImmutable('2026-11-12T20:00:00Z'))->position());
     }
 
     public function testATablesTopicIsRenewedApartFromItsPositions(): void
@@ -51,14 +79,14 @@ abstract class TowerDropRepositoryTestCase extends TestCase
 
         self::assertSame(0, $repository->generation(Tower::table()));
         self::assertSame(1, $repository->renew(Tower::table()));
-        self::assertSame(1, $repository->append(Tower::table(), 'aaaa', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+        self::assertSame(1, $repository->append(Tower::table(), 'aaaa', null, new DateTimeImmutable('2026-11-12T20:00:00Z'))->position());
         self::assertSame(2, $repository->renew(Tower::table()));
-        self::assertSame(2, $repository->append(Tower::table(), 'bbbb', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+        self::assertSame(2, $repository->append(Tower::table(), 'bbbb', null, new DateTimeImmutable('2026-11-12T20:00:00Z'))->position());
         $this->clear();
 
         self::assertSame(2, $repository->generation(Tower::table()));
         self::assertSame(0, $repository->generation(Tower::table('8')));
-        self::assertSame(1, $repository->append(Tower::table('8'), 'cccc', null, new DateTimeImmutable('2026-11-12 20:00:00'))->position());
+        self::assertSame(1, $repository->append(Tower::table('8'), 'cccc', null, new DateTimeImmutable('2026-11-12T20:00:00Z'))->position());
         self::assertSame(1, $repository->renew(Tower::table('8')));
     }
 
@@ -68,8 +96,8 @@ abstract class TowerDropRepositoryTestCase extends TestCase
         $positions = [];
 
         foreach (range(1, 6) as $index) {
-            $positions[] = $repository->append(Tower::table(), \sprintf('roll%d', $index), null, new DateTimeImmutable('2026-11-12 20:00:00'))->position();
-            $repository->append(Tower::table('8'), 'other', null, new DateTimeImmutable('2026-11-12 20:00:00'));
+            $positions[] = $repository->append(Tower::table(), \sprintf('roll%d', $index), null, new DateTimeImmutable('2026-11-12T20:00:00Z'))->position();
+            $repository->append(Tower::table('8'), 'other', null, new DateTimeImmutable('2026-11-12T20:00:00Z'));
         }
 
         $this->clear();
@@ -85,10 +113,10 @@ abstract class TowerDropRepositoryTestCase extends TestCase
     public function testARollersDropsAreErased(): void
     {
         $repository = $this->repository();
-        $repository->append(Tower::table(), 'mine', Tower::member(), new DateTimeImmutable('2026-11-12 20:00:00'));
-        $repository->append(Tower::table('8'), 'mine too', Tower::member(), new DateTimeImmutable('2026-11-12 20:00:00'));
-        $repository->append(Tower::table(), 'theirs', Tower::member('2'), new DateTimeImmutable('2026-11-12 20:00:00'));
-        $repository->append(Tower::table(), 'nobody', null, new DateTimeImmutable('2026-11-12 20:00:00'));
+        $repository->append(Tower::table(), 'mine', Tower::member(), new DateTimeImmutable('2026-11-12T20:00:00Z'));
+        $repository->append(Tower::table('8'), 'mine too', Tower::member(), new DateTimeImmutable('2026-11-12T20:00:00Z'));
+        $repository->append(Tower::table(), 'theirs', Tower::member('2'), new DateTimeImmutable('2026-11-12T20:00:00Z'));
+        $repository->append(Tower::table(), 'nobody', null, new DateTimeImmutable('2026-11-12T20:00:00Z'));
 
         self::assertSame(2, $repository->eraseRoller(Tower::member()));
         $this->clear();

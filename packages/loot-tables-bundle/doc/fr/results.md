@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78c496ca6ad566e3e91fef46c631711687d070c624aeff3c5b8cca3afb06fbd6 -->
+<!-- phil-dev source-sha256=52b47f3ce57ebc5ab67f31e7cf7cd626d0c185cf1f298a93619889540a65df9f -->
 # Résultats
 
 `LootResults` lit les tirages des commandes :
@@ -53,4 +53,4 @@ Un `LootDraw` est le tirage d'une unité :
 | `clientSeedOfReveal()` | le germe client que prend le lancer : l'identifiant du tirage |
 | `texts()` | les entrées avec lesquelles un texte a été engagé |
 | `isRevealed()`, `drawn()`, `proof()`, `result($box)` | ce qu'il a donné, une fois révélé ou saisi |
-| `createdAt()`, `revealedAt()` | quand |
+| `createdAt()`, `revealedAt()` | quand, en UTC |

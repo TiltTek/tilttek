@@ -40,7 +40,7 @@ final class LootDrawTest extends TestCase
 
     public function testACommittedDrawKeepsItsSeedAndShowsItsCommitment(): void
     {
-        $at = new DateTimeImmutable('2026-11-08 10:00:00');
+        $at = new DateTimeImmutable('2026-11-08T10:00:00Z');
         $id = LootDraw::idOf('1042', 'product:shirt', 'loot', 2);
         $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 2, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), ['a', 'b'], $at);
 
@@ -58,7 +58,7 @@ final class LootDrawTest extends TestCase
         self::assertNull($draw->revealedSeed());
         self::assertSame(0, $draw->pending()->nonce);
         self::assertSame(['a', 'b'], $draw->texts());
-        self::assertSame($at, $draw->createdAt());
+        self::assertEquals($at, $draw->createdAt());
         self::assertFalse($draw->isRevealed());
         self::assertNull($draw->revealedAt());
         self::assertNull($draw->drawn());
@@ -66,17 +66,33 @@ final class LootDrawTest extends TestCase
         self::assertNull($draw->result(Shop::catalog()->box('starter')));
     }
 
+    public function testItsDatesAreGivenInUtc(): void
+    {
+        $box = Shop::catalog()->box('starter');
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08T10:00:00-05:00'));
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $box, new DateTimeImmutable('2026-11-08T11:00:00-05:00'));
+        $draw->accept(new DateTimeImmutable('2026-11-08T12:00:00-05:00'));
+        $draw->reveal(new LootDrawer()->reveal($box, $draw->pending(), $draw->id()), 'drawn', new DateTimeImmutable('2026-11-08T13:00:00-05:00'));
+
+        $physical = LootDraw::physical('1042', 'product:shirt', 'loot', 2, 'loot-box:starter', LootResult::ofFaces($box, [3, 6], DrawSource::Physical), 'drawn', new DateTimeImmutable('2026-11-08T20:00:00-05:00'));
+
+        self::assertSame(
+            ['2026-11-08 15:00:00 UTC', '2026-11-08 16:00:00 UTC', '2026-11-08 17:00:00 UTC', '2026-11-08 18:00:00 UTC', '2026-11-09 01:00:00 UTC', '2026-11-09 01:00:00 UTC'],
+            array_map(static fn (?DateTimeImmutable $at): ?string => $at?->format('Y-m-d H:i:s e'), [$draw->createdAt(), $draw->offeredAt(), $draw->answeredAt(), $draw->revealedAt(), $physical->createdAt(), $physical->revealedAt()]),
+        );
+    }
+
     public function testTheRevealIsRecordedOnce(): void
     {
         $box = Shop::catalog()->box('starter');
         $id = LootDraw::idOf('1042', 'product:shirt', 'loot', 1);
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), Shop::catalog()->box('starter'), null, new DateTimeImmutable('2026-11-08T10:00:00Z'));
         $revealed = new LootDrawer()->reveal($box, $draw->pending(), $id);
-        $at = new DateTimeImmutable('2026-11-08 11:00:00');
+        $at = new DateTimeImmutable('2026-11-08T11:00:00Z');
         $draw->reveal($revealed, 'drawn text', $at);
 
         self::assertTrue($draw->isRevealed());
-        self::assertSame($at, $draw->revealedAt());
+        self::assertEquals($at, $draw->revealedAt());
         self::assertSame('drawn text', $draw->drawn());
         self::assertSame($revealed->proof(), $draw->proof());
         self::assertSame($draw->boxCommitment(), $draw->proof()['box_commitment']);
@@ -135,7 +151,7 @@ final class LootDrawTest extends TestCase
     {
         $box = Shop::catalog()->box('starter');
         $changed = $this->changedBox();
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08T10:00:00Z'));
         $first = $draw->shownCommitment();
 
         self::assertTrue($draw->isBoundTo($box));
@@ -144,12 +160,12 @@ final class LootDrawTest extends TestCase
         self::assertNull($draw->offeredCommitment());
         self::assertNull($draw->offeredAt());
 
-        $at = new DateTimeImmutable('2026-11-09 09:00:00');
+        $at = new DateTimeImmutable('2026-11-09T09:00:00Z');
         $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, $at);
 
         self::assertTrue($draw->awaitsAnswer());
         self::assertSame(PendingDraw::restore(self::NEW_SEED)->commitmentTo($changed), $draw->offeredCommitment());
-        self::assertSame($at, $draw->offeredAt());
+        self::assertEquals($at, $draw->offeredAt());
         self::assertNull($draw->answer());
         self::assertNull($draw->answeredAt());
         self::assertFalse($draw->isRefused());
@@ -167,15 +183,15 @@ final class LootDrawTest extends TestCase
     {
         $box = Shop::catalog()->box('starter');
         $changed = $this->changedBox();
-        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08 10:00:00'));
+        $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable('2026-11-08T10:00:00Z'));
         $first = $draw->shownCommitment();
-        $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, new DateTimeImmutable('2026-11-09 09:00:00'));
+        $draw->offer(PendingDraw::restore(self::NEW_SEED), $changed, new DateTimeImmutable('2026-11-09T09:00:00Z'));
         $offered = $draw->offeredCommitment();
-        $at = new DateTimeImmutable('2026-11-09 09:30:00');
+        $at = new DateTimeImmutable('2026-11-09T09:30:00Z');
         $draw->accept($at);
 
         self::assertSame(ReengagementAnswer::Accepted, $draw->answer());
-        self::assertSame($at, $draw->answeredAt());
+        self::assertEquals($at, $draw->answeredAt());
         self::assertFalse($draw->awaitsAnswer());
         self::assertFalse($draw->isRefused());
         self::assertSame(self::NEW_SEED, $draw->pending()->seed->hex());
@@ -242,7 +258,7 @@ final class LootDrawTest extends TestCase
         $draw->offer(PendingDraw::restore(self::NEW_SEED), $this->changedBox(), new DateTimeImmutable('2026-11-09'));
 
         $third = str_repeat('5a', 32);
-        $draw->offer(PendingDraw::restore($third), $box, new DateTimeImmutable('2026-11-10'));
+        $draw->offer(PendingDraw::restore($third), $box, new DateTimeImmutable('2026-11-10T00:00:00Z'));
 
         self::assertSame(PendingDraw::restore($third)->commitmentTo($box), $draw->offeredCommitment());
         self::assertSame('2026-11-10', $draw->offeredAt()?->format('Y-m-d'));
@@ -254,12 +270,12 @@ final class LootDrawTest extends TestCase
         $draw = LootDraw::commit('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(self::SEED), $box, null, new DateTimeImmutable());
         $draw->offer(PendingDraw::restore(self::NEW_SEED), $this->changedBox(), new DateTimeImmutable());
 
-        $at = new DateTimeImmutable('2026-11-09 10:00:00');
+        $at = new DateTimeImmutable('2026-11-09T10:00:00Z');
         $draw->refuse($at);
 
         self::assertTrue($draw->isRefused());
         self::assertSame(ReengagementAnswer::Refused, $draw->answer());
-        self::assertSame($at, $draw->answeredAt());
+        self::assertEquals($at, $draw->answeredAt());
         self::assertFalse($draw->awaitsAnswer());
         self::assertSame(LootDraw::REFUSED, $draw->drawn());
         self::assertFalse($draw->isRevealed());
@@ -343,7 +359,7 @@ final class LootDrawTest extends TestCase
     public function testPhysicalDiceAreEnteredWithoutACommitment(): void
     {
         $box = Shop::catalog()->box('starter');
-        $at = new DateTimeImmutable('2026-11-08 12:00:00');
+        $at = new DateTimeImmutable('2026-11-08T12:00:00Z');
         $draw = LootDraw::physical('1042', 'product:shirt', 'loot', 1, 'loot-box:starter', LootResult::ofFaces($box, [3, 6], DrawSource::Physical), '3-6: Gold ring, Bare head', $at);
 
         self::assertNull($draw->commitment());
@@ -352,8 +368,8 @@ final class LootDrawTest extends TestCase
         self::assertNull($draw->proof());
         self::assertNull($draw->revealedSeed());
         self::assertTrue($draw->isRevealed());
-        self::assertSame($at, $draw->createdAt());
-        self::assertSame($at, $draw->revealedAt());
+        self::assertEquals($at, $draw->createdAt());
+        self::assertEquals($at, $draw->revealedAt());
         self::assertSame('3-6: Gold ring, Bare head', $draw->drawn());
         self::assertSame([3, 6], $draw->result($box)?->faces());
         self::assertSame(DrawSource::Physical, $draw->result($box)->source);

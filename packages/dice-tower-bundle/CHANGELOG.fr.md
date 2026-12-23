@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d154a0c9e3eb38f69bda8e561d5bf0c29374b7b84f053b18fc17547260abd26 -->
+<!-- phil-dev source-sha256=70ea0cbd87e0511edb4e75f72b89aa7f23f8ebc950a6827a6d89d5e1b79f5880 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/dice-tower-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Corrigé
+
+- `TowerDrop` garde `droppedAt()` en UTC et la donne en UTC : avec un fuseau de PHP autre que l'UTC, cette date revenait
+  décalée, ou fausse d'une heure la nuit où l'on recule l'heure. La colonne ne change pas ; une application dont
+  l'horloge ne donne pas l'UTC convertit une fois les dépôts déjà gardés ; voir
+  [Mise à niveau](doc/fr/upgrading.md#depuis-la-021).
 
 ## 0.2.1-alpha - 2026-12-22
 

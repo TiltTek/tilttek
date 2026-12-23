@@ -69,8 +69,37 @@ php bin/console doctrine:migrations:migrate
 | `drawn` | what the order line keeps |
 | `created_at`, `revealed_at` | when it was committed or entered, and revealed |
 
+The dates are kept in UTC, whatever PHP's time zone.
+
 The seed of a draw not yet revealed is a secret: whoever reads it knows the draw before the payment. Keep the table
 out of reach of what the buyers see, as any table of the store.
+
+## Upgrading from 0.3.1-alpha
+
+`created_at`, `revealed_at`, `offered_at` and `answered_at` hold UTC, and `LootDraw` gives them in UTC. Until
+0.3.1-alpha, they held the wall clock of the time zone of the application's clock, which Doctrine read back in PHP's
+time zone. The columns do not change: `doctrine:migrations:diff` finds nothing.
+
+An application whose clock gives UTC has nothing to do. Another converts the draws already in the table once, in a
+migration run while no order is placed or paid. From America/Toronto, on PostgreSQL:
+
+```sql
+UPDATE tilttek_loot_draw SET
+    created_at = (created_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC',
+    revealed_at = (revealed_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC',
+    offered_at = (offered_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC',
+    answered_at = (answered_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+On MySQL, once its time zone tables are loaded, without which `CONVERT_TZ()` gives `NULL`:
+
+```sql
+UPDATE tilttek_loot_draw SET
+    created_at = CONVERT_TZ(created_at, 'America/Toronto', 'UTC'),
+    revealed_at = CONVERT_TZ(revealed_at, 'America/Toronto', 'UTC'),
+    offered_at = CONVERT_TZ(offered_at, 'America/Toronto', 'UTC'),
+    answered_at = CONVERT_TZ(answered_at, 'America/Toronto', 'UTC');
+```
 
 ## Upgrading to 0.3.0-alpha
 

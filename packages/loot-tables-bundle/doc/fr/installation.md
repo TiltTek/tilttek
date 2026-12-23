@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c553b0e505d57b45b229c5c2351c9863c510d72adae6a274d99a35e7093f2e20 -->
+<!-- phil-dev source-sha256=1051d883a8540a70bded6539ee88ddb9fd1308b79b536d839de45c16de7ce900 -->
 # Installation
 
 ## Prérequis
@@ -70,8 +70,38 @@ php bin/console doctrine:migrations:migrate
 | `drawn` | ce que garde la ligne de commande |
 | `created_at`, `revealed_at` | quand il a été engagé ou saisi, et révélé |
 
+Les dates sont gardées en UTC, quel que soit le fuseau de PHP.
+
 Le germe d'un tirage pas encore révélé est un secret : quiconque le lit connaît le tirage avant le paiement. Gardez la
 table hors de portée de ce que voient les acheteurs, comme toute table du magasin.
+
+## Mettre à jour depuis la 0.3.1-alpha
+
+`created_at`, `revealed_at`, `offered_at` et `answered_at` sont en UTC, et `LootDraw` les donne en UTC. Jusqu'à la
+0.3.1-alpha, elles gardaient l'heure locale du fuseau de l'horloge de l'application, que Doctrine relisait dans le
+fuseau de PHP. Les colonnes ne changent pas : `doctrine:migrations:diff` ne trouve rien.
+
+Une application dont l'horloge donne l'UTC n'a rien à faire. Une autre convertit une fois les tirages déjà dans la
+table, dans une migration lancée pendant qu'aucune commande n'est passée ni payée. Depuis America/Toronto, sur
+PostgreSQL :
+
+```sql
+UPDATE tilttek_loot_draw SET
+    created_at = (created_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC',
+    revealed_at = (revealed_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC',
+    offered_at = (offered_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC',
+    answered_at = (answered_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+Sur MySQL, une fois ses tables de fuseaux chargées, sans lesquelles `CONVERT_TZ()` donne `NULL` :
+
+```sql
+UPDATE tilttek_loot_draw SET
+    created_at = CONVERT_TZ(created_at, 'America/Toronto', 'UTC'),
+    revealed_at = CONVERT_TZ(revealed_at, 'America/Toronto', 'UTC'),
+    offered_at = CONVERT_TZ(offered_at, 'America/Toronto', 'UTC'),
+    answered_at = CONVERT_TZ(answered_at, 'America/Toronto', 'UTC');
+```
 
 ## Passer à la 0.3.0-alpha
 

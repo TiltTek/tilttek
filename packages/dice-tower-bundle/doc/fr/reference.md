@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=b1611e58a1d04c0849c806ee50265899cb4d844ba08f1e57bfa5f5c5898e4a11 -->
+<!-- phil-dev source-sha256=b45f7f878a098508b878a734b3e9f7e083dfa2e32fbc57d932818448e38d46f4 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `TilttekDiceTowerBundle` | Le bundle : sa configuration et ses services |
-| `Domain\Model\TowerDrop` | Un jet déposé dans la tour d'une table : sa position dans cette tour, la table, le jet, le lanceur et le moment |
+| `Domain\Model\TowerDrop` | Un jet déposé dans la tour d'une table : sa position dans cette tour, la table, le jet, le lanceur et le moment, en UTC |
 | `Domain\Model\TowerCursor` | Le curseur de la tour d'une table : sa dernière position et la génération de son sujet |
 | `Domain\Contract\TowerDropRepository` | Le journal des tours et le curseur de chaque table |
 | `Application\DiceTower` | Jets déposés, entrées lues dans l'ordre, entrées manquées relues, dépôts d'un lanceur effacés, sujet renouvelé |

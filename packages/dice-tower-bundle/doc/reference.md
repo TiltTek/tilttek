@@ -3,7 +3,7 @@
 | Type | Role |
 |---|---|
 | `TilttekDiceTowerBundle` | The bundle: its configuration and its services |
-| `Domain\Model\TowerDrop` | A roll dropped in a table's tower: its position in that tower, the table, the roll, the roller and when |
+| `Domain\Model\TowerDrop` | A roll dropped in a table's tower: its position in that tower, the table, the roll, the roller and when, in UTC |
 | `Domain\Model\TowerCursor` | The cursor of a table's tower: its last position and the generation of its topic |
 | `Domain\Contract\TowerDropRepository` | The log of the towers and the cursor of each table |
 | `Application\DiceTower` | Rolls dropped, entries read in order, missed entries read again, a roller's drops erased, a topic renewed |

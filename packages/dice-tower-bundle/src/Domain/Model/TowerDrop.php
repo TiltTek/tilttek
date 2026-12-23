@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\DiceTowerBundle\Domain\Model;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\Resource\ResourceReference;
 
@@ -31,7 +32,7 @@ final class TowerDrop
         private readonly string $roll,
         #[ORM\Column(name: 'roller', length: 320, nullable: true)]
         private readonly ?string $roller,
-        #[ORM\Column(name: 'dropped_at')]
+        #[ORM\Column(name: 'dropped_at', type: 'datetime_utc_immutable')]
         private readonly DateTimeImmutable $droppedAt,
     ) {
     }
@@ -41,7 +42,7 @@ final class TowerDrop
      */
     public static function drop(ResourceReference $table, int $position, string $roll, ?ResourceReference $roller, DateTimeImmutable $at): self
     {
-        return new self($table->toString(), $position, $roll, $roller?->toString(), $at);
+        return new self($table->toString(), $position, $roll, $roller?->toString(), $at->setTimezone(new DateTimeZone('UTC')));
     }
 
     /**
@@ -68,6 +69,9 @@ final class TowerDrop
         return null === $this->roller ? null : ResourceReference::fromString($this->roller);
     }
 
+    /**
+     * When the roll was dropped, in UTC.
+     */
     public function droppedAt(): DateTimeImmutable
     {
         return $this->droppedAt;
