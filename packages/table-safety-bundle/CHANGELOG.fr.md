@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2722679b3d3d0bef7ecf5ce259b4e1998370abe313be1e256d5ed1d3fca03307 -->
+<!-- phil-dev source-sha256=014ef4e4c5930b8411c9d239a2fbf4345027c92d75c763afeaba708829f80759 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,8 @@ Le renouvellement d'un abonnement est un `POST` avec un jeton CSRF, et `symfony/
 
 - `cadence.answers` vaut 2 par défaut plutôt que 1 : un participant peut se raviser une fois. Les deux réponses
   comptent, puisqu'une réponse anonyme ne peut pas être remplacée.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Corrigé
 

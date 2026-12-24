@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e81d6e046dbb99f507bcc6f38f09165c771a7ca1f5d824ca2ed2d29496f075e -->
+<!-- phil-dev source-sha256=a2c2f85f08e3f01d8129afa7dcbc2940086c334bdd62a35897425b8a134a8c58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/advent-calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-22
 
