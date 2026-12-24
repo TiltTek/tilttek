@@ -14,7 +14,7 @@ The next version is 0.1.0-alpha.
 
 - `Relief\ReliefSettings` and `Relief\Octave`: the seed, size, layout, base altitude and octaves of a relief, kept with
   the map by `toArray()` and `fromArray()`, one octave changed by `withOctave()`, and the profiles `broadRegions()` and
-  `rugged()` to compare on one seed.
+  `rugged()` to compare on one seed. The seed is UTF-8, so that the settings are always written in JSON.
 - `Relief\ReliefGenerator`: value noise per octave, from an XXH3 hash, interpolated in integers, the same on every
   machine; another amplitude scales the hills of an octave where they stand.
 - `Relief\HeightMap`: the altitudes of a map, generated or declared row by row, at most 1 000 000 metres from zero.

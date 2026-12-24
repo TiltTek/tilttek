@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2276e2762244fbd1d9705d3ef3a92577475e997fb69b063dc29e415926f169e7 -->
+<!-- phil-dev source-sha256=7f9d35719d726a962187bd4eb88654586dd4fa0a967dcd0cc450c92370c9f274 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,7 +15,8 @@ La prochaine version est la 0.1.0-alpha.
 
 - `Relief\ReliefSettings` et `Relief\Octave` : le germe, la taille, la disposition, l'altitude de base et les octaves
   d'un relief, gardés avec la carte par `toArray()` et `fromArray()`, une octave changée par `withOctave()`, et les
-  profils `broadRegions()` et `rugged()` à comparer sur un même germe.
+  profils `broadRegions()` et `rugged()` à comparer sur un même germe. Le germe est en UTF-8, pour que les
+  réglages s'écrivent toujours en JSON.
 - `Relief\ReliefGenerator` : un bruit de valeurs par octave, tiré d'un condensé XXH3, interpolé en entiers, le même sur
   toute machine ; une autre amplitude change la hauteur des collines d'une octave sans les déplacer.
 - `Relief\HeightMap` : les altitudes d'une carte, générées ou déclarées rangée par rangée, à au plus

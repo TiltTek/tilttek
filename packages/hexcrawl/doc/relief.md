@@ -20,7 +20,7 @@ Two profiles compare on the same seed: `ReliefSettings::broadRegions()` puts mos
 
 | Value | Bounds |
 |---|---|
-| Seed | 1 to 64 bytes |
+| Seed | 1 to 64 bytes of valid UTF-8, so that JSON keeps it |
 | Columns, rows | 1 to 512 |
 | Octaves | 1 to 8 |
 | Wavelength | 1 to 512 hexagons |

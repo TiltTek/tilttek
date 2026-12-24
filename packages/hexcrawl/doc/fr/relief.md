@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6396aebd7fe035e41448b3bc35d7952d89997b1d02f0913737d504c4dccf835 -->
+<!-- phil-dev source-sha256=f77c871a3248fd57d053776537b6b205f26b5ec978b11525af4a104e5873d847 -->
 # Relief
 
 ## Des réglages gardés avec la carte
@@ -21,7 +21,7 @@ longue vague, `ReliefSettings::rugged()` la répartit sur des vagues courtes.
 
 | Valeur | Bornes |
 |---|---|
-| Germe | 1 à 64 octets |
+| Germe | 1 à 64 octets d'UTF-8 valide, pour que JSON le garde |
 | Colonnes, rangées | 1 à 512 |
 | Octaves | 1 à 8 |
 | Longueur d'onde | 1 à 512 hexagones |

@@ -72,8 +72,9 @@ final class ReliefSettingsTest extends TestCase
     {
         $octaves = [new Octave(4, 10)];
 
-        yield 'empty seed' => [static fn (): ReliefSettings => new ReliefSettings('', 5, 5, OffsetLayout::OddRows, $octaves), 'A seed has 1 to 64 bytes.'];
-        yield 'long seed' => [static fn (): ReliefSettings => new ReliefSettings(str_repeat('x', 65), 5, 5, OffsetLayout::OddRows, $octaves), 'A seed has 1 to 64 bytes.'];
+        yield 'empty seed' => [static fn (): ReliefSettings => new ReliefSettings('', 5, 5, OffsetLayout::OddRows, $octaves), 'A seed is 1 to 64 bytes of valid UTF-8.'];
+        yield 'long seed' => [static fn (): ReliefSettings => new ReliefSettings(str_repeat('x', 65), 5, 5, OffsetLayout::OddRows, $octaves), 'A seed is 1 to 64 bytes of valid UTF-8.'];
+        yield 'binary seed' => [static fn (): ReliefSettings => new ReliefSettings("\xFF\xFE", 5, 5, OffsetLayout::OddRows, $octaves), 'A seed is 1 to 64 bytes of valid UTF-8.'];
         yield 'no column' => [static fn (): ReliefSettings => new ReliefSettings('s', 0, 5, OffsetLayout::OddRows, $octaves), 'The columns of a map must be from 1 to 512, 0 given.'];
         yield 'too many columns' => [static fn (): ReliefSettings => new ReliefSettings('s', 513, 5, OffsetLayout::OddRows, $octaves), 'The columns of a map must be from 1 to 512, 513 given.'];
         yield 'no row' => [static fn (): ReliefSettings => new ReliefSettings('s', 5, 0, OffsetLayout::OddRows, $octaves), 'The rows of a map must be from 1 to 512, 0 given.'];
