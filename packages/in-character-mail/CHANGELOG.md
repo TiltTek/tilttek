@@ -6,6 +6,15 @@ All notable changes to `tilttek/in-character-mail` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- `withdraw()` takes out a correspondent enrolled again whose letter, on its way, held or lost, already bore their
+  earlier withdrawal: it was refused, and the member stayed in the campaign, for good when the letter was lost.
+
 ## 0.2.0-alpha - 2026-12-16
 
 A store of the application keeps `Letter::$withdrawnRecipients`.

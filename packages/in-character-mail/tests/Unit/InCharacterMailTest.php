@@ -138,6 +138,33 @@ final class InCharacterMailTest extends TestCase
         self::assertSame('arrived', $this->send('reply', 'b', ['a'], inReplyTo: 'arrived')->inReplyTo);
     }
 
+    public function testACorrespondentEnrolledAgainIsWithdrawnAgainWhateverBecameOfTheirLetters(): void
+    {
+        $this->send('lost-before', 'a', ['b']);
+        $this->mail->lose('lost-before', 'gm');
+        $this->send('on-its-way', 'a', ['b', 'd']);
+        $this->send('held', 'a', ['b']);
+        $this->mail->intercept('held', 'gm');
+        $this->send('lost-after', 'a', ['b']);
+        $this->mail->withdraw('c', 'b', 'gm');
+        $this->mail->lose('lost-after', 'gm');
+        $this->mail->enrol(new Correspondent('c', 'b', 'sheet-b', 'Hero b'), 'gm');
+        $this->send('second-stay', 'a', ['b']);
+
+        $this->mail->withdraw('c', 'b', 'gm');
+
+        self::assertSame(['a', 'd'], array_map(static fn (Correspondent $correspondent): string => $correspondent->member, $this->mail->correspondents('c')));
+
+        foreach (['lost-before' => 3, 'on-its-way' => 2, 'held' => 3, 'lost-after' => 3, 'second-stay' => 2] as $id => $revision) {
+            self::assertSame([['b'], $revision], [$this->mail->letter($id)->withdrawnRecipients, $this->mail->letter($id)->revision], $id);
+        }
+
+        $this->mail->enrol(new Correspondent('c', 'b', 'sheet-b', 'Hero b'), 'gm');
+        $this->mail->release('held', 'gm', 14);
+        $this->mail->advanceTo('c', 20, 'gm');
+        self::assertSame([], $this->ids($this->mail->inbox('c', 'b')));
+    }
+
     public function testARefusalNeverTellsWhetherALetterExists(): void
     {
         $this->send('l1', 'a', ['b']);

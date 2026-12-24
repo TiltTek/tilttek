@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c73cf0e3aaa52914a23d6e3b4171d6b0a649b0d6a93d1faffe05e35730d2639 -->
+<!-- phil-dev source-sha256=01972aea6f052ce94b8aa80ab36944715a95404d9727eb3cef2eceff27c31d04 -->
 # Le courrier en personnage
 
 ## Campagnes et correspondants
@@ -12,7 +12,8 @@ Le meneur inscrit chaque `Correspondent` avec le personnage qu'il joue : l'ident
 sur chacune de ses lettres, et son nom, qui les signe. Une campagne a 50 correspondants, chaque membre et chaque
 personnage une fois. `withdraw()` retire un correspondant : il n'écrit et ne reçoit plus de lettres, pas même celles
 déjà en chemin vers lui, que liste `Letter::$withdrawnRecipients` ; il continue de lire celles qu'il a écrites et celles
-qui l'avaient rejoint. Inscrit de nouveau, il reçoit les lettres écrites à partir de ce moment.
+qui l'avaient rejoint. Inscrit de nouveau, il reçoit les lettres écrites à partir de ce moment : une lettre en chemin lors
+d'un retrait précédent reste hors de sa portée, même quand son jour arrive. Il peut être retiré de nouveau à tout moment.
 
 ## Envoyer une lettre
 
