@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfce9c27b79953ee19a6d88800562692d5663a19033bf40dc52cfaf58170fb1d -->
+<!-- phil-dev source-sha256=92d080a6ebf2d12f57e5d80901e52de994f77a96fdd17f5378c3c4c407347ae6 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -114,8 +114,10 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/score-sheets`](https://github.com/TiltTek/score-sheets) | Tenir les scores à partir d'une feuille déclarée par jeu comme des données : totaux, rangs et départages calculés et expliqués à chaque saisie, scores d'équipe, et une feuille vierge à imprimer. |
 | [`tilttek/handouts`](https://github.com/TiltTek/handouts) | Révéler des aides de jeu à tous les joueurs ou à certains, maintenant, à un moment fixé ou sur un signal en cours de partie, et suivre quelle révision chaque joueur a vue. |
 | [`tilttek/soundboard`](https://github.com/TiltTek/soundboard) | Ambiances et effets sonores pour une séance : une boucle de fond avec des sons tirés au hasard par-dessus, et des sons courts joués par qui en a le droit. |
+| [`tilttek/soundboard-bundle`](https://github.com/TiltTek/soundboard-bundle) | La planche sonore d'une table dans une application Symfony : un lecteur dans chaque navigateur, avec ses propres volumes, et la télécommande du meneur de jeu, en direct par Mercure. |
 | [`tilttek/token-maker`](https://github.com/TiltTek/token-maker) | Des jetons de table virtuelle faits à partir d'une image : recadrés, masqués en rond avec un anneau de couleur, exportés à la taille d'une case de la carte, et réutilisables comme modèles. |
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
+| [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | De courts conseils pour les meneurs de jeu, choisis selon la situation du moment, comme un joueur discret ou un combat qui traîne, et écrits avec leurs sources citées. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
 | [`tilttek/mini-games`](https://github.com/TiltTek/mini-games) | De petits jeux joués seul, avec un jeu du jour que tous partagent, des résultats partagés sans divulgâcher et aucune série qui punit un jour manqué. |
 | [`tilttek/tournament`](https://github.com/TiltTek/tournament) | Mener des tournois en rondes suisses, en poules ou à élimination, avec des appariements justes, des joueurs qui abandonnent et des départages déclarés dans l'ordre. |
@@ -147,6 +149,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Suivre ce que font les personnages entre les séances : activités que déclare le système de jeu, avec leurs jours, leurs coûts et leurs résultats, dans un journal par personnage. |
 | [`tilttek/factions`](https://github.com/TiltTek/factions) | Suivre où en sont le groupe et chaque personnage avec les factions d'une campagne : paliers nommés, rangs, relations entre factions, chaque changement avec sa raison. |
 | [`tilttek/player-knowledge`](https://github.com/TiltTek/player-knowledge) | Garder des secrets loin des joueurs dont les personnages ne les ont jamais appris : révélés à un, à certains ou à tous, datés, partagés en jeu, à part de ce que savent les joueurs. |
+| [`tilttek/polyglot`](https://github.com/TiltTek/polyglot) | Montrer à chaque joueur seulement les mots que comprend son personnage : langues, écritures, compréhension partielle, et des mots masqués qui n'atteignent jamais la page. |
 | [`tilttek/campaign-wiki`](https://github.com/TiltTek/campaign-wiki) | Gardez le monde d'une campagne dans un seul wiki : des pages liées en tapant leur nom, des secrets du maître de jeu cachés par bloc jusqu'à leur révélation, lu comme chaque joueur le voit. |
 | [`tilttek/journal`](https://github.com/TiltTek/journal) | Gardez l'histoire d'une campagne dans un seul journal : résumés de séance rédigés à partir du jeu, journaux de personnage et solo, secrets cachés par bloc, lus selon ce que chaque joueur peut voir. |
 | [`tilttek/journal-bundle`](https://github.com/TiltTek/journal-bundle) | Conservez le journal d'une campagne en sûreté dans Symfony : entrées et blocs enregistrés sous version, évènements émis, entrées d'un joueur exportées et effacées sur demande. |
@@ -170,6 +173,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/game-catalog`](https://github.com/TiltTek/game-catalog) | Tenir un seul catalogue de jeux de société et de jeux de rôle : identifiants de bases ouvertes, errata, corrections des membres tenues à part, et collections importées par fichier. |
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Savoir quels jeux chaque membre possède, échange et désire : exemplaires avec leurs statuts, une liste de souhaits dans son propre ordre, notes privées, import de collection et export CSV. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Noter qui a joué à quel jeu, quand, combien de temps, avec scores et gagnants ; les joueurs restent anonymes jusqu'à ce qu'ils confirment, et des statistiques par membre ou par groupe. |
+| [`tilttek/looking-for-group`](https://github.com/TiltTek/looking-for-group) | Les valeurs de la recherche de groupe : annonces de tables et de joueurs par système, langue et lieu ou en ligne, avec places, outils de sécurité et disponibilités hebdomadaires comparées d'un fuseau à l'autre. |
 | [`tilttek/game-night`](https://github.com/TiltTek/game-night) | Mener les soirées de jeux d'un club ou d'une boutique : tables et places, inscriptions avec un invité et une liste d'attente, jeux choisis selon les joueurs et le temps, un vote. |
 | [`tilttek/murder-mystery`](https://github.com/TiltTek/murder-mystery) | Les soirées de meurtre et mystère : rôles distribués selon les souhaits des invités, livrets ouverts tour par tour, indices remis au signal, puis accusations et dénouement. |
 | [`tilttek/minis-tracker`](https://github.com/TiltTek/minis-tracker) | Des figurines, de la boîte à l'étagère : achetées, montées, sous-couchées, peintes et soclées, avec des photos de chaque étape et la pile montrée comme un progrès. |

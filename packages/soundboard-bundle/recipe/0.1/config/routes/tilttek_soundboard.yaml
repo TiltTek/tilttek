@@ -1,0 +1,3 @@
+# The player and the remote control of each table.
+tilttek_soundboard:
+    resource: '@TilttekSoundboardBundle/config/routes.php'

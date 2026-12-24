@@ -1,0 +1,76 @@
+{
+    "name": "tilttek/soundboard-bundle",
+    "description": "The soundboard of a table in a Symfony application: a player in each browser, with its own volumes, and the game master's remote control, live through Mercure.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "soundboard",
+        "ambience",
+        "game-master",
+        "mercure",
+        "ttrpg",
+        "symfony-bundle",
+        "symfony-ux"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
+        "phil/resource": "^0.1@dev",
+        "psr/log": "^3.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/mercure": "^0.10",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
+        "tilttek/soundboard": "^0.1@dev",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "phil/ux-kit-bundle": "^0.10@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/asset-mapper": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/stimulus-bundle": "^3.9",
+        "symfony/translation": "^8.2",
+        "symfony/yaml": "^8.2"
+    },
+    "suggest": {
+        "phil/ux-kit-bundle": "For the Card and Button recipes the pages are drawn with, installed by the Symfony UX Toolkit",
+        "symfony/asset-mapper": "To serve the controllers without a build step",
+        "symfony/mercure-bundle": "For the hub each cue is pushed to and the authorization cookie of the listeners",
+        "symfony/stimulus-bundle": "For the controllers of the player and of the remote control"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\SoundboardBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\SoundboardBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

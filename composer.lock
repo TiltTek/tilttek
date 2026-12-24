@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1b5713536fba8ca7e5148632feb91893",
+    "content-hash": "7faf1f595aa4508639682452c81bec04",
     "packages": [],
     "packages-dev": [
         {
@@ -2007,16 +2007,16 @@
         },
         {
             "name": "phil/commerce-bundle",
-            "version": "0.5.8-alpha",
+            "version": "0.6.1-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/commerce-bundle.git",
-                "reference": "cc9a2457c530178cbd2171a27cf35459b2b97c88"
+                "reference": "01fe8f62507ebb0daa34d516e5769e5b0921a303"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/commerce-bundle/zipball/cc9a2457c530178cbd2171a27cf35459b2b97c88",
-                "reference": "cc9a2457c530178cbd2171a27cf35459b2b97c88",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/commerce-bundle/zipball/01fe8f62507ebb0daa34d516e5769e5b0921a303",
+                "reference": "01fe8f62507ebb0daa34d516e5769e5b0921a303",
                 "shasum": ""
             },
             "require": {
@@ -2026,7 +2026,8 @@
                 "ext-json": "*",
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
-                "phil/ddd-bundle": "^0.4.1@dev",
+                "phil/ddd": "^0.1@dev",
+                "phil/ddd-bundle": "^0.5@dev",
                 "phil/money": "^0.1@dev || ^0.2@dev",
                 "phil/paged-media": "^0.2@dev",
                 "phil/safe-http": "^0.5.1@dev",
@@ -2056,7 +2057,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.5.x-dev"
+                    "dev-main": "0.6.x-dev"
                 }
             },
             "autoload": {
@@ -2080,10 +2081,10 @@
             "homepage": "https://ph-il.ca",
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/commerce-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/commerce-bundle/tree/0.5.8-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/commerce-bundle/tree/0.6.1-alpha"
             },
-            "time": "2026-12-16T22:00:00+00:00",
-            "published-time": "2026-12-16T17:47:52+00:00"
+            "time": "2026-12-22T22:00:00+00:00",
+            "published-time": "2026-12-23T01:04:49+00:00"
         },
         {
             "name": "phil/content-warnings",
@@ -2299,20 +2300,88 @@
             "published-time": "2026-11-25T03:51:35+00:00"
         },
         {
-            "name": "phil/ddd-bundle",
-            "version": "0.4.1-alpha",
+            "name": "phil/ddd",
+            "version": "0.1.0-alpha",
             "source": {
                 "type": "git",
-                "url": "https://github.com/parler-haut-interagir-librement/ddd-bundle.git",
-                "reference": "791d6a58ac57bba30c8503559bded880a3106edd"
+                "url": "https://github.com/parler-haut-interagir-librement/ddd.git",
+                "reference": "8cb5dd22f0e127adabb745bf023318b2a4a5ceb8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ddd-bundle/zipball/791d6a58ac57bba30c8503559bded880a3106edd",
-                "reference": "791d6a58ac57bba30c8503559bded880a3106edd",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ddd/zipball/8cb5dd22f0e127adabb745bf023318b2a4a5ceb8",
+                "reference": "8cb5dd22f0e127adabb745bf023318b2a4a5ceb8",
                 "shasum": ""
             },
             "require": {
+                "php": ">=8.5",
+                "symfony/uid": "^8.2"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^13.4"
+            },
+            "type": "library",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\Ddd\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "The few types every bounded context shares, without a framework: identifiers, domain events, domain errors, and command and query bus contracts.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "bounded-context",
+                "cqrs",
+                "ddd",
+                "domain-event",
+                "identifier",
+                "phpstan-extension"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/ddd/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/ddd/tree/0.1.0-alpha"
+            },
+            "time": "2026-12-18T22:00:00+00:00",
+            "published-time": "2026-12-19T03:01:23+00:00"
+        },
+        {
+            "name": "phil/ddd-bundle",
+            "version": "0.5.1-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/ddd-bundle.git",
+                "reference": "ee230878f9b81d7d3856ecdaaf9e8bd312779502"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ddd-bundle/zipball/ee230878f9b81d7d3856ecdaaf9e8bd312779502",
+                "reference": "ee230878f9b81d7d3856ecdaaf9e8bd312779502",
+                "shasum": ""
+            },
+            "require": {
+                "phil/ddd": "^0.1@dev",
                 "php": ">=8.5",
                 "symfony/config": "^8.2",
                 "symfony/dependency-injection": "^8.2",
@@ -2322,6 +2391,7 @@
             "conflict": {
                 "doctrine/dbal": "<4.6",
                 "doctrine/doctrine-bundle": "<3.4",
+                "symfony/http-foundation": "<8.2.2",
                 "symfony/http-kernel": "<8.2.2",
                 "symfony/maker-bundle": "<1.68",
                 "symfony/serializer": "<8.2.2"
@@ -2331,7 +2401,6 @@
                 "doctrine/doctrine-bundle": "^3.4",
                 "doctrine/orm": "^3.8",
                 "ext-tokenizer": "*",
-                "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^13.4",
                 "psr/log": "^3.0",
                 "symfony/console": "^8.2",
@@ -2356,13 +2425,8 @@
             },
             "type": "symfony-bundle",
             "extra": {
-                "phpstan": {
-                    "includes": [
-                        "extension.neon"
-                    ]
-                },
                 "branch-alias": {
-                    "dev-main": "0.4.x-dev"
+                    "dev-main": "0.5.x-dev"
                 }
             },
             "autoload": {
@@ -2386,10 +2450,10 @@
             "homepage": "https://ph-il.ca",
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/ddd-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/ddd-bundle/tree/0.4.1-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/ddd-bundle/tree/0.5.1-alpha"
             },
-            "time": "2026-12-16T22:00:00+00:00",
-            "published-time": "2026-12-16T17:47:43+00:00"
+            "time": "2026-12-22T22:00:00+00:00",
+            "published-time": "2026-12-23T01:04:43+00:00"
         },
         {
             "name": "phil/dev-tools",
@@ -2700,6 +2764,67 @@
             },
             "time": "2026-11-11T06:11:30+00:00",
             "published-time": "2026-11-11T13:30:23+00:00"
+        },
+        {
+            "name": "phil/listings",
+            "version": "0.1.0-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/listings.git",
+                "reference": "ce9915812246a38fc435cd852d87009fad77cded"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/listings/zipball/ce9915812246a38fc435cd852d87009fad77cded",
+                "reference": "ce9915812246a38fc435cd852d87009fad77cded",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": ">=8.5",
+                "psr/clock": "^1.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\Listings\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "The core of listings — classified ads, job offers, searches for partners: bounded kinds, typed criteria that meet a search, an area shown to all and an exact place shown to accepted respondents, expiry with reminders and extensions, moderation before or after publication, and responses that put two consenting members in touch",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "classifieds",
+                "job-board",
+                "listings",
+                "matchmaking",
+                "moderation"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/listings/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/listings/tree/0.1.0-alpha"
+            },
+            "time": "2026-11-11T06:11:30+00:00",
+            "published-time": "2026-11-11T13:30:54+00:00"
         },
         {
             "name": "phil/money",
@@ -6265,27 +6390,27 @@
         },
         {
             "name": "spomky-labs/pki-framework",
-            "version": "1.6.4",
+            "version": "1.6.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/pki-framework.git",
-                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589"
+                "reference": "4f6f5a392a0175e7a2dd90c040325b669bbcfd1f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/7768557b0dfce77f4be5fa45085fedf195b3b589",
-                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589",
+                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/4f6f5a392a0175e7a2dd90c040325b669bbcfd1f",
+                "reference": "4f6f5a392a0175e7a2dd90c040325b669bbcfd1f",
                 "shasum": ""
             },
             "require": {
                 "brick/math": "^0.10|^0.11|^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
                 "ext-mbstring": "*",
-                "php": ">=8.1"
+                "php": ">=8.1",
+                "symfony/polyfill-intl-normalizer": "^1.20"
             },
             "require-dev": {
                 "ext-gmp": "*",
                 "ext-openssl": "*",
-                "roave/security-advisories": "dev-latest",
                 "symfony/string": "^6.4|^7.0|^8.0",
                 "symfony/var-dumper": "^6.4|^7.0|^8.0"
             },
@@ -6348,7 +6473,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/pki-framework/issues",
-                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.4"
+                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.5"
             },
             "funding": [
                 {
@@ -6360,8 +6485,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-05T22:21:51+00:00",
-            "published-time": "2026-12-05T22:27:39+00:00"
+            "time": "2026-12-23T17:40:10+00:00",
+            "published-time": "2026-12-23T19:57:17+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
@@ -12322,7 +12447,10 @@
         "phil/commerce-bundle": 20,
         "phil/content-warnings": 20,
         "phil/content-warnings-bundle": 20,
+        "phil/ddd": 20,
+        "phil/ddd-bundle": 20,
         "phil/dev-tools": 15,
+        "phil/listings": 20,
         "phil/money": 20,
         "phil/open-badges-bundle": 20,
         "phil/paged-media": 20,

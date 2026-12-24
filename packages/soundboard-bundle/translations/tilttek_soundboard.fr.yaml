@@ -1,0 +1,48 @@
+player:
+    title: Son de la table
+    intro: La musique, l'ambiance et les sons de la table, joués par votre navigateur à vos propres volumes.
+    script: Le lecteur a besoin de JavaScript pour jouer le son de la table.
+    no_hub: 'Ce site ne diffuse pas le son de la table en direct : rien ne jouera.'
+    join: Rejoindre le son de la table
+    joined: Vous entendez le son de la table.
+    offline: Connexion perdue ; les sons joués entre-temps sont manqués.
+    refused: Le son de la table s'est arrêté ; rechargez la page pour l'entendre de nouveau.
+    blocked: Votre navigateur a bloqué le son ; permettez à ce site de jouer du son, puis rechargez la page.
+    failed: Un son n'a pas pu être joué.
+    silence: Silence.
+    hidden: Un son caché
+    mixer: Vos volumes
+    channel:
+        master: Tous les sons
+        music: Musique
+        ambience: Ambiance
+        effects: Effets sonores
+    remote: Ouvrir la télécommande
+remote:
+    title: Télécommande
+    effects: Effets sonores
+    no_effects: La planche n'a pas encore d'effet sonore.
+    hidden: 'Son caché %number%'
+    ambiences: Ambiances
+    playlists: Musique
+    silence: Silence
+    start: 'Jouer %name%'
+    track: 'Jouer la piste %name%'
+    mode:
+        sequential: dans l'ordre
+        shuffle: mélangée
+        simultaneous: toutes ensemble
+        on-demand: à la demande
+    stop:
+        ambience: Arrêter l'ambiance
+        music: Arrêter la musique
+        effects: Arrêter les effets sonores
+        all: Tout arrêter
+    sent:
+        effect: Effet sonore envoyé.
+        ambience: Ambiance lancée.
+        playlist: Musique lancée.
+        track: Piste lancée.
+        stop: Silence envoyé.
+    failed: La télécommande n'a pas pu l'envoyer ; réessayez.
+    player: Retour au lecteur
