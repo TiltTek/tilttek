@@ -14,6 +14,9 @@ The next version is 0.2.0-alpha.
 
 - Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
 - Requires `tilttek/generator` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
+- `ClimateReader` made every condition, season and zone of a document before counting them: they are counted first, with
+  the same refusals. A definition has at most 64 labels, a condition at most 64 neighbours, and a season at most 64
+  conditions.
 
 ### Added
 

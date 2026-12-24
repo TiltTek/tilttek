@@ -115,7 +115,26 @@ final class ClimateReaderTest extends TestCase
         yield 'seasonal place' => [str_replace('high: 1,', 'high: -1,', self::DOCUMENT), 'zones.plain.seasons.summer.high: -1 is not a whole number from 0 to 80'];
         yield 'locales' => [str_replace('locales: [en, fr]', 'locales: en', self::DOCUMENT), 'locales: a list of texts is expected'];
         yield 'no locales' => [str_replace('locales: [en, fr]', '', self::DOCUMENT), 'locales: a list of texts is expected'];
+
+        $many = static fn (int $count, string $value): string => '{ '.implode(', ', array_map(static fn (int $index): string => 'a'.$index.': '.$value, range(1, $count))).' }';
+
+        // The last ones are malformed: read before they are counted, they would give another refusal.
+        yield 'too many conditions' => ["locales: [en]\nconditions: ".$many(65, 'x'), 'conditions: the climates declare 1 to 64 conditions'];
+        yield 'as many conditions as allowed' => ["locales: [en]\nconditions: ".$many(64, 'x'), 'conditions.a1: a map of names to values is expected'];
+        yield 'too many seasons' => ["locales: [en]\nconditions: { fair: { labels: { en: fair } } }\nseasons: ".$many(65, 'x'), 'seasons: the climates declare 1 to 64 seasons'];
+        yield 'as many seasons as allowed' => ["locales: [en]\nconditions: { fair: { labels: { en: fair } } }\nseasons: ".$many(64, 'x'), 'seasons.a1: a map of names to values is expected'];
+        yield 'too many zones' => ["locales: [en]\nconditions: { fair: { labels: { en: fair } } }\nseasons: { summer: { labels: { en: summer } } }\nzones: ".$many(65, 'x'), 'zones: the climates declare 1 to 64 zones'];
+        yield 'too many seasons in a zone' => [str_replace('summer: { low: 0, high: 1, conditions: { clear: 1 } }', trim($many(17, 'x'), '{ }'), self::flow()), 'zones.plain.seasons: a zone has 1 to 16 seasons'];
+        yield 'as many seasons in a zone as allowed' => [str_replace('summer: { low: 0, high: 1, conditions: { clear: 1 } }', trim($many(16, 'x'), '{ }'), self::flow()), 'zones.plain.seasons.a1: a map of names to values is expected'];
         yield 'object' => ["locales: !php/object 'O:8:\"stdClass\":0:{}'", 'climates: '];
+    }
+
+    /**
+     * The document, the seasons of its last zone on one line.
+     */
+    private static function flow(): string
+    {
+        return str_replace("seasons:\n      summer: { low: 0, high: 1, conditions: { clear: 1 } }", 'seasons: { summer: { low: 0, high: 1, conditions: { clear: 1 } } }', self::DOCUMENT);
     }
 
     /**

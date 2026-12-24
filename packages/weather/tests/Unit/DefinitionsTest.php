@@ -106,6 +106,11 @@ final class DefinitionsTest extends TestCase
         yield 'own neighbour' => [static fn (): Condition => new Condition('a', ['en' => 'a'], 0, ['b', 'a']), 'conditions.a.next_to: a condition is not its own neighbour: it may always stay'];
         yield 'neighbour identifier' => [static fn (): Condition => new Condition('a', ['en' => 'a'], 0, ['B']), 'conditions.a.next_to: "B" '.self::IDENTIFIER];
         yield 'condition labels' => [static fn (): Condition => new Condition('a', []), 'conditions.a.labels: at least one label is given'];
+        yield 'too many labels' => [static fn (): Season => new Season('a', self::named(65, 'A')), 'seasons.a.labels: at most 64 labels are given'];
+        yield 'too many neighbours' => [static fn (): Condition => new Condition('a', ['en' => 'a'], 0, array_fill(0, 65, 'B')), 'conditions.a.next_to: a condition has at most 64 neighbours'];
+        yield 'as many neighbours as allowed' => [static fn (): Condition => new Condition('a', ['en' => 'a'], 0, array_fill(0, 64, 'B')), 'conditions.a.next_to: "B" '.self::IDENTIFIER];
+        yield 'too many conditions' => [static fn (): SeasonalClimate => new SeasonalClimate('s', 0, 1, self::named(65, 0)), 'season.conditions: a season brings at most 64 conditions'];
+        yield 'as many conditions as allowed' => [static fn (): SeasonalClimate => new SeasonalClimate('s', 0, 1, self::named(64, 0)), 'season.conditions.aa: 0 is not a whole number from 1 to 1000'];
         yield 'low' => [static fn (): SeasonalClimate => new SeasonalClimate('s', -81, 0, ['a' => 1], 'here'), 'here.low: -81 is not a whole number from -80 to 80'];
         yield 'high' => [static fn (): SeasonalClimate => new SeasonalClimate('s', 0, 81, ['a' => 1]), 'season.high: 81 is not a whole number from 0 to 80'];
         yield 'range' => [static fn (): SeasonalClimate => new SeasonalClimate('s', 5, 4, ['a' => 1]), 'season.high: 4 is not a whole number from 5 to 80'];
@@ -127,6 +132,26 @@ final class DefinitionsTest extends TestCase
     }
 
     /**
+     * @template T
+     *
+     * @param T $value
+     *
+     * @return array<string, T> the value under `aa`, `ab`, `ac`…
+     */
+    private static function named(int $count, mixed $value): array
+    {
+        $names = [];
+
+        foreach (range('a', 'z') as $first) {
+            foreach (range('a', 'z') as $second) {
+                $names[] = $first.$second;
+            }
+        }
+
+        return array_fill_keys(\array_slice($names, 0, $count), $value);
+    }
+
+    /**
      * @param Closure(): mixed $build
      * @param non-empty-string $message
      */
@@ -145,6 +170,7 @@ final class DefinitionsTest extends TestCase
     {
         self::assertSame(100, Rules::LABEL_LENGTH);
         self::assertSame(['en' => str_repeat('é', 100)], Rules::labels('x', ['en' => str_repeat('é', 100)]));
+        self::assertCount(64, Rules::labels('x', self::named(64, 'A')));
         self::assertSame('a'.str_repeat('b', 31), Rules::identifier('x', 'a'.str_repeat('b', 31)));
         self::assertSame('a-b_9', Rules::identifier('x', 'a-b_9'));
         self::assertSame(5, Rules::between('x', 5, 5, 5));

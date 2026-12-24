@@ -44,13 +44,14 @@ zones:
 | `zones.<id>.seasons.<id>.conditions` | How often each condition comes in the season, as whole weights from 1 to 1000. |
 
 An identifier is a lowercase letter, then up to 31 lowercase letters, digits, `_` or `-`. The climates declare 1 to 64
-conditions, seasons and zones; a zone has 1 to 16 seasons, in the order of the year, the first being the one a state
-without a season starts in. The weather tables of all the zones and seasons together hold at most 20 000 moves between
-conditions (`Climates::TRANSITIONS`), counted before anything is built: for each condition of a season, one move to
-each condition it may turn into. Every condition, season and zone has a label in every language; every neighbour, season
-and condition named is declared. `ClimateReader` reads a document of at most 1 MiB and names the place of each problem:
-`zones.highlands.seasons.winter.high: -20 is not a whole number from -12 to 80`. The same checks run on climates built
-in PHP from `Condition`, `Season`, `SeasonalClimate` and `Zone`.
+conditions, seasons and zones, counted before one is made; a definition has at most 64 labels; a zone has 1 to 16
+seasons, in the order of the year, the first being the one a state without a season starts in. The weather tables of all
+the zones and seasons together hold at most 20 000 moves between conditions (`Climates::TRANSITIONS`), counted before
+anything is built: for each condition of a season, one move to each condition it may turn into. Every condition, season
+and zone has a label in every language; every neighbour, season and condition named is declared. `ClimateReader` reads a
+document of at most 1 MiB and names the place of each problem: `zones.highlands.seasons.winter.high: -20 is not a whole
+number from -12 to 80`. The same checks run on climates built in PHP from `Condition`, `Season`, `SeasonalClimate` and
+`Zone`.
 
 ## How a day follows from the day before
 

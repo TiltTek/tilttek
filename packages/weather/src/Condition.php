@@ -39,6 +39,10 @@ final readonly class Condition
         $this->labels = Rules::labels($place.'.labels', $labels);
         Rules::between($place.'.temperature', $temperature, -self::TEMPERATURE, self::TEMPERATURE);
 
+        if (\count($neighbours) > Climates::DEFINITIONS) {
+            throw InvalidClimate::at($place.'.next_to', \sprintf('a condition has at most %d neighbours', Climates::DEFINITIONS));
+        }
+
         foreach ($neighbours as $neighbour) {
             if ($neighbour === $id) {
                 throw InvalidClimate::at($place.'.next_to', 'a condition is not its own neighbour: it may always stay');

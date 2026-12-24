@@ -82,7 +82,7 @@ final readonly class ClimateReader
 
         $conditions = [];
 
-        foreach ($this->map('conditions', $document['conditions'] ?? null) as $id => $condition) {
+        foreach ($this->definitions('conditions', $document['conditions'] ?? null) as $id => $condition) {
             $place = 'conditions.'.$id;
             $condition = $this->map($place, $condition);
             $this->keys($place, $condition, ['labels', 'temperature', 'next_to']);
@@ -91,7 +91,7 @@ final readonly class ClimateReader
 
         $seasons = [];
 
-        foreach ($this->map('seasons', $document['seasons'] ?? null) as $id => $season) {
+        foreach ($this->definitions('seasons', $document['seasons'] ?? null) as $id => $season) {
             $season = $this->map('seasons.'.$id, $season);
             $this->keys('seasons.'.$id, $season, ['labels']);
             $seasons[] = new Season((string) $id, $this->map('seasons.'.$id.'.labels', $season['labels'] ?? null));
@@ -99,7 +99,7 @@ final readonly class ClimateReader
 
         $zones = [];
 
-        foreach ($this->map('zones', $document['zones'] ?? null) as $id => $zone) {
+        foreach ($this->definitions('zones', $document['zones'] ?? null) as $id => $zone) {
             $zones[] = $this->zone('zones.'.$id, (string) $id, $this->map('zones.'.$id, $zone));
         }
 
@@ -114,9 +114,15 @@ final readonly class ClimateReader
     private function zone(string $place, string $id, array $zone): Zone
     {
         $this->keys($place, $zone, ['labels', 'persistence', 'change', 'seasons']);
+        $climates = $this->map($place.'.seasons', $zone['seasons'] ?? null);
+
+        if (\count($climates) > Zone::SEASONS) {
+            throw InvalidClimate::at($place.'.seasons', \sprintf('a zone has 1 to %d seasons', Zone::SEASONS));
+        }
+
         $seasons = [];
 
-        foreach ($this->map($place.'.seasons', $zone['seasons'] ?? null) as $season => $climate) {
+        foreach ($climates as $season => $climate) {
             $at = $place.'.seasons.'.$season;
             $climate = $this->map($at, $climate);
             $this->keys($at, $climate, ['low', 'high', 'conditions']);
@@ -130,6 +136,24 @@ final readonly class ClimateReader
         }
 
         return new Zone($id, $this->map($place.'.labels', $zone['labels'] ?? null), $seasons, $this->integer($place.'.persistence', $zone['persistence'] ?? 3), $change);
+    }
+
+    /**
+     * Counted before one is made, as `Climates` counts what was made.
+     *
+     * @return array<array-key, mixed>
+     *
+     * @throws InvalidClimate
+     */
+    private function definitions(string $kind, mixed $value): array
+    {
+        $definitions = $this->map($kind, $value);
+
+        if (\count($definitions) > Climates::DEFINITIONS) {
+            throw InvalidClimate::at($kind, \sprintf('the climates declare 1 to %d %s', Climates::DEFINITIONS, $kind));
+        }
+
+        return $definitions;
     }
 
     /**

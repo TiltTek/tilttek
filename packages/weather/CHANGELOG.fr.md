@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=085a45549068a785d3090675a830b9fa745cec08d97b69af96164e4bff2debdc -->
+<!-- phil-dev source-sha256=f93123587b8aaa71521e606fed578798888fea6cc447b6c325c74a7397681b5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,9 @@ La prochaine version est la 0.2.0-alpha.
 - Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 - Exige `tilttek/generator` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
   acceptées.
+- `ClimateReader` faisait chaque condition, saison et zone d'un document avant de les compter : elles sont comptées
+  d'abord, avec les mêmes refus. Une définition a au plus 64 libellés, une condition au plus 64 voisines et une saison
+  au plus 64 conditions.
 
 ### Ajouté
 
