@@ -74,11 +74,11 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         self::assertStringContainsString('<label><input type="radio" data-slot="radio-group-item" name="show" value="exactly" data-model="show" checked> Exactement</label>', $html);
         self::assertStringContainsString('<label><input type="radio" data-slot="radio-group-item" name="show" value="at_least" data-model="show"> Au moins</label>', $html);
         self::assertStringContainsString('<div class="tilttek-dice-probability__results" aria-live="polite">', $html);
-        self::assertStringContainsString('<section data-slot="card" data-size="default" class="isCard tilttek-dice-probabilities__versus"><header data-slot="card-header" class="isCardHeader"><h3 data-slot="card-title" class="isCardTitle">3d{coin} contre 1d6/4</h3>', $html);
+        self::assertStringContainsString('<section data-slot="card" data-size="default" class="tilttek-dice-probabilities__versus"><header data-slot="card-header"><h3 data-slot="card-title">3d{coin} contre 1d6/4</h3>', $html);
         self::assertStringContainsString('<dt>3d{coin} est plus haut</dt>', $html);
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 3d{coin}</caption>', $html);
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 1d6/4</caption>', $html);
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 1d6!</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 3d{coin}</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d6/4</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d6!</caption>', $html);
         self::assertStringContainsString('Les explosions sont suivies jusqu’à une profondeur : 0.4630 % des jets', $html);
         self::assertStringNotContainsString('isAlert', $html);
     }
@@ -89,12 +89,12 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         $html = $this->render($subdirectory, "{{ tilttek_dice_probabilities('1d4+1') }}");
 
         self::assertStringContainsString('<div class="tilttek-dice-probabilities">', $html);
-        self::assertStringContainsString('<section data-slot="card" data-size="default" class="isCard tilttek-dice-distribution"><div data-slot="card-content" class="isCardBody">', $html);
-        self::assertStringContainsString('<div class="isScrollable" data-slot="table-container"><table data-slot="table" class="isTable tilttek-dice-distribution__table">', $html);
-        self::assertStringContainsString('<th data-slot="table-head" class="isTableHead" scope="col">Valeur</th>', $html);
-        self::assertStringContainsString('<th data-slot="table-head" class="isTableHead" scope="col">Au plus</th>', $html);
-        self::assertStringContainsString('<th data-slot="table-head" class="isTableHead" scope="row">2</th>', $html);
-        self::assertStringContainsString('<td data-slot="table-cell" class="isTableCell"><span class="tilttek-dice-probability">25.00 %</span> <span class="tilttek-dice-probability__fraction">(1/4)</span></td>', $html);
+        self::assertStringContainsString('<section data-slot="card" data-size="default" class="tilttek-dice-distribution"><div data-slot="card-content">', $html);
+        self::assertStringContainsString('<div class="isScrollable" data-slot="table-container"><table data-slot="table" class="tilttek-dice-distribution__table">', $html);
+        self::assertStringContainsString('<th data-slot="table-head" scope="col">Valeur</th>', $html);
+        self::assertStringContainsString('<th data-slot="table-head" scope="col">Au plus</th>', $html);
+        self::assertStringContainsString('<th data-slot="table-head" scope="row">2</th>', $html);
+        self::assertStringContainsString('<td data-slot="table-cell"><span class="tilttek-dice-probability">25.00 %</span> <span class="tilttek-dice-probability__fraction">(1/4)</span></td>', $html);
         self::assertStringContainsString('<div class="tilttek-dice-distribution__chart" aria-hidden="true"><figure data-slot="chart" data-type="bar" class="isChart">', $html);
         self::assertStringContainsString('<figcaption class="isChartCaption">Exactement</figcaption>', $html);
         self::assertStringContainsString('viewBox="0 0 640 200"', $html);
@@ -125,12 +125,12 @@ final class DiceProbabilityBundleTest extends KernelTestCase
     {
         $html = $this->render('ui', "{{ tilttek_dice_probabilities('1W6', '1W4', locale: 'de') }}");
 
-        self::assertStringContainsString('<h3 data-slot="card-title" class="isCardTitle">1d6 contre 1d4</h3>', $html);
+        self::assertStringContainsString('<h3 data-slot="card-title">1d6 contre 1d4</h3>', $html);
         self::assertStringContainsString('<dt>1d6 est plus haut</dt>', $html);
         self::assertStringContainsString('<dd><span class="tilttek-dice-probability">58.33 %</span> <span class="tilttek-dice-probability__fraction">(7/12)</span></dd>', $html);
         self::assertStringContainsString('<dt>Égalité</dt>', $html);
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 1d6</caption>', $html);
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 1d4</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d6</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d4</caption>', $html);
         self::assertStringNotContainsString('tilttek-dice-probabilities__estimate', $html);
     }
 
@@ -157,7 +157,7 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         $html = $this->render('', "{{ component('TilttekDiceProbability:Distribution', {expression: '1d6', versus: '2x6'}) }}");
 
         self::assertStringContainsString('<div data-slot="alert-description">', $html);
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 1d6</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d6</caption>', $html);
     }
 
     /**
@@ -192,14 +192,14 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         $start = $this->processorTime();
         $html = $twig->createTemplate("{{ tilttek_dice_probabilities('16d30') }}")->render();
 
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 16d30</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 16d30</caption>', $html);
         self::assertLessThan(3.0, $this->processorTime() - $start);
 
         // The longest table drawn at the defaults: 491 values.
         $start = $this->processorTime();
         $html = $twig->createTemplate("{{ tilttek_dice_probabilities('10d50') }}")->render();
 
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 10d50</caption>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 10d50</caption>', $html);
         self::assertLessThan(10.0, $this->processorTime() - $start);
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c1992c5f19c6110d5efc5b9082e638ed7a7781fc4f448292dabdf173cd9881a -->
+<!-- phil-dev source-sha256=8fc5b97b99799345ecadff23fa7fc71f77a31a7500906b3d714318ceb82e0090 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/progression-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.5.2-alpha.
+
+### Corrigé
+
+- Le message `streak.grace` a une forme pour aucun oubli restant, en anglais et en français : le traduire avec un
+  compte de 0 échouait. Le gabarit du bundle ne le dessine pas dans ce cas ; un gabarit de l'application le peut.
 
 ## 0.5.1-alpha - 2026-12-22
 

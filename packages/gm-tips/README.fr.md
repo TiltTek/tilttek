@@ -62,14 +62,16 @@ use Tilttek\GmTips\Moment;
 use Tilttek\GmTips\Situation;
 use Tilttek\GmTips\Tag;
 
-$advisor = new Advisor(BuiltInTips::forLocale('fr_CA'));
+$advisor = new Advisor(BuiltInTips::forLocale('en'));
 
 foreach ($advisor->advise(Situation::at(Moment::Play, Tag::DRAGGING_FIGHT, Tag::LOW_ENERGY), 2) as $advice) {
-    echo $advice->tip->title, ' : ', $advice->tip->advice, "\n";
+    echo $advice->tip->title, ': ', $advice->tip->advice, "\n";
 }
-// Changer l'enjeu du combat : Ajoutez un but au milieu du combat : ...
-// (puis l'un des conseils qui répondent à l'une des deux situations)
+// Change what the fight is about: Add a goal in the middle of the fight: ...
+// (then one of the tips that answer one of the two situations)
 ```
+
+`BuiltInTips::forLocale('fr_CA')` donne les mêmes conseils en français.
 
 ## Prérequis
 

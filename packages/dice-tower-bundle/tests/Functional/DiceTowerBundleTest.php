@@ -65,14 +65,14 @@ final class DiceTowerBundleTest extends KernelTestCase
         self::assertInstanceOf(Environment::class, $twig);
         $html = $twig->render('page.html.twig');
 
-        self::assertStringContainsString('<section data-slot="card" data-size="default" class="isCard tilttek-dice-tower" aria-labelledby="tilttek-dice-tower-table%3A7" data-controller="tilttek--dice-tower-bundle--tower"', $html);
+        self::assertStringContainsString('<section data-slot="card" data-size="default" class="tilttek-dice-tower" aria-labelledby="tilttek-dice-tower-table%3A7" data-controller="tilttek--dice-tower-bundle--tower"', $html);
         self::assertStringContainsString('data-tilttek--dice-tower-bundle--tower-hub-value="https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Adice-tower%3Atable%253A7"', $html);
         self::assertStringContainsString('data-tilttek--dice-tower-bundle--tower-entries-url-value="/dice-tower/table:7/entries"', $html);
         self::assertStringContainsString('data-tilttek--dice-tower-bundle--tower-last-value="'.$entry->position.'"', $html);
         self::assertStringContainsString('data-tilttek--dice-tower-bundle--tower-faces-value="{&quot;coin&quot;:{&quot;heads&quot;:&quot;Heads&quot;,&quot;tails&quot;:&quot;Tails&quot;}}"', $html);
         self::assertStringContainsString('data-tilttek--dice-tower-bundle--tower-names-value="{&quot;member:1&quot;:&quot;Aelis&quot;}"', $html);
         self::assertStringContainsString('data-tilttek--dice-tower-bundle--tower-dropped-value="non compté"', $html);
-        self::assertStringContainsString('<h3 data-slot="card-title" class="isCardTitle" id="tilttek-dice-tower-table%3A7">Tour de dés</h3>', $html);
+        self::assertStringContainsString('<h3 data-slot="card-title" id="tilttek-dice-tower-table%3A7">Tour de dés</h3>', $html);
         self::assertStringContainsString('<ol class="tilttek-dice-tower__entries" role="log" aria-labelledby="tilttek-dice-tower-table%3A7" data-tilttek--dice-tower-bundle--tower-target="entries">', $html);
         self::assertMatchesRegularExpression('{<li class="tilttek-dice-tower__entry" data-position="'.$entry->position.'"><span class="tilttek-dice-tower__roller">Aelis</span>\s*<span class="tilttek-dice-tower__result"><code>2d\{coin\}</code> = <output>[012]</output> <span class="tilttek-dice-tower__dice"><span class="tilttek-dice-tower__die">(Heads|Tails)</span>, <span class="tilttek-dice-tower__die">(Heads|Tails)</span></span>\s*</span></li>}', $html);
         self::assertStringContainsString('<p class="tilttek-dice-tower__empty" data-tilttek--dice-tower-bundle--tower-target="empty" hidden>Aucun jet pour l&#039;instant.</p>', $html);

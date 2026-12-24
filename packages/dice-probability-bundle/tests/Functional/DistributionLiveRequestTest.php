@@ -43,7 +43,7 @@ final class DistributionLiveRequestTest extends KernelTestCase
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertSame('application/vnd.live-component+html', $response->headers->get('Content-Type'));
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Probabilités de 1d4</caption>', (string) $response->getContent());
+        self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d4</caption>', (string) $response->getContent());
         self::assertStringNotContainsString('Probabilités de 3d{coin}', (string) $response->getContent());
         self::assertStringContainsString('data-live-name-value="'.self::NAME.'"', (string) $response->getContent());
     }
