@@ -32,7 +32,7 @@ final class ConfiguredSoundboardsTest extends TestCase
 
         [$roar, $whisper] = $board->effects();
         self::assertSame(['roar', 'Dragon roars', 'effects/roar.ogg', 3_100, 210_000, 80, '🐉', false], [$roar->key, $roar->name, $roar->source, $roar->milliseconds, $roar->bytes, $roar->volume->percent, $roar->emoji, $roar->hidden]);
-        self::assertSame(['whisper', null, true], [$whisper->key, $whisper->emoji, $whisper->hidden]);
+        self::assertSame(['whisper', '🦊', true], [$whisper->key, $whisper->emoji, $whisper->hidden]);
 
         $forest = $soundboard->ambiences['forest'];
         self::assertSame(['Forest', 'loops/forest.ogg', 60], [$forest->name, $forest->loop, $forest->loopVolume->percent]);

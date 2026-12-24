@@ -35,7 +35,7 @@ final class Boards
             'limits' => ['milliseconds' => 5_200, 'bytes' => 524_288],
             'effects' => [
                 'roar' => ['name' => 'Dragon roars', 'source' => 'effects/roar.ogg', 'milliseconds' => 3_100, 'bytes' => 210_000, 'volume' => 80, 'emoji' => '🐉', 'hidden' => false],
-                'whisper' => ['name' => 'The traitor whispers', 'source' => '/media/whisper.ogg', 'milliseconds' => 1_500, 'bytes' => 90_000, 'volume' => 100, 'emoji' => null, 'hidden' => true],
+                'whisper' => ['name' => 'The traitor whispers', 'source' => '/media/whisper.ogg', 'milliseconds' => 1_500, 'bytes' => 90_000, 'volume' => 100, 'emoji' => '🦊', 'hidden' => true],
             ],
             'ambiences' => [
                 'forest' => ['name' => 'Forest', 'loop' => 'loops/forest.ogg', 'volume' => 60, 'layers' => [

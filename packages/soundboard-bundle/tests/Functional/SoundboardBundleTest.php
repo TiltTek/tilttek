@@ -99,7 +99,7 @@ final class SoundboardBundleTest extends KernelTestCase
         self::assertStringContainsString('<form method="post" action="/soundboard/table:7/remote" data-action="submit->tilttek--soundboard-bundle--remote#press">', $html);
         self::assertStringContainsString('<input type="hidden" name="_token" data-controller="csrf-protection" value="csrf-token">', $html);
         self::assertMatchesRegularExpression('{<input type="hidden" name="action" value="effect">\s*<input type="hidden" name="key" value="roar">\s*<button [^>]*type="submit"[^>]*>🐉 Dragon roars</button>}', $html);
-        self::assertStringContainsString('>The traitor whispers</button>', $html);
+        self::assertStringContainsString('>🦊 The traitor whispers</button>', $html);
         self::assertStringContainsString('<h3 id="tilttek-soundboard-remote-table%3A7-ambiences">Ambiances</h3>', $html);
         self::assertMatchesRegularExpression('{name="key" value="forest">\s*<button [^>]*>Forest</button>}', $html);
         self::assertStringContainsString('Tavern <small>(dans l&#039;ordre)</small></h4>', $html);

@@ -16,10 +16,10 @@ use Tilttek\SoundboardBundle\Application\Contract\SourceUrls;
 /**
  * What the players of a table receive when the remote control is pressed, as its player in the browser reads it.
  *
- * Every listener receives the same cue, so it carries what a player may see: a hidden sound or track comes without its
- * name. Each source is already the address the browser plays it from; the volumes are whole percents, the fades and
- * the gaps between the plays of a layer are in milliseconds and seconds, as in the library. The order of a shuffled
- * playlist is drawn here, once, so that every player hears the same.
+ * Every listener receives the same cue, so it carries what a player may see: a hidden sound comes without its name or
+ * emoji, a hidden track without its name. Each source is already the address the browser plays it from; the volumes are
+ * whole percents, the fades and the gaps between the plays of a layer are in milliseconds and seconds, as in the
+ * library. The order of a shuffled playlist is drawn here, once, so that every player hears the same.
  */
 final readonly class PlayerCue
 {
@@ -38,7 +38,7 @@ final readonly class PlayerCue
     {
         return new self(RemoteAction::Effect, Channel::Effects, $key, [
             'name' => $effect->nameShownTo(false),
-            'emoji' => $effect->emoji,
+            'emoji' => $effect->hidden ? null : $effect->emoji,
             'sound' => ['url' => $urls->url($effect->source), 'volume' => $effect->volume->percent],
         ]);
     }
