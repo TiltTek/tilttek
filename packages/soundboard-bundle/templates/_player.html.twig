@@ -14,6 +14,7 @@
     'aria-labelledby': id ~ '-title',
     'data-controller': controller,
     ('data-' ~ controller ~ '-hub-value'): player.hub ?? '',
+    ('data-' ~ controller ~ '-renew-url-value'): player.subscription_url,
     ('data-' ~ controller ~ '-table-value'): player.table,
     ('data-' ~ controller ~ '-hidden-value'): 'player.hidden'|trans({}, domain),
     ('data-' ~ controller ~ '-joined-value'): 'player.joined'|trans({}, domain),

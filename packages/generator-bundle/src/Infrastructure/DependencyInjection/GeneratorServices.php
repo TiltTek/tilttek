@@ -61,7 +61,29 @@ final class GeneratorServices
         $container->register(CachedCatalog::class, CachedCatalog::class)
             ->setFactory([self::class, 'catalog'])
             ->setArguments([$config['paths'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', $config['tables'], $config['tables_locale'], new Reference(Limits::class)]);
-        $container->register(Limits::class, Limits::class)->setArguments(array_values($config['limits']));
+        // Named one by one: the configuration keeps the order in which the application writes its keys.
+        $limits = $config['limits'];
+        $container->register(Limits::class, Limits::class)->setArguments([
+            $limits['depth'],
+            $limits['picks'],
+            $limits['milliseconds'],
+            $limits['attempts'],
+            $limits['results'],
+            $limits['cells'],
+            $limits['draw_milliseconds'],
+            $limits['steps'],
+            $limits['bytes'],
+            $limits['megabytes'],
+            $limits['draw_megabytes'],
+            $limits['files'],
+            $limits['file_bytes'],
+            $limits['load_bytes'],
+            $limits['values'],
+            $limits['templates'],
+            $limits['template_bytes'],
+            $limits['catalog_bytes'],
+            $limits['letters'],
+        ]);
         $container->register(Grammars::class, Grammars::class)->setFactory([self::class, 'grammars'])->setArguments([$config['aspirated'], $config['stressed_a']]);
         $container->register(GeneratorFactory::class, GeneratorFactory::class)->setArguments([
             new Reference(CachedCatalog::class),

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2676575638a85765356ad37404b928bf4a246d85d635d77adbba2554e9f895d3 -->
+<!-- phil-dev source-sha256=0d3e627f6c2e5a76727c2bc8e295c47ae1b22357d397053e8d72822f862b5f93 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,9 @@ La prochaine version est la 0.1.0-alpha.
   fois pour tous.
 - `Infrastructure\Mercure\MercureCuePublisher` et `SoundboardSubscriptions` : le sujet privé de chaque table et le
   témoin d'autorisation de ses auditeurs ; un hub injoignable est journalisé.
+- La route `GET /soundboard/{table}/subscription`, à laquelle le lecteur demande un nouveau témoin d'autorisation avant
+  chaque connexion : une partie peut durer plus longtemps que le témoin, et un auditeur retiré de la table n'en reçoit
+  pas.
 - Les routes `GET /soundboard/{table}`, `GET` et `POST /soundboard/{table}/remote`, jamais mises en cache ; la
   télécommande fonctionne sans JavaScript, avec un jeton CSRF sans état, et répond en JSON à son contrôleur Stimulus.
 - `soundboard_player()`, `soundboard_remote()` et `soundboard_kit()`, dessinés avec les recettes Card et Button du kit

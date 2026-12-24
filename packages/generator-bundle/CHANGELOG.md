@@ -26,11 +26,15 @@ The next version is 0.3.0-alpha.
 ### Changed
 
 - A catalog or a draw past the new limits, accepted before, is refused; raise them in `tilttek_generator.limits`.
+- **Breaking:** an application that wrote only some keys of `limits`, or wrote them in another order than the
+  documentation, now runs with the limits it names; see [Upgrading](doc/upgrading.md#from-02-to-03).
 
 ### Fixed
 
 - `CacheStateStore` throws `StateNotKept` when the cache pool does not save or delete a state, instead of passing over
   it: the next draw went on from the state before. `tilttek:generator:draw` says so and fails.
+- Each key of `limits` reaches the limit it names, whatever the order in which the application writes them: they were
+  passed by position, so that `limits: { letters: 500 }` alone set the limit of depth to 500.
 
 ## 0.2.7-alpha - 2026-12-22
 

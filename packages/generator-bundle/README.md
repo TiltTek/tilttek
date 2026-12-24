@@ -54,6 +54,7 @@ generator.
 | [Extension points](doc/extension-points.md) | The services an application may replace or use. |
 | [Exceptions](doc/exceptions.md) | The exceptions of the bundle and how the API answers them. |
 | [Testing](doc/testing.md) | The bundle's tests and mutation bar, and how to test an application's generators. |
+| [Upgrading](doc/upgrading.md) | From 0.2 to 0.3: the limits. |
 | [Reference](doc/reference.md) | Every type of the bundle, with its role. |
 
 The generators' syntax — lists, templates, grammar, maps and draws — is that of `tilttek/generator`, documented in its

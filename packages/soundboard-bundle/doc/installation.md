@@ -28,8 +28,9 @@ The cues reach the players through a Mercure hub: install `symfony/mercure-bundl
 pushes to the service `Symfony\Component\Mercure\HubInterface` by default; without a hub, the player says that nothing
 will play, and the remote control still answers.
 
-The authorization cookie of a listener lasts an hour when the hub sets no other duration. A connection opened anew after
-that is refused, and the player asks to reload the page: for longer sessions, raise `default_cookie_lifetime` in the
+The authorization cookie of a listener lasts an hour when the hub sets no other duration. The player asks for a
+new one before each connection, as long as the `TableAccess` seats the listener at the table. A listener removed from the
+table may hear it until the cookie they hold expires: to shorten that time, lower `default_cookie_lifetime` in the
 configuration of MercureBundle, in seconds.
 
 ## The Stimulus controllers

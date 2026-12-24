@@ -27,7 +27,7 @@ final readonly class SoundboardViews
     }
 
     /**
-     * @return array{table: string, hub: ?string, remote_url: ?string}
+     * @return array{table: string, hub: ?string, subscription_url: string, remote_url: ?string}
      */
     public function player(Seat $seat): array
     {
@@ -36,6 +36,7 @@ final readonly class SoundboardViews
         return [
             'table' => $table,
             'hub' => $this->subscriptions->subscribe($seat),
+            'subscription_url' => $this->urls->generate(Routes::SUBSCRIPTION, ['table' => $table]),
             'remote_url' => $seat->hasRemote() ? $this->urls->generate(Routes::REMOTE, ['table' => $table]) : null,
         ];
     }

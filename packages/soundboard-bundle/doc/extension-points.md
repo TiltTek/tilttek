@@ -31,8 +31,8 @@ final readonly class TableMembers implements TableAccess
 }
 ```
 
-The pages, the subscription and every press ask it. A subscription given earlier stays open on the hub until its
-cookie expires.
+The pages, the subscription, each of its renewals and every press ask it. A subscription given earlier stays open on the
+hub until its cookie expires.
 
 ## Where the soundboards come from
 

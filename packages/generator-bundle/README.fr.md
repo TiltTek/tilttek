@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37303787b919476389e97cc66076a9ea9c5fc4ba56a00d436c6e9b9b3079f79c -->
+<!-- phil-dev source-sha256=d4e61d2d143d5c9e89d21b9ada39f98a73543c41dcdf11038bd2054eb584e0cb -->
 # tilttek/generator-bundle
 
 **Des générateurs aléatoires pour Symfony : les listes et les gabarits de l'application, tirés dans ses pages, son
@@ -58,6 +58,7 @@ commandes et l'extension Twig utilisent le même générateur.
 | [Points d'extension](doc/fr/extension-points.md) | Les services qu'une application peut remplacer ou utiliser. |
 | [Exceptions](doc/fr/exceptions.md) | Les exceptions du bundle et comment l'API y répond. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle et sa barre de mutation, et comment tester les générateurs d'une application. |
+| [Mise à niveau](doc/fr/upgrading.md) | De 0.2 à 0.3 : les limites. |
 | [Référence](doc/fr/reference.md) | Chaque type du bundle, avec son rôle. |
 
 La syntaxe des générateurs (listes, gabarits, grammaire, cartes et tirages) est celle de `tilttek/generator`,

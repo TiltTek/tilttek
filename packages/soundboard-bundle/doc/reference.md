@@ -22,6 +22,7 @@
 | `Infrastructure\Mercure\SoundboardSubscriptions` | The subscription of a seated listener, and its authorization cookie |
 | `Infrastructure\Http\PlayerController` | The page of the player |
 | `Infrastructure\Http\RemoteController` | The page of the remote control, and its presses |
+| `Infrastructure\Http\SubscriptionController` | A new authorization for a player already on a page |
 | `Infrastructure\Http\Routes` | The names of the routes, and the table and the seat of a path |
 | `Infrastructure\Twig\SoundboardExtension` | `soundboard_player()`, `soundboard_remote()` and `soundboard_kit()` |
 | `Infrastructure\Twig\SoundboardViews` | What the player and the remote control draw |
@@ -35,7 +36,7 @@
 | `Tilttek\SoundboardBundle\Application\SoundboardTopics` | Yes |
 | `Tilttek\SoundboardBundle\Domain\Contract\SoundboardRepository` (alias) | Yes |
 | `Tilttek\SoundboardBundle\Infrastructure\Twig\SoundboardExtension` | Yes |
-| `Tilttek\SoundboardBundle\Infrastructure\Http\PlayerController`, `RemoteController` | Yes, controllers |
+| `Tilttek\SoundboardBundle\Infrastructure\Http\PlayerController`, `SubscriptionController`, `RemoteController` | Yes, controllers |
 | `TableAccess`, `SourceUrls`, `CuePublisher` (aliases) | No |
 
 | Stimulus controller | Role |

@@ -5,6 +5,7 @@
 | Route | Path | What it draws or does |
 |---|---|---|
 | `tilttek_soundboard_player` | `GET /soundboard/{table}` | The player of the table, for a listener the `TableAccess` seats at it. |
+| `tilttek_soundboard_subscription` | `GET /soundboard/{table}/subscription` | A new authorization for the player, as `{"hub": …}`, for a listener still seated at the table. |
 | `tilttek_soundboard_remote` | `GET /soundboard/{table}/remote` | The remote control, for the game master and the players the board lets play. |
 | `tilttek_soundboard_press` | `POST /soundboard/{table}/remote` | A press of a button of the remote control. |
 
@@ -39,8 +40,13 @@ sound". A stop says "Silence."
 
 A sound the browser cannot read is said to have failed, and a playlist goes on with its next track. A sound the browser
 blocks is said to be blocked. When the connection is lost, the player opens a new one after a second, then later and
-later, up to 30 seconds: the sounds played meanwhile are missed, not played all at once. When the hub refuses it, as
-once the authorization cookie expired, the player asks to reload the page.
+later, up to 30 seconds: the sounds played meanwhile are missed, not played all at once. Before each
+connection, the player asks `tilttek_soundboard_subscription` for a new authorization cookie, so that a game may last
+longer than the cookie. The `TableAccess` is asked again each time: a listener removed from the table is given none. When
+the application or the hub refuses, the player gives its button back and asks to reload the page.
+
+A template of the application that replaces `_player.html.twig` passes `player.subscription_url` to the controller's
+`renew-url` value; without it, the player keeps the authorization of the page, until it expires.
 
 On iPhone and iPad, Safari lets a page change no volume: the volumes and the fades have no effect there, and it may block
 a sound the listener did not start with a gesture of their own. The volume of the device still applies.
