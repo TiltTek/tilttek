@@ -202,6 +202,7 @@ final class CardTableTest extends TestCase
         [$alice, $bob] = [new PlayerId('alice'), new PlayerId('bob')];
         $this->table->open($this->game, StandardDeck::create(), $this->seed);
         $this->table->start($this->game);
+
         $dealt = $this->table->play($this->game, 1, new Deal([$alice, $bob], 2), null);
         $card = $dealt->cardsIn(ZoneId::hand($alice))[0];
 

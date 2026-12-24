@@ -279,6 +279,7 @@ final class GuildsTest extends TestCase
         $guilds = new Guilds($store, $this->clock);
         $guilds->found($this->guild, 'Lanterns', $this->founder);
         $guilds->join($this->guild, $this->member('2'));
+
         $store->dropAfter(1);
 
         $guilds->transfer($this->guild, $this->member('2'), $this->founder);
@@ -293,6 +294,7 @@ final class GuildsTest extends TestCase
         $guilds->found($this->guild, 'Lanterns', $this->founder);
         $guilds->join($this->guild, $this->member('2'));
         $guilds->join($this->guild, $this->member('3'));
+
         $store->racing('member:2', fn () => $guilds->transfer($this->guild, $this->member('3'), $this->founder));
 
         $this->assertRefused(Refusal::NotAllowed, fn () => $guilds->transfer($this->guild, $this->member('2'), $this->founder));
@@ -307,6 +309,7 @@ final class GuildsTest extends TestCase
         $this->clock->modify('+1 minute');
         $this->guilds->join($this->guild, $this->member('2'));
         $this->guilds->promote($this->guild, $this->member('2'), $this->founder);
+
         $before = $this->store->memberships('guild:44');
 
         self::assertFalse($this->store->handOver('guild:44', 'member:2', 'member:1'));
@@ -500,6 +503,7 @@ final class GuildsTest extends TestCase
         $this->guilds->found($founded, 'Embers', $this->member('2'));
         $this->guilds->join($founded, $this->member('3'));
         $this->guilds->found($alone, 'Sparks', $this->member('2'));
+
         $this->recorder->changes = [];
 
         $this->guilds->erase($this->member('2'));

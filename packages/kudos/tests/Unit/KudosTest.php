@@ -786,8 +786,8 @@ final class KudosTest extends TestCase
         try {
             $act();
             self::fail('Nothing failed.');
-        } catch (RuntimeException $failure) {
-            self::assertSame($message, $failure->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($message, $runtimeException->getMessage());
         }
     }
 

@@ -276,13 +276,13 @@ final readonly class Kudos
 
         try {
             return $this->journal->record($activity);
-        } catch (Throwable $failure) {
+        } catch (Throwable $throwable) {
             // The journal writes the entry before it tells its own observers: the thanks may be there all the same.
             if (!$this->journal->find($activity->key) instanceof Entry) {
                 $this->notices->clear($activity->key->value);
             }
 
-            throw $failure;
+            throw $throwable;
         }
     }
 

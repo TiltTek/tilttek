@@ -487,6 +487,7 @@ final class FanAwardsTest extends TestCase
         $store = $this->nominationsOpen();
         $this->awards->create('2028', 'Fan Awards 2028', [new Category('novel', 'Best novel')]);
         $this->awards->advance('2028', Phase::Draft);
+
         $refusals = [];
         $store->racing('ballots', $this->rival($refusals, fn () => $this->awards->vote('2028', 'novel', $this->member('3'), [new Nominee('z', 'Zenith')])));
 
@@ -521,8 +522,8 @@ final class FanAwardsTest extends TestCase
         return static function () use (&$refusals, $act): void {
             try {
                 $act();
-            } catch (LogicException $held) {
-                $refusals[] = $held->getMessage();
+            } catch (LogicException $logicException) {
+                $refusals[] = $logicException->getMessage();
             }
         };
     }

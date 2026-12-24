@@ -14,14 +14,14 @@ use Tilttek\Kudos\Contract\KudosNotices;
 final class InMemoryKudosNotices implements KudosNotices
 {
     /**
-     * @var array<string, true>
+     * @var array<string, string> the keys, by themselves
      */
     private array $due = [];
 
     #[Override]
     public function keep(string $key): void
     {
-        $this->due[$key] = true;
+        $this->due[$key] = $key;
     }
 
     #[Override]

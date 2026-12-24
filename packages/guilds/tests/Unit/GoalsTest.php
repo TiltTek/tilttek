@@ -187,6 +187,7 @@ final class GoalsTest extends TestCase
         $third = new Recorder();
         $goals = new Goals($this->store, $this->guilds, $this->clock, observers: [$this->recorder, $second, $third]);
         $goals->open('k', $this->guild, 'Goal', 2, $this->founder);
+
         $this->recorder->failures = ['First down', 'First still down'];
         $second->failures = ['Second down'];
 
@@ -362,8 +363,8 @@ final class GoalsTest extends TestCase
         try {
             $act();
             self::fail('No observer failed.');
-        } catch (RuntimeException $failure) {
-            self::assertSame($message, $failure->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($message, $runtimeException->getMessage());
         }
     }
 
