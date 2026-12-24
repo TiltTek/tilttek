@@ -6,6 +6,15 @@ All notable changes to `tilttek/table-rules` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- The text of a rule and the note of a version were cut into all their lines before the lines were counted: a text of a
+  million short lines took tens of megabytes. The lines are now counted first.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Security

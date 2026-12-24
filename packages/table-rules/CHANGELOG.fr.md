@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19fd060897a2a6b5253e54625355bfb6146ca915e39f5fc869435580a8dffb57 -->
+<!-- phil-dev source-sha256=79d4ea45f69e0f7859ad3c14b844eef9b483ddf5c26fd09631901899ec7d3eee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/table-rules` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Le texte d'une règle et la note d'une version étaient coupés en toutes leurs lignes avant que les lignes soient
+  comptées : un texte d'un million de lignes courtes prenait des dizaines de mégaoctets. Les lignes sont maintenant
+  comptées d'abord.
 
 ## 0.1.1-alpha - 2026-12-08
 
