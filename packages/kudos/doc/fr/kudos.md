@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a67b96e34cb01198f0480132a2f58c08048aeebac013b6df6fd6f1a2d7c9e211 -->
+<!-- phil-dev source-sha256=db8d00be264048bd5fd4fc24e00dbd38ba855aea7154812ccc173c186b0a985a -->
 # Donner et lire les remerciements
 
 ## Donner
@@ -28,7 +28,8 @@ Un objet dont la référence dépasse 100 octets lève `InvalidKudos`.
 
 Le remerciement est enregistré une fois par clé d'idempotence. Donné de nouveau sous la même clé, `give()` retourne le
 remerciement déjà donné, avec `new` à faux : il ne refuse rien, même si un plafond a été atteint depuis, et n'apprend
-rien aux observateurs. La même clé donnée à un autre remerciement lève l'`IdempotencyConflict` de `tilttek/activity`.
+rien aux observateurs une fois que chacun a pris l'événement. La même clé donnée à un autre remerciement lève
+l'`IdempotencyConflict` de `tilttek/activity`.
 
 L'application peut passer sa propre clé — l'identifiant de la requête, par exemple. Sans clé, la clé est `kudos:` suivi
 d'un SHA-256 du donneur, du destinataire, du message, de l'objet et de la journée du donneur : le même remerciement
@@ -73,7 +74,7 @@ Une application servie par plusieurs processus passe `SymfonyGiverLock` comme de
 use Symfony\Component\Lock\LockFactory;
 use Tilttek\Kudos\Lock\SymfonyGiverLock;
 
-$kudos = new Kudos($journal, $clock, lock: new SymfonyGiverLock(new LockFactory($store)));
+$kudos = new Kudos($journal, $clock, $notices, lock: new SymfonyGiverLock(new LockFactory($store)));
 ```
 
 Le verrou d'un donneur se nomme `tilttek_kudos.giver.` suivi d'une empreinte SHA-256 de sa référence, de sorte que le
@@ -120,7 +121,17 @@ le contexte ; l'application efface ce qu'elle a dérivé des remerciements, comm
 
 ## Événements
 
-`Contract\KudosObserver` est informé une seule fois de `KudosGiven` et de `KudosCancelled`, après que le journal a écrit
-l'entrée. Chaque événement porte des identifiants seulement — la clé, le donneur, le destinataire, le nom du message,
-l'objet —, que l'application relaie comme notification ou comme message sur son bus. La bibliothèque n'envoie elle-même
-aucune notification.
+`Contract\KudosObserver` est informé au moins une fois de `KudosGiven` et une seule fois de `KudosCancelled`, après que
+le journal a écrit l'entrée. Chaque événement porte des identifiants seulement — la clé, le donneur, le destinataire, le
+nom du message, l'objet —, que l'application relaie comme notification ou comme message sur son bus. La bibliothèque
+n'envoie elle-même aucune notification.
+
+Un observateur qui échoue ne perd pas le remerciement. `Contract\KudosNotices` garde la clé du remerciement, d'avant son
+écriture jusqu'à ce que tous les observateurs aient pris l'événement : `give()` les essaie tous, puis lève la première
+exception, le remerciement donné. Le même remerciement donné de nouveau sous sa clé annonce de nouveau l'événement ;
+`deliver($key)` le fait sans rien donner, depuis une tâche planifiée par exemple, et retourne si les observateurs ont
+été informés. Un remerciement retiré entre-temps, ou dont le donneur ou le destinataire a été effacé, n'est annoncé à
+personne.
+
+Tous les observateurs sont informés de nouveau, ceux qui avaient réussi compris, et deux requêtes du même remerciement
+au même instant peuvent l'annoncer toutes les deux : un observateur ne traite chaque `KudosGiven::$key` qu'une fois.

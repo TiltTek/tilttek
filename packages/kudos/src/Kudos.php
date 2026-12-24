@@ -8,6 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Throwable;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Appended;
 use Tilttek\Activity\Context;
@@ -18,6 +19,7 @@ use Tilttek\Activity\IdempotencyKey;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Verb;
 use Tilttek\Kudos\Contract\GiverLock;
+use Tilttek\Kudos\Contract\KudosNotices;
 use Tilttek\Kudos\Contract\KudosObserver;
 use Tilttek\Kudos\Contract\KudosPreferences;
 use Tilttek\Kudos\Contract\MemberTimeZones;
@@ -78,12 +80,15 @@ final readonly class Kudos
     private array $observers;
 
     /**
+     * @param KudosNotices            $notices   keeps what the observers are still to be told, in a store the processes
+     *                                           of the application share
      * @param iterable<KudosObserver> $observers
      * @param GiverLock               $lock      keeps two gifts of one giver apart; the default holds within one process
      */
     public function __construct(
         private Journal $journal,
         private ClockInterface $clock,
+        private KudosNotices $notices,
         ?Messages $messages = null,
         private Limits $limits = new Limits(),
         private KudosPreferences $preferences = new AcceptAll(),
@@ -103,8 +108,10 @@ final readonly class Kudos
 
     /**
      * Gives thanks, once per key: given again under the same key, it returns the thanks already given, refuses nothing
-     * and tells nothing. Without a key, the key is made of the giver, the receiver, the message, the object and the
+     * and tells nothing, unless an observer failed on them: they are then told again. Without a key, the key is made of the giver, the receiver, the message, the object and the
      * giver's day, so that the same thanks clicked twice in a day are given once.
+     *
+     * The thanks stay given when an observer fails: its exception is thrown once every observer was tried.
      *
      * @throws UnknownMessage      when the list of messages holds none of this name
      * @throws InvalidKudos        when the object's reference is longer than 100 bytes
@@ -135,27 +142,51 @@ final readonly class Kudos
         // Checked and written under the giver's lock: thanks the same giver gives beside these are written before the
         // caps are counted, or after these are.
         $appended = $this->lock->hold($giver, function () use ($giver, $receiver, $now, $activity): Appended {
-            if (!$this->journal->find($activity->key) instanceof Entry) {
-                $refusal = $this->refusalAt($giver, $receiver, $now);
-
-                if ($refusal instanceof Refusal) {
-                    throw KudosRefused::because($refusal);
-                }
+            if ($this->journal->find($activity->key) instanceof Entry) {
+                return $this->journal->record($activity);
             }
 
-            return $this->journal->record($activity);
+            $refusal = $this->refusalAt($giver, $receiver, $now);
+
+            if ($refusal instanceof Refusal) {
+                throw KudosRefused::because($refusal);
+            }
+
+            return $this->recorded($activity);
         });
         $thanks = Thanks::fromActivity($appended->entry->activity);
 
-        if ($appended->new) {
-            $event = new KudosGiven($thanks->key, $giver->toString(), $receiver->toString(), $thanks->message, $thanks->object?->toString(), $thanks->givenAt);
-
-            foreach ($this->observers as $observer) {
-                $observer->given($event);
-            }
+        if ($appended->new || $this->notices->isDue($thanks->key)) {
+            $this->tell($thanks);
         }
 
         return new Given($thanks, $appended->new);
+    }
+
+    /**
+     * Tells the observers of thanks one of them failed on, without giving them again; every observer is told again,
+     * those that had succeeded included, then the first exception is thrown. Thanks withdrawn since, or whose giver or
+     * receiver was erased, are told to nobody, and their notice is forgotten.
+     *
+     * @return bool whether the observers were told
+     */
+    public function deliver(IdempotencyKey|string $key): bool
+    {
+        $name = $key instanceof IdempotencyKey ? $key->value : $key;
+
+        if (!$this->notices->isDue($name)) {
+            return false;
+        }
+
+        $entry = $this->thanksEntry($key);
+
+        if (!$entry instanceof Entry) {
+            $this->notices->clear($name);
+
+            return false;
+        }
+
+        return $this->tell(Thanks::fromActivity($entry->activity));
     }
 
     /**
@@ -233,6 +264,54 @@ final readonly class Kudos
         }
 
         return $this->journal->totals($filter)->count;
+    }
+
+    /**
+     * The notice is kept before the thanks are written: a process that dies in between leaves a notice without thanks,
+     * which is harmless, never thanks nobody is told of.
+     */
+    private function recorded(Activity $activity): Appended
+    {
+        $this->notices->keep($activity->key->value);
+
+        try {
+            return $this->journal->record($activity);
+        } catch (Throwable $failure) {
+            // The journal writes the entry before it tells its own observers: the thanks may be there all the same.
+            if (!$this->journal->find($activity->key) instanceof Entry) {
+                $this->notices->clear($activity->key->value);
+            }
+
+            throw $failure;
+        }
+    }
+
+    private function tell(Thanks $thanks): bool
+    {
+        if (!$thanks->receiver instanceof ResourceReference || $this->journal->isCancelled($thanks->key)) {
+            $this->notices->clear($thanks->key);
+
+            return false;
+        }
+
+        $event = new KudosGiven($thanks->key, $thanks->giver->toString(), $thanks->receiver->toString(), $thanks->message, $thanks->object?->toString(), $thanks->givenAt);
+        $failure = null;
+
+        foreach ($this->observers as $observer) {
+            try {
+                $observer->given($event);
+            } catch (Throwable $thrown) {
+                $failure ??= $thrown;
+            }
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
+
+        $this->notices->clear($thanks->key);
+
+        return true;
     }
 
     private function refusalAt(ResourceReference $giver, ResourceReference $receiver, DateTimeImmutable $now): ?Refusal

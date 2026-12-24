@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ef774c9c845c8873f6bcd5b1494de10a84fe23f41d94413ddbc997796bf825e -->
+<!-- phil-dev source-sha256=2627216b53ca91d88593dfaa43c912565c2ccc98d5ab1fe2e140617a7faf7e64 -->
 # tilttek/kudos
 
 **Remerciements entre membres, avec des messages fixes, des plafonds quotidiens, sans compteur public ni classement.**
@@ -56,9 +56,10 @@ use Phil\Resource\ResourceReference;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\Kudos\Kudos;
+use Tilttek\Kudos\Notices\InMemoryKudosNotices;
 
 $journal = new Journal(new InMemoryActivityLog(), $clock);
-$kudos = new Kudos($journal, $clock);
+$kudos = new Kudos($journal, $clock, new InMemoryKudosNotices());
 
 $kudos->give(ResourceReference::of('member', '44'), ResourceReference::of('member', '12'), 'help', ResourceReference::of('comment', '4512'));
 

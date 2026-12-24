@@ -16,7 +16,7 @@ composer require tilttek/kudos
 
 ## Wiring the library
 
-`Kudos` takes the application's journal and clock; everything else has a default:
+`Kudos` takes the application's journal, its clock and its store of notices; everything else has a default:
 
 ```php
 use Tilttek\Kudos\Kudos;
@@ -28,6 +28,7 @@ use Tilttek\Kudos\TimeZone\SiteTimeZone;
 $kudos = new Kudos(
     $journal,                              // Tilttek\Activity\Journal
     $clock,                                // Psr\Clock\ClockInterface
+    $notices,                              // Contract\KudosNotices, in a store the processes share
     Messages::defaults(),                  // the closed list of messages
     new Limits(daily: 5, perReceiver: 3),  // five a day, three to one member in seven days
     $preferences,                          // Contract\KudosPreferences; Preferences\AcceptAll by default
@@ -36,6 +37,10 @@ $kudos = new Kudos(
     new SymfonyGiverLock($lockFactory),    // Contract\GiverLock; Lock\InMemoryGiverLock, within one process, by default
 );
 ```
+
+`$notices` has no default: `Notices\InMemoryKudosNotices` loses with its process what the observers are still to be
+told, so it serves tests and an application of one long-running process. Every other application writes a store, as
+[Extension points](extension-points.md#the-notices) shows.
 
 When the journal declares its verbs, the declaration includes `kudos.given` (`Kudos::VERB`), or `kudos.*`.
 

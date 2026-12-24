@@ -14,14 +14,19 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\Activity\Activity;
+use Tilttek\Activity\Erasure;
+use Tilttek\Activity\Exception\ActivityException;
 use Tilttek\Activity\Exception\IdempotencyConflict;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\IdempotencyKey;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\Activity\Verb;
+use Tilttek\Activity\Verbs;
+use Tilttek\Kudos\Contract\KudosNotices;
 use Tilttek\Kudos\Contract\KudosPreferences;
 use Tilttek\Kudos\Exception\InvalidKudos;
 use Tilttek\Kudos\Exception\KudosRefused;
@@ -33,10 +38,13 @@ use Tilttek\Kudos\KudosGiven;
 use Tilttek\Kudos\Limits;
 use Tilttek\Kudos\Message;
 use Tilttek\Kudos\Messages;
+use Tilttek\Kudos\Notices\InMemoryKudosNotices;
 use Tilttek\Kudos\Preferences\AcceptAll;
 use Tilttek\Kudos\Refusal;
 use Tilttek\Kudos\Tests\Unit\Fixture\Declines;
 use Tilttek\Kudos\Tests\Unit\Fixture\ErasedBeforeCancel;
+use Tilttek\Kudos\Tests\Unit\Fixture\HurriedNotices;
+use Tilttek\Kudos\Tests\Unit\Fixture\JournalListener;
 use Tilttek\Kudos\Tests\Unit\Fixture\Observed;
 use Tilttek\Kudos\Tests\Unit\Fixture\RivalAfterRead;
 use Tilttek\Kudos\Thanks;
@@ -50,6 +58,7 @@ use Tilttek\Kudos\TimeZone\SiteTimeZone;
 #[CoversClass(KudosGiven::class)]
 #[CoversClass(KudosCancelled::class)]
 #[CoversClass(KudosRefused::class)]
+#[CoversClass(InMemoryKudosNotices::class)]
 final class KudosTest extends TestCase
 {
     private MockClock $clock;
@@ -58,12 +67,21 @@ final class KudosTest extends TestCase
 
     private Observed $observed;
 
+    /**
+     * @var list<Observed>
+     */
+    private array $observers;
+
+    private KudosNotices $notices;
+
     #[Override]
     protected function setUp(): void
     {
         $this->clock = new MockClock('2026-11-20 12:00:00', 'UTC');
         $this->journal = new Journal(new InMemoryActivityLog(), $this->clock);
         $this->observed = new Observed();
+        $this->observers = [$this->observed];
+        $this->notices = new InMemoryKudosNotices();
     }
 
     public function testThanksAreRecordedAsAnActivityAndTold(): void
@@ -216,7 +234,7 @@ final class KudosTest extends TestCase
     public function testTheDailyCapRefusesTheSixthThanks(): void
     {
         // The defaults: the library's messages, five thanks a day counted in UTC, every member taking thanks.
-        $kudos = new Kudos($this->journal, $this->clock, observers: [$this->observed]);
+        $kudos = new Kudos($this->journal, $this->clock, $this->notices, observers: [$this->observed]);
 
         foreach (['2', '3', '4', '5', '6'] as $receiver) {
             self::assertNull($kudos->refusal(self::member('1'), self::member($receiver)));
@@ -513,7 +531,7 @@ final class KudosTest extends TestCase
         $methods = array_map(static fn (ReflectionMethod $method): string => $method->getName(), new ReflectionClass(Kudos::class)->getMethods(ReflectionMethod::IS_PUBLIC));
         sort($methods);
 
-        self::assertSame(['__construct', 'cancel', 'give', 'given', 'givenCount', 'received', 'refusal', 'remainingToday', 'withdraw'], $methods);
+        self::assertSame(['__construct', 'cancel', 'deliver', 'give', 'given', 'givenCount', 'received', 'refusal', 'remainingToday', 'withdraw'], $methods);
 
         $kudos = $this->kudos();
         $kudos->give(self::member('1'), self::member('2'), 'help');
@@ -637,9 +655,140 @@ final class KudosTest extends TestCase
         $this->expectRefusal(Refusal::DailyCap, static fn (): Given => $kudos->give(self::member('1'), self::member('3'), 'help'));
     }
 
+    public function testThanksAnObserverFailedOnAreToldWhenGivenAgain(): void
+    {
+        $kudos = $this->kudos();
+        $this->observed->failures = ['Relay down'];
+        $this->expectFailure('Relay down', static fn (): Given => $kudos->give(self::member('1'), self::member('2'), 'help'));
+        self::assertSame(1, $kudos->givenCount(self::member('1')));
+        $this->clock->sleep(3_600);
+
+        $again = $kudos->give(self::member('1'), self::member('2'), 'help');
+        $kudos->give(self::member('1'), self::member('2'), 'help');
+
+        self::assertFalse($again->new);
+        self::assertEquals([new KudosGiven($again->thanks->key, 'member:1', 'member:2', 'help', null, new DateTimeImmutable('2026-11-20 12:00:00 UTC'))], $this->observed->given);
+        self::assertFalse($this->notices->isDue($again->thanks->key));
+    }
+
+    public function testEveryObserverIsToldDespiteTheFailureOfAnother(): void
+    {
+        $second = new Observed();
+        $third = new Observed();
+        $this->observers = [$this->observed, $second, $third];
+        $kudos = $this->kudos();
+        $this->observed->failures = ['First down', 'First still down'];
+        $second->failures = ['Second down'];
+
+        $this->expectFailure('First down', static fn (): Given => $kudos->give(self::member('1'), self::member('2'), 'help', key: 'k'));
+        self::assertSame([[], [], ['k']], $this->toldKeys());
+
+        $this->expectFailure('First still down', static fn (): bool => $kudos->deliver('k'));
+        self::assertTrue($kudos->deliver(IdempotencyKey::fromString('k')));
+        self::assertFalse($kudos->deliver('k'));
+        self::assertSame([['k'], ['k', 'k'], ['k', 'k', 'k']], $this->toldKeys());
+    }
+
+    public function testThanksWrittenWhileAnObserverOfTheJournalFailsAreStillTold(): void
+    {
+        $this->journal = new Journal(new InMemoryActivityLog(), $this->clock, observers: [new JournalListener()]);
+        $kudos = $this->kudos();
+        $this->expectFailure('Badges down', static fn (): Given => $kudos->give(self::member('1'), self::member('2'), 'help', key: 'k'));
+        self::assertSame([[]], $this->toldKeys());
+
+        self::assertFalse($kudos->give(self::member('1'), self::member('2'), 'help', key: 'k')->new);
+        self::assertSame([['k']], $this->toldKeys());
+    }
+
+    public function testThanksTheJournalRefusesOweNoNotice(): void
+    {
+        $this->journal = new Journal(new InMemoryActivityLog(), $this->clock, Verbs::of(['game.played']));
+        $kudos = $this->kudos();
+
+        try {
+            $kudos->give(self::member('1'), self::member('2'), 'help', key: 'k');
+            self::fail('The journal took an undeclared verb.');
+        } catch (ActivityException) {
+            self::assertFalse($this->notices->isDue('k'));
+        }
+    }
+
+    public function testThanksRefusedOweNoNotice(): void
+    {
+        $kudos = $this->kudos(new Limits(1));
+        $kudos->give(self::member('1'), self::member('2'), 'help');
+
+        $this->expectRefusal(Refusal::DailyCap, static fn (): Given => $kudos->give(self::member('1'), self::member('3'), 'help', key: 'k'));
+
+        self::assertFalse($this->notices->isDue('k'));
+    }
+
+    public function testNewThanksAreToldEvenWhenTheirNoticeIsAlreadyCleared(): void
+    {
+        $this->notices = new HurriedNotices();
+
+        $this->kudos()->give(self::member('1'), self::member('2'), 'help', key: 'k');
+
+        self::assertSame([['k']], $this->toldKeys());
+    }
+
+    public function testThanksWithdrawnOrErasedBeforeTheyAreToldAreToldToNobody(): void
+    {
+        $gone = [
+            'withdrawn' => static fn (Kudos $kudos, Journal $journal): bool => $kudos->withdraw(self::member('1'), 'k'),
+            'giver erased' => static fn (Kudos $kudos, Journal $journal): Erasure => $journal->erase(self::member('1')),
+            'receiver erased' => static fn (Kudos $kudos, Journal $journal): Erasure => $journal->erase(self::member('2')),
+        ];
+
+        foreach ($gone as $case => $leave) {
+            $this->setUp();
+            $kudos = $this->kudos();
+            $this->observed->failures = ['Relay down'];
+            $this->expectFailure('Relay down', static fn (): Given => $kudos->give(self::member('1'), self::member('2'), 'help', key: 'k'));
+            $leave($kudos, $this->journal);
+            self::assertTrue($this->notices->isDue('k'), $case);
+
+            self::assertFalse($kudos->deliver('k'), $case);
+
+            self::assertFalse($this->notices->isDue('k'), $case);
+            self::assertSame([[]], $this->toldKeys(), $case);
+        }
+    }
+
+    public function testOnlyThanksOwedAreDelivered(): void
+    {
+        $kudos = $this->kudos();
+        $this->journal->record(new Activity(IdempotencyKey::fromString('game'), self::member('1'), Verb::fromString('game.played'), $this->clock->now()));
+
+        self::assertFalse($kudos->deliver('unknown'));
+        self::assertFalse($kudos->deliver('game'));
+        self::assertSame([[]], $this->toldKeys());
+    }
+
+    /**
+     * @return list<list<string>> the keys of the thanks told, by observer
+     */
+    private function toldKeys(): array
+    {
+        return array_map(static fn (Observed $observed): array => array_map(static fn (KudosGiven $event): string => $event->key, $observed->given), $this->observers);
+    }
+
     private function kudos(Limits $limits = new Limits(), KudosPreferences $preferences = new AcceptAll(), ?Messages $messages = null, string $timeZone = 'UTC'): Kudos
     {
-        return new Kudos($this->journal, $this->clock, $messages, $limits, $preferences, new SiteTimeZone(new DateTimeZone($timeZone)), [$this->observed]);
+        return new Kudos($this->journal, $this->clock, $this->notices, $messages, $limits, $preferences, new SiteTimeZone(new DateTimeZone($timeZone)), $this->observers);
+    }
+
+    /**
+     * @param callable(): mixed $act
+     */
+    private function expectFailure(string $message, callable $act): void
+    {
+        try {
+            $act();
+            self::fail('Nothing failed.');
+        } catch (RuntimeException $failure) {
+            self::assertSame($message, $failure->getMessage());
+        }
     }
 
     /**

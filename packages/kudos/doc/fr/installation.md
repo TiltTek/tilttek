@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8f3f3245274e538cc01b6275e5fb2c5dcdcd6e709b109ba0e20935f24938c22 -->
+<!-- phil-dev source-sha256=69e9cc7a2d3ff595950e318ad8d146b70c7b819aeff5bb404301f33fcd487cf9 -->
 # Installation
 
 ## Prérequis
@@ -17,7 +17,7 @@ composer require tilttek/kudos
 
 ## Câbler la bibliothèque
 
-`Kudos` reçoit le journal et l'horloge de l'application ; tout le reste a une valeur par défaut :
+`Kudos` reçoit le journal, l'horloge et le magasin d'avis de l'application ; tout le reste a une valeur par défaut :
 
 ```php
 use Tilttek\Kudos\Kudos;
@@ -29,6 +29,7 @@ use Tilttek\Kudos\TimeZone\SiteTimeZone;
 $kudos = new Kudos(
     $journal,                              // Tilttek\Activity\Journal
     $clock,                                // Psr\Clock\ClockInterface
+    $notices,                              // Contract\KudosNotices, in a store the processes share
     Messages::defaults(),                  // the closed list of messages
     new Limits(daily: 5, perReceiver: 3),  // five a day, three to one member in seven days
     $preferences,                          // Contract\KudosPreferences; Preferences\AcceptAll by default
@@ -37,6 +38,10 @@ $kudos = new Kudos(
     new SymfonyGiverLock($lockFactory),    // Contract\GiverLock; Lock\InMemoryGiverLock, within one process, by default
 );
 ```
+
+`$notices` n'a pas de valeur par défaut : `Notices\InMemoryKudosNotices` perd avec son processus ce que les observateurs
+ont encore à apprendre ; il sert aux tests et à une application d'un seul processus de longue durée. Toute autre
+application écrit un magasin, comme le montrent les [points d'extension](extension-points.md#les-avis).
 
 Quand le journal déclare ses verbes, la déclaration inclut `kudos.given` (`Kudos::VERB`), ou `kudos.*`.
 

@@ -27,9 +27,10 @@ use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\Kudos\Kudos;
 use Tilttek\Kudos\Limits;
+use Tilttek\Kudos\Notices\InMemoryKudosNotices;
 
 $clock = new MockClock('2026-11-20 12:00:00', 'UTC');
-$kudos = new Kudos(new Journal(new InMemoryActivityLog(), $clock), $clock, limits: new Limits(daily: 1));
+$kudos = new Kudos(new Journal(new InMemoryActivityLog(), $clock), $clock, new InMemoryKudosNotices(), limits: new Limits(daily: 1));
 
 $kudos->give($giver, $receiver, 'help');
 $clock->modify('+1 day'); // the cap is counted again

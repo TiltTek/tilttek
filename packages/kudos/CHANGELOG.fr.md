@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd830be2b3499f8ca7425b88a0348c622e477eb6add8d7cea18a4b88d74be5b8 -->
+<!-- phil-dev source-sha256=958d73ba76f15e6c8e546005c9e06b271b505be26ce96ff6b8e3a56145d684e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `tilttek/kudos` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Contract\KudosNotices`, qui garde les clés des remerciements que les observateurs ont encore à apprendre, avec
+  `Notices\InMemoryKudosNotices` pour les tests et une application d'un seul processus.
+- `Kudos::deliver()` annonce de nouveau un remerciement sur lequel un observateur a échoué, sans le redonner.
+
+### Modifié
+
+- `Kudos` prend un `Contract\KudosNotices` comme troisième argument, obligatoire, après l'horloge : l'application donne
+  un magasin que ses processus partagent.
+- Un observateur peut recevoir de nouveau le même `KudosGiven` : il ne traite chaque clé qu'une fois.
+
+### Corrigé
+
+- `Kudos::give()` ne perd plus un `KudosGiven` quand un observateur échoue, ou un observateur du journal : tous les
+  observateurs sont essayés, la première exception est levée, et le même remerciement donné de nouveau sous sa clé
+  annonce de nouveau l'événement ; un remerciement retiré ou effacé entre-temps n'est annoncé à personne (audit C27).
 
 ## 0.1.1-alpha - 2026-11-29
 

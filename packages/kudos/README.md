@@ -53,9 +53,10 @@ use Phil\Resource\ResourceReference;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\Kudos\Kudos;
+use Tilttek\Kudos\Notices\InMemoryKudosNotices;
 
 $journal = new Journal(new InMemoryActivityLog(), $clock);
-$kudos = new Kudos($journal, $clock);
+$kudos = new Kudos($journal, $clock, new InMemoryKudosNotices());
 
 $kudos->give(ResourceReference::of('member', '44'), ResourceReference::of('member', '12'), 'help', ResourceReference::of('comment', '4512'));
 
