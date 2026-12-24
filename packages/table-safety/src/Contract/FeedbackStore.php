@@ -14,7 +14,9 @@ use Tilttek\TableSafety\Feedback\Feedback;
 interface FeedbackStore
 {
     /**
-     * Keeps the feedback, in the place of the one of its table, session and participant.
+     * Keeps the feedback instead of the one of its table, session and participant, with the `$place` of that one; the
+     * first one of a participant takes the place after the session's last, the vacated ones counted. Two that arrive
+     * together never share a place.
      */
     public function save(Feedback $feedback): void;
 

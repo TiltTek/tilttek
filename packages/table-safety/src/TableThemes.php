@@ -54,13 +54,14 @@ final readonly class TableThemes
     }
 
     /**
-     * The label of a theme in a locale: the catalogue's, the one the table gave, or the key of a theme neither knows.
+     * The label of a theme in a locale: the catalogue's, the one the table gave, or, for a theme neither has any more,
+     * the words of its key.
      *
      * @param list<string> $fallbacks
      */
     public function label(string $theme, string $locale, array $fallbacks = ['en']): string
     {
-        return $this->custom[$theme] ?? $this->catalogue->theme($theme)?->label($locale, $fallbacks) ?? $theme;
+        return $this->custom[$theme] ?? $this->catalogue->theme($theme)?->label($locale, $fallbacks) ?? str_replace('-', ' ', preg_replace('/^table-/', '', $theme) ?? $theme);
     }
 
     /**
@@ -84,13 +85,16 @@ final readonly class TableThemes
     }
 
     /**
-     * Refuses the lines and veils or the checklist when it names a theme the table does not know.
+     * Refuses the lines and veils or the checklist when it names a theme the table does not know, unless the participant
+     * keeps the answer they gave it before the theme went.
      *
      * @param array<string, mixed> $answers by theme key
+     * @param array<string, mixed> $kept    the participant's present answers, by theme key
      */
-    public function assertKnown(array $answers): void
+    public function assertKnown(array $answers, array $kept = []): void
     {
-        $unknown = $this->unknown(array_map(strval(...), array_keys($answers)));
+        $changed = array_filter($answers, static fn (mixed $answer, int|string $theme): bool => $answer !== ($kept[$theme] ?? null), \ARRAY_FILTER_USE_BOTH);
+        $unknown = $this->unknown(array_map(strval(...), array_keys($changed)));
 
         if ([] !== $unknown) {
             throw InvalidAnswer::because(\sprintf('The table does not know the theme "%s".', InvalidAnswer::excerpt($unknown[0])));

@@ -170,6 +170,11 @@ final class FeedbackTest extends TestCase
         usort($given, Feedback::inOrderOfFirstAnswer(...));
 
         self::assertSame(['cy', 'ana', 'bo'], array_map(static fn (Feedback $feedback): string => $feedback->participant->id, $given));
+
+        $given = [$given[0], $given[1]->placed(2), $given[2]->placed(1)];
+        usort($given, Feedback::inOrderOfFirstAnswer(...));
+
+        self::assertSame(['bo', 'ana', 'cy'], array_map(static fn (Feedback $feedback): string => $feedback->participant->id, $given));
     }
 
     public function testASummaryInPlacesHoldsOnlyTheFullGroupsNobodyLeft(): void

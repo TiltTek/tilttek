@@ -20,7 +20,11 @@ use Tilttek\TableSafety\Exception\ToolNotEnabled;
 use Tilttek\TableSafety\Feedback\StarsAndWishes;
 use Tilttek\TableSafety\LinesAndVeils;
 use Tilttek\TableSafety\SafetyTool;
+use Tilttek\TableSafety\SessionZero\Question;
+use Tilttek\TableSafety\SessionZero\QuestionKind;
+use Tilttek\TableSafety\SessionZero\Template;
 use Tilttek\TableSafety\SessionZero\Templates;
+use Tilttek\TableSafety\Signal\AlertPage;
 use Tilttek\TableSafety\Signal\Audience;
 use Tilttek\TableSafety\Signal\CheckInTally;
 use Tilttek\TableSafety\Signal\Signal;
@@ -277,16 +281,96 @@ final class TableSafetyTest extends TestCase
         self::assertEquals($this->now->modify('+4 minutes'), $this->safety->participation($this->table, $this->ana, $this->now)->updatedAt);
     }
 
-    public function testParticipantsWhoAnsweredAtTheSameMomentAreTakenInTheOrderOfTheirReferences(): void
+    public function testParticipantsWhoAnsweredAtTheSameMomentAreTakenInTheOrderTheyArrived(): void
     {
         $cy = ResourceReference::of('member', 'cy');
         $dee = ResourceReference::of('member', 'dee');
         $this->safety->answerSessionZero($this->table, $dee, ['tone' => 'dark'], $this->now);
         $this->safety->answerSessionZero($this->table, $cy, ['tone' => 'serious'], $this->now);
         $this->safety->answerSessionZero($this->table, $this->bo, ['tone' => 'serious'], $this->now);
-        $this->safety->answerSessionZero($this->table, $this->ana, ['tone' => 'serious'], $this->now);
+
+        $pact = $this->safety->pact($this->table);
+        $this->safety->answerSessionZero($this->table, $this->ana, ['tone' => 'light'], $this->now);
+
+        self::assertSame(['light' => 0, 'mixed' => 0, 'serious' => 2, 'dark' => 1], $pact->tally('tone'));
+        self::assertEquals($pact, $this->safety->pact($this->table));
+    }
+
+    public function testAnsweringTheSessionZeroFirstGivesNoPlaceInTheAgreement(): void
+    {
+        $this->safety->answerSessionZero($this->table, $this->ana, ['tone' => 'dark'], $this->now);
+
+        foreach (['bo' => 'gore', 'cy' => 'torture', 'dee' => 'gore'] as $participant => $theme) {
+            $this->now = $this->now->modify('+1 day');
+            $this->safety->answerLinesAndVeils($this->table, ResourceReference::of('member', $participant), LinesAndVeils::none()->with($theme, Boundary::Line), $this->now);
+        }
+
+        $this->safety->answerLinesAndVeils($this->table, $this->ana, LinesAndVeils::none()->with('spiders', Boundary::Line), $this->now->modify('+1 day'));
+
+        self::assertSame(['gore', 'torture'], $this->safety->agreement($this->table)->shown()->lines());
+        self::assertSame(['gore', 'spiders', 'torture'], $this->safety->agreement($this->table)->lines());
+    }
+
+    public function testAnsweringTheAgreementFirstGivesNoPlaceInThePact(): void
+    {
+        $this->safety->answerConsent($this->table, $this->ana, ConsentChecklist::none()->with('spiders', ConsentLevel::Red), $this->now);
+
+        foreach (['bo', 'cy', 'dee'] as $participant) {
+            $this->now = $this->now->modify('+1 day');
+            $this->safety->answerSessionZero($this->table, ResourceReference::of('member', $participant), ['tone' => 'serious'], $this->now);
+        }
+
+        $this->safety->answerSessionZero($this->table, $this->ana, ['tone' => 'dark'], $this->now->modify('+1 day'));
 
         self::assertSame(['light' => 0, 'mixed' => 0, 'serious' => 3, 'dark' => 0], $this->safety->pact($this->table)->tally('tone'));
+    }
+
+    public function testAnAnswerToAThemeThatWentIsKeptOrTakenBackButNeverGiven(): void
+    {
+        $this->safety->configure($this->table, TableSettings::defaults()->withCustomThemes(['table-clowns' => 'Clowns']));
+        $line = LinesAndVeils::none()->with('table-clowns', Boundary::Line);
+        $red = ConsentChecklist::none()->with('table-clowns', ConsentLevel::Red);
+        $this->safety->answerLinesAndVeils($this->table, $this->ana, $line, $this->now);
+        $this->safety->answerConsent($this->table, $this->ana, $red, $this->now);
+        $this->safety->configure($this->table, TableSettings::defaults()->withCustomThemes(['table-mimes' => 'Mimes']));
+
+        $this->safety->answerLinesAndVeils($this->table, $this->ana, $line->with('gore', Boundary::Veil), $this->now);
+        $this->safety->answerConsent($this->table, $this->ana, $red->with('gore', ConsentLevel::Green), $this->now);
+
+        self::assertSame(['gore' => 'veil', 'table-clowns' => 'line'], $this->sorted($this->safety->participation($this->table, $this->ana, $this->now)->linesAndVeils->toArray()));
+        self::assertSame(['gore' => 'green', 'table-clowns' => 'red'], $this->sorted($this->safety->participation($this->table, $this->ana, $this->now)->consent->toArray()));
+
+        foreach ([
+            fn (): mixed => $this->safety->answerLinesAndVeils($this->table, $this->ana, LinesAndVeils::none()->with('table-clowns', Boundary::Veil), $this->now),
+            fn (): mixed => $this->safety->answerLinesAndVeils($this->table, $this->bo, $line, $this->now),
+            fn (): mixed => $this->safety->answerConsent($this->table, $this->ana, ConsentChecklist::none()->with('table-clowns', ConsentLevel::Yellow), $this->now),
+            fn (): mixed => $this->safety->answerConsent($this->table, $this->bo, $red, $this->now),
+        ] as $refused) {
+            try {
+                $refused();
+                self::fail('An answer to a theme that went was taken.');
+            } catch (InvalidAnswer $invalidAnswer) {
+                self::assertSame('The table does not know the theme "table-clowns".', $invalidAnswer->getMessage());
+            }
+        }
+
+        self::assertTrue($this->safety->answerLinesAndVeils($this->table, $this->ana, LinesAndVeils::none(), $this->now)->linesAndVeils->isEmpty());
+    }
+
+    public function testANameNeverGoesFurtherThanAnnounced(): void
+    {
+        $raisedBy = fn (?Audience $namedTo, SignalKind $kind = SignalKind::XCard): ?string => $this->safety->raise($this->table, $this->ana, $kind, false, $this->now, namedTo: $namedTo)->raisedBy?->toString();
+        $this->safety->configure($this->table, TableSettings::defaults()->withNamedSignals(true));
+
+        self::assertNull($raisedBy(null));
+        self::assertNull($raisedBy(Audience::GameMaster));
+        self::assertSame('member:ana', $raisedBy(Audience::Table));
+        self::assertSame('member:ana', $raisedBy(Audience::GameMaster, SignalKind::OpenDoor));
+        self::assertSame('member:ana', $raisedBy(Audience::Table, SignalKind::OpenDoor));
+
+        $this->safety->configure($this->table, TableSettings::defaults());
+
+        self::assertNull($raisedBy(Audience::Table));
     }
 
     public function testTheApplicationChoosesTheAnswersThreshold(): void
@@ -391,12 +475,12 @@ final class TableSafetyTest extends TestCase
         }
 
         self::assertNotContains($xCard, $this->safety->signals($this->table, true));
-        self::assertEquals([$xCard], $this->safety->unacknowledged($this->table));
+        self::assertEquals(new AlertPage([$xCard]), $this->safety->unacknowledged($this->table));
         self::assertSame(1, $this->safety->countUnacknowledged($this->table));
 
         $this->safety->acknowledge($this->table, $xCard->id, $this->now->modify('+1 hour'));
 
-        self::assertSame([], $this->safety->unacknowledged($this->table));
+        self::assertSame([], $this->safety->unacknowledged($this->table)->signals);
         self::assertSame(0, $this->safety->countUnacknowledged($this->table));
     }
 
@@ -410,9 +494,18 @@ final class TableSafetyTest extends TestCase
 
         $this->safety->raise($this->table, $this->bo, SignalKind::CheckIn, true, $this->now->modify('+1 hour'));
 
-        self::assertEquals(\array_slice($alerts, 0, TableSafety::UNACKNOWLEDGED_PAGE), $this->safety->unacknowledged($this->table));
-        self::assertEquals(\array_slice($alerts, TableSafety::UNACKNOWLEDGED_PAGE), $this->safety->unacknowledged($this->table, TableSafety::UNACKNOWLEDGED_PAGE));
+        $last = $alerts[TableSafety::UNACKNOWLEDGED_PAGE - 1]->id;
+
+        self::assertEquals(new AlertPage(\array_slice($alerts, 0, TableSafety::UNACKNOWLEDGED_PAGE), $last), $this->safety->unacknowledged($this->table));
+        self::assertEquals(new AlertPage(\array_slice($alerts, TableSafety::UNACKNOWLEDGED_PAGE)), $this->safety->unacknowledged($this->table, $last));
         self::assertSame(TableSafety::UNACKNOWLEDGED_PAGE + 2, $this->safety->countUnacknowledged($this->table));
+
+        // Seen in another window: the page after skips none of those left.
+        $this->safety->acknowledge($this->table, $alerts[0]->id, $this->now);
+        $this->safety->acknowledge($this->table, $last, $this->now);
+
+        self::assertEquals(\array_slice($alerts, TableSafety::UNACKNOWLEDGED_PAGE), $this->safety->unacknowledged($this->table, $last)->signals);
+        self::assertNull($this->safety->unacknowledged($this->table)->next);
     }
 
     public function testASignalIsAcknowledgedOnce(): void
@@ -541,10 +634,10 @@ final class TableSafetyTest extends TestCase
 
     public function testTheSummaryHoldsTheFirstAnswersGivenInWholeGroups(): void
     {
-        $this->safety->giveFeedback($this->table, 's1', $this->ana, new StarsAndWishes(['last']), $this->now->modify('+3 minutes'));
         $this->safety->giveFeedback($this->table, 's1', $this->bo, new StarsAndWishes(['first']), $this->now);
         $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'cy'), new StarsAndWishes(['second']), $this->now->modify('+1 minute'));
-        $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'dee'), new StarsAndWishes(['third']), $this->now->modify('+2 minutes'));
+        $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'dee'), new StarsAndWishes(['third']), $this->now);
+        $this->safety->giveFeedback($this->table, 's1', $this->ana, new StarsAndWishes(['last']), $this->now);
 
         self::assertSame(['first', 'second', 'third'], $this->safety->feedback($this->table, 's1')->stars);
     }
@@ -641,6 +734,7 @@ final class TableSafetyTest extends TestCase
                 'lines_and_veils' => ['gore' => 'line'],
                 'consent' => ['spiders' => 'red'],
                 'session_zero' => ['tone' => 'dark'],
+                'session_zero_questions' => [],
                 'first_answered_at' => '2026-11-12T20:00:00+00:00',
                 'updated_at' => '2026-11-12T20:00:00+00:00',
             ]],
@@ -655,6 +749,35 @@ final class TableSafetyTest extends TestCase
         self::assertEquals([$signal->anonymous()], $this->signals->recent($this->table));
         self::assertSame(0, $this->safety->agreement($this->table)->respondents);
         self::assertSame(['gore'], $this->safety->agreement($this->table)->veils());
+    }
+
+    public function testTheExportTellsTheQuestionsAsTheyWereAsked(): void
+    {
+        $asks = static fn (Question $question): TableSettings => TableSettings::defaults()->withSessionZero(new Template('own', [$question, new Question('tone', QuestionKind::Text)]));
+        $other = ResourceReference::of('table', '8');
+        $this->safety->configure($this->table, $asks(new Question('own-1', QuestionKind::Choices, 'Which snacks?', ['chips' => 'Chips', 'fruit' => null, 'nuts' => 'Nuts'])));
+        $this->safety->configure($other, $asks(new Question('own-1', QuestionKind::Text, 'Who drives?')));
+        $this->safety->answerSessionZero($this->table, $this->ana, ['own-1' => ['chips', 'fruit'], 'tone' => 'dark'], $this->now);
+        $this->safety->answerSessionZero($other, $this->ana, ['own-1' => 'Me'], $this->now);
+        $this->safety->configure($this->table, TableSettings::defaults());
+
+        $exported = array_column($this->safety->export($this->ana)['participations'], null, 'table');
+
+        self::assertSame(['own-1' => ['chips', 'fruit'], 'tone' => 'dark'], $exported['table:7']['session_zero']);
+        self::assertSame(['own-1' => ['prompt' => 'Which snacks?', 'options' => ['chips' => 'Chips', 'fruit' => 'fruit']]], $exported['table:7']['session_zero_questions']);
+        self::assertSame(['own-1' => ['prompt' => 'Who drives?', 'options' => []]], $exported['table:8']['session_zero_questions']);
+    }
+
+    /**
+     * @param array<string, string> $answers
+     *
+     * @return array<string, string>
+     */
+    private function sorted(array $answers): array
+    {
+        ksort($answers);
+
+        return $answers;
     }
 
     /**

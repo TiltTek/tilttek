@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edc0183fa000e11e11e9a6a6b78462dd7d9d43883f9f873d525739902fdce8f3 -->
+<!-- phil-dev source-sha256=f653924732de9c3d73f95463493378f2390ceb92c01a6dcc7e4b4ef5271bf74d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.6.0-alpha.
 
-`FeedbackStore::eraseParticipant()` et `purge()` laissent une place vide : un stockage de l'application fait de même
-(`doc/fr/writing-a-store.md`).
+Un stockage de l'application suit de nouveau son contrat (`doc/fr/writing-a-store.md`) :
+`FeedbackStore::eraseParticipant()` et `purge()` laissent une place vide, `FeedbackStore::save()` et
+`ParticipationStore::save()` donnent sa place à chaque réponse, et `SignalStore::unacknowledged()` prend le signal après
+lequel commencer plutôt qu'un décalage.
 
 ### Sécurité
 
@@ -20,11 +22,36 @@ La prochaine version est la 0.6.0-alpha.
   sommaire : ceux du participant qui attendait un groupe prenaient la place laissée, et la différence entre les deux
   sommaires disait de qui ils venaient. `Feedback::vacated()` garde maintenant la place, sans la référence ni le texte,
   tant que la séance en contient d'un autre participant.
+- Les sommaires prennent les participants selon une place que le stockage leur donne, `Feedback::$place`,
+  `Participation::$agreementPlace` et `$pactPlace`, plutôt que selon le moment de leur première réponse. Deux réponses
+  de la même seconde, ou un participant qui avait répondu à la séance zéro bien avant ses lignes et voiles, pouvaient
+  échanger les réponses d'un participant contre celles d'un autre dans un sommaire déjà montré, et dire de qui elles
+  venaient.
+- Le pacte comptait comme répondants les participants dont les questions ne prenaient plus aucune réponse, et pouvait
+  montrer celles de moins de personnes que le seuil.
+- `TableSafety::raise()` prend à qui on a dit au participant que son nom serait montré, `$namedTo` : un signal levé
+  depuis une page qui le disait anonyme le reste quand la table a depuis choisi des signaux nominatifs.
 
 ### Ajouté
 
 - `Feedback::vacated()` et `isVacated()` ; `SessionZero\Template::keep()` et `Question::keep()`, ce qu'une séance zéro
   prend encore des réponses données avant qu'elle change.
+- `SessionZero\Template::fingerprint()`, qui distingue un questionnaire d'un autre.
+- `SessionZero\Answers::asked()` et `toStored()` : une réponse à une question écrite par le meneur est gardée avec son
+  texte, et `TableSafety::export()` le donne, dans `session_zero_questions`.
+
+### Modifié
+
+- `TableSafety::unacknowledged()` prend la dernière alerte de la page précédente et retourne une `Signal\AlertPage`, ses
+  alertes et ce après quoi demander la page suivante.
+- `Participation::inOrderOfFirstAnswer()` cède la place à `inOrderOfAgreement()` et `inOrderOfPact()`.
+
+### Corrigé
+
+- Une ligne, un voile ou un niveau donné à un thème que la table n'a plus était refusé, de sorte qu'enregistrer une
+  autre réponse le perdait : `answerLinesAndVeils()` et `answerConsent()` prennent une réponse que le participant avait
+  déjà.
+- Une page des alertes en sautait quand d'autres étaient vues entre-temps dans une autre fenêtre.
 
 ## 0.5.0-alpha - 2026-12-18
 
@@ -80,7 +107,8 @@ sommaire des étoiles et des souhaits change.
 
 ### Ajouté
 
-- `SignalKind::isAlert()` et `SignalKind::alerts()` : chaque signal sauf le point d'étape et la réponse que tout va bien.
+- `SignalKind::isAlert()` et `SignalKind::alerts()` : chaque signal sauf le point d'étape et la réponse que tout va
+  bien.
 - `SignalStore::unacknowledged()` et `SignalStore::countUnacknowledged()`, dans `InMemorySignalStore` aussi.
 - `Feedback::$firstGivenAt`, un argument facultatif de son constructeur, et `Feedback::inOrderOfFirstAnswer()`.
 - `FeedbackSummary::inPlaces()` : le sommaire des places des participants, un groupe complet n'étant retenu que tant

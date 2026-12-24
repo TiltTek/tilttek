@@ -21,7 +21,7 @@ final readonly class Template
     private array $questions;
 
     /**
-     * @param list<Question> $questions
+     * @param array<Question> $questions in order
      */
     public function __construct(
         public string $key,
@@ -95,16 +95,21 @@ final readonly class Template
         }
 
         $accepted = [];
+        $asked = [];
 
         foreach ($this->questions as $key => $question) {
             $answer = $question->accept($answers[$key] ?? null);
 
             if (null !== $answer) {
                 $accepted[$key] = $answer;
+
+                if (null !== $question->prompt) {
+                    $asked[$key] = ['prompt' => $question->prompt, 'options' => $question->labels($answer)];
+                }
             }
         }
 
-        return new Answers($accepted);
+        return new Answers($accepted, $asked);
     }
 
     /**
@@ -124,6 +129,14 @@ final readonly class Template
         }
 
         return new Answers($kept);
+    }
+
+    /**
+     * What tells this questionnaire from another: it changes with any of its questions, their wording, options or order.
+     */
+    public function fingerprint(): string
+    {
+        return hash('xxh128', json_encode($this->toArray()['questions'], \JSON_THROW_ON_ERROR));
     }
 
     /**

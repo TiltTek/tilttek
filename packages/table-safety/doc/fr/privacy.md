@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f06d062878328a0dde8a4a07828939b75180ac210a4de6714621d76d6b90c108 -->
+<!-- phil-dev source-sha256=bd1896189f42461ce1d9999b759971b2d44ef78fdb5a1b4bcd1cb543036146c4 -->
 # Vie privée
 
 Les réponses des outils de sécurité disent ce qui blesse une personne. La bibliothèque en garde le minimum, pour leur
@@ -46,21 +46,23 @@ appliquent donc chaque réponse, quel que soit le seuil. La sécurité passe d'a
 
 - Un participant qui a répondu connaît ses propres réponses et peut les mettre de côté : avec un seuil de 3, chacun des
   trois premiers apprend les réponses des deux autres ensemble, pas laquelle vient de qui.
-- Répondre de nouveau place le participant à la fin de l'ordre. Au-delà du seuil, quand le dernier groupe est incomplet,
-  une modification peut échanger les réponses d'un participant contre celles d'un autre entre deux lectures ; quitter la
-  table ou un effacement aussi. Une modification par un participant compté dans un groupe entier change le sommaire par
-  sa seule modification.
+- Répondre de nouveau garde la place du participant, et répondre aux lignes et voiles ne le déplace jamais dans le
+  pacte, ni la séance zéro dans l'entente. Quitter la table ou un effacement retire la place : au-delà du seuil, quand
+  le dernier groupe est incomplet, cela peut échanger les réponses d'un participant contre celles d'un autre entre deux
+  lectures. Un changement de la séance zéro qui laisse un participant sans réponse que les questions prennent encore le
+  peut aussi. Une modification par un participant compté dans un groupe entier change le sommaire par sa seule
+  modification.
 - Un texte du pacte peut nommer son auteur ou se reconnaître à son style, quel que soit le nombre de réponses.
 - Le nombre de réponses en attente n'est pas montré, mais une application qui montre qui a répondu le dit.
 
 ## Le sommaire des étoiles et des souhaits
 
-Les étoiles et les souhaits sont du texte libre : dans un petit groupe, un sommaire d'une ou deux réponses dirait qui les
-a écrites. Le sommaire d'une séance ne contient donc des réponses que par groupes entiers d'un seuil de participants — 3
-par défaut, choisi par l'application par le `feedbackThreshold` de `TableSafety`, jamais par une table —, pris dans
-l'ordre de leurs premières étoiles ou premiers souhaits. Sous le seuil, il ne contient rien et dit seulement qu'il n'y
-a pas assez de réponses ; au-delà, les réponses d'un groupe incomplet attendent qu'il se remplisse, pour qu'une réponse
-de plus n'ajoute jamais les seules réponses d'une personne.
+Les étoiles et les souhaits sont du texte libre : dans un petit groupe, un sommaire d'une ou deux réponses dirait qui
+les a écrites. Le sommaire d'une séance ne contient donc des réponses que par groupes entiers d'un seuil de
+participants — 3 par défaut, choisi par l'application par le `feedbackThreshold` de `TableSafety`, jamais par une
+table —, pris dans l'ordre de leurs premières étoiles ou premiers souhaits. Sous le seuil, il ne contient rien et dit
+seulement qu'il n'y a pas assez de réponses ; au-delà, les réponses d'un groupe incomplet attendent qu'il se remplisse,
+pour qu'une réponse de plus n'ajoute jamais les seules réponses d'une personne.
 
 Ce que le seuil ne cache pas :
 
@@ -69,9 +71,8 @@ Ce que le seuil ne cache pas :
   trois premiers apprend les réponses des deux autres ensemble, pas qui a écrit quoi.
 - Répondre de nouveau garde la place du participant, et retirer ses réponses cache tout son groupe : ni l'un ni l'autre
   ne fait entrer dans le sommaire les réponses d'un participant qui attend encore. Une modification par un participant
-  d'un groupe montré change le sommaire par sa seule modification. Un effacement, qui supprime aussi la place, peut
-  encore échanger les réponses d'un participant contre celles d'un autre entre deux lectures du sommaire. Une table qui
-  ne veut rien de cela lit le sommaire une fois, quand tout le monde a répondu.
+  d'un groupe montré change le sommaire par sa seule modification. Un effacement ou la purge cache aussi le groupe, en
+  laissant la place vide. Une table qui ne veut rien de cela lit le sommaire une fois, quand tout le monde a répondu.
 - Le nombre de réponses en attente n'est pas montré, mais une application qui montre qui a répondu le dit.
 
 ## Ce qui est gardé
@@ -88,11 +89,12 @@ souhaits avec `FeedbackStore::purge()`.
 
 ## Export et effacement
 
-`TableSafety::export()` donne tout ce qui est gardé sur un participant : ses réponses à chaque table, les signaux
-nominatifs qu'il a levés, et ses étoiles et ses souhaits. Ses étoiles et ses souhaits laissent une place vide dans la
-séance, `Feedback::vacated()`, tant qu'elle en contient d'un autre participant : une référence au hasard, aucun texte,
-et le moment des premiers, qui ordonne les places. Sans elle, les groupes du sommaire se resserreraient et montreraient
-les étoiles et les souhaits du participant qui attend le sien. `FeedbackStore::purge()` fait de même, et une séance où
-il ne reste que des places vides part en entier. `TableSafety::erase()` supprime ses réponses et ses étoiles et ses
-souhaits, et retire son nom des signaux qu'il a levés, qui restent à sa table comme signaux anonymes ; l'exécuter de
-nouveau ne change rien. `tilttek/table-safety-bundle` branche les deux sur `phil/privacy-bundle`.
+`TableSafety::export()` donne tout ce qui est gardé sur un participant : ses réponses à chaque table — avec le texte,
+tel qu'il a été posé, des questions écrites par le meneur —, les signaux nominatifs qu'il a levés, et ses étoiles et ses
+souhaits. Ses étoiles et ses souhaits laissent une place vide dans la séance, `Feedback::vacated()`, tant qu'elle en
+contient d'un autre participant : une référence au hasard, aucun texte, et le moment des premiers, qui ordonne les
+places. Sans elle, les groupes du sommaire se resserreraient et montreraient les étoiles et les souhaits du participant
+qui attend le sien. `FeedbackStore::purge()` fait de même, et une séance où il ne reste que des places vides part en
+entier. `TableSafety::erase()` supprime ses réponses et ses étoiles et ses souhaits, et retire son nom des signaux qu'il
+a levés, qui restent à sa table comme signaux anonymes ; l'exécuter de nouveau ne change rien.
+`tilttek/table-safety-bundle` branche les deux sur `phil/privacy-bundle`.

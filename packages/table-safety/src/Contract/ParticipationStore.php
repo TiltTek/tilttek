@@ -15,7 +15,9 @@ interface ParticipationStore
     public function find(ResourceReference $table, ResourceReference $participant): ?Participation;
 
     /**
-     * Keeps the participation, in the place of the one of its table and participant.
+     * Keeps the participation instead of the one of its table and participant, with the `$agreementPlace` and the
+     * `$pactPlace` of that one. A participation that starts to answer the agreement, or the pact, takes the place after
+     * the table's last in it, and one that answers it no more has none. Two that arrive together never share a place.
      */
     public function save(Participation $participation): void;
 

@@ -35,8 +35,8 @@ final readonly class Pact
     }
 
     /**
-     * @param list<Answers> $answers each participant's, in the order they were given; answers to none of the template's
-     *                               questions are not an answer and take no place in a group
+     * @param list<Answers> $answers each participant's, in the order they were given; answers the template no longer takes
+     *                               are left out, and a participant left with none takes no place in a group
      *
      * @throws InvalidAnswer when the threshold is under 1
      */
@@ -55,7 +55,7 @@ final readonly class Pact
             }
         }
 
-        $answered = array_filter($answers, static fn (Answers $participant): bool => self::answers($template, $participant));
+        $answered = array_filter(array_map($template->keep(...), $answers), static fn (Answers $participant): bool => !$participant->isEmpty());
         $respondents = RespondentThreshold::counted(\count($answered), $threshold);
 
         foreach (\array_slice($answered, 0, $respondents) as $participant) {
@@ -79,15 +79,7 @@ final readonly class Pact
     }
 
     /**
-     * Whether the participant answered at least one of the template's questions.
-     */
-    private static function answers(Template $template, Answers $participant): bool
-    {
-        return array_any($template->questions(), static fn (Question $question): bool => null !== $participant->of($question->key));
-    }
-
-    /**
-     * Counts a participant's answers in the tallies and the texts.
+     * Counts a participant's answers, which the template takes, in the tallies and the texts.
      *
      * @param array<string, array<string, int>> $tallies
      * @param array<string, list<string>>       $texts
@@ -95,21 +87,11 @@ final readonly class Pact
     private static function count(Template $template, Answers $participant, array &$tallies, array &$texts): void
     {
         foreach ($template->questions() as $question) {
-            $answer = $participant->of($question->key);
-
-            if (null === $answer) {
-                continue;
-            }
-
-            if (isset($texts[$question->key])) {
-                $texts[$question->key][] = \is_string($answer) ? $answer : implode(', ', $answer);
-
-                continue;
-            }
-
-            foreach ((array) $answer as $option) {
-                if (isset($tallies[$question->key][$option])) {
-                    ++$tallies[$question->key][$option];
+            foreach ((array) $participant->of($question->key) as $answer) {
+                if (QuestionKind::Text === $question->kind) {
+                    $texts[$question->key][] = $answer;
+                } else {
+                    ++$tallies[$question->key][$answer];
                 }
             }
         }

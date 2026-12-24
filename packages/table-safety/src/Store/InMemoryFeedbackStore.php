@@ -23,7 +23,13 @@ final class InMemoryFeedbackStore implements FeedbackStore
     #[Override]
     public function save(Feedback $feedback): void
     {
-        $this->feedback[$feedback->table->toString()][$feedback->session][$feedback->participant->toString()] = $feedback;
+        $given = $this->feedback[$feedback->table->toString()][$feedback->session] ?? [];
+        $participant = $feedback->participant->toString();
+        /** @var list<int> $places */
+        $places = array_column($given, 'place');
+        $place = $given[$participant]->place ?? 1 + max([0, ...$places]);
+
+        $this->feedback[$feedback->table->toString()][$feedback->session][$participant] = $feedback->placed($place);
     }
 
     #[Override]

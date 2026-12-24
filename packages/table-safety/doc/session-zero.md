@@ -58,6 +58,10 @@ refused.
 $safety->answerSessionZero($table, $participant, ['tone' => 'dark', 'pillars' => ['mystery', 'social']], $now);
 ```
 
+An answer to a question the game master wrote is kept with its wording, `Answers::asked()`: once the session zero has
+changed, the export still says what the participant answered to. `Template::fingerprint()` tells one questionnaire from
+another, so that a form refuses the answers to questions it no longer asks.
+
 ## The pact
 
 `TableSafety::pact()` gathers the answers of a table without saying who gave which: for a choice question, how many
@@ -72,13 +76,14 @@ $pact->texts('comfort');   // ['Breaks every hour', 'Captions']
 $pact->respondents;        // 3
 ```
 
-An answer to an option or a question the template no longer has is left out.
+An answer to an option or a question the template no longer has, or that the question no longer takes, such as a text
+given before it became a choice, is left out: a participant left with none is not a respondent.
 
 ### The threshold
 
 In a small group, a tally of one or two answers says who chose what. The pact therefore holds answers only in whole
-groups of a **threshold** of participants, 3 by default, taken in the order of their first answer — the same threshold
-as the [agreement shown to people](before-play.md#the-summary-shown-to-people):
+groups of a **threshold** of participants, 3 by default, taken in the order they first answered the session zero — the
+same threshold as the [agreement shown to people](before-play.md#the-summary-shown-to-people):
 
 - under the threshold, it holds nothing: `hasEnoughAnswers()` is false, every tally is at 0, every list of texts is
   empty and `respondents` is 0;

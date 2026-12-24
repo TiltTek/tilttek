@@ -36,6 +36,7 @@ final class TableThemesTest extends TestCase
         self::assertSame('Spiders', $themes->label('spiders', 'de', ['es', 'en']));
         self::assertSame('Clowns', $themes->label('clowns', 'fr'));
         self::assertSame('war', $themes->label('war', 'fr'));
+        self::assertSame('giant table spiders', $themes->label('table-giant-table-spiders', 'fr'));
     }
 
     public function testKnownAnswersPass(): void
@@ -71,6 +72,17 @@ final class TableThemesTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         new TableThemes(Catalogues::small(), $custom);
+    }
+
+    public function testAnAnswerKeptToAThemeThatWentPassesUnchanged(): void
+    {
+        $themes = new TableThemes(Catalogues::small());
+        $themes->assertKnown(['clowns' => 'line', 'gore' => 'veil'], ['clowns' => 'line']);
+
+        $this->expectException(InvalidAnswer::class);
+        $this->expectExceptionMessageIsOrContains('The table does not know the theme "clowns".');
+
+        $themes->assertKnown(['clowns' => 'veil'], ['clowns' => 'line']);
     }
 
     public function testALabelOfTheLongestLengthIsTaken(): void

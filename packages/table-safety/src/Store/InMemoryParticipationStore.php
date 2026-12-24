@@ -27,7 +27,19 @@ final class InMemoryParticipationStore implements ParticipationStore
     #[Override]
     public function save(Participation $participation): void
     {
-        $this->participations[$participation->table->toString()][$participation->participant->toString()] = $participation;
+        $table = $participation->table->toString();
+        $participant = $participation->participant->toString();
+        $kept = $this->participations[$table] ?? [];
+
+        /** @var list<int> $agreement */
+        $agreement = array_column($kept, 'agreementPlace');
+        /** @var list<int> $pact */
+        $pact = array_column($kept, 'pactPlace');
+
+        $this->participations[$table][$participant] = $participation->placed(
+            $participation->answersAgreement() ? $kept[$participant]->agreementPlace ?? 1 + max([0, ...$agreement]) : null,
+            $participation->answersPact() ? $kept[$participant]->pactPlace ?? 1 + max([0, ...$pact]) : null,
+        );
     }
 
     #[Override]

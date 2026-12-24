@@ -204,4 +204,24 @@ final class QuestionTest extends TestCase
 
         Question::fromArray(['key' => 'tone', 'kind' => 1]);
     }
+
+    public function testItKeepsWhatItStillTakesOfAnEarlierAnswer(): void
+    {
+        $text = new Question('a', QuestionKind::Text);
+        $choice = new Question('a', QuestionKind::Choice, null, ['x' => null, 'y' => null]);
+        $choices = new Question('a', QuestionKind::Choices, null, ['x' => null, 'y' => null]);
+
+        self::assertSame(['Anything', null], [$text->keep('Anything'), $text->keep(['x'])]);
+        self::assertSame(['x', null, null], [$choice->keep('x'), $choice->keep('z'), $choice->keep(['x'])]);
+        self::assertSame([['y'], null, null], [$choices->keep(['z', 'y']), $choices->keep(['z']), $choices->keep('x')]);
+    }
+
+    public function testItNamesTheOptionsChosen(): void
+    {
+        $choices = new Question('a', QuestionKind::Choices, 'A?', ['x' => 'X', 'y' => null, 'z' => 'Z']);
+
+        self::assertSame(['x' => 'X', 'y' => 'y'], $choices->labels(['x', 'y']));
+        self::assertSame(['z' => 'Z'], new Question('a', QuestionKind::Choice, 'A?', ['x' => 'X', 'z' => 'Z'])->labels('z'));
+        self::assertSame([], new Question('a', QuestionKind::Text)->labels('x'));
+    }
 }
