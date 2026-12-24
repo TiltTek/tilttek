@@ -435,6 +435,7 @@ final class BudgetTest extends TestCase
     {
         $run = new Run(new Randomizer(), new Limits(megabytes: 1), new SteppingTimer(0.0), 'en');
         $run->step();
+
         $kept = str_repeat('a', 2_000_000);
 
         try {
