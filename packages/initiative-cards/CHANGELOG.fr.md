@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a6f96ff65c0b1243d793ced31936662189825cdabac4b81a01e5ea835f5c776 -->
+<!-- phil-dev source-sha256=b63224758152bf27329414ed015239570a551ab7a6103f12849173996b198f83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/initiative-cards` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/card-deck` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.0-alpha - 2026-12-18
 

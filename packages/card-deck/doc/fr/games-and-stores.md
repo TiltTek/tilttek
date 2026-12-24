@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=385b71349efcbfaef272baa9cc9b6caef0103b73b0e50877d1ec5d7d171c59d6 -->
+<!-- phil-dev source-sha256=3d89475d22f8c253b83d24a07c9818386aba02ee281bc3218f374187e2f443ac -->
 # Parties et magasins
 
 ## La table
@@ -9,12 +9,13 @@
 |---|---|
 | `open(GameId, Deck, Seed): Commitment` | Enregistre une nouvelle partie et retourne l'engagement à publier |
 | `start(GameId, string $clientSeed): DeckState` | Démarre la partie une fois : la pioche est mélangée |
-| `play(GameId, int $version, Gesture): DeckState` | Applique un geste quand la partie est à cette version, et l'enregistre |
+| `play(GameId, int $version, Gesture, ?PlayerId $actor): DeckState` | Applique un geste quand la partie est à cette version et que [les règles le permettent à l'acteur](gestures.md#qui-peut-jouer-un-geste), et l'enregistre |
 | `view(GameId, ?PlayerId): PlayerView` | Ce qu'un joueur — ou un spectateur — peut voir |
 | `finish(GameId): Reveal` | Termine la partie et révèle ce qu'il faut à chacun pour la vérifier |
 
-Une partie se joue une fois démarrée et jusqu'à ce qu'elle soit terminée ; `IllegalGesture` dit le contraire. Un
-journal contient au plus 10 000 gestes, de sorte qu'une relecture reste bornée.
+Une partie se joue une fois démarrée et jusqu'à ce qu'elle soit terminée ; `IllegalGesture` dit le contraire. `open()`,
+`start()` et `finish()` reviennent au serveur : l'application décide qui peut les demander, surtout `finish()`, qui
+révèle la graine. Un journal contient au plus 10 000 gestes, de sorte qu'une relecture reste bornée.
 
 ## Versions
 

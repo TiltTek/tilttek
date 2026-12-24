@@ -21,5 +21,6 @@ Every public type of the package, with its role.
 | `GameRecord` | What a store keeps of a game, with its version |
 | `Reveal` | A finished game, published for anyone to verify |
 | `Contract\GameStore` | The store port |
+| `Contract\GestureAccess` | Who may play which gesture, by the rules of the game |
 | `Store\InMemoryGameStore` | The store in memory, for tests |
 | `Exception\CardDeckException` and its four exceptions | [Exceptions](exceptions.md) |

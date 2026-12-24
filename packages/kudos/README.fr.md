@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2627216b53ca91d88593dfaa43c912565c2ccc98d5ab1fe2e140617a7faf7e64 -->
+<!-- phil-dev source-sha256=6991681dc22a3839e3cb8a5c4959d3cb56d03fd620cc03d7e1c11af74be0611c -->
 # tilttek/kudos
 
 **Remerciements entre membres, avec des messages fixes, des plafonds quotidiens, sans compteur public ni classement.**
@@ -30,6 +30,7 @@ bibliothèque PHP simple dont les dépendances sont `tilttek/activity`, `phil/re
 | `Kudos` : donner, refuser, retirer, annuler, lire ce qui a été reçu et donné, compter ce qui a été donné | Implémenté et testé |
 | `Message`, `Messages` : la liste fermée des messages, ses valeurs par défaut et celle de l'application | Implémenté et testé |
 | `Limits` : le plafond quotidien dans le fuseau horaire du membre, et la limite par destinataire sur une période | Implémenté et testé |
+| `Contract\KudosNotices`, `Kudos::deliver()` : un remerciement sur lequel un observateur a échoué, annoncé de nouveau | Implémenté et testé |
 | `Contract\KudosPreferences`, `Contract\MemberTimeZones`, `Contract\KudosObserver`, avec leurs valeurs par défaut | Implémenté et testé |
 | `Contract\GiverLock` : les plafonds tenus pour des requêtes au même instant, dans un processus ou entre processus | Implémenté et testé |
 | Un bundle Symfony : services, traductions des messages par défaut, un contrôle Stimulus | Pas commencé |

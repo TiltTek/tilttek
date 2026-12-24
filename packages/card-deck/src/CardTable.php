@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tilttek\CardDeck;
 
 use Tilttek\CardDeck\Contract\GameStore;
+use Tilttek\CardDeck\Contract\GestureAccess;
 use Tilttek\CardDeck\Exception\ConcurrentChange;
+use Tilttek\CardDeck\Exception\ForbiddenGesture;
 use Tilttek\CardDeck\Exception\IllegalGesture;
 use Tilttek\CardDeck\Exception\InvalidDefinition;
 use Tilttek\CardDeck\Exception\UnknownGame;
@@ -23,6 +25,7 @@ final readonly class CardTable
 {
     public function __construct(
         private GameStore $store,
+        private GestureAccess $access,
     ) {
     }
 
@@ -64,13 +67,18 @@ final readonly class CardTable
     }
 
     /**
-     * Applies a gesture to the game, when the version the player saw is still the stored one.
+     * Applies a gesture to the game, when the version the player saw is still the stored one and the rules of the game
+     * allow them the gesture.
+     *
+     * @param PlayerId|null $actor the signed-in player who asks for the gesture; null for the table itself, the server
+     *                             dealing or shuffling on its own
      *
      * @throws UnknownGame
      * @throws ConcurrentChange when the game changed since that version
+     * @throws ForbiddenGesture when the rules do not allow the actor this gesture
      * @throws IllegalGesture   when the game is not started, finished, full, or refuses the gesture
      */
-    public function play(GameId $id, int $version, Gesture $gesture): DeckState
+    public function play(GameId $id, int $version, Gesture $gesture, ?PlayerId $actor): DeckState
     {
         $record = $this->record($id);
 
@@ -79,15 +87,20 @@ final readonly class CardTable
         }
 
         $this->playable($record);
+        $state = $record->state();
+
+        if (!$this->access->allows($actor, $gesture, $state)) {
+            throw ForbiddenGesture::toThisPlayer();
+        }
 
         if (\count($record->gestures) >= GameRecord::MAX_GESTURES) {
             throw IllegalGesture::because(\sprintf('A game records at most %d gestures.', GameRecord::MAX_GESTURES));
         }
 
-        $state = $record->state()->apply($gesture);
+        $played = $state->apply($gesture);
         $this->store->save($record->withGesture($gesture));
 
-        return $state;
+        return $played;
     }
 
     /**

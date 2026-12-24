@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b340b54ec1f891ff8c91851b1167ed9a48c3b363801217376b3a1f313115b5f5 -->
+<!-- phil-dev source-sha256=a10e4313d67baf4f2dee137e5372a169e7f22ec104b2f77ec047c33b6bf6ceb5 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -30,7 +30,7 @@ borne d'une partie — en environ 30 ms.
 Donnez à `CardTable` le magasin en mémoire et une graine fixe : les mélanges sont alors les mêmes à chaque exécution.
 
 ```php
-$table = new CardTable(new InMemoryGameStore());
+$table = new CardTable(new InMemoryGameStore(), $rules); // your Contract\GestureAccess
 $table->open($game, StandardDeck::create(), Seed::fromHex(str_repeat('ab', 32)));
 $table->start($game);
 ```

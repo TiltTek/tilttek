@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86129d4aa98759c191b88f598f1dac8f9ec274af5459c9746bfc2954ae8a9859 -->
+<!-- phil-dev source-sha256=9cf7c7c5a17b7dcff1f90b53bae3cb765ab0fb22172f6fea69e8dee50d3e91bd -->
 # Installation
 
 ## Prérequis
@@ -16,10 +16,14 @@ composer require tilttek/card-deck
 
 La bibliothèque n'a aucun service à configurer. Une application donne à `CardTable` son propre magasin — une
 implémentation de `Contract\GameStore` sur sa base de données
-([Parties et magasins](games-and-stores.md#un-magasin-à-vous)) :
+([Parties et magasins](games-and-stores.md#un-magasin-à-vous)) — et les règles de son jeu, un `Contract\GestureAccess`
+([Gestes](gestures.md#qui-peut-jouer-un-geste)) :
 
 ```php
-$table = new CardTable(new DoctrineGameStore($connection)); // the application's adapter
+$table = new CardTable(
+    new DoctrineGameStore($connection), // the application's adapter
+    new OwnHand(),                      // the rules of its game
+);
 ```
 
 `CardTable` ne garde rien entre deux appels : une instance sert chaque requête, dans un *worker* comme dans une

@@ -10,6 +10,7 @@ use Tilttek\CardDeck\CardId;
 use Tilttek\CardDeck\CardTable;
 use Tilttek\CardDeck\DeckState;
 use Tilttek\CardDeck\Exception\ConcurrentChange;
+use Tilttek\CardDeck\Exception\ForbiddenGesture;
 use Tilttek\CardDeck\Exception\IllegalGesture;
 use Tilttek\CardDeck\Exception\InvalidDefinition;
 use Tilttek\CardDeck\Exception\UnknownGame;
@@ -24,6 +25,7 @@ use Tilttek\CardDeck\PlayerId;
 use Tilttek\CardDeck\Reveal;
 use Tilttek\CardDeck\StandardDeck;
 use Tilttek\CardDeck\Store\InMemoryGameStore;
+use Tilttek\CardDeck\Tests\Unit\Fixture\HouseRules;
 use Tilttek\CardDeck\View\PlayerView;
 use Tilttek\CardDeck\ZoneId;
 use Tilttek\Dice\Fairness\Commitment;
@@ -33,10 +35,13 @@ use Tilttek\Dice\Fairness\Seed;
 #[CoversClass(GameRecord::class)]
 #[CoversClass(InMemoryGameStore::class)]
 #[CoversClass(ConcurrentChange::class)]
+#[CoversClass(ForbiddenGesture::class)]
 #[CoversClass(UnknownGame::class)]
 final class CardTableTest extends TestCase
 {
     private InMemoryGameStore $store;
+
+    private HouseRules $rules;
 
     private CardTable $table;
 
@@ -47,7 +52,8 @@ final class CardTableTest extends TestCase
     protected function setUp(): void
     {
         $this->store = new InMemoryGameStore();
-        $this->table = new CardTable($this->store);
+        $this->rules = new HouseRules();
+        $this->table = new CardTable($this->store, $this->rules);
         $this->game = new GameId('g1');
         $this->seed = Seed::fromHex(str_repeat('cd', 32));
     }
@@ -64,9 +70,9 @@ final class CardTableTest extends TestCase
         self::assertSame('chosen', $this->store->find($this->game)?->clientSeed);
 
         $p1 = new PlayerId('p1');
-        $after = $this->table->play($this->game, 1, new Deal([$p1, new PlayerId('p2')], 5));
+        $after = $this->table->play($this->game, 1, new Deal([$p1, new PlayerId('p2')], 5), null);
         self::assertSame(5, $after->count(ZoneId::hand($p1)));
-        $after = $this->table->play($this->game, 2, new Draw($p1, Pick::Random));
+        $after = $this->table->play($this->game, 2, new Draw($p1, Pick::Random), null);
 
         $view = $this->table->view($this->game, $p1);
         self::assertSame($p1, $view->viewer);
@@ -121,10 +127,10 @@ final class CardTableTest extends TestCase
     {
         $this->table->open($this->game, StandardDeck::create(), $this->seed);
         $this->table->start($this->game);
-        $this->table->play($this->game, 1, new Shuffle());
+        $this->table->play($this->game, 1, new Shuffle(), null);
 
         try {
-            $this->table->play($this->game, 1, new Shuffle());
+            $this->table->play($this->game, 1, new Shuffle(), null);
             self::fail('A stale version was accepted.');
         } catch (ConcurrentChange $concurrentChange) {
             self::assertSame('The game "g1" is at version 2, not 1.', $concurrentChange->getMessage());
@@ -139,7 +145,7 @@ final class CardTableTest extends TestCase
         $this->table->start($this->game);
 
         try {
-            $this->table->play($this->game, 1, new Draw(new PlayerId('p1'), zone: ZoneId::discard()));
+            $this->table->play($this->game, 1, new Draw(new PlayerId('p1'), zone: ZoneId::discard()), null);
             self::fail('A draw from an empty zone was accepted.');
         } catch (IllegalGesture) {
             self::assertSame(1, $this->store->find($this->game)?->version);
@@ -151,7 +157,7 @@ final class CardTableTest extends TestCase
         $this->table->open($this->game, StandardDeck::create(), $this->seed);
 
         foreach ([
-            fn (): DeckState => $this->table->play($this->game, 0, new Shuffle()),
+            fn (): DeckState => $this->table->play($this->game, 0, new Shuffle(), null),
             fn (): PlayerView => $this->table->view($this->game),
             fn (): Reveal => $this->table->finish($this->game),
         ] as $call) {
@@ -167,7 +173,7 @@ final class CardTableTest extends TestCase
         $this->table->finish($this->game);
 
         foreach ([
-            fn (): DeckState => $this->table->play($this->game, 2, new Shuffle()),
+            fn (): DeckState => $this->table->play($this->game, 2, new Shuffle(), null),
             fn (): Reveal => $this->table->finish($this->game),
         ] as $call) {
             try {
@@ -185,10 +191,72 @@ final class CardTableTest extends TestCase
         $this->store->save(new GameRecord($this->game, StandardDeck::create(), $this->seed));
         $this->store->save($record);
 
-        $this->table->play($this->game, 1, new Discard(new CardId('card-02')));
+        $this->table->play($this->game, 1, new Discard(new CardId('card-02')), null);
 
         $this->expectExceptionObject(IllegalGesture::because('A game records at most 10000 gestures.'));
-        $this->table->play($this->game, 2, new Discard(new CardId('card-03')));
+        $this->table->play($this->game, 2, new Discard(new CardId('card-03')), null);
+    }
+
+    public function testAPlayerPlaysOnlyTheGesturesTheRulesAllowThem(): void
+    {
+        [$alice, $bob] = [new PlayerId('alice'), new PlayerId('bob')];
+        $this->table->open($this->game, StandardDeck::create(), $this->seed);
+        $this->table->start($this->game);
+        $dealt = $this->table->play($this->game, 1, new Deal([$alice, $bob], 2), null);
+        $card = $dealt->cardsIn(ZoneId::hand($alice))[0];
+
+        foreach ([[new Discard($card), $bob], [new Draw($alice), $bob], [new Shuffle(), $alice]] as [$gesture, $actor]) {
+            try {
+                $this->table->play($this->game, 2, $gesture, $actor);
+                self::fail('A gesture the rules refuse was played.');
+            } catch (ForbiddenGesture $forbidden) {
+                self::assertSame('This player may not play this gesture.', $forbidden->getMessage());
+            }
+        }
+
+        self::assertSame(2, $this->store->find($this->game)?->version);
+        self::assertCount(1, $this->store->find($this->game)->gestures);
+
+        $discarded = $this->table->play($this->game, 2, new Discard($card), $alice);
+
+        self::assertSame(1, $discarded->count(ZoneId::discard()));
+        self::assertSame(3, $this->store->find($this->game)?->version);
+    }
+
+    public function testTheRulesAreAskedWithTheActorAndTheStateBeforeTheGesture(): void
+    {
+        $alice = new PlayerId('alice');
+        $draw = new Draw($alice);
+        $shuffle = new Shuffle();
+        $this->table->open($this->game, StandardDeck::create(), $this->seed);
+        $started = $this->table->start($this->game);
+
+        $drawn = $this->table->play($this->game, 1, $draw, $alice);
+        $this->table->play($this->game, 2, $shuffle, null);
+
+        self::assertSame([[$alice, $draw, $started->fingerprint()], [null, $shuffle, $drawn->fingerprint()]], $this->rules->asked);
+    }
+
+    public function testTheRulesAreNotAskedOfAStaleVersionNorOfAGameOver(): void
+    {
+        $this->table->open($this->game, StandardDeck::create(), $this->seed);
+        $this->table->start($this->game);
+
+        try {
+            $this->table->play($this->game, 0, new Shuffle(), new PlayerId('alice'));
+            self::fail('A stale version was accepted.');
+        } catch (ConcurrentChange) {
+        }
+
+        $this->table->finish($this->game);
+
+        try {
+            $this->table->play($this->game, 2, new Shuffle(), new PlayerId('alice'));
+            self::fail('A finished game was played.');
+        } catch (IllegalGesture) {
+        }
+
+        self::assertSame([], $this->rules->asked);
     }
 
     public function testAnUnknownGameIsRefused(): void
@@ -237,7 +305,7 @@ final class CardTableTest extends TestCase
         $this->table->open($this->game, StandardDeck::create(), $this->seed);
         $this->table->start($this->game, 'c');
 
-        $state = $this->table->play($this->game, 1, new Draw(new PlayerId('p1'), Pick::Random));
+        $state = $this->table->play($this->game, 1, new Draw(new PlayerId('p1'), Pick::Random), null);
         $reveal = Reveal::fromArray(json_decode(json_encode($this->table->finish($this->game)->toArray(), \JSON_THROW_ON_ERROR), true, 512, \JSON_THROW_ON_ERROR));
 
         self::assertTrue($reveal->matches($this->seed->commitment()));

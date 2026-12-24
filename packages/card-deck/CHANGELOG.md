@@ -8,10 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- `CardTable` takes a `Contract\GestureAccess` as its second argument, required: the rules of the application's game,
+  which say who may play which gesture.
+- `CardTable::play()` takes the player who asks for the gesture as its fourth argument, required, null for the table
+  itself. The journal keeps no actor: the games already stored replay as they were.
 
 ### Security
 
+- `CardTable::play()` asks the rules of the game before it applies a gesture, and refuses with
+  `Exception\ForbiddenGesture`: it recorded any gesture without asking who played it, and an application that forgot to
+  check let a player draw for another or discard from their hand (audit C28).
 - Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-11-26

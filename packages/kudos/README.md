@@ -27,6 +27,7 @@ whose dependencies are `tilttek/activity`, `phil/resource` and `psr/clock`.
 | `Kudos`: give, refuse, withdraw, cancel, read what was received and given, count what was given | Implemented and tested |
 | `Message`, `Messages`: the closed list of messages, its defaults and the application's own | Implemented and tested |
 | `Limits`: the daily cap in the member's time zone, and the limit per receiver over a period | Implemented and tested |
+| `Contract\KudosNotices`, `Kudos::deliver()`: thanks an observer failed on, told again | Implemented and tested |
 | `Contract\KudosPreferences`, `Contract\MemberTimeZones`, `Contract\KudosObserver`, with their defaults | Implemented and tested |
 | `Contract\GiverLock`: the caps held for requests at the same instant, in one process or across processes | Implemented and tested |
 | A Symfony bundle: services, translations of the default messages, a Stimulus control | Not started |
