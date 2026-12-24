@@ -40,7 +40,8 @@ amplitude scales the hills of an octave where they stand: at half the amplitude,
 wavelength draws the same hills farther apart or closer together. Two octaves of one relief, even of the same values,
 draw two patterns, since the place in the list counts.
 
-A map of 128 × 128 hexagons with three octaves is drawn in about a tenth of a second.
+A map of 128 × 128 hexagons with three octaves is drawn in about a tenth of a second; one of 512 × 512 with eight
+octaves takes 4.6 seconds: see [Long computations](long-computations.md).
 
 ## Height maps
 

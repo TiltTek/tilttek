@@ -51,6 +51,7 @@ or a framework.
 | [Islands](doc/islands.md) | The islands of a map, their coasts and lakes, and where to write their names. |
 | [Borders](doc/borders.md) | Borders that cross themselves, the side a place lies on, and frontiers. |
 | [Places](doc/places.md) | The scale of a map, lookouts, lighthouses, relays, places kept apart and zones of encounters. |
+| [Long computations](doc/long-computations.md) | What takes seconds at the bounds, a long trace simplified in the background, and a lower bound for the traces members send. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and when it is stable. |
 | [Exceptions](doc/exceptions.md) | `InvalidMap` and its messages. |
 | [Testing](doc/testing.md) | The package's tests and its fuzz targets. |
@@ -81,6 +82,10 @@ $bridge = new Axial(15, 4);
 Climb::along($map, $route)->ascent;                        // the metres the party climbs on its route
 Crossings::unprepared($route, $river, [$bridge]);          // where the game master still says how to cross
 ```
+
+Simplifying a trace is quadratic in the worst case: 10 000 hexagons, the most `Route\Trace` takes, took 17.9 seconds.
+Simplify a long trace in the background, and set a lower bound for the traces members send:
+[Long computations](doc/long-computations.md) shows how with Symfony Messenger.
 
 ## Requirements
 

@@ -42,5 +42,7 @@ The next version is 0.1.0-alpha.
 - `Place\EncounterZones` and `Place\EncounterZone`: the zones that tracks lying close together cover.
 - `Limits`, `Exception\InvalidMap` and `Exception\HexcrawlExceptionInterface`.
 - The fuzz targets of the simplification of a trace and of the geometry of places.
+- `doc/long-computations.md`: the time of each computation at its bounds, a long trace simplified in the background
+  with Symfony Messenger, and a lower bound for the traces members send.
 - The package skeleton, the documentation in `doc/` indexed by the README, and `CONTRIBUTING.md`, `SECURITY.md` and
   `CODE_OF_CONDUCT.md`, each with its French twin beside it.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f9d35719d726a962187bd4eb88654586dd4fa0a967dcd0cc450c92370c9f274 -->
+<!-- phil-dev source-sha256=06ab2a3e44dbd8d42424ba0f15c622f64708712790bf8b24e250668a61027130 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -47,5 +47,7 @@ La prochaine version est la 0.1.0-alpha.
 - `Place\EncounterZones` et `Place\EncounterZone` : les zones que couvrent des traces proches les unes des autres.
 - `Limits`, `Exception\InvalidMap` et `Exception\HexcrawlExceptionInterface`.
 - Les cibles de fuzz de la simplification d'un tracé et de la géométrie des lieux.
+- `doc/fr/long-computations.md` : le temps de chaque calcul à ses bornes, un long tracé simplifié en tâche de fond avec
+  Symfony Messenger, et une borne plus basse pour les tracés envoyés par des membres.
 - Le squelette du paquet, la documentation dans `doc/` indexée par le README, et `CONTRIBUTING.md`, `SECURITY.md` et
   `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

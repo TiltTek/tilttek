@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a03ba9adf8f24307afd966aa286b05b0c2bf1f530806e707fcc01960e7c4962 -->
+<!-- phil-dev source-sha256=bf828f24cd47965840ae9258dc4d6cf49b4e3c5701cb162d6e8f80e81aab63a0 -->
 # tilttek/hexcrawl
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/hexcrawl/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/hexcrawl)
@@ -53,6 +53,7 @@ simple, sans base de données ni cadriciel.
 | [Îles](doc/fr/islands.md) | Les îles d'une carte, leurs côtes et leurs lacs, et où écrire leur nom. |
 | [Frontières](doc/fr/borders.md) | Les frontières qui se croisent, le côté où se trouve un lieu, et les villages frontaliers. |
 | [Lieux](doc/fr/places.md) | L'échelle d'une carte, les belvédères, les phares, les relais, les lieux espacés et les zones de rencontre. |
+| [Calculs longs](doc/fr/long-computations.md) | Ce qui prend des secondes aux bornes, un long tracé simplifié en tâche de fond, et une borne plus basse pour les tracés envoyés par des membres. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
 | [Exceptions](doc/fr/exceptions.md) | `InvalidMap` et ses messages. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet et ses cibles de fuzz. |
@@ -83,6 +84,10 @@ $bridge = new Axial(15, 4);
 Climb::along($map, $route)->ascent;                        // the metres the party climbs on its route
 Crossings::unprepared($route, $river, [$bridge]);          // where the game master still says how to cross
 ```
+
+Simplifier un tracé est quadratique dans le pire cas : 10 000 hexagones, le plus que prend `Route\Trace`, ont demandé
+17,9 secondes. Simplifiez un long tracé en tâche de fond, et fixez une borne plus basse pour les tracés envoyés par des
+membres : [Calculs longs](doc/fr/long-computations.md) montre comment avec Symfony Messenger.
 
 ## Prérequis
 
