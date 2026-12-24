@@ -195,9 +195,9 @@ final class TilttekDiceProbabilityBundleTest extends TestCase
 
     public function testTheProbabilitiesRollFewerDiceThanARoll(): void
     {
-        $limits = ProbabilityServices::limits(new Limits(dice: 80, sides: 20, explosions: 7, expressions: 3, length: 64, rerolls: 9, repetitions: 4, text: 99), 50);
+        $limits = ProbabilityServices::limits(new Limits(dice: 80, sides: 20, explosions: 7, expressions: 3, length: 64, rerolls: 9, repetitions: 4, text: 99, reused: 60), 50);
 
-        self::assertEquals(new Limits(dice: 50, sides: 20, explosions: 7, expressions: 3, length: 64, rerolls: 9, repetitions: 4, text: 99), $limits);
+        self::assertEquals(new Limits(dice: 50, sides: 20, explosions: 7, expressions: 3, length: 64, rerolls: 9, repetitions: 4, text: 99, reused: 60), $limits);
         self::assertSame(30, ProbabilityServices::limits(new Limits(dice: 30), 50)->dice);
     }
 

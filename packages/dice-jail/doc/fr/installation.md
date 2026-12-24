@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=f55d973900d862166e40bbfd73f6b6c1f143aab9251c4d1b70674d719078550d -->
+<!-- phil-dev source-sha256=ede119cf7e8f6a8415f5a2b44684d9db7b5c69ca408c519ad96cce825150a343 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `mbstring`.
-- `tilttek/dice` 0.3, dont un décompte lit les dés lancés, et `tilttek/dice-probability` 0.1, dont les distributions
+- `tilttek/dice` 0.4, dont un décompte lit les dés lancés, et `tilttek/dice-probability` 0.2, dont les distributions
   exactes donnent les faces d'un dé équitable.
 - Une implémentation de `psr/clock`, comme `symfony/clock`.
 

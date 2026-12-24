@@ -6,6 +6,16 @@ All notable changes to `tilttek/dice-probability-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- Requires `tilttek/dice` 0.4.0-alpha and `tilttek/dice-bundle` 0.4.0-alpha and `tilttek/dice-probability` 0.2.1-alpha,
+  their latest security releases; earlier versions are no longer accepted.
+- The limit `reused` of `tilttek_dice` bounds the rolls of an estimate too.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed

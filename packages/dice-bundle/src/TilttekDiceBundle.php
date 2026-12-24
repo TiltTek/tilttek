@@ -50,6 +50,7 @@ final class TilttekDiceBundle extends AbstractBundle
                         ->integerNode('rerolls')->min(1)->defaultValue(100)->end()
                         ->integerNode('repetitions')->min(1)->defaultValue(100)->end()
                         ->integerNode('text')->min(1)->defaultValue(4096)->end()
+                        ->integerNode('reused')->min(1)->defaultValue(1000)->end()
                     ->end()
                 ->end()
                 ->arrayNode('custom_dice')
@@ -127,7 +128,7 @@ final class TilttekDiceBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{limits: array{dice: int, sides: int, explosions: int, expressions: int, length: int, rerolls: int, repetitions: int, text: int}, custom_dice: array<string, array{faces: list<array{id: string, label: string, value: ?int, color: ?string, shape: ?string, image: ?string}>}>, notations: array<string, array{die: string, advantage: string, disadvantage: string}>, appearance: ?string, translation_domain: string, store: string, entity_manager: string} $config */
+        /** @var array{limits: array{dice: int, sides: int, explosions: int, expressions: int, length: int, rerolls: int, repetitions: int, text: int, reused: int}, custom_dice: array<string, array{faces: list<array{id: string, label: string, value: ?int, color: ?string, shape: ?string, image: ?string}>}>, notations: array<string, array{die: string, advantage: string, disadvantage: string}>, appearance: ?string, translation_domain: string, store: string, entity_manager: string} $config */
         DiceServices::register($builder, $config);
     }
 }

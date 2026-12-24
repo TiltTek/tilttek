@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c496c4bdcaa045ea41193bb1f816c2e9f04d62854c6b8043267b3356e37324a -->
+<!-- phil-dev source-sha256=f281a0e88ec6357e676914f5ad3e45719fe0d3b39beeedf9d1070b0a63e7df6a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/collections-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Refuse `tilttek/dice-bundle` avant la 0.4 quand il est installé : la 0.4.0-alpha est sa dernière version de sécurité,
+  et les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 

@@ -26,7 +26,7 @@ own from JSON —, the members' choices from a store the application provides, a
 | `DiceSkins`, `DieAppearance`: the members' choices and the appearance of each die, in standard or high contrast | Implemented and tested |
 | `Contract\SkinCatalog`, `Contract\SkinChoiceStore`, `Contract\OwnedDice`, with memory stores | Implemented and tested |
 | `Collections\ShelfOwnedDice`: the owned dice read from `tilttek/collections` | Implemented and tested |
-| `DiceBundle\DiceSkinsAppearance`: the appearance given to the roller of `tilttek/dice-bundle` 0.2 | Implemented and tested |
+| `DiceBundle\DiceSkinsAppearance`: the appearance given to the roller of `tilttek/dice-bundle` 0.4 | Implemented and tested |
 | Exceptions under one `DiceSkinsException` interface | Implemented and tested |
 
 ## Documentation
@@ -65,7 +65,7 @@ $skins->appearance($member, 6, Accessibility::HighContrast)->toArray();
 
 ## Requirements
 
-PHP 8.5 or later, `phil/resource` and `tilttek/collections` 0.1; `tilttek/dice-bundle` 0.2.0-alpha or later for its
+PHP 8.5 or later, `phil/resource` and `tilttek/collections` 0.1; `tilttek/dice-bundle` 0.4.0-alpha or later for its
 roller's appearance.
 
 ## Contributing

@@ -6,6 +6,29 @@ All notable changes to `tilttek/dice` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- The dice and items a roll takes again are counted across the whole pool before they are copied, against the new limit
+  `reused`, 1,000 by default: the dice before (`@`), the dice of instructions (`@n`, `b[…]`, `m[…]`), the totals of a
+  group (`{…}`) and the items of a list read by `$n` cost nothing before, and a short input could copy as many as it
+  liked, each instruction multiplying those before it (audit T-8 and T-9).
+- The greedy pass that finds the groups reaching a sum beyond 12 dice takes steps in the square of the dice: it added up
+  the whole group again for each die left, in the cube of the dice (audit T-4).
+
+### Added
+
+- `Limits::$reused`, the last argument of the constructor, and `Limits::checkReused()`.
+
+### Changed
+
+- A roll that takes more than 1,000 dice, totals of groups or items again is refused with `LimitExceeded`. A roll kept
+  in a journal, or verifiable, that goes past it no longer replays unless `reused` is raised; the dice of every other
+  roll stay the same for the same seed.
+
 ## 0.3.1-alpha - 2026-11-20
 
 ### Fixed

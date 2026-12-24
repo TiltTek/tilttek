@@ -12,6 +12,7 @@ The next version is 0.3.0-alpha.
 
 ### Security
 
+- Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
 - The memory of a result is checked inside an expression too, before a text or an array is copied — `~`, an
   interpolation, a filter that rewrites a text, `+` and `...` on arrays, an output —, and at each pick: a single
   expression, or the cells of a map, could take many times `Limits::$megabytes` between two steps. Templates compiled

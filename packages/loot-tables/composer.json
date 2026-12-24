@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "tilttek/dice": "^0.3@dev"
+        "tilttek/dice": "^0.4@dev"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",

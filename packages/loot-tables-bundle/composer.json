@@ -55,7 +55,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2",
-        "tilttek/dice": "^0.3@dev",
+        "tilttek/dice": "^0.4@dev",
         "twig/twig": "^3.32.1"
     },
     "conflict": {

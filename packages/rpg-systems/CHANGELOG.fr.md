@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10ca8bdb6e7f2dcbe2a9de5aa058007f7fb77d0718354a5c2e8231751084030c -->
+<!-- phil-dev source-sha256=15070d505e39bf3fae7fc3df12a5cfde636a4161d46effe59a005f77035d0ee6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/rpg-systems` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-18
 

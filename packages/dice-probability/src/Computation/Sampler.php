@@ -20,9 +20,10 @@ use Tilttek\DiceProbability\Exact\Natural;
 use Tilttek\DiceProbability\Exception\CannotCompute;
 
 /**
- * Rolls drawn from a fixed seed, for an estimate: the same seed gives the same estimate. The dice rolled over all the
- * samples are counted against a limit, and so are the steps of the search of the groups the sets form: `n × 2ⁿ` for the
- * `n` dice that count in a set searched exhaustively, up to 12 as the roller does, and `n²` for one greedy pass beyond.
+ * Rolls drawn from a fixed seed, for an estimate: the same seed gives the same estimate. The throws of the dice
+ * over all the samples, each one of a compound explosion included, are counted against a limit, and so are the steps of
+ * the search of the groups the sets form: `n × 2ⁿ` for the `n` dice that count in a set searched exhaustively, up to 12
+ * as the roller does, and `n²` for one greedy pass beyond.
  *
  * @internal
  */
@@ -89,8 +90,9 @@ final readonly class Sampler
     }
 
     /**
-     * The dice rolled and the steps of the group search so far, with those of one more sample: every die of every set,
-     * rerolled or exploded, and the search of the groups of every set that forms them.
+     * The throws and the steps of the group search so far, with those of one more sample: every throw of every die of
+     * every set, rerolled or exploded, and the search of the groups of every set that forms them. They are counted once
+     * the sample is rolled, so an estimate goes past its limit by one sample at most, which the limits of a roll bound.
      *
      * @param array{int, int} $spent
      *
@@ -103,7 +105,7 @@ final readonly class Sampler
         [$rolled, $work] = $spent;
 
         foreach ($result->sets() as $set) {
-            $rolled += \count($set->dice);
+            $rolled += array_sum(array_map(static fn (RolledDie $die): int => \count($die->rolls), $set->dice));
             $work += $this->groupWork($set);
         }
 

@@ -5,7 +5,7 @@
 - PHP 8.5 or later, with `mbstring`.
 - `phil/resource` 0.1, whose `ResourceReference` names a member.
 - `tilttek/collections` 0.1, whose shelf of dice gives the dice a member owns.
-- Optionally, `tilttek/dice-bundle` 0.2.0-alpha or later, whose roller wears the appearance through
+- Optionally, `tilttek/dice-bundle` 0.4.0-alpha or later, whose roller wears the appearance through
   `DiceBundle\DiceSkinsAppearance`, as [Rolling with tilttek/dice-bundle](dice-bundle.md) explains.
 
 ## Installing

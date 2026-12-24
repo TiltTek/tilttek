@@ -46,6 +46,7 @@ use Tilttek\Dice\Rolling\Context;
 use Tilttek\Dice\Rolling\Grouping;
 use Tilttek\Dice\Rolling\Roller;
 use Tilttek\Dice\Rolling\SetRoller;
+use Tilttek\Dice\Tests\Unit\Fixture\ProcessorTime;
 use Tilttek\Dice\Tests\Unit\Fixture\ScriptedEngine;
 
 #[CoversClass(Roller::class)]
@@ -432,10 +433,72 @@ final class LanguageRollTest extends TestCase
 
     public function testTheMostGroupsAreFoundQuicklyForTwelveDice(): void
     {
-        $start = hrtime(true);
-        $this->roll('12d10g10', ...array_fill(0, 12, 4));
+        $references = ProcessorTime::inReferences(function (): void {
+            $this->roll('12d10g10', ...array_fill(0, 12, 4));
+        });
 
-        self::assertLessThan(2_000_000_000, hrtime(true) - $start);
+        self::assertLessThan(5.0, $references);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}> an expression, and what it takes again
+     */
+    public static function reuses(): iterable
+    {
+        yield 'the dice before' => ['3d6+@+@', 6];
+        yield 'the dice before, only those that count' => ['4d6kh1+@', 1];
+        yield 'the dice before, when none counts' => ['2d6f[=9]+@', 1];
+        yield 'the dice of an instruction' => ['3d6; @1; @1', 6];
+        yield 'the dice of an instruction, only those that count' => ['4d6kh3; @1', 3];
+        yield 'the dice of an instruction, when none counts' => ['2d6f[=9]; @1', 1];
+        yield 'the dice of every set of an instruction' => ['2d6+3d6; @1', 5];
+        yield 'the dice of dice taken again' => ['2d6; @1+@1; @2', 8];
+        yield 'dice bound' => ['2d6; 3d6; b[1,2]', 5];
+        yield 'dice merged' => ['2d6; 3d6; m[1,2]', 5];
+        yield 'a group' => ['{1,1,1}', 3];
+        yield 'a group and the dice within it' => ['{2d6,3d6}; @1', 9];
+        yield 'a list' => ['3L[a,b]; $1; $1', 6];
+        yield 'a list repeated' => ['2L[a,b]; repeat($1,3)', 6];
+        yield 'across the instructions' => ['2d6+@; {1,1}; 1L[a]; $3', 5];
+    }
+
+    #[DataProvider('reuses')]
+    public function testWhatIsTakenAgainIsCountedAcrossTheRoll(string $expression, int $reused): void
+    {
+        $pool = new DiceParser()->parse($expression);
+        $roller = new Roller(new Limits(reused: $reused));
+
+        for ($roll = 0; $roll < 2; ++$roll) {
+            self::assertCount(\count($pool->expressions), $roller->roll($pool, new Randomizer(new Xoshiro256StarStar(1)))->results);
+        }
+
+        $this->expectExceptionObject(LimitExceeded::of('dice and items taken again', $reused, $reused + 1));
+        $roller->roll(new DiceParser()->parse($expression.'; {1}'), new Randomizer(new Xoshiro256StarStar(1)));
+    }
+
+    public function testANumberATextOrAnItemTakenAgainCostsNothing(): void
+    {
+        $result = new Roller(new Limits(reused: 1))->roll(new DiceParser()->parse('3; @1; $1+$1; "a"; $4; 2L[a,b]; $6[0]; $6[1]'), new Randomizer(new Xoshiro256StarStar(1)));
+
+        self::assertSame([3, 0, 6, 'a', 'a'], \array_slice($result->outputs(), 0, 5));
+    }
+
+    /**
+     * @return iterable<string, array{string, int}> an expression, and the count at which it is refused
+     */
+    public static function reusesWithoutEnd(): iterable
+    {
+        yield 'the dice before' => ['100d1'.str_repeat('+@', 11), 1_100];
+        yield 'the dice of instructions' => ['100d1;@1+@1+@1+@1;@2+@2+@2', 1_100];
+        yield 'groups' => ['repeat({1,1,1,1,1,1,1,1,1,1,1},100)', 1_001];
+        yield 'lists' => ['1L[a];repeat($1,10);repeat($2,10);repeat($3,10)', 1_010];
+    }
+
+    #[DataProvider('reusesWithoutEnd')]
+    public function testDiceAndItemsTakenAgainAreBoundedByDefault(string $expression, int $reused): void
+    {
+        $this->expectExceptionObject(LimitExceeded::of('dice and items taken again', 1_000, $reused));
+        new Roller()->roll(new DiceParser()->parse($expression), new Randomizer(new Xoshiro256StarStar(1)));
     }
 
     /**

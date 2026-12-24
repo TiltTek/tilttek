@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c53be04fb5be2fbc7f12fb0c7ab03eb779c219f339f8a7db71185009e5c1469 -->
+<!-- phil-dev source-sha256=2fc9c5688a8f2bf6e9c19426d52ec0e5618b0b7e04a528e0d3baa085d86cd58d -->
 # Modèle de menace
 
 [English](THREAT_MODEL.md)
@@ -15,7 +15,7 @@ Les paquets qui reçoivent des données non fiables, et ce que chacun promet :
 
 | Paquet | Données non fiables | Promesse |
 |---|---|---|
-| `dice` | Expressions de dés (notation, instructions, macros, dialectes) | L'analyse et le lancer restent dans les `Limits` (par défaut : longueur de l'entrée 256, dés 100, faces 1000, explosions 100, relances 100, répétitions 100, instructions 10, texte 4096 caractères) : au-delà d'une limite, l'expression est refusée avec `LimitExceeded`, jamais tronquée, et ne s'exécute jamais sans borne. Un dépassement d'entier est refusé, pas bouclé. Les lancers engagés par un germe ne peuvent être ni prédits avant la révélation ni changés après. |
+| `dice` | Expressions de dés (notation, instructions, macros, dialectes) | L'analyse et le lancer restent dans les `Limits` (par défaut : longueur de l'entrée 256, dés 100, faces 1000, explosions 100, relances 100, répétitions 100, dés et éléments repris 1000, instructions 10, texte 4096 caractères) : au-delà d'une limite, l'expression est refusée avec `LimitExceeded`, jamais tronquée, et ne s'exécute jamais sans borne. Un dépassement d'entier est refusé, pas bouclé. Les lancers engagés par un germe ne peuvent être ni prédits avant la révélation ni changés après. |
 | `dice-probability` | Expressions de dés | Le calcul exact est borné en travail et en mémoire ; au-delà de sa borne, il passe à une estimation avec germe ou refuse, sans jamais s'exécuter sans borne. |
 | `generator` | Demandes de tirage (nom du générateur, nombre, germe, état renvoyé par l'appelant) ; listes et gabarits de générateurs quand une application laisse ses utilisateurs les écrire | Les gabarits s'exécutent dans un bac à sable Twig : aucun code PHP, aucun fichier, aucun réseau, seulement les balises, filtres, fonctions et méthodes permis. Chaque tirage reste dans les `Limits` (profondeur, choix, étapes des boucles et des affectations, mémoire, temps par résultat et par tirage, résultats, cellules, et les octets que produisent `replace` et `join`), vérifiées à l'intérieur de chaque rendu. Un état renvoyé par un appelant ne peut pas faire sortir un tirage de ces limites. |
 | `loot-tables` | Demandes de tirage, dés entrés à la main, codes de boutique | Un tirage engagé ne peut pas être changé une fois engagé, ni son issue connue avant la révélation. |

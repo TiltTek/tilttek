@@ -62,9 +62,9 @@ use Tilttek\Dice\Result\TextResult;
  * die for die.
  *
  * Before any die is rolled, the pool is checked against the limits, its custom dice are found, and custom dice whose
- * faces carry no value are refused inside arithmetic. Dice, draws, explosions, rerolls and repetitions are counted
- * across the whole pool; those whose count is rolled are counted once it is known. The instructions are rolled in
- * order, each seeing the results of those before it; only the branch that holds is rolled.
+ * faces carry no value are refused inside arithmetic. Dice, draws, explosions, rerolls, repetitions and the dice and
+ * items taken again are counted across the whole pool; those whose count is rolled are counted once it is known. The
+ * instructions are rolled in order, each seeing the results of those before it; only the branch that holds is rolled.
  */
 final readonly class Roller
 {
@@ -163,7 +163,7 @@ final readonly class Roller
             $node instanceof ValueList => $this->values($node, $context),
             $node instanceof PreviousDice => $this->previous($node, $context),
             $node instanceof Constant => new ConstantResult($node->value),
-            $node instanceof Reference => new ReferenceResult($node->instruction, $node->index, $this->item($node->instruction, $node->index, $context)),
+            $node instanceof Reference => $this->reference($node, $context),
             $node instanceof InstructionDice => $this->instructionDice($node, $context),
             $node instanceof Group => $this->group($node, $context),
             $node instanceof TextList => $this->textList($node, $context),
@@ -285,9 +285,26 @@ final readonly class Roller
     private function previous(PreviousDice $previous, Context $context): DiceResult
     {
         $set = $context->previous ?? throw CannotRoll::nothingBefore();
-        [$dice, $value, $groups, $notices] = SetRoller::judge($this->copies($set->kept()), $previous->modifiers, $context->lowest, $context->highest);
+        $kept = $set->kept();
+        // A set none of whose dice counts still costs a copy of itself.
+        $context->reuse(max(1, \count($kept)));
+        [$dice, $value, $groups, $notices] = SetRoller::judge($this->copies($kept), $previous->modifiers, $context->lowest, $context->highest);
 
         return new DiceResult($previous, $dice, $value, $set->numeric, $groups, notices: $notices);
+    }
+
+    /**
+     * The result of an instruction before, or one of its items; a whole list counts each of its items.
+     */
+    private function reference(Reference $reference, Context $context): ReferenceResult
+    {
+        $item = $this->item($reference->instruction, $reference->index, $context);
+
+        if (\is_array($item)) {
+            $context->reuse(\count($item));
+        }
+
+        return new ReferenceResult($reference->instruction, $reference->index, $item);
     }
 
     /**
@@ -300,7 +317,9 @@ final readonly class Roller
 
         foreach ($taken->instructions as $instruction) {
             foreach ($this->instruction($instruction, $context)->sets() as $set) {
-                $kept = [...$kept, ...$set->kept()];
+                $dice = $set->kept();
+                $context->reuse(max(1, \count($dice)));
+                array_push($kept, ...$dice);
                 $numeric = $numeric && $set->numeric;
             }
 
@@ -324,6 +343,7 @@ final readonly class Roller
      */
     private function group(Group $group, Context $context): DiceResult
     {
+        $context->reuse(\count($group->expressions));
         $parts = [];
         $dice = [];
 

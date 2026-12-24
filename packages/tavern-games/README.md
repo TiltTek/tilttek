@@ -71,7 +71,7 @@ $tavern->ending('table:7', 'seat:bob')?->tone;        // Victory, Tie or GoodGam
 
 ## Requirements
 
-PHP 8.5 or later, `ext-sodium`, `tilttek/game-engine` 0.1, `tilttek/dice` 0.3 and `tilttek/card-deck` 0.1.
+PHP 8.5 or later, `ext-sodium`, `tilttek/game-engine` 0.1, `tilttek/dice` 0.4 and `tilttek/card-deck` 0.1.
 
 ## Contributing
 

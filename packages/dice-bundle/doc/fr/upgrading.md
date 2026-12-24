@@ -1,5 +1,22 @@
-<!-- phil-dev source-sha256=c6cf85e2c99a3ff39f04489969e518fae9761dec339726ca37efa181562d7ee4 -->
+<!-- phil-dev source-sha256=bcb0700e30244095221a7d5896eb4f1c2e0ec79475a9e685ce8f4d404c1d7e2f -->
 # Mise à niveau
+
+## De 0.3 à 0.4
+
+Un lancer reprend au plus 1 000 dés et éléments — les dés derrière `@`, `@1`, `b[…]` et `m[…]`, les totaux d'un groupe
+`{…}`, les éléments d'une liste lue par `$1` — : au-delà, il est refusé par `LimitExceeded`, et un lancer du journal qui
+dépasse cette borne ne se rejoue plus. Relevez la limite pour rejouer un tel lancer :
+
+```yaml
+tilttek_dice:
+    limits:
+        reused: 5000
+```
+
+Chaque clé de `limits` règle maintenant la limite qu'elle nomme. Jusqu'à la 0.3.1, les clés étaient passées dans l'ordre
+où elles étaient écrites : une application qui n'en écrivait que certaines, ou dans un autre ordre que la documentation,
+tournait avec d'autres limites que celles qu'elle demandait. Vérifiez les valeurs qu'elle écrit ; elles s'appliquent à
+partir de cette version.
 
 ## De 0.2.4 à 0.2.5
 

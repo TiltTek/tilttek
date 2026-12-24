@@ -11,10 +11,10 @@ use Tilttek\Dice\Result\DiceResult;
 use Tilttek\Dice\Result\NodeResult;
 
 /**
- * What a roll keeps while it goes: its randomness, how its divisions round, the dice, explosions, rerolls and
- * repetitions counted against the limits across the pool, the set rolled last with its lowest and highest faces, for
- * "@", the results of the instructions already rolled, those whose dice went to a merge, and the subject of the branch
- * being rolled.
+ * What a roll keeps while it goes: its randomness, how its divisions round, the dice, explosions, rerolls,
+ * repetitions and dice taken again counted against the limits across the pool, the set rolled last with its lowest and
+ * highest faces, for "@", the results of the instructions already rolled, those whose dice went to a merge, and the
+ * subject of the branch being rolled.
  *
  * @internal
  */
@@ -50,6 +50,8 @@ final class Context
 
     private int $repetitions = 0;
 
+    private int $reused = 0;
+
     public function __construct(
         public readonly Randomizer $randomizer,
         public RoundingMode $rounding,
@@ -77,6 +79,15 @@ final class Context
     {
         $this->repetitions = Arithmetic::add($this->repetitions, $repetitions);
         $this->limits->checkRepetitions($this->repetitions);
+    }
+
+    /**
+     * Counts dice or items taken from a result already there, before they are copied.
+     */
+    public function reuse(int $count): void
+    {
+        $this->reused += $count;
+        $this->limits->checkReused($this->reused);
     }
 
     public function text(string $text): void

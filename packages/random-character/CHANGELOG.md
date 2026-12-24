@@ -12,6 +12,7 @@ The next version is 0.2.2-alpha.
 
 ### Security
 
+- Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
 - Requires `tilttek/generator` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.1-alpha - 2026-12-22

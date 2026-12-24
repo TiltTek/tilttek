@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ef0c568b1264731c5475e732a2e94eafe70b6b6a69071277ed979dc9f1f59ca -->
+<!-- phil-dev source-sha256=33323c2540132084fa84f0ed9e3c05f89e8c0ad513d41af27f3dfc87b68e3fed -->
 # Explosions et estimations
 
 ## `Settings`
@@ -13,7 +13,7 @@ new Settings(int $explosionDepth = 10, int $workLimit = 500_000, int $samples = 
 | `workLimit` | Combien de travail un calcul exact fait au plus ; chaque poids multiplié ou additionné compte pour une opération tant que les poids sont petits, davantage à mesure qu'ils grandissent |
 | `samples` | De combien de jets une estimation est tirée |
 | `seed` | Le germe de ces jets : le même germe donne la même estimation |
-| `rollLimit` | Combien de dés une estimation lance au plus sur tous ses échantillons, explosions et relances comprises |
+| `rollLimit` | Combien de dés une estimation lance au plus sur tous ses échantillons, explosions et relances comprises, chaque jet d'une explosion composée compté |
 | `groupWorkLimit` | Combien d'étapes une estimation fait au plus sur tous ses échantillons pour chercher les groupes qui atteignent une somme, `10d10g10` |
 
 Chaque borne vaut au moins 1. Ensemble, la limite de travail, la limite de dés et la limite de travail des groupes
@@ -60,8 +60,10 @@ construit d'abord les coefficients binomiaux jusqu'à `n`, environ `n²/2` addit
 ## La limite de dés
 
 Une estimation lance `samples` fois, et chaque jet peut lancer de nombreux dés : `100d6!` en lance cent vingt en
-moyenne, soit 2,4 millions de dés sur vingt mille échantillons. Au-delà de `rollLimit` dés, l'estimation s'arrête et
-l'appel lève `CannotCompute` (voir [Exceptions](exceptions.md)) au lieu de continuer. Baissez les échantillons, ou
+moyenne, soit 2,4 millions de dés sur vingt mille échantillons. Un dé qui compose ses explosions, `1d6!!`,
+compte chacun de ses jets. Au-delà de `rollLimit` dés, l'estimation s'arrête et l'appel lève `CannotCompute` (voir
+[Exceptions](exceptions.md)) au lieu de continuer ; les dés sont comptés après chaque échantillon, le dépassement est
+donc d'un échantillon au plus. Baissez les échantillons, ou
 relevez la limite de dés, pour les expressions qui en ont besoin :
 
 ```php

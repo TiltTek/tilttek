@@ -12,6 +12,7 @@ The next version is 0.3.0-alpha.
 
 ### Security
 
+- Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
 - Requires `tilttek/generator` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 - The files of the catalog are read within `tilttek_generator.limits`: their number, their bytes and the values they
   hold.

@@ -11,6 +11,7 @@ tilttek_dice:
         rerolls: 100       # rerolls of a roll, repeated, once or unique
         repetitions: 100   # repetitions of repeat()
         text: 4096         # characters of a text a sentence gives
+        reused: 1000       # dice and items a roll takes again: @, @1, {…}, $1
     custom_dice:
         chromatic:
             faces:

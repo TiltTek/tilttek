@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=718084f2f5e5f8de526ff15dfe8046c54752579901389545a315d9b14617c42b -->
+<!-- phil-dev source-sha256=81f6ecfc8340d5b60227e1505b0b1519394640739a8dc38dc5daf5e1306b47be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/dice-jail` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha et `tilttek/dice-probability` 0.2.1-alpha, leurs dernières versions de sécurité ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-22
 

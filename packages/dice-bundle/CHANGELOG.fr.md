@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2497d4413ae9e7711123b52bede192cb511ac7ec52eb26e57a38b3c3b4c9c1bc -->
+<!-- phil-dev source-sha256=3eb1286d3a8a0801c0fe142545516788b9c596ee2b4b046a6df5abce6569ba01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `tilttek/dice-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Sécurité
+
+- Une macro compte parmi les 32 qu'une entrée développe avant d'être lue : une chaîne de macros qui se nomment l'une
+  l'autre était lue jusqu'au bout, une requête pour chacune, avant d'être refusée (audit T-5).
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+
+### Ajouté
+
+- `limits.reused`, 1 000 par défaut : les dés et les éléments qu'un lancer reprend, la nouvelle limite de `tilttek/dice`
+  0.4.
+
+### Modifié
+
+- Un lancer qui reprend plus de 1 000 dés ou éléments est refusé, et un lancer du journal qui dépasse cette borne ne se
+  rejoue plus sans relever `limits.reused` ; voir [Mise à niveau](doc/fr/upgrading.md#de-03-à-04).
+
+### Corrigé
+
+- Chaque clé de `limits` règle la limite qu'elle nomme, quel que soit l'ordre dans lequel l'application les écrit :
+  elles étaient passées selon leur position, si bien que `limits: { text: 500 }` seul réglait la limite des dés à 500.
 
 ## 0.3.1-alpha - 2026-12-22
 

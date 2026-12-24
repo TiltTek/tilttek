@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=2313f319682ed55f9479a73e3f17e06de05ba46d5c30e7acee0b808f9091e64b -->
+<!-- phil-dev source-sha256=acce87142334a93a55221ee4a5cf6812fd3c73bea771b1c8fb337535b4fbe98b -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente.
-- `tilttek/dice` 0.1, qui lit la notation des dés et lance une expression à partir d'un germe.
+- `tilttek/dice` 0.4, qui lit la notation des dés et lance une expression à partir d'un germe.
 
 ## Installer
 

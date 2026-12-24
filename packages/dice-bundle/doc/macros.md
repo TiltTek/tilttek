@@ -55,6 +55,7 @@ that name it refused, with the name that is missing.
 ## Limits
 
 An input expands 32 macros at most, the macros of a macro counted each time it is expanded: past that, `LimitExceeded`.
+Each is counted before it is read, so that a chain of macros naming one another is no longer than that either.
 The pool an input gives is checked against the library's limits once its macros are in it, as any pool is. Each macro
 is read once per input, and nothing is kept from one input to the next: `DiceMacros` holds no state between requests.
 

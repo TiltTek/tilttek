@@ -21,13 +21,13 @@
     "require-dev": {
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
-        "tilttek/dice-bundle": "^0.3@dev"
+        "tilttek/dice-bundle": "^0.4@dev"
     },
     "conflict": {
-        "tilttek/dice-bundle": "<0.2"
+        "tilttek/dice-bundle": "<0.4"
     },
     "suggest": {
-        "tilttek/dice-bundle": "To dress the dice of its roller with the appearance of a member's dice, through DiceBundle\\DiceSkinsAppearance (0.2.0-alpha or later)"
+        "tilttek/dice-bundle": "To dress the dice of its roller with the appearance of a member's dice, through DiceBundle\\DiceSkinsAppearance (0.4.0-alpha or later)"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

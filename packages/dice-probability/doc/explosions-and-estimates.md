@@ -12,7 +12,7 @@ new Settings(int $explosionDepth = 10, int $workLimit = 500_000, int $samples = 
 | `workLimit` | How much work an exact computation does at most — each weight multiplied or added counts one while the weights are small, more as they grow |
 | `samples` | How many rolls an estimate is drawn from |
 | `seed` | The seed of those rolls: the same seed gives the same estimate |
-| `rollLimit` | How many dice an estimate rolls at most over all its samples, explosions and rerolls included |
+| `rollLimit` | How many dice an estimate rolls at most over all its samples, explosions and rerolls included, each throw of a compound explosion counted |
 | `groupWorkLimit` | How many steps an estimate takes at most over all its samples to search the groups that reach a sum, `10d10g10` |
 
 Each bound is at least 1. Together, the work limit, the roll limit and the group work limit bound the work of any
@@ -58,8 +58,10 @@ counted the same way.
 ## The roll limit
 
 An estimate rolls `samples` times, and each roll may throw many dice: `100d6!` throws a hundred and twenty on average,
-2.4 million dice over twenty thousand samples. Past `rollLimit` dice, the estimate stops and the call throws
-`CannotCompute` (see [Exceptions](exceptions.md)) rather than run on. Lower the samples, or raise the roll limit, for
+2.4 million dice over twenty thousand samples. A die that compounds its explosions, `1d6!!`,
+counts each of its throws. Past `rollLimit` dice, the estimate stops and the call throws `CannotCompute` (see
+[Exceptions](exceptions.md)) rather than run on; the dice are counted after each sample, so it goes past by one sample at
+most. Lower the samples, or raise the roll limit, for
 the expressions that need it:
 
 ```php

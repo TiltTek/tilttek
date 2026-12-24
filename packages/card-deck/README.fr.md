@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34e46aacdc9fa7feb53ce1579b602bb25e144f7c535f7cfb7429fa9249686438 -->
+<!-- phil-dev source-sha256=5dd7931f2aacf8bac05fafa380e71380fd7db00437a0c27bd18daca6e43e9954 -->
 # tilttek/card-deck
 
 **Des paquets de cartes pour le jeu en ligne : mélangés à partir d'une graine vérifiable, pigés, distribués et défaussés,
@@ -82,7 +82,7 @@ $reveal = $table->finish($game);               // publish $reveal->toArray(): an
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et `tilttek/dice` 0.3.
+PHP 8.5 ou une version plus récente, et `tilttek/dice` 0.4.
 
 ## Contribuer
 

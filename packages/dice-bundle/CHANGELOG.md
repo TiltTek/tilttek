@@ -6,6 +6,30 @@ All notable changes to `tilttek/dice-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- A macro counts against the 32 an input expands before it is read: a chain of macros naming one another was read to its
+  end, one query for each, before it was refused (audit T-5).
+- Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
+
+### Added
+
+- `limits.reused`, 1,000 by default: the dice and items a roll takes again, the new limit of `tilttek/dice` 0.4.
+
+### Changed
+
+- A roll that takes more than 1,000 dice or items again is refused, and a roll of the journal that goes past it no
+  longer replays unless `limits.reused` is raised; see [Upgrading](doc/upgrading.md#from-03-to-04).
+
+### Fixed
+
+- Each key of `limits` reaches the limit it names, whatever the order in which the application writes them: they were
+  passed by position, so that `limits: { text: 500 }` alone set the limit of dice to 500.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Security

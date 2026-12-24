@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c49248dc441391bb0311e644ede768b1ca9b6767ee11ce36364e0ad4745eb56f -->
+<!-- phil-dev source-sha256=7ccb219886d1c9b7eb636bd69408de13baad4e14fd8a5ab36c6f28eacfec2703 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/dice-probability` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Chaque jet d'un dé qui compose ses explosions compte au regard de la limite de dés d'une estimation : un tel dé
+  comptait pour un, quel que soit le nombre de ses jets, `1d2!!>=1(50)` pour un au lieu de 51 (audit T-13). Une
+  expression qui ne respectait `rollLimit` que par ce compte est maintenant refusée par `CannotCompute`.
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-18
 

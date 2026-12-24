@@ -52,7 +52,7 @@ final class TilttekDiceBundleTest extends TestCase
 
         self::assertSame('tilttek_dice', $this->extension()->getAlias());
         self::assertSame(['service_container', Limits::class, CustomDice::class, Notations::class, Dialects::class, DiceRoller::class, 'tilttek_dice.randomizer', DoctrineRecordedRollRepository::class, DoctrineDiceMacroRepository::class, NoDiceAppearance::class, DiceRolls::class, DiceMacros::class, DiceExpressionValidator::class, DiceExpressionType::class, DiceExtension::class], array_keys($container->getDefinitions()));
-        self::assertSame([100, 1000, 100, 10, 256, 100, 100, 4096], $container->getDefinition(Limits::class)->getArguments());
+        self::assertSame([100, 1000, 100, 10, 256, 100, 100, 4096, 1000], $container->getDefinition(Limits::class)->getArguments());
         self::assertSame([DiceServices::class, 'customDice'], $container->getDefinition(CustomDice::class)->getFactory());
         self::assertSame([[]], $container->getDefinition(CustomDice::class)->getArguments());
         self::assertSame([DiceServices::class, 'notations'], $container->getDefinition(Notations::class)->getFactory());
@@ -84,7 +84,7 @@ final class TilttekDiceBundleTest extends TestCase
     public function testTheConfigurationReachesTheServices(): void
     {
         $container = $this->load([
-            'limits' => ['dice' => 5, 'sides' => 20, 'explosions' => 3, 'expressions' => 2, 'length' => 40, 'rerolls' => 7, 'repetitions' => 8, 'text' => 90],
+            'limits' => ['dice' => 5, 'sides' => 20, 'explosions' => 3, 'expressions' => 2, 'length' => 40, 'rerolls' => 7, 'repetitions' => 8, 'text' => 90, 'reused' => 60],
             'custom_dice' => ['coin' => ['faces' => [['id' => 'heads', 'label' => 'Heads', 'value' => 1, 'shape' => 'circle'], ['id' => 'tails', 'label' => 'Tails', 'value' => 0, 'color' => '#00ff00', 'image' => 'tails.png']]]],
             'notations' => ['fi' => ['die' => 'n'], 'xx' => ['die' => 'q', 'advantage' => 'up', 'disadvantage' => 'down']],
             'appearance' => 'app.appearance',
@@ -92,7 +92,7 @@ final class TilttekDiceBundleTest extends TestCase
             'store' => 'memory',
         ]);
 
-        self::assertSame([5, 20, 3, 2, 40, 7, 8, 90], $container->getDefinition(Limits::class)->getArguments());
+        self::assertSame([5, 20, 3, 2, 40, 7, 8, 90, 60], $container->getDefinition(Limits::class)->getArguments());
         self::assertSame([InMemoryRecordedRollRepository::class, true], [(string) $container->getAlias(RecordedRollRepository::class), $container->getAlias(RecordedRollRepository::class)->isPublic()]);
         self::assertFalse($container->hasDefinition(DoctrineRecordedRollRepository::class));
         self::assertTrue($container->hasDefinition(InMemoryRecordedRollRepository::class));
@@ -122,6 +122,12 @@ final class TilttekDiceBundleTest extends TestCase
         $roll20 = new Roll20();
         self::assertSame($roll20, DiceServices::dialects([$roll20])->get('roll20'));
         self::assertSame(['roll20', 'foundry', 'avrae', 'diceparser'], DiceServices::dialects([])->names());
+    }
+
+    public function testEachLimitReachesItsOwnWhateverTheOrderItIsWrittenIn(): void
+    {
+        self::assertSame([100, 1000, 100, 10, 256, 100, 100, 90, 1000], $this->load(['limits' => ['text' => 90]])->getDefinition(Limits::class)->getArguments());
+        self::assertSame([1, 2, 3, 4, 5, 6, 7, 8, 9], $this->load(['limits' => ['reused' => 9, 'text' => 8, 'repetitions' => 7, 'rerolls' => 6, 'length' => 5, 'expressions' => 4, 'explosions' => 3, 'sides' => 2, 'dice' => 1]])->getDefinition(Limits::class)->getArguments());
     }
 
     public function testAnotherEntityManagerKeepsTheJournal(): void
@@ -163,9 +169,9 @@ final class TilttekDiceBundleTest extends TestCase
 
     public function testTheDefaultsOfTheLimitsAreEachTheirOwn(): void
     {
-        self::assertSame([1, 1, 1, 1, 1, 1, 1, 1], $this->load(['limits' => ['dice' => 1, 'sides' => 1, 'explosions' => 1, 'expressions' => 1, 'length' => 1, 'rerolls' => 1, 'repetitions' => 1, 'text' => 1]])->getDefinition(Limits::class)->getArguments());
+        self::assertSame([1, 1, 1, 1, 1, 1, 1, 1, 1], $this->load(['limits' => ['dice' => 1, 'sides' => 1, 'explosions' => 1, 'expressions' => 1, 'length' => 1, 'rerolls' => 1, 'repetitions' => 1, 'text' => 1, 'reused' => 1]])->getDefinition(Limits::class)->getArguments());
 
-        foreach (['dice', 'sides', 'explosions', 'expressions', 'length', 'rerolls', 'repetitions', 'text'] as $limit) {
+        foreach (['dice', 'sides', 'explosions', 'expressions', 'length', 'rerolls', 'repetitions', 'text', 'reused'] as $limit) {
             try {
                 $this->load(['limits' => [$limit => 0]]);
                 self::fail(\sprintf('The limit of %s took 0.', $limit));

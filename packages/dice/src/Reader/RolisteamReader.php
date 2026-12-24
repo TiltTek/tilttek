@@ -36,7 +36,7 @@ final readonly class RolisteamReader
         $text = $rewriter->rewrite();
         $limits = $this->limits;
         // The command is within the length already; the library's notation may write it a few characters longer.
-        $parser = new DiceParser(new Limits($limits->dice, $limits->sides, $limits->explosions, $limits->expressions, max($limits->length, mb_strlen($text)), $limits->rerolls, $limits->repetitions, $limits->text), new Notation(), $macros);
+        $parser = new DiceParser(new Limits($limits->dice, $limits->sides, $limits->explosions, $limits->expressions, max($limits->length, mb_strlen($text)), $limits->rerolls, $limits->repetitions, $limits->text, $limits->reused), new Notation(), $macros);
 
         try {
             return $parser->parse($text);

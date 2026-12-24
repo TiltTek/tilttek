@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bcdfa5055657b339bc357ac55bf979e23f01d2d384def95c47842186f779ecfd -->
+<!-- phil-dev source-sha256=ef9e320c8c5495a3df660d0d89874982a28c95f689841fa0b9dc3d9c23a425ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,7 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 - Exige `tilttek/generator` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
   acceptées.
 - Les fichiers du catalogue sont lus dans les limites de `tilttek_generator.limits` : leur nombre, leurs octets et les

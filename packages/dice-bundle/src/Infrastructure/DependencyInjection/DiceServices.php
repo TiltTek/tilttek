@@ -55,14 +55,16 @@ final class DiceServices
     }
 
     /**
-     * @param array{limits: array{dice: int, sides: int, explosions: int, expressions: int, length: int, rerolls: int, repetitions: int, text: int}, custom_dice: array<string, array{faces: list<array{id: string, label: string, value: ?int, color: ?string, shape: ?string, image: ?string}>}>, notations: array<string, array{die: string, advantage: string, disadvantage: string}>, appearance: ?string, translation_domain: string, store: string, entity_manager: string} $config
+     * @param array{limits: array{dice: int, sides: int, explosions: int, expressions: int, length: int, rerolls: int, repetitions: int, text: int, reused: int}, custom_dice: array<string, array{faces: list<array{id: string, label: string, value: ?int, color: ?string, shape: ?string, image: ?string}>}>, notations: array<string, array{die: string, advantage: string, disadvantage: string}>, appearance: ?string, translation_domain: string, store: string, entity_manager: string} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
         self::customDice($config['custom_dice']);
         self::notations($config['notations']);
 
-        $container->register(Limits::class, Limits::class)->setArguments(array_values($config['limits']));
+        // Named one by one: the configuration keeps the order in which the application writes its keys.
+        $limits = $config['limits'];
+        $container->register(Limits::class, Limits::class)->setArguments([$limits['dice'], $limits['sides'], $limits['explosions'], $limits['expressions'], $limits['length'], $limits['rerolls'], $limits['repetitions'], $limits['text'], $limits['reused']]);
         $container->register(CustomDice::class, CustomDice::class)->setFactory([self::class, 'customDice'])->setArguments([$config['custom_dice']]);
         $container->register(Notations::class, Notations::class)->setFactory([self::class, 'notations'])->setArguments([$config['notations']]);
         $container->registerForAutoconfiguration(Dialect::class)->addTag(self::DIALECT_TAG);

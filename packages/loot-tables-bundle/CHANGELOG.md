@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.2-alpha.
+
+### Security
+
+- The development requirements take `tilttek/dice` 0.4.0-alpha, its latest security release, and no earlier one.
+
 ### Fixed
 
 - `LootDraw` keeps `createdAt()`, `revealedAt()`, `offeredAt()` and `answeredAt()` in UTC and gives them in UTC: under a

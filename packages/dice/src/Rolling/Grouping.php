@@ -154,15 +154,18 @@ final class Grouping
 
         while ([] !== $values) {
             $group = [array_shift($values)];
+            $total = $group[0];
 
-            while (array_sum($group) < $sum && [] !== $values) {
-                $closing = array_filter($values, static fn (int $value): bool => array_sum($group) + $value >= $sum);
+            while ($total < $sum && [] !== $values) {
+                $missing = $sum - $total;
+                $closing = array_filter($values, static fn (int $value): bool => $value >= $missing);
                 $key = [] === $closing ? array_key_first($values) : array_key_last($closing);
                 $group[] = $values[$key];
+                $total += $values[$key];
                 unset($values[$key]);
             }
 
-            if (array_sum($group) >= $sum) {
+            if ($total >= $sum) {
                 $groups[] = $group;
             }
         }

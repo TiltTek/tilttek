@@ -43,11 +43,12 @@
         "symfony/yaml": "^8.2",
         "tilttek/activity": "^0.1@dev",
         "tilttek/activity-bundle": "^0.2@dev",
-        "tilttek/dice-bundle": "^0.3@dev",
+        "tilttek/dice-bundle": "^0.4@dev",
         "tilttek/exchange": "^0.4@dev",
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "tilttek/dice-bundle": "<0.4",
         "twig/twig": "<3.32.1"
     },
     "suggest": {

@@ -27,7 +27,7 @@
         "composer-runtime-api": "^2.2",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "symfony/yaml": "^8.2",
-        "tilttek/dice": "^0.3@dev"
+        "tilttek/dice": "^0.4@dev"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",

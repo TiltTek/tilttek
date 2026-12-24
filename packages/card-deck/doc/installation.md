@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later.
-- `tilttek/dice` 0.3, which gives the seed, its commitment and its randomizer.
+- `tilttek/dice` 0.4, which gives the seed, its commitment and its randomizer.
 
 ## Installing
 

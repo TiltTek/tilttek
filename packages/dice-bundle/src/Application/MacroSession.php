@@ -12,7 +12,7 @@ use Tilttek\Dice\Expression\Pool;
 /**
  * The macros one input expands, created for that input alone: each macro parsed once, the macros being expanded, to
  * refuse a macro that names itself, and the expansions counted — those of a macro within a macro once for each time —
- * against their limit.
+ * against their limit before each macro is read, which bounds the depth of a chain of macros too.
  *
  * @internal
  */
@@ -21,11 +21,11 @@ final class MacroSession
     private int $expansions = 0;
 
     /**
-     * The macros being expanded, by their key.
+     * The keys of the macros whose expansion has begun: one that is not done yet is being expanded.
      *
      * @var list<string>
      */
-    private array $open = [];
+    private array $begun = [];
 
     /**
      * Each macro expanded, by its key: its pool and the expansions it counts.
@@ -57,15 +57,14 @@ final class MacroSession
             return $pool;
         }
 
-        if (\in_array($key, $this->open, true)) {
+        if (\in_array($key, $this->begun, true)) {
             throw InvalidExpression::at($expression, 0, \sprintf('The macro "%s" names itself', $name));
         }
 
-        $this->open[] = $key;
         $before = $this->expansions;
-        $pool = $parse();
-        array_pop($this->open);
         $this->count(1);
+        $this->begun[] = $key;
+        $pool = $parse();
         $this->done[$key] = [$pool, $this->expansions - $before];
 
         return $pool;

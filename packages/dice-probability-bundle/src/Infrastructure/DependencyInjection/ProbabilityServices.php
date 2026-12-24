@@ -54,7 +54,7 @@ final class ProbabilityServices
      */
     public static function limits(Limits $roll, int $dice): Limits
     {
-        return new Limits(min($roll->dice, $dice), $roll->sides, $roll->explosions, $roll->expressions, $roll->length, $roll->rerolls, $roll->repetitions, $roll->text);
+        return new Limits(min($roll->dice, $dice), $roll->sides, $roll->explosions, $roll->expressions, $roll->length, $roll->rerolls, $roll->repetitions, $roll->text, $roll->reused);
     }
 
     /**

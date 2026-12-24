@@ -1,5 +1,21 @@
 # Upgrading
 
+## From 0.3 to 0.4
+
+A roll takes at most 1,000 dice and items again — the dice behind `@`, `@1`, `b[…]` and `m[…]`, the totals of a group
+`{…}`, the items of a list read by `$1` —: past that, it is refused with `LimitExceeded`, and a roll of the journal that
+goes past it no longer replays. Raise the limit to replay such a roll:
+
+```yaml
+tilttek_dice:
+    limits:
+        reused: 5000
+```
+
+Each key of `limits` now sets the limit it names. Until 0.3.1, the keys were passed in the order in which they were
+written: an application that wrote only some of them, or wrote them in another order than the documentation, ran with
+other limits than those it asked for. Check the values it writes; they apply from this version on.
+
 ## From 0.2.4 to 0.2.5
 
 `rolled_at` holds the moment of a roll in UTC, and `RecordedRoll::rolledAt()` reads it in UTC, whatever PHP's time

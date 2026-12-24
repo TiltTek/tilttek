@@ -8,6 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.2-alpha.
+
+### Security
+
+- Requires `tilttek/dice` 0.4.0-alpha and `tilttek/dice-bundle` 0.4.0-alpha, their latest security releases; earlier
+  versions are no longer accepted.
+
 ### Fixed
 
 - `TowerDrop` keeps `droppedAt()` in UTC and gives it in UTC: under a PHP time zone other than UTC, it came back

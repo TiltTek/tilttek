@@ -29,12 +29,16 @@ A merged instruction has no total any more: `ExpressionResult::total()` is null 
 instruction that took its dice. Its result is still kept, and `$n` still reads it; its dice cannot be bound or merged
 again. A reference does not take the dice of the instruction it reads: `$1` is a value, `@1` a set of dice.
 
+The dice an instruction takes again, and the items of a list it reads by `$n`, count against the limit `reused` of the
+[limits](limits.md).
+
 ## Groups
 
 `{4d6, 2d10}kh1` rolls each expression of the group with its own total, then judges the totals as dice already rolled:
 keep and drop, successes (`{3d6, 3d6, 3d6}>=10`), filters, sorts, critical marks. An expression of a group does not see
 the dice outside it, and the dice before (`@`) after a group are its totals. The totals are listed in
-`DiceResult::parts` as `expression-1`, `expression-2` and so on.
+`DiceResult::parts` as `expression-1`, `expression-2` and so on. Each counts against the limit `reused`
+of the [limits](limits.md).
 
 ## Text lists
 
