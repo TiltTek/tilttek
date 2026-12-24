@@ -27,7 +27,7 @@
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "tilttek/badges": "^0.4@dev",
-        "tilttek/progression": "^0.4@dev || ^0.5@dev",
+        "tilttek/progression": "^0.6@dev",
         "tilttek/quests": "^0.5.1@dev"
     },
     "require-dev": {
