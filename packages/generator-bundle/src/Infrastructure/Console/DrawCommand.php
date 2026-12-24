@@ -14,6 +14,7 @@ use Tilttek\Generator\DrawResult;
 use Tilttek\Generator\Exception\GeneratorException;
 use Tilttek\GeneratorBundle\Application\Contract\StateStore;
 use Tilttek\GeneratorBundle\Application\Exception\InvalidStateKey;
+use Tilttek\GeneratorBundle\Application\Exception\StateNotKept;
 use Tilttek\GeneratorBundle\Application\MemoryTables;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\GeneratorFactory;
 
@@ -54,7 +55,7 @@ final readonly class DrawCommand
 
                 return Command::FAILURE;
             }
-        } catch (GeneratorException|InvalidStateKey $exception) {
+        } catch (GeneratorException|InvalidStateKey|StateNotKept $exception) {
             $io->error($exception->getMessage());
 
             return Command::FAILURE;

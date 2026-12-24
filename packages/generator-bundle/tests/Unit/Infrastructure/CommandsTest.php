@@ -7,6 +7,8 @@ namespace Tilttek\GeneratorBundle\Tests\Unit\Infrastructure;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tilttek\Generator\Grammar\Grammars;
@@ -20,6 +22,7 @@ use Tilttek\GeneratorBundle\Infrastructure\Catalog\GeneratorFactory;
 use Tilttek\GeneratorBundle\Infrastructure\Console\CreateCommand;
 use Tilttek\GeneratorBundle\Infrastructure\Console\DrawCommand;
 use Tilttek\GeneratorBundle\Infrastructure\Console\ValidateCommand;
+use Tilttek\GeneratorBundle\Infrastructure\State\CacheStateStore;
 use Tilttek\GeneratorBundle\Infrastructure\State\InMemoryStateStore;
 use Tilttek\GeneratorBundle\Tests\Fixture\Files;
 
@@ -242,6 +245,21 @@ final class CommandsTest extends TestCase
     private function compact(string $text): string
     {
         return preg_replace('/\s+/', '', $text) ?? $text;
+    }
+
+    public function testAStateNotKeptIsSaid(): void
+    {
+        $pool = self::createStub(CacheItemPoolInterface::class);
+        $pool->method('getItem')->willReturnCallback(static fn (): CacheItem => new CacheItem());
+        $pool->method('save')->willReturn(false);
+        $pool->method('deleteItem')->willReturn(false);
+        file_put_contents($this->directory.'/generators/days.yaml', "generators:\n  days:\n    state:\n      day: { start: '1' }\n    templates: 'Day {{ state.day }}'\n");
+        $tester = $this->tester('tilttek:generator:draw', new CacheStateStore($pool));
+
+        self::assertSame(1, $tester->execute(['name' => 'days', '--key' => 'campaign']));
+        self::assertStringContainsString($this->compact('The state of the generator "days" could not be kept.'), $this->display($tester));
+        self::assertSame(1, $tester->execute(['name' => 'days', '--key' => 'campaign', '--reset' => true]));
+        self::assertStringContainsString($this->compact('The state of the generator "days" could not be forgotten.'), $this->display($tester));
     }
 
     private function tester(string $command, ?StateStore $store = null): CommandTester

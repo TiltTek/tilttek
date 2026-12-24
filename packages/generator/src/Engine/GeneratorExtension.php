@@ -5,18 +5,25 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Engine;
 
 use Override;
+use Tilttek\Generator\Definition\Entry;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
  * The generator's functions and filters, in the Twig environment of its templates only: `replace` and `join` take the
- * place of Twig's own, bounded; and the steps a template counts at each turn of a loop and after each assignment.
+ * place of Twig's own, bounded; and the steps a template counts at each turn of a loop and after each assignment, and the memory it
+ * reserves before each copy.
  *
  * @internal
  */
 final class GeneratorExtension extends AbstractExtension
 {
+    /**
+     * The bytes a value takes in the copy of an array, its key and the room PHP leaves for more included.
+     */
+    private const int ARRAY_VALUE = 40;
+
     public function __construct(private readonly Producer $producer)
     {
     }
@@ -27,6 +34,30 @@ final class GeneratorExtension extends AbstractExtension
     public function step(): void
     {
         $this->producer->step();
+    }
+
+    /**
+     * Called by the compiled templates before a value is copied (see `ReserveVisitor`).
+     *
+     * @param int $factor how many times the bytes of a text the copy may take
+     */
+    public function reserve(mixed $value, int $factor): mixed
+    {
+        $this->producer->reserve(self::copyBytes($value, $factor));
+
+        return $value;
+    }
+
+    /**
+     * The most bytes a copy of this value takes; a number, a boolean and null take none worth counting.
+     */
+    public static function copyBytes(mixed $value, int $factor): int
+    {
+        return match (true) {
+            \is_string($value), $value instanceof Entry => $factor * \strlen((string) $value),
+            \is_array($value) => self::ARRAY_VALUE * \count($value),
+            default => 0,
+        };
     }
 
     #[Override]

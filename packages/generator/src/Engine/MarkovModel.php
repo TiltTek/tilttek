@@ -29,15 +29,27 @@ final readonly class MarkovModel
     private const string END = "\u{3}";
 
     /**
-     * @param array<string, array<array-key, int>> $next  by run of letters, the letters that follow and their counts
-     * @param array<string, true>                  $known the entries, in lower case
+     * @param array<string, array<array-key, int>> $next    by run of letters, the letters that follow and their counts
+     * @param array<string, true>                  $known   the entries, in lower case
+     * @param int                                  $letters what it learnt from, as `lettersOf()` counts it
      */
     private function __construct(
         public MarkovChain $chain,
         private array $next,
         private array $known,
         private bool $capitalised,
+        public int $letters,
     ) {
+    }
+
+    /**
+     * What learning from these entries costs, before it is spent: their letters and the end of each.
+     *
+     * @param list<Entry> $entries
+     */
+    public static function lettersOf(array $entries): int
+    {
+        return array_sum(array_map(static fn (Entry $entry): int => mb_strlen($entry->text) + 1, $entries));
     }
 
     /**
@@ -63,7 +75,7 @@ final readonly class MarkovModel
             }
         }
 
-        return new self($chain, $next, $known, $capitalised);
+        return new self($chain, $next, $known, $capitalised, self::lettersOf($entries));
     }
 
     /**

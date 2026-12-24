@@ -11,11 +11,13 @@ use Random\Randomizer;
 use ReflectionProperty;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Generator\Draw;
+use Tilttek\Generator\Engine\MarkovModel;
 use Tilttek\Generator\Engine\Producer;
 use Tilttek\Generator\Engine\ReferenceCollector;
 use Tilttek\Generator\Grammar\Grammars;
 use Tilttek\Generator\Limits;
 use Tilttek\Generator\Tests\Unit\Fixture\Catalogs;
+use Tilttek\Generator\Tests\Unit\Fixture\Documents;
 use Tilttek\Generator\Tests\Unit\Fixture\SteppingTimer;
 
 #[CoversClass(Producer::class)]
@@ -55,6 +57,89 @@ final class ProducerTest extends TestCase
         self::assertIsArray($pools);
         self::assertIsArray($pools['w']);
         self::assertCount(Producer::POOLS_PER_LIST, $pools['w']);
+    }
+
+    public function testTheEntriesOfATagFilterAreKeptOnce(): void
+    {
+        $producer = new Producer(Catalogs::of(['l' => ['a']], ['g' => ['templates' => "{{ pick('l') }}{{ pick('l') }}"]]), new Limits(), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+        $producer->draw('g', new Draw(2), new Randomizer());
+
+        $pools = new ReflectionProperty($producer, 'pools')->getValue($producer);
+        self::assertIsArray($pools);
+        self::assertIsArray($pools['l']);
+        self::assertCount(1, $pools['l']);
+    }
+
+    public function testTheModelsKeptStayUnderTheLimitOfLetters(): void
+    {
+        // Each list learns from nine letters and three ends of words: twelve, and two lists fill the limit.
+        $lists = [];
+
+        foreach (['a', 'b', 'c'] as $name) {
+            $lists[$name] = ['entries' => [$name.'xy', $name.'yx', $name.'xx'], 'markov' => ['order' => 1, 'min_length' => 1, 'allow_entries' => true]];
+        }
+
+        $producer = new Producer(Catalogs::of($lists, ['g' => ['templates' => "{{ pick('a')|length }}{{ pick('b')|length }}"], 'h' => ['templates' => "{{ pick('c')|length }}"]]), new Limits(letters: 24), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+
+        $producer->draw('g', new Draw(3), new Randomizer());
+        self::assertSame(['a', 'b'], $this->models($producer));
+        // The oldest leaves first, and only as many as the new one needs.
+        $producer->draw('h', new Draw(), new Randomizer());
+        self::assertSame(['b', 'c'], $this->models($producer));
+        $producer->draw('g', new Draw(), new Randomizer());
+        self::assertSame(['a', 'b'], $this->models($producer));
+    }
+
+    public function testAsManyModelsLeaveAsANewOneNeeds(): void
+    {
+        // Three letters and an end for each of the first two lists, eleven and an end for the last.
+        $markov = ['order' => 1, 'min_length' => 1, 'allow_entries' => true];
+        $lists = ['a' => ['entries' => ['abc'], 'markov' => $markov], 'b' => ['entries' => ['abc'], 'markov' => $markov], 'long' => ['entries' => ['abcdefghijk'], 'markov' => $markov]];
+        $producer = new Producer(Catalogs::of($lists, ['g' => ['templates' => "{{ pick('a')|length }}{{ pick('b')|length }}{{ pick('long')|length }}"]]), new Limits(letters: 14), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+
+        $producer->draw('g', new Draw(), new Randomizer());
+
+        self::assertSame(['long'], $this->models($producer));
+    }
+
+    public function testTheModelsKeptAreABoundedNumber(): void
+    {
+        self::assertSame(256, Producer::MODELS);
+        $lists = [];
+
+        for ($list = 0; $list <= Producer::MODELS; ++$list) {
+            $lists['l'.$list] = ['entries' => ['abc'], 'markov' => ['order' => 1, 'allow_entries' => true]];
+        }
+
+        $picks = static fn (int $lists): string => implode('', array_map(static fn (int $list): string => "{{ pick('l".$list."')|length }}", range(0, $lists - 1)));
+        $producer = new Producer(Catalogs::of($lists, ['full' => ['templates' => $picks(Producer::MODELS)], 'more' => ['templates' => "{{ pick('l".Producer::MODELS."')|length }}"]]), new Limits(), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+
+        $producer->draw('full', new Draw(), new Randomizer());
+        self::assertCount(Producer::MODELS, $this->models($producer));
+        self::assertSame('l0', $this->models($producer)[0]);
+        $producer->draw('more', new Draw(), new Randomizer());
+        self::assertCount(Producer::MODELS, $this->models($producer));
+        self::assertSame('l1', $this->models($producer)[0]);
+    }
+
+    public function testAListLearnsOnceByTagsAsked(): void
+    {
+        $lists = ['n' => ['entries' => [['text' => 'aaa', 'tags' => ['g' => 'f']], ['text' => 'bbb', 'tags' => ['g' => 'm']]], 'markov' => ['order' => 1, 'min_length' => 1, 'max_length' => 2]]];
+        $producer = new Producer(Catalogs::of($lists, ['g' => ['templates' => "{{ pick('n', where: {g: 'f'}) }}{{ pick('n', where: {g: 'm'}) }}{{ pick('n', where: {g: 'f'})|length }}"]]), new Limits(), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+
+        self::assertMatchesRegularExpression('/^a+b+\d$/', Documents::text($producer->draw('g', new Draw(), new Randomizer())->first()));
+        self::assertSame(['n', 'n'], $this->models($producer));
+    }
+
+    /**
+     * @return list<string> the lists of the Markov models kept, the oldest first
+     */
+    private function models(Producer $producer): array
+    {
+        /** @var list<array{string, array<string, list<string>>, MarkovModel}> $models */
+        $models = new ReflectionProperty($producer, 'models')->getValue($producer);
+
+        return array_column($models, 0);
     }
 
     public function testTheCollectorRunsAtTheDefaultPriority(): void

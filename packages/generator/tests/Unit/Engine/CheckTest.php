@@ -12,17 +12,24 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Tilttek\Dice\DiceRoller;
 use Tilttek\Generator\Definition\Body;
 use Tilttek\Generator\Definition\Catalog;
 use Tilttek\Generator\Definition\GeneratorDefinition;
+use Tilttek\Generator\Engine\GeneratorExtension;
 use Tilttek\Generator\Engine\Problem;
 use Tilttek\Generator\Engine\Producer;
 use Tilttek\Generator\Engine\ReferenceCollector;
+use Tilttek\Generator\Engine\SandboxedTwig;
 use Tilttek\Generator\Engine\SandboxPolicy;
 use Tilttek\Generator\Exception\InvalidCatalog;
 use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Generator;
+use Tilttek\Generator\Grammar\Grammars;
+use Tilttek\Generator\Limits;
+use Tilttek\Generator\SystemTimer;
 use Tilttek\Generator\Tests\Unit\Fixture\Catalogs;
+use Twig\Loader\ArrayLoader;
 
 #[CoversClass(Producer::class)]
 #[CoversClass(ReferenceCollector::class)]
@@ -99,6 +106,77 @@ final class CheckTest extends TestCase
         }
 
         self::assertSame([], $expected);
+    }
+
+    public function testATemplateTooLongIsRefusedBeforeItIsRead(): void
+    {
+        self::assertSame(['g'], array_keys(Catalogs::generator([], ['g' => ['templates' => str_repeat('x', 65_536)]])->catalog()->generators()));
+
+        $this->expectExceptionObject(new InvalidCatalog([new Problem('g:template:0', 'it takes more than 65536 bytes')]));
+
+        Catalogs::generator([], ['g' => ['templates' => '{{'.str_repeat('x', 65_535)]]);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, int, int}>
+     */
+    public static function templatesCounted(): iterable
+    {
+        yield 'templates' => [['templates' => ['ab', 'cd']], 2, 4];
+        yield 'variables' => [['vars' => ['v' => 'abc'], 'templates' => 'x'], 2, 4];
+        yield 'fields' => [['fields' => ['a' => 'abc', 'b' => 'x', 'c' => ['generate' => 'other']]], 2, 4];
+        yield 'a cell' => [['map' => ['layout' => 'square', 'width' => 9, 'height' => 9, 'cell' => 'abcd']], 1, 4];
+        yield 'a state' => [['state' => ['s' => ['start' => 'a', 'next' => 'bc'], 'kept' => ['start' => 'd']], 'templates' => 'x'], 4, 5];
+        yield 'filters' => [['templates' => ['a', 'b'], 'filters' => ['upper', 'trim']], 2, 2 * \strlen('{% apply upper|trim %}a{% endapply %}')];
+    }
+
+    /**
+     * @param array<string, mixed> $definition
+     */
+    #[DataProvider('templatesCounted')]
+    public function testTheTemplatesOfACatalogAreCountedAndMeasured(array $definition, int $templates, int $bytes): void
+    {
+        // The other generator adds one template of one byte.
+        $generators = ['g' => $definition, 'other' => ['templates' => 'x']];
+        self::assertCount(2, Catalogs::generator([], $generators, limits: new Limits(templates: $templates + 1, catalogBytes: $bytes + 1))->catalog()->generators());
+
+        foreach ([\sprintf('catalog: it has more than %d templates', $templates) => new Limits(templates: $templates), \sprintf('catalog: its templates take more than %d bytes', $bytes) => new Limits(catalogBytes: $bytes)] as $problem => $limits) {
+            try {
+                Catalogs::generator([], $generators, limits: $limits);
+                self::fail('The catalog was taken: '.$problem);
+            } catch (InvalidCatalog $invalidCatalog) {
+                self::assertSame($problem, $invalidCatalog->getMessage());
+            }
+        }
+    }
+
+    public function testTheTemplatesCompiledBeforeTheChecksOfMemoryAreNotReadAgain(): void
+    {
+        // A source unique to this run, that no other test has loaded.
+        $token = bin2hex(random_bytes(6));
+        $cache = sys_get_temp_dir().'/tilttek-generator-memory-'.$token;
+        $compiled = static fn (): int => iterator_count(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($cache, FilesystemIterator::SKIP_DOTS)));
+        $catalog = Catalogs::of([], ['g' => ['templates' => $token]]);
+
+        try {
+            // What an earlier version compiled: the same template, the same extension, without the visitor.
+            $before = new SandboxedTwig(new ArrayLoader(['g:template:0' => $token]), $cache)->environment;
+            $before->addExtension(new GeneratorExtension(new Producer($catalog, new Limits(), 'en', new Grammars(), new DiceRoller(), new SystemTimer())));
+            $before->load('g:template:0');
+            self::assertSame(1, $compiled());
+
+            new Generator($catalog, cache: $cache);
+            self::assertSame(2, $compiled());
+            new Generator($catalog, cache: $cache);
+            self::assertSame(2, $compiled());
+        } finally {
+            /** @var SplFileInfo $file */
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($cache, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+
+            rmdir($cache);
+        }
     }
 
     public function testTheDefaultLanguageMustHaveAGrammar(): void

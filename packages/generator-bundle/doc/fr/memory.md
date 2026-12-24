@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4cf2945790c6f23e0cb7347bc3feacf2c9ce81699b179d9b47ea98e011985b9 -->
+<!-- phil-dev source-sha256=0b1f22af03731a730bf02d67f890dc7fee24232ba897a2d1fc67daa283070f98 -->
 # Tables à mémoire
 
 Une table à mémoire est un générateur de `tilttek/generator` muni d'un état (`state`) : chaque tirage repart de l'état
@@ -34,6 +34,9 @@ final readonly class CampaignWeather
 
 Une clé est un texte de 1 à 200 caractères, tout caractère compris ; une clé vide ou plus longue est une
 `InvalidStateKey`.
+
+`draw()`, `set()` et `forget()` échouent avec `StateNotKept` quand le stockage n'a pas pu écrire : les résultats du
+tirage sont alors perdus avec son état, plutôt que donnés alors que le tirage suivant les répéterait.
 
 ## Le verrou
 
@@ -71,7 +74,7 @@ Les états passent par le port `StateStore`, choisi par `state.store` :
 | `memory` | En mémoire, pour les tests : oubliés à la fin du processus et quand le noyau est réinitialisé. |
 | un identifiant de service | Le `StateStore` propre à l'application : une table à elle sur Doctrine, une colonne d'une entité de campagne, un service distant. |
 
-Un stockage de l'application implémente trois méthodes :
+Un stockage de l'application implémente trois méthodes, et lève `StateNotKept` quand il n'a pas pu écrire :
 
 ```php
 use Tilttek\GeneratorBundle\Application\Contract\StateStore;

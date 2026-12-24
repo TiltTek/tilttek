@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=740a4e8f961507862976a86ce54b366cb79ebcabfb4ff7172e2b0e74255c0e48 -->
+<!-- phil-dev source-sha256=49e39c319747099b64c54c9d101ad1d0a8af592b9a14141625076246dfb4caa5 -->
 # Listes et générateurs
 
 Un catalogue se lit à partir de documents YAML ou JSON décodés. Un document contient des tables `lists` et
@@ -26,6 +26,11 @@ templates: "{{ pick('weapon')|capitalize }}"
 dans l'ordre de leurs chemins. `Reader` lit des documents déjà décodés, par le nom de leur source. Un document de
 mauvaise forme est une `InvalidDefinition` qui dit où : `inn.yaml > generators > inn > fields > staff: …`. Deux listes
 ou deux générateurs du même nom sont une erreur, où qu'ils soient.
+
+`FileLoader` prend des `Limits` en deuxième argument, et refuse un chargement de trop de fichiers, de fichiers trop
+longs ou de trop de valeurs ([Limites](drawing.md#limites)) : un fichier qui dépasse sa limite n'est pas décodé. Les
+alias YAML qui répètent une liste comptent chaque fois qu'ils servent. Le chargement borne ce que coûte un appel ; il ne
+rend pas digne de confiance le fichier d'une personne inconnue.
 
 ## Noms
 
@@ -93,6 +98,11 @@ lisent ainsi son genre. `pick('name.elf', 3)` invente trois mots différents, et
 égard à la casse. Chaque essai de mot compte comme un tirage : un tirage essaie `MarkovChain::ATTEMPTS` (50) fois pour
 chaque mot demandé, et un tirage simple qui n'invente rien de nouveau échoue avec `ExhaustedList`. Une liste de peu
 d'entrées, ou d'entrées très courtes, invente peu de mots : baissez l'ordre, ou permettez les entrées.
+
+Une liste apprend à son premier tirage, une fois par ensemble d'étiquettes, et le générateur garde ce qu'elle a appris.
+Une liste de plus de lettres que `Limits::$letters` est refusée avec `LimitExceeded` avant d'apprendre ; toutes celles
+qui sont gardées restent sous la même limite, les plus anciennes partant d'abord et réapprenant la même chose à leur
+tirage suivant.
 
 ## Générateurs
 

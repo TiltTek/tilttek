@@ -7,6 +7,7 @@ namespace Tilttek\GeneratorBundle\Infrastructure\State;
 use Override;
 use Psr\Cache\CacheItemPoolInterface;
 use Tilttek\GeneratorBundle\Application\Contract\StateStore;
+use Tilttek\GeneratorBundle\Application\Exception\StateNotKept;
 
 /**
  * The states in a PSR-6 cache pool, without expiry, under a key hashed from the generator and the application's key,
@@ -43,13 +44,17 @@ final readonly class CacheStateStore implements StateStore
     #[Override]
     public function save(string $generator, string $key, array $state): void
     {
-        $this->pool->save($this->pool->getItem($this->key($generator, $key))->set($state));
+        if (!$this->pool->save($this->pool->getItem($this->key($generator, $key))->set($state))) {
+            throw StateNotKept::saving($generator);
+        }
     }
 
     #[Override]
     public function forget(string $generator, string $key): void
     {
-        $this->pool->deleteItem($this->key($generator, $key));
+        if (!$this->pool->deleteItem($this->key($generator, $key))) {
+            throw StateNotKept::forgetting($generator);
+        }
     }
 
     private function key(string $generator, string $key): string

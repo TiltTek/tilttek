@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ba42d89cc46de516b6a3a81acba46271b7af34b927297228b9fc9ee10d70a6b -->
+<!-- phil-dev source-sha256=b7c3773a09092f46c619a43745e94507c971d4e2dce1109db618aaf8359561e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,39 @@
 Tous les changements notables de `tilttek/generator` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- La mémoire d'un résultat est vérifiée aussi à l'intérieur d'une expression, avant qu'un texte ou un tableau soit copié
+  (`~`, une interpolation, un filtre qui récrit un texte, `+` et `...` sur des tableaux, une sortie), et à chaque
+  tirage : une seule expression, ou les cases d'une carte, pouvaient prendre plusieurs fois `Limits::$megabytes` entre
+  deux pas. Les gabarits compilés dans un répertoire de cache par une version antérieure sont recompilés.
+- La mémoire d'un tirage entier est bornée par `Limits::$drawMegabytes` : chaque résultat repartait de rien, et cent
+  résultats pouvaient prendre cent fois la limite d'un seul.
+- Les valeurs et tableaux d'un `where:` et d'un `not:` sont comptés contre `Limits::$steps` à chaque tirage, et le temps
+  est vérifié avant : un tableau qui se contient deux fois, vingt fois de suite, se dépliait en un million de valeurs.
+- `FileLoader` borne les fichiers, leurs octets et les valeurs qu'ils contiennent, alias YAML dépliés ; un fichier trop
+  long est refusé avant d'être décodé.
+- Une liste de Markov de plus de lettres que `Limits::$letters` est refusée avant d'apprendre, et ce que les listes ont
+  appris est gardé sous la même limite, toutes listes confondues : jusqu'à 64 modèles par liste étaient gardés, sans
+  total.
+- Le nombre et les octets des gabarits d'un catalogue sont bornés, avant que Twig en lise un seul.
+
+### Ajouté
+
+- `Limits::$drawMegabytes` (64), `$files` (1000), `$fileBytes` (2 Mio), `$loadBytes` (16 Mio), `$values` (1 000 000),
+  `$templates` (5000), `$templateBytes` (64 Kio), `$catalogBytes` (1 Mio) et `$letters` (100 000).
+- `FileLoader` prend des `Limits` en deuxième argument.
+
+### Modifié
+
+- Un tirage, un catalogue ou un chargement qui dépasse les nouvelles limites, accepté avant, est refusé : avec
+  `LimitExceeded`, `InvalidCatalog` et `InvalidDefinition`. Donnez des `Limits` plus hautes à `Generator` et à
+  `FileLoader` pour l'accepter.
 
 ## 0.2.6-alpha - 2026-12-22
 

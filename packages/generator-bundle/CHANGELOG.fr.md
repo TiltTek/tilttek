@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21d7739d7dc77eb14ff98a105c142c6ec18bae3c0392850487459ae75d6087bc -->
+<!-- phil-dev source-sha256=bcdfa5055657b339bc357ac55bf979e23f01d2d384def95c47842186f779ecfd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `tilttek/generator-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- Exige `tilttek/generator` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Les fichiers du catalogue sont lus dans les limites de `tilttek_generator.limits` : leur nombre, leurs octets et les
+  valeurs qu'ils contiennent.
+
+### Ajouté
+
+- Les limites `draw_megabytes`, `files`, `file_bytes`, `load_bytes`, `values`, `templates`, `template_bytes`,
+  `catalog_bytes` et `letters` de `tilttek/generator` dans `tilttek_generator.limits`.
+- `Application\Exception\StateNotKept`, levée par un `StateStore` qui n'a pas pu garder ou oublier un état.
+
+### Modifié
+
+- Un catalogue ou un tirage qui dépasse les nouvelles limites, accepté avant, est refusé ; relevez-les dans
+  `tilttek_generator.limits`.
+
+### Corrigé
+
+- `CacheStateStore` lève `StateNotKept` quand le *pool* de cache n'enregistre ou n'efface pas un état, au lieu de le
+  passer sous silence : le tirage suivant repartait de l'état d'avant. `tilttek:generator:draw` le dit et échoue.
 
 ## 0.2.7-alpha - 2026-12-22
 

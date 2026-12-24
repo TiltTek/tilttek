@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\GeneratorBundle\Application\Contract;
 
+use Tilttek\GeneratorBundle\Application\Exception\StateNotKept;
+
 /**
  * Where the states of the tables with a memory are kept between draws, by generator and by key — a campaign, a table, a
  * person, as the application names them. The bundle keeps them in a cache pool or in memory; an application replaces
@@ -20,8 +22,13 @@ interface StateStore
 
     /**
      * @param array<string, string> $state
+     *
+     * @throws StateNotKept
      */
     public function save(string $generator, string $key, array $state): void;
 
+    /**
+     * @throws StateNotKept when the state is still there; forgetting one that does not exist succeeds
+     */
     public function forget(string $generator, string $key): void;
 }

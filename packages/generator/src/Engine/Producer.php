@@ -8,6 +8,8 @@ use Closure;
 use InvalidArgumentException;
 use LogicException;
 use Random\Randomizer;
+use RecursiveArrayIterator;
+use RecursiveIteratorIterator;
 use Stringable;
 use Throwable;
 use Tilttek\Dice\DiceRoller;
@@ -33,6 +35,7 @@ use Tilttek\Generator\DrawResult;
 use Tilttek\Generator\Exception\ExhaustedList;
 use Tilttek\Generator\Exception\GenerationFailed;
 use Tilttek\Generator\Exception\GeneratorException;
+use Tilttek\Generator\Exception\InvalidCatalog;
 use Tilttek\Generator\Exception\LimitExceeded;
 use Tilttek\Generator\Exception\UnknownTag;
 use Tilttek\Generator\Grammar\ArticleKind;
@@ -61,6 +64,11 @@ final class Producer
      */
     public const int POOLS_PER_LIST = 64;
 
+    /**
+     * The most Markov models kept, all lists together.
+     */
+    public const int MODELS = 256;
+
     private readonly Environment $twig;
 
     private readonly SandboxInterface $sandbox;
@@ -78,19 +86,14 @@ final class Producer
     private array $credits = [];
 
     /**
-     * @var array<string, list<array{array<string, list<string>>, list<Entry>, list<int>, ?MarkovModel}>> by list, the
-     *                                                                                                    tags a pick
-     *                                                                                                    filtered on,
-     *                                                                                                    the entries
-     *                                                                                                    that match
-     *                                                                                                    them, their
-     *                                                                                                    running
-     *                                                                                                    weights and
-     *                                                                                                    what a Markov
-     *                                                                                                    list learnt
-     *                                                                                                    from them
+     * @var array<string, list<array{array<string, list<string>>, list<Entry>, list<int>}>> by list, the tags a pick filtered on, the entries that match them and their running weights
      */
     private array $pools = [];
+
+    /**
+     * @var list<array{string, array<string, list<string>>, MarkovModel}> what the Markov lists learnt, by list and tags, the oldest first
+     */
+    private array $models = [];
 
     public function __construct(
         private readonly Catalog $catalog,
@@ -106,6 +109,7 @@ final class Producer
         $this->twig = $twig->environment;
         $this->sandbox = $twig->sandbox;
         $this->twig->addExtension(new GeneratorExtension($this));
+        $this->twig->addNodeVisitor(new ReserveVisitor());
     }
 
     /**
@@ -149,15 +153,16 @@ final class Producer
             throw LimitExceeded::of('results per draw', $this->limits->results);
         }
 
-        // The time of the whole draw counts from here: every result, and every attempt of a unique draw.
+        // The time and the memory of the whole draw count from here: every result, and every attempt of a unique draw.
         $started = $this->timer->now();
+        $memory = new MemoryMeter();
         $this->credits = [];
 
         if ($definition->hasState()) {
-            return $this->remember($definition, $draw, $randomizer, $started);
+            return $this->remember($definition, $draw, $randomizer, $started, $memory);
         }
 
-        $make = fn (): mixed => $this->once($randomizer, fn (): mixed => $this->produce($definition), $started);
+        $make = fn (): mixed => $this->once($randomizer, fn (): mixed => $this->produce($definition), $started, $memory);
         $results = $draw->unique ? $this->distinct($draw->count, $make) : array_map(static fn (): mixed => $make(), range(1, $draw->count));
 
         return new DrawResult($name, $results, $draw->count, attributions: $this->credits());
@@ -177,12 +182,12 @@ final class Producer
         $entries = $this->catalog->list($list);
         $tags = $this->where($entries, $where);
         $excluded = $this->texts($not);
-        [, $candidates, $running, $model] = $this->pool($entries, $tags);
+        [, $candidates, $running] = $this->pool($entries, $tags);
 
-        if ($model instanceof MarkovModel) {
+        if ($entries->markov instanceof MarkovChain && [] !== $candidates) {
             $this->credit($entries->attribution);
 
-            return $this->invent($list, $model, $tags, $count, $excluded);
+            return $this->invent($list, $this->model($list, $entries->markov, $tags, $candidates), $tags, $count, $excluded);
         }
 
         if (null === $count && [] === $excluded && [] !== $candidates) {
@@ -247,6 +252,14 @@ final class Producer
     public function step(): void
     {
         $this->run()->step();
+    }
+
+    /**
+     * Checks that a copy of this many bytes fits in the limits of memory (see `ReserveVisitor`).
+     */
+    public function reserve(int $bytes): void
+    {
+        $this->run()->reserve($bytes);
     }
 
     /**
@@ -376,76 +389,89 @@ final class Producer
     }
 
     /**
-     * The template names of a catalog and their sources: `name:template:0`, `name:var:gender`, `name:field:keeper`,
-     * `name:cell`, `name:state:weather:start`, `name:state:weather:next`. A text generator's filters wrap each of its
-     * templates.
+     * The template names of a catalog and their sources, counted as they are gathered: a catalog with too many, or too
+     * long, is refused before any is read by Twig.
      *
      * @return array<string, string>
      */
     private function sources(Catalog $catalog): array
     {
         $sources = [];
+        $bytes = 0;
 
+        foreach ($this->templates($catalog) as $name => $source) {
+            $sources[$name] = $source;
+            $bytes += \strlen($source);
+
+            if (\count($sources) > $this->limits->templates) {
+                throw new InvalidCatalog([new Problem('catalog', \sprintf('it has more than %d templates', $this->limits->templates))]);
+            }
+
+            if (\strlen($source) > $this->limits->templateBytes) {
+                throw new InvalidCatalog([new Problem($name, \sprintf('it takes more than %d bytes', $this->limits->templateBytes))]);
+            }
+
+            if ($bytes > $this->limits->catalogBytes) {
+                throw new InvalidCatalog([new Problem('catalog', \sprintf('its templates take more than %d bytes', $this->limits->catalogBytes))]);
+            }
+        }
+
+        return $sources;
+    }
+
+    /**
+     * The templates one by one, by name: `name:template:0`, `name:var:gender`, `name:field:keeper`, `name:cell`,
+     * `name:state:weather:start`, `name:state:weather:next`.
+     *
+     * @return iterable<string, string>
+     */
+    private function templates(Catalog $catalog): iterable
+    {
         foreach ($catalog->generators() as $generator) {
             $name = $generator->name;
-            $sources += $this->stateSources($name, $generator);
+
+            foreach ($generator->state as $value => $state) {
+                yield $name.':state:'.$value.':start' => $state->start;
+
+                if (null !== $state->next) {
+                    yield $name.':state:'.$value.':next' => $state->next;
+                }
+            }
 
             foreach ($generator->vars as $var => $source) {
-                $sources[$name.':var:'.$var] = $source;
+                yield $name.':var:'.$var => $source;
             }
 
-            $sources += $this->bodySources($name, $generator->body);
+            yield from $this->bodyTemplates($name, $generator->body);
         }
-
-        return $sources;
     }
 
     /**
-     * @return array<string, string>
+     * The templates of a body; a text generator's filters wrap each of its templates.
+     *
+     * @return iterable<string, string>
      */
-    private function stateSources(string $name, GeneratorDefinition $generator): array
+    private function bodyTemplates(string $name, Body $body): iterable
     {
-        $sources = [];
-
-        foreach ($generator->state as $value => $state) {
-            $sources[$name.':state:'.$value.':start'] = $state->start;
-
-            if (null !== $state->next) {
-                $sources[$name.':state:'.$value.':next'] = $state->next;
-            }
-        }
-
-        return $sources;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function bodySources(string $name, Body $body): array
-    {
-        $sources = [];
-
         if ($body instanceof TextBody) {
             $filters = implode('|', array_filter($body->filters, static fn (string $filter): bool => 1 === preg_match('/^[a-z_][a-z0-9_]*$/', $filter)));
 
             foreach ($body->templates as $index => $template) {
-                $sources[$name.':template:'.$index] = '' === $filters ? $template->source : '{% apply '.$filters.' %}'.$template->source.'{% endapply %}';
+                yield $name.':template:'.$index => '' === $filters ? $template->source : '{% apply '.$filters.' %}'.$template->source.'{% endapply %}';
             }
         }
 
         if ($body instanceof ObjectBody) {
             foreach ($body->fields as $field => $value) {
                 if ($value instanceof TemplateField) {
-                    $sources[$name.':field:'.$field] = $value->source;
+                    yield $name.':field:'.$field => $value->source;
                 }
             }
         }
 
         if (($body instanceof GridBody || $body instanceof GraphBody) && $body->cell instanceof TemplateField) {
-            $sources[$name.':cell'] = $body->cell->source;
+            yield $name.':cell' => $body->cell->source;
         }
-
-        return $sources;
     }
 
     /**
@@ -727,6 +753,9 @@ final class Producer
             throw $this->unwrap($template, $error);
         }
 
+        // The spaces are gathered in a copy of the text, trimmed in another.
+        $this->run()->reserve(2 * \strlen($output));
+
         return trim(preg_replace('/\s+/u', ' ', $output) ?? $output);
     }
 
@@ -748,12 +777,13 @@ final class Producer
      *
      * @param Closure(): T $work
      * @param float        $started when the draw started
+     * @param MemoryMeter  $memory  what the draw has taken
      *
      * @return T
      */
-    private function once(Randomizer $randomizer, Closure $work, float $started): mixed
+    private function once(Randomizer $randomizer, Closure $work, float $started, MemoryMeter $memory): mixed
     {
-        $this->run = new Run($randomizer, $this->limits, $this->timer, $this->locale, $started);
+        $this->run = new Run($randomizer, $this->limits, $this->timer, $this->locale, $started, $memory);
 
         try {
             return $work();
@@ -767,7 +797,7 @@ final class Producer
      * state the draw brings, or from nothing — and the draw returns the state of its last result. A unique draw drops a
      * result it already has, and the state that result left.
      */
-    private function remember(GeneratorDefinition $definition, Draw $draw, Randomizer $randomizer, float $started): DrawResult
+    private function remember(GeneratorDefinition $definition, Draw $draw, Randomizer $randomizer, float $started, MemoryMeter $memory): DrawResult
     {
         $state = $draw->state;
         $results = [];
@@ -775,10 +805,10 @@ final class Producer
         $attempts = $draw->unique ? $draw->count * $this->limits->attempts : $draw->count;
 
         for ($attempt = 0; $attempt < $attempts && \count($results) < $draw->count; ++$attempt) {
-            [$result, $next] = $this->once($randomizer, fn (): array => $this->make($definition, $state), $started);
+            [$result, $next] = $this->once($randomizer, fn (): array => $this->make($definition, $state), $started, $memory);
 
             if ($draw->unique) {
-                $key = json_encode($result, \JSON_THROW_ON_ERROR);
+                $key = $this->fingerprint($result);
 
                 if (isset($seen[$key])) {
                     continue;
@@ -844,10 +874,18 @@ final class Producer
 
         for ($attempt = 0; $attempt < $count * $this->limits->attempts && \count($results) < $count; ++$attempt) {
             $result = $make();
-            $results[json_encode($result, \JSON_THROW_ON_ERROR)] = $result;
+            $results[$this->fingerprint($result)] = $result;
         }
 
         return array_values($results);
+    }
+
+    /**
+     * What tells a result from another, without keeping a second copy of it.
+     */
+    private function fingerprint(mixed $result): string
+    {
+        return hash('xxh128', json_encode($result, \JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -875,36 +913,81 @@ final class Producer
     }
 
     /**
-     * The entries of a list whose tags match, their running weights and, for a Markov list, what its chain learnt from
-     * them: computed at the first pick that filters the
+     * The entries of a list whose tags match and their running weights: computed at the first pick that filters the
      * list on these tags, and kept, since a catalog does not change. A list keeps at most `POOLS_PER_LIST` of them, so
      * that a long-running process does not grow with tags drawn at random; the others are computed at each pick.
      *
      * @param array<string, list<string>> $tags
      *
-     * @return array{array<string, list<string>>, list<Entry>, list<int>, ?MarkovModel}
+     * @return array{array<string, list<string>>, list<Entry>, list<int>}
      */
     private function pool(EntryList $list, array $tags): array
     {
         $pool = array_find($this->pools[$list->name] ?? [], static fn (array $pool): bool => $pool[0] === $tags);
 
-        if (null === $pool) {
-            $candidates = array_values(array_filter($list->entries, static fn (Entry $entry): bool => $entry->matches($tags)));
-            $running = [];
-            $total = 0;
-
-            foreach ($candidates as $entry) {
-                $running[] = $total += $entry->weight;
-            }
-
-            $pool = [$tags, $candidates, $running, $list->markov instanceof MarkovChain && [] !== $candidates ? MarkovModel::learn($list->markov, $candidates) : null];
-
-            if (\count($this->pools[$list->name] ?? []) < self::POOLS_PER_LIST) {
-                $this->pools[$list->name][] = $pool;
-            }
+        if (null !== $pool) {
+            return $pool;
         }
 
-        return $pool;
+        if (\count($this->pools[$list->name] ?? []) >= self::POOLS_PER_LIST) {
+            return $this->filter($list, $tags);
+        }
+
+        return $this->run()->apart(fn (): array => $this->pools[$list->name][] = $this->filter($list, $tags));
+    }
+
+    /**
+     * @param array<string, list<string>> $tags
+     *
+     * @return array{array<string, list<string>>, list<Entry>, list<int>}
+     */
+    private function filter(EntryList $list, array $tags): array
+    {
+        $candidates = array_values(array_filter($list->entries, static fn (Entry $entry): bool => $entry->matches($tags)));
+        $running = [];
+        $total = 0;
+
+        foreach ($candidates as $entry) {
+            $running[] = $total += $entry->weight;
+        }
+
+        return [$tags, $candidates, $running];
+    }
+
+    /**
+     * What a Markov list learnt from the entries these tags leave: learnt at the first pick, and always kept, the oldest
+     * models leaving to make room under the limit of letters. A list past that limit alone is refused before it is
+     * learnt.
+     *
+     * @param array<string, list<string>> $tags
+     * @param list<Entry>                 $entries
+     */
+    private function model(string $list, MarkovChain $chain, array $tags, array $entries): MarkovModel
+    {
+        $kept = array_find($this->models, static fn (array $model): bool => $model[0] === $list && $model[1] === $tags);
+
+        if (null !== $kept) {
+            return $kept[2];
+        }
+
+        $letters = MarkovModel::lettersOf($entries);
+
+        if ($letters > $this->limits->letters) {
+            throw LimitExceeded::of('letters learnt by a list', $this->limits->letters);
+        }
+
+        return $this->run()->apart(function () use ($list, $chain, $tags, $entries, $letters): MarkovModel {
+            $letters += array_sum(array_map(static fn (array $model): int => $model[2]->letters, $this->models));
+
+            while ([] !== $this->models && ($letters > $this->limits->letters || \count($this->models) >= self::MODELS)) {
+                $letters -= array_shift($this->models)[2]->letters;
+            }
+
+            $model = MarkovModel::learn($chain, $entries);
+            $this->models[] = [$list, $tags, $model];
+
+            return $model;
+        });
     }
 
     /**
@@ -959,15 +1042,34 @@ final class Producer
     }
 
     /**
+     * The texts of a `where` or a `not`, whatever the arrays they are in. Arrays that hold the same one several times
+     * share it in memory, and unfold here: their values are counted, and the time checked.
+     *
      * @return list<string>
      */
     private function texts(mixed $values): array
     {
+        if (!\is_array($values)) {
+            return [$this->text($values)];
+        }
+
+        if ([] === $values) {
+            return [];
+        }
+
+        $this->run()->checkTime();
         $texts = [];
-        $values = \is_array($values) ? $values : [$values];
-        array_walk_recursive($values, function (mixed $value) use (&$texts): void {
-            $texts[] = $this->text($value);
-        });
+        $count = 0;
+
+        foreach (new RecursiveIteratorIterator(new RecursiveArrayIterator($values, RecursiveArrayIterator::CHILD_ARRAYS_ONLY), RecursiveIteratorIterator::SELF_FIRST) as $value) {
+            if (++$count > $this->limits->steps) {
+                throw LimitExceeded::of('values per filter', $this->limits->steps);
+            }
+
+            if (!\is_array($value)) {
+                $texts[] = $this->text($value);
+            }
+        }
 
         return $texts;
     }
@@ -1002,13 +1104,15 @@ final class Producer
     }
 
     /**
-     * Refuses a text a filter would make past the limit of bytes.
+     * Refuses a text a filter would make past the limit of bytes, or of memory.
      */
     private function bound(int $bytes, string $filter): void
     {
         if ($bytes > $this->limits->bytes) {
             throw LimitExceeded::of(\sprintf('bytes made by "%s"', $filter), $this->limits->bytes);
         }
+
+        $this->reserve($bytes);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d64f2434933621450b09335623d0add4bc24ac9a4b18c01a1a68a76d01de43e -->
+<!-- phil-dev source-sha256=e7f38d6d58fa2040fa1a3741abe82c28196612a81b89540dc9e413536583d23d -->
 # Tirages
 
 `Generator::draw()` prend le nom d'un générateur et un `Draw`, et retourne un `DrawResult` :
@@ -64,7 +64,7 @@ autre est refusé avec `InvalidDefinition`.
 
 ## Limites
 
-`Limits` arrête un générateur emballé ; au-delà d'une limite, le tirage échoue avec `LimitExceeded`.
+`Limits` arrête un générateur emballé. Au-delà de l'une de ces limites, le tirage échoue avec `LimitExceeded` :
 
 | Limite | Valeur par défaut | Ce qu'elle borne |
 |---|---|---|
@@ -75,9 +75,29 @@ autre est refusé avec `InvalidDefinition`.
 | `results` | 100 | Les résultats demandés à un tirage. |
 | `cells` | 2500 | Les cases d'une carte ou les nœuds d'un graphe. |
 | `drawMilliseconds` | 1000 | Le temps passé sur tout le tirage (chaque résultat, et chaque tentative d'un tirage unique), vérifié comme le temps d'un résultat. |
-| `steps` | 10000 | Les tours de chaque boucle `for` et les affectations `{% set %}` d'un résultat. |
+| `steps` | 10000 | Les tours de chaque boucle `for` et les affectations `{% set %}` d'un résultat ; et les valeurs et tableaux que contient un `where:` ou un `not:` d'un tirage. |
 | `bytes` | 65536 | Le texte le plus long, en octets d'UTF-8, que `replace` ou `join` retourne, mesuré avant qu'il soit fait. |
-| `megabytes` | 16 | La mémoire dont un résultat peut croître, vérifiée à chaque pas. |
+| `megabytes` | 16 | La mémoire dont un résultat peut croître, vérifiée à chaque pas et à chaque tirage, et avant qu'un texte ou un tableau soit copié. |
+| `drawMegabytes` | 64 | La mémoire dont le tirage entier peut croître, les résultats déjà faits compris, vérifiée avec celle d'un résultat. |
+| `letters` | 100000 | Les lettres dont une liste de Markov apprend, la fin de chaque entrée comprise ; et celles de toutes les listes dont le générateur garde l'apprentissage. |
+
+Celles-ci bornent ce qui est lu et compilé, avant tout tirage. Un chargement qui dépasse l'une d'elles est une
+`InvalidDefinition`, un catalogue une `InvalidCatalog` :
+
+| Limite | Défaut | Ce qu'elle borne |
+|---|---|---|
+| `files` | 1000 | Les fichiers que lit un appel de `FileLoader`. |
+| `fileBytes` | 2097152 | Les octets d'un fichier, jamais lu au-delà. |
+| `loadBytes` | 16777216 | Les octets de tous les fichiers d'un appel. |
+| `values` | 1000000 | Les valeurs et tableaux que contiennent les documents d'un appel, alias YAML dépliés. |
+| `templates` | 5000 | Les gabarits d'un catalogue : gabarits, variables, champs, cases et valeurs d'état. |
+| `templateBytes` | 65536 | Les octets d'un gabarit, les filtres de son générateur compris. |
+| `catalogBytes` | 1048576 | Les octets de tous les gabarits d'un catalogue. |
+
+`Generator` prend les limites des tirages et des gabarits, `FileLoader` celles des fichiers : une application qui les
+relève donne les mêmes `Limits` aux deux. Ce que le générateur garde d'un tirage à l'autre (les entrées d'une liste
+filtrées par étiquette, ce qu'une liste de Markov a appris) ne compte dans la mémoire d'aucun résultat ni d'aucun
+tirage.
 
 Chaque gabarit est compilé à la construction du générateur : la limite de temps ne compte que le tirage, et non la
 première compilation d'un gabarit. Sans répertoire de cache (`$cache`, le dernier argument de `Generator`), Twig charge

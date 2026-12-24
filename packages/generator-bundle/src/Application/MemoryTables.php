@@ -13,6 +13,7 @@ use Tilttek\Generator\Generator;
 use Tilttek\GeneratorBundle\Application\Contract\StateLock;
 use Tilttek\GeneratorBundle\Application\Contract\StateStore;
 use Tilttek\GeneratorBundle\Application\Exception\InvalidStateKey;
+use Tilttek\GeneratorBundle\Application\Exception\StateNotKept;
 
 /**
  * The tables with a memory of the application: a draw goes on from the state the last draw of the same generator and
@@ -40,6 +41,7 @@ final readonly class MemoryTables
      *
      * @throws InvalidStateKey
      * @throws GeneratorException
+     * @throws StateNotKept       when the results are drawn and their state is not kept
      */
     public function draw(string $generator, string $key, int $count = 1, bool $unique = false, ?string $seed = null): DrawResult
     {
@@ -74,6 +76,7 @@ final readonly class MemoryTables
      *
      * @throws InvalidStateKey
      * @throws InvalidDefinition when the state is not a map of names to short texts
+     * @throws StateNotKept
      */
     public function set(string $generator, string $key, array $state): void
     {
@@ -86,6 +89,7 @@ final readonly class MemoryTables
      * Forgets the state kept under the key: the next draw starts again.
      *
      * @throws InvalidStateKey
+     * @throws StateNotKept
      */
     public function forget(string $generator, string $key): void
     {

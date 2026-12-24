@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Security
+
+- Requires `tilttek/generator` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ### Added
 
 - `WeatherTable::absorbing()` and `AbsorbingCondition`: the conditions that never turn into another in a season of a

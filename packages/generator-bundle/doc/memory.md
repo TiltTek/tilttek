@@ -33,6 +33,9 @@ final readonly class CampaignWeather
 
 A key is a text of 1 to 200 characters, any character included; an empty or longer key is an `InvalidStateKey`.
 
+`draw()`, `set()` and `forget()` fail with `StateNotKept` when the store could not write: the results of the draw are
+then lost with its state, rather than given while the next draw would repeat them.
+
 ## The lock
 
 Without a lock, two draws on the same generator and key at the same moment start from the same state, and the last one
@@ -69,7 +72,7 @@ The states go through the `StateStore` port, chosen by `state.store`:
 | `memory` | In memory, for tests: forgotten at the end of the process and when the kernel is reset. |
 | a service id | The application's own `StateStore`: a table of its own on Doctrine, a column of a campaign entity, a remote service. |
 
-A store of the application implements three methods:
+A store of the application implements three methods, and throws `StateNotKept` when it could not write:
 
 ```php
 use Tilttek\GeneratorBundle\Application\Contract\StateStore;

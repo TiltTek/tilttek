@@ -6,6 +6,37 @@ All notable changes to `tilttek/generator` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Security
+
+- The memory of a result is checked inside an expression too, before a text or an array is copied — `~`, an
+  interpolation, a filter that rewrites a text, `+` and `...` on arrays, an output —, and at each pick: a single
+  expression, or the cells of a map, could take many times `Limits::$megabytes` between two steps. Templates compiled
+  into a cache directory by an earlier version are compiled again.
+- The memory of a whole draw is bounded by `Limits::$drawMegabytes`: each result started again from nothing, and a
+  hundred of them could take a hundred times the limit of one.
+- The values and arrays of a `where:` and a `not:` are counted against `Limits::$steps` by pick, and the time is checked
+  before: an array that holds itself twice, twenty times over, unfolded into a million values.
+- `FileLoader` bounds the files, their bytes and the values they hold, YAML aliases unfolded; a file too long is refused
+  before it is decoded.
+- A Markov list of more letters than `Limits::$letters` is refused before it learns, and what the lists learnt is kept
+  under the same limit, all lists together: up to 64 models by list were kept, without a total.
+- The number and the bytes of the templates of a catalog are bounded, before Twig reads any.
+
+### Added
+
+- `Limits::$drawMegabytes` (64), `$files` (1000), `$fileBytes` (2 MiB), `$loadBytes` (16 MiB), `$values` (1 000 000),
+  `$templates` (5000), `$templateBytes` (64 KiB), `$catalogBytes` (1 MiB) and `$letters` (100 000).
+- `FileLoader` takes `Limits` as its second argument.
+
+### Changed
+
+- A draw, a catalog or a loading past the new limits, accepted before, is refused: with `LimitExceeded`,
+  `InvalidCatalog` and `InvalidDefinition`. Give higher `Limits` to `Generator` and to `FileLoader` to accept it.
+
 ## 0.2.6-alpha - 2026-12-22
 
 ### Security
