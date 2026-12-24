@@ -11,6 +11,7 @@ use Tilttek\Generator\Definition\Attribution;
 use Tilttek\Generator\Draw;
 use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Generator;
+use Tilttek\Generator\Import\Budget;
 use Tilttek\Generator\Import\Imported;
 use Tilttek\Generator\Import\Perchance\Branch;
 use Tilttek\Generator\Import\Perchance\Choice;
@@ -24,6 +25,7 @@ use Tilttek\Generator\Import\TemplateText;
 use Tilttek\Generator\Tests\Unit\Fixture\Documents;
 
 #[CoversClass(PerchanceImporter::class)]
+#[CoversClass(Budget::class)]
 #[CoversClass(Imported::class)]
 #[CoversClass(TemplateText::class)]
 #[CoversClass(TableParser::class)]
@@ -339,5 +341,130 @@ final class PerchanceImporterTest extends TestCase
         self::assertSame("{{ 'a}b' }}", TemplateText::literal('a}b'));
         self::assertSame('ab', TemplateText::literal('ab'));
         self::assertSame('', TemplateText::literal(''));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function emptyLines(): iterable
+    {
+        yield 'alone' => ["output\n  a\n".str_repeat("\n", 30_000)];
+        yield 'in a block of Markdown' => ["```perhaps\noutput\n  a\n".str_repeat("\n", 30_000)];
+    }
+
+    #[DataProvider('emptyLines')]
+    public function testTheLinesAreReadWithoutBeingKept(string $text): void
+    {
+        // Loads the classes, so that the peak is the importer's own.
+        new PerchanceImporter()->import("output\n  a\n");
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        self::assertSame(['a'], Documents::templates(new PerchanceImporter()->import($text), 'output'));
+        self::assertLessThan(200_000, memory_get_peak_usage() - $before);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function lineBreaks(): iterable
+    {
+        yield 'a line feed' => ["output\n  a\n  [", 3];
+        yield 'a carriage return' => ["output\r  a\r  [", 3];
+        yield 'both' => ["output\r\n  a\r\n  [", 3];
+        yield 'both in the other order, two breaks' => ["output\n\r  a\n\r  [", 5];
+        yield 'empty lines' => ["\n\r\n\routput\n  [\n", 5];
+        yield 'after a block' => ["```perhaps\noutput\n```\ntext\n```perhaps\n  [\n```", 6];
+        yield 'a block never closed' => ["text\n```perhaps\noutput\n  [", 4];
+    }
+
+    #[DataProvider('lineBreaks')]
+    public function testEveryLineBreakCounts(string $text, int $line): void
+    {
+        $this->expectExceptionObject(InvalidDefinition::at('perchance > line '.$line, '"[" is not closed'));
+
+        new PerchanceImporter()->import($text);
+    }
+
+    public function testABlockOpenedOnTheLastLineIsReadAlone(): void
+    {
+        self::assertSame('perchance: the tables have no section', $this->refusal("output\n  a\n```perhaps"));
+        self::assertSame('perchance: the tables have no section', $this->refusal(''));
+    }
+
+    public function testTheEntriesOfEverySectionAreCountedTogether(): void
+    {
+        self::assertSame(['a', 'b'], array_keys(new TableParser('', 3)->parse("a\n  x\n  y\nb\n  z\n")));
+
+        // The entries of the title are kept until the end of the tables.
+        foreach (["a\n  x\n  y\nb\n  z\n  z\n", "title\n  x\na\n  y\n  z\n  z\n"] as $text) {
+            try {
+                new TableParser('', 3)->parse($text);
+                self::fail('An entry past the bound was read.');
+            } catch (InvalidDefinition $invalidDefinition) {
+                self::assertSame('perchance > line 6: the tables have at most 3 entries', $invalidDefinition->getMessage());
+            }
+        }
+    }
+
+    public function testThePartsAreBounded(): void
+    {
+        $text = "output\n  {".implode('|', array_fill(0, 50_000, 'a'))."}\n";
+
+        self::assertSame('perchance > line 2: the entries have at most 100000 parts: their texts, rolls, references, ranges, choices and the parts of these', $this->refusal($text));
+    }
+
+    public function testEveryPartOfAnEntryIsCounted(): void
+    {
+        // A text, a roll, a text, a character kept, a reference, a range, then a choice of two parts of one text each.
+        $text = "output\n  a 2d6 b\\c[l]{1-6}{d|e}\n";
+
+        self::assertCount(1, new TableParser('', 11)->parse($text));
+
+        $this->expectExceptionObject(InvalidDefinition::at('perchance > line 2', 'the entries have at most 10 parts: their texts, rolls, references, ranges, choices and the parts of these'));
+
+        new TableParser('', 10)->parse($text);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function longTemplates(): iterable
+    {
+        yield 'many selections' => ["a\n  x\noutput\n  ".str_repeat('[a.selectMany(100)]', 2000)."\n"];
+
+        $name = str_repeat('n', 2000);
+        yield 'selections of a long name' => [$name."\n  x\noutput\n".str_repeat('  ['.$name.".selectMany(100)]\n", 50)];
+    }
+
+    #[DataProvider('longTemplates')]
+    public function testTheTemplatesAreBounded(string $text): void
+    {
+        self::assertSame('perchance > output: the texts and references of the templates take at most 2097152 bytes', $this->refusal($text));
+    }
+
+    public function testEveryTextAndReferenceOfATemplateIsCounted(): void
+    {
+        $name = str_repeat('n', 2000);
+        $text = static fn (int $letters): string => $name."\n  x\noutput\n  ".str_repeat('['.$name.'.selectMany(100)]', 10).'['.$name.'.selectUnique(100)]['.$name.']b{1-6}2d6{c|d|['.$name.']}'.str_repeat('y', $letters)."\n";
+        $reference = \strlen("pick('".$name."'), ");
+        $counted = (10 * 100 + 1 + 1 + 1) * $reference
+            + \strlen("b{{ between(1, 6) }}{{ roll('2d6') }}")
+            + \strlen('{% set choice_1 = between(1, 3) %}{% if choice_1 <= 1 %}c{% elseif choice_1 <= 2 %}d{% else %}{% endif %}');
+        $letters = PerchanceImporter::MAX_TEMPLATE_BYTES - $counted;
+
+        self::assertSame('output', new PerchanceImporter()->import($text($letters))->start);
+        self::assertSame('perchance > output: the texts and references of the templates take at most 2097152 bytes', $this->refusal($text($letters + 1)));
+    }
+
+    private function refusal(string $text): string
+    {
+        try {
+            new PerchanceImporter()->import($text);
+        } catch (InvalidDefinition $invalidDefinition) {
+            return $invalidDefinition->getMessage();
+        }
+
+        self::fail('Nothing was refused.');
     }
 }

@@ -30,7 +30,7 @@ use Tilttek\Generator\Import\Perchance\Text;
  * A section whose entries are plain text becomes a list; any other, and the section drawn first — `output`, or the
  * first one —, becomes a generator, each entry a template. Refused, with the line of the problem: an unknown or empty
  * section, a bracket or a brace that is not closed or holds anything else, an entry outside a section, an indentation
- * of one space, a weight that is not positive, and texts, sections or nesting past the bounds below.
+ * of one space, a weight that is not positive, and tables past the bounds below.
  */
 final readonly class PerchanceImporter
 {
@@ -58,6 +58,17 @@ final readonly class PerchanceImporter
      * The heaviest weight.
      */
     public const int MAX_WEIGHT = TableParser::MAX_WEIGHT;
+
+    /**
+     * The most entries of all the sections, and the most texts, rolls, references, ranges, choices and parts of choices
+     * they hold.
+     */
+    public const int MAX_PARTS = TableParser::MAX_PARTS;
+
+    /**
+     * The most bytes of texts and references written in the templates.
+     */
+    public const int MAX_TEMPLATE_BYTES = 2_097_152;
 
     /**
      * The digits after the point a weight keeps.
@@ -124,6 +135,7 @@ final readonly class PerchanceImporter
         $credit = $this->attribution?->toArray() ?? [];
         $locale = null === $this->locale ? [] : ['locale' => $this->locale];
         $document = [];
+        $written = new Budget(self::MAX_TEMPLATE_BYTES, \sprintf('the texts and references of the templates take at most %d bytes', self::MAX_TEMPLATE_BYTES));
 
         foreach ($sections as $name => $entries) {
             $name = (string) $name;
@@ -144,7 +156,7 @@ final readonly class PerchanceImporter
 
             foreach ($entries as $index => $entry) {
                 $counter = 0;
-                $template = $this->template($entry->segments, $sections, $generators, $counter, 'perchance > '.$name);
+                $template = $this->template($entry->segments, $sections, $generators, $counter, $written, 'perchance > '.$name);
                 $templates[] = 1 === $weights[$index] ? $template : ['template' => $template, 'weight' => $weights[$index]];
             }
 
@@ -181,7 +193,7 @@ final readonly class PerchanceImporter
      * @param array<array-key, list<Branch>>         $sections
      * @param array<string, true>                    $generators
      */
-    private function template(array $segments, array $sections, array $generators, int &$counter, string $at): string
+    private function template(array $segments, array $sections, array $generators, int &$counter, Budget $written, string $at): string
     {
         $template = '';
         $plain = '';
@@ -193,16 +205,16 @@ final readonly class PerchanceImporter
                 continue;
             }
 
-            $template .= TemplateText::literal($plain).match (true) {
-                $segment instanceof Dice => '{{ roll('.TemplateText::string($segment->expression).') }}',
-                $segment instanceof Range => '{{ between('.$segment->min.', '.$segment->max.') }}',
-                $segment instanceof Reference => '{{ '.$this->reference($segment, $sections, $generators, $at).' }}',
-                default => $this->choice($segment, $sections, $generators, $counter, $at),
+            $template .= $written->write(TemplateText::literal($plain), $at).match (true) {
+                $segment instanceof Dice => $written->write('{{ roll('.TemplateText::string($segment->expression).') }}', $at),
+                $segment instanceof Range => $written->write('{{ between('.$segment->min.', '.$segment->max.') }}', $at),
+                $segment instanceof Reference => '{{ '.$this->reference($segment, $sections, $generators, $written, $at).' }}',
+                default => $this->choice($segment, $sections, $generators, $counter, $written, $at),
             };
             $plain = '';
         }
 
-        return $template.TemplateText::literal($plain);
+        return $template.$written->write(TemplateText::literal($plain), $at);
     }
 
     /**
@@ -211,7 +223,7 @@ final readonly class PerchanceImporter
      * @param array<array-key, list<Branch>> $sections
      * @param array<string, true>            $generators
      */
-    private function reference(Reference $reference, array $sections, array $generators, string $at): string
+    private function reference(Reference $reference, array $sections, array $generators, Budget $written, string $at): string
     {
         if (!\array_key_exists($reference->name, $sections)) {
             throw InvalidDefinition::at($at, \sprintf('the section "%s" does not exist', $reference->name));
@@ -222,6 +234,7 @@ final readonly class PerchanceImporter
         }
 
         $call = (isset($generators[$reference->name]) ? 'generate(' : 'pick(').TemplateText::string($this->prefix.$reference->name);
+        $written->spend(('selectMany' === $reference->method ? $reference->count : 1) * (\strlen($call) + \strlen('), ')), $at);
 
         return match ($reference->method) {
             null => $call.')',
@@ -237,24 +250,24 @@ final readonly class PerchanceImporter
      * @param array<array-key, list<Branch>> $sections
      * @param array<string, true>            $generators
      */
-    private function choice(Choice $choice, array $sections, array $generators, int &$counter, string $at): string
+    private function choice(Choice $choice, array $sections, array $generators, int &$counter, Budget $written, string $at): string
     {
         $weights = $this->weights(array_map(static fn (Branch $branch): string => $branch->weight, $choice->branches));
         $variable = 'choice_'.++$counter;
-        $template = '{% set '.$variable.' = between(1, '.array_sum($weights).') %}';
+        $template = $written->write('{% set '.$variable.' = between(1, '.array_sum($weights).') %}', $at);
         $running = 0;
         $last = \count($choice->branches) - 1;
 
         foreach ($choice->branches as $index => $branch) {
             $running += $weights[$index];
-            $template .= match ($index) {
+            $template .= $written->write(match ($index) {
                 0 => '{% if '.$variable.' <= '.$running.' %}',
                 $last => '{% else %}',
                 default => '{% elseif '.$variable.' <= '.$running.' %}',
-            };
-            $template .= $this->template($branch->segments, $sections, $generators, $counter, $at);
+            }, $at);
+            $template .= $this->template($branch->segments, $sections, $generators, $counter, $written, $at);
         }
 
-        return $template.'{% endif %}';
+        return $template.$written->write('{% endif %}', $at);
     }
 }

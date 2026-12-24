@@ -7,6 +7,7 @@ namespace Tilttek\Generator\Import\Perchance;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Exception\DiceException;
 use Tilttek\Generator\Exception\InvalidDefinition;
+use Tilttek\Generator\Import\Budget;
 use Tilttek\Generator\Loading\Reader;
 
 /**
@@ -36,13 +37,28 @@ final readonly class TableParser
      */
     public const int MAX_WEIGHT = 1_000_000;
 
+    /**
+     * The most entries of all the sections, and the most texts, rolls, references, ranges, choices and parts of choices
+     * they hold.
+     */
+    public const int MAX_PARTS = 100_000;
+
     private const string DICE = '/(?<![\w.])(\d{0,3}d\d{1,4}(?:[+-]\d{1,6})?)(?!\w)/';
 
     private DiceRoller $dice;
 
-    public function __construct(private string $prefix = '')
+    private Budget $entries;
+
+    private Budget $parts;
+
+    /**
+     * @param int $parts the most entries, and the most parts of all of them
+     */
+    public function __construct(private string $prefix = '', int $parts = self::MAX_PARTS)
     {
         $this->dice = new DiceRoller();
+        $this->entries = new Budget($parts, \sprintf('the tables have at most %d entries', $parts));
+        $this->parts = new Budget($parts, \sprintf('the entries have at most %d parts: their texts, rolls, references, ranges, choices and the parts of these', $parts));
     }
 
     /**
@@ -82,45 +98,75 @@ final readonly class TableParser
      * The lines of the tables, by number: those of the fenced blocks marked `perhaps` or `perchance` when there are
      * any, otherwise all of them.
      *
-     * @return array<int, string>
+     * @return iterable<int, string>
      */
-    private function lines(string $text): array
+    private function lines(string $text): iterable
     {
-        $numbered = [];
+        return $this->hasBlock($text) ? $this->blockLines($text) : $this->everyLine($text);
+    }
 
-        $lines = preg_split('/\r\n|\r|\n/', $text);
-
-        foreach (false === $lines ? [] : $lines as $index => $line) {
-            $numbered[$index + 1] = $line;
-        }
-
-        $fenced = [];
+    /**
+     * @return iterable<int, string>
+     */
+    private function blockLines(string $text): iterable
+    {
         $inside = false;
-        $found = false;
 
-        foreach ($numbered as $number => $line) {
-            if (!$inside && 1 === preg_match('/^\s*(```|~~~)\s*(perhaps|perchance)\s*$/i', $line)) {
-                $inside = true;
-                $found = true;
-            } elseif ($inside && 1 === preg_match('/^\s*(```|~~~)\s*$/', $line)) {
+        foreach ($this->everyLine($text) as $number => $line) {
+            if (!$inside) {
+                $inside = $this->opensBlock($line);
+            } elseif (1 === preg_match('/^\s*(```|~~~)\s*$/', $line)) {
                 $inside = false;
-            } elseif ($inside) {
-                $fenced[$number] = $line;
+            } else {
+                yield $number => $line;
+            }
+        }
+    }
+
+    private function hasBlock(string $text): bool
+    {
+        foreach ($this->everyLine($text) as $line) {
+            if ($this->opensBlock($line)) {
+                return true;
             }
         }
 
-        // Once a block has been found, only blocks are read.
-        return $found ? $fenced : $numbered;
+        return false;
+    }
+
+    private function opensBlock(string $line): bool
+    {
+        return 1 === preg_match('/^\s*(```|~~~)\s*(perhaps|perchance)\s*$/i', $line);
+    }
+
+    /**
+     * The lines one at a time, from number 1: a text of line breaks alone would take many times its size as an array.
+     *
+     * @return iterable<int, string>
+     */
+    private function everyLine(string $text): iterable
+    {
+        $length = \strlen($text);
+        $start = 0;
+        $number = 1;
+
+        do {
+            $end = $start + strcspn($text, "\r\n", $start);
+
+            yield $number++ => substr($text, $start, $end - $start);
+
+            $start = $end + ("\r\n" === substr($text, $end, 2) ? 2 : 1);
+        } while ($end !== $length);
     }
 
     /**
      * The entries of each section with their line, in the order of the sections.
      *
-     * @param array<int, string> $lines
+     * @param iterable<int, string> $lines
      *
      * @return array<string, list<array{int, string}>>
      */
-    private function sections(array $lines): array
+    private function sections(iterable $lines): array
     {
         $sections = [];
         $current = null;
@@ -142,6 +188,7 @@ final readonly class TableParser
                     throw InvalidDefinition::at($at, \sprintf('a section has at most %d entries', self::MAX_SECTIONS));
                 }
 
+                $this->entries->spend(1, $at);
                 $sections[$current][] = [$number, trim($line)];
 
                 continue;
@@ -230,8 +277,9 @@ final readonly class TableParser
                 continue;
             }
 
-            array_push($segments, ...$this->plain($plain));
+            array_push($segments, ...$this->plain($plain, $at));
             $plain = '';
+            $this->parts->spend(1, $at);
             $segments[] = match ($character) {
                 '\\' => new Text($position < $length ? $text[$position++] : '\\'),
                 '[' => $this->reference($text, $position, $at),
@@ -239,7 +287,7 @@ final readonly class TableParser
             };
         }
 
-        return [...$segments, ...$this->plain($plain)];
+        return [...$segments, ...$this->plain($plain, $at)];
     }
 
     /**
@@ -247,7 +295,7 @@ final readonly class TableParser
      *
      * @return list<Text|Dice>
      */
-    private function plain(string $text): array
+    private function plain(string $text, string $at): array
     {
         $segments = [];
 
@@ -255,6 +303,7 @@ final readonly class TableParser
 
         foreach (false === $parts ? [] : $parts as $index => $part) {
             if ('' !== $part) {
+                $this->parts->spend(1, $at);
                 $segments[] = 1 === $index % 2 && $this->rolls($part) ? new Dice($part) : new Text($part);
             }
         }
@@ -326,6 +375,7 @@ final readonly class TableParser
         $branches = [];
 
         do {
+            $this->parts->spend(1, $at);
             $segments = $this->segments($text, $position, ['|', '}'], $depth, $at);
 
             if ($position >= \strlen($text)) {
