@@ -6,6 +6,7 @@ namespace Tilttek\TableSafetyBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
@@ -17,11 +18,12 @@ use Doctrine\DBAL\Types\Types;
  *
  * - `tilttek_table_safety_table`: each table's settings, as JSON;
  * - `tilttek_table_safety_participation`: each participant's lines and veils, checklist and session zero at each
- *   table, as JSON, one row per table and participant;
+ *   table, as JSON, one row per table and participant, with its place in the agreement and in the pact, null in one it
+ *   does not answer;
  * - `tilttek_table_safety_signal`: the signals raised during play — the author's reference only on a named signal —,
  *   ordered by the microsecond they were raised at, an answer with the check-in it answers, `check_in`;
  * - `tilttek_table_safety_feedback`: the stars and wishes of each session, one row per table, session and participant,
- *   with the moment of the first ones, `first_given_at`.
+ *   with the moment of the first ones, `first_given_at`, and their place in the session.
  */
 final class TableSafetyTables
 {
@@ -68,8 +70,12 @@ final class TableSafetyTables
                 ->addColumn(self::text('session_zero'))
                 ->addColumn(self::date('first_answered_at'))
                 ->addColumn(self::date('updated_at'))
+                ->addColumn(self::integer('agreement_place', false))
+                ->addColumn(self::integer('pact_place', false))
                 ->addPrimaryKeyConstraint(self::primary('table_ref', 'participant'))
                 ->addIndex(self::index('tilttek_table_safety_participation_participant', 'participant'))
+                ->addIndex(self::unique('tilttek_table_safety_participation_agreement', 'table_ref', 'agreement_place'))
+                ->addIndex(self::unique('tilttek_table_safety_participation_pact', 'table_ref', 'pact_place'))
                 ->create());
         }
 
@@ -101,8 +107,10 @@ final class TableSafetyTables
                 ->addColumn(self::text('feedback'))
                 ->addColumn(self::date('first_given_at'))
                 ->addColumn(self::date('given_at'))
+                ->addColumn(self::integer('place'))
                 ->addPrimaryKeyConstraint(self::primary('table_ref', 'session', 'participant'))
                 ->addIndex(self::index('tilttek_table_safety_feedback_participant', 'participant'))
+                ->addIndex(self::unique('tilttek_table_safety_feedback_place', 'table_ref', 'session', 'place'))
                 ->create());
         }
 
@@ -134,6 +142,14 @@ final class TableSafetyTables
     }
 
     /**
+     * @param non-empty-string $name
+     */
+    private static function integer(string $name, bool $notNull = true): Column
+    {
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::INTEGER)->setNotNull($notNull)->create();
+    }
+
+    /**
      * @param non-empty-string ...$columns
      */
     private static function primary(string ...$columns): PrimaryKeyConstraint
@@ -148,5 +164,14 @@ final class TableSafetyTables
     private static function index(string $name, string ...$columns): Index
     {
         return Index::editor()->setUnquotedName($name)->setUnquotedColumnNames(...$columns)->create();
+    }
+
+    /**
+     * @param non-empty-string $name
+     * @param non-empty-string ...$columns
+     */
+    private static function unique(string $name, string ...$columns): Index
+    {
+        return Index::editor()->setUnquotedName($name)->setType(IndexType::UNIQUE)->setUnquotedColumnNames(...$columns)->create();
     }
 }

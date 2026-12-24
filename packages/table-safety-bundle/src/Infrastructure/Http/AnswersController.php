@@ -103,15 +103,18 @@ final readonly class AnswersController
         $form = $this->forms->createNamed('session_zero', SessionZeroType::class, $settings->sessionZero->keep($answers)->toArray(), ['template' => $settings->sessionZero]);
         $form->handleRequest($request);
 
-        $refused = false;
+        $refused = '';
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        // Before the validation, which would only say that a question the page showed is not expected.
+        if ($form->isSubmitted() && $form->get(SessionZeroType::QUESTIONS)->getData() !== $settings->sessionZero->fingerprint()) {
+            $refused = 'changed';
+        } elseif ($form->isSubmitted() && $form->isValid()) {
             try {
                 $this->safety->answerSessionZero($reference, $participant, array_filter($form->getData(), static fn (mixed $answer): bool => null !== $answer), $this->clock->now());
 
                 return $this->back(self::SESSION_ZERO, $reference->toString());
             } catch (TableSafetyException) {
-                $refused = true;
+                $refused = 'invalid';
             }
         }
 

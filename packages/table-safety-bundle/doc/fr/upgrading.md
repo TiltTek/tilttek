@@ -1,5 +1,76 @@
-<!-- phil-dev source-sha256=930078e45f32e2bb3f443d588971d80f3b5d76b03e7993a2f028d82670b615ba -->
+<!-- phil-dev source-sha256=c909687241c4def12b4705ee3cc5ebac19cef1819bb1c108e7e2293c5c687f88 -->
 # Mettre à niveau
+
+## Les places des réponses
+
+`tilttek_table_safety_feedback` gagne une colonne, `place`, et `tilttek_table_safety_participation` deux,
+`agreement_place` et `pact_place` : le rang où chaque réponse est arrivée, que suivent les sommaires de
+`tilttek/table-safety` 0.6. Un index unique sur chacune empêche deux réponses qui arrivent ensemble d'en partager une :
+le bundle récrit la seconde, sauf dans une transaction de l'application, qui reçoit l'exception.
+
+Une migration les ajoute et les remplit dans l'ordre que les sommaires avaient jusqu'ici, pour qu'aucun ne change : par
+le moment de la première réponse, puis par participant. Deux réponses de la même seconde suivent la collation de la
+base, et peuvent changer de place une fois. La première requête supprime les séances où personne n'a laissé d'étoile ni
+de souhait, que les versions antérieures gardaient. Une ligne vide d'une autre séance reste, comme la place qu'elle est,
+jusqu'à la fin de `feedback_retention`. Sur MySQL, le `NOT NULL` s'écrit `MODIFY place INT NOT NULL`.
+
+```php
+public function up(Schema $schema): void
+{
+    $this->addSql(<<<'SQL'
+        DELETE FROM tilttek_table_safety_feedback WHERE (table_ref, session) IN (SELECT table_ref, session
+            FROM (SELECT table_ref, session FROM tilttek_table_safety_feedback GROUP BY table_ref, session HAVING MAX(CASE WHEN feedback = '{"stars":[],"wishes":[]}' THEN 0 ELSE 1 END) = 0) empty_sessions)
+        SQL);
+    $this->addSql('ALTER TABLE tilttek_table_safety_feedback ADD place INT DEFAULT NULL');
+    $this->addSql(<<<'SQL'
+        UPDATE tilttek_table_safety_feedback SET place =
+            (SELECT ranked.place
+            FROM (SELECT table_ref, session, participant, ROW_NUMBER() OVER (PARTITION BY table_ref, session ORDER BY first_given_at, participant) AS place
+                FROM tilttek_table_safety_feedback)
+            ranked WHERE ranked.table_ref = tilttek_table_safety_feedback.table_ref AND ranked.session = tilttek_table_safety_feedback.session AND ranked.participant = tilttek_table_safety_feedback.participant)
+        SQL);
+    $this->addSql('ALTER TABLE tilttek_table_safety_feedback ALTER place SET NOT NULL');
+    $this->addSql('CREATE UNIQUE INDEX tilttek_table_safety_feedback_place ON tilttek_table_safety_feedback (table_ref, session, place)');
+    $this->addSql('ALTER TABLE tilttek_table_safety_participation ADD agreement_place INT DEFAULT NULL');
+    $this->addSql('ALTER TABLE tilttek_table_safety_participation ADD pact_place INT DEFAULT NULL');
+    $this->addSql(<<<'SQL'
+        UPDATE tilttek_table_safety_participation SET agreement_place =
+            (SELECT ranked.place
+            FROM (SELECT table_ref, participant, ROW_NUMBER() OVER (PARTITION BY table_ref ORDER BY first_answered_at, participant) AS place
+                FROM tilttek_table_safety_participation WHERE lines_and_veils <> '{}' OR consent <> '{}')
+            ranked WHERE ranked.table_ref = tilttek_table_safety_participation.table_ref AND ranked.participant = tilttek_table_safety_participation.participant)
+        SQL);
+    $this->addSql(<<<'SQL'
+        UPDATE tilttek_table_safety_participation SET pact_place =
+            (SELECT ranked.place
+            FROM (SELECT table_ref, participant, ROW_NUMBER() OVER (PARTITION BY table_ref ORDER BY first_answered_at, participant) AS place
+                FROM tilttek_table_safety_participation WHERE session_zero <> '{}')
+            ranked WHERE ranked.table_ref = tilttek_table_safety_participation.table_ref AND ranked.participant = tilttek_table_safety_participation.participant)
+        SQL);
+    $this->addSql('CREATE UNIQUE INDEX tilttek_table_safety_participation_agreement ON tilttek_table_safety_participation (table_ref, agreement_place)');
+    $this->addSql('CREATE UNIQUE INDEX tilttek_table_safety_participation_pact ON tilttek_table_safety_participation (table_ref, pact_place)');
+}
+```
+
+Une séance zéro enregistrée à partir de maintenant contient le texte des questions du meneur, dans la même colonne : une
+version antérieure du bundle ne la lit plus.
+
+## Les signaux nommés à qui la page le dit
+
+Chaque formulaire de `_signal_buttons.html.twig` envoie `named` : `table`, `game-master`, ou vide, à qui la page a dit
+que le nom serait montré. Une application qui remplace le gabarit, ou qui lève des signaux par son propre script,
+l'envoie aussi : sans lui, chaque signal est anonyme. Le gabarit prend maintenant les réglages de la table, `settings`.
+
+`GET /table-safety/{table}/signals` ne donne plus au meneur les signaux discrets sans `game-master=1`.
+`_signals.html.twig` donne deux attributs de plus au contrôleur, `data-tilttek--table-safety--signals-poll-in-value` et
+`-discreet-value`.
+
+## Les questions qu'un formulaire nomme
+
+`SessionZeroType` ajoute un champ caché, `_questions` : une application qui remplace `session_zero.html.twig` sans
+`form_end()` l'affiche, sinon aucune séance zéro n'est enregistrée. Les questions écrites par le meneur gardent leur
+clé, `own-1` et les autres, jusqu'à ce qu'elles soient reformulées. Dans les gabarits, `refused` vaut `invalid`,
+`changed` ou rien.
 
 ## L'abonnement renouvelé par un envoi
 

@@ -65,14 +65,14 @@ abstract class StoresTestCase extends TestCase
     {
         $store = $this->participations();
         $first = $this->participation('7', 'ana', LinesAndVeils::none()->with('gore', Boundary::Veil));
-        $second = $this->participation('7', 'ana', LinesAndVeils::none()->with('gore', Boundary::Line), ConsentChecklist::none()->with('war', ConsentLevel::Red), new Answers(['tone' => 'dark', 'pillars' => ['combat']]));
+        $second = $this->participation('7', 'ana', LinesAndVeils::none()->with('gore', Boundary::Line), ConsentChecklist::none()->with('war', ConsentLevel::Red), new Answers(['tone' => 'dark', 'pillars' => ['combat'], 'own-1' => 'snacks'], ['own-1' => ['prompt' => 'What to bring?', 'options' => ['snacks' => 'Snacks']]]));
 
         self::assertNull($store->find($first->table, $first->participant));
 
         $store->save($first);
         $store->save($second);
 
-        self::assertEquals($second, $store->find($first->table, $first->participant));
+        self::assertEquals($second->placed(1, 1), $store->find($first->table, $first->participant));
         self::assertEquals(new DateTimeImmutable('2026-11-12 17:30:00 UTC'), $store->find($first->table, $first->participant)?->firstAnsweredAt);
         self::assertEquals(new DateTimeImmutable('2026-11-12 18:00:00 UTC'), $store->find($first->table, $first->participant)?->updatedAt);
         self::assertNull($store->find(ResourceReference::of('table', '8'), $first->participant));
@@ -222,13 +222,16 @@ abstract class StoresTestCase extends TestCase
 
         $store->add($this->signal('7', SignalKind::CheckIn, '20:03'));
         $store->add($this->signal('7', SignalKind::AllGood, '20:04'));
-        $store->add($this->signal('8', SignalKind::XCard, '20:00'));
+        $store->add($elsewhere = $this->signal('8', SignalKind::XCard, '20:03'));
         $store->acknowledge($table, $seen->id, new DateTimeImmutable('2026-11-12 20:06:00 UTC'));
 
         self::assertEquals([$first, $second, $third], $store->unacknowledged($table, 10));
         self::assertEquals([$first], $store->unacknowledged($table, 1));
-        self::assertEquals([$second, $third], $store->unacknowledged($table, 5, 1));
-        self::assertSame([], $store->unacknowledged($table, 5, 3));
+        self::assertEquals([$second, $third], $store->unacknowledged($table, 5, $first->id));
+        self::assertEquals([$second], $store->unacknowledged($table, 1, $seen->id));
+        self::assertSame([], $store->unacknowledged($table, 5, $third->id));
+        self::assertEquals([$first, $second, $third], $store->unacknowledged($table, 5, 'gone'));
+        self::assertEquals([$first, $second, $third], $store->unacknowledged($table, 5, $elsewhere->id));
         self::assertSame(3, $store->countUnacknowledged($table));
         self::assertSame([], $store->unacknowledged(ResourceReference::of('table', '9'), 5));
         self::assertSame(0, $store->countUnacknowledged(ResourceReference::of('table', '9')));
@@ -310,7 +313,7 @@ abstract class StoresTestCase extends TestCase
         $store->save($this->feedbackOf('7', 's2', 'ana', ['e']));
         $store->save($this->feedbackOf('8', 's1', 'ana', ['f']));
 
-        self::assertEquals([$ana, $replaced], $store->ofSession($table, 's1'));
+        self::assertEquals([$ana->placed(2), $replaced->placed(1)], $store->ofSession($table, 's1'));
         self::assertSame([], $store->ofSession($table, 's3'));
     }
 
@@ -320,8 +323,70 @@ abstract class StoresTestCase extends TestCase
         $feedback = new Feedback(ResourceReference::of('table', '7'), 's1', ResourceReference::of('member', 'ana'), new StarsAndWishes(['a']), new DateTimeImmutable('2026-11-12 20:05:00 UTC'), new DateTimeImmutable('2026-11-12 20:00:00 UTC'));
         $store->save($feedback);
 
-        self::assertEquals([$feedback], $store->ofSession(ResourceReference::of('table', '7'), 's1'));
-        self::assertEquals([$feedback], $store->ofParticipant(ResourceReference::of('member', 'ana')));
+        self::assertEquals([$feedback->placed(1)], $store->ofSession(ResourceReference::of('table', '7'), 's1'));
+        self::assertEquals([$feedback->placed(1)], $store->ofParticipant(ResourceReference::of('member', 'ana')));
+    }
+
+    public function testAFeedbackKeepsItsPlaceAndANewOneTakesTheNext(): void
+    {
+        $store = $this->feedback();
+        $table = ResourceReference::of('table', '7');
+        $places = static function (string $session = 's1') use ($store, $table): array {
+            $places = [];
+
+            foreach ($store->ofSession($table, $session) as $feedback) {
+                $places[$feedback->isVacated() ? 'vacated' : $feedback->participant->id] = $feedback->place;
+            }
+
+            ksort($places);
+
+            return $places;
+        };
+
+        // All of the same second, and the last to arrive the first by reference.
+        foreach (['bo', 'cy', 'dee', 'ana'] as $participant) {
+            $store->save($this->feedbackOf('7', 's1', $participant, ['a']));
+        }
+
+        $store->save($this->feedbackOf('7', 's2', 'dee', ['a']));
+        $store->save($this->feedbackOf('7', 's1', 'bo', ['b']));
+
+        self::assertSame(['ana' => 4, 'bo' => 1, 'cy' => 2, 'dee' => 3], $places());
+        self::assertSame(['dee' => 1], $places('s2'));
+
+        $store->eraseParticipant(ResourceReference::of('member', 'ana'));
+        $store->save($this->feedbackOf('7', 's1', 'ana', ['again']));
+
+        self::assertSame(['ana' => 5, 'bo' => 1, 'cy' => 2, 'dee' => 3, 'vacated' => 4], $places());
+    }
+
+    public function testAParticipationHasAPlaceInEachSummaryItAnswers(): void
+    {
+        $store = $this->participations();
+        $places = static function (string $table = '7') use ($store): array {
+            $places = [];
+
+            foreach ($store->ofTable(ResourceReference::of('table', $table)) as $participation) {
+                $places[$participation->participant->id] = [$participation->agreementPlace, $participation->pactPlace];
+            }
+
+            return $places;
+        };
+        $zero = new Answers(['tone' => 'dark']);
+
+        $store->save($this->participation('7', 'cy', LinesAndVeils::none(), null, $zero));
+        $store->save($this->participation('7', 'bo'));
+        $store->save($this->participation('7', 'ana', LinesAndVeils::none(), ConsentChecklist::none()->with('war', ConsentLevel::Red), $zero));
+        $store->save($this->participation('8', 'dee', null, null, $zero));
+
+        self::assertSame(['ana' => [2, 2], 'bo' => [1, null], 'cy' => [null, 1]], $places());
+        self::assertSame(['dee' => [1, 1]], $places('8'));
+
+        $store->save($this->participation('7', 'cy', null, null, $zero));
+        $store->save($this->participation('7', 'ana', null, null, Answers::none()));
+        $store->save($this->participation('7', 'bo', null, null, $zero));
+
+        self::assertSame(['ana' => [2, null], 'bo' => [1, 2], 'cy' => [3, 1]], $places());
     }
 
     public function testOldFeedbackIsPurged(): void
@@ -361,6 +426,7 @@ abstract class StoresTestCase extends TestCase
         $vacated = array_find($places, static fn (Feedback $feedback): bool => $feedback->isVacated());
         self::assertNotNull($vacated);
         self::assertTrue($vacated->starsAndWishes->isEmpty());
+        self::assertSame(1, $vacated->place);
         self::assertEquals([$this->feedbackOf('7', 's1', 'ana', ['a'])->firstGivenAt, $vacated->firstGivenAt], [$vacated->firstGivenAt, $vacated->givenAt]);
 
         self::assertSame(1, $store->eraseParticipant(ResourceReference::of('member', 'bo')));

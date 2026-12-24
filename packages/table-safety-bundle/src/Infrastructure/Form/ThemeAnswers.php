@@ -23,18 +23,16 @@ final class ThemeAnswers
     /**
      * @param array<string, Boundary|ConsentLevel> $answers by theme key
      *
-     * @return array<string, array<string, Boundary|ConsentLevel>> by category, then theme key
+     * @return array<string, array<string, Boundary|ConsentLevel>> by category, then theme key; those of the themes the
+     *                                                             table no longer has in a group of their own
      */
     public static function grouped(TableThemes $themes, array $answers): array
     {
         $grouped = [];
 
         foreach ($answers as $theme => $answer) {
-            $group = $themes->isCustom($theme) ? ThemeAnswersType::TABLE_GROUP : $themes->catalogue->theme($theme)?->category;
-
-            if (null !== $group) {
-                $grouped[$group][$theme] = $answer;
-            }
+            $group = $themes->isCustom($theme) ? ThemeAnswersType::TABLE_GROUP : $themes->catalogue->theme($theme)->category ?? ThemeAnswersType::GONE_GROUP;
+            $grouped[$group][$theme] = $answer;
         }
 
         return $grouped;

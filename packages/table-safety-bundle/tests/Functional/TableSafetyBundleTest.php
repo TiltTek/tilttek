@@ -16,6 +16,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Mercure\HubInterface;
 use Tilttek\TableSafety\Boundary;
@@ -24,6 +25,11 @@ use Tilttek\TableSafety\ConsentLevel;
 use Tilttek\TableSafety\Feedback\StarsAndWishes;
 use Tilttek\TableSafety\LinesAndVeils;
 use Tilttek\TableSafety\SafetyTool;
+use Tilttek\TableSafety\SessionZero\Question;
+use Tilttek\TableSafety\SessionZero\QuestionKind;
+use Tilttek\TableSafety\SessionZero\Template;
+use Tilttek\TableSafety\Signal\Audience;
+use Tilttek\TableSafety\Signal\Signal;
 use Tilttek\TableSafety\Signal\SignalKind;
 use Tilttek\TableSafety\TableSafety;
 use Tilttek\TableSafety\TableSettings;
@@ -123,7 +129,7 @@ final class TableSafetyBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         self::assertSelectorTextContains('h1', 'Table safety');
-        self::assertSelectorExists('section[data-controller="tilttek--table-safety--signals"][data-tilttek--table-safety--signals-hub-value="https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Atable-safety%3Atable%253A7%2F5981712"][data-tilttek--table-safety--signals-feed-url-value="/table-safety/table:7/signals"][data-tilttek--table-safety--signals-renew-url-value="/table-safety/table:7/subscription"][data-tilttek--table-safety--signals-renew-in-value="300"]');
+        self::assertSelectorExists('section[data-controller="tilttek--table-safety--signals"][data-tilttek--table-safety--signals-hub-value="https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Atable-safety%3Atable%253A7%2F5981712"][data-tilttek--table-safety--signals-feed-url-value="/table-safety/table:7/signals"][data-tilttek--table-safety--signals-renew-url-value="/table-safety/table:7/subscription"][data-tilttek--table-safety--signals-renew-in-value="300"][data-tilttek--table-safety--signals-poll-in-value="0"]');
         self::assertSelectorExists('p[role="status"][aria-live="polite"]');
         self::assertSelectorTextContains('section[data-controller] p[data-tilttek--table-safety--signals-target="empty"]', 'No signal yet.');
         self::assertSelectorExists('button.isDanger[type="submit"][aria-describedby="tilttek-table-safety-help-x-card"]');
@@ -134,7 +140,7 @@ final class TableSafetyBundleTest extends WebTestCase
         $form = $crawler->filter('form[data-tilttek-table-safety-signal]')->first()->form();
         $this->client->submit($form);
 
-        self::assertResponseRedirects('/table-safety/table:7?raised=x-card', 303);
+        self::assertResponseRedirects('/table-safety/table:7', 303);
         $this->assertVariesOnAccept();
         $hub = self::getContainer()->get(HubInterface::class);
         self::assertInstanceOf(RecordingHub::class, $hub);
@@ -163,12 +169,17 @@ final class TableSafetyBundleTest extends WebTestCase
         $this->client->request('GET', '/table-safety/table:7/signals');
         self::assertSame(['signals' => []], $this->json());
 
+        $this->client->request('GET', '/table-safety/table:7/signals?game-master=1');
+        self::assertSame(['signals' => []], $this->json());
+
         $this->tables->gameMaster = true;
         $this->client->request('GET', '/table-safety/table:7/signals');
+        self::assertSame(['signals' => []], $this->json());
+        $this->client->request('GET', '/table-safety/table:7/signals?game-master=1');
         $body = $this->json();
         self::assertIsArray($body['signals']);
         self::assertCount(1, $body['signals']);
-        $this->client->request('GET', '/table-safety/table:7/signals?after=2026-11-12T20:00:00%2B00:00');
+        $this->client->request('GET', '/table-safety/table:7/signals?game-master=1&after=2026-11-12T20:00:00%2B00:00');
         self::assertSame(['signals' => []], $this->json());
         $this->client->request('GET', '/table-safety/table:7/signals?after=never');
         self::assertResponseStatusCodeSame(400);
@@ -315,7 +326,7 @@ final class TableSafetyBundleTest extends WebTestCase
 
         $form = $crawler->filter('form[data-tilttek-table-safety-signal]')->reduce(static fn (Crawler $node): bool => 'check-in' === $node->filter('input[name="kind"]')->attr('value'))->form();
         $this->client->submit($form);
-        self::assertResponseRedirects('/table-safety/table:7/game-master?raised=check-in', 303);
+        self::assertResponseRedirects('/table-safety/table:7/game-master', 303);
         $clock = self::getContainer()->get('clock');
         self::assertInstanceOf(MockClock::class, $clock);
         $clock->sleep(1);
@@ -403,21 +414,26 @@ final class TableSafetyBundleTest extends WebTestCase
         $this->tables->gameMaster = true;
         $this->client->request('GET', '/table-safety/table:7/game-master');
         self::assertSelectorTextContains('section[aria-labelledby="tilttek-table-safety-waiting"]', '51 alerts wait to be seen');
+        self::assertSelectorExists('section[data-controller][data-tilttek--table-safety--signals-poll-in-value="30"][data-tilttek--table-safety--signals-discreet-value="game master only"][data-tilttek--table-safety--signals-feed-url-value="/table-safety/table:7/signals?game-master=1"]');
         self::assertSelectorExists('section[aria-labelledby="tilttek-table-safety-waiting"] li[data-id="'.$oldest->id.'"]');
         self::assertSelectorNotExists('section[data-controller] li[data-id="'.$oldest->id.'"]');
-        self::assertSelectorTextContains('section[aria-labelledby="tilttek-table-safety-waiting"] nav', 'Page 1 of 2');
-        self::assertSelectorExists('section[aria-labelledby="tilttek-table-safety-waiting"] nav a[href="/table-safety/table:7/game-master?waiting=2"]');
-        self::assertSelectorNotExists('section[aria-labelledby="tilttek-table-safety-waiting"] nav a[href="/table-safety/table:7/game-master?waiting=0"]');
+        $waiting = $safety->unacknowledged($table);
+        self::assertNotNull($waiting->next);
+        self::assertSelectorTextSame('section[aria-labelledby="tilttek-table-safety-waiting"] nav[aria-label="Pages of alerts"]', 'Next page');
+        self::assertSelectorExists('section[aria-labelledby="tilttek-table-safety-waiting"] nav a[href="/table-safety/table:7/game-master?waiting='.$waiting->next.'"]');
 
-        $this->client->request('GET', '/table-safety/table:7/game-master?waiting=9');
+        // Seen in another window meanwhile: the page after skips none of those left.
+        $safety->acknowledge($table, $oldest->id, $start);
+        $this->client->request('GET', '/table-safety/table:7/game-master?waiting='.$waiting->next);
         self::assertSelectorCount(1, 'section[aria-labelledby="tilttek-table-safety-waiting"] li');
-        self::assertSelectorTextContains('section[aria-labelledby="tilttek-table-safety-waiting"] nav', 'Page 2 of 2');
-        self::assertSelectorExists('section[aria-labelledby="tilttek-table-safety-waiting"] nav a[href="/table-safety/table:7/game-master?waiting=1"]');
-        self::assertSelectorNotExists('section[aria-labelledby="tilttek-table-safety-waiting"] nav a[href="/table-safety/table:7/game-master?waiting=3"]');
+        self::assertSelectorTextSame('section[aria-labelledby="tilttek-table-safety-waiting"] nav', 'First page');
+        self::assertSelectorExists('section[aria-labelledby="tilttek-table-safety-waiting"] nav a[href="/table-safety/table:7/game-master"]');
 
-        $this->client->request('GET', '/table-safety/table:7/game-master?waiting=-3');
-        self::assertSelectorTextContains('section[aria-labelledby="tilttek-table-safety-waiting"] nav', 'Page 1 of 2');
+        $this->client->request('GET', '/table-safety/table:7/game-master?waiting=2');
         self::assertSelectorCount(TableSafety::UNACKNOWLEDGED_PAGE, 'section[aria-labelledby="tilttek-table-safety-waiting"] li');
+
+        $this->client->request('GET', '/table-safety/table:7/game-master');
+        self::assertSelectorNotExists('section[aria-labelledby="tilttek-table-safety-waiting"] nav');
     }
 
     public function testAParticipantWhoRaisesTooManySignalsIsAskedToWait(): void
@@ -497,6 +513,88 @@ final class TableSafetyBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('[data-slot="alert"]', 'Your answers were not saved: check them, and answer every required question.');
         self::assertStringNotContainsString('The question "tone"', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testAnAnswerIsNeverSavedUnderAQuestionThePageDidNotShow(): void
+    {
+        $table = ResourceReference::of('table', '7');
+        $ask = static fn (string $prompt): Question => new Question('own-1', QuestionKind::Text, $prompt);
+        $configure = function (Question $question) use ($table): void {
+            $this->safety()->configure($table, TableSettings::defaults()->withSessionZero(new Template('mine', [$question])));
+        };
+        $configure($ask('What do you like?'));
+        $form = $this->client->request('GET', '/table-safety/table:7/session-zero')->filter('form[name="session_zero"]')->form();
+        $form['session_zero[own-1]'] = 'Spiders';
+        $configure($ask('What do you fear?'));
+
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[data-slot="alert"]', 'the game master changed the questions meanwhile');
+        self::assertSame([], $this->safety()->export(ResourceReference::of('member', 'ana'))['participations']);
+
+        $this->client->submit($this->client->getCrawler()->filter('form[name="session_zero"]')->form());
+        self::assertResponseRedirects('/table-safety/table:7/session-zero?saved=1', 303);
+        self::assertSame('What do you fear?', $this->safety()->export(ResourceReference::of('member', 'ana'))['participations'][0]['session_zero_questions']['own-1']['prompt']);
+
+        // The question of the page went altogether.
+        $configure(new Question('own-2', QuestionKind::Text, 'And now?'));
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[data-slot="alert"]', 'the game master changed the questions meanwhile');
+    }
+
+    public function testALineOutlivesTheThemeItWasDrawnOn(): void
+    {
+        $table = ResourceReference::of('table', '7');
+        $ana = ResourceReference::of('member', 'ana');
+        $this->safety()->configure($table, TableSettings::defaults()->withCustomThemes(['table-spiders' => 'Spiders']));
+        $this->safety()->answerLinesAndVeils($table, $ana, LinesAndVeils::none()->with('table-spiders', Boundary::Line), new DateTimeImmutable('2026-11-12 19:00:00 UTC'));
+        $this->safety()->configure($table, TableSettings::defaults()->withCustomThemes(['table-giant-spiders' => 'Giant spiders']));
+
+        $form = $this->client->request('GET', '/table-safety/table:7/answers')->filter('form[name="lines_and_veils"]')->form();
+        self::assertSelectorTextContains('form[name="lines_and_veils"]', 'Themes this table no longer has');
+        $form['lines_and_veils[violence][gore]'] = 'veil';
+        $this->client->submit($form);
+        self::assertResponseRedirects('/table-safety/table:7/answers?saved=1', 303);
+
+        $kept = $this->safety()->export($ana)['participations'][0]['lines_and_veils'];
+        ksort($kept);
+        self::assertSame(['gore' => 'veil', 'table-spiders' => 'line'], $kept);
+    }
+
+    public function testASignalIsNeverNamedToMoreThanThePageSaid(): void
+    {
+        $table = ResourceReference::of('table', '7');
+        $named = TableSettings::defaults()->withNamedSignals(true);
+        $author = '.tilttek-table-safety__author';
+        $form = fn (string $kind = 'x-card'): Form => $this->client->request('GET', '/table-safety/table:7')->filter('input[name="kind"][value="'.$kind.'"]')->closest('form')?->form() ?? self::fail('No such signal.');
+        $seen = [];
+        $raisedBy = function (Form $form) use ($table, &$seen): ?string {
+            $this->client->submit($form);
+            self::assertResponseRedirects('/table-safety/table:7', 303);
+            $raised = array_values(array_filter($this->safety()->signals($table, true), static fn (Signal $signal): bool => !\in_array($signal->id, $seen, true)));
+            self::assertCount(1, $raised);
+            $seen[] = $raised[0]->id;
+
+            return $raised[0]->raisedBy?->toString();
+        };
+
+        $anonymous = $form();
+        self::assertSelectorTextSame($author, 'Your signal is anonymous: nobody sees who raised it.');
+        $this->safety()->configure($table, $named);
+        self::assertNull($raisedBy($anonymous));
+
+        $toTheTable = $form();
+        self::assertSelectorTextSame($author, 'This table names its signals. The whole table sees who raised yours. For “Leave the game”, the game master alone does. The answers to a check-in stay anonymous.');
+        self::assertSame('member:ana', $raisedBy($toTheTable));
+        self::assertSame('member:ana', $raisedBy($form('open-door')));
+
+        $this->safety()->configure($table, $named->withSignalsSeenBy(Audience::GameMaster));
+        $toTheGameMaster = $form();
+        self::assertSelectorTextSame($author, 'This table names its signals. The game master sees who raised yours. The answers to a check-in stay anonymous.');
+        self::assertSame('member:ana', $raisedBy($toTheGameMaster));
+        $this->safety()->configure($table, $named);
+        self::assertNull($raisedBy($toTheGameMaster));
     }
 
     public function testAParticipantAnswersACheckInTwice(): void

@@ -10,14 +10,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
-The renewal of a subscription is a `POST` with a CSRF token, and `symfony/rate-limiter` is required: see
-`doc/upgrading.md`.
+The answers gain a place in the database, which takes a migration; the renewal of a subscription is a `POST` with a CSRF
+token; and `symfony/rate-limiter` is required: see `doc/upgrading.md`.
 
 ### Security
 
 - Purging the oldest stars and wishes of a session, or erasing a participant, closed up the groups of the summary and
   showed the anonymous stars and wishes of the participant who waited for a group. Their place is now kept, without the
   reference or the text, until the session is purged whole; the erasure report says `redacted`.
+- The answers are taken in the order the store received them, in the columns `place`, `agreement_place` and
+  `pact_place`: two answers of the same second, or a participant who answered the session zero long before their lines
+  and veils, could change a summary already shown by the answers of one person, and tell whose they were.
+- The buttons of the signals say whether the name of who raises one is shown, and to whom, and send what they said: a
+  signal raised from a page that said it was anonymous stays so when the game master has since chosen named signals.
+- The table's screen no longer receives the discreet signals from the feed when the game master opens it: `GET
+  /table-safety/{table}/signals` gives them only with `game-master=1`, which the game master's screen sends.
+- The address a participant returns to after a signal no longer holds its kind, such as `raised=not-okay`, which stayed
+  in the browser's history and the server's log.
 - Requires `symfony/rate-limiter`: without it, the cadence of the signals and the answers to a check-in had no limit,
   and nothing said so.
 - `/table-safety/{table}/subscription`, which sets the authorization cookie of the hub, takes a `POST` with a CSRF token
@@ -28,6 +37,9 @@ The renewal of a subscription is a `POST` with a CSRF token, and `symfony/rate-l
 
 - `cadence.answers` is 2 by default rather than 1: a participant may change their mind once. Both answers count, since
   an anonymous answer cannot be replaced.
+- The pages of the alerts follow one another by the last alert shown, `?waiting=<identifier>`, rather than by number.
+- The game master's screen reads the feed every 30 seconds beside the hub, since another screen of the same browser may
+  take its discreet signals away (`doc/real-time.md`).
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 
 ### Fixed
@@ -35,6 +47,17 @@ The renewal of a subscription is a `POST` with a CSRF token, and `symfony/rate-l
 - After the game master changed the questions of the session zero, a participant who had answered one that went could no
   longer save anything: every attempt was answered 422. The form is now filled with the answers the questions still
   take.
+- A question the game master writes has a key made of its words rather than of its rank: a new question no longer takes
+  the answers given to the one it replaces. A question the application wrote keeps its options when the settings are
+  saved.
+- A session zero sent from a page opened before the game master changed the questions is no longer saved under the new
+  ones: it is shown again, saying why.
+- The export says to what question of the game master each answer was given.
+- Rewording or removing a theme no longer loses the lines, veils and levels given to it at the next answer saved: they
+  are shown last, to keep or to take back. Two long themes with the same beginning no longer take the same key.
+- A page of the alerts no longer skips any when others are seen meanwhile in another window.
+- Signals received together are announced together to screen readers, rather than the last alone, and a screen that was
+  left no longer goes on renewing its subscription.
 - A session zero refused by the library says so in the language of the page, rather than with the English text of the
   exception.
 

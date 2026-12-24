@@ -10,7 +10,7 @@ nav:
 table:
     title: Table safety
     raise: Raise a signal
-    no_explanation: Anyone may raise a signal at any moment, without explaining why. Nobody sees who raised it unless the table chose so.
+    no_explanation: Anyone may raise a signal at any moment, without explaining why.
 signals:
     title: Signals
     none: No signal yet.
@@ -18,6 +18,12 @@ signals:
     sent: Signal sent.
     offline: The live updates are interrupted; reload the page to see the latest signals.
     discreet: game master only
+    author:
+        anonymous: 'Your signal is anonymous: nobody sees who raised it.'
+        table: This table names its signals. The whole table sees who raised yours.
+        game-master: This table names its signals. The game master sees who raised yours.
+        discreet: 'For “{signal}”, the game master alone does.'
+        check_in: The answers to a check-in stay anonymous.
     acknowledge: Mark as seen
     kinds:
         x-card: X-card
@@ -42,8 +48,8 @@ signals:
 waiting:
     title: Waiting to be seen
     count: '{count, plural, =0 {No alert waits to be seen.} one {# alert waits to be seen, the oldest first.} other {# alerts wait to be seen, the oldest first.}}'
-    page: 'Page {page} of {pages}'
-    previous: Previous page
+    pages: Pages of alerts
+    first: First page
     next: Next page
 agreement:
     title: What the table agreed
@@ -64,6 +70,8 @@ answers:
     consent: Consent checklist
     consent_help: Green, welcome; yellow, with care; red, not at this table.
     table_themes: This table's themes
+    gone_themes: Themes this table no longer has
+    take_back: Take back
     open: Open
     unanswered: No answer
     line: Line
@@ -92,7 +100,9 @@ cards:
     red: Red
 session_zero:
     title: Session zero
-    refused: 'Your answers were not saved: check them, and answer every required question.'
+    refused:
+        invalid: 'Your answers were not saved: check them, and answer every required question.'
+        changed: 'Your answers were not saved: the game master changed the questions meanwhile. Read them again, then save.'
     help: The answers of the table form its pact. The game master sees them gathered, never who gave which.
     safety_help: 'Keep what must stay out of the game for your lines and veils and your consent checklist: the game master sees them from your first answer, never who gave them, while the answers here wait for a group of participants.'
     safety_link: Answer the lines, veils and checklist

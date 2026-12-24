@@ -81,12 +81,20 @@ final readonly class DbalSignalStore implements SignalStore
     }
 
     #[Override]
-    public function unacknowledged(ResourceReference $table, int $limit, int $offset = 0): array
+    public function unacknowledged(ResourceReference $table, int $limit, ?string $after = null): array
     {
         [$condition, $parameters] = $this->waiting($table);
-        $sql = \sprintf('SELECT %s FROM %s WHERE %s ORDER BY raised_us, id', self::COLUMNS, TableSafetyTables::SIGNALS, $condition);
+        $raisedAt = null === $after ? false : $this->connection->fetchOne('SELECT raised_us FROM '.TableSafetyTables::SIGNALS.' WHERE id = ? AND table_ref = ?', [$after, $table->toString()]);
 
-        return $this->signals($this->connection->getDatabasePlatform()->modifyLimitQuery($sql, $limit, $offset), $parameters);
+        if (false !== $raisedAt) {
+            $raisedAt = Rows::integer($raisedAt);
+            $condition .= ' AND (raised_us > ? OR (raised_us = ? AND id > ?))';
+            $parameters[] = $raisedAt;
+            $parameters[] = $raisedAt;
+            $parameters[] = $after;
+        }
+
+        return $this->where($condition, $parameters, 'raised_us, id', $limit, array_map(static fn (int|string|null $value): ParameterType => \is_int($value) ? ParameterType::INTEGER : ParameterType::STRING, $parameters));
     }
 
     #[Override]

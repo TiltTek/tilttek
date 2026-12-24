@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\TableSafetyBundle\Tests\Unit\Infrastructure;
 
+use Doctrine\DBAL\Schema\Index\IndexType;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\TableSafetyBundle\Infrastructure\Doctrine\TableSafetyTables;
@@ -37,8 +38,12 @@ final class TablesTest extends TestCase
         self::assertSame(['table_ref', 'participant'], array_map(static fn (object $name): string => trim($name->toString(), '"'), $participations->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
         self::assertTrue($participations->hasColumn('first_answered_at'));
         self::assertTrue($participations->getColumn('first_answered_at')->getNotnull());
+        self::assertSame([false, false], [$participations->getColumn('agreement_place')->getNotnull(), $participations->getColumn('pact_place')->getNotnull()]);
+        self::assertSame([IndexType::UNIQUE, IndexType::UNIQUE], [$participations->getIndex('tilttek_table_safety_participation_agreement')->getType(), $participations->getIndex('tilttek_table_safety_participation_pact')->getType()]);
         $feedback = $manager->introspectTableByUnquotedName(TableSafetyTables::FEEDBACK);
         self::assertSame(['table_ref', 'session', 'participant'], array_map(static fn (object $name): string => trim($name->toString(), '"'), $feedback->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
+        self::assertTrue($feedback->getColumn('place')->getNotnull());
+        self::assertSame(IndexType::UNIQUE, $feedback->getIndex('tilttek_table_safety_feedback_place')->getType());
         $tables = $manager->introspectTableByUnquotedName(TableSafetyTables::TABLES);
         self::assertSame(['table_ref'], array_map(static fn (object $name): string => trim($name->toString(), '"'), $tables->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
     }

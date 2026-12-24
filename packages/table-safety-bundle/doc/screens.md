@@ -6,7 +6,7 @@
 |---|---|---|
 | `tilttek_table_safety_table` | `GET /table-safety/{table}` | a participant |
 | `tilttek_table_safety_raise` | `POST /table-safety/{table}/signals` | a participant |
-| `tilttek_table_safety_signals` | `GET /table-safety/{table}/signals?after=…` | a participant |
+| `tilttek_table_safety_signals` | `GET /table-safety/{table}/signals?after=…[&game-master=1]` | a participant |
 | `tilttek_table_safety_acknowledge` | `POST /table-safety/{table}/signals/{id}/acknowledge` | the game master |
 | `tilttek_table_safety_subscription` | `POST /table-safety/{table}/subscription[?game-master=1]` | a participant |
 | `tilttek_table_safety_answers` | `GET` and `POST /table-safety/{table}/answers` | a participant |
@@ -29,6 +29,14 @@ the signal. Raising a signal and marking one seen answer with `Vary: Accept`, so
 redirection to a script or the JSON to a browser. A participant who raises more signals than the
 [cadence](configuration.md) allows is answered 429, with `Retry-After`, so that nobody floods the screens.
 
+Near the buttons, the page says whether the signals are anonymous, or whom the name of who raises one is shown to, and
+each form sends what the page said. When the game master changes the setting meanwhile, a signal is never named to more
+people than that: it is raised without the name.
+
+The feed gives the signals the whole table sees, and the discreet ones too when the game master asks with
+`game-master=1`. The moments are to the second: reading again after the last `raised_at` received may give the signals
+of that second a second time, which a script tells apart by their `id`.
+
 An answer to a check-in sends the check-in its page showed, and counts for that one alone. When the game master asked
 again since, or the participant already gave the answers `cadence.answers` allows to it, two by default, the answer is
 refused: the page comes back saying why, and a script is answered 409 with the reason, `check-in-over` or
@@ -43,19 +51,25 @@ answers yet, and that the game master already sees every line and veil.
 ## A participant's answers
 
 `answers.html.twig` holds the lines and veils and the consent checklist, one group of radio buttons per theme, grouped
-by category, then the table's own themes. `session_zero.html.twig` shows the table's questions, with a sentence and a
+by category, then the table's own themes, then the ones answered that the table no longer has, each to keep or to take
+back. `session_zero.html.twig` shows the table's questions, with a sentence and a
 link that send a need of safety to the lines and veils and the consent checklist, which the game master sees from the
 first answer, while the answers of the session zero wait for a group of participants; `feedback.html.twig`, for a
 session the application's `TableSessions` says the participant took part in, two text areas, one star or one wish per
 line. Each page says who sees the answers.
 
+The session zero's form names the questions it shows: when the game master changed them meanwhile, nothing is saved, and
+the page comes back with the new ones, saying why.
+
 ## The game master's screen
 
-`game_master.html.twig` shows first the alerts not seen yet, oldest first, 50 a page (`?waiting=2`), however many
-signals followed them; then the last signals — discreet ones marked as such —, each with a button to mark it as seen;
-the answers to the last check-in, with a warning when someone asked to slow down or stop; what the table agreed; the pact;
-the stars and wishes of a session; and the settings form — tools, named signals, who sees the signals, the table's
-themes, the template of the session zero and the game master's own questions.
+`game_master.html.twig` shows first the alerts not seen yet, oldest first, 50 a page, each following the last alert of
+the one before (`?waiting=<identifier>`), however many signals followed them; then the last signals — discreet ones
+marked as such —, each with a button to mark it as seen; the answers to the last check-in, with a warning when someone
+asked to slow down or stop; what the table agreed; the pact; the stars and wishes of a session; and the settings form —
+tools, named signals, who sees the signals, the table's themes, the template of the session zero and the game master's
+own questions. A question or a theme whose text stays keeps the answers given to it; a new text is a new question or a
+new theme.
 
 ## The printable cards
 
@@ -98,15 +112,17 @@ application installed it. `table_safety_tools()` lists the tools for a legend or
 
 ## The Stimulus controller
 
-`tilttek--table-safety--signals` sits on the list of signals. It sends the forms marked `data-tilttek-table-safety-signal`
-in the background, so that raising a signal neither reloads the page nor loses its place; subscribes to the hub when
-there is one, and renews the subscription as it expires; reads from the feed the signals missed while the connection
-was lost; adds each new signal once, and updates one marked as seen. Without it, every form works as a plain form.
+`tilttek--table-safety--signals` sits on the list of signals. It sends the forms marked
+`data-tilttek-table-safety-signal` in the background, so that raising a signal neither reloads the page nor loses its
+place; subscribes to the hub when there is one, and renews the subscription as it expires; reads from the feed the
+signals missed while the connection was lost, and on the game master's screen every 30 seconds; adds each new signal
+once, and updates one marked as seen. Without it, every form works as a plain form.
 
 ## Accessibility
 
 - Each signal is a native button, reached and pressed with the keyboard, with a sentence that says what it does.
-- Each new signal is announced in a polite live region, by its kind and never by who raised it.
+- Each new signal is announced in a polite live region, by its kind and never by who raised it; those received together
+  are announced together.
 - Every section has a heading; the answers are radio buttons and checkboxes with their labels.
 - The confirmation of a saved form is announced as a status.
 - On the printable cards, each sheet is a table with a caption per category and headers for its themes and boxes;

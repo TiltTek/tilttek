@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSubscription, renewalDelay, renewalRequest } from '../../assets/src/lib/subscription.js';
+import { pollDelay, readSubscription, renewalDelay, renewalRequest } from '../../assets/src/lib/subscription.js';
 
 test('a renewed subscription is read from the answer of the server', () => {
     assert.deepEqual(readSubscription({ hub: 'https://hub.test/.well-known/mercure?match=a', renew_in: 300 }), {
@@ -28,4 +28,10 @@ test('a subscription is renewed one second past its end', () => {
     assert.equal(renewalDelay(0), null);
     assert.equal(renewalDelay(-5), null);
     assert.equal(renewalDelay(Number.NaN), null);
+});
+
+test('the feed is read again at the interval of the screen, or never', () => {
+    assert.equal(pollDelay(30), 30_000);
+    assert.equal(pollDelay(0), null);
+    assert.equal(pollDelay(Number.NaN), null);
 });

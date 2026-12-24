@@ -16,14 +16,14 @@ use Tilttek\TableSafety\Feedback\StarsAndWishes;
 
 /**
  * The stars and wishes in `tilttek_table_safety_feedback`, through a DBAL connection: one row per table, session and
- * participant, with the moment of their first stars or wishes. A session's feedback is read in the order of the
+ * participant, with the moment of their first stars or wishes and their place in the session. A session's feedback is read in the order of the
  * participants' references, not of their answers.
  */
 final readonly class DbalFeedbackStore implements FeedbackStore
 {
     private const string NAMED = "participant NOT LIKE '".Feedback::VACATED.":%'";
 
-    private const string COLUMNS = 'table_ref, session, participant, feedback, first_given_at, given_at';
+    private const string COLUMNS = 'table_ref, session, participant, feedback, first_given_at, given_at, place';
 
     public function __construct(
         private Connection $connection,
@@ -33,16 +33,20 @@ final readonly class DbalFeedbackStore implements FeedbackStore
     #[Override]
     public function save(Feedback $feedback): void
     {
-        $this->connection->transactional(static function (Connection $connection) use ($feedback): void {
-            $connection->delete(TableSafetyTables::FEEDBACK, ['table_ref' => $feedback->table->toString(), 'session' => $feedback->session, 'participant' => $feedback->participant->toString()]);
+        Places::write($this->connection, static function (Connection $connection) use ($feedback): void {
+            $session = ['table_ref' => $feedback->table->toString(), 'session' => $feedback->session];
+            $row = [...$session, 'participant' => $feedback->participant->toString()];
+            $place = $connection->fetchOne('SELECT place FROM '.TableSafetyTables::FEEDBACK.' WHERE table_ref = ? AND session = ? AND participant = ?', array_values($row));
+            $place = false === $place ? Places::next($connection, TableSafetyTables::FEEDBACK, 'place', $session) : Rows::integer($place);
+
+            $connection->delete(TableSafetyTables::FEEDBACK, $row);
             $connection->insert(TableSafetyTables::FEEDBACK, [
-                'table_ref' => $feedback->table->toString(),
-                'session' => $feedback->session,
-                'participant' => $feedback->participant->toString(),
+                ...$row,
                 'feedback' => Rows::json($feedback->starsAndWishes->toArray()),
                 'first_given_at' => Rows::utc($feedback->firstGivenAt),
                 'given_at' => Rows::utc($feedback->givenAt),
-            ], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE]);
+                'place' => $place,
+            ], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE, ParameterType::INTEGER]);
         });
     }
 
@@ -129,6 +133,7 @@ final readonly class DbalFeedbackStore implements FeedbackStore
                 StarsAndWishes::fromArray(Rows::decode($row['feedback'])),
                 Rows::date($row['given_at']),
                 Rows::date($row['first_given_at']),
+                Rows::integer($row['place']),
             );
         }
 
