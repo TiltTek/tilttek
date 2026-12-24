@@ -8,10 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.2-alpha.
+The next version is 0.6.0-alpha.
+
+### Changed
+
+- Requires `tilttek/progression` 0.6.0-alpha, released beside this version, for the method its `StreakStore` gains;
+  earlier versions are no longer accepted. A store of the application adds it: see
+  [Upgrading](doc/upgrading.md).
 
 ### Fixed
 
+- `DbalStreakStore::markReminded()` notes the unit a reminder was told for by an `UPDATE` conditional on the member, the
+  streak and the minutes read. `tilttek:progression:remind` no longer writes back a reminder turned off, set to another
+  time or erased while it runs, even after the member was erased.
 - The message `streak.grace` has a form for no miss left, in English and in French: translating it with a count of 0
   failed. The template of the bundle does not draw it then; a template of the application may.
 

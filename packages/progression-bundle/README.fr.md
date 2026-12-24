@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0462d8d493ea514f6a627ff0cc2d882544b5c1f2afa5dae7049927280a7ff946 -->
+<!-- phil-dev source-sha256=f8455e3a381e9c0758c1aabbedba8ad59cbbc6ca812bbdda4cb8648bdd4567bf -->
 # tilttek/progression-bundle
 
 **Des niveaux, des saisons et des séries pour une application Symfony, à partir du journal de l'activité de ses
@@ -52,6 +52,7 @@ branche les services, `DispatchingObserver` transforme ce qu'annonce la biblioth
 | [Gabarits](doc/fr/templates.md) | Les fonctions Twig, la barre de progression et la série, et leurs traductions. |
 | [Commandes](doc/fr/commands.md) | Balayer les séries brisées, rappeler aux membres, excuser une panne et montrer un sujet. |
 | [Vie privée](doc/fr/privacy.md) | Ce que contient l'exportation d'un membre et ce que son effacement retire. |
+| [Mise à niveau](doc/fr/upgrading.md) | De la 0.5 à la 0.6 : un magasin à vous, et les rappels revenus. |
 | [Points d'extension](doc/fr/extension-points.md) | Remplacer un magasin, le fuseau horaire d'un membre, l'observateur. |
 | [Exceptions](doc/fr/exceptions.md) | Ce que le bundle lève. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et tester une application qui l'utilise. |
