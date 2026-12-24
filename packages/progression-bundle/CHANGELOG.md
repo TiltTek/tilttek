@@ -6,6 +6,15 @@ All notable changes to `tilttek/progression-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.2-alpha.
+
+### Fixed
+
+- The message `streak.grace` has a form for no miss left, in English and in French: translating it with a count of 0
+  failed. The template of the bundle does not draw it then; a template of the application may.
+
 ## 0.5.1-alpha - 2026-12-22
 
 ### Security

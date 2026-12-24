@@ -5,4 +5,4 @@ season: 'Saison %season%'
 streak:
     current: '{0} Aucune série en cours|{1} 1 d’affilée|]1,Inf] %count% d’affilée'
     best: '{0} Aucune meilleure série encore|{1} Meilleure : 1|]1,Inf] Meilleure : %count%'
-    grace: '{1} Encore 1 oubli pardonné|]1,Inf] Encore %count% oublis pardonnés'
+    grace: '{0} Aucun oubli pardonné|{1} Encore 1 oubli pardonné|]1,Inf] Encore %count% oublis pardonnés'

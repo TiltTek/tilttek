@@ -14,6 +14,7 @@ use Phil\PrivacyBundle\Application\SubjectExport;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
@@ -120,6 +121,15 @@ final class ProgressionBundleTest extends KernelTestCase
 
         self::assertStringContainsString('<progress max="1" value="1">Last level reached</progress>', $bar);
         self::assertStringContainsString('Level 5', $bar);
+    }
+
+    #[TestWith(['en', 'No miss forgiven'])]
+    #[TestWith(['fr', 'Aucun oubli pardonné'])]
+    public function testATemplateOfTheApplicationSaysThatNoGraceIsLeft(string $locale, string $said): void
+    {
+        $template = $this->service('twig', Environment::class)->createTemplate("{{ 'streak.grace'|trans({'%count%': 0}, tilttek_progression_domain(), locale) }}");
+
+        self::assertSame($said, $template->render(['locale' => $locale]));
     }
 
     public function testAMemberIsExportedAndErasedWithTheirAccount(): void
