@@ -13,6 +13,9 @@ The next version is 0.5.1-alpha.
 ### Security
 
 - Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
+- `LootDrawer::verify()` copied the commitment and the result of a proof before measuring them: a proof of a million
+  results took tens of megabytes. The length of the commitment, and one die in the result for each table of the box, are
+  checked first.
 
 ## 0.5.0-alpha - 2026-12-18
 

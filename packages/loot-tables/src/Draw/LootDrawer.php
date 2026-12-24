@@ -67,11 +67,13 @@ final readonly class LootDrawer
             || ($proof['expression'] ?? null) !== $pool->canonical()
             || ($proof['rounding'] ?? null) !== RoundingMode::NegativeInfinity->name
             || !\is_string($proof['commitment'] ?? null)
+            || 64 !== \strlen($proof['commitment'])
             || ($proof['box_commitment'] ?? null) !== PendingDraw::boxCommitment($proof['commitment'], $fingerprint)
             || !\is_string($proof['seed'] ?? null)
             || !\is_string($proof['client_seed'] ?? null)
             || !\is_int($proof['nonce'] ?? null)
             || !\is_array($proof['result'] ?? null)
+            || \count($proof['result']) !== \count($box->tables)
             || !array_is_list($proof['result'])
             || ($proof['faces'] ?? null) !== array_column($proof['result'], 'total')) {
             return false;

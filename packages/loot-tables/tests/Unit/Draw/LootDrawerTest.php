@@ -236,6 +236,37 @@ final class LootDrawerTest extends TestCase
         self::assertFalse($drawer->verify($box, $proof));
     }
 
+    public function testAHugeProofIsRefusedWithoutBeingCopied(): void
+    {
+        $box = Loot::box([20, 8]);
+        $drawer = new LootDrawer();
+        $proof = $drawer->reveal($box, PendingDraw::restore(self::SEED, 4), 'buyer')->proof();
+
+        $commitment = str_repeat('a', 10_000_000);
+
+        foreach (['result' => array_fill(0, 1_000_000, ['total' => 9]), 'commitment' => $commitment] as $field => $value) {
+            memory_reset_peak_usage();
+            $before = memory_get_usage();
+
+            self::assertFalse($drawer->verify($box, [...$proof, $field => $value]));
+            self::assertLessThan(5_000_000, memory_get_peak_usage() - $before, $field);
+        }
+    }
+
+    public function testABoxOfOneTableOrOfTenIsVerified(): void
+    {
+        $drawer = new LootDrawer();
+
+        foreach ([1, 10] as $tables) {
+            $box = Loot::box(array_fill(0, $tables, 6));
+            $proof = $drawer->reveal($box, PendingDraw::restore(self::SEED, 4), 'buyer')->proof();
+            self::assertTrue($drawer->verify($box, $proof));
+
+            $proof['result'][] = $proof['result'][0];
+            self::assertFalse($drawer->verify($box, $proof));
+        }
+    }
+
     public function testAClientSeedOfTwoHundredFiftySixBytesIsVerified(): void
     {
         $box = Loot::box([20, 8]);

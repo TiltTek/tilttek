@@ -26,8 +26,9 @@ A draw is verifiable when the result could not have been chosen. The library fol
    dice again gives the published roll, the faces are those of the roll, and the rewards are those the faces give in
    the box. A box changed after the commitment — an entry renamed, swapped or reordered — does not verify. The buyer
    also compares `box_commitment` with the commitment shown before the payment: a proof is honest for the box it
-   names, not for a box the buyer was never shown. A
-   proof that does not read — a field missing, of another type, a seed that is not hexadecimal — is false, never an
+   names, not for a box the buyer was never shown. A proof
+   that does not read — a field missing, of another type, a seed that is not hexadecimal, a result of more or fewer
+   dice than the box has tables — is false, never an
    exception. So is a proof whose client seed a reveal refuses — empty, longer than 256 bytes or not UTF-8 text —: it
    is checked before the dice are rolled again, so that a proof sent in a public request costs no more than a reveal.
 6. **Show.** The proof page of `tilttek/dice-bundle` shows a draw the way it shows a roll of `tilttek/dice` and a

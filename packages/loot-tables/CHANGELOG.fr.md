@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06fa2be822708679e24f0f9c00e8e2e1b100db1b4d96bfa6988881fae060a9b6 -->
+<!-- phil-dev source-sha256=645710aff06a3c456f67db9e93063f974099e177718b7d11f5d770187f34e464 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,9 @@ La prochaine version est la 0.5.1-alpha.
 ### Sécurité
 
 - Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- `LootDrawer::verify()` copiait l'engagement et le résultat d'une preuve avant de les mesurer : une preuve d'un million
+  de résultats prenait des dizaines de mégaoctets. La longueur de l'engagement, et un dé dans le résultat pour chaque
+  table de la boîte, sont vérifiés d'abord.
 
 ## 0.5.0-alpha - 2026-12-18
 
