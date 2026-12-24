@@ -115,6 +115,41 @@ final class TradeListJsonTest extends TestCase
         new TradeListJson()->decode(self::DOCUMENT, new Limits(participants: 2));
     }
 
+    /**
+     * @return iterable<string, array{array<mixed>, Limits, string}>
+     */
+    public static function overTheirLimits(): iterable
+    {
+        $offer = static fn (string $id, array $wants = []): array => ['id' => $id, 'wants' => $wants];
+        $participant = static fn (string $id, mixed ...$offers): array => ['id' => $id, 'offers' => $offers];
+        $bob = $participant('bob', $offer('b1'), $offer('b2'));
+
+        yield 'participants' => [[$bob, $participant('alice', $offer('a1')), null], new Limits(participants: 2), 'The trade list holds more than 2 participants.'];
+        yield 'offers of a participant' => [[$bob, $participant('alice', $offer('a1'), $offer('a2'), null)], new Limits(offersPerParticipant: 2), 'The participant "alice" makes more than 2 offers.'];
+        yield 'offers' => [[$bob, $participant('alice', $offer('a1'), null)], new Limits(offers: 3), 'The trade list holds more than 3 offers.'];
+        yield 'wishes of an offer' => [[$bob, $participant('alice', $offer('a1', ['b1', 'b2', null]))], new Limits(wishesPerOffer: 2), 'The offer "a1" lists more than 2 wishes.'];
+        yield 'offers of a group' => [[$bob, $participant('alice', $offer('a1', [['b1', 'b2', null]]))], new Limits(groupSize: 2), 'A group of wishes of the offer "a1" names more than 2 offers.'];
+        yield 'wished offers' => [[$bob, $participant('alice', $offer('a1', ['b1']), $offer('a2', [['b1', 'b2'], null]))], new Limits(wishedOffers: 3), 'The trade list wishes for more than 3 offers.'];
+    }
+
+    /**
+     * The last item of each list over its limit cannot be read: made first, it would give another refusal.
+     *
+     * @param array<mixed> $participants
+     */
+    #[DataProvider('overTheirLimits')]
+    public function testMeasuresEachListBeforeMakingItsItems(array $participants, Limits $limits, string $message): void
+    {
+        $json = json_encode(['format' => 'tilttek/math-trade', 'version' => 1, 'participants' => $participants], \JSON_THROW_ON_ERROR);
+        $atTheLimit = str_replace([',null', 'null'], '', $json);
+        self::assertSame($limits, new TradeListJson()->decode($atTheLimit, $limits)->limits);
+
+        $this->expectException(LimitExceeded::class);
+        $this->expectExceptionMessageIs($message);
+
+        new TradeListJson()->decode($json, $limits);
+    }
+
     public function testRefusesADocumentLongerThanTheLimit(): void
     {
         $json = new TradeListJson();

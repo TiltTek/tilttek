@@ -82,30 +82,83 @@ final class TradeListJson
             throw InvalidTradeList::because(\sprintf('The document is not a trade list of the format "%s", version %d.', self::FORMAT, self::VERSION));
         }
 
-        return new TradeList(
-            array_map($this->participant(...), $this->list($document['participants'], 'The list of participants')),
-            $limits,
-        );
+        $values = $this->list($document['participants'], 'The list of participants');
+
+        if (\count($values) > $limits->participants) {
+            throw LimitExceeded::because(\sprintf('The trade list holds more than %d participants.', $limits->participants));
+        }
+
+        $participants = [];
+        $offers = 0;
+        $wished = 0;
+
+        foreach ($values as $value) {
+            $participants[] = $this->participant($value, $limits, $offers, $wished);
+        }
+
+        return new TradeList($participants, $limits);
     }
 
-    private function participant(mixed $value): Participant
+    /**
+     * Each list is measured before its items are made, with the refusals `TradeList` gives.
+     *
+     * @param int $offers the offers read so far
+     * @param int $wished the offers wished for so far
+     */
+    private function participant(mixed $value, Limits $limits, int &$offers, int &$wished): Participant
     {
         $participant = $this->object($value, ['id', 'offers'], 'A participant');
+        $id = self::string($participant['id'], 'The identifier of a participant');
+        $values = $this->list($participant['offers'], 'The list of offers of a participant');
 
-        return new Participant(
-            self::string($participant['id'], 'The identifier of a participant'),
-            array_map($this->offer(...), $this->list($participant['offers'], 'The list of offers of a participant')),
-        );
+        if (\count($values) > $limits->offersPerParticipant) {
+            throw LimitExceeded::because(\sprintf('The participant "%s" makes more than %d offers.', $id, $limits->offersPerParticipant));
+        }
+
+        $offers += \count($values);
+
+        if ($offers > $limits->offers) {
+            throw LimitExceeded::because(\sprintf('The trade list holds more than %d offers.', $limits->offers));
+        }
+
+        $made = [];
+
+        foreach ($values as $offer) {
+            $made[] = $this->offer($offer, $limits, $wished);
+        }
+
+        return new Participant($id, $made);
     }
 
-    private function offer(mixed $value): Offer
+    private function offer(mixed $value, Limits $limits, int &$wished): Offer
     {
         $offer = $this->object($value, ['id', 'game', 'wants'], 'An offer', ['game']);
         $game = $offer['game'] ?? null;
 
+        $id = self::string($offer['id'], 'The identifier of an offer');
+        $wants = $this->list($offer['wants'], 'The list of wishes of an offer');
+
+        if (\count($wants) > $limits->wishesPerOffer) {
+            throw LimitExceeded::because(\sprintf('The offer "%s" lists more than %d wishes.', $id, $limits->wishesPerOffer));
+        }
+
+        foreach ($wants as $wish) {
+            $names = \is_array($wish) ? \count($wish) : 1;
+
+            if ($names > $limits->groupSize) {
+                throw LimitExceeded::because(\sprintf('A group of wishes of the offer "%s" names more than %d offers.', $id, $limits->groupSize));
+            }
+
+            $wished += $names;
+        }
+
+        if ($wished > $limits->wishedOffers) {
+            throw LimitExceeded::because(\sprintf('The trade list wishes for more than %d offers.', $limits->wishedOffers));
+        }
+
         return new Offer(
-            self::string($offer['id'], 'The identifier of an offer'),
-            array_map($this->wish(...), $this->list($offer['wants'], 'The list of wishes of an offer')),
+            $id,
+            array_map($this->wish(...), $wants),
             null === $game ? null : self::string($game, 'The game of an offer'),
         );
     }

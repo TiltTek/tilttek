@@ -6,6 +6,15 @@ All notable changes to `tilttek/math-trade` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `TradeListJson::decode()` made every participant, offer and wish of a document before the list measured them. Each
+  list is now measured first, under the same `Limits` and with the same refusals.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added
