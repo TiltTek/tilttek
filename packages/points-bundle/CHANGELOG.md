@@ -6,6 +6,18 @@ All notable changes to `tilttek/points-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Fixed
+
+- Erasing a member paid from a hold keeps the payout in `tilttek_points_movement`, with `erased:member` in place of the
+  member and no cause. It was deleted, so that the points paid came back to the hold and `release()` could give them to
+  the payer. The payouts already deleted are not written again: [Privacy](doc/privacy.md#holds-damaged-before-032) has
+  the query that lists the holds to check.
+- The erasure report names the `cause` column of `tilttek_points_movement` as redacted, beside `debit` and `credit`.
+
 ## 0.3.1-alpha - 2026-12-16
 
 ### Changed

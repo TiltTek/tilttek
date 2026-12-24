@@ -349,6 +349,46 @@ abstract class LedgerTestCase extends TestCase
         self::assertSame(7, $ledger->append(self::movement('f', MovementKind::Granted, 'issuance:manual', 'member:member:3', 1), self::at())->entry->position);
     }
 
+    public function testErasingAPayeeKeepsThePayoutsOfTheHoldsOfOthers(): void
+    {
+        $ledger = $this->ledger();
+        $payer = Account::fromString('member:member:1');
+        $ledger->append(self::movement('h', MovementKind::Held, 'member:member:1', 'hold:prize', 50), self::at());
+        $ledger->append(self::movement('s', MovementKind::Held, 'member:member:1', 'hold:stars', 8, currency: 'stars'), self::at());
+        $ledger->append(self::movement('p', MovementKind::Captured, 'hold:prize', 'member:member:2', 20, cause: 'k', reverses: 'h'), self::at());
+        $ledger->append(self::movement('q', MovementKind::Captured, 'hold:stars', 'member:member:2', 8, currency: 'stars', reverses: 's'), self::at());
+        $ledger->append(self::movement('t', MovementKind::Transferred, 'member:member:1', 'member:member:2', 3, cause: 'gift'), self::at());
+
+        $erasure = $ledger->eraseMember(ResourceReference::of('member', '2'));
+
+        self::assertSame([0, 3], [$erasure->deleted, $erasure->detached]);
+        self::assertSame(['p', 'captured', 'points', 'hold:prize', 'erased:member', 20, '2026-11-01 10:00:00', null, 'h'], self::values($ledger->find(MovementKey::fromString('p'))));
+        self::assertSame(['q', 'captured', 'stars', 'hold:stars', 'erased:member', 8, '2026-11-01 10:00:00', null, 's'], self::values($ledger->find(MovementKey::fromString('q'))));
+        self::assertSame(['t', 'transferred', 'points', 'member:member:1', 'erased:member', 3, '2026-11-01 10:00:00', 'gift', null], self::values($ledger->find(MovementKey::fromString('t'))));
+        self::assertSame([30, 0], [$ledger->held($payer, 'points'), $ledger->held($payer, 'stars')]);
+    }
+
+    public function testErasingAMemberKeepsNothingBetweenThemAndTheirOwnHolds(): void
+    {
+        $ledger = $this->ledger();
+        $ledger->append(self::movement('h', MovementKind::Held, 'member:member:1', 'hold:own', 50), self::at());
+        $ledger->append(self::movement('p', MovementKind::Captured, 'hold:own', 'member:member:1', 5, reverses: 'h'), self::at());
+        $ledger->append(self::movement('q', MovementKind::Captured, 'hold:own', 'member:member:2', 20, reverses: 'h'), self::at());
+        $ledger->append(self::movement('r', MovementKind::Released, 'hold:own', 'member:member:1', 25, reverses: 'h'), self::at());
+        $ledger->append(self::movement('i', MovementKind::Held, 'member:member:1', 'hold:other', 10), self::at());
+        $ledger->append(self::movement('s', MovementKind::Released, 'hold:other', 'member:member:1', 10, reverses: 'i'), self::at());
+
+        $erasure = $ledger->eraseMember(ResourceReference::of('member', '1'));
+
+        self::assertSame([5, 0], [$erasure->deleted, $erasure->detached]);
+        self::assertSame(['q'], array_values(array_filter(['h', 'p', 'q', 'r', 'i', 's'], static fn (string $key): bool => $ledger->find(MovementKey::fromString($key)) instanceof LedgerEntry)));
+        self::assertSame(20, $ledger->balance(Account::fromString('member:member:2'), 'points'));
+
+        // The payer gone first, the payout still comes from the hold of someone else.
+        $payee = $ledger->eraseMember(ResourceReference::of('member', '2'));
+        self::assertSame([0, 1], [$payee->deleted, $payee->detached]);
+    }
+
     public static function movement(string $key, MovementKind $kind, string $debit, string $credit, int $amount, string $occurredAt = '2026-11-01 10:00:00', string $currency = 'points', ?string $cause = null, ?string $reverses = null): Movement
     {
         return new Movement(

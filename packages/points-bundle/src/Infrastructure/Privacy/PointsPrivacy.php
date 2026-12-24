@@ -20,8 +20,8 @@ use Tilttek\PointsBundle\Infrastructure\Doctrine\PointsTables;
  * The ledger's part of an access or erasure request. The data subject is a member, referenced under the kind the
  * configuration names (`member` by default): `member:` followed by the subject's identifier. The export lists every
  * movement of the member's account, in every currency; the erasure deletes the movements between the member and the
- * ledger's own accounts, and writes `erased:member` in place of the member in the transfers with other members, which
- * keep their points.
+ * ledger's own accounts, and writes `erased:member` in place of the member in the transfers with other members and in
+ * the payouts of their holds, which keep their points.
  */
 final readonly class PointsPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -71,6 +71,7 @@ final readonly class PointsPrivacy implements PersonalDataExporter, PersonalData
             PointsTables::MOVEMENTS => ErasureEffect::Deleted,
             PointsTables::MOVEMENTS.'.debit' => ErasureEffect::Redacted,
             PointsTables::MOVEMENTS.'.credit' => ErasureEffect::Redacted,
+            PointsTables::MOVEMENTS.'.cause' => ErasureEffect::Redacted,
         ]);
     }
 

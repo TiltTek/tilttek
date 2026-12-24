@@ -63,7 +63,7 @@ final class PointsPrivacyTest extends TestCase
         $report = new PointsPrivacy($ledger, 'member', 500)->erase(DataSubject::fromString('1'));
 
         self::assertSame('tilttek_points', $report->module->value);
-        self::assertSame(['tilttek_points_movement' => ErasureEffect::Deleted, 'tilttek_points_movement.debit' => ErasureEffect::Redacted, 'tilttek_points_movement.credit' => ErasureEffect::Redacted], $report->effects);
+        self::assertSame(['tilttek_points_movement' => ErasureEffect::Deleted, 'tilttek_points_movement.debit' => ErasureEffect::Redacted, 'tilttek_points_movement.credit' => ErasureEffect::Redacted, 'tilttek_points_movement.cause' => ErasureEffect::Redacted], $report->effects);
         self::assertNull($ledger->find(MovementKey::fromString('a')));
         self::assertSame('erased:member', $ledger->find(MovementKey::fromString('e'))?->movement->credit->toString());
         self::assertNotNull($ledger->find(MovementKey::fromString('f')));
