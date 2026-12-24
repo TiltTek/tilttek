@@ -28,7 +28,7 @@
     "require-dev": {
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "tilttek/rpg-systems": "^0.1@dev"
+        "tilttek/rpg-systems": "^0.1.4@dev"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

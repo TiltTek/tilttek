@@ -24,7 +24,7 @@
         "ext-mbstring": "*",
         "phil/listings": "^0.1@dev || ^0.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
-        "tilttek/rpg-systems": "^0.1.1@dev",
+        "tilttek/rpg-systems": "^0.1.4@dev",
         "tilttek/table-safety": "^0.6@dev"
     },
     "require-dev": {

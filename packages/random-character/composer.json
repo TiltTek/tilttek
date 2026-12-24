@@ -26,7 +26,7 @@
         "symfony/yaml": "^8.2",
         "tilttek/dice": "^0.4@dev",
         "tilttek/generator": "^0.3@dev",
-        "tilttek/rpg-systems": "^0.1.1@dev"
+        "tilttek/rpg-systems": "^0.1.4@dev"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",

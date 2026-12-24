@@ -12,6 +12,7 @@ The next version is 0.3.2-alpha.
 
 ### Security
 
+- Requires `tilttek/loot-tables` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 - The development requirements take `tilttek/dice` 0.4.0-alpha, its latest security release, and no earlier one.
 
 ### Fixed

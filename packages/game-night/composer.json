@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.5",
         "psr/clock": "^1.0",
-        "tilttek/game-catalog": "^0.1@dev"
+        "tilttek/game-catalog": "^0.1.1@dev"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",

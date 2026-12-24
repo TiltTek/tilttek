@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43420323669cd9660d590f6002052478b9c69ce9e94129deceb8ad99db537a97 -->
+<!-- phil-dev source-sha256=02c43176515fcd3fb008c4daf48297982c6a168136fc3d062e1188b6e14c16e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/play-log` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/game-catalog` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.0-alpha - 2026-12-18
 

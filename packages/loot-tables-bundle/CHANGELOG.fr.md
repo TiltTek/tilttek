@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9153f27c33fc3e810a4677bff170d835d28305052ba107c2095813e924b8781 -->
+<!-- phil-dev source-sha256=17375296b75402d597fa2d4070751a99640738f0207772e037b9f73b66964cc2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.3.2-alpha.
 
 ### Sécurité
 
+- Exige `tilttek/loot-tables` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 - Les dépendances de développement prennent `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité, et aucune plus
   ancienne.
 
