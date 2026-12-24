@@ -77,3 +77,6 @@ $track->hexes;                                 // the whole track, for the local
 ```
 
 The distances compare in integers, without a square root: the simplified trace is the same on every machine.
+
+In the worst case, the time grows with the square of the hexagons: 17.9 seconds for 10 000. Simplify a long trace in the
+background, and set a lower bound for the traces members send: see [Long computations](long-computations.md).

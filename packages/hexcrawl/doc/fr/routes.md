@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb93f1392fc6a4fd0140825c5291116fe1e9bef70eee4a4fc3bf5d8c962f89e5 -->
+<!-- phil-dev source-sha256=7f89126c7b7d5efab9046e30b687c4a4b8b5ec3d23610456d8b4a1e4d75cb2d6 -->
 # Trajets et tracés
 
 ## Les trajets
@@ -79,3 +79,7 @@ $track->hexes;                                 // the whole track, for the local
 ```
 
 Les distances se comparent en entiers, sans racine carrée : le tracé simplifié est le même sur toute machine.
+
+Dans le pire cas, le temps croît avec le carré du nombre d'hexagones : 17,9 secondes pour 10 000. Simplifiez un long tracé
+en tâche de fond, et fixez une borne plus basse pour les tracés envoyés par des membres : voir
+[Calculs longs](long-computations.md).

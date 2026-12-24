@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f77c871a3248fd57d053776537b6b205f26b5ec978b11525af4a104e5873d847 -->
+<!-- phil-dev source-sha256=3b3ddfa4596066de129e1ffe929942ff89c29d36e1991e25920a2749f23bc30f -->
 # Relief
 
 ## Des réglages gardés avec la carte
@@ -42,7 +42,8 @@ amplitude change la hauteur des collines d'une octave sans les déplacer : à la
 deux fois moins haute. Une autre longueur d'onde dessine les mêmes collines plus loin ou plus près les unes des autres.
 Deux octaves d'un même relief, même de valeurs égales, dessinent deux motifs, puisque la place dans la liste compte.
 
-Une carte de 128 × 128 hexagones à trois octaves se dessine en un dixième de seconde environ.
+Une carte de 128 × 128 hexagones à trois octaves se dessine en un dixième de seconde environ ; une carte de
+512 × 512 à huit octaves prend 4,6 secondes : voir [Calculs longs](long-computations.md).
 
 ## Les cartes d'altitudes
 
