@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Exception\InvalidExpression;
 use Tilttek\Dice\Exception\LimitExceeded;
+use Tilttek\Dice\Expression\Pool;
 use Tilttek\DiceBundle\Application\DiceMacros;
 use Tilttek\DiceBundle\Application\Exception\InvalidMacro;
 use Tilttek\DiceBundle\Application\MacroResolution;
@@ -133,6 +134,14 @@ final class DiceMacrosTest extends TestCase
         self::assertSame('1d6', $this->repository->get(MacroLevel::Site, ResourceReference::of('site', '1'), 'first')?->expression());
     }
 
+    public function testAMacroThatNamesItselfIsRefusedAtTheStartOfItsExpression(): void
+    {
+        $session = new MacroSession(32);
+
+        $this->expectExceptionObject(InvalidExpression::at('$first+1', 0, 'The macro "first" names itself'));
+        $session->expand('first', 'first', '$first+1', static fn (): Pool => $session->expand('first', 'first', '$first+1', static fn (): Pool => new DiceRoller()->parse('1')));
+    }
+
     public function testAMacroAtALevelNamesNoneOfTheLevelsBeforeIt(): void
     {
         $this->macros->define($this->shelves, MacroLevel::Member, 'bonus', '9');
@@ -152,6 +161,36 @@ final class DiceMacrosTest extends TestCase
 
         $this->expectExceptionObject(LimitExceeded::of('macros an input expands', 32, 35));
         $this->macros->parse('$four+$four+$four+$four+$four+$four+$four', $this->shelves);
+    }
+
+    public function testAChainOfMacrosIsRefusedBeforeItIsReadToItsEnd(): void
+    {
+        $this->chain(40, '1d20x');
+
+        $this->expectExceptionObject(LimitExceeded::of('macros an input expands', 32, 33));
+        $this->macros->parse('$m1', $this->shelves);
+    }
+
+    public function testACommandOfDiceParserNamesNoLongerChain(): void
+    {
+        $this->chain(40, '1d20x');
+
+        $this->expectExceptionObject(LimitExceeded::of('macros an input expands', 32, 33));
+        $this->macros->readRolisteam('$m1', $this->shelves);
+    }
+
+    public function testAChainIsAsLongAsTheMacrosAnInputExpands(): void
+    {
+        $this->chain(32, '1d20');
+        self::assertSame('1d20', $this->canonical('$m1'));
+
+        // The lowest macro, defined again on its own, lengthens every chain that names it.
+        $this->macros->define($this->shelves, MacroLevel::Site, 'm33', '1d20');
+        $this->macros->define($this->shelves, MacroLevel::Site, 'm32', '$m33');
+        self::assertSame('1d20', $this->canonical('$m2'));
+
+        $this->expectExceptionObject(LimitExceeded::of('macros an input expands', 32, 33));
+        $this->macros->parse('$m1', $this->shelves);
     }
 
     public function testAMacroIsDefinedForTheOwnerOfItsLevel(): void
@@ -190,6 +229,16 @@ final class DiceMacrosTest extends TestCase
         self::assertSame([[MacroLevel::Site, 'site:1']], self::listed($shelves->from(MacroLevel::Site)));
         self::assertSame($shelves, $shelves->from(MacroLevel::Member));
         self::assertSame([[MacroLevel::Member, 'member:3']], self::listed(new MacroShelves(member: $shelves->member)));
+    }
+
+    /**
+     * Keeps `$m1`, which names `$m2`, and so on to the last, as they were kept one by one from the lowest.
+     */
+    private function chain(int $length, string $last): void
+    {
+        for ($macro = 1; $macro <= $length; ++$macro) {
+            $this->repository->save(DiceMacro::define(MacroLevel::Site, ResourceReference::of('site', '1'), 'm'.$macro, $macro < $length ? '$m'.($macro + 1) : $last));
+        }
     }
 
     /**

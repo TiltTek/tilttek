@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbf9783f1c94ef630c91e46c71bfe6717ce0b7664ee7290fe5522c8e6a17e017 -->
+<!-- phil-dev source-sha256=ca39d384e6a73d7622741d170fcfc9a39cd20dc173b519a06a44e5b53cc88d18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/dice-skins` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Refuse `tilttek/dice-bundle` avant la 0.4 quand il est installé : la 0.4.0-alpha est sa dernière version de sécurité,
+  et les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-22
 

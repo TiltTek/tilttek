@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ffeca63dd441ba649611b58214dfd5ffcff227a2a975e8ece4b8cf4c8d87cdb -->
+<!-- phil-dev source-sha256=ff7a38e1b86aae556d4dc0ff46316d5c6fdfd0334e67962b5c20cde139bc3628 -->
 # Macros
 
 `DiceMacros` garde des macros pour un site, une table et un membre, et lit les entrées qui les nomment : `$attack + 2`
@@ -58,7 +58,8 @@ manquant.
 ## Limites
 
 Une entrée développe 32 macros au plus, les macros d'une macro comptées chaque fois qu'elle est développée : au-delà,
-`LimitExceeded`. La réserve que donne une entrée est vérifiée selon les limites de la bibliothèque une fois ses macros
+`LimitExceeded`. Chacune est comptée avant d'être lue : une chaîne de macros qui se nomment l'une l'autre n'est donc pas
+plus longue. La réserve que donne une entrée est vérifiée selon les limites de la bibliothèque une fois ses macros
 incluses, comme toute réserve. Chaque macro est lue une fois par entrée, et rien n'est gardé d'une entrée à l'autre :
 `DiceMacros` ne garde aucun état d'une requête à l'autre.
 

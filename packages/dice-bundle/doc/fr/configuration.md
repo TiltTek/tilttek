@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c967f6d27c600e814b8ddfa74f180779e9e169d2a3090be4ca92e719e487fa5b -->
+<!-- phil-dev source-sha256=2005633fbfb93b24b1c8bbed098a0f577c332c0f48cd5b0f4b4d3c7a19cff165 -->
 # Configuration
 
 ```yaml
@@ -12,6 +12,7 @@ tilttek_dice:
         rerolls: 100       # rerolls of a roll, repeated, once or unique
         repetitions: 100   # repetitions of repeat()
         text: 4096         # characters of a text a sentence gives
+        reused: 1000       # dice and items a roll takes again: @, @1, {…}, $1
     custom_dice:
         chromatic:
             faces:

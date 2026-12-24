@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70ea0cbd87e0511edb4e75f72b89aa7f23f8ebc950a6827a6d89d5e1b79f5880 -->
+<!-- phil-dev source-sha256=3f0381e139af09f64692b6e69af17fb176ea52c260a3b706819e77690fde0f76 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `tilttek/dice-tower-bundle` sont consignés dan
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha et `tilttek/dice-bundle` 0.4.0-alpha, leurs dernières versions de sécurité ; les
+  versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 
