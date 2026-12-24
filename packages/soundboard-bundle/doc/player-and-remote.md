@@ -54,7 +54,7 @@ status says it.
 | Who | Sees and presses |
 |---|---|
 | The game master | Every short sound, with its real name; each ambience and its stop; each playlist, except one played on demand, and each of its tracks; the stops of the music, of the sound effects and of everything. |
-| A player the board lets play | The short sounds only, a hidden one as "Hidden sound N". |
+| A player the board lets play | The short sounds only, a hidden one as "Hidden sound N", without its emoji. |
 | Another listener | No remote control. |
 
 A press is checked against the stateless CSRF token of the form, then against the soundboard, for the listener the
@@ -73,7 +73,7 @@ Every listener of the table receives the same cue, as JSON, on the private topic
 
 | Action | Channel | Also carries |
 |---|---|---|
-| `effect` | `effects` | `name` (null for a hidden sound), `emoji`, `sound` with its `url` and `volume`. |
+| `effect` | `effects` | `name` and `emoji` (both null for a hidden sound), `sound` with its `url` and `volume`. |
 | `ambience` | `ambience` | `name`, `loop` with its `url` and `volume`, `layers` with their `url`, `volume`, `min_gap` and `max_gap` in seconds. |
 | `playlist` | `music` | `name`, `mode`, and `steps`: the tracks that start together, each with `name` (null when hidden), `url`, `volume`, `fade_in` and `fade_out` in milliseconds. A shuffled playlist is drawn once, so that everyone hears the same order; one played on demand has no step. |
 | `track` | `music` | `index` and one step of one track. |

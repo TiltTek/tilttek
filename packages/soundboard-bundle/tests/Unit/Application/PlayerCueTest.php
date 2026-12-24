@@ -33,7 +33,7 @@ final class PlayerCueTest extends TestCase
         self::assertSame('roar', $cue->key);
         self::assertSame(['action' => 'effect', 'channel' => 'effects', 'key' => 'roar', 'name' => 'Dragon roars', 'emoji' => '🐉', 'sound' => ['url' => '/sounds/roar.ogg', 'volume' => 80]], $cue->toArray());
 
-        $hidden = PlayerCue::effect('whisper', new Effect('whisper', 'The traitor whispers', 'whisper.ogg', 1_000, 9_000, hidden: true), $urls);
+        $hidden = PlayerCue::effect('whisper', new Effect('whisper', 'The traitor whispers', 'whisper.ogg', 1_000, 9_000, emoji: '🦊', hidden: true), $urls);
         self::assertSame(['action' => 'effect', 'channel' => 'effects', 'key' => 'whisper', 'name' => null, 'emoji' => null, 'sound' => ['url' => '/sounds/whisper.ogg', 'volume' => 100]], $hidden->toArray());
         self::assertStringNotContainsString('traitor', json_encode($hidden->toArray(), \JSON_THROW_ON_ERROR));
     }

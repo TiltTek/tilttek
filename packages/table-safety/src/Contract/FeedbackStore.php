@@ -29,12 +29,14 @@ interface FeedbackStore
     public function ofParticipant(ResourceReference $participant): array;
 
     /**
-     * Deletes the participant's feedback at every table; the number deleted.
+     * Takes the participant's feedback out of every table, each replaced by `Feedback::vacated()` while the session holds
+     * another participant's; the number taken out.
      */
     public function eraseParticipant(ResourceReference $participant): int;
 
     /**
-     * Deletes the feedback of every table last given before a moment; the number deleted.
+     * Takes out the feedback of every table last given before a moment, each replaced by `Feedback::vacated()` while the
+     * session holds a later one; the number taken out, the places already vacated left out.
      */
     public function purge(DateTimeImmutable $before): int;
 }

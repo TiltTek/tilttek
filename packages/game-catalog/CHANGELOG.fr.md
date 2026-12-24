@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=541b29986e51794f2f3731577d3a5eea47bd4e63c3d53c3078418297e2f859f3 -->
+<!-- phil-dev source-sha256=a5de8bd865a8a513eae8f0a84b46c230e6a0be8fe3081e6fc088b029bcf63069 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/game-catalog` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- `Import\CollectionReader` faisait chaque cellule d'une ligne avant de les compter : un fichier de 2 Mio fait d'une
+  seule ligne de délimiteurs prenait des dizaines de mégaoctets. Les cellules sont comptées d'abord, et une ligne ou un
+  en-tête qui en a trop est écarté, ou refusé, sans être fait.
 
 ## 0.1.0-alpha - 2026-11-27
 

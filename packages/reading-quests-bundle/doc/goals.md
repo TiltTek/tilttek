@@ -23,7 +23,7 @@ none, and `progress()` is null then too.
 ## What is counted
 
 A goal of books counts the `book.finished` activities of the year; a goal of an amount sums the `book.read` activities,
-in the unit the site measures in — the unit is kept with the goal, so a site that changes its measure keeps reading
-the old goals in their own unit. The year runs from 1 January to 1 January in the timezone of the configuration.
+whatever their unit: a site that goes from minutes to pages during a year adds the two in that year's goals. The year
+runs from 1 January to 1 January in the timezone of the configuration.
 
 The pace is the reader's alone: nothing compares readers, and no ranking is built.

@@ -99,17 +99,26 @@ final readonly class AnswersController
             throw new NotFoundHttpException('This table holds no session zero.');
         }
 
-        $answers = $this->safety->participation($reference, $participant, $this->clock->now())->sessionZero->toArray();
-        $form = $this->forms->createNamed('session_zero', SessionZeroType::class, $answers, ['template' => $settings->sessionZero]);
+        $answers = $this->safety->participation($reference, $participant, $this->clock->now())->sessionZero;
+        $form = $this->forms->createNamed('session_zero', SessionZeroType::class, $settings->sessionZero->keep($answers)->toArray(), ['template' => $settings->sessionZero]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid() && $this->saved($form, fn (array $data): mixed => $this->safety->answerSessionZero($reference, $participant, array_filter($data, static fn (mixed $answer): bool => null !== $answer), $this->clock->now()))) {
-            return $this->back(self::SESSION_ZERO, $reference->toString());
+        $refused = false;
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->safety->answerSessionZero($reference, $participant, array_filter($form->getData(), static fn (mixed $answer): bool => null !== $answer), $this->clock->now());
+
+                return $this->back(self::SESSION_ZERO, $reference->toString());
+            } catch (TableSafetyException) {
+                $refused = true;
+            }
         }
 
         return $this->screens->render('@TilttekTableSafety/session_zero.html.twig', [
             'table' => $reference->toString(),
             'form' => $form->createView(),
+            'refused' => $refused,
             'saved' => $request->query->has('saved'),
         ], $this->status([$form]));
     }

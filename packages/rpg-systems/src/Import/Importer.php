@@ -9,6 +9,7 @@ use Tilttek\RpgSystems\DiceExpression;
 use Tilttek\RpgSystems\Difficulty;
 use Tilttek\RpgSystems\DifficultyBand;
 use Tilttek\RpgSystems\Exception\InvalidDocument;
+use Tilttek\RpgSystems\Exception\InvalidRecord;
 use Tilttek\RpgSystems\Format\Fields;
 use Tilttek\RpgSystems\Format\Syntax;
 use Tilttek\RpgSystems\Format\SystemReader;
@@ -18,6 +19,7 @@ use Tilttek\RpgSystems\PartyRole;
 use Tilttek\RpgSystems\Provenance;
 use Tilttek\RpgSystems\RuleVariant;
 use Tilttek\RpgSystems\Term;
+use Tilttek\RpgSystems\Text;
 use Tilttek\RpgSystems\Translations;
 
 /**
@@ -182,6 +184,11 @@ final readonly class Importer
         $paragraphs = \is_array($record->value($field))
             ? array_map(static fn (mixed $paragraph): string => \is_string($paragraph) ? $paragraph : throw InvalidDocument::at($record->at($field), 'a text or a list of texts is expected.'), $record->list($field, 100))
             : [$record->string($field)];
+
+        // A hundred long paragraphs are refused before they are joined; `Translations` counts the joined text.
+        if (array_sum(array_map(mb_strlen(...), $paragraphs)) > Text::MAX_LENGTH) {
+            throw InvalidRecord::because(\sprintf('A text in "%s" is longer than %d characters.', $locale, Text::MAX_LENGTH));
+        }
 
         return new Translations([$locale => implode("\n\n", $paragraphs)]);
     }

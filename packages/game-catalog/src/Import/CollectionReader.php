@@ -45,7 +45,15 @@ final readonly class CollectionReader
         fwrite($file, $contents);
         rewind($file);
 
-        $next = static function () use ($file, $columns): ?array {
+        $next = static function () use ($file, $contents, $columns, $limits): array|false|null {
+            [$cells, $end] = self::measure($contents, (int) ftell($file), $columns->delimiter);
+
+            if ($cells > $limits->columns) {
+                fseek($file, $end);
+
+                return false;
+            }
+
             $record = fgetcsv($file, null, $columns->delimiter, '"', '');
 
             return false === $record ? null : $record;
@@ -56,7 +64,52 @@ final readonly class CollectionReader
     }
 
     /**
-     * @param Closure(): ?list<?string> $next the next record of the file, null at its end
+     * The cells of the record that starts at an offset, and the offset after it, as `fgetcsv()` reads them: a row of two
+     * million delimiters is counted without a cell being made.
+     *
+     * @return array{int, int}
+     */
+    private static function measure(string $contents, int $offset, string $delimiter): array
+    {
+        $length = \strlen($contents);
+        $ends = "{$delimiter}\n";
+        $blanks = str_replace($delimiter, '', " \t\r\v\f");
+        $cells = 1;
+
+        while (true) {
+            $quote = $offset + strspn($contents, $blanks, $offset);
+
+            if ('"' === ($contents[$quote] ?? '')) {
+                // A quoted cell ends at the first quote that is not doubled, over as many lines as it takes.
+                do {
+                    $quote = strpos($contents, '"', $quote + 1);
+
+                    if (false === $quote) {
+                        return [$cells, $length];
+                    }
+
+                    $offset = $quote + 1;
+                    $quote = $offset;
+                } while ('"' === ($contents[$offset] ?? ''));
+            }
+
+            $offset += strcspn($contents, $ends, $offset);
+
+            if ($offset === $length) {
+                return [$cells, $length];
+            }
+
+            if ("\n" === $contents[$offset++]) {
+                return [$cells, $offset];
+            }
+
+            ++$cells;
+        }
+    }
+
+    /**
+     * @param Closure(): (list<?string>|false|null) $next the next record of the file, false when it has too many cells,
+     *                                                    null at the end
      */
     private function rows(Closure $next, Columns $columns, Limits $limits): CollectionFile
     {
@@ -66,7 +119,7 @@ final readonly class CollectionReader
             throw InvalidCollectionFile::because('A collection file starts with a header row.');
         }
 
-        if (\count($header) > $limits->columns) {
+        if (false === $header) {
             throw InvalidCollectionFile::because(\sprintf('A collection file has at most %d columns.', $limits->columns));
         }
 
@@ -89,6 +142,10 @@ final readonly class CollectionReader
             }
 
             try {
+                if (false === $record) {
+                    throw InvalidEntry::because(\sprintf('A row has at most %d cells.', $limits->columns));
+                }
+
                 $row = $this->row($line, $record, $positions, $columns, $limits);
 
                 if (isset($seen[$row->identifier->key()])) {
@@ -161,10 +218,6 @@ final readonly class CollectionReader
      */
     private function row(int $line, array $record, array $positions, Columns $columns, Limits $limits): CollectionRow
     {
-        if (\count($record) > $limits->columns) {
-            throw InvalidEntry::because(\sprintf('A row has at most %d cells.', $limits->columns));
-        }
-
         foreach ($record as $cell) {
             if (\strlen((string) $cell) > $limits->cellBytes) {
                 throw InvalidEntry::because(\sprintf('A cell is at most %d bytes.', $limits->cellBytes));

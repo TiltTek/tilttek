@@ -60,7 +60,8 @@ drops a name breaks it.
 ```
 
 A commit-reveal proof has `"source": {"kind": "commit-reveal", "commitment": "…", "seed": "…"}`. `fromJson()` reads at
-most 16 MiB, 8 levels deep, every field checked, and throws `InvalidRaffle` for anything else.
+most 16 MiB, 8 levels deep and 102,064 values, counted before the text is decoded, every field checked, and throws
+`InvalidRaffle` for anything else.
 
 ## Checking a proof
 

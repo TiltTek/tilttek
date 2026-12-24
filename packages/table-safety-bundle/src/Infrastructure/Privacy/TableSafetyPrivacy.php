@@ -57,7 +57,7 @@ final readonly class TableSafetyPrivacy implements PersonalDataExporter, Persona
 
         return ErasureReport::of(self::MODULE, [
             TableSafetyTables::PARTICIPATIONS => ErasureEffect::Deleted,
-            TableSafetyTables::FEEDBACK => ErasureEffect::Deleted,
+            TableSafetyTables::FEEDBACK => ErasureEffect::Redacted,
             TableSafetyTables::SIGNALS => ErasureEffect::Redacted,
         ]);
     }

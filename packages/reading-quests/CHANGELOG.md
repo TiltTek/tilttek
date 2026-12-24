@@ -6,6 +6,26 @@ All notable changes to `tilttek/reading-quests` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+`ReadingUpdate` takes the `ReadingTotal` of the reading as its second argument, and the idempotency key of `book.read`
+names the unit and the total. An application that calls `ReadingRecorder` itself stores `ReadingUpdate::$total` with the
+progress and passes it back.
+
+### Added
+
+- `ReadingTotal`, what the whole book counts for one reading, given by `ReadingMeasure::of()` and
+  `ReadingUpdate::$total`; `ReadingRecorder::record()` and `ReadingActivities::between()` take it back.
+
+### Fixed
+
+- A page count lowered, a document shortened or a reading speed raised while a book was being read could make a later
+  step reach an amount already in the journal with another gain: the journal refused it at every attempt, and the
+  reader could never finish. Without the refusal, the total mixed two measures. A reading is counted to its end on the
+  total it started with.
+
 ## 0.1.2-alpha - 2026-12-18
 
 ### Security

@@ -12,6 +12,11 @@ schema listener adds to the schema the ORM generates.
 | `reader`, `book`, `reading` | The reader's resource reference, the book's identifier, the reading number from 1: the primary key. |
 | `progress` | The progress in the form `Progress::toString()` writes, at most 1 024 bytes. |
 | `version` | The version the reading is kept at, 1 once first kept. |
+| `unit`, `total` | What the whole book counted when the reading started; null for a reading not started. |
+
+Both came with 0.3.0-alpha. Generate the migration with `doctrine:migrations:diff` and run it before the new code: the
+columns are nullable, and a reading already in progress takes the measure of the day at its next position, then keeps
+it.
 
 The latest reading of a book is read on the primary key, the highest number first; every reading of a reader too.
 

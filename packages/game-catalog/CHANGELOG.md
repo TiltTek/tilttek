@@ -6,6 +6,16 @@ All notable changes to `tilttek/game-catalog` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `Import\CollectionReader` made every cell of a row before counting them: a file of 2 MiB made of one row of delimiters
+  took tens of megabytes. The cells are counted first, and a row or a header with too many is refused, or left out,
+  without being made.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

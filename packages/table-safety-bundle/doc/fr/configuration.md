@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8c9fe6fc16d2ab04fec6455da02f6ef43fe093bc6ae1e3730e246c3ab439ebd -->
+<!-- phil-dev source-sha256=cbf300189a8e44da07754a51242c2cc9a4602d192b8403adf23166c28582b1ec -->
 # Configuration
 
 ```yaml
@@ -18,10 +18,10 @@ tilttek_table_safety:
         hub_name: null                # the hub whose authorization cookie the viewers are given
         topic_prefix: 'urn:tilttek:table-safety:'
         subscription_lifetime: 300    # seconds before a screen renews its subscription, its viewer's role checked again
-    cadence:                          # with symfony/rate-limiter: how many signals a participant raises at a table
+    cadence:                          # how many signals a participant raises at a table
         limit: 10
         seconds: 60
-        answers: 1                    # how many answers a participant gives to one check-in
+        answers: 2                    # how many answers a participant gives to one check-in
     retention: 30 days                # how long a signal is kept before the purge
     feedback_retention: 180 days      # how long stars and wishes are kept before the purge
     feedback_threshold: 3             # the stars and wishes of a session are shown in groups of this many participants
@@ -45,8 +45,8 @@ tilttek_table_safety:
 | `mercure.hub_name` | aucun | Le hub du témoin d'autorisation. |
 | `mercure.topic_prefix` | `urn:tilttek:table-safety:` | Le préfixe des sujets. |
 | `mercure.subscription_lifetime` | `300` | Combien de secondes dure un abonnement, de 30 à 3 600 : un lecteur qui a perdu son rôle cesse d'en recevoir les signaux dans ce délai. Voir [Temps réel](real-time.md#les-abonnements). |
-| `cadence.limit`, `cadence.seconds` | `10`, `60` | Combien de signaux un participant lève à une table dans une fenêtre glissante de secondes, au-delà de quoi il reçoit 429 ; comptés dans le pool `cache.app`, avec `symfony/rate-limiter` installé. |
-| `cadence.answers` | `1` | Combien de réponses un participant donne à un point d'étape, de 1 à 10, au-delà de quoi une réponse est refusée ; comptées dans le pool `cache.app` pendant un jour, sous le point d'étape et le participant, jamais sur la réponse, avec `symfony/rate-limiter` installé. |
+| `cadence.limit`, `cadence.seconds` | `10`, `60` | Combien de signaux un participant lève à une table dans une fenêtre glissante de secondes, au-delà de quoi il reçoit 429 ; comptés dans le pool `cache.app`. |
+| `cadence.answers` | `2` | Combien de réponses un participant donne à un point d'étape, de 1 à 10, au-delà de quoi une réponse est refusée : deux lui permettent de se raviser une fois. Une réponse est anonyme : la première n'est pas remplacée, et les deux comptent ; comptées dans le pool `cache.app` pendant un jour, sous le point d'étape et le participant, jamais sur la réponse. |
 | `retention` | `30 days` | Un nombre et une unité — minutes, heures, jours, semaines ou mois. |
 | `feedback_retention` | `180 days` | Combien de temps les étoiles et les souhaits sont gardés après leur dernier envoi, avant que `tilttek:table-safety:purge-feedback` les supprime ; un nombre et une unité. |
 | `feedback_threshold` | `3` | Le nombre de participants dont un sommaire attend les étoiles et les souhaits, et qu'il rassemble par groupes entiers ; au moins 1. Une table ne le choisit jamais. |

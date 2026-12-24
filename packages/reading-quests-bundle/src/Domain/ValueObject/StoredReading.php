@@ -7,10 +7,12 @@ namespace Tilttek\ReadingQuestsBundle\Domain\ValueObject;
 use Phil\ReadingProgress\Progress;
 use Tilttek\ReadingQuests\Exception\InvalidReadingQuest;
 use Tilttek\ReadingQuests\ReadingActivities;
+use Tilttek\ReadingQuests\ReadingTotal;
 
 /**
  * One reading of one book by one reader as it is stored: its number, from 1, the progress of `phil/reading-progress`,
- * and the version the store compares before it writes, 0 for a reading not stored yet.
+ * the version the store compares before it writes, 0 for a reading not stored yet, and what the book counted when the
+ * reading started, null until its first position, or for a reading stored before the totals were.
  */
 final readonly class StoredReading
 {
@@ -18,6 +20,7 @@ final readonly class StoredReading
         public int $reading,
         public Progress $progress,
         public int $version = 0,
+        public ?ReadingTotal $total = null,
     ) {
         if ($reading < 1 || $reading > ReadingActivities::MAX_READINGS) {
             throw InvalidReadingQuest::because(\sprintf('A reading is numbered 1 to %d; %d is not.', ReadingActivities::MAX_READINGS, $reading));
@@ -37,15 +40,16 @@ final readonly class StoredReading
     }
 
     /**
-     * The same reading at a new progress, still at the version it was read at.
+     * The same reading at a new progress, still at the version it was read at and counted on the total it started with;
+     * the total given is kept by a reading that has none.
      */
-    public function withProgress(Progress $progress): self
+    public function withProgress(Progress $progress, ?ReadingTotal $total = null): self
     {
-        return new self($this->reading, $progress, $this->version);
+        return new self($this->reading, $progress, $this->version, $this->total ?? $total);
     }
 
     /**
-     * The next reading of the same book, not stored yet and not started.
+     * The next reading of the same book, not stored yet and not started: the measure of the day counts it.
      *
      * @throws InvalidReadingQuest when this reading is the last one a reader may have
      */

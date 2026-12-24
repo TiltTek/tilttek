@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eed3d3d7e30c5f4cd307f3c595c54636a0bb49254957c1e5d42dc07cc3d09e49 -->
+<!-- phil-dev source-sha256=f41939169bc4981979df013340144f13c6683a1e1fc200b8610ac772b672a6d7 -->
 # Tirer
 
 ## Un tirage vérifiable
@@ -29,8 +29,8 @@ Un tirage est vérifiable quand le résultat n'a pas pu être choisi. La bibliot
    récompenses sont celles que les faces donnent dans la boîte. Une boîte changée après l'engagement — une entrée
    renommée, échangée ou déplacée — ne se vérifie pas. L'acheteur compare aussi `box_commitment` à l'engagement montré
    avant le paiement : une preuve est honnête pour la boîte qu'elle nomme, pas pour une boîte que l'acheteur n'a jamais
-   vue. Une preuve
-   illisible (un champ manquant ou d'un autre type, un germe qui n'est pas hexadécimal) donne faux, jamais une
+   vue. Une preuve illisible (un champ manquant ou d'un autre type, un germe qui n'est pas hexadécimal, un résultat qui
+   n'a pas un dé par table de la boîte) donne faux, jamais une
    exception. De même pour une preuve dont la graine client serait refusée à la révélation (vide, de plus de 256 octets
    ou qui n'est pas du texte UTF-8) : elle est contrôlée avant de relancer les dés, si bien qu'une preuve reçue dans une
    requête publique ne coûte pas plus qu'une révélation.

@@ -47,13 +47,13 @@ final class Text
      */
     public static function block(string $value, int $max, int $maxLines, string $what): string
     {
-        $lines = array_map(rtrim(...), explode("\n", self::checked($value, $what)));
-        $block = trim(implode("\n", $lines), "\n");
-        if (substr_count($block, "\n") >= $maxLines) {
+        // The blank lines around the text are free, and the lines are counted before the text is cut into them.
+        $value = rtrim((string) preg_replace('/^(?:[ \t]*+\n)++/', '', self::checked($value, $what)));
+        if (substr_count($value, "\n") >= $maxLines) {
             throw InvalidRules::because(\sprintf('%s is %d lines at most.', ucfirst($what), $maxLines));
         }
 
-        return self::bounded($block, $max, $what);
+        return self::bounded(implode("\n", array_map(rtrim(...), explode("\n", $value))), $max, $what);
     }
 
     /**

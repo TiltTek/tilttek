@@ -41,7 +41,11 @@ return [
                 ],
             ],
             'IncrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['.*Yaml::dump\\(\\$this->toArray\\(\\$system\\), 5, 2,.*'],
+                'ignoreSourceCodeByRegex' => [
+                    '.*Yaml::dump\\(\\$this->toArray\\(\\$system\\), 5, 2,.*',
+                    // Reading more than the longest document, by one byte or by two, makes the same refusal.
+                    '.*file_get_contents\\(\\$path, length: \\$this->maxBytes \\+ 1\\).*',
+                ],
             ],
             // The budgets of a difficulty, in `ImportProfile::srd52Encounters()`: a level is an integer array key whether
             // it is cast to a string first or not.

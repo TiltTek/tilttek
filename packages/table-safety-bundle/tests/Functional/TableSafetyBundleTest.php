@@ -471,7 +471,35 @@ final class TableSafetyBundleTest extends WebTestCase
         self::assertSelectorNotExists('[data-slot="alert"]');
     }
 
-    public function testAParticipantAnswersACheckInOnce(): void
+    public function testTheAnswersToAQuestionTheGameMasterTookAwayNoLongerBlockTheSessionZero(): void
+    {
+        $table = ResourceReference::of('table', '7');
+        $ana = ResourceReference::of('member', 'ana');
+        $this->safety()->answerSessionZero($table, $ana, ['tone' => 'dark', 'expectations' => 'A slow burn', 'comfort' => 'Breaks'], new DateTimeImmutable('2026-11-12 19:00:00 UTC'));
+        $this->tables->gameMaster = true;
+        $form = $this->client->request('GET', '/table-safety/table:7/game-master')->filter('form[name="table_settings"]')->form();
+        $form['table_settings[template]'] = 'one-shot';
+        $this->client->submit($form);
+        self::assertResponseRedirects('/table-safety/table:7/game-master?saved=1', 303);
+        $this->tables->gameMaster = false;
+
+        $form = $this->client->request('GET', '/table-safety/table:7/session-zero')->filter('form[name="session_zero"]')->form();
+        self::assertSame(['dark', 'Breaks'], array_map(static fn (string $key): mixed => $form->getValues()[\sprintf('session_zero[%s]', $key)] ?? null, ['tone', 'comfort']));
+        $form['session_zero[comfort]'] = 'A break each hour';
+        $this->client->submit($form);
+        self::assertResponseRedirects('/table-safety/table:7/session-zero?saved=1', 303);
+        self::assertSame(['tone' => 'dark', 'comfort' => 'A break each hour'], $this->safety()->export($ana)['participations'][0]['session_zero']);
+
+        $token = $form->getPhpValues()['session_zero'];
+        self::assertIsArray($token);
+        unset($token['tone']);
+        $this->client->request('POST', '/table-safety/table:7/session-zero', ['session_zero' => $token]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[data-slot="alert"]', 'Your answers were not saved: check them, and answer every required question.');
+        self::assertStringNotContainsString('The question "tone"', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testAParticipantAnswersACheckInTwice(): void
     {
         $checkIn = $this->safety()->raise(ResourceReference::of('table', '7'), ResourceReference::of('member', 'bo'), SignalKind::CheckIn, true, new DateTimeImmutable('2026-11-12 19:59:00 UTC'));
         $answer = ['kind' => 'all-good', 'check_in' => $checkIn->id];
@@ -481,6 +509,9 @@ final class TableSafetyBundleTest extends WebTestCase
         $body = $this->json();
         self::assertIsArray($body['signal']);
         self::assertSame($checkIn->id, $body['signal']['check_in']);
+
+        $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), ...$answer, 'kind' => 'not-okay'], server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(201);
 
         $this->client->request('POST', '/table-safety/table:7/signals', ['_token' => $this->token(), ...$answer, 'kind' => 'not-okay'], server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(409);
@@ -502,7 +533,7 @@ final class TableSafetyBundleTest extends WebTestCase
         $tally = $this->safety()->checkIn(ResourceReference::of('table', '7'));
         self::assertSame(1, $tally->allGood);
         self::assertSame(1, $tally->unsure);
-        self::assertSame(0, $tally->notOkay);
+        self::assertSame(1, $tally->notOkay);
     }
 
     public function testStarsAndWishesAreKeptOnlyForASessionTheParticipantTookPartIn(): void
@@ -520,7 +551,14 @@ final class TableSafetyBundleTest extends WebTestCase
 
     public function testASubscriptionIsRenewedWithTheViewersRoleCheckedAgain(): void
     {
-        $this->client->request('GET', '/table-safety/table:7/subscription?game-master=1');
+        $token = $this->client->request('GET', '/table-safety/table:7')->filter('[data-controller="tilttek--table-safety--signals"]')->attr('data-tilttek--table-safety--signals-renew-token-value');
+        $this->client->request('GET', '/table-safety/table:7/subscription');
+        self::assertResponseStatusCodeSame(405);
+        $this->client->request('POST', '/table-safety/table:7/subscription', ['_token' => 'forged']);
+        self::assertResponseStatusCodeSame(403);
+        self::assertNull($this->client->getResponse()->headers->get('Set-Cookie'));
+
+        $this->client->request('POST', '/table-safety/table:7/subscription?game-master=1', ['_token' => $token]);
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         self::assertSame(['hub' => 'https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Atable-safety%3Atable%253A7%2F5981712', 'renew_in' => 300], $this->json());
@@ -529,14 +567,14 @@ final class TableSafetyBundleTest extends WebTestCase
         $clock = self::getContainer()->get('clock');
         self::assertInstanceOf(MockClock::class, $clock);
         $clock->sleep(310);
-        $this->client->request('GET', '/table-safety/table:7/subscription?game-master=1');
+        $this->client->request('POST', '/table-safety/table:7/subscription?game-master=1', ['_token' => $token]);
         self::assertSame([
             'hub' => 'https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Atable-safety%3Atable%253A7%2F5981713&match=urn%3Atilttek%3Atable-safety%3Atable%253A7%2Fgame-master%2F5981713',
             'renew_in' => 290,
         ], $this->json());
 
         $this->tables->participant = null;
-        $this->client->request('GET', '/table-safety/table:7/subscription');
+        $this->client->request('POST', '/table-safety/table:7/subscription', ['_token' => $token]);
         self::assertResponseStatusCodeSame(403);
     }
 

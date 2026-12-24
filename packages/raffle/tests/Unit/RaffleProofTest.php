@@ -7,6 +7,7 @@ namespace Tilttek\Raffle\Tests\Unit;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Raffle\Announcement;
 use Tilttek\Raffle\Exception\InvalidRaffle;
@@ -148,6 +149,7 @@ final class RaffleProofTest extends TestCase
 
         self::assertCount(100_000, $proof->entrants);
         self::assertCount(2000, $proof->drawn);
+        self::assertEquals($proof, RaffleProof::fromJson($proof->toJson()));
     }
 
     /**
@@ -166,6 +168,51 @@ final class RaffleProofTest extends TestCase
     {
         $this->expectException(InvalidRaffle::class);
         $this->expectExceptionMessageIsOrContains($message);
+
+        RaffleProof::fromJson($json);
+    }
+
+    public function testJsonOfTooManyValuesIsRefusedBeforeItIsDecoded(): void
+    {
+        $proof = new Draws()->prize();
+        $json = json_encode([...$proof->toArray(), 'more' => array_fill(0, 200_000, 0)], \JSON_THROW_ON_ERROR);
+
+        $this->expectException(InvalidRaffle::class);
+        $this->expectExceptionMessageIsOrContains('A proof holds at most 102064 values.');
+
+        RaffleProof::fromJson($json);
+    }
+
+    /**
+     * 102 064 commas and openings are read, one more is not.
+     */
+    #[TestWith(['[%s]', ',0', 1])]
+    #[TestWith(['[0%s]', ',{}', 1, 2])]
+    #[TestWith(['["\\\\",",[{\"[,{"%s]', ',0', 2])]
+    public function testTheValuesOfAProofAreCountedOutsideItsStrings(string $json, string $value, int $fixed, int $each = 1): void
+    {
+        $most = intdiv(102_064 - $fixed, $each);
+
+        foreach ([[$most, 'A proof'], [$most + 1, 'A proof holds at most 102064 values.']] as [$count, $message]) {
+            try {
+                RaffleProof::fromJson(\sprintf($json, str_repeat($value, $count)));
+                self::fail('A list is read as a proof.');
+            } catch (InvalidRaffle $invalidRaffle) {
+                self::assertStringStartsWith($message, $invalidRaffle->getMessage());
+                self::assertSame($count > $most, str_contains($invalidRaffle->getMessage(), 'values'));
+            }
+        }
+    }
+
+    #[TestWith(['{"a": "'])]
+    #[TestWith(['{"a": "\\'])]
+    #[TestWith(['{"a": "\\"'])]
+    #[TestWith(['"'])]
+    #[TestWith([''])]
+    public function testJsonCutInsideAStringIsNotAProof(string $json): void
+    {
+        $this->expectException(InvalidRaffle::class);
+        $this->expectExceptionMessageIsOrContains('A proof is a JSON object.');
 
         RaffleProof::fromJson($json);
     }

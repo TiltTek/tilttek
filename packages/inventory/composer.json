@@ -29,7 +29,7 @@
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "tilttek/character-sheet": "^0.1@dev",
-        "tilttek/rpg-systems": "^0.1@dev"
+        "tilttek/rpg-systems": "^0.1.4@dev"
     },
     "suggest": {
         "tilttek/character-sheet": "To count what a carrier has equipped in an inventory on its sheet, as the gear its formulas read, and to read its carrying capacity from its sheet"

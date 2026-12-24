@@ -31,7 +31,7 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/service-contracts": "^3.8",
         "symfony/workflow": "^8.2.2",
-        "tilttek/loot-tables": "^0.5@dev"
+        "tilttek/loot-tables": "^0.5.1@dev"
     },
     "require-dev": {
         "ext-zlib": "*",

@@ -18,7 +18,7 @@ Every public type of the package, with its role.
 | `RespondentThreshold` | The threshold of the summaries shown to people, 3 by default, and its check. |
 | `SessionZero\QuestionKind` | Text, one option, several options. |
 | `SessionZero\Question` | A question, translated or written by the game master. |
-| `SessionZero\Template` | The questions of a session zero. |
+| `SessionZero\Template` | The questions of a session zero; `keep()` gives what they still take of earlier answers. |
 | `SessionZero\Templates` | The built-in templates. |
 | `SessionZero\Answers` | A participant's answers to a session zero. |
 | `SessionZero\Pact` | The answers of a table, gathered without their authors, in whole groups of a threshold of participants. |
@@ -27,7 +27,7 @@ Every public type of the package, with its role.
 | `Signal\Signal` | A signal raised at a table. |
 | `Signal\CheckInTally` | The answers to the last check-in, counted. |
 | `Feedback\StarsAndWishes` | A participant's stars and wishes. |
-| `Feedback\Feedback` | The stars and wishes of one participant for one session. |
+| `Feedback\Feedback` | The stars and wishes of one participant for one session; `vacated()` is the place without the person. |
 | `Feedback\FeedbackSummary` | A session's stars and wishes, without their authors, in whole groups of a threshold of participants. |
 | `Contract\TableStore` | Where the settings are kept. |
 | `Contract\ParticipationStore` | Where the answers are kept. |

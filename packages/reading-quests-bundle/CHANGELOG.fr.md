@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a57c7fcff92f4409158d851f14e3b63c4f5efb22cb63af956a13646ce38a7a4 -->
+<!-- phil-dev source-sha256=0b8b0da5e244bdb37d60380e9702bdc2ba703691ceb07e67734a402ddf1a4a13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `tilttek/reading-quests-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+`tilttek_reading_progress` gagne deux colonnes qui acceptent null, `unit` et `total` : générez la migration et lancez-la
+avant le nouveau code (`doc/fr/database.md`).
+
+### Sécurité
+
+- Le conteneur ne compile pas quand le journal d'activités et les lectures sont gardés sur deux connexions DBAL : la
+  transaction d'une position n'en couvre qu'une, et une lecture refusée laissait son crédit dans le journal. Donnez la
+  même connexion à `tilttek_activity.connection` et à `tilttek_reading_quests.connection`.
+
+### Modifié
+
+- `StoredReading` porte le `ReadingTotal` sur lequel sa lecture est comptée, et `withProgress()` le prend.
+- Exige `tilttek/reading-quests` 0.2, et `tilttek/activity`, dont le journal sert à vérifier le conteneur.
+
+### Corrigé
+
+- Un nombre de pages abaissé ou une vitesse de lecture relevée pendant la lecture d'un livre pouvait empêcher son
+  lecteur de jamais finir : le journal refusait le dernier pas à chaque essai. Une lecture garde le total avec lequel
+  elle a commencé, et relire le livre prend la mesure du jour.
+- La documentation des objectifs disait qu'un objectif gardait son unité après un changement de mesure : le journal
+  additionne les quantités de l'année, quelle que soit leur unité.
 
 ## 0.2.0-alpha - 2026-12-18
 

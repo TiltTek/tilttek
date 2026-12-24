@@ -6,6 +6,25 @@ All notable changes to `tilttek/table-safety` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+`FeedbackStore::eraseParticipant()` and `purge()` leave a vacated place behind: a store of the application does the same
+(`doc/writing-a-store.md`).
+
+### Security
+
+- Erasing a participant, or purging the oldest stars and wishes of a session, closed up the groups of the summary: the
+  stars and wishes of the participant who waited for a group took the place left, and the difference between the two
+  summaries showed whose they were. `Feedback::vacated()` now keeps the place, without the reference or the text, while
+  the session holds another participant's.
+
+### Added
+
+- `Feedback::vacated()` and `isVacated()`; `SessionZero\Template::keep()` and `Question::keep()`, what a session zero
+  still takes of the answers given before it changed.
+
 ## 0.5.0-alpha - 2026-12-18
 
 An answer names its check-in, `SignalStore::lastCheckIn()` gives the check-in alone,

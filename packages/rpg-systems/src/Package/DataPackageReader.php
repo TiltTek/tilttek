@@ -21,7 +21,7 @@ final readonly class DataPackageReader
     private const array UPSTREAM = ['title', 'url', 'sha256', 'bytes', 'locale'];
 
     /**
-     * @param int $maxManifestBytes the longest manifest read, in bytes
+     * @param int<0, max> $maxManifestBytes the longest manifest read, in bytes
      */
     public function __construct(
         private SystemReader $reader = new SystemReader(),
@@ -105,23 +105,7 @@ final readonly class DataPackageReader
     {
         $root = $this->root($directory);
         $package = $this->manifest($root);
-        $paths = [];
-
-        foreach ($package->documents as $document => $digest) {
-            $path = realpath($root.'/'.$document);
-
-            if (false === $path || !is_file($path) || !str_starts_with($path, $root.\DIRECTORY_SEPARATOR)) {
-                throw InvalidDocument::at($document, 'the document is not a file inside the package.');
-            }
-
-            if (!hash_equals($digest, (string) hash_file('sha256', $path))) {
-                throw InvalidDocument::at($document, 'the document does not match the digest of the manifest.');
-            }
-
-            $paths[] = $path;
-        }
-
-        $systems = $this->reader->load(...$paths)->all();
+        $systems = $this->reader->loadTexts($this->documents($root, $package))->all();
 
         if (1 !== \count($systems) || $systems[0]->key !== $package->system) {
             throw InvalidDocument::at('system', \sprintf('the documents must hold the one system "%s".', $package->system));
@@ -138,6 +122,32 @@ final readonly class DataPackageReader
         }
 
         return $system;
+    }
+
+    /**
+     * The documents of the package by path, each read once: the text whose digest is checked is the text decoded.
+     *
+     * @return iterable<string, string>
+     *
+     * @throws InvalidDocument
+     */
+    private function documents(string $root, DataPackage $package): iterable
+    {
+        foreach ($package->documents as $document => $digest) {
+            $path = realpath($root.'/'.$document);
+
+            if (false === $path || !is_file($path) || !str_starts_with($path, $root.\DIRECTORY_SEPARATOR)) {
+                throw InvalidDocument::at($document, 'the document is not a file inside the package.');
+            }
+
+            $text = $this->reader->read($path);
+
+            if (!hash_equals($digest, hash('sha256', $text))) {
+                throw InvalidDocument::at($document, 'the document does not match the digest of the manifest.');
+            }
+
+            yield $path => $text;
+        }
     }
 
     /**

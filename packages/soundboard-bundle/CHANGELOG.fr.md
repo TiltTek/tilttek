@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fba4537c30361ac5599f01e239f6cc7b70096571cec8e3c65aab0599202ac33c -->
+<!-- phil-dev source-sha256=2676575638a85765356ad37404b928bf4a246d85d635d77adbba2554e9f895d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,8 +21,9 @@ La prochaine version est la 0.1.0-alpha.
   lecture par clé ; seul le meneur lance et arrête les ambiances et la musique, un joueur joue les sons courts que la
   planche lui permet (`RemoteRefused`, `UnknownSound`, `InvalidValue`).
 - `Application\SoundboardRemote`, `RemoteOrder` et `PlayerCue` : les pressions de la télécommande, lues dans son
-  formulaire, et le signal que pousse chacune ; l'auditeur est toujours celui que nomme `TableAccess`, un son ou une
-  piste cachés parviennent aux joueurs sans leur nom, et une liste mélangée est tirée une fois pour tous.
+  formulaire, et le signal que pousse chacune ; l'auditeur est toujours celui que nomme `TableAccess`, un son caché
+  parvient aux joueurs sans son nom ni son émoji, une piste cachée sans son nom, et une liste mélangée est tirée une
+  fois pour tous.
 - `Infrastructure\Mercure\MercureCuePublisher` et `SoundboardSubscriptions` : le sujet privé de chaque table et le
   témoin d'autorisation de ses auditeurs ; un hub injoignable est journalisé.
 - Les routes `GET /soundboard/{table}`, `GET` et `POST /soundboard/{table}/remote`, jamais mises en cache ; la

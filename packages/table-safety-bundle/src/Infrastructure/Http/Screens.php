@@ -29,6 +29,8 @@ final readonly class Screens
 
     public const string ACKNOWLEDGE_TOKEN = 'tilttek_table_safety_acknowledge';
 
+    public const string SUBSCRIPTION_TOKEN = 'tilttek_table_safety_subscription';
+
     public function __construct(
         private TableAccess $access,
         private Environment $twig,

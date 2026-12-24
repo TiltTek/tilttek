@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Security
+
+- Requires `tilttek/rpg-systems` 0.1.4-alpha, its latest security release; earlier versions are no longer accepted.
+
 ### Added
 
 - `ConditionDefinition::$immunities`, up to 64: the conditions a character no longer suffers while it has this one,

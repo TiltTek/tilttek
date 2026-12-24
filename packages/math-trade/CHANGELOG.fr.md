@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=371066e9ffe600f3689fe84b26b1b013665486ef06083bf504f9e50f2fce68db -->
+<!-- phil-dev source-sha256=ec36ea0a28bcd1588f63a4f67a63c5e264d81a5c429134082c0bd59c79c1ce6c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/math-trade` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- `TradeListJson::decode()` faisait chaque participant, offre et souhait d'un document avant que la liste les mesure.
+  Chaque liste est maintenant mesurée d'abord, sous les mêmes `Limits` et avec les mêmes refus.
 
 ## 0.1.0-alpha - 2026-11-26
 

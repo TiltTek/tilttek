@@ -15,7 +15,7 @@ use Tilttek\SoundboardBundle\Infrastructure\Mercure\SoundboardSubscriptions;
 
 /**
  * What the player and the remote control draw for a seated listener. A player who is not the game master sees the
- * name of a hidden sound as null, the template's placeholder, and none of the ambiences and playlists.
+ * name and emoji of a hidden sound as null, the template's placeholder, and none of the ambiences and playlists.
  */
 final readonly class SoundboardViews
 {
@@ -70,7 +70,7 @@ final readonly class SoundboardViews
             'token' => $this->csrf->getToken(RemoteController::TOKEN)->getValue(),
             'game_master' => $gameMaster,
             'sent' => $sent?->value,
-            'effects' => array_map(static fn (Effect $effect): array => ['key' => $effect->key, 'name' => $effect->nameShownTo($gameMaster), 'emoji' => $effect->emoji], $seat->soundboard->board->effects()),
+            'effects' => array_map(static fn (Effect $effect): array => ['key' => $effect->key, 'name' => $effect->nameShownTo($gameMaster), 'emoji' => $effect->hidden && !$gameMaster ? null : $effect->emoji], $seat->soundboard->board->effects()),
             'ambiences' => $ambiences,
             'playlists' => $playlists,
         ];

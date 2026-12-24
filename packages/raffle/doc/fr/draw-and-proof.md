@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e3d5768edfff8ed549bf6ae3f97e9b991a3824124a8de6d9a268f6c971b34a6 -->
+<!-- phil-dev source-sha256=4a606b657d2bac18bbe1d679a9ea9a058bbe927cc6dd258d4bd9a1e38c46f1df -->
 # Le tirage et sa preuve
 
 ## Les empreintes
@@ -62,8 +62,8 @@ fait partie de la preuve : un joueur qui échange deux places ou retire un nom l
 ```
 
 Une preuve par engagement-révélation a `"source": {"kind": "commit-reveal", "commitment": "…", "seed": "…"}`.
-`fromJson()` lit 16 Mio au plus, sur 8 niveaux de profondeur, chaque champ vérifié, et lance `InvalidRaffle` pour tout le
-reste.
+`fromJson()` lit 16 Mio au plus, sur 8 niveaux de profondeur, et 102 064 valeurs, comptées avant de décoder le texte,
+chaque champ vérifié, et lance `InvalidRaffle` pour tout le reste.
 
 ## Vérifier une preuve
 

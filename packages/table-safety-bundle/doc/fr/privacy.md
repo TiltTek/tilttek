@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a7a865792f84f5d5969d5405a8b64ce45f4c6eb2bc7c1299f70b5e4afc49c3a -->
+<!-- phil-dev source-sha256=6846392009a86f2c45a2a1a538e69c90590f25411c5816ef2f078a15b10004f0 -->
 # Vie privée
 
 ## Ce qui reste anonyme
@@ -21,7 +21,7 @@ contrats de `Phil\PrivacyBundle\Application\Contract`. La personne concernée es
 | Stockage | Export | Effacement | Pourquoi |
 |---|---|---|---|
 | `tilttek_table_safety_participation` | les réponses à chaque table | supprimées | Les réponses disent ce que le participant ne jouera pas et jusqu'où il consent : les données les plus sensibles que détient le bundle. L'accord de la table est recalculé à partir des réponses restantes. |
-| `tilttek_table_safety_feedback` | les étoiles et souhaits de chaque séance, avec le moment des premiers | supprimés | Le sommaire d'une séance est recalculé à partir des étoiles et souhaits restants, par groupes entiers de `feedback_threshold`. |
+| `tilttek_table_safety_feedback` | les étoiles et souhaits de chaque séance, avec le moment des premiers | caviardés : la place gardée sans la personne | Le texte et la référence partent. La place reste, avec le moment des premiers, tant que la séance en contient d'un autre participant : sans elle, les groupes de `feedback_threshold` se resserreraient et montreraient les étoiles et souhaits du participant qui attend le sien. Le rapport dit `redacted`, puisque ce moment peut encore désigner le participant à une petite table jusqu'à la purge de la séance. |
 | `tilttek_table_safety_signal` | les signaux nominatifs qu'il a levés | caviardés : gardés sans le nom | Un signal sert au meneur de jeu pendant la partie — un signal pas encore vu, ou les réponses au dernier point de contrôle, seraient perdus pour la table s'il disparaissait — et la purge le supprime après `retention`. Son auteur est effacé, si bien qu'il devient un signal anonyme ; le rapport dit `redacted` plutôt que `anonymised`, puisque sa table, son genre et son moment peuvent encore désigner le participant à une petite table jusqu'à la purge. |
 
 Les réglages d'une table, `tilttek_table_safety_table`, ne nomment personne et ne sont pas dans le rapport.
@@ -49,6 +49,9 @@ donne :
 php bin/console tilttek:table-safety:purge-feedback
 php bin/console tilttek:table-safety:purge-feedback --retention="90 days"
 ```
+
+Une place reste, vide, tant que la séance contient des étoiles et des souhaits donnés depuis, pour la même raison qu'à
+un effacement ; la séance part en entier avec les derniers.
 
 Ils ne sont gardés que pour une séance à laquelle le `TableSessions` de l'application dit que le participant a pris
 part : un participant ne peut remplir la base, ni son propre export, de séances qui n'ont jamais eu lieu.

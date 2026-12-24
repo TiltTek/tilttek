@@ -6,11 +6,12 @@
 | `Application\ReadingTracker` | Records a position: activities, reading stored at its version, events; the current reading, reading again. |
 | `Application\ReaderGoals` | Sets, replaces, removes and reads a reader's yearly goal. |
 | `Application\Readers` | Checks a reader as the repositories key it; internal. |
-| `Domain\ValueObject\StoredReading` | A reading as it is stored: its number, its progress, its version. |
+| `Domain\ValueObject\StoredReading` | A reading as it is stored: its number, its progress, its version, the total it is counted on. |
 | `Domain\Repository\ReadingRepository` | The contract of the readings: the latest reading of a book, a reading saved at its version, a work run in one transaction with the saves. |
 | `Domain\Repository\GoalRepository` | The contract of the goals: one per reader and year. |
 | `Domain\Exception\ReadingConflict` | A reading stored by another request first; under `ReadingQuestsExceptionInterface`. |
 | `Infrastructure\DependencyInjection\ReadingQuestsServices` | Registers the services from the configuration, checked when the container is compiled. |
+| `Infrastructure\DependencyInjection\OneConnectionPass` | Refuses readings and an activity journal on two connections. |
 | `Infrastructure\Doctrine\DbalReadingRepository` | The readings on a DBAL connection; `readingsOf()` and `eraseReader()`. |
 | `Infrastructure\Doctrine\DbalGoalRepository` | The goals on a DBAL connection; `goalsOf()` and `eraseMember()`. |
 | `Infrastructure\Doctrine\DbalBookShelf` | The books on a DBAL connection; `save()` and `remove()`. |

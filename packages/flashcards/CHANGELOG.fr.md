@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdada1d276acd66e361cd02986be44b065b524b9d51f154c350128dad819f1b3 -->
+<!-- phil-dev source-sha256=2aa212f8c45c0767e740c7fdb62c02ef02d0252156d45fcf535edf002636f648 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/flashcards` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Exige `tilttek/rpg-systems` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-22
 

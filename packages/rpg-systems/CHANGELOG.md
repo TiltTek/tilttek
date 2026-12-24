@@ -13,6 +13,19 @@ The next version is 0.1.4-alpha.
 ### Security
 
 - Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
+- `Package\DataPackageReader::load()` read each document twice: a file of any length to check its digest, then a file
+  that could have changed since. It now reads it once, under the limit of the reader, and decodes the text it checked.
+- `Format\SystemReader::load()` kept every localisation decoded until the last file, without a limit on the whole. The
+  documents of one load now hold at most 16 000 000 bytes, the new argument `maxTotalBytes`.
+- A localisation is read in time proportional to its length — each section was copied again for every name —, and one
+  that names more than 10 000 records in a section, or a system with sources for more than 64 locales, is refused
+  before it is read.
+- `Import\Importer` refuses a description too long before joining its paragraphs.
+
+### Added
+
+- `Format\SystemReader::read()`, the text of a file under the limit of the reader, and `loadTexts()`, `load()` for texts
+  already read.
 
 ## 0.1.3-alpha - 2026-12-18
 

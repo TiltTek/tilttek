@@ -20,7 +20,7 @@ tilttek_reading_quests:
 | Key | Default | Holds |
 |---|---|---|
 | `store` | `doctrine` | Where the readings and the goals are kept: `doctrine`, or `memory` for tests. |
-| `connection` | `default` | The Doctrine DBAL connection of the readings, the goals and the books. |
+| `connection` | `default` | The Doctrine DBAL connection of the readings, the goals and the books: the one of `tilttek_activity.connection`. |
 | `measure.unit` | `pages` | `pages`, the printed pages of each book, or `minutes`, the length of the text at the reading speed. |
 | `measure.characters_per_minute` | `1000` | The reading speed of a measure in minutes, 1 to 100 000. |
 | `completion_percent` | `100` | The furthest percent from which a book counts as finished, 1 to 100. |
@@ -34,7 +34,8 @@ tilttek_reading_quests:
 
 With `pages`, every book counted needs its page count: a position in a book without one throws `InvalidReadingQuest`.
 With `minutes`, the amount of a book is the length of its document divided by the reading speed, rounded up. Both follow
-the furthest percent reached, never the time a page stays on screen. A goal of an amount is counted in this unit.
+the furthest percent reached, never the time a page stays on screen. A goal of an amount is counted in this unit. A
+reading in progress keeps the measure it started with; a change here applies from the next reading of the book.
 
 ## The completion percent
 
@@ -63,5 +64,6 @@ readers seldom reach. It is given to `Progress::record()` for every position.
 ## What the container refuses
 
 The container does not compile, with the reason, for a book out of its bounds, a speed outside 1 to 100 000, a timezone
-PHP does not know, a `service` source without its service, a `doctrine` shelf with `store: memory`, or a member kind
-that is not 1 to 64 lowercase letters, digits, `_`, `.` or `-`, starting with a letter.
+PHP does not know, a `service` source without its service, a `doctrine` shelf with `store: memory`, readings and an
+activity journal on two DBAL connections ([Writers at once](recording.md#writers-at-once)), or a member kind that is not
+1 to 64 lowercase letters, digits, `_`, `.` or `-`, starting with a letter.

@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tilttek\ReadingQuests\ReadingMeasure;
+use Tilttek\ReadingQuestsBundle\Infrastructure\DependencyInjection\OneConnectionPass;
 use Tilttek\ReadingQuestsBundle\Infrastructure\DependencyInjection\ReadingQuestsServices;
 use Tilttek\ReadingQuestsBundle\Infrastructure\Privacy\ReadingPrivacy;
 
@@ -121,6 +122,13 @@ final class TilttekReadingQuestsBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+        $container->addCompilerPass(new OneConnectionPass());
     }
 
     /**

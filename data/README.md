@@ -60,8 +60,10 @@ which takes no upstream file.
 
 `extract.php` needs `pdftotext` (Poppler) for the PDFs and the `zip` extension for the Fate archive. It looks every
 record up by a name it expects and stops when a name is missing, found twice or gives no text, so that a changed
-upstream file fails instead of giving a partial extract. The extracts in `extracts/` are kept so that a change of the
-script shows as a change of the records; each one is read against the upstream file before its package is published.
+upstream file fails instead of giving a partial extract. It also stops when `pdftotext` gives more than 64 MB, 2,000
+pages or 1,000,000 lines, or when an HTML file of the Fate archive has more than 500,000 tags. The extracts in
+`extracts/` are kept so that a change of the script shows as a change of the records; each one is read against the
+upstream file before its package is published.
 
 `build.php` writes `system.json`, `rpg-data.json` and `ATTRIBUTION.txt` into `packages/rpg-data-<source>/`; the
 `composer.json`, `README.md`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,

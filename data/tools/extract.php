@@ -28,6 +28,13 @@ define('UPSTREAM_BYTES', 50_000_000);
 /** The largest text pdftotext may give, in bytes. */
 define('TEXT_BYTES', 64_000_000);
 
+/** The most pages and lines one text of pdftotext may hold; the SRD 5.1, the longest, has about 400 pages. */
+define('PAGES', 2_000);
+define('LINES', 1_000_000);
+
+/** The most tags an HTML file of the Fate archive may hold: the parser takes far more memory than the file. */
+define('HTML_TAGS', 500_000);
+
 /** The longest pdftotext may run, in seconds. */
 define('SECONDS', 120);
 
@@ -322,17 +329,31 @@ function cells(array $lines, int $from, array $names): array
  */
 function fateCore(string $archive): array
 {
-    $core = html(unzipped($archive, 'CC-BY SRDs/Fate-Core-SRD-CC.html'));
-    $accelerated = html(unzipped($archive, 'CC-BY SRDs/Fate-Accelerated-SRD-CC.html'));
+    // One document at a time: the first is freed when its records are read.
+    [$skills, $ladder, $attribution] = fateCoreRecords(html(unzipped($archive, 'CC-BY SRDs/Fate-Core-SRD-CC.html')));
+
+    return [
+        'attribution' => $attribution,
+        'tables' => ['skills' => $skills, 'approaches' => fateApproaches(html(unzipped($archive, 'CC-BY SRDs/Fate-Accelerated-SRD-CC.html'))), 'ladder' => $ladder],
+    ];
+}
+
+/**
+ * The skills, the ladder and the attribution statement of Fate Core.
+ *
+ * @return array{list<array<string, mixed>>, list<array<string, string>>, string}
+ */
+function fateCoreRecords(Dom\HTMLDocument $core): array
+{
     $skills = ['Athletics', 'Burglary', 'Contacts', 'Crafts', 'Deceive', 'Drive', 'Empathy', 'Fight', 'Investigate', 'Lore', 'Notice', 'Physique', 'Provoke', 'Rapport', 'Resources', 'Shoot', 'Stealth', 'Will'];
-    $approaches = ['Careful', 'Clever', 'Flashy', 'Forceful', 'Quick', 'Sneaky'];
 
     // A skill is a heading of "The Skill List"; its description is the paragraphs under it, up to the first of the
     // actions it is rolled for ("Overcome:") or the next element that is not a paragraph.
-    $tables = ['skills' => []];
+    $h3 = byText($core, 'h3');
+    $records = [];
 
     foreach ($skills as $name) {
-        $headings = array_values(array_filter(iterator_to_array($core->querySelectorAll('h3')), static fn (Dom\Element $h3): bool => $name === text($h3)));
+        $headings = array_values(array_filter($h3, static fn (array $heading): bool => $name === $heading[1]));
 
         if (1 !== count($headings)) {
             fail(sprintf('The skill "%s" is found %d times.', $name, count($headings)));
@@ -340,7 +361,7 @@ function fateCore(string $archive): array
 
         $paragraphs = [];
 
-        for ($node = $headings[0]->nextElementSibling; $node instanceof Dom\Element && 'P' === $node->tagName; $node = $node->nextElementSibling) {
+        for ($node = $headings[0][0]->nextElementSibling; $node instanceof Dom\Element && 'P' === $node->tagName; $node = $node->nextElementSibling) {
             $paragraph = text($node);
 
             if (str_starts_with($paragraph, 'Overcome:')) {
@@ -352,30 +373,17 @@ function fateCore(string $archive): array
             }
         }
 
-        $tables['skills'][] = ['key' => strtolower($name), 'name' => $name, 'description' => nonEmpty($paragraphs, $name)];
-    }
-
-    // An approach is an item of "How to Do Stuff" in Fate Accelerated: "Careful: A Careful action is…".
-    $tables['approaches'] = [];
-
-    foreach ($approaches as $name) {
-        $items = array_values(array_filter(iterator_to_array($accelerated->querySelectorAll('li')), static fn (Dom\Element $li): bool => str_starts_with(text($li), $name.': ')));
-
-        if (1 !== count($items)) {
-            fail(sprintf('The approach "%s" is found %d times.', $name, count($items)));
-        }
-
-        $tables['approaches'][] = ['key' => strtolower($name), 'name' => $name, 'description' => substr(text($items[0]), strlen($name) + 2)];
+        $records[] = ['key' => strtolower($name), 'name' => $name, 'description' => nonEmpty($paragraphs, $name)];
     }
 
     // The ladder is the table under "The Ladder": a rating, then its adjective.
-    $heading = array_values(array_filter(iterator_to_array($core->querySelectorAll('h2')), static fn (Dom\Element $h2): bool => 'The Ladder' === text($h2)));
+    $heading = array_values(array_filter(byText($core, 'h2'), static fn (array $h2): bool => 'The Ladder' === $h2[1]));
 
     if (1 !== count($heading)) {
         fail('The heading of the ladder is not found once.');
     }
 
-    $table = $heading[0]->nextElementSibling;
+    $table = $heading[0][0]->nextElementSibling;
 
     while ($table instanceof Dom\Element && 'TABLE' !== $table->tagName) {
         $table = $table->nextElementSibling;
@@ -385,7 +393,7 @@ function fateCore(string $archive): array
         fail('The table of the ladder is missing.');
     }
 
-    $tables['ladder'] = [];
+    $ladder = [];
 
     foreach ($table->querySelectorAll('tr') as $row) {
         $cells = array_map(text(...), iterator_to_array($row->querySelectorAll('td')));
@@ -394,20 +402,59 @@ function fateCore(string $archive): array
             fail('A row of the ladder is not a rating and an adjective.');
         }
 
-        $tables['ladder'][] = ['key' => strtolower($cells[1]), 'name' => $cells[1], 'description' => $cells[0]];
+        $ladder[] = ['key' => strtolower($cells[1]), 'name' => $cells[1], 'description' => $cells[0]];
     }
 
-    if (11 !== count($tables['ladder'])) {
-        fail(sprintf('The ladder has %d steps, not 11.', count($tables['ladder'])));
+    if (11 !== count($ladder)) {
+        fail(sprintf('The ladder has %d steps, not 11.', count($ladder)));
     }
 
-    $statements = array_values(array_filter(iterator_to_array($core->querySelectorAll('p')), static fn (Dom\Element $p): bool => str_starts_with(text($p), 'This work is based on Fate Core System')));
+    $statements = array_values(array_filter(byText($core, 'p'), static fn (array $p): bool => str_starts_with($p[1], 'This work is based on Fate Core System')));
 
     if (1 !== count($statements)) {
         fail('The attribution statement of Fate Core is not found once.');
     }
 
-    return ['attribution' => text($statements[0]), 'tables' => $tables];
+    return [$records, $ladder, $statements[0][1]];
+}
+
+/**
+ * An approach is an item of "How to Do Stuff" in Fate Accelerated: "Careful: A Careful action is…".
+ *
+ * @return list<array<string, string>>
+ */
+function fateApproaches(Dom\HTMLDocument $accelerated): array
+{
+    $li = byText($accelerated, 'li');
+    $records = [];
+
+    foreach (['Careful', 'Clever', 'Flashy', 'Forceful', 'Quick', 'Sneaky'] as $name) {
+        $items = array_values(array_filter($li, static fn (array $item): bool => str_starts_with($item[1], $name.': ')));
+
+        if (1 !== count($items)) {
+            fail(sprintf('The approach "%s" is found %d times.', $name, count($items)));
+        }
+
+        $records[] = ['key' => strtolower($name), 'name' => $name, 'description' => substr($items[0][1], strlen($name) + 2)];
+    }
+
+    return $records;
+}
+
+/**
+ * The elements a selector finds, each with its text, read once.
+ *
+ * @return list<array{Dom\Element, string}>
+ */
+function byText(Dom\HTMLDocument $document, string $selector): array
+{
+    $elements = [];
+
+    foreach ($document->querySelectorAll($selector) as $element) {
+        $elements[] = [$element, text($element)];
+    }
+
+    return $elements;
 }
 
 /**
@@ -435,6 +482,10 @@ function unzipped(string $archive, string $name): string
 
 function html(string $source): Dom\HTMLDocument
 {
+    if (substr_count($source, '<') > HTML_TAGS) {
+        fail(sprintf('An HTML file of the archive has more than %d tags.', HTML_TAGS));
+    }
+
     return Dom\HTMLDocument::createFromString($source, \LIBXML_NOERROR, 'UTF-8');
 }
 
@@ -463,7 +514,8 @@ function columns(string $pdf, int $width, int $height, string $footer): array
 
     foreach ($left as $page => $column) {
         foreach ([$column, $right[$page] ?? ''] as $text) {
-            $lines = [...$lines, ...withoutFooter(lines($text), $footer), ''];
+            array_push($lines, ...withoutFooter(lines($text), $footer));
+            $lines[] = '';
         }
     }
 
@@ -500,11 +552,33 @@ function pdftotext(string $pdf, array $arguments): string
 {
     // The command is a list of arguments: no shell reads the path of the file.
     $process = new Process(['pdftotext', '-enc', 'UTF-8', ...$arguments, $pdf, '-'], timeout: SECONDS);
-    $process->run();
-    $text = $process->getOutput();
+    $process->start();
+    $text = '';
+    $errors = '';
+    $read = 0;
 
-    if (!$process->isSuccessful() || strlen($text) > TEXT_BYTES) {
-        fail('pdftotext failed: '.substr($process->getErrorOutput(), 0, 10_000));
+    // The iterator forgets what it gave: the text is held once.
+    foreach ($process as $type => $bytes) {
+        $read += strlen($bytes);
+
+        if ($read > TEXT_BYTES) {
+            $process->stop(0);
+            fail(sprintf('pdftotext failed: it gives more than %d bytes.', TEXT_BYTES));
+        }
+
+        if (Process::ERR === $type) {
+            $errors = substr($errors.$bytes, 0, 10_000);
+        } else {
+            $text .= $bytes;
+        }
+    }
+
+    if (!$process->isSuccessful()) {
+        fail('pdftotext failed: '.$errors);
+    }
+
+    if (substr_count($text, "\f") > PAGES || substr_count($text, "\n") > LINES) {
+        fail(sprintf('pdftotext failed: it gives more than %d pages or %d lines.', PAGES, LINES));
     }
 
     return $text;

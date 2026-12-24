@@ -6,6 +6,14 @@ All notable changes to `tilttek/play-log` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- Requires `tilttek/game-catalog` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.0-alpha - 2026-12-18
 
 A correction naming a member who declined their seat is refused, and a store reads

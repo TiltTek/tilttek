@@ -41,6 +41,10 @@ final readonly class SeasonalClimate
             throw InvalidClimate::at($place.'.conditions', 'a season brings at least one condition');
         }
 
+        if (\count($conditions) > Climates::DEFINITIONS) {
+            throw InvalidClimate::at($place.'.conditions', \sprintf('a season brings at most %d conditions', Climates::DEFINITIONS));
+        }
+
         $weights = [];
 
         foreach ($conditions as $condition => $weight) {

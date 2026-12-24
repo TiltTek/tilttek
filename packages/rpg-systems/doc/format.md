@@ -147,8 +147,12 @@ The reader is strict, so that a typing mistake is reported rather than silently 
 - a field it does not know is refused, with the place it was found: `attributes[0]: "rank" is not one of key, names, …`;
 - a licence outside the closed list is refused ([Sources and attribution](attribution.md));
 - YAML is read without objects and without tags, JSON to a depth of 64;
-- a document longer than 2 000 000 bytes is refused before being decoded — the limit is the reader's argument —, a
-  list of more than 10 000 records before being read.
+- a document longer than 2 000 000 bytes is refused before being decoded, and the documents of one `load()` that are
+  together longer than 16 000 000 bytes — both limits are arguments of the reader;
+- a list of more than 10 000 records, or a section of a localisation naming more, is refused before being read.
+
+`read()` gives the text of one file under the reader's limit, and `loadTexts()` does what `load()` does with texts
+already read, by file name.
 
 ## Writing
 

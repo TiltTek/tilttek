@@ -61,13 +61,22 @@ final readonly class ReadingMeasure
     }
 
     /**
-     * The amount reached at a progress: the whole book once it is complete, even below 100 %, otherwise the share of the
-     * furthest percent, rounded down.
+     * What a reading of the book started now counts, to be kept with its progress.
+     *
+     * @throws InvalidReadingQuest when the measure is in pages and the book has no page count
+     */
+    public function of(Book $book, Document $document): ReadingTotal
+    {
+        return new ReadingTotal($this->unit, $this->total($book, $document));
+    }
+
+    /**
+     * The amount reached at a progress, by the page count and the length of today: see `ReadingTotal::reached()`.
+     *
+     * @throws InvalidReadingQuest when the measure is in pages and the book has no page count
      */
     public function reached(Book $book, Document $document, Progress $progress): int
     {
-        $total = $this->total($book, $document);
-
-        return $progress->isCompleted() ? $total : intdiv($total * $progress->furthestPercent, 100);
+        return $this->of($book, $document)->reached($progress);
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eaebd755b7cdae97554c90cfbc68fee40ee866634154494efcf2a893ebb7d323 -->
+<!-- phil-dev source-sha256=f06d062878328a0dde8a4a07828939b75180ac210a4de6714621d76d6b90c108 -->
 # Vie privée
 
 Les réponses des outils de sécurité disent ce qui blesse une personne. La bibliothèque en garde le minimum, pour leur
@@ -89,6 +89,10 @@ souhaits avec `FeedbackStore::purge()`.
 ## Export et effacement
 
 `TableSafety::export()` donne tout ce qui est gardé sur un participant : ses réponses à chaque table, les signaux
-nominatifs qu'il a levés, et ses étoiles et ses souhaits. `TableSafety::erase()` supprime ses réponses et ses étoiles et
-ses souhaits, et retire son nom des signaux qu'il a levés, qui restent à sa table comme signaux anonymes ; l'exécuter de
+nominatifs qu'il a levés, et ses étoiles et ses souhaits. Ses étoiles et ses souhaits laissent une place vide dans la
+séance, `Feedback::vacated()`, tant qu'elle en contient d'un autre participant : une référence au hasard, aucun texte,
+et le moment des premiers, qui ordonne les places. Sans elle, les groupes du sommaire se resserreraient et montreraient
+les étoiles et les souhaits du participant qui attend le sien. `FeedbackStore::purge()` fait de même, et une séance où
+il ne reste que des places vides part en entier. `TableSafety::erase()` supprime ses réponses et ses étoiles et ses
+souhaits, et retire son nom des signaux qu'il a levés, qui restent à sa table comme signaux anonymes ; l'exécuter de
 nouveau ne change rien. `tilttek/table-safety-bundle` branche les deux sur `phil/privacy-bundle`.

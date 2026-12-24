@@ -20,8 +20,8 @@ The next version is 0.1.0-alpha.
   the game master alone starts and stops the ambiences and the music, a player plays the short sounds the board lets
   them play (`RemoteRefused`, `UnknownSound`, `InvalidValue`).
 - `Application\SoundboardRemote`, `RemoteOrder` and `PlayerCue`: the presses of the remote control, read from its form,
-  and the cue each one pushes; the listener is always the one `TableAccess` names, a hidden sound or track reaches the
-  players without its name, and a shuffled playlist is drawn once for everyone.
+  and the cue each one pushes; the listener is always the one `TableAccess` names, a hidden sound reaches the players
+  without its name or emoji, a hidden track without its name, and a shuffled playlist is drawn once for everyone.
 - `Infrastructure\Mercure\MercureCuePublisher` and `SoundboardSubscriptions`: the private topic of each table and the
   authorization cookie of its listeners; a hub that cannot be reached is logged.
 - The routes `GET /soundboard/{table}`, `GET` and `POST /soundboard/{table}/remote`, never cached; the remote control

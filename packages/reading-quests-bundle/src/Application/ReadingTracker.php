@@ -53,8 +53,8 @@ final readonly class ReadingTracker
         $reader = Readers::reference($reader);
         $stored = $this->readings->current($reader, $document->id) ?? StoredReading::first();
         $update = $this->readings->atomically(function () use ($reader, $document, $position, $stored): ReadingUpdate {
-            $update = $this->recorder->record($stored->progress, $document, $reader, $position, $this->clock->now(), $this->completionPercent, $stored->reading);
-            $this->readings->save($reader, $document->id, $stored->withProgress($update->update->progress));
+            $update = $this->recorder->record($stored->progress, $document, $reader, $position, $this->clock->now(), $this->completionPercent, $stored->reading, $stored->total);
+            $this->readings->save($reader, $document->id, $stored->withProgress($update->update->progress, $update->total));
 
             return $update;
         });

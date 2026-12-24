@@ -37,7 +37,7 @@ use Tilttek\TableSafetyBundle\Infrastructure\Mercure\SignalSubscriptions;
  *   check-in, is refused — 409 to a script, the screen with the reason otherwise;
  * - `GET /table-safety/{table}/signals?after=…`: the signals the viewer sees, after a moment, as JSON;
  * - `POST /table-safety/{table}/signals/{id}/acknowledge`: the game master marks a signal as seen;
- * - `GET /table-safety/{table}/subscription[?game-master=1]`: renews the viewer's subscription to the hub, their role
+ * - `POST /table-safety/{table}/subscription[?game-master=1]`: renews the viewer's subscription to the hub, their role
  *   checked again, and answers the hub's URL and how many seconds it lasts, as JSON.
  */
 final readonly class TableController
@@ -65,8 +65,8 @@ final readonly class TableController
         private UrlGeneratorInterface $urls,
         private Views $views,
         private SignalSubscriptions $subscriptions,
-        private ?RateLimiterFactoryInterface $cadence = null,
-        private ?RateLimiterFactoryInterface $answers = null,
+        private RateLimiterFactoryInterface $cadence,
+        private RateLimiterFactoryInterface $answers,
     ) {
     }
 
@@ -142,6 +142,8 @@ final readonly class TableController
     {
         $reference = $this->screens->table($table);
         $this->screens->participant($reference);
+        $this->screens->assertToken($request, Screens::SUBSCRIPTION_TOKEN);
+
         $gameMaster = $request->query->getBoolean('game-master') && $this->screens->isGameMaster($reference);
 
         return Screens::private(new JsonResponse([
@@ -183,7 +185,7 @@ final readonly class TableController
      */
     private function admitsAnswer(ResourceReference $table, ResourceReference $participant, string $checkIn): bool
     {
-        return !$this->answers instanceof RateLimiterFactoryInterface || $this->answers->create($table->toString().' '.$checkIn.' '.$participant->toString())->consume()->isAccepted();
+        return $this->answers->create($table->toString().' '.$checkIn.' '.$participant->toString())->consume()->isAccepted();
     }
 
     /**
@@ -204,10 +206,6 @@ final readonly class TableController
      */
     private function assertCadence(ResourceReference $table, ResourceReference $participant): void
     {
-        if (!$this->cadence instanceof RateLimiterFactoryInterface) {
-            return;
-        }
-
         $limit = $this->cadence->create($table->toString().' '.$participant->toString())->consume();
 
         if (!$limit->isAccepted()) {

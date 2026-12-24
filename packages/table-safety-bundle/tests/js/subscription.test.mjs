@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSubscription, renewalDelay } from '../../assets/src/lib/subscription.js';
+import { readSubscription, renewalDelay, renewalRequest } from '../../assets/src/lib/subscription.js';
 
 test('a renewed subscription is read from the answer of the server', () => {
     assert.deepEqual(readSubscription({ hub: 'https://hub.test/.well-known/mercure?match=a', renew_in: 300 }), {
@@ -14,6 +14,12 @@ test('anything else is no subscription', () => {
     for (const body of [null, 'h', [], {}, { hub: null, renew_in: 300 }, { hub: '', renew_in: 300 }, { hub: 'h' }, { hub: 'h', renew_in: '300' }, { hub: 'h', renew_in: 1.5 }, { hub: 'h', renew_in: 0 }]) {
         assert.equal(readSubscription(body), null, JSON.stringify(body));
     }
+});
+
+test('a subscription is renewed by a post that carries the token of the page', () => {
+    const { method, body, headers, credentials } = renewalRequest('t+k&n');
+
+    assert.deepEqual([method, body.toString(), headers, credentials], ['POST', '_token=t%2Bk%26n', { Accept: 'application/json' }, 'same-origin']);
 });
 
 test('a subscription is renewed one second past its end', () => {

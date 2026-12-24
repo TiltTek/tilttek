@@ -6,6 +6,15 @@ All notable changes to `tilttek/score-sheets` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- `SheetDefinition::fromArray()` and `fromJson()` read every category, tie-breaker, operand and place of a declaration
+  before counting them. They are counted first, with the same refusals.
+
 ## 0.1.1-alpha - 2026-12-15
 
 ### Added

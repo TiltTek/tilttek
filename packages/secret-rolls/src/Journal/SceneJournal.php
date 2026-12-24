@@ -196,7 +196,7 @@ final readonly class SceneJournal
                     $committed[$roll] = ['commitment' => (string) $entry->commitment, 'position' => $position];
                     break;
                 case EntryKind::Revealed:
-                    $problems = [...$problems, ...$this->revealProblems($entry, $position, $committed, $revealed, $verifier)];
+                    array_push($problems, ...$this->revealProblems($entry, $position, $committed, $revealed, $verifier));
                     $revealed[$roll] = $position;
                     break;
                 case EntryKind::Closed:

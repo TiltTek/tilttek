@@ -92,6 +92,7 @@ cards:
     red: Red
 session_zero:
     title: Session zero
+    refused: 'Your answers were not saved: check them, and answer every required question.'
     help: The answers of the table form its pact. The game master sees them gathered, never who gave which.
     safety_help: 'Keep what must stay out of the game for your lines and veils and your consent checklist: the game master sees them from your first answer, never who gave them, while the answers here wait for a group of participants.'
     safety_link: Answer the lines, veils and checklist

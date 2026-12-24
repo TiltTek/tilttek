@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d9273a1d2ab9ad01caaee45526b9ced39b65fcc0d1e7ea4099c83832765c303 -->
+<!-- phil-dev source-sha256=3c42ab6093b7accbbbd68a747447db5d960f218145260c8a777ef5af6feb367c -->
 # Écrans
 
 ## Les routes
@@ -9,7 +9,7 @@
 | `tilttek_table_safety_raise` | `POST /table-safety/{table}/signals` | un participant |
 | `tilttek_table_safety_signals` | `GET /table-safety/{table}/signals?after=…` | un participant |
 | `tilttek_table_safety_acknowledge` | `POST /table-safety/{table}/signals/{id}/acknowledge` | le meneur de jeu |
-| `tilttek_table_safety_subscription` | `GET /table-safety/{table}/subscription[?game-master=1]` | un participant |
+| `tilttek_table_safety_subscription` | `POST /table-safety/{table}/subscription[?game-master=1]` | un participant |
 | `tilttek_table_safety_answers` | `GET` et `POST /table-safety/{table}/answers` | un participant |
 | `tilttek_table_safety_session_zero` | `GET` et `POST /table-safety/{table}/session-zero` | un participant |
 | `tilttek_table_safety_feedback` | `GET` et `POST /table-safety/{table}/feedback/{session}` | un participant |
@@ -32,8 +32,8 @@ plus de signaux que la [cadence](configuration.md) ne le permet reçoit 429, ave
 n'inonde les écrans.
 
 Une réponse à un point d'étape envoie le point d'étape que montrait sa page, et ne compte que pour lui. Quand le meneur
-a redemandé depuis, ou que le participant a déjà donné les réponses que `cadence.answers` lui permet, une par défaut, la
-réponse est refusée : la page revient en disant pourquoi, et un script reçoit 409 avec la raison, `check-in-over` ou
+a redemandé depuis, ou que le participant a déjà donné les réponses que `cadence.answers` lui permet, deux par défaut,
+la réponse est refusée : la page revient en disant pourquoi, et un script reçoit 409 avec la raison, `check-in-over` ou
 `check-in-answered`.
 
 Ce que la table a convenu, dans `_agreement.html.twig`, ne dit jamais qui a donné quelle réponse, et dépend du lecteur.

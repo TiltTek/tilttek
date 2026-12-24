@@ -18,6 +18,12 @@ final class Rules
      */
     public const int LABEL_LENGTH = 100;
 
+    /**
+     * The most labels of one definition, more than `Climates::LOCALES`: a label in a language the climates do not name
+     * is taken.
+     */
+    public const int LABELS = 64;
+
     private function __construct()
     {
     }
@@ -50,6 +56,10 @@ final class Rules
     {
         if ([] === $labels) {
             throw InvalidClimate::at($place, 'at least one label is given');
+        }
+
+        if (\count($labels) > self::LABELS) {
+            throw InvalidClimate::at($place, \sprintf('at most %d labels are given', self::LABELS));
         }
 
         $checked = [];

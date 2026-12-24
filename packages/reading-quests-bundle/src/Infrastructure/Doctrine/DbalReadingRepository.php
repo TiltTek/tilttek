@@ -11,6 +11,8 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Override;
 use Phil\ReadingProgress\Exception\InvalidProgress;
 use Phil\ReadingProgress\Progress;
+use Tilttek\ReadingQuests\ReadingTotal;
+use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
 use Tilttek\ReadingQuestsBundle\Domain\Repository\ReadingRepository;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
@@ -37,12 +39,12 @@ final readonly class DbalReadingRepository implements ReadingRepository
     public function current(string $reader, string $book): ?StoredReading
     {
         $sql = $this->connection->getDatabasePlatform()->modifyLimitQuery(
-            \sprintf('SELECT reading, progress, version FROM %s WHERE reader = ? AND book = ? ORDER BY reading DESC', ReadingTables::READINGS),
+            \sprintf('SELECT reading, progress, version, unit, total FROM %s WHERE reader = ? AND book = ? ORDER BY reading DESC', ReadingTables::READINGS),
             1,
         );
         $row = $this->connection->fetchAssociative($sql, [$reader, $book]);
 
-        return false === $row ? null : new StoredReading(Rows::integer($row['reading']), Progress::fromString(Rows::text($row['progress'])), Rows::integer($row['version']));
+        return false === $row ? null : new StoredReading(Rows::integer($row['reading']), Progress::fromString(Rows::text($row['progress'])), Rows::integer($row['version']), $this->total($row));
     }
 
     #[Override]
@@ -56,10 +58,12 @@ final readonly class DbalReadingRepository implements ReadingRepository
                     'reading' => $reading->reading,
                     'progress' => $reading->progress->toString(),
                     'version' => 1,
+                    'unit' => $reading->total?->unit->value,
+                    'total' => $reading->total?->amount,
                 ]);
             } elseif (1 !== $this->connection->executeStatement(
-                \sprintf('UPDATE %s SET progress = ?, version = version + 1 WHERE reader = ? AND book = ? AND reading = ? AND version = ?', ReadingTables::READINGS),
-                [$reading->progress->toString(), $reader, $book, $reading->reading, $reading->version],
+                \sprintf('UPDATE %s SET progress = ?, unit = ?, total = ?, version = version + 1 WHERE reader = ? AND book = ? AND reading = ? AND version = ?', ReadingTables::READINGS),
+                [$reading->progress->toString(), $reading->total?->unit->value, $reading->total?->amount, $reader, $book, $reading->reading, $reading->version],
             )) {
                 throw ReadingConflict::on($reader, $book, $reading->reading);
             }
@@ -67,7 +71,7 @@ final readonly class DbalReadingRepository implements ReadingRepository
             throw ReadingConflict::on($reader, $book, $reading->reading, $exception);
         }
 
-        return new StoredReading($reading->reading, $reading->progress, $reading->version + 1);
+        return new StoredReading($reading->reading, $reading->progress, $reading->version + 1, $reading->total);
     }
 
     /**
@@ -104,5 +108,13 @@ final readonly class DbalReadingRepository implements ReadingRepository
     public function eraseReader(string $reader): void
     {
         $this->connection->delete(ReadingTables::READINGS, ['reader' => $reader]);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function total(array $row): ?ReadingTotal
+    {
+        return null === $row['unit'] ? null : new ReadingTotal(ReadingUnit::from(Rows::text($row['unit'])), Rows::integer($row['total']));
     }
 }

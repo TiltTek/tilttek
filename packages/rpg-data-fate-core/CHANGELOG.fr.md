@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5d0dbd9782e8fd6a8cb68c2c45dbde74c7821a5c2cb690d9d662bf87e8408a4 -->
+<!-- phil-dev source-sha256=c9e63afc615d48b95264babecbf1663d51970b2c1dd382cb0bf85256a9c37271 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/rpg-data-fate-core` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/rpg-systems` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-08
 

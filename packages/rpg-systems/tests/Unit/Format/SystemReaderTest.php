@@ -6,7 +6,9 @@ namespace Tilttek\RpgSystems\Tests\Unit\Format;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Tilttek\RpgSystems\Difficulty;
 use Tilttek\RpgSystems\Exception\InvalidDocument;
 use Tilttek\RpgSystems\Format\Fields;
 use Tilttek\RpgSystems\Format\Syntax;
@@ -136,6 +138,103 @@ final class SystemReaderTest extends TestCase
         new SystemReader()->system(['terms' => array_fill(0, 10_001, 'x')] + self::valid());
     }
 
+    #[TestWith(['attributes', 10_000, ['name' => 'X'], 'attributes: more than 10000 items.'])]
+    #[TestWith(['dice', 10_000, 'X', 'dice: more than 10000 items.'])]
+    #[TestWith(['terms', 10_000, ['name' => 'X'], 'terms: more than 10000 items.'])]
+    #[TestWith(['variants', 10_000, ['name' => 'X'], 'variants: more than 10000 items.'])]
+    #[TestWith(['roles', 10_000, ['name' => 'X'], 'roles: more than 10000 items.'])]
+    #[TestWith(['difficulties', 10_000, ['name' => 'X'], 'difficulties: more than 10000 items.'])]
+    public function testTheRecordsOfALocalisationAreCountedBeforeTheyAreRead(string $section, int $max, mixed $record, string $message): void
+    {
+        $localisation = $this->localisation('de');
+        $names = array_map(static fn (int $index): string => 'k'.$index, range(1, $max));
+        $read = new SystemReader()->localisation([$section => array_fill_keys($names, $record)] + $localisation);
+        self::assertSame('de', $read->locale);
+
+        $this->expectExceptionMessageIsOrContains($message);
+
+        new SystemReader()->localisation([$section => ['malformed' => ['x' => 1]] + array_fill_keys($names, $record)] + $localisation);
+    }
+
+    public function testTheBandsOfALocalisationAreCountedBeforeTheyAreRead(): void
+    {
+        $bands = array_fill_keys(array_map(static fn (int $index): string => 'b'.$index, range(1, Difficulty::MAX_BANDS)), 'X');
+        $read = new SystemReader()->localisation(['difficulties' => ['jet' => ['bands' => $bands]]] + $this->localisation('de'));
+        self::assertSame(['jet' => ['bands' => $bands]], $read->difficulties);
+
+        $this->expectExceptionMessageIsOrContains(\sprintf('difficulties.jet.bands: more than %d items.', Difficulty::MAX_BANDS));
+
+        new SystemReader()->localisation(['difficulties' => ['jet' => ['bands' => ['malformed' => []] + $bands]]] + $this->localisation('de'));
+    }
+
+    public function testTheLocalesOfTheTranslationSourcesAreCountedBeforeTheyAreRead(): void
+    {
+        $locales = [];
+
+        foreach (range('a', 'z') as $first) {
+            foreach (['a', 'b', 'c'] as $second) {
+                $locales[$first.$second] = [];
+            }
+        }
+
+        self::assertSame([], new SystemReader()->system(['translations' => \array_slice($locales, 0, 64)] + self::valid())->translationSources);
+
+        $this->expectExceptionMessageIsOrContains('translations: more than 64 items.');
+
+        new SystemReader()->system(['translations' => ['malformed' => 'x'] + \array_slice($locales, 0, 64)] + self::valid());
+    }
+
+    public function testTheDocumentsOfOneLoadAreBoundedTogether(): void
+    {
+        $texts = [
+            'de.json' => json_encode($this->localisation('de'), \JSON_THROW_ON_ERROR),
+            'x.json' => json_encode(self::valid(), \JSON_THROW_ON_ERROR),
+            'it.json' => json_encode($this->localisation('it'), \JSON_THROW_ON_ERROR),
+        ];
+        $bytes = array_sum(array_map(\strlen(...), $texts));
+
+        self::assertSame(['de', 'it'], array_keys(new SystemReader(maxTotalBytes: $bytes)->loadTexts($texts)->get('x')->translationSources));
+
+        $this->expectExceptionMessageIsOrContains(\sprintf('it.json: the documents together are longer than %d bytes.', $bytes - 1));
+
+        new SystemReader(maxTotalBytes: $bytes - 1)->loadTexts($texts);
+    }
+
+    public function testTheDocumentsOfOneLoadHoldSixteenMillionBytesByDefault(): void
+    {
+        $text = json_encode(self::valid(), \JSON_THROW_ON_ERROR);
+        $texts = [];
+
+        foreach (range(1, 8) as $index) {
+            $texts[$index.'.json'] = str_pad($text, 2_000_000);
+        }
+
+        self::assertCount(1, new SystemReader()->loadTexts($texts)->all());
+
+        $this->expectExceptionMessageIsOrContains('9.json: the documents together are longer than 16000000 bytes.');
+
+        new SystemReader()->loadTexts([...$texts, '9.json' => ' ']);
+    }
+
+    public function testAFileThatCannotBeReadIsNamed(): void
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'rpg-systems');
+        chmod($file, 0);
+
+        if (is_readable($file)) {
+            unlink($file);
+            self::markTestSkipped('This user reads every file.');
+        }
+
+        $this->expectExceptionMessageIsOrContains(basename($file).': the file cannot be read.');
+
+        try {
+            new SystemReader()->read($file);
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testALocalisationIsReadAndLaidOverItsSystem(): void
     {
         $reader = new SystemReader();
@@ -241,7 +340,7 @@ final class SystemReaderTest extends TestCase
 
             $this->expectExceptionMessageIsOrContains(\sprintf('lanterns.json: the file is longer than %d bytes.', $size - 1));
 
-            new SystemReader($size - 1)->load($directory.'/lanterns.json');
+            new SystemReader(max(0, $size - 1))->load($directory.'/lanterns.json');
         } finally {
             foreach (['lanterns.json', 'orphan.yaml'] as $file) {
                 unlink($directory.'/'.$file);
@@ -257,6 +356,14 @@ final class SystemReaderTest extends TestCase
     private static function valid(): array
     {
         return ['format' => SystemReader::FORMAT, 'system' => ['key' => 'x', 'names' => 'X'], 'source' => ['title' => 'X', 'licence' => 'owned']];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function localisation(string $locale): array
+    {
+        return ['format' => SystemReader::FORMAT, 'kind' => 'localisation', 'system' => 'x', 'locale' => $locale, 'source' => ['title' => 'T', 'licence' => 'owned']];
     }
 
     /**

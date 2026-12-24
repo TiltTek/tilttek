@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae49f81431493f8e4747ee3cbca3fb2d300799be396174a319a1e47f9c600dc6 -->
+<!-- phil-dev source-sha256=12cebc00929ee4df674211083a5dc496ab690942e39b633cefc23ccf829e7a3a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ La prochaine version est la 0.3.1-alpha.
 ### Sécurité
 
 - Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- `RollVerifier::verify()` écrivait deux fois en JSON le résultat publié avant de savoir si c'était celui du jet : un
+  résultat énorme prenait encore autant de mémoire, et `verifyPublished()` lançait une `JsonException` pour un résultat
+  qui n'est pas en UTF-8. Le jet est maintenant refait d'abord, dans les limites des dés, et le résultat comparé tel
+  quel.
+- `SceneJournal::problems()` ne recopie plus la liste des problèmes à chaque jet révélé.
 
 ## 0.3.0-alpha - 2026-12-18
 

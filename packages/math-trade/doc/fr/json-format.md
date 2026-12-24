@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=542b0c82928df1ab76362233083193ae70ef523ac549b74ef9291bb86a671644 -->
+<!-- phil-dev source-sha256=42e6d5e80e8ffa3d2b9ef9c8dce21932fee0fed354f84f4d12feab0a2fd8f03f -->
 # Le format JSON
 
 `TradeListJson` écrit une `TradeList` sous forme de document JSON et la relit. Le format s'appelle
@@ -80,7 +80,7 @@ Le lecteur refuse, par une `InvalidTradeList` :
 - chaque refus d'une liste d'échange : voir [Mener un échange mathématique](math-trade.md#ce-quune-liste-refuse).
 
 Il refuse un document plus long que `Limits::$jsonBytes`, 8 Mio par défaut, par une `LimitExceeded`, avant de le
-décoder, et toute liste plus grande que ses limites une fois décodée.
+décoder, et toute liste plus grande que ses limites avant de faire ses éléments.
 
 ## Écriture
 

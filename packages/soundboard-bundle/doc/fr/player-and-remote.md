@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06aa0899a4084561f7c336d201425b67bf656f3a51119a4f0b8a8dd7fe75d19f -->
+<!-- phil-dev source-sha256=2c48bc277c7e6749a8502ca6902a08d67cc450dd828583c45525d52b4a40a992 -->
 # Le lecteur et la télécommande
 
 ## Les pages
@@ -57,7 +57,7 @@ sans quitter la page, et la région d'état le dit.
 | Qui | Voit et presse |
 |---|---|
 | Le meneur | Chaque son court, avec son vrai nom ; chaque ambiance et son arrêt ; chaque liste de lecture, sauf celle jouée à la demande, et chacune de ses pistes ; les arrêts de la musique, des effets sonores et de tout. |
-| Un joueur que la planche admet | Les sons courts seulement, un son caché comme « Son caché N ». |
+| Un joueur que la planche admet | Les sons courts seulement, un son caché comme « Son caché N », sans son émoji. |
 | Un autre auditeur | Aucune télécommande. |
 
 Une pression est vérifiée contre le jeton CSRF sans état du formulaire, puis contre la planche, pour l'auditeur que
@@ -76,7 +76,7 @@ Chaque auditeur de la table reçoit le même signal, en JSON, sur le sujet priv�
 
 | Action | Canal | Porte aussi |
 |---|---|---|
-| `effect` | `effects` | `name` (null pour un son caché), `emoji`, `sound` avec son `url` et son `volume`. |
+| `effect` | `effects` | `name` et `emoji` (tous deux null pour un son caché), `sound` avec son `url` et son `volume`. |
 | `ambience` | `ambience` | `name`, `loop` avec son `url` et son `volume`, `layers` avec leur `url`, `volume`, `min_gap` et `max_gap` en secondes. |
 | `playlist` | `music` | `name`, `mode`, et `steps` : les pistes qui commencent ensemble, chacune avec `name` (null si cachée), `url`, `volume`, `fade_in` et `fade_out` en millisecondes. Une liste mélangée est tirée une fois, pour que tous entendent le même ordre ; une liste jouée à la demande n'a aucune étape. |
 | `track` | `music` | `index` et une étape d'une seule piste. |

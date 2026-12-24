@@ -219,4 +219,35 @@ final class TemplateTest extends TestCase
 
         return $question;
     }
+
+    public function testOnlyWhatTheQuestionsStillTakeOfEarlierAnswersIsKept(): void
+    {
+        $offered = ['light' => null, 'dark' => null, 'mixed' => null];
+        $template = new Template('campaign', [
+            new Question('tone', QuestionKind::Choice, options: $offered, required: true),
+            new Question('mood', QuestionKind::Choice, options: $offered),
+            new Question('genre', QuestionKind::Choice, options: $offered),
+            new Question('pillars', QuestionKind::Choices, options: $offered),
+            new Question('gone', QuestionKind::Choices, options: $offered),
+            new Question('single', QuestionKind::Choices, options: $offered),
+            new Question('comfort', QuestionKind::Text),
+            new Question('notes', QuestionKind::Text),
+            new Question('unanswered', QuestionKind::Text, required: true),
+        ]);
+
+        self::assertSame(
+            ['tone' => 'dark', 'pillars' => ['mixed', 'light'], 'comfort' => 'Breaks'],
+            $template->keep(new Answers([
+                'tone' => 'dark',
+                'mood' => 'grim',
+                'genre' => ['dark'],
+                'pillars' => ['combat', 'mixed', 'light'],
+                'gone' => ['combat'],
+                'single' => 'dark',
+                'comfort' => 'Breaks',
+                'notes' => ['dark'],
+                'expectations' => 'A slow burn',
+            ]))->toArray(),
+        );
+    }
 }

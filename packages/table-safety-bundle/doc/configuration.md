@@ -17,10 +17,10 @@ tilttek_table_safety:
         hub_name: null                # the hub whose authorization cookie the viewers are given
         topic_prefix: 'urn:tilttek:table-safety:'
         subscription_lifetime: 300    # seconds before a screen renews its subscription, its viewer's role checked again
-    cadence:                          # with symfony/rate-limiter: how many signals a participant raises at a table
+    cadence:                          # how many signals a participant raises at a table
         limit: 10
         seconds: 60
-        answers: 1                    # how many answers a participant gives to one check-in
+        answers: 2                    # how many answers a participant gives to one check-in
     retention: 30 days                # how long a signal is kept before the purge
     feedback_retention: 180 days      # how long stars and wishes are kept before the purge
     feedback_threshold: 3             # the stars and wishes of a session are shown in groups of this many participants
@@ -44,8 +44,8 @@ tilttek_table_safety:
 | `mercure.hub_name` | none | The hub of the authorization cookie. |
 | `mercure.topic_prefix` | `urn:tilttek:table-safety:` | The prefix of the topics. |
 | `mercure.subscription_lifetime` | `300` | How many seconds a subscription lasts, from 30 to 3,600: a viewer who lost their role stops receiving its signals within this time. See [Real time](real-time.md#the-subscriptions). |
-| `cadence.limit`, `cadence.seconds` | `10`, `60` | How many signals a participant raises at a table in a sliding window of seconds, past which they are answered 429; counted in the `cache.app` pool, with `symfony/rate-limiter` installed. |
-| `cadence.answers` | `1` | How many answers a participant gives to one check-in, from 1 to 10, past which an answer is refused; counted in the `cache.app` pool for a day, under the check-in and the participant, never on the answer, with `symfony/rate-limiter` installed. |
+| `cadence.limit`, `cadence.seconds` | `10`, `60` | How many signals a participant raises at a table in a sliding window of seconds, past which they are answered 429; counted in the `cache.app` pool. |
+| `cadence.answers` | `2` | How many answers a participant gives to one check-in, from 1 to 10, past which an answer is refused: two let them change their mind once. An answer is anonymous, so the first one is not replaced and both count; counted in the `cache.app` pool for a day, under the check-in and the participant, never on the answer. |
 | `retention` | `30 days` | A number and a unit — minutes, hours, days, weeks or months. |
 | `feedback_retention` | `180 days` | How long stars and wishes are kept after they were last given, before `tilttek:table-safety:purge-feedback` deletes them; a number and a unit. |
 | `feedback_threshold` | `3` | How many participants' stars and wishes a summary waits for, and gathers in whole groups of; at least 1. A table never chooses it. |

@@ -27,7 +27,10 @@ What every implementation does:
 - `SignalStore::lastCheckIn()` gives the table's last check-in alone, or null for a table without one; two check-ins of
   the same second keep their order. `countAnswers()` counts the table's answers that name a check-in, `Signal::$checkIn`,
   by kind, in the store — an SQL store with `GROUP BY` — without reading them.
-- A `FeedbackStore` deletes in `purge()` the feedback last given before a moment, and returns how many.
+- A `FeedbackStore` takes out in `purge()` the feedback last given before a moment, and in `eraseParticipant()` a
+  participant's, and returns how many. It keeps `Feedback::vacated()` in the place of each while the session holds
+  feedback that is not vacated, so that the groups of the summary never close up; it deletes the session otherwise. A
+  place already vacated is not taken out again.
 - `SignalStore::acknowledge()` marks a signal once and returns it, or null.
 - `eraseParticipant()` and `forgetParticipant()` return how many records they changed, and change nothing the second
   time.

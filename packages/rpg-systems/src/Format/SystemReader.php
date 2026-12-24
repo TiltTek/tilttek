@@ -21,6 +21,7 @@ use Tilttek\RpgSystems\Provenance;
 use Tilttek\RpgSystems\RuleVariant;
 use Tilttek\RpgSystems\Systems;
 use Tilttek\RpgSystems\Term;
+use Tilttek\RpgSystems\Translations;
 
 /**
  * Reads the documents of the library's format, in YAML or JSON: a system with its records, or the localisation of a
@@ -38,10 +39,13 @@ final readonly class SystemReader
     private const array SOURCE = ['title', 'licence', 'attribution', 'author', 'url'];
 
     /**
-     * @param int $maxBytes the longest document read, in bytes
+     * @param int<0, max> $maxBytes      the longest document read, in bytes
+     * @param int         $maxTotalBytes the longest the documents of one `load()` or `loadTexts()` are together, in bytes
      */
-    public function __construct(private int $maxBytes = 2_000_000)
-    {
+    public function __construct(
+        private int $maxBytes = 2_000_000,
+        private int $maxTotalBytes = 16_000_000,
+    ) {
     }
 
     /**
@@ -52,20 +56,58 @@ final readonly class SystemReader
      */
     public function load(string ...$paths): Systems
     {
+        return $this->loadTexts((function () use ($paths): iterable {
+            foreach ($paths as $path) {
+                yield $path => $this->read($path);
+            }
+        })());
+    }
+
+    /**
+     * The text of a file, read once and never past `maxBytes`.
+     *
+     * @throws InvalidDocument
+     */
+    public function read(string $path): string
+    {
+        $text = is_file($path) && is_readable($path) ? file_get_contents($path, length: $this->maxBytes + 1) : false;
+
+        if (false === $text) {
+            throw InvalidDocument::at($path, 'the file cannot be read.');
+        }
+
+        if (\strlen($text) > $this->maxBytes) {
+            throw InvalidDocument::at($path, \sprintf('the file is longer than %d bytes.', $this->maxBytes));
+        }
+
+        return $text;
+    }
+
+    /**
+     * The systems of several documents already read, by path or name, whose extension gives the syntax: as `load()`.
+     *
+     * @param iterable<string, string> $texts
+     *
+     * @throws InvalidDocument
+     */
+    public function loadTexts(iterable $texts): Systems
+    {
         $systems = [];
         $localisations = [];
+        $bytes = 0;
 
-        foreach ($paths as $path) {
-            $size = is_file($path) ? filesize($path) : false;
+        foreach ($texts as $path => $text) {
+            $bytes += \strlen($text);
 
-            if (false === $size || $size > $this->maxBytes) {
-                throw InvalidDocument::at($path, false === $size ? 'the file cannot be read.' : \sprintf('the file is longer than %d bytes.', $this->maxBytes));
+            if ($bytes > $this->maxTotalBytes) {
+                throw InvalidDocument::at($path, \sprintf('the documents together are longer than %d bytes.', $this->maxTotalBytes));
             }
 
-            $document = $this->decode((string) file_get_contents($path), Syntax::ofPath($path));
+            $document = $this->decode($text, Syntax::ofPath($path));
 
+            // Its text waits for the systems, not its decoded form, many times larger.
             if ('localisation' === ($document['kind'] ?? null)) {
-                $localisations[] = [$path, $document];
+                $localisations[] = [$path, $text];
 
                 continue;
             }
@@ -74,7 +116,8 @@ final readonly class SystemReader
             $systems[$system->key] = $system;
         }
 
-        foreach ($localisations as [$path, $document]) {
+        foreach ($localisations as [$path, $text]) {
+            $document = $this->decode($text, Syntax::ofPath($path));
             $key = Fields::of($document, '')->string('system');
             $system = $systems[$key] ?? throw InvalidDocument::at($path, \sprintf('the localisation names the system "%s", which no file holds.', $key));
             $systems[$key] = $this->localise($system, $document);
@@ -156,13 +199,17 @@ final readonly class SystemReader
         $attributes = [];
         $dice = [];
 
-        foreach ($fields->map('attributes')->names() as $key) {
-            $texts = $fields->map('attributes')->map($key)->only(['name', 'abbreviation', 'description']);
+        $section = $fields->map('attributes');
+
+        foreach ($section->names(GameSystem::MAX_RECORDS) as $key) {
+            $texts = $section->map($key)->only(['name', 'abbreviation', 'description']);
             $attributes[$key] = array_filter(['name' => $texts->string('name', false), 'abbreviation' => $texts->string('abbreviation', false), 'description' => $texts->string('description', false)], is_string(...));
         }
 
-        foreach ($fields->map('dice')->names() as $key) {
-            $dice[$key] = $fields->map('dice')->string($key);
+        $section = $fields->map('dice');
+
+        foreach ($section->names(GameSystem::MAX_RECORDS) as $key) {
+            $dice[$key] = $section->string($key);
         }
 
         $terms = $this->namedTexts($fields, 'terms');
@@ -170,12 +217,15 @@ final readonly class SystemReader
         $roles = $this->namedTexts($fields, 'roles');
         $difficulties = [];
 
-        foreach ($fields->map('difficulties')->names() as $key) {
-            $texts = $fields->map('difficulties')->map($key)->only(['name', 'description', 'bands']);
+        $section = $fields->map('difficulties');
+
+        foreach ($section->names(GameSystem::MAX_RECORDS) as $key) {
+            $texts = $section->map($key)->only(['name', 'description', 'bands']);
+            $labels = $texts->map('bands');
             $bands = [];
 
-            foreach ($texts->map('bands')->names() as $band) {
-                $bands[$band] = $texts->map('bands')->string($band);
+            foreach ($labels->names(Difficulty::MAX_BANDS) as $band) {
+                $bands[$band] = $labels->string($band);
             }
 
             $difficulties[$key] = array_filter(['name' => $texts->string('name', false), 'description' => $texts->string('description', false), 'bands' => $bands], static fn (mixed $value): bool => null !== $value && [] !== $value);
@@ -373,10 +423,11 @@ final readonly class SystemReader
      */
     private function namedTexts(Fields $fields, string $kind): array
     {
+        $section = $fields->map($kind);
         $records = [];
 
-        foreach ($fields->map($kind)->names() as $key) {
-            $texts = $fields->map($kind)->map($key)->only(['name', 'description']);
+        foreach ($section->names(GameSystem::MAX_RECORDS) as $key) {
+            $texts = $section->map($key)->only(['name', 'description']);
             $records[$key] = array_filter(['name' => $texts->string('name', false), 'description' => $texts->string('description', false)], is_string(...));
         }
 
@@ -393,7 +444,7 @@ final readonly class SystemReader
         $translations = $fields->map('translations');
         $sources = [];
 
-        foreach ($translations->names() as $locale) {
+        foreach ($translations->names(Translations::MAX_LOCALES) as $locale) {
             foreach ($translations->list($locale, 64) as $index => $source) {
                 $sources[$locale][] = $this->source(Fields::of($source, \sprintf('%s[%d]', $translations->at($locale), $index)));
             }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15070d505e39bf3fae7fc3df12a5cfde636a4161d46effe59a005f77035d0ee6 -->
+<!-- phil-dev source-sha256=c885af6358377b16aad2edfe86795389ef5a33c024e512018b3f38cdaa2085e5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,21 @@ La prochaine version est la 0.1.4-alpha.
 ### Sécurité
 
 - Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- `Package\DataPackageReader::load()` lisait chaque document deux fois : un fichier de n'importe quelle longueur pour
+  vérifier son empreinte, puis un fichier qui avait pu changer depuis. Il le lit maintenant une fois, sous la limite du
+  lecteur, et décode le texte vérifié.
+- `Format\SystemReader::load()` gardait chaque localisation décodée jusqu'au dernier fichier, sans limite pour
+  l'ensemble. Les documents d'un chargement font maintenant au plus 16 000 000 octets, le nouvel argument
+  `maxTotalBytes`.
+- Une localisation est lue en un temps proportionnel à sa longueur — chaque section était recopiée à chaque nom —, et
+  celle qui nomme plus de 10 000 enregistrements dans une section, ou un système avec des sources pour plus de 64
+  langues, est refusée avant d'être lue.
+- `Import\Importer` refuse une description trop longue avant de joindre ses paragraphes.
+
+### Ajouté
+
+- `Format\SystemReader::read()`, le texte d'un fichier sous la limite du lecteur, et `loadTexts()`, `load()` pour des
+  textes déjà lus.
 
 ## 0.1.3-alpha - 2026-12-18
 

@@ -1,5 +1,15 @@
-<!-- phil-dev source-sha256=442550ba158a59fe176dac4a424231b1537e53a5270b54bdd84e92cb75a068ab -->
+<!-- phil-dev source-sha256=930078e45f32e2bb3f443d588971d80f3b5d76b03e7993a2f028d82670b615ba -->
 # Mettre à niveau
+
+## L'abonnement renouvelé par un envoi
+
+`/table-safety/{table}/subscription` prend un `POST` avec le jeton CSRF `tilttek_table_safety_subscription`, que
+`_signals.html.twig` donne au contrôleur. Une page restée ouverte pendant le déploiement demande avec l'ancien `GET`,
+reçoit 405 et dit qu'elle est hors ligne : rechargez-la. Une application qui remplace `_signals.html.twig` ajoute
+l'attribut `data-tilttek--table-safety--signals-renew-token-value`.
+
+`symfony/rate-limiter` est maintenant exigé, si bien que la cadence des signaux s'applique toujours, et
+`cadence.answers` passe de 1 à 2 : écrivez `answers: 1` pour garder une seule réponse à chaque point d'étape.
 
 ## Les réponses qui nomment leur point d'étape
 

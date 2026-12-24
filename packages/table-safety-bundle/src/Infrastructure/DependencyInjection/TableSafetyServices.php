@@ -68,18 +68,18 @@ use Tilttek\TableSafetyBundle\Infrastructure\Twig\TableSafetyExtension;
  *
  * The bundle's services: the four stores on Doctrine DBAL or in memory, `TableSafety` with the catalogue of
  * `phil/content-warnings-bundle` — or the base list without it — and the configured defaults, the application's
- * `TableAccess` and `TableSessions`, the signals pushed to Mercure when a hub is named, the forms, the screens and their controllers, the
- * cadence of the signals and the answers to a check-in when `symfony/rate-limiter` is installed, the Twig functions, the commands that purge old signals and stars and wishes, and — when their packages are installed — the schema listener
- * and the privacy module.
+ * `TableAccess` and `TableSessions`, the signals pushed to Mercure when a hub is named, the forms, the screens and
+ * their controllers, the cadence of the signals and of the answers to a check-in, the Twig functions, the commands that
+ * purge old signals and stars and wishes, and — when their packages are installed — the schema listener and the privacy
+ * module.
  */
 final class TableSafetyServices
 {
-    /** The limiter of the signals a participant raises at a table, when `symfony/rate-limiter` is installed. */
+    /** The limiter of the signals a participant raises at a table. */
     public const string CADENCE = 'tilttek_table_safety.cadence';
 
     /**
-     * The limiter of the answers a participant gives to one check-in, when `symfony/rate-limiter` is installed: a day
-     * outlasts any check-in still open.
+     * The limiter of the answers a participant gives to one check-in: a day outlasts any check-in still open.
      */
     public const string CHECK_IN_ANSWERS = 'tilttek_table_safety.check_in_answers';
 
@@ -205,24 +205,17 @@ final class TableSafetyServices
         $container->register(Screens::class, Screens::class)->setArguments([new Reference(TableAccess::class), new Reference('twig'), new Reference('security.csrf.token_manager'), $config['layout']]);
         $container->register(Views::class, Views::class)->setArguments([new Reference(TableSafety::class), new Reference('router')]);
 
-        $cadence = null;
-        $answers = null;
-
-        if (class_exists(RateLimiterFactory::class)) {
-            $container->register(self::CADENCE, RateLimiterFactory::class)->setArguments([
-                ['id' => self::CADENCE, 'policy' => 'sliding_window', 'limit' => $config['cadence']['limit'], 'interval' => \sprintf('%d seconds', $config['cadence']['seconds'])],
-                $container->register(self::CADENCE.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
-            ]);
-            $container->register(self::CHECK_IN_ANSWERS, RateLimiterFactory::class)->setArguments([
-                ['id' => self::CHECK_IN_ANSWERS, 'policy' => 'fixed_window', 'limit' => $config['cadence']['answers'], 'interval' => '1 day'],
-                $container->register(self::CHECK_IN_ANSWERS.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
-            ]);
-            $cadence = new Reference(self::CADENCE);
-            $answers = new Reference(self::CHECK_IN_ANSWERS);
-        }
+        $container->register(self::CADENCE, RateLimiterFactory::class)->setArguments([
+            ['id' => self::CADENCE, 'policy' => 'sliding_window', 'limit' => $config['cadence']['limit'], 'interval' => \sprintf('%d seconds', $config['cadence']['seconds'])],
+            $container->register(self::CADENCE.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
+        ]);
+        $container->register(self::CHECK_IN_ANSWERS, RateLimiterFactory::class)->setArguments([
+            ['id' => self::CHECK_IN_ANSWERS, 'policy' => 'fixed_window', 'limit' => $config['cadence']['answers'], 'interval' => '1 day'],
+            $container->register(self::CHECK_IN_ANSWERS.'.storage', CacheStorage::class)->setArguments([new Reference('cache.app')]),
+        ]);
 
         $container->register(TableController::class, TableController::class)
-            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), $cadence, $answers])
+            ->setArguments([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), new Reference(self::CADENCE), new Reference(self::CHECK_IN_ANSWERS)])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
         $container->register(AnswersController::class, AnswersController::class)

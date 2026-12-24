@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=895ac4ce83cdc70ca723c139715557afe65441ead8b6c361b1c72cabcd01b8e7 -->
+<!-- phil-dev source-sha256=be53eff1523fc79b5bcaf663156db7f3c9cb31e23f49d27f463e82b3f8306e53 -->
 # Pendant la partie
 
 ## Les signaux
@@ -91,4 +91,4 @@ recommence le décompte. Le stockage compte les réponses au dernier point d'ét
 les lire : quel que soit le nombre de réponses reçues, afficher un écran coûte autant. Seule la liste de
 `TableSafety::signals()` s'arrête aux `TableSafety::SIGNALS_LIMIT` derniers, 100, pour un écran. Le nombre de réponses
 d'un participant à un point d'étape revient à l'application, puisqu'une réponse anonyme ne dit pas qui l'a donnée :
-`tilttek/table-safety-bundle` en permet une.
+`tilttek/table-safety-bundle` en permet deux par défaut.

@@ -79,7 +79,7 @@ The reader refuses, with an `InvalidTradeList`:
 - every refusal of a trade list: see [Running a math trade](math-trade.md#what-a-list-refuses).
 
 It refuses a document longer than `Limits::$jsonBytes`, 8 MiB by default, with a `LimitExceeded`, before decoding it,
-and every list larger than its limits once decoded.
+and every list larger than its limits before making its items.
 
 ## Writing
 

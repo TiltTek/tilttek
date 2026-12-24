@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b6f5e6e4e368c7f7e5bcb106122f818bb4b226de9e0d56b0efa60595ff0d040 -->
+<!-- phil-dev source-sha256=a063a01da49a9ef0ba009d117e1b9e8905276c65038f732d17eddb3b5865b01b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- Exige `tilttek/rpg-systems` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Ajouté
 

@@ -46,7 +46,7 @@ The file is uploaded by a member and nobody checked it: `Limits` bounds it.
 |---|---|---|
 | `bytes` | 2 MiB | The file is refused |
 | `rows` | 20 000 | The file is refused |
-| `columns` | 100 | The file is refused when its header has more; a row with more is left out |
+| `columns` | 100 | The file is refused when its header has more; a row with more is left out, its cells counted before one is made |
 | `cellBytes` | 4 KiB | The row is left out |
 | `errors` | 100 | Further row errors are counted in `moreErrors`, not kept |
 

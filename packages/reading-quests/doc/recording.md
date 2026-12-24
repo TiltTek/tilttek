@@ -31,7 +31,7 @@ novella: { facts: { genre: fantasy } }    # no page count: measure it in minutes
 
 ## The measure
 
-The site picks one `ReadingMeasure` and keeps it:
+The site picks one `ReadingMeasure`:
 
 | Measure | What it counts |
 |---|---|
@@ -41,6 +41,11 @@ The site picks one `ReadingMeasure` and keeps it:
 The amount reached is the share of the furthest percent, rounded down: a book of 200 pages read to 37 % has given 74
 pages. Once the reading is complete — at 100 %, or at the lower completion percent the page sets — the whole book
 counts, so the pages after the last read block are not lost.
+
+A reading is counted to its end on the total it started with, a `ReadingTotal`: its unit and the amount of the whole
+book. The recorder gives it with each update, and the application stores it with the progress and passes it back. The
+page count can then be corrected, the document edited or the speed changed while someone reads: the reading in progress
+keeps its own count, and the next reading of the book takes the measure of the day.
 
 **The amount never comes from the time a page stays on screen.** A tab left open gains nothing; a chapter read offline
 gains it all once its position arrives. Going back to reread gains nothing, since the furthest percent never goes back.
@@ -62,8 +67,9 @@ the moment of the position. The reader identifier given to `Progress::record()` 
 ### Keys
 
 Each activity has an idempotency key built from a SHA-256 digest of the reader, the book and the reading number,
-followed by `:started`, `:finished` or `:read:<amount reached>`. The same step given twice gives the same keys, and the
-journal counts it once: a request retried, a task run again or two tabs sending the same position count nothing twice.
+followed by `:started`, `:finished` or `:read:<unit>:<amount reached>:<total>`. The same step given twice gives the same
+keys, and the journal counts it once: a request retried, a task run again or two tabs sending the same position count
+nothing twice.
 
 ### Reading a book again
 
@@ -78,9 +84,11 @@ the activities in the journal, and returns a `ReadingUpdate` with the progress u
 amount newly counted.
 
 ```php
-$result = $recorder->record($before, $document, 'member:44', $position, $at, completionPercent: 95, reading: 1);
+$result = $recorder->record($before, $document, 'member:44', $position, $at, completionPercent: 95, reading: 1, total: $total);
 
 $row->progress = $result->update->progress->toString();   // store it after the journal recorded the activities
+$row->unit = $result->total->unit->value;                 // the total this reading is counted on: the next call takes
+$row->total = $result->total->amount;                     // new ReadingTotal($unit, $amount), null for a first position
 foreach ($result->update->events as $event) {
     $dispatcher->dispatch($event);
 }

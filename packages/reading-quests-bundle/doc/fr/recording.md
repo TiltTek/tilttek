@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2436702ef3c23a74d869c85810f6c64a7c370c8ea5e0a4f1d378c8cdbc349148 -->
+<!-- phil-dev source-sha256=7a3caaf5a1a60ac0b3cfa4eb9a020521a16f51a5da561a785ef3a589715a2226 -->
 # Enregistrer la lecture
 
 `Tilttek\ReadingQuestsBundle\Application\ReadingTracker` enregistre où un lecteur est rendu dans un livre. L'application
@@ -20,7 +20,9 @@ $update->appended;                  // the entries of the activity journal
 3. `ReadingRecorder` enregistre la position sur cette progression, à l'heure de l'horloge, avec le pourcentage
    d'achèvement de la configuration, et consigne ses activités dans le journal de `tilttek/activity-bundle` :
    `book.started`, `book.read` avec les pages ou les minutes gagnées, `book.finished`.
-4. La lecture est gardée à sa nouvelle progression, à la version à laquelle elle a été lue.
+4. La lecture est gardée à sa nouvelle progression, à la version à laquelle elle a été lue, avec le total avec lequel
+   elle a commencé : un nombre de pages corrigé ou une vitesse changée pendant la lecture ne change rien avant la
+   lecture suivante.
 5. `ReadingStarted` et `ReadingCompleted` sont répartis ([Événements](events.md)).
 
 Un document que l'étagère ne contient pas lève `UnknownBook`, un bloc que le document ne contient pas lève
@@ -43,8 +45,9 @@ les deux cas.
 Le journal et la lecture sont écrits dans une même transaction, `ReadingRepository::atomically()` : un rédacteur refusé
 par `ReadingConflict` ne laisse non plus aucune activité dans le journal, si bien qu'un pas que la lecture gardée n'a
 jamais fait n'est jamais crédité. Le journal est dans la transaction quand `tilttek_activity.connection` nomme la même
-connexion que `tilttek_reading_quests.connection`, comme les deux le font par défaut ; sur deux connexions, une activité
-d'un rédacteur refusé reste. Avec `store: memory`, pour les tests, rien n'est défait.
+connexion que `tilttek_reading_quests.connection`, comme les deux le font par défaut ; le conteneur ne compile pas avec
+deux connexions, où une activité d'un rédacteur refusé resterait. Un journal que l'application branche elle-même, sur
+autre chose qu'une connexion DBAL, est le sien à défaire. Avec `store: memory`, pour les tests, rien n'est défait.
 
 ```php
 try {
