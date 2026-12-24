@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e4f141fd485d77a4f4fb7b81a718621b76824aa14b16555f838459b0e83240d -->
+<!-- phil-dev source-sha256=6d5f1fa4d9634256f18adeb67cb72836e2e66be350ec812284b3ff5522304f53 -->
 # Relief
 
 ## Des réglages gardés avec la carte
@@ -37,9 +37,10 @@ deux points du réseau reçoit leur interpolation bilinéaire, arrondie à la de
 l'altitude de base plus chaque octave.
 
 Tout est en entiers : les mêmes réglages donnent les mêmes altitudes sur toute machine et toute version de PHP. Une
-octave d'amplitude 0 n'ajoute rien ; changer une octave ne change que sa part de chaque altitude. Un point du réseau
-garde sa hauteur quelle que soit la longueur d'onde : les octaves d'un même germe sont le même motif à des échelles
-différentes.
+octave d'amplitude 0 n'ajoute rien ; changer une octave ne change que sa part de chaque altitude. Une autre
+amplitude change la hauteur des collines d'une octave sans les déplacer : à la moitié de l'amplitude, chacune est environ
+deux fois moins haute. Une autre longueur d'onde dessine les mêmes collines plus loin ou plus près les unes des autres.
+Deux octaves d'un même relief, même de valeurs égales, dessinent deux motifs, puisque la place dans la liste compte.
 
 Une carte de 128 × 128 hexagones à trois octaves se dessine en un dixième de seconde environ.
 

@@ -53,14 +53,15 @@ final class ReliefGenerator
     }
 
     /**
-     * The height of a lattice point: the first four bytes of the hash, read big-endian, modulo the amplitude plus one.
-     * Changing this changes every relief drawn from kept settings.
+     * The height of a lattice point: the first four bytes of the hash, read big-endian, as a share of the amplitude, so
+     * that another amplitude scales the hills where they stand. Changing this changes every relief drawn from kept
+     * settings.
      */
     private function lattice(string $seed, int $index, Octave $octave, int $x, int $y): int
     {
         /** @var array{1: int} $word */
         $word = unpack('N', hash('xxh3', $seed."\0".$index."\0".$x."\0".$y, true));
 
-        return $word[1] % ($octave->amplitude + 1);
+        return $word[1] * ($octave->amplitude + 1) >> 32;
     }
 }

@@ -40,7 +40,7 @@ final class ReliefGeneratorTest extends TestCase
     {
         $map = new ReliefGenerator()->generate(new ReliefSettings('pinned', 4, 2, self::LAYOUT, [new Octave(1, 1000)], 50));
 
-        self::assertSame([494, 859, 857, 184, 953, 276, 138, 910], $map->altitudes());
+        self::assertSame([782, 450, 423, 341, 148, 338, 266, 303], $map->altitudes());
     }
 
     public function testEveryAltitudeLiesBetweenTheBaseAndTheSumOfTheAmplitudes(): void
@@ -67,6 +67,14 @@ final class ReliefGeneratorTest extends TestCase
         $broadOnly = new ReliefSettings('kept', 16, 16, self::LAYOUT, [new Octave(32, 600)]);
 
         self::assertSame(new ReliefGenerator()->generate($broadOnly)->altitudes(), new ReliefGenerator()->generate($smooth)->altitudes());
+    }
+
+    public function testAnotherAmplitudeScalesTheHillsWhereTheyStand(): void
+    {
+        $high = $this->generate(new Octave(1, 999), 12)->altitudes();
+        $low = $this->generate(new Octave(1, 99), 12)->altitudes();
+
+        self::assertSame(array_map(static fn (int $height): int => intdiv($height, 10), $high), $low);
     }
 
     /**
