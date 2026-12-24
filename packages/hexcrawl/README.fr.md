@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6541d7a3e564d87173b19e5e4407c45d220cfa54eb906fbe54398af1af09079e -->
+<!-- phil-dev source-sha256=8a03ba9adf8f24307afd966aa286b05b0c2bf1f530806e707fcc01960e7c4962 -->
 # tilttek/hexcrawl
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/hexcrawl/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/hexcrawl)
@@ -63,7 +63,6 @@ simple, sans base de données ni cadriciel.
 ```php
 use Tilttek\Grid\Hex\Axial;
 use Tilttek\Grid\Hex\OffsetLayout;
-use Tilttek\Hexcrawl\Relief\Octave;
 use Tilttek\Hexcrawl\Relief\ReliefGenerator;
 use Tilttek\Hexcrawl\Relief\ReliefSettings;
 use Tilttek\Hexcrawl\Relief\Shoreline;
@@ -78,8 +77,8 @@ $map = new ReliefGenerator()->generate(ReliefSettings::fromArray($kept));
 
 $coast = Shoreline::forLandShare($map, 60);                // a continent; 25 for an archipelago
 $river = River::from($coast, new Axial(12, 4));            // down to the sea, a basin, a flat or the side
-$route = new Route([new Axial(10, 6), new Axial(11, 6), new Axial(12, 6)]);
-$bridge = new Axial(11, 6);
+$route = new Route([new Axial(15, 5), new Axial(15, 4), new Axial(15, 3)]);
+$bridge = new Axial(15, 4);
 
 Climb::along($map, $route)->ascent;                        // the metres the party climbs on its route
 Crossings::unprepared($route, $river, [$bridge]);          // where the game master still says how to cross

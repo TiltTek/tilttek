@@ -9,8 +9,8 @@ hexagons. `length()` gives its steps.
 
 `Route\Climb` sums the metres a route climbs and descends, each apart: two routes between the same places at the same
 altitude may differ by a pass the party climbs and comes down from. `Climb::along()` reads the altitudes on a
-`HeightMap`; `Climb::ofAltitudes()` takes the altitudes the game master declared, in order. Neither smooths them: the
-altitudes of a fictional map are exact.
+`HeightMap`; `Climb::ofAltitudes()` takes the altitudes the game master declared, in order, −1 000 000 to 1 000 000
+metres. Neither smooths them: the altitudes of a fictional map are exact.
 
 ```php
 $pass = Climb::ofAltitudes([200, 350, 250, 300, 200]);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bde86928e99507e8e8b1a3064bfe87c82ab408f83b3a5f4a71aaa4781fcde086 -->
+<!-- phil-dev source-sha256=bb93f1392fc6a4fd0140825c5291116fe1e9bef70eee4a4fc3bf5d8c962f89e5 -->
 # Trajets et tracés
 
 ## Les trajets
@@ -10,8 +10,8 @@ hexagones. `length()` donne ses pas.
 
 `Route\Climb` additionne les mètres de montée et de descente d'un trajet, chacun à part : deux trajets entre les mêmes
 lieux à la même altitude peuvent différer d'un col que le groupe monte puis redescend. `Climb::along()` lit les
-altitudes sur une `HeightMap` ; `Climb::ofAltitudes()` prend les altitudes déclarées par le meneur de jeu, dans l'ordre.
-Aucune des deux ne les lisse : les altitudes d'une carte imaginaire sont exactes.
+altitudes sur une `HeightMap` ; `Climb::ofAltitudes()` prend les altitudes déclarées par le meneur de jeu, dans l'ordre,
+de −1 000 000 à 1 000 000 mètres. Aucune des deux ne les lisse : les altitudes d'une carte imaginaire sont exactes.
 
 ```php
 $pass = Climb::ofAltitudes([200, 350, 250, 300, 200]);

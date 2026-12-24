@@ -14,10 +14,10 @@ The next version is 0.1.0-alpha.
 
 - `Relief\ReliefSettings` and `Relief\Octave`: the seed, size, layout, base altitude and octaves of a relief, kept with
   the map by `toArray()` and `fromArray()`, one octave changed by `withOctave()`, and the profiles `broadRegions()` and
-  `rugged()` to compare on one seed.
+  `rugged()` to compare on one seed. The seed is UTF-8, so that the settings are always written in JSON.
 - `Relief\ReliefGenerator`: value noise per octave, from an XXH3 hash, interpolated in integers, the same on every
-  machine.
-- `Relief\HeightMap`: the altitudes of a map, generated or declared row by row.
+  machine; another amplitude scales the hills of an octave where they stand.
+- `Relief\HeightMap`: the altitudes of a map, generated or declared row by row, at most 1 000 000 metres from zero.
 - `Relief\Shoreline`: the sea level set by hand or by the share of land, without drawing the relief again.
 - `River\River` and `River\RiverEnd`: a river down the largest drop, the first direction winning a tie, to the sea, a
   basin, a flat or the side of the map.

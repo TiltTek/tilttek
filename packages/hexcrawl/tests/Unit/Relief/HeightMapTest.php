@@ -67,6 +67,20 @@ final class HeightMapTest extends TestCase
         HeightMap::fromRows(OffsetLayout::OddRows, [[]]);
     }
 
+    public function testAnAltitudeIsAtMostAMillionMetresFromZero(): void
+    {
+        self::assertSame([-1_000_000, 1_000_000], HeightMap::fromRows(OffsetLayout::OddRows, [[-1_000_000, 1_000_000]])->altitudes());
+
+        foreach ([-1_000_001, 1_000_001] as $altitude) {
+            try {
+                HeightMap::fromRows(OffsetLayout::OddRows, [[0], [$altitude]]);
+                self::fail(\sprintf('The altitude %d is accepted.', $altitude));
+            } catch (InvalidMap $exception) {
+                self::assertSame(\sprintf('An altitude of a map must be from -1000000 to 1000000, %d given.', $altitude), $exception->getMessage());
+            }
+        }
+    }
+
     public function testAMapHasAtMost512Columns(): void
     {
         self::assertSame(512, HeightMap::fromRows(OffsetLayout::OddRows, [array_fill(0, 512, 0)])->columns);

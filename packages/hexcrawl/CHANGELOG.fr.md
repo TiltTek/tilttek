@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5e630c33849dc0b5403031eb85f657ace9b7756536c1b372a1f25cb28a8da72 -->
+<!-- phil-dev source-sha256=7f9d35719d726a962187bd4eb88654586dd4fa0a967dcd0cc450c92370c9f274 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,10 +15,12 @@ La prochaine version est la 0.1.0-alpha.
 
 - `Relief\ReliefSettings` et `Relief\Octave` : le germe, la taille, la disposition, l'altitude de base et les octaves
   d'un relief, gardés avec la carte par `toArray()` et `fromArray()`, une octave changée par `withOctave()`, et les
-  profils `broadRegions()` et `rugged()` à comparer sur un même germe.
+  profils `broadRegions()` et `rugged()` à comparer sur un même germe. Le germe est en UTF-8, pour que les
+  réglages s'écrivent toujours en JSON.
 - `Relief\ReliefGenerator` : un bruit de valeurs par octave, tiré d'un condensé XXH3, interpolé en entiers, le même sur
-  toute machine.
-- `Relief\HeightMap` : les altitudes d'une carte, générées ou déclarées rangée par rangée.
+  toute machine ; une autre amplitude change la hauteur des collines d'une octave sans les déplacer.
+- `Relief\HeightMap` : les altitudes d'une carte, générées ou déclarées rangée par rangée, à au plus
+  1 000 000 de mètres de zéro.
 - `Relief\Shoreline` : le niveau de la mer fixé à la main ou par la proportion de terres, sans redessiner le relief.
 - `River\River` et `River\RiverEnd` : une rivière par la plus grande dénivellation, la première direction l'emportant
   en cas d'égalité, jusqu'à la mer, une cuvette, un replat ou le bord de la carte.

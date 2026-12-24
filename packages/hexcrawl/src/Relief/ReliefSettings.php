@@ -16,6 +16,7 @@ use Tilttek\Hexcrawl\Limits;
 final readonly class ReliefSettings
 {
     /**
+     * @param string       $seed    1 to {@see Limits::SEED_BYTES} bytes of UTF-8
      * @param list<Octave> $octaves
      *
      * @throws InvalidMap when a value is out of its bounds
@@ -28,8 +29,9 @@ final readonly class ReliefSettings
         public array $octaves,
         public int $baseAltitude = 0,
     ) {
-        if ('' === $seed || \strlen($seed) > Limits::SEED_BYTES) {
-            throw InvalidMap::because(\sprintf('A seed has 1 to %d bytes.', Limits::SEED_BYTES));
+        // A seed JSON cannot write would lose the settings kept with the map.
+        if ('' === $seed || \strlen($seed) > Limits::SEED_BYTES || 1 !== preg_match('//u', $seed)) {
+            throw InvalidMap::because(\sprintf('A seed is 1 to %d bytes of valid UTF-8.', Limits::SEED_BYTES));
         }
 
         Limits::check($columns, 1, Limits::MAP_SIDE, 'The columns of a map');

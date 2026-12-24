@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Hexcrawl\Route;
 
 use Tilttek\Hexcrawl\Exception\InvalidMap;
+use Tilttek\Hexcrawl\Limits;
 use Tilttek\Hexcrawl\Relief\HeightMap;
 
 /**
@@ -19,10 +20,16 @@ final readonly class Climb
     }
 
     /**
-     * @param list<int> $altitudes in the order of the route
+     * @param list<int> $altitudes in the order of the route, each at most {@see Limits::ALTITUDE} below or above zero
+     *
+     * @throws InvalidMap when an altitude is out of its bounds
      */
     public static function ofAltitudes(array $altitudes): self
     {
+        foreach ($altitudes as $altitude) {
+            Limits::check($altitude, -Limits::ALTITUDE, Limits::ALTITUDE, 'An altitude of a route');
+        }
+
         $ascent = 0;
         $descent = 0;
         foreach (\array_slice($altitudes, 1) as $index => $altitude) {

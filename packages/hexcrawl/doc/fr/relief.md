@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e4f141fd485d77a4f4fb7b81a718621b76824aa14b16555f838459b0e83240d -->
+<!-- phil-dev source-sha256=f77c871a3248fd57d053776537b6b205f26b5ec978b11525af4a104e5873d847 -->
 # Relief
 
 ## Des réglages gardés avec la carte
@@ -21,7 +21,7 @@ longue vague, `ReliefSettings::rugged()` la répartit sur des vagues courtes.
 
 | Valeur | Bornes |
 |---|---|
-| Germe | 1 à 64 octets |
+| Germe | 1 à 64 octets d'UTF-8 valide, pour que JSON le garde |
 | Colonnes, rangées | 1 à 512 |
 | Octaves | 1 à 8 |
 | Longueur d'onde | 1 à 512 hexagones |
@@ -37,16 +37,18 @@ deux points du réseau reçoit leur interpolation bilinéaire, arrondie à la de
 l'altitude de base plus chaque octave.
 
 Tout est en entiers : les mêmes réglages donnent les mêmes altitudes sur toute machine et toute version de PHP. Une
-octave d'amplitude 0 n'ajoute rien ; changer une octave ne change que sa part de chaque altitude. Un point du réseau
-garde sa hauteur quelle que soit la longueur d'onde : les octaves d'un même germe sont le même motif à des échelles
-différentes.
+octave d'amplitude 0 n'ajoute rien ; changer une octave ne change que sa part de chaque altitude. Une autre
+amplitude change la hauteur des collines d'une octave sans les déplacer : à la moitié de l'amplitude, chacune est environ
+deux fois moins haute. Une autre longueur d'onde dessine les mêmes collines plus loin ou plus près les unes des autres.
+Deux octaves d'un même relief, même de valeurs égales, dessinent deux motifs, puisque la place dans la liste compte.
 
 Une carte de 128 × 128 hexagones à trois octaves se dessine en un dixième de seconde environ.
 
 ## Les cartes d'altitudes
 
 `Relief\HeightMap` garde l'altitude de chaque hexagone, en mètres. `HeightMap::fromRows()` lit les altitudes déclarées
-par le meneur de jeu, rangée par rangée comme la carte imprimée numérote ses hexagones ; le générateur rend le même type.
+par le meneur de jeu, de −1 000 000 à 1 000 000 mètres, rangée par rangée comme la carte imprimée numérote ses
+hexagones ; le générateur rend le même type.
 
 | Méthode | Donne |
 |---|---|

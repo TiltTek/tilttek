@@ -20,7 +20,7 @@ Two profiles compare on the same seed: `ReliefSettings::broadRegions()` puts mos
 
 | Value | Bounds |
 |---|---|
-| Seed | 1 to 64 bytes |
+| Seed | 1 to 64 bytes of valid UTF-8, so that JSON keeps it |
 | Columns, rows | 1 to 512 |
 | Octaves | 1 to 8 |
 | Wavelength | 1 to 512 hexagons |
@@ -35,15 +35,18 @@ XXH3 hash of the seed, the place of the octave in the list and the point; a hexa
 bilinear interpolation, rounded half up. The altitude of a hexagon is the base altitude plus every octave.
 
 Everything is in integers, so the same settings draw the same altitudes on every machine and every PHP version. An
-octave of amplitude 0 adds nothing; changing one octave changes only its own share of each altitude. A lattice point
-keeps its height whatever the wavelength: the octaves of one seed are the same pattern at different scales.
+octave of amplitude 0 adds nothing; changing one octave changes only its own share of each altitude. Another
+amplitude scales the hills of an octave where they stand: at half the amplitude, each is about half as high. Another
+wavelength draws the same hills farther apart or closer together. Two octaves of one relief, even of the same values,
+draw two patterns, since the place in the list counts.
 
 A map of 128 × 128 hexagons with three octaves is drawn in about a tenth of a second.
 
 ## Height maps
 
 `Relief\HeightMap` holds the altitude of every hexagon, in metres. `HeightMap::fromRows()` reads altitudes the game
-master declared, row by row as the printed map numbers its hexagons; the generator returns the same type.
+master declared, −1 000 000 to 1 000 000 metres, row by row as the printed map numbers its hexagons; the generator
+returns the same type.
 
 | Method | Gives |
 |---|---|

@@ -7,6 +7,7 @@ namespace Tilttek\Hexcrawl\Relief;
 use Tilttek\Grid\Hex\Axial;
 use Tilttek\Grid\Hex\OffsetLayout;
 use Tilttek\Hexcrawl\Exception\InvalidMap;
+use Tilttek\Hexcrawl\Limits;
 use Tilttek\Hexcrawl\MapRows;
 
 /**
@@ -28,13 +29,18 @@ final readonly class HeightMap
     }
 
     /**
-     * @param list<list<int>> $rows the altitudes row by row, as the printed map numbers its hexagons
+     * @param list<list<int>> $rows the altitudes row by row, as the printed map numbers its hexagons, each at most
+     *                              {@see Limits::ALTITUDE} below or above zero
      *
-     * @throws InvalidMap when there is no row, the rows are not of the same length, or the map is too large
+     * @throws InvalidMap when there is no row, the rows are not of the same length, the map is too large, or an
+     *                    altitude is out of its bounds
      */
     public static function fromRows(OffsetLayout $layout, array $rows): self
     {
         $map = MapRows::read($layout, $rows);
+        foreach ($map->cells as $altitude) {
+            Limits::check($altitude, -Limits::ALTITUDE, Limits::ALTITUDE, 'An altitude of a map');
+        }
 
         return new self($layout, $map->columns, $map->rows, $map->hexes, $map->cells);
     }
