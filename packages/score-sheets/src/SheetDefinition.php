@@ -129,11 +129,14 @@ final readonly class SheetDefinition
             throw InvalidSheet::because('A declaration has a game and a list of categories.');
         }
 
+        self::bounded($data['categories'], self::MAX_CATEGORIES, 'A sheet declares 1 to %d categories.');
         $tiebreakers = $data['tiebreakers'] ?? [];
 
         if (!\is_array($tiebreakers) || !array_is_list($tiebreakers)) {
             throw InvalidSheet::because('The tie-breakers are a list.');
         }
+
+        self::bounded($tiebreakers, self::MAX_TIEBREAKERS, 'A sheet declares at most %d tie-breakers.');
 
         return new self(
             $data['game'],
@@ -142,6 +145,18 @@ final readonly class SheetDefinition
             TeamCombine::tryFrom(\is_string($data['teams'] ?? null) ? $data['teams'] : 'sum') ?? throw InvalidSheet::because('The teams combine by sum or best.'),
             Ranking::tryFrom(\is_string($data['ranking'] ?? null) ? $data['ranking'] : 'competition') ?? throw InvalidSheet::because('The ranking after a tie is competition or dense.'),
         );
+    }
+
+    /**
+     * Counted before an item is read, as the constructor counts what was read.
+     *
+     * @param list<mixed> $items
+     */
+    private static function bounded(array $items, int $max, string $refusal): void
+    {
+        if (\count($items) > $max) {
+            throw InvalidSheet::because(\sprintf($refusal, $max));
+        }
     }
 
     private static function readCategory(mixed $data): Category

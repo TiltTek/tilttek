@@ -27,8 +27,8 @@ final class Operations
         }
 
         return match ($data['type'] ?? null) {
-            'sum' => new Sum(self::keys($data)),
-            'product' => new Product(self::keys($data), self::int($data, 'factor', 1)),
+            'sum' => new Sum(self::keys($data, 'A sum')),
+            'product' => new Product(self::keys($data, 'A product'), self::int($data, 'factor', 1)),
             'majority' => new Majority(
                 self::string($data, 'of'),
                 self::points($data),
@@ -36,7 +36,7 @@ final class Operations
                 null === ($data['at_least'] ?? null) ? null : self::int($data, 'at_least'),
             ),
             'bonus' => self::bonus($data),
-            'trimmed_mean' => new TrimmedMean(self::keys($data), self::int($data, 'drop', 1), self::int($data, 'scale', 1)),
+            'trimmed_mean' => new TrimmedMean(self::keys($data, 'A trimmed mean'), self::int($data, 'drop', 1), self::int($data, 'scale', 1)),
             default => throw InvalidSheet::because('An operation is sum, product, majority, bonus or trimmed_mean.'),
         };
     }
@@ -90,12 +90,16 @@ final class Operations
      *
      * @return list<string>
      */
-    private static function keys(array $data): array
+    private static function keys(array $data, string $what): array
     {
         $of = $data['of'] ?? null;
 
         if (!\is_array($of) || !array_is_list($of)) {
             throw self::invalid('of');
+        }
+
+        if (\count($of) > self::MAX_OPERANDS) {
+            throw InvalidSheet::because(\sprintf('%s reads 1 to %d categories.', $what, self::MAX_OPERANDS));
         }
 
         return array_map(static fn (mixed $key): string => \is_string($key) ? $key : throw self::invalid('of'), $of);
@@ -112,6 +116,10 @@ final class Operations
 
         if (!\is_array($points) || !array_is_list($points)) {
             throw self::invalid('points');
+        }
+
+        if (\count($points) > Majority::MAX_PLACES) {
+            throw InvalidSheet::because(\sprintf('A majority gives points to 1 to %d places.', Majority::MAX_PLACES));
         }
 
         return array_map(static fn (mixed $point): int => \is_int($point) ? $point : throw self::invalid('points'), $points);

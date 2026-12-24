@@ -11,6 +11,7 @@ use Tilttek\ScoreSheets\Category;
 use Tilttek\ScoreSheets\Direction;
 use Tilttek\ScoreSheets\Exception\InvalidSheet;
 use Tilttek\ScoreSheets\Name;
+use Tilttek\ScoreSheets\Operation\Operations;
 use Tilttek\ScoreSheets\Operation\Sum;
 use Tilttek\ScoreSheets\Ranking;
 use Tilttek\ScoreSheets\SheetDefinition;
@@ -18,6 +19,7 @@ use Tilttek\ScoreSheets\TeamCombine;
 use Tilttek\ScoreSheets\Tiebreaker;
 
 #[CoversClass(SheetDefinition::class)]
+#[CoversClass(Operations::class)]
 #[CoversClass(Category::class)]
 #[CoversClass(Tiebreaker::class)]
 #[CoversClass(Name::class)]
@@ -162,6 +164,22 @@ final class SheetDefinitionTest extends TestCase
         yield 'counted not a boolean' => [['game' => 'g', 'categories' => [['key' => 'a', 'counted' => 'yes']]], 'The label, counted, min or max of the category "a" is of the wrong type.'];
         yield 'minimum not an integer' => [['game' => 'g', 'categories' => [['key' => 'a', 'min' => 1.5]]], 'The label, counted, min or max of the category "a" is of the wrong type.'];
         yield 'maximum not an integer' => [['game' => 'g', 'categories' => [['key' => 'a', 'max' => '9']]], 'The label, counted, min or max of the category "a" is of the wrong type.'];
+        yield 'too many categories, one malformed' => [['game' => 'g', 'categories' => array_fill(0, 65, 'a')], 'A sheet declares 1 to 64 categories.'];
+        yield 'as many categories as allowed, malformed' => [['game' => 'g', 'categories' => array_fill(0, 64, 'a')], 'A category has a key.'];
+        yield 'too many tie-breakers, one malformed' => [['game' => 'g', 'categories' => [['key' => 'a']], 'tiebreakers' => array_fill(0, 9, 'a')], 'A sheet declares at most 8 tie-breakers.'];
+        yield 'as many tie-breakers as allowed, malformed' => [['game' => 'g', 'categories' => [['key' => 'a']], 'tiebreakers' => array_fill(0, 8, 'a')], 'A tie-breaker has a category.'];
+
+        foreach (['sum' => 'A sum', 'product' => 'A product', 'trimmed_mean' => 'A trimmed mean'] as $type => $what) {
+            $operation = static fn (int $operands): array => ['game' => 'g', 'categories' => [['key' => 'a', 'operation' => ['type' => $type, 'of' => array_fill(0, $operands, 1)]]]];
+
+            yield 'too many operands, malformed: '.$type => [$operation(17), $what.' reads 1 to 16 categories.'];
+            yield 'as many operands as allowed, malformed: '.$type => [$operation(16), 'The field "of" of the operation is missing or of the wrong type.'];
+        }
+
+        $majority = static fn (int $points): array => ['game' => 'g', 'categories' => [['key' => 'a', 'operation' => ['type' => 'majority', 'of' => 'b', 'points' => array_fill(0, $points, 'x')]]]];
+
+        yield 'too many points, malformed' => [$majority(9), 'A majority gives points to 1 to 8 places.'];
+        yield 'as many points as allowed, malformed' => [$majority(8), 'The field "points" of the operation is missing or of the wrong type.'];
         yield 'bad operation' => [['game' => 'g', 'categories' => [['key' => 'a', 'operation' => 'sum']]], 'An operation is an object.'];
     }
 
