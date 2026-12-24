@@ -47,8 +47,8 @@ Une carte de 128 × 128 hexagones à trois octaves se dessine en un dixième de 
 ## Les cartes d'altitudes
 
 `Relief\HeightMap` garde l'altitude de chaque hexagone, en mètres. `HeightMap::fromRows()` lit les altitudes déclarées
-par le meneur de jeu, de −1 000 000 à 1 000 000 mètres, rangée par rangée comme la carte imprimée numérote ses hexagones ;
-le générateur rend le même type.
+par le meneur de jeu, de −1 000 000 à 1 000 000 mètres, rangée par rangée comme la carte imprimée numérote ses
+hexagones ; le générateur rend le même type.
 
 | Méthode | Donne |
 |---|---|
