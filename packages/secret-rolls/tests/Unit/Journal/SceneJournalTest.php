@@ -39,6 +39,7 @@ final class SceneJournalTest extends TestCase
         self::assertSame(1, $empty->nextPosition());
         self::assertFalse($empty->isClosed());
         self::assertSame([], $empty->revealed());
+        self::assertFalse($table->rolls->journal('cave')->isClosed());
 
         $table->rolls->close('cave', $shown);
         $journal = $table->rolls->journal('cave');
@@ -129,6 +130,21 @@ final class SceneJournalTest extends TestCase
         $entries[] = $this->rehash([...$entries[2], 'position' => 4, 'previous' => $entries[2]['hash']]);
 
         self::assertSame(['Entry 4 reveals a roll revealed already.'], $this->problems($entries));
+    }
+
+    public function testTheFaultsOfSeveralRevealsAreListedInTheOrderOfTheJournal(): void
+    {
+        $entries = \array_slice($this->honest()->toArray()['entries'], 0, 3);
+        $entries[] = $this->rehash([...$entries[2], 'position' => 4, 'commitment' => str_repeat('c', 64), 'previous' => $entries[2]['hash']]);
+        $entries[] = $this->rehash([...$entries[3], 'position' => 5, 'previous' => str_repeat('d', 64)]);
+
+        self::assertSame([
+            'Entry 4 reveals a roll revealed already.',
+            'Entry 4 reveals an opening that does not match the commitment published, or does not roll again to its result.',
+            'Entry 5 does not carry the hash of the entry before it.',
+            'Entry 5 reveals a roll revealed already.',
+            'Entry 5 reveals an opening that does not match the commitment published, or does not roll again to its result.',
+        ], $this->problems($entries));
     }
 
     public function testARevealOfTheOpeningOfAnotherPositionIsAFault(): void

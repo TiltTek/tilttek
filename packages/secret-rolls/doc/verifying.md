@@ -17,15 +17,15 @@ hexadecimal digits and the result is the list `PoolResult::toArray()` writes.
 
 `RollVerifier::verify($opening, $commitment)` is true when:
 
-1. the opening hashes to the commitment published when the roll was made;
-2. the rounding is a `RoundingMode` PHP knows, and the expression reads, within the limits of the `DiceRoller`, to a
+1. the rounding is a `RoundingMode` PHP knows, and the expression reads, within the limits of the `DiceRoller`, to a
    pool whose canonical form is the expression;
-3. rolling the pool again with `DiceRoller::rollVerifiable()` — the seed, the roll's identifier as the client seed,
-   nonce 0, the rounding — gives the result revealed.
+2. rolling the pool again with `DiceRoller::rollVerifiable()` — the seed, the roll's identifier as the client seed,
+   nonce 0, the rounding — gives the result revealed;
+3. the opening hashes to the commitment published when the roll was made.
 
 `verifyPublished($data, $hex)` takes the opening and the commitment as published, and is false for data that does not
 read as either. A forged opening costs no more than an honest one: the expression is read within the limits of the
-dice.
+dice, and a result is compared with the roll before it is hashed, whatever its size.
 
 ## The journal
 

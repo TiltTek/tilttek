@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a95dd9298ad1491a81ee42e927cf54e7004ba96b218fb0100be3faa9b4517acd -->
+<!-- phil-dev source-sha256=2ab3bf4dd09ebc75826a280ce9718527b6a0f19310fcdcd87f460c131a30fd79 -->
 # Vérifier
 
 ## L'engagement
@@ -18,15 +18,16 @@ PHP, le germe fait 64 chiffres hexadécimaux et le résultat est la liste que `P
 
 `RollVerifier::verify($opening, $commitment)` est vrai quand :
 
-1. l'ouverture a pour empreinte l'engagement publié quand le jet a été fait ;
-2. l'arrondi est un `RoundingMode` que PHP connaît, et l'expression se lit, dans les limites du `DiceRoller`, comme un
+1. l'arrondi est un `RoundingMode` que PHP connaît, et l'expression se lit, dans les limites du `DiceRoller`, comme un
    ensemble de dés dont la forme canonique est l'expression ;
-3. relancer cet ensemble avec `DiceRoller::rollVerifiable()` — le germe, l'identifiant du jet comme germe du client, le
-   nonce 0, l'arrondi — donne le résultat révélé.
+2. relancer cet ensemble avec `DiceRoller::rollVerifiable()` — le germe, l'identifiant du jet comme germe du client, le
+   nonce 0, l'arrondi — donne le résultat révélé ;
+3. l'ouverture a pour empreinte l'engagement publié quand le jet a été fait.
 
 `verifyPublished($data, $hex)` prend l'ouverture et l'engagement tels que publiés, et est faux pour des données qui ne
 se lisent ni comme l'une ni comme l'autre. Une ouverture forgée ne coûte pas plus cher qu'une ouverture honnête :
-l'expression est lue dans les limites des dés.
+l'expression est lue dans les limites des dés, et un résultat est comparé au jet avant que son empreinte soit calculée,
+quelle que soit sa taille.
 
 ## Le journal
 

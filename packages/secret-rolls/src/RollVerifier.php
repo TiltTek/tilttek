@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\SecretRolls;
 
+use JsonException;
 use RoundingMode;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Dice\Exception\DiceException;
@@ -25,10 +26,6 @@ final readonly class RollVerifier
 
     public function verify(RollOpening $opening, RollCommitment $published): bool
     {
-        if (!$published->equals($opening->commitment())) {
-            return false;
-        }
-
         $rounding = self::rounding($opening->rounding);
 
         if (!$rounding instanceof RoundingMode) {
@@ -47,7 +44,17 @@ final readonly class RollVerifier
             return false;
         }
 
-        return Encoding::json($roll->result->toArray()) === Encoding::json($opening->result);
+        // Compared before it is hashed: the result published may be of any size and hold any bytes.
+        if ($roll->result->toArray() !== $opening->result) {
+            return false;
+        }
+
+        try {
+            return $published->equals($opening->commitment());
+        } catch (JsonException) {
+            // The scene or the context of an opening made by hand is not UTF-8.
+            return false;
+        }
     }
 
     /**

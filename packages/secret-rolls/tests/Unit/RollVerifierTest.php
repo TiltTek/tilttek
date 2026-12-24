@@ -124,6 +124,53 @@ final class RollVerifierTest extends TestCase
         self::assertFalse(new RollVerifier()->verifyPublished($opening->toArray(), 'abc'));
     }
 
+    public function testAPublishedResultThatIsNotUtf8Fails(): void
+    {
+        $opening = new Table()->rolls->roll('cave', '1d6')->opening;
+        $data = $opening->toArray();
+        $data['result'][0]['note'] = "\xFF";
+
+        self::assertFalse(new RollVerifier()->verifyPublished($data, $opening->commitment()->hex));
+    }
+
+    public function testAnOpeningMadeByHandWithAContextThatIsNotUtf8Fails(): void
+    {
+        $opening = new Table()->rolls->roll('cave', '1d6')->opening;
+        $forged = new RollOpening($opening->roll, $opening->scene, $opening->position, $opening->expression, $opening->rounding, $opening->seed, $opening->result, "\xFF");
+
+        self::assertFalse(new RollVerifier()->verify($forged, $opening->commitment()));
+    }
+
+    public function testAHugeResultIsComparedWithoutBeingWritten(): void
+    {
+        $opening = new Table()->rolls->roll('cave', '1d6')->opening;
+        $data = $opening->toArray();
+        $data['result'] = array_fill(0, 1_000, [str_repeat('a', 100_000)]);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        self::assertFalse(new RollVerifier()->verifyPublished($data, $opening->commitment()->hex));
+        self::assertLessThan(5_000_000, memory_get_peak_usage() - $before);
+    }
+
+    public function testAResultOfAnotherNumberTypeOrKeyOrderFails(): void
+    {
+        $data = new Table()->rolls->roll('cave', '1d6')->opening->toArray();
+        $total = $data['result'][0]['total'];
+        self::assertIsInt($total);
+
+        foreach ([(float) $total, (string) $total] as $other) {
+            $data['result'][0]['total'] = $other;
+            $forged = RollOpening::fromArray($data);
+            self::assertFalse(new RollVerifier()->verify($forged, $forged->commitment()));
+        }
+
+        $data['result'][0]['total'] = $total;
+        $data['result'][0] = array_reverse($data['result'][0], true);
+        $forged = RollOpening::fromArray($data);
+        self::assertFalse(new RollVerifier()->verify($forged, $forged->commitment()));
+    }
+
     public function testARoundingIsFoundByItsName(): void
     {
         self::assertSame(RoundingMode::HalfEven, RollVerifier::rounding('HalfEven'));
