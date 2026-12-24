@@ -33,17 +33,21 @@ final readonly class ReadingRecorder
      * with the same progress counts nothing twice. The application runs this call and the write of the progress in
      * one transaction, so that a progress refused at its version leaves no credit in the journal.
      *
+     * @param ReadingTotal|null $total the `total` of the update that started this reading, stored with its progress;
+     *                                 null for a reading that has none yet
+     *
      * @throws UnknownBook         when the shelf holds no book of the document
      * @throws InvalidReadingQuest see `ReadingActivities::between()`
      */
-    public function record(Progress $before, Document $document, string $readerId, Position $position, DateTimeImmutable $at, int $completionPercent = 100, int $reading = 1): ReadingUpdate
+    public function record(Progress $before, Document $document, string $readerId, Position $position, DateTimeImmutable $at, int $completionPercent = 100, int $reading = 1, ?ReadingTotal $total = null): ReadingUpdate
     {
         $book = $this->shelf->get($document->id);
         $update = $before->record($document, $readerId, $position, $at, $completionPercent);
+        $total ??= $this->activities->measure()->of($book, $document);
         $appended = [];
         $gained = 0;
 
-        foreach ($this->activities->between($book, $document, $readerId, $before, $update, $at, $reading) as $activity) {
+        foreach ($this->activities->between($book, $document, $readerId, $before, $update, $at, $reading, $total) as $activity) {
             $entry = $this->journal->record($activity);
             $appended[] = $entry;
 
@@ -52,6 +56,6 @@ final readonly class ReadingRecorder
             }
         }
 
-        return new ReadingUpdate($update, $appended, $gained);
+        return new ReadingUpdate($update, $total, $appended, $gained);
     }
 }

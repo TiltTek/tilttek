@@ -14,6 +14,8 @@ use Tilttek\ReadingQuests\Book;
 use Tilttek\ReadingQuests\Exception\InvalidReadingQuest;
 use Tilttek\ReadingQuests\ReadingActivities;
 use Tilttek\ReadingQuests\ReadingMeasure;
+use Tilttek\ReadingQuests\ReadingTotal;
+use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuests\ReadingVerbs;
 use Tilttek\ReadingQuests\Tests\Unit\Fixture\Shelf;
 
@@ -64,7 +66,7 @@ final class ReadingActivitiesTest extends TestCase
         $activities = new ReadingActivities(ReadingMeasure::pages())->between($this->book, Shelf::document(), Shelf::READER, $before, $update, $at);
 
         self::assertCount(1, $activities);
-        self::assertSame($this->key().':read:100', $activities[0]->key->value);
+        self::assertSame($this->key().':read:pages:100:200', $activities[0]->key->value);
         self::assertSame(ReadingVerbs::READ, $activities[0]->verb->value);
         self::assertSame(50, $activities[0]->quantity);
         self::assertSame(['system' => 'dnd5e', 'unit' => 'pages'], $activities[0]->context->values);
@@ -107,7 +109,7 @@ final class ReadingActivitiesTest extends TestCase
 
         self::assertSame(['book.started', 'book.read', 'book.finished'], array_map(static fn (Activity $activity): string => $activity->verb->value, $activities));
         self::assertSame(200, $activities[1]->quantity);
-        self::assertSame($this->key().':read:200', $activities[1]->key->value);
+        self::assertSame($this->key().':read:pages:200:200', $activities[1]->key->value);
         self::assertSame($this->key().':finished', $activities[2]->key->value);
         self::assertSame(1, $activities[2]->quantity);
         self::assertSame(['system' => 'dnd5e'], $activities[2]->context->values);
@@ -132,6 +134,31 @@ final class ReadingActivitiesTest extends TestCase
         $activities = new ReadingActivities(ReadingMeasure::pages());
 
         self::assertTrue($activities->between($this->book, Shelf::document(), Shelf::READER, $before, $update, Shelf::now())[0]->sameGestureAs($activities->between($this->book, Shelf::document(), Shelf::READER, $before, $update, Shelf::now())[0]));
+    }
+
+    public function testAReadingIsCountedOnTheTotalItStartedWith(): void
+    {
+        $before = Shelf::progressAt(1);
+        $update = $before->record(Shelf::document(), Shelf::READER, Shelf::at(2), Shelf::now());
+        $activities = new ReadingActivities(ReadingMeasure::pages())->between(new Book(Shelf::BOOK), Shelf::document(), Shelf::READER, $before, $update, Shelf::now(), total: new ReadingTotal(ReadingUnit::Minutes, 80));
+
+        self::assertCount(1, $activities);
+        self::assertSame($this->key().':read:minutes:40:80', $activities[0]->key->value);
+        self::assertSame(20, $activities[0]->quantity);
+        self::assertSame('minutes', $activities[0]->context->get('unit'));
+    }
+
+    public function testTheSameAmountReachedOnAnotherTotalIsAnotherGesture(): void
+    {
+        $activities = new ReadingActivities(ReadingMeasure::pages());
+        $almost = Progress::none()->record(Shelf::document(), Shelf::READER, Shelf::document()->positionAt('b3', 98), Shelf::now());
+        $finished = $almost->progress->record(Shelf::document(), Shelf::READER, Shelf::at(3, end: true), Shelf::now());
+
+        $before = $activities->between(new Book(Shelf::BOOK, 200), Shelf::document(), Shelf::READER, Progress::none(), $almost, Shelf::now())[1];
+        $after = $activities->between(new Book(Shelf::BOOK, 198), Shelf::document(), Shelf::READER, $almost->progress, $finished, Shelf::now())[0];
+
+        self::assertSame([198, 2], [$before->quantity, $after->quantity]);
+        self::assertNotSame($before->key->value, $after->key->value);
     }
 
     public function testAnotherReadingOrReaderGivesOtherKeys(): void

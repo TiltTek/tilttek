@@ -19,7 +19,8 @@ $update->appended;                  // the entries of the activity journal
 3. `ReadingRecorder` records the position on that progress, at the clock's time, with the completion percent of the
    configuration, and records its activities in the journal of `tilttek/activity-bundle`: `book.started`, `book.read`
    with the pages or minutes gained, `book.finished`.
-4. The reading is stored at its new progress, at the version it was read at.
+4. The reading is stored at its new progress, at the version it was read at, with the total it started with: a page
+   count corrected or a speed changed while the book is being read changes nothing before the next reading.
 5. `ReadingStarted` and `ReadingCompleted` are dispatched ([Events](events.md)).
 
 A document the shelf does not hold throws `UnknownBook`, a block the document does not hold `InvalidPosition`, before
@@ -41,8 +42,9 @@ to reload: nothing is counted twice either way.
 The journal and the reading are written in one transaction, `ReadingRepository::atomically()`: a writer refused by
 `ReadingConflict` leaves no activity in the journal either, so a step the stored reading never took is never credited.
 The journal is in the transaction when `tilttek_activity.connection` names the same connection as
-`tilttek_reading_quests.connection`, as both do by default; on two connections, an activity of a refused writer stays.
-With `store: memory`, for tests, nothing is undone.
+`tilttek_reading_quests.connection`, as both do by default; the container does not compile with two connections, where
+an activity of a refused writer would stay. A journal the application wires itself, on something else than a DBAL
+connection, is its own to undo. With `store: memory`, for tests, nothing is undone.
 
 ```php
 try {

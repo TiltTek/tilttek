@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa245afaf968cf5935b541e891e5c199ad0d9f1fd608d8c45a7d99caf6e11216 -->
+<!-- phil-dev source-sha256=f479113db8e2e75a5387d33ff24059d569eb59f12b69586bee18bf8e594d00a3 -->
 # Objectifs annuels
 
 `Tilttek\ReadingQuestsBundle\Application\ReaderGoals` garde l'objectif de chaque lecteur pour une année civile et lit où
@@ -24,8 +24,8 @@ null quand il n'y en a pas, et `progress()` est alors null aussi.
 ## Ce qui est compté
 
 Un objectif de livres compte les activités `book.finished` de l'année ; un objectif de quantité additionne les
-activités `book.read`, dans l'unité de mesure du site — l'unité est gardée avec l'objectif, si bien qu'un site qui
-change de mesure continue de lire les anciens objectifs dans leur propre unité. L'année court du 1er janvier au
+activités `book.read`, quelle que soit leur unité : un site qui passe des minutes aux pages en cours d'année
+additionne les deux dans les objectifs de cette année-là. L'année court du 1er janvier au
 1er janvier dans le fuseau horaire de la configuration.
 
 Le rythme est celui du lecteur seul : rien ne compare les lecteurs, et aucun classement n'est construit.

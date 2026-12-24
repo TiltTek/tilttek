@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\ReadingQuests\Book;
 use Tilttek\ReadingQuests\Exception\InvalidReadingQuest;
 use Tilttek\ReadingQuests\ReadingMeasure;
+use Tilttek\ReadingQuests\ReadingTotal;
 use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuests\Tests\Unit\Fixture\Shelf;
 
@@ -80,6 +81,11 @@ final class ReadingMeasureTest extends TestCase
         self::assertSame(50, $measure->reached($book, Shelf::document(), Shelf::progressAt(1)));
         self::assertSame(101, $measure->reached($book, Shelf::document(), Shelf::progressAt(2)));
         self::assertSame(151, $measure->reached($book, Shelf::document(), Shelf::progressAt(3)));
+    }
+
+    public function testTheTotalOfABookSaysItsUnit(): void
+    {
+        self::assertEquals(new ReadingTotal(ReadingUnit::Pages, 202), ReadingMeasure::pages()->of(new Book(Shelf::BOOK, 202), Shelf::document()));
     }
 
     public function testACompleteReadingCountsTheWholeBook(): void

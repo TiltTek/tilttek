@@ -4,6 +4,32 @@ All notable changes to `tilttek/reading-quests-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+`tilttek_reading_progress` gains two nullable columns, `unit` and `total`: generate the migration and run it before the
+new code (`doc/database.md`).
+
+### Security
+
+- The container does not compile when the activity journal and the readings are kept on two DBAL connections: the
+  transaction of a position holds only one of them, and a refused reading left its credit in the journal. Give
+  `tilttek_activity.connection` and `tilttek_reading_quests.connection` the same connection.
+
+### Changed
+
+- `StoredReading` holds the `ReadingTotal` its reading is counted on, and `withProgress()` takes it.
+- Requires `tilttek/reading-quests` 0.2, and `tilttek/activity`, whose log the container is checked on.
+
+### Fixed
+
+- A page count lowered or a reading speed raised while a book was being read could keep its reader from ever finishing:
+  the journal refused the last step at every attempt. A reading keeps the total it started with, and reading the book
+  again takes the measure of the day.
+- The documentation of the goals said that a goal kept its own unit after a change of measure: the journal adds the
+  amounts of the year whatever their unit.
+
 ## 0.2.0-alpha - 2026-12-18
 
 `Domain\Repository\ReadingRepository` gains `atomically()`, which every repository

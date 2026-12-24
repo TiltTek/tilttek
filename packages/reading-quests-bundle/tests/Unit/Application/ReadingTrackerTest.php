@@ -22,6 +22,8 @@ use Tilttek\ReadingQuests\InMemoryBookShelf;
 use Tilttek\ReadingQuests\ReadingActivities;
 use Tilttek\ReadingQuests\ReadingMeasure;
 use Tilttek\ReadingQuests\ReadingRecorder;
+use Tilttek\ReadingQuests\ReadingTotal;
+use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuests\ReadingVerbs;
 use Tilttek\ReadingQuestsBundle\Application\ReadingTracker;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
@@ -205,6 +207,30 @@ final class ReadingTrackerTest extends TestCase
         self::assertSame(400, $this->journal->totals(Filter::all()->verbs(ReadingVerbs::READ))->quantity);
     }
 
+    public function testABookCorrectedWhileItIsReadIsCountedToTheEndOnThePagesItStartedWith(): void
+    {
+        $this->tracker()->record(Shelf::READER, Shelf::document(), Shelf::document()->positionAt('b3', 98));
+
+        // 198 of the 200 pages are read; the last position reaches 198 again once the book has 198.
+        $corrected = $this->tracker(pages: 198);
+        self::assertSame(2, $corrected->record(Shelf::READER, Shelf::document(), Shelf::at(3, true))->gained);
+
+        self::assertTrue($corrected->current(Shelf::READER, Shelf::BOOK)->progress->isCompleted());
+        self::assertSame(200, $this->journal->totals(Filter::all()->verbs(ReadingVerbs::READ))->quantity);
+
+        $corrected->readAgain(Shelf::READER, Shelf::BOOK);
+        self::assertSame(198, $corrected->record(Shelf::READER, Shelf::document(), Shelf::at(3, true))->gained);
+    }
+
+    public function testAReadingStoredWithoutItsTotalTakesTheOneOfTheDayAndKeepsIt(): void
+    {
+        $this->readings->save(Shelf::READER, Shelf::BOOK, new StoredReading(1, Shelf::progressAt(1)));
+
+        self::assertSame(50, $this->tracker()->record(Shelf::READER, Shelf::document(), Shelf::at(2))->gained);
+        self::assertEquals(new ReadingTotal(ReadingUnit::Pages, 200), $this->readings->current(Shelf::READER, Shelf::BOOK)?->total);
+        self::assertSame(50, $this->tracker(pages: 100)->record(Shelf::READER, Shelf::document(), Shelf::at(3))->gained);
+    }
+
     public function testABookIsReadAgainOnlyOnceFinished(): void
     {
         $tracker = $this->tracker();
@@ -231,13 +257,13 @@ final class ReadingTrackerTest extends TestCase
         $this->tracker()->readAgain('44', Shelf::BOOK);
     }
 
-    private function tracker(int $completionPercent = 100): ReadingTracker
+    private function tracker(int $completionPercent = 100, int $pages = 200): ReadingTracker
     {
-        return new ReadingTracker($this->readings, $this->recorder(), $this->clock, $this->dispatcher, $completionPercent);
+        return new ReadingTracker($this->readings, $this->recorder($pages), $this->clock, $this->dispatcher, $completionPercent);
     }
 
-    private function recorder(): ReadingRecorder
+    private function recorder(int $pages = 200): ReadingRecorder
     {
-        return new ReadingRecorder($this->journal, new InMemoryBookShelf([new Book(Shelf::BOOK, 200)]), new ReadingActivities(ReadingMeasure::pages()));
+        return new ReadingRecorder($this->journal, new InMemoryBookShelf([new Book(Shelf::BOOK, $pages)]), new ReadingActivities(ReadingMeasure::pages()));
     }
 }

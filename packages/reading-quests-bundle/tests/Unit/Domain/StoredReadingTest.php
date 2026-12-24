@@ -9,6 +9,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tilttek\ReadingQuests\Exception\InvalidReadingQuest;
+use Tilttek\ReadingQuests\ReadingTotal;
+use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
 use Tilttek\ReadingQuestsBundle\Tests\Unit\Fixture\Shelf;
@@ -30,6 +32,16 @@ final class StoredReadingTest extends TestCase
         $moved = new StoredReading(3, Shelf::progressAt(1), 7)->withProgress($progress);
 
         self::assertSame([3, 7, $progress], [$moved->reading, $moved->version, $moved->progress]);
+    }
+
+    public function testAReadingKeepsTheTotalItStartedWith(): void
+    {
+        $started = new ReadingTotal(ReadingUnit::Pages, 200);
+        $reading = StoredReading::first()->withProgress(Shelf::progressAt(1), $started);
+
+        self::assertSame($started, $reading->total);
+        self::assertSame($started, $reading->withProgress(Shelf::progressAt(2), new ReadingTotal(ReadingUnit::Pages, 198))->total);
+        self::assertNull($reading->next()->total);
     }
 
     public function testTheNextReadingStartsOverUnstored(): void

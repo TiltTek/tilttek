@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0f2e0e2ba0268a3492b355ddba43f25bf561b790509c2908dad5cbfce12b72b -->
+<!-- phil-dev source-sha256=9e7bcab48c4b52af2823c097f8d01976b4a1a2b3914daaa9784db07ef4e1d42d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `tilttek/reading-quests` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+`ReadingUpdate` prend le `ReadingTotal` de la lecture comme deuxième argument, et la clé d'idempotence de `book.read`
+nomme l'unité et le total. Une application qui appelle elle-même `ReadingRecorder` garde `ReadingUpdate::$total` avec la
+progression et le repasse.
+
+### Ajouté
+
+- `ReadingTotal`, ce que compte le livre entier pour une lecture, donné par `ReadingMeasure::of()` et
+  `ReadingUpdate::$total` ; `ReadingRecorder::record()` et `ReadingActivities::between()` le reprennent.
+
+### Corrigé
+
+- Un nombre de pages abaissé, un document raccourci ou une vitesse de lecture relevée pendant la lecture d'un livre
+  pouvait faire atteindre à un pas suivant une quantité déjà au journal avec un autre gain : le journal le refusait à
+  chaque essai, et le lecteur ne pouvait jamais finir. Sans ce refus, le total mélangeait deux mesures. Une lecture est
+  comptée jusqu'à sa fin sur le total avec lequel elle a commencé.
 
 ## 0.1.2-alpha - 2026-12-18
 

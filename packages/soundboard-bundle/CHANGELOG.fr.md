@@ -22,7 +22,8 @@ La prochaine version est la 0.1.0-alpha.
   planche lui permet (`RemoteRefused`, `UnknownSound`, `InvalidValue`).
 - `Application\SoundboardRemote`, `RemoteOrder` et `PlayerCue` : les pressions de la télécommande, lues dans son
   formulaire, et le signal que pousse chacune ; l'auditeur est toujours celui que nomme `TableAccess`, un son caché
-  parvient aux joueurs sans son nom ni son émoji, une piste cachée sans son nom, et une liste mélangée est tirée une fois pour tous.
+  parvient aux joueurs sans son nom ni son émoji, une piste cachée sans son nom, et une liste mélangée est tirée une
+  fois pour tous.
 - `Infrastructure\Mercure\MercureCuePublisher` et `SoundboardSubscriptions` : le sujet privé de chaque table et le
   témoin d'autorisation de ses auditeurs ; un hub injoignable est journalisé.
 - Les routes `GET /soundboard/{table}`, `GET` et `POST /soundboard/{table}/remote`, jamais mises en cache ; la

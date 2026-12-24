@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ec5a6106078664970452d86e62b09ac8b388a83bcab13612e44fa1f4bbc88c9 -->
+<!-- phil-dev source-sha256=fd9507d60432689ec015afa4832cdcf496ec2f7ac2a61ae9055a7b74c8918a8e -->
 # Configuration
 
 ```yaml
@@ -21,7 +21,7 @@ tilttek_reading_quests:
 | Clé | Défaut | Contenu |
 |---|---|---|
 | `store` | `doctrine` | Où les lectures et les objectifs sont gardés : `doctrine`, ou `memory` pour les tests. |
-| `connection` | `default` | La connexion Doctrine DBAL des lectures, des objectifs et des livres. |
+| `connection` | `default` | La connexion Doctrine DBAL des lectures, des objectifs et des livres : celle de `tilttek_activity.connection`. |
 | `measure.unit` | `pages` | `pages`, les pages imprimées de chaque livre, ou `minutes`, la longueur du texte à la vitesse de lecture. |
 | `measure.characters_per_minute` | `1000` | La vitesse de lecture d'une mesure en minutes, de 1 à 100 000. |
 | `completion_percent` | `100` | Le pourcentage le plus loin atteint à partir duquel un livre compte comme terminé, de 1 à 100. |
@@ -36,7 +36,8 @@ tilttek_reading_quests:
 Avec `pages`, chaque livre compté a besoin de son nombre de pages : une position dans un livre qui n'en a pas lève
 `InvalidReadingQuest`. Avec `minutes`, la quantité d'un livre est la longueur de son document divisée par la vitesse de
 lecture, arrondie vers le haut. Les deux suivent le pourcentage le plus loin atteint, jamais le temps qu'une page reste
-à l'écran. Un objectif de quantité est compté dans cette unité.
+à l'écran. Un objectif de quantité est compté dans cette unité. Une lecture en cours garde la mesure avec laquelle elle
+a commencé ; un changement ici s'applique à partir de la lecture suivante du livre.
 
 ## Le pourcentage d'achèvement
 
@@ -66,6 +67,7 @@ l'index ou les annexes sont rarement atteints. Il est donné à `Progress::recor
 ## Ce que le conteneur refuse
 
 Le conteneur ne compile pas, et en dit la raison, pour un livre hors de ses bornes, une vitesse hors de 1 à 100 000, un
-fuseau horaire que PHP ne connaît pas, une source `service` sans son service, une étagère `doctrine` avec
-`store: memory`, ou un genre de membre qui n'est pas de 1 à 64 lettres minuscules, chiffres, `_`, `.` ou `-`, et qui ne
-commence pas par une lettre.
+fuseau horaire que PHP ne connaît pas, une source `service` sans son service, une étagère `doctrine` avec `store:
+memory`, des lectures et un journal d'activités sur deux connexions DBAL ([Rédacteurs
+simultanés](recording.md#rédacteurs-simultanés)), ou un genre de membre qui n'est pas de 1 à 64 lettres minuscules,
+chiffres, `_`, `.` ou `-`, et qui ne commence pas par une lettre.

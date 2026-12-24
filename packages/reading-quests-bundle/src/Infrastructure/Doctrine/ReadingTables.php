@@ -18,7 +18,8 @@ use Phil\ReadingProgress\Progress;
  *
  * - `tilttek_reading_progress`: one row per reading, the reader, the book and the reading number its primary key, so
  *   that the latest reading of a book and every reading of a reader are read on the key; the progress in its stored
- *   form, and the version compared in the `UPDATE` itself;
+ *   form, the version compared in the `UPDATE` itself, and what the book counted when the reading started, `unit` and
+ *   `total`, null for a reading not started or stored before the columns were added;
  * - `tilttek_reading_goal`: one row per reader and calendar year, the target and the unit, null for books finished;
  * - `tilttek_reading_book`: the books, when the shelf is kept in the database, their facts as JSON.
  *
@@ -74,6 +75,8 @@ final class ReadingTables
                 ->addColumn(self::integer('reading'))
                 ->addColumn(self::string('progress', Progress::MAX_STORED_LENGTH, $binary))
                 ->addColumn(self::integer('version'))
+                ->addColumn(self::string('unit', self::UNIT_LENGTH, $binary, true))
+                ->addColumn(self::integer('total', true))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('reader', 'book', 'reading')->create())
                 ->create(),
             self::GOALS => Table::editor()
@@ -90,7 +93,7 @@ final class ReadingTables
             $tables[self::BOOKS] = Table::editor()
                 ->setUnquotedName(self::BOOKS)
                 ->addColumn(self::string('id', self::IDENTIFIER_LENGTH, $binary))
-                ->addColumn(Column::editor()->setUnquotedName('pages')->setTypeName(Types::INTEGER)->setNotNull(false)->create())
+                ->addColumn(self::integer('pages', true))
                 ->addColumn(Column::editor()->setUnquotedName('facts')->setTypeName(Types::TEXT)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create();
@@ -111,8 +114,8 @@ final class ReadingTables
     /**
      * @param non-empty-string $name
      */
-    private static function integer(string $name): Column
+    private static function integer(string $name, bool $nullable = false): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::INTEGER)->create();
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::INTEGER)->setNotNull(!$nullable)->create();
     }
 }

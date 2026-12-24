@@ -20,6 +20,8 @@ use Tilttek\ReadingQuests\InMemoryBookShelf;
 use Tilttek\ReadingQuests\ReadingActivities;
 use Tilttek\ReadingQuests\ReadingMeasure;
 use Tilttek\ReadingQuests\ReadingRecorder;
+use Tilttek\ReadingQuests\ReadingTotal;
+use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuests\ReadingUpdate;
 use Tilttek\ReadingQuests\ReadingVerbs;
 use Tilttek\ReadingQuests\Tests\Unit\Fixture\Shelf;
@@ -62,6 +64,17 @@ final class ReadingRecorderTest extends TestCase
         self::assertFalse($again->appended[0]->new);
         self::assertSame(0, $again->gained);
         self::assertSame(50, $this->journal->totals(Filter::all()->verbs(ReadingVerbs::READ))->quantity);
+    }
+
+    public function testTheTotalOfTheReadingComesBackToBeKept(): void
+    {
+        $first = $this->recorder->record(Progress::none(), Shelf::document(), Shelf::READER, Shelf::at(1), Shelf::now());
+        self::assertEquals(new ReadingTotal(ReadingUnit::Pages, 200), $first->total);
+
+        $kept = new ReadingTotal(ReadingUnit::Pages, 400);
+        $next = $this->recorder->record($first->update->progress, Shelf::document(), Shelf::READER, Shelf::at(2), Shelf::now(), total: $kept);
+        self::assertSame($kept, $next->total);
+        self::assertSame(100, $next->gained);
     }
 
     public function testSuccessiveStepsAddUpToTheBook(): void
@@ -139,7 +152,7 @@ final class ReadingRecorderTest extends TestCase
     public function testAnUpdateWithoutActivitiesIsEmpty(): void
     {
         $update = Progress::none()->record(Shelf::document(), Shelf::READER, Shelf::at(0), Shelf::now());
-        $result = new ReadingUpdate($update);
+        $result = new ReadingUpdate($update, new ReadingTotal(ReadingUnit::Pages, 200));
 
         self::assertSame([], $result->appended);
         self::assertSame(0, $result->gained);

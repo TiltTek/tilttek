@@ -11,6 +11,7 @@ Every public type of the package, with its role.
 | `InMemoryBookShelf` | Up to 100 000 books in memory, from objects or plain values. |
 | `ReadingUnit` | Pages or minutes. |
 | `ReadingMeasure` | How the site counts an amount: the total of a book and the amount reached at a progress. |
+| `ReadingTotal` | What the whole book counts for one reading, kept from its start to its end. |
 
 ## Recording
 
@@ -19,7 +20,7 @@ Every public type of the package, with its role.
 | `ReadingVerbs` | The verbs `book.started`, `book.read` and `book.finished`, and the pattern `book.*`. |
 | `ReadingActivities` | Turns one step of reading into its activities, with idempotency keys. |
 | `ReadingRecorder` | Records a position and its activities in one call. |
-| `ReadingUpdate` | What the recorder did: the progress update, the journal's entries and the amount newly counted. |
+| `ReadingUpdate` | What the recorder did: the progress update, the total to keep with it, the journal's entries and the amount newly counted. |
 
 ## Quests and goals
 

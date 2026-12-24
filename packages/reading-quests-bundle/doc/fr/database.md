@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbb741b3ee5b93e86fdbe973ab65c516f69ff8ffccaa9962eac692f073fe53c9 -->
+<!-- phil-dev source-sha256=b8ec8951772ac783c50d78b44af968a1bff0eb48a70c4ef8f6f24f76d5c8c824 -->
 # Les lectures en base de données
 
 Les dépôts travaillent sur une connexion Doctrine DBAL, dans des tables que `ReadingTables` décrit pour chaque
@@ -13,6 +13,11 @@ plateforme et que l'écouteur de schéma ajoute au schéma que l'ORM génère.
 | `reader`, `book`, `reading` | La référence de ressource du lecteur, l'identifiant du livre, le numéro de lecture à partir de 1 : la clé primaire. |
 | `progress` | La progression sous la forme qu'écrit `Progress::toString()`, d'au plus 1 024 octets. |
 | `version` | La version à laquelle la lecture est gardée, 1 dès qu'elle est gardée une première fois. |
+| `unit`, `total` | Ce que comptait le livre entier au début de la lecture ; null pour une lecture non commencée. |
+
+Les deux sont arrivées avec la 0.3.0-alpha. Générez la migration avec `doctrine:migrations:diff` et lancez-la avant le
+nouveau code : les colonnes acceptent null, et une lecture déjà en cours prend la mesure du jour à sa prochaine
+position, puis la garde.
 
 La dernière lecture d'un livre est lue sur la clé primaire, le numéro le plus élevé d'abord ; toutes les lectures d'un
 lecteur aussi.

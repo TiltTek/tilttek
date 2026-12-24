@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\ReadingQuestsBundle\Tests\Unit\Infrastructure;
 
 use PHPUnit\Framework\TestCase;
+use Tilttek\ReadingQuests\ReadingTotal;
+use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
 use Tilttek\ReadingQuestsBundle\Domain\Repository\ReadingRepository;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
@@ -42,6 +44,22 @@ abstract class ReadingRepositoryContract extends TestCase
 
         self::assertSame(2, $again->version);
         self::assertSame([2, 50], [$repository->current(Shelf::READER, Shelf::BOOK)?->version, $repository->current(Shelf::READER, Shelf::BOOK)?->progress->furthestPercent]);
+    }
+
+    public function testTheTotalAReadingStartedWithIsKept(): void
+    {
+        $repository = $this->repository();
+        $pages = new ReadingTotal(ReadingUnit::Pages, 200);
+        $minutes = new ReadingTotal(ReadingUnit::Minutes, 0);
+
+        $saved = $repository->save(Shelf::READER, Shelf::BOOK, new StoredReading(1, Shelf::progressAt(1), total: $pages));
+        self::assertEquals($pages, $saved->total);
+        self::assertEquals($pages, $repository->current(Shelf::READER, Shelf::BOOK)?->total);
+
+        $unmeasured = $repository->save(Shelf::READER, 'zine', new StoredReading(1, Shelf::progressAt(1)));
+        self::assertNull($repository->current(Shelf::READER, 'zine')?->total);
+        self::assertEquals($minutes, $repository->save(Shelf::READER, 'zine', $unmeasured->withProgress(Shelf::progressAt(2), $minutes))->total);
+        self::assertEquals($minutes, $repository->current(Shelf::READER, 'zine')?->total);
     }
 
     public function testAStaleVersionIsAConflictThatWritesNothing(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35d7c02d6e7fabfdf9ccaa732c4832efb2b48a7abd966ad53a14e299a18ec1b4 -->
+<!-- phil-dev source-sha256=6a8478dc1a585f1aab58e17c37bc2c969f2998def6addfdd68454e7366b8fca5 -->
 # Enregistrer la lecture
 
 Une quête de lecture compte ce que mesure `phil/reading-progress` : le pourcentage le plus avancé qu'un lecteur a
@@ -35,7 +35,7 @@ novella: { facts: { genre: fantasy } }    # no page count: measure it in minutes
 
 ## La mesure
 
-Le site choisit une `ReadingMeasure` et la garde :
+Le site choisit une `ReadingMeasure` :
 
 | Mesure | Ce qu'elle compte |
 |---|---|
@@ -45,6 +45,11 @@ Le site choisit une `ReadingMeasure` et la garde :
 La quantité atteinte est la part du pourcentage le plus avancé, arrondie vers le bas : un livre de 200 pages lu à 37 %
 a donné 74 pages. Une fois la lecture complète — à 100 %, ou au pourcentage d'achèvement plus bas que la page fixe —, le
 livre entier compte, si bien que les pages après le dernier bloc lu ne se perdent pas.
+
+Une lecture est comptée jusqu'à sa fin sur le total avec lequel elle a commencé, un `ReadingTotal` : son unité et la
+quantité du livre entier. L'enregistreur le donne avec chaque mise à jour, et l'application le garde avec la progression
+et le repasse. Le nombre de pages peut alors être corrigé, le document modifié ou la vitesse changée pendant que
+quelqu'un lit : la lecture en cours garde son propre compte, et la lecture suivante du livre prend la mesure du jour.
 
 **La quantité ne vient jamais du temps qu'une page reste à l'écran.** Un onglet laissé ouvert ne rapporte rien ; un
 chapitre lu hors ligne rapporte tout une fois sa position arrivée. Revenir en arrière pour relire ne rapporte rien,
@@ -68,9 +73,9 @@ ressource, `member:44`.
 ### Clés
 
 Chaque activité a une clé d'idempotence construite à partir d'une empreinte SHA-256 du lecteur, du livre et du numéro de
-lecture, suivie de `:started`, `:finished` ou `:read:<amount reached>`. Le même pas donné deux fois donne les mêmes
-clés, et le journal le compte une fois : une requête répétée, une tâche relancée ou deux onglets qui envoient la même
-position ne comptent rien en double.
+lecture, suivie de `:started`, `:finished` ou `:read:<unit>:<amount reached>:<total>`. Le même pas donné deux fois donne
+les mêmes clés, et le journal le compte une fois : une requête répétée, une tâche relancée ou deux onglets qui envoient
+la même position ne comptent rien en double.
 
 ### Relire un livre
 
@@ -85,9 +90,11 @@ progression, enregistre les activités dans le journal et retourne un `ReadingUp
 progression, les entrées du journal et la quantité nouvellement comptée.
 
 ```php
-$result = $recorder->record($before, $document, 'member:44', $position, $at, completionPercent: 95, reading: 1);
+$result = $recorder->record($before, $document, 'member:44', $position, $at, completionPercent: 95, reading: 1, total: $total);
 
 $row->progress = $result->update->progress->toString();   // store it after the journal recorded the activities
+$row->unit = $result->total->unit->value;                 // the total this reading is counted on: the next call takes
+$row->total = $result->total->amount;                     // new ReadingTotal($unit, $amount), null for a first position
 foreach ($result->update->events as $event) {
     $dispatcher->dispatch($event);
 }

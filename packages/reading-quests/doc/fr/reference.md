@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95c06e2b2f305f9816a943ae1832175b7b2dce674f9bf242936d07215c5766ca -->
+<!-- phil-dev source-sha256=21be5f1f122a6f3dd92a9991bf8e9584f5221db4f1a1b731621e0048c5170578 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -12,6 +12,7 @@ Chaque type public du paquet, avec son rôle.
 | `InMemoryBookShelf` | Jusqu'à 100 000 livres en mémoire, à partir d'objets ou de valeurs simples. |
 | `ReadingUnit` | Des pages ou des minutes. |
 | `ReadingMeasure` | Comment le site compte une quantité : le total d'un livre et la quantité atteinte à une progression. |
+| `ReadingTotal` | Ce que compte le livre entier pour une lecture, gardé de son début à sa fin. |
 
 ## Enregistrement
 
@@ -20,7 +21,7 @@ Chaque type public du paquet, avec son rôle.
 | `ReadingVerbs` | Les verbes `book.started`, `book.read` et `book.finished`, et le motif `book.*`. |
 | `ReadingActivities` | Transforme un pas de lecture en ses activités, avec des clés d'idempotence. |
 | `ReadingRecorder` | Enregistre une position et ses activités en un seul appel. |
-| `ReadingUpdate` | Ce que l'enregistreur a fait : la mise à jour de la progression, les entrées du journal et la quantité nouvellement comptée. |
+| `ReadingUpdate` | Ce que l'enregistreur a fait : la mise à jour de la progression, le total à garder avec elle, les entrées du journal et la quantité nouvellement comptée. |
 
 ## Quêtes et objectifs
 

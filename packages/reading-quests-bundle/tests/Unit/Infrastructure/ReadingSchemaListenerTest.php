@@ -60,7 +60,7 @@ final class ReadingSchemaListenerTest extends TestCase
         $platform = new PostgreSQLPlatform();
 
         self::assertSame([
-            'CREATE TABLE tilttek_reading_progress (reader VARCHAR(128) NOT NULL, book VARCHAR(128) NOT NULL, reading INT NOT NULL, progress VARCHAR(1024) NOT NULL, version INT NOT NULL, PRIMARY KEY (reader, book, reading))',
+            'CREATE TABLE tilttek_reading_progress (reader VARCHAR(128) NOT NULL, book VARCHAR(128) NOT NULL, reading INT NOT NULL, progress VARCHAR(1024) NOT NULL, version INT NOT NULL, unit VARCHAR(16) DEFAULT NULL, total INT DEFAULT NULL, PRIMARY KEY (reader, book, reading))',
             'CREATE TABLE tilttek_reading_goal (member VARCHAR(128) NOT NULL, year INT NOT NULL, target INT NOT NULL, unit VARCHAR(16) DEFAULT NULL, PRIMARY KEY (member, year))',
             'CREATE TABLE tilttek_reading_book (id VARCHAR(128) NOT NULL, pages INT DEFAULT NULL, facts TEXT NOT NULL, PRIMARY KEY (id))',
         ], $platform->getCreateTablesSQL(array_values(ReadingTables::tables($platform, true))));
@@ -72,7 +72,7 @@ final class ReadingSchemaListenerTest extends TestCase
             $sql = $platform->getCreateTablesSQL(array_values(ReadingTables::tables($platform, true)));
 
             self::assertSame([
-                'CREATE TABLE tilttek_reading_progress (reader VARCHAR(128) NOT NULL COLLATE `utf8mb4_bin`, book VARCHAR(128) NOT NULL COLLATE `utf8mb4_bin`, reading INT NOT NULL, progress VARCHAR(1024) NOT NULL COLLATE `utf8mb4_bin`, version INT NOT NULL, PRIMARY KEY (reader, book, reading))',
+                'CREATE TABLE tilttek_reading_progress (reader VARCHAR(128) NOT NULL COLLATE `utf8mb4_bin`, book VARCHAR(128) NOT NULL COLLATE `utf8mb4_bin`, reading INT NOT NULL, progress VARCHAR(1024) NOT NULL COLLATE `utf8mb4_bin`, version INT NOT NULL, unit VARCHAR(16) DEFAULT NULL COLLATE `utf8mb4_bin`, total INT DEFAULT NULL, PRIMARY KEY (reader, book, reading))',
                 'CREATE TABLE tilttek_reading_goal (member VARCHAR(128) NOT NULL COLLATE `utf8mb4_bin`, year INT NOT NULL, target INT NOT NULL, unit VARCHAR(16) DEFAULT NULL COLLATE `utf8mb4_bin`, PRIMARY KEY (member, year))',
                 'CREATE TABLE tilttek_reading_book (id VARCHAR(128) NOT NULL COLLATE `utf8mb4_bin`, pages INT DEFAULT NULL, facts LONGTEXT NOT NULL, PRIMARY KEY (id))',
             ], array_map(static fn (string $statement): string => preg_replace('/ DEFAULT CHARACTER SET .*$/', '', $statement) ?? $statement, $sql));

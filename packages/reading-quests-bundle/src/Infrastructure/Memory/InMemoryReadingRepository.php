@@ -36,7 +36,7 @@ final class InMemoryReadingRepository implements ReadingRepository
             throw ReadingConflict::on($reader, $book, $reading->reading);
         }
 
-        $saved = new StoredReading($reading->reading, $reading->progress, $reading->version + 1);
+        $saved = new StoredReading($reading->reading, $reading->progress, $reading->version + 1, $reading->total);
         $this->readings[$reader][$book][$reading->reading] = $saved;
 
         return $saved;
