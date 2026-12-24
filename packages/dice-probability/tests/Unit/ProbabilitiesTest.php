@@ -397,6 +397,40 @@ final class ProbabilitiesTest extends TestCase
         new Probabilities(settings: new Settings(workLimit: 1, samples: 10, rollLimit: 39))->distribution(new DiceRoller()->parse('(1d1+2)d6'));
     }
 
+    /**
+     * @return iterable<string, array{string, int}> an expression, and the throws of ten samples of it
+     */
+    public static function throwsOfOneDie(): iterable
+    {
+        yield 'compound' => ['1d2!!>=1(50)', 510];
+        yield 'compound and penetrating' => ['1d2!!p>=1(50)', 510];
+        yield 'spread' => ['1d2!>=1(50)', 510];
+        yield 'compound, taken again' => ['1d2!!>=1(50)+@', 1_020];
+    }
+
+    #[DataProvider('throwsOfOneDie')]
+    public function testEveryThrowOfACompoundDieCountsAgainstTheRollLimit(string $expression, int $throws): void
+    {
+        $pool = new DiceRoller()->parse($expression);
+        self::assertTrue(new Probabilities(settings: new Settings(workLimit: 1, samples: 10, rollLimit: $throws))->distribution($pool)->isEstimated());
+
+        $this->expectException(CannotCompute::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('The estimate would roll more than %d dice over its 10 samples', $throws - 1));
+
+        new Probabilities(settings: new Settings(workLimit: 1, samples: 10, rollLimit: $throws - 1))->distribution($pool);
+    }
+
+    public function testEveryThrowOfACompoundDieCountsInAChanceToo(): void
+    {
+        $pool = new DiceRoller()->parse('1d2!!>=1(50)');
+        self::assertSame('10', (string) new Probabilities(settings: new Settings(workLimit: 1, samples: 10, rollLimit: 510))->chance(new AllEqual(), $pool)->probability->denominator);
+
+        $this->expectException(CannotCompute::class);
+        $this->expectExceptionMessageIsOrContains('The estimate would roll more than 509 dice over its 10 samples');
+
+        new Probabilities(settings: new Settings(workLimit: 1, samples: 10, rollLimit: 509))->chance(new AllEqual(), $pool);
+    }
+
     public function testTheChanceOfAnEstimateRollsNoMoreDiceThanItsLimit(): void
     {
         $this->expectException(CannotCompute::class);

@@ -6,6 +6,17 @@ All notable changes to `tilttek/dice-probability` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- Every throw of a die that compounds its explosions counts against the roll limit of an estimate: such a die counted
+  for one, whatever the number of its throws, `1d2!!>=1(50)` for one instead of 51 (audit T-13). An expression that
+  stayed within `rollLimit` by that count alone is now refused with `CannotCompute`.
+- Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Added

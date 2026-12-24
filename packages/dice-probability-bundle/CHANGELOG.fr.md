@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2fbb0416c98b6fb6c3470c83bc3f0ae88596ec15654c458221479c95c264689f -->
+<!-- phil-dev source-sha256=706c54e91c8540804d09b8bc54a716f84251ab58f41158a7b3a4fcac1ee601bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/dice-probability-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha et `tilttek/dice-bundle` 0.4.0-alpha et `tilttek/dice-probability` 0.2.1-alpha, leurs
+  dernières versions de sécurité ; les versions antérieures ne sont plus acceptées.
+- La limite `reused` de `tilttek_dice` borne aussi les lancers d'une estimation.
 
 ## 0.2.1-alpha - 2026-12-22
 
