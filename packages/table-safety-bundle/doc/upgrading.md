@@ -1,5 +1,15 @@
 # Upgrading
 
+## The subscription renewed by a post
+
+`/table-safety/{table}/subscription` takes a `POST` with the CSRF token `tilttek_table_safety_subscription`, which
+`_signals.html.twig` hands to the controller. A page left open during the deployment asks with the old `GET`, is
+answered 405 and says that it is offline: reload it. An application that overrides `_signals.html.twig` adds the
+attribute `data-tilttek--table-safety--signals-renew-token-value`.
+
+`symfony/rate-limiter` is now required, so the cadence of the signals always applies, and `cadence.answers` goes from 1
+to 2: write `answers: 1` to keep a single answer to each check-in.
+
 ## The answers that name their check-in
 
 `tilttek_table_safety_signal` gains a column, `check_in`, and an index on it: the check-in an answer answers, which

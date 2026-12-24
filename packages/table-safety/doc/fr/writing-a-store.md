@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73e44cbdf1d48ece0910119570d9821b3beb787446c859571577cd56b298bb27 -->
+<!-- phil-dev source-sha256=47be7e42b10007619bd440e567f666b8d67ed2d8e594303194f18e68077f696f -->
 # Écrire un stockage
 
 `TableSafety` garde ses données par quatre contrats, sous `Tilttek\TableSafety\Contract`. La bibliothèque fournit un
@@ -32,8 +32,10 @@ Ce que fait chaque implémentation :
   deux points d'étape de la même seconde gardent leur ordre. `countAnswers()` compte les réponses de la table qui
   nomment un point d'étape, `Signal::$checkIn`, par genre, dans le stockage — un stockage SQL par `GROUP BY` — sans
   les lire.
-- Un `FeedbackStore` supprime dans `purge()` les étoiles et les souhaits donnés pour la dernière fois avant un moment, et
-  retourne leur nombre.
+- Un `FeedbackStore` retire dans `purge()` les étoiles et les souhaits donnés pour la dernière fois avant un moment, et
+  dans `eraseParticipant()` ceux d'un participant, et retourne leur nombre. Il garde `Feedback::vacated()` à la place de
+  chacun tant que la séance en contient qui n'est pas une place vide, pour que les groupes du sommaire ne se resserrent
+  jamais ; sinon, il supprime la séance. Une place déjà vide n'est pas retirée de nouveau.
 - `SignalStore::acknowledge()` marque un signal une seule fois et le retourne, ou retourne null.
 - `eraseParticipant()` et `forgetParticipant()` retournent le nombre d'enregistrements qu'elles ont changés, et ne
   changent rien la deuxième fois.

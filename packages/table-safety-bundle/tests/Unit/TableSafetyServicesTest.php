@@ -153,7 +153,7 @@ final class TableSafetyServicesTest extends TestCase
 
         $table = $container->getDefinition(TableController::class);
         self::assertEquals([new Reference(Screens::class), new Reference(TableSafety::class), new Reference('clock'), new Reference('router'), new Reference(Views::class), new Reference(SignalSubscriptions::class), new Reference(TableSafetyServices::CADENCE), new Reference(TableSafetyServices::CHECK_IN_ANSWERS)], $table->getArguments());
-        self::assertSame(['id' => TableSafetyServices::CHECK_IN_ANSWERS, 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], $container->getDefinition(TableSafetyServices::CHECK_IN_ANSWERS)->getArgument(0));
+        self::assertSame(['id' => TableSafetyServices::CHECK_IN_ANSWERS, 'policy' => 'fixed_window', 'limit' => 2, 'interval' => '1 day'], $container->getDefinition(TableSafetyServices::CHECK_IN_ANSWERS)->getArgument(0));
         self::assertTrue($table->hasTag('controller.service_arguments'));
         self::assertTrue($table->isPublic());
 

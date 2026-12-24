@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { readSubscription, renewalDelay } from './lib/subscription.js';
+import { readSubscription, renewalDelay, renewalRequest } from './lib/subscription.js';
 
 /**
  * A table's signals on the page. The forms of the signal buttons on the page, marked `data-tilttek-table-safety-signal`,
@@ -30,6 +30,7 @@ export default class extends Controller {
         feedUrl: String,
         last: String,
         renewUrl: { type: String, default: '' },
+        renewToken: { type: String, default: '' },
         renewIn: { type: Number, default: 0 },
         kinds: { type: Object, default: {} },
         seen: { type: String, default: 'seen' },
@@ -83,10 +84,7 @@ export default class extends Controller {
 
     async renew() {
         try {
-            const response = await fetch(this.renewUrlValue, {
-                headers: { Accept: 'application/json' },
-                credentials: 'same-origin',
-            });
+            const response = await fetch(this.renewUrlValue, renewalRequest(this.renewTokenValue));
             const subscription = response.ok ? readSubscription(await response.json()) : null;
 
             if (null === subscription) {

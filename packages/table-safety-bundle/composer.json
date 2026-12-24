@@ -37,11 +37,12 @@
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/options-resolver": "^8.2",
+        "symfony/rate-limiter": "^8.2",
         "symfony/routing": "^8.2.2",
         "symfony/security-csrf": "^8.2",
         "symfony/string": "^8.2",
         "symfony/translation-contracts": "^3.8",
-        "tilttek/table-safety": "^0.5@dev",
+        "tilttek/table-safety": "^0.6@dev",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {
@@ -61,7 +62,6 @@
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/mercure": "^0.10",
-        "symfony/rate-limiter": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
@@ -75,7 +75,6 @@
         "phil/ux-kit-bundle": "For the recipes Card, Badge, Button and Alert the screens are built of, through the Symfony UX Toolkit",
         "symfony/console": "For the commands that purge the signals and the stars and wishes older than their retention",
         "symfony/mercure-bundle": "For the hub each signal is pushed to and the authorization cookie of the viewers",
-        "symfony/rate-limiter": "For the cadence of the signals, how many a participant raises at a table in a window of time, and the answers a participant gives to one check-in",
         "symfony/stimulus-bundle": "For the controller that sends the signals in the background and announces each new one",
         "symfony/ux-twig-component": "For the screens, built of the recipes of a kit of the Symfony UX Toolkit"
     },
@@ -93,7 +92,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

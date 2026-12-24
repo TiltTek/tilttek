@@ -48,11 +48,12 @@ When a screen loads, `SignalSubscriptions` gives the viewer's authorization cook
 period — the table's, and the game master's for the game master —, with a token that expires at the end of the period,
 and the screen hands the hub's URL to the Stimulus controller.
 
-A second after the period ends, the controller asks `GET /table-safety/{table}/subscription` for the next one: the
-request checks again that the viewer sits at the table, and that they run it for the game master's topic, then gives
-the cookie the topics of the new period and answers the hub's URL and how many seconds it lasts. The controller listens
-to the new topics and reads the signals it missed from the feed. A viewer the application no longer seats is refused,
-and one who no longer runs the table is given the table's topic alone.
+A second after the period ends, the controller asks for the next one with `POST /table-safety/{table}/subscription`,
+which takes the CSRF token of the page since it sets a cookie: the request checks again that the viewer sits at the
+table, and that they run it for the game master's topic, then gives the cookie the topics of the new period and answers
+the hub's URL and how many seconds it lasts. The controller listens to the new topics and reads the signals it missed
+from the feed. A viewer the application no longer seats is refused, and one who no longer runs the table is given the
+table's topic alone.
 
 A subscription is thus revoked within one lifetime, whatever the hub does with a connection already open: the topics a
 former game master was authorized for receive no signal once their period is over. The lifetime trades how soon a

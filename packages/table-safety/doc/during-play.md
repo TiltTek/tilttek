@@ -86,7 +86,8 @@ $tally->needsAttention();  // true when someone is unsure or not okay
 ```
 
 An answer counts once per signal, for the check-in it names alone; a check-in asked again starts the count over. The
-store counts the answers to the last check-in, `SignalStore::countAnswers()`, without reading them: however many
-answers a check-in received, showing a screen costs the same. Only the list of `TableSafety::signals()` stops at the
-last `TableSafety::SIGNALS_LIMIT`, 100, for a screen. How many answers a participant gives to one check-in is the
-application's to bound, since an anonymous answer does not say who gave it: `tilttek/table-safety-bundle` allows one.
+store counts the answers to the last check-in, `SignalStore::countAnswers()`, without reading them: however many answers
+a check-in received, showing a screen costs the same. Only the list of `TableSafety::signals()` stops at the last
+`TableSafety::SIGNALS_LIMIT`, 100, for a screen. How many answers a participant gives to one check-in is the
+application's to bound, since an anonymous answer does not say who gave it: `tilttek/table-safety-bundle` allows two by
+default.

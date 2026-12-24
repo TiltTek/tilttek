@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d23754b614256b3158d45dd778e31173c4d2913568f4283c5b4b8a23243153c2 -->
+<!-- phil-dev source-sha256=2722679b3d3d0bef7ecf5ce259b4e1998370abe313be1e256d5ed1d3fca03307 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,39 @@
 Tous les changements notables de `tilttek/table-safety-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+Le renouvellement d'un abonnement est un `POST` avec un jeton CSRF, et `symfony/rate-limiter` est exigé : voir
+`doc/fr/upgrading.md`.
+
+### Sécurité
+
+- Purger les plus anciens étoiles et souhaits d'une séance, ou effacer un participant, resserrait les groupes du
+  sommaire et montrait les étoiles et souhaits anonymes du participant qui attendait un groupe. Leur place est
+  maintenant gardée, sans la référence ni le texte, jusqu'à la purge de la séance entière ; le rapport d'effacement dit
+  `redacted`.
+- Exige `symfony/rate-limiter` : sans lui, la cadence des signaux et les réponses à un point d'étape n'avaient aucune
+  limite, et rien ne le disait.
+- `/table-safety/{table}/subscription`, qui pose le témoin d'autorisation du hub, prend un `POST` avec un jeton CSRF
+  plutôt qu'un `GET`.
+- Exige `tilttek/table-safety` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+
+### Modifié
+
+- `cadence.answers` vaut 2 par défaut plutôt que 1 : un participant peut se raviser une fois. Les deux réponses
+  comptent, puisqu'une réponse anonyme ne peut pas être remplacée.
+
+### Corrigé
+
+- Après un changement des questions de la séance zéro par le meneur de jeu, un participant qui avait répondu à une
+  question retirée ne pouvait plus rien enregistrer : chaque essai recevait 422. Le formulaire est maintenant rempli
+  avec les réponses que les questions prennent encore.
+- Une séance zéro refusée par la bibliothèque le dit dans la langue de la page, plutôt qu'avec le texte anglais de
+  l'exception.
 
 ## 0.3.1-alpha - 2026-12-22
 

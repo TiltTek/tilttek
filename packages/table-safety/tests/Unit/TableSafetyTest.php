@@ -579,6 +579,21 @@ final class TableSafetyTest extends TestCase
         self::assertSame(6, $this->safety->feedback($this->table, 's1')->respondents);
     }
 
+    public function testAnErasureNeverShowsTheStarsAndWishesOfTheOneWhoWaits(): void
+    {
+        $this->giveFour();
+        $this->safety->erase($this->ana);
+
+        self::assertSame([], $this->safety->feedback($this->table, 's1')->stars);
+
+        foreach (['eve' => 'e', 'finn' => 'f'] as $participant => $star) {
+            $this->now = $this->now->modify('+1 hour');
+            $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', $participant), new StarsAndWishes([$star]), $this->now);
+        }
+
+        self::assertSame(['d', 'e', 'f'], $this->safety->feedback($this->table, 's1')->stars);
+    }
+
     public function testEmptyStarsAndWishesGivenFirstTakeNoPlace(): void
     {
         $nothing = $this->safety->giveFeedback($this->table, 's1', ResourceReference::of('member', 'zed'), new StarsAndWishes(), $this->now->modify('-1 minute'));

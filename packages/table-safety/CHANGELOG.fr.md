@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f283da1f2c7da993d7e53de84f397c334552c37f9a5a9b632b44f8120ecfa8d -->
+<!-- phil-dev source-sha256=edc0183fa000e11e11e9a6a6b78462dd7d9d43883f9f873d525739902fdce8f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/table-safety` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+`FeedbackStore::eraseParticipant()` et `purge()` laissent une place vide : un stockage de l'application fait de même
+(`doc/fr/writing-a-store.md`).
+
+### Sécurité
+
+- Effacer un participant, ou purger les plus anciens étoiles et souhaits d'une séance, resserrait les groupes du
+  sommaire : ceux du participant qui attendait un groupe prenaient la place laissée, et la différence entre les deux
+  sommaires disait de qui ils venaient. `Feedback::vacated()` garde maintenant la place, sans la référence ni le texte,
+  tant que la séance en contient d'un autre participant.
+
+### Ajouté
+
+- `Feedback::vacated()` et `isVacated()` ; `SessionZero\Template::keep()` et `Question::keep()`, ce qu'une séance zéro
+  prend encore des réponses données avant qu'elle change.
 
 ## 0.5.0-alpha - 2026-12-18
 

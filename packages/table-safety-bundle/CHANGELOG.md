@@ -6,6 +6,37 @@ All notable changes to `tilttek/table-safety-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+The renewal of a subscription is a `POST` with a CSRF token, and `symfony/rate-limiter` is required: see
+`doc/upgrading.md`.
+
+### Security
+
+- Purging the oldest stars and wishes of a session, or erasing a participant, closed up the groups of the summary and
+  showed the anonymous stars and wishes of the participant who waited for a group. Their place is now kept, without the
+  reference or the text, until the session is purged whole; the erasure report says `redacted`.
+- Requires `symfony/rate-limiter`: without it, the cadence of the signals and the answers to a check-in had no limit,
+  and nothing said so.
+- `/table-safety/{table}/subscription`, which sets the authorization cookie of the hub, takes a `POST` with a CSRF token
+  rather than a `GET`.
+- Requires `tilttek/table-safety` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.
+
+### Changed
+
+- `cadence.answers` is 2 by default rather than 1: a participant may change their mind once. Both answers count, since
+  an anonymous answer cannot be replaced.
+
+### Fixed
+
+- After the game master changed the questions of the session zero, a participant who had answered one that went could no
+  longer save anything: every attempt was answered 422. The form is now filled with the answers the questions still
+  take.
+- A session zero refused by the library says so in the language of the page, rather than with the English text of the
+  exception.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Changed

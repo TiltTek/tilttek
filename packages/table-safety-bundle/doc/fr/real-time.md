@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5aee17b57001a296aa96499960b42eb51fa13fe1f346583561ec099ff863e0ec -->
+<!-- phil-dev source-sha256=71157d5395d0e8092ed74bfe3e76c246c5225127e9a8e0230931f0917ae70133 -->
 # Temps réel
 
 Les signaux parviennent aux autres écrans d'une table par un hub Mercure et le contrôleur Stimulus des signaux. Mercure
@@ -51,11 +51,12 @@ Quand un écran se charge, `SignalSubscriptions` donne au témoin d'autorisation
 la période en cours — celui de la table, et celui du meneur de jeu pour le meneur de jeu —, avec un jeton qui expire à
 la fin de la période, et l'écran passe l'URL du hub au contrôleur Stimulus.
 
-Une seconde après la fin de la période, le contrôleur demande la suivante à `GET /table-safety/{table}/subscription` :
-la requête vérifie de nouveau que le lecteur est assis à la table, et qu'il la mène pour le sujet du meneur de jeu,
-puis donne au témoin les sujets de la nouvelle période et répond l'URL du hub et le nombre de secondes qu'elle dure. Le
-contrôleur écoute les nouveaux sujets et lit dans le fil les signaux qu'il a manqués. Un lecteur que l'application
-n'assoit plus est refusé, et celui qui ne mène plus la table reçoit le seul sujet de la table.
+Une seconde après la fin de la période, le contrôleur demande la suivante par `POST /table-safety/{table}/subscription`,
+qui prend le jeton CSRF de la page puisqu'il pose un témoin : la requête vérifie de nouveau que le lecteur est assis à
+la table, et qu'il la mène pour le sujet du meneur de jeu, puis donne au témoin les sujets de la nouvelle période et
+répond l'URL du hub et le nombre de secondes qu'elle dure. Le contrôleur écoute les nouveaux sujets et lit dans le fil
+les signaux qu'il a manqués. Un lecteur que l'application n'assoit plus est refusé, et celui qui ne mène plus la table
+reçoit le seul sujet de la table.
 
 Un abonnement est ainsi révoqué en une durée au plus, quoi que fasse le hub d'une connexion déjà ouverte : les sujets
 auxquels un ancien meneur de jeu avait droit ne reçoivent plus aucun signal une fois leur période finie. La durée

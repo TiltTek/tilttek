@@ -8,7 +8,7 @@
 | `tilttek_table_safety_raise` | `POST /table-safety/{table}/signals` | a participant |
 | `tilttek_table_safety_signals` | `GET /table-safety/{table}/signals?after=…` | a participant |
 | `tilttek_table_safety_acknowledge` | `POST /table-safety/{table}/signals/{id}/acknowledge` | the game master |
-| `tilttek_table_safety_subscription` | `GET /table-safety/{table}/subscription[?game-master=1]` | a participant |
+| `tilttek_table_safety_subscription` | `POST /table-safety/{table}/subscription[?game-master=1]` | a participant |
 | `tilttek_table_safety_answers` | `GET` and `POST /table-safety/{table}/answers` | a participant |
 | `tilttek_table_safety_session_zero` | `GET` and `POST /table-safety/{table}/session-zero` | a participant |
 | `tilttek_table_safety_feedback` | `GET` and `POST /table-safety/{table}/feedback/{session}` | a participant |
@@ -30,7 +30,7 @@ redirection to a script or the JSON to a browser. A participant who raises more 
 [cadence](configuration.md) allows is answered 429, with `Retry-After`, so that nobody floods the screens.
 
 An answer to a check-in sends the check-in its page showed, and counts for that one alone. When the game master asked
-again since, or the participant already gave the answers `cadence.answers` allows to it, one by default, the answer is
+again since, or the participant already gave the answers `cadence.answers` allows to it, two by default, the answer is
 refused: the page comes back saying why, and a script is answered 409 with the reason, `check-in-over` or
 `check-in-answered`.
 

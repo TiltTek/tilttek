@@ -108,6 +108,25 @@ final readonly class Template
     }
 
     /**
+     * The answers given before the session zero changed, without those no question of this one takes any more: what a
+     * form shown again is filled with.
+     */
+    public function keep(Answers $given): Answers
+    {
+        $kept = [];
+
+        foreach ($given->toArray() as $key => $answer) {
+            $answer = $this->question($key)?->keep($answer);
+
+            if (null !== $answer) {
+                $kept[$key] = $answer;
+            }
+        }
+
+        return new Answers($kept);
+    }
+
+    /**
      * @return array{key: string, questions: list<array{key: string, kind: string, prompt: ?string, options: array<array-key, ?string>, required: bool}>}
      */
     public function toArray(): array

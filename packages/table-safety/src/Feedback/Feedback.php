@@ -19,6 +19,9 @@ use Tilttek\TableSafety\Exception\InvalidAnswer;
  */
 final readonly class Feedback
 {
+    /** The kind of the reference that stands for a participant whose stars and wishes were erased or purged. */
+    public const string VACATED = 'vacated';
+
     /** The moment of the participant's first stars or wishes for the session, kept when they change them. */
     public DateTimeImmutable $firstGivenAt;
 
@@ -35,6 +38,20 @@ final readonly class Feedback
     ) {
         self::assertSession($session);
         $this->firstGivenAt = $firstGivenAt ?? $givenAt;
+    }
+
+    /**
+     * The place without the person: no reference, no stars or wishes, and no moment but the first one, which orders the
+     * places. A session that keeps it never lets the participants after it change groups.
+     */
+    public function vacated(): self
+    {
+        return new self($this->table, $this->session, ResourceReference::of(self::VACATED, sodium_bin2hex(random_bytes(16))), new StarsAndWishes(), $this->firstGivenAt, $this->firstGivenAt);
+    }
+
+    public function isVacated(): bool
+    {
+        return self::VACATED === $this->participant->key;
     }
 
     /**

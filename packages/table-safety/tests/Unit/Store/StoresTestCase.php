@@ -338,7 +338,43 @@ abstract class StoresTestCase extends TestCase
         self::assertSame(3, $store->eraseParticipant($ana));
         self::assertSame([], $store->ofParticipant($ana));
         self::assertSame(0, $store->eraseParticipant($ana));
-        self::assertCount(1, $store->ofSession(ResourceReference::of('table', '7'), 's1'));
+        self::assertSame([], $store->ofSession(ResourceReference::of('table', '7'), 's2'));
+
+        $places = $store->ofSession(ResourceReference::of('table', '7'), 's1');
+        self::assertCount(2, $places);
+        $vacated = array_find($places, static fn (Feedback $feedback): bool => $feedback->isVacated());
+        self::assertNotNull($vacated);
+        self::assertTrue($vacated->starsAndWishes->isEmpty());
+        self::assertEquals([$this->feedbackOf('7', 's1', 'ana', ['a'])->firstGivenAt, $vacated->firstGivenAt], [$vacated->firstGivenAt, $vacated->givenAt]);
+
+        self::assertSame(1, $store->eraseParticipant(ResourceReference::of('member', 'bo')));
+        self::assertSame([], $store->ofSession(ResourceReference::of('table', '7'), 's1'));
+    }
+
+    public function testThePurgeLeavesAVacatedPlaceWhileTheSessionHoldsALaterFeedback(): void
+    {
+        $store = $this->feedback();
+        $table = ResourceReference::of('table', '7');
+        $at = static fn (string $moment): DateTimeImmutable => new DateTimeImmutable('2026-11-12 '.$moment.' UTC');
+        $given = static fn (string $session, string $participant, string $moment): Feedback => new Feedback($table, $session, ResourceReference::of('member', $participant), new StarsAndWishes(['The heist']), $at($moment), $at('19:00:00'));
+        $named = static fn (array $places): array => array_values(array_filter(array_map(static fn (Feedback $feedback): string => $feedback->participant->toString(), $places), static fn (string $participant): bool => !str_starts_with($participant, 'vacated:')));
+        $store->save($given('s1', 'ana', '20:00:00'));
+        $store->save($given('s1', 'bo', '20:30:00'));
+        $store->save($given('s1', 'cy', '22:00:00'));
+        $store->save($given('s2', 'bo', '22:00:00'));
+
+        self::assertSame(1, $store->purge($at('20:30:00')));
+        self::assertSame(0, $store->purge($at('20:30:00')));
+        self::assertCount(3, $store->ofSession($table, 's1'));
+        self::assertSame(['member:bo', 'member:cy'], $named($store->ofSession($table, 's1')));
+
+        self::assertSame(1, $store->purge($at('21:00:00')));
+        self::assertCount(3, $store->ofSession($table, 's1'));
+        self::assertCount(1, $store->ofSession($table, 's2'));
+
+        self::assertSame(2, $store->purge($at('23:00:00')));
+        self::assertSame([], $store->ofSession($table, 's1'));
+        self::assertSame([], $store->ofSession($table, 's2'));
     }
 
     protected function participation(string $table, string $participant, ?LinesAndVeils $linesAndVeils = null, ?ConsentChecklist $consent = null, ?Answers $answers = null): Participation

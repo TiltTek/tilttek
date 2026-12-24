@@ -82,6 +82,10 @@ an application purges them after a while with `SignalStore::purge()`, and the st
 ## Export and erasure
 
 `TableSafety::export()` gives everything kept about a participant: their answers at each table, the named signals they
-raised, and their stars and wishes. `TableSafety::erase()` deletes their answers and their stars and wishes, and takes
+raised, and their stars and wishes. Their stars and wishes leave a vacated place in the session, `Feedback::vacated()`,
+while it holds another participant's: a random reference, no text, and the moment of the first ones, which orders the
+places. Without it the groups of the summary would close up, and show the stars and wishes of the participant who waits
+for theirs. `FeedbackStore::purge()` does the same, and a session left with vacated places alone goes whole.
+`TableSafety::erase()` deletes their answers and their stars and wishes, and takes
 their name off the signals they raised, which stay at their table as anonymous ones; running it again changes nothing.
 `tilttek/table-safety-bundle` plugs both into `phil/privacy-bundle`.
