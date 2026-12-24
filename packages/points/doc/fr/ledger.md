@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14aa1bf7b2802bc463008765704d789b2ef559b1e04993e5c28c0a61d0d3ee8d -->
+<!-- phil-dev source-sha256=6aaec5e7620723a366aaff74ba71180a3348f67b89b5db7d7943e555a2335e16 -->
 # Le registre
 
 ## Comptes
@@ -12,7 +12,7 @@ Chaque mouvement va d'un `Account` à un autre. Le type du compte dit ce qu'il r
 | `Redemption` | ce que les points paient | `redemption:reward:12` | Ce qui y a été dépensé |
 | `Hold` | une empreinte de la clé de la retenue | `hold:0f3c…` | Ce qui reste de la retenue |
 | `Expiry` | — | `expiry:expired` | Ce qui a expiré |
-| `Erased` | — | `erased:member` | Ce que les membres effacés ont donné à d'autres ou reçu d'eux |
+| `Erased` | — | `erased:member` | Ce que les membres effacés ont donné à d'autres ou reçu d'eux, versements de leurs retenues compris |
 
 `Account::fromString()` relit ce que `toString()` a écrit. Un nom autre que celui d'un membre compte 1 à 255 lettres
 minuscules, chiffres, `_`, `.`, `:` ou `-`, et commence par une lettre ou un chiffre.

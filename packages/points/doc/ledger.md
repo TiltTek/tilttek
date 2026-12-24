@@ -11,7 +11,7 @@ Every movement goes from one `Account` to another. The account's type says what 
 | `Redemption` | what the points pay for | `redemption:reward:12` | What was spent on it |
 | `Hold` | a hash of the hold's key | `hold:0f3c…` | What is left of the hold |
 | `Expiry` | — | `expiry:expired` | What expired |
-| `Erased` | — | `erased:member` | What erased members gave or received from others |
+| `Erased` | — | `erased:member` | What erased members gave or received from others, the payouts of their holds included |
 
 `Account::fromString()` reads back what `toString()` wrote. A name other than a member's is 1 to 255 lower-case
 letters, digits, `_`, `.`, `:` or `-`, starting with a letter or a digit.

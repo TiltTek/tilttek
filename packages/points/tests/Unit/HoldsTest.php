@@ -101,6 +101,50 @@ final class HoldsTest extends TestCase
         self::assertSame([51, 0, 51], $this->balances(1));
     }
 
+    public function testAPayeeErasedAfterAPartialPayoutGivesNothingBackToThePayer(): void
+    {
+        $this->points->grant($this->member(1), 100, 'welcome:1');
+        $this->points->hold($this->member(1), 50, 'bounty:3');
+        $this->points->payOut('bounty:3', $this->member(2), 20, 'bounty:3:payout:2');
+
+        $this->points->erase($this->member(2));
+
+        self::assertSame(30, $this->points->heldUnder('bounty:3'));
+        self::assertSame(30, $this->points->release('bounty:3')?->entry->movement->amount);
+        self::assertSame([80, 0, 80], $this->balances(1));
+        self::assertSame([0, 0, 0], $this->balances(2));
+    }
+
+    public function testAPayeeErasedAfterAFullPayoutLeavesNothingToRelease(): void
+    {
+        foreach (['points', 'stars'] as $currency) {
+            $this->points->grant($this->member(1), 100, 'welcome:'.$currency, currency: $currency);
+            $this->points->hold($this->member(1), 50, 'prize:'.$currency, $currency);
+            $this->points->payOut('prize:'.$currency, $this->member(2), 50, 'prize:'.$currency.':winner');
+        }
+
+        $this->points->erase($this->member(2));
+
+        foreach (['points', 'stars'] as $currency) {
+            self::assertNull($this->points->release('prize:'.$currency));
+            self::assertSame(50, $this->points->balance($this->member(1), $currency));
+        }
+    }
+
+    public function testTheExpiryAfterAPayeeIsErasedTakesOnlyWhatThePayerHasLeft(): void
+    {
+        $this->points->grant($this->member(1), 100, 'welcome:1', currency: 'stars');
+        $this->points->hold($this->member(1), 50, 'bounty:3', 'stars');
+        $this->points->payOut('bounty:3', $this->member(2), 20, 'bounty:3:payout:2');
+        $this->points->erase($this->member(2));
+        $this->points->release('bounty:3');
+
+        $this->clock->set('2026-12-08 12:00:00 UTC');
+
+        self::assertSame(80, $this->points->expire($this->member(1), 'stars'));
+        self::assertSame(0, $this->points->balance($this->member(1), 'stars'));
+    }
+
     public function testOnlyAHoldCanBeSettled(): void
     {
         $this->points->grant($this->member(1), 100, 'welcome:1');

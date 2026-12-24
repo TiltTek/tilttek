@@ -418,7 +418,8 @@ final readonly class Points
 
     /**
      * Erases the member's points: the movements between the member and the ledger's own accounts are deleted, and the
-     * member is replaced by `erased:member` in the transfers with other members, which keep their points.
+     * member is replaced by `erased:member` in the transfers with other members and in the payouts of their holds,
+     * which keep their points.
      */
     public function erase(ResourceReference $member): Erasure
     {
