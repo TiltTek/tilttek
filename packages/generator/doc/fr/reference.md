@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c4ce3b4c497c55e4beb9adecad52c5989e2b095b1ec8495dfd2f495f7c24b29 -->
+<!-- phil-dev source-sha256=5a0e61a71f80d13b629a06851d73482e61aab29749ab9673a52c2389597a22f4 -->
 # Référence
 
 ## Le générateur
@@ -43,6 +43,7 @@
 | `TraceryImporter` | Une grammaire Tracery transformée en listes et en générateurs. |
 | `PerchanceImporter` | Des tables dans le sous-ensemble de la syntaxe de Perchance sans JavaScript transformées en listes et en générateurs. |
 | `Imported` | Ce qu'une importation a fait : son document, le générateur par où commencer, et le document lu en catalogue. |
+| `Budget` | Interne : ce qu'une importation peut encore lire, garder ou écrire. |
 | `TemplateText` | Interne : le texte brut et les chaînes écrites dans la syntaxe de Twig. |
 | `Tracery\RuleParser`, `Tracery\FreeVariables`, `Tracery\Text`, `Tracery\Tag`, `Tracery\Action` | Interne : les règles d'une grammaire lues, et les variables que reçoit chaque générateur. |
 | `Perchance\TableParser`, `Perchance\Branch`, `Perchance\Choice`, `Perchance\Reference`, `Perchance\Range`, `Perchance\Dice`, `Perchance\Text` | Interne : les sections et les entrées des tables lues. |

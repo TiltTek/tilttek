@@ -42,6 +42,7 @@
 | `TraceryImporter` | A Tracery grammar into lists and generators. |
 | `PerchanceImporter` | Tables in the subset of Perchance's syntax without JavaScript into lists and generators. |
 | `Imported` | What an import made: its document, the generator to start from, and the document read into a catalog. |
+| `Budget` | Internal: what an import may still read, keep or write. |
 | `TemplateText` | Internal: plain text and strings written in Twig's syntax. |
 | `Tracery\RuleParser`, `Tracery\FreeVariables`, `Tracery\Text`, `Tracery\Tag`, `Tracery\Action` | Internal: the rules of a grammar read, and the variables each generator receives. |
 | `Perchance\TableParser`, `Perchance\Branch`, `Perchance\Choice`, `Perchance\Reference`, `Perchance\Range`, `Perchance\Dice`, `Perchance\Text` | Internal: the sections and entries of the tables read. |
