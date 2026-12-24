@@ -13,9 +13,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\String\Slugger\AsciiSlugger;
+use Symfony\Component\String\UnicodeString;
 use Tilttek\TableSafety\SafetyTool;
 use Tilttek\TableSafety\SessionZero\Question;
 use Tilttek\TableSafety\SessionZero\QuestionKind;
+use Tilttek\TableSafety\SessionZero\Template;
 use Tilttek\TableSafety\SessionZero\Templates;
 use Tilttek\TableSafety\Signal\Audience;
 use Tilttek\TableSafety\TableSettings;
@@ -74,7 +76,7 @@ final class TableSettingsType extends AbstractType
             'signals_seen_by' => $settings->signalsSeenBy,
             'custom_themes' => implode("\n", $settings->customThemes),
             'template' => self::KEEP,
-            'questions' => implode("\n", array_map(static fn (Question $question): string => (string) $question->prompt, $written)),
+            'questions' => implode("\n", array_map(static fn (Question $question): string => self::line((string) $question->prompt), $written)),
         ];
     }
 
@@ -88,41 +90,93 @@ final class TableSettingsType extends AbstractType
         $tools = array_values(array_filter(\is_array($data['tools'] ?? null) ? $data['tools'] : [], static fn (mixed $tool): bool => $tool instanceof SafetyTool));
         $template = \is_string($data['template'] ?? null) && Templates::has($data['template']) ? Templates::get($data['template']) : $current->sessionZero;
 
-        foreach ($template->questions() as $question) {
-            if ($question->isWritten()) {
-                $template = $template->without($question->key);
-            }
-        }
-
-        foreach (StarsAndWishesType::lines($data['questions'] ?? null) as $i => $prompt) {
-            $template = $template->with(new Question('own-'.($i + 1), QuestionKind::Text, $prompt));
-        }
-
         return new TableSettings(
             $tools,
             true === ($data['named_signals'] ?? false),
             ($data['signals_seen_by'] ?? null) instanceof Audience ? $data['signals_seen_by'] : Audience::Table,
-            self::themes(StarsAndWishesType::lines($data['custom_themes'] ?? null)),
-            $template,
+            self::themes($current->customThemes, StarsAndWishesType::lines($data['custom_themes'] ?? null)),
+            self::sessionZero($current->sessionZero, $template, StarsAndWishesType::lines($data['questions'] ?? null)),
         );
     }
 
     /**
-     * Each label under a key made of it: lower case ASCII words joined by hyphens, prefixed so that it never meets a
-     * key of the catalogue.
+     * The questions of a template the application translates, then the game master's, one per prompt. A prompt the
+     * session zero already has keeps its question whole — its key, and the answers with it, and the options the
+     * application gave it —; a new one takes a key made of its words, so that an answer to one question never passes
+     * for the answer to another.
      *
-     * @param list<string> $labels
+     * @param list<string> $prompts
+     */
+    private static function sessionZero(Template $current, Template $template, array $prompts): Template
+    {
+        $written = [];
+
+        foreach ($current->questions() as $question) {
+            if ($question->isWritten()) {
+                $written[self::line((string) $question->prompt)] = $question;
+            }
+        }
+
+        $questions = [];
+
+        foreach ($template->questions() as $question) {
+            if (!$question->isWritten()) {
+                $questions[$question->key] = $question;
+            }
+        }
+
+        foreach (array_unique(array_map(self::line(...), $prompts)) as $prompt) {
+            $question = $written[$prompt] ?? null;
+
+            // The template chosen may ask a question of its own under the key of one the application wrote.
+            if (!$question instanceof Question || isset($questions[$question->key])) {
+                $question = new Question('own-'.hash('xxh64', $prompt), $question->kind ?? QuestionKind::Text, $prompt, $question->options ?? [], $question->required ?? false);
+            }
+
+            $questions[$question->key] = $question;
+        }
+
+        return new Template($template->key, $questions);
+    }
+
+    /**
+     * A prompt on one line of the form, whatever the blanks the application wrote it with.
+     */
+    private static function line(string $prompt): string
+    {
+        return new UnicodeString($prompt)->collapseWhitespace()->toString();
+    }
+
+    /**
+     * Each label under a key made of it: lower case ASCII words joined by hyphens, prefixed so that it never meets a
+     * key of the catalogue. A label the table already has keeps its key, and the answers with it; a new one whose words
+     * are cut, or give the key of another theme, has a hash of the whole at the end of its own.
+     *
+     * @param array<string, string> $current the themes the table has, by key
+     * @param list<string>          $labels
      *
      * @return array<string, string>
      */
-    private static function themes(array $labels): array
+    private static function themes(array $current, array $labels): array
     {
         $slugger = new AsciiSlugger();
         $themes = [];
 
-        foreach ($labels as $label) {
-            $slug = substr($slugger->slug($label)->lower()->toString(), 0, 50);
-            $themes['table-'.('' === $slug ? hash('xxh32', $label) : trim($slug, '-'))] = $label;
+        foreach (array_unique($labels) as $label) {
+            $key = array_search($label, $current, true);
+
+            if (false === $key) {
+                $slug = $slugger->slug($label)->lower()->toString();
+                $key = 'table-'.$slug;
+
+                if ('' === $slug) {
+                    $key = 'table-'.hash('xxh32', $label);
+                } elseif (\strlen($slug) > 50 || isset($current[$key]) || isset($themes[$key])) {
+                    $key = 'table-'.rtrim(substr($slug, 0, 49), '-').'-'.hash('xxh32', $label);
+                }
+            }
+
+            $themes[$key] = $label;
         }
 
         return $themes;

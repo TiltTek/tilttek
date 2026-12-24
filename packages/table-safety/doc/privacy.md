@@ -41,9 +41,11 @@ threshold. Safety comes first, and it has a cost:
 
 - A participant who answered knows their own answers and can set them aside: with a threshold of 3, each of the first
   three learns the answers of the other two together, not which of them gave what.
-- Answering again moves the participant to the end of the order. Past the threshold, when the last group is not full,
-  a change can swap one participant's answers for another's between two readings; so can leaving the table or an
-  erasure. A change by a participant counted in a whole group changes the summary by their change alone.
+- Answering again keeps the participant's place, and answering the lines and veils never moves them in the pact, nor the
+  session zero in the agreement. Leaving the table or an erasure takes the place away: past the threshold, when the last
+  group is not full, it can swap one participant's answers for another's between two readings. So can a change of the
+  session zero that leaves a participant with no answer the questions still take. A change by a participant counted in a
+  whole group changes the summary by their change alone.
 - A text of the pact can name its author or be recognised by its style, whatever the number of answers.
 - The number of answers waiting is not shown, but an application that shows who answered tells it.
 
@@ -62,9 +64,8 @@ What the threshold does not hide:
   first three learns the answers of the other two together, not which of them wrote what.
 - Giving feedback again keeps the participant's place, and taking it back hides their whole group: neither lets the
   answers of a participant still waiting into the summary. A change by a participant of a group shown changes the
-  summary by their change alone. An erasure, which deletes the place too, can still swap one participant's answers for
-  another's between two readings of the summary. A table that wants none of this reads the summary once, after everyone
-  has answered.
+  summary by their change alone. An erasure or the purge hides the group too, by leaving the place empty. A table that
+  wants none of this reads the summary once, after everyone has answered.
 - The number of answers waiting is not shown, but an application that shows who gave feedback tells it.
 
 ## What is kept
@@ -81,7 +82,8 @@ an application purges them after a while with `SignalStore::purge()`, and the st
 
 ## Export and erasure
 
-`TableSafety::export()` gives everything kept about a participant: their answers at each table, the named signals they
+`TableSafety::export()` gives everything kept about a participant: their answers at each table — with
+the wording, as it was asked, of the questions the game master wrote —, the named signals they
 raised, and their stars and wishes. Their stars and wishes leave a vacated place in the session, `Feedback::vacated()`,
 while it holds another participant's: a random reference, no text, and the moment of the first ones, which orders the
 places. Without it the groups of the summary would close up, and show the stars and wishes of the participant who waits

@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\TableSafety\Exception\InvalidAnswer;
 use Tilttek\TableSafety\SessionZero\Answers;
 use Tilttek\TableSafety\SessionZero\Pact;
+use Tilttek\TableSafety\SessionZero\Question;
+use Tilttek\TableSafety\SessionZero\QuestionKind;
+use Tilttek\TableSafety\SessionZero\Template;
 use Tilttek\TableSafety\SessionZero\Templates;
 
 #[CoversClass(Pact::class)]
@@ -44,10 +47,26 @@ final class PactTest extends TestCase
             new Answers(['camera' => 'video']),
         ], 1);
 
-        self::assertSame(1, $pact->respondents);
+        self::assertSame(0, $pact->respondents);
         self::assertSame(['light' => 0, 'mixed' => 0, 'serious' => 0, 'dark' => 0], $pact->tally('tone'));
-        self::assertSame(['new' => 1, 'some' => 0, 'seasoned' => 0], $pact->tally('experience'));
-        self::assertSame(['a, b'], $pact->texts('comfort'));
+        self::assertSame(['new' => 0, 'some' => 0, 'seasoned' => 0], $pact->tally('experience'));
+        self::assertSame([], $pact->texts('comfort'));
+    }
+
+    public function testAnAnswerTheQuestionNoLongerTakesIsNoAnswer(): void
+    {
+        // The question was a text; it is now a choice, under the same key.
+        $template = new Template('own', [new Question('snacks', QuestionKind::Choice, 'Snacks?', ['chips' => 'Chips', 'fruit' => 'Fruit'])]);
+        $given = [new Answers(['snacks' => 'chips']), new Answers(['snacks' => 'Something salty']), new Answers(['snacks' => 'Anything'])];
+
+        self::assertSame(0, Pact::of($template, $given)->respondents);
+        self::assertSame(['chips' => 0, 'fruit' => 0], Pact::of($template, $given)->tally('snacks'));
+
+        $given[] = new Answers(['snacks' => 'fruit']);
+        $given[] = new Answers(['snacks' => 'fruit']);
+
+        self::assertSame(3, Pact::of($template, $given)->respondents);
+        self::assertSame(['chips' => 1, 'fruit' => 2], Pact::of($template, $given)->tally('snacks'));
     }
 
     public function testUnderTheThresholdThePactHoldsNothing(): void

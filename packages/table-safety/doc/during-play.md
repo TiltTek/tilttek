@@ -27,6 +27,10 @@ A signal says who raised it only at a table that chose named signals, and never 
 itself. An anonymous signal has no author: the store keeps none, the observer pushes none. Its identifier is drawn at
 random, so that it tells nothing of who raised it or when.
 
+A table may choose named signals while a participant's page still says that theirs is anonymous. `raise()` therefore
+takes, last, whom the participant was told their name would be shown to, `namedTo`: null for nobody. A name that would
+go further than announced is left out, and the signal is raised all the same.
+
 ## Who sees a signal
 
 | Signal | Seen by |
@@ -50,11 +54,13 @@ Every signal but the check-in and the answer that all is good is an alert — `S
 
 ```php
 $safety->countUnacknowledged($table);  // 2
-$safety->unacknowledged($table);       // the first page, oldest first
-$safety->unacknowledged($table, 50);   // the next page
+$page = $safety->unacknowledged($table);        // the first page, oldest first
+$page->signals;                                 // its alerts
+$safety->unacknowledged($table, $page->next);   // the next page; $page->next is null on the last one
 ```
 
-A page holds `TableSafety::UNACKNOWLEDGED_PAGE`, 50, alerts. An X-card raised before a hundred other signals is out of
+A page holds `TableSafety::UNACKNOWLEDGED_PAGE`, 50, alerts, and the next one starts after its last alert: alerts
+seen meanwhile in another window never make it skip any. An X-card raised before a hundred other signals is out of
 the list of `TableSafety::signals()`, but still at the head of the alerts not seen yet.
 
 ## The observer

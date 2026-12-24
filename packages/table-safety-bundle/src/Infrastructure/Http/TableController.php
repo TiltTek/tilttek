@@ -21,6 +21,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Tilttek\TableSafety\Exception\NotGameMaster;
 use Tilttek\TableSafety\Exception\StaleCheckIn;
 use Tilttek\TableSafety\Exception\ToolNotEnabled;
+use Tilttek\TableSafety\Signal\Audience;
 use Tilttek\TableSafety\Signal\Signal;
 use Tilttek\TableSafety\Signal\SignalKind;
 use Tilttek\TableSafety\TableSafety;
@@ -32,10 +33,12 @@ use Tilttek\TableSafetyBundle\Infrastructure\Mercure\SignalSubscriptions;
  * - `GET /table-safety/{table}`: what the table agreed, its tools, the signals the table sees, and a button per
  *   signal — plain forms that work without JavaScript;
  * - `POST /table-safety/{table}/signals`: raises a signal, then returns to the screen, or answers the JSON of the signal
- *   to a script; a participant who raises more than the cadence allows is answered 429. An answer sends the check-in
+ *   to a script. The form sends whom it said the name would be shown to, `named`: without it, or when the table has
+ *   since shown it to more people, the signal is anonymous. A participant who raises more than the cadence allows is answered 429. An answer sends the check-in
  *   its form showed, `check_in`: one to a check-in that is over, or past the answers a participant gives to one
  *   check-in, is refused — 409 to a script, the screen with the reason otherwise;
- * - `GET /table-safety/{table}/signals?after=…`: the signals the viewer sees, after a moment, as JSON;
+ * - `GET /table-safety/{table}/signals?after=…[&game-master=1]`: the signals the table sees, after a moment, as JSON,
+ *   and the discreet ones for the game master who asks for them;
  * - `POST /table-safety/{table}/signals/{id}/acknowledge`: the game master marks a signal as seen;
  * - `POST /table-safety/{table}/subscription[?game-master=1]`: renews the viewer's subscription to the hub, their role
  *   checked again, and answers the hub's URL and how many seconds it lasts, as JSON.
@@ -75,11 +78,13 @@ final readonly class TableController
         $reference = $this->screens->table($table);
         $this->screens->participant($reference);
         $gameMaster = $this->screens->isGameMaster($reference);
+        $settings = $this->safety->settings($reference);
 
         return $this->screens->render('@TilttekTableSafety/table.html.twig', [
             'table' => $reference->toString(),
             'game_master' => $gameMaster,
-            'tools' => $this->safety->settings($reference)->tools,
+            'tools' => $settings->tools,
+            'settings' => $settings,
             'signal_kinds' => $this->views->signalKinds($reference, $gameMaster),
             'agreement' => $this->views->agreement($reference, $request->getLocale(), $gameMaster),
             'signals' => $this->safety->signals($reference, false),
@@ -105,7 +110,7 @@ final readonly class TableController
         }
 
         try {
-            $signal = $this->safety->raise($reference, $participant, $kind, $this->screens->isGameMaster($reference), $this->clock->now(), '' === $checkIn ? null : $checkIn);
+            $signal = $this->safety->raise($reference, $participant, $kind, $this->screens->isGameMaster($reference), $this->clock->now(), '' === $checkIn ? null : $checkIn, Audience::tryFrom($request->request->getString('named')));
         } catch (ToolNotEnabled $toolNotEnabled) {
             throw new BadRequestHttpException($toolNotEnabled->getMessage(), $toolNotEnabled);
         } catch (NotGameMaster $notGameMaster) {
@@ -118,7 +123,7 @@ final readonly class TableController
             return Screens::negotiated(new JsonResponse(['signal' => $signal->toArray()], Response::HTTP_CREATED));
         }
 
-        return Screens::negotiated(new RedirectResponse($this->urls->generate($route, ['table' => $reference->toString(), 'raised' => $kind->value]), Response::HTTP_SEE_OTHER));
+        return Screens::negotiated(new RedirectResponse($this->urls->generate($route, ['table' => $reference->toString()]), Response::HTTP_SEE_OTHER));
     }
 
     public function feed(Request $request, string $table): Response
@@ -133,7 +138,7 @@ final readonly class TableController
             throw new BadRequestHttpException('The moment "after" is not a date.', $dateMalformedStringException);
         }
 
-        $signals = $this->safety->signals($reference, $this->screens->isGameMaster($reference), $since);
+        $signals = $this->safety->signals($reference, $this->asGameMaster($request, $reference), $since);
 
         return Screens::private(new JsonResponse(['signals' => array_map(static fn (Signal $signal): array => $signal->toArray(), $signals)]));
     }
@@ -144,10 +149,8 @@ final readonly class TableController
         $this->screens->participant($reference);
         $this->screens->assertToken($request, Screens::SUBSCRIPTION_TOKEN);
 
-        $gameMaster = $request->query->getBoolean('game-master') && $this->screens->isGameMaster($reference);
-
         return Screens::private(new JsonResponse([
-            'hub' => $this->subscriptions->subscribe($reference, $gameMaster),
+            'hub' => $this->subscriptions->subscribe($reference, $this->asGameMaster($request, $reference)),
             'renew_in' => $this->subscriptions->renewIn(),
         ]));
     }
@@ -177,6 +180,15 @@ final readonly class TableController
         $reason = $request->query->getString('refused');
 
         return \in_array($reason, [self::OVER, self::ANSWERED], true) ? $reason : '';
+    }
+
+    /**
+     * Whether the request comes from the game master's screen and from the game master: the table's screen never shows a
+     * discreet signal, whoever opens it.
+     */
+    private function asGameMaster(Request $request, ResourceReference $table): bool
+    {
+        return $request->query->getBoolean('game-master') && $this->screens->isGameMaster($table);
     }
 
     /**

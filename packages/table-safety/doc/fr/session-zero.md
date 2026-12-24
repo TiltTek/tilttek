@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=459830354fc5f634525e901fdd40a47d85f46bf4bd349f9a09dcf45e4a90c02c -->
+<!-- phil-dev source-sha256=c1837ab6472331a462d45c7f5407190480ed144b7778005f4654b4e718b61bc3 -->
 # Séance zéro
 
 Une séance zéro est le questionnaire auquel une table répond avant de jouer : le ton, les thèmes, les attentes,
@@ -59,6 +59,10 @@ clé que le gabarit n'a pas est refusée.
 $safety->answerSessionZero($table, $participant, ['tone' => 'dark', 'pillars' => ['mystery', 'social']], $now);
 ```
 
+Une réponse à une question écrite par le meneur est gardée avec son texte, `Answers::asked()` : une fois la séance zéro
+changée, l'export dit encore à quoi le participant a répondu. `Template::fingerprint()` distingue un questionnaire d'un
+autre, pour qu'un formulaire refuse les réponses à des questions qu'il ne pose plus.
+
 ## Le pacte
 
 `TableSafety::pact()` rassemble les réponses d'une table sans dire qui a donné quoi : pour une question à choix, combien
@@ -74,13 +78,15 @@ $pact->texts('comfort');   // ['Breaks every hour', 'Captions']
 $pact->respondents;        // 3
 ```
 
-Une réponse à une option ou à une question que le gabarit n'a plus est écartée.
+Une réponse à une option ou à une question que le gabarit n'a plus, ou que la question ne prend plus, comme un texte
+donné avant qu'elle devienne un choix, est écartée : un participant à qui il n'en reste aucune n'est pas un répondant.
 
 ### Le seuil
 
 Dans un petit groupe, un décompte d'une ou deux réponses dit qui a choisi quoi. Le pacte ne contient donc des réponses
-que par groupes entiers d'un **seuil** de participants, 3 par défaut, pris dans l'ordre de leur première réponse — le
-même seuil que celui de l'[entente montrée aux gens](before-play.md#le-sommaire-montré-aux-gens) :
+que par groupes entiers d'un **seuil** de participants, 3 par défaut, pris dans l'ordre où ils ont répondu à la séance
+zéro pour la première fois — le même seuil que celui de l'[entente montrée aux
+gens](before-play.md#le-sommaire-montré-aux-gens) :
 
 - sous le seuil, il ne contient rien : `hasEnoughAnswers()` est faux, chaque décompte est à 0, chaque liste de textes
   est vide et `respondents` est 0 ;

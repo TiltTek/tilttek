@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edf28498a4b8db023f90dbf8348e8186706883e5ce77de9c19a97d53b54159db -->
+<!-- phil-dev source-sha256=766691fe68f99b8198fcdcc695471d53222fb4b506ada2ce5382e010ae248bac -->
 # Avant la partie
 
 ## Lignes et voiles
@@ -17,8 +17,8 @@ $answers->without('torture');
 ```
 
 `LinesAndVeils` est immuable, garde ses thèmes en ordre de clé et en nomme au plus `MAX_THEMES` (2 100). Une clé est une
-clé de thème de `phil/content-warnings` : des lettres minuscules et des chiffres joints par des traits d'union, 64 octets
-au plus.
+clé de thème de `phil/content-warnings` : des lettres minuscules et des chiffres joints par des traits d'union, 64
+octets au plus.
 
 ## La liste de consentement
 
@@ -48,8 +48,8 @@ $themes->label('spiders', 'fr');     // "Araignées"
 $themes->unknown(['gore', 'kraken']); // ['kraken']
 ```
 
-Un thème ajouté ne prend jamais la clé d'un thème du catalogue ; son étiquette compte de 1 à 120 caractères, et une table
-ajoute au plus 100 thèmes. `TableSafety` refuse une réponse sur un thème que sa table ne connaît pas.
+Un thème ajouté ne prend jamais la clé d'un thème du catalogue ; son étiquette compte de 1 à 120 caractères, et une
+table ajoute au plus 100 thèmes. `TableSafety` refuse une réponse sur un thème que sa table ne connaît pas.
 
 ## Ce que la table a convenu
 
@@ -101,7 +101,9 @@ $agreement->respondents;                  // 3
 ```
 
 Une réponse de plus ne change donc jamais le sommaire par les seules réponses d'une personne. Une participation sans
-ligne, sans voile ni niveau n'est pas une réponse et ne prend aucune place dans un groupe. L'application choisit le
+ligne, sans voile ni niveau n'est pas une réponse et ne prend aucune place dans un groupe : les
+participants sont pris dans l'ordre où ils en ont donné une pour la première fois, quel que soit le moment où ils ont
+répondu à la séance zéro. L'application choisit le
 seuil, le même pour l'entente et le [pacte](session-zero.md#le-pacte) :
 
 ```php
@@ -110,6 +112,13 @@ $safety = new TableSafety($catalogue, $tables, $participations, $signals, $feedb
 
 Un seuil de 1 montre chaque réponse dès qu'elle est donnée. Un écran montre `shown()` aux gens et donne `preferences()`
 au contenu qu'il filtre ; [Vie privée](privacy.md#lentente-et-le-pacte) dit ce que chacun révèle.
+
+## Un thème que la table n'a plus
+
+Une ligne, un voile ou un niveau donné à un thème que le meneur a retiré ou reformulé protège toujours son participant :
+il reste dans l'entente jusqu'à ce que celui-ci le retire. `answerLinesAndVeils()` et `answerConsent()` l'acceptent tant
+que c'est la réponse qu'il avait déjà ; elles en refusent une nouvelle. `TableThemes::label()` donne alors les mots de
+la clé du thème.
 
 ## Comme préférences d'avertissement
 

@@ -10,8 +10,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.0-alpha.
 
-`FeedbackStore::eraseParticipant()` and `purge()` leave a vacated place behind: a store of the application does the same
-(`doc/writing-a-store.md`).
+A store of the application follows its contract again (`doc/writing-a-store.md`): `FeedbackStore::eraseParticipant()`
+and `purge()` leave a vacated place behind, `FeedbackStore::save()` and `ParticipationStore::save()` give each answer
+its place, and `SignalStore::unacknowledged()` takes the signal to start after instead of an offset.
 
 ### Security
 
@@ -19,11 +20,34 @@ The next version is 0.6.0-alpha.
   stars and wishes of the participant who waited for a group took the place left, and the difference between the two
   summaries showed whose they were. `Feedback::vacated()` now keeps the place, without the reference or the text, while
   the session holds another participant's.
+- The summaries take the participants by a place the store gives them, `Feedback::$place`,
+  `Participation::$agreementPlace` and `$pactPlace`, rather than by the moment of their first answer. Two answers of the
+  same second, or a participant who answered the session zero long before their lines and veils, could swap one
+  participant's answers for another's in a summary already shown, and tell whose they were.
+- The pact counted as respondents the participants whose only answers were no longer taken by the questions, and could
+  show the answers of fewer people than the threshold.
+- `TableSafety::raise()` takes whom the participant was told their name would be shown to, `$namedTo`: a signal raised
+  from a page that said it was anonymous stays so when the table has since chosen named signals.
 
 ### Added
 
 - `Feedback::vacated()` and `isVacated()`; `SessionZero\Template::keep()` and `Question::keep()`, what a session zero
   still takes of the answers given before it changed.
+- `SessionZero\Template::fingerprint()`, which tells one questionnaire from another.
+- `SessionZero\Answers::asked()` and `toStored()`: an answer to a question the game master wrote is kept with its
+  wording, and `TableSafety::export()` gives it, in `session_zero_questions`.
+
+### Changed
+
+- `TableSafety::unacknowledged()` takes the last alert of the page before and returns a `Signal\AlertPage`, its alerts
+  and what to ask the next page after.
+- `Participation::inOrderOfFirstAnswer()` gives way to `inOrderOfAgreement()` and `inOrderOfPact()`.
+
+### Fixed
+
+- A line, a veil or a level given to a theme the table no longer has was refused, so that saving any other answer lost
+  it: `answerLinesAndVeils()` and `answerConsent()` take an answer the participant already had.
+- A page of the alerts skipped some when others were seen meanwhile in another window.
 
 ## 0.5.0-alpha - 2026-12-18
 

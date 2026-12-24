@@ -10,13 +10,16 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
 use Tilttek\TableSafety\Boundary;
 use Tilttek\TableSafety\ConsentLevel;
+use Tilttek\TableSafety\Exception\InvalidAnswer;
 use Tilttek\TableSafety\Feedback\StarsAndWishes;
 use Tilttek\TableSafety\SafetyTool;
 use Tilttek\TableSafety\SessionZero\Question;
 use Tilttek\TableSafety\SessionZero\QuestionKind;
+use Tilttek\TableSafety\SessionZero\Template;
 use Tilttek\TableSafety\SessionZero\Templates;
 use Tilttek\TableSafety\Signal\Audience;
 use Tilttek\TableSafety\TableSettings;
@@ -52,12 +55,32 @@ final class FormsTest extends TestCase
         self::assertSame(Boundary::Veil, $form->get('table')->get('table-clowns')->getData());
         self::assertSame('Clowns', $form->get('table')->get('table-clowns')->getConfig()->getOption('label'));
 
-        $form->submit(['violence' => ['gore' => 'veil', 'torture' => 'line'], 'table' => ['table-clowns' => '']]);
+        $gone = $form->get(ThemeAnswersType::GONE_GROUP);
+        self::assertSame(['answers.gone_themes', 'tilttek_table_safety'], [$gone->getConfig()->getOption('label'), $gone->getConfig()->getOption('translation_domain')]);
+        self::assertSame([Boundary::Line], $gone->get('unknown')->getConfig()->getOption('choices'));
+        self::assertSame(['unknown', false, 'answers.take_back'], array_map($gone->get('unknown')->getConfig()->getOption(...), ['label', 'translation_domain', 'placeholder']));
+        self::assertSame(Boundary::Line, $gone->get('unknown')->getData());
+
+        $form->submit(['violence' => ['gore' => 'veil', 'torture' => 'line'], 'table' => ['table-clowns' => ''], ThemeAnswersType::GONE_GROUP => ['unknown' => '']]);
 
         self::assertTrue($form->isValid());
         $data = $form->getData();
         self::assertIsArray($data);
         self::assertSame(['gore' => 'veil', 'torture' => 'line'], ThemeAnswers::linesAndVeils($data)->toArray());
+    }
+
+    public function testAnAnswerToAThemeThatWentIsKeptButNotChanged(): void
+    {
+        $themes = new TableThemes(BaseCatalogue::load());
+        $form = fn (): FormInterface => $this->forms()->createNamed('consent', ThemeAnswersType::class, ThemeAnswers::grouped($themes, ['table-clowns' => ConsentLevel::Red]), ['themes' => $themes, 'answer' => ConsentLevel::class]);
+
+        $kept = $form()->submit([ThemeAnswersType::GONE_GROUP => ['table-clowns' => 'red']]);
+        self::assertTrue($kept->isValid());
+        $data = $kept->getData();
+        self::assertIsArray($data);
+        self::assertSame(['table-clowns' => 'red'], ThemeAnswers::checklist($data)->toArray());
+
+        self::assertFalse($form()->submit([ThemeAnswersType::GONE_GROUP => ['table-clowns' => 'green']])->isValid());
     }
 
     public function testTheChecklistTakesLevels(): void
@@ -66,6 +89,7 @@ final class FormsTest extends TestCase
         $form = $this->forms()->createNamed('consent', ThemeAnswersType::class, [], ['themes' => $themes, 'answer' => ConsentLevel::class]);
 
         self::assertFalse($form->has('table'));
+        self::assertFalse($form->has(ThemeAnswersType::GONE_GROUP));
         self::assertSame('answers.unanswered', $form->get('violence')->get('gore')->getConfig()->getOption('placeholder'));
 
         $form->submit(['violence' => ['gore' => 'red', 'torture' => 'green']]);
@@ -75,6 +99,21 @@ final class FormsTest extends TestCase
         self::assertSame(['gore' => 'red', 'torture' => 'green'], ThemeAnswers::checklist($data)->toArray());
         self::assertSame([], ThemeAnswers::checklist(['violence' => 'none', 'other' => ['gore' => Boundary::Line]])->toArray());
         self::assertSame([], ThemeAnswers::linesAndVeils(['other' => ['gore' => ConsentLevel::Red]])->toArray());
+    }
+
+    public function testTheSessionZeroNamesTheQuestionsItShows(): void
+    {
+        $template = Templates::get('convention');
+        $form = $this->forms()->createNamed('session_zero', SessionZeroType::class, null, ['template' => $template]);
+
+        self::assertSame($template->fingerprint(), $form->get(SessionZeroType::QUESTIONS)->getData());
+
+        $form->submit(['tone' => 'dark', SessionZeroType::QUESTIONS => 'of another page']);
+
+        self::assertSame('of another page', $form->get(SessionZeroType::QUESTIONS)->getData());
+        self::assertIsArray($form->getData());
+        self::assertArrayNotHasKey(SessionZeroType::QUESTIONS, $form->getData());
+        self::assertSame($template->fingerprint(), $form->createView()[SessionZeroType::QUESTIONS]->vars['value']);
     }
 
     public function testTheSessionZeroFollowsItsTemplate(): void
@@ -155,9 +194,53 @@ final class FormsTest extends TestCase
         self::assertTrue($settings->namedSignals);
         self::assertSame(Audience::GameMaster, $settings->signalsSeenBy);
         self::assertSame(['table-clowns' => 'Clowns', 'table-elephants-roses' => 'Éléphants roses', 'table-'.hash('xxh32', '!!!') => '!!!'], $settings->customThemes);
-        self::assertSame(['experience', 'tone', 'player-conflict', 'comfort', 'own-1', 'own-2'], array_map(static fn (Question $question): string => $question->key, $settings->sessionZero->questions()));
-        self::assertSame('Music?', $settings->sessionZero->question('own-2')?->prompt);
-        self::assertSame('Snacks?', $settings->sessionZero->question('own-1')?->prompt);
+        $snacks = 'own-'.hash('xxh64', 'Snacks?');
+        $music = 'own-'.hash('xxh64', 'Music?');
+        self::assertSame(['experience', 'tone', 'player-conflict', 'comfort', $snacks, $music], array_map(static fn (Question $question): string => $question->key, $settings->sessionZero->questions()));
+        self::assertSame('Music?', $settings->sessionZero->question($music)?->prompt);
+        self::assertSame('Snacks?', $settings->sessionZero->question($snacks)?->prompt);
+        self::assertSame(QuestionKind::Text, $settings->sessionZero->question($snacks)->kind);
+        self::assertFalse($settings->sessionZero->question($snacks)->required);
+
+        $fewer = TableSettingsType::settings($settings, ['questions' => 'Music?']);
+        self::assertSame(['experience', 'tone', 'player-conflict', 'comfort', $music], array_map(static fn (Question $question): string => $question->key, $fewer->sessionZero->questions()));
+    }
+
+    public function testAQuestionTheApplicationWroteStaysWhole(): void
+    {
+        $choice = new Question('camera', QuestionKind::Choice, "Which\n  camera?", ['wide' => 'Wide', 'none' => 'None'], true);
+        $text = new Question('own-1', QuestionKind::Text, 'Old?');
+        $current = TableSettings::defaults()->withSessionZero(new Template('mine', [$choice, $text]));
+        $data = TableSettingsType::data($current);
+
+        self::assertSame("Which camera?\nOld?", $data['questions']);
+        self::assertSame([$choice, $text], TableSettingsType::settings($current, $data)->sessionZero->questions());
+        self::assertSame([$text, $choice], TableSettingsType::settings($current, ['questions' => "Old?\nWhich  camera?\nOld?"])->sessionZero->questions());
+
+        // The built-in template for the tables online asks about the camera too, under the same key.
+        $online = TableSettingsType::settings($current, [...$data, 'template' => 'online'])->sessionZero;
+        self::assertNull($online->question('camera')?->prompt);
+        self::assertEquals(new Question('own-'.hash('xxh64', 'Which camera?'), QuestionKind::Choice, 'Which camera?', ['wide' => 'Wide', 'none' => 'None'], true), $online->question('own-'.hash('xxh64', 'Which camera?')));
+        self::assertSame($text, $online->question('own-1'));
+
+        $this->expectException(InvalidAnswer::class);
+        TableSettingsType::settings($current, ['questions' => '']);
+    }
+
+    public function testAThemeKeepsItsKeyAndNeverTakesThatOfAnother(): void
+    {
+        $long = str_repeat('spider ', 9);
+        $keys = static fn (TableSettings $current, string ...$labels): array => TableSettingsType::settings($current, ['custom_themes' => implode("\n", $labels)])->customThemes;
+        $hashed = static fn (string $slug, string $label): string => 'table-'.$slug.'-'.hash('xxh32', $label);
+
+        self::assertSame(['table-spiders' => 'Spiders', $hashed('spiders', 'Spiders!') => 'Spiders!'], $keys(TableSettings::defaults(), 'Spiders', 'Spiders!', 'Spiders'));
+        self::assertSame([$hashed('spiders', 'Spiders!') => 'Spiders!'], $keys(TableSettings::defaults()->withCustomThemes(['table-spiders' => 'Spiders']), 'Spiders!'));
+        self::assertSame(['table-old-key' => 'Spiders'], $keys(TableSettings::defaults()->withCustomThemes(['table-old-key' => 'Spiders']), 'Spiders'));
+
+        $cut = array_keys($keys(TableSettings::defaults(), $long.'small', $long.'giant'));
+        self::assertSame([$hashed(rtrim(str_repeat('spider-', 7), '-'), $long.'small'), $hashed(rtrim(str_repeat('spider-', 7), '-'), $long.'giant')], $cut);
+        self::assertSame(['table-'.str_repeat('a', 50)], array_keys($keys(TableSettings::defaults(), str_repeat('a', 50))));
+        self::assertSame([$hashed(str_repeat('a', 49), str_repeat('a', 51))], array_keys($keys(TableSettings::defaults(), str_repeat('a', 51))));
     }
 
     public function testABuiltInTemplateReplacesTheQuestions(): void
@@ -168,7 +251,7 @@ final class FormsTest extends TestCase
         self::assertSame([], $settings->tools);
         self::assertFalse($settings->namedSignals);
         self::assertSame(Audience::Table, $settings->signalsSeenBy);
-        self::assertSame(['table-'.str_repeat('a', 50)], array_keys($settings->customThemes));
+        self::assertSame(['table-'.str_repeat('a', 49).'-'.hash('xxh32', str_repeat('a', 80))], array_keys($settings->customThemes));
         self::assertSame('campaign', TableSettingsType::settings(TableSettings::defaults(), ['template' => 'solo'])->sessionZero->key);
         self::assertSame('', TableSettingsType::data(TableSettings::defaults())['questions']);
     }

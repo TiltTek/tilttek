@@ -8,7 +8,7 @@
     <h1>{{ 'session_zero.title'|trans({}, domain) }}</h1>
     {{ include('@TilttekTableSafety/_nav.html.twig', {game_master: false}) }}
     {%- if saved %}{{ include('@TilttekTableSafety/_saved.html.twig') }}{% endif %}
-    {%- if refused %}{% component (table_safety_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ 'session_zero.refused'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
+    {%- if refused is not empty %}{% component (table_safety_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ ('session_zero.refused.' ~ refused)|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
     <p>{{ 'session_zero.help'|trans({}, domain) }}</p>
     <p class="tilttek-table-safety__safety-help">{{ 'session_zero.safety_help'|trans({}, domain) }} <a href="{{ path('tilttek_table_safety_answers', {table: table}) }}">{{ 'session_zero.safety_link'|trans({}, domain) }}</a></p>
     {{ form_start(form) }}

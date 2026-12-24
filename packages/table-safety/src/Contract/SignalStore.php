@@ -35,14 +35,14 @@ interface SignalStore
 
     /**
      * The table's alerts the game master has not seen yet — the signals of `SignalKind::alerts()` —, oldest first:
-     * `$limit` of them from the `$offset`-th, however many signals followed them.
+     * `$limit` of them, however many signals followed them, after the signal `$after`, seen or not — or from the first
+     * when the table has no such signal.
      *
-     * @param positive-int     $limit
-     * @param non-negative-int $offset
+     * @param positive-int $limit
      *
      * @return list<Signal>
      */
-    public function unacknowledged(ResourceReference $table, int $limit, int $offset = 0): array;
+    public function unacknowledged(ResourceReference $table, int $limit, ?string $after = null): array;
 
     /**
      * How many of the table's alerts the game master has not seen yet.

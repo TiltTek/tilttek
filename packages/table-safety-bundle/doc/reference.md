@@ -15,6 +15,7 @@ Every class of the bundle, with its role.
 | `Infrastructure\Doctrine\TableSafetyTables` | The four tables. |
 | `Infrastructure\Doctrine\TableSafetySchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Infrastructure\Doctrine\DbalTableStore`, `DbalParticipationStore`, `DbalSignalStore`, `DbalFeedbackStore` | The stores on Doctrine DBAL. |
+| `Infrastructure\Doctrine\Places` | Gives each answer its place, once. |
 | `Infrastructure\Doctrine\Rows` | Reading and writing the values of a row. |
 | `Infrastructure\Form\ThemeAnswersType`, `ThemeAnswers` | The form of the lines and veils or the checklist, and its conversions. |
 | `Infrastructure\Form\SessionZeroType` | The form of a session zero. |

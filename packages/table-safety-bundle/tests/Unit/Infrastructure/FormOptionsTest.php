@@ -151,8 +151,9 @@ final class FormOptionsTest extends TestCase
         $current = TableSettings::defaults()->withSessionZero(Templates::get('online')->with(new Question('own-1', QuestionKind::Text, 'One?'))->with(new Question('own-2', QuestionKind::Text, 'Two?')));
         $settings = TableSettingsType::settings($current, ['template' => 'keep', 'questions' => 'Only?']);
 
+        self::assertSame(['Only?'], array_values(array_filter(array_map(static fn (Question $question): ?string => $question->prompt, $settings->sessionZero->questions()), is_string(...))));
+        self::assertNull($settings->sessionZero->question('own-1'));
         self::assertNull($settings->sessionZero->question('own-2'));
-        self::assertSame('Only?', $settings->sessionZero->question('own-1')?->prompt);
 
         $fresh = TableSettingsType::settings($current, ['template' => 'convention']);
         self::assertSame('convention', $fresh->sessionZero->key);
@@ -160,9 +161,10 @@ final class FormOptionsTest extends TestCase
 
     public function testAKeyEndingOnAHyphenAfterTheCutIsTrimmed(): void
     {
-        $settings = TableSettingsType::settings(TableSettings::defaults(), ['custom_themes' => str_repeat('a', 49).' bbb']);
+        $label = str_repeat('a', 48).' bbb';
+        $settings = TableSettingsType::settings(TableSettings::defaults(), ['custom_themes' => $label]);
 
-        self::assertSame(['table-'.str_repeat('a', 49)], array_keys($settings->customThemes));
+        self::assertSame(['table-'.str_repeat('a', 48).'-'.hash('xxh32', $label)], array_keys($settings->customThemes));
     }
 
     public function testTheAnswersAreLabelledAndGroupedWithoutTranslatingTheThemes(): void

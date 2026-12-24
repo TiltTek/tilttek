@@ -59,6 +59,12 @@ A subscription is thus revoked within one lifetime, whatever the hub does with a
 former game master was authorized for receive no signal once their period is over. The lifetime trades how soon a
 lost role stops the signals for how often each screen renews its subscription.
 
+The authorization cookie is one per hub for the whole browser: the last screen opened gives it the topics of that
+screen. A game master who opens the table's screen beside their own may thus lose the discreet signals when the
+connection is made again, until the next renewal. Their screen reads the feed every 30 seconds as well, so that a signal
+is late rather than missed. Someone who follows two tables in one browser has the same limit without that reading: the
+signals of the first one come at its next renewal, or when the page is loaded again.
+
 ## When the hub fails
 
 A hub that cannot be reached — any `\RuntimeException`, that of a hub by URL as that of the built-in hub — is logged as

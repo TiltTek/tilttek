@@ -70,9 +70,11 @@ final class InMemorySignalStore implements SignalStore
     }
 
     #[Override]
-    public function unacknowledged(ResourceReference $table, int $limit, int $offset = 0): array
+    public function unacknowledged(ResourceReference $table, int $limit, ?string $after = null): array
     {
-        return \array_slice($this->waiting($table), $offset, $limit);
+        $rank = array_find_key($this->ordered($table), static fn (Signal $signal): bool => $signal->id === $after);
+
+        return \array_slice(array_filter($this->waiting($table), static fn (int $each): bool => null === $rank || $each > $rank, \ARRAY_FILTER_USE_KEY), 0, $limit);
     }
 
     #[Override]
@@ -125,7 +127,7 @@ final class InMemorySignalStore implements SignalStore
     }
 
     /**
-     * @return array<int, Signal> the table's alerts not seen yet, in the order they were raised
+     * @return array<int, Signal> the table's alerts not seen yet, by their rank among its signals
      */
     private function waiting(ResourceReference $table): array
     {

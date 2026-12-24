@@ -10,7 +10,7 @@ nav:
 table:
     title: Sécurité à la table
     raise: Lever un signal
-    no_explanation: Chacun peut lever un signal à tout moment, sans avoir à s'expliquer. Personne ne voit qui l'a levé, sauf si la table l'a choisi.
+    no_explanation: Chacun peut lever un signal à tout moment, sans avoir à s'expliquer.
 signals:
     title: Signaux
     none: Aucun signal pour l'instant.
@@ -18,6 +18,12 @@ signals:
     sent: Signal envoyé.
     offline: Les mises à jour en direct sont interrompues ; rechargez la page pour voir les derniers signaux.
     discreet: meneur seulement
+    author:
+        anonymous: 'Votre signal est anonyme : personne ne voit qui l''a levé.'
+        table: Cette table nomme ses signaux. Toute la table voit qui a levé le vôtre.
+        game-master: Cette table nomme ses signaux. Le meneur voit qui a levé le vôtre.
+        discreet: 'Pour « {signal} », seul le meneur le voit.'
+        check_in: Les réponses à un point d'étape restent anonymes.
     acknowledge: Marquer comme vu
     kinds:
         x-card: Carte X
@@ -42,8 +48,8 @@ signals:
 waiting:
     title: En attente d'être vus
     count: '{count, plural, =0 {Aucune alerte n''attend d''être vue.} one {# alerte attend d''être vue, la plus ancienne d''abord.} other {# alertes attendent d''être vues, les plus anciennes d''abord.}}'
-    page: 'Page {page} sur {pages}'
-    previous: Page précédente
+    pages: Pages des alertes
+    first: Première page
     next: Page suivante
 agreement:
     title: Ce que la table a convenu
@@ -64,6 +70,8 @@ answers:
     consent: Liste de consentement
     consent_help: Vert, bienvenu ; jaune, avec précaution ; rouge, pas à cette table.
     table_themes: Les thèmes de cette table
+    gone_themes: Thèmes que cette table n'a plus
+    take_back: Retirer
     open: Ouvert
     unanswered: Sans réponse
     line: Ligne
@@ -92,7 +100,9 @@ cards:
     red: Rouge
 session_zero:
     title: Séance zéro
-    refused: 'Vos réponses n''ont pas été enregistrées : vérifiez-les, et répondez à chaque question obligatoire.'
+    refused:
+        invalid: 'Vos réponses n''ont pas été enregistrées : vérifiez-les, et répondez à chaque question obligatoire.'
+        changed: 'Vos réponses n''ont pas été enregistrées : le meneur a changé les questions entre-temps. Relisez-les, puis enregistrez.'
     help: Les réponses de la table forment son pacte. Le meneur les voit rassemblées, jamais qui a donné laquelle.
     safety_help: 'Gardez ce qui doit rester hors de la partie pour vos lignes et voiles et votre liste de consentement : le meneur les voit dès votre première réponse, jamais qui les a données, alors que les réponses d''ici attendent un groupe de participants.'
     safety_link: Répondre aux lignes, voiles et à la liste

@@ -41,7 +41,7 @@ final readonly class AgreementSummary
     {
         RespondentThreshold::assert($threshold);
 
-        $answered = array_filter($participations, static fn (Participation $one): bool => !$one->linesAndVeils->isEmpty() || !$one->consent->isEmpty());
+        $answered = array_filter($participations, static fn (Participation $one): bool => $one->answersAgreement());
         $respondents = RespondentThreshold::counted(\count($answered), $threshold);
         $boundaries = [];
         $consent = [];

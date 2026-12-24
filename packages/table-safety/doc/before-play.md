@@ -97,7 +97,8 @@ $agreement->respondents;                  // 3
 ```
 
 One more answer thus never changes the summary by the answers of one person alone. A participation with no line, veil
-or level is not an answer and takes no place in a group. The application chooses the threshold, the same for the
+or level is not an answer and takes no place in a group: the participants are taken in the order they first gave one,
+whenever they answered the session zero. The application chooses the threshold, the same for the
 agreement and the [pact](session-zero.md#the-pact):
 
 ```php
@@ -106,6 +107,12 @@ $safety = new TableSafety($catalogue, $tables, $participations, $signals, $feedb
 
 A threshold of 1 shows every answer as soon as it is given. A screen shows `shown()` to people and gives
 `preferences()` to the content it filters; [Privacy](privacy.md#the-agreement-and-the-pact) says what each tells.
+
+## A theme the table no longer has
+
+A line, a veil or a level given to a theme the game master removed or reworded still protects its participant: it stays
+in the agreement until they take it back. `answerLinesAndVeils()` and `answerConsent()` accept it as long as it is the
+answer they already had; they refuse a new one. `TableThemes::label()` then gives the words of the theme's key.
 
 ## As warning preferences
 

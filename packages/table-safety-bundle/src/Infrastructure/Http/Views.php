@@ -22,6 +22,9 @@ final readonly class Views
     /** The tools that have a printed card, in the order they are printed. */
     public const array PRINTED_TOOLS = [SafetyTool::XCard, SafetyTool::LinesAndVeils, SafetyTool::ConsentChecklist];
 
+    /** How many seconds between two readings of the feed by the game master's screen. */
+    public const int POLL = 30;
+
     public function __construct(
         private TableSafety $safety,
         private UrlGeneratorInterface $urls,
@@ -142,16 +145,25 @@ final readonly class Views
 
     /**
      * What the Stimulus controller of a screen reads: the hub to subscribe to, the feed to catch up from, the moment of
-     * the last signal shown, and where and in how many seconds to renew the subscription.
+     * the last signal shown, where and in how many seconds to renew the subscription, and in how many to read the feed
+     * again, 0 for never. With a hub, the game master's screen does: the hub's cookie is one for the whole browser, and
+     * another screen opened in it takes the discreet signals away from this one.
      *
-     * @return array{hub: ?string, feed: string, last: string, renew: string, renew_in: int}
+     * @return array{hub: ?string, feed: string, last: string, renew: string, renew_in: int, poll_in: int}
      */
     public function live(ResourceReference $table, bool $gameMaster, ?string $hub, int $renewIn = 0): array
     {
         $signals = $this->safety->signals($table, $gameMaster);
         $last = [] === $signals ? '' : $signals[\count($signals) - 1]->raisedAt->format(\DATE_ATOM);
-        $renew = $this->urls->generate(TableController::SUBSCRIPTION, ['table' => $table->toString(), ...$gameMaster ? ['game-master' => 1] : []]);
+        $parameters = ['table' => $table->toString(), ...$gameMaster ? ['game-master' => 1] : []];
 
-        return ['hub' => $hub, 'feed' => $this->urls->generate(TableController::FEED, ['table' => $table->toString()]), 'last' => $last, 'renew' => $renew, 'renew_in' => $renewIn];
+        return [
+            'hub' => $hub,
+            'feed' => $this->urls->generate(TableController::FEED, $parameters),
+            'last' => $last,
+            'renew' => $this->urls->generate(TableController::SUBSCRIPTION, $parameters),
+            'renew_in' => $renewIn,
+            'poll_in' => $gameMaster && null !== $hub ? self::POLL : 0,
+        ];
     }
 }

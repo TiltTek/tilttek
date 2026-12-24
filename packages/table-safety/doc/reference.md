@@ -20,11 +20,12 @@ Every public type of the package, with its role.
 | `SessionZero\Question` | A question, translated or written by the game master. |
 | `SessionZero\Template` | The questions of a session zero; `keep()` gives what they still take of earlier answers. |
 | `SessionZero\Templates` | The built-in templates. |
-| `SessionZero\Answers` | A participant's answers to a session zero. |
+| `SessionZero\Answers` | A participant's answers to a session zero, with the wording of the questions the game master wrote. |
 | `SessionZero\Pact` | The answers of a table, gathered without their authors, in whole groups of a threshold of participants. |
 | `Signal\SignalKind` | The signals of play. |
 | `Signal\Audience` | The table, or the game master alone. |
 | `Signal\Signal` | A signal raised at a table. |
+| `Signal\AlertPage` | A page of the alerts waiting to be seen, and what the next one is asked after. |
 | `Signal\CheckInTally` | The answers to the last check-in, counted. |
 | `Feedback\StarsAndWishes` | A participant's stars and wishes. |
 | `Feedback\Feedback` | The stars and wishes of one participant for one session; `vacated()` is the place without the person. |

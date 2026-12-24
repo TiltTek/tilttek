@@ -36,3 +36,10 @@ export function renewalRequest(token) {
 export function renewalDelay(seconds) {
     return Number.isInteger(seconds) && seconds > 0 ? (seconds + 1) * 1000 : null;
 }
+
+/**
+ * How many milliseconds to wait before reading the feed again; null when the screen does not.
+ */
+export function pollDelay(seconds) {
+    return Number.isInteger(seconds) && seconds > 0 ? seconds * 1000 : null;
+}

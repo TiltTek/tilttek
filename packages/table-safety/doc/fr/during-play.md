@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be53eff1523fc79b5bcaf663156db7f3c9cb31e23f49d27f463e82b3f8306e53 -->
+<!-- phil-dev source-sha256=3d8e8d1fe16787a3f8535893dc815bcca4e1f1046580a5cccba53177e4c4210e -->
 # Pendant la partie
 
 ## Les signaux
@@ -28,6 +28,10 @@ Un signal dit qui l'a levé seulement à une table qui a choisi des signaux nomi
 d'étape ni le point d'étape lui-même. Un signal anonyme n'a pas d'auteur : le stockage n'en garde aucun, l'observateur
 n'en diffuse aucun. Son identifiant est tiré au hasard, de sorte qu'il ne dit rien de qui l'a levé ni de quand.
 
+Une table peut choisir des signaux nominatifs alors que la page d'un participant dit encore que le sien est anonyme.
+`raise()` prend donc, en dernier, à qui on a dit au participant que son nom serait montré, `namedTo` : null pour
+personne. Un nom qui irait plus loin qu'annoncé est omis, et le signal est levé quand même.
+
 ## Qui voit un signal
 
 | Signal | Vu par |
@@ -51,12 +55,14 @@ Chaque signal sauf le point d'étape et la réponse que tout va bien est une ale
 
 ```php
 $safety->countUnacknowledged($table);  // 2
-$safety->unacknowledged($table);       // the first page, oldest first
-$safety->unacknowledged($table, 50);   // the next page
+$page = $safety->unacknowledged($table);        // the first page, oldest first
+$page->signals;                                 // its alerts
+$safety->unacknowledged($table, $page->next);   // the next page; $page->next is null on the last one
 ```
 
-Une page contient `TableSafety::UNACKNOWLEDGED_PAGE`, 50, alertes. Une carte X levée avant cent autres signaux sort de
-la liste de `TableSafety::signals()`, mais reste en tête des alertes pas encore vues.
+Une page contient `TableSafety::UNACKNOWLEDGED_PAGE`, 50, alertes. La suivante commence après sa dernière alerte :
+celles vues entre-temps dans une autre fenêtre ne lui en font jamais sauter. Une carte X levée avant cent autres signaux
+sort de la liste de `TableSafety::signals()`, mais reste en tête des alertes pas encore vues.
 
 ## L'observateur
 

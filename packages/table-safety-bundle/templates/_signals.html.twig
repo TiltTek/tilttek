@@ -21,8 +21,10 @@
     data-{{ controller }}-renew-url-value="{{ live.renew }}"
     data-{{ controller }}-renew-token-value="{{ csrf_token('tilttek_table_safety_subscription') }}"
     data-{{ controller }}-renew-in-value="{{ live.renew_in }}"
+    data-{{ controller }}-poll-in-value="{{ live.poll_in }}"
     data-{{ controller }}-kinds-value="{{ kinds|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}"
     data-{{ controller }}-seen-value="{{ 'signals.seen'|trans({}, domain) }}"
+    data-{{ controller }}-discreet-value="{{ 'signals.discreet'|trans({}, domain) }}"
     data-{{ controller }}-sent-value="{{ 'signals.sent'|trans({}, domain) }}"
     data-{{ controller }}-offline-value="{{ 'signals.offline'|trans({}, domain) }}">
     <h2 id="tilttek-table-safety-signals-title">{{ 'signals.title'|trans({}, domain) }}</h2>

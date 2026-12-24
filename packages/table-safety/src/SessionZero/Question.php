@@ -107,6 +107,24 @@ final readonly class Question
     }
 
     /**
+     * The label of each option an answer chose, by option key; the key of one the application translates. None for a text.
+     *
+     * @param string|list<string> $answer as `accept()` returned it
+     *
+     * @return array<array-key, string>
+     */
+    public function labels(string|array $answer): array
+    {
+        $labels = [];
+
+        foreach (QuestionKind::Text === $this->kind ? [] : (array) $answer as $option) {
+            $labels[$option] = $this->options[$option] ?? $option;
+        }
+
+        return $labels;
+    }
+
+    /**
      * @return array{key: string, kind: string, prompt: ?string, options: array<array-key, ?string>, required: bool}
      */
     public function toArray(): array

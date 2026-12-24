@@ -18,7 +18,7 @@ use Tilttek\TableSafetyBundle\Infrastructure\Mercure\SignalSubscriptions;
 
 /**
  * `GET|POST /table-safety/{table}/game-master`: the game master's screen — the alerts not seen yet, oldest first, by
- * page (`?waiting=…`), however many signals followed them; every recent signal, discreet ones included, each to mark
+ * page (`?waiting=…`, the last alert of the page before), however many signals followed them; every recent signal, discreet ones included, each to mark
  * as seen; the answers to the last check-in; what the table agreed and its pact; the stars and wishes of a session
  * (`?session=…`); and the table's settings. Nothing on it says who gave an answer or raised an anonymous signal.
  */
@@ -66,18 +66,18 @@ final readonly class GameMasterController
             $feedback = null;
         }
 
-        $waiting = $this->safety->countUnacknowledged($reference);
-        $pages = max(1, (int) ceil($waiting / TableSafety::UNACKNOWLEDGED_PAGE));
-        $page = min($pages, max(1, $request->query->getInt('waiting', 1)));
+        $after = $request->query->getString('waiting');
+        $waiting = $this->safety->unacknowledged($reference, '' === $after ? null : $after);
 
         return $this->screens->render('@TilttekTableSafety/game_master.html.twig', [
             'table' => $reference->toString(),
             'waiting' => [
-                'signals' => $this->safety->unacknowledged($reference, ($page - 1) * TableSafety::UNACKNOWLEDGED_PAGE),
-                'count' => $waiting,
-                'page' => $page,
-                'pages' => $pages,
+                'signals' => $waiting->signals,
+                'count' => $this->safety->countUnacknowledged($reference),
+                'after' => $after,
+                'next' => $waiting->next,
             ],
+            'settings' => $settings,
             'settings_form' => $form->createView(),
             'saved' => $request->query->has('saved'),
             'signal_kinds' => $this->views->signalKinds($reference, true),

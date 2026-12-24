@@ -29,11 +29,10 @@
             {%- endfor %}
         </ol>
         {%- endif %}
-        {%- if waiting.pages > 1 %}
-        <nav aria-label="{{ 'waiting.page'|trans({page: waiting.page, pages: waiting.pages}, domain) }}">
-            {%- if waiting.page > 1 %}<a href="{{ path('tilttek_table_safety_game_master', {table: table, waiting: waiting.page - 1}) }}">{{ 'waiting.previous'|trans({}, domain) }}</a>{% endif %}
-            <span>{{ 'waiting.page'|trans({page: waiting.page, pages: waiting.pages}, domain) }}</span>
-            {%- if waiting.page < waiting.pages %}<a href="{{ path('tilttek_table_safety_game_master', {table: table, waiting: waiting.page + 1}) }}">{{ 'waiting.next'|trans({}, domain) }}</a>{% endif %}
+        {%- if waiting.after is not empty or waiting.next is not null %}
+        <nav aria-label="{{ 'waiting.pages'|trans({}, domain) }}">
+            {%- if waiting.after is not empty %}<a href="{{ path('tilttek_table_safety_game_master', {table: table}) }}">{{ 'waiting.first'|trans({}, domain) }}</a>{% endif %}
+            {%- if waiting.next is not null %} <a href="{{ path('tilttek_table_safety_game_master', {table: table, waiting: waiting.next}) }}">{{ 'waiting.next'|trans({}, domain) }}</a>{% endif %}
         </nav>
         {%- endif %}
     </section>

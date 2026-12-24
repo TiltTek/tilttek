@@ -20,6 +20,7 @@ use Tilttek\TableSafety\Feedback\FeedbackSummary;
 use Tilttek\TableSafety\Feedback\StarsAndWishes;
 use Tilttek\TableSafety\SessionZero\Answers;
 use Tilttek\TableSafety\SessionZero\Pact;
+use Tilttek\TableSafety\Signal\AlertPage;
 use Tilttek\TableSafety\Signal\Audience;
 use Tilttek\TableSafety\Signal\CheckInTally;
 use Tilttek\TableSafety\Signal\Signal;
@@ -95,17 +96,19 @@ final readonly class TableSafety
     public function answerLinesAndVeils(ResourceReference $table, ResourceReference $participant, LinesAndVeils $answers, DateTimeImmutable $at): Participation
     {
         $this->assertUses($table, SafetyTool::LinesAndVeils);
-        $this->themes($table)->assertKnown($answers->all());
+        $participation = $this->participation($table, $participant, $at);
+        $this->themes($table)->assertKnown($answers->all(), $participation->linesAndVeils->all());
 
-        return $this->keep($this->participation($table, $participant, $at)->withLinesAndVeils($answers, $at));
+        return $this->keep($participation->withLinesAndVeils($answers, $at));
     }
 
     public function answerConsent(ResourceReference $table, ResourceReference $participant, ConsentChecklist $checklist, DateTimeImmutable $at): Participation
     {
         $this->assertUses($table, SafetyTool::ConsentChecklist);
-        $this->themes($table)->assertKnown($checklist->all());
+        $participation = $this->participation($table, $participant, $at);
+        $this->themes($table)->assertKnown($checklist->all(), $participation->consent->all());
 
-        return $this->keep($this->participation($table, $participant, $at)->withConsent($checklist, $at));
+        return $this->keep($participation->withConsent($checklist, $at));
     }
 
     /**
@@ -133,21 +136,26 @@ final readonly class TableSafety
     /**
      * What the table agreed, without saying who gave it: the most restrictive answer of each theme, from every answer,
      * for what protects the table; and the summary shown to people, in whole groups of the answers threshold given to
-     * the constructor, 3 by default, taken in the order of the participants' first answers.
+     * the constructor, 3 by default, taken in the order the participants first gave a line, a veil or a consent level.
      */
     public function agreement(ResourceReference $table): TableAgreement
     {
-        return TableAgreement::of($this->participationsOf($table), $this->answersThreshold);
+        $participations = $this->participations->ofTable($table);
+        usort($participations, Participation::inOrderOfAgreement(...));
+
+        return TableAgreement::of($participations, $this->answersThreshold);
     }
 
     /**
      * The table's pact: its answers to the session zero, without saying who gave which, in whole groups of the answers
-     * threshold given to the constructor, 3 by default, taken in the order of the participants' first answers.
+     * threshold given to the constructor, 3 by default, taken in the order the participants first answered it.
      */
     public function pact(ResourceReference $table): Pact
     {
         $template = $this->settings($table)->sessionZero;
-        $answers = array_map(static fn (Participation $participation): Answers => $participation->sessionZero, $this->participationsOf($table));
+        $participations = $this->participations->ofTable($table);
+        usort($participations, Participation::inOrderOfPact(...));
+        $answers = array_map(static fn (Participation $participation): Answers => $participation->sessionZero, $participations);
 
         return Pact::of($template, $answers, $this->answersThreshold);
     }
@@ -157,8 +165,11 @@ final readonly class TableSafety
      * say. Only the game master asks for a check-in. An answer names the check-in its form showed, `$checkIn`, and is
      * refused unless that one is still the table's last: an answer from a form shown before the game master asked
      * again never counts for the new check-in.
+     *
+     * `$namedTo` is whom the participant was told their name would be shown to, null for nobody: when the settings changed
+     * since, a name that would go further than announced is left out, and the signal is raised all the same.
      */
-    public function raise(ResourceReference $table, ResourceReference $participant, SignalKind $kind, bool $gameMaster, DateTimeImmutable $at, ?string $checkIn = null): Signal
+    public function raise(ResourceReference $table, ResourceReference $participant, SignalKind $kind, bool $gameMaster, DateTimeImmutable $at, ?string $checkIn = null, ?Audience $namedTo = Audience::Table): Signal
     {
         $settings = $this->settings($table);
 
@@ -171,7 +182,9 @@ final readonly class TableSafety
         }
 
         $answered = $kind->isAnswer() ? $this->answered($table, $checkIn) : null;
-        $signal = new Signal(Signal::newId(), $table, $kind, $settings->audienceOf($kind), $at, $settings->names($kind) ? $participant : null, checkIn: $answered);
+        $audience = $settings->audienceOf($kind);
+        $named = $settings->names($kind) && \in_array($namedTo, [Audience::Table, $audience], true);
+        $signal = new Signal(Signal::newId(), $table, $kind, $audience, $at, $named ? $participant : null, checkIn: $answered);
         $this->signals->add($signal);
         $this->observer?->raised($signal);
 
@@ -207,16 +220,15 @@ final readonly class TableSafety
     }
 
     /**
-     * For the game master: a page of the table's alerts they have not seen yet, oldest first, from the `$offset`-th.
-     * However many signals follow an alert, it stays here until it is seen.
-     *
-     * @param non-negative-int $offset
-     *
-     * @return list<Signal>
+     * For the game master: a page of the table's alerts they have not seen yet, oldest first, after the last alert of the
+     * page before, `$after`. However many signals follow an alert, it stays here until it is seen.
      */
-    public function unacknowledged(ResourceReference $table, int $offset = 0): array
+    public function unacknowledged(ResourceReference $table, ?string $after = null): AlertPage
     {
-        return $this->signals->unacknowledged($table, self::UNACKNOWLEDGED_PAGE, $offset);
+        $alerts = $this->signals->unacknowledged($table, self::UNACKNOWLEDGED_PAGE + 1, $after);
+        $page = \array_slice($alerts, 0, self::UNACKNOWLEDGED_PAGE);
+
+        return new AlertPage($page, \count($alerts) === self::UNACKNOWLEDGED_PAGE + 1 ? $page[self::UNACKNOWLEDGED_PAGE - 1]->id : null);
     }
 
     /**
@@ -255,7 +267,7 @@ final readonly class TableSafety
     {
         $this->assertUses($table, SafetyTool::StarsAndWishes);
         $previous = array_find($this->feedback->ofSession($table, $session), static fn (Feedback $given): bool => $given->participant->equals($participant));
-        $feedback = new Feedback($table, $session, $participant, $starsAndWishes, $at, $previous?->firstGivenAt);
+        $feedback = new Feedback($table, $session, $participant, $starsAndWishes, $at, $previous?->firstGivenAt, $previous?->place);
 
         if ($previous instanceof Feedback || !$starsAndWishes->isEmpty()) {
             $this->feedback->save($feedback);
@@ -281,10 +293,10 @@ final readonly class TableSafety
     }
 
     /**
-     * Everything kept about the participant: their answers at each table, the named signals they raised and their
-     * stars and wishes.
+     * Everything kept about the participant: their answers at each table — with the wording of the questions the game
+     * master wrote, as they were asked —, the named signals they raised and their stars and wishes.
      *
-     * @return array{participations: list<array{table: string, lines_and_veils: array<string, string>, consent: array<string, string>, session_zero: array<string, string|list<string>>, first_answered_at: string, updated_at: string}>, signals: list<array{id: string, table: string, kind: string, audience: string, raised_at: string, raised_by: ?string, acknowledged_at: ?string, check_in: ?string}>, feedback: list<array{table: string, session: string, stars: list<string>, wishes: list<string>, first_given_at: string, given_at: string}>}
+     * @return array{participations: list<array{table: string, lines_and_veils: array<string, string>, consent: array<string, string>, session_zero: array<string, string|list<string>>, session_zero_questions: array<string, array{prompt: string, options: array<array-key, string>}>, first_answered_at: string, updated_at: string}>, signals: list<array{id: string, table: string, kind: string, audience: string, raised_at: string, raised_by: ?string, acknowledged_at: ?string, check_in: ?string}>, feedback: list<array{table: string, session: string, stars: list<string>, wishes: list<string>, first_given_at: string, given_at: string}>}
      */
     public function export(ResourceReference $participant): array
     {
@@ -294,6 +306,7 @@ final readonly class TableSafety
                 'lines_and_veils' => $participation->linesAndVeils->toArray(),
                 'consent' => $participation->consent->toArray(),
                 'session_zero' => $participation->sessionZero->toArray(),
+                'session_zero_questions' => $participation->sessionZero->asked(),
                 'first_answered_at' => $participation->firstAnsweredAt->format(\DATE_ATOM),
                 'updated_at' => $participation->updatedAt->format(\DATE_ATOM),
             ], $this->participations->ofParticipant($participant)),
@@ -317,20 +330,6 @@ final readonly class TableSafety
         $this->participations->eraseParticipant($participant);
         $this->feedback->eraseParticipant($participant);
         $this->signals->forgetParticipant($participant);
-    }
-
-    /**
-     * The table's participations, in the order of their first answer: a new participant joins the end and waits for
-     * their group, and a participant who changes their answers keeps their place.
-     *
-     * @return list<Participation>
-     */
-    private function participationsOf(ResourceReference $table): array
-    {
-        $participations = $this->participations->ofTable($table);
-        usort($participations, Participation::inOrderOfFirstAnswer(...));
-
-        return $participations;
     }
 
     /**

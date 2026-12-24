@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d1b795eeee7065401b336990c8cb6afa965f1f23fa25e95d19100cfded47bad -->
+<!-- phil-dev source-sha256=08e7b125be5e93906021b1a60ca522892de19ba9b8bbbeaee3e2ae17e78f16ca -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -21,11 +21,12 @@ Chaque type public du paquet, avec son rôle.
 | `SessionZero\Question` | Une question, traduite ou écrite par le meneur de jeu. |
 | `SessionZero\Template` | Les questions d'une séance zéro ; `keep()` donne ce qu'elles prennent encore de réponses antérieures. |
 | `SessionZero\Templates` | Les gabarits intégrés. |
-| `SessionZero\Answers` | Les réponses d'un participant à une séance zéro. |
+| `SessionZero\Answers` | Les réponses d'un participant à une séance zéro, avec le texte des questions écrites par le meneur. |
 | `SessionZero\Pact` | Les réponses d'une table, rassemblées sans leurs auteurs, par groupes entiers d'un seuil de participants. |
 | `Signal\SignalKind` | Les signaux de la partie. |
 | `Signal\Audience` | La table, ou le meneur de jeu seul. |
 | `Signal\Signal` | Un signal levé à une table. |
+| `Signal\AlertPage` | Une page des alertes en attente d'être vues, et ce après quoi demander la suivante. |
 | `Signal\CheckInTally` | Les réponses au dernier point d'étape, comptées. |
 | `Feedback\StarsAndWishes` | Les étoiles et les souhaits d'un participant. |
 | `Feedback\Feedback` | Les étoiles et les souhaits d'un participant pour une séance ; `vacated()` est la place sans la personne. |

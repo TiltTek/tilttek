@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03cff8e6e5a21ff5f29d5bc22ce4d6bd2de0130b3b9457516186b1f939cf5adb -->
+<!-- phil-dev source-sha256=3205104f1f9e2d46a1cd66f3e52ae7cd9d253e38f3f3940fb6b12fe41cc816a3 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -16,6 +16,7 @@ Chaque classe du bundle, avec son rôle.
 | `Infrastructure\Doctrine\TableSafetyTables` | Les quatre tables. |
 | `Infrastructure\Doctrine\TableSafetySchemaListener` | Ajoute les tables au schéma que l'ORM génère. |
 | `Infrastructure\Doctrine\DbalTableStore`, `DbalParticipationStore`, `DbalSignalStore`, `DbalFeedbackStore` | Les stockages sur Doctrine DBAL. |
+| `Infrastructure\Doctrine\Places` | Donne à chaque réponse sa place, une seule fois. |
 | `Infrastructure\Doctrine\Rows` | Lecture et écriture des valeurs d'une ligne. |
 | `Infrastructure\Form\ThemeAnswersType`, `ThemeAnswers` | Le formulaire des lignes et voiles ou de la liste, et ses conversions. |
 | `Infrastructure\Form\SessionZeroType` | Le formulaire d'une séance zéro. |

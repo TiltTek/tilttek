@@ -223,6 +223,16 @@ final class TableAgreementTest extends TestCase
         TableAgreement::of([], 0);
     }
 
+    public function testAParticipationSaysWhatItAnswers(): void
+    {
+        $line = $this->participation('ana', LinesAndVeils::none()->with('gore', Boundary::Line), ConsentChecklist::none());
+        $level = $this->participation('bo', LinesAndVeils::none(), ConsentChecklist::none()->with('gore', ConsentLevel::Red));
+        $pact = new Participation($line->table, $line->participant, LinesAndVeils::none(), ConsentChecklist::none(), Answers::fromArray(['tone' => 'dark']), new DateTimeImmutable('2026-11-12'));
+
+        self::assertSame([true, true, false], [$line->answersAgreement(), $level->answersAgreement(), $pact->answersAgreement()]);
+        self::assertSame([false, false, true], [$line->answersPact(), $level->answersPact(), $pact->answersPact()]);
+    }
+
     private function participation(string $who, LinesAndVeils $linesAndVeils, ConsentChecklist $consent): Participation
     {
         return new Participation(ResourceReference::of('table', '7'), ResourceReference::of('member', $who), $linesAndVeils, $consent, Answers::none(), new DateTimeImmutable('2026-11-12'));
