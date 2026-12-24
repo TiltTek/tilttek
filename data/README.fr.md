@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=598947b0373a88d12d7915a6dea7dba6c2d776b32f0eef2b3df9a6725ef37368 -->
+<!-- phil-dev source-sha256=5ba78d825fb1c088655b2f84d64a5b9adfc84a474bc3d21cd95bbc3b0bc82540 -->
 # Paquets de données de tilttek/rpg-systems
 
 [English](README.md)
@@ -60,11 +60,12 @@ Après le seul changement d'un profil d'import, `php data/tools/build.php srd-5.
 extrait et garde les fichiers de l'éditeur que nomme son manifeste. `php data/tools/build.php pf2e` construit le paquet
 de Pathfinder, qui ne prend aucun fichier de l'éditeur.
 
-`extract.php` a besoin de `pdftotext` (Poppler) pour les PDF et de l'extension `zip` pour l'archive de Fate. Il
-cherche chaque fiche par un nom qu'il attend et s'arrête quand un nom manque, se trouve deux fois ou ne donne aucun
-texte, pour qu'un fichier de l'éditeur changé échoue au lieu de donner un extrait partiel. Les extraits de
-`extracts/` sont gardés pour qu'un changement du script se voie comme un changement des fiches ; chacun est relu
-contre le fichier de l'éditeur avant la publication de son paquet.
+`extract.php` a besoin de `pdftotext` (Poppler) pour les PDF et de l'extension `zip` pour l'archive de Fate. Il cherche
+chaque fiche par un nom qu'il attend et s'arrête quand un nom manque, se trouve deux fois ou ne donne aucun texte, pour
+qu'un fichier de l'éditeur changé échoue au lieu de donner un extrait partiel. Il s'arrête aussi quand `pdftotext` donne
+plus de 64 Mo, 2 000 pages ou 1 000 000 lignes, ou quand un fichier HTML de l'archive de Fate a plus de 500 000 balises.
+Les extraits de `extracts/` sont gardés pour qu'un changement du script se voie comme un changement des fiches ; chacun
+est relu contre le fichier de l'éditeur avant la publication de son paquet.
 
 `build.php` écrit `system.json`, `rpg-data.json` et `ATTRIBUTION.txt` dans `packages/rpg-data-<source>/` ; le
 `composer.json`, le `README.md`, le `LICENSE`, le `CHANGELOG.md`, le `CONTRIBUTING.md`, le `SECURITY.md`, le
