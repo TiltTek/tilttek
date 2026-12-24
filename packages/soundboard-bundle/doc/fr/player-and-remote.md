@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83535495b3d04b9f596b173f784df53167f29525cfd043180ec4d0ddd39a65ef -->
+<!-- phil-dev source-sha256=06aa0899a4084561f7c336d201425b67bf656f3a51119a4f0b8a8dd7fe75d19f -->
 # Le lecteur et la télécommande
 
 ## Les pages

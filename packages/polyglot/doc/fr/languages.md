@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6d09c7bc685441b1ec87760b471ef481d7555b8ba0901cf227fdf7072e1abc0 -->
+<!-- phil-dev source-sha256=90adf45f87daf922bd601a2542e49f0b7accf6a44cef48e188c8e4ca08b9007f -->
 # Langues et messages
 
 ## Langues et écritures
@@ -31,7 +31,7 @@ $skills = LanguageSkills::none()
     ->withScript($letters);
 
 $skills->canSpeak($dwarvish);         // true
-$skills->canWrite($dwarvish);         // false : aucune compétence, et les runes ne sont pas connues
+$skills->canWrite($dwarvish);         // false: no skill, and the runes are not known
 $skills->languageIds();               // ['common', 'dwarvish']
 ```
 
