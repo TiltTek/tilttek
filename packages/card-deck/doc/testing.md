@@ -28,7 +28,7 @@ game — in about 30 ms.
 Give `CardTable` the store in memory and a fixed seed: the shuffles are then the same at every run.
 
 ```php
-$table = new CardTable(new InMemoryGameStore());
+$table = new CardTable(new InMemoryGameStore(), $rules); // your Contract\GestureAccess
 $table->open($game, StandardDeck::create(), Seed::fromHex(str_repeat('ab', 32)));
 $table->start($game);
 ```

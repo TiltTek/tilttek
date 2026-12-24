@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1a6d4f8907fbbde401a0d494ed38cdc1324f097ec394e6ec207b9cb8a3d74e3 -->
+<!-- phil-dev source-sha256=6cf84b2af4080e5576d50354d39d91528f5cd40dc5d58f505078100ba79a0af7 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -27,6 +27,28 @@ Un `AwardStore` garde :
 
 Les votants sont désignés par leurs références écrites `kind:identifier` ; un bulletin est la liste des clés de ses
 candidats, dans l'ordre du votant.
+
+### Un seul travail à la fois
+
+`exclusively($edition, $work)` exécute un vote, une proposition ou la fermeture d'une phase pendant qu'aucun autre
+travail de la même édition ne s'exécute. En base de données, c'est une transaction dont la première requête verrouille
+la ligne de l'édition, avant que le travail ne lise quoi que ce soit ; elle est validée quand le travail se termine,
+annulée quand il lève une exception, et transmet ce qu'il a retourné ou levé :
+
+```php
+public function exclusively(string $edition, Closure $work): mixed
+{
+    return $this->connection->transactional(function () use ($edition, $work): mixed {
+        $this->connection->fetchOne('SELECT 1 FROM award_edition WHERE edition_key = ? FOR UPDATE', [$edition]);
+
+        return $work();
+    });
+}
+```
+
+SQLite n'a pas de `FOR UPDATE` : ouvrez la transaction avec `BEGIN IMMEDIATE`, qui verrouille tout le fichier. Dans les
+autres bases de données, deux éditions ne s'attendent pas. L'admissibilité est demandée pendant le travail : elle lit
+les données de l'application, et n'appelle aucun service distant pendant que l'édition est verrouillée.
 
 ## Admissibilité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f48f7bf49dde6c6e8f1ceeb618e0f5d6381f21fdb5c1f7af8431226551f502b4 -->
+<!-- phil-dev source-sha256=75222e0ee452fd74b0ea7fe0a8c8d5b49977820be357e9e3c7f33b53c6c42544 -->
 # Guildes et membres
 
 Une guilde est une communauté durable de membres, désignée par la référence que l'application lui donne — `guild:44`,
@@ -63,9 +63,10 @@ guilde, ou sur elle, avec `Refusal::NotMember`.
 
 ## Capacité et limites
 
-Une guilde pleine refuse quiconque la rejoint et toute approbation avec `Refusal::Full`. Abaisser sa capacité sous le
-nombre de membres qu'elle compte est refusé avec `Refusal::BelowMembers` : la bibliothèque ne retire jamais personne
-pour faire de la place, et ne retire jamais un membre pour cause d'inactivité.
+Une guilde pleine refuse quiconque la rejoint et toute approbation avec `Refusal::Full` ; une demande refusée faute de
+place reste en attente, et s'approuve dès qu'une place se libère. Abaisser sa capacité sous le nombre de membres qu'elle
+compte est refusé avec `Refusal::BelowMembers` : la bibliothèque ne retire jamais personne pour faire de la place, et ne
+retire jamais un membre pour cause d'inactivité.
 
 `Limits` borne ce que couvrent les lectures :
 
@@ -100,7 +101,8 @@ agi et le moment — des identifiants seulement.
 | Changement | Membre | Auteur |
 |---|---|---|
 | `Founded` | le fondateur | aucun |
-| `Joined`, `Requested`, `Withdrawn`, `Left` | le membre | aucun |
+| `Joined`, `Requested` | le membre | aucun |
+| `Withdrawn`, `Left` | le membre, aucun après un effacement | aucun |
 | `Approved`, `Declined`, `Removed`, `Promoted`, `Demoted` | le membre | le fondateur ou un administrateur |
 | `Transferred` | le nouveau fondateur | l'ancien fondateur, aucun après un effacement |
 | `Updated` | aucun | le fondateur ou un administrateur |
@@ -111,3 +113,7 @@ agi et le moment — des identifiants seulement.
 `erase($member)` retire les demandes en attente et les adhésions du membre. Une guilde qu'il a fondée passe à son plus
 ancien administrateur, sinon à son plus ancien membre, et est dissoute quand il en était le seul membre. Ses points dans
 les objectifs de la guilde restent, sans lui : voyez [la piste de groupe](goals.md#effacement).
+
+Les changements que fait un effacement s'annoncent sans l'identifiant du membre effacé. Ce qu'un observateur a gardé des
+événements précédents — un rôle sur un serveur de clavardage, une ligne dans un journal — revient à l'application, qui
+l'efface là où elle appelle `erase()`.

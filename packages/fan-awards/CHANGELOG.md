@@ -6,6 +6,25 @@ All notable changes to `tilttek/fan-awards` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- `FanAwards::advance()` takes the phase to close, `advance('2027', Phase::Nomination)`: an organiser's form sends the
+  phase it showed, a scheduled task the one it plans to close.
+- A store of the application implements `Contract\AwardStore::exclusively()`, which runs one work of an edition at a
+  time, in a transaction.
+
+### Security
+
+- A ballot accepted is always counted: `vote()`, `propose()` and `advance()` run one at a time per edition, the phase
+  read again under the lock. A ballot cast during the count was accepted and left out of it, and one written as the
+  phase closed was lost (audit C18).
+- `advance()` asked twice closes one phase: the second call is refused with `Refusal::WrongPhase` before any count,
+  where it closed the next phase before anyone voted (audit C19).
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

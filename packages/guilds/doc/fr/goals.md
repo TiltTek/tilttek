@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3be68c99cdd2366506ee06630769ee8c3beec1d1a15938bb81cd72e92f8c7efa -->
+<!-- phil-dev source-sha256=ebb6bc7d81fd8eb4ec4aa1cff33682734b1027b3d67bad34e8e18dff4d4718f6 -->
 # La piste de groupe
 
 Une guilde poursuit des objectifs communs sur sa piste de groupe : un objectif est une cible de points que les
@@ -38,16 +38,25 @@ $progress = $goals->contribute('lanterns-december', $member, 3, 'game:9812');
 ```
 
 Seul un membre de la guilde contribue, sinon `Refusal::NotMember` ; une contribution apporte de 1 à 1 000 000 000 de
-points. Sous une clé — 1 à 100 lettres ASCII, chiffres, `_`, `.`, `:` ou `-` —, une contribution refaite par un membre ne
-compte qu'une fois et retourne la progression de l'objectif, même quand l'objectif est terminé : une partie enregistrée
-deux fois apporte ses points une seule fois. L'appartenance est vérifiée d'abord : un ancien membre qui rejoue une clé
-est refusé et ne lit rien. Sans clé, chaque appel compte.
+points. Sous une clé — 1 à 100 lettres ASCII, chiffres, `_`, `.`, `:` ou `-` —, une contribution refaite par un membre
+ne compte qu'une fois et retourne la progression de l'objectif, même quand l'objectif est terminé : une partie
+enregistrée deux fois apporte ses points une seule fois. L'appartenance est vérifiée d'abord : un ancien membre qui
+rejoue une clé est refusé et ne lit rien. Sans clé, chaque appel compte.
 
 La contribution qui atteint ou dépasse la cible atteint l'objectif : son `reachedAt` est fixé, les observateurs
 reçoivent un `GoalReached` — l'objectif, la guilde, les points amassés, le moment —, et l'objectif n'accepte plus de
 contributions. Un objectif cesse aussi d'en accepter à son échéance, à la seconde près, ou dès que son fondateur ou un
 administrateur appelle `close($goal, $by)`. Une contribution à un objectif terminé est refusée avec
 `Refusal::GoalOver`.
+
+Un observateur qui échoue ne perd pas l'objectif atteint. Le magasin garde l'événement avec l'objectif jusqu'à ce que
+tous les observateurs l'aient reçu : `contribute()` les essaie tous, puis lève la première exception, la contribution
+comptée. La même contribution refaite sous sa clé annonce de nouveau l'événement ; sans clé, `deliver($goal)` le fait,
+depuis une tâche planifiée par exemple, et retourne s'il restait quelque chose à annoncer. Tous les observateurs le
+reçoivent de nouveau : chacun ne traite donc un objectif qu'une fois, d'après sa clé.
+
+Une application qui enveloppe `contribute()` dans une transaction annule tout quand l'exception en sort, l'événement dû
+compris : la contribution refaite est alors neuve, comptée et annoncée en entier.
 
 Un membre qui quitte la guilde garde ses points dans son total ; il ne contribue plus.
 

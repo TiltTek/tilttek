@@ -11,7 +11,8 @@ The game master enrols each `Correspondent` with the character they play: the id
 kept on each of their letters, and its name, which signs them. A campaign has 50 correspondents, each member and each
 character once. `withdraw()` takes a correspondent out: they write and receive no more letters, not even those already on
 their way to them, which `Letter::$withdrawnRecipients` lists; they keep reading those they wrote and those that had
-reached them. Enrolled again, they receive the letters written from then on.
+reached them. Enrolled again, they receive the letters written from then on: a letter that was on its way at an earlier
+withdrawal stays out of their reach, even once its day comes. They may be withdrawn again at any time.
 
 ## Sending a letter
 

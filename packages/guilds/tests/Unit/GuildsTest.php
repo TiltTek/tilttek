@@ -23,6 +23,7 @@ use Tilttek\Guilds\Refusal;
 use Tilttek\Guilds\Role;
 use Tilttek\Guilds\Store\InMemoryGuildStore;
 use Tilttek\Guilds\Tests\Unit\Fixture\Recorder;
+use Tilttek\Guilds\Tests\Unit\Fixture\UnsteadyGuildStore;
 
 #[CoversClass(Guilds::class)]
 #[CoversClass(InMemoryGuildStore::class)]
@@ -164,6 +165,13 @@ final class GuildsTest extends TestCase
 
         $this->assertRefused(Refusal::Full, fn (): Membership => $this->guilds->approve($this->guild, $this->member('4'), $this->founder));
         self::assertCount(3, $this->guilds->members($this->guild));
+        self::assertSame('member:4', $this->store->request('guild:44', 'member:4')?->member->toString());
+        self::assertSame('guild:44 approved member:3 member:1', $this->recorder->summary()[\count($this->recorder->changes) - 1]);
+
+        $this->guilds->leave($this->guild, $this->member('3'));
+
+        self::assertSame('member:4', $this->guilds->approve($this->guild, $this->member('4'), $this->founder)->member->toString());
+        self::assertSame([], $this->guilds->requests($this->guild, $this->founder));
     }
 
     public function testTheWaitingRequestsOfAGuildAreBounded(): void
@@ -263,6 +271,58 @@ final class GuildsTest extends TestCase
         self::assertSame('guild:44 transferred member:2 member:1', $this->recorder->summary()[2]);
         $this->guilds->leave($this->guild, $this->founder);
         self::assertSame(['member:2'], array_map(static fn (ResourceReference $member): string => $member->toString(), $this->guilds->references($this->guild)));
+    }
+
+    public function testAConnectionDroppedDuringATransferLeavesTheGuildOneFounder(): void
+    {
+        $store = new UnsteadyGuildStore($this->store);
+        $guilds = new Guilds($store, $this->clock);
+        $guilds->found($this->guild, 'Lanterns', $this->founder);
+        $guilds->join($this->guild, $this->member('2'));
+
+        $store->dropAfter(1);
+
+        $guilds->transfer($this->guild, $this->member('2'), $this->founder);
+
+        self::assertSame(['member:2'], $this->founders());
+    }
+
+    public function testTwoTransfersAtOnceLeaveTheGuildOneFounder(): void
+    {
+        $store = new UnsteadyGuildStore($this->store);
+        $guilds = new Guilds($store, $this->clock, observers: [$this->recorder]);
+        $guilds->found($this->guild, 'Lanterns', $this->founder);
+        $guilds->join($this->guild, $this->member('2'));
+        $guilds->join($this->guild, $this->member('3'));
+
+        $store->racing('member:2', fn () => $guilds->transfer($this->guild, $this->member('3'), $this->founder));
+
+        $this->assertRefused(Refusal::NotAllowed, fn () => $guilds->transfer($this->guild, $this->member('2'), $this->founder));
+
+        self::assertSame(['member:3'], $this->founders());
+        self::assertSame('guild:44 transferred member:3 member:1', $this->recorder->summary()[\count($this->recorder->changes) - 1]);
+    }
+
+    public function testTheStoreHandsAGuildOverOnlyFromItsFounderToAMember(): void
+    {
+        $this->guilds->found($this->guild, 'Lanterns', $this->founder);
+        $this->clock->modify('+1 minute');
+        $this->guilds->join($this->guild, $this->member('2'));
+        $this->guilds->promote($this->guild, $this->member('2'), $this->founder);
+
+        $before = $this->store->memberships('guild:44');
+
+        self::assertFalse($this->store->handOver('guild:44', 'member:2', 'member:1'));
+        self::assertFalse($this->store->handOver('guild:44', 'member:1', 'member:3'));
+        self::assertFalse($this->store->handOver('guild:44', 'member:3', 'member:2'));
+        self::assertFalse($this->store->handOver('guild:45', 'member:1', 'member:2'));
+        self::assertSame($before, $this->store->memberships('guild:44'));
+
+        self::assertTrue($this->store->handOver('guild:44', 'member:1', 'member:2'));
+        self::assertSame(
+            ['member:1 administrator 10:00', 'member:2 founder 10:01'],
+            array_map(static fn (Membership $membership): string => $membership->member->toString().' '.$membership->role->value.' '.$membership->since->format('H:i'), $this->store->memberships('guild:44')),
+        );
     }
 
     public function testAnAdministratorUpdatesTheGuildWithinItsMembers(): void
@@ -377,7 +437,7 @@ final class GuildsTest extends TestCase
         $this->guilds->erase($this->member('2'));
 
         self::assertSame([], $this->guilds->guildsOf($this->member('2')));
-        self::assertSame(['guild:44 left member:2 -', 'guild:45 left member:2 -', 'guild:46 left member:2 -'], \array_slice($this->recorder->summary(), -3));
+        self::assertSame(['guild:44 left - -', 'guild:45 left - -', 'guild:46 left - -'], \array_slice($this->recorder->summary(), -3));
 
         $this->guilds->erase($this->founder);
 
@@ -428,7 +488,32 @@ final class GuildsTest extends TestCase
 
         self::assertSame([], $this->guilds->guildsOf($this->member('2')));
         self::assertSame([], $this->store->requestsOf('member:2'));
-        self::assertSame(['guild:45 withdrawn member:2 -', 'guild:44 left member:2 -'], \array_slice($this->recorder->summary(), -2));
+        self::assertSame(['guild:45 withdrawn - -', 'guild:44 left - -'], \array_slice($this->recorder->summary(), -2));
+    }
+
+    public function testAnErasureNamesTheErasedMemberToNobody(): void
+    {
+        $founded = ResourceReference::of('guild', '46');
+        $alone = ResourceReference::of('guild', '47');
+        $asked = ResourceReference::of('guild', '45');
+        $this->guilds->found($this->guild, 'Lanterns', $this->founder);
+        $this->guilds->found($asked, 'Torches', $this->founder, Admission::OnRequest);
+        $this->guilds->join($this->guild, $this->member('2'));
+        $this->guilds->join($asked, $this->member('2'));
+        $this->guilds->found($founded, 'Embers', $this->member('2'));
+        $this->guilds->join($founded, $this->member('3'));
+        $this->guilds->found($alone, 'Sparks', $this->member('2'));
+
+        $this->recorder->changes = [];
+
+        $this->guilds->erase($this->member('2'));
+
+        self::assertSame(['guild:45 withdrawn - -', 'guild:44 left - -', 'guild:46 transferred member:3 -', 'guild:47 dissolved - -'], $this->recorder->summary());
+
+        $this->recorder->changes = [];
+        $this->guilds->erase($this->member('2'));
+
+        self::assertSame([], $this->recorder->summary());
     }
 
     public function testErasingAFounderHandsTheGuildToTheEarliestAdministrator(): void
@@ -489,6 +574,16 @@ final class GuildsTest extends TestCase
     private function assertMembers(array $expected): void
     {
         self::assertSame($expected, array_map(static fn (Membership $membership): string => $membership->member->toString().' '.$membership->role->value, $this->guilds->members($this->guild)));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function founders(): array
+    {
+        $founders = array_filter($this->store->memberships('guild:44'), static fn (Membership $membership): bool => Role::Founder === $membership->role);
+
+        return array_map(static fn (Membership $membership): string => $membership->member->toString(), array_values($founders));
     }
 
     private function assertRefused(Refusal $refusal, callable $act): void

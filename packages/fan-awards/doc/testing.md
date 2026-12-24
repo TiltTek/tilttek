@@ -23,9 +23,10 @@ Build the service on the in-memory store, and advance the edition through its ph
 use Symfony\Component\Clock\MockClock;
 use Tilttek\FanAwards\Category;
 use Tilttek\FanAwards\FanAwards;
+use Tilttek\FanAwards\Phase;
 use Tilttek\FanAwards\Store\InMemoryAwardStore;
 
 $awards = new FanAwards(new InMemoryAwardStore(), new MockClock('2027-01-10 10:00:00', 'UTC'));
 $awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel', method: 'borda')], semifinal: false);
-$awards->advance('2027'); // nominations
+$awards->advance('2027', Phase::Draft); // nominations
 ```

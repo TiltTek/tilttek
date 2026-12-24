@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72b1312706627e44aca870882e39bafe031ac9226b2644bfa26f759d56f91223 -->
+<!-- phil-dev source-sha256=48b136dd21599868566ebd9ab4d18caa2f6ce20c1b90bbc8dc279a5de1a58575 -->
 # Éditions et phases
 
 Une édition est une année des prix, ou celle d'un congrès : sa clé, son nom, ses catégories, et si elle compte une
@@ -30,7 +30,7 @@ réservée à « aucun prix ». L'application tire la clé de son catalogue, de 
 
 ## Les phases
 
-| Phase | Ce qui se passe | `advance()` mène à |
+| Phase | Ce qui se passe | `advance()` depuis elle mène à |
 |---|---|---|
 | `Draft` | L'édition se prépare ; les organisateurs font des `propose()` de candidats | `Nomination` |
 | `Nomination` | Les organisateurs proposent encore ; les votants proposent des candidats, en ajoutant des candidats | `Semifinal`, ou `Final` sans demi-finale |
@@ -38,6 +38,10 @@ réservée à « aucun prix ». L'application tire la clé de son catalogue, de 
 | `Final` | Les votants classent les finalistes et « aucun prix » | `Counted` |
 | `Counted` | Les organisateurs font un `preview()` des résultats | `Announced` |
 | `Announced` | Tout le monde lit `results()` | — |
+
+`advance($edition, $from)` nomme la phase à fermer : celle que montrait l'écran de l'organisateur, envoyée avec son
+formulaire, ou celle qu'une tâche planifiée doit fermer. Quand l'édition est dans une autre phase, l'appel est refusé
+avec `Refusal::WrongPhase` avant tout décompte : un bouton cliqué deux fois ferme une phase, pas deux.
 
 Avancer depuis une phase de vote dépouille chacune de ses catégories, comme le décrit
 [dépouillement et résultats](counting.md). Avancer une édition annoncée est refusé avec `Refusal::WrongPhase`.
@@ -57,9 +61,11 @@ $awards->ballot('2027', 'novel', $voter);   // the voter's own ballot of the cur
 | `Final` | Un classement de 1 à toutes les options, les clés seulement, `no-award` parmi elles quand la catégorie l'offre | Non |
 
 Un votant dépose un bulletin par catégorie et par phase ; voter de nouveau le remplace jusqu'à la fin de la phase. Un
-bulletin hors d'une phase de vote est refusé avec `Refusal::WrongPhase`, un votant que la `VoterEligibility` de
-l'application écarte avec `Refusal::VoterNotEligible`, et un bulletin qui enfreint les règles de la phase avec
-`InvalidAward`, qui dit comment. `finalOptions()` liste les options de la finale dans leur ordre.
+bulletin et la fermeture d'une phase ne s'exécutent jamais ensemble : un bulletin accepté est toujours compté, et celui
+qui arrive pendant le décompte attend, puis est refusé. Un bulletin hors d'une phase de vote est refusé avec
+`Refusal::WrongPhase`, un votant que la `VoterEligibility` de l'application écarte avec `Refusal::VoterNotEligible`, et
+un bulletin qui enfreint les règles de la phase avec `InvalidAward`, qui dit comment. `finalOptions()` liste les options
+de la finale dans leur ordre.
 
 Tant qu'une catégorie n'offre aucun candidat ou un seul, un bulletin de candidature ou de demi-finale contient ce
 candidat seul, ou un candidat ajouté : les premiers candidats d'une catégorie ouverte arrivent un à un. Une finale de

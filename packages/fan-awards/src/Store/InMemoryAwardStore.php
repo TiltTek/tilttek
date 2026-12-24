@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\FanAwards\Store;
 
+use Closure;
 use Tilttek\FanAwards\Contract\AwardStore;
 use Tilttek\FanAwards\Edition;
 use Tilttek\FanAwards\Nominee;
@@ -11,7 +12,8 @@ use Tilttek\FanAwards\Phase;
 use Tilttek\FanAwards\PhaseCount;
 
 /**
- * The editions kept in memory, for tests and for an application that rebuilds them at each start.
+ * The editions kept in memory, for tests and for an application that rebuilds them at each start. One process runs one
+ * work at a time: `exclusively()` runs it as it is, and undoes nothing when it throws.
  */
 final class InMemoryAwardStore implements AwardStore
 {
@@ -39,6 +41,11 @@ final class InMemoryAwardStore implements AwardStore
      * @var array<string, array<string, PhaseCount>> by edition and category, then phase
      */
     private array $counts = [];
+
+    public function exclusively(string $edition, Closure $work): mixed
+    {
+        return $work();
+    }
 
     public function edition(string $key): ?Edition
     {

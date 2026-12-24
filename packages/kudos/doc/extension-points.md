@@ -7,6 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|---|
 | `Messages` | Its list of messages | `Messages::defaults()` |
 | `Limits` | Its daily cap, and its limit per receiver over a period | Five a day, three per receiver in seven days |
+| `Contract\KudosNotices` | Where the notices owed to the observers are kept | None: the application gives one; `Notices\InMemoryKudosNotices` in tests |
 | `Contract\KudosPreferences` | The members' choice to take thanks or not | `Preferences\AcceptAll` |
 | `Contract\MemberTimeZones` | The time zone each member's day is counted in | `TimeZone\SiteTimeZone`, UTC |
 | `Contract\KudosObserver` | What to do with thanks given or cancelled | None |
@@ -54,9 +55,45 @@ otherwise. `TimeZone\SiteTimeZone` gives the site's zone to every member.
 
 ## Observers
 
-`KudosObserver::given()` and `cancelled()` are told once, after the journal wrote the entry, never for a request
-repeated under the same key. An observer that sends a notification or a message on a bus carries the event's
-identifiers, never more.
+`KudosObserver::given()` is told at least once and `cancelled()` once, after the journal wrote the entry. A `KudosGiven`
+is told again while an observer has not taken it without an exception: an observer handles each key once. A
+`KudosCancelled` is lost for an observer that fails. An observer that sends a notification or a message on a bus carries
+the event's identifiers, never more.
+
+## The notices
+
+`KudosNotices` keeps the keys of the thanks the observers are still to be told: `keep($key)` before the thanks are
+written, `isDue($key)`, and `clear($key)` once every observer took them. The request that makes up for a failure usually
+runs in another process, so the store is one they share — a table of one column in the database, unique:
+
+```php
+final readonly class DbalKudosNotices implements KudosNotices
+{
+    public function __construct(private Connection $connection)
+    {
+    }
+
+    public function keep(string $key): void
+    {
+        if (!$this->isDue($key)) {
+            $this->connection->insert('kudos_notice', ['thanks_key' => $key]);
+        }
+    }
+
+    public function isDue(string $key): bool
+    {
+        return false !== $this->connection->fetchOne('SELECT 1 FROM kudos_notice WHERE thanks_key = ?', [$key]);
+    }
+
+    public function clear(string $key): void
+    {
+        $this->connection->delete('kudos_notice', ['thanks_key' => $key]);
+    }
+}
+```
+
+A scheduled task reads the keys left in that table and passes each one to `Kudos::deliver()`. The library calls `keep()`
+under the giver's lock. `Notices\InMemoryKudosNotices` holds within one process.
 
 ## The giver's lock
 

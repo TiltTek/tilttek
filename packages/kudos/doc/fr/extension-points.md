@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=683a2a9ff76ec1ff2d29ccf6c3e9e2f7212f666c241bea2c61ebcad911ad5de3 -->
+<!-- phil-dev source-sha256=05c9a0c0113977d7970800413762b5aa1fd803ce435069b89153c7acf30b7f58 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -8,6 +8,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|---|
 | `Messages` | Sa liste de messages | `Messages::defaults()` |
 | `Limits` | Son plafond quotidien, et sa limite par destinataire sur une période | Cinq par jour, trois par destinataire en sept jours |
+| `Contract\KudosNotices` | Où l'on garde les avis dus aux observateurs | Aucune : l'application en donne un ; `Notices\InMemoryKudosNotices` dans les tests |
 | `Contract\KudosPreferences` | Le choix des membres de recevoir ou non des remerciements | `Preferences\AcceptAll` |
 | `Contract\MemberTimeZones` | Le fuseau horaire dans lequel la journée de chaque membre est comptée | `TimeZone\SiteTimeZone`, UTC |
 | `Contract\KudosObserver` | Ce qu'il faut faire des remerciements donnés ou annulés | Aucune |
@@ -55,9 +56,46 @@ choisi, sinon celui du site. `TimeZone\SiteTimeZone` donne le fuseau du site à 
 
 ## Observateurs
 
-`KudosObserver::given()` et `cancelled()` sont informés une seule fois, après que le journal a écrit l'entrée, jamais
-pour une requête répétée sous la même clé. Un observateur qui envoie une notification ou un message sur un bus porte
-les identifiants de l'événement, jamais davantage.
+`KudosObserver::given()` est informé au moins une fois et `cancelled()` une seule fois, après que le journal a écrit
+l'entrée. Un `KudosGiven` s'annonce de nouveau tant qu'un observateur ne l'a pas pris sans exception : un observateur ne
+traite chaque clé qu'une fois. Un `KudosCancelled` se perd pour un observateur qui échoue. Un observateur qui envoie une
+notification ou un message sur un bus porte les identifiants de l'événement, jamais davantage.
+
+## Les avis
+
+`KudosNotices` garde les clés des remerciements que les observateurs ont encore à apprendre : `keep($key)` avant que le
+remerciement soit écrit, `isDue($key)`, et `clear($key)` une fois que tous les observateurs l'ont pris. La requête qui
+rattrape un échec s'exécute d'ordinaire dans un autre processus : le magasin est donc partagé entre eux — une table
+d'une seule colonne dans la base de données, unique :
+
+```php
+final readonly class DbalKudosNotices implements KudosNotices
+{
+    public function __construct(private Connection $connection)
+    {
+    }
+
+    public function keep(string $key): void
+    {
+        if (!$this->isDue($key)) {
+            $this->connection->insert('kudos_notice', ['thanks_key' => $key]);
+        }
+    }
+
+    public function isDue(string $key): bool
+    {
+        return false !== $this->connection->fetchOne('SELECT 1 FROM kudos_notice WHERE thanks_key = ?', [$key]);
+    }
+
+    public function clear(string $key): void
+    {
+        $this->connection->delete('kudos_notice', ['thanks_key' => $key]);
+    }
+}
+```
+
+Une tâche planifiée lit les clés qui restent dans cette table et passe chacune à `Kudos::deliver()`. La bibliothèque
+appelle `keep()` sous le verrou du donneur. `Notices\InMemoryKudosNotices` tient dans un seul processus.
 
 ## Le verrou du donneur
 

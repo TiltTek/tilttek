@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-sodium": "*",
-        "tilttek/card-deck": "^0.1@dev",
+        "tilttek/card-deck": "^0.2@dev",
         "tilttek/dice": "^0.4@dev",
         "tilttek/game-engine": "^0.2@dev"
     },

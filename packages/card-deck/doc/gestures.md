@@ -20,8 +20,33 @@ A card that lands in the draw pile always lies face down, whatever the gesture a
 each once, and gives 1 to 1 024 cards to each; a gesture out of those bounds is refused when it is made, with
 `InvalidDefinition`.
 
-The library checks what the state of the game allows; whose turn it is, and which player may move which card, are
-rules of the game the application checks before it plays the gesture.
+## Who may play a gesture
+
+The library checks what the state of the game allows; whose turn it is, and which player may move which card, are rules
+of the game. The application writes them in a `Contract\GestureAccess`, which `CardTable` requires and asks before it
+applies each gesture. A table whose players draw to their own hand and discard from it:
+
+```php
+final readonly class OwnHand implements GestureAccess
+{
+    public function allows(?PlayerId $actor, Gesture $gesture, DeckState $state): bool
+    {
+        return match (true) {
+            null === $actor => $gesture instanceof Deal || $gesture instanceof Shuffle,
+            $gesture instanceof Draw => $gesture->player->value === $actor->value,
+            $gesture instanceof Discard => $state->zoneOf($gesture->card)->isHandOf($actor),
+            default => false,
+        };
+    }
+}
+```
+
+The actor is the signed-in player, the fourth argument of `CardTable::play()`, never a player read from the gesture:
+Bob may well send a `Draw` for Alice. A null actor is the table itself, the server that deals or shuffles on its own.
+The state is the game before the gesture with every hidden card, so it never leaves the server. A gesture the rules do
+not name is refused, with `ForbiddenGesture`, whose message names neither the card nor the zone; nothing is recorded.
+
+`DeckState::apply()` asks nobody: an application that applies gestures without `CardTable` checks them itself.
 
 ## Shuffling is not starting a game
 

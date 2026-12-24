@@ -26,7 +26,8 @@ An object whose reference is longer than 100 bytes throws `InvalidKudos`.
 ## Keys
 
 The thanks are recorded once per idempotency key. Given again under the same key, `give()` returns the thanks already
-given, with `new` false: it refuses nothing, even when a cap has been reached since, and tells the observers nothing.
+given, with `new` false: it refuses nothing, even when a cap has been reached since, and tells the observers nothing
+once each of them took the event.
 The same key given to other thanks throws the `IdempotencyConflict` of `tilttek/activity`.
 
 The application may pass its own key — the identifier of the request, say. Without one, the key is
@@ -71,7 +72,7 @@ An application served by several processes passes `SymfonyGiverLock` as the last
 use Symfony\Component\Lock\LockFactory;
 use Tilttek\Kudos\Lock\SymfonyGiverLock;
 
-$kudos = new Kudos($journal, $clock, lock: new SymfonyGiverLock(new LockFactory($store)));
+$kudos = new Kudos($journal, $clock, $notices, lock: new SymfonyGiverLock(new LockFactory($store)));
 ```
 
 The lock of a giver is named `tilttek_kudos.giver.` and a SHA-256 hash of their reference, so the store names no member;
@@ -115,6 +116,16 @@ derived from the thanks, such as the notifications it sent.
 
 ## Events
 
-`Contract\KudosObserver` is told once of `KudosGiven` and `KudosCancelled`, after the journal wrote the entry. Each
+`Contract\KudosObserver` is told of `KudosGiven` at least once and of `KudosCancelled` once, after the journal wrote the
+entry. Each
 event carries identifiers only — the key, the giver, the receiver, the message's name, the object —, for the
 application to relay as a notification or a message on its bus. The library sends no notification itself.
+
+An observer that fails does not lose the thanks. `Contract\KudosNotices` keeps the key of the thanks, from before they
+are written until every observer took the event: `give()` tries them all, then throws the first exception, the thanks
+given. The same thanks given again under their key tell the event again; `deliver($key)` does it without giving
+anything, from a scheduled task for instance, and returns whether the observers were told. Thanks withdrawn meanwhile,
+or whose giver or receiver was erased, are told to nobody.
+
+Every observer is told again, those that had succeeded included, and two requests of the same thanks at the same
+instant may both tell them: an observer handles each `KudosGiven::$key` once.

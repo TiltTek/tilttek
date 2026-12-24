@@ -6,6 +6,35 @@ All notable changes to `tilttek/guilds` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Goals::deliver()` tells again a goal reached that an observer failed on.
+
+### Changed
+
+- A store of the application implements `Contract\GuildStore::handOver()`, which hands a guild over in one write.
+- A store of the application implements `Contract\GoalStore::reach()`, `undelivered()` and `markDelivered()`, which keep
+  the event of a goal reached until its observers took it.
+- An observer may be told the same `GoalReached` again: it handles each goal once, by its key.
+
+### Fixed
+
+- `Guilds::approve()` checks that the guild has room before it takes the request away: a request refused with
+  `Refusal::Full` keeps waiting (audit C21).
+- `Goals::contribute()` no longer loses a `GoalReached` when an observer fails: every observer is tried, the first
+  exception thrown, and the same contribution made again under its key tells the event again (audit C26).
+
+### Security
+
+- `Guilds::erase()` no longer tells the observers the identifier of the member it erases: `Change::Withdrawn` and
+  `Change::Left` are told with a null member (audit A5).
+- `Guilds::transfer()` hands the guild over in one write: a failure halfway no longer leaves it without a founder, nor
+  two transfers at once with two; the transfer that comes second is refused with `Refusal::NotAllowed` (audit C22).
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

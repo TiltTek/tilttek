@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05f55371a54889b13e7634cad8302b7ff47b5d9893415d08cde60caf936da487 -->
+<!-- phil-dev source-sha256=4a19f28a5cfac0b3e89b82b95b0542a4d16a156829030380ba9d507257c59c4e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -22,5 +22,6 @@ Chaque type public du paquet, avec son rôle.
 | `GameRecord` | Ce qu'un magasin garde d'une partie, avec sa version |
 | `Reveal` | Une partie terminée, publiée pour que chacun la vérifie |
 | `Contract\GameStore` | Le port du magasin |
+| `Contract\GestureAccess` | Qui peut jouer quel geste, selon les règles du jeu |
 | `Store\InMemoryGameStore` | Le magasin en mémoire, pour les tests |
 | `Exception\CardDeckException` et ses quatre exceptions | [Exceptions](exceptions.md) |

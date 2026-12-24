@@ -43,6 +43,15 @@ interface GuildStore
      */
     public function saveMembership(Membership $membership): void;
 
+    /**
+     * Hands the guild over in one write: the founder becomes an administrator and the other member the founder, each
+     * entered since the same moment. The roles are read again inside the write, under a lock on the guild, so that two
+     * transfers at once never leave it two founders, nor a failure none.
+     *
+     * @return bool false, and nothing written, when `$from` is no longer the founder or `$to` no longer a member
+     */
+    public function handOver(string $guild, string $from, string $to): bool;
+
     public function removeMembership(string $guild, string $member): void;
 
     /**

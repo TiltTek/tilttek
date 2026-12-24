@@ -30,6 +30,7 @@ whose one dependency is `tilttek/dice`, for the seed and its commitment.
 | `Shuffler`: the Fisher-Yates shuffle on the randomizer of a seed | Implemented and tested |
 | `View\*`: what a player or a spectator may see | Implemented and tested |
 | `CardTable`, `GameRecord`, `Reveal`: open, start, play against a version, view, finish and verify a game | Implemented and tested |
+| `Contract\GestureAccess`: the rules of the game asked who may play each gesture | Implemented and tested |
 | `Contract\GameStore`, `Store\InMemoryGameStore`: the store port, and the store in memory for tests | Implemented and tested |
 | A store on Doctrine DBAL, a Symfony bundle, a Mercure push of the views | Not started: adapters of the application, or of a future bundle |
 
@@ -61,7 +62,7 @@ use Tilttek\CardDeck\PlayerId;
 use Tilttek\CardDeck\StandardDeck;
 use Tilttek\Dice\Fairness\Seed;
 
-$table = new CardTable($store); // your Contract\GameStore
+$table = new CardTable($store, $rules); // your Contract\GameStore and Contract\GestureAccess
 $game = new GameId('g-7f3a');
 $alice = new PlayerId('u-101');
 $bob = new PlayerId('u-102');
@@ -70,10 +71,10 @@ $commitment = $table->open($game, StandardDeck::create(jokers: 2), Seed::generat
 // Publish $commitment->hex, then let the players choose their seed.
 $table->start($game, $clientSeed);
 
-$table->play($game, 1, new Deal([$alice, $bob], 7));
+$table->play($game, 1, new Deal([$alice, $bob], 7), null); // null: the table deals
 $view = $table->view($game, $alice);           // send $view->toArray() to Alice, and nothing else
 
-$table->play($game, $view->version, new Discard($cardAliceChose));
+$table->play($game, $view->version, new Discard($cardAliceChose), $alice);
 $reveal = $table->finish($game);               // publish $reveal->toArray(): anyone can verify the game
 ```
 

@@ -148,7 +148,10 @@ final readonly class InCharacterMail
         $this->correspondent($campaign, $member);
 
         foreach ($this->store->letters($campaign) as $letter) {
-            if ($letter->isRecipient($member) && !$letter->isDeliveredOn($kept->today)) {
+            // A letter keeps the mark of an earlier withdrawal: a member enrolled again may meet it here.
+            $marked = \in_array($member, $letter->withdrawnRecipients, true);
+
+            if ($letter->isRecipient($member) && !$marked && !$letter->isDeliveredOn($kept->today)) {
                 $this->store->saveLetter($letter->withdrawnFrom($member));
             }
         }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e70f06926e02b2191bfe7c66226bc16e8766cde5e22fdeee316c8c87b8647fb7 -->
+<!-- phil-dev source-sha256=48d8fc1e81759f39bbfe56a31043fd6eada424bc2ba4437988540812d55cbce6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- `CardTable` prend un `Contract\GestureAccess` comme deuxième argument, obligatoire : les règles du jeu de
+  l'application, qui disent qui peut jouer quel geste.
+- `CardTable::play()` prend le joueur qui demande le geste comme quatrième argument, obligatoire, null pour la table
+  elle-même. Le journal ne garde aucun acteur : les parties déjà enregistrées se rejouent telles quelles.
 
 ### Sécurité
 
+- `CardTable::play()` consulte les règles du jeu avant d'appliquer un geste, et refuse avec
+  `Exception\ForbiddenGesture` : elle enregistrait n'importe quel geste sans demander qui le jouait, et une application
+  qui oubliait de vérifier laissait un joueur piger pour un autre ou défausser de sa main (audit C28).
 - Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-26

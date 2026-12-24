@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5dd7931f2aacf8bac05fafa380e71380fd7db00437a0c27bd18daca6e43e9954 -->
+<!-- phil-dev source-sha256=5584bd16d77268e59ccc19b42503f083e71edc0b79381c82dff25edb4fc40dc5 -->
 # tilttek/card-deck
 
 **Des paquets de cartes pour le jeu en ligne : mélangés à partir d'une graine vérifiable, pigés, distribués et défaussés,
@@ -33,6 +33,7 @@ engagement.
 | `Shuffler` : le mélange de Fisher-Yates sur le générateur aléatoire d'une graine | Implémenté et testé |
 | `View\*` : ce qu'un joueur ou un spectateur peut voir | Implémenté et testé |
 | `CardTable`, `GameRecord`, `Reveal` : ouvrir, démarrer, jouer sur une version, voir, terminer et vérifier une partie | Implémenté et testé |
+| `Contract\GestureAccess` : les règles du jeu, à qui on demande qui peut jouer chaque geste | Implémenté et testé |
 | `Contract\GameStore`, `Store\InMemoryGameStore` : le port du magasin, et le magasin en mémoire pour les tests | Implémenté et testé |
 | Un magasin sur Doctrine DBAL, un bundle Symfony, une poussée des vues par Mercure | Non commencé : des adaptateurs de l'application, ou d'un futur bundle |
 
@@ -64,7 +65,7 @@ use Tilttek\CardDeck\PlayerId;
 use Tilttek\CardDeck\StandardDeck;
 use Tilttek\Dice\Fairness\Seed;
 
-$table = new CardTable($store); // your Contract\GameStore
+$table = new CardTable($store, $rules); // your Contract\GameStore and Contract\GestureAccess
 $game = new GameId('g-7f3a');
 $alice = new PlayerId('u-101');
 $bob = new PlayerId('u-102');
@@ -73,10 +74,10 @@ $commitment = $table->open($game, StandardDeck::create(jokers: 2), Seed::generat
 // Publish $commitment->hex, then let the players choose their seed.
 $table->start($game, $clientSeed);
 
-$table->play($game, 1, new Deal([$alice, $bob], 7));
+$table->play($game, 1, new Deal([$alice, $bob], 7), null); // null: the table deals
 $view = $table->view($game, $alice);           // send $view->toArray() to Alice, and nothing else
 
-$table->play($game, $view->version, new Discard($cardAliceChose));
+$table->play($game, $view->version, new Discard($cardAliceChose), $alice);
 $reveal = $table->finish($game);               // publish $reveal->toArray(): anyone can verify the game
 ```
 

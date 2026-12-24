@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78a6d827a671313c364636884a30791c06e8fd6d416417fbec37557aec51e8b6 -->
+<!-- phil-dev source-sha256=15c783505b05f01fba7b4fc140b5313f72bfc2cf902ee564cb8336ba23c71faa -->
 # tilttek/tavern-games
 
 **Des jeux classiques de dés et de cartes pour une table de taverne en ligne, tour par tour : dés et mélanges
@@ -74,8 +74,8 @@ $tavern->ending('table:7', 'seat:bob')?->tone;        // Victory, Tie or GoodGam
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, `ext-sodium`, `tilttek/game-engine` 0.1, `tilttek/dice` 0.4 et
-`tilttek/card-deck` 0.1.
+PHP 8.5 ou une version plus récente, `ext-sodium`, `tilttek/game-engine` 0.2, `tilttek/dice` 0.4 et
+`tilttek/card-deck` 0.2.
 
 ## Contribuer
 

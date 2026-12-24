@@ -95,6 +95,8 @@ final readonly class Guilds
         $this->checkRoomFor($member);
 
         if (Admission::Open === $found->admission) {
+            $this->checkPlace($found);
+
             return $this->enter($found, $member, Change::Joined, null);
         }
 
@@ -120,13 +122,15 @@ final readonly class Guilds
     }
 
     /**
-     * The founder or an administrator approves a waiting request: the member enters the guild if it has room.
+     * The founder or an administrator approves a waiting request: the member enters the guild if it has room; the
+     * request keeps waiting when it is full.
      */
     public function approve(ResourceReference $guild, ResourceReference $member, ResourceReference $by): Membership
     {
         $found = $this->guild($guild);
         $this->administrator($guild, $by);
         $this->pendingRequest($guild, $member);
+        $this->checkPlace($found);
         $this->store->removeRequest($guild->toString(), $member->toString());
 
         return $this->enter($found, $member, Change::Approved, $by);
@@ -212,8 +216,10 @@ final readonly class Guilds
             throw GuildRefused::because(Refusal::NotAllowed);
         }
 
-        $this->store->saveMembership($founder->as(Role::Administrator));
-        $this->store->saveMembership($heir->as(Role::Founder));
+        if (!$this->store->handOver($guild->toString(), $founder->member->toString(), $heir->member->toString())) {
+            throw GuildRefused::because(Refusal::NotAllowed);
+        }
+
         $this->tell($guild, Change::Transferred, $to, $by);
     }
 
@@ -302,12 +308,14 @@ final readonly class Guilds
     /**
      * Erases what the guilds keep of the member: their requests and their memberships. A guild they founded passes to
      * its earliest administrator, else to its earliest member, and is dissolved when they were its only member.
+     *
+     * The observers are told each change without the erased member's identifier.
      */
     public function erase(ResourceReference $member): void
     {
         foreach ($this->store->requestsOf($member->toString()) as $request) {
             $this->store->removeRequest($request->guild->toString(), $member->toString());
-            $this->tell($request->guild, Change::Withdrawn, $member, null);
+            $this->tell($request->guild, Change::Withdrawn, null, null);
         }
 
         foreach ($this->store->membershipsOf($member->toString()) as $membership) {
@@ -315,7 +323,7 @@ final readonly class Guilds
             $this->store->removeMembership($guild->toString(), $member->toString());
 
             if (Role::Founder !== $membership->role) {
-                $this->tell($guild, Change::Left, $member, null);
+                $this->tell($guild, Change::Left, null, null);
 
                 continue;
             }
@@ -347,12 +355,15 @@ final readonly class Guilds
         return $members[0] ?? null;
     }
 
-    private function enter(Guild $guild, ResourceReference $member, Change $change, ?ResourceReference $by): Membership
+    private function checkPlace(Guild $guild): void
     {
         if ($this->store->countMembers($guild->reference->toString()) >= $guild->capacity) {
             throw GuildRefused::because(Refusal::Full);
         }
+    }
 
+    private function enter(Guild $guild, ResourceReference $member, Change $change, ?ResourceReference $by): Membership
+    {
         $membership = new Membership($guild->reference, $member, Role::Member, $this->clock->now());
         $this->store->saveMembership($membership);
         $this->tell($guild->reference, $change, $member, $by);

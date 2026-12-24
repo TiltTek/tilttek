@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\Guilds\Contribution;
 use Tilttek\Guilds\Exception\GuildRefused;
@@ -164,6 +165,67 @@ final class GoalsTest extends TestCase
         self::assertSame(2, $this->goals->contribute('k', $this->member('2'), 2, 'game:1')->points);
     }
 
+    public function testAGoalReachedIsToldAgainWhenTheContributionIsMadeAgain(): void
+    {
+        $this->goals->open('k', $this->guild, 'Goal', 2, $this->founder);
+        $this->recorder->failures = ['Relay down'];
+        $this->assertFails('Relay down', fn (): GoalProgress => $this->goals->contribute('k', $this->member('2'), 3, 'game:1'));
+        self::assertSame([], $this->recorder->reachedSummary());
+
+        $this->clock->modify('+1 hour');
+        $again = $this->goals->contribute('k', $this->member('2'), 3, 'game:1');
+        $this->goals->contribute('k', $this->member('2'), 3, 'game:1');
+
+        self::assertSame([3, true], [$again->points, $again->isReached()]);
+        self::assertSame(['k guild:44 3 2026-12-01 10:00:00'], $this->recorder->reachedSummary());
+        self::assertFalse($this->goals->deliver('k'));
+    }
+
+    public function testEveryObserverIsToldAGoalReachedDespiteTheFailureOfAnother(): void
+    {
+        $second = new Recorder();
+        $third = new Recorder();
+        $goals = new Goals($this->store, $this->guilds, $this->clock, observers: [$this->recorder, $second, $third]);
+        $goals->open('k', $this->guild, 'Goal', 2, $this->founder);
+
+        $this->recorder->failures = ['First down', 'First still down'];
+        $second->failures = ['Second down'];
+
+        $this->assertFails('First down', fn (): GoalProgress => $goals->contribute('k', $this->member('2'), 2));
+        self::assertSame([0, 0, 1], [\count($this->recorder->reached), \count($second->reached), \count($third->reached)]);
+
+        $this->assertFails('First still down', static fn (): bool => $goals->deliver('k'));
+        self::assertTrue($goals->deliver('k'));
+        self::assertFalse($goals->deliver('k'));
+        self::assertSame([1, 2, 3], [\count($this->recorder->reached), \count($second->reached), \count($third->reached)]);
+    }
+
+    public function testAGoalOwesNothingBeforeItIsReachedNorWithoutObserver(): void
+    {
+        $goals = new Goals($this->store, $this->guilds, $this->clock);
+        $goals->open('k', $this->guild, 'Goal', 2, $this->founder);
+        self::assertFalse($goals->deliver('k'));
+
+        $goals->contribute('k', $this->member('2'), 2);
+
+        self::assertNull($this->store->undelivered('k'));
+        self::assertFalse($goals->deliver('k'));
+    }
+
+    public function testAFormerMemberReplayingTheirKeyMakesNobodyTold(): void
+    {
+        $this->goals->open('k', $this->guild, 'Goal', 2, $this->founder);
+        $this->recorder->failures = ['Relay down'];
+        $this->assertFails('Relay down', fn (): GoalProgress => $this->goals->contribute('k', $this->member('2'), 2, 'game:1'));
+        $this->guilds->leave($this->guild, $this->member('2'));
+
+        $this->assertRefused(Refusal::NotMember, fn (): GoalProgress => $this->goals->contribute('k', $this->member('2'), 2, 'game:1'));
+
+        self::assertSame([], $this->recorder->reachedSummary());
+        self::assertTrue($this->goals->deliver('k'));
+        self::assertSame(['k guild:44 2 2026-12-01 10:00:00'], $this->recorder->reachedSummary());
+    }
+
     public function testOnlyMembersContribute(): void
     {
         $this->goals->open('k', $this->guild, 'Goal', 10, $this->founder);
@@ -250,7 +312,7 @@ final class GoalsTest extends TestCase
 
     public function testAnUnknownGoalIsReported(): void
     {
-        foreach ([fn (): GoalProgress => $this->goals->progress('none'), fn (): int => $this->goals->contributed('none', $this->founder), fn (): GoalProgress => $this->goals->contribute('none', $this->founder, 1), fn (): Goal => $this->goals->close('none', $this->founder)] as $act) {
+        foreach ([fn (): GoalProgress => $this->goals->progress('none'), fn (): int => $this->goals->contributed('none', $this->founder), fn (): GoalProgress => $this->goals->contribute('none', $this->founder, 1), fn (): Goal => $this->goals->close('none', $this->founder), fn (): bool => $this->goals->deliver('none')] as $act) {
             try {
                 $act();
                 self::fail('The goal was found.');
@@ -294,6 +356,16 @@ final class GoalsTest extends TestCase
         $this->goals->erase($this->member('3'));
 
         self::assertSame([9, 1], [$this->goals->progress('k')->points, $this->goals->progress('k')->contributors]);
+    }
+
+    private function assertFails(string $message, callable $act): void
+    {
+        try {
+            $act();
+            self::fail('No observer failed.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($message, $runtimeException->getMessage());
+        }
     }
 
     private function assertRefused(Refusal $refusal, callable $act): void

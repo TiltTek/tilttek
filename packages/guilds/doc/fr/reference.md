@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a2e0ce5cae3acac663155b3abda471270785e9bc7a7a0f11e35afd082230130 -->
+<!-- phil-dev source-sha256=200980850b7d6fe8582995af207d1b7764b0622ad9231a0b16f133d1f6ff88a7 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -13,14 +13,14 @@ Chaque type public du paquet, avec son rôle.
 | `Membership` | Un membre d'une guilde, son rôle et depuis quand |
 | `JoinRequest` | La demande en attente d'un membre pour entrer dans une guilde |
 | `Limits` | Guildes par membre, demandes en attente par guilde, objectifs ouverts par guilde |
-| `Goals` | Ouvre, alimente, lit, ferme et efface les objectifs de la piste de groupe |
+| `Goals` | Ouvre, alimente, lit, ferme et efface les objectifs de la piste de groupe, et annonce de nouveau un objectif atteint |
 | `Goal` | Un objectif : clé, guilde, nom, cible, ouverture, échéance, moments d'atteinte et de fermeture |
 | `Contribution` | Les points qu'un membre a apportés à un objectif, sous une clé ou non |
 | `GoalProgress` | Où en est un objectif : points, contributeurs, part, reste |
 | `GuildTeamMembership` | Les guildes comme équipes de `tilttek/quests` |
 | `GuildChanged` | Annoncé après chaque acte sur une guilde, des identifiants seulement |
 | `Change` | Ce qui est arrivé à une guilde ou à un membre |
-| `GoalReached` | Annoncé quand un objectif atteint sa cible, des identifiants seulement |
+| `GoalReached` | Annoncé au moins une fois quand un objectif atteint sa cible, des identifiants seulement |
 | `Refusal` | Pourquoi un acte est refusé |
 | `Contract\GuildStore` | Où l'on garde les guildes, les adhésions et les demandes |
 | `Contract\GoalStore` | Où l'on garde les objectifs et les contributions |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\FanAwards\Contract;
 
+use Closure;
 use Tilttek\FanAwards\Edition;
 use Tilttek\FanAwards\Nominee;
 use Tilttek\FanAwards\Phase;
@@ -17,6 +18,20 @@ use Tilttek\FanAwards\PhaseCount;
  */
 interface AwardStore
 {
+    /**
+     * Runs the work while no other work of the same edition runs, and gives back what it returns; what it wrote is kept
+     * whole when it returns, and undone when it throws, its exception passed on. In a database: a transaction that locks
+     * the row of the edition before the first read, so that the work never reads a phase another one is closing. An
+     * edition the store does not hold has no row to lock: the work runs, and finds none.
+     *
+     * @template T
+     *
+     * @param Closure(): T $work
+     *
+     * @return T
+     */
+    public function exclusively(string $edition, Closure $work): mixed;
+
     public function edition(string $key): ?Edition;
 
     /**

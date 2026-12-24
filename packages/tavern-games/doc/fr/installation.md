@@ -1,12 +1,12 @@
-<!-- phil-dev source-sha256=817fd1786ba34322e8b9810eab10dc011bd9149b9ba6f7dcc29bd2112ccc50c6 -->
+<!-- phil-dev source-sha256=81e90f4eb56ed0aa54513e00c0047ac03d83371a3aa2d80866177ee9d840ba84 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `ext-sodium`.
-- `tilttek/game-engine` 0.1, qui fait tourner les tables, garde leurs journaux et tire leur hasard.
+- `tilttek/game-engine` 0.2, qui fait tourner les tables, garde leurs journaux et tire leur hasard.
 - `tilttek/dice` 0.4, qui lance les dés des jeux de dés.
-- `tilttek/card-deck` 0.1, qui garde les cartes des jeux de cartes.
+- `tilttek/card-deck` 0.2, qui garde les cartes des jeux de cartes.
 
 ## Installation
 

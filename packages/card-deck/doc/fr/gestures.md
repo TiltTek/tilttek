@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e4ff9b053cfafe3318d8e14d5b825b8a74a64d8622c624981c629c56d20177e -->
+<!-- phil-dev source-sha256=9f284091193338e3b800517376ee1d443ce8064115e01b0fecd8279045b099b0 -->
 # Gestes
 
 Chaque changement d'une partie est un geste : un objet-valeur sous `Tilttek\CardDeck\Gesture`, appliqué par
@@ -21,8 +21,35 @@ Une carte qui arrive dans la pioche est toujours face cachée, quoi que le geste
 joueurs, chacun une seule fois, et donne de 1 à 1 024 cartes à chacun ; un geste hors de ces bornes est refusé à sa
 création, avec `InvalidDefinition`.
 
+## Qui peut jouer un geste
+
 La bibliothèque vérifie ce que l'état de la partie permet ; à qui le tour, et quel joueur peut déplacer quelle carte,
-sont des règles du jeu que l'application vérifie avant de jouer le geste.
+sont des règles du jeu. L'application les écrit dans un `Contract\GestureAccess`, que `CardTable` exige et consulte
+avant d'appliquer chaque geste. Une table dont les joueurs pigent dans leur propre main et en défaussent :
+
+```php
+final readonly class OwnHand implements GestureAccess
+{
+    public function allows(?PlayerId $actor, Gesture $gesture, DeckState $state): bool
+    {
+        return match (true) {
+            null === $actor => $gesture instanceof Deal || $gesture instanceof Shuffle,
+            $gesture instanceof Draw => $gesture->player->value === $actor->value,
+            $gesture instanceof Discard => $state->zoneOf($gesture->card)->isHandOf($actor),
+            default => false,
+        };
+    }
+}
+```
+
+L'acteur est le joueur connecté, le quatrième argument de `CardTable::play()`, jamais un joueur lu dans le geste : Bob
+peut très bien envoyer un `Draw` pour Alice. Un acteur null est la table elle-même, le serveur qui distribue ou mélange
+de son propre chef. L'état est la partie avant le geste, avec chaque carte cachée : il ne quitte donc jamais le serveur.
+Un geste que les règles ne nomment pas est refusé, avec `ForbiddenGesture`, dont le message ne nomme ni la carte ni la
+zone ; rien n'est enregistré.
+
+`DeckState::apply()` ne consulte personne : une application qui applique des gestes sans `CardTable` les vérifie
+elle-même.
 
 ## Mélanger n'est pas démarrer une partie
 

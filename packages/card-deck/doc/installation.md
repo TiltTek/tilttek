@@ -14,10 +14,14 @@ composer require tilttek/card-deck
 ## Wiring the library
 
 The library has no service to configure. An application gives `CardTable` its own store — an implementation of
-`Contract\GameStore` on its database ([Games and stores](games-and-stores.md#a-store-of-your-own)):
+`Contract\GameStore` on its database ([Games and stores](games-and-stores.md#a-store-of-your-own)) — and the rules of
+its game, a `Contract\GestureAccess` ([Gestures](gestures.md#who-may-play-a-gesture)):
 
 ```php
-$table = new CardTable(new DoctrineGameStore($connection)); // the application's adapter
+$table = new CardTable(
+    new DoctrineGameStore($connection), // the application's adapter
+    new OwnHand(),                      // the rules of its game
+);
 ```
 
 `CardTable` keeps nothing between two calls: one instance serves every request, in a worker as in a request. Each call

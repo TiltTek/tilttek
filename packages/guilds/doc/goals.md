@@ -35,16 +35,24 @@ counts towards that limit.
 $progress = $goals->contribute('lanterns-december', $member, 3, 'game:9812');
 ```
 
-Only a member of the guild contributes, `Refusal::NotMember` otherwise; a contribution brings 1 to 1,000,000,000
-points. Under a key — 1 to 100 ASCII letters, digits, `_`, `.`, `:` or `-` — a contribution made again by a member counts
-once and returns the goal's progress, even once the goal is over: a game recorded twice brings its points once.
-Membership is checked first, so a former member replaying a key is refused and reads nothing. Without a key, each call
-counts.
+Only a member of the guild contributes, `Refusal::NotMember` otherwise; a contribution brings 1 to 1,000,000,000 points.
+Under a key — 1 to 100 ASCII letters, digits, `_`, `.`, `:` or `-` — a contribution made again by a member counts once
+and returns the goal's progress, even once the goal is over: a game recorded twice brings its points once. Membership is
+checked first, so a former member replaying a key is refused and reads nothing. Without a key, each call counts.
 
 The contribution that meets or passes the target reaches the goal: its `reachedAt` is set, the observers are told a
 `GoalReached` — the goal, the guild, the points gathered, the moment —, and the goal takes no more contributions. A
 goal also stops taking them at its deadline, to the second, or once its founder or an administrator calls
 `close($goal, $by)`. A contribution to a goal that is over is refused with `Refusal::GoalOver`.
+
+An observer that fails does not lose the goal reached. The store keeps the event with the goal until every observer was
+told: `contribute()` tries them all, then throws the first exception, the contribution counted. The same contribution
+made again under its key tells the event again; without a key, `deliver($goal)` does, from a scheduled task for
+instance, and returns whether something was left to tell. Every observer is told again, so each one handles a goal by
+its key once.
+
+An application that wraps `contribute()` in a transaction rolls everything back when the exception leaves it, the event
+owed included: the contribution made again is then a new one, counted and told whole.
 
 A member who leaves the guild keeps their points in its total; they no longer contribute.
 

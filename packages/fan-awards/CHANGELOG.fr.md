@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3feb2265f8ea1d5d8e297d925dc49ad0d7de67fa75b6e55db86fb17e784e5824 -->
+<!-- phil-dev source-sha256=6627aae5ef379c2045ff1e70475cbba7124ae351a43517990c00db5e94b4da64 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/fan-awards` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- `FanAwards::advance()` prend la phase à fermer, `advance('2027', Phase::Nomination)` : le formulaire d'un organisateur
+  envoie la phase qu'il montrait, une tâche planifiée celle qu'elle doit fermer.
+- Un magasin de l'application implémente `Contract\AwardStore::exclusively()`, qui exécute un seul travail d'une
+  édition à la fois, dans une transaction.
+
+### Sécurité
+
+- Un bulletin accepté est toujours compté : `vote()`, `propose()` et `advance()` s'exécutent un à la fois par édition,
+  la phase relue sous le verrou. Un bulletin déposé pendant le décompte était accepté sans y figurer, et un bulletin
+  écrit pendant la fermeture de la phase était perdu (audit C18).
+- `advance()` demandé deux fois ferme une seule phase : le second appel est refusé avec `Refusal::WrongPhase` avant tout
+  décompte, alors qu'il fermait la phase suivante avant que quiconque ait voté (audit C19).
 
 ## 0.1.0-alpha - 2026-11-26
 

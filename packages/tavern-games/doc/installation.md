@@ -3,9 +3,9 @@
 ## Requirements
 
 - PHP 8.5 or later, with `ext-sodium`.
-- `tilttek/game-engine` 0.1, which runs the tables, keeps their logs and draws their chance.
+- `tilttek/game-engine` 0.2, which runs the tables, keeps their logs and draws their chance.
 - `tilttek/dice` 0.4, which rolls the dice of the dice games.
-- `tilttek/card-deck` 0.1, which keeps the cards of the card games.
+- `tilttek/card-deck` 0.2, which keeps the cards of the card games.
 
 ## Installing
 

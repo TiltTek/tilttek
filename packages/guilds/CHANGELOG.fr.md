@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=024d3086f5065d1fc2da0caa50ffa9796d2206ba0be7a2c96b8eb52aaea67d27 -->
+<!-- phil-dev source-sha256=479641ac876368c6bc04ea28e81e8577a076426d90bc68da55fcd73f3fddbff6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,37 @@
 Tous les changements notables de `tilttek/guilds` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Goals::deliver()` annonce de nouveau un objectif atteint sur lequel un observateur a échoué.
+
+### Modifié
+
+- Un magasin de l'application implémente `Contract\GuildStore::handOver()`, qui cède une guilde en une seule écriture.
+- Un magasin de l'application implémente `Contract\GoalStore::reach()`, `undelivered()` et `markDelivered()`, qui
+  gardent l'événement d'un objectif atteint jusqu'à ce que ses observateurs l'aient pris.
+- Un observateur peut recevoir de nouveau le même `GoalReached` : il ne traite chaque objectif qu'une fois, d'après sa
+  clé.
+
+### Corrigé
+
+- `Guilds::approve()` vérifie que la guilde a de la place avant de retirer la demande : une demande refusée avec
+  `Refusal::Full` reste en attente (audit C21).
+- `Goals::contribute()` ne perd plus un `GoalReached` quand un observateur échoue : tous les observateurs sont essayés,
+  la première exception est levée, et la même contribution refaite sous sa clé annonce de nouveau l'événement (audit
+  C26).
+
+### Sécurité
+
+- `Guilds::erase()` n'annonce plus aux observateurs l'identifiant du membre qu'elle efface : `Change::Withdrawn` et
+  `Change::Left` s'annoncent avec un membre null (audit A5).
+- `Guilds::transfer()` cède la guilde en une seule écriture : un échec à mi-chemin ne la laisse plus sans fondateur, ni
+  deux passations simultanées avec deux ; la seconde est refusée avec `Refusal::NotAllowed` (audit C22).
 
 ## 0.1.2-alpha - 2026-12-22
 

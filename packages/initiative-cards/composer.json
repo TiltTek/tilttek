@@ -21,7 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "tilttek/card-deck": "^0.1@dev"
+        "tilttek/card-deck": "^0.2@dev"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

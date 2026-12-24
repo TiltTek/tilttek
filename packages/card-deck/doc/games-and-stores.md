@@ -8,11 +8,13 @@
 |---|---|
 | `open(GameId, Deck, Seed): Commitment` | Stores a new game and returns the commitment to publish |
 | `start(GameId, string $clientSeed): DeckState` | Starts the game once: the draw pile shuffled |
-| `play(GameId, int $version, Gesture): DeckState` | Applies a gesture when the game is at that version, records it |
+| `play(GameId, int $version, Gesture, ?PlayerId $actor): DeckState` | Applies a gesture when the game is at that version and [the rules allow it to the actor](gestures.md#who-may-play-a-gesture), records it |
 | `view(GameId, ?PlayerId): PlayerView` | What a player — or a spectator — may see |
 | `finish(GameId): Reveal` | Finishes the game and reveals what anyone needs to verify it |
 
-A game is played once started and until finished; `IllegalGesture` says otherwise. A journal holds at most 10 000
+A game is played once started and until finished; `IllegalGesture` says otherwise. `open()`, `start()` and
+`finish()` are the server's: the application decides who may ask for them, `finish()` above all, which reveals the seed.
+A journal holds at most 10 000
 gestures, so a replay stays bounded.
 
 ## Versions

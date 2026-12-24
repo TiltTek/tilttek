@@ -6,6 +6,28 @@ All notable changes to `tilttek/kudos` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Contract\KudosNotices`, which keeps the keys of the thanks the observers are still to be told, with
+  `Notices\InMemoryKudosNotices` for tests and an application of one process.
+- `Kudos::deliver()` tells again thanks an observer failed on, without giving them again.
+
+### Changed
+
+- `Kudos` takes a `Contract\KudosNotices` as its third argument, required, after the clock: the application gives a store
+  its processes share.
+- An observer may be told the same `KudosGiven` again: it handles each key once.
+
+### Fixed
+
+- `Kudos::give()` no longer loses a `KudosGiven` when an observer fails, or an observer of the journal: every observer is
+  tried, the first exception thrown, and the same thanks given again under their key tell the event again; thanks
+  withdrawn or erased meanwhile are told to nobody (audit C27).
+
 ## 0.1.1-alpha - 2026-11-29
 
 ### Security
