@@ -143,8 +143,8 @@ final class LootTablesBundleTest extends KernelTestCase
         self::assertStringNotContainsString('<input', $html);
         self::assertStringContainsString('<section id="loot" class="tilttek-loot-commitments" aria-labelledby="loot-title">', $html);
         self::assertStringContainsString('<h2 id="loot-title">Vos tirages</h2>', $html);
-        self::assertMatchesRegularExpression('{<li data-slot="card" data-size="sm" class="isCard isSmall tilttek-loot-commitments__draw" data-draw="'.$draw->id().'">}', $html);
-        self::assertMatchesRegularExpression('{<h3 data-slot="card-title" class="isCardTitle">\s*Shirt, Loot, unité 1\s*</h3>}', $html);
+        self::assertMatchesRegularExpression('{<li data-slot="card" data-size="sm" class="isSmall tilttek-loot-commitments__draw" data-draw="'.$draw->id().'">}', $html);
+        self::assertMatchesRegularExpression('{<h3 data-slot="card-title">\s*Shirt, Loot, unité 1\s*</h3>}', $html);
         self::assertMatchesRegularExpression('{<span data-slot="badge" data-variant="secondary" class="isBadge isSecondary tilttek-loot-commitments__state">\s*Scellé jusqu’au paiement\s*</span>}', $html);
         self::assertStringContainsString('<dt>Engagement</dt>', $html);
         $commitment = $draw->boxCommitment();
@@ -250,8 +250,8 @@ final class LootTablesBundleTest extends KernelTestCase
         self::assertStringContainsString('<section id="odds" class="tilttek-loot-odds" aria-labelledby="odds-title">', $html);
         self::assertStringContainsString('<h2 id="odds-title">Chances de Starter box</h2>', $html);
         self::assertStringContainsString('avant d’acheter 2 boîte(s)', $html);
-        self::assertMatchesRegularExpression('{<li data-slot="card" data-size="sm" class="isCard isSmall tilttek-loot-odds__table" data-table="rings">}', $html);
-        self::assertMatchesRegularExpression('{<h3 data-slot="card-title" class="isCardTitle">\s*Hats\s*</h3>}', $html);
+        self::assertMatchesRegularExpression('{<li data-slot="card" data-size="sm" class="isSmall tilttek-loot-odds__table" data-table="rings">}', $html);
+        self::assertMatchesRegularExpression('{<h3 data-slot="card-title">\s*Hats\s*</h3>}', $html);
         self::assertStringContainsString('<p class="tilttek-loot-odds__provenance">Source et licence non indiquées pour cette table.</p>', $html);
         self::assertStringContainsString('<dt>Licence</dt>', $html);
         self::assertStringContainsString('<dd>CC-BY-4.0</dd>', $html);

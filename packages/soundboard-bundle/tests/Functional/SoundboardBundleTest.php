@@ -67,7 +67,7 @@ final class SoundboardBundleTest extends KernelTestCase
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         self::assertStringContainsString('<html lang="fr">', $html);
         self::assertStringContainsString('<title>Son de la table</title>', $html);
-        self::assertStringContainsString('<section data-slot="card" data-size="default" class="isCard tilttek-soundboard-player" aria-labelledby="tilttek-soundboard-player-table%3A7-title" data-controller="tilttek--soundboard-bundle--player"', $html);
+        self::assertStringContainsString('<section data-slot="card" data-size="default" class="tilttek-soundboard-player" aria-labelledby="tilttek-soundboard-player-table%3A7-title" data-controller="tilttek--soundboard-bundle--player"', $html);
         self::assertStringContainsString('data-tilttek--soundboard-bundle--player-hub-value="https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Asoundboard%3Atable%253A7"', $html);
         self::assertStringContainsString('data-tilttek--soundboard-bundle--player-table-value="table:7"', $html);
         self::assertStringContainsString('data-tilttek--soundboard-bundle--player-hidden-value="Un son caché"', $html);
