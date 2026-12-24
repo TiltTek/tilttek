@@ -60,9 +60,9 @@ An act the role does not allow is refused with `Refusal::NotAllowed`; an act by,
 
 ## Capacity and limits
 
-A guild full refuses whoever joins and every approval with `Refusal::Full`. Lowering its capacity below the members it
-holds is refused with `Refusal::BelowMembers`: the library never removes anyone to make room, and never removes a
-member for being inactive.
+A guild full refuses whoever joins and every approval with `Refusal::Full`; a request refused for want of room keeps
+waiting, and is approved once a place frees. Lowering its capacity below the members it holds is refused with
+`Refusal::BelowMembers`: the library never removes anyone to make room, and never removes a member for being inactive.
 
 `Limits` bounds what the reads cover:
 
@@ -90,13 +90,14 @@ Members who entered at the same moment are read in the byte order of their refer
 
 ## What is told
 
-Each act tells the observers a `GuildChanged`: the guild, the `Change`, the member it concerns, the member who acted, and
-the moment — identifiers only.
+Each act tells the observers a `GuildChanged`: the guild, the `Change`, the member it concerns, the member who acted,
+and the moment — identifiers only.
 
 | Change | Member | Actor |
 |---|---|---|
 | `Founded` | the founder | none |
-| `Joined`, `Requested`, `Withdrawn`, `Left` | the member | none |
+| `Joined`, `Requested` | the member | none |
+| `Withdrawn`, `Left` | the member, none after an erasure | none |
 | `Approved`, `Declined`, `Removed`, `Promoted`, `Demoted` | the member | the founder or administrator |
 | `Transferred` | the new founder | the former founder, none after an erasure |
 | `Updated` | none | the founder or administrator |
@@ -107,3 +108,6 @@ the moment — identifiers only.
 `erase($member)` removes the member's waiting requests and memberships. A guild they founded passes to its earliest
 administrator, else to its earliest member, and is dissolved when they were its only member. Their points in the
 guild's goals stay, without them: see [the group track](goals.md#erasure).
+
+The changes an erasure makes are told without the erased member's identifier. What an observer kept of earlier events —
+a role on a chat server, a line in a journal — is the application's to erase, where it calls `erase()`.

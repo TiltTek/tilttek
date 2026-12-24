@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=024d3086f5065d1fc2da0caa50ffa9796d2206ba0be7a2c96b8eb52aaea67d27 -->
+<!-- phil-dev source-sha256=3518c3263681944d80d7e97fb96b3cadb16fbf70d156f3a38acdab1e5c656118 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `tilttek/guilds` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- Un magasin de l'application implémente `Contract\GuildStore::handOver()`, qui cède une guilde en une seule écriture.
+
+### Corrigé
+
+- `Guilds::approve()` vérifie que la guilde a de la place avant de retirer la demande : une demande refusée avec
+  `Refusal::Full` reste en attente (audit C21).
+
+### Sécurité
+
+- `Guilds::erase()` n'annonce plus aux observateurs l'identifiant du membre qu'elle efface : `Change::Withdrawn` et
+  `Change::Left` s'annoncent avec un membre null (audit A5).
+- `Guilds::transfer()` cède la guilde en une seule écriture : un échec à mi-chemin ne la laisse plus sans fondateur, ni
+  deux passations simultanées avec deux ; la seconde est refusée avec `Refusal::NotAllowed` (audit C22).
 
 ## 0.1.2-alpha - 2026-12-22
 

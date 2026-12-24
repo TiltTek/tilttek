@@ -9,6 +9,7 @@ use Tilttek\Guilds\Contract\GuildStore;
 use Tilttek\Guilds\Guild;
 use Tilttek\Guilds\JoinRequest;
 use Tilttek\Guilds\Membership;
+use Tilttek\Guilds\Role;
 
 /**
  * The guilds kept in memory, for tests and for an application that rebuilds them at each start.
@@ -63,6 +64,21 @@ final class InMemoryGuildStore implements GuildStore
     public function saveMembership(Membership $membership): void
     {
         $this->memberships[$membership->guild->toString()][$membership->member->toString()] = $membership;
+    }
+
+    public function handOver(string $guild, string $from, string $to): bool
+    {
+        $founder = $this->membership($guild, $from);
+        $heir = $this->membership($guild, $to);
+
+        if (Role::Founder !== $founder?->role || !$heir instanceof Membership) {
+            return false;
+        }
+
+        $this->saveMembership($founder->as(Role::Administrator));
+        $this->saveMembership($heir->as(Role::Founder));
+
+        return true;
     }
 
     public function removeMembership(string $guild, string $member): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2054831e85675fbd3dbf39459763c2e03a65474fd04f295ec9a4e12ead238b26 -->
+<!-- phil-dev source-sha256=1e2dc9d9444adda2c9e9d5a088605c0d120e625076cdb71b528c1a897f27d656 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -19,14 +19,19 @@ Un `GuildStore` désigne les guildes et les membres par leurs références écri
 - les guildes, par référence — `guild()`, `saveGuild()` et `removeGuild()`, qui retire avec la guilde ses membres et ses
   demandes ;
 - les adhésions, une par guilde et par membre — `membership()`, `saveMembership()`, qui remplace la précédente,
-  `removeMembership()`, `countMembers()`, ainsi que `memberships()` et `membershipsOf()`, la plus ancienne entrée
-  d'abord ;
+  `handOver()`, `removeMembership()`, `countMembers()`, ainsi que `memberships()` et `membershipsOf()`, la plus ancienne
+  entrée d'abord ;
 - les demandes en attente, une par guilde et par membre — `request()`, `saveRequest()`, `removeRequest()`,
   `countRequests()`, ainsi que `requests()` et `requestsOf()`, la plus ancienne d'abord.
 
 Les moments à égalité se lisent dans l'ordre des octets de la référence de la guilde, puis de celle du membre. La
 bibliothèque vérifie la capacité d'une guilde avant d'écrire une adhésion : une application qui sert des requêtes
 concurrentes exécute chaque acte dans une transaction, ou sous un verrou sur la guilde.
+
+`handOver($guild, $from, $to)` fait du fondateur un administrateur et d'un autre membre le fondateur, en une seule
+écriture. En base de données, c'est une transaction qui verrouille la ligne de la guilde, puis relit les deux rôles :
+quand `$from` n'est plus le fondateur, ou que `$to` n'est plus membre, elle n'écrit rien et retourne false, et
+`transfer()` est refusé avec `Refusal::NotAllowed`.
 
 ## Écrire un magasin d'objectifs
 

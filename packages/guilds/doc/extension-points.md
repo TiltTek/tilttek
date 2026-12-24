@@ -18,13 +18,19 @@ A `GuildStore` names guilds and members by their references written `kind:identi
 - the guilds, by reference — `guild()`, `saveGuild()`, and `removeGuild()`, which removes the guild's members and
   requests with it;
 - the memberships, one per guild and member — `membership()`, `saveMembership()`, which replaces the earlier one,
-  `removeMembership()`, `countMembers()`, and `memberships()` and `membershipsOf()`, the earliest entered first;
+  `handOver()`, `removeMembership()`, `countMembers()`, and `memberships()` and `membershipsOf()`, the earliest entered
+  first;
 - the waiting requests, one per guild and member — `request()`, `saveRequest()`, `removeRequest()`, `countRequests()`,
   and `requests()` and `requestsOf()`, the oldest first.
 
 Moments that tie are read in the byte order of the guild's then the member's reference. The library checks a guild's
 capacity before writing a membership: an application that serves concurrent requests runs each act in a transaction,
 or under a lock on the guild.
+
+`handOver($guild, $from, $to)` makes the founder an administrator and another member the founder in one write. In a
+database, it is a transaction that locks the row of the guild, then reads both roles again: when `$from` is no longer
+the founder, or `$to` no longer a member, it writes nothing and returns false, and `transfer()` is refused with
+`Refusal::NotAllowed`.
 
 ## Writing a goal store
 
