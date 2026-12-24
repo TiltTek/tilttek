@@ -162,8 +162,12 @@ final readonly class Fields
     /**
      * @return list<string>
      */
-    public function names(): array
+    public function names(?int $max = null): array
     {
+        if (null !== $max && \count($this->data) > $max) {
+            throw InvalidDocument::at($this->path, \sprintf('more than %d items.', $max));
+        }
+
         return array_keys($this->data);
     }
 

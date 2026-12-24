@@ -10,7 +10,7 @@ change them, and its CHANGELOG says how.
 | `Provenance` | The source, licence and attribution of what it imports or writes | [Sources and attribution](attribution.md) |
 | Data packages | One open source in one version, already imported, required with Composer under the type `tilttek-rpg-data`, which `Package\InstalledDataPackages` loads | [Data packages](data-packages.md#loading-the-installed-packages) |
 | The method of difficulty numbers | Numbers of its own under a method its tools read, beside `check`, `level-dc`, `budget` and `level` | [Systems and records](systems-and-records.md#difficulty-numbers) |
-| The limit of `Format\SystemReader` | The longest document it reads, in bytes | [The format](format.md#reading) |
+| The limits of `Format\SystemReader` | The longest document it reads, and the longest the documents of one load are together, in bytes | [The format](format.md#reading) |
 
 The limit of `Package\DataPackageReader`, the longest manifest it reads, is its argument too. `Package\InstalledDataPackages`
 takes that reader, and the packages and their directories by name instead of those Composer installed.

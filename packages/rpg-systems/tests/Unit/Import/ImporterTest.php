@@ -318,6 +318,35 @@ final class ImporterTest extends TestCase
         new Importer()->import(ImportProfile::srd52(), $extract, $this->srd);
     }
 
+    public function testADescriptionIsBoundedAcrossItsParagraphs(): void
+    {
+        $extract = static fn (int $length): array => ['conditions' => [['index' => 'x', 'name' => 'X', 'desc' => ['é', str_repeat('a', $length)]]]];
+
+        $accented = ['conditions' => [['index' => 'x', 'name' => 'X', 'desc' => str_repeat('é', 4000)]]];
+        self::assertSame(str_repeat('é', 4000), new Importer()->import(ImportProfile::srd52(), $accented, $this->srd)->term('condition.x')->descriptions->in('en'));
+        self::assertSame(4000, mb_strlen((string) new Importer()->import(ImportProfile::srd52(), $extract(3997), $this->srd)->term('condition.x')->descriptions->in('en')));
+
+        $this->expectExceptionMessageIsOrContains('conditions[0]: A text in "en" is longer than 4000 characters.');
+
+        new Importer()->import(ImportProfile::srd52(), $extract(3998), $this->srd);
+    }
+
+    public function testLongParagraphsAreRefusedBeforeTheyAreJoined(): void
+    {
+        $paragraphs = array_fill(0, 100, str_repeat('a', 1_000_000));
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        try {
+            new Importer()->import(ImportProfile::srd52(), ['conditions' => [['index' => 'x', 'name' => 'X', 'desc' => $paragraphs]]], $this->srd);
+            self::fail('A description of a hundred million characters is imported.');
+        } catch (InvalidDocument $invalidDocument) {
+            self::assertStringEndsWith('is longer than 4000 characters.', $invalidDocument->getMessage());
+        }
+
+        self::assertLessThan(20_000_000, memory_get_peak_usage() - $before);
+    }
+
     public function testAProfileAcceptsALicenceAndCategoriesThatAreKeys(): void
     {
         try {

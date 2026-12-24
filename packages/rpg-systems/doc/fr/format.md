@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0aca6a74d16402c6c75649fe8ba7f4b5e76935cea8c662d116e6c3f259fa183 -->
+<!-- phil-dev source-sha256=0edc5fd215aa64afcdc4c9b4c54589e38ef7299b792cc57d66a6123be02cff4f -->
 # Le format
 
 Un système s'écrit comme un document YAML ou JSON, avec les mêmes champs dans les deux. `SystemReader` le lit et
@@ -149,8 +149,13 @@ Le lecteur est strict, pour qu'une faute de frappe soit signalée plutôt qu'aba
   `attributes[0]: "rank" is not one of key, names, …` ;
 - une licence hors de la liste fermée est refusée ([Sources et attribution](attribution.md)) ;
 - YAML est lu sans objets et sans balises, JSON jusqu'à une profondeur de 64 ;
-- un document de plus de 2 000 000 octets est refusé avant d'être décodé — la limite est l'argument du lecteur —, une
-  liste de plus de 10 000 enregistrements avant d'être lue.
+- un document de plus de 2 000 000 octets est refusé avant d'être décodé, de même que les documents d'un `load()` qui
+  font ensemble plus de 16 000 000 octets — les deux limites sont des arguments du lecteur ;
+- une liste de plus de 10 000 enregistrements, ou une section d'une localisation qui en nomme davantage, est refusée
+  avant d'être lue.
+
+`read()` donne le texte d'un fichier sous la limite du lecteur, et `loadTexts()` fait ce que fait `load()` avec des
+textes déjà lus, par nom de fichier.
 
 ## L'écriture
 

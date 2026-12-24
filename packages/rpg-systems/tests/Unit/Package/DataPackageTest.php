@@ -162,6 +162,31 @@ final class DataPackageTest extends TestCase
         new DataPackageReader()->load($this->directory);
     }
 
+    public function testADocumentLongerThanTheReaderReadsIsRefusedBeforeItsDigest(): void
+    {
+        new DataPackageWriter()->write($this->directory, 'acme/data', $this->system());
+        $size = (int) filesize($this->directory.'/system.json');
+        self::assertSame('open-ranges', new DataPackageReader(new SystemReader($size))->load($this->directory)->key);
+
+        file_put_contents($this->directory.'/system.json', ' ', \FILE_APPEND);
+
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('system.json: the file is longer than %d bytes.', $size));
+
+        new DataPackageReader(new SystemReader($size))->load($this->directory);
+    }
+
+    public function testTheDocumentsOfAPackageAreBoundedTogether(): void
+    {
+        new DataPackageWriter()->write($this->directory, 'acme/data', $this->system());
+        $size = (int) filesize($this->directory.'/system.json');
+
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('system.json: the documents together are longer than %d bytes.', $size - 1));
+
+        new DataPackageReader(new SystemReader(maxTotalBytes: $size - 1))->load($this->directory);
+    }
+
     public function testADocumentOutsideThePackageIsRefused(): void
     {
         $outside = $this->directory.'/../'.basename($this->directory).'-outside.json';
