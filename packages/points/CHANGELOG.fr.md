@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=191c5ef70b6970b36b6f81b5b04780beb368cd6f97bba480225f13474c7d45fc -->
+<!-- phil-dev source-sha256=0b12676d8c58946f4548ea3b90189e14abacbe4ffce82a792ded38089c185193 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/points` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.4.2-alpha.
+
+### Corrigé
+
+- Effacer un membre payé depuis une retenue par `Points::payOut()` garde le versement, comme un transfert :
+  `erased:member` est écrit à la place du membre, et la cause est retirée. Le versement était supprimé : les points
+  versés revenaient dans la retenue, et `release()` pouvait les rendre au payeur. Les versements déjà supprimés ne sont
+  pas réécrits : voir [le contrôle des retenues](doc/fr/erasure.md#retenues-abîmées-avant-la-042).
+
+### Modifié
+
+- `Ledger::eraseMember()` garde les versements que le membre a reçus de la retenue d'une autre personne, et supprime
+  toujours tout ce qui est entre le membre et ses propres retenues : un registre de l'application suit le
+  `LedgerTestCase` partagé, qui a un test pour chacun.
 
 ## 0.4.1-alpha - 2026-12-16
 

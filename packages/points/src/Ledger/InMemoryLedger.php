@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\Points\Account;
+use Tilttek\Points\AccountType;
 use Tilttek\Points\Erasure;
 use Tilttek\Points\Exception\InsufficientPoints;
 use Tilttek\Points\Exception\MovementConflict;
@@ -217,6 +218,7 @@ final class InMemoryLedger implements Ledger
     {
         $account = Account::member($member);
         $this->checkpoints = array_filter($this->checkpoints, static fn (LotsCheckpoint $checkpoint): bool => !$checkpoint->account->equals($account));
+        $ownHolds = $this->holdsOf($account);
         $deleted = 0;
         $detached = 0;
 
@@ -229,8 +231,10 @@ final class InMemoryLedger implements Ledger
             }
 
             $other = $debited ? $movement->credit : $movement->debit;
+            // Deleting a payout would give the points back to a hold that has paid them.
+            $payout = !$debited && AccountType::Hold === $other->type && !\in_array($other->toString(), $ownHolds, true);
 
-            if (!$other->isMember()) {
+            if (!$payout && !$other->isMember()) {
                 unset($this->entries[$position]);
                 ++$deleted;
 
@@ -245,7 +249,7 @@ final class InMemoryLedger implements Ledger
                 $debited ? $movement->credit : Account::erased(),
                 $movement->amount,
                 $movement->occurredAt,
-                $movement->cause,
+                $payout ? null : $movement->cause,
                 $movement->reverses,
             ), $entry->at);
             ++$detached;
@@ -263,6 +267,22 @@ final class InMemoryLedger implements Ledger
         $this->entries = [];
         $this->last = 0;
         $this->checkpoints = [];
+    }
+
+    /**
+     * @return list<string> the accounts of the holds the account funded
+     */
+    private function holdsOf(Account $account): array
+    {
+        $holds = [];
+
+        foreach ($this->entries as $entry) {
+            if (MovementKind::Held === $entry->movement->kind && $entry->movement->debit->equals($account)) {
+                $holds[] = $entry->movement->credit->toString();
+            }
+        }
+
+        return $holds;
     }
 
     private function duplicate(LedgerEntry $existing, Movement $movement): Recorded

@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Tilttek\Progression\Tests\Unit\Store;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tilttek\Progression\ProgressionObserver;
 use Tilttek\Progression\Store\StreakStore;
 use Tilttek\Progression\Streak\Excuse;
 use Tilttek\Progression\Streak\Reminder;
 use Tilttek\Progression\Streak\SharedStreak;
 use Tilttek\Progression\Streak\StreakGesture;
+use Tilttek\Progression\Streak\StreakInDanger;
+use Tilttek\Progression\Streak\StreakKeeper;
+use Tilttek\Progression\Streak\StreakRules;
 use Tilttek\Progression\Streak\StreakState;
 
 /**
@@ -180,6 +186,101 @@ abstract class StreakStoreTestCase extends TestCase
         self::assertFalse($store->stopReminding('daily', self::ref('member:1')));
         self::assertEquals([$first], $store->reminders('daily'));
         self::assertNotNull($store->reminder('weekly', self::ref('member:1')));
+    }
+
+    public function testAReminderIsMarkedAsTold(): void
+    {
+        $store = $this->store();
+        $read = new Reminder('daily', self::ref('member:1'), 480, 20759);
+        $others = [new Reminder('daily', self::ref('member:2'), 480), new Reminder('weekly', self::ref('member:1'), 480)];
+
+        foreach ([$read, ...$others] as $reminder) {
+            $store->remind($reminder);
+        }
+
+        $store->markReminded($read, 20760);
+
+        self::assertEquals(new Reminder('daily', self::ref('member:1'), 480, 20760), $store->reminder('daily', self::ref('member:1')));
+        self::assertEquals($others, [$store->reminder('daily', self::ref('member:2')), $store->reminder('weekly', self::ref('member:1'))]);
+    }
+
+    public function testAReminderChangedSinceItWasReadIsNotMarked(): void
+    {
+        $store = $this->store();
+        $read = new Reminder('daily', self::ref('member:1'), 480, 20759);
+        $changed = new Reminder('daily', self::ref('member:1'), 1200, 20759);
+        $store->remind($changed);
+
+        $store->markReminded($read, 20760);
+
+        self::assertEquals($changed, $store->reminder('daily', self::ref('member:1')));
+    }
+
+    public function testAReminderStoppedOrErasedSinceItWasReadDoesNotComeBack(): void
+    {
+        $store = $this->store();
+        $stopped = new Reminder('daily', self::ref('member:1'), 480);
+        $erased = new Reminder('daily', self::ref('member:2'), 480);
+        $store->remind($stopped);
+        $store->remind($erased);
+        $store->stopReminding('daily', self::ref('member:1'));
+        $store->eraseMember(self::ref('member:2'));
+
+        $store->markReminded($stopped, 20760);
+        $store->markReminded($erased, 20760);
+
+        self::assertSame([], $store->reminders('daily'));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(StreakStore): mixed, list<string>, list<array{string, int, ?int}>}>
+     */
+    public static function whatHappensDuringTheFirstNotice(): iterable
+    {
+        $first = self::ref('member:1');
+        $second = self::ref('member:2');
+
+        yield 'nothing' => [static fn (): null => null, ['member:1', 'member:2', 'member:3'], [['member:1', 1200, 20760], ['member:2', 1200, 20760], ['member:3', 1200, 20760]]];
+        yield 'the member told stops' => [static fn (StreakStore $store): bool => $store->stopReminding('daily', $first), ['member:1', 'member:2', 'member:3'], [['member:2', 1200, 20760], ['member:3', 1200, 20760]]];
+        yield 'the member told changes the time' => [static fn (StreakStore $store) => $store->remind(new Reminder('daily', $first, 1230)), ['member:1', 'member:2', 'member:3'], [['member:1', 1230, null], ['member:2', 1200, 20760], ['member:3', 1200, 20760]]];
+        yield 'the member told is erased' => [static fn (StreakStore $store): int => $store->eraseMember($first), ['member:1', 'member:2', 'member:3'], [['member:2', 1200, 20760], ['member:3', 1200, 20760]]];
+        yield 'the next member stops' => [static fn (StreakStore $store): bool => $store->stopReminding('daily', $second), ['member:1', 'member:3'], [['member:1', 1200, 20760], ['member:3', 1200, 20760]]];
+        yield 'the next member changes the time' => [static fn (StreakStore $store) => $store->remind(new Reminder('daily', $second, 1320)), ['member:1', 'member:3'], [['member:1', 1200, 20760], ['member:2', 1320, null], ['member:3', 1200, 20760]]];
+        yield 'the next member is erased' => [static fn (StreakStore $store): int => $store->eraseMember($second), ['member:1', 'member:3'], [['member:1', 1200, 20760], ['member:3', 1200, 20760]]];
+        yield 'another round tells the next member' => [static fn (StreakStore $store) => $store->remind(new Reminder('daily', $second, 1200, 20760)), ['member:1', 'member:3'], [['member:1', 1200, 20760], ['member:2', 1200, 20760], ['member:3', 1200, 20760]]];
+    }
+
+    /**
+     * @param Closure(StreakStore): mixed    $meanwhile
+     * @param list<string>                   $expectedTold
+     * @param list<array{string, int, ?int}> $expectedKept
+     */
+    #[DataProvider('whatHappensDuringTheFirstNotice')]
+    public function testARoundOfRemindersFollowsWhatTheMembersChangeMeanwhile(Closure $meanwhile, array $expectedTold, array $expectedKept): void
+    {
+        $store = $this->store();
+
+        foreach (['member:1', 'member:2', 'member:3'] as $member) {
+            $store->add(self::gesture('daily', $member, 'game:'.$member, 20759, '2026-11-02 10:00'));
+            $store->remind(new Reminder('daily', self::ref($member), 1200));
+        }
+
+        $told = [];
+        $observer = self::createStub(ProgressionObserver::class);
+        $observer->method('streakInDanger')->willReturnCallback(static function (StreakInDanger $danger) use (&$told, $store, $meanwhile): void {
+            if ([] === $told) {
+                $meanwhile($store);
+            }
+
+            $told[] = $danger->member->toString();
+        });
+        $rules = StreakRules::fromArray(['daily' => ['verbs' => ['game.played']]], 'UTC');
+
+        $count = new StreakKeeper($rules, $store, $observer)->remind(new DateTimeImmutable('2026-11-03 21:00 UTC'));
+
+        self::assertSame($expectedTold, $told);
+        self::assertSame(\count($expectedTold), $count);
+        self::assertSame($expectedKept, array_map(static fn (Reminder $reminder): array => [$reminder->member->toString(), $reminder->minutes, $reminder->lastUnit], $store->reminders('daily')));
     }
 
     public function testStates(): void

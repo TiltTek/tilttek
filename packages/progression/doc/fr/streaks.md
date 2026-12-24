@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d53d4f5a87e10f319cb1690579f6e1ac39a9af366811bc0290afa156c3c462bd -->
+<!-- phil-dev source-sha256=4acb380d6dea5236f36f377c2b2511eb0c4a418e88dcebeaea524f1d62f3546b -->
 # Séries
 
 Une `StreakRule` compte les jours (ou les semaines ISO, avec `StreakUnit::Week`) consécutifs où un membre fait l'un des
@@ -140,7 +140,9 @@ un bon retour.
 dont l'heure est venue, dans sa propre journée, dont la série est en vie et dont la journée demande un geste ni fait ni
 gardé : une fois par jour, ou le dernier jour de la semaine pour une série hebdomadaire. Le `StreakInDanger` porte la
 série en cours, le jour encore à faire et la grâce restante ; l'application le passe à ses notifications, sur un ton
-neutre. Un observateur qui échoue est averti de nouveau à la ronde suivante.
+neutre. Un observateur qui échoue est averti de nouveau à la ronde suivante. Un rappel coupé, changé ou effacé pendant
+la ronde le reste, et le membre n'est pas averti, sauf si l'avis était déjà parti ; une nouvelle heure est lue à la
+ronde suivante.
 
 ## Une série brisée
 

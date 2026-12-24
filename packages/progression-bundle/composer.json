@@ -27,7 +27,7 @@
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/lock": "^8.2",
-        "tilttek/progression": "^0.4@dev || ^0.5@dev"
+        "tilttek/progression": "^0.6@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
@@ -72,7 +72,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.5.x-dev"
+            "dev-main": "0.6.x-dev"
         }
     }
 }

@@ -264,20 +264,28 @@ final readonly class DbalLedger implements Ledger
     {
         $account = Account::member($member)->toString();
         $members = AccountType::Member->value.':%';
+        $holds = AccountType::Hold->value.':%';
         $erased = Account::erased()->toString();
         $table = PointsTables::MOVEMENTS;
 
-        return $this->connection->transactional(function (Connection $connection) use ($account, $members, $erased, $table): Erasure {
-            $deleted = $connection->executeStatement(
-                \sprintf('DELETE FROM %s WHERE (debit = ? AND credit NOT LIKE ?) OR (credit = ? AND debit NOT LIKE ?)', $table),
-                [$account, $members, $account, $members],
-            );
+        return $this->connection->transactional(function (Connection $connection) use ($account, $members, $holds, $erased, $table): Erasure {
+            // The credits go first, while the movements that funded the member's own holds are there to tell those holds
+            // from the holds of others: deleting a payout of the latter would give its points back to the hold. MySQL
+            // reads the table it deletes from only through a derived table, which DISTINCT keeps it from merging.
+            $deleted = $this->integer($connection->executeStatement(
+                \sprintf(
+                    'DELETE FROM %1$s WHERE credit = ? AND debit NOT LIKE ? AND (debit NOT LIKE ? OR debit IN (SELECT own.credit FROM (SELECT DISTINCT credit FROM %1$s WHERE debit = ? AND kind = ?) own))',
+                    $table,
+                ),
+                [$account, $members, $holds, $account, MovementKind::Held->value],
+            )) + $this->integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE debit = ? AND credit NOT LIKE ?', $table), [$account, $members]));
+            $connection->executeStatement(\sprintf('UPDATE %s SET cause = NULL WHERE credit = ? AND debit LIKE ?', $table), [$account, $holds]);
             $detached = $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET debit = ? WHERE debit = ?', $table), [$erased, $account]))
                 + $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET credit = ? WHERE credit = ?', $table), [$erased, $account]));
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE account = ?', PointsTables::LOCKS), [$account]);
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE account = ?', PointsTables::LOTS), [$account]);
 
-            return new Erasure($this->integer($deleted), $detached);
+            return new Erasure($deleted, $detached);
         });
     }
 

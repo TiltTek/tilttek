@@ -6,6 +6,23 @@ All notable changes to `tilttek/points` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Fixed
+
+- Erasing a member paid from a hold by `Points::payOut()` keeps the payout, as it keeps a transfer: `erased:member` is
+  written in place of the member, and its cause is dropped. It was deleted, so that the points paid came back to the
+  hold and `release()` could give them to the payer. The payouts already deleted are not written again: see
+  [the check of the holds](doc/erasure.md#holds-damaged-before-042).
+
+### Changed
+
+- `Ledger::eraseMember()` keeps the payouts the member received from the hold of someone else, and still deletes
+  everything between the member and their own holds: a ledger of the application follows the shared `LedgerTestCase`,
+  which has a test for each.
+
 ## 0.4.1-alpha - 2026-12-16
 
 ### Security

@@ -9,9 +9,11 @@ use ReflectionObject;
 use Tilttek\Progression\Store\InMemoryStreakStore;
 use Tilttek\Progression\Store\StreakStore;
 use Tilttek\Progression\Streak\StreakGesture;
+use Tilttek\Progression\Streak\StreakKeeper;
 use Tilttek\Progression\Streak\StreakState;
 
 #[CoversClass(InMemoryStreakStore::class)]
+#[CoversClass(StreakKeeper::class)]
 #[CoversClass(StreakGesture::class)]
 #[CoversClass(StreakState::class)]
 final class InMemoryStreakStoreTest extends StreakStoreTestCase

@@ -130,7 +130,8 @@ offer it. `StreakStarted::$resumed` tells the second case from the first, for a 
 has come, in their own day, whose run is alive, and whose day asks for a gesture not yet made nor kept: once a day, or
 on the last day of the week for a weekly streak. The `StreakInDanger` carries the run, the day still to make and the
 grace left; the application hands it to its notifications, in a plain tone. An observer that fails is told again by
-the next round.
+the next round. A reminder stopped, changed or erased while the round runs stays so, and the member is not told unless
+the notice had already left; a new time is read by the next round.
 
 ## A streak broken
 

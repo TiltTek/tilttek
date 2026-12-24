@@ -114,7 +114,9 @@ interface Ledger
 
     /**
      * Deletes the movements between the member and the ledger's own accounts and the checkpoints of the member's lots,
-     * and writes `erased:member` in place of the member in the movements with another member.
+     * and writes `erased:member` in place of the member in the movements with another member. A payout the member
+     * received from the hold of someone else is such a movement: it is kept without its cause, since deleting it would
+     * give the points back to the hold. Everything between the member and their own holds is deleted.
      */
     public function eraseMember(ResourceReference $member): Erasure;
 }

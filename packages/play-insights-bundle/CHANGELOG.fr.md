@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb3f514352f7beae334c1e7be067d0cbf538804139ae06ec271c42b913249118 -->
+<!-- phil-dev source-sha256=4a1afbb111debda46d03a5f0ddafada83e00ac8e8fc9099b1ce5d1ebfcf6142b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/play-insights-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `tilttek/progression` 0.6, la version mineure que sa branche principale ouvre, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-22
 

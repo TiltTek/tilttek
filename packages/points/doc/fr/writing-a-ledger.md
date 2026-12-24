@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29520e96360217a3ad42dcb2802a4a27bc0a2b5898418493e29b8a3c995daa06 -->
+<!-- phil-dev source-sha256=35070bf677b386c2ecbe0344f18c5a62a27d54c2e6403d46c0de51730f3e2cc7 -->
 # Écrire un registre
 
 Une application qui garde ses points dans son propre stockage implémente `Tilttek\Points\Ledger\Ledger` :
@@ -18,7 +18,7 @@ Une application qui garde ses points dans son propre stockage implémente `Tiltt
 | `keptLots(Account, string $currency): ?LotsCheckpoint` | Le dernier point de reprise gardé des lots du compte dans la devise, ou null. |
 | `keepLots(LotsCheckpoint): void` | Garde le point de reprise à la place de celui qui est gardé, sauf si celui-ci est à la même position ou à une position plus loin. |
 | `forgetDerived(?DateTimeImmutable $since): int` | Supprime les mouvements gagnés, renversés et expirés à partir de `since`, ou tous, et tous les points de reprise des lots. |
-| `eraseMember(ResourceReference): Erasure` | Supprime les mouvements du membre avec les comptes propres au registre et les points de reprise de ses lots, et écrit `erased:member` à la place du membre dans les autres. |
+| `eraseMember(ResourceReference): Erasure` | Supprime les mouvements du membre avec les comptes propres au registre et les points de reprise de ses lots, et écrit `erased:member` à la place du membre dans les autres. Un versement venu de la retenue d'une autre personne fait partie des autres : il est gardé, sans sa cause ; tout ce qui est entre le membre et ses propres retenues est supprimé. |
 
 Les positions ne font que croître ; elles n'ont pas à se suivre. Un point de reprise est stocké tel quel, ou sous les
 valeurs simples de `LotsCheckpoint::toArray()`, relues par `LotsCheckpoint::fromArray()`. Le cas de test

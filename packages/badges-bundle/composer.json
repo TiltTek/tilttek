@@ -49,6 +49,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/open-badges": "<0.7",
+        "phil/open-badges-bundle": "<0.2",
         "twig/twig": "<3.32.1"
     },
     "suggest": {

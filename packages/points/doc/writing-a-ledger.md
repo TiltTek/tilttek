@@ -17,7 +17,7 @@ An application that keeps its points in its own storage implements `Tilttek\Poin
 | `keptLots(Account, string $currency): ?LotsCheckpoint` | The checkpoint of the account's lots in the currency last kept, or null. |
 | `keepLots(LotsCheckpoint): void` | Keeps the checkpoint in place of the one kept, unless that one stands at the same position or a later one. |
 | `forgetDerived(?DateTimeImmutable $since): int` | Deletes the earned, reversed and expired movements from `since` on, or all of them, and every checkpoint of lots. |
-| `eraseMember(ResourceReference): Erasure` | Deletes the member's movements with the ledger's own accounts and the checkpoints of the member's lots, writes `erased:member` in place of the member in the others. |
+| `eraseMember(ResourceReference): Erasure` | Deletes the member's movements with the ledger's own accounts and the checkpoints of the member's lots, writes `erased:member` in place of the member in the others. A payout from the hold of someone else is one of the others: it is kept, without its cause; everything between the member and their own holds is deleted. |
 
 Positions only grow; they need not follow each other. A checkpoint is stored as it comes, or as the plain values of
 `LotsCheckpoint::toArray()`, read back by `LotsCheckpoint::fromArray()`. The test case `Tilttek\Points\Tests\Unit\Ledger\LedgerTestCase`

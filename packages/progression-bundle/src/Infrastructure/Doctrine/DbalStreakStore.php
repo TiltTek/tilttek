@@ -208,6 +208,16 @@ final readonly class DbalStreakStore implements StreakStore
     }
 
     #[Override]
+    public function markReminded(Reminder $read, int $unit): void
+    {
+        $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET last_unit = ? WHERE member = ? AND streak = ? AND minutes = ?', ProgressionTables::REMINDERS),
+            [$unit, $read->member->toString(), $read->streak, $read->minutes],
+            [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
+        );
+    }
+
+    #[Override]
     public function stopReminding(string $streak, ResourceReference $member): bool
     {
         return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ?', ProgressionTables::REMINDERS), [$member->toString(), $streak]);

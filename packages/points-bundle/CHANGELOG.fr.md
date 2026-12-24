@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26dd8ad4b244614a2587b41f51f5e3d168a4bd997ceda74e9011bb722f72ea89 -->
+<!-- phil-dev source-sha256=88995f0fc1e5263f12aed1ff657e69cc32d9bf7c22841ea2717eb401ff0442e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.3.2-alpha.
+
+### Corrigé
+
+- Effacer un membre payé depuis une retenue garde le versement dans `tilttek_points_movement`, avec `erased:member` à
+  la place du membre et sans cause. Il était supprimé : les points versés revenaient dans la retenue, et `release()`
+  pouvait les rendre au payeur. Les versements déjà supprimés ne sont pas réécrits :
+  [Vie privée](doc/fr/privacy.md#retenues-abîmées-avant-la-032) donne la requête qui énumère les retenues à contrôler.
+- Le rapport d'effacement indique la colonne `cause` de `tilttek_points_movement` comme caviardée, à côté de `debit` et
+  de `credit`.
 
 ## 0.3.1-alpha - 2026-12-16
 

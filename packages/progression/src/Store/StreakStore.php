@@ -133,6 +133,12 @@ interface StreakStore
     public function remind(Reminder $reminder): void;
 
     /**
+     * Notes that the member was told for the unit, if their reminder for the streak is still at the minutes of the one
+     * read: one stopped, changed or erased since stays as it is, and none is written back.
+     */
+    public function markReminded(Reminder $read, int $unit): void;
+
+    /**
      * Removes the member's reminder for the streak: false when there is none.
      */
     public function stopReminding(string $streak, ResourceReference $member): bool;

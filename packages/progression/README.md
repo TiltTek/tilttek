@@ -66,6 +66,7 @@ the runs.
 | [Drafts and trial characters](doc/drafts.md) | What the experience buys, drafts over the same experience, trial characters, and the build the game master applies. |
 | [Erasure](doc/erasure.md) | What erasing a member removes. |
 | [Writing a store](doc/writing-a-store.md) | The three store contracts an application's storage implements. |
+| [Upgrading](doc/upgrading.md) | From 0.5 to 0.6: the method a store of streaks adds. |
 | [Extension points](doc/extension-points.md) | What an application gives the library: stores, seasons, timezones, the observer, the clock. |
 | [Exceptions](doc/exceptions.md) | `ProgressionException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests and mutation bar, and how to test code that reads the progression. |

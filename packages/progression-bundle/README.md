@@ -50,6 +50,7 @@ The design follows the library: the stores implement its three contracts, `Progr
 | [Templates](doc/templates.md) | The Twig functions, the progress bar and the streak, and their translations. |
 | [Commands](doc/commands.md) | Sweeping the broken streaks, reminding the members, excusing an outage and showing a subject. |
 | [Privacy](doc/privacy.md) | What a member's export holds and what their erasure removes. |
+| [Upgrading](doc/upgrading.md) | From 0.5 to 0.6: a store of your own, and the reminders that came back. |
 | [Extension points](doc/extension-points.md) | Replacing a store, the timezone of a member, the observer. |
 | [Exceptions](doc/exceptions.md) | What the bundle raises. |
 | [Testing](doc/testing.md) | The bundle's tests, and testing an application that uses it. |

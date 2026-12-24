@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02ee51e2e46fb88998f6c2ec14eee4748fe5112255b1d3cef7220a891e8bb0e5 -->
+<!-- phil-dev source-sha256=e984b46af3d857f905a75395dff911aa9d7c8e11d2d94150d170b0f1c92b6a8c -->
 # tilttek/progression
 
 **De l'expérience qui s'accumule en niveaux, des saisons qui font recommencer une piste, et des séries comptées dans la
@@ -69,6 +69,7 @@ jours, excuse les pannes, garde les séries partagées et les rappels, balaie le
 | [Brouillons et personnages d'essai](doc/fr/drafts.md) | Ce que l'expérience achète, les brouillons sur la même expérience, les personnages d'essai, et la construction que le meneur applique. |
 | [Effacement](doc/fr/erasure.md) | Ce qu'effacer un membre retire. |
 | [Écrire un magasin](doc/fr/writing-a-store.md) | Les trois contrats de magasin que le stockage d'une application implémente. |
+| [Mise à niveau](doc/fr/upgrading.md) | De la 0.5 à la 0.6 : la méthode qu'un magasin de séries ajoute. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application donne à la bibliothèque : magasins, saisons, fuseaux horaires, l'observateur, l'horloge. |
 | [Exceptions](doc/fr/exceptions.md) | `ProgressionException` et ses exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque et sa barre de mutation, et comment tester du code qui lit la progression. |

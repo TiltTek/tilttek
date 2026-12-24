@@ -276,6 +276,17 @@ final class InMemoryStreakStore implements StreakStore
     }
 
     #[Override]
+    public function markReminded(Reminder $read, int $unit): void
+    {
+        $key = $this->key($read->streak, $read->member);
+        $kept = $this->reminders[$key] ?? null;
+
+        if ($kept?->minutes === $read->minutes) {
+            $this->reminders[$key] = $kept->toldFor($unit);
+        }
+    }
+
+    #[Override]
     public function stopReminding(string $streak, ResourceReference $member): bool
     {
         $key = $this->key($streak, $member);

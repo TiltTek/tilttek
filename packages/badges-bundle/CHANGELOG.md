@@ -6,6 +6,16 @@ All notable changes to `tilttek/badges-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.4-alpha.
+
+### Security
+
+- Refuses `phil/open-badges-bundle` before 0.2 and `phil/open-badges` before 0.7 when installed: the earlier versions
+  could show a revoked or altered badge as valid, when a document secured with a Data Integrity proof had keys that say
+  something else than what its issuer signed.
+
 ## 0.3.3-alpha - 2026-12-22
 
 ### Changed

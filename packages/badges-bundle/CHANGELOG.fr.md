@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a90c005e195aa58b2b78a4435b25d173a0d2f827c0b28a6eedb10ad94cf54c3f -->
+<!-- phil-dev source-sha256=496ca186acc50669e721107063621bab903bdf1f836c40c6faaa5536a0ab5161 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/badges-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.3.4-alpha.
+
+### Sécurité
+
+- Refuse `phil/open-badges-bundle` avant la 0.2 et `phil/open-badges` avant la 0.7 quand ils sont installés : les
+  versions antérieures pouvaient montrer comme valide un badge révoqué ou modifié, quand un document sécurisé par une
+  preuve Data Integrity avait des clés qui disent autre chose que ce que son émetteur a signé.
 
 ## 0.3.3-alpha - 2026-12-22
 
