@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7c3773a09092f46c619a43745e94507c971d4e2dce1109db618aaf8359561e1 -->
+<!-- phil-dev source-sha256=4e317c16b7d6ef9e0686a8ffb9ef42d42dd60aa5b49f089a3b3655d33f38d752 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,18 +27,35 @@ La prochaine version est la 0.3.0-alpha.
   appris est gardé sous la même limite, toutes listes confondues : jusqu'à 64 modèles par liste étaient gardés, sans
   total.
 - Le nombre et les octets des gabarits d'un catalogue sont bornés, avant que Twig en lise un seul.
+- `TraceryImporter` borne les variables qu'il passe d'un générateur à un autre : une chaîne de générateurs relisait
+  chacun d'eux pour chaque variable, sans compter le travail (audit T-28).
+- `PerchanceImporter` borne les morceaux des entrées et les octets des gabarits qu'il écrit : un `selectMany(100)` de
+  19 octets écrivait cent tirages, et cinquante d'une section au long nom écrivaient 10 Mo (audit T-29).
+- `TraceryImporter` borne les octets des gabarits qu'il écrit : chaque appel récrivait toutes les variables que reçoit le
+  générateur, 11 ko de grammaire donnant 2,5 Mo. Il ne trie plus les variables d'un générateur quand une balise lit une
+  variable du même nom, ce qui prenait un temps quadratique (audit T-30).
+- Une action d'une règle Tracery se lit sans copier le reste de la règle, ce qui prenait un temps quadratique (audit
+  T-32).
+- `TraceryImporter` borne les morceaux des règles, et les variables gardées à chaque tirage d'un générateur : 21 ko de
+  grammaire prenaient 105 Mo (audit T-34).
+- Les lignes des tables Perchance se lisent une à la fois, et les entrées de toutes les sections sont bornées : des
+  lignes vides prenaient à elles seules jusqu'à cinquante fois leur taille (audit T-63).
 
 ### Ajouté
 
 - `Limits::$drawMegabytes` (64), `$files` (1000), `$fileBytes` (2 Mio), `$loadBytes` (16 Mio), `$values` (1 000 000),
   `$templates` (5000), `$templateBytes` (64 Kio), `$catalogBytes` (1 Mio) et `$letters` (100 000).
 - `FileLoader` prend des `Limits` en deuxième argument.
+- `TraceryImporter::MAX_PARTS` (100 000), `MAX_LINKS` (500 000) et `MAX_TEMPLATE_BYTES` (2 Mio), et
+  `PerchanceImporter::MAX_PARTS` (100 000) et `MAX_TEMPLATE_BYTES` (2 Mio).
 
 ### Modifié
 
 - Un tirage, un catalogue ou un chargement qui dépasse les nouvelles limites, accepté avant, est refusé : avec
   `LimitExceeded`, `InvalidCatalog` et `InvalidDefinition`. Donnez des `Limits` plus hautes à `Generator` et à
   `FileLoader` pour l'accepter.
+- Une grammaire ou des tables qui dépassent les nouvelles bornes des importateurs, acceptées avant, sont refusées avec
+  `InvalidDefinition`. Ces bornes sont des constantes : découpez la grammaire ou les tables pour les importer.
 
 ## 0.2.6-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7ce68757a3586811e73b14b73b146df9843bcc8f1c855a6ec6b11af9c8c74e5 -->
+<!-- phil-dev source-sha256=37c8e59bb661bcb2c3faa0d4dfb881122b261d65a5b8a4c786d83577536dbc2e -->
 # Importations
 
 Deux importateurs transforment des générateurs écrits pour d'autres outils en documents de la bibliothèque : des
@@ -59,11 +59,13 @@ dans un symbole tiré trois niveaux plus bas est le héros fixé au sommet. L'im
 symbole que nomme le quatrième argument.
 
 Refusés : un symbole inconnu, une variable que le symbole de départ lit avant qu'une action la fixe, `POP`, une action
-sans valeur (les fonctions de Tracery), une action dans la valeur d'une autre action, les autres modificateurs
-(`.ed`, `.possessive`, `.replace(…)` et leurs semblables), un nom qui n'est pas un nom de la bibliothèque, un document
-de plus de `TraceryImporter::MAX_BYTES` octets ou `MAX_SYMBOLS` symboles, un symbole de plus de `MAX_SYMBOLS` règles, et
-des actions et des balises imbriquées sur plus de `MAX_DEPTH` niveaux. Une variable garde sa valeur pour le reste de sa
-règle : une action dans une balise ne se termine pas avec la balise comme dans Tracery.
+sans valeur (les fonctions de Tracery), une action dans la valeur d'une autre action, les autres modificateurs (`.ed`,
+`.possessive`, `.replace(…)` et leurs semblables), un nom qui n'est pas un nom de la bibliothèque, un document de plus
+de `TraceryImporter::MAX_BYTES` octets ou `MAX_SYMBOLS` symboles, un symbole de plus de `MAX_SYMBOLS` règles, des
+actions et des balises imbriquées sur plus de `MAX_DEPTH` niveaux, une grammaire de plus de `MAX_PARTS` textes, balises,
+actions et valeurs d'actions, plus de `MAX_LINKS` variables gardées et passées d'un générateur à un autre, et des
+gabarits de plus de `MAX_TEMPLATE_BYTES` octets de textes et de références. Une variable garde sa valeur pour le reste
+de sa règle : une action dans une balise ne se termine pas avec la balise comme dans Tracery.
 
 ## Perchance
 
@@ -109,7 +111,10 @@ est la section `coat-colour`. Un fichier Markdown se lit dans ses blocs délimit
 quand il en a, et en entier sinon.
 
 Refusés : une section inconnue, une référence à une section sans entrées, un crochet ou une accolade qui n'est pas
-fermé, toute autre expression entre crochets (variables, affectations, autres méthodes), un choix d'une seule partie,
-un intervalle vide, une entrée hors d'une section ou indentée d'une seule espace, un poids qui n'est pas un nombre
-positif, une sélection de moins de un ou de plus de `MAX_SELECT` entrées, un texte qui n'est pas en UTF-8, et des tables
-de plus de `PerchanceImporter::MAX_BYTES` octets, `MAX_SECTIONS` sections ou `MAX_SECTIONS` entrées dans une section.
+fermé, toute autre expression entre crochets (variables, affectations, autres méthodes), un choix d'une seule partie, un
+intervalle vide, une entrée hors d'une section ou indentée d'une seule espace, un poids qui n'est pas un nombre positif,
+une sélection de moins de un ou de plus de `MAX_SELECT` entrées, un texte qui n'est pas en UTF-8, des tables de plus de
+`PerchanceImporter::MAX_BYTES` octets, `MAX_SECTIONS` sections, `MAX_SECTIONS` entrées dans une section ou `MAX_PARTS`
+entrées en tout, des entrées de plus de `MAX_PARTS` morceaux en tout (textes, lancers, références, intervalles, choix et
+leurs parties), et des gabarits de plus de `MAX_TEMPLATE_BYTES` octets de textes et de références : un `selectMany(100)`
+écrit cent fois sa référence.

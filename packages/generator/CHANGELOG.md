@@ -25,17 +25,33 @@ The next version is 0.3.0-alpha.
 - A Markov list of more letters than `Limits::$letters` is refused before it learns, and what the lists learnt is kept
   under the same limit, all lists together: up to 64 models by list were kept, without a total.
 - The number and the bytes of the templates of a catalog are bounded, before Twig reads any.
+- `TraceryImporter` bounds the variables it passes from a generator to another: a chain of generators read each of them
+  again for every variable, without counting the work (audit T-28).
+- `PerchanceImporter` bounds the parts of the entries and the bytes of the templates it writes: a `selectMany(100)` of 19
+  bytes wrote a hundred picks, and fifty of a section with a long name wrote 10 MB (audit T-29).
+- `TraceryImporter` bounds the bytes of the templates it writes: each call wrote again every variable the generator
+  receives, 11 kB of grammar giving 2.5 MB. It no longer sorts the variables of a generator when a tag reads a variable
+  of the same name, which took a quadratic time (audit T-30).
+- An action of a Tracery rule is read without a copy of the rest of the rule, which took a quadratic time (audit T-32).
+- `TraceryImporter` bounds the parts of the rules, and the variables kept at each draw of a generator: 21 kB of grammar
+  took 105 MB (audit T-34).
+- The lines of Perchance tables are read one at a time, and the entries of all the sections are bounded: empty lines
+  alone took up to fifty times their size (audit T-63).
 
 ### Added
 
 - `Limits::$drawMegabytes` (64), `$files` (1000), `$fileBytes` (2 MiB), `$loadBytes` (16 MiB), `$values` (1 000 000),
   `$templates` (5000), `$templateBytes` (64 KiB), `$catalogBytes` (1 MiB) and `$letters` (100 000).
 - `FileLoader` takes `Limits` as its second argument.
+- `TraceryImporter::MAX_PARTS` (100 000), `MAX_LINKS` (500 000) and `MAX_TEMPLATE_BYTES` (2 MiB), and
+  `PerchanceImporter::MAX_PARTS` (100 000) and `MAX_TEMPLATE_BYTES` (2 MiB).
 
 ### Changed
 
 - A draw, a catalog or a loading past the new limits, accepted before, is refused: with `LimitExceeded`,
   `InvalidCatalog` and `InvalidDefinition`. Give higher `Limits` to `Generator` and to `FileLoader` to accept it.
+- A grammar or tables past the new bounds of the importers, accepted before, are refused with `InvalidDefinition`. These
+  bounds are constants: split the grammar or the tables to import them.
 
 ## 0.2.6-alpha - 2026-12-22
 

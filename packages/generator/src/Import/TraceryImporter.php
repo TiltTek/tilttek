@@ -26,7 +26,7 @@ use Tilttek\Generator\Loading\Reader;
  *
  * Refused, with the place of the problem: a document that is not such an object, a name that is not a name of the
  * library, an unknown symbol, a variable read before any action sets it, `POP`, an action without a value, an action
- * inside an action's value, other modifiers, and documents, symbols, rules or nesting past the bounds below.
+ * inside an action's value, other modifiers, and grammars past the bounds below.
  */
 final readonly class TraceryImporter
 {
@@ -44,6 +44,21 @@ final readonly class TraceryImporter
      * The deepest nesting of actions and tags in a rule.
      */
     public const int MAX_DEPTH = RuleParser::MAX_DEPTH;
+
+    /**
+     * The most texts, tags, actions and values of actions of a grammar.
+     */
+    public const int MAX_PARTS = RuleParser::MAX_PARTS;
+
+    /**
+     * The most variables kept at each draw of a generator and passed from a generator to another.
+     */
+    public const int MAX_LINKS = FreeVariables::MAX_LINKS;
+
+    /**
+     * The most bytes of texts and references written in the templates.
+     */
+    public const int MAX_TEMPLATE_BYTES = 2_097_152;
 
     /**
      * @param string       $prefix      put before every name, such as `story.`
@@ -157,6 +172,7 @@ final readonly class TraceryImporter
     {
         $credit = $this->attribution?->toArray() ?? [];
         $document = [];
+        $written = new Budget(self::MAX_TEMPLATE_BYTES, \sprintf('the texts and references of the templates take at most %d bytes', self::MAX_TEMPLATE_BYTES));
 
         foreach ($rules as $symbol => $symbolRules) {
             $symbol = (string) $symbol;
@@ -170,7 +186,7 @@ final readonly class TraceryImporter
             $templates = [];
 
             foreach ($symbolRules as $rule) {
-                $templates[] = $this->template($rule, $free, 'tracery > '.$symbol);
+                $templates[] = $this->template($rule, $free, $written, 'tracery > '.$symbol);
             }
 
             $document['generators'][$this->prefix.$symbol] = ['locale' => $this->locale, 'templates' => $templates] + $credit;
@@ -182,25 +198,25 @@ final readonly class TraceryImporter
     /**
      * @param list<Text|Tag|Action> $segments
      */
-    private function template(array $segments, FreeVariables $free, string $at): string
+    private function template(array $segments, FreeVariables $free, Budget $written, string $at): string
     {
         $template = '';
         $local = [];
 
         foreach ($segments as $segment) {
             if ($segment instanceof Text) {
-                $template .= TemplateText::literal($segment->text);
+                $template .= $written->write(TemplateText::literal($segment->text), $at);
 
                 continue;
             }
 
             foreach ($segment instanceof Action ? [$segment] : $segment->actions as $action) {
-                $template .= '{% set v_'.$action->name.' = '.$this->choice($action, $local, $free, $at).' %}';
+                $template .= '{% set v_'.$action->name.' = '.$this->choice($action, $local, $free, $written, $at).' %}';
                 $local[$action->name] = true;
             }
 
             if ($segment instanceof Tag && '' !== $segment->symbol) {
-                $template .= '{{ '.$this->symbol($segment, $local, $free).' }}';
+                $template .= '{{ '.$this->symbol($segment, $local, $free, $written, $at).' }}';
             }
         }
 
@@ -212,9 +228,9 @@ final readonly class TraceryImporter
      *
      * @param array<string, true> $local
      */
-    private function choice(Action $action, array $local, FreeVariables $free, string $at): string
+    private function choice(Action $action, array $local, FreeVariables $free, Budget $written, string $at): string
     {
-        $expressions = array_map(fn (array $value): string => $this->expression($value, $local, $free, $at), $action->values);
+        $expressions = array_map(fn (array $value): string => $this->expression($value, $local, $free, $written, $at), $action->values);
 
         if (1 === \count($expressions)) {
             return $expressions[0];
@@ -229,7 +245,7 @@ final readonly class TraceryImporter
      * @param list<Text|Tag|Action> $segments
      * @param array<string, true>   $local
      */
-    private function expression(array $segments, array $local, FreeVariables $free, string $at): string
+    private function expression(array $segments, array $local, FreeVariables $free, Budget $written, string $at): string
     {
         $parts = [];
 
@@ -239,9 +255,9 @@ final readonly class TraceryImporter
             }
 
             if ($segment instanceof Text) {
-                $parts[] = TemplateText::string($segment->text);
+                $parts[] = $written->write(TemplateText::string($segment->text), $at);
             } elseif ('' !== $segment->symbol) {
-                $parts[] = '('.$this->symbol($segment, $local, $free).')';
+                $parts[] = '('.$this->symbol($segment, $local, $free, $written, $at).')';
             }
         }
 
@@ -254,22 +270,34 @@ final readonly class TraceryImporter
      *
      * @param array<string, true> $local
      */
-    private function symbol(Tag $tag, array $local, FreeVariables $free): string
+    private function symbol(Tag $tag, array $local, FreeVariables $free, Budget $written, string $at): string
     {
-        $name = TemplateText::string($this->prefix.$tag->symbol);
-        $variables = $free->of($tag->symbol);
+        $name = $written->write(TemplateText::string($this->prefix.$tag->symbol), $at);
 
         $expression = match (true) {
             isset($local[$tag->symbol]) || !$free->isSymbol($tag->symbol) => 'v_'.$tag->symbol,
             !$free->isGenerator($tag->symbol) => 'pick('.$name.')',
-            [] === $variables => 'generate('.$name.')',
-            default => 'generate('.$name.', with: {'.implode(', ', array_map(static fn (string $variable): string => 'v_'.$variable.': v_'.$variable, $variables)).'})',
+            default => 'generate('.$name.$this->with($free->of($tag->symbol), $written, $at).')',
         };
 
         foreach ($tag->modifiers as $modifier) {
-            $expression .= '|'.RuleParser::MODIFIERS[$modifier];
+            $expression .= $written->write('|'.RuleParser::MODIFIERS[$modifier], $at);
         }
 
         return $expression;
+    }
+
+    /**
+     * The variables a generator receives, as the last argument of its call; nothing when it receives none.
+     *
+     * @param list<string> $variables
+     */
+    private function with(array $variables, Budget $written, string $at): string
+    {
+        if ([] === $variables) {
+            return '';
+        }
+
+        return ', with: {'.implode(', ', array_map(static fn (string $variable): string => $written->write('v_'.$variable.': v_'.$variable, $at), $variables)).'}';
     }
 }

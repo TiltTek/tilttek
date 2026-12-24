@@ -57,12 +57,14 @@ A generator drawn after an action receives the variables it reads — itself, or
 drawn three levels down is the hero set at the top. The import starts from `origin`, or from the symbol named by the
 fourth argument.
 
-Refused: an unknown symbol, a variable that the symbol to start from reads before any action sets it, `POP`, an
-action without a value (Tracery's functions), an action inside the value of another action, the other modifiers
-(`.ed`, `.possessive`, `.replace(…)` and the like), a name that is not a name of the library, a document of more than
-`TraceryImporter::MAX_BYTES` bytes or `MAX_SYMBOLS` symbols, a symbol of more than `MAX_SYMBOLS` rules, and actions and
-tags nested more than `MAX_DEPTH` deep. A variable keeps its value for the rest of its rule: an action inside a tag
-does not end with the tag as it does in Tracery.
+Refused: an unknown symbol, a variable that the symbol to start from reads before any action sets it, `POP`, an action
+without a value (Tracery's functions), an action inside the value of another action, the other modifiers (`.ed`,
+`.possessive`, `.replace(…)` and the like), a name that is not a name of the library, a document of more than
+`TraceryImporter::MAX_BYTES` bytes or `MAX_SYMBOLS` symbols, a symbol of more than `MAX_SYMBOLS` rules, actions and tags
+nested more than `MAX_DEPTH` deep, a grammar of more than `MAX_PARTS` texts, tags, actions and values of actions, more
+than `MAX_LINKS` variables kept and passed from a generator to another, and templates of more than `MAX_TEMPLATE_BYTES`
+bytes of texts and references. A variable keeps its value for the rest of its rule: an action inside a tag does not end
+with the tag as it does in Tracery.
 
 ## Perchance
 
@@ -110,5 +112,7 @@ otherwise.
 Refused: an unknown section, a reference to a section without entries, a bracket or a brace that is not closed, any
 other expression in brackets — variables, assignments, other methods —, a choice of one part, an empty range, an entry
 outside a section or indented by one space, a weight that is not a positive number, a selection of fewer than one or
-more than `MAX_SELECT` entries, text that is not UTF-8, and tables of more than `PerchanceImporter::MAX_BYTES` bytes,
-`MAX_SECTIONS` sections or `MAX_SECTIONS` entries in a section.
+more than `MAX_SELECT` entries, text that is not UTF-8, tables of more than `PerchanceImporter::MAX_BYTES` bytes,
+`MAX_SECTIONS` sections, `MAX_SECTIONS` entries in a section or `MAX_PARTS` entries in all, entries of more than
+`MAX_PARTS` parts in all — texts, rolls, references, ranges, choices and their parts —, and templates of more than
+`MAX_TEMPLATE_BYTES` bytes of texts and references: a `selectMany(100)` writes its reference a hundred times.

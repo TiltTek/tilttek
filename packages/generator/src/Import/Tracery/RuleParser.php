@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Import\Tracery;
 
 use Tilttek\Generator\Exception\InvalidDefinition;
+use Tilttek\Generator\Import\Budget;
 
 /**
  * Reads a rule of a Tracery grammar into its texts, tags and actions, a backslash keeping the next character as written.
@@ -19,6 +20,11 @@ final readonly class RuleParser
     public const int MAX_DEPTH = 16;
 
     /**
+     * The most texts, tags, actions and values of actions of a grammar.
+     */
+    public const int MAX_PARTS = 100_000;
+
+    /**
      * The modifiers, and the filters they become.
      */
     public const array MODIFIERS = ['capitalize' => 'upper_first', 'capitalizeAll' => 'title', 'a' => "article('indefinite')", 's' => 'plural'];
@@ -26,6 +32,16 @@ final readonly class RuleParser
     public const string SYMBOL = '/^[A-Za-z0-9_-]+$/D';
 
     private const string VARIABLE = '/^[A-Za-z0-9_]+$/D';
+
+    private Budget $parts;
+
+    /**
+     * @param int $parts the most parts of all the rules this parser reads
+     */
+    public function __construct(int $parts = self::MAX_PARTS)
+    {
+        $this->parts = new Budget($parts, \sprintf('a grammar has at most %d parts: its texts, tags, actions and their values', $parts));
+    }
 
     /**
      * @return list<Text|Tag|Action>
@@ -72,6 +88,7 @@ final readonly class RuleParser
             }
 
             if ('' !== $plain) {
+                $this->parts->spend(1, $at);
                 $segments[] = new Text($plain);
                 $plain = '';
             }
@@ -84,6 +101,7 @@ final readonly class RuleParser
         }
 
         if ('' !== $plain) {
+            $this->parts->spend(1, $at);
             $segments[] = new Text($plain);
         }
 
@@ -95,6 +113,7 @@ final readonly class RuleParser
      */
     private function action(string $text, int &$position, int $depth, string $at): Action
     {
+        $this->parts->spend(1, $at);
         $colon = strpos($text, ':', $position);
         $close = strpos($text, ']', $position);
 
@@ -110,15 +129,16 @@ final readonly class RuleParser
 
         $position = $colon + 1;
 
-        if (str_starts_with(substr($text, $position), 'POP]')) {
+        if ('POP]' === substr($text, $position, 4)) {
             throw InvalidDefinition::at($at, 'POP is not supported: a variable keeps its value for the rest of its rule');
         }
 
-        $values = [$this->rule($text, $position, [',', ']'], $depth, $at)];
+        $values = [];
 
-        while (',' === $text[$position++]) {
+        do {
+            $this->parts->spend(1, $at);
             $values[] = $this->rule($text, $position, [',', ']'], $depth, $at);
-        }
+        } while (',' === $text[$position++]);
 
         return new Action($name, $values);
     }
@@ -128,6 +148,7 @@ final readonly class RuleParser
      */
     private function tag(string $text, int &$position, int $depth, string $at): Tag
     {
+        $this->parts->spend(1, $at);
         $actions = [];
 
         while ('[' === ($text[$position] ?? null)) {
