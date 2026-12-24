@@ -167,6 +167,12 @@ final class TilttekGeneratorBundleTest extends TestCase
         $this->load(['state' => ['store' => '']]);
     }
 
+    public function testEachLimitReachesItsOwnWhateverTheOrderItIsWrittenIn(): void
+    {
+        self::assertSame([8, 1000, 250, 10, 100, 2500, 1000, 10_000, 65_536, 16, 64, 1000, 2_097_152, 16_777_216, 1_000_000, 5000, 65_536, 1_048_576, 500], $this->load(['limits' => ['letters' => 500]])->getDefinition(Limits::class)->getArguments());
+        self::assertSame(range(1, 19), $this->load(['limits' => ['letters' => 19, 'catalog_bytes' => 18, 'template_bytes' => 17, 'templates' => 16, 'values' => 15, 'load_bytes' => 14, 'file_bytes' => 13, 'files' => 12, 'draw_megabytes' => 11, 'megabytes' => 10, 'bytes' => 9, 'steps' => 8, 'draw_milliseconds' => 7, 'cells' => 6, 'results' => 5, 'attempts' => 4, 'milliseconds' => 3, 'picks' => 2, 'depth' => 1]])->getDefinition(Limits::class)->getArguments());
+    }
+
     public function testEachLimitMayBeOne(): void
     {
         self::assertSame(array_fill(0, 19, 1), $this->load(['limits' => ['depth' => 1, 'picks' => 1, 'milliseconds' => 1, 'attempts' => 1, 'results' => 1, 'cells' => 1, 'draw_milliseconds' => 1, 'steps' => 1, 'bytes' => 1, 'megabytes' => 1, 'draw_megabytes' => 1, 'files' => 1, 'file_bytes' => 1, 'load_bytes' => 1, 'values' => 1, 'templates' => 1, 'template_bytes' => 1, 'catalog_bytes' => 1, 'letters' => 1], 'api' => ['max_count' => 1, 'public_limit' => ['limit' => 1]]])->getDefinition(Limits::class)->getArguments());

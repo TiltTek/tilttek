@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef9e320c8c5495a3df660d0d89874982a28c95f689841fa0b9dc3d9c23a425ec -->
+<!-- phil-dev source-sha256=0db075ce2458424883f0e42e1828902edd964ffa33d81b2b1b7eff8643339ac6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,11 +29,16 @@ La prochaine version est la 0.3.0-alpha.
 
 - Un catalogue ou un tirage qui dépasse les nouvelles limites, accepté avant, est refusé ; relevez-les dans
   `tilttek_generator.limits`.
+- **Rupture :** une application qui n'écrivait que certaines clés de `limits`, ou dans un autre ordre que la
+  documentation, tourne maintenant avec les limites qu'elle nomme ; voir
+  [Mise à niveau](doc/fr/upgrading.md#de-02-à-03).
 
 ### Corrigé
 
 - `CacheStateStore` lève `StateNotKept` quand le *pool* de cache n'enregistre ou n'efface pas un état, au lieu de le
   passer sous silence : le tirage suivant repartait de l'état d'avant. `tilttek:generator:draw` le dit et échoue.
+- Chaque clé de `limits` atteint la limite qu'elle nomme, quel que soit l'ordre où l'application les écrit : elles
+  étaient passées par position, si bien que `limits: { letters: 500 }` seul réglait la limite de profondeur à 500.
 
 ## 0.2.7-alpha - 2026-12-22
 
