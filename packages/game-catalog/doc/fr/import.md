@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16500140c14d78cecdcb48af82a44fd26f0195bd08168d2fb17aff45cb2afc65 -->
+<!-- phil-dev source-sha256=d6a7dff433ea5c6a25464f798b6bd4b691e86139ad36627be5bf83ca52575846 -->
 # Import de collection
 
 Un membre importe sa collection depuis le fichier qu'il exporte d'un autre catalogue. L'import lit le fichier, y trouve
@@ -47,7 +47,7 @@ Le fichier est téléversé par un membre et personne ne l'a vérifié : `Limits
 |---|---|---|
 | `bytes` | 2 Mio | Le fichier est refusé |
 | `rows` | 20 000 | Le fichier est refusé |
-| `columns` | 100 | Le fichier est refusé quand son en-tête en a davantage ; une ligne qui en a davantage est écartée |
+| `columns` | 100 | Le fichier est refusé quand son en-tête en a davantage ; une ligne qui en a davantage est écartée, ses cellules comptées avant qu'une seule soit faite |
 | `cellBytes` | 4 Kio | La ligne est écartée |
 | `errors` | 100 | Les erreurs de ligne suivantes sont comptées dans `moreErrors`, pas gardées |
 

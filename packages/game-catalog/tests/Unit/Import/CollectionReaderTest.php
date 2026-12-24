@@ -6,7 +6,10 @@ namespace Tilttek\GameCatalog\Tests\Unit\Import;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use Tilttek\GameCatalog\CollectionStatus;
 use Tilttek\GameCatalog\Exception\InvalidCollectionFile;
 use Tilttek\GameCatalog\ExternalId;
@@ -182,6 +185,68 @@ final class CollectionReaderTest extends TestCase
 
         self::assertSame(['rpggeek:1', 'rpggeek:55', 'rpggeek:7'], array_map(static fn (CollectionRow $row): string => $row->identifier->key(), $file->rows));
         self::assertSame([[3, 'A row has at most 3 cells.'], [4, 'A cell is at most 4 bytes.']], array_map(static fn (RowError $error): array => [$error->line, $error->message], $file->errors));
+    }
+
+    public function testARowOfHalfAMillionCellsIsCountedWithoutBeingMade(): void
+    {
+        $contents = "id\n".str_repeat(',', 500_000)."\n5\n";
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $file = new CollectionReader()->read($contents, new Columns('id', IdentifierScheme::RpgGeek));
+
+        self::assertLessThan(5_000_000, memory_get_peak_usage() - $before);
+        self::assertEquals([new RowError(2, 'A row has at most 100 cells.')], $file->errors);
+        self::assertSame([3], array_map(static fn (CollectionRow $row): int => $row->line, $file->rows));
+    }
+
+    public function testAHeaderOfHalfAMillionCellsIsRefusedWithoutBeingMade(): void
+    {
+        $contents = 'id'.str_repeat(',', 500_000);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        try {
+            new CollectionReader()->read($contents, new Columns('id', IdentifierScheme::RpgGeek));
+            self::fail('A header of half a million cells is read.');
+        } catch (InvalidCollectionFile $invalidCollectionFile) {
+            self::assertSame('A collection file has at most 100 columns.', $invalidCollectionFile->getMessage());
+        }
+
+        self::assertLessThan(5_000_000, memory_get_peak_usage() - $before);
+    }
+
+    /**
+     * The cells are counted as fgetcsv() makes them, on records it reads in its own way: a quote inside a cell, text
+     * after a closing quote, blanks before an opening one, a quote never closed.
+     */
+    #[TestWith([','])]
+    #[TestWith(["\t"])]
+    public function testTheCellsOfARowAreCountedAsTheyAreRead(string $delimiter): void
+    {
+        $random = new Randomizer(new Mt19937(7));
+        $wide = 0;
+
+        for ($i = 0; $i < 3_000; ++$i) {
+            $contents = "id\n".$random->getBytesFromString('""'.$delimiter.$delimiter." \t\r\v\f\n\nab", $random->getInt(1, 24));
+            $stream = fopen('php://memory', 'w+');
+            self::assertIsResource($stream);
+            fwrite($stream, $contents);
+            rewind($stream);
+            $expected = [];
+
+            for ($line = 1; false !== $record = fgetcsv($stream, null, $delimiter, '"', ''); ++$line) {
+                if (\count($record) > 2) {
+                    $expected[] = $line;
+                }
+            }
+
+            $file = new CollectionReader()->read($contents, new Columns('id', IdentifierScheme::RpgGeek, delimiter: $delimiter), new Limits(columns: 2));
+            $refused = array_filter($file->errors, static fn (RowError $error): bool => 'A row has at most 2 cells.' === $error->message);
+            self::assertSame($expected, array_values(array_map(static fn (RowError $error): int => $error->line, $refused)), (string) json_encode($contents));
+            $wide += \count($expected);
+        }
+
+        self::assertGreaterThan(500, $wide);
     }
 
     public function testTheLimitsAreReachedExactly(): void
