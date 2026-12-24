@@ -67,9 +67,9 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         $html = $this->twig($subdirectory)->render('page.html.twig');
 
         self::assertStringContainsString('data-controller="live"', $html);
-        self::assertMatchesRegularExpression('{<div role="group" data-slot="field" data-orientation="vertical" class="isField"><label data-slot="field-label" class="isFieldLabel" for="(live-[0-9-]+)-expression">Expression</label>\s*<input data-slot="input" type="text" id="\1-expression" name="expression" value="3d\{coin\}" data-model="debounce\(400\)\|expression" autocomplete="off" spellcheck="false" required></div>}', $html);
-        self::assertMatchesRegularExpression('{<label data-slot="field-label" class="isFieldLabel" for="(live-[0-9-]+)-versus">Contre \(facultatif\)</label>\s*<input data-slot="input" type="text" id="\1-versus" name="versus" value="1d6/4" data-model="debounce\(400\)\|versus" autocomplete="off" spellcheck="false"></div>}', $html);
-        self::assertStringContainsString('<fieldset data-slot="field-set" class="isFieldSet"><legend data-slot="field-legend" data-variant="legend" class="isFieldLegend">Le graphique montre</legend>', $html);
+        self::assertMatchesRegularExpression('{<div role="group" data-slot="field" data-orientation="vertical"><label data-slot="field-label" for="(live-[0-9-]+)-expression">Expression</label>\s*<input data-slot="input" type="text" id="\1-expression" name="expression" value="3d\{coin\}" data-model="debounce\(400\)\|expression" autocomplete="off" spellcheck="false" required></div>}', $html);
+        self::assertMatchesRegularExpression('{<label data-slot="field-label" for="(live-[0-9-]+)-versus">Contre \(facultatif\)</label>\s*<input data-slot="input" type="text" id="\1-versus" name="versus" value="1d6/4" data-model="debounce\(400\)\|versus" autocomplete="off" spellcheck="false"></div>}', $html);
+        self::assertStringContainsString('<fieldset data-slot="field-set"><legend data-slot="field-legend" data-variant="legend">Le graphique montre</legend>', $html);
         self::assertStringContainsString('<div role="radiogroup" data-slot="radio-group" data-orientation="horizontal" class="isRadioGroup isHorizontal">', $html);
         self::assertStringContainsString('<label><input type="radio" data-slot="radio-group-item" name="show" value="exactly" data-model="show" checked> Exactement</label>', $html);
         self::assertStringContainsString('<label><input type="radio" data-slot="radio-group-item" name="show" value="at_least" data-model="show"> Au moins</label>', $html);
@@ -80,7 +80,7 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d6/4</caption>', $html);
         self::assertStringContainsString('<caption data-slot="table-caption">Probabilités de 1d6!</caption>', $html);
         self::assertStringContainsString('Les explosions sont suivies jusqu’à une profondeur : 0.4630 % des jets', $html);
-        self::assertStringNotContainsString('isAlert', $html);
+        self::assertStringNotContainsString('data-slot="alert"', $html);
     }
 
     #[DataProvider('subdirectories')]
@@ -95,8 +95,8 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         self::assertStringContainsString('<th data-slot="table-head" scope="col">Au plus</th>', $html);
         self::assertStringContainsString('<th data-slot="table-head" scope="row">2</th>', $html);
         self::assertStringContainsString('<td data-slot="table-cell"><span class="tilttek-dice-probability">25.00 %</span> <span class="tilttek-dice-probability__fraction">(1/4)</span></td>', $html);
-        self::assertStringContainsString('<div class="tilttek-dice-distribution__chart" aria-hidden="true"><figure data-slot="chart" data-type="bar" class="isChart">', $html);
-        self::assertStringContainsString('<figcaption class="isChartCaption">Exactement</figcaption>', $html);
+        self::assertStringContainsString('<div class="tilttek-dice-distribution__chart" aria-hidden="true"><figure data-slot="chart" data-type="bar">', $html);
+        self::assertStringContainsString('<figcaption data-slot="chart-caption">Exactement</figcaption>', $html);
         self::assertStringContainsString('viewBox="0 0 640 200"', $html);
         self::assertStringContainsString('<thead><tr><td></td><th scope="col">1d4+1</th></tr></thead>', $html);
         self::assertStringContainsString('<tr><th scope="row">2</th><td>25</td></tr>', $html);
@@ -113,10 +113,10 @@ final class DiceProbabilityBundleTest extends KernelTestCase
         $least = $this->render('ui', "{{ tilttek_dice_probabilities('1d4', show: 'at_least') }}");
         $most = $this->render('ui', "{{ tilttek_dice_probabilities('1d4', show: 'at_most') }}");
 
-        self::assertStringContainsString('<figcaption class="isChartCaption">Au moins</figcaption>', $least);
+        self::assertStringContainsString('<figcaption data-slot="chart-caption">Au moins</figcaption>', $least);
         self::assertStringContainsString('<tr><th scope="row">1</th><td>100</td></tr>', $least);
         self::assertStringContainsString('<tr><th scope="row">4</th><td>25</td></tr>', $least);
-        self::assertStringContainsString('<figcaption class="isChartCaption">Au plus</figcaption>', $most);
+        self::assertStringContainsString('<figcaption data-slot="chart-caption">Au plus</figcaption>', $most);
         self::assertStringContainsString('<tr><th scope="row">1</th><td>25</td></tr>', $most);
         self::assertStringContainsString('<tr><th scope="row">4</th><td>100</td></tr>', $most);
     }
