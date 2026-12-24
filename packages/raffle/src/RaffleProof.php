@@ -20,6 +20,9 @@ final readonly class RaffleProof
     /** The longest proof `fromJson()` reads, in bytes. */
     public const int MAX_JSON = 16 * 1024 * 1024;
 
+    /** The most values in the JSON of a proof: its names, and 64 for its fields. */
+    private const int MAX_VALUES = Raffle::MAX_ENTRANTS + Raffle::MAX_WINNERS + Raffle::MAX_ALTERNATES + 64;
+
     /**
      * @param list<string> $entrants the entrants, in byte order
      * @param list<string> $drawn    the names drawn, the winners first
@@ -85,6 +88,10 @@ final readonly class RaffleProof
             throw InvalidRaffle::because(\sprintf('A proof is at most %d bytes of JSON.', self::MAX_JSON));
         }
 
+        if (self::valuesOf($json) > self::MAX_VALUES) {
+            throw InvalidRaffle::because(\sprintf('A proof holds at most %d values.', self::MAX_VALUES));
+        }
+
         try {
             $data = json_decode($json, true, 8, \JSON_THROW_ON_ERROR);
         } catch (JsonException) {
@@ -96,6 +103,32 @@ final readonly class RaffleProof
         }
 
         return self::fromArray($data);
+    }
+
+    /**
+     * The commas and the openings of a JSON text, outside its strings: about one for each value `json_decode()` makes,
+     * known without making any.
+     */
+    private static function valuesOf(string $json): int
+    {
+        $length = \strlen($json);
+        $values = 0;
+        $at = strcspn($json, '",[{');
+
+        while ($at < $length) {
+            if ('"' === $json[$at]) {
+                for ($at += 1 + strcspn($json, '"\\', $at + 1); '\\' === ($json[$at] ?? ''); $at += strcspn($json, '"\\', $at)) {
+                    $at += 2;
+                }
+            } else {
+                ++$values;
+            }
+
+            ++$at;
+            $at += strcspn($json, '",[{', $at);
+        }
+
+        return $values;
     }
 
     /**
