@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92d080a6ebf2d12f57e5d80901e52de994f77a96fdd17f5378c3c4c407347ae6 -->
+<!-- phil-dev source-sha256=00f9976c48a0d9d8ebabe09d1c6fb79fd8e2f7e9bf80f5d3f7a970666db7807d -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -157,6 +157,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/homebrew-hub`](https://github.com/TiltTek/homebrew-hub) | Partager des règles maison entre tables : versions publiées sous une licence choisie, remix crédités, recommandations, et adoptions qui montrent ce que change chaque version. |
 | [`tilttek/player-handbook`](https://github.com/TiltTek/player-handbook) | Assemblez le manuel du joueur d'une campagne à partir de ses règles maison, des pages d'univers révélées et des options de personnage, versionné pour que chaque joueur voie ce qui a changé. |
 | [`tilttek/grid`](https://github.com/TiltTek/grid) | Mesurer, aimanter et aligner exactement les cartes de jeu : grilles carrées, hexagonales et isométriques avec coordonnées, distances, lignes de vue et zones d'effet, sans nombres flottants. |
+| [`tilttek/hexcrawl`](https://github.com/TiltTek/hexcrawl) | Générer le pays d'une exploration à hexagones à partir d'un germe : relief, niveau de la mer et rivières, avec les montées et les traversées de rivière de chaque trajet. |
 | [`tilttek/larp-rules-quiz`](https://github.com/TiltTek/larp-rules-quiz) | Assurez-vous que chaque joueur connaît les règles avant sa première partie de GN : un questionnaire tiré qui explique chaque règle, des questions de sécurité obligatoires et des reprises illimitées. |
 | [`tilttek/larp-crafting`](https://github.com/TiltTek/larp-crafting) | Faire vivre l'artisanat d'un GN : compétences, ateliers et minutes de jeu pour chaque recette, ingrédients pris au départ, cartes d'objet signées que l'équipe peut vérifier. |
 | [`tilttek/larp-economy`](https://github.com/TiltTek/larp-economy) | Tenir les pièces d'un GN dans un grand livre en partie double où chaque pièce se retrace, et récompenser en points de personnage les objets que les joueurs apportent. |

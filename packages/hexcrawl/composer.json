@@ -1,0 +1,58 @@
+{
+    "name": "tilttek/hexcrawl",
+    "description": "Generate the land of a hex crawl from a seed: relief, sea level and rivers, with the climbs and river crossings of each route.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "hexcrawl",
+        "hex-grid",
+        "map",
+        "pathfinding",
+        "island",
+        "relief",
+        "river",
+        "terrain",
+        "rpg",
+        "ttrpg"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "tilttek/grid": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\Hexcrawl\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\Hexcrawl\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
