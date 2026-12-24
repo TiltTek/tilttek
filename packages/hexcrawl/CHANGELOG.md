@@ -17,7 +17,7 @@ The next version is 0.1.0-alpha.
   `rugged()` to compare on one seed.
 - `Relief\ReliefGenerator`: value noise per octave, from an XXH3 hash, interpolated in integers, the same on every
   machine; another amplitude scales the hills of an octave where they stand.
-- `Relief\HeightMap`: the altitudes of a map, generated or declared row by row.
+- `Relief\HeightMap`: the altitudes of a map, generated or declared row by row, at most 1 000 000 metres from zero.
 - `Relief\Shoreline`: the sea level set by hand or by the share of land, without drawing the relief again.
 - `River\River` and `River\RiverEnd`: a river down the largest drop, the first direction winning a tie, to the sea, a
   basin, a flat or the side of the map.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d5f1fa4d9634256f18adeb67cb72836e2e66be350ec812284b3ff5522304f53 -->
+<!-- phil-dev source-sha256=b6396aebd7fe035e41448b3bc35d7952d89997b1d02f0913737d504c4dccf835 -->
 # Relief
 
 ## Des réglages gardés avec la carte
@@ -47,7 +47,8 @@ Une carte de 128 × 128 hexagones à trois octaves se dessine en un dixième de 
 ## Les cartes d'altitudes
 
 `Relief\HeightMap` garde l'altitude de chaque hexagone, en mètres. `HeightMap::fromRows()` lit les altitudes déclarées
-par le meneur de jeu, rangée par rangée comme la carte imprimée numérote ses hexagones ; le générateur rend le même type.
+par le meneur de jeu, de −1 000 000 à 1 000 000 mètres, rangée par rangée comme la carte imprimée numérote ses hexagones ;
+le générateur rend le même type.
 
 | Méthode | Donne |
 |---|---|

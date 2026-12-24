@@ -45,7 +45,8 @@ A map of 128 × 128 hexagons with three octaves is drawn in about a tenth of a s
 ## Height maps
 
 `Relief\HeightMap` holds the altitude of every hexagon, in metres. `HeightMap::fromRows()` reads altitudes the game
-master declared, row by row as the printed map numbers its hexagons; the generator returns the same type.
+master declared, −1 000 000 to 1 000 000 metres, row by row as the printed map numbers its hexagons; the generator
+returns the same type.
 
 | Method | Gives |
 |---|---|

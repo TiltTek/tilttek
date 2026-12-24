@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b5ab69fde53691416dd0dde41ac47022dddf39dbefc92ddefb249549bc465a6 -->
+<!-- phil-dev source-sha256=2276e2762244fbd1d9705d3ef3a92577475e997fb69b063dc29e415926f169e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,7 +18,8 @@ La prochaine version est la 0.1.0-alpha.
   profils `broadRegions()` et `rugged()` à comparer sur un même germe.
 - `Relief\ReliefGenerator` : un bruit de valeurs par octave, tiré d'un condensé XXH3, interpolé en entiers, le même sur
   toute machine ; une autre amplitude change la hauteur des collines d'une octave sans les déplacer.
-- `Relief\HeightMap` : les altitudes d'une carte, générées ou déclarées rangée par rangée.
+- `Relief\HeightMap` : les altitudes d'une carte, générées ou déclarées rangée par rangée, à au plus
+  1 000 000 de mètres de zéro.
 - `Relief\Shoreline` : le niveau de la mer fixé à la main ou par la proportion de terres, sans redessiner le relief.
 - `River\River` et `River\RiverEnd` : une rivière par la plus grande dénivellation, la première direction l'emportant
   en cas d'égalité, jusqu'à la mer, une cuvette, un replat ou le bord de la carte.

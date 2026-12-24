@@ -40,6 +40,20 @@ final class ClimbTest extends TestCase
         self::assertSame([0, 0], [Climb::ofAltitudes([12])->ascent, Climb::ofAltitudes([])->descent]);
     }
 
+    public function testADeclaredAltitudeIsAtMostAMillionMetresFromZero(): void
+    {
+        self::assertSame(2_000_000, Climb::ofAltitudes([-1_000_000, 1_000_000])->ascent);
+
+        foreach ([[-1_000_001, 0], [0, 1_000_001]] as $altitudes) {
+            try {
+                Climb::ofAltitudes($altitudes);
+                self::fail('An altitude beyond a million metres is accepted.');
+            } catch (InvalidMap $exception) {
+                self::assertStringStartsWith('An altitude of a route must be from -1000000 to 1000000,', $exception->getMessage());
+            }
+        }
+    }
+
     public function testARouteGoesFromNeighbourToNeighbour(): void
     {
         $this->expectException(InvalidMap::class);

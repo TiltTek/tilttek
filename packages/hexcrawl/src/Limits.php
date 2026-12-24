@@ -67,7 +67,7 @@ final class Limits
     /** The distance between two tracks of a zone, in hexagons. */
     public const int REACH = 10;
 
-    /** The altitude of the corner of a facet, below or above zero, in metres. */
+    /** An altitude declared on a map, along a route or at the corner of a facet, below or above zero, in metres. */
     public const int ALTITUDE = 1_000_000;
 
     private function __construct()
