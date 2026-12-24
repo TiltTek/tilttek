@@ -31,7 +31,7 @@ final class LimitsTest extends TestCase
     {
         $limits = new Limits();
 
-        self::assertSame([100, 1000, 100, 10, 256, 100], [$limits->dice, $limits->sides, $limits->explosions, $limits->expressions, $limits->length, $limits->rerolls]);
+        self::assertSame([100, 1000, 100, 10, 256, 100, 1000], [$limits->dice, $limits->sides, $limits->explosions, $limits->expressions, $limits->length, $limits->rerolls, $limits->reused]);
     }
 
     /**
@@ -45,6 +45,7 @@ final class LimitsTest extends TestCase
         yield 'expressions' => [static fn (): Limits => new Limits(expressions: 0), 'The limit of expressions is at least 1; 0 is not.'];
         yield 'length' => [static fn (): Limits => new Limits(length: -1), 'The limit of length is at least 1; -1 is not.'];
         yield 'rerolls' => [static fn (): Limits => new Limits(rerolls: 0), 'The limit of rerolls is at least 1; 0 is not.'];
+        yield 'reused' => [static fn (): Limits => new Limits(reused: 0), 'The limit of reused is at least 1; 0 is not.'];
     }
 
     /**
@@ -59,7 +60,7 @@ final class LimitsTest extends TestCase
 
     public function testOneOfEachIsAllowed(): void
     {
-        self::assertSame([1, 1], [new Limits(1, 1, 1, 1, 1, 1)->length, new Limits(1, 1, 1, 1, 1, 1)->rerolls]);
+        self::assertSame([1, 1, 1], [new Limits(1, 1, 1, 1, 1, 1)->length, new Limits(1, 1, 1, 1, 1, 1)->rerolls, new Limits(reused: 1)->reused]);
     }
 
     public function testTheDiceAreCountedThroughTheWholeTree(): void

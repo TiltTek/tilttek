@@ -51,6 +51,13 @@ return [
                     '\\$(lowest|highest) = \\[\\] === \\$values \\? 0 : (min|max)\\(\\$values\\);',
                 ],
             ],
+            // The length `RolisteamReader` allows the text it has rewritten itself: any bound at or above its
+            // characters accepts it, and its bytes are never fewer.
+            'MBString' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*max\\(\\$limits->length, mb_strlen\\(\\$text\\)\\).*',
+                ],
+            ],
             // A power to the exponent 0, in `Arithmetic`: taken as a negative exponent, it is one divided by the power
             // to 0, which is 1 as well; `>` is worth `>=` there.
             'GreaterThanOrEqualTo' => [

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2184f7b9497ff6931434ff4eb3b2b22d84b3c8f784a4ba6db279bbbf36008e7c -->
+<!-- phil-dev source-sha256=aeedfc8553d7666a9ad71c8950f713c43bb028ba54ec20d35ba5a9ddf532c52b -->
 # Lancer
 
 `Roller::roll(Pool, Randomizer, RoundingMode)` lance un lot avec le hasard qu'on lui donne :
@@ -71,7 +71,8 @@ Chaque dé que lance un opérateur répété est compté sur tout le lot. Les ex
 tous identiques, comptent au regard de la limite des explosions. Les relances, répétées, uniques ou de dés uniques,
 comptent au regard de la limite des relances. Les dés dont le nombre est lancé, les valeurs des listes et les éléments
 tirés des listes de textes comptent au regard de la limite des dés. Les répétitions de `repeat()` comptent au regard
-de la limite des répétitions, et les textes des phrases au regard de la limite de leurs caractères.
+de la limite des répétitions, les dés et les éléments repris sans être relancés au regard de la limite `reused`, et les
+textes des phrases au regard de la limite de leurs caractères.
 
 Une sélection choisit parmi les dés qui comptent, les dés relancés étant exclus ; entre des dés égaux, le premier lancé
 est choisi d'abord. Les dés précédents, `@`, sont les dés qui ont compté dans l'ensemble lancé ou énuméré juste avant

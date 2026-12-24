@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "symfony/yaml": "^8.2",
-        "tilttek/dice": "^0.3@dev",
+        "tilttek/dice": "^0.4@dev",
         "tilttek/rpg-systems": "^0.1.1@dev"
     },
     "require-dev": {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b61a7d46beaed1e544fa13179b5c70bc5b79d1515d267f600c74d136710da818 -->
+<!-- phil-dev source-sha256=d3a6bf934756615f664cb655f5543a550c41c6b79c08320d2f2d301a9ca0d43f -->
 # tilttek/rpg-systems
 
 **Décrivez un système de jeu de rôle une seule fois pour que tous les outils le lisent : attributs, jets, termes,
@@ -88,7 +88,7 @@ Les deux documents sont dans [`examples/`](examples), avec deux petits extraits 
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-mbstring` ; `tilttek/dice` 0.3, `symfony/yaml` 8.2 et `phil/url` 0.1,
+PHP 8.5 ou une version plus récente avec `ext-mbstring` ; `tilttek/dice` 0.4, `symfony/yaml` 8.2 et `phil/url` 0.1,
 qui demande `ext-intl` ; Composer 2.2 ou plus récent, dont l'API d'exécution liste les paquets de données installés.
 
 ## Contribuer

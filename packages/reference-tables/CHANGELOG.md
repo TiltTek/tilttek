@@ -6,6 +6,14 @@ All notable changes to `tilttek/reference-tables` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- Requires `tilttek/dice` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.0-alpha - 2026-12-18
 
 A document is refused past a new bound on what its tables hold.

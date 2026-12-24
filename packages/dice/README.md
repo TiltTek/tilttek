@@ -33,7 +33,7 @@ back, `FairRoller` and `Replayer` make verifiable and replayable rolls, and `Dic
 | Modifiers: rerolls repeated or once, unique dice, explosions spread, compound, penetrating or limited, dice all the same, floors and ceilings, transformations, filters, keep and drop, advantage, successes and failures, occurrences, groups, critical marks, look tokens, sorting | Implemented and tested |
 | Validators: values, ranges, comparisons, remainders, `&`, `\|` and `^`, and their scope | Implemented and tested |
 | Integer arithmetic with the rounding the caller gives; `floor`, `ceil`, `round`, `abs`, `min`, `max`, `repeat`, remainder and power | Implemented and tested |
-| Errors with their position; limits on dice, sides, explosions, rerolls, repetitions, instructions, length and texts | Implemented and tested |
+| Errors with their position; limits on dice, sides, explosions, rerolls, repetitions, dice taken again, instructions, length and texts | Implemented and tested |
 | Canonical form and the notations of other languages (German, Danish, Norwegian, Swedish built in) | Implemented and tested |
 | Rolls that keep every die; custom dice counted by symbol and summed when their faces count | Implemented and tested |
 | Verifiable rolls by seed commitment; replayable rolls | Implemented and tested |

@@ -85,7 +85,7 @@ The two documents are in [`examples/`](examples), with two small extracts the im
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `tilttek/dice` 0.3, `symfony/yaml` 8.2 and `phil/url` 0.1, which needs
+PHP 8.5 or later with `ext-mbstring`; `tilttek/dice` 0.4, `symfony/yaml` 8.2 and `phil/url` 0.1, which needs
 `ext-intl`; Composer 2.2 or later, whose runtime API lists the installed data packages.
 
 ## Contributing

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efc5b89472905e03be6563bd68d898c5d1fc69b66e6fee7db4a0e1bcee97fef2 -->
+<!-- phil-dev source-sha256=c6ed90bebb6f89d9237becd167a72cc7d882673987c921aa582289b420045888 -->
 # tilttek/secret-rolls
 
 **Jets cachés du meneur de jeu, vérifiables et révélés après coup.**
@@ -66,7 +66,7 @@ $export = $rolls->journal('scene:12')->toJson();  // the file a player checks
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente ; `tilttek/dice` 0.1.
+PHP 8.5 ou une version plus récente ; `tilttek/dice` 0.4.
 
 ## Contribuer
 

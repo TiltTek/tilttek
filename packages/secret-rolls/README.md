@@ -64,7 +64,7 @@ $export = $rolls->journal('scene:12')->toJson();  // the file a player checks
 
 ## Requirements
 
-PHP 8.5 or later; `tilttek/dice` 0.1.
+PHP 8.5 or later; `tilttek/dice` 0.4.
 
 ## Contributing
 

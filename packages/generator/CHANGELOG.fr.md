@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e317c16b7d6ef9e0686a8ffb9ef42d42dd60aa5b49f089a3b3655d33f38d752 -->
+<!-- phil-dev source-sha256=c42b3d049345834a42ecd32e44ff45bce6d1061f3c6a51a5e8039c4083d510ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,7 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 - La mémoire d'un résultat est vérifiée aussi à l'intérieur d'une expression, avant qu'un texte ou un tableau soit copié
   (`~`, une interpolation, un filtre qui récrit un texte, `+` et `...` sur des tableaux, une sortie), et à chaque
   tirage : une seule expression, ou les cases d'une carte, pouvaient prendre plusieurs fois `Limits::$megabytes` entre

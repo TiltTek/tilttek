@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b916e146073bac3414f87b9dd8f9c96f0c2d3cbbc25b4f4c6ed77e12c7c0fba9 -->
+<!-- phil-dev source-sha256=e70f06926e02b2191bfe7c66226bc16e8766cde5e22fdeee316c8c87b8647fb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/card-deck` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-26
 

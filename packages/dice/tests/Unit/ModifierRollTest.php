@@ -35,6 +35,7 @@ use Tilttek\Dice\Rolling\Context;
 use Tilttek\Dice\Rolling\Grouping;
 use Tilttek\Dice\Rolling\Roller;
 use Tilttek\Dice\Rolling\SetRoller;
+use Tilttek\Dice\Tests\Unit\Fixture\ProcessorTime;
 use Tilttek\Dice\Tests\Unit\Fixture\ScriptedEngine;
 
 #[CoversClass(Roller::class)]
@@ -373,6 +374,9 @@ final class ModifierRollTest extends TestCase
         yield 'thirteen dice, greedily' => [[9, 9, 9, 9, 9, 9, 1, 1, 1, 1, 1, 1, 5], 10, [[9, 1], [9, 1], [9, 1], [9, 1], [9, 1], [9, 1]], false];
         yield 'greedily, a die that reaches the sum alone' => [[15, 12, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 10, [[15], [12], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], false];
         yield 'greedily, closed by the lowest die that completes it' => [[7, 5, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 10, [[7, 3], [5, 1, 1, 1, 1, 1]], false];
+        yield 'greedily, a sum reached exactly by the lowest die, the last group left out' => [[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], 8, array_fill(0, 6, [4, 4]), false];
+        yield 'greedily, negative values' => [[3, 2, 2, 1, 0, 0, 0, -1, -1, -1, -1, -1, -1], 3, [[3], [2, 1]], false];
+        yield 'greedily, a sum never reached' => [array_fill(0, 13, 1), 14, [], false];
     }
 
     /**
@@ -383,6 +387,15 @@ final class ModifierRollTest extends TestCase
     public function testGroupsAreTheMostTheDiceFormUpToTwelveDice(array $values, int $sum, array $groups, bool $optimal = true): void
     {
         self::assertSame([$groups, $optimal], Grouping::reaching($values, $sum));
+    }
+
+    public function testTheGreedyPassTakesStepsInTheSquareOfTheDice(): void
+    {
+        $references = ProcessorTime::inReferences(static function (): void {
+            Grouping::reaching(array_fill(0, 1_500, 1), 1_501);
+        });
+
+        self::assertLessThan(5.0, $references);
     }
 
     public function testGroupsFoundGreedilySaySo(): void

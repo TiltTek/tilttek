@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dcde4926163653a93103f7914e16000299af394bfeb9ca0a91bfe8c4856b995 -->
+<!-- phil-dev source-sha256=ae49f81431493f8e4747ee3cbca3fb2d300799be396174a319a1e47f9c600dc6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/secret-rolls` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-18
 

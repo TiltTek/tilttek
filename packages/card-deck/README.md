@@ -79,7 +79,7 @@ $reveal = $table->finish($game);               // publish $reveal->toArray(): an
 
 ## Requirements
 
-PHP 8.5 or later, and `tilttek/dice` 0.3.
+PHP 8.5 or later, and `tilttek/dice` 0.4.
 
 ## Contributing
 

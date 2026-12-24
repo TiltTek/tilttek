@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c09f740e9308ef1d44bf409df2cf0d712c51f1d2b17b3288c01217adae5b6ea9 -->
+<!-- phil-dev source-sha256=a9b2e88f29dc592dee22a165bb59781f5d669a9f88519dc1f54fbb2fd7bad7da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `tilttek/dice` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Sécurité
+
+- Les dés et les éléments qu'un lancer reprend sont comptés sur tout le lot avant d'être copiés, au regard de la
+  nouvelle limite `reused`, 1 000 par défaut : les dés précédents (`@`), les dés d'instructions (`@n`, `b[…]`, `m[…]`),
+  les totaux d'un groupe (`{…}`) et les éléments d'une liste lue par `$n` ne coûtaient rien, et une courte entrée
+  pouvait en copier autant qu'elle voulait, chaque instruction multipliant les précédentes (audit T-8 et T-9).
+- La passe gloutonne qui trouve les groupes atteignant une somme au-delà de 12 dés prend un nombre d'étapes au carré des
+  dés : elle additionnait de nouveau tout le groupe pour chaque dé restant, soit au cube des dés (audit T-4).
+
+### Ajouté
+
+- `Limits::$reused`, le dernier argument du constructeur, et `Limits::checkReused()`.
+
+### Modifié
+
+- Un lancer qui reprend plus de 1 000 dés, totaux de groupes ou éléments est refusé par `LimitExceeded`. Un lancer gardé
+  dans un journal, ou vérifiable, qui dépasse cette borne ne se rejoue plus sans relever `reused` ; les dés de tout
+  autre lancer restent les mêmes pour le même germe.
 
 ## 0.3.1-alpha - 2026-11-20
 

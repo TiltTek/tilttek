@@ -27,8 +27,8 @@ use Tilttek\Dice\Expression\ValueList;
 
 /**
  * The bounds against abuse: the dice an expression rolls, lists or draws, the sides of a die, the explosions, the
- * rerolls and the repetitions of a roll, the instructions of a pool, the characters of an input and of a text it
- * gives. What goes past one is refused, never truncated.
+ * rerolls and the repetitions of a roll, the dice and items it takes again, the instructions of a pool, the characters
+ * of an input and of a text it gives. What goes past one is refused, never truncated.
  */
 final readonly class Limits
 {
@@ -41,8 +41,9 @@ final readonly class Limits
         public int $rerolls = 100,
         public int $repetitions = 100,
         public int $text = 4096,
+        public int $reused = 1000,
     ) {
-        foreach (['dice' => $dice, 'sides' => $sides, 'explosions' => $explosions, 'expressions' => $expressions, 'length' => $length, 'rerolls' => $rerolls, 'repetitions' => $repetitions, 'text' => $text] as $name => $limit) {
+        foreach (['dice' => $dice, 'sides' => $sides, 'explosions' => $explosions, 'expressions' => $expressions, 'length' => $length, 'rerolls' => $rerolls, 'repetitions' => $repetitions, 'text' => $text, 'reused' => $reused] as $name => $limit) {
             if ($limit < 1) {
                 throw InvalidDefinition::because(\sprintf('The limit of %s is at least 1; %d is not.', $name, $limit));
             }
@@ -69,6 +70,16 @@ final readonly class Limits
         }
 
         $this->checkDice($dice);
+    }
+
+    /**
+     * @throws LimitExceeded
+     */
+    public function checkReused(int $reused): void
+    {
+        if ($reused > $this->reused) {
+            throw LimitExceeded::of('dice and items taken again', $this->reused, $reused);
+        }
     }
 
     /**

@@ -13,6 +13,10 @@ never truncated.
 | `rerolls` | 100 | The rerolls of a roll — repeated, once or unique —, across the whole pool, as they happen |
 | `repetitions` | 100 | The repetitions of `repeat()`, across the whole pool — those within `repeat()` once for each time —, when it is parsed and as they happen; a count rolled first is counted once rolled |
 | `text` | 4096 | The characters of a text a sentence gives, once its placeholders are replaced |
+| `reused` | 1000 | The dice and items a roll takes again without rolling them, across the whole pool, as they are taken and before they are copied: the dice that count behind `@`, `@n`, `b[…]` and `m[…]`, the totals of a group `{…}`, the items of a list read by `$n` |
+
+How many dice count is known only once they are rolled, so `reused` is checked when the pool is rolled, not when it is
+parsed. A set of which no die counts is worth 1; a number, a text or one item (`$1[0]`) taken again costs nothing.
 
 Each limit is at least 1. A count that goes past the range of an integer is taken as the largest integer, and refused.
 Pass the same `Limits` to the parser and the roller — `DiceRoller` does — so that a pool built in code is held to the

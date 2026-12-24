@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8caa0eaa3610ff226141836d5128d72555e4181592ce2b0b98eb166a192ad035 -->
+<!-- phil-dev source-sha256=3d3bae4c45c32b7de1679b4daa38f3f645e02ac865a44d2e00c47acc558aa296 -->
 # Instructions et résultats
 
 Une entrée contient une instruction ou plus, séparées par `;` ou `,`. Les instructions sont lancées dans l'ordre,
@@ -32,12 +32,16 @@ l'instruction qui a pris ses dés. Son résultat est quand même gardé, et `$n`
 être liés ni fusionnés. Une référence ne prend pas les dés de l'instruction qu'elle lit : `$1` est une valeur, `@1` un
 ensemble de dés.
 
+Les dés qu'une instruction reprend, et les éléments d'une liste qu'elle lit par `$n`, comptent au regard de la limite
+`reused` des [limites](limits.md).
+
 ## Groupes
 
 `{4d6, 2d10}kh1` lance chaque expression du groupe avec son propre total, puis juge les totaux comme des dés déjà
 lancés : garder et écarter, réussites (`{3d6, 3d6, 3d6}>=10`), filtres, tris, marques critiques. Une expression d'un
 groupe ne voit pas les dés extérieurs, et les dés précédents (`@`) après un groupe sont ses totaux. Les totaux sont
-énumérés dans `DiceResult::parts` sous les noms `expression-1`, `expression-2` et ainsi de suite.
+énumérés dans `DiceResult::parts` sous les noms `expression-1`, `expression-2` et ainsi de suite. Chacun
+compte au regard de la limite `reused` des [limites](limits.md).
 
 ## Listes de textes
 

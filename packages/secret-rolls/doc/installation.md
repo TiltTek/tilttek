@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.5 or later.
-- `tilttek/dice` 0.1, which reads the dice notation and rolls an expression from a seed.
+- `tilttek/dice` 0.4, which reads the dice notation and rolls an expression from a seed.
 
 ## Installing
 

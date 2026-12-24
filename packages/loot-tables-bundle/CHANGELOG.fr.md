@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5deca06c1c91a89515086485416cfad5a7b7e2832d7d83c2edd2f0fb09342c64 -->
+<!-- phil-dev source-sha256=f9153f27c33fc3e810a4677bff170d835d28305052ba107c2095813e924b8781 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Les dépendances de développement prennent `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité, et aucune plus
+  ancienne.
 
 ### Corrigé
 

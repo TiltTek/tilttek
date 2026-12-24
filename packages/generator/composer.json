@@ -27,7 +27,7 @@
         "ext-mbstring": "*",
         "symfony/string": "^8.2",
         "symfony/yaml": "^8.2",
-        "tilttek/dice": "^0.3@dev",
+        "tilttek/dice": "^0.4@dev",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {

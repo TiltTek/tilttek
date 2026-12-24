@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a30f358b1bbc492a212b50a7553661e192bcce7bd507fdc6cd236c4ff188598 -->
+<!-- phil-dev source-sha256=b5ce47af22764cb7b89cf162ab0e46580a4f41ac39d4a246ee29d7ddaedabd74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/pbp` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-22
 

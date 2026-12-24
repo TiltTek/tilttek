@@ -65,8 +65,8 @@ same roll again, as many as the set rolled, while the dice of the last batch tha
 Every die that a repeated operator rolls is counted across the whole pool: explosions of every kind, and the dice of
 dice all the same, against the limit of explosions; rerolls, repeated, once or unique, against the limit of rerolls;
 the dice whose count is rolled, the values of lists and the items drawn from text lists, against the limit of dice;
-the repetitions of `repeat()`, against the limit of repetitions; the texts of sentences, against the limit of their
-characters.
+the repetitions of `repeat()`, against the limit of repetitions; the dice and items taken again without being rolled,
+against the limit `reused`; the texts of sentences, against the limit of their characters.
 
 A selection chooses among the dice that count, the rerolled ones left out; of equal dice, the first rolled is chosen
 first. The dice before, `@`, are the dice that counted in the set rolled or listed just before in the same expression,

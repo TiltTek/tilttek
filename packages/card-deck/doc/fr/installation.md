@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=6f54ebed9c6fc4e2d36b61c9142f8274b0ff9a34fbdb336ab54a8e3e34cbc62b -->
+<!-- phil-dev source-sha256=86129d4aa98759c191b88f598f1dac8f9ec274af5459c9746bfc2954ae8a9859 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente.
-- `tilttek/dice` 0.3, qui donne la graine, son engagement et son générateur aléatoire.
+- `tilttek/dice` 0.4, qui donne la graine, son engagement et son générateur aléatoire.
 
 ## Installer
 
