@@ -7,6 +7,7 @@ namespace Tilttek\Guilds\Store;
 use Tilttek\Guilds\Contract\GoalStore;
 use Tilttek\Guilds\Contribution;
 use Tilttek\Guilds\Goal;
+use Tilttek\Guilds\GoalReached;
 
 /**
  * The goals and their contributions kept in memory, for tests and for an application that rebuilds them at each start.
@@ -23,6 +24,11 @@ final class InMemoryGoalStore implements GoalStore
      */
     private array $contributions = [];
 
+    /**
+     * @var array<string, GoalReached> by goal
+     */
+    private array $undelivered = [];
+
     public function goal(string $key): ?Goal
     {
         return $this->goals[$key] ?? null;
@@ -31,6 +37,22 @@ final class InMemoryGoalStore implements GoalStore
     public function saveGoal(Goal $goal): void
     {
         $this->goals[$goal->key] = $goal;
+    }
+
+    public function reach(Goal $goal, GoalReached $event): void
+    {
+        $this->goals[$goal->key] = $goal;
+        $this->undelivered[$goal->key] = $event;
+    }
+
+    public function undelivered(string $goal): ?GoalReached
+    {
+        return $this->undelivered[$goal] ?? null;
+    }
+
+    public function markDelivered(string $goal): void
+    {
+        unset($this->undelivered[$goal]);
     }
 
     public function goalsOf(string $guild): array

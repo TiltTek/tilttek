@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e2dc9d9444adda2c9e9d5a088605c0d120e625076cdb71b528c1a897f27d656 -->
+<!-- phil-dev source-sha256=41bf7f57929431b775e2fbf0f273cae6ed0a96b81e9a6dd9cd228c118c3d9934 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -42,8 +42,14 @@ Un `GoalStore` garde les objectifs par clé — `goal()`, `saveGoal()`, qui remp
 leurs contributions et garde les points. Une contribution s'exécute dans une transaction, ou sous un verrou sur
 l'objectif, afin que l'objectif soit atteint une seule fois.
 
+`reach($goal, $event)` écrit l'objectif atteint et son `GoalReached` en une seule écriture ; `undelivered($goal)` lit
+cet événement jusqu'à ce que `markDelivered($goal)` l'oublie.
+
 ## Observateurs
 
 Un `GuildObserver` reçoit un `GuildChanged` après chaque acte et un `GoalReached` quand un objectif atteint sa cible,
-une fois que le magasin les a écrits. Les événements ne portent que des identifiants ; un observateur les relaie — une
+une fois que le magasin les a écrits. Un `GoalReached` s'annonce au moins une fois : le magasin le garde jusqu'à ce que
+tous les observateurs l'aient pris sans exception, et `Goals::deliver()` l'annonce de nouveau ; un observateur ne traite
+chaque objectif qu'une fois, d'après sa clé. Un `GuildChanged` s'annonce une seule fois, et se perd pour un observateur
+qui échoue. Les événements ne portent que des identifiants ; un observateur les relaie — une
 notification, un message sur un bus — et ne garde aucun état d'un appel à l'autre.

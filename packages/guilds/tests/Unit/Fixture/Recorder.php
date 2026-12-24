@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Guilds\Tests\Unit\Fixture;
 
+use RuntimeException;
 use Tilttek\Guilds\Contract\GuildObserver;
 use Tilttek\Guilds\GoalReached;
 use Tilttek\Guilds\GuildChanged;
@@ -23,6 +24,11 @@ final class Recorder implements GuildObserver
      */
     public array $reached = [];
 
+    /**
+     * @var list<string> the messages of the failures left to throw, one per goal told
+     */
+    public array $failures = [];
+
     public function changed(GuildChanged $event): void
     {
         $this->changes[] = $event;
@@ -30,6 +36,12 @@ final class Recorder implements GuildObserver
 
     public function goalReached(GoalReached $event): void
     {
+        $failure = array_shift($this->failures);
+
+        if (null !== $failure) {
+            throw new RuntimeException($failure);
+        }
+
         $this->reached[] = $event;
     }
 

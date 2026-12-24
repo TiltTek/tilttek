@@ -12,14 +12,14 @@ Every public type of the package, with its role.
 | `Membership` | A member of a guild, their role and since when |
 | `JoinRequest` | A member's waiting request to enter a guild |
 | `Limits` | Guilds per member, waiting requests per guild, open goals per guild |
-| `Goals` | Opens, feeds, reads, closes and erases the group track's goals |
+| `Goals` | Opens, feeds, reads, closes and erases the group track's goals, and tells again a goal reached |
 | `Goal` | A goal: key, guild, name, target, opening, deadline, reached and closed moments |
 | `Contribution` | Points a member brought to a goal, under a key or not |
 | `GoalProgress` | Where a goal stands: points, contributors, share, remainder |
 | `GuildTeamMembership` | The guilds as the teams of `tilttek/quests` |
 | `GuildChanged` | Told after each act on a guild, identifiers only |
 | `Change` | What happened to a guild or a member |
-| `GoalReached` | Told when a goal meets its target, identifiers only |
+| `GoalReached` | Told at least once when a goal meets its target, identifiers only |
 | `Refusal` | Why an act is refused |
 | `Contract\GuildStore` | Where guilds, memberships and requests are kept |
 | `Contract\GoalStore` | Where goals and contributions are kept |

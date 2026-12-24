@@ -6,6 +6,7 @@ namespace Tilttek\Guilds\Contract;
 
 use Tilttek\Guilds\Contribution;
 use Tilttek\Guilds\Goal;
+use Tilttek\Guilds\GoalReached;
 
 /**
  * Where the goals of the guilds and their contributions are kept. Guilds and members are named by their references
@@ -22,6 +23,21 @@ interface GoalStore
      * Writes the goal, replacing the one of the same key.
      */
     public function saveGoal(Goal $goal): void;
+
+    /**
+     * Writes the goal reached and the event it owes its observers, in one write.
+     */
+    public function reach(Goal $goal, GoalReached $event): void;
+
+    /**
+     * The event of the goal its observers were not all told yet, or null.
+     */
+    public function undelivered(string $goal): ?GoalReached;
+
+    /**
+     * Forgets the event of the goal: every observer was told.
+     */
+    public function markDelivered(string $goal): void;
 
     /**
      * The guild's goals, the earliest opened first, ties in the order of their keys.

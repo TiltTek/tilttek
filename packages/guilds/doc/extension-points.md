@@ -40,8 +40,13 @@ A `GoalStore` keeps the goals by key — `goal()`, `saveGoal()`, which replaces 
 counts erased members as one together. `forget($member)` sets the member of their contributions to null and keeps the
 points. A contribution runs in a transaction, or under a lock on the goal, so that the goal is reached once.
 
+`reach($goal, $event)` writes the goal reached and its `GoalReached` in one write; `undelivered($goal)` reads that event
+until `markDelivered($goal)` forgets it.
+
 ## Observers
 
 A `GuildObserver` is told a `GuildChanged` after each act and a `GoalReached` when a goal meets its target, after the
-store wrote them. The events hold identifiers only; an observer relays them — a notification, a message on a bus — and
-keeps no state between two calls.
+store wrote them. A `GoalReached` is told at least once: the store keeps it until every observer took it without an
+exception, and `Goals::deliver()` tells it again; an observer handles each goal once, by its key. A `GuildChanged` is
+told once, and lost for an observer that fails. The events hold identifiers only; an observer relays them — a
+notification, a message on a bus — and keeps no state between two calls.

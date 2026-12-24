@@ -7,6 +7,7 @@ namespace Tilttek\Guilds;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
+use Throwable;
 use Tilttek\Guilds\Contract\GoalStore;
 use Tilttek\Guilds\Contract\GuildObserver;
 use Tilttek\Guilds\Exception\GuildRefused;
@@ -103,6 +104,9 @@ final readonly class Goals
      * A member brings points to a goal of their guild. Under a key, a contribution made again by a member is counted
      * once and the goal's progress returned, even after the goal is over; the contribution that meets the target
      * reaches the goal, which then takes no more.
+     *
+     * The contribution stays counted when an observer fails on the goal reached: its exception is thrown once every
+     * observer was tried, and the same contribution made again under its key, or `deliver()`, tells them again.
      */
     public function contribute(string $goal, ResourceReference $member, int $points, ?string $key = null): GoalProgress
     {
@@ -122,6 +126,8 @@ final readonly class Goals
         }
 
         if (null !== $key && $this->store->contribution($goal, $key) instanceof Contribution) {
+            $this->deliver($goal);
+
             return $this->progress($goal);
         }
 
@@ -135,15 +141,45 @@ final readonly class Goals
         $total = $this->store->points($goal);
 
         if ($total >= $found->target) {
-            $this->store->saveGoal($found->reached($now));
-            $event = new GoalReached($goal, $found->guild->toString(), $total, $now);
-
-            foreach ($this->observers as $observer) {
-                $observer->goalReached($event);
-            }
+            $this->store->reach($found->reached($now), new GoalReached($goal, $found->guild->toString(), $total, $now));
+            $this->deliver($goal);
         }
 
         return $this->progress($goal);
+    }
+
+    /**
+     * Tells the observers a goal reached that one of them failed on; every observer is told again, those that had
+     * succeeded included, then the first exception is thrown.
+     *
+     * @return bool whether there was something left to tell
+     */
+    public function deliver(string $goal): bool
+    {
+        $this->goal($goal);
+        $event = $this->store->undelivered($goal);
+
+        if (!$event instanceof GoalReached) {
+            return false;
+        }
+
+        $failure = null;
+
+        foreach ($this->observers as $observer) {
+            try {
+                $observer->goalReached($event);
+            } catch (Throwable $thrown) {
+                $failure ??= $thrown;
+            }
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
+
+        $this->store->markDelivered($goal);
+
+        return true;
     }
 
     public function progress(string $goal): GoalProgress
