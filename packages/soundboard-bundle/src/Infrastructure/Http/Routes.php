@@ -20,6 +20,8 @@ final class Routes
 {
     public const string PLAYER = 'tilttek_soundboard_player';
 
+    public const string SUBSCRIPTION = 'tilttek_soundboard_subscription';
+
     public const string REMOTE = 'tilttek_soundboard_remote';
 
     public const string PRESS = 'tilttek_soundboard_press';

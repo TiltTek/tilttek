@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a33754023b196ecc742c436cb10c0ca90f64d51e4aeb8d586f8dc5c82e50399 -->
+<!-- phil-dev source-sha256=ba256478cef2c5cd4a13654b69a7929ff1288c327feddd32ea58b674b1930c14 -->
 # Installation
 
 ```sh
@@ -29,8 +29,9 @@ Les signaux parviennent aux joueurs par un hub Mercure : installez `symfony/merc
 bundle pousse vers le service `Symfony\Component\Mercure\HubInterface` par défaut ; sans hub, le lecteur dit que rien
 ne jouera, et la télécommande répond quand même.
 
-Le témoin d'autorisation d'un auditeur dure une heure quand le hub ne règle pas une autre durée. Une connexion rouverte
-après ce délai est refusée, et le lecteur demande de recharger la page : pour des parties plus longues, augmentez
+Le témoin d'autorisation d'un auditeur dure une heure quand le hub ne règle pas une autre durée. Le lecteur en
+demande un nouveau avant chaque connexion, tant que le `TableAccess` assoit l'auditeur à la table. Un auditeur retiré de
+la table peut l'entendre jusqu'à l'expiration du témoin qu'il détient : pour raccourcir ce délai, baissez
 `default_cookie_lifetime` dans la configuration de MercureBundle, en secondes.
 
 ## Les contrôleurs Stimulus

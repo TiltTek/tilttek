@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c48bc277c7e6749a8502ca6902a08d67cc450dd828583c45525d52b4a40a992 -->
+<!-- phil-dev source-sha256=64313bdd1f04d87e22a4a140b3495dc5e75ae98b33ac3f1beea2c692f850dd8c -->
 # Le lecteur et la télécommande
 
 ## Les pages
@@ -6,6 +6,7 @@
 | Route | Chemin | Ce qu'elle dessine ou fait |
 |---|---|---|
 | `tilttek_soundboard_player` | `GET /soundboard/{table}` | Le lecteur de la table, pour un auditeur que le `TableAccess` y assoit. |
+| `tilttek_soundboard_subscription` | `GET /soundboard/{table}/subscription` | Une nouvelle autorisation pour le lecteur, sous la forme `{"hub": …}`, pour un auditeur toujours assis à la table. |
 | `tilttek_soundboard_remote` | `GET /soundboard/{table}/remote` | La télécommande, pour le meneur et les joueurs que la planche admet. |
 | `tilttek_soundboard_press` | `POST /soundboard/{table}/remote` | Une pression sur un bouton de la télécommande. |
 
@@ -42,8 +43,13 @@ caché ». Un arrêt dit « Silence. »
 Un son que le navigateur ne peut pas lire est annoncé comme non joué, et une liste de lecture passe à sa piste suivante.
 Un son que le navigateur bloque est annoncé comme bloqué. Quand la connexion est perdue, le lecteur en ouvre une nouvelle
 après une seconde, puis de plus en plus tard, jusqu'à 30 secondes : les sons joués entre-temps sont manqués, pas joués
-tous ensemble. Quand le hub la refuse, comme une fois le témoin d'autorisation expiré, le lecteur demande de recharger la
-page.
+tous ensemble. Avant chaque connexion, le lecteur demande à `tilttek_soundboard_subscription` un nouveau témoin
+d'autorisation, pour qu'une partie puisse durer plus longtemps que le témoin. Le `TableAccess` est consulté de nouveau
+chaque fois : un auditeur retiré de la table n'en reçoit pas. Quand l'application ou le hub refuse, le lecteur remontre
+son bouton et demande de recharger la page.
+
+Un gabarit de l'application qui remplace `_player.html.twig` passe `player.subscription_url` à la valeur `renew-url` du
+contrôleur ; sans elle, le lecteur garde l'autorisation de la page, jusqu'à ce qu'elle expire.
 
 Sur iPhone et iPad, Safari ne laisse une page changer aucun volume : les volumes et les fondus y sont sans effet, et il
 peut bloquer un son que l'auditeur n'a pas lancé d'un geste. Le volume de l'appareil s'applique quand même.

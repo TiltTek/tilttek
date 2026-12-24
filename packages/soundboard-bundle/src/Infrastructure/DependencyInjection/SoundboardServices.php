@@ -19,6 +19,7 @@ use Tilttek\SoundboardBundle\Domain\Contract\SoundboardRepository;
 use Tilttek\SoundboardBundle\Infrastructure\Configuration\ConfiguredSoundboards;
 use Tilttek\SoundboardBundle\Infrastructure\Http\PlayerController;
 use Tilttek\SoundboardBundle\Infrastructure\Http\RemoteController;
+use Tilttek\SoundboardBundle\Infrastructure\Http\SubscriptionController;
 use Tilttek\SoundboardBundle\Infrastructure\Mercure\MercureCuePublisher;
 use Tilttek\SoundboardBundle\Infrastructure\Mercure\SoundboardSubscriptions;
 use Tilttek\SoundboardBundle\Infrastructure\Twig\KitComponents;
@@ -28,7 +29,7 @@ use Tilttek\SoundboardBundle\Infrastructure\Twig\SoundboardViews;
 /**
  * The bundle's services: the soundboards of the configuration or the application's repository, the access to the
  * tables, the addresses of the sources, the topics and the publisher on the configured Mercure hub, the remote
- * control, the subscriptions, the two controllers and the Twig functions.
+ * control, the subscriptions, the three controllers and the Twig functions.
  *
  * @phpstan-import-type TableConfig from ConfiguredSoundboards
  */
@@ -95,6 +96,10 @@ final class SoundboardServices
 
         $container->register(PlayerController::class, PlayerController::class)
             ->setArguments([new Reference(SoundboardRemote::class), new Reference('twig'), $config['layout']])
+            ->addTag('controller.service_arguments')
+            ->setPublic(true);
+        $container->register(SubscriptionController::class, SubscriptionController::class)
+            ->setArguments([new Reference(SoundboardRemote::class), new Reference(SoundboardSubscriptions::class)])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
         $container->register(RemoteController::class, RemoteController::class)

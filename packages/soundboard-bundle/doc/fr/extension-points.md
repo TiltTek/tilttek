@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09c4e2f743834f590a8561032341fda15c3a6371a183a276335ec368f0a58d07 -->
+<!-- phil-dev source-sha256=8943549569c8db067a6cf5503f9b7ddedbaf28f96fb94a0cbd845d0a80b128ab -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -32,8 +32,8 @@ final readonly class TableMembers implements TableAccess
 }
 ```
 
-Les pages, l'abonnement et chaque pression le consultent. Un abonnement donné plus tôt reste ouvert sur le hub jusqu'à
-l'expiration de son témoin.
+Les pages, l'abonnement, chacun de ses renouvellements et chaque pression le consultent. Un abonnement donné plus tôt
+reste ouvert sur le hub jusqu'à l'expiration de son témoin.
 
 ## D'où viennent les planches
 

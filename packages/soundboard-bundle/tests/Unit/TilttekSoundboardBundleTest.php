@@ -29,6 +29,7 @@ use Tilttek\SoundboardBundle\Infrastructure\DependencyInjection\KitSubdirectoryP
 use Tilttek\SoundboardBundle\Infrastructure\DependencyInjection\SoundboardServices;
 use Tilttek\SoundboardBundle\Infrastructure\Http\PlayerController;
 use Tilttek\SoundboardBundle\Infrastructure\Http\RemoteController;
+use Tilttek\SoundboardBundle\Infrastructure\Http\SubscriptionController;
 use Tilttek\SoundboardBundle\Infrastructure\Mercure\MercureCuePublisher;
 use Tilttek\SoundboardBundle\Infrastructure\Mercure\SoundboardSubscriptions;
 use Tilttek\SoundboardBundle\Infrastructure\Twig\KitComponents;
@@ -47,7 +48,7 @@ final class TilttekSoundboardBundleTest extends TestCase
 
         self::assertSame('tilttek_soundboard', $this->extension()->getAlias());
         self::assertSame(
-            ['service_container', ConfiguredSoundboards::class, NoTableAccess::class, PathSourceUrls::class, SoundboardTopics::class, MercureCuePublisher::class, SoundboardRemote::class, SoundboardSubscriptions::class, SoundboardViews::class, KitComponents::class, SoundboardExtension::class, PlayerController::class, RemoteController::class],
+            ['service_container', ConfiguredSoundboards::class, NoTableAccess::class, PathSourceUrls::class, SoundboardTopics::class, MercureCuePublisher::class, SoundboardRemote::class, SoundboardSubscriptions::class, SoundboardViews::class, KitComponents::class, SoundboardExtension::class, PlayerController::class, SubscriptionController::class, RemoteController::class],
             array_keys($container->getDefinitions()),
         );
         self::assertSame([[]], $container->getDefinition(ConfiguredSoundboards::class)->getArguments());
@@ -75,7 +76,8 @@ final class TilttekSoundboardBundleTest extends TestCase
         self::assertEquals([new Reference(SoundboardRemote::class), new Reference('twig'), '@TilttekSoundboard/layout.html.twig'], $container->getDefinition(PlayerController::class)->getArguments());
         self::assertEquals([new Reference(SoundboardRemote::class), new Reference('twig'), new Reference('router'), new Reference('security.csrf.token_manager'), '@TilttekSoundboard/layout.html.twig'], $container->getDefinition(RemoteController::class)->getArguments());
 
-        foreach ([PlayerController::class, RemoteController::class] as $controller) {
+        self::assertEquals([new Reference(SoundboardRemote::class), new Reference(SoundboardSubscriptions::class)], $container->getDefinition(SubscriptionController::class)->getArguments());
+        foreach ([PlayerController::class, SubscriptionController::class, RemoteController::class] as $controller) {
             self::assertTrue($container->getDefinition($controller)->isPublic());
             self::assertSame(['controller.service_arguments' => [[]]], $container->getDefinition($controller)->getTags());
         }

@@ -3,6 +3,17 @@
  */
 export const opened = { sounds: [], sources: [] };
 
+/** What the server answers to the renewal of a subscription, and how many times it was asked. */
+export const server = { asked: 0, answer: null };
+
+export function answers(status, body) {
+    server.answer = async () => ({
+        ok: status < 300,
+        status,
+        json: async () => ('string' === typeof body ? JSON.parse(body) : body),
+    });
+}
+
 /** The error `play()` rejects with, by the address of the sound. */
 export const refusals = new Map();
 
@@ -60,6 +71,14 @@ export function installBrowser() {
     opened.sounds = [];
     opened.sources = [];
     refusals.clear();
+    server.asked = 0;
+    answers(200, { hub: 'https://hub.test/renewed' });
+    globalThis.fetch = (url) => {
+        server.asked += 1;
+        server.url = url;
+
+        return server.answer();
+    };
     globalThis.Audio = FakeAudio;
     globalThis.EventSource = FakeEventSource;
     globalThis.window = { localStorage: { getItem: () => null, setItem: () => {} } };

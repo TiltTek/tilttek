@@ -69,6 +69,7 @@ final class SoundboardBundleTest extends KernelTestCase
         self::assertStringContainsString('<title>Son de la table</title>', $html);
         self::assertStringContainsString('<section data-slot="card" data-size="default" class="tilttek-soundboard-player" aria-labelledby="tilttek-soundboard-player-table%3A7-title" data-controller="tilttek--soundboard-bundle--player"', $html);
         self::assertStringContainsString('data-tilttek--soundboard-bundle--player-hub-value="https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Asoundboard%3Atable%253A7"', $html);
+        self::assertStringContainsString('data-tilttek--soundboard-bundle--player-renew-url-value="/soundboard/table:7/subscription"', $html);
         self::assertStringContainsString('data-tilttek--soundboard-bundle--player-table-value="table:7"', $html);
         self::assertStringContainsString('data-tilttek--soundboard-bundle--player-hidden-value="Un son caché"', $html);
         self::assertStringContainsString('id="tilttek-soundboard-player-table%3A7-title">Son de la table</h3>', $html);
@@ -83,6 +84,22 @@ final class SoundboardBundleTest extends KernelTestCase
 
         $player = (string) $this->kernel(Boards::PLAYER)->handle(Request::create('http://localhost/soundboard/table:7'))->getContent();
         self::assertStringContainsString('<a href="/soundboard/table:7/remote">Ouvrir la télécommande</a>', $player);
+    }
+
+    public function testAPlayerRenewsItsSubscriptionWhileItsListenerIsSeated(): void
+    {
+        $kernel = $this->kernel(Boards::LISTENER);
+        $response = $kernel->handle(Request::create('http://localhost/soundboard/table:7/subscription'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        self::assertJsonStringEqualsJsonString('{"hub": "https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Asoundboard%3Atable%253A7"}', (string) $response->getContent());
+
+        $seats = self::getContainer()->get(Seats::class);
+        self::assertInstanceOf(Seats::class, $seats);
+        unset($seats->listeners[Boards::TABLE]);
+        self::assertSame(403, $kernel->handle(Request::create('http://localhost/soundboard/table:7/subscription'))->getStatusCode());
+        self::assertSame(404, $kernel->handle(Request::create('http://localhost/soundboard/Table/subscription'))->getStatusCode());
     }
 
     public function testTheRemoteControlOfTheGameMaster(): void

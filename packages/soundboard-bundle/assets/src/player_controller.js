@@ -10,11 +10,13 @@ const LAST_RETRY = 30_000;
  * table's topic on the hub and plays each cue: a short sound, an ambience whose layers come back after a random gap,
  * the steps of a playlist one after the other with their fades, or silence. The volumes are the listener's, kept by
  * their browser only, and apply at once to what is playing. Each cue is announced in the status, a hidden sound by
- * its placeholder, and so is a sound the browser blocked or could not read. A lost connection is opened anew; one the
- * hub refuses, as once the authorization expired, gives the button back.
+ * its placeholder, and so is a sound the browser blocked or could not read. Each connection is
+ * preceded by a new authorization from the server, as the one of the page expires during a long game; a listener the
+ * server or the hub refuses is given the button back.
  *
  *     <section data-controller="tilttek--soundboard-bundle--player"
  *              data-tilttek--soundboard-bundle--player-hub-value="https://hub.example/.well-known/mercure?match=…"
+ *              data-tilttek--soundboard-bundle--player-renew-url-value="/soundboard/table:7/subscription"
  *              data-tilttek--soundboard-bundle--player-table-value="table:7">
  *         <button data-tilttek--soundboard-bundle--player-target="join" hidden>…</button>
  *         <input type="range" data-channel="music" data-tilttek--soundboard-bundle--player-target="volume">
@@ -25,6 +27,7 @@ export default class extends Controller {
     static targets = ['join', 'script', 'volume', 'status'];
     static values = {
         hub: String,
+        renewUrl: String,
         table: String,
         hidden: { type: String, default: 'A hidden sound' },
         joined: { type: String, default: '' },
@@ -68,8 +71,58 @@ export default class extends Controller {
         this.subscribe();
     }
 
-    subscribe() {
-        const source = new EventSource(this.hubValue, { withCredentials: true });
+    async subscribe() {
+        const attempt = {};
+        let hub;
+
+        this.attempt = attempt;
+
+        try {
+            hub = await this.authorize();
+        } catch {
+            hub = undefined;
+        }
+
+        if (attempt !== this.attempt) {
+            return;
+        }
+
+        if (undefined === hub) {
+            this.retryLater();
+        } else if (null === hub) {
+            this.refuse();
+        } else {
+            this.listen(hub);
+        }
+    }
+
+    /**
+     * @returns {Promise<string|null>} the address to listen to, or null when the server refuses the listener
+     * @throws when the server cannot answer for now
+     */
+    async authorize() {
+        if ('' === this.renewUrlValue) {
+            return this.hubValue;
+        }
+
+        const response = await fetch(this.renewUrlValue, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+            cache: 'no-store',
+        });
+
+        if (response.status >= 500) {
+            throw new Error('The server cannot renew the subscription for now.');
+        }
+
+        // A session that ended may be answered by the page of the login, which is not JSON.
+        const body = response.ok ? await response.json().catch(() => null) : null;
+
+        return 'string' === typeof body?.hub ? body.hub : null;
+    }
+
+    listen(hub) {
+        const source = new EventSource(hub, { withCredentials: true });
 
         this.source = source;
         source.addEventListener('open', () => {
@@ -83,19 +136,27 @@ export default class extends Controller {
             this.leave();
 
             if (isRefused) {
-                this.say(this.refusedValue);
-                this.offerToJoin(true);
-                return;
+                this.refuse();
+            } else {
+                // A source of its own sends no Last-Event-ID: the hub does not replay at once the sounds missed meanwhile.
+                this.retryLater();
             }
-
-            // A source of its own sends no Last-Event-ID: the hub does not replay at once the sounds missed meanwhile.
-            this.say(this.offlineValue);
-            this.retry = setTimeout(() => this.subscribe(), this.retryDelay);
-            this.retryDelay = Math.min(LAST_RETRY, this.retryDelay * 2);
         });
     }
 
+    refuse() {
+        this.say(this.refusedValue);
+        this.offerToJoin(true);
+    }
+
+    retryLater() {
+        this.say(this.offlineValue);
+        this.retry = setTimeout(() => this.subscribe(), this.retryDelay);
+        this.retryDelay = Math.min(LAST_RETRY, this.retryDelay * 2);
+    }
+
     leave() {
+        this.attempt = null;
         clearTimeout(this.retry);
         this.source?.close();
         this.source = null;

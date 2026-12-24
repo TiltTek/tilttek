@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=237ab7aacc646d8b3978c266cbd339264a7a9cdc1d44df07e33aa912395a6c05 -->
+<!-- phil-dev source-sha256=35a175173ea70954d934f9c9d8e50eef9eaa868590f5958fac34075f123fb3e4 -->
 # Référence
 
 | Type | Rôle |
@@ -23,6 +23,7 @@
 | `Infrastructure\Mercure\SoundboardSubscriptions` | L'abonnement d'un auditeur assis, et son témoin d'autorisation |
 | `Infrastructure\Http\PlayerController` | La page du lecteur |
 | `Infrastructure\Http\RemoteController` | La page de la télécommande, et ses pressions |
+| `Infrastructure\Http\SubscriptionController` | Une nouvelle autorisation pour un lecteur déjà sur une page |
 | `Infrastructure\Http\Routes` | Les noms des routes, et la table et la place d'un chemin |
 | `Infrastructure\Twig\SoundboardExtension` | `soundboard_player()`, `soundboard_remote()` et `soundboard_kit()` |
 | `Infrastructure\Twig\SoundboardViews` | Ce que dessinent le lecteur et la télécommande |
@@ -36,7 +37,7 @@
 | `Tilttek\SoundboardBundle\Application\SoundboardTopics` | Oui |
 | `Tilttek\SoundboardBundle\Domain\Contract\SoundboardRepository` (alias) | Oui |
 | `Tilttek\SoundboardBundle\Infrastructure\Twig\SoundboardExtension` | Oui |
-| `Tilttek\SoundboardBundle\Infrastructure\Http\PlayerController`, `RemoteController` | Oui, contrôleurs |
+| `Tilttek\SoundboardBundle\Infrastructure\Http\PlayerController`, `SubscriptionController`, `RemoteController` | Oui, contrôleurs |
 | `TableAccess`, `SourceUrls`, `CuePublisher` (alias) | Non |
 
 | Contrôleur Stimulus | Rôle |

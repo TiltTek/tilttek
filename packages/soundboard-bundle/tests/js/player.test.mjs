@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import Player from '../../assets/src/player_controller.js';
-import { heard, installBrowser, opened, refusals, settle } from './browser.mjs';
+import { answers, heard, installBrowser, opened, refusals, server, settle } from './browser.mjs';
 
 const AMBIENCE = {
     action: 'ambience',
@@ -28,6 +28,7 @@ function player() {
         hasStatusTarget: true,
         statusTarget: { textContent: '' },
         hubValue: 'https://hub.test',
+        renewUrlValue: '/soundboard/table:7/subscription',
         tableValue: 'table:7',
         hiddenValue: 'A hidden sound',
         joinedValue: 'joined',
@@ -181,45 +182,139 @@ test('the volumes change even when the browser cannot keep them', () => {
     assert.equal(named('roar.ogg')[0].volume, 0.3);
 });
 
-test('a lost connection is opened anew, later and later', (context) => {
+async function lose(source) {
+    source.readyState = 0;
+    source.emit('error');
+    await settle();
+}
+
+test('a lost connection is opened anew, later and later', async (context) => {
     context.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
     const controller = player();
 
     controller.join();
+    await settle();
     assert.equal(controller.joinTarget.hidden, true);
     opened.sources[0].emit('open');
     assert.equal(controller.statusTarget.textContent, 'joined');
 
-    opened.sources[0].readyState = 0;
-    opened.sources[0].emit('error');
+    await lose(opened.sources[0]);
     assert.equal(opened.sources[0].readyState, 2);
     assert.equal(controller.statusTarget.textContent, 'offline');
 
     context.mock.timers.tick(1000);
+    await settle();
     assert.equal(opened.sources.length, 2);
 
-    opened.sources[1].readyState = 0;
-    opened.sources[1].emit('error');
+    await lose(opened.sources[1]);
     context.mock.timers.tick(1999);
+    await settle();
     assert.equal(opened.sources.length, 2);
     context.mock.timers.tick(1);
+    await settle();
     assert.equal(opened.sources.length, 3);
 
-    opened.sources[2].readyState = 0;
-    opened.sources[2].emit('error');
+    await lose(opened.sources[2]);
     controller.disconnect();
     context.mock.timers.tick(60_000);
+    await settle();
     assert.equal(opened.sources.length, 3);
 });
 
-test('a connection the hub refuses gives the button back', (context) => {
+test('each connection is given an authorization of its own', async (context) => {
     context.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
     const controller = player();
 
     controller.join();
+    await settle();
+    assert.equal(server.asked, 1);
+    assert.equal(server.url, '/soundboard/table:7/subscription');
+    assert.equal(opened.sources[0].url, 'https://hub.test/renewed');
+
+    await lose(opened.sources[0]);
+    context.mock.timers.tick(1000);
+    await settle();
+    assert.equal(server.asked, 2);
+    assert.equal(opened.sources.length, 2);
+});
+
+for (const [who, status, body] of [
+    ['removed from the table', 403, {}],
+    ['sent to the login', 200, '<html>'],
+    ['without a hub', 200, { hub: null }],
+]) {
+    test(`a listener ${who} is given no other connection`, async (context) => {
+        context.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+        const controller = player();
+
+        controller.join();
+        await settle();
+        answers(status, body);
+        await lose(opened.sources[0]);
+        context.mock.timers.tick(1000);
+        await settle();
+        context.mock.timers.tick(60_000);
+        await settle();
+
+        assert.equal(opened.sources.length, 1);
+        assert.equal(server.asked, 2);
+        assert.equal(controller.statusTarget.textContent, 'refused');
+        assert.equal(controller.joinTarget.hidden, false);
+    });
+}
+
+test('a server that cannot answer is asked again', async (context) => {
+    context.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+    const controller = player();
+
+    answers(503, {});
+    controller.join();
+    await settle();
+    assert.equal(controller.statusTarget.textContent, 'offline');
+
+    server.answer = () => Promise.reject(new TypeError('Failed to fetch'));
+    context.mock.timers.tick(1000);
+    await settle();
+    assert.equal(server.asked, 2);
+
+    answers(200, { hub: 'https://hub.test/renewed' });
+    context.mock.timers.tick(2000);
+    await settle();
+    assert.equal(opened.sources.length, 1);
+    assert.equal(controller.joinTarget.hidden, true);
+});
+
+test('a player removed from the page while it is authorized opens nothing', async () => {
+    const controller = player();
+
+    controller.join();
+    controller.disconnect();
+    await settle();
+
+    assert.equal(opened.sources.length, 0);
+});
+
+test('a template without the address of the renewal uses the one of the page', async () => {
+    const controller = player();
+    controller.renewUrlValue = '';
+
+    controller.join();
+    await settle();
+
+    assert.equal(server.asked, 0);
+    assert.equal(opened.sources[0].url, 'https://hub.test');
+});
+
+test('a connection the hub refuses gives the button back', async (context) => {
+    context.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+    const controller = player();
+
+    controller.join();
+    await settle();
     opened.sources[0].readyState = 2;
     opened.sources[0].emit('error');
     context.mock.timers.tick(60_000);
+    await settle();
 
     assert.equal(controller.joinTarget.hidden, false);
     assert.equal(controller.statusTarget.textContent, 'refused');
