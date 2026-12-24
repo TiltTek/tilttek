@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\FanAwards\Tests\Unit;
 
+use Closure;
+use LogicException;
 use Phil\Poll\Counting\Borda;
 use Phil\Poll\CountingMethods;
 use Phil\Poll\Standing;
@@ -23,6 +25,7 @@ use Tilttek\FanAwards\PhaseCount;
 use Tilttek\FanAwards\Refusal;
 use Tilttek\FanAwards\Results;
 use Tilttek\FanAwards\Store\InMemoryAwardStore;
+use Tilttek\FanAwards\Tests\Unit\Fixture\RivalAwardStore;
 use Tilttek\FanAwards\Tests\Unit\Fixture\Rules;
 
 #[CoversClass(FanAwards::class)]
@@ -59,7 +62,7 @@ final class FanAwardsTest extends TestCase
         self::assertSame('Arrival', $this->awards->candidates('2027', 'novel')[0]->title);
 
         $this->clock->modify('+1 day');
-        $nomination = $this->awards->advance('2027');
+        $nomination = $this->advance();
         self::assertSame([Phase::Nomination, '2027-01-11'], [$nomination->phase, $nomination->since->format('Y-m-d')]);
 
         $this->awards->propose('2027', 'novel', new Nominee('e', 'Ember'));
@@ -75,7 +78,7 @@ final class FanAwardsTest extends TestCase
         self::assertSame(['a', 'b', 'c', 'e', 'd'], $this->keys($this->awards->candidates('2027', 'novel')));
         self::assertSame('Driftwood', $this->awards->candidates('2027', 'novel')[4]->title);
 
-        $this->awards->advance('2027');
+        $this->advance();
 
         self::assertSame(['a', 'b', 'd'], $this->keys($this->awards->candidates('2027', 'novel')));
 
@@ -84,7 +87,7 @@ final class FanAwardsTest extends TestCase
         $this->vote('3', ['b']);
         $this->vote('4', ['a']);
         $this->vote('5', ['f']);
-        $this->awards->advance('2027');
+        $this->advance();
 
         self::assertSame(['a', 'f'], $this->keys($this->awards->candidates('2027', 'novel')));
         self::assertSame(['a', 'f', 'no-award'], $this->awards->finalOptions('2027', 'novel'));
@@ -95,7 +98,7 @@ final class FanAwardsTest extends TestCase
         $this->vote('4', ['a', 'no-award']);
         $this->vote('5', ['f', 'no-award']);
         $this->assertRefused(Refusal::NotCounted, fn (): Results => $this->awards->preview('2027', 'novel'));
-        $this->awards->advance('2027');
+        $this->advance();
 
         $this->assertRefused(Refusal::NotAnnounced, fn (): Results => $this->awards->results('2027', 'novel'));
         $preview = $this->awards->preview('2027', 'novel');
@@ -113,22 +116,22 @@ final class FanAwardsTest extends TestCase
         self::assertSame('choices', $nominations->result?->method);
         self::assertSame('instant_runoff', $preview->count(Phase::Final)?->result?->method);
 
-        $announced = $this->awards->advance('2027');
+        $announced = $this->advance();
         self::assertSame(Phase::Announced, $announced->phase);
         self::assertSame(['a'], $this->keys($this->awards->results('2027', 'novel')->winners));
-        $this->assertRefused(Refusal::WrongPhase, fn (): Edition => $this->awards->advance('2027'));
+        $this->assertRefused(Refusal::WrongPhase, fn (): Edition => $this->advance());
     }
 
     public function testAnEditionWithoutSemifinalGoesFromNominationsToTheFinal(): void
     {
         $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel', 1, 3, 2, 'borda', false)], false);
-        $this->awards->advance('2027');
+        $this->advance();
 
         foreach (['1' => 'a', '2' => 'a', '3' => 'b', '4' => 'c', '5' => 'b'] as $voter => $choice) {
             $this->vote((string) $voter, [new Nominee($choice, strtoupper($choice))]);
         }
 
-        $final = $this->awards->advance('2027');
+        $final = $this->advance();
 
         self::assertSame(Phase::Final, $final->phase);
         self::assertSame(['a', 'b'], $this->keys($this->awards->candidates('2027', 'novel')));
@@ -141,7 +144,7 @@ final class FanAwardsTest extends TestCase
         $this->vote('1', ['no-award']);
         $this->vote('2', ['no-award', 'a']);
         $this->vote('3', ['a']);
-        $this->awards->advance('2027');
+        $this->advance();
 
         $results = $this->awards->preview('2027', 'novel');
 
@@ -154,7 +157,7 @@ final class FanAwardsTest extends TestCase
         $this->finalOf(new Category('novel', 'Best novel', 2, 2, 2, 'borda'), ['a', 'b']);
         $this->vote('1', ['a', 'no-award', 'b']);
         $this->vote('2', ['no-award', 'a', 'b']);
-        $this->awards->advance('2027');
+        $this->advance();
 
         $results = $this->awards->preview('2027', 'novel');
 
@@ -167,7 +170,7 @@ final class FanAwardsTest extends TestCase
         $this->finalOf(new Category('novel', 'Best novel', 2, 2, 2, 'schulze', false), ['a', 'b']);
         $this->vote('1', ['a', 'b']);
         $this->vote('2', ['b', 'a']);
-        $this->awards->advance('2027');
+        $this->advance();
 
         self::assertSame(['a', 'b'], $this->keys($this->awards->preview('2027', 'novel')->winners));
     }
@@ -175,7 +178,7 @@ final class FanAwardsTest extends TestCase
     public function testAFinalWithoutBallotsAwardsNobody(): void
     {
         $this->finalOf(new Category('novel', 'Best novel', 2, 2, 2), ['a', 'b']);
-        $this->awards->advance('2027');
+        $this->advance();
 
         $results = $this->awards->preview('2027', 'novel');
 
@@ -189,15 +192,15 @@ final class FanAwardsTest extends TestCase
         $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel', 1, 2, 2, 'instant_runoff', false), new Category('game', 'Best game'), new Category('comic', 'Best comic')], false);
         $this->awards->propose('2027', 'novel', new Nominee('a', 'Arrival'));
         $this->awards->propose('2027', 'game', new Nominee('g', 'Gearworks'));
-        $this->awards->advance('2027');
-        $this->awards->advance('2027');
+        $this->advance();
+        $this->advance();
 
         self::assertSame(['a'], $this->awards->finalOptions('2027', 'novel'));
         self::assertSame(['g', 'no-award'], $this->awards->finalOptions('2027', 'game'));
         self::assertSame([], $this->awards->finalOptions('2027', 'comic'));
         $this->assertInvalid('This category offers fewer than two nominees: there is nothing to vote on.', fn () => $this->vote('1', ['a']));
         $this->vote('1', ['no-award'], 'game');
-        $this->awards->advance('2027');
+        $this->advance();
 
         $novel = $this->awards->preview('2027', 'novel');
         self::assertSame(['a'], $this->keys($novel->winners));
@@ -216,7 +219,7 @@ final class FanAwardsTest extends TestCase
         $this->awards->propose('2027', 'novel', new Nominee('b', 'Beacon'));
 
         $this->assertRefused(Refusal::WrongPhase, fn () => $this->vote('1', ['a']));
-        $this->awards->advance('2027');
+        $this->advance();
 
         $this->assertInvalid('A ballot of this poll holds 1 to 2 choices, not 3.', fn () => $this->vote('1', ['a', 'b', new Nominee('c', 'Cinder')]));
         self::assertSame(['a', 'b'], $this->keys($this->awards->candidates('2027', 'novel')));
@@ -230,18 +233,18 @@ final class FanAwardsTest extends TestCase
 
         $this->vote('1', ['a']);
         $this->vote('2', ['b']);
-        $this->awards->advance('2027');
+        $this->advance();
 
         $this->assertRefused(Refusal::WrongPhase, fn () => $this->awards->propose('2027', 'novel', new Nominee('c', 'Cinder')));
         $this->assertInvalid('A ballot of this poll holds 1 choice(s), not 2.', fn () => $this->vote('1', ['a', 'b']));
         $this->vote('1', ['a']);
         $this->vote('2', ['b']);
-        $this->awards->advance('2027');
+        $this->advance();
 
         $this->assertInvalid('A final ballot ranks the finalists by their keys; no nominee is written in.', fn () => $this->vote('1', [new Nominee('c', 'Cinder')]));
         $this->vote('1', ['b', new Nominee('a', 'Arrival')]);
         self::assertSame(['b', 'a'], $this->awards->ballot('2027', 'novel', $this->member('1')));
-        $this->awards->advance('2027');
+        $this->advance();
 
         $this->assertRefused(Refusal::WrongPhase, fn () => $this->vote('1', ['a']));
     }
@@ -249,7 +252,7 @@ final class FanAwardsTest extends TestCase
     public function testTheFirstNomineesAreWrittenInOneByOne(): void
     {
         $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
-        $this->awards->advance('2027');
+        $this->advance();
 
         $message = 'While a category offers one nominee, a ballot holds that nominee alone, or one written in.';
 
@@ -274,7 +277,7 @@ final class FanAwardsTest extends TestCase
             $this->awards->propose('2027', 'novel', new Nominee('n'.$i, 'Novel '.$i));
         }
 
-        $this->awards->advance('2027');
+        $this->advance();
         $this->vote('1', [new Nominee('n100', 'Novel 100')]);
 
         $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->awards->propose('2027', 'novel', new Nominee('n101', 'Novel 101')));
@@ -286,7 +289,7 @@ final class FanAwardsTest extends TestCase
     {
         $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
         $this->awards->propose('2027', 'novel', new Nominee('a', 'Arrival'));
-        $this->awards->advance('2027');
+        $this->advance();
 
         $this->vote('1', [new Nominee('a', 'Arrival again'), new Nominee('b', 'Beacon')]);
 
@@ -302,7 +305,7 @@ final class FanAwardsTest extends TestCase
             $this->awards->propose('2027', 'novel', new Nominee('n'.$i, 'Novel '.$i));
         }
 
-        $this->awards->advance('2027');
+        $this->advance();
 
         $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->vote('1', [new Nominee('n100', 'Novel 100'), new Nominee('n101', 'Novel 101')]));
         self::assertCount(99, $this->awards->candidates('2027', 'novel'));
@@ -321,10 +324,10 @@ final class FanAwardsTest extends TestCase
                 $this->awards->propose('2027', 'novel', new Nominee($key, strtoupper($key)));
             }
 
-            $this->awards->advance('2027');
+            $this->advance();
             $this->vote('1', ['a', 'b']);
             $this->vote('2', ['a']);
-            $this->awards->advance('2027');
+            $this->advance();
 
             self::assertSame(['a', 'b'], $this->keys($this->awards->candidates('2027', 'novel')), 'size '.$size);
         }
@@ -421,11 +424,115 @@ final class FanAwardsTest extends TestCase
 
         self::assertNull($this->awards->ballot('2027', 'novel', $this->member('1')));
         self::assertSame(['a'], $this->awards->ballot('2027', 'novel', $this->member('2')));
-        $this->awards->advance('2027');
+        $this->advance();
 
         $results = $this->awards->preview('2027', 'novel');
         self::assertSame(['a'], $this->keys($results->winners));
         self::assertSame(3, $results->count(Phase::Final)?->result?->ballots);
+    }
+
+    public function testAPhaseIsClosedOnceWhenItsClosingIsAskedTwice(): void
+    {
+        $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
+
+        self::assertSame(Phase::Nomination, $this->awards->advance('2027', Phase::Draft)->phase);
+        $this->assertRefused(Refusal::WrongPhase, fn (): Edition => $this->awards->advance('2027', Phase::Draft));
+        $this->assertRefused(Refusal::WrongPhase, fn (): Edition => $this->awards->advance('2027', Phase::Semifinal));
+
+        self::assertSame(Phase::Nomination, $this->awards->edition('2027')->phase);
+        self::assertSame([], $this->store->counts('2027', 'novel'));
+    }
+
+    public function testABallotCastDuringACountIsNotTakenUncounted(): void
+    {
+        $store = $this->nominationsOpen();
+        $refusals = [];
+        $store->racing('ballots', $this->rival($refusals, fn () => $this->awards->vote('2027', 'novel', $this->member('3'), ['b'])));
+
+        $this->awards->advance('2027', Phase::Nomination);
+
+        self::assertSame(['A work of the edition "2027" is already running.'], $refusals);
+        self::assertNull($store->ballot('2027', 'novel', Phase::Nomination, 'member:3'));
+        self::assertSame(2, $store->counts('2027', 'novel')[0]->result?->ballots);
+    }
+
+    public function testAPhaseIsNotClosedWhileABallotIsWritten(): void
+    {
+        $store = $this->nominationsOpen();
+        $refusals = [];
+        $store->racing('saveBallot', $this->rival($refusals, fn (): Edition => $this->awards->advance('2027', Phase::Nomination)));
+
+        $this->awards->vote('2027', 'novel', $this->member('3'), ['b']);
+
+        self::assertCount(1, $refusals);
+        self::assertSame(Phase::Nomination, $this->awards->edition('2027')->phase);
+        $this->awards->advance('2027', Phase::Nomination);
+        self::assertSame(3, $store->counts('2027', 'novel')[0]->result?->ballots);
+    }
+
+    public function testANomineeProposedTwiceAtOnceStandsOnce(): void
+    {
+        $store = $this->nominationsOpen();
+        $refusals = [];
+        $store->racing('addCandidate', $this->rival($refusals, fn () => $this->awards->propose('2027', 'novel', new Nominee('c', 'Cinder'))));
+
+        $this->awards->propose('2027', 'novel', new Nominee('c', 'Cinder'));
+
+        self::assertCount(1, $refusals);
+        self::assertSame(['a', 'b', 'c'], $this->keys($this->awards->candidates('2027', 'novel')));
+    }
+
+    public function testTheCountOfAnEditionHoldsNoOther(): void
+    {
+        $store = $this->nominationsOpen();
+        $this->awards->create('2028', 'Fan Awards 2028', [new Category('novel', 'Best novel')]);
+        $this->awards->advance('2028', Phase::Draft);
+        $refusals = [];
+        $store->racing('ballots', $this->rival($refusals, fn () => $this->awards->vote('2028', 'novel', $this->member('3'), [new Nominee('z', 'Zenith')])));
+
+        $this->awards->advance('2027', Phase::Nomination);
+
+        self::assertSame([], $refusals);
+        self::assertSame(['z'], $store->ballot('2028', 'novel', Phase::Nomination, 'member:3'));
+    }
+
+    /**
+     * Opens the nominations of 2027 on a store a rival reaches, two nominees each nominated once.
+     */
+    private function nominationsOpen(): RivalAwardStore
+    {
+        $store = new RivalAwardStore($this->store);
+        $this->awards = new FanAwards($store, $this->clock);
+        $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
+        $this->awards->advance('2027', Phase::Draft);
+        $this->vote('1', [new Nominee('a', 'Arrival')]);
+        $this->vote('2', [new Nominee('b', 'Beacon')]);
+
+        return $store;
+    }
+
+    /**
+     * @param list<string> $refusals the messages of the lock, as the rival meets it
+     *
+     * @return Closure(): void
+     */
+    private function rival(array &$refusals, callable $act): Closure
+    {
+        return static function () use (&$refusals, $act): void {
+            try {
+                $act();
+            } catch (LogicException $held) {
+                $refusals[] = $held->getMessage();
+            }
+        };
+    }
+
+    /**
+     * Closes the phase the edition is in.
+     */
+    private function advance(): Edition
+    {
+        return $this->awards->advance('2027', $this->awards->edition('2027')->phase);
     }
 
     /**
@@ -436,13 +543,13 @@ final class FanAwardsTest extends TestCase
     private function finalOf(Category $category, array $nominees): void
     {
         $this->awards->create('2027', 'Fan Awards 2027', [$category], false);
-        $this->awards->advance('2027');
+        $this->advance();
 
         foreach ($nominees as $index => $key) {
             $this->vote((string) ($index + 1), [new Nominee($key, strtoupper($key))]);
         }
 
-        $this->awards->advance('2027');
+        $this->advance();
     }
 
     /**

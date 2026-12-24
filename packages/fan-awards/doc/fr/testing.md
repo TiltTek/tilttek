@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4ae4342702072fd82777a93c7a1663e332ad9cb20b0035327fb9d3a62d72864 -->
+<!-- phil-dev source-sha256=6896af5f06e871951dfe3b4d02010c4597c49f8d2a535d0fc3e856690e0ab70d -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -25,9 +25,10 @@ Construisez le service sur le magasin en mémoire, et faites avancer l'édition 
 use Symfony\Component\Clock\MockClock;
 use Tilttek\FanAwards\Category;
 use Tilttek\FanAwards\FanAwards;
+use Tilttek\FanAwards\Phase;
 use Tilttek\FanAwards\Store\InMemoryAwardStore;
 
 $awards = new FanAwards(new InMemoryAwardStore(), new MockClock('2027-01-10 10:00:00', 'UTC'));
 $awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel', method: 'borda')], semifinal: false);
-$awards->advance('2027'); // nominations
+$awards->advance('2027', Phase::Draft); // nominations
 ```

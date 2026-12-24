@@ -26,6 +26,27 @@ An `AwardStore` keeps:
 Voters are named by their references written `kind:identifier`; a ballot is the list of its nominees' keys, in the
 voter's order.
 
+### One work at a time
+
+`exclusively($edition, $work)` runs a vote, a proposal or the closing of a phase while no other of the same edition
+runs. In a database, it is a transaction whose first statement locks the row of the edition, before the work reads
+anything; it commits when the work returns, rolls back when it throws, and passes on what it returned or threw:
+
+```php
+public function exclusively(string $edition, Closure $work): mixed
+{
+    return $this->connection->transactional(function () use ($edition, $work): mixed {
+        $this->connection->fetchOne('SELECT 1 FROM award_edition WHERE edition_key = ? FOR UPDATE', [$edition]);
+
+        return $work();
+    });
+}
+```
+
+SQLite has no `FOR UPDATE`: begin the transaction with `BEGIN IMMEDIATE`, which locks the whole file. Two editions do
+not wait for each other in the other databases. The eligibility is asked inside the work: it reads the application's
+own records, and calls no remote service while the edition is locked.
+
 ## Eligibility
 
 `NomineeEligibility::refusal()` returns null for an eligible nominee, or the reason it is not, which reaches the voter.

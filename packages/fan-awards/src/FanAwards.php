@@ -30,9 +30,9 @@ use Tilttek\FanAwards\Exception\UnknownAward;
  *
  * ```php
  * $awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
- * $awards->advance('2027');                                  // nominations open
+ * $awards->advance('2027', Phase::Draft);                    // nominations open
  * $awards->vote('2027', 'novel', $voter, ['the-long-road', new Nominee('night-ferry', 'Night Ferry')]);
- * $awards->advance('2027');                                  // the semifinal, on the nominations' shortlist
+ * $awards->advance('2027', Phase::Nomination);               // the semifinal, on the nominations' shortlist
  * ```
  *
  * A vote is never paid for nor tied to a purchase: who may vote is the application's `VoterEligibility`.
@@ -88,21 +88,9 @@ final readonly class FanAwards
      */
     public function propose(string $edition, string $category, Nominee $nominee): void
     {
-        $found = $this->edition($edition);
-        $rules = $found->category($category);
-
-        if (Phase::Draft !== $found->phase && Phase::Nomination !== $found->phase) {
-            throw AwardRefused::because(Refusal::WrongPhase);
-        }
-
-        $candidates = $this->store->candidates($edition, $category, Phase::Nomination);
-
-        if ($this->find($candidates, $nominee->key) instanceof Nominee) {
-            return;
-        }
-
-        $this->admit($found, $rules, $nominee, \count($candidates));
-        $this->store->addCandidate($edition, $category, Phase::Nomination, $nominee);
+        $this->store->exclusively($edition, function () use ($edition, $category, $nominee): void {
+            $this->addProposed($edition, $category, $nominee);
+        });
     }
 
     /**
@@ -140,9 +128,107 @@ final readonly class FanAwards
      *
      * A nominee written in is checked by the application's eligibility before it joins the candidates.
      *
+     * The ballot is written while no phase of the edition closes: one accepted is always counted.
+     *
      * @param list<string|Nominee> $choices
      */
     public function vote(string $edition, string $category, ResourceReference $voter, array $choices): void
+    {
+        $this->store->exclusively($edition, function () use ($edition, $category, $voter, $choices): void {
+            $this->cast($edition, $category, $voter, $choices);
+        });
+    }
+
+    /**
+     * The voter's own ballot in a category of the current phase, for them to read again, or null.
+     *
+     * @return ?list<string>
+     */
+    public function ballot(string $edition, string $category, ResourceReference $voter): ?array
+    {
+        $found = $this->edition($edition);
+        $found->category($category);
+
+        return $this->store->ballot($edition, $category, $found->phase, $voter->toString());
+    }
+
+    /**
+     * Moves the edition to its next phase. Closing a voting phase counts every category: the nominations and the
+     * semifinal pass their shortlist on, the final gives the winners. From counted, the next phase is the announcement,
+     * which publishes the winners and the detailed counts.
+     *
+     * @param Phase $from the phase to close, as the organiser's screen showed it or as the scheduler planned it: refused
+     *                    with `Refusal::WrongPhase` when the edition is in another one, so that a closing asked twice
+     *                    closes one phase
+     */
+    public function advance(string $edition, Phase $from): Edition
+    {
+        return $this->store->exclusively($edition, fn (): Edition => $this->close($edition, $from));
+    }
+
+    /**
+     * The results of a category once announced: the winners and the detailed counts, for everyone.
+     */
+    public function results(string $edition, string $category): Results
+    {
+        if (Phase::Announced !== $this->edition($edition)->phase) {
+            throw AwardRefused::because(Refusal::NotAnnounced);
+        }
+
+        return $this->preview($edition, $category);
+    }
+
+    /**
+     * The results of a category once counted, before the announcement: for the organisers alone, the application
+     * guarding who reads them.
+     */
+    public function preview(string $edition, string $category): Results
+    {
+        $found = $this->edition($edition);
+        $rules = $found->category($category);
+
+        if (Phase::Counted !== $found->phase && Phase::Announced !== $found->phase) {
+            throw AwardRefused::because(Refusal::NotCounted);
+        }
+
+        $counts = $this->store->counts($edition, $category);
+        $final = array_last($counts) ?? throw AwardRefused::because(Refusal::NotCounted);
+        $noAward = null !== $final->result && [] === $final->advanced && [] !== $final->result->winners();
+
+        return new Results($rules, $final->advanced, $noAward, $counts);
+    }
+
+    /**
+     * Forgets the voter on every ballot they cast; the ballots stay, anonymous, in the counts.
+     */
+    public function erase(ResourceReference $voter): void
+    {
+        $this->store->forget($voter->toString());
+    }
+
+    private function addProposed(string $edition, string $category, Nominee $nominee): void
+    {
+        $found = $this->edition($edition);
+        $rules = $found->category($category);
+
+        if (Phase::Draft !== $found->phase && Phase::Nomination !== $found->phase) {
+            throw AwardRefused::because(Refusal::WrongPhase);
+        }
+
+        $candidates = $this->store->candidates($edition, $category, Phase::Nomination);
+
+        if ($this->find($candidates, $nominee->key) instanceof Nominee) {
+            return;
+        }
+
+        $this->admit($found, $rules, $nominee, \count($candidates));
+        $this->store->addCandidate($edition, $category, Phase::Nomination, $nominee);
+    }
+
+    /**
+     * @param list<string|Nominee> $choices
+     */
+    private function cast(string $edition, string $category, ResourceReference $voter, array $choices): void
     {
         $found = $this->edition($edition);
         $rules = $found->category($category);
@@ -196,27 +282,14 @@ final readonly class FanAwards
         $this->store->saveBallot($edition, $category, $phase, $voter->toString(), $ballot->choices);
     }
 
-    /**
-     * The voter's own ballot in a category of the current phase, for them to read again, or null.
-     *
-     * @return ?list<string>
-     */
-    public function ballot(string $edition, string $category, ResourceReference $voter): ?array
+    private function close(string $edition, Phase $from): Edition
     {
         $found = $this->edition($edition);
-        $found->category($category);
 
-        return $this->store->ballot($edition, $category, $found->phase, $voter->toString());
-    }
+        if ($found->phase !== $from) {
+            throw AwardRefused::because(Refusal::WrongPhase);
+        }
 
-    /**
-     * Moves the edition to its next phase. Closing a voting phase counts every category: the nominations and the
-     * semifinal pass their shortlist on, the final gives the winners. From counted, the next phase is the announcement,
-     * which publishes the winners and the detailed counts.
-     */
-    public function advance(string $edition): Edition
-    {
-        $found = $this->edition($edition);
         $next = $found->phase->next($found->semifinal) ?? throw AwardRefused::because(Refusal::WrongPhase);
 
         if ($found->phase->isVoting()) {
@@ -229,46 +302,6 @@ final readonly class FanAwards
         $this->store->saveEdition($moved);
 
         return $moved;
-    }
-
-    /**
-     * The results of a category once announced: the winners and the detailed counts, for everyone.
-     */
-    public function results(string $edition, string $category): Results
-    {
-        if (Phase::Announced !== $this->edition($edition)->phase) {
-            throw AwardRefused::because(Refusal::NotAnnounced);
-        }
-
-        return $this->preview($edition, $category);
-    }
-
-    /**
-     * The results of a category once counted, before the announcement: for the organisers alone, the application
-     * guarding who reads them.
-     */
-    public function preview(string $edition, string $category): Results
-    {
-        $found = $this->edition($edition);
-        $rules = $found->category($category);
-
-        if (Phase::Counted !== $found->phase && Phase::Announced !== $found->phase) {
-            throw AwardRefused::because(Refusal::NotCounted);
-        }
-
-        $counts = $this->store->counts($edition, $category);
-        $final = array_last($counts) ?? throw AwardRefused::because(Refusal::NotCounted);
-        $noAward = null !== $final->result && [] === $final->advanced && [] !== $final->result->winners();
-
-        return new Results($rules, $final->advanced, $noAward, $counts);
-    }
-
-    /**
-     * Forgets the voter on every ballot they cast; the ballots stay, anonymous, in the counts.
-     */
-    public function erase(ResourceReference $voter): void
-    {
-        $this->store->forget($voter->toString());
     }
 
     private function countPhase(Edition $edition, Category $category, Phase $phase, Phase $next): void

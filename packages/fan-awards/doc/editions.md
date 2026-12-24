@@ -29,7 +29,7 @@ same key; the first title given is kept.
 
 ## The phases
 
-| Phase | What happens | `advance()` goes to |
+| Phase | What happens | `advance()` from it goes to |
 |---|---|---|
 | `Draft` | The edition is prepared; organisers `propose()` nominees | `Nomination` |
 | `Nomination` | Organisers still propose; voters nominate, writing in nominees | `Semifinal`, or `Final` without semifinal |
@@ -37,6 +37,10 @@ same key; the first title given is kept.
 | `Final` | Voters rank the finalists and "no award" | `Counted` |
 | `Counted` | The organisers `preview()` the results | `Announced` |
 | `Announced` | Everyone reads `results()` | — |
+
+`advance($edition, $from)` names the phase to close: the one the organiser's screen showed, sent with its form, or the
+one a scheduled task plans to close. When the edition is in another phase, it is refused with `Refusal::WrongPhase`
+before any count: a button clicked twice closes one phase, not two.
 
 Advancing from a voting phase counts every category of it, as [counting and results](counting.md) describes. Advancing
 an announced edition is refused with `Refusal::WrongPhase`. The application decides when each phase ends — by hand, or
@@ -55,10 +59,11 @@ $awards->ballot('2027', 'novel', $voter);   // the voter's own ballot of the cur
 | `Semifinal` | Exactly one nominee | Yes |
 | `Final` | A ranking of 1 to all the options, keys only, `no-award` among them when the category offers it | No |
 
-A voter casts one ballot per category and phase; voting again replaces it until the phase ends. A ballot outside a
-voting phase is refused with `Refusal::WrongPhase`, a voter the application's `VoterEligibility` turns away with
-`Refusal::VoterNotEligible`, and a ballot that breaks the phase's rules with `InvalidAward`, saying how. `finalOptions()`
-lists the final's options in their order.
+A voter casts one ballot per category and phase; voting again replaces it until the phase ends. A ballot and the closing
+of a phase never run at once: a ballot accepted is always counted, and one that comes during the count waits, then is
+refused. A ballot outside a voting phase is refused with `Refusal::WrongPhase`, a voter the application's
+`VoterEligibility` turns away with `Refusal::VoterNotEligible`, and a ballot that breaks the phase's rules with
+`InvalidAward`, saying how. `finalOptions()` lists the final's options in their order.
 
 While a category offers no nominee or one, a nomination or semifinal ballot holds that nominee alone, or one written in:
 the first nominees of an open category arrive one by one. A final with fewer than two options takes no ballot.
