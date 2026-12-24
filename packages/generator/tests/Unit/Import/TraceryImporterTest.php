@@ -11,6 +11,7 @@ use Tilttek\Generator\Definition\Attribution;
 use Tilttek\Generator\Draw;
 use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Generator;
+use Tilttek\Generator\Import\Budget;
 use Tilttek\Generator\Import\Imported;
 use Tilttek\Generator\Import\TemplateText;
 use Tilttek\Generator\Import\Tracery\Action;
@@ -22,6 +23,7 @@ use Tilttek\Generator\Import\TraceryImporter;
 use Tilttek\Generator\Tests\Unit\Fixture\Documents;
 
 #[CoversClass(TraceryImporter::class)]
+#[CoversClass(Budget::class)]
 #[CoversClass(Imported::class)]
 #[CoversClass(TemplateText::class)]
 #[CoversClass(RuleParser::class)]
@@ -288,6 +290,183 @@ final class TraceryImporterTest extends TestCase
 
         self::assertSame("{% set v_1 = 'x' %}{% set v_z = 'y' %}{% set v_b = 'w' %}{{ generate('a', with: {v_1: v_1, v_b: v_b, v_z: v_z}) }}", Documents::templates($imported, 'origin')[0]);
         self::assertSame('ywx', new Generator($imported->catalog())->draw('origin')->first());
+    }
+
+    public function testAnActionIsReadWithoutCopyingTheRestOfTheRule(): void
+    {
+        $parser = new RuleParser();
+        $rule = '[a:POP]'.str_repeat('x', 500_000);
+        // Loads the classes, so that the peak is the parser's own.
+        self::assertSame('at: POP is not supported: a variable keeps its value for the rest of its rule', $this->refusal(static fn (): array => $parser->parse('[a:POP]', 'at')));
+
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        self::assertStringContainsString('POP is not supported', $this->refusal(static fn (): array => $parser->parse($rule, 'at')));
+
+        self::assertLessThan(100_000, memory_get_peak_usage() - $before);
+    }
+
+    public function testOnlyPopAloneIsRefused(): void
+    {
+        self::assertSame(["{% set v_a = 'POPx' %}{% set v_b = 'xPOP' %}{{ v_a }}{{ v_b }}"], Documents::templates(new TraceryImporter()->import('{"origin": "[a:POPx][b:xPOP]#a##b#"}'), 'origin'));
+        self::assertSame('at: "[" is not closed', $this->refusal(static fn (): array => new RuleParser()->parse('[a:PO', 'at')));
+        self::assertSame('at: "[" is not closed', $this->refusal(static fn (): array => new RuleParser()->parse('[a:', 'at')));
+    }
+
+    public function testThePartsOfAGrammarAreBounded(): void
+    {
+        $json = json_encode(['origin' => str_repeat('#a#', 100_001), 'a' => 'x'], \JSON_THROW_ON_ERROR);
+
+        self::assertSame('tracery > origin > 0: a grammar has at most 100000 parts: its texts, tags, actions and their values', $this->refusal(static fn (): Imported => new TraceryImporter()->import($json)));
+    }
+
+    public function testEveryPartOfARuleIsCounted(): void
+    {
+        // Two texts around, an action of three values that hold a text and a tag, and a tag with an action of one text.
+        $rule = 'x[a:b,,#c#]#[d:e]f#y';
+
+        self::assertCount(4, new RuleParser(12)->parse($rule, 'at'));
+        self::assertSame('at: a grammar has at most 11 parts: its texts, tags, actions and their values', $this->refusal(static fn (): array => new RuleParser(11)->parse($rule, 'at')));
+
+        $parser = new RuleParser(2);
+        self::assertCount(1, $parser->parse('x', 'at'));
+        self::assertCount(1, $parser->parse('x', 'at'));
+        self::assertStringStartsWith('at: a grammar has at most 2 parts', $this->refusal(static fn (): array => $parser->parse('x', 'at')));
+    }
+
+    public function testTheVariablesKeptByCallAreBounded(): void
+    {
+        $grammar = static fn (int $pairs): string => json_encode(['origin' => implode('', array_map(static fn (int $index): string => '[a'.$index.':]#s#', range(1, $pairs))), 's' => ['#s#', 'x']], \JSON_THROW_ON_ERROR);
+
+        $importer = new TraceryImporter();
+
+        // The same importer counts from nothing at each import.
+        self::assertSame('origin', $importer->import($grammar(990))->start);
+        self::assertSame('origin', $importer->import($grammar(990))->start);
+        self::assertSame('tracery > origin: a grammar keeps and passes at most 500000 variables from a generator to another', $this->refusal(static fn (): Imported => new TraceryImporter()->import($grammar(1000))));
+    }
+
+    public function testTheVariablesPassedDownAreBounded(): void
+    {
+        $chain = self::chain(1300, 400);
+
+        self::assertMatchesRegularExpression('/^tracery > s\d+: a grammar keeps and passes at most 500000 variables from a generator to another$/D', $this->refusal(static fn (): Imported => new TraceryImporter()->import($chain)));
+    }
+
+    public function testEveryVariableKeptOrPassedIsCounted(): void
+    {
+        $parser = new RuleParser();
+        $rules = ['origin' => [$parser->parse('[a:x][b:y]#s#', 'at')], 's' => [$parser->parse('#a##b#', 'at')]];
+        $generators = ['origin' => true, 's' => true];
+
+        // The call and the two variables set before it, then the call and the two variables it reads.
+        self::assertSame(['a', 'b'], new FreeVariables($rules, $generators, 6)->of('s'));
+
+        foreach ([5, 2] as $links) {
+            self::assertSame('tracery > origin: a grammar keeps and passes at most '.$links.' variables from a generator to another', $this->refusal(static fn (): FreeVariables => new FreeVariables($rules, $generators, $links)));
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function longTemplates(): iterable
+    {
+        yield 'many variables passed by many generators' => [self::chain(400, 400), '/^tracery > s\d+: /'];
+
+        $name = str_repeat('n', 20_000);
+        $grammar = ['origin' => '['.$name.':x]#s0#'];
+        for ($index = 0; $index < 100; ++$index) {
+            $grammar['s'.$index] = '#s'.($index + 1).'#';
+        }
+
+        yield 'a long name passed by many generators' => [json_encode($grammar + ['s100' => '#'.$name.'#'], \JSON_THROW_ON_ERROR), '/^tracery > s\d+: /'];
+        yield 'many modifiers' => [json_encode(['origin' => '#a'.str_repeat('.a', 100_000).'#', 'a' => 'x'], \JSON_THROW_ON_ERROR), '/^tracery > origin: /'];
+    }
+
+    #[DataProvider('longTemplates')]
+    public function testTheTemplatesOfAGrammarAreBounded(string $json, string $place): void
+    {
+        $refusal = $this->refusal(static fn (): Imported => new TraceryImporter()->import($json));
+
+        self::assertStringEndsWith(': the texts and references of the templates take at most 2097152 bytes', $refusal);
+        self::assertMatchesRegularExpression($place, $refusal);
+    }
+
+    public function testEveryTextAndReferenceOfATemplateIsCounted(): void
+    {
+        $name = str_repeat('n', 20_000);
+        $grammar = static fn (int $letters): string => json_encode([
+            'origin' => '['.$name.':x#w.a#]'.str_repeat('#s.capitalize#', 51).str_repeat('y', $letters),
+            's' => '#'.$name.'#',
+            'w' => 'owl',
+        ], \JSON_THROW_ON_ERROR);
+        $counted = \strlen("'x'")
+            + \strlen("'w'|article('indefinite')")
+            + 51 * (\strlen("'s'|upper_first") + \strlen('v_'.$name.': v_'.$name))
+            + \strlen("'".$name."'");
+        $letters = TraceryImporter::MAX_TEMPLATE_BYTES - $counted;
+
+        self::assertSame('origin', new TraceryImporter()->import($grammar($letters))->start);
+        self::assertSame('tracery > s: the texts and references of the templates take at most 2097152 bytes', $this->refusal(static fn (): Imported => new TraceryImporter()->import($grammar($letters + 1))));
+    }
+
+    public function testAVariableOfTheNameOfAGeneratorIsReadWithoutSortingWhatItReceives(): void
+    {
+        $names = range(1, 4000);
+        $json = json_encode([
+            'origin' => implode('', array_map(static fn (int $name): string => '[a'.$name.':]', $names)).'#g#[g:x]'.str_repeat('#g#', 4000),
+            'g' => implode('', array_map(static fn (int $name): string => '#a'.$name.'#', $names)),
+        ], \JSON_THROW_ON_ERROR);
+
+        // The time of the processor, which a busy machine does not lengthen.
+        $before = $this->processorSeconds();
+        self::assertSame('origin', new TraceryImporter()->import($json)->start);
+
+        self::assertLessThan(1.0, $this->processorSeconds() - $before);
+    }
+
+    /**
+     * A grammar whose start sets variables that only the last generator of a chain reads.
+     */
+    private static function chain(int $generators, int $variables): string
+    {
+        $names = range(1, $variables);
+        $grammar = ['origin' => implode('', array_map(static fn (int $name): string => '[a'.$name.':]', $names)).'#s1#'];
+
+        for ($index = 1; $index < $generators; ++$index) {
+            $grammar['s'.$index] = '#s'.($index + 1).'#';
+        }
+
+        $grammar['s'.$generators] = implode('', array_map(static fn (int $name): string => '#a'.$name.'#', $names));
+
+        return json_encode($grammar, \JSON_THROW_ON_ERROR);
+    }
+
+    private function processorSeconds(): float
+    {
+        $usage = getrusage();
+        self::assertIsArray($usage);
+
+        [$seconds, $microseconds] = [$usage['ru_utime.tv_sec'] ?? null, $usage['ru_utime.tv_usec'] ?? null];
+        self::assertIsInt($seconds);
+        self::assertIsInt($microseconds);
+
+        return $seconds + $microseconds / 1_000_000;
+    }
+
+    /**
+     * @param callable(): mixed $read
+     */
+    private function refusal(callable $read): string
+    {
+        try {
+            $read();
+        } catch (InvalidDefinition $invalidDefinition) {
+            return $invalidDefinition->getMessage();
+        }
+
+        self::fail('Nothing was refused.');
     }
 
     /**

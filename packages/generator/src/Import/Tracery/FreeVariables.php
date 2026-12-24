@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Import\Tracery;
 
 use Tilttek\Generator\Exception\InvalidDefinition;
+use Tilttek\Generator\Import\Budget;
 
 /**
  * The variables each generator of a grammar reads without setting them first, which the rule that draws it gives:
@@ -14,6 +15,12 @@ use Tilttek\Generator\Exception\InvalidDefinition;
  */
 final class FreeVariables
 {
+    /**
+     * The most variables kept at each draw of a generator and passed from a generator to another, each draw counting
+     * for one more.
+     */
+    public const int MAX_LINKS = 500_000;
+
     /**
      * @var array<string, true> every variable an action sets
      */
@@ -30,14 +37,18 @@ final class FreeVariables
      */
     private array $calls = [];
 
+    private readonly Budget $links;
+
     /**
      * @param array<array-key, list<list<Text|Tag|Action>>> $rules      by symbol
      * @param array<string, true>                           $generators the symbols that become generators
      *
-     * @throws InvalidDefinition when a tag names neither a symbol nor a variable
+     * @throws InvalidDefinition when a tag names neither a symbol nor a variable, or past the most variables passed
      */
-    public function __construct(private readonly array $rules, private readonly array $generators)
+    public function __construct(private readonly array $rules, private readonly array $generators, int $links = self::MAX_LINKS)
     {
+        $this->links = new Budget($links, \sprintf('a grammar keeps and passes at most %d variables from a generator to another', $links));
+
         foreach ($rules as $symbolRules) {
             foreach ($symbolRules as $rule) {
                 $this->collect($rule);
@@ -69,6 +80,7 @@ final class FreeVariables
             $free = $this->free[$symbol];
 
             foreach ($this->calls[$symbol] as [$callee, $local]) {
+                $this->links->spend(1 + \count($this->free[$callee]), 'tracery > '.$symbol);
                 $free += array_diff_key($this->free[$callee], $local);
             }
 
@@ -146,6 +158,7 @@ final class FreeVariables
             }
 
             if ($this->isGenerator($segment->symbol)) {
+                $this->links->spend(1 + \count($local), $at);
                 $this->calls[$symbol][] = [$segment->symbol, $local];
             } elseif (!$this->isSymbol($segment->symbol)) {
                 if (!isset($this->variables[$segment->symbol])) {
