@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
+### Changed
+
+- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+
 ### Security
 
 - Requires `tilttek/loot-tables` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.

@@ -28,6 +28,7 @@ The renewal of a subscription is a `POST` with a CSRF token, and `symfony/rate-l
 
 - `cadence.answers` is 2 by default rather than 1: a participant may change their mind once. Both answers count, since
   an anonymous answer cannot be replaced.
+- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 
 ### Fixed
 

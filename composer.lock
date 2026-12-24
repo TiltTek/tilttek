@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7faf1f595aa4508639682452c81bec04",
+    "content-hash": "59d3afcc186287a9e709d2403e873371",
     "packages": [],
     "packages-dev": [
         {
@@ -2893,7 +2893,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges",
-                "reference": "6252711b432f356c9f0c53cf19fa51f0527529fd"
+                "reference": "cb290e8e502c494eb53e40243de0344c5f75da72"
             },
             "require": {
                 "ext-dom": "*",
@@ -2920,7 +2920,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.6.x-dev"
+                    "dev-main": "0.7.x-dev"
                 }
             },
             "autoload": {
@@ -2965,10 +2965,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges-bundle",
-                "reference": "678ec50ddb21cd83f3f8cfb91f5f45074e70f33a"
+                "reference": "ee3c3e49173bc8eae9ac83305b00ae6b3d650e3b"
             },
             "require": {
-                "phil/open-badges": "^0.6@dev",
+                "phil/open-badges": "^0.7@dev",
                 "phil/safe-http": "^0.5.1@dev",
                 "phil/url": "^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
@@ -2983,7 +2983,7 @@
             },
             "require-dev": {
                 "ext-openssl": "*",
-                "phil/rate-limit-bundle": "^0.2@dev || ^0.3@dev",
+                "phil/rate-limit-bundle": "^0.3.3@dev || ^0.4@dev",
                 "phpunit/phpunit": "^13.4",
                 "psr/cache": "^3.0",
                 "psr/log": "^3.0",
@@ -3004,7 +3004,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.1.x-dev"
+                    "dev-main": "0.2.x-dev"
                 }
             },
             "autoload": {
@@ -4184,7 +4184,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/ux-kit-bundle",
-                "reference": "7231a35c046b5fda2e7651346204df58440f4404"
+                "reference": "005b288229eca8b75cdc1a2d2900d440a897bd59"
             },
             "require": {
                 "ext-intl": "*",
@@ -4215,6 +4215,7 @@
                 "symfony/asset": "^8.2",
                 "symfony/asset-mapper": "^8.2",
                 "symfony/console": "^8.2",
+                "symfony/filesystem": "^8.2",
                 "symfony/framework-bundle": "^8.2",
                 "symfony/panther": "^2.4",
                 "symfony/routing": "^8.2.2",
@@ -4232,6 +4233,7 @@
                 "ext-gd": "To compare the screenshots of the browser test case of src/Test/ with their references",
                 "liip/imagine-bundle": "For image_filters(), the props of a picture from the filter sets of LiipImagine",
                 "phil/almanac": "For seasonal_decor(), the holiday of the day and its decor, from the rules of the configuration",
+                "phil/highlight-bundle": "For the filter highlight, which colours the code of the Preview recipe",
                 "phil/structured-data": "For image_json_ld(), the ImageObject of an image in JSON-LD, which the structured prop of the image recipes writes",
                 "php-webdriver/webdriver": "To extend the browser test case of src/Test/",
                 "phpunit/phpunit": "To extend the browser test case of src/Test/",
@@ -4244,7 +4246,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.10.x-dev"
+                    "dev-main": "0.11.x-dev"
                 }
             },
             "autoload": {
