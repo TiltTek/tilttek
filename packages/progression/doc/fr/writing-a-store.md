@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1383d56988f871452ff277c8e9951c435e0498ae9e5cf0bae7b6e0312de8461 -->
+<!-- phil-dev source-sha256=9b9c4881017f72132e8467079ebb4984775fafd077291570e0915373e30b5e20 -->
 # Écrire un magasin
 
 La progression est gardée dans trois magasins. Une application qui n'utilise pas le bundle les implémente sur son
@@ -45,7 +45,9 @@ début, puis par clé ; `share()`, `acceptShared()` (faux quand il n'y en a pas 
 `unshare()`, `shared()` et `sharedWith()` gardent les `SharedStreak` par clé, avec la série où chacune a été vue la
 dernière fois, `sharedWith()` triées par clé ; `seeShared()` note cette série, et `aliveShared(streak)` énumère les
 séries partagées dont la série est au-dessus de 0, triées par clé ; `remind()`, `stopReminding()`, `reminder()` et
-`reminders()` gardent un `Reminder` par série et par membre, `reminders()` triés par membre. `eraseMember()` supprime
+`reminders()` gardent un `Reminder` par série et par membre, `reminders()` triés par membre ; `markReminded(read, unit)`
+note la dernière unité annoncée, par une seule mise à jour conditionnelle, sur le rappel encore aux minutes lues, et
+n'en insère jamais : il a pu être coupé ou effacé entre-temps. `eraseMember()` supprime
 tout ce qui concerne un membre, y compris les séries qu'il partage, et le retire des excuses qui le nomment, en
 supprimant celle qui ne nommait que lui ; les autres excuses restent, elles sont celles du site.
 

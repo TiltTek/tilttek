@@ -6,6 +6,23 @@ All notable changes to `tilttek/progression` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Fixed
+
+- A round of reminders, `Progression::remind()`, reads each member's reminder again just before it tells them, and
+  passes the ones stopped, changed or erased since the round began. It then notes the unit told on the reminder still
+  there, and no longer writes back the one read at the start: a reminder turned off, set to another time or erased
+  during the round came back, even after the member was erased, and a member who had just turned it off was still told.
+
+### Changed
+
+- **Breaking for a store of the application**: `Store\StreakStore` gains `markReminded(Reminder $read, int $unit)`, which
+  notes the unit told only while the member's reminder is at the minutes read, and never inserts one. See
+  [Upgrading](doc/upgrading.md).
+
 ## 0.5.1-alpha - 2026-12-22
 
 ### Fixed

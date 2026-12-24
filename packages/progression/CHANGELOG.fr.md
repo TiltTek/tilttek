@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=129ca18ea890a7fcefe468e757d576d6846372181e250302b78fe998c5e87740 -->
+<!-- phil-dev source-sha256=a0b2e4cf80840ab72e1f51f594e27d74c0a97f76a06fda427f105a7e11b653df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `tilttek/progression` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.6.0-alpha.
+
+### Corrigé
+
+- Une tournée de rappels, `Progression::remind()`, relit le rappel de chaque membre juste avant de l'avertir, et passe
+  ceux qui ont été coupés, changés ou effacés depuis le début de la tournée. Elle note ensuite l'unité annoncée sur le
+  rappel encore là, et ne réécrit plus celui qu'elle a lu au départ : un rappel coupé, mis à une autre heure ou effacé
+  pendant la tournée revenait, même après l'effacement du membre, et un membre qui venait de le couper recevait encore
+  l'avis.
+
+### Modifié
+
+- **Rupture pour un magasin de l'application** : `Store\StreakStore` gagne `markReminded(Reminder $read, int $unit)`,
+  qui note l'unité annoncée seulement tant que le rappel du membre est aux minutes lues, et n'en insère jamais. Voir
+  [Mise à niveau](doc/fr/upgrading.md).
 
 ## 0.5.1-alpha - 2026-12-22
 

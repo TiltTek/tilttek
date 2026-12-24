@@ -250,9 +250,16 @@ final readonly class StreakKeeper
                     continue;
                 }
 
+                $current = $this->store->reminder($rule->name, $reminder->member);
+
+                // The round takes time: a member may have stopped or changed their reminder, or been erased, since.
+                if (!$current instanceof Reminder || $current->minutes !== $reminder->minutes || $current->lastUnit !== $reminder->lastUnit) {
+                    continue;
+                }
+
                 // Told before it is noted: an observer that fails is told again by the next round.
                 $this->observer?->streakInDanger(new StreakInDanger($rule->name, $reminder->member, $status->current, $unit, $status->graceLeft, $now));
-                $this->store->remind($reminder->toldFor($unit));
+                $this->store->markReminded($reminder, $unit);
                 ++$told;
             }
         }

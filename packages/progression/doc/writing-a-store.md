@@ -42,7 +42,8 @@ by key; `share()`, `acceptShared()` — false when there is none or it was accep
 `sharedWith()` keep the `SharedStreak`s by key, with the run each was last seen on, `sharedWith()` sorted by key;
 `seeShared()` notes that run, and `aliveShared(streak)` lists the shared streaks whose run is above 0, sorted by key;
 `remind()`, `stopReminding()`, `reminder()` and `reminders()` keep one `Reminder` per streak and member, `reminders()`
-sorted by member. `eraseMember()` deletes everything of a member, the streaks they share included, and takes them out
+sorted by member; `markReminded(read, unit)` notes the last unit told, in one conditional update, on the reminder still
+at the minutes read, and never inserts one: it may have been stopped or erased meanwhile. `eraseMember()` deletes everything of a member, the streaks they share included, and takes them out
 of the excuses that name them, deleting an excuse that named only them; the other excuses stay, they are the site's.
 
 The gains and gestures are written once even when two processes write them at the same moment: a unique key on the
