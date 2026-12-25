@@ -10,9 +10,9 @@ it, adapts the recipes others share, and keeps the paints they own to see what a
 - **Typed steps**: primer, base coat, wash, drybrush, layer, highlight, glaze, varnish; each step lays a paint,
   or a mix with the part of each paint, says what to do, on several lines if need be, and, when it matters, with which
   tool.
-- **Paints as sold**: a paint is its maker, its range and its name, whatever the case of their letters, with a swatch
-  if the member gives one. No catalogue is shipped, and no paint stands for another because it looks alike: the
-  alternatives of a step are the ones its author vouches for.
+- **Paints as sold**: a paint is its maker, its range and its name, whatever the case of their letters and however their
+  accents were typed, with a swatch if the member gives one. No catalogue is shipped, and no paint stands for another
+  because it looks alike: the alternatives of a step are the ones its author vouches for.
 - **Credited photos**: a photo of a step, kept where the application stores it, with whose work it shows and a text
   alternative for whoever cannot see it.
 - **Shared and adapted**: a recipe is its author's own until shared; another member adapts it into a private copy of
@@ -76,7 +76,8 @@ $recipes->missing('bob-bone', 'member-bob'); // [$sepia]
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`.
+PHP 8.5 or later with `ext-mbstring`, and `symfony/polyfill-intl-normalizer`, which stands in for `ext-intl` when it is
+missing.
 
 ## Contributing
 

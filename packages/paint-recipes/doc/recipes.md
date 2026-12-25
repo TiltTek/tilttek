@@ -11,9 +11,11 @@ $bone = new Paint('Maker', 'Base', 'Bone White', '#E8DCC0');
 
 The library ships no catalogue: members type the paints they use. Two paints are the same when their maker, range and
 name match without regard to case or surrounding spaces, in any alphabet: "Écarlate" and "ÉCARLATE" are one paint
-(`isSameAs()`, `$key`). An accent still counts: "Ecarlate" is another. Two paints of different makers are never the
-same, however alike their colours: the swatch is shown, never compared. A member may still say that two names are one
-pot: see [A pot renamed](#a-pot-renamed).
+(`isSameAs()`, `$key`). An accent still counts: "Ecarlate" is another. Depending on the device, "é" is typed as one
+character or as an "e" and its accent: the library keeps the names, and every other text, in the composed form (NFC), so
+both are the same paint. Only `Photo::$location` is kept as given, since it designates a file. Two paints of different
+makers are never the same, however alike their colours: the swatch is shown, never compared. A member may still say that
+two names are one pot: see [A pot renamed](#a-pot-renamed).
 
 ## Steps
 

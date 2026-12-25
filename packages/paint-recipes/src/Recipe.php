@@ -19,6 +19,10 @@ final readonly class Recipe
 
     public const int MAX_STEPS = 50;
 
+    public string $name;
+
+    public ?string $subject;
+
     /**
      * @param list<Step>  $steps    in the order they are painted
      * @param string|null $subject  what it paints: bone, rusted armour, a cloak
@@ -31,21 +35,17 @@ final readonly class Recipe
     public function __construct(
         public string $id,
         public string $author,
-        public string $name,
+        string $name,
         public array $steps,
-        public ?string $subject = null,
+        ?string $subject = null,
         public ?Origin $origin = null,
         public bool $shared = false,
         public int $revision = 0,
     ) {
         Guard::identifier($id, 'a recipe');
         Guard::identifier($author, 'an author');
-        Guard::text($name, self::MAX_NAME_BYTES, 'The name of a recipe');
-
-        if (null !== $subject) {
-            Guard::text($subject, self::MAX_SUBJECT_BYTES, 'The subject of a recipe');
-        }
-
+        $this->name = Guard::text($name, self::MAX_NAME_BYTES, 'The name of a recipe');
+        $this->subject = null === $subject ? null : Guard::text($subject, self::MAX_SUBJECT_BYTES, 'The subject of a recipe');
         Guard::range(\count($steps), 1, self::MAX_STEPS, 'The steps of a recipe');
 
         if ($origin?->recipe === $id) {

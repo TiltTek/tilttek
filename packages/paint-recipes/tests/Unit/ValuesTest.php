@@ -93,19 +93,49 @@ final class ValuesTest extends TestCase
             // The key does not depend on the encoding the application works in.
             mb_internal_encoding('ISO-8859-1');
 
-            foreach ([['Écarlate', 'ÉCARLATE'], ['ΛΕΥΚΌΣ', 'λευκός'], ['Белый', 'БЕЛЫЙ'], ['Weiß', 'WEISS'], ['Bone', "\u{A0}Bone\u{3000}"]] as [$one, $other]) {
+            foreach ([['Écarlate', 'ÉCARLATE'], ['ΛΕΥΚΌΣ', 'λευκός'], ['Белый', 'БЕЛЫЙ'], ['Weiß', 'WEISS'], ['Écarlate', "E\u{301}CARLATE"], ["\u{390}", "\u{3AA}\u{301}"], ['Bone', "\u{A0}Bone\u{3000}"]] as [$one, $other]) {
                 self::assertTrue($same($one, $other), $one);
             }
 
             self::assertFalse($same('Ecarlate', 'Écarlate'));
-            // Folding this letter triples its bytes: the longest key there is.
-            $longest = str_repeat("\u{390}", 50);
-            self::assertSame(902, \strlen(new Paint($longest, $longest, $longest)->key));
+            // Folding this letter doubles its bytes, the most a composed letter grows: the longest key there is.
+            $longest = str_repeat("\u{587}", 50);
+            self::assertSame(602, \strlen(new Paint($longest, $longest, $longest)->key));
         } finally {
             mb_internal_encoding($encoding);
         }
 
         $this->fails(static fn (): Step => new Step(Technique::Wash, new Paint('A', 'B', 'Écarlate'), 'Wash', alternatives: [new Paint('A', 'B', 'ÉCARLATE')]), 'A step names each paint or mix once, its alternatives included.');
+    }
+
+    public function testAnAccentIsKeptComposedHoweverItWasTyped(): void
+    {
+        $typed = "E\u{301}carlate";
+        $kept = 'Écarlate';
+        $paint = new Paint($typed, $typed, $typed);
+        $photo = new Photo($typed, $typed, $typed);
+        $step = new Step(Technique::Wash, $paint, $typed."\r\n".$typed, $typed, photo: $photo);
+        $recipe = new Recipe('r1', 'ana', $typed, [$step], $typed);
+
+        self::assertSame([$kept, $kept, $kept], [$paint->maker, $paint->range, $paint->name]);
+        self::assertSame([$kept, $kept], [$photo->credit, $photo->description]);
+        self::assertSame([$kept."\n".$kept, $kept], [$step->instruction, $step->tool]);
+        self::assertSame([$kept, $kept], [$recipe->name, $recipe->subject]);
+        // The key of a storage designates a file byte for byte: composed, it would no longer find it.
+        self::assertSame($typed, $photo->location);
+
+        $this->fails(static fn (): Mix => new Mix([new Part(new Paint('A', 'B', $typed)), new Part(new Paint('A', 'B', $kept))]), 'A mix names each paint once.');
+        $this->fails(static fn (): SamePot => new SamePot(new Paint('A', 'B', $typed), new Paint('A', 'B', $kept)), 'The two names of a pot differ by more than the case of their letters.');
+    }
+
+    public function testATextIsMeasuredOnceComposed(): void
+    {
+        self::assertSame(str_repeat('é', 50), new Paint(str_repeat("e\u{301}", 50), 'B', 'C')->maker);
+        // Seven bytes composed into two: no text shrinks more.
+        self::assertSame(str_repeat("\u{390}", 50), new Paint(str_repeat("\u{1FBE}\u{308}\u{301}", 50), 'B', 'C')->maker);
+        $this->fails(static fn (): Paint => new Paint(str_repeat("e\u{301}", 51), 'B', 'C'), 'The maker of a paint is UTF-8 text without control characters, 100 bytes at most, not blank.');
+        // This letter is composed into six bytes, twice as many as typed.
+        $this->fails(static fn (): Paint => new Paint(str_repeat("\u{958}", 17), 'B', 'C'), 'The maker of a paint is UTF-8 text without control characters, 100 bytes at most, not blank.');
     }
 
     public function testAMixNamesTwoToFivePaintsAndTheirParts(): void

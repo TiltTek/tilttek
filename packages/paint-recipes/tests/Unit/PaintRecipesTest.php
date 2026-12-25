@@ -178,6 +178,36 @@ final class PaintRecipesTest extends TestCase
         $this->fails(fn (): null => $this->recipes->addPaint('bob@x', $brown), InvalidRecipe::class, 'The identifier of a member is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.');
     }
 
+    public function testAPaintIsOwnedHoweverItsAccentsWereTyped(): void
+    {
+        $composed = new Paint('Acme', 'Base', 'Écarlate');
+        $decomposed = new Paint('Acme', 'Base', "E\u{301}carlate");
+        $this->recipes->write(new Recipe('r1', 'ana', 'Cloak', [new Step(Technique::BaseCoat, $composed, 'All over')]));
+
+        $this->recipes->addPaint('ana', $decomposed);
+        self::assertSame([], $this->recipes->missing('r1', 'ana'));
+
+        $this->recipes->addPaint('ana', $composed);
+        self::assertSame([$composed], $this->recipes->shelf('ana'));
+
+        $this->recipes->markLow('ana', $decomposed);
+        self::assertSame([$composed], $this->recipes->toBuyAgain('ana'));
+
+        $this->recipes->removePaint('ana', $decomposed);
+        self::assertSame([], $this->recipes->shelf('ana'));
+    }
+
+    public function testAPaintAStoreKeptDecomposedIsReadComposed(): void
+    {
+        $store = self::createStub(RecipeStoreInterface::class);
+        $store->method('recipe')->willReturn(new Recipe('r1', 'ana', 'Cloak', [new Step(Technique::BaseCoat, new Paint('Acme', 'Base', 'Écarlate'), 'All over')]));
+        $store->method('paints')->willReturnCallback(static fn (): array => [new Paint('Acme', 'Base', "E\u{301}carlate")]);
+        $recipes = new PaintRecipes($store);
+
+        self::assertSame([], $recipes->missing('r1', 'ana'));
+        self::assertSame('Écarlate', $recipes->shelf('ana')[0]->name);
+    }
+
     public function testAShelfHoldsTwoThousandPaints(): void
     {
         for ($i = 1; $i < PaintRecipes::MAX_PAINTS; ++$i) {

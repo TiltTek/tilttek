@@ -15,6 +15,9 @@ The next version is 0.1.0-alpha.
 - `Technique`: the eight techniques of a step, from the primer to the varnish, layering included.
 - `Paint`: a paint as sold, its maker, range and name, with a swatch, the same whatever the
   case of its letters, accented or not; no catalogue, no equivalence between makers.
+- Every text but the location of a photo is kept in the composed form of Unicode (NFC): "é" typed as one character or as
+  two gives one paint, on the shelf as in a recipe. It asks for `symfony/polyfill-intl-normalizer`; `ext-intl` is
+  suggested.
 - `Photo`: a photo of a step, where the application keeps it, who took it and its text alternative.
 - `Mix` and `Part`: two to five paints mixed for a step, with the part of each.
 - `Step`: a technique, a paint or a mix, what to do on one line or several, a tool, the alternatives its author vouches

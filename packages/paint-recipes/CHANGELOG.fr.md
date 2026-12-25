@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d09cac7cd2a007d6cdc89d8736264f8743c9c4e90ff1c070fcc28b1e3ba6044 -->
+<!-- phil-dev source-sha256=3f9dfa85152f8277e2e64602625f2b76b1cb22307ef239be71c99801b20c48b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,9 @@ La prochaine version est la 0.1.0-alpha.
 - `Technique` : les huit techniques d'une étape, de la sous-couche au vernis, couches successives comprises.
 - `Paint` : une peinture telle que vendue, son fabricant, sa gamme et son nom, avec un échantillon, la même
   quelle que soit la casse de ses lettres, accentuées ou non ; aucun catalogue, aucune équivalence entre fabricants.
+- Tout texte, sauf l'emplacement d'une photo, est gardé sous la forme composée d'Unicode (NFC) : « é » saisi en un ou en
+  deux caractères donne une seule peinture, sur l'étagère comme dans une recette. Le paquet demande
+  `symfony/polyfill-intl-normalizer` ; `ext-intl` est suggérée.
 - `Photo` : une photo d'une étape, là où l'application la garde, qui l'a prise et son texte de remplacement.
 - `Mix` et `Part` : de deux à cinq peintures mélangées pour une étape, avec la part de chacune.
 - `Step` : une technique, une peinture ou un mélange, quoi faire sur une ligne ou plusieurs, un outil, les variantes

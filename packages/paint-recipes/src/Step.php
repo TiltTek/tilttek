@@ -23,6 +23,8 @@ final readonly class Step
     /** What to do, and where on the model, on one line or several, separated by "\n". */
     public string $instruction;
 
+    public ?string $tool;
+
     /**
      * @param string          $instruction  what to do, on one line or several; a "\r\n" is kept as "\n"
      * @param string|null     $tool         the brush, the sponge or the airbrush, when it matters
@@ -34,16 +36,12 @@ final readonly class Step
         public Technique $technique,
         public Paint|Mix $paint,
         string $instruction,
-        public ?string $tool = null,
+        ?string $tool = null,
         public array $alternatives = [],
         public ?Photo $photo = null,
     ) {
         $this->instruction = Guard::lines($instruction, self::MAX_INSTRUCTION_BYTES, 'The instruction of a step');
-
-        if (null !== $tool) {
-            Guard::text($tool, self::MAX_TOOL_BYTES, 'The tool of a step');
-        }
-
+        $this->tool = null === $tool ? null : Guard::text($tool, self::MAX_TOOL_BYTES, 'The tool of a step');
         Guard::range(\count($alternatives), 0, self::MAX_ALTERNATIVES, 'The alternatives of a step');
         $keys = array_map(static fn (Paint|Mix $choice): string => $choice->key, $this->choices());
 
