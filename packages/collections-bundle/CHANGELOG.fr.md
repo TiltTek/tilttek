@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f281a0e88ec6357e676914f5ad3e45719fe0d3b39beeedf9d1070b0a63e7df6a -->
+<!-- phil-dev source-sha256=e2c624b8b62c769717fc915659e307b5c390a57be4039b83686f8fa638ee5554 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.1-alpha.
 
+### Modifié
+
+- Les sels omis sont dérivés de `kernel.secret` par HKDF, une clé par tirage : les jours du calendrier qui n'ont pas été
+  générés à l'avance tirent d'autres objets, le butin tire autrement et son `commitment()` change. Pour garder le
+  calendrier que vous avez annoncé, lancez `tilttek:collections:daily` avant la mise à jour. `verify()` prend l'ancien
+  sel en deuxième argument pour les objets tombés auparavant : donnez-le sur le serveur seulement, jamais aux membres. Un
+  `APP_SECRET` vide est refusé dès qu'un sel dérivé est nécessaire. `CollectionsServices::DERIVED_SALT` et
+  `DERIVED_LOOT_SALT` sont retirées.
+- Exige `tilttek/collections` 0.4.1 : avec une version antérieure, un jour dont l'objet change arrête la projection.
+
 ### Sécurité
 
+- **Si vous avez révélé le sel du butin sans avoir donné de `salt` dans la configuration, changez `APP_SECRET`
+  maintenant.** Ce sel était une étiquette suivie de `kernel.secret` en clair, et la documentation demandait de le
+  publier à la fin d'une saison : qui l'a lu peut forger ce que Symfony signe avec ce secret, comme des adresses signées
+  et des témoins « se souvenir de moi ». Ne révélez jamais un tel sel par la suite. Si vous n'avez publié que son
+  engagement, changez `APP_SECRET` s'il est court ou facile à deviner : il peut être cherché hors ligne.
 - Refuse `tilttek/dice-bundle` avant la 0.4 quand il est installé : la 0.4.0-alpha est sa dernière version de sécurité,
   et les versions antérieures ne sont plus acceptées.
 

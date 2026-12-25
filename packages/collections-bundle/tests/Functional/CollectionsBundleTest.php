@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\CollectionsBundle\Tests\Functional;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
@@ -22,12 +23,17 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Journal;
+use Tilttek\Collections\CatalogProvider;
 use Tilttek\Collections\Collections;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\Daily\Daily;
+use Tilttek\Collections\Daily\DailyCalendar;
+use Tilttek\Collections\Loot\ActivityLoot;
 use Tilttek\Collections\Pack\Packs;
 use Tilttek\Collections\Source;
+use Tilttek\CollectionsBundle\Infrastructure\DependencyInjection\DerivedSalt;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\CollectionsTables;
+use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalDailyStore;
 use Tilttek\CollectionsBundle\Tests\Functional\App\Recorder;
 use Tilttek\CollectionsBundle\Tests\Functional\App\TestKernel;
 use Tilttek\CollectionsBundle\TilttekCollectionsBundle;
@@ -69,6 +75,16 @@ final class CollectionsBundleTest extends KernelTestCase
         foreach ($schema->toSql($entityManager->getConnection()->getDatabasePlatform()) as $sql) {
             $entityManager->getConnection()->executeStatement($sql);
         }
+    }
+
+    public function testTheSaltsLeftOutDoNotGiveTheSecretAway(): void
+    {
+        self::assertSame(hash('sha256', DerivedSalt::of('test', DerivedSalt::LOOT)), $this->service(ActivityLoot::class, ActivityLoot::class)->commitment());
+
+        $connection = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class)->getConnection();
+        $calendar = new DailyCalendar($this->service(CatalogProvider::class, CatalogProvider::class), new DbalDailyStore($connection), new DateTimeZone('America/Toronto'), DerivedSalt::of('test', DerivedSalt::DAILY), sets: ['crew']);
+        $days = array_map(static fn (int $day): string => \sprintf('2026-12-%02d', $day), range(1, 28));
+        self::assertEquals(array_map($calendar->compute(...), $days), array_map($this->service(DailyCalendar::class, DailyCalendar::class)->compute(...), $days));
     }
 
     public function testTheActivityGivesTheItemOfTheDayAndCompletesASet(): void

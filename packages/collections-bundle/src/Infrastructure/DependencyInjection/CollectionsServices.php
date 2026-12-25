@@ -95,17 +95,6 @@ final class CollectionsServices
      */
     public const string MEMBER_DATA = MemberData::class;
 
-    /**
-     * The salt of the item of the day when the configuration gives none: a label and the kernel's secret, so that no
-     * one without the secret can compute the days to come.
-     */
-    public const string DERIVED_SALT = 'tilttek_collections.daily:%kernel.secret%';
-
-    /**
-     * The salt of the loot when the configuration gives none, derived from the kernel's secret as that of the day.
-     */
-    public const string DERIVED_LOOT_SALT = 'tilttek_collections.loot:%kernel.secret%';
-
     private const array STORES = [
         CopyStore::class => [InMemoryCopyStore::class, DbalCopyStore::class],
         CompletionStore::class => [InMemoryCompletionStore::class, DbalCompletionStore::class],
@@ -178,7 +167,7 @@ final class CollectionsServices
             ->setArguments([new Reference(Collections::class), new Reference(ChoiceStore::class)])
             ->setPublic(true);
         $container->register(DailyCalendar::class, DailyCalendar::class)
-            ->setArguments([new Reference(CatalogProvider::class), new Reference(DailyStore::class), new Definition(DateTimeZone::class, [$config['timezone']]), $config['daily']['salt'] ?? self::DERIVED_SALT, self::rules($config['daily']), $config['daily']['sets']])
+            ->setArguments([new Reference(CatalogProvider::class), new Reference(DailyStore::class), new Definition(DateTimeZone::class, [$config['timezone']]), $config['daily']['salt'] ?? self::derivedSalt(DerivedSalt::DAILY), self::rules($config['daily']), $config['daily']['sets']])
             ->setPublic(true);
         $container->register(Daily::class, Daily::class)
             ->setArguments([new Reference(DailyCalendar::class), new Reference(Collections::class), new Reference('clock')])
@@ -196,7 +185,7 @@ final class CollectionsServices
 
         if ($config['loot']['enabled']) {
             $container->register(ActivityLoot::class, ActivityLoot::class)
-                ->setArguments([new Reference(Collections::class), new Reference(LootStore::class), self::lootRules($config['loot']['rules']), $config['loot']['daily_cap'], $config['loot']['salt'] ?? self::DERIVED_LOOT_SALT, new Definition(DateTimeZone::class, [$config['timezone']])])
+                ->setArguments([new Reference(Collections::class), new Reference(LootStore::class), self::lootRules($config['loot']['rules']), $config['loot']['daily_cap'], $config['loot']['salt'] ?? self::derivedSalt(DerivedSalt::LOOT), new Definition(DateTimeZone::class, [$config['timezone']])])
                 ->setPublic(true);
             $container->register(LootProjection::class, LootProjection::class)
                 ->setArguments([new Reference(ActivityLoot::class), $config['loot']['projection']])
@@ -231,6 +220,16 @@ final class CollectionsServices
                 ->addTag('twig.runtime')
                 ->setPublic(true);
         }
+    }
+
+    /**
+     * Derived when the service is built, since `kernel.secret` is most often an environment variable.
+     *
+     * @param DerivedSalt::DAILY|DerivedSalt::LOOT $usage
+     */
+    private static function derivedSalt(string $usage): Definition
+    {
+        return new Definition('string', ['%kernel.secret%', $usage])->setFactory([DerivedSalt::class, 'of']);
     }
 
     /**
