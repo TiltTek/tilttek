@@ -1,0 +1,22 @@
+{#
+ # The campaigns a member may create a series for.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{% block title %}{{ 'new.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-session-scheduler">
+    <h1>{{ 'new.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: 'new'}) }}
+    {%- if campaigns is empty %}
+    <p>{{ 'new.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <p>{{ 'new.choose'|trans({}, domain) }}</p>
+    <ul>
+        {%- for id, name in campaigns %}
+        <li><a href="{{ path('tilttek_session_scheduler_create', {campaign: id}) }}">{{ name }}</a></li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+</main>
+{% endblock %}

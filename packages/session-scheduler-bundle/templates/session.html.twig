@@ -1,0 +1,54 @@
+{#
+ # A session: when it is, who comes, the viewer's answer, and what its game masters do of it.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{% block title %}{{ 'session.title'|trans({campaign: session.campaign, when: session_scheduler_day(session.startsAt)}, domain) }}{% endblock %}
+{% block body %}
+{%- set here = {session: session.id} -%}
+<main class="tilttek-session-scheduler">
+    <h1>{{ 'session.title'|trans({campaign: session.campaign, when: session_scheduler_day(session.startsAt)}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekSessionScheduler/_notice.html.twig') }}
+    <p id="tilttek-session-scheduler-when">{{ include('@TilttekSessionScheduler/_when.html.twig') }}{{ include('@TilttekSessionScheduler/_badges.html.twig') }}</p>
+    {%- if seated %}
+    <p><a href="{{ path('tilttek_session_scheduler_series_show', {series: session.series}) }}">{{ 'session.series'|trans({}, domain) }}</a></p>
+    {%- endif %}
+    {%- if session.open and session.asked %}
+    <section aria-labelledby="tilttek-session-scheduler-reply">
+        <h2 id="tilttek-session-scheduler-reply">{{ 'reply.title'|trans({}, domain) }}</h2>
+        <p id="tilttek-session-scheduler-reply-help">{{ 'reply.help'|trans({hours: notice}, domain) }}</p>
+        {{ include('@TilttekSessionScheduler/_reply.html.twig', {help: 'tilttek-session-scheduler-reply-help'}) }}
+    </section>
+    {%- endif %}
+    <section aria-labelledby="tilttek-session-scheduler-table">
+        <h2 id="tilttek-session-scheduler-table">{{ 'attendance.title'|trans({}, domain) }}</h2>
+        {%- if session.status == 'planned' and session.open %}
+        <p>{{ 'attendance.present'|trans({present: session.present, players: session.players}, domain) }} {{ (session.present < session.quorum ? 'attendance.short' : 'attendance.enough')|trans({quorum: session.quorum}, domain) }}</p>
+        {%- endif %}
+        <ul>
+            {%- for member in attendees %}
+            <li>{{ member.name }}{% if member.runs %} ({{ 'attendance.master'|trans({}, domain) }}){% endif %} · {{ ('attendance.' ~ member.reply)|trans({}, domain) }}</li>
+            {%- endfor %}
+        </ul>
+    </section>
+    {%- if session.holds %}
+    <section aria-labelledby="tilttek-session-scheduler-held">
+        <h2 id="tilttek-session-scheduler-held">{{ 'held.title'|trans({}, domain) }}</h2>
+        <p id="tilttek-session-scheduler-held-help">{{ 'held.help'|trans({}, domain) }}</p>
+        {{ include('@TilttekSessionScheduler/_button.html.twig', {action: path('tilttek_session_scheduler_hold', here), label: 'held.mark'|trans({}, domain), variant: 'primary', help: 'tilttek-session-scheduler-held-help'}) }}
+    </section>
+    {%- endif %}
+    {%- if session.runs and session.open %}
+    <section aria-labelledby="tilttek-session-scheduler-change">
+        <h2 id="tilttek-session-scheduler-change">{{ 'manage.title'|trans({}, domain) }}</h2>
+        <ul role="list" class="tilttek-session-scheduler__actions">
+            {%- for change in proposes ? ['move', 'postpone', 'substitute', 'propose'] : ['move', 'postpone', 'substitute'] %}
+            <li><a href="{{ path('tilttek_session_scheduler_' ~ change, here) }}">{{ (change ~ '.title')|trans({}, domain) }}</a></li>
+            {%- endfor %}
+        </ul>
+    </section>
+    {{ include('@TilttekSessionScheduler/_confirmed.html.twig', {name: 'cancel_session', action: path('tilttek_session_scheduler_cancel', here)}) }}
+    {%- endif %}
+</main>
+{% endblock %}

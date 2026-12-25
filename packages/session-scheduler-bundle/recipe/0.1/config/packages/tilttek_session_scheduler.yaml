@@ -1,0 +1,13 @@
+tilttek_session_scheduler:
+    # The service that says who the viewer is. Every screen but the calendar feed is refused without it.
+    # session_access: App\Session\Access
+    # The service that gives the campaigns, who schedules them and their members. Without it, no screen creates a series.
+    # campaign_directory: App\Session\Campaigns
+    # The service that names the members. Without it, no member is named.
+    # member_directory: App\Session\Members
+    # The service that tells a member that a session comes. Without it, no reminder goes.
+    # reminder_sender: App\Session\MailedReminders
+    # The service that puts dates to the members, a Tilttek\SessionScheduler\Contract\DateProposer.
+    # date_proposer: App\Session\PolledDates
+    # The template the pages extend; they fill its blocks "title" and "body".
+    # layout: base.html.twig

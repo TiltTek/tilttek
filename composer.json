@@ -23,6 +23,7 @@
         "ergebnis/phpunit-slow-test-detector": "^2.29",
         "phil/almanac": "^0.2@dev",
         "phil/bench": "^0.1@dev",
+        "phil/calendar-sync": "^0.1.8@dev",
         "phil/checkin": "^0.3@dev",
         "phil/checkin-bundle": "^0.4@dev || ^0.5@dev",
         "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
@@ -73,6 +74,7 @@
         "symfony/http-client-contracts": "^3.8",
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
+        "symfony/intl": "^8.2",
         "symfony/lock": "^8.2",
         "symfony/mercure": "^0.10",
         "symfony/messenger": "^8.2",
@@ -131,6 +133,13 @@
         {
             "type": "path",
             "url": "../../Phil/phil/packages/bench",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../Phil/phil/packages/calendar-sync",
             "options": {
                 "symlink": true
             }

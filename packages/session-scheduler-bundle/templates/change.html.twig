@@ -1,0 +1,16 @@
+{#
+ # The form of one change of a series or of a session.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{% block title %}{{ (change ~ '.title')|trans({}, domain) }} · {{ about }}{% endblock %}
+{% block body %}
+<main class="tilttek-session-scheduler">
+    <h1>{{ (change ~ '.title')|trans({}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekSessionScheduler/_notice.html.twig') }}
+    <p>{{ session is null ? about : 'session.title'|trans({campaign: about, when: session_scheduler_moment(session.startsAt)}, domain) }}</p>
+    <p>{{ (change ~ '.help')|trans({}, domain) }}{% if change in ['add', 'dates', 'move'] %} {{ 'start.zone'|trans({zone: session_scheduler_zone(at)}, domain) }}{% endif %}</p>
+    {{ include('@TilttekSessionScheduler/_form.html.twig', {submit: (change ~ '.save')|trans({}, domain), back: path(back.route, back.parameters)}) }}
+</main>
+{% endblock %}

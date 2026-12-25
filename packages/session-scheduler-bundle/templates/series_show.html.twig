@@ -1,0 +1,41 @@
+{#
+ # A series: its rule, its table, its sessions to come and the last ones.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{% block title %}{{ 'series.heading'|trans({campaign: series.campaign}, domain) }}{% endblock %}
+{% block body %}
+{%- set here = {series: series.id} -%}
+<main class="tilttek-session-scheduler">
+    <h1>{{ 'series.heading'|trans({campaign: series.campaign}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekSessionScheduler/_notice.html.twig') }}
+    <p>{{ include('@TilttekSessionScheduler/_series.html.twig') }}</p>
+    <p>{{ (series.players is empty ? 'series.no_player' : 'series.table')|trans({names: series.players|join(', ')}, domain) }}</p>
+    <p>{{ 'series.asks'|trans({quorum: series.quorum, notice: series.notice}, domain) }} {{ (series.reminder is null ? 'series.no_reminder' : 'series.reminds')|trans({hours: series.reminder ?? 0}, domain) }}</p>
+    {%- if series.runs %}
+    <ul role="list" class="tilttek-session-scheduler__actions">
+        {%- for change in proposes ? ['plan', 'add', 'dates', 'edit'] : ['plan', 'add', 'edit'] %}
+        <li><a href="{{ path('tilttek_session_scheduler_' ~ change, here) }}">{{ (change ~ '.title')|trans({}, domain) }}</a></li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    <section aria-labelledby="tilttek-session-scheduler-coming">
+        <h2 id="tilttek-session-scheduler-coming">{{ 'series.coming'|trans({}, domain) }}</h2>
+        {%- if coming is empty %}
+        <p>{{ 'series.no_session'|trans({}, domain) }}</p>
+        {%- else %}
+        {{ include('@TilttekSessionScheduler/_sessions.html.twig', {sessions: coming, campaign: false, replies: false, prefix: 'next'}) }}
+        {%- if more %}
+        <p>{{ 'series.more'|trans({count: coming|length}, domain) }}</p>
+        {%- endif %}
+        {%- endif %}
+    </section>
+    {%- if past is not empty %}
+    <section aria-labelledby="tilttek-session-scheduler-past">
+        <h2 id="tilttek-session-scheduler-past">{{ 'series.past'|trans({}, domain) }}</h2>
+        {{ include('@TilttekSessionScheduler/_sessions.html.twig', {sessions: past, campaign: false, replies: false, prefix: 'last'}) }}
+    </section>
+    {%- endif %}
+</main>
+{% endblock %}

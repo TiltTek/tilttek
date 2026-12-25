@@ -1,0 +1,26 @@
+{#
+ # The series a member runs or plays in.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{% block title %}{{ 'series.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-session-scheduler">
+    <h1>{{ 'series.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: 'series'}) }}
+    {{ include('@TilttekSessionScheduler/_notice.html.twig') }}
+    {%- if series is empty %}
+    <p>{{ 'series.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-session-scheduler__list">
+        {%- for one in series %}
+        <li>
+            <a href="{{ path('tilttek_session_scheduler_series_show', {series: one.id}) }}">{{ one.campaign }}</a>
+            <br>{{ include('@TilttekSessionScheduler/_series.html.twig', {series: one}) }}
+        </li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekSessionScheduler/_pages.html.twig', {route: 'tilttek_session_scheduler_series', parameters: {}, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+</main>
+{% endblock %}

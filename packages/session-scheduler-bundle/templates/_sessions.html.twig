@@ -1,0 +1,23 @@
+{#
+ # A list of sessions.
+ #
+ # sessions: the `SessionLine`s
+ # campaign: whether each names its campaign
+ # replies: whether the viewer answers from the list
+ # prefix: what the identifiers of the list start with
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+<ul role="list" class="tilttek-session-scheduler__list">
+    {%- for session in sessions %}
+    {%- set about = 'tilttek-session-scheduler-' ~ prefix ~ '-' ~ loop.index %}
+    <li>
+        <p id="{{ about }}">
+            <a href="{{ path('tilttek_session_scheduler_session', {session: session.id}) }}">{{ campaign ? 'session.title'|trans({campaign: session.campaign, when: session_scheduler_day(session.startsAt)}, domain) : session_scheduler_day(session.startsAt) }}</a>{{ include('@TilttekSessionScheduler/_badges.html.twig') }}
+            <br>{{ include('@TilttekSessionScheduler/_when.html.twig') }}
+        </p>
+        {%- if replies and session.open and session.asked %}
+        {{ include('@TilttekSessionScheduler/_reply.html.twig', {help: about}) }}
+        {%- endif %}
+    </li>
+    {%- endfor %}
+</ul>

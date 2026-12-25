@@ -1,0 +1,8 @@
+{#
+ # When a series meets, on one line.
+ #
+ # series: the `SeriesLine`
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{{ ('repeat.' ~ series.repeat)|trans({}, domain) }}
+{%- if series.until %}, {{ 'series.ends'|trans({when: session_scheduler_day(series.until)}, domain) }}{% endif %} · {{ 'series.first'|trans({when: session_scheduler_moment(series.startsAt), zone: session_scheduler_zone(series.startsAt)}, domain) }} · {{ 'session.minutes'|trans({count: series.minutes}, domain) }} · {{ 'session.master'|trans({name: series.gameMaster}, domain) -}}

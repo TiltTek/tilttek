@@ -1,0 +1,7 @@
+{#
+ # When a session is, in the time zone of its series, and who runs it, on one line.
+ #
+ # session: the `SessionLine`
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+<time datetime="{{ session.startsAt.format('c') }}">{{ session_scheduler_moment(session.startsAt) }}</time> ({{ session_scheduler_zone(session.startsAt) }}) · {{ 'session.minutes'|trans({count: (session.endsAt.timestamp - session.startsAt.timestamp) // 60}, domain) }} · {{ (session.given ? 'session.given' : 'session.master')|trans({name: session.gameMaster}, domain) -}}

@@ -1,0 +1,9 @@
+{#
+ # What the last form did, read in the flow of the page: saved, or refused and why.
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{%- if refused %}
+{% component (session_scheduler_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ ('refusals.' ~ refused)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- elseif saved %}
+{% component (session_scheduler_kit('Alert')) with {variant: 'success'} %}{% block content %}{{ 'saved'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- endif %}
