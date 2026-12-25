@@ -28,7 +28,7 @@ The next version is 0.1.0-alpha.
   wrapped around the week, a minute covered twice counted once.
 - `Contract\TableDetailsStore`, with `getMany()` to read the details of several posts at once, `Contract\ApplicationMessages`,
   and their stores in memory, `Memory\InMemoryTableDetails` and `Memory\InMemoryApplicationMessages`, each with
-  `reset()`.
+  `reset()`. Both contracts `delete()` what they keep, when a listing goes or a member asks to be erased.
 - `Exception\LookingForGroupExceptionInterface`, `Exception\InvalidPost` and `Exception\UnknownSystem`.
 - A fuzz target on what leaves for Discord.
 - The package skeleton: `composer.json`, which requires `ext-mbstring` and no bundle, `phil-dev.php` and

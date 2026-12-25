@@ -43,6 +43,12 @@ final class InMemoryTableDetails implements TableDetailsStore
         return $found;
     }
 
+    #[Override]
+    public function delete(ListingId $listing): void
+    {
+        unset($this->details[$listing->value]);
+    }
+
     public function reset(): void
     {
         $this->details = [];

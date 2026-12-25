@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8881e2bb6a05e932b6cfce772dd6090754b22c4266b6f313899ad73e2f6718da -->
+<!-- phil-dev source-sha256=34cb6fdae54819f9243bcfd2a420d5ddb316fc376a3fa9a3ad626b9f4d5a9cc1 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les services qui annoncent et cherchent, `TableSearch`, `TableMatch` et
@@ -17,9 +17,9 @@ Chaque type public du paquet, avec son rôle. Les services qui annoncent et cher
 | `Seats` | Les places libres d'une table, les joueurs d'un groupe : `of()`, `listedAs()`, `wantedIn()`. |
 | `WeeklySlot` | Une plage de chaque semaine en heure locale : `on()`, `weekStart()`, `length()`. |
 | `Availability` | Un fuseau et les plages d'une semaine : `in()`, `overlapWith()`. |
-| `Contract\TableDetailsStore` | Où sont gardés les détails de chaque annonce : `save()`, `get()`, `getMany()`. |
+| `Contract\TableDetailsStore` | Où sont gardés les détails de chaque annonce : `save()`, `get()`, `getMany()`, `delete()`. |
 | `Memory\InMemoryTableDetails` | Les détails gardés en mémoire, pour les tests ; `reset()`. |
-| `Contract\ApplicationMessages` | Où est gardé le message de chaque candidature : `save()`, `get()`. |
+| `Contract\ApplicationMessages` | Où est gardé le message de chaque candidature : `save()`, `get()`, `delete()`. |
 | `Memory\InMemoryApplicationMessages` | Les messages gardés en mémoire, pour les tests ; `reset()`. |
 | `Exception\LookingForGroupExceptionInterface` | Chaque exception de la bibliothèque et de son bundle. |
 | `Exception\InvalidPost` | Une valeur hors de sa forme ou de ses bornes. |

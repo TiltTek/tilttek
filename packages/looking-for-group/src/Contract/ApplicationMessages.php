@@ -16,4 +16,9 @@ interface ApplicationMessages
     public function save(ResponseId $response, ApplicationMessage $message): void;
 
     public function get(ResponseId $response): ?ApplicationMessage;
+
+    /**
+     * Deletes the message of the response; a response without a message is no error.
+     */
+    public function delete(ResponseId $response): void;
 }

@@ -29,6 +29,12 @@ final class InMemoryApplicationMessages implements ApplicationMessages
         return $this->messages[$response->value] ?? null;
     }
 
+    #[Override]
+    public function delete(ResponseId $response): void
+    {
+        unset($this->messages[$response->value]);
+    }
+
     public function reset(): void
     {
         $this->messages = [];
