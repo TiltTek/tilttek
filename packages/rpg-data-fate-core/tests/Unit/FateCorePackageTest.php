@@ -135,7 +135,7 @@ final class FateCorePackageTest extends TestCase
 
         self::assertIsArray($composer);
         self::assertSame(
-            [self::NAME, Licence::CcBy30->value, InstalledDataPackages::TYPE, ['tilttek/rpg-systems' => '^0.1.4@dev']],
+            [self::NAME, Licence::CcBy30->value, InstalledDataPackages::TYPE, ['tilttek/rpg-systems' => '^0.2@dev']],
             [$composer['name'] ?? null, $composer['license'] ?? null, $composer['type'] ?? null, $composer['require'] ?? null],
         );
     }

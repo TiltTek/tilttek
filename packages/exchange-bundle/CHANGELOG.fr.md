@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e7834faf1b980431e783f4eba93637276c2f70dd0378786923cc066899932a8 -->
+<!-- phil-dev source-sha256=3c2cc88940dfa7c44c8a59f644ab95c73686af36159a2990af392f1fd0679bcb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.3.2-alpha - 2026-12-18
 

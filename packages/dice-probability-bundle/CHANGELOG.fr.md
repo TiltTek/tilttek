@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=706c54e91c8540804d09b8bc54a716f84251ab58f41158a7b3a4fcac1ee601bd -->
+<!-- phil-dev source-sha256=6f1f30508832ed02008146a977845df642cab368a99d69b067ce137201aa3fab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
 
 ### Sécurité
 

@@ -24,7 +24,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "symfony/polyfill-intl-normalizer": "^1.43",
-        "tilttek/rpg-systems": "^0.1.4@dev"
+        "tilttek/rpg-systems": "^0.2@dev"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",

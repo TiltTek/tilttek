@@ -65,6 +65,7 @@ The next version is 0.3.0-alpha.
   `InvalidCatalog` and `InvalidDefinition`. Give higher `Limits` to `Generator` and to `FileLoader` to accept it.
 - A grammar or tables past the new bounds of the importers, accepted before, are refused with `InvalidDefinition`. These
   bounds are constants: split the grammar or the tables to import them.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.2.6-alpha - 2026-12-22
 

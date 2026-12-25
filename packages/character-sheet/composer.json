@@ -21,7 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "tilttek/rpg-systems": "^0.1.4@dev"
+        "tilttek/rpg-systems": "^0.2@dev"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",

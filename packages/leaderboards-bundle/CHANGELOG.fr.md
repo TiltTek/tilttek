@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0cb46a31767be7db854398199e2994ec4a6b9ad33e0a6941b84caadaf6ef0946 -->
+<!-- phil-dev source-sha256=2e31a5558fb2756464d20911337e0f135a645a94b633f2122c02aacf2590b5cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/leaderboards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.3.2-alpha - 2026-12-22
 

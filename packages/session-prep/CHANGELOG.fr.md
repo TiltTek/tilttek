@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=834c64756f1b802a33a69c1a27673e9532f4b5bba34602b0ff6e131199981cb2 -->
+<!-- phil-dev source-sha256=9f3878e131ad7ecd6d537bf34160312273c8793628ff9c04ec9e161e1c8a0041 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,7 @@ La prochaine version est la 0.2.0-alpha.
 - `SessionPreparer::carryOver()` refuse, par un `PreparationRefused` qui liste les clés, une scène dont un personnage ou
   un lieu a la clé d'un autre dans la préparation où l'on reporte : la scène mettait cet autre en scène sans rien dire.
   Son nouveau dernier argument, `keepHeld`, l'accepte.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

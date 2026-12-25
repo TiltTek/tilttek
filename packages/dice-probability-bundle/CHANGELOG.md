@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
+### Changed
+
+- Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
+
 ### Security
 
 - Requires `tilttek/dice` 0.4.0-alpha and `tilttek/dice-bundle` 0.4.0-alpha and `tilttek/dice-probability` 0.2.1-alpha,

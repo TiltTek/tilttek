@@ -12,7 +12,7 @@ The next version is 0.1.2-alpha.
 
 ### Security
 
-- Requires `tilttek/rpg-systems` 0.1.4-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/rpg-systems` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
 - The text of a rule and the note of a version were cut into all their lines before the lines were counted: a text of a
   million short lines took tens of megabytes. The lines are now counted first.
 

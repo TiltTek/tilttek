@@ -8,7 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.4-alpha.
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

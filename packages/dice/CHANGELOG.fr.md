@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9b2e88f29dc592dee22a165bb59781f5d669a9f88519dc1f54fbb2fd7bad7da -->
+<!-- phil-dev source-sha256=e13ba8941c501430c02364d5b7d0acd8ccd56411de177d3a978f0c1c741b6f38 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,7 @@ La prochaine version est la 0.4.0-alpha.
 - Un lancer qui reprend plus de 1 000 dés, totaux de groupes ou éléments est refusé par `LimitExceeded`. Un lancer gardé
   dans un journal, ou vérifiable, qui dépasse cette borne ne se rejoue plus sans relever `reused` ; les dés de tout
   autre lancer restent les mêmes pour le même germe.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.3.1-alpha - 2026-11-20
 

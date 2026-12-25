@@ -28,6 +28,7 @@ The next version is 0.4.0-alpha.
 - A roll that takes more than 1,000 dice, totals of groups or items again is refused with `LimitExceeded`. A roll kept
   in a journal, or verifiable, that goes past it no longer replays unless `reused` is raised; the dice of every other
   roll stay the same for the same seed.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.3.1-alpha - 2026-11-20
 

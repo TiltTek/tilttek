@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da5e4f61b02906fd60b486821d35aa4536cde70e0d3f2a16e6dadb959565da13 -->
+<!-- phil-dev source-sha256=8acf245793e0083461433e0c6c985df67d89d0b2fd082355b51844caa42739e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,6 +46,8 @@ Les réponses gagnent une place dans la base, ce qui demande une migration ; le 
   retirer ses signaux discrets (`doc/fr/real-time.md`).
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

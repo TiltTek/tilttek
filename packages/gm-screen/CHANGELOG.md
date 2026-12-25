@@ -12,11 +12,14 @@ The next version is 0.1.2-alpha.
 
 ### Security
 
-- Requires `tilttek/rpg-systems` 0.1.4-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/rpg-systems` 0.2.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/conditions` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `tilttek/reference-tables` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ### Changed
 
 - Accepts `tilttek/conditions` 0.3.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.1-alpha - 2026-12-22
 
