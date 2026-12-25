@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=984c7dc3f18c61d3f9e3672058a12c37564c147bb056e6c240b40485e67ee334 -->
+<!-- phil-dev source-sha256=d97697296db417932ff21e924f6afd88dd97f251ff984d08842b9edee0bc5b27 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -119,6 +119,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
 | [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | De courts conseils pour les meneurs de jeu, choisis selon la situation du moment, comme un joueur discret ou un combat qui traîne, et écrits avec leurs sources citées. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
+| [`tilttek/west-marches`](https://github.com/TiltTek/west-marches) | Des campagnes ouvertes menées par plusieurs meneurs : sorties proposées par les joueurs, groupes changeants, compte rendu obligatoire et carte commune qui se découvre. |
 | [`tilttek/mini-games`](https://github.com/TiltTek/mini-games) | De petits jeux joués seul, avec un jeu du jour que tous partagent, des résultats partagés sans divulgâcher et aucune série qui punit un jour manqué. |
 | [`tilttek/tournament`](https://github.com/TiltTek/tournament) | Mener des tournois en rondes suisses, en poules ou à élimination, avec des appariements justes, des joueurs qui abandonnent et des départages déclarés dans l'ordre. |
 | [`tilttek/math-trade`](https://github.com/TiltTek/math-trade) | Des échanges mathématiques de jeux : à partir des offres de chacun et de ses souhaits classés, trouver le plus d'échanges en boucles, chacun donne un jeu et en reçoit un, reproductible à partir d'une graine. |
