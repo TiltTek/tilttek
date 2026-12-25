@@ -336,12 +336,12 @@ final readonly class TableParser
         $inside = trim(substr($text, $position, $close - $position));
         $position = $close + 1;
 
-        if (1 !== preg_match('/^(?<name>[^.\[\]{}()]+?)(?:\s*\.\s*(?<method>selectUnique|selectMany)\s*\(\s*(?<count>\d{1,3})\s*\))?$/D', $inside, $match)) {
+        if (1 !== preg_match('/^(?<name>[^.\[\]{}()]++)(?:\.\s*(?<method>selectUnique|selectMany)\s*\(\s*(?<count>\d{1,3})\s*\))?$/D', $inside, $match)) {
             throw InvalidDefinition::at($at, \sprintf('"[%s]" is not supported: a reference is [name], [name.selectUnique(n)] or [name.selectMany(n)]', $inside));
         }
 
         if (!isset($match['method'], $match['count'])) {
-            return new Reference($this->name($match['name'], $at));
+            return new Reference($this->name(rtrim($match['name']), $at));
         }
 
         $count = (int) $match['count'];
@@ -350,7 +350,7 @@ final readonly class TableParser
             throw InvalidDefinition::at($at, \sprintf('a selection takes from 1 to %d entries', self::MAX_SELECT));
         }
 
-        return new Reference($this->name($match['name'], $at), $match['method'], $count);
+        return new Reference($this->name(rtrim($match['name']), $at), $match['method'], $count);
     }
 
     /**

@@ -38,6 +38,16 @@ The next version is 0.3.0-alpha.
   took 105 MB (audit T-34).
 - The lines of Perchance tables are read one at a time, and the entries of all the sections are bounded: empty lines
   alone took up to fifty times their size (audit T-63).
+- The values of an array are counted against `Limits::$steps`, and the time checked, before an expression goes through
+  it: a comparison (`==`, `<`, `in`, `is same as`…), or the check of its texts by the sandbox. Arrays that held
+  themselves twice, 24 times over, took 33 seconds in a template of 1 KB, past the limit of 250 milliseconds.
+  `LimitExceeded` names them `values per array`, those of a `where:` or a `not:` included. An arrow function checks
+  the time at each turn.
+- A template that nests more than 500 levels of tags and expressions, or more parentheses than PHP's stack holds, is a
+  problem of the catalog, `InvalidCatalog`: 5,000 additions in a row took 17 seconds to compile, then stopped on an
+  error of PHP.
+- `PerchanceImporter` reads a reference in linear time: `[a`, 40,000 spaces and `b]` took 0.4 seconds, and four times
+  more for twice the spaces.
 
 ### Added
 

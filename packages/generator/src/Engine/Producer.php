@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Engine;
 
 use Closure;
+use Error as PhpError;
+use Generator;
 use InvalidArgumentException;
 use LogicException;
 use Random\Randomizer;
@@ -109,7 +111,9 @@ final class Producer
         $this->twig = $twig->environment;
         $this->sandbox = $twig->sandbox;
         $this->twig->addExtension(new GeneratorExtension($this));
+        $this->twig->addNodeVisitor(new DepthVisitor());
         $this->twig->addNodeVisitor(new ReserveVisitor());
+        $this->twig->addNodeVisitor(new CompareVisitor());
     }
 
     /**
@@ -260,6 +264,21 @@ final class Producer
     public function reserve(int $bytes): void
     {
         $this->run()->reserve($bytes);
+    }
+
+    /**
+     * Checks the time at a turn of an arrow function and before an array is gone through, and that this array holds no
+     * more values than the limit of steps (see `CompareVisitor`).
+     */
+    public function compared(mixed $value, bool $turn): void
+    {
+        if ($turn || \is_array($value)) {
+            $this->run()->checkTime();
+        }
+
+        if (\is_array($value)) {
+            iterator_count($this->unfolded($value));
+        }
     }
 
     /**
@@ -529,6 +548,9 @@ final class Producer
             new SandboxPolicy()->checkSecurity($collector->tags, $collector->filters, $collector->functions, $collector->tests);
         } catch (Error $error) {
             return [new Problem($name, $error->getRawMessage())];
+        } catch (PhpError) {
+            // Twig reads nested parentheses by recursion, and PHP stops it when its stack is full.
+            return [new Problem($name, 'a template nests too many levels to be read')];
         }
 
         $problems = $collector->range ? [new Problem($name, 'the range operator ".." is not allowed')] : [];
@@ -1059,19 +1081,34 @@ final class Producer
 
         $this->run()->checkTime();
         $texts = [];
-        $count = 0;
 
-        foreach (new RecursiveIteratorIterator(new RecursiveArrayIterator($values, RecursiveArrayIterator::CHILD_ARRAYS_ONLY), RecursiveIteratorIterator::SELF_FIRST) as $value) {
-            if (++$count > $this->limits->steps) {
-                throw LimitExceeded::of('values per filter', $this->limits->steps);
-            }
-
+        foreach ($this->unfolded($values) as $value) {
             if (!\is_array($value)) {
                 $texts[] = $this->text($value);
             }
         }
 
         return $texts;
+    }
+
+    /**
+     * Every value and array an array holds, at any depth, up to the limit of steps.
+     *
+     * @param array<array-key, mixed> $values
+     *
+     * @return Generator<int, mixed>
+     */
+    private function unfolded(array $values): Generator
+    {
+        $count = 0;
+
+        foreach (new RecursiveIteratorIterator(new RecursiveArrayIterator($values, RecursiveArrayIterator::CHILD_ARRAYS_ONLY), RecursiveIteratorIterator::SELF_FIRST) as $value) {
+            if (++$count > $this->limits->steps) {
+                throw LimitExceeded::of('values per array', $this->limits->steps);
+            }
+
+            yield $value;
+        }
     }
 
     private function text(mixed $value): string

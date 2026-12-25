@@ -533,6 +533,7 @@ final class BudgetTest extends TestCase
         yield 'not' => [$doubled("['x']")."{{ pick('l', not: a) }}"];
         yield 'where' => [$doubled("['x']")."{{ pick('l', where: {kind: a})|length }}"];
         yield 'empty arrays' => [$doubled('[]')."{{ pick('l', not: a) }}"];
+        yield 'another filter' => [$doubled("['x']").'{{ a|length }}'];
     }
 
     #[DataProvider('filtersThatUnfold')]
@@ -540,7 +541,7 @@ final class BudgetTest extends TestCase
     {
         $lists = ['l' => [['text' => 'a', 'tags' => ['kind' => 'x']]]];
 
-        $this->expectExceptionObject(LimitExceeded::of('values per filter', 10_000));
+        $this->expectExceptionObject(LimitExceeded::of('values per array', 10_000));
 
         Catalogs::generator($lists, ['g' => ['templates' => $template]])->draw('g');
     }
@@ -553,7 +554,7 @@ final class BudgetTest extends TestCase
         // Each filter counts its own.
         self::assertSame('cc', $this->generator($template.$template, new Limits(steps: 5))->draw('g')->first());
 
-        $this->expectExceptionObject(LimitExceeded::of('values per filter', 4));
+        $this->expectExceptionObject(LimitExceeded::of('values per array', 4));
 
         $this->generator($template, new Limits(steps: 4))->draw('g');
     }
@@ -569,6 +570,62 @@ final class BudgetTest extends TestCase
 
         self::assertSame($reads('[]') + 1, $reads("['a']"));
         self::assertSame($reads('[]'), $reads("'a'"));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function comparisons(): iterable
+    {
+        foreach (['==', '!=', '<', '>', '<=', '>=', '<=>', '===', '!==', 'is same as', 'in', 'not in'] as $operator) {
+            yield $operator => [$operator];
+        }
+    }
+
+    #[DataProvider('comparisons')]
+    public function testTheValuesAComparisonUnfoldsAreCounted(string $operator): void
+    {
+        $doubled = static fn (string $name): string => '{% set '.$name." = ['x'] %}".str_repeat('{% set '.$name.' = ['.$name.', '.$name.'] %}', 14);
+        $right = 'is same as' === $operator ? '(b)' : 'b';
+
+        $this->expectExceptionObject(LimitExceeded::of('values per array', 10_000));
+
+        $this->generator($doubled('a').$doubled('b').'{{ a '.$operator.' '.$right.' ? 1 : 2 }}')->draw('g');
+    }
+
+    public function testAComparisonHoldsAsManyValuesAsTheLimitOfSteps(): void
+    {
+        // Two arrays and three texts, in their order: five values.
+        $template = "{{ ['a', ['b', ['x']]] == ['a', ['b', ['x']]] ? 'same' : 'other' }}";
+        self::assertSame('same', $this->generator($template, new Limits(steps: 5))->draw('g')->first());
+
+        $this->expectExceptionObject(LimitExceeded::of('values per array', 4));
+
+        $this->generator($template, new Limits(steps: 4))->draw('g');
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function timedExpressions(): iterable
+    {
+        yield 'a comparison of arrays' => ['{{ [1] == [2] ? 1 : 2 }}', 1];
+        yield 'a comparison of numbers' => ['{{ 1 == 2 ? 1 : 2 }}', 0];
+        yield 'an arrow function, at each value' => ['{{ ([1, 2, 3] has some v => false) ? 1 : 2 }}', 3];
+        yield 'another operator' => ['{{ 1 + 2 }}', 0];
+    }
+
+    #[DataProvider('timedExpressions')]
+    public function testTheTimeIsCheckedInsideAnExpression(string $template, int $checks): void
+    {
+        $reads = static function (string $template): int {
+            $timer = new SteppingTimer(0.0);
+            Catalogs::generator(self::ABC, ['g' => ['templates' => $template]], timer: $timer)->draw('g');
+
+            return $timer->reads;
+        };
+
+        self::assertSame($reads('{{ 1 }}') + $checks, $reads($template));
     }
 
     public function testAFilterRefusesWhatIsNotAText(): void

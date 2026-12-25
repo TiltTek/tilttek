@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c42b3d049345834a42ecd32e44ff45bce6d1061f3c6a51a5e8039c4083d510ff -->
+<!-- phil-dev source-sha256=903b43c42466d9b9d0a861588dd4c4a4770d06a3d27a1512d4800d6dd8a61bab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,6 +41,16 @@ La prochaine version est la 0.3.0-alpha.
   grammaire prenaient 105 Mo (audit T-34).
 - Les lignes des tables Perchance se lisent une à la fois, et les entrées de toutes les sections sont bornées : des
   lignes vides prenaient à elles seules jusqu'à cinquante fois leur taille (audit T-63).
+- Les valeurs d'un tableau sont comptées contre `Limits::$steps`, et le temps est vérifié, avant qu'une expression le
+  parcoure : une comparaison (`==`, `<`, `in`, `is same as`…), ou le contrôle de ses textes par le bac à sable. Des
+  tableaux qui se contenaient deux fois, 24 fois de suite, prenaient 33 secondes dans un gabarit de 1 ko, au-delà de
+  la limite de 250 millisecondes. `LimitExceeded` les nomme `values per array`, celles d'un `where:` ou d'un `not:`
+  comprises. Une fonction fléchée vérifie le temps à chaque tour.
+- Un gabarit qui imbrique plus de 500 niveaux de balises et d'expressions, ou plus de parenthèses que la pile de PHP
+  n'en tient, est un problème du catalogue, `InvalidCatalog` : 5 000 additions de suite prenaient 17 secondes à
+  compiler, puis s'arrêtaient sur une erreur de PHP.
+- `PerchanceImporter` lit une référence en temps linéaire : `[a`, 40 000 espaces et `b]` prenaient 0,4 seconde, et
+  quatre fois plus pour deux fois plus d'espaces.
 
 ### Ajouté
 
