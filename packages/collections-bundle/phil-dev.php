@@ -81,5 +81,5 @@ return [
             'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['.*array_chunk\\(\\$ids, 500\\).*']],
         ],
     ],
-    'docs' => ['public' => true],
+    'docs' => ['public' => true, 'words' => ['HKDF']],
 ];

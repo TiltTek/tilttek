@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13bc02a9daf057061c8089679ec04b5f11e7ec2a0fa05b39bc740a051b50c058 -->
+<!-- phil-dev source-sha256=b001c739304ec4003b3ecfad9e0bbe98b483b85e056dec8be9ad510889de3496 -->
 # Configuration
 
 ```yaml
@@ -48,17 +48,18 @@ sont refusés.
 
 Le `salt` est un secret : qui le connaît, avec le catalogue, calcule l'objet de chaque jour à venir. Donnez-lui au moins
 32 octets aléatoires tirés d'une variable d'environnement ou d'un secret, ou omettez-le : le sel est alors dérivé de
-`kernel.secret` par HKDF, pour ce seul usage, et un `APP_SECRET` vide est refusé dès que le sel est nécessaire. Un `salt` de moins de 32 octets est refusé. Changez le `salt`, et les jours libres du calendrier
-tirent d'autres objets ; les jours déjà générés gardent les leurs.
+`kernel.secret` par HKDF, pour ce seul usage, et un `APP_SECRET` vide est refusé dès que le sel est nécessaire. Un
+`salt` de moins de 32 octets est refusé. Changez le `salt`, et les jours libres du calendrier tirent d'autres objets ;
+les jours déjà générés gardent les leurs.
 
 Le `salt` du butin est lui aussi un secret : qui le connaît calcule quelle activité fait tomber quoi. Publiez son
-SHA-256, `ActivityLoot::commitment()`, avant de vous en servir, et révélez-le quand vous le changez, pour que les membres
-puissent vérifier leurs objets tombés : donnez-lui un `salt` propre à chaque saison, car un sel dérivé ne change
-qu'avec `APP_SECRET`. Ses règles, son plafond et son tirage sont ceux de la page du butin de
-`tilttek/collections`. Avec le butin activé, `ActivityLoot` et `LootProjection` sont des services, la projection
-étiquetée pour `tilttek/activity-bundle`. Les ensembles refaits à niveaux demandent `tilttek/sets-bundle` :
-enregistrez `Tilttek\Collections\Level\SetLevels` avec `Collections` et son `Sets`, et appelez `define()` une fois le
-catalogue changé.
+SHA-256, `ActivityLoot::commitment()`, avant de vous en servir, et révélez-le quand vous le changez, pour que les
+membres puissent vérifier leurs objets tombés : donnez-lui un `salt` propre à chaque saison, car un sel dérivé ne change
+qu'avec `APP_SECRET`. Ses règles, son plafond et son tirage sont ceux de la page du butin de `tilttek/collections`. Avec
+le butin activé, `ActivityLoot` et `LootProjection` sont des services, la projection étiquetée pour
+`tilttek/activity-bundle`. Les ensembles refaits à niveaux demandent `tilttek/sets-bundle` : enregistrez
+`Tilttek\Collections\Level\SetLevels` avec `Collections` et son `Sets`, et appelez `define()` une fois le catalogue
+changé.
 
 **Ne révélez jamais le sel que dérivait une version antérieure :** omis, le `salt` du butin était, jusqu'à la
 0.3.0-alpha, `tilttek_collections.loot:` suivi de `kernel.secret` en clair. Si vous l'avez révélé, changez `APP_SECRET`

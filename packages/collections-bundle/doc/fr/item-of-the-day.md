@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d942daddd7688c31b01685293a4e50247123042813bade76c1f70afec752a09 -->
+<!-- phil-dev source-sha256=7469dc4f3a0099c36a2484ce25f07f0e4e6b9e813370eabe1c2340f4b0dead9a -->
 # L'objet du jour
 
 ```yaml
@@ -26,6 +26,6 @@ date calculée — `computed` prend les règles de `phil/almanac` et le nombre d
 tirage pondéré par la rareté parmi les objets de `sets`, à partir du jour et du `salt` secret.
 
 `tilttek:collections:daily` génère le calendrier à l'avance et l'affiche. Corrigez un jour avec
-`DailyCalendar::choose(day, item)` et rendez-le au calendrier avec `release(day)` ; les membres qui ont
-déjà réclamé le jour gardent l'objet qu'ils ont. Dans un gabarit,
-`tilttek_collections_today()` renvoie l'objet d'aujourd'hui et `@TilttekCollections/daily.html.twig` l'affiche.
+`DailyCalendar::choose(day, item)` et rendez-le au calendrier avec `release(day)` ; les membres qui ont déjà réclamé le
+jour gardent l'objet qu'ils ont. Dans un gabarit, `tilttek_collections_today()` renvoie l'objet d'aujourd'hui et
+`@TilttekCollections/daily.html.twig` l'affiche.
