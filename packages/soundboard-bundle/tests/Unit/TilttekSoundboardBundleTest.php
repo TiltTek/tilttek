@@ -65,7 +65,7 @@ final class TilttekSoundboardBundleTest extends TestCase
         self::assertEquals([new Reference(SoundboardRepository::class), new Reference(TableAccess::class), new Reference(CuePublisher::class), new Reference(SourceUrls::class)], $container->getDefinition(SoundboardRemote::class)->getArguments());
         self::assertTrue($container->getDefinition(SoundboardRemote::class)->isPublic());
         self::assertEquals(
-            [new Reference(SoundboardTopics::class), $hub, new Reference(Authorization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE), null],
+            [new Reference(SoundboardTopics::class), $hub, new Reference(Authorization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE), null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)],
             $container->getDefinition(SoundboardSubscriptions::class)->getArguments(),
         );
         self::assertEquals([new Reference(SoundboardSubscriptions::class), new Reference('router'), new Reference('security.csrf.token_manager')], $container->getDefinition(SoundboardViews::class)->getArguments());
@@ -220,6 +220,16 @@ final class TilttekSoundboardBundleTest extends TestCase
 
         $extension->prepend($assets);
         self::assertSame([['paths' => [TilttekSoundboardBundle::CONTROLLERS_DIR => '@tilttek/soundboard-bundle']]], $assets->getExtensionConfig('asset_mapper'));
+    }
+
+    public function testTheTextsOfThePagesAreReadByRequiredPackages(): void
+    {
+        $composer = json_decode((string) file_get_contents(__DIR__.'/../../composer.json'), true, 512, \JSON_THROW_ON_ERROR);
+
+        self::assertIsArray($composer);
+        self::assertIsArray($composer['require']);
+        self::assertArrayHasKey('symfony/translation', $composer['require']);
+        self::assertArrayHasKey('symfony/yaml', $composer['require']);
     }
 
     public function testTheKitPassIsAdded(): void

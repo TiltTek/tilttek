@@ -10,19 +10,25 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Mercure\Authorization;
 use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\HubRegistry;
+use Tilttek\SoundboardBundle\Application\SoundboardTopics;
 use Tilttek\SoundboardBundle\Infrastructure\DependencyInjection\SoundboardServices;
 use Tilttek\SoundboardBundle\Infrastructure\Http\PlayerController;
 use Tilttek\SoundboardBundle\Infrastructure\Http\RemoteController;
 use Tilttek\SoundboardBundle\Infrastructure\Http\Routes;
+use Tilttek\SoundboardBundle\Infrastructure\Mercure\SoundboardSubscriptions;
 use Tilttek\SoundboardBundle\Infrastructure\Twig\SoundboardExtension;
 use Tilttek\SoundboardBundle\Infrastructure\Twig\SoundboardViews;
 use Tilttek\SoundboardBundle\Tests\Functional\App\TestKernel;
 use Tilttek\SoundboardBundle\Tests\Unit\Fixture\Boards;
 use Tilttek\SoundboardBundle\Tests\Unit\Fixture\RecordingHub;
+use Tilttek\SoundboardBundle\Tests\Unit\Fixture\RecordingTokenFactory;
 use Tilttek\SoundboardBundle\Tests\Unit\Fixture\Seats;
 use Tilttek\SoundboardBundle\TilttekSoundboardBundle;
 use Twig\Environment;
@@ -84,6 +90,24 @@ final class SoundboardBundleTest extends KernelTestCase
 
         $player = (string) $this->kernel(Boards::PLAYER)->handle(Request::create('http://localhost/soundboard/table:7'))->getContent();
         self::assertStringContainsString('<a href="/soundboard/table:7/remote">Ouvrir la télécommande</a>', $player);
+    }
+
+    public function testThePlayerIsDrawnWithoutItsLiveSoundWhenTheHubIsOnAnotherDomain(): void
+    {
+        $kernel = $this->kernel(Boards::LISTENER);
+        $hub = new RecordingHub(factory: new RecordingTokenFactory());
+        $requests = self::getContainer()->get('request_stack');
+        self::assertInstanceOf(RequestStack::class, $requests);
+        self::getContainer()->set(SoundboardSubscriptions::class, new SoundboardSubscriptions(new SoundboardTopics(), $hub, new Authorization(new HubRegistry($hub)), $requests));
+
+        $response = $kernel->handle(Request::create('http://localhost/soundboard/table:7'));
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringContainsString('data-tilttek--soundboard-bundle--player-hub-value=""', (string) $response->getContent());
+        self::assertStringContainsString('<p class="tilttek-soundboard-player__offline">', (string) $response->getContent());
+
+        $renewal = $kernel->handle(Request::create('http://localhost/soundboard/table:7/subscription'));
+        self::assertSame(200, $renewal->getStatusCode());
+        self::assertSame('{"hub":null}', $renewal->getContent());
     }
 
     public function testAPlayerRenewsItsSubscriptionWhileItsListenerIsSeated(): void
