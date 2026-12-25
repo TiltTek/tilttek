@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d922cf37e67e66dbb585b116723ebb01f372813184749cdb853217672b1b5960 -->
+<!-- phil-dev source-sha256=c6a1c0cc5fdba705e16a46e5a82abcc108c08abaa51934784fb85f9b9638936d -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -37,6 +37,12 @@ booléens, des énumérations et des dates.
 Chaque événement implémente `Event\NightEvent`, dont `night` est l'identifiant de la soirée. Une application envoie un
 message ou une notification à partir d'eux — par Messenger, avec les identifiants seuls — et lit le reste dans la
 soirée. Aucun événement ne porte une adresse ni un nom, et aucun n'est répété.
+
+Quand l'observateur échoue sur un fait, le changement est conservé : les autres faits sont annoncés, puis la première
+exception est levée. Le même appel refait est refusé — un membre qui s'est retiré n'a plus d'inscription — ou n'annonce
+rien : relisez la soirée, dont les inscriptions confirmées disent qui détient ses places. Pour ne perdre aucun avis,
+l'application entoure l'appel d'une transaction de base de données où l'observateur ne fait qu'écrire l'événement dans
+une boîte d'envoi, envoyée plus tard : un échec annule alors le changement avec ses avis, et l'appel est refait.
 
 ## Les étagères
 

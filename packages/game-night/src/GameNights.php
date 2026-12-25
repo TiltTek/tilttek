@@ -7,6 +7,7 @@ namespace Tilttek\GameNight;
 use Closure;
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
+use Throwable;
 use Tilttek\GameCatalog\Catalog;
 use Tilttek\GameCatalog\Exception\EntryNotFound;
 use Tilttek\GameNight\Contract\NightObserver;
@@ -24,7 +25,8 @@ use Tilttek\GameNight\Vote\VoteResult;
 
 /**
  * The service of the nights: planning, tables, publication, sign-ups, seats, the vote and cancellation. It reads the
- * night from the store, changes it, keeps it, then tells the observer what happened, each fact once. Sign-ups, seats
+ * night from the store, changes it, keeps it, then tells the observer what happened, each fact once: an observer that
+ * fails on one is still told the others, then its first exception is thrown, the change staying kept. Sign-ups, seats
  * and votes close when the night starts. It keeps no state between calls: everything is in the store.
  *
  * Every method that changes a night raises `NightNotFound` when no night has the identifier, and `NightConflict` when
@@ -228,8 +230,18 @@ final readonly class GameNights
         $before = $this->store->night($id);
         $after = $this->store->save($change($before));
 
+        $failure = null;
+
         foreach ($this->events($before, $after) as $event) {
-            $this->observer?->notify($event);
+            try {
+                $this->observer?->notify($event);
+            } catch (Throwable $thrown) {
+                $failure ??= $thrown;
+            }
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
         }
 
         return $after;

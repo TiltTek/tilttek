@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1080ac6a972accde0dbe6c6e585f89a444ad340c0ebd2f9c55673c496b788e6c -->
+<!-- phil-dev source-sha256=b01a6a7ae982bcb4f2be768fa70f75bb2341e0c8a008f2d29a287c0eb614eb34 -->
 # Soirées et inscriptions
 
 `GameNights` est le service des soirées. Il lit une soirée dans l'entrepôt, la modifie, la conserve à sa version
@@ -47,7 +47,7 @@ La liste d'attente est servie dans l'ordre où les membres se sont inscrits. Qua
 se retire, une table est ajoutée ou s'agrandit — elles vont au premier membre en attente, si ses places y tiennent, puis
 au suivant, et ainsi de suite. Un membre en attente dont les places n'y tiennent pas retient les autres : un membre
 inscrit plus tard ne passe jamais devant eux. Chaque membre qui détient ses places depuis la liste d'attente en est
-informé une seule fois, par `SeatOffered`.
+informé une seule fois, par `SeatOffered`, même quand l'observateur échoue sur un autre.
 
 ## Les retraits
 

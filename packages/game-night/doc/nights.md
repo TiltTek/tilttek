@@ -43,7 +43,7 @@ and taken again.
 The waiting list is served in the order members signed up. When places are freed — a member withdraws, a table is
 added or grows — they go to the first member waiting, when their places fit, then to the next, and so on. A member
 waiting whose places do not fit holds the others back: a member who signed up later never passes them. Each member
-who holds their places from the waiting list is told once, by `SeatOffered`.
+who holds their places from the waiting list is told once, by `SeatOffered`, even when the observer fails on another.
 
 ## Withdrawals
 

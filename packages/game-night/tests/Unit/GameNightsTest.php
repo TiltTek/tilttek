@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tilttek\GameNight\Tests\Unit;
 
 use DateTimeImmutable;
+use Error;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\GameCatalog\Catalog;
 use Tilttek\GameCatalog\Details;
@@ -42,6 +44,8 @@ final class GameNightsTest extends TestCase
 
     private Catalog $catalog;
 
+    private InMemoryNightStore $store;
+
     private GameNights $nights;
 
     #[Override]
@@ -54,7 +58,8 @@ final class GameNightsTest extends TestCase
         $this->catalog->add('g-2', new Details('Harbour'));
         $this->catalog->hide($this->catalog->add('g-hidden', new Details('Gone'))->id);
 
-        $this->nights = new GameNights(new InMemoryNightStore(), $this->clock, $this->catalog, $this->observed);
+        $this->store = new InMemoryNightStore();
+        $this->nights = new GameNights($this->store, $this->clock, $this->catalog, $this->observed);
     }
 
     private function published(int $seats = 2): void
@@ -242,6 +247,29 @@ final class GameNightsTest extends TestCase
         $this->nights->withdraw('n-1', 'm-1');
 
         self::assertEquals([new SeatOffered('n-1', 'm-2'), new NightFull('n-1')], $this->observed->take());
+    }
+
+    public function testEveryMemberOfferedASeatIsToldWhenTheObserverFails(): void
+    {
+        $this->published(3);
+        $this->nights->register('n-1', 'm-1', true);
+        $this->nights->register('n-1', 'm-2', true);
+        $this->nights->register('n-1', 'm-3');
+
+        $this->observed->take();
+        $this->observed->failures = [SeatOffered::class.'1' => new RuntimeException('first'), SeatOffered::class.'2' => new Error('second')];
+
+        try {
+            $this->nights->withdraw('n-1', 'm-1');
+            self::fail('The failure of the observer is hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('first', $runtimeException->getMessage());
+        }
+
+        self::assertEquals([new SeatOffered('n-1', 'm-2'), new SeatOffered('n-1', 'm-3'), new NightFull('n-1')], $this->observed->take());
+
+        $night = $this->store->night('n-1');
+        self::assertSame([RegistrationStatus::Confirmed, RegistrationStatus::Confirmed], [$night->registration('m-2')?->status, $night->registration('m-3')?->status]);
     }
 
     public function testAnEndedNightIsNotCancelled(): void

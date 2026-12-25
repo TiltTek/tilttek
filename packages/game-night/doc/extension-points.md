@@ -35,6 +35,12 @@ Every event implements `Event\NightEvent`, whose `night` is the identifier of th
 message or a notification from them — through Messenger, with the identifiers alone — and reads the rest from the
 night. No event carries an address or a name, and none is repeated.
 
+When the observer fails on a fact, the change is kept: the other facts are told, then the first exception is thrown. The
+same call made again is refused — a member who withdrew has no sign-up left — or tells nothing: read the night, whose
+confirmed registrations say who holds their places. For no notice to be lost, the application wraps the call in a
+database transaction in which the observer only writes the event to an outbox, sent later: a failure then undoes the
+change with its notices, and the call is made again.
+
 ## The shelves
 
 `Contract\ShelfReader::games()` gives the games the members named can bring, as `Choice\OwnedGame`: the identifier of
