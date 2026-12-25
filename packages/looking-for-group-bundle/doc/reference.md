@@ -20,7 +20,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Doctrine\DbalTableDetails` | The details of the posts in Doctrine DBAL. |
 | `Infrastructure\Doctrine\DbalApplicationMessages` | The messages of the applications in Doctrine DBAL. |
 | `Infrastructure\Doctrine\DbalRecordLedger` | The ledger in Doctrine DBAL. |
-| `Infrastructure\Doctrine\DbalUnitOfWork` | One transaction of the connection, a savepoint inside another. |
+| `Infrastructure\Doctrine\DbalUnitOfWork` | One transaction of the connection, nested when another is already open. |
 | `Infrastructure\Doctrine\LookingForGroupSchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Infrastructure\Memory\InMemoryLedger` | The ledger of the "memory" store, for tests and demonstrations, beside the stores in memory of `tilttek/looking-for-group`. |
 | `Infrastructure\EventListener\EndedApplicationListener` | Deletes the message of an application declined, lapsed or ended. |

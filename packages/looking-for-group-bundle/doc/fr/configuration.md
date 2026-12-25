@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fca1aaa7d8e3986d525253a550884c2967b339fbbc6150f5e4494cf725a007bd -->
+<!-- phil-dev source-sha256=140fc0f3742786899db0ecc0355db52b846b41bd51a0ab1d27f6785731d91692 -->
 # Configuration
 
 La configuration du bundle vit sous `tilttek_looking_for_group` :
@@ -35,5 +35,5 @@ Avec `doctrine/orm`, `LookingForGroupSchemaListener` les ajoute au schéma que c
 `utf8mb4_bin`, pour que `T-1` et `t-1` restent deux annonces. Le rôle de l'application a besoin de `SELECT`, `INSERT`,
 `UPDATE` et `DELETE` sur les trois tables.
 
-Mettez-les sur la connexion du magasin « doctrine » de `phil/matchmaking-bundle`, dont le défaut est `service` : une annonce et ses détails, ou une
-réponse et son message, sont alors écrits dans une même transaction.
+Mettez-les sur la connexion du magasin « doctrine » de `phil/matchmaking-bundle`, dont le défaut est `service` : une
+annonce et ses détails, ou une réponse et son message, sont alors écrits dans une même transaction.

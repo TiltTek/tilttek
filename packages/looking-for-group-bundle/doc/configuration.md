@@ -34,5 +34,5 @@ With `doctrine/orm`, `LookingForGroupSchemaListener` adds them to the schema the
 `utf8mb4_bin`, so that `T-1` and `t-1` stay two posts. The role of the application needs `SELECT`, `INSERT`,
 `UPDATE` and `DELETE` on the three tables.
 
-Put them on the connection of the "doctrine" store of `phil/matchmaking-bundle`, whose own default is `service`: a listing and its details, or a
-response and its message, are then written in one transaction.
+Put them on the connection of the "doctrine" store of `phil/matchmaking-bundle`, whose own default is `service`: a
+listing and its details, or a response and its message, are then written in one transaction.

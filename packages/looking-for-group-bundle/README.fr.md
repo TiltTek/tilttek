@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=08ea11d3e7bd1978b5bb544079e64b585d4863474b3eb08b80138370f3ec3340 -->
+<!-- phil-dev source-sha256=bc0b3b822d9950ad08a6ef4d0623cb7521d0344777411ab98a2a0535398d15b8 -->
 # tilttek/looking-for-group-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/looking-for-group-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/looking-for-group-bundle)
 
-**Recherche de groupe dans une application Symfony : annonces et recherches de tables sur matchmaking-bundle, avec leurs détails et les messages de candidature gardés dans des tables Doctrine DBAL.**
+**Recherche de groupe dans une application Symfony : annonces et recherches de tables sur matchmaking-bundle, avec leurs
+détails et les messages de candidature gardés dans des tables Doctrine DBAL.**
 
 tilttek/looking-for-group-bundle apporte `tilttek/looking-for-group` à une application Symfony comme un usage de
 `phil/matchmaking-bundle` : un meneur annonce une table avec des places libres, des joueurs annoncent qu'ils en
@@ -55,7 +56,7 @@ Tilttek\LookingForGroupBundle\TilttekLookingForGroupBundle::class => ['all' => t
 ```
 
 ```yaml
-# config/packages/phil_matchmaking.yaml, pour une seule transaction sur les tables des deux bundles
+# config/packages/phil_matchmaking.yaml, for one transaction over the tables of both bundles
 phil_matchmaking:
     store: doctrine
 ```

@@ -2,7 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/looking-for-group-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/looking-for-group-bundle)
 
-**Looking for group in a Symfony application: posts and searches of tables on top of matchmaking-bundle, with their details and application messages kept in Doctrine DBAL tables.**
+**Looking for group in a Symfony application: posts and searches of tables on top of matchmaking-bundle, with their
+details and application messages kept in Doctrine DBAL tables.**
 
 tilttek/looking-for-group-bundle brings `tilttek/looking-for-group` to a Symfony application as one use of
 `phil/matchmaking-bundle`: a game master posts a table with open seats, players post that they look for one, and each

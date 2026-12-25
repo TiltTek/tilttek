@@ -61,8 +61,8 @@ et voiles pour poser les limites avant de jouer, et la carte X pour arrêter une
 `otherTablesOf()` liste les autres tables annoncées à partir du gabarit d'une annonce auxquelles qui cherche peut
 répondre, de la plus récente à la plus ancienne, jamais l'annonce elle-même.
 
-Une clé vaut pour tout le site : deux meneurs qui emploient la même voient leurs tables listées ensemble. L'application y
-met un préfixe propre au meneur, comme `gm42-first-steps`, pour les séparer.
+Une clé vaut pour tout le site : deux meneurs qui emploient la même voient leurs tables listées ensemble. L'application
+y met un préfixe propre au meneur, comme `gm42-first-steps`, pour les séparer.
 
 ## Annuaire de campagnes et candidatures
 

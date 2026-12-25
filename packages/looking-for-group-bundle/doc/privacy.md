@@ -1,7 +1,8 @@
 # Privacy and retention
 
 What a member writes here is the details of their posts and the messages of their applications. The listings, the
-responses and the introductions belong to `phil/matchmaking-bundle`, which the application exports and erases on its own.
+responses and the introductions belong to `phil/matchmaking-bundle`, which the application exports and erases on its
+own.
 
 ## How long a message is kept
 
@@ -35,8 +36,8 @@ listing is gone, when the call was missed.
 
 ## Export and erasure
 
-With `phil/privacy-bundle` installed, the module `tilttek_looking_for_group` joins its requests, the data subject being the
-identifier of the member:
+With `phil/privacy-bundle` installed, the module `tilttek_looking_for_group` joins its requests, the data subject being
+the identifier of the member:
 
 - the export gives the details of their posts and the messages they wrote, not the messages they received, which are
   their applicants' own;

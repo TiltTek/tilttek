@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b5defd513d38ed4fe7e33ca53f507b61afb4ffc38fca3cb0937625b5321f9bf -->
+<!-- phil-dev source-sha256=aaca67376bf5683a1d7a54f909cf6c1a9723a5bce1c111f16c9026c44fcca495 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -21,7 +21,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Doctrine\DbalTableDetails` | Les détails des annonces dans Doctrine DBAL. |
 | `Infrastructure\Doctrine\DbalApplicationMessages` | Les messages des candidatures dans Doctrine DBAL. |
 | `Infrastructure\Doctrine\DbalRecordLedger` | Le registre dans Doctrine DBAL. |
-| `Infrastructure\Doctrine\DbalUnitOfWork` | Une transaction de la connexion, un point de sauvegarde dans une autre. |
+| `Infrastructure\Doctrine\DbalUnitOfWork` | Une transaction de la connexion, imbriquée quand une autre est déjà ouverte. |
 | `Infrastructure\Doctrine\LookingForGroupSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
 | `Infrastructure\Memory\InMemoryLedger` | Le registre du magasin « memory », pour les tests et les démonstrations, à côté des magasins en mémoire de `tilttek/looking-for-group`. |
 | `Infrastructure\EventListener\EndedApplicationListener` | Supprime le message d'une candidature refusée, échue ou terminée. |

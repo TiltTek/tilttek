@@ -14,8 +14,8 @@ Tilttek\LookingForGroupBundle\TilttekLookingForGroupBundle::class => ['all' => t
 ```
 
 Le paquet exige PHP 8.5 ou une version plus récente, et Symfony 8.2 ou une version plus récente. Le magasin
-« doctrine », celui par défaut, demande une connexion Doctrine DBAL ; avec `doctrine/orm` installé, ses tables rejoignent le schéma que
-comparent les migrations.
+« doctrine », celui par défaut, demande une connexion Doctrine DBAL ; avec `doctrine/orm` installé, ses tables
+rejoignent le schéma que comparent les migrations.
 
 ## Les services que donne l'application
 
