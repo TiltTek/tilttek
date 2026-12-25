@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - `TradeListJson::decode()` made every participant, offer and wish of a document before the list measured them. Each

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5643b7ea4a1f88df063de3f504f64c6465e5dde52dc261065e0981ab0e1739bd -->
+<!-- phil-dev source-sha256=28560df483ea5e1f9b5bf9ca0bff7267242b0e8c01b2bf77d74aacda0697ed99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `tilttek/escape-room-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.5.1-alpha - 2026-12-22
 

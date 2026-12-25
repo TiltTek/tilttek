@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "20265ad60554fa374b625da9ab9d4145",
+    "content-hash": "9ebaa02041bf54a7d6403cb6441b4c9e",
     "packages": [],
     "packages-dev": [
         {
@@ -2898,7 +2898,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges",
-                "reference": "8aba3512d20f9a8bf9a95c09a1d412966328f02d"
+                "reference": "e97bb97b7de714d928dca1b9389223ebbafd6281"
             },
             "require": {
                 "ext-dom": "*",
@@ -2908,7 +2908,7 @@
                 "ext-openssl": "*",
                 "ext-sodium": "*",
                 "ext-zlib": "*",
-                "phil/safe-http": "^0.5.1@dev",
+                "phil/safe-http": "^0.5.1@dev || ^0.6@dev",
                 "phil/url": "^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
@@ -2973,11 +2973,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/open-badges-bundle",
-                "reference": "ee3c3e49173bc8eae9ac83305b00ae6b3d650e3b"
+                "reference": "95007f58a8e55bf8ea85fa74e896305b262b2635"
             },
             "require": {
                 "phil/open-badges": "^0.7@dev",
-                "phil/safe-http": "^0.5.1@dev",
+                "phil/safe-http": "^0.5.1@dev || ^0.6@dev",
                 "phil/url": "^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
@@ -3189,7 +3189,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "1bd8e1607ade2d07285d69ceef31d2e35f2ac3b2"
+                "reference": "c0016ecc986e879a51b41d6e3f5e63ded5760524"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3274,7 +3274,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.6.x-dev"
+                    "dev-main": "0.7.x-dev"
                 }
             },
             "autoload": {
@@ -4195,7 +4195,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/ux-kit-bundle",
-                "reference": "005b288229eca8b75cdc1a2d2900d440a897bd59"
+                "reference": "c81fc0b69488739d14ce5a6b3e36236bee76725e"
             },
             "require": {
                 "ext-intl": "*",
@@ -4213,7 +4213,9 @@
                 "twig/twig": "^3.32.1"
             },
             "require-dev": {
+                "ext-dom": "*",
                 "ext-gd": "*",
+                "ext-libxml": "*",
                 "liip/imagine-bundle": "^2.19",
                 "phil/almanac": "^0.2@dev",
                 "phil/bench": "^0.1@dev",
@@ -4244,15 +4246,19 @@
                 "ext-gd": "To compare the screenshots of the browser test case of src/Test/ with their references",
                 "liip/imagine-bundle": "For image_filters(), the props of a picture from the filter sets of LiipImagine",
                 "phil/almanac": "For seasonal_decor(), the holiday of the day and its decor, from the rules of the configuration",
-                "phil/highlight-bundle": "For the filter highlight, which colours the code of the Preview recipe",
+                "phil/highlight-bundle": "For the filter highlight, which colours the code of the Preview recipe and of the showcase",
+                "phil/markup-bundle": "For the filter markup_html, which draws the Markdown of the READMEs in the showcase",
                 "phil/structured-data": "For image_json_ld(), the ImageObject of an image in JSON-LD, which the structured prop of the image recipes writes",
                 "php-webdriver/webdriver": "To extend the browser test case of src/Test/",
                 "phpunit/phpunit": "To extend the browser test case of src/Test/",
                 "symfony/asset-mapper": "For image_sources(), the props of a picture from the files of an image among the assets",
                 "symfony/console": "For phil:ux-kit:migrate-images, which proposes the image recipes in place of the img and picture elements of templates",
                 "symfony/panther": "To extend the browser test case of src/Test/",
+                "symfony/routing": "For the pages of the showcase, off by default",
+                "symfony/twig-bundle": "For the pages of the showcase, off by default",
                 "symfony/ux-image": "For ux_image_props(), the props of the image recipes from the provider, the presets and the formats of Symfony UX Image",
-                "symfony/web-link": "For the preload of the main image of a page, which the image recipe requires"
+                "symfony/web-link": "For the preload of the main image of a page, which the image recipe requires",
+                "symfony/yaml": "For the translations of the descriptions of the props in the showcase"
             },
             "type": "symfony-bundle",
             "extra": {

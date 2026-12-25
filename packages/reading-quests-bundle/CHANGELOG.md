@@ -21,6 +21,8 @@ new code (`doc/database.md`).
 
 - `StoredReading` holds the `ReadingTotal` its reading is counted on, and `withProgress()` takes it.
 - Requires `tilttek/reading-quests` 0.2, and `tilttek/activity`, whose log the container is checked on.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 

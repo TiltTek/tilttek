@@ -15,6 +15,7 @@ The next version is 0.2.0-alpha.
 - `SessionPreparer::carryOver()` refuses, with a `PreparationRefused` that lists the keys, a scene whose character or
   place has the key of another one in the preparation carried into: the scene featured that other one without a word.
   Its new last argument, `keepHeld`, accepts it.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e82fd4adbcc20d986d60f64ade73f5930679cd69577c1071018c7752bb138ab1 -->
+<!-- phil-dev source-sha256=d77f3a604e6cf87d5de3466e9590d37212e56ef5ee28b6354493d5bcec80c810 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -70,6 +70,7 @@ La prochaine version est la 0.3.0-alpha.
   `FileLoader` pour l'accepter.
 - Une grammaire ou des tables qui dépassent les nouvelles bornes des importateurs, acceptées avant, sont refusées avec
   `InvalidDefinition`. Ces bornes sont des constantes : découpez la grammaire ou les tables pour les importer.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.2.6-alpha - 2026-12-22
 

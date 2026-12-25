@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b8b0da5e244bdb37d60380e9702bdc2ba703691ceb07e67734a402ddf1a4a13 -->
+<!-- phil-dev source-sha256=15d20293bb49ffb3697ce635ac93d09c1bb9b45b9c9d6f3ddf3073528d496f1f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ avant le nouveau code (`doc/fr/database.md`).
 
 - `StoredReading` porte le `ReadingTotal` sur lequel sa lecture est comptée, et `withProgress()` le prend.
 - Exige `tilttek/reading-quests` 0.2, et `tilttek/activity`, dont le journal sert à vérifier le conteneur.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

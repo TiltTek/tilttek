@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f653924732de9c3d73f95463493378f2390ceb92c01a6dcc7e4b4ef5271bf74d -->
+<!-- phil-dev source-sha256=3a4b60c9a2e58c31af4ab792106ce04a21539b4b2810529e7f32178dbd2a4221 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -45,6 +45,7 @@ lequel commencer plutôt qu'un décalage.
 - `TableSafety::unacknowledged()` prend la dernière alerte de la page précédente et retourne une `Signal\AlertPage`, ses
   alertes et ce après quoi demander la page suivante.
 - `Participation::inOrderOfFirstAnswer()` cède la place à `inOrderOfAgreement()` et `inOrderOfPact()`.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

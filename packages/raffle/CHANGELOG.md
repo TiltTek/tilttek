@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.6-alpha.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - `RaffleProof::fromJson()`, and `RaffleVerifier::problemsOfJson()` with it, decoded a text of up to 16 MiB whatever it

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9e63afc615d48b95264babecbf1663d51970b2c1dd382cb0bf85256a9c37271 -->
+<!-- phil-dev source-sha256=8caeb7dc0770d2fedb56c129bd4ff390e5774caf07492f7e6767bf3237820dff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
-- Exige `tilttek/rpg-systems` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+- Exige `tilttek/rpg-systems` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
 
 ## 0.1.0-alpha - 2026-12-08

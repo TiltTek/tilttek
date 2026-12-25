@@ -42,6 +42,7 @@ its place, and `SignalStore::unacknowledged()` takes the signal to start after i
 - `TableSafety::unacknowledged()` takes the last alert of the page before and returns a `Signal\AlertPage`, its alerts
   and what to ask the next page after.
 - `Participation::inOrderOfFirstAnswer()` gives way to `inOrderOfAgreement()` and `inOrderOfPact()`.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

@@ -21,7 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/rate-limit": "^0.1.3@dev",
+        "phil/rate-limit": "^0.1.3@dev || ^0.2@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "tilttek/dice": "^0.4@dev",

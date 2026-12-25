@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=534e7fdec7c61881b91351741f7d3e085194bb217cc2e03f9ab3e5ee5dcd5349 -->
+<!-- phil-dev source-sha256=d0444e0b767011411f4ab3aede641cff46ec56f7256d49c7b2c434e514116ed5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.2.0-alpha.
 - `tilttek_luck_tokens_entry` a une colonne `luck` qui accepte null, la raison d'un changement par un jet : lancez
   `doctrine:migrations:diff` et la migration avant que la nouvelle version n'écrive. Les entrées déjà là gardent null.
 - Exige `tilttek/luck-tokens` 0.2.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.3-alpha - 2026-12-18
 

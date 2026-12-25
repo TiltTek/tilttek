@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cd417f8954e4cf845e721a33aba075ae510a226c99bd1b1b3eb6f662a0cf330 -->
+<!-- phil-dev source-sha256=5b9f222ffda5afa7a5d92c629e5bf62498125feddb1860b1e56a403fa1332d96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.2.1-alpha.
 
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
 ### Sécurité
 
-- Exige `tilttek/rpg-systems` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+- Exige `tilttek/rpg-systems` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
 - Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 

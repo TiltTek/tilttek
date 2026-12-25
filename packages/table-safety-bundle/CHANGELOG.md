@@ -41,6 +41,8 @@ token; and `symfony/rate-limiter` is required: see `doc/upgrading.md`.
 - The game master's screen reads the feed every 30 seconds beside the hub, since another screen of the same browser may
   take its discreet signals away (`doc/real-time.md`).
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 
