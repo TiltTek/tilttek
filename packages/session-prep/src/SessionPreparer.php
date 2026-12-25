@@ -274,17 +274,24 @@ final readonly class SessionPreparer
     /**
      * Carries into a preparation what another one of the same campaign left over: its secrets not revealed, with their
      * clues as they are, and its scenes still planned, with the characters and places they feature. A part whose key
-     * the preparation holds already is left out, so that carrying again adds only what is new.
+     * the preparation holds already is left out, so that carrying again adds only what is new. When that key names another
+     * character or place than the one a scene carried features, the carrying is refused, unless the game master chooses
+     * to keep those held: the scene then features them. Two are the same when their references are, or, when one has
+     * none, their names.
+     *
+     * @param bool $keepHeld whether the scenes carried feature the characters and places held under the same keys, even
+     *                       other ones
      *
      * @return Preparation the preparation carried into, unchanged when nothing was left over
      *
      * @throws InvalidPreparation  when the preparation would hold too many parts
      * @throws PreparationNotFound when no preparation has an identifier
      * @throws PreparationRefused  when the member is not the game master of both, the preparation carried into is
-     *                             closed or is the other one, or they are of two campaigns
+     *                             closed or is the other one, they are of two campaigns, or a scene carried features
+     *                             another character or place than the one held under its key
      * @throws PreparationConflict when the preparation carried into changed since it was read
      */
-    public function carryOver(string $from, string $into, string $by): Preparation
+    public function carryOver(string $from, string $into, string $by, bool $keepHeld = false): Preparation
     {
         $source = $this->owned($from, $by);
         $before = $this->open($into, $by);
@@ -297,6 +304,7 @@ final readonly class SessionPreparer
         $scenes = $before->scenes;
         $characters = $before->characters;
         $places = $before->places;
+        $others = [];
 
         foreach ($source->unrevealedSecrets() as $secret) {
             if (!$before->secret($secret->key) instanceof Secret) {
@@ -310,8 +318,13 @@ final readonly class SessionPreparer
             }
 
             $scenes[] = $scene;
+            $others = [...$others, ...$this->others($before->characters, $source->characters, $scene->characters), ...$this->others($before->places, $source->places, $scene->places)];
             $characters = $this->carried($characters, $source->characters, $scene->characters);
             $places = $this->carried($places, $source->places, $scene->places);
+        }
+
+        if (!$keepHeld && [] !== $others) {
+            throw PreparationRefused::because(\sprintf('The preparation holds another character or place under the keys that the scenes carried feature: %s.', implode(', ', array_unique($others))));
         }
 
         if ([$secrets, $scenes] === [$before->secrets, $before->scenes]) {
@@ -334,6 +347,37 @@ final readonly class SessionPreparer
     {
         $this->store->delete($this->owned($id, $by));
         $this->tell(new PreparationDeleted($id));
+    }
+
+    /**
+     * The keys named under which the preparation holds another character or place than the other preparation does.
+     *
+     * @param list<NonPlayerCharacter>|list<Place> $held
+     * @param list<NonPlayerCharacter>|list<Place> $source
+     * @param list<string>                         $named
+     *
+     * @return list<string>
+     */
+    private function others(array $held, array $source, array $named): array
+    {
+        $byKey = array_column($held, null, 'key');
+        $others = [];
+
+        foreach ($source as $part) {
+            $same = $byKey[$part->key] ?? null;
+
+            if (null === $same || !\in_array($part->key, $named, true)) {
+                continue;
+            }
+
+            $isSame = null !== $part->reference && null !== $same->reference ? $part->reference === $same->reference : $part->name === $same->name;
+
+            if (!$isSame) {
+                $others[] = $part->key;
+            }
+        }
+
+        return $others;
     }
 
     /**

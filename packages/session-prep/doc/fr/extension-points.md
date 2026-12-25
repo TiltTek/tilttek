@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98c0d039da1fe5e639ad8932a70bf4b5a10db211445756701bc1537a0d4b24d9 -->
+<!-- phil-dev source-sha256=ec799fdf9cbacefef86bc16b9a26adf869d2cbe7b02264de01bea162cbf8636a -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -54,6 +54,13 @@ message à partir d'eux — par Messenger, avec les identifiants seuls — et li
 `SecretMarked`, ce que les joueurs ont appris est consigné dans leur connaissance de la campagne ; sur
 `PreparationClosed`, le journal de la séance est commencé à partir des scènes jouées. Le texte d'un secret ne quitte
 jamais le dépôt dans un message.
+
+Un fait est annoncé une fois, après l'écriture, et jamais de nouveau : quand l'observateur échoue, le changement est
+gardé, l'exception parvient à l'appelant, et un second `markSecret()` de même valeur ne change rien et n'annonce rien.
+Pour ne perdre aucun avis, l'application entoure l'appel d'une transaction de base de données où l'observateur ne fait
+qu'écrire l'événement dans une boîte d'envoi, envoyée plus tard : un échec annule alors le changement avec son avis, et
+l'appel est refait. Sans elle, remettez d'accord la connaissance des joueurs avec le dépôt après un échec : `secrets`,
+et le `revealed` de chacun, disent ce qu'elle doit contenir.
 
 ## Les gabarits
 

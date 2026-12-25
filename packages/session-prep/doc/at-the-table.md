@@ -68,6 +68,12 @@ nothing is new, the preparation is returned as it is. The game master is the gam
 carried from may be closed, the one carried into may not. The parts carried keep their order, after the preparation's
 own.
 
+A scene names its characters and places by their keys. When the preparation holds another character or place under one
+of them, the carrying is refused with a `PreparationRefused` that lists the keys: the scene would feature someone else.
+Two are the same when their `reference` is, whatever their names; when one of them has no reference, when their names
+are. The game master gives one of them another key, or passes `keepHeld: true` for the scenes to feature those the
+preparation holds — a character renamed since, for example.
+
 ## Reading and deleting
 
 `preparation($id)` gives one preparation, or raises `PreparationNotFound`. `preparations($query, $limit)` gives the

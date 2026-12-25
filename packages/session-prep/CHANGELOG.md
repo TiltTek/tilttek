@@ -6,6 +6,20 @@ All notable changes to `tilttek/session-prep` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- `SessionPreparer::carryOver()` refuses, with a `PreparationRefused` that lists the keys, a scene whose character or
+  place has the key of another one in the preparation carried into: the scene featured that other one without a word.
+  Its new last argument, `keepHeld`, accepts it.
+
+### Fixed
+
+- The documentation says that a notice the observer failed on is not told again, and how to lose none.
+
 ## 0.1.1-alpha - 2026-12-18
 
 ### Security

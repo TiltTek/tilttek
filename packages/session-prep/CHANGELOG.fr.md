@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a22d7169f1408b9a4e4a395ffe5d10c942fe899a0881678d0fc05fef2d7dcea7 -->
+<!-- phil-dev source-sha256=834c64756f1b802a33a69c1a27673e9532f4b5bba34602b0ff6e131199981cb2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `tilttek/session-prep` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- `SessionPreparer::carryOver()` refuse, par un `PreparationRefused` qui liste les clés, une scène dont un personnage ou
+  un lieu a la clé d'un autre dans la préparation où l'on reporte : la scène mettait cet autre en scène sans rien dire.
+  Son nouveau dernier argument, `keepHeld`, l'accepte.
+
+### Corrigé
+
+- La documentation dit qu'un avis sur lequel l'observateur a échoué n'est pas annoncé de nouveau, et comment n'en perdre
+  aucun.
 
 ## 0.1.1-alpha - 2026-12-18
 

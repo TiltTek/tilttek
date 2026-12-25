@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\SessionPrep\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\SessionPrep\ChecklistItem;
 use Tilttek\SessionPrep\Clue;
@@ -386,7 +387,7 @@ final class SessionPreparerTest extends TestCase
         ));
         $this->observed->take();
 
-        $next = $this->preparer->carryOver('prep-1', 'prep-2', self::GM);
+        $next = $this->preparer->carryOver('prep-1', 'prep-2', self::GM, true);
 
         self::assertSame(['debt', 'cult', 'ghost'], $this->keys($next->secrets));
         self::assertTrue($next->secret('cult')?->clue('robe')?->found);
@@ -400,6 +401,72 @@ final class SessionPreparerTest extends TestCase
 
         self::assertSame($next, $this->preparer->carryOver('prep-1', 'prep-2', self::GM));
         self::assertSame([], $this->observed->take());
+    }
+
+    public function testASceneIsNotCarriedOntoAnotherCharacterOrPlaceOfTheSameKey(): void
+    {
+        $this->preparer->create(new Preparation(
+            'prep-1',
+            'campaign-7',
+            self::GM,
+            'Last',
+            scenes: [new Scene('gate', 'Gate', characters: ['guide', 'smith'], places: ['inn']), new Scene('road', 'Road', characters: ['guide']), new Scene('alley', 'Alley', characters: ['thief'])],
+            characters: [new NonPlayerCharacter('unused', 'Olga'), new NonPlayerCharacter('guide', 'Éloïse'), new NonPlayerCharacter('smith', 'Ada', reference: 'wiki-1'), new NonPlayerCharacter('thief', 'Nils')],
+            places: [new Place('inn', 'The Heron')],
+        ));
+        $before = $this->preparer->create(new Preparation(
+            'prep-2',
+            'campaign-7',
+            self::GM,
+            'Next',
+            characters: [new NonPlayerCharacter('unused', 'Otto'), new NonPlayerCharacter('guide', 'Marc'), new NonPlayerCharacter('smith', 'Ada', reference: 'wiki-2'), new NonPlayerCharacter('thief', 'Nils', 'A friend now', 'Changed')],
+            places: [new Place('inn', 'The Boar')],
+        ));
+        $this->observed->take();
+
+        try {
+            $this->preparer->carryOver('prep-1', 'prep-2', self::GM);
+            self::fail('A scene features another character.');
+        } catch (PreparationRefused $preparationRefused) {
+            self::assertSame('The preparation holds another character or place under the keys that the scenes carried feature: guide, smith, inn.', $preparationRefused->getMessage());
+        }
+
+        self::assertSame($before, $this->store->preparation('prep-2'));
+        self::assertSame([], $this->observed->take());
+
+        $next = $this->preparer->carryOver('prep-1', 'prep-2', self::GM, true);
+
+        self::assertSame(['gate', 'road', 'alley'], $this->keys($next->scenes));
+        self::assertSame(['Marc', 'The Boar'], [$next->character('guide')?->name, $next->places[0]->name]);
+        self::assertSame($next, $this->preparer->carryOver('prep-1', 'prep-2', self::GM));
+    }
+
+    /**
+     * @return iterable<string, array{NonPlayerCharacter, NonPlayerCharacter, bool}> the one a scene carried features,
+     *                                                                               the one held, whether they are the
+     *                                                                               same
+     */
+    public static function charactersOfTheSameKey(): iterable
+    {
+        yield 'one entry, renamed' => [new NonPlayerCharacter('guide', 'Tobin', reference: 'wiki-1'), new NonPlayerCharacter('guide', 'Tobin the Old', reference: 'wiki-1'), true];
+        yield 'two entries of one name' => [new NonPlayerCharacter('guide', 'Tobin', reference: 'wiki-1'), new NonPlayerCharacter('guide', 'Tobin', reference: 'wiki-2'), false];
+        yield 'one name, an entry since' => [new NonPlayerCharacter('guide', 'Tobin'), new NonPlayerCharacter('guide', 'Tobin', reference: 'wiki-1'), true];
+        yield 'one name, no entry any more' => [new NonPlayerCharacter('guide', 'Tobin', reference: 'wiki-1'), new NonPlayerCharacter('guide', 'Tobin'), true];
+        yield 'two names, one entry known' => [new NonPlayerCharacter('guide', 'Tobin', reference: 'wiki-1'), new NonPlayerCharacter('guide', 'Mara'), false];
+        yield 'two names' => [new NonPlayerCharacter('guide', 'Tobin'), new NonPlayerCharacter('guide', 'Mara'), false];
+    }
+
+    #[DataProvider('charactersOfTheSameKey')]
+    public function testACharacterIsTheSameByItsEntryElseByItsName(NonPlayerCharacter $carried, NonPlayerCharacter $held, bool $same): void
+    {
+        $this->preparer->create(new Preparation('prep-1', 'campaign-7', self::GM, 'Last', scenes: [new Scene('gate', 'Gate', characters: ['guide'])], characters: [$carried]));
+        $this->preparer->create(new Preparation('prep-2', 'campaign-7', self::GM, 'Next', characters: [$held]));
+
+        if (!$same) {
+            $this->expectException(PreparationRefused::class);
+        }
+
+        self::assertSame([$held], $this->preparer->carryOver('prep-1', 'prep-2', self::GM)->characters);
     }
 
     public function testAPreparationIsCarriedIntoAnotherOfItsCampaign(): void

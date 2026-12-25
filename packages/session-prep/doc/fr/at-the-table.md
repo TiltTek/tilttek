@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d11f37116f0e43bfb4948871d9755dd3a3d1d396a71baf955ce142dfcf46083 -->
+<!-- phil-dev source-sha256=1656e6cb4b4964161e9faa5058bca308477d0ecbd1cf61a74bd1f0bdda699e6e -->
 # À la table
 
 `SessionPreparer` est le service des préparations. Il lit dans le dépôt, modifie, garde, puis dit à l'observateur ce qui
@@ -71,6 +71,13 @@ Une partie dont la préparation contient déjà la clé est laissée de côté, 
 qui est nouveau ; quand rien n'est nouveau, la préparation est retournée telle qu'elle est. Le maître de jeu est celui
 des deux ; la préparation d'où l'on reporte peut être fermée, celle où l'on reporte ne le peut pas. Les parties
 reportées gardent leur ordre, après celles de la préparation.
+
+Une scène nomme ses personnages et ses lieux par leurs clés. Quand la préparation contient un autre personnage ou un
+autre lieu sous l'une d'elles, le report est refusé par un `PreparationRefused` qui liste les clés : la scène mettrait
+en scène quelqu'un d'autre. Deux sont les mêmes quand leur `reference` est la même, quels que soient leurs noms ; quand
+l'un des deux n'a pas de référence, quand leurs noms sont les mêmes. Le maître de jeu donne une autre clé à l'un des
+deux, ou passe `keepHeld: true` pour que les scènes mettent en scène ceux que la préparation contient — un personnage
+renommé depuis, par exemple.
 
 ## Lire et supprimer
 
