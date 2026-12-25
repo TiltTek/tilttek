@@ -29,6 +29,9 @@ final class Tower
 
     public InMemoryTowerDropRepository $drops;
 
+    /** The log as the tower reads it. */
+    public CountedReads $reads;
+
     public MockClock $clock;
 
     public DiceRolls $dice;
@@ -39,9 +42,10 @@ final class Tower
     {
         $this->rolls = new InMemoryRecordedRollRepository();
         $this->drops = new InMemoryTowerDropRepository();
+        $this->reads = new CountedReads($this->drops);
         $this->clock = new MockClock('2026-11-12 20:00:00 UTC');
         $this->dice = new DiceRolls(new DiceRoller(customDice: self::customDice()), new Randomizer(new Mt19937(7)), $this->rolls, $this->clock);
-        $this->tower = new DiceTower($this->drops, $this->rolls, $this->dice, $this->clock, $publisher, $relays, $history);
+        $this->tower = new DiceTower($this->reads, $this->rolls, $this->dice, $this->clock, $publisher, $relays, $history);
     }
 
     public static function customDice(): CustomDice

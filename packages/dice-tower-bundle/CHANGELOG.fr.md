@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8af600205011e6080380c2978608b653964b8041b40c69d7b9d384129adaa303 -->
+<!-- phil-dev source-sha256=b4c8e9935d845c6bce7a2fd534253307c00e104443b7c4007c6b094a28d6964f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.2-alpha.
+
+### Ajouté
+
+- `DiceTower::after()` donne une `TowerPage` : les entrées qui suivent une position, et si d'autres les suivent. La
+  réponse de la route des entrées manquées le dit aussi, par `more`.
 
 ### Modifié
 
@@ -23,6 +28,20 @@ La prochaine version est la 0.2.2-alpha.
 
 ### Corrigé
 
+- Une lecture des entrées manquées qui échoue est reprise, et les entrées en direct l'attendent : la première arrivée
+  était montrée, et celles qui manquaient avant elle n'étaient plus jamais demandées.
+- Une absence plus longue que `history` est lue page après page : seule la première l'était, et une entrée arrivée en
+  direct pendant ce temps cachait le reste pour de bon.
+- Un sujet renouvelé pendant la lecture des entrées manquées est suivi : le spectateur restait hors ligne jusqu'au
+  rechargement de la page.
+- Un renouvellement dont l'avis s'est perdu est trouvé au retour de la connexion, par l'adresse que donne la route : la
+  page revenait à l'ancien sujet et ne recevait plus rien, sans le dire.
+- Une tour retirée de la page n'ouvre aucune connexion quand une réponse arrive en retard, et une tour remise sur la
+  page n'échoue plus sur la lecture de son premier passage.
+- La ligne d'état dit la connexion perdue jusqu'à ce que les entrées manquées soient lues : elle était vidée avant, même
+  quand la lecture échouait ensuite.
+- Les jets effacés du journal ne prennent aucune place parmi les entrées lues, celles qui suivent une position ou les
+  dernières : une page qui en était pleine revenait vide, même si d'autres entrées suivaient.
 - `TowerDrop` garde `droppedAt()` en UTC et la donne en UTC : avec un fuseau de PHP autre que l'UTC, cette date revenait
   décalée, ou fausse d'une heure la nuit où l'on recule l'heure. La colonne ne change pas ; une application dont
   l'horloge ne donne pas l'UTC convertit une fois les dépôts déjà gardés ; voir

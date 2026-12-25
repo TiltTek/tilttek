@@ -1,12 +1,19 @@
 import { Controller } from '@hotwired/stimulus';
 import { entriesUrl, entryText, entryView, isEntry, isRenewal, newer } from './lib/entries.js';
 
+const FIRST_RETRY = 1000;
+const LAST_RETRY = 30_000;
+const REFUSALS = [401, 403];
+
 /**
  * A table's tower on the page: subscribes to the table's topic on the hub, adds each new entry once and in order, and
- * reads from the log what was missed — before the subscription opened, or while it was lost —, holding the live
- * entries back until then. When the topic is renewed, it subscribes again at the address the log gives with the
- * missed entries; a viewer who lost access to the table is refused it and stays offline. Each new entry is dispatched as `tilttek--dice-tower-bundle--tower:drop`, with the entry, its view
- * and its sentence, for an accessible dice interface or any other listener of the page.
+ * reads from the log, page after page, what was missed — before the subscription opened, or while it was lost —,
+ * holding the live entries back until then, so that none goes past a missed one. A read that fails is tried again, the
+ * status saying the connection lost until one succeeds. Each read gives the address of the current topic: when it is
+ * not the one subscribed to, the topic was renewed, and the tower subscribes again there; a viewer who lost access to
+ * the table is refused it and stays offline. Each new entry is dispatched as
+ * `tilttek--dice-tower-bundle--tower:drop`, with the entry, its view and its sentence, for an accessible dice
+ * interface or any other listener of the page.
  *
  *     <section data-controller="tilttek--dice-tower-bundle--tower"
  *              data-tilttek--dice-tower-bundle--tower-hub-value="https://hub.example/.well-known/mercure?match=…"
@@ -32,7 +39,13 @@ export default class extends Controller {
 
     connect() {
         this.held = null;
+        this.retryDelay = FIRST_RETRY;
         this.listen();
+    }
+
+    disconnect() {
+        this.stopReading();
+        this.close();
     }
 
     listen() {
@@ -41,15 +54,12 @@ export default class extends Controller {
         }
 
         this.source = new EventSource(this.hubValue, { withCredentials: true });
-        this.source.addEventListener('open', () => {
-            this.say('');
-            this.catchUp();
-        });
+        this.source.addEventListener('open', () => this.catchUp());
         this.source.addEventListener('error', () => this.say(this.offlineValue));
         this.source.addEventListener('message', (event) => this.receive(event.data));
     }
 
-    disconnect() {
+    close() {
         this.source?.close();
         this.source = null;
     }
@@ -64,7 +74,8 @@ export default class extends Controller {
         }
 
         if (isRenewal(entry)) {
-            this.renew();
+            this.close();
+            this.catchUp();
 
             return;
         }
@@ -78,49 +89,90 @@ export default class extends Controller {
         this.add([entry]);
     }
 
+    /**
+     * Reads what was missed, in place of a read still going on, whose address may be the one of a former topic.
+     */
     async catchUp() {
-        if ('' === this.entriesUrlValue || null !== this.held) {
-            return null;
-        }
+        this.stopReading();
 
-        this.held = [];
-        let missed = [];
-        let hub = null;
-
-        try {
-            const response = await fetch(entriesUrl(this.entriesUrlValue, this.lastValue), {
-                headers: { Accept: 'application/json' },
-                credentials: 'same-origin',
-            });
-
-            if (response.ok) {
-                const body = await response.json();
-                missed = Array.isArray(body.entries) ? body.entries : [];
-                hub = 'string' === typeof body.hub && '' !== body.hub ? body.hub : null;
-            }
-        } catch {
-            missed = [];
-        } finally {
-            const held = this.held;
-            this.held = null;
-            this.add([...missed, ...held]);
-        }
-
-        return hub;
-    }
-
-    async renew() {
-        this.disconnect();
-        const hub = await this.catchUp();
-
-        if (null === hub) {
-            this.say(this.offlineValue);
+        if ('' === this.entriesUrlValue) {
+            this.sayConnection();
 
             return;
         }
 
-        this.hubValue = hub;
-        this.listen();
+        const reading = new AbortController();
+        this.reading = reading;
+        this.held ??= [];
+        let hub;
+
+        try {
+            hub = await this.readMissed(reading.signal);
+        } catch (error) {
+            if (!reading.signal.aborted) {
+                this.failed(error);
+            }
+
+            return;
+        }
+
+        const held = this.held;
+        this.held = null;
+        this.retryDelay = FIRST_RETRY;
+
+        if (null !== hub && (null === this.source || hub !== this.hubValue)) {
+            // The log is read again once this subscription opens, with the entries held from the former topic.
+            this.close();
+            this.hubValue = hub;
+            this.listen();
+
+            return;
+        }
+
+        this.add(held);
+        this.sayConnection();
+    }
+
+    /**
+     * Adds the entries after the last one, page after page, and gives the address of the current topic.
+     */
+    async readMissed(signal) {
+        for (;;) {
+            const response = await fetch(entriesUrl(this.entriesUrlValue, this.lastValue), {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                signal,
+            });
+
+            if (!response.ok) {
+                throw new Error('The missed entries cannot be read.', { cause: response.status });
+            }
+
+            const { entries, more, hub } = await response.json();
+            signal.throwIfAborted();
+            const last = this.lastValue;
+            this.add(entries);
+
+            if (true !== more || last === this.lastValue) {
+                return 'string' === typeof hub && '' !== hub ? hub : null;
+            }
+        }
+    }
+
+    failed(error) {
+        if (REFUSALS.includes(error.cause)) {
+            this.close();
+        } else {
+            this.retry = setTimeout(() => this.catchUp(), this.retryDelay);
+            this.retryDelay = Math.min(2 * this.retryDelay, LAST_RETRY);
+        }
+
+        this.say(this.offlineValue);
+    }
+
+    stopReading() {
+        this.reading?.abort();
+        clearTimeout(this.retry);
     }
 
     add(entries) {
@@ -181,6 +233,10 @@ export default class extends Controller {
         }
 
         return item;
+    }
+
+    sayConnection() {
+        this.say(this.source?.readyState === EventSource.OPEN ? '' : this.offlineValue);
     }
 
     say(text) {

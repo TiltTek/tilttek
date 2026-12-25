@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e992d696263a3721001ca2114c4d3860292f155bf13b5a457debdf7853636be -->
+<!-- phil-dev source-sha256=efe5291cd3375102f61d3a2a3ace2de40a3085fbf8cdc2ecbe951628a009b794 -->
 # Tests
 
 ## Les tests du bundle
@@ -6,17 +6,17 @@
 ```sh
 composer install
 vendor/bin/phpunit --no-configuration tests
-node --test tests/js
+node --import ./tests/js/register.mjs --test 'tests/js/**/*.test.mjs'
 ```
 
-La suite unitaire, sous `tests/Unit`, s'exécute sans noyau, sans base de données et sans réseau : le résumé d'un jet et
-ses bornes, la tour sur le journal et le journal en mémoire, le journal sur SQLite en mémoire, les relais immédiats et
-par un bus, l'éditeur sur un hub qui garde ce qu'on lui donne, les abonnements et leur témoin, la route des entrées
+La suite unitaire, sous `tests/Unit`, s'exécute sans noyau, sans base de données et sans réseau : le résumé d'un jet
+et ses bornes, la tour sur le journal et le journal en mémoire, le journal sur SQLite en mémoire, les relais immédiats
+et par un bus, l'éditeur sur un hub qui garde ce qu'on lui donne, les abonnements et leur témoin, la route des entrées
 manquées, la vue de la surcouche et la configuration. Le test fonctionnel démarre une petite application —
 TilttekDiceBundle avec une pièce, Twig et TwigComponent en français, la recette `Card` du kit PHIL UX copiée là où
 `ux:install` la met, et un hub qui garde ce qui est poussé — puis lance un jet, lit la route et dessine la surcouche.
-Les scripts du contrôleur sont testés avec l'exécuteur de tests de Node. Dans le monodépôt, Infection maintient le
-paquet à 100 % des mutants couverts.
+Le contrôleur et ses scripts sont testés avec l'exécuteur de tests de Node, avec des doublures du hub, de la route et
+de Stimulus. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
 ## Tester une application qui utilise une tour
 

@@ -37,9 +37,17 @@ The classes are hooks for the application's stylesheet:
 
 The controller `tilttek--dice-tower-bundle--tower` subscribes to the table's topic, with the cookie of the viewer, and
 adds each new entry once and in order. When the subscription opens — the first time, and each time it comes back — it
-reads the entries after the last position it shows from the route of the missed entries, holding the live entries back
-until they are read; then it adds them all, without duplicates. It keeps the last 200 entries on the page. Told that the
-topic was renewed, it subscribes again at the address the same route gives; a viewer the route refuses stays offline.
+reads the entries after the last position it shows from the route of the missed entries, page after page while the
+answer says `more`, holding the live entries back until they are read; then it adds them all, without duplicates. It
+keeps the last 200 entries on the page.
+
+A read that fails is tried again, after one second, then twice as long each time, up to 30 seconds; the live entries
+wait, so that none is shown past those missed. The status line says the connection lost until the missed entries are
+read.
+
+The same route gives the address of the table's current topic. The controller subscribes again there when it is told
+that the topic was renewed, or when the address read is not the one it subscribed to, the notice having been lost. A
+viewer the route refuses, with 401 or 403, stays offline.
 
 | Value | What it holds |
 |---|---|

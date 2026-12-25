@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=678f2f2e88d9783cb9dbc94021f1de24813ccab08ddd23a71146b34db02cbfd8 -->
+<!-- phil-dev source-sha256=063fcaacf0c6afc03ef6c776e429f737aef22a5c361cdd42de576f8a604aa1d7 -->
 # La surcouche
 
 ```twig
@@ -41,9 +41,16 @@ Les classes sont des crochets pour la feuille de style de l'application :
 Le contrôleur `tilttek--dice-tower-bundle--tower` s'abonne au sujet de la table, avec le témoin du spectateur, et ajoute
 chaque nouvelle entrée une seule fois et dans l'ordre. Quand l'abonnement s'ouvre — la première fois, et chaque fois
 qu'il revient — il lit les entrées qui suivent la dernière position qu'il montre depuis la route des entrées
-manquées, en retenant les entrées en direct jusqu'à ce qu'elles soient lues ; puis il les ajoute toutes, sans doublons.
-Il garde les 200 dernières entrées sur la page. Averti que le sujet a été renouvelé, il s'abonne de nouveau à l'adresse
-que donne la même route ; un spectateur que la route refuse reste hors ligne.
+manquées, page après page tant que la réponse dit `more`, en retenant les entrées en direct jusqu'à ce qu'elles soient
+lues ; puis il les ajoute toutes, sans doublons. Il garde les 200 dernières entrées sur la page.
+
+Une lecture qui échoue est reprise après une seconde, puis deux fois plus tard chaque fois, jusqu'à 30 secondes ; les
+entrées en direct attendent, pour qu'aucune ne soit montrée avant celles qui manquent. La ligne d'état dit la connexion
+perdue jusqu'à ce que les entrées manquées soient lues.
+
+La même route donne l'adresse du sujet courant de la table. Le contrôleur s'y abonne de nouveau quand il est averti que
+le sujet a été renouvelé, ou quand l'adresse lue n'est pas celle de son abonnement, l'avis s'étant perdu. Un spectateur
+que la route refuse, par 401 ou 403, reste hors ligne.
 
 | Valeur | Ce qu'elle contient |
 |---|---|
