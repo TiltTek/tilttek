@@ -72,7 +72,7 @@ final class ShelfCsvTest extends TestCase
     {
         $csv = new ShelfCsv();
 
-        foreach (['=', '+', '-', '@'] as $start) {
+        foreach (['=', '+', '-', '@', "\u{FF1D}", "\u{FF0B}", "\u{FF0D}", "\u{FF20}"] as $start) {
             $view = new Shelf('member', [new Copy('c1', 'g', edition: $start.'x')])->view(Viewer::Owner);
 
             self::assertStringContainsString("\"'".$start.'x"', $csv->copies($view));

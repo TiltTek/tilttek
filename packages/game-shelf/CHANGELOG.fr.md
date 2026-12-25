@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3c59bf3b03bbd4943e25e6cdcc8645dc5e8927035292a40a1f39e93f4330f07 -->
+<!-- phil-dev source-sha256=8098d03966327e784876ff7b956eaf7bff1e3ed5cf8f545c79daca28ec86dc1a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.2.1-alpha.
 
 - Exige `tilttek/game-catalog` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
+- Une cellule CSV qui commence par l'un des signes `=`, `+`, `-` et `@` en pleine largeur, que certains tableurs
+  lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle pouvait s'exécuter comme une
+  formule.
 
 ## 0.2.0-alpha - 2026-12-18
 

@@ -19,8 +19,11 @@ use Tilttek\GameShelf\WishLevel;
  */
 final readonly class ShelfCsv
 {
-    /** The first characters a spreadsheet reads as the start of a formula. */
-    private const string FORMULA = '=+-@';
+    /**
+     * What a spreadsheet reads as the start of a formula; the bytes are those of the full-width signs, which some read
+     * as the ASCII ones.
+     */
+    private const string FORMULA = '/^(?:[=+\-@]|\xEF\xBC[\x9D\x8B\x8D\xA0])/';
 
     public function copies(ShelfView $view): string
     {
@@ -81,7 +84,7 @@ final readonly class ShelfCsv
 
     private function cell(string $value): string
     {
-        if ('' !== $value && str_contains(self::FORMULA, $value[0])) {
+        if (1 === preg_match(self::FORMULA, $value)) {
             $value = "'".$value;
         }
 
