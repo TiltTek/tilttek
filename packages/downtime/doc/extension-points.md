@@ -71,3 +71,13 @@ Every event implements `Event\DowntimeEvent`, whose `entry`, `campaign` and `cha
 sends a message from them — through Messenger, with the identifiers alone — and reads the rest from the store: on
 `ActivityCompleted`, the player is asked for their roll. An advance tells one event per entry it changed, in the order
 chosen.
+
+A fact is told once, after the write, and never again. When the observer fails, the change is kept: an advance still
+tells the other entries, then throws the first exception. Do not make it again; read the entries from the store, whose
+stage and progress say what happened. For no notice to be lost, the application wraps the call in a database transaction
+in which the observer only writes the event to an outbox, sent later: a failure then undoes the advance with its
+notices, and making it again is right.
+
+Two clicks on the same button are two advances. A key of idempotency carried by the form, as `phil/idempotency` reads
+it, gives the second one the answer of the first; it goes with the transaction above, since a request that failed may
+be made again under its key.

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tilttek\Downtime\Tests\Unit;
 
+use Error;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tilttek\Downtime\Contract\Roller;
 use Tilttek\Downtime\Downtime;
 use Tilttek\Downtime\Entry;
@@ -301,6 +303,26 @@ final class DowntimeTest extends TestCase
 
         self::assertSame(['a2'], array_map(static fn (Entry $entry): string => $entry->id, $third));
         self::assertSame(2, $third[0]->progress);
+    }
+
+    public function testAnAdvanceTellsEveryEntryWhenTheObserverFails(): void
+    {
+        $this->choose('a1');
+        $this->choose('b1', 'bram', 'training', self::BRAM);
+
+        foreach ([[['a1' => new RuntimeException('first')], 1], [['a1' => new RuntimeException('first'), 'b1' => new Error('second')], 2], [['b1' => new RuntimeException('first')], 3]] as [$failures, $days]) {
+            $this->observed->failures = $failures;
+
+            try {
+                $this->downtime->advance(self::CAMPAIGN, 1, self::GM);
+                self::fail('The failure of the observer is hidden.');
+            } catch (RuntimeException $runtimeException) {
+                self::assertSame('first', $runtimeException->getMessage());
+            }
+
+            self::assertSame(['a1', 'b1'], array_map(static fn (DowntimeEvent $event): string => $event->entry, $this->observed->take()));
+            self::assertSame([$days, $days], [$this->downtime->entry('a1')->progress, $this->downtime->entry('b1')->progress]);
+        }
     }
 
     public function testDaysLeftOverByOneEntryGoToTheNext(): void

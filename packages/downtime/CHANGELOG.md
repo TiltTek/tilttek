@@ -6,6 +6,17 @@ All notable changes to `tilttek/downtime` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- `Downtime::advance()` tells the observer of every entry it changed, even when it fails on one, then throws its first
+  exception: the entries after it were advanced without a notice.
+- The documentation says that an advance is kept when the observer fails, and is not to be made again: it would spend
+  the days twice.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added
