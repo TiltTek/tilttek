@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bad33d5dfd6bc37db560b9e0cd517810f622f4fbb0cf46628c8b4756cb4f4f82 -->
+<!-- phil-dev source-sha256=984c7dc3f18c61d3f9e3672058a12c37564c147bb056e6c240b40485e67ee334 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -149,6 +149,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/downtime`](https://github.com/TiltTek/downtime) | Suivre ce que font les personnages entre les séances : activités que déclare le système de jeu, avec leurs jours, leurs coûts et leurs résultats, dans un journal par personnage. |
 | [`tilttek/factions`](https://github.com/TiltTek/factions) | Suivre où en sont le groupe et chaque personnage avec les factions d'une campagne : paliers nommés, rangs, relations entre factions, chaque changement avec sa raison. |
 | [`tilttek/player-knowledge`](https://github.com/TiltTek/player-knowledge) | Garder des secrets loin des joueurs dont les personnages ne les ont jamais appris : révélés à un, à certains ou à tous, datés, partagés en jeu, à part de ce que savent les joueurs. |
+| [`tilttek/relationships`](https://github.com/TiltTek/relationships) | Des liens datés entre personnages et PNJ, orientés ou réciproques, chaque changement gardé, explorés en un graphe qui cache ce qu'un lecteur n'a jamais appris. |
 | [`tilttek/polyglot`](https://github.com/TiltTek/polyglot) | Montrer à chaque joueur seulement les mots que comprend son personnage : langues, écritures, compréhension partielle, et des mots masqués qui n'atteignent jamais la page. |
 | [`tilttek/campaign-wiki`](https://github.com/TiltTek/campaign-wiki) | Gardez le monde d'une campagne dans un seul wiki : des pages liées en tapant leur nom, des secrets du maître de jeu cachés par bloc jusqu'à leur révélation, lu comme chaque joueur le voit. |
 | [`tilttek/journal`](https://github.com/TiltTek/journal) | Gardez l'histoire d'une campagne dans un seul journal : résumés de séance rédigés à partir du jeu, journaux de personnage et solo, secrets cachés par bloc, lus selon ce que chaque joueur peut voir. |
