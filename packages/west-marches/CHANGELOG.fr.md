@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1576fd2c8ff88f04e003010e3012efae627e34d90588404992bddd43a0538930 -->
+<!-- phil-dev source-sha256=d8ad661f82c5af4dd7b6778f73052cc613c6c63d5288545387cf9fd3767cf1c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/west-marches` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

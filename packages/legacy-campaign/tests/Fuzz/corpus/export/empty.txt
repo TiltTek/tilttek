@@ -1,0 +1,1 @@
+{"format":"tilttek.legacy-campaign\/1","sheet":{"campaign":"c","perspective":"game-master","elements":[],"envelopes":[],"changes":0,"changedAt":null,"week":0},"journal":[]}
