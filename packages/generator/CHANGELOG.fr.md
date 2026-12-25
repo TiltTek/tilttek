@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=903b43c42466d9b9d0a861588dd4c4a4770d06a3d27a1512d4800d6dd8a61bab -->
+<!-- phil-dev source-sha256=e82fd4adbcc20d986d60f64ade73f5930679cd69577c1071018c7752bb138ab1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ La prochaine version est la 0.3.0-alpha.
   résultats pouvaient prendre cent fois la limite d'un seul.
 - Les valeurs et tableaux d'un `where:` et d'un `not:` sont comptés contre `Limits::$steps` à chaque tirage, et le temps
   est vérifié avant : un tableau qui se contient deux fois, vingt fois de suite, se dépliait en un million de valeurs.
+- Les étiquettes sur lesquelles un tirage a filtré ne sont plus gardées d'un tirage à l'autre, seulement leur
+  empreinte : 64 filtres par liste, aussi longs qu'un gabarit les fait, restaient dans la mémoire d'un processus
+  qui dure.
 - `FileLoader` borne les fichiers, leurs octets et les valeurs qu'ils contiennent, alias YAML dépliés ; un fichier trop
   long est refusé avant d'être décodé.
 - Une liste de Markov de plus de lettres que `Limits::$letters` est refusée avant d'apprendre, et ce que les listes ont

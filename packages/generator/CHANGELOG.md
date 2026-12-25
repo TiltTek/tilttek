@@ -21,6 +21,8 @@ The next version is 0.3.0-alpha.
   hundred of them could take a hundred times the limit of one.
 - The values and arrays of a `where:` and a `not:` are counted against `Limits::$steps` by pick, and the time is checked
   before: an array that holds itself twice, twenty times over, unfolded into a million values.
+- The tags a pick filtered on are no longer kept from a draw to the next, only their digest: 64 filters by list, as long
+  as a template makes them, stayed in the memory of a long-running process.
 - `FileLoader` bounds the files, their bytes and the values they hold, YAML aliases unfolded; a file too long is refused
   before it is decoded.
 - A Markov list of more letters than `Limits::$letters` is refused before it learns, and what the lists learnt is kept

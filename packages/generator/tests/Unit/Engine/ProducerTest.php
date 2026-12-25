@@ -43,6 +43,24 @@ final class ProducerTest extends TestCase
         $producer->pick('l');
     }
 
+    public function testWhatIsKeptBetweenDrawsDoesNotHoldTheTagsOfThePicks(): void
+    {
+        $entry = ['text' => 'abc', 'tags' => ['kind' => 'x']];
+        $catalog = Catalogs::of(
+            ['w' => [$entry], 'm' => ['markov' => ['order' => 1, 'allow_entries' => true], 'entries' => [$entry]]],
+            ['g' => ['templates' => "{% set kind = ['x', \"\\xff\", '".str_repeat('z', 20000)."'] %}{{ pick('w', where: {kind: kind}) }}{{ pick('m', where: {kind: kind}) }}"]],
+        );
+        $producer = new Producer($catalog, new Limits(), 'en', new Grammars(), new DiceRoller(), new SteppingTimer(0.0));
+        $producer->draw('g', new Draw(), new Randomizer());
+
+        foreach (['pools', 'models'] as $kept) {
+            $value = new ReflectionProperty($producer, $kept)->getValue($producer);
+            self::assertIsArray($value);
+            self::assertNotSame([], $value);
+            self::assertStringNotContainsString('zzzz', serialize($value), $kept);
+        }
+    }
+
     public function testAListKeepsTheEntriesOfABoundedNumberOfTagFilters(): void
     {
         self::assertSame(64, Producer::POOLS_PER_LIST);

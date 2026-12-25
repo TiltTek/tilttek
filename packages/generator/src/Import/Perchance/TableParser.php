@@ -341,7 +341,7 @@ final readonly class TableParser
         }
 
         if (!isset($match['method'], $match['count'])) {
-            return new Reference($this->name(rtrim($match['name']), $at));
+            return new Reference($this->name($match['name'], $at));
         }
 
         $count = (int) $match['count'];
