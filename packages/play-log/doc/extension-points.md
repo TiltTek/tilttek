@@ -55,9 +55,37 @@ Every event implements `Event\PlayEvent`, whose `play` and `game` are identifier
 then the seats linked, waiting and unlinked, each in the order of the seats. An application sends a message from
 them — through Messenger, with the identifiers alone — and reads the rest from the log.
 
-`SeatLinked` and `SeatUnlinked` are what an activity journal, such as `tilttek/activity`, counts: an observer records
-an activity of the member on the game for `SeatLinked`, with the play and the member as its idempotency key, and
-cancels it for `SeatUnlinked`. The package depends on no such library.
+### An activity journal
+
+An activity journal, such as `tilttek/activity`, counts a game played for each member linked to the play. The package
+depends on no such library. An observer that followed `SeatLinked` and `SeatUnlinked` alone would miss a correction of
+the game that keeps the same members, which tells `PlayCorrected` only. Let it bring the journal in line with the play
+at **every** `PlayEvent` instead, whatever the event:
+
+1. Read the play from the log. The members wanted are its `Play::linkedMembers()`, on its current game; none when it
+   raises `PlayNotFound`.
+2. Read the application's own rows of the play, one per member: the game recorded, the key of the activity, a counter,
+   and whether it is cancelled. A row stays once its activity is cancelled.
+3. A member wanted whose activity stands on the same game: nothing to do. When the game changed, or the member is no
+   longer wanted, `cancel()` the key of the row.
+4. A member wanted with no standing activity: raise the counter, and `record()` the activity on the current game under a
+   new key, then write it in the row.
+
+The rows and the journal are written in one transaction. The play read decides, not the order in which the events come,
+so that an event received twice changes nothing.
+
+The key is made of the play, the member and the counter, hashed since the identifiers together may be longer than a key:
+
+```php
+$key = 'play:'.hash('xxh128', implode('|', [$play, $member, $count]));
+```
+
+The play and the member alone are not enough: an activity cancelled is never recorded again under its key, and a member
+may be taken off a play, then linked again. The play's version is not enough either: a play deleted, then recorded anew
+under its identifier, starts over.
+
+`Journal::record()` refuses an activity more than thirty days old by default. An old play corrected would then have its
+activity cancelled and none recorded in its place: give this observer a `Journal` built with `past: null`.
 
 ## A game night's plays
 

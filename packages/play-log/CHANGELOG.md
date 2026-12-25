@@ -14,6 +14,11 @@ The next version is 0.2.1-alpha.
 
 - Requires `tilttek/game-catalog` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
 
+### Fixed
+
+- The documentation keeps an activity journal in line with a play at every event: its recipe missed a correction of the
+  game that keeps the same members, and a member taken off a play, then linked again.
+
 ## 0.2.0-alpha - 2026-12-18
 
 A correction naming a member who declined their seat is refused, and a store reads

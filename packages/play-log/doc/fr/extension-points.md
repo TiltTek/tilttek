@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d6f69b6ec6958ddf36d829fc12bf0faab6d3b996bfa266bf092a1523a7c8250 -->
+<!-- phil-dev source-sha256=1761abcb774824f40b2fa7d5a2cf195a43fe8cef79fba3e8c3b6cc8c49aa5b4b -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -56,9 +56,38 @@ Chaque événement implémente `Event\PlayEvent`, dont `play` et `game` sont des
 d'abord, puis les places liées, en attente et déliées, chacune dans l'ordre des places. Une application en tire un
 message — par Messenger, avec les identifiants seuls — et lit le reste dans le journal.
 
-`SeatLinked` et `SeatUnlinked` sont ce que compte un journal d'activité, comme `tilttek/activity` : un observateur
-enregistre une activité du membre sur le jeu pour `SeatLinked`, avec la partie et le membre comme clé d'idempotence, et
-l'annule pour `SeatUnlinked`. Le paquet ne dépend d'aucune bibliothèque de ce genre.
+### Un journal d'activité
+
+Un journal d'activité, comme `tilttek/activity`, compte un jeu joué pour chaque membre lié à la partie. Le paquet ne
+dépend d'aucune bibliothèque de ce genre. Un observateur qui ne suivrait que `SeatLinked` et `SeatUnlinked` manquerait
+une correction du jeu qui garde les mêmes membres, laquelle n'annonce que `PlayCorrected`. Faites-lui plutôt remettre le
+journal d'accord avec la partie à **chaque** `PlayEvent`, quel que soit l'événement :
+
+1. Lisez la partie dans le journal des parties. Les membres voulus sont ses `Play::linkedMembers()`, sur son jeu
+   actuel ; aucun quand il lève `PlayNotFound`.
+2. Lisez les lignes que l'application garde pour la partie, une par membre : le jeu enregistré, la clé de l'activité, un
+   compteur, et si elle est annulée. Une ligne reste une fois son activité annulée.
+3. Un membre voulu dont l'activité tient sur le même jeu : rien à faire. Quand le jeu a changé, ou que le membre n'est
+   plus voulu, annulez par `cancel()` la clé de la ligne.
+4. Un membre voulu sans activité qui tienne : augmentez le compteur, enregistrez par `record()` l'activité sur le jeu
+   actuel sous une nouvelle clé, puis écrivez-la dans la ligne.
+
+Les lignes et le journal s'écrivent dans une seule transaction. La partie lue fait foi, pas l'ordre d'arrivée des
+événements, si bien qu'un événement reçu deux fois ne change rien.
+
+La clé est faite de la partie, du membre et du compteur, hachés car les identifiants réunis peuvent dépasser la longueur
+d'une clé :
+
+```php
+$key = 'play:'.hash('xxh128', implode('|', [$play, $member, $count]));
+```
+
+La partie et le membre seuls ne suffisent pas : une activité annulée ne s'enregistre jamais de nouveau sous sa clé, et
+un membre peut être retiré d'une partie, puis lié de nouveau. La version de la partie ne suffit pas non plus : une
+partie supprimée, puis enregistrée de nouveau sous son identifiant, repart du début.
+
+`Journal::record()` refuse par défaut une activité de plus de trente jours. Une vieille partie corrigée verrait alors
+son activité annulée sans qu'aucune la remplace : donnez à cet observateur un `Journal` construit avec `past: null`.
 
 ## Les parties d'une soirée de jeux
 
