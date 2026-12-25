@@ -11,7 +11,6 @@ use Phil\Checkin\CheckpointId;
 use Phil\Checkin\DeviceId;
 use Phil\Checkin\Direction;
 use Phil\Checkin\InMemoryCheckInLedger;
-use Phil\Checkin\Offline\OfflineScan;
 use Phil\Checkin\ScanId;
 use Phil\Checkin\ScanOutcome;
 use Phil\CheckinBundle\Application\Event\CheckInRecorded;
@@ -56,10 +55,10 @@ final class CheckInRecordedTest extends TestCase
         $ledger->append($online);
         $dispatcher->dispatch(CheckInRecorded::online($online));
 
-        $scan = OfflineScan::of(ScanId::of('b2'), '44', Direction::In, ScanOutcome::Admitted, $clock->now()->modify('-1 day'));
-        $ledger->append(CheckIn::restore($scan->id, '44', CheckpointId::of('panel-2'), Direction::In, ScanOutcome::Admitted, DeviceId::of('desk-2'), $scan->scannedAt, $clock->now(), 2, true));
-        $dispatcher->dispatch(CheckInRecorded::synchronised($scan, CheckpointId::of('panel-2'), DeviceId::of('desk-2'), false));
-        $dispatcher->dispatch(CheckInRecorded::synchronised($scan, CheckpointId::of('panel-2'), DeviceId::of('desk-2'), false));
+        $offline = CheckIn::restore(ScanId::of('b2'), '44', CheckpointId::of('panel-2'), Direction::In, ScanOutcome::Admitted, DeviceId::of('desk-2'), $clock->now()->modify('-1 day'), $clock->now(), 2, true);
+        $ledger->append($offline);
+        $dispatcher->dispatch(CheckInRecorded::synchronised($offline));
+        $dispatcher->dispatch(CheckInRecorded::synchronised($offline));
 
         $member = ResourceReference::of('member', '44');
         $summary = new AttendanceReader($journal)->summary($member, $member, ResourceReference::of('event', 'con'));
