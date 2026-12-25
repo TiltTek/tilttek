@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a567e522b057f67b610f8eaabdb2eb6215395df91720fb9c3c4f8b9e45e3d8bf -->
+<!-- phil-dev source-sha256=c316a69a4156f2acf0de7d0e9b291452019e3f6fae193d49fc7476fe165af883 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/relationships` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 
