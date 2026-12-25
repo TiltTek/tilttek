@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Random\Randomizer;
 use ReflectionProperty;
 use Tilttek\Dice\DiceRoller;
+use Tilttek\Generator\Definition\Entry;
 use Tilttek\Generator\Draw;
 use Tilttek\Generator\Engine\MarkovModel;
 use Tilttek\Generator\Engine\Producer;
@@ -86,6 +87,9 @@ final class ProducerTest extends TestCase
         self::assertIsArray($pools);
         self::assertIsArray($pools['l']);
         self::assertCount(1, $pools['l']);
+
+        new ReflectionProperty($producer, 'pools')->setValue($producer, ['l' => array_map(static fn (): array => [[new Entry('kept')], [1]], $pools['l'])]);
+        self::assertSame('keptkept', $producer->draw('g', new Draw(), new Randomizer())->first());
     }
 
     public function testTheModelsKeptStayUnderTheLimitOfLetters(): void
