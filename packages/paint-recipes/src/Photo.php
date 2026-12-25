@@ -18,6 +18,10 @@ final readonly class Photo
 
     public const int MAX_DESCRIPTION_BYTES = 500;
 
+    public string $credit;
+
+    public string $description;
+
     /**
      * @param string $location    where the application keeps the image: a key of its storage or an address
      * @param string $credit      who took the photo, or where it comes from
@@ -25,11 +29,11 @@ final readonly class Photo
      */
     public function __construct(
         public string $location,
-        public string $credit,
-        public string $description,
+        string $credit,
+        string $description,
     ) {
-        Guard::text($location, self::MAX_LOCATION_BYTES, 'The location of a photo');
-        Guard::text($credit, self::MAX_CREDIT_BYTES, 'The credit of a photo');
-        Guard::text($description, self::MAX_DESCRIPTION_BYTES, 'The description of a photo');
+        Guard::verbatim($location, self::MAX_LOCATION_BYTES, 'The location of a photo');
+        $this->credit = Guard::text($credit, self::MAX_CREDIT_BYTES, 'The credit of a photo');
+        $this->description = Guard::text($description, self::MAX_DESCRIPTION_BYTES, 'The description of a photo');
     }
 }

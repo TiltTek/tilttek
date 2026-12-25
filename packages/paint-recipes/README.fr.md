@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=724d71d83130228626c02b91434daca24a3a026f33ff7bcb4c55106ee1c21ef1 -->
+<!-- phil-dev source-sha256=435c4774cce834251e9949ea873f7942681130ae2cbea5a322ea42d89e108ed3 -->
 # tilttek/paint-recipes
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/paint-recipes/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/paint-recipes)
@@ -13,9 +13,9 @@ manque encore à une recette.
   vernis ; chaque étape pose une peinture, ou un mélange avec la part de chaque peinture, dit quoi faire, sur plusieurs
   lignes au besoin, et, quand ça compte, avec quel outil.
 - **Les peintures telles que vendues** : une peinture, c'est son fabricant, sa gamme et son nom, quelle que soit la
-  casse de leurs lettres, avec un échantillon si le membre en donne un. Aucun catalogue n'est fourni, et aucune
-  peinture n'en remplace une autre parce qu'elle lui ressemble : les variantes d'une étape sont celles dont son auteur
-  se porte garant.
+  casse de leurs lettres et la façon dont leurs accents ont été saisis, avec un échantillon si le membre en donne un.
+  Aucun catalogue n'est fourni, et aucune peinture n'en remplace une autre parce qu'elle lui ressemble : les variantes
+  d'une étape sont celles dont son auteur se porte garant.
 - **Des photos créditées** : une photo d'une étape, gardée là où l'application range l'image, avec de qui elle montre
   le travail et un texte de remplacement pour qui ne peut pas la voir.
 - **Partagées et adaptées** : une recette appartient à son auteur tant qu'il ne la partage pas ; un autre membre
@@ -80,7 +80,8 @@ $recipes->missing('bob-bone', 'member-bob'); // [$sepia]
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-mbstring`.
+PHP 8.5 ou une version plus récente, avec `ext-mbstring`, et `symfony/polyfill-intl-normalizer`, qui remplace
+`ext-intl` quand l'extension manque.
 
 ## Contribuer
 

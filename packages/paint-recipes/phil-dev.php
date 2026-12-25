@@ -29,6 +29,9 @@ return [
         'mutators' => [
             // `PotNames::of()`: the path halved or not, the pot is the same; only a long chain is slower to follow.
             'Coalesce' => ['ignoreSourceCodeByRegex' => ['.*\\$this->next\\[\\$key\\] = \\$this->next\\[\\$next\\] \\?\\? \\$next;']],
+            // `Guard::composed()`: four times the bound is above what any text shrinks, 3.5 times, so one of exactly that
+            // length is refused either way.
+            'LessThanOrEqualTo' => ['ignoreSourceCodeByRegex' => ['.*<= self::MOST_SHRINKING \\* \\$maxBytes.*']],
             // `PaintRecipes::adaptations()`: a store gives only recipes that have an origin.
             'NullSafePropertyCall' => ['ignoreSourceCodeByRegex' => ['.*\\$recipe->origin\\?->author === \\$original->author\\);']],
             // Sets read with `isset()` or by their keys: the value never counts.

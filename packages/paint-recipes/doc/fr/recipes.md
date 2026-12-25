@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53da157af5d0b31062a8c0f4830b3531169d644e93a2d1a89fe5c788a6afc5bf -->
+<!-- phil-dev source-sha256=1b3720a76d392a13b170920e3df6300bd7893988970d21e5e6867a881927cc77 -->
 # Les recettes
 
 ## Les peintures
@@ -13,9 +13,11 @@ $bone = new Paint('Maker', 'Base', 'Bone White', '#E8DCC0');
 La bibliothèque ne fournit aucun catalogue : les membres saisissent les peintures dont ils se servent. Deux peintures
 sont la même quand leurs fabricant, gamme et nom concordent, sans égard à la casse ni aux espaces autour, dans tout
 alphabet : « Écarlate » et « ÉCARLATE » sont une seule peinture (`isSameAs()`, `$key`). Un accent compte toujours :
-« Ecarlate » en est une autre. Deux peintures de fabricants différents ne sont jamais la même, si proches que soient
-leurs couleurs : l'échantillon s'affiche, il ne se compare jamais. Un membre peut quand même dire que deux noms sont un
-seul pot : voir [Un pot renommé](#un-pot-renommé).
+« Ecarlate » en est une autre. Selon l'appareil, « é » se saisit en un caractère, ou en un « e » suivi de son accent :
+la bibliothèque garde les noms, et tout autre texte, sous la forme composée (NFC), et les deux sont donc la même
+peinture. Seule `Photo::$location` est gardée telle quelle, puisqu'elle désigne un fichier. Deux peintures de fabricants
+différents ne sont jamais la même, si proches que soient leurs couleurs : l'échantillon s'affiche, il ne se compare
+jamais. Un membre peut quand même dire que deux noms sont un seul pot : voir [Un pot renommé](#un-pot-renommé).
 
 ## Les étapes
 

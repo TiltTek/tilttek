@@ -31,7 +31,7 @@ $config->setTarget(static function (string $input): void {
     $recipes = new PaintRecipes($store);
     $members = ['ana', 'bob'];
     $techniques = Technique::cases();
-    $paints = [new Paint('Acme', 'Base', 'Bone'), new Paint('Acme', 'Wash', 'Sepia'), new Paint('Other', 'Ink', 'Écarlate'), new Paint('acme', 'BASE', 'bone')];
+    $paints = [new Paint('Acme', 'Base', 'Écru'), new Paint('Acme', 'Wash', 'Sepia'), new Paint('Other', 'Ink', 'Écarlate'), new Paint('acme', 'BASE', "e\u{301}CRU")];
     $mixes = [new Mix([new Part($paints[0], 2), new Part($paints[1])]), new Mix([new Part($paints[2]), new Part($paints[0])])];
     $steps = static fn (int $a, int $b): array => array_map(
         static fn (int $i): Step => new Step($techniques[($a + $i) % 8], 0 === ($a + $b + $i) % 3 ? $mixes[$b % 2] : $paints[($b + $i) % 4], "Paint\r\nthen dry", alternatives: 0 === $i % 2 ? [] : [$paints[($a + $i + 1) % 4]], photo: 0 === $b % 3 ? new Photo('p.jpg', 'Ana', 'Done') : null),

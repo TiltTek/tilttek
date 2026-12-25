@@ -12,7 +12,7 @@ use Tilttek\PaintRecipes\Exception\InvalidRecipe;
  */
 final readonly class SamePot
 {
-    /** The keys of the two paints, whatever their order; up to 1 805 bytes, compared byte for byte. */
+    /** The keys of the two paints, whatever their order; up to 1 205 bytes, compared byte for byte. */
     public string $key;
 
     /**

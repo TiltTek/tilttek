@@ -20,10 +20,14 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "symfony/polyfill-intl-normalizer": "^1.43"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "ext-intl": "Composes the accented letters faster than the polyfill does."
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
