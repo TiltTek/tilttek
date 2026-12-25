@@ -1,0 +1,14 @@
+# Tables and players looking for each other, on phil/matchmaking-bundle. The application gives the service
+# Tilttek\RpgSystems\Systems, the game systems a post may name. Create the three tables with doctrine:migrations:diff,
+# and run tilttek:looking-for-group:purge once a day.
+tilttek_looking_for_group:
+    # The connection of the "doctrine" store of phil_matchmaking, so that a post and its details are written together.
+    # connection: default
+    # Whether a table names a safety tool: optional, recommended or required.
+    # safety_tool_policy: recommended
+    # How long the message of an application is kept at most, from 30 days.
+    # message_retention_days: 180
+
+when@test:
+    tilttek_looking_for_group:
+        store: memory

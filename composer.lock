@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9ebaa02041bf54a7d6403cb6441b4c9e",
+    "content-hash": "104257b59f3a33ecad51786011364001",
     "packages": [],
     "packages-dev": [
         {
@@ -2773,6 +2773,75 @@
             "published-time": "2026-11-11T13:30:23+00:00"
         },
         {
+            "name": "phil/guardian-consent",
+            "version": "0.1.3-alpha",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/parler-haut-interagir-librement/guardian-consent.git",
+                "reference": "6598130689e55b39840460b601d8a11af09a68a5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/guardian-consent/zipball/6598130689e55b39840460b601d8a11af09a68a5",
+                "reference": "6598130689e55b39840460b601d8a11af09a68a5",
+                "shasum": ""
+            },
+            "require": {
+                "ext-sodium": "*",
+                "php": ">=8.5",
+                "psr/clock": "^1.0",
+                "psr/event-dispatcher": "^1.0",
+                "symfony/service-contracts": "^3.8"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4",
+                "symfony/clock": "^8.2"
+            },
+            "suggest": {
+                "symfony/clock": "For a clock to give GuardianConsent, and a frozen one in tests",
+                "symfony/event-dispatcher": "To listen to the events of the consents"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\GuardianConsent\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Parental consent for members under the age of consent: age brackets per jurisdiction, consent per feature by signed email link, dated proofs and withdrawal.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "age-of-consent",
+                "gdpr",
+                "law-25",
+                "minors",
+                "parental-consent",
+                "privacy"
+            ],
+            "support": {
+                "issues": "https://github.com/parler-haut-interagir-librement/guardian-consent/issues",
+                "source": "https://github.com/parler-haut-interagir-librement/guardian-consent/tree/0.1.3-alpha"
+            },
+            "time": "2026-12-16T22:00:00+00:00",
+            "published-time": "2026-12-16T17:45:48+00:00"
+        },
+        {
             "name": "phil/listings",
             "version": "dev-main",
             "dist": {
@@ -2825,6 +2894,78 @@
                 "listings",
                 "matchmaking",
                 "moderation"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "phil/matchmaking-bundle",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../Phil/phil/packages/matchmaking-bundle",
+                "reference": "2dbcc3642e42d115cc48593f315907c713217279"
+            },
+            "require": {
+                "doctrine/dbal": "^4.6",
+                "ext-mbstring": "*",
+                "phil/guardian-consent": "^0.1.3@dev",
+                "phil/listings": "^0.2@dev",
+                "php": ">=8.5",
+                "psr/clock": "^1.0",
+                "psr/event-dispatcher": "^1.0",
+                "symfony/config": "^8.2",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/http-foundation": "^8.2.2"
+            },
+            "require-dev": {
+                "doctrine/orm": "^3.8",
+                "phil/bench": "^0.1@dev",
+                "phpunit/phpunit": "^13.4",
+                "symfony/cache": "^8.2.2",
+                "symfony/clock": "^8.2"
+            },
+            "suggest": {
+                "doctrine/orm": "Adds the four tables of the \"doctrine\" store to the schema its migrations compare."
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\MatchmakingBundle\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Phil\\MatchmakingBundle\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Find partners through listings: criteria, place, introductions by mutual consent, guardian consent for minors, contacts swapped by signed QR code.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "guardian-consent",
+                "listings",
+                "matchmaking",
+                "partners",
+                "symfony-bundle"
             ],
             "transport-options": {
                 "symlink": true,
@@ -12470,6 +12611,7 @@
         "phil/ddd-bundle": 20,
         "phil/dev-tools": 15,
         "phil/listings": 20,
+        "phil/matchmaking-bundle": 20,
         "phil/money": 20,
         "phil/open-badges-bundle": 20,
         "phil/paged-media": 20,
