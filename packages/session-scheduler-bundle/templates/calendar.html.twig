@@ -1,0 +1,30 @@
+{#
+ # The address of a member's sessions, for their calendar application.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{% block title %}{{ 'calendar.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-session-scheduler">
+    <h1>{{ 'calendar.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: 'calendar'}) }}
+    {{ include('@TilttekSessionScheduler/_notice.html.twig') }}
+    <p>{{ 'calendar.help'|trans({}, domain) }}</p>
+    {%- if address is not null %}
+    <p><strong>{{ 'calendar.address'|trans({}, domain) }}</strong></p>
+    <p class="tilttek-session-scheduler__address"><code>{{ address }}</code></p>
+    <p>{{ 'calendar.once'|trans({}, domain) }}</p>
+    {%- elseif givenAt is not null %}
+    <p>{{ 'calendar.given'|trans({when: session_scheduler_day(givenAt)}, domain) }}</p>
+    {%- endif %}
+    <div class="tilttek-session-scheduler__actions">
+        <form method="post" action="{{ path('tilttek_session_scheduler_calendar_issue') }}" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('tilttek_session_scheduler') }}">
+            {% component (session_scheduler_kit('Button')) with {type: 'submit', variant: givenAt is null ? 'primary' : 'outline'} %}{% block content %}{{ (givenAt is null ? 'calendar.issue' : 'calendar.renew')|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        </form>
+        {%- if givenAt is not null %}
+        {{ include('@TilttekSessionScheduler/_button.html.twig', {action: path('tilttek_session_scheduler_calendar_revoke'), label: 'calendar.revoke'|trans({}, domain)}) }}
+        {%- endif %}
+    </div>
+</main>
+{% endblock %}

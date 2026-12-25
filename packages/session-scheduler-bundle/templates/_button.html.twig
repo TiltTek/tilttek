@@ -1,0 +1,12 @@
+{#
+ # A form of one button.
+ #
+ # action: where it posts
+ # label: the words on the button
+ # variant: the variant of the button; "outline" by default
+ # help: the identifier of the text that says what goes; optional
+ #}
+<form method="post" action="{{ action }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('tilttek_session_scheduler') }}">
+    {% component (session_scheduler_kit('Button')) with {type: 'submit', variant: variant|default('outline'), size: 'sm', 'aria-describedby': help|default(null)} %}{% block content %}{{ label }}{% endblock %}{% endcomponent %}
+</form>

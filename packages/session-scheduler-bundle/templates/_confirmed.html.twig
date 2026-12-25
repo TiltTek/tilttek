@@ -1,0 +1,16 @@
+{#
+ # A form of one button that asks to tick a box first.
+ #
+ # name: what the form does, the key of its words and the end of its identifiers
+ # action: where it posts
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+<section aria-labelledby="tilttek-session-scheduler-{{ name }}">
+    <h2 id="tilttek-session-scheduler-{{ name }}">{{ (name ~ '.title')|trans({}, domain) }}</h2>
+    <p id="tilttek-session-scheduler-{{ name }}-help">{{ (name ~ '.help')|trans({}, domain) }}</p>
+    <form method="post" action="{{ action }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('tilttek_session_scheduler') }}">
+        <p><input id="tilttek-session-scheduler-{{ name }}-confirm" type="checkbox" name="confirm" value="1" required aria-describedby="tilttek-session-scheduler-{{ name }}-help"> <label for="tilttek-session-scheduler-{{ name }}-confirm">{{ (name ~ '.confirm')|trans({}, domain) }}</label></p>
+        {% component (session_scheduler_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ (name ~ '.title')|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+</section>

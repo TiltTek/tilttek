@@ -1,0 +1,15 @@
+{#
+ # The buttons a member answers with, those of the answers they have not given.
+ #
+ # session: the `SessionLine`
+ # help: the identifier of the text that says which session
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+<div class="tilttek-session-scheduler__actions">
+    {%- if session.own != 'coming' %}
+    {{ include('@TilttekSessionScheduler/_button.html.twig', {action: path('tilttek_session_scheduler_confirm', {session: session.id}), label: 'reply.confirm'|trans({}, domain), variant: session.own ? 'outline' : 'primary'}) }}
+    {%- endif %}
+    {%- if session.own not in ['absent', 'absent-late'] %}
+    {{ include('@TilttekSessionScheduler/_button.html.twig', {action: path('tilttek_session_scheduler_absent', {session: session.id}), label: 'reply.absent'|trans({}, domain)}) }}
+    {%- endif %}
+</div>

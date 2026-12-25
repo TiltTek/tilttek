@@ -1,0 +1,15 @@
+{#
+ # The links to the pages before and after.
+ #
+ # route: the route of the page
+ # parameters: its parameters, without the page
+ # page, pages: the page shown, and how many there are
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{%- if pages > 1 %}
+<nav class="tilttek-session-scheduler__actions" aria-label="{{ 'pages.label'|trans({}, domain) }}">
+    {% if page > 1 %}<a rel="prev" href="{{ path(route, parameters|merge({page: page - 1})) }}">{{ 'pages.previous'|trans({}, domain) }}</a>{% endif %}
+    <span>{{ 'pages.page'|trans({page: page, pages: pages}, domain) }}</span>
+    {% if page < pages %}<a rel="next" href="{{ path(route, parameters|merge({page: page + 1})) }}">{{ 'pages.next'|trans({}, domain) }}</a>{% endif %}
+</nav>
+{%- endif %}

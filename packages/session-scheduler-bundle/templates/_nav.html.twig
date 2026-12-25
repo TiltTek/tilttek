@@ -1,0 +1,14 @@
+{#
+ # The links between the screens.
+ #
+ # current: the key of the page shown, or an empty text
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+<link rel="stylesheet" href="{{ path('tilttek_session_scheduler_css') }}">
+<nav class="tilttek-session-scheduler__nav" aria-label="{{ 'nav.label'|trans({}, domain) }}">
+    <ul role="list">
+        {%- for page in plans ? ['index', 'series', 'new', 'calendar'] : ['index', 'series', 'calendar'] %}
+        <li><a href="{{ path('tilttek_session_scheduler_' ~ page) }}"{% if current == page %} aria-current="page"{% endif %}>{{ ('nav.' ~ page)|trans({}, domain) }}</a></li>
+        {%- endfor %}
+    </ul>
+</nav>

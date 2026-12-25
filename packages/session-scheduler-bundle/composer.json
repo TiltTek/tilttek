@@ -1,0 +1,98 @@
+{
+    "name": "tilttek/session-scheduler-bundle",
+    "description": "Campaign sessions in a Symfony application: recurring dates, attendance and absences, substitute game masters, reminders and a personal iCalendar feed.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "symfony-ux",
+        "role-playing-games",
+        "campaign",
+        "scheduling",
+        "attendance",
+        "reminders",
+        "icalendar",
+        "doctrine-orm"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/calendar-sync": "^0.1.8@dev",
+        "phil/recurrence": "^0.1@dev",
+        "phil/url": "^0.3@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/form": "^8.2.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/intl": "^8.2",
+        "symfony/options-resolver": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/validator": "^8.2.2",
+        "tilttek/session-scheduler": "^0.3@dev",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/privacy-bundle": "^0.7@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
+        "symfony/yaml": "^8.2"
+    },
+    "suggest": {
+        "phil/privacy-bundle": "To export and erase what the schedule keeps of a member with the rest of their account",
+        "phil/scheduling-poll-bundle": "To put dates to the members of a table, through an adapter of the application",
+        "phil/ux-kit-bundle": "For the recipes Button, Badge and Alert the screens are built of, through the Symfony UX Toolkit",
+        "symfony/scheduler": "To hand over the reminders every few minutes, with Symfony Messenger",
+        "symfony/ux-twig-component": "For the screens, built of the recipes of a kit of the Symfony UX Toolkit"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\SessionSchedulerBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\SessionSchedulerBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

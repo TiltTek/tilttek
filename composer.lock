@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "104257b59f3a33ecad51786011364001",
+    "content-hash": "297018d2a6828ff5310d9a613f52e771",
     "packages": [],
     "packages-dev": [
         {
@@ -1844,6 +1844,77 @@
                 "microbenchmark",
                 "performance",
                 "profiling"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "phil/calendar-sync",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../Phil/phil/packages/calendar-sync",
+                "reference": "461689843b5d63c93faded05eb44a503b8d5e2ae"
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-intl": "*",
+                "ext-libxml": "*",
+                "ext-mbstring": "*",
+                "phil/recurrence": "^0.1@dev",
+                "phil/safe-http": "^0.5.1@dev || ^0.6@dev",
+                "phil/url": "^0.2@dev || ^0.3@dev",
+                "php": ">=8.5",
+                "symfony/clock": "^8.2",
+                "symfony/http-client": "^8.2.2",
+                "symfony/http-client-contracts": "^3.8",
+                "symfony/http-foundation": "^8.2.2"
+            },
+            "require-dev": {
+                "phil/bench": "^0.1@dev",
+                "phpunit/phpunit": "^13.4",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "symfony/messenger": "For RefreshBusyTimes and SyncEvent handled by a worker"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\CalendarSync\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Phil\\CalendarSync\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Sync with external calendars: busy times read from iCalendar feeds, CalDAV, Google Calendar and Microsoft Graph, and your events written back to them.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "caldav",
+                "calendar",
+                "free-busy",
+                "icalendar",
+                "synchronization"
             ],
             "transport-options": {
                 "symlink": true,
@@ -12602,6 +12673,7 @@
     "stability-flags": {
         "phil/almanac": 20,
         "phil/bench": 20,
+        "phil/calendar-sync": 20,
         "phil/checkin": 20,
         "phil/checkin-bundle": 20,
         "phil/commerce-bundle": 20,

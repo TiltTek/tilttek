@@ -1,0 +1,15 @@
+{#
+ # A new series, or a change of one.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{%- set key = series is null ? 'new' : 'edit' -%}
+{% block title %}{{ (key ~ '.heading')|trans({campaign: campaign}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-session-scheduler">
+    <h1>{{ (key ~ '.heading')|trans({campaign: campaign}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: series is null ? 'new' : ''}) }}
+    <p>{{ (key ~ '.help')|trans({}, domain) }}</p>
+    {{ include('@TilttekSessionScheduler/_form.html.twig', {submit: (key ~ '.save')|trans({}, domain), back: series is null ? path('tilttek_session_scheduler_series') : path('tilttek_session_scheduler_series_show', {series: series})}) }}
+</main>
+{% endblock %}

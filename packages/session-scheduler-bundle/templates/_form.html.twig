@@ -1,0 +1,16 @@
+{#
+ # The rest of a form and its buttons.
+ #
+ # form: the form
+ # submit: the words on the button
+ # back: where the cancel link goes
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+    {{ form_rest(form) }}
+    <div class="tilttek-session-scheduler__actions">
+        {% component (session_scheduler_kit('Button')) with {type: 'submit'} %}{% block content %}{{ submit }}{% endblock %}{% endcomponent %}
+        <a href="{{ back }}">{{ 'cancel'|trans({}, domain) }}</a>
+    </div>
+{{ form_end(form) }}

@@ -1,0 +1,13 @@
+{#
+ # Where a session stands and what the viewer answered, as badges, when there is something to say.
+ #
+ # session: the `SessionLine`
+ #}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{%- if session.status != 'planned' %} {% component (session_scheduler_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ ('status.' ~ session.status)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- elseif not session.open %} {% component (session_scheduler_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'status.started'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- endif %}
+{%- if session.moved and session.status == 'planned' %} {% component (session_scheduler_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'status.moved'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- elseif session.offCalendar and session.status == 'planned' %} {% component (session_scheduler_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'status.off_calendar'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- endif %}
+{%- if session.own and session.status != 'cancelled' %} {% component (session_scheduler_kit('Badge')) with {} %}{% block content %}{{ ('own.' ~ session.own)|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif -%}

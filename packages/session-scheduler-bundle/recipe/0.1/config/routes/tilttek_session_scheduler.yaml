@@ -1,0 +1,3 @@
+tilttek_session_scheduler:
+    resource: '@TilttekSessionSchedulerBundle/config/routes.php'
+    prefix: /sessions

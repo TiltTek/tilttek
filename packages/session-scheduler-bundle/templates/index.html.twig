@@ -1,0 +1,18 @@
+{#
+ # The sessions to come a member plays in or runs, and their answers.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_session_scheduler' -%}
+{% block title %}{{ 'index.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-session-scheduler">
+    <h1>{{ 'index.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: 'index'}) }}
+    {%- if sessions is empty %}
+    <p>{{ 'index.none'|trans({}, domain) }}</p>
+    {%- else %}
+    {{ include('@TilttekSessionScheduler/_sessions.html.twig', {campaign: true, replies: true, prefix: 'coming'}) }}
+    {{ include('@TilttekSessionScheduler/_pages.html.twig', {route: 'tilttek_session_scheduler_index', parameters: {}, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+</main>
+{% endblock %}
