@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5af4e951e23068e0eb06604ab632aac1cb16c86e7996367ca8a6c3aa528756bf -->
+<!-- phil-dev source-sha256=0613abfa638b108aaa3f34c262c35d6dcefdd156f16ce1e6964ceee802c8cf91 -->
 # Configuration
 
 ```yaml
@@ -17,7 +17,7 @@ tilttek_dice_tower:
 
 | Clé | Valeur par défaut | Ce qu'elle règle |
 |---|---|---|
-| `history` | `20` | Combien d'entrées un spectateur lit d'un coup, de 1 à 200 : les dernières quand la surcouche est dessinée, et celles qu'il a manquées quand la connexion revient |
+| `history` | `20` | Combien d'entrées un spectateur lit d'un coup, de 1 à 200 : les dernières quand la surcouche est dessinée, et chaque page de celles qu'il a manquées quand la connexion revient |
 | `topic_prefix` | `urn:tilttek:dice-tower:` | Ce qui précède la référence d'une table, encodée pour une URL, dans le sujet de sa tour |
 | `table_access` | `null` | Le service, un `TableAccess`, qui dit si le spectateur courant peut regarder une table ; personne ne le peut si la valeur est nulle |
 | `hub` | `Symfony\Component\Mercure\HubInterface` | Le service du hub Mercure où chaque nouvelle entrée est poussée ; une valeur nulle, ou un service qui n'existe pas, ne pousse rien |

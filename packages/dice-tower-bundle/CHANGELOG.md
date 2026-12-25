@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
+### Added
+
+- `DiceTower::after()` gives a `TowerPage`: the entries after a position, and whether others follow them. The answer of
+  the route of the missed entries says it too, as `more`.
+
 ### Changed
 
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
@@ -21,6 +26,20 @@ The next version is 0.2.2-alpha.
 
 ### Fixed
 
+- A read of the missed entries that fails is tried again, and the live entries wait for it: the first one to arrive was
+  shown, and those missed before it were never asked for again.
+- An absence longer than the `history` is read page after page: only the first page was, and a live entry arriving
+  meanwhile hid the rest for good.
+- A topic renewed while the missed entries are read is subscribed to: the viewer stayed offline until the page was
+  loaded again.
+- A renewal whose notice was lost is found when the connection comes back, by the address the route gives: the page
+  went back to the former topic and received nothing more, without a word.
+- A tower taken off the page opens no connection when an answer comes late, and one put back on it no longer fails on
+  the read of its first stay.
+- The status line says the connection lost until the missed entries are read: it was emptied before, even when the read
+  then failed.
+- The rolls erased from the journal take no place among the entries read, those after a position or the last ones: a
+  page full of them came back empty, although other entries followed.
 - `TowerDrop` keeps `droppedAt()` in UTC and gives it in UTC: under a PHP time zone other than UTC, it came back
   shifted, or an hour off the night the clocks go back. The column does not change; an application whose clock does not
   give UTC converts the drops already kept once; see [Upgrading](doc/upgrading.md#from-021).

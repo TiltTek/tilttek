@@ -51,8 +51,24 @@ final class TowerEntriesControllerTest extends TestCase
         self::assertSame(['position', 'table', 'roll', 'roller', 'rolled_at', 'results'], array_keys($body['entries'][0]));
         self::assertSame('table:7', $body['entries'][0]['table']);
         self::assertSame(1, $body['entries'][0]['position']);
-        self::assertSame(['entries', 'hub'], array_keys($body));
+        self::assertSame(['entries', 'more', 'hub'], array_keys($body));
+        self::assertTrue($body['more']);
         self::assertNull($body['hub']);
+    }
+
+    public function testTheAnswerSaysWhetherOtherEntriesFollow(): void
+    {
+        $tower = new Tower();
+
+        foreach (['1d4', '1d6', '1d8', '1d10'] as $expression) {
+            $tower->tower->roll(Tower::table(), $expression);
+        }
+
+        $controller = new TowerEntriesController($tower->tower, new Tables('table:7'));
+
+        self::assertStringContainsString('"more":true', (string) $controller(Request::create('/?after=0'), 'table:7')->getContent());
+        self::assertStringContainsString('"more":false', (string) $controller(Request::create('/?after=1'), 'table:7')->getContent());
+        self::assertStringContainsString('"more":false', (string) $controller(Request::create('/'), 'table:7')->getContent());
     }
 
     public function testTheAnswerGivesTheSubscriptionToTheCurrentTopic(): void
@@ -68,7 +84,7 @@ final class TowerEntriesControllerTest extends TestCase
 
         $response = new TowerEntriesController($tower->tower, $tables, $subscriptions)($request, 'table:7');
 
-        /** @var array{entries: list<mixed>, hub: ?string} $body */
+        /** @var array{entries: list<mixed>, more: bool, hub: ?string} $body */
         $body = json_decode((string) $response->getContent(), true, 512, \JSON_THROW_ON_ERROR);
         self::assertSame('https://hub.test/.well-known/mercure?match=urn%3Atilttek%3Adice-tower%3Atable%253A7%2F1', $body['hub']);
         self::assertTrue($request->attributes->has('_mercure_authorization_cookies'));

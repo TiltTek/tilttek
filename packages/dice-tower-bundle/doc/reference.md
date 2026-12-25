@@ -8,6 +8,7 @@
 | `Domain\Contract\TowerDropRepository` | The log of the towers and the cursor of each table |
 | `Application\DiceTower` | Rolls dropped, entries read in order, missed entries read again, a roller's drops erased, a topic renewed |
 | `Application\TowerEntry` | An entry as everyone at the table sees it, and its payload |
+| `Application\TowerPage` | The entries after a position, and whether others follow them |
 | `Application\RollSummary` | The bounded summary of a recorded roll |
 | `Application\TowerTopics` | The topic of each table's tower, at its current generation |
 | `Application\TowerRelays` | Hands each entry to the relays, at once or through a bus |
@@ -43,6 +44,9 @@
 | Route | Path |
 |---|---|
 | `tilttek_dice_tower_entries` | `GET /dice-tower/{table}/entries?after={position}` |
+
+The route answers `{"entries": […], "more": false, "hub": "…"}`: the entries, whether others follow them, and the address
+to subscribe to, null without a hub.
 
 | Assets | What they are |
 |---|---|

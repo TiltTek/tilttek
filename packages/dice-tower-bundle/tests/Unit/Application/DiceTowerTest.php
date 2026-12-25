@@ -13,6 +13,7 @@ use Tilttek\DiceBundle\Application\Exception\UnknownRoll;
 use Tilttek\DiceTowerBundle\Application\DiceTower;
 use Tilttek\DiceTowerBundle\Application\NoTowerPublisher;
 use Tilttek\DiceTowerBundle\Application\TowerEntry;
+use Tilttek\DiceTowerBundle\Application\TowerPage;
 use Tilttek\DiceTowerBundle\Application\TowerRelays;
 use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\RecordingPublisher;
 use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\RecordingRelay;
@@ -20,6 +21,7 @@ use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\Tower;
 
 #[CoversClass(DiceTower::class)]
 #[CoversClass(TowerEntry::class)]
+#[CoversClass(TowerPage::class)]
 #[CoversClass(NoTowerPublisher::class)]
 final class DiceTowerTest extends TestCase
 {
@@ -135,6 +137,59 @@ final class DiceTowerTest extends TestCase
         self::assertNull($tower->drops->at(Tower::table(), 1));
     }
 
+    public function testAPageSaysWhetherOtherEntriesFollowIt(): void
+    {
+        $tower = $this->towerOfRollers('1', '1', '1', '1', '1');
+
+        self::assertEquals(new TowerPage($tower->tower->entries(Tower::table(), 0), true), $tower->tower->after(Tower::table(), 0));
+        self::assertSame([[2, 3, 4], true], $this->page($tower, 1));
+        self::assertSame([[3, 4, 5], false], $this->page($tower, 2));
+        self::assertSame([[5], false], $this->page($tower, 4));
+        self::assertSame([[], false], $this->page($tower, 5));
+    }
+
+    public function testTheErasedRollsTakeNoPlaceAmongTheEntriesAfterAPosition(): void
+    {
+        $tower = $this->towerOfRollers('2', '1', '1', '1', '1', '1', '2', '1', '1', '1', '2', '2', '2');
+        $tower->dice->eraseOwner(Tower::member());
+
+        self::assertSame([[1, 7, 11], true], $this->page($tower, 0));
+        self::assertSame([[7, 11, 12], true], $this->page($tower, 1));
+        self::assertSame([[11, 12, 13], false], $this->page($tower, 7));
+        self::assertSame([7, 11, 12], $this->positions($tower->tower->entries(Tower::table(), 1)));
+    }
+
+    public function testTheErasedRollsTakeNoPlaceAmongTheLastEntries(): void
+    {
+        $tower = $this->towerOfRollers('2', '2', '2', '2', '1', '1', '1', '1', '1', '2', '1');
+        $tower->dice->eraseOwner(Tower::member());
+
+        self::assertSame([3, 4, 10], $this->positions($tower->tower->entries(Tower::table())));
+    }
+
+    public function testTheLogIsReadAgainOnlyWhenErasedRollsLeaveAPageShort(): void
+    {
+        $tower = $this->towerOfRollers('2', '2', '2', '2', '1', '1', '1', '1', '1', '2', '2', '2', '2');
+        $tower->dice->eraseOwner(Tower::member());
+
+        self::assertSame([[1, 2, 3], [4]], $this->reads($tower, 0));
+        self::assertSame([[3, 4, 10], [4, 4, 4]], $this->reads($tower, 2));
+        self::assertSame([[11, 12, 13], [4]], $this->reads($tower, 10));
+        self::assertSame([[11, 12, 13], [3]], $this->reads($tower, null));
+        $tower->drops->eraseRoller(Tower::member('2'));
+        $tower->tower->roll(Tower::table(), '1d6', Tower::member('3'));
+        self::assertSame([[14], [3, 6, 12]], $this->reads($tower, null));
+    }
+
+    public function testATowerWhoseRollsAreAllErasedIsEmpty(): void
+    {
+        $tower = $this->towerOfRollers('1', '1', '1', '1', '1', '1');
+        $tower->dice->eraseOwner(Tower::member());
+
+        self::assertSame([], $tower->tower->entries(Tower::table()));
+        self::assertSame([[], false], $this->page($tower, 0));
+    }
+
     #[TestWith([0])]
     #[TestWith([201])]
     public function testTheHistoryIsBounded(int $history): void
@@ -159,11 +214,48 @@ final class DiceTowerTest extends TestCase
     public function testWithoutPublisherNorRelayTheRollIsDroppedAlone(): void
     {
         $tower = new Tower();
-        $tower = new DiceTower($tower->drops, $tower->rolls, $tower->dice, $tower->clock);
+        $tower = new DiceTower($tower->reads, $tower->rolls, $tower->dice, $tower->clock);
         new NoTowerPublisher()->publish($tower->roll(Tower::table(), '1d6'));
 
         self::assertCount(1, $tower->entries(Tower::table()));
         self::assertCount(1, $tower->entries(Tower::table(), 0));
+    }
+
+    /**
+     * A tower where these members rolled, one after the other.
+     */
+    private function towerOfRollers(string ...$members): Tower
+    {
+        $tower = new Tower();
+
+        foreach ($members as $member) {
+            $tower->tower->roll(Tower::table(), '1d6', Tower::member($member));
+        }
+
+        return $tower;
+    }
+
+    /**
+     * The positions read, after one or the last ones, and the limit of each read of the log.
+     *
+     * @return array{list<int>, list<int>}
+     */
+    private function reads(Tower $tower, ?int $after): array
+    {
+        $tower->reads->limits = [];
+        $entries = $tower->tower->entries(Tower::table(), $after);
+
+        return [$this->positions($entries), $tower->reads->limits];
+    }
+
+    /**
+     * @return array{list<int>, bool}
+     */
+    private function page(Tower $tower, int $after): array
+    {
+        $page = $tower->tower->after(Tower::table(), $after);
+
+        return [$this->positions($page->entries), $page->more];
     }
 
     /**

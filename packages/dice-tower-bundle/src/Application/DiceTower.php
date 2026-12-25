@@ -73,24 +73,31 @@ final readonly class DiceTower
 
     /**
      * The entries of a table's tower, the earliest first: the last ones, or those after a position — what a viewer
-     * missed —, as many as the history at most. A roll erased from the journal since is left out.
+     * missed —, as many as the history at most. A roll erased from the journal since is left out and takes no place.
      *
      * @return list<TowerEntry>
      */
     public function entries(ResourceReference $table, ?int $after = null): array
     {
-        $drops = null === $after ? $this->drops->latest($table, $this->history) : $this->drops->after($table, $after, $this->history);
+        return null === $after ? $this->latest($table) : $this->after($table, $after)->entries;
+    }
+
+    /**
+     * The entries after a position, as many as the history at most, and whether others follow them.
+     */
+    public function after(ResourceReference $table, int $position): TowerPage
+    {
+        // One more than the page tells whether others follow.
+        $limit = $this->history + 1;
         $entries = [];
 
-        foreach ($drops as $drop) {
-            $entry = $this->read($drop);
+        do {
+            $drops = $this->drops->after($table, $position, $limit);
+            $entries = [...$entries, ...$this->readAll($drops)];
+            $position = array_last($drops)?->position() ?? $position;
+        } while (\count($drops) === $limit && \count($entries) < $limit);
 
-            if ($entry instanceof TowerEntry) {
-                $entries[] = $entry;
-            }
-        }
-
-        return $entries;
+        return new TowerPage(\array_slice($entries, 0, $this->history), \count($entries) > $this->history);
     }
 
     public function entry(ResourceReference $table, int $position): ?TowerEntry
@@ -126,6 +133,37 @@ final readonly class DiceTower
         $this->relays->dispatch($entry);
 
         return $entry;
+    }
+
+    /**
+     * The last entries, read twice as far back each time erased rolls leave too few of them.
+     *
+     * @return list<TowerEntry>
+     */
+    private function latest(ResourceReference $table): array
+    {
+        $limit = $this->history;
+
+        while (true) {
+            $drops = $this->drops->latest($table, $limit);
+            $entries = $this->readAll($drops);
+
+            if (\count($drops) < $limit || \count($entries) >= $this->history) {
+                return \array_slice($entries, -$this->history);
+            }
+
+            $limit *= 2;
+        }
+    }
+
+    /**
+     * @param list<TowerDrop> $drops
+     *
+     * @return array<int, TowerEntry>
+     */
+    private function readAll(array $drops): array
+    {
+        return array_filter(array_map($this->read(...), $drops));
     }
 
     private function read(TowerDrop $drop): ?TowerEntry

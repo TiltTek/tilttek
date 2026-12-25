@@ -5,16 +5,17 @@
 ```sh
 composer install
 vendor/bin/phpunit --no-configuration tests
-node --test tests/js
+node --import ./tests/js/register.mjs --test 'tests/js/**/*.test.mjs'
 ```
 
 The unit suite, under `tests/Unit`, runs without a kernel, a database or a network: the summary of a roll and its
 bounds, the tower on the journal and the log in memory, the log on SQLite in memory, the relays at once and through a
 bus, the publisher on a hub that keeps what it is given, the subscriptions and their cookie, the route of the missed
-entries, the view of the overlay and the configuration. The functional test boots a small application — TilttekDiceBundle
-with a coin, Twig and TwigComponent in French, the `Card` recipe of the PHIL UX kit copied where `ux:install` puts it,
-and a hub that keeps what is pushed — and rolls, reads the route and draws the overlay. The scripts of the controller
-are tested with Node's test runner. In the monorepo, Infection holds the package at 100 % of covered mutants.
+entries, the view of the overlay and the configuration. The functional test boots a small application —
+TilttekDiceBundle with a coin, Twig and TwigComponent in French, the `Card` recipe of the PHIL UX kit copied where
+`ux:install` puts it, and a hub that keeps what is pushed — and rolls, reads the route and draws the overlay. The
+controller and its scripts are tested with Node's test runner, with stand-ins for the hub, the route and Stimulus. In
+the monorepo, Infection holds the package at 100 % of covered mutants.
 
 ## Testing an application that uses a tower
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27187055a5af6a70c2606426a03d6c6fb94825b72b840d289fdf95e39ef97391 -->
+<!-- phil-dev source-sha256=2be1fcc3990cf440d2261eb4be390bda227ce57b2c2cf3eb24f8e2fa31b5b55d -->
 # La tour en PHP
 
 `DiceTower` est un service public. Une table, un lanceur et un membre sont des `Phil\Resource\ResourceReference` que
@@ -31,12 +31,17 @@ et remis aux relais. Un hub ou un relais qui échoue est journalisé ; le jet re
 $tower->entries($table);       // the last entries, the earliest first
 $tower->entries($table, 41);   // the entries after the position 41
 $tower->entry($table, 42);     // one entry, or null
+
+$page = $tower->after($table, 41);
+$page->entries;                // the entries after the position 41
+$page->more;                   // whether others follow them
 ```
 
-Les deux listes contiennent au plus autant d'entrées que `history`. Un jet effacé du journal depuis son dépôt est
-laissé de côté. Chaque table compte ses propres positions, à partir de 1, pour qu'elles ne disent rien des autres
-tables : un spectateur retient la dernière position qu'il a vue et demande celles qui la suivent. Une position n'est
-jamais donnée deux fois, même après l'effacement de son dépôt.
+Chaque liste contient au plus autant d'entrées que `history`. Un jet effacé du journal depuis son dépôt est laissé de
+côté et ne prend aucune place dans la liste. Un spectateur qui a manqué plus d'une page demande la suivante après la
+dernière entrée lue, tant que `more` est vrai. Chaque table compte ses propres positions, à partir de 1, pour qu'elles
+ne disent rien des autres tables : un spectateur retient la dernière position qu'il a vue et demande celles qui la
+suivent. Une position n'est jamais donnée deux fois, même après l'effacement de son dépôt.
 
 ## Quand un spectateur perd l'accès
 
@@ -50,7 +55,8 @@ $tower->renew($table);
 La tour publie alors sur la génération suivante du sujet, à laquelle seul un spectateur que `TableAccess` autorise
 encore est abonné : les connexions et les autorisations données avant ne reçoivent plus rien. L'ancien sujet en est
 averti une fois, `{"renewed": true}`, sans aucune entrée ; le contrôleur de la surcouche lit alors l'adresse du
-nouveau sujet depuis la route des entrées manquées, qui refuse un spectateur qui a perdu l'accès.
+nouveau sujet depuis la route des entrées manquées, qui refuse un spectateur qui a perdu l'accès. Une page qui n'a pas
+reçu cet avis, parce que sa connexion était coupée, trouve la nouvelle adresse à son retour.
 
 ## La charge utile
 
@@ -93,7 +99,9 @@ $diceRolls->eraseOwner($member);
 $tower->eraseRoller($member);
 ```
 
-Une entrée dont le jet a été effacé du journal n'est plus montrée, même avant que son dépôt soit effacé.
+Une entrée dont le jet a été effacé du journal n'est plus donnée, même avant que son dépôt soit effacé. Une page déjà
+ouverte garde les entrées qu'elle montre jusqu'à ce qu'elle soit rechargée : rien ne l'avertit de l'effacement. Une
+application qui doit les retirer tout de suite fait recharger ses pages ouvertes.
 
 ## Processus de longue durée
 

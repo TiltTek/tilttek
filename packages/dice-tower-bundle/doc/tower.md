@@ -30,11 +30,17 @@ the relays. A hub or a relay that fails is logged; the roll stays in the log.
 $tower->entries($table);       // the last entries, the earliest first
 $tower->entries($table, 41);   // the entries after the position 41
 $tower->entry($table, 42);     // one entry, or null
+
+$page = $tower->after($table, 41);
+$page->entries;                // the entries after the position 41
+$page->more;                   // whether others follow them
 ```
 
-Both lists hold as many entries as the `history` at most. A roll erased from the journal since it was dropped is left
-out. Each table counts its own positions, from 1, so that they say nothing of the other tables: a viewer remembers the
-last position it saw and asks for those after it. A position is never given twice, even after its drop is erased.
+Each list holds as many entries as the `history` at most. A roll erased from the journal since it was dropped is left
+out and takes no place in the list. A viewer who missed more than one page asks for the next one after the last entry
+it read, as long as `more` is true. Each table counts its own positions, from 1, so that they say nothing of the other
+tables: a viewer remembers the last position it saw and asks for those after it. A position is never given twice, even
+after its drop is erased.
 
 ## When a viewer loses access
 
@@ -48,7 +54,8 @@ $tower->renew($table);
 The tower then publishes to the next generation of the topic, which only a viewer `TableAccess` still allows is
 subscribed to: the connections and the authorizations given before receive nothing more. The former topic is told
 once, `{"renewed": true}`, with no entry; the overlay's controller then reads the address of the new topic from the
-route of the missed entries, which refuses a viewer who lost access.
+route of the missed entries, which refuses a viewer who lost access. A page that did not receive this notice, its
+connection being down, finds the new address when it comes back.
 
 ## The payload
 
@@ -91,7 +98,9 @@ $diceRolls->eraseOwner($member);
 $tower->eraseRoller($member);
 ```
 
-An entry whose roll was erased from the journal is no longer shown, even before its drop is erased.
+An entry whose roll was erased from the journal is no longer given, even before its drop is erased. A page already open
+keeps the entries it shows until it is loaded again: nothing tells it of the erasure. An application that must take
+them away at once has its open pages loaded again.
 
 ## Long-running processes
 

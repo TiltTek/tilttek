@@ -16,7 +16,7 @@ tilttek_dice_tower:
 
 | Key | Default | What it sets |
 |---|---|---|
-| `history` | `20` | How many entries a viewer reads at once, from 1 to 200: the last ones when the overlay is drawn, and those missed when the connection comes back |
+| `history` | `20` | How many entries a viewer reads at once, from 1 to 200: the last ones when the overlay is drawn, and each page of those missed when the connection comes back |
 | `topic_prefix` | `urn:tilttek:dice-tower:` | What comes before a table's reference, URL-encoded, in the topic of its tower |
 | `table_access` | `null` | The service, a `TableAccess`, that says whether the current viewer may watch a table; nobody may when null |
 | `hub` | `Symfony\Component\Mercure\HubInterface` | The service of the Mercure hub each new entry is pushed to; null, or a service that does not exist, pushes nothing |
