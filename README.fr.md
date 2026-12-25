@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a4d27d5aec466bee4eadd2cd5ea46fd23b740734cbfc316557eb597b192f218 -->
+<!-- phil-dev source-sha256=643c25a10b8c63a69568195a2edf686ea969208cf956010c9741e0022e986ec8 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -120,6 +120,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | De courts conseils pour les meneurs de jeu, choisis selon la situation du moment, comme un joueur discret ou un combat qui traîne, et écrits avec leurs sources citées. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
 | [`tilttek/session-scheduler-bundle`](https://github.com/TiltTek/session-scheduler-bundle) | Les séances d'une campagne dans une application Symfony : dates récurrentes, présences et absences, maîtres de jeu remplaçants, rappels et un calendrier iCalendar par personne. |
+| [`tilttek/legacy-campaign`](https://github.com/TiltTek/legacy-campaign) | Des campagnes à héritage pour les jeux de table : éléments débloqués ou détruits pour de bon, enveloppes scellées ouvertes par les événements, et journal de chaque changement permanent. |
 | [`tilttek/west-marches`](https://github.com/TiltTek/west-marches) | Des campagnes ouvertes menées par plusieurs meneurs : sorties proposées par les joueurs, groupes changeants, compte rendu obligatoire et carte commune qui se découvre. |
 | [`tilttek/mini-games`](https://github.com/TiltTek/mini-games) | De petits jeux joués seul, avec un jeu du jour que tous partagent, des résultats partagés sans divulgâcher et aucune série qui punit un jour manqué. |
 | [`tilttek/tournament`](https://github.com/TiltTek/tournament) | Mener des tournois en rondes suisses, en poules ou à élimination, avec des appariements justes, des joueurs qui abandonnent et des départages déclarés dans l'ordre. |

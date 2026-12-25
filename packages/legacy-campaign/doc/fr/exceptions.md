@@ -1,0 +1,12 @@
+<!-- phil-dev source-sha256=35f3ace2246a837fb1c38f8f71522c7eb620f5d76551806197e41de4c162ac59 -->
+# Exceptions
+
+Chaque exception de la bibliothèque implémente `Exception\LegacyCampaignExceptionInterface` : attrapez-la pour les
+attraper toutes.
+
+| Exception | Lancée quand | Exemple de message |
+|---|---|---|
+| `Exception\InvalidLegacyCampaign` | Un identifiant sort de la forme de tilttek/player-knowledge ; une sorte ou un autocollant n'est pas un slug de 64 octets au plus ; un nom, un libellé, une note, le texte d'un autocollant ou le contenu d'une enveloppe est trop long ou contient un caractère de contrôle, ou un nom ou un libellé est vide ; une enveloppe débloque plus de 64 éléments ; une condition combinée n'a aucun terme ou plus de 8, en contient une manuelle, ou s'imbrique sur plus de 3 niveaux ; un changement est numéroté sous 1, porte un autocollant sans marquer ou marque sans en porter, porte une semaine sans en commencer une ou en commence une sans la porter, ou découle d'un changement qui n'est pas antérieur ; un changement est daté avant le dernier, ou hors des années 0 à 9999, ou avec un décalage horaire qui n'est pas en minutes entières, ou rattrapé dans la séance même où il aurait dû arriver ; une semaine n'est pas de 1 à 1 000 ; une campagne dépasse 1 000 éléments, 200 enveloppes ou 10 000 changements, ou un élément 32 autocollants ; un export ou une condition gardée n'a pas la bonne forme, un export est celui des joueurs, ou son journal n'est pas de ceux que la campagne aurait pu prendre. Étend `InvalidArgumentException`. | `A change is dated at or after the last one of its journal.` |
+| `Exception\LegacyConflict` | Un identifiant d'élément ou d'enveloppe est pris ; une enveloppe nomme un élément d'une autre campagne ; un élément est débloqué de nouveau ou détruit de nouveau ; un autocollant va sur un élément verrouillé ou détruit ; une enveloppe est déjà ouverte, ou sa condition n'est pas remplie ; une semaine commence pour une campagne sans élément ni enveloppe ; un autre rédacteur a ajouté au journal d'abord ; un export est restauré là où il reste quelque chose de sa campagne, ou là où une autre campagne emploie un de ses identifiants. Étend `DomainException`. | `The element "port-alder" is already destroyed.` |
+| `Exception\ElementNotFound` | Aucun élément n'a l'identifiant. Étend `DomainException`. | `No element "old-tomb".` |
+| `Exception\EnvelopeNotFound` | Aucune enveloppe n'a l'identifiant. Étend `DomainException`. | `No envelope "fall".` |
