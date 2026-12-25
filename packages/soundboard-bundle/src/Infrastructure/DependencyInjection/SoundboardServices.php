@@ -83,6 +83,7 @@ final class SoundboardServices
                 new Reference(Authorization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 $config['hub_name'],
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ]);
 
         $container->register(SoundboardViews::class, SoundboardViews::class)

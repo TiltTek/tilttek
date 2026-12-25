@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba256478cef2c5cd4a13654b69a7929ff1288c327feddd32ea58b674b1930c14 -->
+<!-- phil-dev source-sha256=b734cb974df7b59ba467bd87c6a4be13dd6c8e4ca5981291a07c5698897fd67e -->
 # Installation
 
 ```sh
@@ -21,13 +21,27 @@ tilttek_soundboard:
 ```
 
 Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent avec FrameworkBundle, TwigBundle, le routeur et
-la protection CSRF, `symfony/ux-twig-component` et `symfony/stimulus-bundle`.
+la protection CSRF, `symfony/ux-twig-component` et `symfony/stimulus-bundle`. Il installe `symfony/translation` et
+`symfony/yaml`, qui lisent les textes de ses pages.
 
 ## Le hub
 
 Les signaux parviennent aux joueurs par un hub Mercure : installez `symfony/mercure-bundle` et configurez son hub. Le
 bundle pousse vers le service `Symfony\Component\Mercure\HubInterface` par défaut ; sans hub, le lecteur dit que rien
 ne jouera, et la télécommande répond quand même.
+
+Le sujet d'une table est privé : le navigateur d'un auditeur a besoin d'un témoin d'autorisation que le hub peut lire.
+Dans la configuration de MercureBundle, sous `mercure.hubs.default` :
+
+| Clé | Ce qu'il lui faut |
+|---|---|
+| `public_url` | L'adresse où les navigateurs joignent le hub, sur l'hôte des pages ou sur un autre hôte du même domaine : `play.example.org` et `hub.example.org`. `localhost` et `127.0.0.1` sont deux domaines : ouvrez la page sur celui que nomme `public_url`. |
+| `jwt.secret` ou `jwt.factory` | Ce qui signe le témoin ; `jwt.value` ou `jwt.provider` seul ne le peut pas. Avec `publisher` et `subscriber` à la place de `jwt`, `subscriber.secret` ou `subscriber.factory`. |
+| `cookie_name` | Seulement pour un hub servi en HTTP simple hors du mode de débogage : un nom sans le préfixe `__Secure-`, celui que lit le hub. |
+
+Quand le témoin ne peut pas être créé, la page s'affiche quand même : le lecteur dit que rien ne jouera, et une erreur
+dans le journal en donne la raison. Un hub d'une autre origine que les pages, port compris, doit aussi permettre la leur
+dans ses `cors_origins`.
 
 Le témoin d'autorisation d'un auditeur dure une heure quand le hub ne règle pas une autre durée. Le lecteur en
 demande un nouveau avant chaque connexion, tant que le `TableAccess` assoit l'auditeur à la table. Un auditeur retiré de

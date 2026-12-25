@@ -23,14 +23,17 @@ The next version is 0.1.0-alpha.
   and the cue each one pushes; the listener is always the one `TableAccess` names, a hidden sound reaches the players
   without its name or emoji, a hidden track without its name, and a shuffled playlist is drawn once for everyone.
 - `Infrastructure\Mercure\MercureCuePublisher` and `SoundboardSubscriptions`: the private topic of each table and the
-  authorization cookie of its listeners; a hub that cannot be reached is logged.
+  authorization cookie of its listeners; a hub that cannot be reached is logged. When the cookie cannot be made, for a
+  hub on another domain than the page or without a token factory, the page is drawn without its live sound and the reason
+  is logged as an error.
 - The route `GET /soundboard/{table}/subscription`, which the player asks for a new authorization cookie before each
   connection: a game may last longer than the cookie, and a listener removed from the table is given none.
 - The routes `GET /soundboard/{table}`, `GET` and `POST /soundboard/{table}/remote`, never cached; the remote control
   works without JavaScript, with a stateless CSRF token, and answers JSON to its Stimulus controller.
 - `soundboard_player()`, `soundboard_remote()` and `soundboard_kit()`, drawn with the Card and Button recipes of the
-  PHIL UX kit, in English and French: the buttons take the variants `primary`, `secondary`, `outline` and `danger` of
-  its Button; a status announces each cue, the volumes are labelled range inputs.
+  PHIL UX kit, in English and French, their texts read by `symfony/translation` and `symfony/yaml`, both required: the
+  buttons take the variants `primary`, `secondary`, `outline` and `danger` of its Button; a status announces each cue,
+  the volumes are labelled range inputs.
 - The Stimulus controllers `player` and `remote`, tested by Node.js and served by AssetMapper: the ambience and the music
   go on apart, a track that cannot be read gives way to the next, a blocked sound is said, a volume holds during a fade,
   and a lost connection is opened anew without replaying what was missed.

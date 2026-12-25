@@ -20,13 +20,27 @@ tilttek_soundboard:
 ```
 
 The package needs PHP 8.5 or later, Symfony 8.2.2 or later with FrameworkBundle, TwigBundle, the router and the CSRF
-protection, `symfony/ux-twig-component` and `symfony/stimulus-bundle`.
+protection, `symfony/ux-twig-component` and `symfony/stimulus-bundle`. It installs `symfony/translation` and
+`symfony/yaml`, which read the texts of its pages.
 
 ## The hub
 
 The cues reach the players through a Mercure hub: install `symfony/mercure-bundle` and configure its hub. The bundle
 pushes to the service `Symfony\Component\Mercure\HubInterface` by default; without a hub, the player says that nothing
 will play, and the remote control still answers.
+
+The topic of a table is private: the browser of a listener needs an authorization cookie the hub can read. In the
+configuration of MercureBundle, under `mercure.hubs.default`:
+
+| Key | What it needs |
+|---|---|
+| `public_url` | The address browsers reach the hub at, on the host of the pages or on another host of the same domain: `play.example.org` and `hub.example.org`. `localhost` and `127.0.0.1` are two domains: open the page on the one `public_url` names. |
+| `jwt.secret` or `jwt.factory` | What signs the cookie; `jwt.value` or `jwt.provider` alone cannot. With `publisher` and `subscriber` in place of `jwt`, `subscriber.secret` or `subscriber.factory`. |
+| `cookie_name` | Only for a hub served over plain HTTP outside debug mode: a name without the `__Secure-` prefix, the one the hub reads. |
+
+When the cookie cannot be made, the page is drawn all the same: the player says that nothing will play, and an error in
+the log gives the reason. A hub on another origin than the pages, port included, must also allow theirs in its
+`cors_origins`.
 
 The authorization cookie of a listener lasts an hour when the hub sets no other duration. The player asks for a
 new one before each connection, as long as the `TableAccess` seats the listener at the table. A listener removed from the
