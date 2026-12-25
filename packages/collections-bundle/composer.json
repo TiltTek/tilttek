@@ -20,13 +20,14 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "phil/resource": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/collections": "^0.4@dev"
+        "tilttek/collections": "^0.4.1@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",

@@ -71,6 +71,22 @@ final class ActivityLootTest extends TestCase
         self::assertTrue($loot->verify($drop, self::SALT));
     }
 
+    public function testARebuildKeepsTheItemOfATradedDropWhenTheDrawChanged(): void
+    {
+        $activity = $this->activity('a1', 'member:1', 'quest.completed', '2026-12-12 12:00:00 UTC');
+        $drop = $this->loot([new LootRule('quest.completed', 10_000, ['crew'])])->roll($activity) ?? self::fail('Nothing dropped.');
+        $this->kit->collections->move([new CopyMove($drop->copy, $activity->member, Kit::ref('member:2'))]);
+
+        foreach (['another item' => new LootRule('quest.completed', 10_000, ['ember']), 'nothing' => new LootRule('quest.completed', 1, ['crew'])] as $drawn => $rule) {
+            $loot = $this->loot([$rule]);
+
+            self::assertSame(1, $loot->forget(null));
+            self::assertEquals($drop, $loot->roll($activity), $drawn);
+            self::assertSame([], $this->kit->collections->copiesOf($activity->member), $drawn);
+            self::assertCount(1, $this->kit->collections->copiesOf(Kit::ref('member:2')), $drawn);
+        }
+    }
+
     public function testAnActivityNoRuleNamesDropsNothing(): void
     {
         $loot = $this->loot([new LootRule('quest.*', 10_000)]);

@@ -44,17 +44,23 @@ a fixed date that is none, a computed date `phil/almanac` cannot read — or any
 catalog configured here with `catalog: doctrine`, an item of the day enabled without verbs, a loot enabled without
 rules, and a loot rule whose verb, sets or weights are refused.
 
-The `salt` is a secret: whoever knows it, with the catalog, computes the item of every day to come. Give it at least
-32 random bytes from an environment variable or a secret, or leave it out: the salt is then a label and
-`kernel.secret`. A salt shorter than 32 bytes is refused. Change the `salt` and the free days of the calendar draw
-other items; the days already generated keep theirs.
+The `salt` is a secret: whoever knows it, with the catalog, computes the item of every day to come. Give it at least 32
+random bytes from an environment variable or a secret, or leave it out: the salt is then derived from `kernel.secret` by
+HKDF, for that use alone, and an empty `APP_SECRET` is refused once the salt is needed. A salt shorter than 32 bytes is
+refused. Change the `salt` and the free days of the calendar draw other items; the days already generated keep theirs.
 
 The loot's `salt` is a secret too: whoever knows it computes which activity drops what. Publish its SHA-256,
 `ActivityLoot::commitment()`, before using it, and reveal it when you change it, so that the members can check their
-drops; its rules, cap and draw are those of the loot page of `tilttek/collections`. With the loot enabled,
-`ActivityLoot` and `LootProjection` are services, the projection tagged for `tilttek/activity-bundle`. The sets redone
-at levels need `tilttek/sets-bundle`: register `Tilttek\Collections\Level\SetLevels` with `Collections` and its
-`Sets`, and call `define()` once the catalog changed.
+drops: give it a `salt` of its own each season, since a derived one changes only with `APP_SECRET`. Its rules, cap and
+draw are those of the loot page of `tilttek/collections`. With the loot enabled, `ActivityLoot` and `LootProjection` are
+services, the projection tagged for `tilttek/activity-bundle`. The sets redone at levels need `tilttek/sets-bundle`:
+register `Tilttek\Collections\Level\SetLevels` with `Collections` and its `Sets`, and call `define()` once the catalog
+changed.
+
+**Never reveal the salt an earlier version derived:** left out, the loot's `salt` was, up to 0.3.0-alpha,
+`tilttek_collections.loot:` followed by `kernel.secret` in clear. If you revealed it, change `APP_SECRET` now: whoever
+read it can forge what Symfony signs with that secret, such as signed URLs and remember-me cookies. If you published
+only its commitment, change `APP_SECRET` too when it is short or easy to guess, since it can be searched for offline.
 
 The services keep no state between requests: they are safe in a worker. The stores in memory, for tests, empty
 themselves when the kernel resets.

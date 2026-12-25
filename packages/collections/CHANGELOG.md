@@ -6,6 +6,23 @@ All notable changes to `tilttek/collections` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Fixed
+
+- A day whose item changes once a member claimed it no longer stops the projection of the item of the day: the member
+  keeps the copy they have, where `Daily::claim()` threw `CollectionRefused` and no member after them received anything.
+  A rebuild no longer stops on an item of the day traded away whose day gives another item now.
+- A rebuild of the loot no longer stops on a traded copy when the catalog or the rules changed since: the drop keeps the
+  item it gave.
+
+### Security
+
+- The documentation says to reveal only a salt that serves the loot and nothing else, never one that contains a secret
+  of the application.
+
 ## 0.4.0-alpha - 2026-12-22
 
 ### Security

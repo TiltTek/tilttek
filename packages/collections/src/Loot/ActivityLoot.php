@@ -101,7 +101,8 @@ final readonly class ActivityLoot
     /**
      * Rolls the loot of an activity: gives the member the item it drops, under a key derived from the activity's, unless
      * no rule names its verb, the draw drops nothing, or the member reached the cap of the day the activity falls on.
-     * The same activity rolled again returns the drop it made.
+     * The same activity rolled again returns the drop it made. On a rebuild, an activity whose copy was traded keeps the
+     * item it gave, even when the catalog or the rules would now draw another, or nothing.
      */
     public function roll(Activity $activity): ?LootDrop
     {
@@ -119,22 +120,25 @@ final readonly class ActivityLoot
         }
 
         $seed = $this->seed($key);
-        $item = $this->draw($rule, $seed);
+        $copyKey = $this->copyKey($key);
+        $given = $this->collections->copies->given($copyKey);
+        $item = $given instanceof Copy ? $given->item : $this->draw($rule, $seed);
         $day = $activity->occurredAt->setTimezone($this->timezone)->format('Y-m-d');
 
         if (null === $item || $this->drops->countOn($activity->member, $day) >= $this->dailyCap) {
             return null;
         }
 
-        $copyKey = $this->copyKey($key);
-        $copy = $this->collections->copies->given($copyKey)->id ?? Copy::newId();
+        $copy = $given->id ?? Copy::newId();
         $drop = new LootDrop($key, $activity->member, $day, $activity->verb->value, $item, $seed, $copy, $activity->occurredAt);
 
         if (!$this->drops->add($drop)) {
             return $this->drops->find($key);
         }
 
-        $this->collections->grant($activity->member, $item, Source::Loot, $copyKey, $activity->occurredAt, id: $copy);
+        if (!$given instanceof Copy) {
+            $this->collections->grant($activity->member, $item, Source::Loot, $copyKey, $activity->occurredAt, id: $copy);
+        }
 
         return $drop;
     }

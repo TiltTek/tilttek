@@ -26,7 +26,8 @@ site chose always does. `choose(day, item)` puts an item on a day; `release(day)
 
 `Daily::claim(member, moment)` gives the member the item of the day the moment falls on, once per member and day,
 under a key derived from the day and the member; `today()` reads it. `takeBack(member, moment)` takes it back if the
-member still has it and never traded it.
+member still has it and never traded it. When the item of a day changes once members claimed it, they keep the one they
+have, and the members who come by later get the new one.
 
 ## The projection
 
@@ -34,4 +35,5 @@ member still has it and never traded it.
 site names — `page.viewed`, `member.signed_in` — gives the item of that day, at the moment of the activity. The
 cancellation of that activity takes the item back unless it was traded; another activity of the same day gives it
 again on a rebuild. Before a rebuild the items of the day given in the period and never traded are forgotten, then
-given again as the activity is replayed, with the calendar as it is now; a traded one stays with its new owner.
+given again as the activity is replayed, with the calendar as it is now; a traded one stays with its new
+owner, and the member is not given another for that day.

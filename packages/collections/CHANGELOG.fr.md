@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9515d912b51b663f3e1e739a165e7bea7dc0ac0c9091bdb6bf9a57090440aae -->
+<!-- phil-dev source-sha256=92e253d6dce7520d58934032831610175caeb2dc2bf3e997631218377142b74c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/collections` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Un jour dont l'objet change après qu'un membre l'a réclamé n'arrête plus la projection de l'objet du jour : le membre
+  garde l'exemplaire qu'il a, là où `Daily::claim()` levait `CollectionRefused` et où aucun membre après lui ne recevait
+  rien. Une reconstruction ne s'arrête plus sur un objet du jour échangé dont le jour donne maintenant un autre objet.
+- Une reconstruction du butin ne s'arrête plus sur un exemplaire échangé quand le catalogue ou les règles ont changé
+  depuis : l'objet tombé reste celui qui a été donné.
+
+### Sécurité
+
+- La documentation dit de ne révéler qu'un sel qui sert au butin et à rien d'autre, jamais un sel qui contient un secret
+  de l'application.
 
 ## 0.4.0-alpha - 2026-12-22
 

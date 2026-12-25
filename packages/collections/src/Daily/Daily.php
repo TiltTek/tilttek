@@ -34,14 +34,17 @@ final readonly class Daily
     }
 
     /**
-     * Gives the member the item of the day the moment falls on, once per member and day.
+     * Gives the member the item of the day the moment falls on, once per member and day: a member who already has it
+     * gets the same copy back, even when the day's item changed since.
      */
     public function claim(ResourceReference $member, ?DateTimeImmutable $at = null): Copy
     {
         $at ??= $this->clock->now();
         $day = $this->calendar->dayOf($at);
+        $key = $this->key($day, $member);
 
-        return $this->collections->grant($member, $this->calendar->pick($day)->item, Source::Daily, $this->key($day, $member), $at);
+        return $this->collections->copies->given($key)
+            ?? $this->collections->grant($member, $this->calendar->pick($day)->item, Source::Daily, $key, $at);
     }
 
     /**

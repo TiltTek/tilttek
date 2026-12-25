@@ -25,5 +25,6 @@ A day's item is the one kept for it, else the one of the first fixed date, else 
 the items of `sets`, from the day and the secret `salt`.
 
 `tilttek:collections:daily` generates the calendar ahead and shows it; correct a day with
-`DailyCalendar::choose(day, item)` and give it back to the calendar with `release(day)`. In a template,
-`tilttek_collections_today()` returns the item of today and `@TilttekCollections/daily.html.twig` shows it.
+`DailyCalendar::choose(day, item)` and give it back to the calendar with `release(day)`; the members who already claimed
+the day keep the item they have. In a template, `tilttek_collections_today()` returns the item of today and
+`@TilttekCollections/daily.html.twig` shows it.

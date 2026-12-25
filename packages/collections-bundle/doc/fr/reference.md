@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=5e572b9e420ab0323fce7925d1726db21fcb16ed61f2d184d293ba3f2652fe6b -->
+<!-- phil-dev source-sha256=7427f1751c8734912ad312267f0d41e30479ca3c5fd2e1d5a3650be9577ffea1 -->
 # Référence
 
 | Classe | Rôle |
 |---|---|
 | `TilttekCollectionsBundle` | Le bundle, sa configuration et le module de vie privée |
 | `Infrastructure\DependencyInjection\CollectionsServices` | Les services, à partir de la configuration |
+| `Infrastructure\DependencyInjection\DerivedSalt` | Les sels omis, dérivés de `kernel.secret` |
 | `Infrastructure\Doctrine\CollectionsTables` | Les six tables |
 | `Infrastructure\Doctrine\CollectionsSchemaListener` | Les tables dans le schéma que génère l'ORM |
 | `Infrastructure\Doctrine\Rows` | L'insertion idempotente selon la plateforme, et les valeurs d'une ligne |

@@ -61,6 +61,7 @@ final class TestKernel extends Kernel
                 'crew' => ['name' => ['en' => 'The crew', 'fr' => "L'équipage"], 'rewards' => [['kind' => 'points', 'code' => 'xp', 'amount' => 50]]],
                 'ember' => ['name' => 'Ember dice', 'kind' => 'base'],
             ],
+            'loot' => ['enabled' => true, 'rules' => [['verb' => 'page.shared', 'chance' => 10_000, 'sets' => ['crew']]]],
             'packs' => ['booster' => ['name' => 'Booster', 'size' => 2, 'sets' => ['crew']]],
             'daily' => ['enabled' => true, 'verbs' => ['page.viewed'], 'sets' => ['crew'], ...(class_exists(Almanac::class)
                 ? ['dates' => ['11-07' => 'pirate'], 'computed' => [['rule' => 'easter', 'item' => 'deckhand']]]

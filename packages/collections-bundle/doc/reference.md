@@ -4,6 +4,7 @@
 |---|---|
 | `TilttekCollectionsBundle` | The bundle, its configuration and the privacy module |
 | `Infrastructure\DependencyInjection\CollectionsServices` | The services, from the configuration |
+| `Infrastructure\DependencyInjection\DerivedSalt` | The salts left out, derived from `kernel.secret` |
 | `Infrastructure\Doctrine\CollectionsTables` | The six tables |
 | `Infrastructure\Doctrine\CollectionsSchemaListener` | The tables in the schema the ORM generates |
 | `Infrastructure\Doctrine\Rows` | The idempotent insertion per platform, and the values of a row |
