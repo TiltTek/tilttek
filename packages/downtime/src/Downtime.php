@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Downtime;
 
+use Throwable;
 use Tilttek\Downtime\Contract\DowntimeObserver;
 use Tilttek\Downtime\Contract\EntryStore;
 use Tilttek\Downtime\Contract\Roller;
@@ -117,6 +118,8 @@ final readonly class Downtime
      * Spends so many days of the campaign on the queue of each character, in the order chosen: the days an entry does
      * not need go to the next one. An entry whose days are all spent ends with its outcome when its resolution is
      * fixed, or when a roller rolls its dice; otherwise it awaits the roll from the table. Every entry is kept, or none.
+     * The observer is told of every entry changed, even when it fails on one; its first exception is then thrown, the
+     * advance staying kept: made again, it would spend the days twice.
      *
      * @param int $days 1 to 365
      *
@@ -156,12 +159,22 @@ final readonly class Downtime
 
         $kept = $this->store->save($changed);
 
+        $failure = null;
+
         foreach ($kept as $entry) {
-            $this->tell(match ($entry->stage) {
-                Stage::Queued => new ActivityProgressed($entry->id, $entry->campaign, $entry->character),
-                Stage::AwaitingRoll => new ActivityCompleted($entry->id, $entry->campaign, $entry->character),
-                default => new ActivityResolved($entry->id, $entry->campaign, $entry->character),
-            });
+            try {
+                $this->tell(match ($entry->stage) {
+                    Stage::Queued => new ActivityProgressed($entry->id, $entry->campaign, $entry->character),
+                    Stage::AwaitingRoll => new ActivityCompleted($entry->id, $entry->campaign, $entry->character),
+                    default => new ActivityResolved($entry->id, $entry->campaign, $entry->character),
+                });
+            } catch (Throwable $thrown) {
+                $failure ??= $thrown;
+            }
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
         }
 
         return $kept;

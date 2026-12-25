@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3ddaf92b4b5b48d0ad8d9e106c686ed3650f42c98c19e3fc72e91a2ce5c9941 -->
+<!-- phil-dev source-sha256=00fa91606cba26c75ac35ac54de4e52615a0c9b2e5e3db2e51744a79556324cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.2-alpha.
 
 - Exige `tilttek/game-catalog` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
+
+### Corrigé
+
+- `GameNights` annonce à l'observateur chaque fait d'un changement, même quand il échoue sur l'un, puis lève sa première
+  exception : les membres suivants qui obtenaient une place la détenaient sans en être informés.
 
 ## 0.1.1-alpha - 2026-12-18
 

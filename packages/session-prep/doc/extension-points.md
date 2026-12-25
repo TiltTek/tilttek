@@ -51,6 +51,13 @@ from them — through Messenger, with the identifiers alone — and reads the re
 the players learned is recorded in their knowledge of the campaign; on `PreparationClosed`, the session's log is
 started from the scenes played. A secret's text never leaves the store in a message.
 
+A fact is told once, after the write, and never again: when the observer fails, the change is kept, the exception
+reaches the caller, and a second `markSecret()` with the same value changes nothing and tells nothing. For no notice to
+be lost, the application wraps the call in a database transaction in which the observer only writes the event to an
+outbox, sent later: a failure then undoes the change with its notice, and the call is made again. Without one, bring
+the players' knowledge back in line from the store after a failure: `secrets`, and the `revealed` of each, say what it
+must hold.
+
 ## Templates
 
 A `ChecklistTemplate` is a value: an application keeps the templates of its game masters as it keeps their

@@ -96,6 +96,9 @@ entry takes the days it still needs, and the days left go to the next one. An en
 Every entry it changes is kept at once, or none: a store that finds one changed meanwhile raises `DowntimeConflict`,
 and the advance is made again on what is read anew. It returns the entries changed, in the order chosen.
 
+An exception of the observer is another matter: the advance is kept, and making it again would spend the days a second
+time. Read the entries instead, as [the observer](extension-points.md#the-observer-and-its-events) says.
+
 ### Confirming
 
 `confirm()` takes a resolved entry, or an entry awaiting its roll when the game master names the outcome: they settle it

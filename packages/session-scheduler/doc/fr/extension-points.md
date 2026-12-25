@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b44ea5ed062761b35c8d2098e500686a73a0d3ae2f3555931f44e39ca2c9ec1e -->
+<!-- phil-dev source-sha256=7e7969050526161488052766f785e2625191105920e602e2ff29de601143b0d2 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -20,6 +20,9 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 - `saveSeries()` et `save()` en gardent une à la version suivante et la retournent. Une à la version 0 est nouvelle, et
   le stockage n'a aucune série ni séance de son identifiant ; toute autre n'est gardée que si le stockage la détient à
   cette version, et `ScheduleConflict` est levée sinon, rien n'étant gardé ;
+- `saveAll()` garde une liste de séances, toutes ou aucune, et les retourne dans l'ordre donné ; `saveSeries()` reçoit,
+  avec la série, les séances que son changement touche, et garde la série et ces séances, ou rien. Chacune est une
+  transaction dans une base de données : un conflit sur l'une annule les autres ;
 - `sessions()` donne les séances qu'une `SessionQuery` accepte, au plus la limite, les plus anciennes d'abord, puis par
   identifiant. `SessionQuery::matches()` dit ce que veut dire chaque requête ; un stockage la lit à partir de `series`,
   `from`, `through`, `status`, et `afterStart` avec `afterSession`, qui ne gardent que les séances après celle-là par
@@ -37,6 +40,11 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 dans sa base de données. Une série contient des chaînes, des entiers, un moment avec son fuseau horaire et sa règle, que
 `(string) $rule` écrit comme le fait la RFC 5545 et que `RecurrenceRule::parse()` relit ; une séance contient des
 chaînes, des entiers, un booléen, deux moments, une énumération et ses réponses par membre.
+
+Le planificateur lit si un début est libre, puis écrit : deux demandes au même moment peuvent toutes deux le trouver
+libre. Un stockage qui doit l'empêcher exécute chaque appel au planificateur dans une transaction qui verrouille d'abord
+la ligne de la série. Un index unique sur la série et le début ne convient pas : un report déplace des séances sur le
+début les unes des autres pendant qu'il écrit.
 
 ## L'observateur et ses événements
 
@@ -64,6 +72,15 @@ implémentent `Event\SessionEvent`, qui ajoute `session`. Une réponse précède
 envoie un message à partir d'eux, par Messenger, avec les identifiants seulement, et lit le reste dans le stockage : un
 avis au maître de jeu sur `QuorumLost` ou `GameMasterAbsent`, un sondage après `SessionHeld`, les statistiques de la
 campagne à partir des séances tenues.
+
+Un fait est annoncé une fois, après l'écriture, et jamais de nouveau : quand l'observateur échoue, le changement est
+gardé, l'exception parvient à l'appelant, et refaire le même appel ne l'annonce pas. Un `reschedule()` vers le début
+qu'a maintenant la séance ne change rien, et un second `postpone()` déplacerait encore les séances ; `plan()` s'arrête à
+la séance dont l'avis a échoué, et planifier de nouveau reprend après elle. Un report annonce chaque séance déplacée
+avant de lever la première exception. Pour ne perdre aucun avis, l'application entoure l'appel d'une transaction de base
+de données où l'observateur ne fait qu'écrire l'événement dans une boîte d'envoi, envoyée plus tard : un échec annule
+alors le changement avec son avis, et l'appel est refait. Sans elle, relisez les séances dans le stockage après un
+échec, et dites aux membres ce qu'il contient.
 
 ## Le proposeur et un sondage de disponibilités
 
@@ -106,6 +123,9 @@ $closed->subject === $series
     ? $scheduler->add($series, $chosen, $gameMaster)
     : $scheduler->reschedule($closed->subject, $chosen, $gameMaster);
 ```
+
+La date choisie peut avoir été prise par une autre séance de la série pendant le sondage : `add()` et `reschedule()`
+lèvent alors `ScheduleRefused`, et l'application demande un autre choix.
 
 Le paquet ne dépend d'aucune bibliothèque de sondage : l'adaptateur appartient à l'application.
 

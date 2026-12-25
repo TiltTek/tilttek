@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbaacaa3208e45f99bdf4a7d9cfb3b4774e2901ad4abff4d5f74223832620f56 -->
+<!-- phil-dev source-sha256=e65de0071e0f899c5a91d6519f4cece3b706b7ce878cb8da9cc4deeb43405b24 -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Exception\DowntimeException` : attrapez-la pour les attraper toutes.
@@ -11,4 +11,6 @@ Chaque exception de la bibliothèque implémente `Exception\DowntimeException` :
 | `Exception\EntryNotFound` | Aucune entrée n'a cet identifiant. |
 | `Exception\DowntimeConflict` | Une entrée a changé depuis qu'elle a été lue, ou une nouvelle a l'identifiant d'une entrée conservée : relisez-la et refaites le changement. |
 
-Rien n'est conservé et rien n'est annoncé quand une exception est levée.
+Rien n'est conservé et rien n'est annoncé quand la bibliothèque lève une exception. Une exception de l'observateur vient
+après l'écriture : le changement est conservé, comme le dit
+[l'observateur](extension-points.md#lobservateur-et-ses-événements).

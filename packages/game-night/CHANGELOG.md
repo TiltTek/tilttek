@@ -14,6 +14,11 @@ The next version is 0.1.2-alpha.
 
 - Requires `tilttek/game-catalog` 0.1.1-alpha, its latest security release; earlier versions are no longer accepted.
 
+### Fixed
+
+- `GameNights` tells the observer of every fact of a change, even when it fails on one, then throws its first exception:
+  the members offered a seat after it held their places without being told.
+
 ## 0.1.1-alpha - 2026-12-18
 
 The contract of a port is stated, the code does not change.

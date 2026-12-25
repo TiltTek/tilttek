@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19498c14de656b03e86dada4181d6fff0f2544079f9e957b56902983bf457384 -->
+<!-- phil-dev source-sha256=74846972a1ff2af7fd4373ddaabebec8b9c335dacdbaeda3bee82ed52f9d9e7c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/downtime` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- `Downtime::advance()` annonce à l'observateur chaque entrée qu'il a changée, même quand il échoue sur l'une, puis lève
+  sa première exception : les entrées suivantes avançaient sans avis.
+- La documentation dit qu'une avance est conservée quand l'observateur échoue, et ne se refait pas : elle dépenserait
+  les jours deux fois.
 
 ## 0.1.0-alpha - 2026-11-27
 

@@ -19,6 +19,9 @@ change them, and its CHANGELOG says how.
 - `saveSeries()` and `save()` keep one at the next version and return it. One at version 0 is new, and the store has
   none of its identifier; any other is kept only when the store holds it at that version, and `ScheduleConflict` is
   raised otherwise, nothing kept;
+- `saveAll()` keeps a list of sessions, all or none, and returns them in the order given; `saveSeries()` takes, beside
+  the series, the sessions its change touches, and keeps the series and those sessions, or nothing. Each is one
+  transaction in a database: a conflict on one undoes the others;
 - `sessions()` gives the sessions a `SessionQuery` matches, at most the limit, the earliest first, then by identifier.
   `SessionQuery::matches()` states what each query means; a store reads it from `series`, `from`, `through`,
   `status`, and `afterStart` with `afterSession`, which keep only the sessions after that one by start then by
@@ -36,6 +39,11 @@ change them, and its CHANGELOG says how.
 them in its database. A series holds strings, integers, a moment with its time zone and its rule, which
 `(string) $rule` writes as RFC 5545 does and `RecurrenceRule::parse()` reads back; a session holds strings, integers,
 a boolean, two moments, an enumeration and its replies by member.
+
+The scheduler reads whether a start is free, then writes: two requests at the same moment may both find it free. A store
+that must prevent it runs each call to the scheduler in a transaction that first locks the row of the series. A unique
+index on the series and the start is not the way: a postponement moves sessions onto each other's starts while it
+writes.
 
 ## The observer and its events
 
@@ -62,6 +70,14 @@ Every event implements `Event\ScheduleEvent`, whose `series` is an identifier; t
 from them — through Messenger, with the identifiers alone — and reads the rest from the store: a notice to the game
 master on `QuorumLost` or `GameMasterAbsent`, a survey after `SessionHeld`, the campaign's statistics from the sessions
 held.
+
+A fact is told once, after the write, and never again: when the observer fails, the change is kept, the exception
+reaches the caller, and making the same call again does not tell it. A `reschedule()` to the start the session now has
+changes nothing, and a second `postpone()` would move the sessions once more; `plan()` stops at the session whose
+notice failed, and planning again goes on after it. A postponement tells every session moved before it throws the first
+exception. For no notice to be lost, the application wraps the call in a database transaction in which the observer
+only writes the event to an outbox, sent later: a failure then undoes the change with its notice, and the call is made
+again. Without one, read the sessions from the store after a failure, and tell the members what it holds.
 
 ## The proposer and a scheduling poll
 
@@ -103,6 +119,9 @@ $closed->subject === $series
     ? $scheduler->add($series, $chosen, $gameMaster)
     : $scheduler->reschedule($closed->subject, $chosen, $gameMaster);
 ```
+
+The date chosen may have been taken by another session of the series while the poll was open: `add()` and `reschedule()`
+then raise `ScheduleRefused`, and the application asks for another choice.
 
 The package depends on no poll library: the adapter belongs to the application.
 

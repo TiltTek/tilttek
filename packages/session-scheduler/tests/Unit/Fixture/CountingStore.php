@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\SessionScheduler\Tests\Unit\Fixture;
 
+use ArrayIterator;
 use DateTimeInterface;
 use Override;
 use Tilttek\SessionScheduler\Contract\SessionStore;
@@ -41,9 +42,9 @@ final class CountingStore implements SessionStore
     }
 
     #[Override]
-    public function saveSeries(Series $series): Series
+    public function saveSeries(Series $series, array $sessions = []): Series
     {
-        return $this->store->saveSeries($series);
+        return $this->store->saveSeries($series, $sessions);
     }
 
     #[Override]
@@ -59,11 +60,17 @@ final class CountingStore implements SessionStore
     }
 
     #[Override]
+    public function saveAll(array $sessions): array
+    {
+        return $this->store->saveAll($sessions);
+    }
+
+    #[Override]
     public function sessions(SessionQuery $query, int $limit): iterable
     {
         $this->limits[] = $limit;
 
-        return $this->store->sessions($query, $limit);
+        return new ArrayIterator([...$this->store->sessions($query, $limit)]);
     }
 
     #[Override]

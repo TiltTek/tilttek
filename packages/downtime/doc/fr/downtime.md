@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33649d7746297d7a1020d8fdc9228f04902def23cf9459fe8234c812db2dcb14 -->
+<!-- phil-dev source-sha256=79cdfde91307fae20bd1260b74ce4fdce45e92b67b36a9b2dfd82b2f2cb5e7dd -->
 # Temps libre
 
 ## Les activités
@@ -100,6 +100,10 @@ suivante. Une entrée dont tous les jours sont écoulés :
 Toutes les entrées qu'il change sont conservées d'un coup, ou aucune : un magasin qui en trouve une changée entre-temps
 lève `DowntimeConflict`, et l'avance se refait sur ce qui est lu de nouveau. Il renvoie les entrées changées, dans
 l'ordre choisi.
+
+Une exception de l'observateur est une autre affaire : l'avance est conservée, et la refaire dépenserait les jours une
+seconde fois. Relisez plutôt les entrées, comme le dit
+[l'observateur](extension-points.md#lobservateur-et-ses-événements).
 
 ### Confirmer
 

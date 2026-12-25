@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02c43176515fcd3fb008c4daf48297982c6a168136fc3d062e1188b6e14c16e7 -->
+<!-- phil-dev source-sha256=4de46190d5ecabf476628ff6e21245900b915be3f88e2da9cf8e1d58efab83f0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.1-alpha.
 
 - Exige `tilttek/game-catalog` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
+
+### Corrigé
+
+- La documentation remet un journal d'activité d'accord avec une partie à chaque événement : sa recette manquait une
+  correction du jeu qui garde les mêmes membres, et un membre retiré d'une partie, puis lié de nouveau.
 
 ## 0.2.0-alpha - 2026-12-18
 

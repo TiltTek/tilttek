@@ -24,12 +24,15 @@ interface SessionStore
 
     /**
      * Keeps the series at the next version, and returns it. A series at version 0 is new; any other is kept only when
-     * the store holds it at that version.
+     * the store holds it at that version. The sessions its change touches are kept with it, as `saveAll()` keeps them:
+     * the series and every session, or nothing.
      *
-     * @throws ScheduleConflict when the series is new and the store has one of its identifier, or the store holds it
-     *                          at another version; nothing is kept
+     * @param list<Session> $sessions
+     *
+     * @throws ScheduleConflict when the series or a session is new and the store has one of its identifier, or the
+     *                          store holds it at another version; nothing is kept
      */
-    public function saveSeries(Series $series): Series;
+    public function saveSeries(Series $series, array $sessions = []): Series;
 
     /**
      * The session, or null when none has the identifier.
@@ -43,6 +46,19 @@ interface SessionStore
      *                          at another version; nothing is kept
      */
     public function save(Session $session): Session;
+
+    /**
+     * Keeps every session at its next version, or none of them, and returns them in the order given: one transaction
+     * in a database.
+     *
+     * @param list<Session> $sessions
+     *
+     * @return list<Session>
+     *
+     * @throws ScheduleConflict when a session is new and the store has one of its identifier, or the store holds it at
+     *                          another version; nothing is kept
+     */
+    public function saveAll(array $sessions): array;
 
     /**
      * The sessions the query matches, the earliest first, then by identifier; at most the limit. A query going on after

@@ -35,11 +35,13 @@ final class InMemorySessionStore implements SessionStore
     }
 
     #[Override]
-    public function saveSeries(Series $series): Series
+    public function saveSeries(Series $series, array $sessions = []): Series
     {
         if ($series->version !== ($this->series[$series->id]->version ?? 0)) {
             throw ScheduleConflict::changed('The series '.$series->id);
         }
+
+        $this->saveAll($sessions);
 
         return $this->series[$series->id] = $series->withVersion($series->version + 1);
     }
@@ -53,11 +55,26 @@ final class InMemorySessionStore implements SessionStore
     #[Override]
     public function save(Session $session): Session
     {
-        if ($session->version !== ($this->sessions[$session->id]->version ?? 0)) {
-            throw ScheduleConflict::changed('The session '.$session->id);
+        return $this->saveAll([$session])[0];
+    }
+
+    #[Override]
+    public function saveAll(array $sessions): array
+    {
+        $after = $this->sessions;
+        $kept = [];
+
+        foreach ($sessions as $session) {
+            if ($session->version !== ($after[$session->id]->version ?? 0)) {
+                throw ScheduleConflict::changed('The session '.$session->id);
+            }
+
+            $kept[] = $after[$session->id] = $session->withVersion($session->version + 1);
         }
 
-        return $this->sessions[$session->id] = $session->withVersion($session->version + 1);
+        $this->sessions = $after;
+
+        return $kept;
     }
 
     #[Override]

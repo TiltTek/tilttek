@@ -6,10 +6,12 @@ namespace Tilttek\SessionScheduler\Tests\Unit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Error;
 use Phil\Recurrence\RecurrenceRule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\SessionScheduler\DateProposal;
 use Tilttek\SessionScheduler\Event\AbsenceAnnounced;
@@ -1106,6 +1108,327 @@ final class SessionSchedulerTest extends TestCase
         self::assertSame([], $this->observed->events);
     }
 
+    public function testAPostponementMovesEverySessionOrNone(): void
+    {
+        $this->planned();
+        $store = new Interleaved($this->store);
+        $store->afterNextReadOfSessions(fn (): Session => $this->store->save($this->scheduler->session(self::SECOND)->withReply('p1', Reply::Coming)));
+
+        $first = $this->scheduler->session(self::FIRST);
+
+        try {
+            new SessionScheduler($store, $this->clock, $this->observed)->postpone(self::FIRST, 7, 'gm');
+            self::fail('A postponement overwrites a session changed meanwhile.');
+        } catch (ScheduleConflict $scheduleConflict) {
+            self::assertSame('The session '.self::SECOND.' changed since it was read.', $scheduleConflict->getMessage());
+        }
+
+        self::assertSame($first, $this->scheduler->session(self::FIRST));
+        self::assertSame([], $this->observed->take());
+    }
+
+    public function testAPostponementTellsEverySessionMovedWhenTheObserverFails(): void
+    {
+        $this->planned();
+        $this->observed->failures = [self::FIRST => new RuntimeException('first'), self::SECOND => new Error('second')];
+
+        try {
+            $this->scheduler->postpone(self::FIRST, 7, 'gm');
+            self::fail('The failure of the observer is hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('first', $runtimeException->getMessage());
+        }
+
+        self::assertEquals([new SessionRescheduled('s1', self::FIRST, false), new SessionRescheduled('s1', self::SECOND, false), new SessionRescheduled('s1', self::THIRD, false)], $this->observed->take());
+        self::assertSame(['2027-03-12', '2027-03-19', '2027-03-26'], array_map(static fn (Session $session): string => $session->startsAt->format('Y-m-d'), [...$this->scheduler->sessions(SessionQuery::ofSeries('s1'))]));
+    }
+
+    public function testAPostponementNeverPutsTwoSessionsAtTheSameMoment(): void
+    {
+        $this->scheduler->createSeries($this->series());
+        $early = $this->scheduler->add('s1', $this->at('2027-03-13 02:30'), 'gm');
+        $late = $this->scheduler->add('s1', $this->at('2027-03-13 03:30'), 'gm');
+        $this->observed->take();
+
+        try {
+            // On March 14, 2:30 does not exist in Toronto: it is read as 3:30.
+            $this->scheduler->postpone($early->id, 1, 'gm');
+            self::fail('Two sessions start at the same moment.');
+        } catch (ScheduleRefused $scheduleRefused) {
+            self::assertSame(\sprintf('The sessions %s and %s would start at the same moment: none was moved.', $early->id, $late->id), $scheduleRefused->getMessage());
+        }
+
+        self::assertSame([$early, $late], [$this->scheduler->session($early->id), $this->scheduler->session($late->id)]);
+        self::assertSame([], $this->observed->take());
+    }
+
+    public function testAnOccurrenceAtWhichAMovedSessionStartsIsNotPlanned(): void
+    {
+        $this->scheduler->createSeries($this->series());
+        $this->scheduler->plan('s1', $this->at('2027-03-13 00:00'), 'gm');
+        $this->scheduler->postpone(self::FIRST, 7, 'gm');
+
+        self::assertSame(['s1:20270326T230000Z'], $this->ids($this->scheduler->plan('s1', $this->at('2027-12-31'), 'gm', 1)));
+
+        // Once the moved session leaves that start, its occurrence is planned.
+        $this->scheduler->reschedule(self::SECOND, $this->at('2027-03-20 13:00'), 'gm');
+        self::assertSame([self::THIRD], $this->ids($this->scheduler->plan('s1', $this->at('2027-03-20 00:00'), 'gm')));
+    }
+
+    public function testACancelledSessionOrAnotherSeriesLeavesTheStartFree(): void
+    {
+        $this->planned();
+        $this->store->save(new Session('other', 's2', $this->at('2027-03-06 13:00'), 60));
+        $this->scheduler->cancel(self::SECOND, 'gm');
+
+        self::assertSame(2, $this->scheduler->reschedule(self::FIRST, $this->at('2027-03-12 19:00'), 'gm')->version);
+        self::assertSame(1, $this->scheduler->add('s1', $this->at('2027-03-06 13:00'), 'gm')->version);
+    }
+
+    public function testASessionIsNotRescheduledToTheStartOfAnother(): void
+    {
+        $this->planned();
+        $first = $this->scheduler->confirm(self::FIRST, 'p1');
+        $this->observed->take();
+
+        try {
+            $this->scheduler->reschedule(self::FIRST, new DateTimeImmutable('2027-03-13 00:00', new DateTimeZone('UTC')), 'gm');
+            self::fail('Two sessions of the series start at the same moment.');
+        } catch (ScheduleRefused $scheduleRefused) {
+            self::assertSame('A session of the series stands for that start already.', $scheduleRefused->getMessage());
+        }
+
+        self::assertSame($first, $this->scheduler->session(self::FIRST));
+        self::assertSame([], $this->observed->take());
+        self::assertSame('2027-03-12 18:00', $this->scheduler->reschedule(self::FIRST, $this->at('2027-03-12 18:00'), 'gm')->startsAt->format('Y-m-d H:i'));
+    }
+
+    public function testTheStartOfACancelledOccurrenceKeepsItsSession(): void
+    {
+        $this->planned();
+        $this->scheduler->cancel(self::SECOND, 'gm');
+
+        $this->expectException(ScheduleRefused::class);
+        $this->expectExceptionMessageIsOrContains('A session of the series stands for that start already.');
+
+        $this->scheduler->add('s1', $this->at('2027-03-12 19:00'), 'gm');
+    }
+
+    public function testAFreeStartIsReadFromOneSessionAtMost(): void
+    {
+        $this->planned();
+        $store = new CountingStore($this->store);
+
+        new SessionScheduler($store, $this->clock)->reschedule(self::FIRST, $this->at('2027-03-06 13:00'), 'gm');
+
+        self::assertSame([1], $store->limits);
+    }
+
+    public function testASessionIsNotAddedAtTheStartOfAMovedOne(): void
+    {
+        $this->planned();
+        $this->scheduler->reschedule(self::FIRST, $this->at('2027-03-06 13:00'), 'gm');
+
+        $this->expectException(ScheduleRefused::class);
+        $this->expectExceptionMessageIsOrContains('A session of the series stands for that start already.');
+
+        $this->scheduler->add('s1', $this->at('2027-03-06 13:00'), 'gm');
+    }
+
+    public function testAPlayerWhoLeavesLosesTheirReplies(): void
+    {
+        $this->planned();
+        $this->scheduler->confirm(self::FIRST, 'p1');
+        $this->scheduler->confirm(self::FIRST, 'p2');
+        $this->scheduler->absent(self::SECOND, 'p1');
+
+        $untouched = $this->scheduler->confirm(self::THIRD, 'p2');
+        $this->observed->take();
+
+        $this->scheduler->changeSeries($this->series(version: 1, players: ['p2', 'p3']), 'gm');
+
+        self::assertSame(['p2' => Reply::Coming], $this->scheduler->session(self::FIRST)->replies);
+        self::assertSame([], $this->scheduler->session(self::SECOND)->replies);
+        self::assertSame($untouched, $this->scheduler->session(self::THIRD));
+        self::assertEquals([new SeriesChanged('s1')], $this->observed->take());
+
+        $this->scheduler->changeSeries($this->series(version: 2), 'gm');
+
+        self::assertNull($this->scheduler->session(self::FIRST)->reply('p1'));
+        self::assertSame(0, $this->store->countComing('p1', $this->clock->now()));
+    }
+
+    public function testAMemberWhoArrivesHasNoFormerReply(): void
+    {
+        $this->planned();
+        $this->store->save($this->scheduler->session(self::FIRST)->withReply('p4', Reply::Coming));
+
+        $this->scheduler->changeSeries($this->series(version: 1, players: ['p1', 'p2', 'p3', 'p4']), 'gm');
+
+        self::assertSame([], $this->scheduler->session(self::FIRST)->replies);
+    }
+
+    public function testTheRepliesToASessionPastOrNoLongerPlannedAreKept(): void
+    {
+        $this->planned();
+
+        foreach ([self::FIRST, self::SECOND, self::THIRD] as $session) {
+            $this->scheduler->confirm($session, 'p1');
+        }
+
+        $this->scheduler->cancel(self::THIRD, 'gm');
+        // The first session starts at this very moment.
+        $this->clock->modify('2027-03-05 19:00');
+
+        $this->scheduler->changeSeries($this->series(version: 1, players: ['p2', 'p3']), 'gm');
+
+        self::assertSame([Reply::Coming, null, Reply::Coming], array_map(fn (string $session): ?Reply => $this->scheduler->session($session)->reply('p1'), [self::FIRST, self::SECOND, self::THIRD]));
+    }
+
+    public function testAChangeWithTheSameMembersReadsNoSession(): void
+    {
+        $this->planned();
+        $store = new CountingStore($this->store);
+
+        new SessionScheduler($store, $this->clock)->changeSeries($this->series(version: 1, players: ['p3', 'p2', 'p1']), 'gm');
+
+        self::assertSame([], $store->limits);
+    }
+
+    public function testAHandOverKeepsTheRepliesOfThoseWhoStay(): void
+    {
+        $this->planned();
+        $this->scheduler->substitute(self::SECOND, 'sub', 'gm');
+
+        foreach ([[self::FIRST, 'gm'], [self::FIRST, 'p1'], [self::SECOND, 'sub'], [self::SECOND, 'p1']] as [$session, $member]) {
+            $this->scheduler->confirm($session, $member);
+        }
+
+        // p1 runs the series and gm plays: the substitute keeps the second session, which p1 then leaves.
+        $this->scheduler->changeSeries($this->series(gameMaster: 'p1', version: 1, players: ['gm', 'p2', 'p3']), 'gm');
+
+        self::assertSame(['gm' => Reply::Coming, 'p1' => Reply::Coming], $this->scheduler->session(self::FIRST)->replies);
+        self::assertSame(['sub' => Reply::Coming], $this->scheduler->session(self::SECOND)->replies);
+
+        // The substitute takes the series over.
+        $this->scheduler->changeSeries($this->series(gameMaster: 'sub', version: 2, players: ['p2', 'p3']), 'p1');
+
+        self::assertSame([], $this->scheduler->session(self::FIRST)->replies);
+        self::assertSame(['sub' => Reply::Coming], $this->scheduler->session(self::SECOND)->replies);
+    }
+
+    public function testAGameMasterWhoTakesASessionBackAnswersAgain(): void
+    {
+        $this->planned();
+        $this->scheduler->confirm(self::FIRST, 'gm');
+        $this->scheduler->confirm(self::FIRST, 'p1');
+
+        self::assertSame(['p1' => Reply::Coming], $this->scheduler->substitute(self::FIRST, 'sub', 'gm')->replies);
+
+        $this->scheduler->confirm(self::FIRST, 'sub');
+
+        self::assertSame(['p1' => Reply::Coming], $this->scheduler->substitute(self::FIRST, null, 'gm')->replies);
+    }
+
+    public function testASubstituteOfASessionToComeDoesNotBecomeAPlayer(): void
+    {
+        $this->planned();
+        $this->scheduler->confirm(self::FIRST, 'p1');
+
+        $substituted = $this->scheduler->substitute(self::SECOND, 'sub', 'gm');
+        $first = $this->scheduler->session(self::FIRST);
+
+        try {
+            $this->scheduler->changeSeries($this->series(version: 1, players: ['p2', 'sub']), 'gm');
+            self::fail('A substitute becomes a player.');
+        } catch (ScheduleRefused $scheduleRefused) {
+            self::assertSame('A new player is the substitute game master of the session '.self::SECOND.'.', $scheduleRefused->getMessage());
+        }
+
+        self::assertSame(1, $this->scheduler->series('s1')->version);
+        self::assertSame([$first, $substituted], [$this->scheduler->session(self::FIRST), $this->scheduler->session(self::SECOND)]);
+    }
+
+    public function testASeriesIsNotChangedWhenOneOfItsSessionsChangedMeanwhile(): void
+    {
+        $this->planned();
+        $this->scheduler->confirm(self::FIRST, 'p1');
+        $store = new Interleaved($this->store);
+        $store->afterNextReadOfSessions(fn (): Session => $this->scheduler->confirm(self::FIRST, 'p2'));
+
+        try {
+            new SessionScheduler($store, $this->clock)->changeSeries($this->series(version: 1, players: ['p2', 'p3']), 'gm');
+            self::fail('A reply given meanwhile is lost.');
+        } catch (ScheduleConflict) {
+            self::assertSame(1, $this->scheduler->series('s1')->version);
+            self::assertSame(['p1' => Reply::Coming, 'p2' => Reply::Coming], $this->scheduler->session(self::FIRST)->replies);
+        }
+    }
+
+    public function testTheRepliesOfEveryPageOfSessionsAreRead(): void
+    {
+        $this->scheduler->createSeries($this->series());
+        $start = $this->at('2027-03-05 19:00');
+
+        for ($number = 0; $number <= SessionScheduler::MAX_READ; ++$number) {
+            $this->store->save(new Session('n'.$number, 's1', $start->modify(\sprintf('+%d days', $number)), 60, replies: ['p1' => Reply::Coming]));
+        }
+
+        $store = new CountingStore($this->store);
+        new SessionScheduler($store, $this->clock)->changeSeries($this->series(version: 1, players: ['p2', 'p3']), 'gm');
+
+        self::assertSame([1_000, 1_000], $store->limits);
+        self::assertSame(0, $this->store->countComing('p1', $this->clock->now()));
+        self::assertSame([[], [], []], array_map(fn (string $session): array => $this->scheduler->session($session)->replies, ['n0', 'n999', 'n1000']));
+    }
+
+    public function testAMemberNamedTwiceByAnOlderSeriesIsAskedAndRemindedOnce(): void
+    {
+        $this->planned(6);
+        $this->store->save($this->scheduler->session(self::FIRST)->withGameMaster('p2'));
+
+        self::assertSame(['p2', 'p1', 'p3'], $this->scheduler->reminders($this->at('2027-03-05 12:00'), $this->at('2027-03-05 13:00'))->reminders[0]->members);
+        self::assertSame(['p2', 'p1', 'p3'], $this->scheduler->proposeReplacement(self::FIRST, $this->at('2027-03-04 19:00'), 'gm')->members);
+    }
+
+    public function testAReplacementSkipsTheLastDayWhenASessionStartsLaterOnIt(): void
+    {
+        $this->planned();
+        $this->scheduler->add('s1', $this->at('2027-03-04 21:00'), 'gm');
+
+        // 19:00 on the 4th in Toronto, the 5th in UTC.
+        self::assertSame(['2027-03-02', '2027-03-03'], $this->days($this->scheduler->proposeReplacement(self::FIRST, new DateTimeImmutable('2027-03-05 00:00', new DateTimeZone('UTC')), 'gm')));
+
+        // A session at midnight on the 4th leaves the 3rd free.
+        $this->scheduler->add('s1', $this->at('2027-03-04 00:00'), 'gm');
+        self::assertSame(['2027-03-02', '2027-03-03'], $this->days($this->scheduler->proposeReplacement(self::FIRST, $this->at('2027-03-03 19:00'), 'gm')));
+    }
+
+    public function testAReplacementKeepsTheTimeOfDayAfterAnHourSkipped(): void
+    {
+        $this->scheduler->createSeries($this->series(start: $this->at('2027-03-05 02:30')));
+        $this->scheduler->plan('s1', $this->at('2027-03-06'), 'gm');
+
+        $candidates = $this->scheduler->proposeReplacement('s1:20270305T073000Z', $this->at('2027-03-17 02:30'), 'gm', 20)->candidates;
+
+        self::assertSame(['2027-03-13 02:30', '2027-03-14 03:30', '2027-03-15 02:30', '2027-03-16 02:30', '2027-03-17 02:30'], array_map(static fn (DateTimeImmutable $date): string => $date->format('Y-m-d H:i'), \array_slice($candidates, -5)));
+    }
+
+    public function testAReplacementSkipsADayWhoseStartFallsOnTheNext(): void
+    {
+        $zone = new DateTimeZone('America/Nuuk');
+        $start = new DateTimeImmutable('2027-03-26 23:30', $zone);
+        $this->scheduler->createSeries($this->series(start: $start));
+        $this->scheduler->plan('s1', $start, 'gm');
+
+        $this->clock->modify('2027-03-26 12:00');
+
+        $candidates = $this->scheduler->proposeReplacement('s1:'.$start->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z'), new DateTimeImmutable('2027-03-29 23:30', $zone), 'gm')->candidates;
+
+        // The clocks skip from 23:00 on the 27th to midnight.
+        self::assertSame(['2027-03-28 23:30', '2027-03-29 23:30'], array_map(static fn (DateTimeImmutable $date): string => $date->format('Y-m-d H:i'), $candidates));
+    }
+
     private function planned(?int $reminder = null): void
     {
         $this->scheduler->createSeries($this->series(reminder: $reminder));
@@ -1114,9 +1437,12 @@ final class SessionSchedulerTest extends TestCase
         $this->observed->take();
     }
 
-    private function series(string $campaign = 'c1', string $gameMaster = 'gm', string $rule = 'FREQ=WEEKLY', ?int $reminder = null, int $version = 0): Series
+    /**
+     * @param list<string> $players
+     */
+    private function series(string $campaign = 'c1', string $gameMaster = 'gm', string $rule = 'FREQ=WEEKLY', ?int $reminder = null, int $version = 0, array $players = ['p1', 'p2', 'p3'], ?DateTimeImmutable $start = null): Series
     {
-        return new Series('s1', $campaign, $gameMaster, $this->at('2027-03-05 19:00'), RecurrenceRule::parse($rule), ['p1', 'p2', 'p3'], quorum: 2, reminder: $reminder, version: $version);
+        return new Series('s1', $campaign, $gameMaster, $start ?? $this->at('2027-03-05 19:00'), RecurrenceRule::parse($rule), $players, quorum: 2, reminder: $reminder, version: $version);
     }
 
     private function zone(): DateTimeZone

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e71e1b0fe972a326799bf6e607052d9e2dc6fbd8ca64572300363b7fc8332be4 -->
+<!-- phil-dev source-sha256=93acd9e3d44b9057d23e758e5e7676f883120e367af1a3ad43de391df026ed9c -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -76,3 +76,13 @@ Tout événement implémente `Event\DowntimeEvent`, dont `entry`, `campaign` et 
 application en tire un message — par Messenger, avec les identifiants seuls — et lit le reste dans le magasin : sur
 `ActivityCompleted`, on demande son jet au joueur. Une avance annonce un événement par entrée qu'elle a changée, dans
 l'ordre choisi.
+
+Un fait est annoncé une fois, après l'écriture, et jamais de nouveau. Quand l'observateur échoue, le changement est
+conservé : une avance annonce quand même les autres entrées, puis lève la première exception. Ne la refaites pas ;
+relisez les entrées dans le magasin, dont l'étape et la progression disent ce qui s'est passé. Pour ne perdre aucun
+avis, l'application entoure l'appel d'une transaction de base de données où l'observateur ne fait qu'écrire l'événement
+dans une boîte d'envoi, envoyée plus tard : un échec annule alors l'avance avec ses avis, et la refaire est juste.
+
+Deux clics sur le même bouton sont deux avances. Une clé d'idempotence portée par le formulaire, comme la lit
+`phil/idempotency`, donne à la seconde la réponse de la première ; elle va avec la transaction ci-dessus, puisqu'une
+demande qui a échoué peut être refaite sous sa clé.

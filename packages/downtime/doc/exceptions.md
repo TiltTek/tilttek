@@ -10,4 +10,5 @@ Every exception of the library implements `Exception\DowntimeException`: catch i
 | `Exception\EntryNotFound` | No entry has the identifier. |
 | `Exception\DowntimeConflict` | An entry changed since it was read, or a new one has the identifier of a kept one: read it again and make the change anew. |
 
-Nothing is kept and nothing is told when an exception is raised.
+Nothing is kept and nothing is told when the library raises an exception. An exception of the observer comes after the
+write: the change is kept, as [the observer](extension-points.md#the-observer-and-its-events) says.

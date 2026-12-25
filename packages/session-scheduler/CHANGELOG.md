@@ -8,10 +8,30 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- `Contract\SessionStore` has a new method, `saveAll()`, which keeps a list of sessions, all or none, and
+  `saveSeries()` takes the sessions its change touches as a second argument, kept with the series or not at all. A store
+  of your own adds both, each in one transaction.
+- `SessionScheduler::postpone()` moves every session or none: a conflict on one left those before it moved. It refuses,
+  with a `ScheduleRefused`, to put two sessions at the same moment when the clocks change, and tells the observer of
+  every session moved before it throws the observer's first exception.
+- A member who leaves a series, or no longer runs a session, loses their reply to the sessions to come, and answers
+  again if they return: `changeSeries()` and `substitute()` brought the former reply back. `Session::withRepliesOf()`
+  keeps the replies of the members named.
 
 ### Fixed
 
+- `SessionScheduler::plan()` skips an occurrence at which a session moved since starts, and `add()` and `reschedule()`
+  refuse such a start: two sessions of a series, and their reminders, could fall at the same moment.
+- `SessionScheduler::changeSeries()` refuses a new player who is the substitute game master of a session to come; a
+  member named as both is asked and reminded once.
+- `SessionScheduler::proposeReplacement()` no longer proposes the last day when a session starts later on it, and keeps
+  the series' time of day after a day whose hour the clocks skip.
+- The documentation says that the reminders are in the order they are due within a page only, and that a notice the
+  observer failed on is not told again.
 - The end of a session, the notice of an absence and the moment of a reminder count elapsed hours and minutes when the
   clocks change: they were an hour off that day.
 - `SessionScheduler::postpone()` refuses, with a `ScheduleRefused`, to move more than 100 sessions, before any of them
