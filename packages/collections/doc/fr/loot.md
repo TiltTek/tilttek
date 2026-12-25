@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=206c8af10de4a18ec99fae85b81ffb04eb97a9bfd5cd9b3cde12319dd78b3f40 -->
+<!-- phil-dev source-sha256=c510f44f15ec8d494967c682590256c0137ca35f4ba0e0d3b1d8468b89edbf3d -->
 # Le butin de l'activité
 
 Une activité des membres peut faire tomber un objet, comme les tâches d'un suivi d'habitudes font tomber des œufs et des
@@ -31,6 +31,9 @@ d'une saison, par exemple —. `verify(drop, salt)` vérifie alors que le germe 
 règle de son verbe, telle qu'elle est maintenant, fait tomber son objet à partir de ce germe ; sans sel, la
 vérification se fait avec celui du site.
 
+Ne révélez qu'un sel tiré au hasard pour le butin et qui ne sert à rien d'autre, un nouveau à chaque saison : jamais un
+sel qui contient un secret de l'application, que la révélation publierait.
+
 ## Le plafond et la projection
 
 Le plafond compte les objets tombés pour un membre le jour où tombe l'activité, dans le fuseau horaire du butin ; une
@@ -41,4 +44,5 @@ fait tomber, et celle qui perd la course pour son activité contre un autre proc
 `LootProjection` tire sur les verbes des règles. L'annulation d'une activité reprend son objet si le membre l'a encore
 et ne l'a jamais échangé ; l'objet tombé compte encore pour le plafond de son jour. Avant une reconstruction, les objets
 tombés de la période sont oubliés, avec les exemplaires qu'ils ont donnés et qui n'ont jamais changé de mains, puis
-tirés de nouveau, aux mêmes tirages.
+tirés de nouveau, aux mêmes tirages. Un objet tombé dont l'exemplaire a été échangé reste celui qui a été donné, même si
+le catalogue ou les règles ont changé depuis.

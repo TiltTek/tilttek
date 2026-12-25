@@ -27,6 +27,9 @@ The site publishes `commitment()`, the SHA-256 of the salt, before using it, and
 at the end of a season, for instance —. `verify(drop, salt)` then checks that the seed of a drop is the salt's and that
 the rule of its verb, as it is now, drops its item from that seed; with the salt left out, it checks with the site's.
 
+Reveal only a salt drawn at random for the loot and used for nothing else, a new one each season: never a salt that
+contains a secret of the application, which the revelation would publish.
+
 ## The cap and the projection
 
 The cap counts the drops of a member on the day the activity falls on, in the loot's timezone; an activity beyond it
@@ -36,4 +39,5 @@ for its activity to another process returns the winner's.
 
 `LootProjection` rolls on the verbs of the rules. The cancellation of an activity takes its item back if the member
 still has it and never traded it; the drop still counts against the cap of its day. Before a rebuild, the drops of the
-period are forgotten, with the copies they gave that never changed hands, then rolled again to the same draws.
+period are forgotten, with the copies they gave that never changed hands, then rolled again to the same draws. A drop
+whose copy was traded keeps the item it gave, even when the catalog or the rules changed since.

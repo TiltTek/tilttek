@@ -189,6 +189,32 @@ final class DailyTest extends TestCase
         self::assertSame(['pirate'], array_map(static fn (Copy $copy): string => $copy->item, $kit->collections->copiesOf(Kit::ref('member:1'))));
     }
 
+    public function testADayChangedOnceClaimedKeepsWhatItGave(): void
+    {
+        $kit = Kit::standard([new FixedDate('11-07', 'captain')]);
+        $given = $kit->daily->claim(Kit::ref('member:1'));
+        $kit->calendar->choose('2026-11-07', 'pirate');
+
+        self::assertEquals($given, $kit->daily->claim(Kit::ref('member:1')));
+        self::assertSame('pirate', $kit->daily->claim(Kit::ref('member:2'))->item);
+    }
+
+    public function testADayChangedOnceClaimedDoesNotStopTheProjection(): void
+    {
+        $kit = Kit::standard([new FixedDate('11-07', 'captain')]);
+        $items = static fn (string $member): array => array_map(static fn (Copy $copy): string => $copy->item, $kit->collections->copiesOf(Kit::ref($member)));
+        $kit->record('v1', 'member:1', 'page.viewed', '2026-11-07 14:00 UTC');
+        $kit->calendar->choose('2026-11-07', 'pirate');
+        $kit->record('v2', 'member:1', 'page.viewed', '2026-11-07 15:00 UTC');
+        $kit->record('w1', 'member:2', 'page.viewed', '2026-11-07 16:00 UTC');
+        self::assertSame([['captain'], ['pirate']], [$items('member:1'), $items('member:2')]);
+
+        $traded = $kit->collections->copiesOf(Kit::ref('member:1'))[0];
+        $kit->collections->move([new CopyMove($traded->id, Kit::ref('member:1'), Kit::ref('member:3'))]);
+        $kit->projector->rebuild($kit->projection);
+        self::assertSame([[], ['pirate'], ['captain']], [$items('member:1'), $items('member:2'), $items('member:3')]);
+    }
+
     public function testTheItemOfTheDayIsClaimedOnSomeVerb(): void
     {
         $this->expectExceptionObject(InvalidCollection::because('The item of the day is claimed on at least one verb.'));

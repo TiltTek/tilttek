@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca2125c69a366d77e05469dc932760107ffd76b663360667b61deb76c3c8e233 -->
+<!-- phil-dev source-sha256=69d5d0a0f6dc78fc060504047828d6a879ef01f40b61607b030364b583be45bc -->
 # L'objet du jour
 
 Un objet par jour, qu'un membre reçoit en passant ce jour-là.
@@ -29,7 +29,8 @@ est gardé pour lui.
 
 `Daily::claim(member, moment)` remet au membre l'objet du jour où tombe le moment, une seule fois par membre et par
 jour, sous une clé dérivée du jour et du membre ; `today()` le lit. `takeBack(member, moment)` le reprend si le membre
-l'a encore et ne l'a jamais échangé.
+l'a encore et ne l'a jamais échangé. Quand l'objet d'un jour change après que des membres l'ont réclamé, ils gardent
+celui qu'ils ont, et les membres qui passent plus tard reçoivent le nouveau.
 
 ## La projection
 
@@ -38,4 +39,5 @@ les verbes que nomme le site — `page.viewed`, `member.signed_in` — remet l'o
 L'annulation de cette activité reprend l'objet, sauf s'il a été échangé ; une autre activité du même jour le remet de
 nouveau lors d'une reconstruction. Avant une reconstruction, les objets du jour remis dans la période et jamais
 échangés sont oubliés, puis remis de nouveau à mesure que l'activité est rejouée, avec le calendrier tel qu'il est
-maintenant ; un objet échangé reste avec son nouveau propriétaire.
+maintenant ; un objet échangé reste avec son nouveau propriétaire, et le membre n'en reçoit pas un autre pour ce
+jour-là.
