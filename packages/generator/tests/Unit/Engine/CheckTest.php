@@ -52,6 +52,8 @@ final class CheckTest extends TestCase
         yield 'filter outside the sandbox' => [['g' => ['templates' => "{{ 'x'|nl2br }}"]], ['g:template:0: Filter "nl2br" is not allowed.']];
         yield 'function outside the sandbox' => [['g' => ['templates' => '{{ random() }}']], ['g:template:0: Function "random" is not allowed.']];
         yield 'test outside the sandbox' => [['g' => ['templates' => '{{ 1 is constant("PHP_EOL") ? 1 }}']], ['g:template:0: Test "constant" is not allowed.']];
+        yield 'an expression of too many levels' => [['g' => ['templates' => '{{ 1'.str_repeat('+1', 500).' }}']], ['g:template:0: a template nests at most 500 levels of tags and expressions']];
+        yield 'too many parentheses' => [['g' => ['templates' => '{{ '.str_repeat('(', 32_000).'1'.str_repeat(')', 32_000).' }}']], ['g:template:0: a template nests too many levels to be read']];
         yield 'range' => [['g' => ['templates' => '{% for i in 1..9 %}{% endfor %}']], ['g:template:0: the range operator ".." is not allowed']];
         yield 'unknown list' => [['g' => ['templates' => "{{ pick('nope') }}{{ pick('l') }}"]], ['g:template:0: the list "nope" does not exist']];
         yield 'unknown tag' => [['g' => ['templates' => "{{ pick('l', where: {kind: 1, era: 2, (x): 3}) }}"]], ['g:template:0: no entry of the list "l" has the tag "era"']];

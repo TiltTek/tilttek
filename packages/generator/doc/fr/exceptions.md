@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5e8d8884da7b7d85d4643c30b278f0dee91e4f74ad8ef10c85e7468d7978b18 -->
+<!-- phil-dev source-sha256=d2acca04420b8b50c018a98787af4cdda45f6f375a7bd97b0021c7de2c6ea39f -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Tilttek\Generator\Exception\GeneratorException`.
@@ -11,7 +11,7 @@ Chaque exception de la bibliothèque implémente `Tilttek\Generator\Exception\Ge
 | `UnknownList` | Une liste nommée par une variable que le catalogue n'a pas | `No list is named "weapon".` |
 | `UnknownTag` | Un filtre sur une étiquette qu'aucune entrée de la liste ne porte | `No entry of the list "weapon" has the tag "era".` |
 | `ExhaustedList` | Un tirage simple quand il ne reste aucune entrée, ou quand une liste de Markov n'a pu inventer aucun mot nouveau | `No entry of the list "weapon" is left to pick.`, `The list "name.elf" invented no word that fits in 50 attempts.` |
-| `LimitExceeded` | Un tirage qui dépasse l'une des limites, ou une valeur d'état trop longue pour être rapportée | `The limit of 1000 picks per result is exceeded.`, `The limit of 10000 steps per result is exceeded.`, `The limit of 16 megabytes per result is exceeded.`, `The limit of 64 megabytes per draw is exceeded.`, `The limit of 10000 values per filter is exceeded.`, `The limit of 100000 letters learnt by a list is exceeded.`, `The limit of 65536 bytes made by "replace" is exceeded.`, `The limit of 1024 characters per state value is exceeded.` |
+| `LimitExceeded` | Un tirage qui dépasse l'une des limites, ou une valeur d'état trop longue pour être rapportée | `The limit of 1000 picks per result is exceeded.`, `The limit of 10000 steps per result is exceeded.`, `The limit of 16 megabytes per result is exceeded.`, `The limit of 64 megabytes per draw is exceeded.`, `The limit of 10000 values per array is exceeded.`, `The limit of 100000 letters learnt by a list is exceeded.`, `The limit of 65536 bytes made by "replace" is exceeded.`, `The limit of 1024 characters per state value is exceeded.` |
 | `GenerationFailed` | Un gabarit qui échoue pendant son rendu : une variable ou un champ non définis, une expression de dés qui ne se lance pas, un accès que le bac à sable refuse | `The template "inn:field:name" failed: Variable "keeper" does not exist in "inn:field:name" at line 1.` |
 
 Un gabarit est nommé par son générateur et son emplacement : `name:template:0`, `name:var:gender`,

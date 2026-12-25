@@ -21,6 +21,8 @@ The next version is 0.3.0-alpha.
   hundred of them could take a hundred times the limit of one.
 - The values and arrays of a `where:` and a `not:` are counted against `Limits::$steps` by pick, and the time is checked
   before: an array that holds itself twice, twenty times over, unfolded into a million values.
+- The tags a pick filtered on are no longer kept from a draw to the next, only their digest: 64 filters by list, as long
+  as a template makes them, stayed in the memory of a long-running process.
 - `FileLoader` bounds the files, their bytes and the values they hold, YAML aliases unfolded; a file too long is refused
   before it is decoded.
 - A Markov list of more letters than `Limits::$letters` is refused before it learns, and what the lists learnt is kept
@@ -38,6 +40,16 @@ The next version is 0.3.0-alpha.
   took 105 MB (audit T-34).
 - The lines of Perchance tables are read one at a time, and the entries of all the sections are bounded: empty lines
   alone took up to fifty times their size (audit T-63).
+- The values of an array are counted against `Limits::$steps`, and the time checked, before an expression goes through
+  it: a comparison (`==`, `<`, `in`, `is same as`…), or the check of its texts by the sandbox. Arrays that held
+  themselves twice, 24 times over, took 33 seconds in a template of 1 KB, past the limit of 250 milliseconds.
+  `LimitExceeded` names them `values per array`, those of a `where:` or a `not:` included. An arrow function checks
+  the time at each turn.
+- A template that nests more than 500 levels of tags and expressions, or more parentheses than PHP's stack holds, is a
+  problem of the catalog, `InvalidCatalog`: 5,000 additions in a row took 17 seconds to compile, then stopped on an
+  error of PHP.
+- `PerchanceImporter` reads a reference in linear time: `[a`, 40,000 spaces and `b]` took 0.4 seconds, and four times
+  more for twice the spaces.
 
 ### Added
 

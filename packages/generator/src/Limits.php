@@ -16,8 +16,8 @@ use Tilttek\Generator\Exception\InvalidDefinition;
 final readonly class Limits
 {
     /**
-     * @param int $steps         the turns of every loop and the `set` assignments of one result, and the values one
-     *                           `where` or `not` of a pick holds
+     * @param int $steps         the turns of every loop and the `set` assignments of one result, and the values an
+     *                           array holds when an expression goes through it, a `where` or a `not` included
      * @param int $bytes         the longest text a `replace` or a `join` returns, in bytes of UTF-8
      * @param int $megabytes     the memory one result may grow by, checked at each step, pick and copy of a text
      * @param int $drawMegabytes the memory a whole draw may grow by, its results included

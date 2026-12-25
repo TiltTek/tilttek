@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\Generator\Engine;
 
 use Closure;
+use Error as PhpError;
+use Generator;
 use InvalidArgumentException;
 use LogicException;
 use Random\Randomizer;
@@ -86,12 +88,12 @@ final class Producer
     private array $credits = [];
 
     /**
-     * @var array<string, list<array{array<string, list<string>>, list<Entry>, list<int>}>> by list, the tags a pick filtered on, the entries that match them and their running weights
+     * @var array<string, array<string, array{list<Entry>, list<int>}>> by list and digest of the tags a pick filtered on, the entries that match them and their running weights
      */
     private array $pools = [];
 
     /**
-     * @var list<array{string, array<string, list<string>>, MarkovModel}> what the Markov lists learnt, by list and tags, the oldest first
+     * @var list<array{string, string, MarkovModel}> what the Markov lists learnt, by list and digest of the tags, the oldest first
      */
     private array $models = [];
 
@@ -109,7 +111,9 @@ final class Producer
         $this->twig = $twig->environment;
         $this->sandbox = $twig->sandbox;
         $this->twig->addExtension(new GeneratorExtension($this));
+        $this->twig->addNodeVisitor(new DepthVisitor());
         $this->twig->addNodeVisitor(new ReserveVisitor());
+        $this->twig->addNodeVisitor(new CompareVisitor());
     }
 
     /**
@@ -182,7 +186,7 @@ final class Producer
         $entries = $this->catalog->list($list);
         $tags = $this->where($entries, $where);
         $excluded = $this->texts($not);
-        [, $candidates, $running] = $this->pool($entries, $tags);
+        [$candidates, $running] = $this->pool($entries, $tags);
 
         if ($entries->markov instanceof MarkovChain && [] !== $candidates) {
             $this->credit($entries->attribution);
@@ -260,6 +264,21 @@ final class Producer
     public function reserve(int $bytes): void
     {
         $this->run()->reserve($bytes);
+    }
+
+    /**
+     * Checks the time at a turn of an arrow function and before an array is gone through, and that this array holds no
+     * more values than the limit of steps (see `CompareVisitor`).
+     */
+    public function compared(mixed $value, bool $turn): void
+    {
+        if ($turn || \is_array($value)) {
+            $this->run()->checkTime();
+        }
+
+        if (\is_array($value)) {
+            iterator_count($this->unfolded($value));
+        }
     }
 
     /**
@@ -529,6 +548,9 @@ final class Producer
             new SandboxPolicy()->checkSecurity($collector->tags, $collector->filters, $collector->functions, $collector->tests);
         } catch (Error $error) {
             return [new Problem($name, $error->getRawMessage())];
+        } catch (PhpError) {
+            // Twig reads nested parentheses by recursion, and PHP stops it when its stack is full.
+            return [new Problem($name, 'a template nests too many levels to be read')];
         }
 
         $problems = $collector->range ? [new Problem($name, 'the range operator ".." is not allowed')] : [];
@@ -919,27 +941,27 @@ final class Producer
      *
      * @param array<string, list<string>> $tags
      *
-     * @return array{array<string, list<string>>, list<Entry>, list<int>}
+     * @return array{list<Entry>, list<int>}
      */
     private function pool(EntryList $list, array $tags): array
     {
-        $pool = array_find($this->pools[$list->name] ?? [], static fn (array $pool): bool => $pool[0] === $tags);
+        $key = $this->digest($tags);
 
-        if (null !== $pool) {
-            return $pool;
+        if (isset($this->pools[$list->name][$key])) {
+            return $this->pools[$list->name][$key];
         }
 
         if (\count($this->pools[$list->name] ?? []) >= self::POOLS_PER_LIST) {
             return $this->filter($list, $tags);
         }
 
-        return $this->run()->apart(fn (): array => $this->pools[$list->name][] = $this->filter($list, $tags));
+        return $this->run()->apart(fn (): array => $this->pools[$list->name][$key] = $this->filter($list, $tags));
     }
 
     /**
      * @param array<string, list<string>> $tags
      *
-     * @return array{array<string, list<string>>, list<Entry>, list<int>}
+     * @return array{list<Entry>, list<int>}
      */
     private function filter(EntryList $list, array $tags): array
     {
@@ -951,7 +973,20 @@ final class Producer
             $running[] = $total += $entry->weight;
         }
 
-        return [$tags, $candidates, $running];
+        return [$candidates, $running];
+    }
+
+    /**
+     * What the tags of a pick are kept as from a draw to the next: a template chooses how long they are.
+     * Each text is hashed first, since `json_encode()` refuses the bytes that are not UTF-8.
+     *
+     * @param array<string, list<string>> $tags
+     */
+    private function digest(array $tags): string
+    {
+        $digests = array_map(static fn (array $values): array => array_map(static fn (string $value): string => hash('sha256', $value), $values), $tags);
+
+        return hash('sha256', json_encode($digests, \JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -964,7 +999,8 @@ final class Producer
      */
     private function model(string $list, MarkovChain $chain, array $tags, array $entries): MarkovModel
     {
-        $kept = array_find($this->models, static fn (array $model): bool => $model[0] === $list && $model[1] === $tags);
+        $key = $this->digest($tags);
+        $kept = array_find($this->models, static fn (array $model): bool => $model[0] === $list && $model[1] === $key);
 
         if (null !== $kept) {
             return $kept[2];
@@ -976,7 +1012,7 @@ final class Producer
             throw LimitExceeded::of('letters learnt by a list', $this->limits->letters);
         }
 
-        return $this->run()->apart(function () use ($list, $chain, $tags, $entries, $letters): MarkovModel {
+        return $this->run()->apart(function () use ($list, $chain, $key, $entries, $letters): MarkovModel {
             $letters += array_sum(array_map(static fn (array $model): int => $model[2]->letters, $this->models));
 
             while ([] !== $this->models && ($letters > $this->limits->letters || \count($this->models) >= self::MODELS)) {
@@ -984,7 +1020,7 @@ final class Producer
             }
 
             $model = MarkovModel::learn($chain, $entries);
-            $this->models[] = [$list, $tags, $model];
+            $this->models[] = [$list, $key, $model];
 
             return $model;
         });
@@ -1059,19 +1095,34 @@ final class Producer
 
         $this->run()->checkTime();
         $texts = [];
-        $count = 0;
 
-        foreach (new RecursiveIteratorIterator(new RecursiveArrayIterator($values, RecursiveArrayIterator::CHILD_ARRAYS_ONLY), RecursiveIteratorIterator::SELF_FIRST) as $value) {
-            if (++$count > $this->limits->steps) {
-                throw LimitExceeded::of('values per filter', $this->limits->steps);
-            }
-
+        foreach ($this->unfolded($values) as $value) {
             if (!\is_array($value)) {
                 $texts[] = $this->text($value);
             }
         }
 
         return $texts;
+    }
+
+    /**
+     * Every value and array an array holds, at any depth, up to the limit of steps.
+     *
+     * @param array<array-key, mixed> $values
+     *
+     * @return Generator<int, mixed>
+     */
+    private function unfolded(array $values): Generator
+    {
+        $count = 0;
+
+        foreach (new RecursiveIteratorIterator(new RecursiveArrayIterator($values, RecursiveArrayIterator::CHILD_ARRAYS_ONLY), RecursiveIteratorIterator::SELF_FIRST) as $value) {
+            if (++$count > $this->limits->steps) {
+                throw LimitExceeded::of('values per array', $this->limits->steps);
+            }
+
+            yield $value;
+        }
     }
 
     private function text(mixed $value): string

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c42b3d049345834a42ecd32e44ff45bce6d1061f3c6a51a5e8039c4083d510ff -->
+<!-- phil-dev source-sha256=e82fd4adbcc20d986d60f64ade73f5930679cd69577c1071018c7752bb138ab1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ La prochaine version est la 0.3.0-alpha.
   résultats pouvaient prendre cent fois la limite d'un seul.
 - Les valeurs et tableaux d'un `where:` et d'un `not:` sont comptés contre `Limits::$steps` à chaque tirage, et le temps
   est vérifié avant : un tableau qui se contient deux fois, vingt fois de suite, se dépliait en un million de valeurs.
+- Les étiquettes sur lesquelles un tirage a filtré ne sont plus gardées d'un tirage à l'autre, seulement leur
+  empreinte : 64 filtres par liste, aussi longs qu'un gabarit les fait, restaient dans la mémoire d'un processus
+  qui dure.
 - `FileLoader` borne les fichiers, leurs octets et les valeurs qu'ils contiennent, alias YAML dépliés ; un fichier trop
   long est refusé avant d'être décodé.
 - Une liste de Markov de plus de lettres que `Limits::$letters` est refusée avant d'apprendre, et ce que les listes ont
@@ -41,6 +44,16 @@ La prochaine version est la 0.3.0-alpha.
   grammaire prenaient 105 Mo (audit T-34).
 - Les lignes des tables Perchance se lisent une à la fois, et les entrées de toutes les sections sont bornées : des
   lignes vides prenaient à elles seules jusqu'à cinquante fois leur taille (audit T-63).
+- Les valeurs d'un tableau sont comptées contre `Limits::$steps`, et le temps est vérifié, avant qu'une expression le
+  parcoure : une comparaison (`==`, `<`, `in`, `is same as`…), ou le contrôle de ses textes par le bac à sable. Des
+  tableaux qui se contenaient deux fois, 24 fois de suite, prenaient 33 secondes dans un gabarit de 1 ko, au-delà de
+  la limite de 250 millisecondes. `LimitExceeded` les nomme `values per array`, celles d'un `where:` ou d'un `not:`
+  comprises. Une fonction fléchée vérifie le temps à chaque tour.
+- Un gabarit qui imbrique plus de 500 niveaux de balises et d'expressions, ou plus de parenthèses que la pile de PHP
+  n'en tient, est un problème du catalogue, `InvalidCatalog` : 5 000 additions de suite prenaient 17 secondes à
+  compiler, puis s'arrêtaient sur une erreur de PHP.
+- `PerchanceImporter` lit une référence en temps linéaire : `[a`, 40 000 espaces et `b]` prenaient 0,4 seconde, et
+  quatre fois plus pour deux fois plus d'espaces.
 
 ### Ajouté
 

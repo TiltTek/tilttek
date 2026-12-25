@@ -14,6 +14,10 @@ The next version is 0.1.2-alpha.
 
 - Requires `tilttek/progression` 0.6, the minor version its main branch opens, and no earlier one.
 
+### Security
+
+- Requires `phil/reporting-bundle` 0.4.5-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Fixed

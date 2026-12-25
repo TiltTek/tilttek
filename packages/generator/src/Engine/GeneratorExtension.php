@@ -49,6 +49,18 @@ final class GeneratorExtension extends AbstractExtension
     }
 
     /**
+     * Called by the compiled templates before a value is gone through (see `CompareVisitor`).
+     *
+     * @param bool $turn whether the value is given at a turn of an arrow function
+     */
+    public function compared(mixed $value, bool $turn): mixed
+    {
+        $this->producer->compared($value, $turn);
+
+        return $value;
+    }
+
+    /**
      * The most bytes a copy of this value takes; a number, a boolean and null take none worth counting.
      */
     public static function copyBytes(mixed $value, int $factor): int
