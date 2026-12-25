@@ -8,6 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Psr\Clock\ClockInterface;
+use Throwable;
 use Tilttek\SessionScheduler\Contract\DateProposer;
 use Tilttek\SessionScheduler\Contract\SessionObserver;
 use Tilttek\SessionScheduler\Contract\SessionStore;
@@ -36,7 +37,8 @@ use Tilttek\SessionScheduler\Internal\Moment;
  * The service of the schedule: it creates and changes series, plans their sessions from the rule in batches, adds,
  * reschedules, postpones and cancels sessions, records who comes and who is absent, gives a session a substitute game
  * master, proposes dates, and lists the reminders due. It reads from the store, changes, keeps, then tells the
- * observer what happened, each fact once. It keeps no state between calls: everything is in the store, and the time
+ * observer what happened, each fact once: an observer that fails leaves the change kept, and the same call made again
+ * does not tell it again. It keeps no state between calls: everything is in the store, and the time
  * comes from the clock.
  *
  * The series' game master changes the series and its sessions; a member answers for themselves. A session is never
@@ -130,11 +132,14 @@ final readonly class SessionScheduler
 
     /**
      * Replaces a series with its change, made on the version read, by its game master; they may hand it to another.
-     * The sessions already planned keep their dates.
+     * The sessions already planned keep their dates. A member who no longer takes part in a session to come loses their
+     * reply to it, and answers again if they return.
      *
      * @throws ScheduleNotFound when no series has the identifier
-     * @throws ScheduleRefused  when the member is not the series' game master, or the change moves it to another campaign
-     * @throws ScheduleConflict when the series changed since it was read, or the change is not on the version read
+     * @throws ScheduleRefused  when the member is not the series' game master, the change moves it to another campaign,
+     *                          or a new player is the substitute game master of a session to come
+     * @throws ScheduleConflict when the series or one of its sessions changed since it was read, or the change is not on
+     *                          the version read
      */
     public function changeSeries(Series $series, string $by): Series
     {
@@ -151,7 +156,7 @@ final readonly class SessionScheduler
             throw ScheduleConflict::changed('The series '.$series->id);
         }
 
-        $kept = $this->store->saveSeries($series);
+        $kept = $this->store->saveSeries($series, $this->withoutTheReplyOfThoseGone($before, $series));
         $this->tell(new SeriesChanged($kept->id));
 
         return $kept;
@@ -159,8 +164,9 @@ final readonly class SessionScheduler
 
     /**
      * Plans the sessions of the rule's occurrences from now through a moment, at most so many: those already planned
-     * — even rescheduled or cancelled since — are left as they are, so that planning again plans only what is new and
-     * goes on where the previous call stopped. At most 1000 occurrences are read.
+     * — even rescheduled or cancelled since — are left as they are, and an occurrence at which another planned session
+     * of the series starts is skipped, so that planning again plans only what is new and goes on where the previous call
+     * stopped. At most 1000 occurrences are read.
      *
      * @param int $limit 1 to 100 sessions planned
      *
@@ -181,7 +187,7 @@ final readonly class SessionScheduler
         foreach ($kept->recurrence()->between($this->now(), $through, self::MAX_READ) as $occurrence) {
             $id = $kept->id.':'.Moment::stamp($occurrence);
 
-            if ($this->store->session($id) instanceof Session) {
+            if ($this->store->session($id) instanceof Session || $this->taken($kept->id, $occurrence)) {
                 continue;
             }
 
@@ -214,9 +220,10 @@ final readonly class SessionScheduler
         $id = $kept->id.($onRule ? ':' : ':x').Moment::stamp($startsAt);
 
         if ($this->store->session($id) instanceof Session) {
-            throw ScheduleRefused::because('A session of the series stands for that start already.');
+            throw $this->startTaken();
         }
 
+        $this->refuseTaken($kept->id, $startsAt);
         $session = $this->store->save(new Session($id, $kept->id, $startsAt, $kept->minutes, $onRule ? $startsAt : null, !$onRule));
         $this->tell(new SessionPlanned($kept->id, $session->id, $session->offCalendar));
 
@@ -229,7 +236,7 @@ final readonly class SessionScheduler
      *
      * @throws ScheduleNotFound when no session or series has the identifier
      * @throws ScheduleRefused  when the member is not the series' game master, the session is not planned or has
-     *                          started, or the new start is past
+     *                          started, the new start is past, or another planned session of the series starts then
      * @throws ScheduleConflict when the session changed meanwhile
      */
     public function reschedule(string $session, DateTimeInterface $startsAt, string $by): Session
@@ -242,6 +249,7 @@ final readonly class SessionScheduler
             return $before;
         }
 
+        $this->refuseTaken($series->id, $startsAt);
         $kept = $this->store->save($before->movedTo($startsAt, !$series->isOccurrence($startsAt)));
         $this->tell(new SessionRescheduled($series->id, $kept->id, $kept->offCalendar));
 
@@ -250,8 +258,10 @@ final readonly class SessionScheduler
 
     /**
      * Postpones a planned session and every later planned session of its series by so many days, on the wall clock of
-     * each one's time zone: the spacing between them is kept, and the replies are dropped. Past 100 sessions to move,
-     * nothing is: the last ones moved would fall on those left behind.
+     * each one's time zone: the spacing between them is kept, and the replies are dropped. They all move, or
+     * none does; past 100 sessions to move, none does: the last ones moved would fall on those left behind. The observer
+     * is told of every session moved, even when it fails on one; its first exception is then thrown, the sessions
+     * staying moved.
      *
      * @param int $days 1 to 366
      *
@@ -259,7 +269,8 @@ final readonly class SessionScheduler
      *
      * @throws ScheduleNotFound when no session or series has the identifier
      * @throws ScheduleRefused  when the member is not the series' game master, the session is not planned or has
-     *                          started, or more than 100 sessions are to move
+     *                          started, more than 100 sessions are to move, or two of them would start at the
+     *                          same moment
      * @throws InvalidSchedule  when the days are out of their bounds
      * @throws ScheduleConflict when a session changed meanwhile
      */
@@ -280,14 +291,25 @@ final readonly class SessionScheduler
         }
 
         $moved = [];
+        $starts = [];
 
         foreach ($sessions as $later) {
             $startsAt = $later->startsAt->modify(\sprintf('+%d days', $days));
-            $moved[] = $kept = $this->store->save($later->movedTo($startsAt, !$series->isOccurrence($startsAt)));
-            $this->tell(new SessionRescheduled($series->id, $kept->id, $kept->offCalendar));
+            $instant = $startsAt->format('U.u');
+
+            // An hour the clocks skip becomes the next one, where another session may start.
+            if (isset($starts[$instant])) {
+                throw ScheduleRefused::because(\sprintf('The sessions %s and %s would start at the same moment: none was moved.', $starts[$instant], $later->id));
+            }
+
+            $starts[$instant] = $later->id;
+            $moved[] = $later->movedTo($startsAt, !$series->isOccurrence($startsAt));
         }
 
-        return $moved;
+        $kept = $this->store->saveAll($moved);
+        $this->tellAll(array_map(static fn (Session $session): SessionRescheduled => new SessionRescheduled($series->id, $session->id, $session->offCalendar), $kept));
+
+        return $kept;
     }
 
     /**
@@ -341,6 +363,7 @@ final readonly class SessionScheduler
 
     /**
      * Gives a planned session a substitute game master, or gives it back to the series' one with null or with them.
+     * The one who no longer runs it loses their reply to it, and answers again if they return.
      *
      * @throws ScheduleNotFound when no session or series has the identifier
      * @throws ScheduleRefused  when the member is not the series' game master, the session is not planned or has
@@ -363,7 +386,8 @@ final readonly class SessionScheduler
             return $before;
         }
 
-        $kept = $this->store->save($before->withGameMaster($substitute));
+        $after = $before->withGameMaster($substitute);
+        $kept = $this->store->save($this->repliesOfThoseStaying($before, $series, $after, $series));
         $this->tell(new SubstituteAssigned($series->id, $kept->id, $substitute));
 
         return $kept;
@@ -485,7 +509,10 @@ final readonly class SessionScheduler
         $now = $this->now()->setTimezone($zone);
         $taken = [];
 
-        foreach ($this->store->sessions(SessionQuery::ofSeries($series->id, $now, $through, SessionStatus::Planned), self::MAX_READ) as $planned) {
+        // A session later on the last day takes that day too.
+        $lastDay = DateTimeImmutable::createFromInterface($through)->setTimezone($zone)->modify('tomorrow');
+
+        foreach ($this->store->sessions(SessionQuery::ofSeries($series->id, $now, $lastDay, SessionStatus::Planned), self::MAX_READ) as $planned) {
             if ($planned->id !== $replaced->id) {
                 $taken[$planned->startsAt->setTimezone($zone)->format('Y-m-d')] = true;
             }
@@ -493,10 +520,15 @@ final readonly class SessionScheduler
 
         [$hours, $minutes] = array_map(intval(...), explode(':', $series->start->format('G:i')));
         $candidates = [];
-        $day = $now->modify('+1 day')->setTime($hours, $minutes);
+        // Each day is counted from the same noon, which no change of clocks skips.
+        $noon = $now->modify('noon');
 
-        for ($walked = 0; $walked < self::MAX_POSTPONE && \count($candidates) < $count && $day <= $through; ++$walked, $day = $day->modify('+1 day')) {
-            if (!isset($taken[$day->format('Y-m-d')])) {
+        for ($walked = 1; $walked <= self::MAX_POSTPONE && \count($candidates) < $count; ++$walked) {
+            $date = $noon->modify(\sprintf('+%d days', $walked));
+            $day = $date->setTime($hours, $minutes);
+
+            // A start in an hour skipped at midnight falls on the next date, which has its own.
+            if ($day <= $through && $day->format('Y-m-d') === $date->format('Y-m-d') && !isset($taken[$day->format('Y-m-d')])) {
                 $candidates[] = $day;
             }
         }
@@ -505,12 +537,13 @@ final readonly class SessionScheduler
             throw ScheduleRefused::because('No day is free for the series before the end of the window.');
         }
 
-        return $this->put(new DateProposal($series->id, $replaced->id, $candidates, [$replaced->gameMaster ?? $series->gameMaster, ...$series->players], $replaced->minutes));
+        return $this->put(new DateProposal($series->id, $replaced->id, $candidates, $this->participants($series, $replaced), $replaced->minutes));
     }
 
     /**
-     * A page of the reminders due after one moment through another, the earliest due first: at most 1000, the store
-     * giving only the planned sessions whose reminder is due in the window. The application's scheduled task reads the
+     * A page of the reminders due after one moment through another: at most 1000, the store giving only the
+     * planned sessions whose reminder is due in the window. The earliest due comes first within a page; the pages follow
+     * the start of the sessions, so that a later page may hold a reminder due earlier. The application's scheduled task reads the
      * window page by page, passing each page's `next` back, until a page has none; only then does it pass the end of the
      * window as the start of the next one, so that each reminder is due once and the sessions of one series never push
      * those of another out of the window. A reminder is due the series' reminder hours before a planned session; a
@@ -569,9 +602,109 @@ final readonly class SessionScheduler
     private function reminded(Series $series, Session $session): array
     {
         return array_values(array_filter(
-            [$session->gameMaster ?? $series->gameMaster, ...$series->players],
+            $this->participants($series, $session),
             static fn (string $member): bool => true !== $session->reply($member)?->isAbsent(),
         ));
+    }
+
+    /**
+     * The game master who runs the session, then the players, each once: a series kept before its players were checked
+     * against the substitutes may name one as both.
+     *
+     * @return list<string>
+     */
+    private function participants(Series $series, Session $session): array
+    {
+        return array_values(array_unique([$session->gameMaster ?? $series->gameMaster, ...$series->players]));
+    }
+
+    /**
+     * The sessions to come of a series whose change takes members out of them, without the replies of those members.
+     *
+     * @return list<Session>
+     *
+     * @throws ScheduleRefused when a new player is the substitute of one of the sessions
+     */
+    private function withoutTheReplyOfThoseGone(Series $before, Series $after): array
+    {
+        $added = array_diff($after->players, $before->players);
+
+        if ($before->gameMaster === $after->gameMaster && [] === $added && [] === array_diff($before->players, $after->players)) {
+            return [];
+        }
+
+        $changed = [];
+
+        foreach ($this->toCome($before->id) as $session) {
+            if (\in_array($session->gameMaster, $added, true)) {
+                throw ScheduleRefused::because(\sprintf('A new player is the substitute game master of the session %s.', $session->id));
+            }
+
+            $kept = $this->repliesOfThoseStaying($session, $before, $session, $after);
+
+            if ($kept->replies !== $session->replies) {
+                $changed[] = $kept;
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * The session after a change, with only the replies of the members who take part in it before and after.
+     */
+    private function repliesOfThoseStaying(Session $before, Series $seriesBefore, Session $after, Series $seriesAfter): Session
+    {
+        return $after->withRepliesOf(...array_intersect($this->participants($seriesBefore, $before), $this->participants($seriesAfter, $after)));
+    }
+
+    /**
+     * Every planned session of a series that has not started, read page by page.
+     *
+     * @return iterable<Session>
+     */
+    private function toCome(string $series): iterable
+    {
+        $now = $this->now();
+        $query = SessionQuery::ofSeries($series, $now, null, SessionStatus::Planned);
+
+        do {
+            $read = 0;
+            $last = null;
+
+            foreach ($this->store->sessions($query, self::MAX_READ) as $session) {
+                ++$read;
+                $last = $session;
+
+                if ($session->startsAt > $now) {
+                    yield $session;
+                }
+            }
+
+            if ($last instanceof Session) {
+                $query = $query->after($last->startsAt, $last->id);
+            }
+        } while (self::MAX_READ === $read);
+    }
+
+    /**
+     * Whether a planned session of the series starts at that moment.
+     */
+    private function taken(string $series, DateTimeInterface $startsAt): bool
+    {
+        return [] !== [...$this->store->sessions(SessionQuery::ofSeries($series, $startsAt, $startsAt, SessionStatus::Planned), 1)];
+    }
+
+    private function refuseTaken(string $series, DateTimeInterface $startsAt): void
+    {
+        if ($this->taken($series, $startsAt)) {
+            throw $this->startTaken();
+        }
+    }
+
+    private function startTaken(): ScheduleRefused
+    {
+        return ScheduleRefused::because('A session of the series stands for that start already.');
     }
 
     /**
@@ -622,7 +755,7 @@ final readonly class SessionScheduler
 
     private function refuseStrangers(Series $series, Session $session, string $member): void
     {
-        if ($member !== ($session->gameMaster ?? $series->gameMaster) && !\in_array($member, $series->players, true)) {
+        if (!\in_array($member, $this->participants($series, $session), true)) {
             throw ScheduleRefused::because('Only a player of the series or the game master of the session answers for it.');
         }
     }
@@ -651,5 +784,27 @@ final readonly class SessionScheduler
     private function tell(ScheduleEvent $event): void
     {
         $this->observer?->notify($event);
+    }
+
+    /**
+     * Tells every event, even when the observer fails on one, then throws its first exception.
+     *
+     * @param list<ScheduleEvent> $events
+     */
+    private function tellAll(array $events): void
+    {
+        $failure = null;
+
+        foreach ($events as $event) {
+            try {
+                $this->tell($event);
+            } catch (Throwable $thrown) {
+                $failure ??= $thrown;
+            }
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
     }
 }

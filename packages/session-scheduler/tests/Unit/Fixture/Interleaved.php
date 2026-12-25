@@ -14,12 +14,14 @@ use Tilttek\SessionScheduler\Session;
 use Tilttek\SessionScheduler\SessionQuery;
 
 /**
- * A store that runs another request once, right after the next read of a series: what a shared store sees when two
- * requests change the same series at once.
+ * A store that runs another request once, right after the next read of a series, or of sessions: what a shared store
+ * sees when two requests change the same series at once.
  */
 final class Interleaved implements SessionStore
 {
     private ?Closure $between = null;
+
+    private ?Closure $betweenSessions = null;
 
     public function __construct(private readonly SessionStore $store)
     {
@@ -28,6 +30,11 @@ final class Interleaved implements SessionStore
     public function afterNextRead(Closure $between): void
     {
         $this->between = $between;
+    }
+
+    public function afterNextReadOfSessions(Closure $between): void
+    {
+        $this->betweenSessions = $between;
     }
 
     #[Override]
@@ -44,9 +51,9 @@ final class Interleaved implements SessionStore
     }
 
     #[Override]
-    public function saveSeries(Series $series): Series
+    public function saveSeries(Series $series, array $sessions = []): Series
     {
-        return $this->store->saveSeries($series);
+        return $this->store->saveSeries($series, $sessions);
     }
 
     #[Override]
@@ -62,9 +69,22 @@ final class Interleaved implements SessionStore
     }
 
     #[Override]
+    public function saveAll(array $sessions): array
+    {
+        return $this->store->saveAll($sessions);
+    }
+
+    #[Override]
     public function sessions(SessionQuery $query, int $limit): iterable
     {
-        return $this->store->sessions($query, $limit);
+        $read = [...$this->store->sessions($query, $limit)];
+        [$between, $this->betweenSessions] = [$this->betweenSessions, null];
+
+        if ($between instanceof Closure) {
+            $between();
+        }
+
+        return $read;
     }
 
     #[Override]

@@ -76,6 +76,49 @@ final class InMemorySessionStoreTest extends TestCase
         new InMemorySessionStore()->save($this->session('a', '2027-03-05', version: 2));
     }
 
+    public function testSessionsAreKeptTogetherInTheOrderGiven(): void
+    {
+        $store = new InMemorySessionStore();
+        $kept = $store->saveAll([$this->session('b', '2027-03-12'), $this->session('a', '2027-03-05'), $this->session('b', '2027-03-19', version: 1)]);
+
+        self::assertSame([['b', 1], ['a', 1], ['b', 2]], array_map(static fn (Session $session): array => [$session->id, $session->version], $kept));
+        self::assertSame($kept[2], $store->session('b'));
+        self::assertSame([], $store->saveAll([]));
+    }
+
+    public function testNoSessionIsKeptWhenOneIsStale(): void
+    {
+        $store = new InMemorySessionStore();
+        $first = $store->save($this->session('a', '2027-03-05'));
+
+        try {
+            $store->saveAll([$first->withReply('p1', Reply::Coming), $this->session('b', '2027-03-12', version: 1)]);
+            self::fail('A stale session is kept.');
+        } catch (ScheduleConflict $scheduleConflict) {
+            self::assertSame('The session b changed since it was read.', $scheduleConflict->getMessage());
+        }
+
+        self::assertSame($first, $store->session('a'));
+    }
+
+    public function testASeriesIsKeptWithTheSessionsItsChangeTouchesOrNothingIs(): void
+    {
+        $store = new InMemorySessionStore();
+        $series = $store->saveSeries($this->series(), [$this->session('a', '2027-03-05')]);
+        $session = $store->session('a');
+
+        self::assertSame(1, $session?->version);
+
+        foreach ([[$series, [$session->withVersion(2)]], [$series->withVersion(2), [$session]]] as [$ofSeries, $sessions]) {
+            try {
+                $store->saveSeries($ofSeries, $sessions);
+                self::fail('A stale series or session is kept.');
+            } catch (ScheduleConflict) {
+                self::assertSame([$series, $session], [$store->series('s1'), $store->session('a')]);
+            }
+        }
+    }
+
     public function testSessionsAreReadEarliestFirstThenByIdentifier(): void
     {
         $store = new InMemorySessionStore();

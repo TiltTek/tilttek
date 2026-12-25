@@ -116,6 +116,14 @@ final readonly class Session
         return new self($this->id, $this->series, $this->startsAt, $this->minutes, $this->occurrence, $this->offCalendar, $this->status, $this->gameMaster, $replies, $this->version);
     }
 
+    /**
+     * The session with the replies of these members only.
+     */
+    public function withRepliesOf(string ...$members): self
+    {
+        return new self($this->id, $this->series, $this->startsAt, $this->minutes, $this->occurrence, $this->offCalendar, $this->status, $this->gameMaster, array_intersect_key($this->replies, array_flip($members)), $this->version);
+    }
+
     public function withGameMaster(?string $gameMaster): self
     {
         return new self($this->id, $this->series, $this->startsAt, $this->minutes, $this->occurrence, $this->offCalendar, $this->status, $gameMaster, $this->replies, $this->version);
