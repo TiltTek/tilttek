@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f9dfa85152f8277e2e64602625f2b76b1cb22307ef239be71c99801b20c48b3 -->
+<!-- phil-dev source-sha256=40ff93475649b98908b18b3bc66b36d5e42ade6994aeceec3b73fd04b7fc9e48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/paint-recipes` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

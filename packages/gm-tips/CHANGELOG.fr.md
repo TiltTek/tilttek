@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce6be8e2ec10c87a8c1905cb595242c0fad8dcd97544656a19bd8147715642fa -->
+<!-- phil-dev source-sha256=a67f8ca858bd6c936dfe8b2992d6f9f75e7ca0b150e6d47e770946d6752dfcaa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/gm-tips` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

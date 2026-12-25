@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06ab2a3e44dbd8d42424ba0f15c622f64708712790bf8b24e250668a61027130 -->
+<!-- phil-dev source-sha256=479b5d58b0798bb2b3fb716fb7c08a3e3fcca182c3bb74650f7bd100593e6f8b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/hexcrawl` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 
