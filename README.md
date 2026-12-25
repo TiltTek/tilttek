@@ -177,6 +177,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/game-night`](https://github.com/TiltTek/game-night) | Run the game nights of a club or store: tables and seats, sign-ups with a guest and a waiting list, games picked for the players and the time, a vote. |
 | [`tilttek/murder-mystery`](https://github.com/TiltTek/murder-mystery) | Murder mystery parties: roles cast from the guests' wishes, booklets opened round by round, clues handed out on cue, then accusations and the reveal. |
 | [`tilttek/minis-tracker`](https://github.com/TiltTek/minis-tracker) | Miniatures from the box to the shelf: models bought, assembled, primed, painted and based, with photos of each stage and the pile shown as progress. |
+| [`tilttek/paint-recipes`](https://github.com/TiltTek/paint-recipes) | Miniature painting recipes in typed steps: each paint with the alternatives its author vouches for, credited photos, and what the shelf lacks. |
 
 ### Calendars
 
