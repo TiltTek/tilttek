@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00f9976c48a0d9d8ebabe09d1c6fb79fd8e2f7e9bf80f5d3f7a970666db7807d -->
+<!-- phil-dev source-sha256=bbc18c1fbcade629f6689f5595d2be2ef2b99293441b52bfd7074a2b1cc1a364 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -178,6 +178,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/game-night`](https://github.com/TiltTek/game-night) | Mener les soirées de jeux d'un club ou d'une boutique : tables et places, inscriptions avec un invité et une liste d'attente, jeux choisis selon les joueurs et le temps, un vote. |
 | [`tilttek/murder-mystery`](https://github.com/TiltTek/murder-mystery) | Les soirées de meurtre et mystère : rôles distribués selon les souhaits des invités, livrets ouverts tour par tour, indices remis au signal, puis accusations et dénouement. |
 | [`tilttek/minis-tracker`](https://github.com/TiltTek/minis-tracker) | Des figurines, de la boîte à l'étagère : achetées, montées, sous-couchées, peintes et soclées, avec des photos de chaque étape et la pile montrée comme un progrès. |
+| [`tilttek/paint-recipes`](https://github.com/TiltTek/paint-recipes) | Des recettes de peinture de figurines en étapes typées : chaque peinture avec les variantes dont l'auteur se porte garant, des photos créditées et ce qui manque sur l'étagère. |
 
 ### Calendriers
 
