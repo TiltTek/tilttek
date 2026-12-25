@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbc18c1fbcade629f6689f5595d2be2ef2b99293441b52bfd7074a2b1cc1a364 -->
+<!-- phil-dev source-sha256=bad33d5dfd6bc37db560b9e0cd517810f622f4fbb0cf46628c8b4756cb4f4f82 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -175,6 +175,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Savoir quels jeux chaque membre possède, échange et désire : exemplaires avec leurs statuts, une liste de souhaits dans son propre ordre, notes privées, import de collection et export CSV. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Noter qui a joué à quel jeu, quand, combien de temps, avec scores et gagnants ; les joueurs restent anonymes jusqu'à ce qu'ils confirment, et des statistiques par membre ou par groupe. |
 | [`tilttek/looking-for-group`](https://github.com/TiltTek/looking-for-group) | Les valeurs de la recherche de groupe : annonces de tables et de joueurs par système, langue et lieu ou en ligne, avec places, outils de sécurité et disponibilités hebdomadaires comparées d'un fuseau à l'autre. |
+| [`tilttek/looking-for-group-bundle`](https://github.com/TiltTek/looking-for-group-bundle) | Recherche de groupe dans une application Symfony : annonces et recherches de tables sur matchmaking-bundle, avec leurs détails et les messages de candidature gardés dans des tables Doctrine DBAL. |
 | [`tilttek/game-night`](https://github.com/TiltTek/game-night) | Mener les soirées de jeux d'un club ou d'une boutique : tables et places, inscriptions avec un invité et une liste d'attente, jeux choisis selon les joueurs et le temps, un vote. |
 | [`tilttek/murder-mystery`](https://github.com/TiltTek/murder-mystery) | Les soirées de meurtre et mystère : rôles distribués selon les souhaits des invités, livrets ouverts tour par tour, indices remis au signal, puis accusations et dénouement. |
 | [`tilttek/minis-tracker`](https://github.com/TiltTek/minis-tracker) | Des figurines, de la boîte à l'étagère : achetées, montées, sous-couchées, peintes et soclées, avec des photos de chaque étape et la pile montrée comme un progrès. |

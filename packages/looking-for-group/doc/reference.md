@@ -16,9 +16,9 @@ Every public type of the package, with its role. The services that post and sear
 | `Seats` | The open seats of a table, the players of a group: `of()`, `listedAs()`, `wantedIn()`. |
 | `WeeklySlot` | A slot of every week in local time: `on()`, `weekStart()`, `length()`. |
 | `Availability` | A time zone and the slots of a week: `in()`, `overlapWith()`. |
-| `Contract\TableDetailsStore` | Where the details of each post are kept: `save()`, `get()`, `getMany()`. |
+| `Contract\TableDetailsStore` | Where the details of each post are kept: `save()`, `get()`, `getMany()`, `delete()`. |
 | `Memory\InMemoryTableDetails` | The details kept in memory, for tests; `reset()`. |
-| `Contract\ApplicationMessages` | Where the message of each application is kept: `save()`, `get()`. |
+| `Contract\ApplicationMessages` | Where the message of each application is kept: `save()`, `get()`, `delete()`. |
 | `Memory\InMemoryApplicationMessages` | The messages kept in memory, for tests; `reset()`. |
 | `Exception\LookingForGroupExceptionInterface` | Every exception of the library and of its bundle. |
 | `Exception\InvalidPost` | A value out of its shape or its bounds. |

@@ -25,4 +25,9 @@ interface TableDetailsStore
      * @return array<string, TableDetails> keyed by the value of each listing; a listing without details is left out
      */
     public function getMany(array $listings): array;
+
+    /**
+     * Deletes the details of the post; a post without details is no error.
+     */
+    public function delete(ListingId $listing): void;
 }

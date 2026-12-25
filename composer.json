@@ -32,6 +32,7 @@
         "phil/ddd-bundle": "^0.5@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/listings": "^0.2@dev",
+        "phil/matchmaking-bundle": "^0.2@dev",
         "phil/money": "^0.2@dev",
         "phil/open-badges-bundle": "^0.2@dev",
         "phil/paged-media": "^0.2@dev",
@@ -137,6 +138,13 @@
         {
             "type": "path",
             "url": "../../Phil/phil/packages/listings",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../Phil/phil/packages/matchmaking-bundle",
             "options": {
                 "symlink": true
             }

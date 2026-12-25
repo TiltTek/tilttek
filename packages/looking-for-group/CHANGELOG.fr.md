@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56f2422d532df7116e4cec3cf1b2a000d0ab2837af008248198507f8f9a7388e -->
+<!-- phil-dev source-sha256=2ce2ffe7b1c7bc4314be8aac54edbf585e56081904a50d7245d6ecdf1b13c022 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,7 +30,8 @@ La prochaine version est la 0.1.0-alpha.
   semaine demandée, repliées sur la semaine, une minute couverte deux fois comptée une fois.
 - `Contract\TableDetailsStore`, avec `getMany()` pour lire d'un coup les détails de plusieurs annonces,
   `Contract\ApplicationMessages`, et leurs magasins en mémoire, `Memory\InMemoryTableDetails` et
-  `Memory\InMemoryApplicationMessages`, chacun avec `reset()`.
+  `Memory\InMemoryApplicationMessages`, chacun avec `reset()`. Les deux contrats
+  suppriment ce qu'ils gardent, par `delete()`, quand une annonce part ou qu'un membre demande l'effacement.
 - `Exception\LookingForGroupExceptionInterface`, `Exception\InvalidPost` et `Exception\UnknownSystem`.
 - Une cible de fuzz sur ce qui part vers Discord.
 - Le squelette du paquet : `composer.json`, qui requiert `ext-mbstring` et aucun bundle, `phil-dev.php` et

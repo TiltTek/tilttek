@@ -1,0 +1,5 @@
+4
+19:00
+23:00
+America/Toronto
+fr,fr-CA,en

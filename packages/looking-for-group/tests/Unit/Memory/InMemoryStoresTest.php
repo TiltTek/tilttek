@@ -44,6 +44,29 @@ final class InMemoryStoresTest extends TestCase
         self::assertSame([], $store->getMany([ListingId::of('T-1')]));
     }
 
+    public function testDeletingLeavesTheOtherEntriesAndMayRunTwice(): void
+    {
+        $details = new InMemoryTableDetails();
+        $messages = new InMemoryApplicationMessages();
+        $table = new TableDetails(PostKind::Table, ['fate-core'], ['fr'], Seats::of(4));
+        $message = ApplicationMessage::of('I would love to join.');
+
+        foreach (['1', '2'] as $id) {
+            $details->save(ListingId::of($id), $table);
+            $messages->save(ResponseId::of($id), $message);
+        }
+
+        for ($time = 0; $time < 2; ++$time) {
+            $details->delete(ListingId::of('1'));
+            $messages->delete(ResponseId::of('1'));
+
+            self::assertNull($details->get(ListingId::of('1')));
+            self::assertSame($table, $details->get(ListingId::of('2')));
+            self::assertNull($messages->get(ResponseId::of('1')));
+            self::assertSame($message, $messages->get(ResponseId::of('2')));
+        }
+    }
+
     public function testMessagesAreKeptByResponseUntilReset(): void
     {
         $store = new InMemoryApplicationMessages();
