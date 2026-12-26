@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6ed90bebb6f89d9237becd167a72cc7d882673987c921aa582289b420045888 -->
+<!-- phil-dev source-sha256=a44f6f65d91f22896189fa8175e14f493bc6ef8ce7fe00157da9961981e4b606 -->
 # tilttek/secret-rolls
 
 **Jets cachés du meneur de jeu, vérifiables et révélés après coup.**
@@ -26,7 +26,7 @@ stockage et pousse chaque entrée vers la table par un port de publication.
 
 | Partie | État |
 |---|---|
-| `SecretRolls` : les jets cachés, les révélations partielles et totales, la clôture d'une scène | Implémenté et testé |
+| `SecretRolls` : les jets cachés, les leurres, les révélations partielles et totales, la clôture d'une scène | Implémenté et testé |
 | `HiddenRoll`, `RollOpening`, `RollCommitment` : le jet scellé, son ouverture et son engagement SHA-256 | Implémenté et testé |
 | `RollMode`, `SecretRolls::view()` : jets publics, du meneur, aveugles et pour soi, depuis `/gmroll` et `/blindroll` | Implémenté et testé |
 | `RollVerifier` : une ouverture vérifiée avec son engagement, et relancée à partir de son germe | Implémenté et testé |
@@ -39,7 +39,7 @@ stockage et pousse chaque entrée vers la table par un port de publication.
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le branchement. |
-| [Jets cachés](doc/fr/hidden-rolls.md) | Lancer hors de vue, révéler, clore une scène, ce que la table voit et quand. |
+| [Jets cachés](doc/fr/hidden-rolls.md) | Lancer hors de vue, les leurres, révéler, clore une scène, ce que la table voit et quand. |
 | [Modes de jet](doc/fr/roll-modes.md) | Jets publics, du meneur, aveugles et pour soi, leurs commandes de clavardage, et qui voit quoi avant la révélation. |
 | [Vérifier](doc/fr/verifying.md) | L'engagement, les empreintes du journal, l'export, et la façon dont un joueur le vérifie seul. |
 | [Stocker et publier](doc/fr/storing-and-publishing.md) | Le contrat du dépôt de stockage, les écritures concurrentes et le port de publication. |

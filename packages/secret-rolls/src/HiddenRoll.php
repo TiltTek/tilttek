@@ -63,7 +63,7 @@ final readonly class HiddenRoll
     }
 
     /**
-     * @return array{opening: array{roll: string, scene: string, position: int, expression: string, rounding: string, seed: string, result: list<array<array-key, mixed>>, context: ?string}, roller: ?string, rolled_at: string, mode: string}
+     * @return array{opening: array{roll: string, scene: string, position: int, expression: string, rounding: string, seed: string, result: list<array<array-key, mixed>>, context: ?string, decoy?: true}, roller: ?string, rolled_at: string, mode: string}
      */
     public function toArray(): array
     {

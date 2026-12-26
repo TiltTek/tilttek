@@ -8,6 +8,9 @@ A roll's commitment is the SHA-256, in 64 lower-case hexadecimal digits, of the 
 ["tilttek-secret-rolls/1", roll, scene, position, expression, rounding, seed, result, context]
 ```
 
+The opening of a [decoy](hidden-rolls.md#decoys) ends with one more value, `true`, after the context, and its JSON with
+`"decoy":true`. An opening without it is a roll that is no decoy.
+
 The canonical JSON is PHP's `json_encode()` with `JSON_UNESCAPED_SLASHES`, `JSON_UNESCAPED_UNICODE` and
 `JSON_PRESERVE_ZERO_FRACTION`: no space, no escaped slash, characters outside ASCII written as UTF-8. The expression is
 in the canonical form of `tilttek/dice`, the rounding is the name of a PHP `RoundingMode` case, the seed is 64

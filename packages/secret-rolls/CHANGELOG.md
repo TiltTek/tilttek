@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `SecretRolls::decoy()` rolls a decoy, so that a commitment in the journal no longer tells the table that a roll that
+  matters took place: its entry has the form and the size of any other, and its opening, sealed under the same
+  commitment, says it is a decoy once revealed (`RollOpening::$decoy`). The openings and commitments of the other rolls
+  are unchanged. An earlier version refuses a journal that reveals a decoy.
+
+## Unreleased
+
 The next version is 0.3.1-alpha.
 
 ### Changed

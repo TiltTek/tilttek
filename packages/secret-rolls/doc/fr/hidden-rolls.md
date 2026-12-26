@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2802ee376816d544c3de1f9abf3a9e7bebbec78a97f023487b5fb2e72e46c882 -->
+<!-- phil-dev source-sha256=00b1a6768758fc46e066076900ab0f3923f00a64b6b9f16ad487c0d49f054498 -->
 # Jets cachés
 
 ## Lancer hors de vue
@@ -39,6 +39,25 @@ nom ni une adresse. Le contexte est scellé avec le résultat et révélé avec 
 | La scène est close | L'entrée `closed` | Les ouvertures des jets retenus |
 
 L'engagement ne dit rien du résultat : les 32 octets secrets du germe y sont inclus dans l'empreinte.
+
+## Leurres
+
+Le journal montre chaque engagement aussitôt : la table sait donc qu'un jet a eu lieu. Un leurre cache lesquels
+comptent :
+
+```php
+$decoy = $rolls->decoy('scene:12', '1d20', roller: 'seat:gm');
+```
+
+`decoy()` prend ce que `roll()` prend, lance les dés pour vrai et ajoute une entrée ordinaire : les mêmes champs, un
+engagement de la même taille, le mode et le lanceur de tout autre jet. Seule son ouverture dit que c'est un leurre
+(`$decoy->opening->decoy`), scellée sous l'engagement : un jet ne peut pas passer après coup pour un leurre, ni un
+leurre pour un jet. Le journal ne dit jamais qu'un jet non révélé est peut-être un leurre.
+
+Ce qui entoure le jet peut encore le trahir. Donnez aux leurres le lanceur et le mode des jets qu'ils cachent, faites-les
+à des moments variés plutôt que réguliers, et traitez-les de la même façon dans l'application : la même requête, le même
+son, aucune table ni aucun journal à part qu'un joueur pourrait lire. Un leurre public est refusé, un jet public étant
+révélé aussitôt.
 
 ## Révéler
 

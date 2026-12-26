@@ -31,7 +31,8 @@ use Tilttek\SecretRolls\Store\NoPublisher;
  * `roll()` rolls out of sight, in a mode that tells who reads the result before the reveal (`view()`), from a seed of 32 bytes drawn from a secure source, keeps the opening sealed in the
  * store and appends its commitment to the scene's public journal; `reveal()` publishes openings, which any player
  * checks with `RollVerifier`; `close()` ends the scene, revealing the rolls the game master chooses, or all of them,
- * the others staying withheld with their commitments in the journal. Each entry appended is handed to the publisher.
+ * the others staying withheld with their commitments in the journal. `decoy()` rolls for nothing, so that a commitment in
+ * the journal does not tell that a roll that matters took place. Each entry appended is handed to the publisher.
  *
  * The service keeps nothing between calls: the store holds the state. A roll reads only the head of the scene's
  * journal — its length, its last hash, whether it is closed —, never the whole journal.
@@ -71,39 +72,34 @@ final readonly class SecretRolls
      */
     public function roll(string $scene, Pool|string $expression, ?string $roller = null, ?string $context = null, RoundingMode $rounding = RoundingMode::NegativeInfinity, ?string $locale = null, ?DateTimeImmutable $at = null, RollMode $mode = RollMode::GameMaster): HiddenRoll
     {
-        $head = $this->store->head(Encoding::scene($scene));
+        return $this->seal($scene, $expression, $roller, $context, $rounding, $locale, $at, $mode, false);
+    }
 
-        if ($head->closed) {
-            throw SecretRollRefused::sceneClosed($scene);
-        }
-
-        if ($head->length >= SceneJournal::MAX_ROLLS) {
-            throw SecretRollRefused::sceneFull($scene, $head->length);
-        }
-
-        Encoding::text($roller, 'roller', Encoding::MAX_ROLLER);
-        Encoding::text($context, 'context', Encoding::MAX_CONTEXT);
-
-        if (RollMode::SelfOnly === $mode && null === $roller) {
-            throw InvalidSecretRoll::because('A roll for oneself names its roller, the only one to see it.');
-        }
-
-        $pool = $expression instanceof Pool ? $expression : $this->dice->parse($expression, $locale);
-        $position = $head->nextPosition();
-        $id = Encoding::rollId($scene, $position);
-        $seed = Seed::generate($this->secure);
-        $result = $this->dice->rollVerifiable($pool, $seed, $id, 0, $rounding)->result;
-
-        $hidden = new HiddenRoll(new RollOpening($id, $scene, $position, $pool->canonical(), $rounding->name, $seed->hex(), $result->toArray(), $context), $roller, $at ?? $this->clock->now(), $mode);
-        $entry = JournalEntry::committed($hidden, $head->hash);
-        $this->store->commit($entry, $hidden);
-        $this->publisher->publish($entry);
-
+    /**
+     * Rolls a decoy: a roll that decides nothing, made so that the table cannot tell from the journal that a roll that
+     * matters took place. Until its reveal, everything published of it — entry, commitment, roller, mode — has the form
+     * and the size of any other roll; its opening, sealed under the same commitment, says it is a decoy.
+     *
+     * @param Pool|string $expression the pool, or an input in the notation of the locale
+     * @param ?string     $roller     as for a roll: a roller only the decoys name, or leave out, gives them away
+     * @param ?string     $context    sealed with the result and revealed with it
+     * @param RollMode    $mode       published with the commitment: the mode of the rolls the decoy hides
+     *
+     * @throws InvalidSecretRoll when the scene, the roller or the context is not one the library takes, the decoy is
+     *                           public, or a decoy for oneself names no roller
+     * @throws InvalidExpression when the input does not read
+     * @throws LimitExceeded     when the pool goes past the limits of the dice
+     * @throws CannotRoll        when the pool cannot be rolled
+     * @throws SecretRollRefused when the scene is closed or its journal is full
+     * @throws JournalConflict   when another roll or reveal took the position first
+     */
+    public function decoy(string $scene, Pool|string $expression, ?string $roller = null, ?string $context = null, RoundingMode $rounding = RoundingMode::NegativeInfinity, ?string $locale = null, ?DateTimeImmutable $at = null, RollMode $mode = RollMode::GameMaster): HiddenRoll
+    {
         if (RollMode::Public === $mode) {
-            $this->appendReveals([$hidden->opening], $position + 1, $entry->hash, $hidden->rolledAt);
+            throw InvalidSecretRoll::because('A decoy is hidden: a public roll is revealed at once.');
         }
 
-        return $hidden;
+        return $this->seal($scene, $expression, $roller, $context, $rounding, $locale, $at, $mode, true);
     }
 
     /**
@@ -216,6 +212,43 @@ final readonly class SecretRolls
     public function hidden(string $roll): ?HiddenRoll
     {
         return $this->store->hidden($roll);
+    }
+
+    private function seal(string $scene, Pool|string $expression, ?string $roller, ?string $context, RoundingMode $rounding, ?string $locale, ?DateTimeImmutable $at, RollMode $mode, bool $decoy): HiddenRoll
+    {
+        $head = $this->store->head(Encoding::scene($scene));
+
+        if ($head->closed) {
+            throw SecretRollRefused::sceneClosed($scene);
+        }
+
+        if ($head->length >= SceneJournal::MAX_ROLLS) {
+            throw SecretRollRefused::sceneFull($scene, $head->length);
+        }
+
+        Encoding::text($roller, 'roller', Encoding::MAX_ROLLER);
+        Encoding::text($context, 'context', Encoding::MAX_CONTEXT);
+
+        if (RollMode::SelfOnly === $mode && null === $roller) {
+            throw InvalidSecretRoll::because('A roll for oneself names its roller, the only one to see it.');
+        }
+
+        $pool = $expression instanceof Pool ? $expression : $this->dice->parse($expression, $locale);
+        $position = $head->nextPosition();
+        $id = Encoding::rollId($scene, $position);
+        $seed = Seed::generate($this->secure);
+        $result = $this->dice->rollVerifiable($pool, $seed, $id, 0, $rounding)->result;
+
+        $hidden = new HiddenRoll(new RollOpening($id, $scene, $position, $pool->canonical(), $rounding->name, $seed->hex(), $result->toArray(), $context, $decoy), $roller, $at ?? $this->clock->now(), $mode);
+        $entry = JournalEntry::committed($hidden, $head->hash);
+        $this->store->commit($entry, $hidden);
+        $this->publisher->publish($entry);
+
+        if (RollMode::Public === $mode) {
+            $this->appendReveals([$hidden->opening], $position + 1, $entry->hash, $hidden->rolledAt);
+        }
+
+        return $hidden;
     }
 
     /**
