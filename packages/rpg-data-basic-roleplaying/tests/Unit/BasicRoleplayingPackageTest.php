@@ -68,7 +68,7 @@ final class BasicRoleplayingPackageTest extends TestCase
     public function testTheTermsAreThoseOfTheSource(): void
     {
         $system = $this->system();
-        $terms = ['characteristic-roll' => 6, 'skill-category' => 6, 'skill' => 57, 'profession' => 44, 'magic-spell' => 30, 'mutation' => 30, 'psychic-ability' => 21, 'sorcery-spell' => 45, 'superpower' => 34, 'weapon' => 7, 'armor' => 12];
+        $terms = ['characteristic-roll' => 6, 'skill-category' => 6, 'skill' => 57, 'profession' => 44, 'magic-spell' => 30, 'mutation' => 30, 'psychic-ability' => 21, 'sorcery-spell' => 45, 'superpower' => 34, 'weapon' => 12, 'armor' => 14];
 
         self::assertSame(array_keys($terms), $system->categories());
         self::assertSame(array_values($terms), array_map(static fn (string $category): int => \count($system->terms($category)), $system->categories()));
@@ -103,6 +103,15 @@ final class BasicRoleplayingPackageTest extends TestCase
         }
 
         self::assertStringContainsString((string) Licence::Orc->url(), (string) file_get_contents($this->root.'/LICENSE'));
+    }
+
+    public function testTheLogoOfTheCreditIsUnchangedAndKeptOutOfTheLicence(): void
+    {
+        self::assertSame('f72dbb47b2ff76480c4780245f207ed1227af243b5f41e95acc9bcd21b5529a8', hash_file('sha256', $this->root.'/logo/powered-by-brp.png'));
+
+        foreach (['LICENSE', 'README.md'] as $file) {
+            self::assertMatchesRegularExpression('/logo.+under neither the .+ it remains\s+the property of Chaosium Inc\./s', (string) file_get_contents($this->root.'/'.$file), $file);
+        }
     }
 
     public function testTheComposerPackageCarriesTheLicenceOfTheMaterialAndInstallsOnItsOwn(): void

@@ -12,7 +12,7 @@ The next version is 0.1.0-alpha.
 
 ### Added
 
-- The system `24xx`, version `1.4`, in English, in the format of `tilttek/rpg-systems`: the records the README lists,
+- The system `24xx`, version `1.41`, in English, in the format of `tilttek/rpg-systems`: the records the README lists,
   each with its source, its licence and its attribution.
 - `rpg-data.json`, the manifest, with the SHA-256 digest of `system.json`: a package changed after it was written is
   refused.

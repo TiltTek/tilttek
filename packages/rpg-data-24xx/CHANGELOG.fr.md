@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=712c2079cb3154351fcaef302e4c37dfedfef9b4c5d5690f57c5bd84c40efe85 -->
+<!-- phil-dev source-sha256=f9b8fb9a536eb66ffe9d5d9cf8e8f69cc701f07aaf7561d4541dec1d53d48723 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.1.0-alpha.
 
 ### Ajouté
 
-- Le système `24xx`, version `1.4`, en anglais, dans le format de `tilttek/rpg-systems` : les fiches qu'énumère le
+- Le système `24xx`, version `1.41`, en anglais, dans le format de `tilttek/rpg-systems` : les fiches qu'énumère le
   README, chacune avec sa source, sa licence et son attribution.
 - `rpg-data.json`, le manifeste, avec l'empreinte SHA-256 de `system.json` : un paquet modifié après son écriture est
   refusé.

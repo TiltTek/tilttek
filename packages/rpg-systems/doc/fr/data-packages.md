@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3c37a251ce64a260fd19bd12947435605b1424b0fb98d26ee5f7abd42eb061b -->
+<!-- phil-dev source-sha256=22c4da1d2ae579ccec8b13ea549ad83b7a8f7ed9f7df276b5b83b25e5aac83d0 -->
 # Paquets de données
 
 Un paquet de données porte une source ouverte, dans une version, déjà importée dans le format de la bibliothèque : un
@@ -20,13 +20,14 @@ Un paquet par source et par version, nommé d'après la source et sa version :
 | 24XX | `vendor/rpg-data-24xx` |
 | Boundless | `vendor/rpg-data-boundless` |
 | Breathless | `vendor/rpg-data-breathless` |
+| Charge | `vendor/rpg-data-charge` |
 | Basic Roleplaying | `vendor/rpg-data-basic-roleplaying` |
 | Dungeon World | `vendor/rpg-data-dungeon-world` |
 | Firelights | `vendor/rpg-data-firelights` |
 
 ## Paquets publiés
 
-Dix paquets de données sont gardés dans le monodépôt ; cinq sont importés des fichiers de leur éditeur, dont leur
+Onze paquets de données sont gardés dans le monodépôt ; sept sont importés des fichiers de leur éditeur, dont leur
 manifeste nomme l'adresse, la taille et l'empreinte SHA-256 :
 
 | Paquet | Système | Version | Licence | Enregistrements |
@@ -35,14 +36,15 @@ manifeste nomme l'adresse, la taille et l'empreinte SHA-256 :
 | `tilttek/rpg-data-srd-5.2` | `srd-5.2` | `5.2.1` | `CC-BY-4.0` | 6 attributs ; 18 compétences, 15 états, 13 types de dégâts et 8 écoles de magie ; 3 expressions de dés ; les nombres de difficulté `check` et `encounter` |
 | `tilttek/rpg-data-fate-core` | `fate-core` | `2013` | `CC-BY-3.0` | 18 compétences, 6 approches de Fate Accelerated et les 11 échelons de l'échelle ; 1 expression de dés |
 | `tilttek/rpg-data-pf2e` | `pf2e` | `2023` | `ORC` | 3 expressions de dés ; 4 variantes de règles ; les nombres de difficulté `simple`, `level` et `encounter` |
-| `tilttek/rpg-data-24xx` | `24xx` | `1.4` | `CC-BY-4.0` | 17 compétences, 6 spécialités, 3 origines, 29 pièces d'équipement et fonctions de vaisseau, 80 noms et attitudes ; 12 expressions de dés ; les nombres de difficulté `outcome`, `job-search` et `credits` |
+| `tilttek/rpg-data-24xx` | `24xx` | `1.41` | `CC-BY-4.0` | 17 compétences, 6 spécialités, 3 origines, 29 pièces d'équipement et fonctions de vaisseau, 80 noms et attitudes ; 12 expressions de dés ; les nombres de difficulté `outcome`, `job-search` et `credits` |
 | `tilttek/rpg-data-boundless` | `boundless` | `1.4` | `ORC` | 4 attributs ; 60 termes ; 17 expressions de dés ; les nombres de difficulté `position`, `check`, `critical-save`, `enemy` et `character` |
 | `tilttek/rpg-data-breathless` | `breathless` | `2e` | `ORC` | 6 compétences, 5 positions et 72 entrées de tables aléatoires ; 6 expressions de dés ; les nombres de difficulté `check`, `luck`, `loot`, `item`, `ratings` et `harm` |
-| `tilttek/rpg-data-basic-roleplaying` | `basic-roleplaying` | `2023` | `ORC` | 7 attributs ; 57 compétences, 44 professions, 160 pouvoirs et sorts, 19 armes et armures ; 3 expressions de dés ; les nombres de difficulté `skill-base-chance`, `skill-rating`, `success` et `damage-modifier` |
+| `tilttek/rpg-data-charge` | `charge` | `1.2` | `CC-BY-4.0` | 12 actions, 5 conséquences et 18 autres termes ; 5 expressions de dés ; les nombres de difficulté `outcome`, `determination`, `mission`, `momentum`, `consequence-rating`, `clock` et `character` |
+| `tilttek/rpg-data-basic-roleplaying` | `basic-roleplaying` | `2023` | `ORC` | 7 attributs ; 57 compétences, 44 professions, 160 pouvoirs et sorts, 26 armes et armures ; 3 expressions de dés ; les nombres de difficulté `skill-base-chance`, `skill-rating`, `success` et `damage-modifier` |
 | `tilttek/rpg-data-dungeon-world` | `dungeon-world` | `2023` | `CC-BY-3.0` | 6 attributs ; 8 classes, 213 actions, 63 sorts, 129 objets et services, 154 monstres ; 9 expressions de dés ; les nombres de difficulté `move`, `modifier` et `character` |
 | `tilttek/rpg-data-firelights` | `firelights` | `2026-12-26` | `CC-BY-4.0` | 3 approches, 3 résultats, 7 actions, 4 Curses ; 1 expression de dés ; les nombres de difficulté `approaches`, `cards`, `journey`, `curse` et `oracle` |
 
-Les règles de 24XX, de Boundless, de Breathless et de Firelights sont lues sur une page web : leurs paquets ne nomment
+Les règles de Boundless, de Breathless et de Firelights sont lues sur une page web : leurs paquets ne nomment
 aucun fichier amont, et leurs profils d'importation sont gardés dans le monodépôt, pas dans `ImportProfile`.
 
 Les variantes de règles et les nombres de difficulté sont ceux que déclare le profil d'importation, tels que la source

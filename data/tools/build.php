@@ -8,7 +8,7 @@ declare(strict_types=1);
  *
  *     php data/tools/build.php <source> [<upstream file>]
  *
- * <source> is srd-5.1, srd-5.2, fate-core, pf2e, 24xx, boundless, breathless, firelights,
+ * <source> is srd-5.1, srd-5.2, fate-core, pf2e, 24xx, boundless, breathless, charge, firelights,
  * basic-roleplaying or dungeon-world; the extract is read from data/extracts/<source>.json and the
  * package is written into packages/rpg-data-<source>/, a package of the monorepo split like the others. The upstream
  * file is the one the extract was taken from: its digest and size go into the manifest, so that anyone can check the
@@ -20,10 +20,11 @@ declare(strict_types=1);
  * distributes no reference document as a file. Its extract holds the ORC notice alone, no table, and its package holds
  * the records its import profile states, read against the books the notice names.
  *
- * 24XX, Boundless, Breathless and Firelights are read from a web page, which is no file whose digest holds: their
- * packages name no upstream file either. Dungeon World is read from the XML files of its authors' repository: the
- * upstream file is then the root of the repository, and the manifest names each file at the pinned commit. The profiles
- * of these systems, and that of Basic Roleplaying, are in profiles.php.
+ * Boundless, Breathless and Firelights are read from a web page, which is no file whose digest holds: their packages name
+ * no upstream file either. 24XX and Charge are read from a file itch.io gives at an address that expires: the manifest
+ * names the page that offers it. Dungeon World is read from the XML files of its authors' repository: the upstream file
+ * is then the root of the repository, and the manifest names each file at the pinned commit. The profiles of these
+ * systems, and that of Basic Roleplaying, are in profiles.php.
  */
 
 use Tilttek\RpgSystems\Format\SystemWriter;
@@ -83,11 +84,11 @@ $sources = [
     ],
     '24xx' => [
         'profile' => $profiles['24xx'],
-        'title' => '24XX System Reference Document 1.4',
+        'title' => '24XX System Reference Document 1.41',
         'licence' => Licence::CcBy40,
         'author' => 'Jason Tocci',
-        'url' => 'https://24xx-srd.carrd.co/',
-        'file' => null,
+        'url' => 'https://jasontocci.itch.io/24xx',
+        'file' => ['title' => '24XX SRD.txt, version 1.41, English', 'url' => 'https://jasontocci.itch.io/24xx', 'locale' => 'en'],
     ],
     'boundless' => [
         'profile' => $profiles['boundless'],
@@ -104,6 +105,14 @@ $sources = [
         'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
         'url' => 'https://farirpgs.com/breathless/creator-kit/breathless-srd/',
         'file' => null,
+    ],
+    'charge' => [
+        'profile' => $profiles['charge'],
+        'title' => 'Charge SRD 1.2',
+        'licence' => Licence::CcBy40,
+        'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
+        'url' => 'https://farirpgs.itch.io/charge-srd',
+        'file' => ['title' => 'charge-srd.md, English', 'url' => 'https://farirpgs.itch.io/charge-srd', 'locale' => 'en'],
     ],
     'firelights' => [
         'profile' => $profiles['firelights'],
@@ -146,7 +155,7 @@ $sources = [
 $argv = $_SERVER['argv'] ?? [];
 
 if (!in_array(count($argv), [2, 3], true) || !isset($sources[$argv[1]])) {
-    fwrite(\STDERR, "Usage: php data/tools/build.php <srd-5.1|srd-5.2|fate-core|pf2e|24xx|boundless|breathless|firelights|basic-roleplaying|dungeon-world> [<upstream file>]\n");
+    fwrite(\STDERR, "Usage: php data/tools/build.php <srd-5.1|srd-5.2|fate-core|pf2e|24xx|boundless|breathless|charge|firelights|basic-roleplaying|dungeon-world> [<upstream file>]\n");
 
     exit(1);
 }

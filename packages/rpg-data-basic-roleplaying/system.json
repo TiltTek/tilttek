@@ -2052,16 +2052,6 @@
             }
         },
         {
-            "key": "sorcery-spell.sorcerys-sharp-flame",
-            "names": {
-                "en": "Sorcery’s Sharp Flame"
-            },
-            "category": "sorcery-spell",
-            "descriptions": {
-                "en": "Levels 1–4."
-            }
-        },
-        {
             "key": "sorcery-spell.sorcerous-armor",
             "names": {
                 "en": "Sorcerous Armor"
@@ -2072,13 +2062,13 @@
             }
         },
         {
-            "key": "sorcery-spell.suppleness-of-the-serpent",
+            "key": "sorcery-spell.sorcerys-sharp-flame",
             "names": {
-                "en": "Suppleness of the Serpent"
+                "en": "Sorcery’s Sharp Flame"
             },
             "category": "sorcery-spell",
             "descriptions": {
-                "en": "Levels 1–3."
+                "en": "Levels 1–4."
             }
         },
         {
@@ -2099,6 +2089,16 @@
             "category": "sorcery-spell",
             "descriptions": {
                 "en": "Level 1."
+            }
+        },
+        {
+            "key": "sorcery-spell.suppleness-of-the-serpent",
+            "names": {
+                "en": "Suppleness of the Serpent"
+            },
+            "category": "sorcery-spell",
+            "descriptions": {
+                "en": "Levels 1–3."
             }
         },
         {
@@ -2132,16 +2132,6 @@
             }
         },
         {
-            "key": "sorcery-spell.unearthly-beauty",
-            "names": {
-                "en": "Unearthly Beauty"
-            },
-            "category": "sorcery-spell",
-            "descriptions": {
-                "en": "Levels 1–3."
-            }
-        },
-        {
             "key": "sorcery-spell.unbreakable-bulwark",
             "names": {
                 "en": "Unbreakable Bulwark"
@@ -2159,6 +2149,16 @@
             "category": "sorcery-spell",
             "descriptions": {
                 "en": "Levels 1–4."
+            }
+        },
+        {
+            "key": "sorcery-spell.unearthly-beauty",
+            "names": {
+                "en": "Unearthly Beauty"
+            },
+            "category": "sorcery-spell",
+            "descriptions": {
+                "en": "Levels 1–3."
             }
         },
         {
@@ -2480,6 +2480,46 @@
             }
         },
         {
+            "key": "weapon.fist",
+            "names": {
+                "en": "Fist"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Brawl, base chance 25%, damage 1D3+dm, crushing, 1H."
+            }
+        },
+        {
+            "key": "weapon.grapple",
+            "names": {
+                "en": "Grapple"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Brawl, base chance 25%, damage special, entangling, 2H."
+            }
+        },
+        {
+            "key": "weapon.head-butt",
+            "names": {
+                "en": "Head Butt"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Brawl, base chance 25%, damage 1D3+dm, crushing."
+            }
+        },
+        {
+            "key": "weapon.kick",
+            "names": {
+                "en": "Kick"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Brawl, base chance 25%, damage 1D3+dm, crushing."
+            }
+        },
+        {
             "key": "weapon.knife",
             "names": {
                 "en": "Knife"
@@ -2487,6 +2527,16 @@
             "category": "weapon",
             "descriptions": {
                 "en": "Dagger, base chance 25%, damage 1D3+1+dm, impaling, 1H, 15 hit points."
+            }
+        },
+        {
+            "key": "weapon.net",
+            "names": {
+                "en": "Net"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Other, base chance 5%, damage special, entangling, 1H or 2H, 6 hit points."
             }
         },
         {
@@ -2637,6 +2687,26 @@
             "category": "armor",
             "descriptions": {
                 "en": "Armor value 8, or 1D10 rolled; cumbersome burden."
+            }
+        },
+        {
+            "key": "armor.light-helmet",
+            "names": {
+                "en": "Light Helmet"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "Armor value +1, or +1 to the roll; no burden."
+            }
+        },
+        {
+            "key": "armor.heavy-helmet",
+            "names": {
+                "en": "Heavy Helmet"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "Armor value +2, or +2 to the roll; light burden."
             }
         }
     ],

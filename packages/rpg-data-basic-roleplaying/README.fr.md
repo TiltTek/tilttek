@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50c25d5f9e5213cd04f67f6eca4ca458852e09a9033ee044b9c0c3a02e2d769b -->
+<!-- phil-dev source-sha256=de8be54861a1adc4aaa187b40b1886c18bc21029d8c91cd342288a8514c49dc1 -->
 # tilttek/rpg-data-basic-roleplaying
 
 Les règles de Basic Roleplaying: Universal Game Engine, le système à pourcentages de Chaosium Inc., qu'un outil lit
@@ -23,9 +23,22 @@ If you use our Licensed Material in your own published works, please credit us a
 Une page qui montre ces fiches affiche cette attribution ; `AttributionRenderer` de `tilttek/rpg-systems` la donne
 pour les fiches qu'une page montre, et `ATTRIBUTION.txt` la garde en texte.
 
-L'éditeur demande le crédit « Powered by BRP », donné sous la forme d'un logo sur sa [page de l'ORC
-License](https://www.chaosium.com/orclicense/). L'attribution le porte en texte ; le logo, un dessin de l'éditeur,
-n'est pas dans ce paquet. Une œuvre qui montre ces fiches le prend sur cette page.
+L'année est celle du modèle d'attribution que l'éditeur donne sur sa [page de l'ORC
+License](https://www.chaosium.com/orclicense/) ; le document lui-même porte 2023.
+
+### Le logo « Powered by BRP »
+
+![Powered by Basic Roleplaying, Chaosium](logo/powered-by-brp.png)
+
+L'éditeur demande le crédit « Powered by BRP » sous la forme de ce logo, donné sur la même page. L'attribution le porte
+en texte, et `logo/powered-by-brp.png` est l'image, inchangée, telle que [le site de
+l'éditeur](https://cdn11.bigcommerce.com/s-9zhx02uo/product_images/uploaded_images/powered-by-brp.png) l'a donnée le
+26 décembre 2026 : 160 × 160 pixels, 4 668 octets, SHA-256
+`f72dbb47b2ff76480c4780245f207ed1227af243b5f41e95acc9bcd21b5529a8`.
+
+**Le logo n'est ni sous la licence MIT ni sous l'ORC License : il reste la propriété de Chaosium Inc.**, qui réserve ses
+œuvres graphiques et ses marques. Il n'est ici que pour donner le crédit que l'éditeur demande ; ne le modifiez pas, et
+demandez à l'éditeur avant tout autre usage.
 
 ## Reserved Material
 
@@ -46,6 +59,7 @@ Aucun.
 | `system.json` | Le système `basic-roleplaying`, version `2023`, dans le format `tilttek-rpg-systems/1` |
 | `rpg-data.json` | Le manifeste : la source, sa licence et son attribution, et l'empreinte SHA-256 de `system.json` |
 | `ATTRIBUTION.txt` | L'attribution et la licence |
+| `logo/powered-by-brp.png` | Le logo du crédit, propriété de Chaosium Inc., hors de la licence du paquet |
 | `LICENSE` | La licence du matériel et les notices que l'ORC License demande |
 
 | Fiches | Chapitre du document |
@@ -54,7 +68,7 @@ Aucun.
 | 44 termes `profession.…` | 2. Characters |
 | 6 termes `skill-category.…`, 57 `skill.…`, et les nombres de difficulté `skill-base-chance` des 39 compétences dont la base est un seul nombre | 3. Skills |
 | 30 termes `magic-spell.…`, 30 `mutation.…`, 21 `psychic-ability.…`, 45 `sorcery-spell.…`, 34 `superpower.…` | 4. Powers |
-| 7 termes `weapon.…`, les armes de mêlée primitives, et 12 `armor.…`, les armures anciennes et médiévales | 8. Equipment |
+| 12 termes `weapon.…`, les armes de mêlée primitives, et 14 `armor.…`, les armures anciennes et médiévales | 8. Equipment |
 | 3 expressions de dés : `skill` `1d100`, `characteristic` `3d6`, `size-and-intelligence` `2d6+6` | 2. Characters, 3. Skills |
 | Nombres de difficulté `skill-rating`, `success` et `damage-modifier`, méthode `strength-plus-size` : le plus petit total de chaque modificateur | 1. Introduction, 2. Characters, 3. Skills |
 
@@ -125,5 +139,6 @@ Le matériel est placé sous l'[ORC License](https://paizo.com/orclicense), enre
 Office sous le numéro TX 9-307-067 ; voir `LICENSE`. Son identifiant de licence Composer est `LicenseRef-ORC`, l'ORC
 License n'ayant aucun identifiant SPDX.
 
-Le paquet, ses tests compris, est distribué sous la même licence. © Philippe Gamache, doing business as Le Gnome
+Le paquet, ses tests compris, est distribué sous la même licence, sauf le logo « Powered by BRP », qui reste la
+propriété de Chaosium Inc. © Philippe Gamache, doing business as Le Gnome
 Archiviste, pour l'empaquetage ; a Tilttek project.

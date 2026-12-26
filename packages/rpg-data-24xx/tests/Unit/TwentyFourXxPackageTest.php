@@ -15,7 +15,7 @@ use Tilttek\RpgSystems\Package\DataPackageReader;
 use Tilttek\RpgSystems\Package\InstalledDataPackages;
 
 /**
- * The package as an application loads it, its records against the page they were read from, and its notices. It holds
+ * The package as an application loads it, its records against the file they were read from, and its notices. It holds
  * no code.
  */
 #[CoversNothing]
@@ -46,10 +46,11 @@ final class TwentyFourXxPackageTest extends TestCase
         $manifest = new DataPackageReader()->manifest($this->root);
         $system = $this->system();
 
-        self::assertSame([self::NAME, '24xx', '1.4'], [$manifest->name, $manifest->system, $manifest->version]);
-        self::assertSame(['24xx', '1.4', '24XX'], [$system->key, $system->version, $system->names->in('en')]);
+        self::assertSame([self::NAME, '24xx', '1.41'], [$manifest->name, $manifest->system, $manifest->version]);
+        self::assertSame(['24xx', '1.41', '24XX'], [$system->key, $system->version, $system->names->in('en')]);
         self::assertSame(['system.json' => hash_file('sha256', $this->root.'/system.json')], $manifest->documents);
-        self::assertSame([], $manifest->upstream);
+        self::assertCount(1, $manifest->upstream);
+        self::assertSame(['ce6b0b8fec63efedb7e6a917c0180ae3fdc8c15b2b9b1936223b2c3170d41dd2', 10817], [$manifest->upstream[0]->sha256, $manifest->upstream[0]->bytes]);
     }
 
     public function testEveryRecordCarriesTheSourceAndItsAttribution(): void
@@ -57,22 +58,23 @@ final class TwentyFourXxPackageTest extends TestCase
         $system = $this->system();
         $source = $system->provenance;
 
-        self::assertSame(['24XX System Reference Document 1.4', Licence::CcBy40, 'Jason Tocci'], [$source->title, $source->licence, $source->author]);
-        self::assertSame('https://24xx-srd.carrd.co/', $source->url?->toString());
+        self::assertSame(['24XX System Reference Document 1.41', Licence::CcBy40, 'Jason Tocci'], [$source->title, $source->licence, $source->author]);
+        self::assertSame('https://jasontocci.itch.io/24xx', $source->url?->toString());
         self::assertSame(self::ATTRIBUTION, $source->attribution);
         self::assertSame([$source], $system->provenances());
     }
 
-    public function testTheTermsAreThoseOfThePage(): void
+    public function testTheTermsAreThoseOfTheSource(): void
     {
         $system = $this->system();
         $terms = ['skill' => 17, 'specialty' => 6, 'origin' => 3, 'armor' => 3, 'cybernetic' => 7, 'tool' => 6, 'weapon' => 6, 'ship-function' => 7, 'surname' => 20, 'nickname' => 20, 'demeanor' => 20, 'ship-name' => 20];
 
         self::assertSame(array_keys($terms), $system->categories());
         self::assertSame(array_values($terms), array_map(static fn (string $category): int => \count($system->terms($category)), $system->categories()));
+        self::assertSame('Dull', $system->term('demeanor.dull')->names->in('en'));
     }
 
-    public function testTheRollsAndNumbersAreThoseOfThePage(): void
+    public function testTheRollsAndNumbersAreThoseOfTheSource(): void
     {
         $system = $this->system();
 

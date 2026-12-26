@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53debb003a40af2d40fa7618f3b75e4d016f0e97c918ba3c00c09e4162763900 -->
+<!-- phil-dev source-sha256=19a642fa0952b8e5d74701a41cd8de4610410f8f991c9553595d2ebfc0cc2960 -->
 # tilttek/rpg-data-breathless
 
 Les règles de la deuxième édition de Breathless, le jeu d'horreur et de survie de René-Pier Deshaies-Gélinas (Fari
@@ -21,7 +21,9 @@ If you use our Licensed Material in your own published works, please credit us a
 <!-- markdownlint-enable MD013 MD034 -->
 
 L'attribution porte la notice ORC. Une page qui montre ces fiches l'affiche ; `AttributionRenderer` de
-`tilttek/rpg-systems` la donne pour les fiches qu'une page montre, et `ATTRIBUTION.txt` la garde en texte.
+`tilttek/rpg-systems` la donne pour les fiches qu'une page montre, et `ATTRIBUTION.txt` la garde en texte. C'est le
+[texte de crédit](https://farirpgs.com/breathless/creator-kit/license) de l'éditeur, copié tel quel : l'éditeur y écrit
+le nom de René-Pier Deshaies-Gélinas sans ses accents.
 
 ## Reserved Material
 

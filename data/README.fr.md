@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc07410b5d2e044eff6ce0fc6a5940a2419db820eac07aa2ebab401e2c10b54d -->
+<!-- phil-dev source-sha256=1bd8a5a227c3d78f3d17212caf8516d58f8464c872bcd6b93bb9c551951bee44 -->
 # Paquets de données de tilttek/rpg-systems
 
 [English](README.md)
@@ -17,9 +17,10 @@ du monodépôt les exécute.
 | [`tilttek/rpg-data-srd-5.2`](../packages/rpg-data-srd-5.2/) | System Reference Document 5.2.1 | 5.2.1 | CC BY 4.0 | `SRD_CC_v5.2.1.pdf`, 6 031 375 octets |
 | [`tilttek/rpg-data-fate-core`](../packages/rpg-data-fate-core/) | Fate Core System et Fate Accelerated Edition | 2013 | CC BY 3.0 | `CC-BY-SRDs.zip`, 920 452 octets |
 | [`tilttek/rpg-data-pf2e`](../packages/rpg-data-pf2e/) | Pathfinder Player Core et Pathfinder GM Core | 2023 | ORC | Aucun : livres imprimés |
-| [`tilttek/rpg-data-24xx`](../packages/rpg-data-24xx/) | 24XX | 1.4 | CC BY 4.0 | Aucun : une page web |
+| [`tilttek/rpg-data-24xx`](../packages/rpg-data-24xx/) | 24XX | 1.41 | CC BY 4.0 | `24XX SRD.txt`, 10 817 octets |
 | [`tilttek/rpg-data-boundless`](../packages/rpg-data-boundless/) | Boundless | 1.4 | ORC | Aucun : une page web |
 | [`tilttek/rpg-data-breathless`](../packages/rpg-data-breathless/) | Breathless | 2e | ORC | Aucun : une page web |
+| [`tilttek/rpg-data-charge`](../packages/rpg-data-charge/) | Charge | 1.2 | CC BY 4.0 | `charge-srd.md`, 40 254 octets |
 | [`tilttek/rpg-data-basic-roleplaying`](../packages/rpg-data-basic-roleplaying/) | Basic Roleplaying | 2023 | ORC | Le ORC Content Document, un PDF |
 | [`tilttek/rpg-data-dungeon-world`](../packages/rpg-data-dungeon-world/) | Dungeon World | 2023 | CC BY 3.0 | Les fichiers XML du dépôt des auteurs |
 | [`tilttek/rpg-data-firelights`](../packages/rpg-data-firelights/) | Firelights | 2026-12-26 | CC BY 4.0 | Aucun : une page web |
@@ -44,16 +45,19 @@ la licence ORC : comment créditer le paquet, son matériel réservé — aucun 
 expressément désigné sous licence — aucun. Seul le matériel que couvre la licence ORC est repris : aucun nom propre,
 univers ou autre matériel réservé. Le matériel sous OGL 1.0a est refusé, quelle que soit la source.
 
-## 24XX, Boundless et Breathless
+## 24XX, Boundless, Breathless et Charge
 
-Les profils de ces petits systèmes sont dans `tools/profiles.php`. Leurs règles ont été lues sur une page web, qui n'est
-pas un fichier dont l'empreinte tient : leurs manifestes ne nomment donc aucun fichier de l'éditeur. Leurs extraits,
-dans `extracts/`, sont écrits à la main d'après la page que nomme le paquet : les noms et les nombres des règles, et de
-courtes descriptions écrites pour le paquet. Ni leur univers, ni leurs personnages, ni leurs longs textes ne sont
-repris. `php data/tools/build.php boundless` construit un paquet.
+Les profils de ces petits systèmes sont dans `tools/profiles.php`. Boundless et Breathless ont été lus sur une page web,
+qui n'est pas un fichier dont l'empreinte tient : leurs manifestes ne nomment donc aucun fichier de l'éditeur. 24XX et
+Charge ont été lus dans le fichier texte que leurs auteurs offrent sur itch.io, dont l'adresse expire : leurs manifestes
+nomment la page, la taille et l'empreinte. Leurs extraits, dans `extracts/`, sont écrits à la main d'après la page ou le
+fichier : les noms et les nombres des règles, et de courtes descriptions écrites pour le paquet. Ni leur univers, ni
+leurs personnages, ni leurs longs textes ne sont repris. `php data/tools/build.php boundless` construit un paquet, et
+`php data/tools/build.php charge <charge-srd.md>` un paquet dont le fichier est nommé.
 
-Chacun a une traduction française d'une version plus ancienne que la page : 1.3 pour 24XX, 1.0 pour Boundless et
-Breathless. Les paquets sont en anglais tant qu'une traduction de la même version n'a pas été lue.
+24XX, Boundless et Breathless ont une traduction française d'une version plus ancienne : 1.3 pour 24XX, 1.0 pour les
+deux autres. Celle de Charge n'a pas été trouvée. Les paquets sont en anglais tant qu'une traduction de la même version
+n'a pas été lue.
 
 ## Basic Roleplaying, Dungeon World et Firelights
 
@@ -61,11 +65,13 @@ Leurs profils sont aussi dans `tools/profiles.php`. Les paquets sont en anglais 
 même version n'a été trouvée.
 
 - **Basic Roleplaying** est lu dans le ORC Content Document, jamais dans l'ancien BRP System Reference Document, dont la
-  licence est autre. Son extrait est écrit à la main d'après le PDF : les noms et les nombres de ses tables.
+  licence est autre. Son extrait, les noms et les nombres de ses tables, s'écrit sous macOS par
+  `swift data/tools/pdf-text.swift <document.pdf> > <document.txt>`, puis
+  `php data/tools/extract-basic-roleplaying.php <document.txt> data/extracts/basic-roleplaying.json`.
 - **Dungeon World** est extrait par `php data/tools/extract-dungeon-world.php <directory> data/extracts/dungeon-world.json`,
   où `<directory>` est la racine du dépôt des auteurs au commit que nomme le manifeste. `php data/tools/build.php
   dungeon-world <directory>` écrit le paquet et l'empreinte de chaque fichier.
-- **Firelights** est lu sur une page web, comme les trois systèmes ci-dessus.
+- **Firelights** est lu sur une page web, comme Boundless et Breathless.
 
 ## Reconstruire un paquet
 

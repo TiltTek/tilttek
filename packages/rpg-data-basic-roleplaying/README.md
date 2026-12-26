@@ -20,9 +20,22 @@ If you use our Licensed Material in your own published works, please credit us a
 A page that shows these records displays this attribution; `AttributionRenderer` of `tilttek/rpg-systems` gives it for
 the records a page shows, and `ATTRIBUTION.txt` holds it as text.
 
-The publisher asks for the credit “Powered by BRP”, given as a logo on its [ORC License
-page](https://www.chaosium.com/orclicense/). The attribution carries it as text; the logo, a drawing of the publisher,
-is not in this package. A work that shows these records takes it from that page.
+The year is the one of the sample attribution the publisher gives on its [ORC License
+page](https://www.chaosium.com/orclicense/); the document itself bears 2023.
+
+### The “Powered by BRP” logo
+
+![Powered by Basic Roleplaying, Chaosium](logo/powered-by-brp.png)
+
+The publisher asks for the credit “Powered by BRP” as this logo, given on the same page. The attribution carries it as
+text, and `logo/powered-by-brp.png` is the image, unchanged, as [the
+publisher's site](https://cdn11.bigcommerce.com/s-9zhx02uo/product_images/uploaded_images/powered-by-brp.png) gave it on
+26 December 2026: 160 × 160 pixels, 4 668 bytes, SHA-256
+`f72dbb47b2ff76480c4780245f207ed1227af243b5f41e95acc9bcd21b5529a8`.
+
+**The logo is under neither the MIT licence nor the ORC License: it remains the property of Chaosium Inc.**, which
+reserves its artwork and its trademarks. It is here only to give the credit the publisher asks for; do not alter it, and
+ask the publisher before any other use.
 
 ## Reserved Material
 
@@ -42,6 +55,7 @@ None.
 | `system.json` | The system `basic-roleplaying`, version `2023`, in the format `tilttek-rpg-systems/1` |
 | `rpg-data.json` | The manifest: the source, its licence and attribution, and the SHA-256 digest of `system.json` |
 | `ATTRIBUTION.txt` | The attribution and the licence |
+| `logo/powered-by-brp.png` | The logo of the credit, property of Chaosium Inc., outside the licence of the package |
 | `LICENSE` | The licence of the material and the notices the ORC License asks for |
 
 | Records | Chapter of the document |
@@ -50,7 +64,7 @@ None.
 | 44 terms `profession.…` | 2. Characters |
 | 6 terms `skill-category.…`, 57 `skill.…`, and the difficulty numbers `skill-base-chance` of the 39 skills whose base chance is one number | 3. Skills |
 | 30 terms `magic-spell.…`, 30 `mutation.…`, 21 `psychic-ability.…`, 45 `sorcery-spell.…`, 34 `superpower.…` | 4. Powers |
-| 7 terms `weapon.…`, the primitive melee weapons, and 12 `armor.…`, the ancient and medieval armor | 8. Equipment |
+| 12 terms `weapon.…`, the primitive melee weapons, and 14 `armor.…`, the ancient and medieval armor | 8. Equipment |
 | 3 dice expressions: `skill` `1d100`, `characteristic` `3d6`, `size-and-intelligence` `2d6+6` | 2. Characters, 3. Skills |
 | Difficulty numbers `skill-rating`, `success` and `damage-modifier`, method `strength-plus-size`: the lowest total of each modifier | 1. Introduction, 2. Characters, 3. Skills |
 
@@ -119,5 +133,6 @@ The material is licensed under the [ORC License](https://paizo.com/orclicense), 
 Copyright Office at TX 9-307-067; see `LICENSE`. Its Composer licence identifier is `LicenseRef-ORC`, the ORC License
 having no SPDX identifier.
 
-The package, its tests included, is distributed under the same licence. © Philippe Gamache, doing business as Le Gnome
+The package, its tests included, is distributed under the same licence, except the “Powered by BRP” logo, which remains
+the property of Chaosium Inc. © Philippe Gamache, doing business as Le Gnome
 Archiviste, for the packaging; a Tilttek project.

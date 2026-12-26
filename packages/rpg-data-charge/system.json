@@ -1,0 +1,578 @@
+{
+    "format": "tilttek-rpg-systems/1",
+    "system": {
+        "key": "charge",
+        "names": {
+            "en": "Charge"
+        },
+        "version": "1.2"
+    },
+    "source": {
+        "title": "Charge SRD 1.2",
+        "licence": "CC-BY-4.0",
+        "attribution": "This work is based on Charge, product of Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and licensed for our use under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/). This work is also based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.itch.io/charge-srd"
+    },
+    "dice": [
+        {
+            "key": "pool-0",
+            "notation": "2d6kl1",
+            "names": {
+                "en": "Pool without dice"
+            }
+        },
+        {
+            "key": "pool-1",
+            "notation": "1d6",
+            "names": {
+                "en": "Pool of one die"
+            }
+        },
+        {
+            "key": "pool-2",
+            "notation": "2d6kh1",
+            "names": {
+                "en": "Pool of two dice"
+            }
+        },
+        {
+            "key": "pool-3",
+            "notation": "3d6kh1",
+            "names": {
+                "en": "Pool of three dice"
+            }
+        },
+        {
+            "key": "pool-4",
+            "notation": "4d6kh1",
+            "names": {
+                "en": "Pool of four dice"
+            }
+        }
+    ],
+    "terms": [
+        {
+            "key": "action.muscle",
+            "names": {
+                "en": "Muscle"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Overcome an obstacle by force."
+            }
+        },
+        {
+            "key": "action.move",
+            "names": {
+                "en": "Move"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Change position fast, or leave danger."
+            }
+        },
+        {
+            "key": "action.finesse",
+            "names": {
+                "en": "Finesse"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Handle with dexterity, or misdirect."
+            }
+        },
+        {
+            "key": "action.sneak",
+            "names": {
+                "en": "Sneak"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Pass quietly and with skill."
+            }
+        },
+        {
+            "key": "action.shoot",
+            "names": {
+                "en": "Shoot"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Follow a target and fire at it."
+            }
+        },
+        {
+            "key": "action.tinker",
+            "names": {
+                "en": "Tinker"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Understand, make or repair what is complex, machine or living thing."
+            }
+        },
+        {
+            "key": "action.study",
+            "names": {
+                "en": "Study"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Collect information and examine it."
+            }
+        },
+        {
+            "key": "action.notice",
+            "names": {
+                "en": "Notice"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Watch a situation and foresee what comes."
+            }
+        },
+        {
+            "key": "action.bond",
+            "names": {
+                "en": "Bond"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Reassure friends and contacts, and spend time with them."
+            }
+        },
+        {
+            "key": "action.command",
+            "names": {
+                "en": "Command"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Be obeyed at once."
+            }
+        },
+        {
+            "key": "action.focus",
+            "names": {
+                "en": "Focus"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Concentrate on a task that asks for strength of mind."
+            }
+        },
+        {
+            "key": "action.sway",
+            "names": {
+                "en": "Sway"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Influence by charm, guile or argument."
+            }
+        },
+        {
+            "key": "detail.concept",
+            "names": {
+                "en": "Concept"
+            },
+            "category": "detail",
+            "descriptions": {
+                "en": "Who the character is, in one line."
+            }
+        },
+        {
+            "key": "detail.appearance",
+            "names": {
+                "en": "Appearance"
+            },
+            "category": "detail",
+            "descriptions": {
+                "en": "The looks and clothes of the character."
+            }
+        },
+        {
+            "key": "detail.ties",
+            "names": {
+                "en": "Ties"
+            },
+            "category": "detail",
+            "descriptions": {
+                "en": "One to three relations with people or organizations."
+            }
+        },
+        {
+            "key": "risk.low",
+            "names": {
+                "en": "Low"
+            },
+            "category": "risk",
+            "descriptions": {
+                "en": "Consequence rating 1."
+            }
+        },
+        {
+            "key": "risk.moderate",
+            "names": {
+                "en": "Moderate"
+            },
+            "category": "risk",
+            "descriptions": {
+                "en": "Consequence rating 2; the default risk of an action roll."
+            }
+        },
+        {
+            "key": "risk.high",
+            "names": {
+                "en": "High"
+            },
+            "category": "risk",
+            "descriptions": {
+                "en": "Consequence rating 3."
+            }
+        },
+        {
+            "key": "effect.limited",
+            "names": {
+                "en": "Limited"
+            },
+            "category": "effect",
+            "descriptions": {
+                "en": "1 segment of a progress clock."
+            }
+        },
+        {
+            "key": "effect.standard",
+            "names": {
+                "en": "Standard"
+            },
+            "category": "effect",
+            "descriptions": {
+                "en": "2 segments of a progress clock."
+            }
+        },
+        {
+            "key": "effect.great",
+            "names": {
+                "en": "Great"
+            },
+            "category": "effect",
+            "descriptions": {
+                "en": "3 segments of a progress clock."
+            }
+        },
+        {
+            "key": "outcome.bad-outcome",
+            "names": {
+                "en": "Bad Outcome"
+            },
+            "category": "outcome",
+            "descriptions": {
+                "en": "Highest die 1–3. The goal is not reached, and there is a consequence."
+            }
+        },
+        {
+            "key": "outcome.partial-success",
+            "names": {
+                "en": "Partial Success"
+            },
+            "category": "outcome",
+            "descriptions": {
+                "en": "Highest die 4–5. The goal is reached, with a consequence; 1 momentum."
+            }
+        },
+        {
+            "key": "outcome.full-success",
+            "names": {
+                "en": "Full Success"
+            },
+            "category": "outcome",
+            "descriptions": {
+                "en": "Highest die 6. The goal is reached; 2 momentum."
+            }
+        },
+        {
+            "key": "outcome.critical-success",
+            "names": {
+                "en": "Critical Success"
+            },
+            "category": "outcome",
+            "descriptions": {
+                "en": "More than one 6. The goal is reached with increased effect; 3 momentum."
+            }
+        },
+        {
+            "key": "boost.push-yourself",
+            "names": {
+                "en": "Push Yourself"
+            },
+            "category": "boost",
+            "descriptions": {
+                "en": "2 momentum: an extra 1d6, an increased effect, or an action while taken out."
+            }
+        },
+        {
+            "key": "boost.add-tension",
+            "names": {
+                "en": "Add Tension"
+            },
+            "category": "boost",
+            "descriptions": {
+                "en": "An extra 1d6 for a consequence the GM offers."
+            }
+        },
+        {
+            "key": "teamwork.assist",
+            "names": {
+                "en": "Assist"
+            },
+            "category": "teamwork",
+            "descriptions": {
+                "en": "1 momentum: an extra 1d6 to the roll of another character."
+            }
+        },
+        {
+            "key": "teamwork.protect",
+            "names": {
+                "en": "Protect"
+            },
+            "category": "teamwork",
+            "descriptions": {
+                "en": "Suffer a consequence in the place of another character."
+            }
+        },
+        {
+            "key": "teamwork.set-up",
+            "names": {
+                "en": "Set Up"
+            },
+            "category": "teamwork",
+            "descriptions": {
+                "en": "An action roll that gives an improved effect or a reduced risk to who follows."
+            }
+        },
+        {
+            "key": "consequence.reduced-effect",
+            "names": {
+                "en": "Reduced Effect"
+            },
+            "category": "consequence",
+            "descriptions": {
+                "en": "The effect goes down one level."
+            }
+        },
+        {
+            "key": "consequence.complication",
+            "names": {
+                "en": "Complication"
+            },
+            "category": "consequence",
+            "descriptions": {
+                "en": "Segments of a danger clock, as many as the consequence rating."
+            }
+        },
+        {
+            "key": "consequence.escalated-risk",
+            "names": {
+                "en": "Escalated Risk"
+            },
+            "category": "consequence",
+            "descriptions": {
+                "en": "The risk of the related rolls to come goes up one level."
+            }
+        },
+        {
+            "key": "consequence.lost-opportunity",
+            "names": {
+                "en": "Lost Opportunity"
+            },
+            "category": "consequence",
+            "descriptions": {
+                "en": "Another action is needed."
+            }
+        },
+        {
+            "key": "consequence.worse-condition",
+            "names": {
+                "en": "Worse Condition"
+            },
+            "category": "consequence",
+            "descriptions": {
+                "en": "Stress, as much as the consequence rating."
+            }
+        }
+    ],
+    "difficulties": [
+        {
+            "key": "outcome",
+            "names": {
+                "en": "Results of an action roll or a fortune roll"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "bad",
+                    "names": {
+                        "en": "Bad outcome"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "partial",
+                    "names": {
+                        "en": "Partial success"
+                    },
+                    "number": 4
+                },
+                {
+                    "key": "full",
+                    "names": {
+                        "en": "Full success"
+                    },
+                    "number": 6
+                }
+            ],
+            "numbers": {
+                "critical-sixes": 2
+            }
+        },
+        {
+            "key": "determination",
+            "names": {
+                "en": "Results of a determination roll"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "suffered",
+                    "names": {
+                        "en": "The consequence still happens"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "reduced",
+                    "names": {
+                        "en": "The consequence is reduced"
+                    },
+                    "number": 4
+                },
+                {
+                    "key": "avoided",
+                    "names": {
+                        "en": "The consequence is avoided"
+                    },
+                    "number": 6
+                }
+            ],
+            "numbers": {
+                "critical-sixes": 2
+            }
+        },
+        {
+            "key": "mission",
+            "names": {
+                "en": "Starting risk of a mission"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "high",
+                    "names": {
+                        "en": "High risk"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "moderate",
+                    "names": {
+                        "en": "Moderate risk"
+                    },
+                    "number": 4
+                },
+                {
+                    "key": "low",
+                    "names": {
+                        "en": "Low risk"
+                    },
+                    "number": 6
+                }
+            ],
+            "numbers": {
+                "critical-sixes": 2,
+                "cards": 3
+            }
+        },
+        {
+            "key": "momentum",
+            "names": {
+                "en": "Momentum"
+            },
+            "method": "resource",
+            "numbers": {
+                "starting": 2,
+                "gain": {
+                    "partial": 1,
+                    "full": 2,
+                    "critical": 3
+                },
+                "push": 2,
+                "assist": 1,
+                "flashback": {
+                    "minimum": 0,
+                    "maximum": 2
+                }
+            }
+        },
+        {
+            "key": "consequence-rating",
+            "names": {
+                "en": "Consequence rating by risk"
+            },
+            "method": "rating",
+            "numbers": {
+                "low": 1,
+                "moderate": 2,
+                "high": 3
+            }
+        },
+        {
+            "key": "clock",
+            "names": {
+                "en": "Segments of the clocks"
+            },
+            "method": "clock",
+            "numbers": {
+                "sizes": [
+                    4,
+                    6,
+                    8
+                ],
+                "progress": {
+                    "limited": 1,
+                    "standard": 2,
+                    "great": 3
+                },
+                "danger": {
+                    "low": 1,
+                    "moderate": 2,
+                    "high": 3
+                },
+                "stress": 4
+            }
+        },
+        {
+            "key": "character",
+            "names": {
+                "en": "Numbers of a character"
+            },
+            "method": "creation",
+            "numbers": {
+                "action-dots": 7,
+                "starting-action-maximum": 2,
+                "bonus-dice-maximum": 2
+            }
+        }
+    ]
+}

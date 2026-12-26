@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a4d43e22ca13ddb0f170f9c317404b626559ee9187147c161b09a63a55bc52e -->
+<!-- phil-dev source-sha256=46eb16dbe115d649f04510f450e26df77e2f5f462ecbe79bc937efb604abebf2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/rpg-systems` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Ajouté
+
+- La documentation énumère sept paquets de données de plus : `tilttek/rpg-data-24xx`, `tilttek/rpg-data-boundless`,
+  `tilttek/rpg-data-breathless`, `tilttek/rpg-data-charge`, `tilttek/rpg-data-basic-roleplaying`,
+  `tilttek/rpg-data-dungeon-world` et `tilttek/rpg-data-firelights`.
 
 ## Non publié
 

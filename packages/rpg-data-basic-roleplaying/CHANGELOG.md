@@ -17,3 +17,4 @@ The next version is 0.1.0-alpha.
 - `rpg-data.json`, the manifest, with the SHA-256 digest of `system.json`: a package changed after it was written is
   refused.
 - `ATTRIBUTION.txt`, the text a page that shows the records displays.
+- `logo/powered-by-brp.png`, the logo the publisher asks for as a credit; it remains the property of Chaosium Inc.

@@ -24,18 +24,18 @@ product that promotes bigotry. Naming 24XX and its author implies no endorsement
 
 | File | What it holds |
 |---|---|
-| `system.json` | The system `24xx`, version `1.4`, in the format `tilttek-rpg-systems/1` |
+| `system.json` | The system `24xx`, version `1.41`, in the format `tilttek-rpg-systems/1` |
 | `rpg-data.json` | The manifest: the source, its licence and attribution, and the SHA-256 digest of `system.json` |
 | `ATTRIBUTION.txt` | The attribution and the licence |
 | `LICENSE` | The licence of the material |
 
-| Records | Section of the page |
+| Records | Section of the file |
 |---|---|
 | 17 terms `skill.…`, 6 `specialty.…`, 3 `origin.…` | Characters |
 | 3 terms `armor.…`, 7 `cybernetic.…`, 6 `tool.…`, 6 `weapon.…`, 7 `ship-function.…` | Gear |
-| 20 terms each `surname.…`, `nickname.…`, `demeanor.…`, `ship-name.…` | Details: the four columns of the d20 table |
-| 12 dice expressions: `skill` `1d6`, `skill-hindered` `1d4`, `skill-d8` to `skill-d12`, each also `-helped`, `job-pay` and `job-search` | Rules, and Setting for the jobs |
-| Difficulty numbers `outcome` and `job-search`, method `highest-die`: the lowest result of each band | Rules and Setting |
+| 20 terms each `surname.…`, `nickname.…`, `demeanor.…`, `ship-name.…` | Details: its four tables of 20 entries |
+| 12 dice expressions: `skill` `1d6`, `skill-hindered` `1d4`, `skill-d8` to `skill-d12`, each also `-helped`, `job-pay` and `job-search` | Rules, and Details for the jobs |
+| Difficulty numbers `outcome` and `job-search`, method `highest-die`: the lowest result of each band | Rules and Details |
 | Difficulty numbers `credits`, method `cost`: starting credits and prices | Rules and Gear |
 
 The table of contacts, whose entries are characters of the setting, and the design notes are not taken.
@@ -76,16 +76,17 @@ refuses it when a document does not match the digest of the manifest.
 
 ## Source and changes
 
-The records were read on 26 December 2026 from [24XX System Reference Document, version
-1.4](https://24xx-srd.carrd.co/). A web page is no file whose digest holds: the manifest names no upstream file.
+The records were read from `24XX SRD.txt`, version 1.41, the text the author offers on [his
+page](https://jasontocci.itch.io/24xx), whose size and SHA-256 digest are in the manifest. itch.io gives the file at an
+address that expires: the manifest names the page that offers it.
 
 The material was adapted:
 
 - a roll helped by circumstances is written as the highest of two dice, `{1d8, 1d6}kh1`;
-- the descriptions are short summaries written for this package, not the text of the page.
+- the descriptions are short summaries written for this package, not the text of the file.
 
 A French translation of version 1.3 exists, by Blondin, under CC BY 4.0. It is not in this package, whose records follow
-version 1.4.
+version 1.41.
 
 A mistake in a record is a bug of this package: please report it.
 

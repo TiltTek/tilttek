@@ -19,13 +19,14 @@ One package per source and per version, named after the source and its version:
 | 24XX | `vendor/rpg-data-24xx` |
 | Boundless | `vendor/rpg-data-boundless` |
 | Breathless | `vendor/rpg-data-breathless` |
+| Charge | `vendor/rpg-data-charge` |
 | Basic Roleplaying | `vendor/rpg-data-basic-roleplaying` |
 | Dungeon World | `vendor/rpg-data-dungeon-world` |
 | Firelights | `vendor/rpg-data-firelights` |
 
 ## Published packages
 
-Ten data packages are kept in the monorepo; five are imported from their publisher's files, whose address, size and
+Eleven data packages are kept in the monorepo; seven are imported from their publisher's files, whose address, size and
 SHA-256 digest their manifest names:
 
 | Package | System | Version | Licence | Records |
@@ -34,10 +35,11 @@ SHA-256 digest their manifest names:
 | `tilttek/rpg-data-srd-5.2` | `srd-5.2` | `5.2.1` | `CC-BY-4.0` | 6 attributes; 18 skills, 15 conditions, 13 damage types and 8 schools of magic; 3 dice expressions; the difficulty numbers `check` and `encounter` |
 | `tilttek/rpg-data-fate-core` | `fate-core` | `2013` | `CC-BY-3.0` | 18 skills, 6 approaches of Fate Accelerated and the 11 steps of the ladder; 1 dice expression |
 | `tilttek/rpg-data-pf2e` | `pf2e` | `2023` | `ORC` | 3 dice expressions; 4 rule variants; the difficulty numbers `simple`, `level` and `encounter` |
-| `tilttek/rpg-data-24xx` | `24xx` | `1.4` | `CC-BY-4.0` | 17 skills, 6 specialties, 3 origins, 29 pieces of gear and ship functions, 80 names and demeanors; 12 dice expressions; the difficulty numbers `outcome`, `job-search` and `credits` |
+| `tilttek/rpg-data-24xx` | `24xx` | `1.41` | `CC-BY-4.0` | 17 skills, 6 specialties, 3 origins, 29 pieces of gear and ship functions, 80 names and demeanors; 12 dice expressions; the difficulty numbers `outcome`, `job-search` and `credits` |
 | `tilttek/rpg-data-boundless` | `boundless` | `1.4` | `ORC` | 4 attributes; 60 terms; 17 dice expressions; the difficulty numbers `position`, `check`, `critical-save`, `enemy` and `character` |
 | `tilttek/rpg-data-breathless` | `breathless` | `2e` | `ORC` | 6 skills, 5 positions and 72 entries of random tables; 6 dice expressions; the difficulty numbers `check`, `luck`, `loot`, `item`, `ratings` and `harm` |
-| `tilttek/rpg-data-basic-roleplaying` | `basic-roleplaying` | `2023` | `ORC` | 7 attributes; 57 skills, 44 professions, 160 powers and spells, 19 weapons and pieces of armor; 3 dice expressions; the difficulty numbers `skill-base-chance`, `skill-rating`, `success` and `damage-modifier` |
+| `tilttek/rpg-data-charge` | `charge` | `1.2` | `CC-BY-4.0` | 12 actions, 5 consequences and 18 other terms; 5 dice expressions; the difficulty numbers `outcome`, `determination`, `mission`, `momentum`, `consequence-rating`, `clock` and `character` |
+| `tilttek/rpg-data-basic-roleplaying` | `basic-roleplaying` | `2023` | `ORC` | 7 attributes; 57 skills, 44 professions, 160 powers and spells, 26 weapons and pieces of armor; 3 dice expressions; the difficulty numbers `skill-base-chance`, `skill-rating`, `success` and `damage-modifier` |
 | `tilttek/rpg-data-dungeon-world` | `dungeon-world` | `2023` | `CC-BY-3.0` | 6 attributes; 8 classes, 213 moves, 63 spells, 129 items and services, 154 monsters; 9 dice expressions; the difficulty numbers `move`, `modifier` and `character` |
 | `tilttek/rpg-data-firelights` | `firelights` | `2026-12-26` | `CC-BY-4.0` | 3 approaches, 3 results, 7 actions, 4 Curses; 1 dice expression; the difficulty numbers `approaches`, `cards`, `journey`, `curse` and `oracle` |
 
@@ -52,7 +54,7 @@ names no upstream file, and carries in its attribution the ORC notice and the cr
 source by the profile, which this package does not claim. Its `composer.json` declares the licence `LicenseRef-ORC`,
 the ORC License having no SPDX identifier.
 
-The rules of 24XX, Boundless, Breathless and Firelights are read from a web page: their packages name no upstream
+The rules of Boundless, Breathless and Firelights are read from a web page: their packages name no upstream
 file, and their import profiles are kept in the monorepo, not in `ImportProfile`.
 
 A new version of a source that changes its rules — 5.1 to 5.2 — is a new package, so that an application chooses the

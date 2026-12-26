@@ -18,7 +18,9 @@ If you use our Licensed Material in your own published works, please credit us a
 <!-- markdownlint-enable MD013 MD034 -->
 
 The attribution carries the ORC notice. A page that shows these records displays it; `AttributionRenderer` of
-`tilttek/rpg-systems` gives it for the records a page shows, and `ATTRIBUTION.txt` holds it as text.
+`tilttek/rpg-systems` gives it for the records a page shows, and `ATTRIBUTION.txt` holds it as text. It is the
+publisher's own [credit text](https://farirpgs.com/breathless/creator-kit/license), copied as it is: the publisher
+writes the name of René-Pier Deshaies-Gélinas there without its accents.
 
 ## Reserved Material
 

@@ -24,5 +24,8 @@ TX 9-307-067.
 
 The licence comes with a disclaimer of warranties and a limitation of liability: the material is provided as is.
 
+The logo “Powered by BRP”, `logo/powered-by-brp.png`, is under neither the ORC License nor the MIT licence: it remains
+the property of Chaosium Inc. and is included, unchanged, only to give the credit the publisher asks for.
+
 The packaging — the manifest, the documentation and the tests — is distributed under the same licence.
 © Philippe Gamache, doing business as Le Gnome Archiviste, for the packaging; a Tilttek project.

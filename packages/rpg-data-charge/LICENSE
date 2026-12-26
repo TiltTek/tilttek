@@ -1,0 +1,16 @@
+The material of this package — `system.json` and the records it holds — is adapted from the Charge SRD 1.2, by René-Pier
+Deshaies-Gélinas, Fari RPGs (https://farirpgs.itch.io/charge-srd), and licensed under the Creative Commons Attribution
+4.0 International licence (CC-BY-4.0). What Charge takes from Blades in the Dark, by John Harper, One Seven Design,
+stays under the Creative Commons Attribution 3.0 Unported licence (CC-BY-3.0).
+
+This work is based on Charge, product of Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and licensed for our use under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/). This work is also based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).
+
+The material was adapted into records by this package, whose README lists the changes.
+
+The packaging — the manifest, the documentation and the tests — is distributed under CC BY 4.0.
+© Philippe Gamache, doing business as Le Gnome Archiviste, for the packaging; a Tilttek project.
+
+The texts of the licences: https://creativecommons.org/licenses/by/4.0/legalcode and
+https://creativecommons.org/licenses/by/3.0/legalcode
+
+Each licence comes with a disclaimer of warranties and a limitation of liability: the material is provided as is.

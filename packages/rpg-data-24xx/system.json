@@ -5,14 +5,14 @@
         "names": {
             "en": "24XX"
         },
-        "version": "1.4"
+        "version": "1.41"
     },
     "source": {
-        "title": "24XX System Reference Document 1.4",
+        "title": "24XX System Reference Document 1.41",
         "licence": "CC-BY-4.0",
         "attribution": "24XX rules are CC BY Jason Tocci.",
         "author": "Jason Tocci",
-        "url": "https://24xx-srd.carrd.co/"
+        "url": "https://jasontocci.itch.io/24xx"
     },
     "dice": [
         {
@@ -921,9 +921,9 @@
             "category": "demeanor"
         },
         {
-            "key": "demeanor.eager",
+            "key": "demeanor.dull",
             "names": {
-                "en": "Eager"
+                "en": "Dull"
             },
             "category": "demeanor"
         },

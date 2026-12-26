@@ -1,0 +1,196 @@
+{
+    "attribution": "This work is based on Charge, product of Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and licensed for our use under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/). This work is also based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).",
+    "tables": {
+        "actions": [
+            {
+                "key": "muscle",
+                "name": "Muscle",
+                "description": "Overcome an obstacle by force."
+            },
+            {
+                "key": "move",
+                "name": "Move",
+                "description": "Change position fast, or leave danger."
+            },
+            {
+                "key": "finesse",
+                "name": "Finesse",
+                "description": "Handle with dexterity, or misdirect."
+            },
+            {
+                "key": "sneak",
+                "name": "Sneak",
+                "description": "Pass quietly and with skill."
+            },
+            {
+                "key": "shoot",
+                "name": "Shoot",
+                "description": "Follow a target and fire at it."
+            },
+            {
+                "key": "tinker",
+                "name": "Tinker",
+                "description": "Understand, make or repair what is complex, machine or living thing."
+            },
+            {
+                "key": "study",
+                "name": "Study",
+                "description": "Collect information and examine it."
+            },
+            {
+                "key": "notice",
+                "name": "Notice",
+                "description": "Watch a situation and foresee what comes."
+            },
+            {
+                "key": "bond",
+                "name": "Bond",
+                "description": "Reassure friends and contacts, and spend time with them."
+            },
+            {
+                "key": "command",
+                "name": "Command",
+                "description": "Be obeyed at once."
+            },
+            {
+                "key": "focus",
+                "name": "Focus",
+                "description": "Concentrate on a task that asks for strength of mind."
+            },
+            {
+                "key": "sway",
+                "name": "Sway",
+                "description": "Influence by charm, guile or argument."
+            }
+        ],
+        "details": [
+            {
+                "key": "concept",
+                "name": "Concept",
+                "description": "Who the character is, in one line."
+            },
+            {
+                "key": "appearance",
+                "name": "Appearance",
+                "description": "The looks and clothes of the character."
+            },
+            {
+                "key": "ties",
+                "name": "Ties",
+                "description": "One to three relations with people or organizations."
+            }
+        ],
+        "risks": [
+            {
+                "key": "low",
+                "name": "Low",
+                "description": "Consequence rating 1."
+            },
+            {
+                "key": "moderate",
+                "name": "Moderate",
+                "description": "Consequence rating 2; the default risk of an action roll."
+            },
+            {
+                "key": "high",
+                "name": "High",
+                "description": "Consequence rating 3."
+            }
+        ],
+        "effects": [
+            {
+                "key": "limited",
+                "name": "Limited",
+                "description": "1 segment of a progress clock."
+            },
+            {
+                "key": "standard",
+                "name": "Standard",
+                "description": "2 segments of a progress clock."
+            },
+            {
+                "key": "great",
+                "name": "Great",
+                "description": "3 segments of a progress clock."
+            }
+        ],
+        "outcomes": [
+            {
+                "key": "bad-outcome",
+                "name": "Bad Outcome",
+                "description": "Highest die 1–3. The goal is not reached, and there is a consequence."
+            },
+            {
+                "key": "partial-success",
+                "name": "Partial Success",
+                "description": "Highest die 4–5. The goal is reached, with a consequence; 1 momentum."
+            },
+            {
+                "key": "full-success",
+                "name": "Full Success",
+                "description": "Highest die 6. The goal is reached; 2 momentum."
+            },
+            {
+                "key": "critical-success",
+                "name": "Critical Success",
+                "description": "More than one 6. The goal is reached with increased effect; 3 momentum."
+            }
+        ],
+        "boosts": [
+            {
+                "key": "push-yourself",
+                "name": "Push Yourself",
+                "description": "2 momentum: an extra 1d6, an increased effect, or an action while taken out."
+            },
+            {
+                "key": "add-tension",
+                "name": "Add Tension",
+                "description": "An extra 1d6 for a consequence the GM offers."
+            }
+        ],
+        "teamwork": [
+            {
+                "key": "assist",
+                "name": "Assist",
+                "description": "1 momentum: an extra 1d6 to the roll of another character."
+            },
+            {
+                "key": "protect",
+                "name": "Protect",
+                "description": "Suffer a consequence in the place of another character."
+            },
+            {
+                "key": "set-up",
+                "name": "Set Up",
+                "description": "An action roll that gives an improved effect or a reduced risk to who follows."
+            }
+        ],
+        "consequences": [
+            {
+                "key": "reduced-effect",
+                "name": "Reduced Effect",
+                "description": "The effect goes down one level."
+            },
+            {
+                "key": "complication",
+                "name": "Complication",
+                "description": "Segments of a danger clock, as many as the consequence rating."
+            },
+            {
+                "key": "escalated-risk",
+                "name": "Escalated Risk",
+                "description": "The risk of the related rolls to come goes up one level."
+            },
+            {
+                "key": "lost-opportunity",
+                "name": "Lost Opportunity",
+                "description": "Another action is needed."
+            },
+            {
+                "key": "worse-condition",
+                "name": "Worse Condition",
+                "description": "Stress, as much as the consequence rating."
+            }
+        ]
+    }
+}
