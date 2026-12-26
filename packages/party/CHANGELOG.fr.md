@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2d4ba957d8e7136a13ae9532e3d9b3ef73f385189e34c4ee23f6c4a45c10f49 -->
+<!-- phil-dev source-sha256=3408432c03a3fc1358ebc852ec4940b7cf21c8a3fd79d0b37e9e6e16161596f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `tilttek/party` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+`Contract\PartyStore` a cinq nouvelles méthodes, qu'un dépôt de l'application doit implémenter.
+
+### Ajouté
+
+- `Parties::ledger()` et `LedgerEntry` : les pièces et le butin d'un groupe qui ont bougé, avec le montant ou la
+  quantité, qui les a reçus ou les porte, qui les avait avant, qui a agi et quand, la dernière ligne écrite en premier,
+  page par page. Un partage écrit une ligne par membre qui a reçu une part ; le butin qui retourne à la réserve quand
+  son porteur quitte le groupe est écrit aussi.
+- `Limits::$ledgerPerParty` : les lignes gardées pour un groupe, 2000 par défaut, les plus anciennes retirées au-delà.
+- `Contract\PartyStore` : `lastLedgerNumber()`, `saveLedgerEntry()`, `ledger()`, `removeLedgerThrough()` et
+  `ledgerNaming()` ; `removeParty()` retire aussi le journal. `Store\InMemoryPartyStore` les implémente.
+
+### Modifié
+
+- `Parties::forget()` retire le membre effacé de chaque ligne de chaque journal : la ligne garde ce qui a bougé et dit
+  qu'une référence a été effacée.
 
 ## Non publié
 

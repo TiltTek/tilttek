@@ -8,6 +8,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
+`Contract\PartyStore` has five new methods, which a store of the application must implement.
+
+### Added
+
+- `Parties::ledger()` and `LedgerEntry`: the coins and the loot of a party that moved, with the amount or the quantity,
+  who received or carried them, who had them before, who acted and when, the last written first, page by page. A
+  distribution writes one line per member who received a share; loot that goes back to the stash when its holder leaves
+  is written too.
+- `Limits::$ledgerPerParty`: the lines kept for a party, 2000 by default, the oldest dropped beyond them.
+- `Contract\PartyStore`: `lastLedgerNumber()`, `saveLedgerEntry()`, `ledger()`, `removeLedgerThrough()` and
+  `ledgerNaming()`; `removeParty()` removes the ledger too. `Store\InMemoryPartyStore` implements them.
+
+### Changed
+
+- `Parties::forget()` takes the erased member out of every line of every ledger: the line keeps what moved and says that
+  a reference was erased.
+
+## Unreleased
+
 The next version is 0.1.2-alpha.
 
 ### Security
@@ -30,10 +51,10 @@ The next version is 0.1.2-alpha.
 - `Member` and `Standing`: the members of a party under their own references, each filling 0 to 5 distinct roles by
   key — none by default, for a game without classes or jobs —, active or away — an away member keeps its place and
   counts nowhere.
-- `Parties`: forming, renaming, changing the system and disbanding a party; joining, leaving — the loot carried goes back
-  to the stash —, assigning roles and setting the standing; reading a party, its members and a member's parties; erasing
-  a member from every party, its notes kept without their author. The application decides who may act and passes the
-  acting reference, which the events carry.
+- `Parties`: forming, renaming, changing the system and disbanding a party; joining, leaving — the loot carried goes
+  back to the stash —, assigning roles and setting the standing; reading a party, its members and a member's parties;
+  erasing a member from every party, its notes kept without their author. The application decides who may act and passes
+  the acting reference, which the events carry.
 - `Purse`: the shared coins by currency, whole counts of 1 to 1,000,000,000,000 under at most 20 currency keys, never
   negative; deposits and withdrawals.
 - `Split`: shares of a currency among the active members or the members chosen, in whole coins, the remainder kept in

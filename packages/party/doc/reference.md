@@ -4,15 +4,16 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `Parties` | Forms, runs, reads and erases parties, their members, purse, loot and notes |
+| `Parties` | Forms, runs, reads and erases parties, their members, purse, loot, notes and ledger |
 | `Party` | A party: reference, campaign, name, game system, forming moment |
 | `Member` | A member of a party: its reference, roles, standing and arrival |
 | `Standing` | `Active` or `Away` |
 | `Purse` | The party's coins by currency, bounded, as a value |
 | `Split` | Each member's share of a currency, and the remainder |
 | `LootItem` | Loot under a key: name, quantity, holder or stash, adding moment |
+| `LedgerEntry` | A line of the ledger: what moved, how many, to whom, from whom, by whom and when |
 | `Note` | A note under a key: text, author, written and edited moments |
-| `Limits` | Members per party, parties per member, loot entries and notes per party |
+| `Limits` | Members per party, parties per member, loot entries, notes and ledger lines per party |
 | `PartyChanged` | Told after each act, identifiers only |
 | `Change` | What happened to a party |
 | `Refusal` | Why an act is refused |

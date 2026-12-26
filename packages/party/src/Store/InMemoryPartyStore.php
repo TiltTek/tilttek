@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tilttek\Party\Store;
 
 use DateTimeImmutable;
+use Phil\Resource\ResourceReference;
 use Tilttek\Party\Contract\PartyStore;
+use Tilttek\Party\LedgerEntry;
 use Tilttek\Party\LootItem;
 use Tilttek\Party\Member;
 use Tilttek\Party\Note;
@@ -32,6 +34,9 @@ final class InMemoryPartyStore implements PartyStore
     /** @var array<string, array<string, Note>> by party, then key */
     private array $notes = [];
 
+    /** @var array<string, array<int, LedgerEntry>> by party, then number */
+    private array $ledgers = [];
+
     public function party(string $party): ?Party
     {
         return $this->parties[$party] ?? null;
@@ -44,7 +49,7 @@ final class InMemoryPartyStore implements PartyStore
 
     public function removeParty(string $party): void
     {
-        unset($this->parties[$party], $this->members[$party], $this->purses[$party], $this->loot[$party], $this->notes[$party]);
+        unset($this->parties[$party], $this->members[$party], $this->purses[$party], $this->loot[$party], $this->notes[$party], $this->ledgers[$party]);
     }
 
     public function member(string $party, string $member): ?Member
@@ -161,6 +166,44 @@ final class InMemoryPartyStore implements PartyStore
         }
 
         return $this->sortNotes($found);
+    }
+
+    public function lastLedgerNumber(string $party): int
+    {
+        return max([0, ...array_keys($this->ledgers[$party] ?? [])]);
+    }
+
+    public function saveLedgerEntry(LedgerEntry $entry): void
+    {
+        $this->ledgers[$entry->party->toString()][$entry->number] = $entry;
+    }
+
+    public function ledger(string $party, int $limit, ?int $before = null): array
+    {
+        $entries = array_filter($this->ledgers[$party] ?? [], static fn (int $number): bool => null === $before || $number < $before, \ARRAY_FILTER_USE_KEY);
+        krsort($entries);
+
+        return \array_slice($entries, 0, $limit);
+    }
+
+    public function removeLedgerThrough(string $party, int $number): void
+    {
+        $this->ledgers[$party] = array_filter($this->ledgers[$party] ?? [], static fn (int $kept): bool => $kept > $number, \ARRAY_FILTER_USE_KEY);
+    }
+
+    public function ledgerNaming(ResourceReference $reference): array
+    {
+        $found = [];
+
+        foreach ($this->ledgers as $entries) {
+            foreach ($entries as $entry) {
+                if ($entry->names($reference)) {
+                    $found[] = $entry;
+                }
+            }
+        }
+
+        return $found;
     }
 
     /**
