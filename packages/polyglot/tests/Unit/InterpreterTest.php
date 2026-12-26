@@ -141,6 +141,78 @@ final class InterpreterTest extends TestCase
         self::assertSame($content, $comprehension->text);
     }
 
+    public function testAKnownWordIsShownToEveryoneAndLeavesTheOtherDrawsAsTheyAre(): void
+    {
+        $message = Message::spoken(self::SENTENCE, $this->dwarvish, 'letter-1')->withKnownWords('dawn', 'run to');
+
+        $none = new Interpreter()->understand($message, LanguageSkills::none());
+        self::assertSame('••• •••••• ••••• •• dawn, run to ••• •••••', $none->text);
+        self::assertSame([Understanding::None, 0], [$none->understanding, $none->proficiency]);
+
+        $half = new Interpreter()->understand($message, LanguageSkills::none()->with($this->dwarvish, Skill::Understand, 50));
+        self::assertSame('••• •••••• falls at dawn, run to ••• •••••', $half->text);
+        self::assertSame(Understanding::Partial, $half->understanding);
+    }
+
+    public function testAKnownWordIsFoundWholeAndExactlyAsWritten(): void
+    {
+        $obscure = fn (string $content, string ...$known): string => new Interpreter()->understand(Message::spoken($content, $this->dwarvish, 'letter-1')->withKnownWords(...$known), LanguageSkills::none())->text;
+
+        self::assertSame('Rose, •••• •• •••••••• •••••••', $obscure('Rose, rose et Roseline MacRose', 'Rose'));
+        self::assertSame('••Alice••••••• Alice', $obscure("d'Alice-Berthe Alice", 'Alice'));
+        self::assertSame('••Élise••••É•••', $obscure("d'Élise-et-É-là", 'É', 'Élise'));
+        self::assertSame('Port-Royal ••••', $obscure('Port-Royal Port', 'Port-Royal'));
+        self::assertSame('🔥• •••', $obscure("🔥🏰 👩\u{200D}🚀", '🔥', '👩', '🚀'));
+        self::assertSame('a/b.c •/•••', $obscure('a/b.c a/bxc', 'a/b.c'));
+    }
+
+    public function testAMessageOfKnownWordsAloneIsFullyUnderstood(): void
+    {
+        $message = Message::spoken('Brienne!', $this->dwarvish, 'letter-1')->withOriginal('Bryn!')->withKnownWords('Brienne');
+        $comprehension = new Interpreter()->understand($message, LanguageSkills::none());
+
+        self::assertSame([Understanding::Full, 'Brienne!'], [$comprehension->understanding, $comprehension->text]);
+    }
+
+    public function testAKnownWordNeitherCountsAsUnderstoodNorReplacesTheOriginalWording(): void
+    {
+        $message = Message::spoken('Brienne falls', $this->dwarvish, 'letter-1')->withOriginal('Brienne dantar')->withKnownWords('Brienne');
+
+        $heard = new Interpreter()->understand($message, LanguageSkills::none());
+        self::assertSame([Understanding::SoundedOut, 'Brienne dantar'], [$heard->understanding, $heard->text]);
+
+        $drawn = Message::spoken('Brienne falls', $this->dwarvish, 'letter-2')->withKnownWords('Brienne');
+        $proficient = new Interpreter()->understand($drawn, LanguageSkills::none()->with($this->dwarvish, Skill::Understand, 1));
+        self::assertSame([Understanding::None, 'Brienne •••••'], [$proficient->understanding, $proficient->text]);
+    }
+
+    public function testTheKnownWordsOfTheMessageAndOfTheTranslationAreShownInTheTranslation(): void
+    {
+        $gloss = Message::spoken('Ami de Brienne et de Tarth', $this->common, 'letter-1')->withKnownWords('Tarth');
+        $message = Message::spoken('Friend', $this->dwarvish, 'seed')->withKnownWords('Brienne')->withTranslation($gloss);
+
+        $comprehension = new Interpreter()->understand($message, LanguageSkills::none()->with($this->common, Skill::Understand, 1));
+
+        self::assertSame(['••• •• Brienne et •• Tarth', $this->common], [$comprehension->text, $comprehension->language]);
+    }
+
+    public function testARelatedLanguageGivesAShareOfItsProficiency(): void
+    {
+        $aquan = new Language('aquan', 'Aquan', $this->runes);
+        $dwarvish = $this->dwarvish->relatedTo($aquan, 50);
+        $interpreter = new Interpreter();
+        $speaker = LanguageSkills::none()->withAll($aquan, 100);
+
+        $heard = $interpreter->understand(Message::spoken(self::SENTENCE, $dwarvish, 'letter-1'), $speaker);
+        self::assertSame($this->hear(50)->text, $heard->text);
+        self::assertSame([Understanding::Partial, 50], [$heard->understanding, $heard->proficiency]);
+
+        $written = Message::written(self::SENTENCE, $dwarvish, 'letter-1');
+        self::assertSame(0, $interpreter->understand($written, $speaker)->proficiency);
+        self::assertSame(50, $interpreter->understand($written, $speaker->withScript($this->runes))->proficiency);
+        self::assertSame(0, $interpreter->understand(Message::spoken('Friend', $aquan, 'seed'), LanguageSkills::none()->withAll($dwarvish, 100))->proficiency);
+    }
+
     public function testReadingAsksForTheScriptAndTheReadingSkill(): void
     {
         $message = Message::written(self::SENTENCE, $this->dwarvish, 'letter-1');
@@ -244,6 +316,7 @@ final class InterpreterTest extends TestCase
 
         self::assertSame('[?] [?]', $comprehension->text);
         self::assertSame([['Run', 'letter-1'], ['to', 'letter-1']], $obscurer->calls);
+        self::assertSame('[?]Alice [?]Bob', new Interpreter($obscurer)->understand(Message::spoken("d'Alice d'Bob", $this->dwarvish, 'seed')->withKnownWords('Alice', 'Bob'), LanguageSkills::none())->text);
         self::assertSame('ᚷᚷᚷ', new Interpreter(new GlyphObscurer('ᚷ'))->understand(Message::spoken('Run', $this->dwarvish, 'seed'), LanguageSkills::none())->text);
     }
 

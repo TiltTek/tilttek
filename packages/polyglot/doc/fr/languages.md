@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90adf45f87daf922bd601a2542e49f0b7accf6a44cef48e188c8e4ca08b9007f -->
+<!-- phil-dev source-sha256=ec84da2c2fa567a8daa8a0a03174e6e4750e7f937d38d9559a122aae007a0866 -->
 # Langues et messages
 
 ## Langues et écritures
@@ -15,6 +15,24 @@ texte avec elle, la plus longue séquence d'abord ; ce que la table ne nomme pas
 $runes = new Script('runes', 'Runes', ['ᛗ' => 'm', 'ᛖ' => 'e', 'ᛚ' => 'l']);
 $runes->transliterate('ᛗᛖᛚᛚon'); // mellon
 ```
+
+### Les langues parentes
+
+`relatedTo()` dit que qui connaît une autre langue saisit une part de celle-ci : un pourcentage de sa maîtrise.
+
+```php
+$aquan = new Language('aquan', 'Aquan');
+$ignan = new Language('ignan', 'Ignan')->relatedTo($aquan, 50);
+
+LanguageSkills::none()->withAll($aquan, 100)->comprehension($ignan, Skill::Understand); // 50
+```
+
+- La parenté sert à comprendre et à lire, jamais à parler ni à écrire ; lire demande toujours l'écriture.
+- Elle va dans un seul sens, de la langue connue vers la langue déclarée : déclarez aussi l'autre si les deux valent.
+- Elle ne passe jamais par une troisième langue. De plusieurs langues parentes, la meilleure part compte, pas leur
+  somme, et la maîtrise propre du personnage compte quand elle est plus haute.
+
+Donnez au message la langue avec ses parentés : elles sont lues sur elle, pas sur les compétences.
 
 ## Les compétences d'un personnage
 
@@ -53,6 +71,17 @@ d'en donner une autre ; une langue sans écriture ne s'écrit pas sans en nommer
   auditeur entend, et les lettres qu'un lecteur de son écriture déchiffre sans les comprendre.
 - Ses **traductions**, données avec `withTranslation()`, sont des versions dans d'autres langues, reçues de la même
   façon, dites ou écrites : la glose d'un érudit, les mots d'un interprète.
+- Ses **mots connus**, donnés avec `withKnownWords()`, sont montrés à tout le monde, dans le message et dans ses
+  traductions : un nom propre, un cri connu. 64 au plus.
+
+```php
+$message = Message::spoken("Brienne holds the bridge. For the King!", $dwarvish, 'letter-2')
+    ->withKnownWords('Brienne', 'For the King');
+```
+
+Un mot connu, ou une expression, est trouvé en entier et exactement comme il est écrit, majuscules comprises : `Rose` ne
+montre ni `rose` ni `Roseline`. Dans un mot lié par une apostrophe ou un trait d'union, comme `d'Alice`, seule la partie
+connue est montrée.
 
 Un message reste côté serveur. L'application le garde, et envoie à chaque personnage le texte de sa compréhension,
 jamais le message.
@@ -63,7 +92,7 @@ jamais le message.
 `language` de la version lue, la `proficiency` avec laquelle elle a été lue, et s'il s'agit d'une traduction.
 
 1. La maîtrise d'un message entendu est la compétence `Understand` ; celle d'un message écrit, la compétence `Read`, ou
-   0 quand le personnage ne connaît pas son écriture.
+   0 quand le personnage ne connaît pas son écriture. Une langue parente peut la relever.
 2. La version lue est le message, ou une traduction que le personnage saisit strictement mieux ; en cas d'égalité, le
    message.
 3. Chaque mot est saisi quand son tirage, de 0 à 99, haché à partir de la graine et de la place du mot, est sous la
@@ -72,6 +101,9 @@ jamais le message.
 4. Tous les mots saisis : `Full`. Certains : `Partial`, les autres masqués. Aucun : un auditeur entend la formulation
    originale, et un lecteur de l'écriture la déchiffre, translittérée — `SoundedOut` ; sans formulation originale, ou
    sans l'écriture, `None`, tous les mots masqués.
+5. Les mots connus sont montrés à toute maîtrise, ne changent le tirage d'aucun autre mot et ne comptent ni comme saisis
+   ni comme manqués : un message fait seulement de mots connus est `Full`. La formulation originale, quand elle est
+   entendue ou déchiffrée, remplace tout le texte : écrivez-y aussi les noms.
 
 Un mot est une suite de lettres, de diacritiques et de chiffres, liés par une apostrophe ou un trait d'union :
 `L'épée-courte` est un seul mot. Une suite de symboles, d'émojis ou de caractères à usage privé est masquée de la même
