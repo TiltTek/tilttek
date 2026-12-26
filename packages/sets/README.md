@@ -41,6 +41,7 @@ e-mail address; moments are in UTC. It is a plain PHP library, with ports for it
 | [Extension points](doc/extension-points.md) | What an application gives the library. |
 | [Exceptions](doc/exceptions.md) | `SetsException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests, fuzz target and benchmarks. |
+| [Upgrading](doc/upgrading.md) | What a new version asks of an application. |
 | [Reference](doc/reference.md) | Every type of the library, with its role. |
 
 ## Quick start

@@ -6,6 +6,14 @@ All notable changes to `tilttek/sets-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Requires `tilttek/sets` 0.4, the minor version released with it, and no earlier one.
+
 ## 0.1.0-alpha - 2026-11-27
 
 The first version is 0.1.0-alpha, not yet published.

@@ -4,7 +4,7 @@
 
 - PHP 8.5 or later, with `ext-mbstring` and `ext-sodium`.
 - `phil/resource` 0.1, whose `ResourceReference` names holders and surfaces.
-- `tilttek/sets` 0.3, for sticker sheets and albums.
+- `tilttek/sets` 0.4, for sticker sheets and albums.
 - `symfony/clock`: Symfony's global clock, `Clock::get()`, read in UTC when `Stickers` is given no clock.
 - `psr/clock` and `psr/event-dispatcher`: the clock of the placements and the dispatcher of the events, both optional.
 

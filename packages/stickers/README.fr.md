@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07b478239636d59c003e1721dd44cc615d175fe9fd6002006d1b9dcf94320d24 -->
+<!-- phil-dev source-sha256=da3e364a34cd80240b9a258f351ea4f2281bf3f3cdc3efc4310914fb9d329429 -->
 # tilttek/stickers
 
 **Des autocollants virtuels qu'un membre place sur son profil ou ses messages : un catalogue avec alternatives
@@ -79,7 +79,7 @@ foreach ($stickers->onSurface($profile, new ViewerPreferences(showStickers: true
 ## Prérequis
 
 PHP 8.5 ou une version plus récente avec `ext-mbstring` et `ext-sodium` ; `phil/resource` 0.1, `psr/clock`,
-`psr/event-dispatcher`, `symfony/clock` 8.2 et `tilttek/sets` 0.3.
+`psr/event-dispatcher`, `symfony/clock` 8.2 et `tilttek/sets` 0.4.
 
 ## Contribuer
 

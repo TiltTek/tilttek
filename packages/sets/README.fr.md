@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73bf9fa76dbecc942b40d33af3dca68fcd6dc39867f4d760d867a8151acb84b1 -->
+<!-- phil-dev source-sha256=e7585e9dedf9d801f9c99da4d34974cc1f7261273fdc34d1a96bceed0339954b -->
 # tilttek/sets
 
 **Des ensembles pour les badges, les collections et autres jeux de ludification : définitions versionnées, paliers,
@@ -45,6 +45,7 @@ PHP simple, avec des ports pour ses stockages et des adaptateurs en mémoire.
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application donne à la bibliothèque. |
 | [Exceptions](doc/fr/exceptions.md) | `SetsException` et ses exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, sa cible de fuzzing et ses bancs d'essai. |
+| [Mise à niveau](doc/fr/upgrading.md) | Ce qu'une nouvelle version demande à une application. |
 | [Référence](doc/fr/reference.md) | Chaque type de la bibliothèque, avec son rôle. |
 
 ## Démarrage rapide

@@ -8,13 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.5-alpha.
+The next version is 0.4.0-alpha.
 
 ### Added
 
 - `SetDefinition::$retired`: the members a set no longer requires, in a new version of it. `Evaluation::$retiredOwned`
   gives those a holder owns, to be shown; no one is told they miss one, and they count in no percentage, no tier and no
   completion. `requiredCount()` gives how many members the set still requires.
+
+### Removed
+
+- `UtcClock`, deprecated since 0.3.2: symfony/clock's `new Clock(timezone: new DateTimeZone('UTC'))` gives the same
+  time; see [Upgrading](doc/upgrading.md#from-03-to-04).
 
 ## 0.3.3-alpha - 2026-12-22
 

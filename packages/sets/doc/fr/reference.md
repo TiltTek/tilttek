@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d8e396a4fbdae3229de68427f2455b7c792c83bedf99af531facc1dd050cb22 -->
+<!-- phil-dev source-sha256=9ac37356bf704b6dc098af9f2b5482335f16543ec64b342235dc144cde22e2a8 -->
 # Référence
 
 | Type | Rôle |
@@ -12,7 +12,6 @@
 | `Progress` | Une évaluation avec les complétions du détenteur, celles conservées et celles que l'appel a enregistrées |
 | `Completion` | Un ensemble ou un palier complété une fois par un détenteur, avec la version et le moment en UTC |
 | `Identifiers` | Les formes des codes, des membres et des détenteurs, que d'autres paquets réutilisent |
-| `UtcClock` | L'horloge globale de Symfony en UTC, telle que `Sets` la lit par défaut. Obsolète depuis la 0.3.2, retirée en 0.4 : employer `new Clock(timezone: new DateTimeZone('UTC'))` de symfony/clock |
 | `DeliveryBackoff` | Combien de temps `Sets::deliverPending()` attend avant d'informer de nouveau un détenteur dont la remise a échoué, et à partir de combien d'échecs de suite chacun est signalé |
 | `Contract\DefinitionStore` | Où les versions des ensembles sont gardées |
 | `Contract\CompletionStore` | Où les complétions sont gardées |
