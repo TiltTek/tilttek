@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cbc5b785dae350800ecec2ff6fcf1b616f746e3aebe175fb09dff1f40eb241c -->
+<!-- phil-dev source-sha256=22b6420da2a6aaeef3ef25b676e6c9c27123db5b1cfd4bb6b386c14cc81ac8e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `tilttek/downtime` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+`Contract\EntryStore` a une nouvelle méthode, et ses méthodes `entriesOf()` et `openOf()` lisent les projets communs
+d'un personnage : un magasin de l'application doit suivre.
+
+### Ajouté
+
+- Projets communs : `Downtime::choose()` prend `shared`, et `join()` et `leave()` mettent d'autres personnages de la
+  campagne au travail sur le projet et les en retirent. `Contribution` garde les jours que chacun a dépensés ; une
+  avance dépense une seule fois les jours de chaque personnage, un jour chacun à tour de rôle, et ceux dont le projet
+  n'a pas besoin vont à l'entrée suivante de chaque file. Le projet est une seule entrée à une seule version : de deux
+  changements faits en même temps, le second est refusé et rien n'en est conservé.
+- `Entry::$contributions`, `isShared()`, `contributors()`, `spentBy()`, `concerns()`, `joinedBy()`, `leftBy()` et
+  `advancedWith()` ; `Entry::MAX_CONTRIBUTORS`, 20 personnages.
+- `Event\ProjectJoined` et `Event\ProjectLeft`.
+- Prérequis : `Activity::$requirements`, jusqu'à 8 `Requirement`, chacun une activité terminée, avec les issues qui
+  comptent, ou une mesure du personnage à un minimum. `Downtime::choose()` refuse avec `Exception\RequirementsUnmet`,
+  sauf si le maître de jeu passe `waive` ; `Downtime::unmet()` dit ce qui manque.
+- `Contract\Measures` : les mesures des personnages, telles que l'application les garde.
+- `SystemRules::following()` : les activités qui en exigent une, les étapes suivantes d'une chaîne. Des règles dont les
+  prérequis nomment une activité ou une issue non déclarée, ou forment un cercle, sont refusées.
+- `Contract\EntryStore::confirmedOutcomes()` : les issues confirmées d'une activité à laquelle un personnage a
+  travaillé.
 
 ## Non publié
 
