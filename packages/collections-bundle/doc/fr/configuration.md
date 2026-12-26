@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b001c739304ec4003b3ecfad9e0bbe98b483b85e056dec8be9ad510889de3496 -->
+<!-- phil-dev source-sha256=7b5bea83eb8f0af55f18af8130c0c3d38aee88d11e044194d06d6e25c8fb739c -->
 # Configuration
 
 ```yaml
@@ -49,8 +49,9 @@ sont refusés.
 Le `salt` est un secret : qui le connaît, avec le catalogue, calcule l'objet de chaque jour à venir. Donnez-lui au moins
 32 octets aléatoires tirés d'une variable d'environnement ou d'un secret, ou omettez-le : le sel est alors dérivé de
 `kernel.secret` par HKDF, pour ce seul usage, et un `APP_SECRET` vide est refusé dès que le sel est nécessaire. Un
-`salt` de moins de 32 octets est refusé. Changez le `salt`, et les jours libres du calendrier tirent d'autres objets ;
-les jours déjà générés gardent les leurs.
+`salt` de moins de 32 octets est refusé : à la compilation du conteneur s'il est écrit dans la configuration, au premier
+tirage s'il vient d'une variable d'environnement, dont la valeur n'est pas connue avant. Changez le `salt`, et les jours
+libres du calendrier tirent d'autres objets ; les jours déjà générés gardent les leurs.
 
 Le `salt` du butin est lui aussi un secret : qui le connaît calcule quelle activité fait tomber quoi. Publiez son
 SHA-256, `ActivityLoot::commitment()`, avant de vous en servir, et révélez-le quand vous le changez, pour que les

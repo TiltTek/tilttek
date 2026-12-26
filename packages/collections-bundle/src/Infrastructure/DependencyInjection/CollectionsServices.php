@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Exception;
 use Phil\Almanac\Almanac;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use SensitiveParameter;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -167,7 +168,7 @@ final class CollectionsServices
             ->setArguments([new Reference(Collections::class), new Reference(ChoiceStore::class)])
             ->setPublic(true);
         $container->register(DailyCalendar::class, DailyCalendar::class)
-            ->setArguments([new Reference(CatalogProvider::class), new Reference(DailyStore::class), new Definition(DateTimeZone::class, [$config['timezone']]), $config['daily']['salt'] ?? self::derivedSalt(DerivedSalt::DAILY), self::rules($config['daily']), $config['daily']['sets']])
+            ->setArguments([new Reference(CatalogProvider::class), new Reference(DailyStore::class), new Definition(DateTimeZone::class, [$config['timezone']]), self::salt($container, $config['daily']['salt'], DerivedSalt::DAILY), self::rules($config['daily']), $config['daily']['sets']])
             ->setPublic(true);
         $container->register(Daily::class, Daily::class)
             ->setArguments([new Reference(DailyCalendar::class), new Reference(Collections::class), new Reference('clock')])
@@ -185,7 +186,7 @@ final class CollectionsServices
 
         if ($config['loot']['enabled']) {
             $container->register(ActivityLoot::class, ActivityLoot::class)
-                ->setArguments([new Reference(Collections::class), new Reference(LootStore::class), self::lootRules($config['loot']['rules']), $config['loot']['daily_cap'], $config['loot']['salt'] ?? self::derivedSalt(DerivedSalt::LOOT), new Definition(DateTimeZone::class, [$config['timezone']])])
+                ->setArguments([new Reference(Collections::class), new Reference(LootStore::class), self::lootRules($config['loot']['rules']), $config['loot']['daily_cap'], self::salt($container, $config['loot']['salt'], DerivedSalt::LOOT), new Definition(DateTimeZone::class, [$config['timezone']])])
                 ->setPublic(true);
             $container->register(LootProjection::class, LootProjection::class)
                 ->setArguments([new Reference(ActivityLoot::class), $config['loot']['projection']])
@@ -220,6 +221,21 @@ final class CollectionsServices
                 ->addTag('twig.runtime')
                 ->setPublic(true);
         }
+    }
+
+    /**
+     * @param DerivedSalt::DAILY|DerivedSalt::LOOT $usage
+     */
+    private static function salt(ContainerBuilder $container, #[SensitiveParameter] ?string $salt, string $usage): Definition|string
+    {
+        if (null === $salt) {
+            return self::derivedSalt($usage);
+        }
+
+        $variables = [];
+        $container->resolveEnvPlaceholders($salt, null, $variables);
+
+        return [] === $variables ? $salt : new Definition('string', [$salt, $usage])->setFactory([ConfiguredSalt::class, 'of']);
     }
 
     /**

@@ -9,6 +9,7 @@ use Phil\Almanac\Almanac;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -54,6 +55,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Console\AlbumCommand;
 use Tilttek\CollectionsBundle\Infrastructure\Console\DailyCommand;
 use Tilttek\CollectionsBundle\Infrastructure\Console\GrantCommand;
 use Tilttek\CollectionsBundle\Infrastructure\DependencyInjection\CollectionsServices;
+use Tilttek\CollectionsBundle\Infrastructure\DependencyInjection\ConfiguredSalt;
 use Tilttek\CollectionsBundle\Infrastructure\DependencyInjection\DerivedSalt;
 use Tilttek\CollectionsBundle\Infrastructure\Dice\CollectionDiceAppearance;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\CollectionsSchemaListener;
@@ -286,6 +288,30 @@ final class TilttekCollectionsBundleTest extends TestCase
         }
     }
 
+    public function testASaltOfAnEnvironmentVariableIsCheckedWhenTheServiceIsBuilt(): void
+    {
+        $container = new ContainerBuilder();
+        $daily = $container->getParameterBag()->get('env(COLLECTIONS_DAILY_SALT)');
+        $loot = $container->getParameterBag()->get('env(COLLECTIONS_LOOT_SALT)');
+        $this->extension()->load([['daily' => ['salt' => $daily], 'loot' => ['enabled' => true, 'rules' => [['verb' => 'quest.*', 'chance' => 1]], 'salt' => $loot]]], $container);
+
+        self::assertEquals(new Definition('string', [$daily, DerivedSalt::DAILY])->setFactory([ConfiguredSalt::class, 'of']), $container->getDefinition(DailyCalendar::class)->getArgument(3));
+        self::assertEquals(new Definition('string', [$loot, DerivedSalt::LOOT])->setFactory([ConfiguredSalt::class, 'of']), $container->getDefinition(ActivityLoot::class)->getArgument(4));
+    }
+
+    #[TestWith(['daily', 'The salt of the item of the day is a secret of at least 32 bytes, such as "%env(COLLECTIONS_DAILY_SALT)%".'])]
+    #[TestWith(['loot', 'The salt of the loot is a secret of at least 32 bytes, such as "%env(COLLECTIONS_LOOT_SALT)%".'])]
+    public function testAShortSaltWrittenInTheConfigurationNamesItsPath(string $draw, string $message): void
+    {
+        try {
+            $this->load([$draw => ['salt' => str_repeat('p', 31)]]);
+            self::fail('The short salt is accepted.');
+        } catch (InvalidConfigurationException $invalidConfigurationException) {
+            self::assertSame(\sprintf('Invalid configuration for path "tilttek_collections.%s.salt": %s', $draw, $message), $invalidConfigurationException->getMessage());
+            self::assertSame(\sprintf('tilttek_collections.%s.salt', $draw), $invalidConfigurationException->getPath());
+        }
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
@@ -306,12 +332,14 @@ final class TilttekCollectionsBundleTest extends TestCase
         yield 'a loot cap of 0' => [['loot' => ['daily_cap' => 0]], 'Should be greater than or equal to 1'];
         yield 'a loot cap above 100' => [['loot' => ['daily_cap' => 101]], 'Should be less than or equal to 100'];
         yield 'a short loot salt' => [['loot' => ['salt' => str_repeat('l', 31)]], 'The salt of the loot is a secret of at least 32 bytes'];
+        yield 'a loot salt that is no text' => [['loot' => ['salt' => 12]], 'The salt of the loot is a secret of at least 32 bytes'];
         yield 'an empty loot projection' => [['loot' => ['projection' => '']], 'cannot contain an empty value'];
         yield 'empty connection' => [['connection' => ''], 'cannot contain an empty value'];
         yield 'empty timezone' => [['timezone' => ''], 'cannot contain an empty value'];
         yield 'empty locale' => [['locale' => ''], 'cannot contain an empty value'];
         yield 'empty salt' => [['daily' => ['salt' => '']], 'The salt of the item of the day is a secret of at least 32 bytes'];
         yield 'short salt' => [['daily' => ['salt' => str_repeat('p', 31)]], 'The salt of the item of the day is a secret of at least 32 bytes'];
+        yield 'a salt that is no text' => [['daily' => ['salt' => 12]], 'The salt of the item of the day is a secret of at least 32 bytes'];
         yield 'empty projection' => [['daily' => ['projection' => '']], 'cannot contain an empty value'];
         yield 'empty domain' => [['translation_domain' => ''], 'cannot contain an empty value'];
         yield 'empty member kind' => [['privacy' => ['member_kind' => '']], 'cannot contain an empty value'];
