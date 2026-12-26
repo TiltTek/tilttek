@@ -21,6 +21,6 @@ test can read.
 
 `tests/Fuzz/mail.php` takes from the first byte of its input how many days a letter takes, then an action from each
 group of three bytes after it: results or the library's own exception, never another error. The day never goes back, a
-recipient reads only a letter that reached them, never one held or lost, a text in cipher until they solve it, and a
-writer never learns that their letter was held or lost. `composer fuzz` runs it from the corpus under
-`tests/Fuzz/corpus`.
+recipient reads only a letter that reached them, never one held or lost, a text in cipher until they solve it, a writer
+never learns that their letter was held or lost, and only a letter that reached a character of the game master awaits
+its answer. `composer fuzz` runs it from the corpus under `tests/Fuzz/corpus`.

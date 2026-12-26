@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01ee655ea2424862eb4e791f0fde526d6e00e78b7487fba79befef5696e577d3 -->
+<!-- phil-dev source-sha256=45a3203e569bd17afd697c3fb659253762d1a6d20b626054e02704167c480c61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/in-character-mail` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+Un magasin de l'application garde `Letter::$leftUnanswered`.
+
+### Ajouté
+
+- `InCharacterMail::awaitingAnswer()` : les lettres qui ont rejoint un personnage du meneur et auxquelles personne n'a
+  encore répondu, dans l'ordre de leur arrivée.
+- `InCharacterMail::leaveUnanswered()`, `Letter::leftWithoutAnswer()` et `Letter::$leftUnanswered` : le meneur classe
+  une lettre « lue, sans réponse ». Son auteur n'en est pas averti, et le meneur peut encore y répondre.
 
 ## Non publié
 

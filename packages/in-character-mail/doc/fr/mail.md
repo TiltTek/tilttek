@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01972aea6f052ce94b8aa80ab36944715a95404d9727eb3cef2eceff27c31d04 -->
+<!-- phil-dev source-sha256=643311a7a6c47d11c798217c012ca712901083eab862f51cfc7362f2a7f0037c -->
 # Le courrier en personnage
 
 ## Campagnes et correspondants
@@ -12,8 +12,9 @@ Le meneur inscrit chaque `Correspondent` avec le personnage qu'il joue : l'ident
 sur chacune de ses lettres, et son nom, qui les signe. Une campagne a 50 correspondants, chaque membre et chaque
 personnage une fois. `withdraw()` retire un correspondant : il n'écrit et ne reçoit plus de lettres, pas même celles
 déjà en chemin vers lui, que liste `Letter::$withdrawnRecipients` ; il continue de lire celles qu'il a écrites et celles
-qui l'avaient rejoint. Inscrit de nouveau, il reçoit les lettres écrites à partir de ce moment : une lettre en chemin lors
-d'un retrait précédent reste hors de sa portée, même quand son jour arrive. Il peut être retiré de nouveau à tout moment.
+qui l'avaient rejoint. Inscrit de nouveau, il reçoit les lettres écrites à partir de ce moment : une lettre en chemin
+lors d'un retrait précédent reste hors de sa portée, même quand son jour arrive. Il peut être retiré de nouveau à tout
+moment.
 
 ## Envoyer une lettre
 
@@ -38,7 +39,7 @@ tant qu'elle est en chemin, par `reschedule()`, du jour que la campagne a attein
 
 | Membre | Lit | Voit |
 |---|---|---|
-| Le meneur | Toutes les lettres, par `letters()`, `inTransit()` et `view()`. | Le texte clair, le jour où elle arrive vraiment, un sceau brisé. |
+| Le meneur | Toutes les lettres, par `letters()`, `inTransit()`, `awaitingAnswer()` et `view()`. | Le texte clair, le jour où elle arrive vraiment, un sceau brisé. |
 | L'auteur | Ses lettres, par `outbox()`. | Le texte clair et le jour où elle était attendue quand il l'a écrite, jamais si elle a été retenue ou perdue. |
 | Un destinataire | Les lettres qui l'ont rejoint, par `inbox()`, dans l'ordre de leur arrivée. | Le texte chiffré tant qu'il ne l'a pas résolu, le jour où elle est arrivée, un sceau brisé. |
 | Un intercepteur | La lettre qu'il a interceptée et ouverte. | Comme un destinataire. |
@@ -52,11 +53,21 @@ pour une lettre qui n'existe pas, et `send()` refuse une réponse à l'une comme
 refus ne dit jamais à un membre qu'une lettre est là. `letter()` donne n'importe quelle lettre à qui la demande : elle
 sert à l'application et aux outils du meneur, jamais à répondre à la demande d'un membre.
 
+## Les lettres qui attendent une réponse
+
+`awaitingAnswer()` donne au meneur les lettres des correspondants qui ont rejoint un de ses personnages et auxquelles il
+n'a pas répondu, dans l'ordre de leur arrivée. Une lettre a sa réponse quand le meneur envoie à son auteur une lettre
+qui la nomme dans `inReplyTo`, signée de n'importe quel personnage qu'il fait parler, où que soit cette réponse en
+chemin.
+
+`leaveUnanswered()` classe une lettre « lue, sans réponse » : elle quitte la liste, `Letter::$leftUnanswered` garde ce
+choix, et son auteur n'en est pas averti. Le meneur peut encore y répondre plus tard.
+
 ## Sceaux
 
-Une lettre est scellée par défaut. Une lettre scellée ouverte en chemin arrive le sceau brisé : `LetterView::$sealBroken`
-est vrai pour ses destinataires et le meneur, jamais pour son auteur. Une lettre envoyée sans sceau ne montre rien
-quand elle est ouverte.
+Une lettre est scellée par défaut. Une lettre scellée ouverte en chemin arrive le sceau brisé :
+`LetterView::$sealBroken` est vrai pour ses destinataires et le meneur, jamais pour son auteur. Une lettre envoyée sans
+sceau ne montre rien quand elle est ouverte.
 
 ## Chiffres
 
