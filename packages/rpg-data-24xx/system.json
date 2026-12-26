@@ -1,0 +1,1211 @@
+{
+    "format": "tilttek-rpg-systems/1",
+    "system": {
+        "key": "24xx",
+        "names": {
+            "en": "24XX"
+        },
+        "version": "1.4"
+    },
+    "source": {
+        "title": "24XX System Reference Document 1.4",
+        "licence": "CC-BY-4.0",
+        "attribution": "24XX rules are CC BY Jason Tocci.",
+        "author": "Jason Tocci",
+        "url": "https://24xx-srd.carrd.co/"
+    },
+    "dice": [
+        {
+            "key": "skill",
+            "notation": "1d6",
+            "names": {
+                "en": "Skill die"
+            }
+        },
+        {
+            "key": "skill-hindered",
+            "notation": "1d4",
+            "names": {
+                "en": "Skill die, hindered"
+            }
+        },
+        {
+            "key": "skill-d8",
+            "notation": "1d8",
+            "names": {
+                "en": "Skill die d8"
+            }
+        },
+        {
+            "key": "skill-d10",
+            "notation": "1d10",
+            "names": {
+                "en": "Skill die d10"
+            }
+        },
+        {
+            "key": "skill-d12",
+            "notation": "1d12",
+            "names": {
+                "en": "Skill die d12"
+            }
+        },
+        {
+            "key": "skill-helped",
+            "notation": "2d6kh1",
+            "names": {
+                "en": "Skill die, helped"
+            }
+        },
+        {
+            "key": "skill-hindered-helped",
+            "notation": "{1d4, 1d6}kh1",
+            "names": {
+                "en": "Skill die, hindered and helped"
+            }
+        },
+        {
+            "key": "skill-d8-helped",
+            "notation": "{1d8, 1d6}kh1",
+            "names": {
+                "en": "Skill die d8, helped"
+            }
+        },
+        {
+            "key": "skill-d10-helped",
+            "notation": "{1d10, 1d6}kh1",
+            "names": {
+                "en": "Skill die d10, helped"
+            }
+        },
+        {
+            "key": "skill-d12-helped",
+            "notation": "{1d12, 1d6}kh1",
+            "names": {
+                "en": "Skill die d12, helped"
+            }
+        },
+        {
+            "key": "job-pay",
+            "notation": "1d6",
+            "names": {
+                "en": "Credits gained after a job"
+            }
+        },
+        {
+            "key": "job-search",
+            "notation": "1d6",
+            "names": {
+                "en": "Finding a job"
+            }
+        }
+    ],
+    "terms": [
+        {
+            "key": "skill.climbing",
+            "names": {
+                "en": "Climbing"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.connections",
+            "names": {
+                "en": "Connections"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.deception",
+            "names": {
+                "en": "Deception"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.electronics",
+            "names": {
+                "en": "Electronics"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.engines",
+            "names": {
+                "en": "Engines"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.explosives",
+            "names": {
+                "en": "Explosives"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.hacking",
+            "names": {
+                "en": "Hacking"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.hand-to-hand",
+            "names": {
+                "en": "Hand-to-hand"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.intimidation",
+            "names": {
+                "en": "Intimidation"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.labor",
+            "names": {
+                "en": "Labor"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.persuasion",
+            "names": {
+                "en": "Persuasion"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.piloting",
+            "names": {
+                "en": "Piloting"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.running",
+            "names": {
+                "en": "Running"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.shooting",
+            "names": {
+                "en": "Shooting"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.spacewalking",
+            "names": {
+                "en": "Spacewalking"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.stealth",
+            "names": {
+                "en": "Stealth"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "skill.tracking",
+            "names": {
+                "en": "Tracking"
+            },
+            "category": "skill"
+        },
+        {
+            "key": "specialty.face",
+            "names": {
+                "en": "Face"
+            },
+            "category": "specialty",
+            "descriptions": {
+                "en": "Skills: Reading People d8, Deception d8. Gear: disguise wardrobe."
+            }
+        },
+        {
+            "key": "specialty.muscle",
+            "names": {
+                "en": "Muscle"
+            },
+            "category": "specialty",
+            "descriptions": {
+                "en": "Skills: Intimidation d8, and Hand-to-hand d8 or Shooting d8. Gear: a sword, a firearm or a cyber-arm."
+            }
+        },
+        {
+            "key": "specialty.psychic",
+            "names": {
+                "en": "Psychic"
+            },
+            "category": "specialty",
+            "descriptions": {
+                "en": "Skills: Telepathy d8 and Telekinesis d8, or one of them at d10. Gear: a bottle of PsychOut."
+            }
+        },
+        {
+            "key": "specialty.medic",
+            "names": {
+                "en": "Medic"
+            },
+            "category": "specialty",
+            "descriptions": {
+                "en": "Skills: Medicine d8, Electronics d8. Gear: medkit, cyber-surgery tools (bulky)."
+            }
+        },
+        {
+            "key": "specialty.sneak",
+            "names": {
+                "en": "Sneak"
+            },
+            "category": "specialty",
+            "descriptions": {
+                "en": "Skills: Climbing d8, Stealth d8. Gear: climbing gear, night vision goggles."
+            }
+        },
+        {
+            "key": "specialty.tech",
+            "names": {
+                "en": "Tech"
+            },
+            "category": "specialty",
+            "descriptions": {
+                "en": "Skills: Hacking d8, Electronics d8. Gear: repair tools, custom computer (bulky)."
+            }
+        },
+        {
+            "key": "origin.alien",
+            "names": {
+                "en": "Alien"
+            },
+            "category": "origin",
+            "descriptions": {
+                "en": "Two traits of the player’s invention."
+            }
+        },
+        {
+            "key": "origin.android",
+            "names": {
+                "en": "Android"
+            },
+            "category": "origin",
+            "descriptions": {
+                "en": "An upgrade-ready cyber-body, with synth skin or a case; one skill increase."
+            }
+        },
+        {
+            "key": "origin.human",
+            "names": {
+                "en": "Human"
+            },
+            "category": "origin",
+            "descriptions": {
+                "en": "Three skill increases, on new or known skills."
+            }
+        },
+        {
+            "key": "armor.vest",
+            "names": {
+                "en": "Vest"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "Breaks once for defense."
+            }
+        },
+        {
+            "key": "armor.battle-armor",
+            "names": {
+                "en": "Battle armor"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "₡2, bulky; breaks up to three times."
+            }
+        },
+        {
+            "key": "armor.hardsuit",
+            "names": {
+                "en": "Hardsuit"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "₡3, bulky; breaks up to three times; vacuum-rated, with mag boots."
+            }
+        },
+        {
+            "key": "cybernetic.cyber-ear",
+            "names": {
+                "en": "Cyber-ear"
+            },
+            "category": "cybernetic",
+            "descriptions": {
+                "en": "Upgrades: echolocation, vocal stress detector."
+            }
+        },
+        {
+            "key": "cybernetic.cyber-eye",
+            "names": {
+                "en": "Cyber-eye"
+            },
+            "category": "cybernetic",
+            "descriptions": {
+                "en": "Upgrades: infrared, telescopic, x-ray."
+            }
+        },
+        {
+            "key": "cybernetic.cyber-limb",
+            "names": {
+                "en": "Cyber-limb"
+            },
+            "category": "cybernetic",
+            "descriptions": {
+                "en": "Upgrades: fast, strong, compartments, tool or weapon implant."
+            }
+        },
+        {
+            "key": "cybernetic.cranial-jack",
+            "names": {
+                "en": "Cranial jack"
+            },
+            "category": "cybernetic",
+            "descriptions": {
+                "en": "Upgrades: sensory data backup, skill increase."
+            }
+        },
+        {
+            "key": "cybernetic.healing-nanobots",
+            "names": {
+                "en": "Healing nanobots"
+            },
+            "category": "cybernetic"
+        },
+        {
+            "key": "cybernetic.toxin-filter",
+            "names": {
+                "en": "Toxin filter"
+            },
+            "category": "cybernetic"
+        },
+        {
+            "key": "cybernetic.voice-mimic",
+            "names": {
+                "en": "Voice mimic"
+            },
+            "category": "cybernetic"
+        },
+        {
+            "key": "tool.flamethrower",
+            "names": {
+                "en": "Flamethrower"
+            },
+            "category": "tool",
+            "descriptions": {
+                "en": "Bulky."
+            }
+        },
+        {
+            "key": "tool.low-g-jetpack",
+            "names": {
+                "en": "Low-G jetpack"
+            },
+            "category": "tool"
+        },
+        {
+            "key": "tool.med-scanner",
+            "names": {
+                "en": "Med scanner"
+            },
+            "category": "tool"
+        },
+        {
+            "key": "tool.mini-drone",
+            "names": {
+                "en": "Mini drone"
+            },
+            "category": "tool"
+        },
+        {
+            "key": "tool.repair-tools",
+            "names": {
+                "en": "Repair tools"
+            },
+            "category": "tool"
+        },
+        {
+            "key": "tool.survey-pack",
+            "names": {
+                "en": "Survey pack"
+            },
+            "category": "tool",
+            "descriptions": {
+                "en": "Bulky: climbing gear, flare gun, tent."
+            }
+        },
+        {
+            "key": "weapon.grenades",
+            "names": {
+                "en": "Grenades"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Four, each a fragmentation, flashbang, smoke or EMP grenade."
+            }
+        },
+        {
+            "key": "weapon.pistol",
+            "names": {
+                "en": "Pistol"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.rifle",
+            "names": {
+                "en": "Rifle"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Bulky."
+            }
+        },
+        {
+            "key": "weapon.shotgun",
+            "names": {
+                "en": "Shotgun"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Bulky."
+            }
+        },
+        {
+            "key": "weapon.stun-baton",
+            "names": {
+                "en": "Stun baton"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.tranq-gun",
+            "names": {
+                "en": "Tranq gun"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "ship-function.comms",
+            "names": {
+                "en": "Comms"
+            },
+            "category": "ship-function",
+            "descriptions": {
+                "en": "Upgrades: eavesdropper, jammer, tachyon burst."
+            }
+        },
+        {
+            "key": "ship-function.crafts",
+            "names": {
+                "en": "Crafts"
+            },
+            "category": "ship-function",
+            "descriptions": {
+                "en": "Includes an escape pod. Upgrades: fighter, shuttle."
+            }
+        },
+        {
+            "key": "ship-function.drive",
+            "names": {
+                "en": "Drive"
+            },
+            "category": "ship-function",
+            "descriptions": {
+                "en": "Faster-than-light jump and sublight speeds. Upgrades: longer jumps, faster speed, greater agility."
+            }
+        },
+        {
+            "key": "ship-function.equipment",
+            "names": {
+                "en": "Equipment"
+            },
+            "category": "ship-function",
+            "descriptions": {
+                "en": "Vac suits for the crew. Upgrades: armory, heavy loader, mining gear, tow cable."
+            }
+        },
+        {
+            "key": "ship-function.hull-armor",
+            "names": {
+                "en": "Hull armor"
+            },
+            "category": "ship-function",
+            "descriptions": {
+                "en": "Breaks harmlessly for defense. Upgrades: reentry-rated, sun shielding."
+            }
+        },
+        {
+            "key": "ship-function.sensors",
+            "names": {
+                "en": "Sensors"
+            },
+            "category": "ship-function",
+            "descriptions": {
+                "en": "Upgrades: deep-space, life-sign scan, planetary survey, tactical vessel scan."
+            }
+        },
+        {
+            "key": "ship-function.weapons",
+            "names": {
+                "en": "Weapons"
+            },
+            "category": "ship-function",
+            "descriptions": {
+                "en": "Deflector turrets. Upgrades: laser cutter, military-grade turret, torpedos."
+            }
+        },
+        {
+            "key": "surname.acker",
+            "names": {
+                "en": "Acker"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.black",
+            "names": {
+                "en": "Black"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.cruz",
+            "names": {
+                "en": "Cruz"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.dallas",
+            "names": {
+                "en": "Dallas"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.engel",
+            "names": {
+                "en": "Engel"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.fox",
+            "names": {
+                "en": "Fox"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.gee",
+            "names": {
+                "en": "Gee"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.haak",
+            "names": {
+                "en": "Haak"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.iyer",
+            "names": {
+                "en": "Iyer"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.joshi",
+            "names": {
+                "en": "Joshi"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.kask",
+            "names": {
+                "en": "Kask"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.lee",
+            "names": {
+                "en": "Lee"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.moss",
+            "names": {
+                "en": "Moss"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.nash",
+            "names": {
+                "en": "Nash"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.park",
+            "names": {
+                "en": "Park"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.qadir",
+            "names": {
+                "en": "Qadir"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.singh",
+            "names": {
+                "en": "Singh"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.tran",
+            "names": {
+                "en": "Tran"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.ueda",
+            "names": {
+                "en": "Ueda"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "surname.zheng",
+            "names": {
+                "en": "Zheng"
+            },
+            "category": "surname"
+        },
+        {
+            "key": "nickname.ace",
+            "names": {
+                "en": "Ace"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.bliss",
+            "names": {
+                "en": "Bliss"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.crater",
+            "names": {
+                "en": "Crater"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.dart",
+            "names": {
+                "en": "Dart"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.edge",
+            "names": {
+                "en": "Edge"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.fuse",
+            "names": {
+                "en": "Fuse"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.gray",
+            "names": {
+                "en": "Gray"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.huggy",
+            "names": {
+                "en": "Huggy"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.ice",
+            "names": {
+                "en": "Ice"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.jinx",
+            "names": {
+                "en": "Jinx"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.killer",
+            "names": {
+                "en": "Killer"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.lucky",
+            "names": {
+                "en": "Lucky"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.mix",
+            "names": {
+                "en": "Mix"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.nine",
+            "names": {
+                "en": "Nine"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.prof",
+            "names": {
+                "en": "Prof"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.red",
+            "names": {
+                "en": "Red"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.sunny",
+            "names": {
+                "en": "Sunny"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.treble",
+            "names": {
+                "en": "Treble"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.v8",
+            "names": {
+                "en": "V8"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "nickname.zero",
+            "names": {
+                "en": "Zero"
+            },
+            "category": "nickname"
+        },
+        {
+            "key": "demeanor.anxious",
+            "names": {
+                "en": "Anxious"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.appraising",
+            "names": {
+                "en": "Appraising"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.blunt",
+            "names": {
+                "en": "Blunt"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.brooding",
+            "names": {
+                "en": "Brooding"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.calming",
+            "names": {
+                "en": "Calming"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.casual",
+            "names": {
+                "en": "Casual"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.cold",
+            "names": {
+                "en": "Cold"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.curious",
+            "names": {
+                "en": "Curious"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.dramatic",
+            "names": {
+                "en": "Dramatic"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.dry",
+            "names": {
+                "en": "Dry"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.eager",
+            "names": {
+                "en": "Eager"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.earnest",
+            "names": {
+                "en": "Earnest"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.formal",
+            "names": {
+                "en": "Formal"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.gentle",
+            "names": {
+                "en": "Gentle"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.innocent",
+            "names": {
+                "en": "Innocent"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.knowing",
+            "names": {
+                "en": "Knowing"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.prickly",
+            "names": {
+                "en": "Prickly"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.reckless",
+            "names": {
+                "en": "Reckless"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.terse",
+            "names": {
+                "en": "Terse"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "demeanor.weary",
+            "names": {
+                "en": "Weary"
+            },
+            "category": "demeanor"
+        },
+        {
+            "key": "ship-name.arion",
+            "names": {
+                "en": "Arion"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.blackjack",
+            "names": {
+                "en": "Blackjack"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.caleuche",
+            "names": {
+                "en": "Caleuche"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.canary",
+            "names": {
+                "en": "Canary"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.caprice",
+            "names": {
+                "en": "Caprice"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.chance",
+            "names": {
+                "en": "Chance"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.darter",
+            "names": {
+                "en": "Darter"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.falkor",
+            "names": {
+                "en": "Falkor"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.highway-star",
+            "names": {
+                "en": "Highway Star"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.moonshot",
+            "names": {
+                "en": "Moonshot"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.morgenstern",
+            "names": {
+                "en": "Morgenstern"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.phoenix",
+            "names": {
+                "en": "Phoenix"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.peregrine",
+            "names": {
+                "en": "Peregrine"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.restless",
+            "names": {
+                "en": "Restless"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.silver-blaze",
+            "names": {
+                "en": "Silver Blaze"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.stardust",
+            "names": {
+                "en": "Stardust"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.sunchaser",
+            "names": {
+                "en": "Sunchaser"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.swift",
+            "names": {
+                "en": "Swift"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.thunder-road",
+            "names": {
+                "en": "Thunder Road"
+            },
+            "category": "ship-name"
+        },
+        {
+            "key": "ship-name.wayfarer",
+            "names": {
+                "en": "Wayfarer"
+            },
+            "category": "ship-name"
+        }
+    ],
+    "difficulties": [
+        {
+            "key": "outcome",
+            "names": {
+                "en": "Outcomes of a roll"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "disaster",
+                    "names": {
+                        "en": "Disaster"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "setback",
+                    "names": {
+                        "en": "Setback"
+                    },
+                    "number": 3
+                },
+                {
+                    "key": "success",
+                    "names": {
+                        "en": "Success"
+                    },
+                    "number": 5
+                }
+            ]
+        },
+        {
+            "key": "job-search",
+            "names": {
+                "en": "Finding a job"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "nothing",
+                    "names": {
+                        "en": "Nothing"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "suspicious",
+                    "names": {
+                        "en": "A job that seems off"
+                    },
+                    "number": 3
+                },
+                {
+                    "key": "choice",
+                    "names": {
+                        "en": "A choice between two jobs"
+                    },
+                    "number": 5
+                }
+            ]
+        },
+        {
+            "key": "credits",
+            "names": {
+                "en": "Credits"
+            },
+            "method": "cost",
+            "numbers": {
+                "starting": 2,
+                "item": 1,
+                "battle-armor": 2,
+                "hardsuit": 3,
+                "ship-upgrade": 10,
+                "job-search-reroll": 1
+            }
+        }
+    ]
+}

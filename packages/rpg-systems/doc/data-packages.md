@@ -16,10 +16,13 @@ One package per source and per version, named after the source and its version:
 | System Reference Document 5.2 | `vendor/rpg-data-srd-5.2` |
 | Pathfinder Second Edition | `vendor/rpg-data-pf2e` |
 | Fate Core System | `vendor/rpg-data-fate-core` |
+| 24XX | `vendor/rpg-data-24xx` |
+| Boundless | `vendor/rpg-data-boundless` |
+| Breathless | `vendor/rpg-data-breathless` |
 
 ## Published packages
 
-Four data packages are published; three are imported from their publisher's file, whose address, size and SHA-256
+Seven data packages are kept in the monorepo; three are imported from their publisher's file, whose address, size and SHA-256
 digest their manifest names:
 
 | Package | System | Version | Licence | Records |
@@ -28,6 +31,9 @@ digest their manifest names:
 | `tilttek/rpg-data-srd-5.2` | `srd-5.2` | `5.2.1` | `CC-BY-4.0` | 6 attributes; 18 skills, 15 conditions, 13 damage types and 8 schools of magic; 3 dice expressions; the difficulty numbers `check` and `encounter` |
 | `tilttek/rpg-data-fate-core` | `fate-core` | `2013` | `CC-BY-3.0` | 18 skills, 6 approaches of Fate Accelerated and the 11 steps of the ladder; 1 dice expression |
 | `tilttek/rpg-data-pf2e` | `pf2e` | `2023` | `ORC` | 3 dice expressions; 4 rule variants; the difficulty numbers `simple`, `level` and `encounter` |
+| `tilttek/rpg-data-24xx` | `24xx` | `1.4` | `CC-BY-4.0` | 17 skills, 6 specialties, 3 origins, 29 pieces of gear and ship functions, 80 names and demeanors; 12 dice expressions; the difficulty numbers `outcome`, `job-search` and `credits` |
+| `tilttek/rpg-data-boundless` | `boundless` | `1.4` | `ORC` | 4 attributes; 60 terms; 17 dice expressions; the difficulty numbers `position`, `check`, `critical-save`, `enemy` and `character` |
+| `tilttek/rpg-data-breathless` | `breathless` | `2e` | `ORC` | 6 skills, 5 positions and 72 entries of random tables; 6 dice expressions; the difficulty numbers `check`, `luck`, `loot`, `item`, `ratings` and `harm` |
 
 The rule variants and difficulty numbers are those the import profile states, as the source gives them; no source
 declares party roles. Fate Core has no numbered version: its package's version is the year of its edition.
@@ -39,6 +45,9 @@ names no upstream file, and carries in its attribution the ORC notice and the cr
 `LICENSE` add the other notices the ORC License asks for. It holds no attribute and no term: they are read from a
 source by the profile, which this package does not claim. Its `composer.json` declares the licence `LicenseRef-ORC`,
 the ORC License having no SPDX identifier.
+
+The rules of 24XX, Boundless and Breathless are read from a web page: their packages name no upstream file, and their
+import profiles are kept in the monorepo, not in `ImportProfile`.
 
 A new version of a source that changes its rules — 5.1 to 5.2 — is a new package, so that an application chooses the
 rules it plays by; a correction of the same version is a new release of the same package.

@@ -17,6 +17,9 @@ du monodépôt les exécute.
 | [`tilttek/rpg-data-srd-5.2`](../packages/rpg-data-srd-5.2/) | System Reference Document 5.2.1 | 5.2.1 | CC BY 4.0 | `SRD_CC_v5.2.1.pdf`, 6 031 375 octets |
 | [`tilttek/rpg-data-fate-core`](../packages/rpg-data-fate-core/) | Fate Core System et Fate Accelerated Edition | 2013 | CC BY 3.0 | `CC-BY-SRDs.zip`, 920 452 octets |
 | [`tilttek/rpg-data-pf2e`](../packages/rpg-data-pf2e/) | Pathfinder Player Core et Pathfinder GM Core | 2023 | ORC | Aucun : livres imprimés |
+| [`tilttek/rpg-data-24xx`](../packages/rpg-data-24xx/) | 24XX | 1.4 | CC BY 4.0 | Aucun : une page web |
+| [`tilttek/rpg-data-boundless`](../packages/rpg-data-boundless/) | Boundless | 1.4 | ORC | Aucun : une page web |
+| [`tilttek/rpg-data-breathless`](../packages/rpg-data-breathless/) | Breathless | 2e | ORC | Aucun : une page web |
 
 L'adresse, la taille et l'empreinte SHA-256 de chaque fichier de l'éditeur sont dans le manifeste du paquet,
 `rpg-data.json`.
@@ -37,6 +40,17 @@ deviennent l'attribution de chaque fiche. Le README et le `LICENSE` du paquet aj
 la licence ORC : comment créditer le paquet, son matériel réservé — aucun qui lui soit propre — et son matériel
 expressément désigné sous licence — aucun. Seul le matériel que couvre la licence ORC est repris : aucun nom propre,
 univers ou autre matériel réservé. Le matériel sous OGL 1.0a est refusé, quelle que soit la source.
+
+## 24XX, Boundless et Breathless
+
+Les profils de ces petits systèmes sont dans `tools/profiles.php`. Leurs règles ont été lues sur une page web, qui n'est
+pas un fichier dont l'empreinte tient : leurs manifestes ne nomment donc aucun fichier de l'éditeur. Leurs extraits,
+dans `extracts/`, sont écrits à la main d'après la page que nomme le paquet : les noms et les nombres des règles, et de
+courtes descriptions écrites pour le paquet. Ni leur univers, ni leurs personnages, ni leurs longs textes ne sont
+repris. `php data/tools/build.php boundless` construit un paquet.
+
+Chacun a une traduction française d'une version plus ancienne que la page : 1.3 pour 24XX, 1.0 pour Boundless et
+Breathless. Les paquets sont en anglais tant qu'une traduction de la même version n'a pas été lue.
 
 ## Reconstruire un paquet
 

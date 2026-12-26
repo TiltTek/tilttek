@@ -1,0 +1,597 @@
+{
+    "attribution": "24XX rules are CC BY Jason Tocci.",
+    "tables": {
+        "skills": [
+            {
+                "key": "climbing",
+                "name": "Climbing"
+            },
+            {
+                "key": "connections",
+                "name": "Connections"
+            },
+            {
+                "key": "deception",
+                "name": "Deception"
+            },
+            {
+                "key": "electronics",
+                "name": "Electronics"
+            },
+            {
+                "key": "engines",
+                "name": "Engines"
+            },
+            {
+                "key": "explosives",
+                "name": "Explosives"
+            },
+            {
+                "key": "hacking",
+                "name": "Hacking"
+            },
+            {
+                "key": "hand-to-hand",
+                "name": "Hand-to-hand"
+            },
+            {
+                "key": "intimidation",
+                "name": "Intimidation"
+            },
+            {
+                "key": "labor",
+                "name": "Labor"
+            },
+            {
+                "key": "persuasion",
+                "name": "Persuasion"
+            },
+            {
+                "key": "piloting",
+                "name": "Piloting"
+            },
+            {
+                "key": "running",
+                "name": "Running"
+            },
+            {
+                "key": "shooting",
+                "name": "Shooting"
+            },
+            {
+                "key": "spacewalking",
+                "name": "Spacewalking"
+            },
+            {
+                "key": "stealth",
+                "name": "Stealth"
+            },
+            {
+                "key": "tracking",
+                "name": "Tracking"
+            }
+        ],
+        "specialties": [
+            {
+                "key": "face",
+                "name": "Face",
+                "description": "Skills: Reading People d8, Deception d8. Gear: disguise wardrobe."
+            },
+            {
+                "key": "muscle",
+                "name": "Muscle",
+                "description": "Skills: Intimidation d8, and Hand-to-hand d8 or Shooting d8. Gear: a sword, a firearm or a cyber-arm."
+            },
+            {
+                "key": "psychic",
+                "name": "Psychic",
+                "description": "Skills: Telepathy d8 and Telekinesis d8, or one of them at d10. Gear: a bottle of PsychOut."
+            },
+            {
+                "key": "medic",
+                "name": "Medic",
+                "description": "Skills: Medicine d8, Electronics d8. Gear: medkit, cyber-surgery tools (bulky)."
+            },
+            {
+                "key": "sneak",
+                "name": "Sneak",
+                "description": "Skills: Climbing d8, Stealth d8. Gear: climbing gear, night vision goggles."
+            },
+            {
+                "key": "tech",
+                "name": "Tech",
+                "description": "Skills: Hacking d8, Electronics d8. Gear: repair tools, custom computer (bulky)."
+            }
+        ],
+        "origins": [
+            {
+                "key": "alien",
+                "name": "Alien",
+                "description": "Two traits of the player’s invention."
+            },
+            {
+                "key": "android",
+                "name": "Android",
+                "description": "An upgrade-ready cyber-body, with synth skin or a case; one skill increase."
+            },
+            {
+                "key": "human",
+                "name": "Human",
+                "description": "Three skill increases, on new or known skills."
+            }
+        ],
+        "armor": [
+            {
+                "key": "vest",
+                "name": "Vest",
+                "description": "Breaks once for defense."
+            },
+            {
+                "key": "battle-armor",
+                "name": "Battle armor",
+                "description": "₡2, bulky; breaks up to three times."
+            },
+            {
+                "key": "hardsuit",
+                "name": "Hardsuit",
+                "description": "₡3, bulky; breaks up to three times; vacuum-rated, with mag boots."
+            }
+        ],
+        "cybernetics": [
+            {
+                "key": "cyber-ear",
+                "name": "Cyber-ear",
+                "description": "Upgrades: echolocation, vocal stress detector."
+            },
+            {
+                "key": "cyber-eye",
+                "name": "Cyber-eye",
+                "description": "Upgrades: infrared, telescopic, x-ray."
+            },
+            {
+                "key": "cyber-limb",
+                "name": "Cyber-limb",
+                "description": "Upgrades: fast, strong, compartments, tool or weapon implant."
+            },
+            {
+                "key": "cranial-jack",
+                "name": "Cranial jack",
+                "description": "Upgrades: sensory data backup, skill increase."
+            },
+            {
+                "key": "healing-nanobots",
+                "name": "Healing nanobots"
+            },
+            {
+                "key": "toxin-filter",
+                "name": "Toxin filter"
+            },
+            {
+                "key": "voice-mimic",
+                "name": "Voice mimic"
+            }
+        ],
+        "tools": [
+            {
+                "key": "flamethrower",
+                "name": "Flamethrower",
+                "description": "Bulky."
+            },
+            {
+                "key": "low-g-jetpack",
+                "name": "Low-G jetpack"
+            },
+            {
+                "key": "med-scanner",
+                "name": "Med scanner"
+            },
+            {
+                "key": "mini-drone",
+                "name": "Mini drone"
+            },
+            {
+                "key": "repair-tools",
+                "name": "Repair tools"
+            },
+            {
+                "key": "survey-pack",
+                "name": "Survey pack",
+                "description": "Bulky: climbing gear, flare gun, tent."
+            }
+        ],
+        "weapons": [
+            {
+                "key": "grenades",
+                "name": "Grenades",
+                "description": "Four, each a fragmentation, flashbang, smoke or EMP grenade."
+            },
+            {
+                "key": "pistol",
+                "name": "Pistol"
+            },
+            {
+                "key": "rifle",
+                "name": "Rifle",
+                "description": "Bulky."
+            },
+            {
+                "key": "shotgun",
+                "name": "Shotgun",
+                "description": "Bulky."
+            },
+            {
+                "key": "stun-baton",
+                "name": "Stun baton"
+            },
+            {
+                "key": "tranq-gun",
+                "name": "Tranq gun"
+            }
+        ],
+        "ship-functions": [
+            {
+                "key": "comms",
+                "name": "Comms",
+                "description": "Upgrades: eavesdropper, jammer, tachyon burst."
+            },
+            {
+                "key": "crafts",
+                "name": "Crafts",
+                "description": "Includes an escape pod. Upgrades: fighter, shuttle."
+            },
+            {
+                "key": "drive",
+                "name": "Drive",
+                "description": "Faster-than-light jump and sublight speeds. Upgrades: longer jumps, faster speed, greater agility."
+            },
+            {
+                "key": "equipment",
+                "name": "Equipment",
+                "description": "Vac suits for the crew. Upgrades: armory, heavy loader, mining gear, tow cable."
+            },
+            {
+                "key": "hull-armor",
+                "name": "Hull armor",
+                "description": "Breaks harmlessly for defense. Upgrades: reentry-rated, sun shielding."
+            },
+            {
+                "key": "sensors",
+                "name": "Sensors",
+                "description": "Upgrades: deep-space, life-sign scan, planetary survey, tactical vessel scan."
+            },
+            {
+                "key": "weapons",
+                "name": "Weapons",
+                "description": "Deflector turrets. Upgrades: laser cutter, military-grade turret, torpedos."
+            }
+        ],
+        "surnames": [
+            {
+                "key": "acker",
+                "name": "Acker"
+            },
+            {
+                "key": "black",
+                "name": "Black"
+            },
+            {
+                "key": "cruz",
+                "name": "Cruz"
+            },
+            {
+                "key": "dallas",
+                "name": "Dallas"
+            },
+            {
+                "key": "engel",
+                "name": "Engel"
+            },
+            {
+                "key": "fox",
+                "name": "Fox"
+            },
+            {
+                "key": "gee",
+                "name": "Gee"
+            },
+            {
+                "key": "haak",
+                "name": "Haak"
+            },
+            {
+                "key": "iyer",
+                "name": "Iyer"
+            },
+            {
+                "key": "joshi",
+                "name": "Joshi"
+            },
+            {
+                "key": "kask",
+                "name": "Kask"
+            },
+            {
+                "key": "lee",
+                "name": "Lee"
+            },
+            {
+                "key": "moss",
+                "name": "Moss"
+            },
+            {
+                "key": "nash",
+                "name": "Nash"
+            },
+            {
+                "key": "park",
+                "name": "Park"
+            },
+            {
+                "key": "qadir",
+                "name": "Qadir"
+            },
+            {
+                "key": "singh",
+                "name": "Singh"
+            },
+            {
+                "key": "tran",
+                "name": "Tran"
+            },
+            {
+                "key": "ueda",
+                "name": "Ueda"
+            },
+            {
+                "key": "zheng",
+                "name": "Zheng"
+            }
+        ],
+        "nicknames": [
+            {
+                "key": "ace",
+                "name": "Ace"
+            },
+            {
+                "key": "bliss",
+                "name": "Bliss"
+            },
+            {
+                "key": "crater",
+                "name": "Crater"
+            },
+            {
+                "key": "dart",
+                "name": "Dart"
+            },
+            {
+                "key": "edge",
+                "name": "Edge"
+            },
+            {
+                "key": "fuse",
+                "name": "Fuse"
+            },
+            {
+                "key": "gray",
+                "name": "Gray"
+            },
+            {
+                "key": "huggy",
+                "name": "Huggy"
+            },
+            {
+                "key": "ice",
+                "name": "Ice"
+            },
+            {
+                "key": "jinx",
+                "name": "Jinx"
+            },
+            {
+                "key": "killer",
+                "name": "Killer"
+            },
+            {
+                "key": "lucky",
+                "name": "Lucky"
+            },
+            {
+                "key": "mix",
+                "name": "Mix"
+            },
+            {
+                "key": "nine",
+                "name": "Nine"
+            },
+            {
+                "key": "prof",
+                "name": "Prof"
+            },
+            {
+                "key": "red",
+                "name": "Red"
+            },
+            {
+                "key": "sunny",
+                "name": "Sunny"
+            },
+            {
+                "key": "treble",
+                "name": "Treble"
+            },
+            {
+                "key": "v8",
+                "name": "V8"
+            },
+            {
+                "key": "zero",
+                "name": "Zero"
+            }
+        ],
+        "demeanors": [
+            {
+                "key": "anxious",
+                "name": "Anxious"
+            },
+            {
+                "key": "appraising",
+                "name": "Appraising"
+            },
+            {
+                "key": "blunt",
+                "name": "Blunt"
+            },
+            {
+                "key": "brooding",
+                "name": "Brooding"
+            },
+            {
+                "key": "calming",
+                "name": "Calming"
+            },
+            {
+                "key": "casual",
+                "name": "Casual"
+            },
+            {
+                "key": "cold",
+                "name": "Cold"
+            },
+            {
+                "key": "curious",
+                "name": "Curious"
+            },
+            {
+                "key": "dramatic",
+                "name": "Dramatic"
+            },
+            {
+                "key": "dry",
+                "name": "Dry"
+            },
+            {
+                "key": "eager",
+                "name": "Eager"
+            },
+            {
+                "key": "earnest",
+                "name": "Earnest"
+            },
+            {
+                "key": "formal",
+                "name": "Formal"
+            },
+            {
+                "key": "gentle",
+                "name": "Gentle"
+            },
+            {
+                "key": "innocent",
+                "name": "Innocent"
+            },
+            {
+                "key": "knowing",
+                "name": "Knowing"
+            },
+            {
+                "key": "prickly",
+                "name": "Prickly"
+            },
+            {
+                "key": "reckless",
+                "name": "Reckless"
+            },
+            {
+                "key": "terse",
+                "name": "Terse"
+            },
+            {
+                "key": "weary",
+                "name": "Weary"
+            }
+        ],
+        "ship-names": [
+            {
+                "key": "arion",
+                "name": "Arion"
+            },
+            {
+                "key": "blackjack",
+                "name": "Blackjack"
+            },
+            {
+                "key": "caleuche",
+                "name": "Caleuche"
+            },
+            {
+                "key": "canary",
+                "name": "Canary"
+            },
+            {
+                "key": "caprice",
+                "name": "Caprice"
+            },
+            {
+                "key": "chance",
+                "name": "Chance"
+            },
+            {
+                "key": "darter",
+                "name": "Darter"
+            },
+            {
+                "key": "falkor",
+                "name": "Falkor"
+            },
+            {
+                "key": "highway-star",
+                "name": "Highway Star"
+            },
+            {
+                "key": "moonshot",
+                "name": "Moonshot"
+            },
+            {
+                "key": "morgenstern",
+                "name": "Morgenstern"
+            },
+            {
+                "key": "phoenix",
+                "name": "Phoenix"
+            },
+            {
+                "key": "peregrine",
+                "name": "Peregrine"
+            },
+            {
+                "key": "restless",
+                "name": "Restless"
+            },
+            {
+                "key": "silver-blaze",
+                "name": "Silver Blaze"
+            },
+            {
+                "key": "stardust",
+                "name": "Stardust"
+            },
+            {
+                "key": "sunchaser",
+                "name": "Sunchaser"
+            },
+            {
+                "key": "swift",
+                "name": "Swift"
+            },
+            {
+                "key": "thunder-road",
+                "name": "Thunder Road"
+            },
+            {
+                "key": "wayfarer",
+                "name": "Wayfarer"
+            }
+        ]
+    }
+}

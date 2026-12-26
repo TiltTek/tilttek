@@ -16,6 +16,9 @@ monorepo runs them.
 | [`tilttek/rpg-data-srd-5.2`](../packages/rpg-data-srd-5.2/) | System Reference Document 5.2.1 | 5.2.1 | CC BY 4.0 | `SRD_CC_v5.2.1.pdf`, 6 031 375 bytes |
 | [`tilttek/rpg-data-fate-core`](../packages/rpg-data-fate-core/) | Fate Core System and Fate Accelerated Edition | 2013 | CC BY 3.0 | `CC-BY-SRDs.zip`, 920 452 bytes |
 | [`tilttek/rpg-data-pf2e`](../packages/rpg-data-pf2e/) | Pathfinder Player Core and Pathfinder GM Core | 2023 | ORC | None: printed books |
+| [`tilttek/rpg-data-24xx`](../packages/rpg-data-24xx/) | 24XX | 1.4 | CC BY 4.0 | None: a web page |
+| [`tilttek/rpg-data-boundless`](../packages/rpg-data-boundless/) | Boundless | 1.4 | ORC | None: a web page |
+| [`tilttek/rpg-data-breathless`](../packages/rpg-data-breathless/) | Breathless | 2e | ORC | None: a web page |
 
 The address, size and SHA-256 digest of each upstream file are in the package's manifest, `rpg-data.json`.
 
@@ -35,6 +38,17 @@ attribution of every record. The package's README and `LICENSE` add the other no
 credit the package, its Reserved Material — none of its own — and its Expressly Designated Licensed Material — none.
 Only material the ORC License covers is taken: no proper noun, setting or other Reserved Material. Material under the
 OGL 1.0a is refused, whatever the source.
+
+## 24XX, Boundless and Breathless
+
+The profiles of these small systems are in `tools/profiles.php`. Their rules were read from a web page, which is no file
+whose digest holds, so their manifests name no upstream file. Their extracts in `extracts/` are written by hand from the
+page the package names: the names and numbers of the rules, and short descriptions written for the package. Neither
+their setting, nor their characters, nor their long texts are taken. `php data/tools/build.php boundless` builds a
+package.
+
+Each has a French translation of an older version than the page: 1.3 for 24XX, 1.0 for Boundless and Breathless. The
+packages are in English until a translation of the same version is read.
 
 ## Rebuilding a package
 

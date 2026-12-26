@@ -8,7 +8,7 @@ declare(strict_types=1);
  *
  *     php data/tools/build.php <source> [<upstream file>]
  *
- * <source> is srd-5.1, srd-5.2, fate-core or pf2e; the extract is read from data/extracts/<source>.json and the
+ * <source> is srd-5.1, srd-5.2, fate-core, pf2e, 24xx, boundless or breathless; the extract is read from data/extracts/<source>.json and the
  * package is written into packages/rpg-data-<source>/, a package of the monorepo split like the others. The upstream
  * file is the one the extract was taken from: its digest and size go into the manifest, so that anyone can check the
  * import against the publisher's file. Without it, the package is rebuilt from the same extract — after a change of the
@@ -18,6 +18,9 @@ declare(strict_types=1);
  * Pathfinder Second Edition has no upstream file: its publisher prints the rules under the ORC licence in books and
  * distributes no reference document as a file. Its extract holds the ORC notice alone, no table, and its package holds
  * the records its import profile states, read against the books the notice names.
+ *
+ * 24XX, Boundless and Breathless are read from a web page, which is no file whose digest holds: their packages name
+ * no upstream file either. Their profiles are in profiles.php.
  */
 
 use Tilttek\RpgSystems\Format\SystemWriter;
@@ -30,6 +33,9 @@ use Tilttek\RpgSystems\Package\UpstreamFile;
 use Tilttek\RpgSystems\Provenance;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
+
+/** @var array<string, ImportProfile> $profiles */
+$profiles = require __DIR__.'/profiles.php';
 
 /**
  * What each source is: its profile, its version, its provenance — the attribution comes from the extract, copied from
@@ -72,13 +78,37 @@ $sources = [
         'url' => 'https://paizo.com/pathfinder',
         'file' => null,
     ],
+    '24xx' => [
+        'profile' => $profiles['24xx'],
+        'title' => '24XX System Reference Document 1.4',
+        'licence' => Licence::CcBy40,
+        'author' => 'Jason Tocci',
+        'url' => 'https://24xx-srd.carrd.co/',
+        'file' => null,
+    ],
+    'boundless' => [
+        'profile' => $profiles['boundless'],
+        'title' => 'Boundless Core Rules 1.4',
+        'licence' => Licence::Orc,
+        'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
+        'url' => 'https://farirpgs.com/boundless/game/rules',
+        'file' => null,
+    ],
+    'breathless' => [
+        'profile' => $profiles['breathless'],
+        'title' => 'Breathless SRD, second edition',
+        'licence' => Licence::Orc,
+        'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
+        'url' => 'https://farirpgs.com/breathless/creator-kit/breathless-srd/',
+        'file' => null,
+    ],
 ];
 
 /** @var list<string> $argv */
 $argv = $_SERVER['argv'] ?? [];
 
 if (!in_array(count($argv), [2, 3], true) || !isset($sources[$argv[1]])) {
-    fwrite(\STDERR, "Usage: php data/tools/build.php <srd-5.1|srd-5.2|fate-core|pf2e> [<upstream file>]\n");
+    fwrite(\STDERR, "Usage: php data/tools/build.php <srd-5.1|srd-5.2|fate-core|pf2e|24xx|boundless|breathless> [<upstream file>]\n");
 
     exit(1);
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2610f1313d9024b92285fc716ca1a6991d601753f357e6a0787d4862eb2c7f8 -->
+<!-- phil-dev source-sha256=0c3f7e22dab6a78ade483f637028218823bb8597df6559e751c1f7dcc9d3ad01 -->
 # Paquets de données
 
 Un paquet de données porte une source ouverte, dans une version, déjà importée dans le format de la bibliothèque : un
@@ -17,17 +17,27 @@ Un paquet par source et par version, nommé d'après la source et sa version :
 | System Reference Document 5.2 | `vendor/rpg-data-srd-5.2` |
 | Pathfinder Second Edition | `vendor/rpg-data-pf2e` |
 | Fate Core System | `vendor/rpg-data-fate-core` |
+| 24XX | `vendor/rpg-data-24xx` |
+| Boundless | `vendor/rpg-data-boundless` |
+| Breathless | `vendor/rpg-data-breathless` |
 
 ## Paquets publiés
 
-Quatre paquets de données sont publiés ; trois sont importés du fichier de leur éditeur, dont leur manifeste nomme
-l'adresse, la taille et l'empreinte SHA-256 :
+Sept paquets de données sont gardés dans le monodépôt ; trois sont importés du fichier de leur éditeur, dont leur
+manifeste nomme l'adresse, la taille et l'empreinte SHA-256 :
 
 | Paquet | Système | Version | Licence | Enregistrements |
 |---|---|---|---|---|
 | `tilttek/rpg-data-srd-5.1` | `srd-5.1` | `5.1` | `CC-BY-4.0` | 6 attributs ; 18 compétences, 15 états, 13 types de dégâts et 8 écoles de magie ; 3 expressions de dés ; 2 variantes de règles ; les nombres de difficulté `check` |
 | `tilttek/rpg-data-srd-5.2` | `srd-5.2` | `5.2.1` | `CC-BY-4.0` | 6 attributs ; 18 compétences, 15 états, 13 types de dégâts et 8 écoles de magie ; 3 expressions de dés ; les nombres de difficulté `check` et `encounter` |
 | `tilttek/rpg-data-fate-core` | `fate-core` | `2013` | `CC-BY-3.0` | 18 compétences, 6 approches de Fate Accelerated et les 11 échelons de l'échelle ; 1 expression de dés |
+| `tilttek/rpg-data-pf2e` | `pf2e` | `2023` | `ORC` | 3 expressions de dés ; 4 variantes de règles ; les nombres de difficulté `simple`, `level` et `encounter` |
+| `tilttek/rpg-data-24xx` | `24xx` | `1.4` | `CC-BY-4.0` | 17 compétences, 6 spécialités, 3 origines, 29 pièces d'équipement et fonctions de vaisseau, 80 noms et attitudes ; 12 expressions de dés ; les nombres de difficulté `outcome`, `job-search` et `credits` |
+| `tilttek/rpg-data-boundless` | `boundless` | `1.4` | `ORC` | 4 attributs ; 60 termes ; 17 expressions de dés ; les nombres de difficulté `position`, `check`, `critical-save`, `enemy` et `character` |
+| `tilttek/rpg-data-breathless` | `breathless` | `2e` | `ORC` | 6 compétences, 5 positions et 72 entrées de tables aléatoires ; 6 expressions de dés ; les nombres de difficulté `check`, `luck`, `loot`, `item`, `ratings` et `harm` |
+
+Les règles de 24XX, de Boundless et de Breathless sont lues sur une page web : leurs paquets ne nomment aucun fichier
+amont, et leurs profils d'importation sont gardés dans le monodépôt, pas dans `ImportProfile`.
 
 Les variantes de règles et les nombres de difficulté sont ceux que déclare le profil d'importation, tels que la source les
 donne ; aucune source ne déclare de rôles de groupe. Fate Core n'a pas de version numérotée : la version de son paquet

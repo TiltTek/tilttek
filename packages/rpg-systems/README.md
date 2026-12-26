@@ -48,6 +48,7 @@ address of a source; Composer's runtime API lists the data packages it installed
 | `Package\InstalledDataPackages`: the data packages Composer installed, loaded by name into systems | Implemented and tested |
 | Data packages `tilttek/rpg-data-srd-5.1`, `tilttek/rpg-data-srd-5.2` and `tilttek/rpg-data-fate-core`, imported from the publishers' files | Built and read back by the tests; packages of their own, each with its tests |
 | Data package `tilttek/rpg-data-pf2e`, the rolls, variant rules and difficulty numbers of Pathfinder Second Edition under the ORC License, without upstream file | Built and read back by the tests; a package of its own, with its tests |
+| Data packages `tilttek/rpg-data-24xx`, `tilttek/rpg-data-boundless` and `tilttek/rpg-data-breathless`, read from a web page, without upstream file | Built and read back by the tests; packages of their own, each with its tests |
 | Exceptions under one `RpgSystemsException` interface | Implemented and tested |
 
 ## Documentation

@@ -1,0 +1,16 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-24xx",
+    "system": "24xx",
+    "version": "1.4",
+    "source": {
+        "title": "24XX System Reference Document 1.4",
+        "licence": "CC-BY-4.0",
+        "attribution": "24XX rules are CC BY Jason Tocci.",
+        "author": "Jason Tocci",
+        "url": "https://24xx-srd.carrd.co/"
+    },
+    "documents": {
+        "system.json": "d3d7d4264401acd8d1f6e6f7d6511bf2e7d7f7d1d30b708729833a33339d9c74"
+    }
+}
