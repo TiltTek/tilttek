@@ -10,7 +10,8 @@ Every public type of the package, with its role. The types marked internal may c
 | `Preparation` | The preparation of one session: its title, its session, its parts and its status. |
 | `PreparationStatus` | Draft, ready or closed. |
 | `Part` | An element of a preparation, found by its key. |
-| `Scene` | A scene that might happen, the characters and places it features, and its status. |
+| `Scene` | A scene that might happen, the characters and places it features, its status, its time and whether it is optional. |
+| `Timing` | The time the scenes should take beside the time the session lasts, and the scenes that may be cut. |
 | `SceneStatus` | Planned, played or skipped. |
 | `Secret` | Something the players may learn, its clues, and whether it is revealed. |
 | `Clue` | One way to come upon a secret, and whether it was found. |

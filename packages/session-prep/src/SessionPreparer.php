@@ -331,7 +331,7 @@ final readonly class SessionPreparer
             return $before;
         }
 
-        $after = new Preparation($before->id, $before->campaign, $before->gameMaster, $before->title, $before->session, $scenes, $secrets, $characters, $places, $before->notes, $before->checklist, $before->status, $before->version);
+        $after = new Preparation($before->id, $before->campaign, $before->gameMaster, $before->title, $before->session, $scenes, $secrets, $characters, $places, $before->notes, $before->checklist, $before->status, $before->version, $before->minutes);
 
         return $this->keep($after, new PreparationCarriedOver($into, $from));
     }

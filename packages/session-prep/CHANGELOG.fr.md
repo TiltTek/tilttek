@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f3878e131ad7ecd6d537bf34160312273c8793628ff9c04ec9e161e1c8a0041 -->
+<!-- phil-dev source-sha256=62da45fa1c00630984db53fe5128c11d1edc99d7e121d03c7e7de9d17b2227e5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/session-prep` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `Scene::$minutes` et `Scene::$optional` : la durée prévue d'une scène, de 1 à 1440 minutes, et si elle peut être
+  coupée.
+- `Preparation::$minutes` et `withMinutes()` : la durée de la séance.
+- `Preparation::timing()` et `Timing` : les minutes des scènes à côté de celles de la séance, les minutes en trop avec
+  et sans les scènes facultatives, les scènes qui peuvent être coupées et celles sans durée.
 
 ## Non publié
 

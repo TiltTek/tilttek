@@ -12,7 +12,7 @@ use Tilttek\SessionPrep\Internal\Text;
 /**
  * The game master's preparation of one session of a campaign: a title, the session it is for, by its identifier only,
  * the scenes that might happen, the secrets and their clues, the non-player characters, the places, free notes and a
- * checklist. Each list keeps the order the game master gives it.
+ * checklist, and how long the session lasts. Each list keeps the order the game master gives it.
  *
  * A preparation is a value: each `with…()` returns a new one, checked as a whole. The facts the table brings — a secret
  * revealed, a clue found, a scene played or skipped, an item checked — are set by `SessionPreparer`, which tells them
@@ -33,6 +33,8 @@ final readonly class Preparation
     public const int MAX_NOTES = 100;
 
     public const int MAX_CHECKLIST = 50;
+
+    public const int MAX_MINUTES = 1_440;
 
     public string $title;
 
@@ -67,6 +69,7 @@ final readonly class Preparation
      * @param list<Note>               $notes      at most 100
      * @param list<ChecklistItem>      $checklist  at most 50
      * @param int                      $version    0 for a new preparation; the store's version otherwise
+     * @param ?int                     $minutes    how long the session lasts, 1 to 1440, or null when it is not known
      *
      * @throws InvalidPreparation when a value is out of its shape or its bounds, a key comes twice in a list, or a scene
      *                            features a character or a place the preparation does not hold
@@ -85,6 +88,7 @@ final readonly class Preparation
         array $checklist = [],
         public PreparationStatus $status = PreparationStatus::Draft,
         public int $version = 0,
+        public ?int $minutes = null,
     ) {
         Identifier::check($id, 'a preparation');
         Identifier::check($campaign, 'a campaign');
@@ -96,6 +100,10 @@ final readonly class Preparation
 
         if ($version < 0) {
             throw InvalidPreparation::because('The version of a preparation is 0 or more.');
+        }
+
+        if (null !== $minutes && ($minutes < 1 || $minutes > self::MAX_MINUTES)) {
+            throw InvalidPreparation::because(\sprintf('A session lasts 1 to %d minutes.', self::MAX_MINUTES));
         }
 
         $this->title = Text::line($title, self::MAX_TITLE, 'title of a preparation');
@@ -178,6 +186,36 @@ final readonly class Preparation
     }
 
     /**
+     * The time the scenes should take beside the time the session lasts.
+     */
+    public function timing(): Timing
+    {
+        $kept = 0;
+        $optional = 0;
+        $cuttable = [];
+        $untimed = [];
+
+        foreach ($this->scenes as $scene) {
+            if (SceneStatus::Skipped === $scene->status) {
+                continue;
+            }
+
+            if (null === $scene->minutes) {
+                $untimed[] = $scene->key;
+            }
+
+            if ($scene->optional && SceneStatus::Planned === $scene->status) {
+                $optional += $scene->minutes ?? 0;
+                $cuttable[] = $scene->key;
+            } else {
+                $kept += $scene->minutes ?? 0;
+            }
+        }
+
+        return new Timing($kept, $optional, $this->minutes, $cuttable, $untimed);
+    }
+
+    /**
      * @throws InvalidPreparation when the title is out of its shape or its bounds
      */
     public function withTitle(string $title): self
@@ -201,6 +239,16 @@ final readonly class Preparation
     public function withSession(?string $session): self
     {
         return $this->copy(['session' => $session]);
+    }
+
+    /**
+     * @param ?int $minutes how long the session lasts, or null when it is not known
+     *
+     * @throws InvalidPreparation when the minutes are out of their bounds
+     */
+    public function withMinutes(?int $minutes): self
+    {
+        return $this->copy(['minutes' => $minutes]);
     }
 
     public function withStatus(PreparationStatus $status): self
@@ -401,7 +449,7 @@ final readonly class Preparation
     }
 
     /**
-     * @param array{title?: string, gameMaster?: string, session?: ?string, scenes?: list<Scene>, secrets?: list<Secret>, characters?: list<NonPlayerCharacter>, places?: list<Place>, checklist?: list<ChecklistItem>, notes?: list<Note>, status?: PreparationStatus, version?: int} $changes
+     * @param array{title?: string, gameMaster?: string, session?: ?string, scenes?: list<Scene>, secrets?: list<Secret>, characters?: list<NonPlayerCharacter>, places?: list<Place>, checklist?: list<ChecklistItem>, notes?: list<Note>, status?: PreparationStatus, version?: int, minutes?: ?int} $changes
      */
     private function copy(array $changes): self
     {
@@ -417,6 +465,7 @@ final readonly class Preparation
             'checklist' => $this->checklist,
             'status' => $this->status,
             'version' => $this->version,
+            'minutes' => $this->minutes,
         ];
 
         return new self(
@@ -433,6 +482,7 @@ final readonly class Preparation
             $values['checklist'],
             $values['status'],
             $values['version'],
+            $values['minutes'],
         );
     }
 }
