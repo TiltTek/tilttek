@@ -10,5 +10,5 @@
 <form method="post" action="{{ action }}">
     <input type="hidden" name="_token" value="{{ csrf_token('tilttek_cosplay_contest') }}">
     <p><input id="{{ id }}" type="checkbox" name="confirm" value="1" required> <label for="{{ id }}">{{ label }}</label></p>
-    {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ button }}{% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ button }}{% endblock %}{% endcomponent %}
 </form>

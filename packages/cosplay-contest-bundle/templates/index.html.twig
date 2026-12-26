@@ -3,6 +3,7 @@
  #}
 {% extends layout %}
 {%- set domain = 'tilttek_cosplay_contest' -%}
+{% block title %}{{ 'index.title'|trans({}, domain) }}{% endblock %}
 {% block body %}
 <main class="tilttek-cosplay-contest">
     <h1>{{ 'index.title'|trans({}, domain) }}</h1>

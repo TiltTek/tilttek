@@ -8,7 +8,9 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Tilttek\CosplayContest\Entry;
+use Tilttek\CosplayContest\Exception\InvalidCosplayContest;
 use Tilttek\CosplayContest\PhotoConsent;
+use Tilttek\CosplayContestBundle\Application\Fingerprint;
 use Tilttek\CosplayContestBundle\Application\NewId;
 use Tilttek\CosplayContestBundle\Infrastructure\Http\Screens;
 
@@ -19,9 +21,12 @@ final class EntryData
 {
     public ?string $key = null;
 
+    /** The fingerprint of the entry the form was opened on. */
+    public ?string $seen = null;
+
     public ?string $division = null;
 
-    /** @var list<string> */
+    /** @var array<int, string> the form keeps the keys of its choices */
     public array $people = [];
 
     public ?string $character = null;
@@ -54,6 +59,7 @@ final class EntryData
     public static function of(Entry $entry): self
     {
         $data = new self();
+        $data->seen = Fingerprint::entry($entry);
         $data->division = $entry->division;
         $data->people = $entry->contestants;
         $data->character = $entry->character;
@@ -69,6 +75,8 @@ final class EntryData
     /**
      * The entry of a valid form, without its music, which the registry keeps; `$member` wears one of its costumes too,
      * unless null.
+     *
+     * @throws InvalidCosplayContest when a value is out of its shape
      */
     public function entry(string $id, ?string $member): Entry
     {
@@ -78,7 +86,7 @@ final class EntryData
             array_values(array_unique(null === $member ? $this->people : [$member, ...$this->people])),
             $this->character ?? '',
             $this->source ?? '',
-            $this->stageSeconds ?? 0,
+            $this->stageSeconds ?? throw InvalidCosplayContest::because('An entry has its seconds on stage.'),
             null,
             $this->photos ?? PhotoConsent::None,
             $this->minor,

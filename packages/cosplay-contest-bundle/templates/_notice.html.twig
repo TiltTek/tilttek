@@ -3,7 +3,7 @@
  #}
 {%- set domain = 'tilttek_cosplay_contest' -%}
 {%- if refused %}
-{% component (cosplay_contest_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ ('refusals.' ~ refused)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{% component (phil_ux_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ ('refusals.' ~ refused)|trans({}, domain) }}{% endblock %}{% endcomponent %}
 {%- elseif saved %}
-{% component (cosplay_contest_kit('Alert')) with {variant: 'success'} %}{% block content %}{{ 'saved'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{% component (phil_ux_kit('Alert')) with {variant: 'success'} %}{% block content %}{{ 'saved'|trans({}, domain) }}{% endblock %}{% endcomponent %}
 {%- endif %}

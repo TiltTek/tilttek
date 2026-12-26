@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tilttek\CosplayContestBundle\Application;
 
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Tilttek\CosplayContest\Exception\CosplayContestExceptionInterface;
 use Tilttek\CosplayContest\RunningOrder;
 use Tilttek\CosplayContestBundle\Application\Contract\ShowStore;
@@ -19,7 +18,7 @@ final readonly class Stage
 {
     public function __construct(
         private ShowStore $shows,
-        private EventDispatcherInterface $events,
+        private Announcements $events,
     ) {
     }
 
@@ -59,15 +58,15 @@ final readonly class Stage
      */
     public function publish(string $contest, bool $published): void
     {
-        $was = false;
+        $was = null;
         $show = $this->shows->change($contest, static function (Show $show) use ($published, &$was): Show {
             $was = $show->orderPublished;
 
             return $show->withOrder($show->seed, self::order($show), $published);
         });
 
-        if ($published && !$was) {
-            $this->events->dispatch(new RunningOrderPublished(self::order($show)));
+        if ($published && true !== $was) {
+            $this->events->tell(new RunningOrderPublished(self::order($show)));
         }
     }
 

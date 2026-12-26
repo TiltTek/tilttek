@@ -106,6 +106,8 @@ final readonly class CosplayContestPrivacy implements PersonalDataExporter, Pers
             }
 
             if ($show->isOf($entry, $member)) {
+                // In a group, the minor may be somebody else: only who gave the agreements reads them.
+                $gave = $show->isRegistrant($entry->id, $member) || [$member] === $entry->contestants;
                 $entries[] = [
                     'id' => $entry->id,
                     'division' => $show->contest->division($entry->division)->label,
@@ -115,9 +117,7 @@ final readonly class CosplayContestPrivacy implements PersonalDataExporter, Pers
                     'contestants' => \count($entry->contestants),
                     'stage_seconds' => $entry->stageSeconds,
                     'music' => $entry->music,
-                    'photos' => $entry->photos->value,
-                    'minor' => $entry->minor,
-                    'guardian_consent' => $entry->guardianConsent,
+                    ...$gave ? ['photos' => $entry->photos->value, 'minor' => $entry->minor, 'guardian_consent' => $entry->guardianConsent] : [],
                     'registered_by_them' => $show->isRegistrant($entry->id, $member),
                 ];
             }

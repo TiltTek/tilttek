@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\CosplayContestBundle\Application;
 
 use DateInterval;
+use DateTimeImmutable;
 use Phil\ProposalReview\Campaign;
 use Phil\ProposalReview\Exception\ProposalReviewException;
 use Phil\ProposalReview\Memory\InMemoryCampaignStore;
@@ -94,7 +95,7 @@ final readonly class JuryRoom
             }
 
             $board = $this->board($show, $division);
-            $review = $board->review(Jury::campaignId($show->contest, $division), $entry, $judge, self::given($scores));
+            $review = $board->review(Jury::campaignId($show->contest, $division), $entry, $judge, $this->given($scores));
             $sheets = $show->scores;
             $sheets[$entry][$judge] = new ScoreSheet($scores, $review->submittedAt);
 
@@ -118,7 +119,7 @@ final readonly class JuryRoom
             }
 
             $recusals = $show->recusals;
-            $recusals[$entry] = array_values(array_unique([...$recusals[$entry] ?? [], $judge]));
+            $recusals[$entry] = [...$recusals[$entry] ?? [], $judge];
 
             return $show->withJury($show->judges, $show->scores, $recusals);
         });
@@ -135,15 +136,15 @@ final readonly class JuryRoom
     /**
      * The standings of each division, by division; none without a judging window.
      *
-     * @return array<string, list<Standing>>
+     * @return array<array-key, list<Standing>>
      */
     public function standings(Show $show): array
     {
-        $standings = [];
-
-        if (null === $show->timetable->judgingOpens) {
-            return $standings;
+        if (!$show->timetable->judgingOpens instanceof DateTimeImmutable) {
+            return [];
         }
+
+        $standings = [];
 
         foreach ($show->contest->divisions as $division) {
             $standings[$division->id] = $this->board($show, $division->id)->standings(Jury::campaignId($show->contest, $division->id));
@@ -167,6 +168,7 @@ final readonly class JuryRoom
         $campaign = $this->campaign($show, $division);
         $campaigns = new InMemoryCampaignStore();
         $campaigns->save($campaign);
+
         $proposals = new InMemoryProposalStore();
         $reviews = new InMemoryReviewStore();
 
@@ -178,7 +180,7 @@ final readonly class JuryRoom
             foreach ($show->scores[$proposal->id] ?? [] as $judge => $sheet) {
                 // A judge who joined the entry after scoring it no longer counts.
                 if (self::mayScore($show, $entry, (string) $judge)) {
-                    $reviews->save(new Review($campaign->id, $proposal->id, (string) $judge, self::given($sheet->scores), $sheet->givenAt));
+                    $reviews->save(new Review($campaign->id, $proposal->id, (string) $judge, $this->given($sheet->scores), $sheet->givenAt));
                 }
             }
         }
@@ -191,7 +193,7 @@ final readonly class JuryRoom
      *
      * @return list<Score>
      */
-    private static function given(array $scores): array
+    private function given(array $scores): array
     {
         $given = [];
 

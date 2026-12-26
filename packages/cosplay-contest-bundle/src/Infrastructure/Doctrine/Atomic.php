@@ -40,8 +40,8 @@ final class Atomic
 
         try {
             $result = $work();
-        } catch (Throwable $failure) {
-            if ($failure instanceof DeadlockException) {
+        } catch (Throwable $throwable) {
+            if ($throwable instanceof DeadlockException) {
                 // What the application wrote before is lost too: its transaction must not look committed.
                 $connection->setRollbackOnly();
             }
@@ -50,7 +50,7 @@ final class Atomic
                 $connection->rollbackSavepoint($savepoint);
             }
 
-            throw $failure;
+            throw $throwable;
         }
 
         $connection->releaseSavepoint($savepoint);

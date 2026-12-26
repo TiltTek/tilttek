@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\CosplayContestBundle\Infrastructure\Http;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Tilttek\CosplayContestBundle\Application\NewId;
@@ -35,29 +36,29 @@ final readonly class StageController
         return $this->screens->render($request, 'order.html.twig', $this->screens->run($contest), ['drawn' => NewId::key()]);
     }
 
-    public function draw(Request $request, string $contest): Response
+    public function draw(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
 
         return $this->screens->act($request, function () use ($contest, $request): null {
-            $this->stage->draw($contest, $request->request->getString('seed'), self::number($request, 'break', 3_600));
+            $this->stage->draw($contest, $request->request->getString('seed'), $this->number($request, 'break', 3_600));
 
             return null;
         }, self::ORDER, ['contest' => $contest]);
     }
 
-    public function move(Request $request, string $contest): Response
+    public function move(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
 
         return $this->screens->act($request, function () use ($contest, $request): null {
-            $this->stage->move($contest, $request->request->getString('entry'), self::number($request, 'position', 5_000));
+            $this->stage->move($contest, $request->request->getString('entry'), $this->number($request, 'position', 5_000));
 
             return null;
         }, self::ORDER, ['contest' => $contest]);
     }
 
-    public function scratch(Request $request, string $contest): Response
+    public function scratch(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
 
@@ -68,7 +69,7 @@ final readonly class StageController
         }, self::ORDER, ['contest' => $contest]);
     }
 
-    public function publish(Request $request, string $contest): Response
+    public function publish(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
 
@@ -82,7 +83,7 @@ final readonly class StageController
     /**
      * A whole number as a form gives it; one past the bound, which the library refuses, when it is not one.
      */
-    private static function number(Request $request, string $field, int $max): int
+    private function number(Request $request, string $field, int $max): int
     {
         $value = $request->request->getString($field);
 

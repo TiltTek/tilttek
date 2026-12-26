@@ -1,7 +1,7 @@
 # Extension points
 
-The interfaces and the services below are those an application builds on. Until 1.0, a minor version may change them, and
-the changelog says so.
+The interfaces and the services below are those an application builds on. Until 1.0, a minor version may change them,
+and the changelog says so.
 
 ## Who the viewer is
 
@@ -41,9 +41,9 @@ An identifier is 1 to 64 ASCII letters, digits, ".", "_" or "-", from a letter o
 
 ## Who may be named
 
-`ContestantDirectory` gives the names, the members one may enter with, and those who may judge a contest. Being named in a
-group takes one of a person's entries: offer friends, or members who agreed. Anyone may leave a group on the page of the
-contest.
+`ContestantDirectory` gives the names, the members one may enter with, and those who may judge a contest. Being named
+in a group takes one of a person's entries: offer friends, or members who agreed. Anyone may leave a group on the page
+of the contest.
 
 ## The badges
 
@@ -69,8 +69,8 @@ final readonly class Badges implements BadgeReader
 }
 ```
 
-Codes are signed or drawn at random, so that nobody guesses one, and the attempts are limited in `read()`. The identifier
-of the badge stays the same when its code is printed again.
+Codes are signed or drawn at random, so that nobody guesses one, and the attempts are limited in `read()`. The
+identifier of the badge stays the same when its code is printed again.
 
 ## The music
 
@@ -88,7 +88,8 @@ of the badge stays the same when its code is printed again.
 | `Ceremony` | Previews, announces and takes back the awards. |
 | `ShowStore` | Reads a contest whole, as a `Show`. |
 
-They check the rules of the contest, not who asks: check that before you call them.
+They check the rules of the contest, not who asks: check that before you call them. A refusal is a `ContestRefused`,
+whose `reason` is a word the pages translate; an unknown contest is a `ContestNotFound`.
 
 ## The events
 
@@ -100,7 +101,9 @@ They check the rules of the contest, not who asks: check that before you call th
 | `RunningOrderPublished` | The running order is published. |
 | `AwardsAnnounced` | The awards are announced. |
 
-They go out once the change is kept. A listener that fails does not undo it, but the page answers an error.
+They go out once the change is kept. A listener that fails undoes nothing: its error goes to the log, and the member
+gets the usual answer. When your application calls a service inside its own transaction, the events go out before you
+commit.
 
 ## The templates
 

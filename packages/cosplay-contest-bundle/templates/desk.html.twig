@@ -3,6 +3,7 @@
  #}
 {% extends layout %}
 {%- set domain = 'tilttek_cosplay_contest' -%}
+{% block title %}{{ 'desk.title'|trans({contest: show.contest.name}, domain) }}{% endblock %}
 {% block body %}
 <main class="tilttek-cosplay-contest">
     <h1>{{ 'desk.title'|trans({contest: show.contest.name}, domain) }}</h1>
@@ -40,7 +41,7 @@
                     <input type="hidden" name="person" value="{{ judge }}">
                     <input type="hidden" name="remove" value="1">
                     <span id="tilttek-cosplay-contest-judge-{{ number }}-{{ loop.index }}">{{ names[judge] }}</span>
-                    {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': 'tilttek-cosplay-contest-judge-' ~ number ~ '-' ~ loop.index} %}{% block content %}{{ 'desk.unseat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': 'tilttek-cosplay-contest-judge-' ~ number ~ '-' ~ loop.index} %}{% block content %}{{ 'desk.unseat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 </form>
             </li>
             {%- else %}
@@ -58,7 +59,7 @@
                 <option value="{{ id }}">{{ name }}</option>
                 {%- endfor %}
             </select>
-            {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'desk.seat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'desk.seat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
         </form>
         {%- endif %}
     </section>

@@ -38,11 +38,11 @@ interface ShowStore
     public function change(string $contest, callable $work): Show;
 
     /**
-     * Deletes a contest and everything kept of it.
+     * Deletes a contest and everything kept of it, and gives it as it was once every other change was done.
      *
      * @throws ContestNotFound
      */
-    public function delete(string $contest): void;
+    public function delete(string $contest): Show;
 
     /**
      * The names of the published contests, or of the others, by identifier, the latest first.

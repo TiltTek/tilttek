@@ -7,6 +7,7 @@ namespace Tilttek\CosplayContestBundle\Infrastructure\Http;
 use Phil\ProposalReview\Criterion;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -65,7 +66,7 @@ final readonly class JuryController
         $form->handleRequest($request);
 
         if ($this->screens->submit($form, function () use ($form, $contest, $entry, $member): null {
-            $this->jury->score($contest, $entry, $member, self::given($form->getData()));
+            $this->jury->score($contest, $entry, $member, $this->given($form->getData()));
 
             return null;
         })) {
@@ -80,7 +81,7 @@ final readonly class JuryController
         ], $form);
     }
 
-    public function recuse(Request $request, string $contest, string $entry): Response
+    public function recuse(Request $request, string $contest, string $entry): RedirectResponse
     {
         $member = $this->screens->member();
         $this->judged($this->screens->show($contest), $entry, $member);
@@ -105,7 +106,7 @@ final readonly class JuryController
     /**
      * @return array<string, int>
      */
-    private static function given(mixed $data): array
+    private function given(mixed $data): array
     {
         $scores = [];
 

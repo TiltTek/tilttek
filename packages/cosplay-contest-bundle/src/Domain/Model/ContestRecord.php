@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tilttek\CosplayContestBundle\Domain\Model;
 
 use DateTimeImmutable;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Tilttek\CosplayContest\Contest;
 use Tilttek\CosplayContest\RunningOrder;
@@ -20,7 +19,7 @@ use Tilttek\CosplayContest\RunningOrder;
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: self::TABLE)]
 #[ORM\Index(name: 'tilttek_cosplay_contest_contest_opens', columns: ['opens_at'])]
-final readonly class ContestRecord
+final class ContestRecord
 {
     public const string TABLE = 'tilttek_cosplay_contest_contest';
 
@@ -29,42 +28,42 @@ final readonly class ContestRecord
 
     public function __construct(
         #[ORM\Id]
-        #[ORM\Column(name: 'id', type: Types::STRING, length: self::IDENTIFIER)]
-        public string $id,
-        #[ORM\Column(name: 'name', type: Types::STRING, length: Contest::MAX_NAME)]
-        public string $name,
-        #[ORM\Column(name: 'opens_at', type: Types::DATETIME_IMMUTABLE)]
-        public DateTimeImmutable $opens,
-        #[ORM\Column(name: 'closes_at', type: Types::DATETIME_IMMUTABLE)]
-        public DateTimeImmutable $closes,
-        #[ORM\Column(name: 'entries_per_person', type: Types::INTEGER)]
-        public int $entriesPerPerson,
-        #[ORM\Column(name: 'changeover_seconds', type: Types::INTEGER)]
-        public int $changeoverSeconds,
-        #[ORM\Column(name: 'published', type: Types::BOOLEAN)]
-        public bool $published,
-        #[ORM\Column(name: 'best_in_show', type: Types::BOOLEAN)]
-        public bool $bestInShow,
-        #[ORM\Column(name: 'show_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-        public ?DateTimeImmutable $showAt,
-        #[ORM\Column(name: 'judging_opens_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-        public ?DateTimeImmutable $judgingOpens,
-        #[ORM\Column(name: 'judging_closes_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-        public ?DateTimeImmutable $judgingCloses,
-        #[ORM\Column(name: 'vote_opens_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-        public ?DateTimeImmutable $voteOpens,
-        #[ORM\Column(name: 'vote_closes_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-        public ?DateTimeImmutable $voteCloses,
-        #[ORM\Column(name: 'seed', type: Types::STRING, length: RunningOrder::MAX_SEED, nullable: true)]
-        public ?string $seed,
-        #[ORM\Column(name: 'running_order', type: Types::TEXT, nullable: true)]
-        public ?string $runningOrder,
-        #[ORM\Column(name: 'order_published', type: Types::BOOLEAN)]
-        public bool $orderPublished,
-        #[ORM\Column(name: 'awards', type: Types::TEXT, nullable: true)]
-        public ?string $awards,
-        #[ORM\Column(name: 'revision', type: Types::INTEGER)]
-        public int $revision,
+        #[ORM\Column(name: 'id', type: 'string', length: self::IDENTIFIER)]
+        public readonly string $id,
+        #[ORM\Column(name: 'name', type: 'string', length: Contest::MAX_NAME)]
+        public readonly string $name,
+        #[ORM\Column(name: 'opens_at', type: 'datetime_immutable')]
+        public readonly DateTimeImmutable $opens,
+        #[ORM\Column(name: 'closes_at', type: 'datetime_immutable')]
+        public readonly DateTimeImmutable $closes,
+        #[ORM\Column(name: 'entries_per_person', type: 'integer')]
+        public readonly int $entriesPerPerson,
+        #[ORM\Column(name: 'changeover_seconds', type: 'integer')]
+        public readonly int $changeoverSeconds,
+        #[ORM\Column(name: 'published', type: 'boolean')]
+        public readonly bool $published,
+        #[ORM\Column(name: 'best_in_show', type: 'boolean')]
+        public readonly bool $bestInShow,
+        #[ORM\Column(name: 'show_at', type: 'datetime_immutable', nullable: true)]
+        public readonly ?DateTimeImmutable $showAt,
+        #[ORM\Column(name: 'judging_opens_at', type: 'datetime_immutable', nullable: true)]
+        public readonly ?DateTimeImmutable $judgingOpens,
+        #[ORM\Column(name: 'judging_closes_at', type: 'datetime_immutable', nullable: true)]
+        public readonly ?DateTimeImmutable $judgingCloses,
+        #[ORM\Column(name: 'vote_opens_at', type: 'datetime_immutable', nullable: true)]
+        public readonly ?DateTimeImmutable $voteOpens,
+        #[ORM\Column(name: 'vote_closes_at', type: 'datetime_immutable', nullable: true)]
+        public readonly ?DateTimeImmutable $voteCloses,
+        #[ORM\Column(name: 'seed', type: 'string', length: RunningOrder::MAX_SEED, nullable: true)]
+        public readonly ?string $seed,
+        #[ORM\Column(name: 'running_order', type: 'text', nullable: true)]
+        public readonly ?string $runningOrder,
+        #[ORM\Column(name: 'order_published', type: 'boolean')]
+        public readonly bool $orderPublished,
+        #[ORM\Column(name: 'awards', type: 'text', nullable: true)]
+        public readonly ?string $awards,
+        #[ORM\Column(name: 'revision', type: 'integer')]
+        public readonly int $revision,
     ) {
     }
 }

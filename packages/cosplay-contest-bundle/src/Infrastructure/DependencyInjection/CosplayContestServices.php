@@ -8,7 +8,9 @@ use Doctrine\DBAL\Connection;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Tilttek\CosplayContestBundle\Application\Announcements;
 use Tilttek\CosplayContestBundle\Application\Ceremony;
 use Tilttek\CosplayContestBundle\Application\Contract\ContestAccess;
 use Tilttek\CosplayContestBundle\Application\Contract\ContestantDirectory;
@@ -32,8 +34,6 @@ use Tilttek\CosplayContestBundle\Infrastructure\Http\Screens;
 use Tilttek\CosplayContestBundle\Infrastructure\Http\StageController;
 use Tilttek\CosplayContestBundle\Infrastructure\Http\VoteController;
 use Tilttek\CosplayContestBundle\Infrastructure\Privacy\CosplayContestPrivacy;
-use Tilttek\CosplayContestBundle\Infrastructure\Twig\CosplayContestExtension;
-use Tilttek\CosplayContestBundle\Infrastructure\Twig\KitComponents;
 
 /**
  * The services of the bundle, from its configuration.
@@ -48,7 +48,6 @@ use Tilttek\CosplayContestBundle\Infrastructure\Twig\KitComponents;
  *     music_library: string|null,
  *     vote_secret: string,
  *     layout: string,
- *     kit_subdirectory: string|null,
  * }
  */
 final class CosplayContestServices
@@ -76,7 +75,7 @@ final class CosplayContestServices
 
         $music = null === $config['music_library'] ? null : new Reference($config['music_library']);
         self::application($container, $config['vote_secret'], null === $config['badge_reader'] ? null : new Reference($config['badge_reader']), $music);
-        self::pages($container, $config['layout'], $config['kit_subdirectory'], $music);
+        self::pages($container, $config['layout'], $music);
 
         // The privacy module, when `phil/privacy-bundle` is installed.
         if (interface_exists(PersonalDataEraser::class)) {
@@ -91,7 +90,9 @@ final class CosplayContestServices
     {
         $shows = new Reference(ShowStore::class);
         $clock = new Reference('clock');
-        $events = new Reference('event_dispatcher');
+        $events = new Reference(Announcements::class);
+
+        $container->register(Announcements::class, Announcements::class)->setArguments([new Reference('event_dispatcher'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
 
         $container->register(Registry::class, Registry::class)->setArguments([$shows, $clock, $events, $music])->setPublic(true);
         $container->register(Stage::class, Stage::class)->setArguments([$shows, $events])->setPublic(true);
@@ -102,7 +103,7 @@ final class CosplayContestServices
             ->setPublic(true);
     }
 
-    private static function pages(ContainerBuilder $container, string $layout, ?string $kit, ?Reference $music): void
+    private static function pages(ContainerBuilder $container, string $layout, ?Reference $music): void
     {
         $access = new Reference(ContestAccess::class);
         $directory = new Reference(ContestantDirectory::class);
@@ -115,11 +116,6 @@ final class CosplayContestServices
         $clock = new Reference('clock');
         $translator = new Reference('translator');
 
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([$kit]);
-        $container->register(CosplayContestExtension::class, CosplayContestExtension::class)
-            ->setArguments([new Reference(KitComponents::class)])
-            ->addTag('twig.attribute_extension')
-            ->addTag('twig.runtime');
         $container->register(People::class, People::class)->setArguments([$directory, $translator]);
         $container->register(EntryExport::class, EntryExport::class)->setArguments([$people]);
         $container->register(Screens::class, Screens::class)

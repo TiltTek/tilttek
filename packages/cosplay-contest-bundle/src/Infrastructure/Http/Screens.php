@@ -40,7 +40,7 @@ final readonly class Screens
     /** The token of every form made of one button. */
     public const string TOKEN = 'tilttek_cosplay_contest';
 
-    private const array REASONS = ['refused', 'invalid', 'registration', 'own', 'unconfirmed', 'taken', 'closed', 'no_order', 'judging', 'judge', 'judged', 'vote_closed', 'badge', 'voted', 'early', 'no_award'];
+    private const array REASONS = ['refused', 'invalid', 'registration', 'own', 'unconfirmed', 'taken', 'closed', 'changed', 'minor', 'no_order', 'judging', 'judge', 'judged', 'vote_closed', 'badge', 'voted', 'early', 'no_award'];
 
     public function __construct(
         private ContestAccess $access,

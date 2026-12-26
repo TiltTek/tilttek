@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tilttek\CosplayContestBundle\Application;
 
 use Psr\Clock\ClockInterface;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use SplFileInfo;
 use Throwable;
 use Tilttek\CosplayContest\Contest;
@@ -31,7 +30,7 @@ final readonly class Registry
     public function __construct(
         private ShowStore $shows,
         private ClockInterface $clock,
-        private EventDispatcherInterface $events,
+        private Announcements $events,
         private ?MusicLibrary $music = null,
     ) {
     }
@@ -67,7 +66,7 @@ final readonly class Registry
         $status = $show->registrations->statusOf($entry->id);
 
         if ($isNew) {
-            $this->events->dispatch(new EntryRegistered($contest, $kept, $status));
+            $this->events->tell(new EntryRegistered($contest, $kept, $status));
         } elseif ($handed !== $kept->music) {
             // The file came twice with the form: the entry keeps the first one.
             $this->forgetMusic($handed);
@@ -80,15 +79,20 @@ final readonly class Registry
      * Replaces an entry in its division, its place and its status kept. Its music stays, as it is once every other change
      * is done, unless a file replaces it or it is asked to go: the music of `$entry` is not read.
      *
-     * @throws ContestRefused                   when the registrations are closed and no organiser asks
+     * An entry with a minor stays one until an organiser says otherwise: its photos would be shown without the agreement of
+     * the guardian.
+     *
+     * @param string|null $seen the `Fingerprint` of the entry the correction was made on; null replaces it whatever it is
+     *
+     * @throws ContestRefused                   when the registrations are closed or the entry stops having a minor, and no organiser asks, or when it changed meanwhile
      * @throws CosplayContestExceptionInterface when the library refuses it
      * @throws ContestNotFound
      */
-    public function correct(string $contest, Entry $entry, bool $byOrganiser, ?SplFileInfo $music = null, bool $withoutMusic = false): void
+    public function correct(string $contest, Entry $entry, bool $byOrganiser, ?SplFileInfo $music = null, bool $withoutMusic = false, ?string $seen = null): void
     {
         $gone = null;
-        $this->keeping($contest, $entry->withMusic(null), $music, function (Entry $entry) use ($contest, $byOrganiser, $withoutMusic, &$gone): Show {
-            return $this->shows->change($contest, function (Show $show) use ($entry, $byOrganiser, $withoutMusic, &$gone): Show {
+        $this->keeping($contest, $entry->withMusic(null), $music, function (Entry $entry) use ($contest, $byOrganiser, $withoutMusic, $seen, &$gone): Show {
+            return $this->shows->change($contest, function (Show $show) use ($entry, $byOrganiser, $withoutMusic, $seen, &$gone): Show {
                 $kept = $show->registrations->entry($entry->id);
 
                 if (!$byOrganiser && !$show->contest->isOpenAt($this->clock->now())) {
@@ -97,6 +101,14 @@ final readonly class Registry
 
                 if ($kept->division !== $entry->division) {
                     throw UnknownEntry::named($show->contest->id, $entry->id);
+                }
+
+                if (!$byOrganiser && $kept->minor && !$entry->minor) {
+                    throw ContestRefused::minor();
+                }
+
+                if (null !== $seen && Fingerprint::entry($kept) !== $seen) {
+                    throw ContestRefused::changed();
                 }
 
                 if (null === $entry->music && !$withoutMusic) {
@@ -150,7 +162,11 @@ final readonly class Registry
 
             return $show->withJury(
                 array_map($others, $show->judges),
-                array_map(static fn (array $sheets): array => array_diff_key($sheets, [$person => true]), $show->scores),
+                array_map(static function (array $sheets) use ($person): array {
+                    unset($sheets[$person]);
+
+                    return $sheets;
+                }, $show->scores),
                 array_map($others, $show->recusals),
             );
         });
@@ -159,12 +175,21 @@ final readonly class Registry
     /**
      * Changes the rules of a contest and what surrounds them; the entries waiting take the places added.
      *
+     * @param string|null $seen the `Fingerprint` of the settings the change was made on; null replaces them whatever they are
+     *
+     * @throws ContestRefused                   when the settings changed meanwhile
      * @throws CosplayContestExceptionInterface when an entry no longer fits the rules
      * @throws ContestNotFound
      */
-    public function configure(Contest $contest, Timetable $timetable, bool $published, bool $bestInShow): void
+    public function configure(Contest $contest, Timetable $timetable, bool $published, bool $bestInShow, ?string $seen = null): void
     {
-        $this->remove($contest->id, static fn (Show $show): Show => $show->withSettings($show->rebuilt($contest, $show->registrations->all()), $timetable, $published, $bestInShow));
+        $this->remove($contest->id, static function (Show $show) use ($contest, $timetable, $published, $bestInShow, $seen): Show {
+            if (null !== $seen && Fingerprint::settings($show) !== $seen) {
+                throw ContestRefused::changed();
+            }
+
+            return $show->withSettings($show->rebuilt($contest, $show->registrations->all()), $timetable, $published, $bestInShow);
+        });
     }
 
     /**
@@ -184,15 +209,7 @@ final readonly class Registry
      */
     public function delete(string $contest): void
     {
-        $entries = [];
-        $this->shows->change($contest, static function (Show $show) use (&$entries): Show {
-            $entries = $show->registrations->all();
-
-            return $show;
-        });
-        $this->shows->delete($contest);
-
-        foreach ($entries as $entry) {
+        foreach ($this->shows->delete($contest)->registrations->all() as $entry) {
             $this->forgetMusic($entry->music);
         }
     }
@@ -218,16 +235,16 @@ final readonly class Registry
         foreach ($before->all() as $entry) {
             if (!$after->has($entry->id)) {
                 $this->forgetMusic($entry->music);
-                $this->events->dispatch(new EntryWithdrawn($contest, $entry));
+                $this->events->tell(new EntryWithdrawn($contest, $entry));
             } elseif (Status::Waitlisted === $before->statusOf($entry->id) && Status::Registered === $after->statusOf($entry->id)) {
-                $this->events->dispatch(new EntryPromoted($contest, $after->entry($entry->id)));
+                $this->events->tell(new EntryPromoted($contest, $after->entry($entry->id)));
             }
         }
     }
 
     /**
      * Keeps the file handed in, then runs the change with the entry that names it. The file goes when the change is not
-     * kept, and only then: a listener that fails later leaves the entry its music.
+     * kept, and only then.
      *
      * @param callable(Entry): Show $change
      */
@@ -241,10 +258,10 @@ final readonly class Registry
 
         try {
             return $change($entry->withMusic($reference));
-        } catch (Throwable $failure) {
+        } catch (Throwable $throwable) {
             $this->music->forget($reference);
 
-            throw $failure;
+            throw $throwable;
         }
     }
 

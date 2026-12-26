@@ -3,6 +3,7 @@
  #}
 {% extends layout %}
 {%- set domain = 'tilttek_cosplay_contest' -%}
+{% block title %}{{ 'awards.title'|trans({}, domain) }}{% endblock %}
 {% block body %}
 <main class="tilttek-cosplay-contest">
     <h1>{{ 'awards.title'|trans({}, domain) }}</h1>
@@ -11,7 +12,7 @@
     {%- if show.awards %}
     <p>{{ 'awards.announced'|trans({}, domain) }}</p>
     {{ include('@TilttekCosplayContest/_awards.html.twig', {awards: show.awards}) }}
-    {% component (cosplay_contest_kit('Celebration')) with {message: 'awards.cheer'|trans({contest: show.contest.name}, domain), effect: 'trophy', focus: '.tilttek-cosplay-contest__awards', autoplay: saved} %}{% block content %}<button type="button" data-action="celebration#play">{{ 'awards.celebrate'|trans({}, domain) }}</button>{% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Celebration')) with {message: 'awards.cheer'|trans({contest: show.contest.name}, domain), effect: 'trophy', focus: '.tilttek-cosplay-contest__awards', autoplay: saved} %}{% block content %}<button type="button" data-action="celebration#play">{{ 'awards.celebrate'|trans({}, domain) }}</button>{% endblock %}{% endcomponent %}
     {{ include('@TilttekCosplayContest/_button.html.twig', {action: path('tilttek_cosplay_contest_retract', {contest: show.contest.id}), label: 'awards.retract'|trans({}, domain), variant: 'outline', help: null}) }}
     {%- else %}
     <p>{{ (may_announce ? 'awards.ready' : 'refusals.early')|trans({}, domain) }}</p>

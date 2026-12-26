@@ -1,3 +1,4 @@
+<!-- phil-dev source-sha256=7b09626513af557bea1a4e3681588b5ee906116af1447a6674886754942f6510 -->
 # Pages
 
 Les adresses sont sous le préfixe de vos routes. Un concours qui n'est pas publié est introuvable, sauf pour son équipe.
@@ -19,11 +20,16 @@ Les adresses sont sous le préfixe de vos routes. Un concours qui n'est pas publ
 
 - Une inscription garde sa division : pour en changer, retirez-la et inscrivez-vous de nouveau, à la fin de la file.
 - Qui fait l'inscription porte un des costumes. Ensuite, l'équipe ou cette personne peut changer les participants.
+- Un formulaire dit quand quelqu'un d'autre a changé l'inscription ou les réglages depuis son ouverture : il ne garde
+  rien, et demande de rouvrir la page.
+- Seule l'équipe décoche « mineure » une fois gardé. Les photos d'une personne mineure ne sont jamais permises sans son
+  tuteur.
 - Une inscription montée après le tirage n'est pas dans l'ordre de passage : la page compte celles qui manquent, et un
   nouveau tirage les ajoute.
 - Une inscription a besoin des notes de trois juges pour gagner un prix du jury.
 - Un juge note entre l'ouverture et la clôture du jury, et peut changer ses notes jusque-là.
 - Le bulletin tient l'ordre de passage une fois publié, sinon toutes les inscriptions retenues ; de 2 à 100.
+  Au-delà de 100, publiez un ordre de passage plus court, sinon il n'y a pas de vote.
 - Les prix s'annoncent une fois le jury et le vote terminés. Ils restent ensuite tels quels, jusqu'à ce que l'équipe les
   reprenne.
 

@@ -10,6 +10,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Tilttek\CosplayContest\Contest;
 use Tilttek\CosplayContest\Division;
 use Tilttek\CosplayContest\Exception\InvalidCosplayContest;
+use Tilttek\CosplayContestBundle\Application\Fingerprint;
 use Tilttek\CosplayContestBundle\Application\Show;
 use Tilttek\CosplayContestBundle\Application\Timetable;
 use Tilttek\CosplayContestBundle\Infrastructure\Http\Screens;
@@ -21,6 +22,9 @@ final class ContestData
 {
     /** The blank lines the form offers for more divisions. */
     private const int LINES = 3;
+
+    /** The fingerprint of the settings the form was opened on. */
+    public ?string $seen = null;
 
     public ?string $id = null;
 
@@ -62,6 +66,7 @@ final class ContestData
     public static function of(Show $show): self
     {
         $data = new self();
+        $data->seen = Fingerprint::settings($show);
         $data->id = $show->contest->id;
         $data->name = $show->contest->name;
         $data->opens = $show->contest->opens;
@@ -85,11 +90,11 @@ final class ContestData
      */
     public function contest(string $id): Contest
     {
-        if (!$this->opens instanceof DateTimeImmutable || !$this->closes instanceof DateTimeImmutable) {
-            throw InvalidCosplayContest::because('A contest opens, then closes.');
+        if (!$this->opens instanceof DateTimeImmutable || !$this->closes instanceof DateTimeImmutable || null === $this->entriesPerPerson || null === $this->changeoverSeconds) {
+            throw InvalidCosplayContest::because('A contest has its dates, its entries per person and its changeover.');
         }
 
-        return new Contest($id, $this->name ?? '', $this->given(), $this->opens, $this->closes, $this->entriesPerPerson ?? 0, $this->changeoverSeconds ?? -1);
+        return new Contest($id, $this->name ?? '', $this->given(), $this->opens, $this->closes, $this->entriesPerPerson, $this->changeoverSeconds);
     }
 
     /**
@@ -105,7 +110,7 @@ final class ContestData
     {
         $lines = \count(array_filter($this->divisions, static fn (DivisionData $line): bool => !$line->isBlank()));
         $windows = [
-            'closes' => null === $this->opens || null === $this->closes || $this->opens < $this->closes,
+            'closes' => !$this->opens instanceof DateTimeImmutable || !$this->closes instanceof DateTimeImmutable || $this->opens < $this->closes,
             'judgingCloses' => Timetable::isWindow($this->judgingOpens, $this->judgingCloses),
             'voteCloses' => Timetable::isWindow($this->voteOpens, $this->voteCloses),
         ];

@@ -14,7 +14,7 @@ interface ContestantDirectory
      *
      * @param list<string> $members
      *
-     * @return array<string, string>
+     * @return array<array-key, string>
      */
     public function names(array $members): array;
 
@@ -22,14 +22,14 @@ interface ContestantDirectory
      * The members this one may enter in a group with them, their names by identifier. The form lists them all: give a few
      * hundred at most, and only those who agreed to be found, since being named takes one of their entries.
      *
-     * @return array<string, string>
+     * @return array<array-key, string>
      */
     public function companions(string $member): array;
 
     /**
      * The members an organiser may name as judges of a contest, their names by identifier.
      *
-     * @return array<string, string>
+     * @return array<array-key, string>
      */
     public function judges(string $contest): array;
 }

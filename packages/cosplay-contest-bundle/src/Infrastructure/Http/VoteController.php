@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tilttek\CosplayContestBundle\Infrastructure\Http;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Tilttek\CosplayContest\Entry;
 use Tilttek\CosplayContestBundle\Application\PublicPoll;
 
 /**
@@ -37,7 +37,7 @@ final readonly class VoteController
         $response = $this->screens->render($request, 'vote.html.twig', $show, [
             'voting' => $isOpen,
             'badge' => mb_substr(mb_scrub($request->query->getString('badge'), 'UTF-8'), 0, self::CODE, 'UTF-8'),
-            'entries' => $isOpen ? array_map(static fn (string $id): Entry => $show->registrations->entry($id), $this->poll->ballot($show)?->entries() ?? []) : [],
+            'entries' => $isOpen ? array_map($show->registrations->entry(...), $this->poll->ballot($show)?->entries() ?? []) : [],
         ]);
         $response->headers->set('Referrer-Policy', 'same-origin');
 
@@ -47,7 +47,7 @@ final readonly class VoteController
     /**
      * Refused, the vote is asked again without the code: an address never holds one the form sent.
      */
-    public function cast(Request $request, string $contest): Response
+    public function cast(Request $request, string $contest): RedirectResponse
     {
         $show = $this->screens->show($contest);
 

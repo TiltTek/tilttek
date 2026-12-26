@@ -30,7 +30,7 @@ final readonly class Paging
         $asked = $request->query->getString('page');
         $pages = max(1, (int) ceil($count / $size));
 
-        return new self(min($pages, 1 === preg_match('/^[1-9]\d{0,5}$/D', $asked) ? (int) $asked : 1), $pages, $count, $size);
+        return new self(min($pages, 1 === preg_match('/^[1-9]\d*$/D', $asked) ? (int) $asked : 1), $pages, $count, $size);
     }
 
     public function offset(): int

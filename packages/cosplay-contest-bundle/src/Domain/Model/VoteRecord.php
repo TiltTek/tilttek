@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tilttek\CosplayContestBundle\Domain\Model;
 
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -13,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: self::TABLE)]
-final readonly class VoteRecord
+final class VoteRecord
 {
     public const string TABLE = 'tilttek_cosplay_contest_vote';
 
@@ -21,12 +20,12 @@ final readonly class VoteRecord
         #[ORM\Id]
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(name: 'contest', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-        public ContestRecord $contest,
+        public readonly ContestRecord $contest,
         #[ORM\Id]
-        #[ORM\Column(name: 'badge', type: Types::STRING, length: ContestRecord::IDENTIFIER)]
-        public string $badge,
-        #[ORM\Column(name: 'entry', type: Types::STRING, length: ContestRecord::IDENTIFIER)]
-        public string $entry,
+        #[ORM\Column(name: 'badge', type: 'string', length: ContestRecord::IDENTIFIER)]
+        public readonly string $badge,
+        #[ORM\Column(name: 'entry', type: 'string', length: ContestRecord::IDENTIFIER)]
+        public readonly string $entry,
     ) {
     }
 }

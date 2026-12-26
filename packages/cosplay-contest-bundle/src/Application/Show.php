@@ -154,15 +154,15 @@ final readonly class Show
         }
 
         foreach ($entries as $entry) {
-            if (Status::Registered === $this->registrations->statusOf($entry->id)) {
-                $places[$entry->division] = ($places[$entry->division] ?? 0) - 1;
+            if (isset($places[$entry->division]) && Status::Registered === $this->registrations->statusOf($entry->id)) {
+                --$places[$entry->division];
             }
         }
 
         foreach ($entries as $entry) {
             $status = $this->registrations->statusOf($entry->id);
 
-            if (Status::Waitlisted === $status && ($places[$entry->division] ?? 0) > 0) {
+            if (Status::Waitlisted === $status && isset($places[$entry->division]) && $places[$entry->division] > 0) {
                 --$places[$entry->division];
                 $status = Status::Registered;
             }

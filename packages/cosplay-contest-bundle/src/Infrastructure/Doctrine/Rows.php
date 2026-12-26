@@ -54,6 +54,16 @@ final class Rows
         return \is_string($value) ? $value : throw InvalidCosplayContest::because('A column of the contests holds a text.');
     }
 
+    /**
+     * A text to keep: PostgreSQL takes no null character, and its driver cuts the text there without a word.
+     *
+     * @throws InvalidCosplayContest
+     */
+    public static function kept(string $value): string
+    {
+        return str_contains($value, "\0") ? throw InvalidCosplayContest::because('A text of a contest holds no null character.') : $value;
+    }
+
     public static function nullableText(mixed $value): ?string
     {
         return null === $value ? null : self::text($value);
@@ -64,7 +74,7 @@ final class Rows
      */
     public static function moment(mixed $value, AbstractPlatform $platform): DateTimeImmutable
     {
-        $moment = DateTimeImmutable::createFromFormat('!'.$platform->getDateTimeFormatString(), self::text($value), new DateTimeZone('UTC'));
+        $moment = DateTimeImmutable::createFromFormat($platform->getDateTimeFormatString(), self::text($value), new DateTimeZone('UTC'));
 
         return false === $moment ? throw InvalidCosplayContest::because('A column of the contests holds a date.') : $moment;
     }

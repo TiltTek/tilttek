@@ -1,8 +1,10 @@
+<!-- phil-dev source-sha256=eb89f636ccea05192f3155e11eaaa5b2733d8db6fb32ea81fedf016081f6498f -->
 # Tilttek Cosplay Contest Bundle
 
 [English](README.md)
 
-**Des concours de costumes dans une application Symfony : inscriptions et liste d'attente, jury, ordre de passage, vote du public par badge et prix.**
+**Des concours de costumes dans une application Symfony : inscriptions et liste d'attente, jury, ordre de passage,
+vote du public par badge et prix.**
 
 tilttek/cosplay-contest-bundle apporte `tilttek/cosplay-contest` à une application Symfony. La librairie tient les
 règles : les divisions, la liste d'attente, le tirage, la grille du jury, le décompte et les prix. Le bundle ajoute les
@@ -12,21 +14,21 @@ librairie seule.
 - **Jamais trop d'inscriptions.** Celles qui arrivent à la même seconde s'attendent ; une division pleine fait une liste
   d'attente, et un retrait donne la place à la première qui attend.
 - **Un ordre de passage vérifiable.** Tiré d'une graine, ajusté à la main, puis publié avec ses heures.
-- **Un jury indépendant.** Les juges sont nommés par division, ne notent jamais leur propre inscription et ne voient jamais
-  les notes des autres.
+- **Un jury indépendant.** Les juges sont nommés par division, ne notent jamais leur propre inscription et ne voient
+  jamais les notes des autres.
 - **Un vote par badge.** Le code QR d'un badge ouvre le vote ; la table ne dit jamais qui a voté pour qui.
 - **Des photos avec accord.** Chaque inscription dit ce qui peut être montré, et un tuteur accepte pour une personne
-  mineure.
+  mineure ; seule l'équipe lit ces accords.
 - **Sans JavaScript**, en français et en anglais ; seule la célébration des prix en emploie.
 
 ## État
 
 | Partie | État |
 |---|---|
-| Les concours et leurs inscriptions, sur Doctrine | Écrit, pas encore testé |
-| Les pages des participants, des juges et de l'équipe | Écrit, pas encore testé |
-| Le vote du public et les prix | Écrit, pas encore testé |
-| L'exportation et l'effacement par `phil/privacy-bundle` | Écrit, pas encore testé |
+| Les concours et leurs inscriptions, sur Doctrine | Fait et testé |
+| Les pages des participants, des juges et de l'équipe | Fait et testé |
+| Le vote du public et les prix | Fait et testé |
+| L'exportation et l'effacement par `phil/privacy-bundle` | Fait et testé |
 
 ## Documentation
 
@@ -44,6 +46,7 @@ librairie seule.
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Tilttek\CosplayContestBundle\TilttekCosplayContestBundle::class => ['all' => true],
 ```
 
@@ -62,7 +65,11 @@ tilttek_cosplay_contest:
     prefix: /costume-contests
 ```
 
-Sans `contest_access`, tout le monde est un visiteur : les [points d'extension](doc/fr/extension-points.md) en montrent un.
+Les pages emploient trois recettes de `phil/ux-kit-bundle` : l'[installation](doc/fr/installation.md) dit comment les
+ajouter.
+
+Sans `contest_access`, tout le monde est un visiteur : les [points d'extension](doc/fr/extension-points.md) en montrent
+un.
 
 ## Exigences
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\CosplayContestBundle\Infrastructure\Http;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Tilttek\CosplayContestBundle\Application\Ceremony;
@@ -41,7 +42,7 @@ final readonly class AwardsController
         ]);
     }
 
-    public function announce(Request $request, string $contest): Response
+    public function announce(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
 
@@ -52,7 +53,7 @@ final readonly class AwardsController
         }, self::AWARDS, ['contest' => $contest]);
     }
 
-    public function retract(Request $request, string $contest): Response
+    public function retract(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
 

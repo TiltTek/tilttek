@@ -3,6 +3,7 @@
  #}
 {% extends layout %}
 {%- set domain = 'tilttek_cosplay_contest' -%}
+{% block title %}{{ show.contest.name }}{% endblock %}
 {% block body %}
 <main class="tilttek-cosplay-contest">
     <h1>{{ show.contest.name }}</h1>
@@ -18,7 +19,7 @@
     <section aria-labelledby="tilttek-cosplay-contest-awards">
         <h2 id="tilttek-cosplay-contest-awards">{{ 'awards.title'|trans({}, domain) }}</h2>
         {{ include('@TilttekCosplayContest/_awards.html.twig', {awards: show.awards}) }}
-        {% component (cosplay_contest_kit('Celebration')) with {message: 'awards.cheer'|trans({contest: show.contest.name}, domain)} %}{% block content %}<button type="button" data-action="celebration#play">{{ 'awards.celebrate'|trans({}, domain) }}</button>{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Celebration')) with {message: 'awards.cheer'|trans({contest: show.contest.name}, domain)} %}{% block content %}<button type="button" data-action="celebration#play">{{ 'awards.celebrate'|trans({}, domain) }}</button>{% endblock %}{% endcomponent %}
     </section>
     {%- endif %}
     {%- if voting %}
@@ -26,7 +27,7 @@
     {%- endif %}
     <section aria-labelledby="tilttek-cosplay-contest-divisions">
         <h2 id="tilttek-cosplay-contest-divisions">{{ 'contest.divisions'|trans({}, domain) }}</h2>
-        <p>{{ (open ? 'contest.open' : 'contest.window')|trans({opens: show.contest.opens, closes: show.contest.closes}, domain) }}</p>
+        <p>{# ICU refuses a date that its text does not read. #}{{ open ? 'contest.open'|trans({closes: show.contest.closes}, domain) : 'contest.window'|trans({opens: show.contest.opens, closes: show.contest.closes}, domain) }}</p>
         <ul role="list">
             {%- for division in show.contest.divisions %}
             {%- set taken = show.registrations.registered(division.id)|length %}

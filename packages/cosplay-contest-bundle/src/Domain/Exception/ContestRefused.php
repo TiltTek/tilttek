@@ -28,6 +28,16 @@ final class ContestRefused extends DomainException
         return new self('closed', 'The registrations are closed: an organiser changes the entry.');
     }
 
+    public static function changed(): self
+    {
+        return new self('changed', 'Somebody changed it since the page was opened.');
+    }
+
+    public static function minor(): self
+    {
+        return new self('minor', 'Only an organiser says that an entry has no minor any more.');
+    }
+
     public static function noOrder(): self
     {
         return new self('no_order', 'The contest has no running order yet.');

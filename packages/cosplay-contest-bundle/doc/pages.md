@@ -1,6 +1,7 @@
 # Pages
 
-The addresses are under the prefix of your routes. A contest that is not published is not found, except by its organisers.
+The addresses are under the prefix of your routes. A contest that is not published is not found, except by its
+organisers.
 
 | Address | Who | What |
 |---|---|---|
@@ -18,11 +19,16 @@ The addresses are under the prefix of your routes. A contest that is not publish
 ## What to know
 
 - An entry keeps its division: to change it, withdraw the entry and register again, at the end of the line.
-- Who registers an entry wears one of its costumes. Afterwards an organiser, or who registered it, may change the people.
+- Who registers an entry wears one of its costumes. Afterwards an organiser, or who registered it, may change the
+  people.
+- A form tells when somebody else changed the entry or the settings since it was opened: it keeps nothing, and asks to
+  open the page again.
+- Only an organiser unticks "minor" once it is kept. The photos of a minor are never allowed without their guardian.
 - An entry promoted after the draw is not in the running order: the page counts those missing, and a new draw adds them.
 - An entry needs the scores of three judges to win an award of the jury.
 - A judge scores between the opening and the closing of the judging, and may change their scores until then.
 - The ballot holds the running order once it is published, or else every registered entry; 2 to 100 of them.
+  Past 100, publish a running order of fewer entries, or there is no vote.
 - The awards are announced once the judging and the vote are over. They then stay as they are, until an organiser takes
   them back.
 

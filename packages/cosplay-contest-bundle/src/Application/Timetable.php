@@ -31,7 +31,7 @@ final readonly class Timetable
 
     public static function isWindow(?DateTimeImmutable $opens, ?DateTimeImmutable $closes): bool
     {
-        return null === $opens ? null === $closes : null !== $closes && $opens < $closes;
+        return $opens instanceof DateTimeImmutable ? $closes instanceof DateTimeImmutable && $opens < $closes : !$closes instanceof DateTimeImmutable;
     }
 
     /**
@@ -46,12 +46,12 @@ final readonly class Timetable
 
     public function isJudging(DateTimeImmutable $now): bool
     {
-        return null !== $this->judgingOpens && $now >= $this->judgingOpens && $now < $this->judgingCloses;
+        return $this->judgingOpens instanceof DateTimeImmutable && $now >= $this->judgingOpens && $now < $this->judgingCloses;
     }
 
     public function isVoting(DateTimeImmutable $now): bool
     {
-        return null !== $this->voteOpens && $now >= $this->voteOpens && $now < $this->voteCloses;
+        return $this->voteOpens instanceof DateTimeImmutable && $now >= $this->voteOpens && $now < $this->voteCloses;
     }
 
     /**
@@ -59,6 +59,6 @@ final readonly class Timetable
      */
     public function isOver(DateTimeImmutable $now): bool
     {
-        return (null === $this->judgingCloses || $now >= $this->judgingCloses) && (null === $this->voteCloses || $now >= $this->voteCloses);
+        return (!$this->judgingCloses instanceof DateTimeImmutable || $now >= $this->judgingCloses) && (!$this->voteCloses instanceof DateTimeImmutable || $now >= $this->voteCloses);
     }
 }

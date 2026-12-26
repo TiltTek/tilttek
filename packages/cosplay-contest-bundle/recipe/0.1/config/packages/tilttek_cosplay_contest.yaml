@@ -7,5 +7,5 @@ tilttek_cosplay_contest:
     # badge_reader: App\Contest\Badges
     # The service that keeps the music handed in. Without it, the form asks for none.
     # music_library: App\Contest\Music
-    # The template the pages extend; they fill its block "body".
+    # The template the pages extend; they fill its blocks "title" and "body".
     # layout: base.html.twig

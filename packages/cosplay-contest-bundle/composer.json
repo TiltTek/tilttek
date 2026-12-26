@@ -30,8 +30,11 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/proposal-review": "^0.2@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2.2",
@@ -42,39 +45,42 @@
         "symfony/security-core": "^8.2.2",
         "symfony/security-csrf": "^8.2",
         "symfony/translation-contracts": "^3.8",
+        "symfony/ux-twig-component": "^3.9.1",
         "symfony/validator": "^8.2.2",
         "tilttek/cosplay-contest": "^0.1.1@dev",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {
+        "ext-dom": "*",
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/privacy-bundle": "^0.6@dev",
-        "phil/ux-kit-bundle": "^0.11@dev",
+        "phil/privacy-bundle": "^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2.2",
-        "symfony/clock": "^8.2",
         "symfony/css-selector": "^8.2",
         "symfony/dom-crawler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/mime": "^8.2.2",
+        "symfony/process": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2"
     },
     "suggest": {
         "phil/privacy-bundle": "To export and erase what the contests keep of a member with the rest of their account",
-        "phil/ux-kit-bundle": "For the recipes Button, Alert and Celebration the pages are built of, through the Symfony UX Toolkit",
-        "symfony/mime": "For the check of the type of the music handed in",
-        "symfony/ux-twig-component": "For the pages, built of the recipes of a kit of the Symfony UX Toolkit"
+        "symfony/mime": "For the check of the type of the music handed in"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Tilttek\\CosplayContestBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\CosplayContestBundle\\Tests\\": "tests/"
         }
     },
     "config": {
@@ -87,6 +93,13 @@
     "extra": {
         "branch-alias": {
             "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "alert",
+                "button",
+                "celebration"
+            ]
         }
     }
 }

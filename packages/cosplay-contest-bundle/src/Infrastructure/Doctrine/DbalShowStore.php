@@ -6,7 +6,9 @@ namespace Tilttek\CosplayContestBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Tilttek\CosplayContest\Award;
@@ -48,7 +50,7 @@ final readonly class DbalShowStore implements ShowStore
     /** How many times a contest is read without its lock. */
     private const int READS = 3;
 
-    private const string OF_CONTEST = ' WHERE entry IN (SELECT seq FROM '.EntryRecord::TABLE.' WHERE contest = ?)';
+    private const string OF_CONTEST = ' WHERE entry IN (SELECT seq FROM '.EntryRecord::TABLE.' WHERE contest = ?%s)';
 
     private const array CONTEST_TYPES = [
         'opens_at' => Types::DATETIME_IMMUTABLE,
@@ -77,16 +79,12 @@ final readonly class DbalShowStore implements ShowStore
 
             try {
                 $show = $this->read($contest);
-            } catch (InvalidCosplayContest $invalid) {
+
                 if ($revision === $this->revision($contest)) {
-                    throw $invalid;
+                    return $show;
                 }
-
-                continue;
-            }
-
-            if ($revision === $this->revision($contest)) {
-                return $show;
+            } catch (InvalidCosplayContest) {
+                // Two versions mixed, or a row that something else broke: the read under the lock tells which.
             }
         }
 
@@ -98,7 +96,7 @@ final readonly class DbalShowStore implements ShowStore
     {
         try {
             Atomic::run($this->connection, function () use ($show): void {
-                $this->connection->insert(ContestRecord::TABLE, ['id' => $show->contest->id, 'revision' => 1] + self::contestRow($show), self::CONTEST_TYPES);
+                $this->connection->insert(ContestRecord::TABLE, ['id' => $show->contest->id, 'revision' => 1] + $this->contestRow($show), self::CONTEST_TYPES);
                 $this->writeDivisions($show->contest);
             });
         } catch (UniqueConstraintViolationException) {
@@ -110,11 +108,7 @@ final readonly class DbalShowStore implements ShowStore
     public function change(string $contest, callable $work): Show
     {
         return Atomic::run($this->connection, function () use ($contest, $work): Show {
-            if (1 !== (int) $this->connection->executeStatement('UPDATE '.ContestRecord::TABLE.' SET revision = revision + 1 WHERE id = ?', [$contest])) {
-                throw ContestNotFound::withId($contest);
-            }
-
-            $before = $this->read($contest);
+            $before = $this->locked($contest);
             $after = $work($before);
 
             if ($after !== $before) {
@@ -126,21 +120,23 @@ final readonly class DbalShowStore implements ShowStore
     }
 
     #[Override]
-    public function delete(string $contest): void
+    public function delete(string $contest): Show
     {
-        Atomic::run($this->connection, function () use ($contest): void {
+        return Atomic::run($this->connection, function () use ($contest): Show {
+            $show = $this->locked($contest);
+
             // The rows that name others go first: SQLite ignores the foreign keys unless told otherwise.
             foreach ([ContestantRecord::TABLE, ScoreRecord::TABLE, RecusalRecord::TABLE] as $table) {
-                $this->connection->executeStatement('DELETE FROM '.$table.self::OF_CONTEST, [$contest]);
+                $this->connection->executeStatement('DELETE FROM '.$table.' WHERE entry IN (SELECT seq FROM '.EntryRecord::TABLE.' WHERE contest = ?)', [$contest]);
             }
 
             foreach ([EntryRecord::TABLE, DivisionRecord::TABLE, JudgeRecord::TABLE, VoteRecord::TABLE] as $table) {
                 $this->connection->delete($table, ['contest' => $contest]);
             }
 
-            if (1 !== (int) $this->connection->delete(ContestRecord::TABLE, ['id' => $contest])) {
-                throw ContestNotFound::withId($contest);
-            }
+            $this->connection->delete(ContestRecord::TABLE, ['id' => $contest]);
+
+            return $show;
         });
     }
 
@@ -175,6 +171,11 @@ final readonly class DbalShowStore implements ShowStore
     #[Override]
     public function of(string $person): array
     {
+        // The driver of PostgreSQL cuts a text at its first null character: it would find somebody else.
+        if (str_contains($person, "\0")) {
+            return [];
+        }
+
         return array_map(Rows::text(...), $this->connection->fetchFirstColumn(
             'SELECT contest FROM '.EntryRecord::TABLE.' WHERE registered_by = ?'
             .' UNION SELECT e.contest FROM '.EntryRecord::TABLE.' e INNER JOIN '.ContestantRecord::TABLE.' c ON c.entry = e.seq WHERE c.person = ?'
@@ -193,6 +194,8 @@ final readonly class DbalShowStore implements ShowStore
             Atomic::run($this->connection, fn (): int|string => $this->connection->insert(VoteRecord::TABLE, ['contest' => $contest, 'badge' => $vote->badge, 'entry' => $vote->entry]));
         } catch (UniqueConstraintViolationException) {
             throw ContestRefused::voted();
+        } catch (ForeignKeyConstraintViolationException) {
+            throw ContestNotFound::withId($contest);
         }
     }
 
@@ -204,48 +207,75 @@ final readonly class DbalShowStore implements ShowStore
         }
     }
 
+    /**
+     * The contest once every other change of it is done, its row locked until the transaction ends.
+     */
+    private function locked(string $contest): Show
+    {
+        $this->connection->executeStatement('UPDATE '.ContestRecord::TABLE.' SET revision = revision + 1 WHERE id = ?', [$this->exact($contest)]);
+
+        return $this->read($contest, $this->lock());
+    }
+
+    /**
+     * What the reads of a change end with: on MySQL, a transaction that already read something keeps its snapshot, older
+     * than the lock.
+     */
+    private function lock(): string
+    {
+        return $this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform ? ' FOR UPDATE' : '';
+    }
+
     private function revision(string $contest): int
     {
-        $revision = $this->connection->fetchOne('SELECT revision FROM '.ContestRecord::TABLE.' WHERE id = ?', [$contest]);
+        $revision = $this->connection->fetchOne('SELECT revision FROM '.ContestRecord::TABLE.' WHERE id = ?', [$this->exact($contest)]);
 
         return false === $revision ? throw ContestNotFound::withId($contest) : Rows::integer($revision);
     }
 
-    private function read(string $contest): Show
+    /**
+     * The driver of PostgreSQL cuts a text at its first null character: it would find another contest.
+     */
+    private function exact(string $contest): string
     {
-        $row = $this->connection->fetchAssociative('SELECT * FROM '.ContestRecord::TABLE.' WHERE id = ?', [$contest]);
+        return str_contains($contest, "\0") ? throw ContestNotFound::withId($contest) : $contest;
+    }
+
+    private function read(string $contest, string $lock = ''): Show
+    {
+        $row = $this->connection->fetchAssociative('SELECT * FROM '.ContestRecord::TABLE.' WHERE id = ?'.$lock, [$contest]);
 
         if (false === $row) {
             throw ContestNotFound::withId($contest);
         }
 
-        $divisions = array_map(static fn (array $division): Division => new Division(Rows::text($division['id']), Rows::text($division['label']), Rows::nullableInteger($division['capacity']), Rows::integer($division['stage_seconds'])), $this->connection->fetchAllAssociative('SELECT id, label, capacity, stage_seconds FROM '.DivisionRecord::TABLE.' WHERE contest = ? ORDER BY position', [$contest]));
+        $divisions = array_map(static fn (array $division): Division => new Division(Rows::text($division['id']), Rows::text($division['label']), Rows::nullableInteger($division['capacity']), Rows::integer($division['stage_seconds'])), $this->connection->fetchAllAssociative('SELECT id, label, capacity, stage_seconds FROM '.DivisionRecord::TABLE.' WHERE contest = ? ORDER BY position'.$lock, [$contest]));
         $moment = fn (string $column): ?DateTimeImmutable => Rows::nullableMoment($row[$column], $this->connection->getDatabasePlatform());
         $rules = new Contest(Rows::text($row['id']), Rows::text($row['name']), $divisions, $moment('opens_at') ?? throw InvalidCosplayContest::because('A contest opens.'), $moment('closes_at') ?? throw InvalidCosplayContest::because('A contest closes.'), Rows::integer($row['entries_per_person']), Rows::integer($row['changeover_seconds']));
-        [$registrations, $registrants, $sequences] = $this->registrations($rules);
+        [$registrations, $registrants, $sequences] = $this->registrations($rules, $lock);
         $order = null;
 
         if (null !== $row['running_order']) {
             $kept = Rows::decoded($row['running_order']);
-            $order = RunningOrder::of($registrations, self::texts($kept['entries'] ?? null), Rows::integer($kept['breakSeconds'] ?? null));
+            $order = RunningOrder::of($registrations, $this->texts($kept['entries'] ?? null), Rows::integer($kept['breakSeconds'] ?? null));
         }
 
         $judges = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT division, person FROM '.JudgeRecord::TABLE.' WHERE contest = ? ORDER BY division, person', [$contest]) as $judge) {
+        foreach ($this->connection->fetchAllAssociative('SELECT division, person FROM '.JudgeRecord::TABLE.' WHERE contest = ? ORDER BY division, person'.$lock, [$contest]) as $judge) {
             $judges[Rows::text($judge['division'])][] = Rows::text($judge['person']);
         }
 
         $scores = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT entry, judge, scores, given_at FROM '.ScoreRecord::TABLE.self::OF_CONTEST.' ORDER BY entry, judge', [$contest]) as $score) {
-            $scores[self::known($sequences, $score['entry'])][Rows::text($score['judge'])] = new ScoreSheet(self::grid($score['scores']), Rows::moment($score['given_at'], $this->connection->getDatabasePlatform()));
+        foreach ($this->connection->fetchAllAssociative('SELECT entry, judge, scores, given_at FROM '.ScoreRecord::TABLE.\sprintf(self::OF_CONTEST, $lock).' ORDER BY entry, judge'.$lock, [$contest]) as $score) {
+            $scores[$this->known($sequences, $score['entry'])][Rows::text($score['judge'])] = new ScoreSheet($this->grid($score['scores']), Rows::moment($score['given_at'], $this->connection->getDatabasePlatform()));
         }
 
         $recusals = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT entry, judge FROM '.RecusalRecord::TABLE.self::OF_CONTEST.' ORDER BY entry, judge', [$contest]) as $recusal) {
-            $recusals[self::known($sequences, $recusal['entry'])][] = Rows::text($recusal['judge']);
+        foreach ($this->connection->fetchAllAssociative('SELECT entry, judge FROM '.RecusalRecord::TABLE.\sprintf(self::OF_CONTEST, $lock).' ORDER BY entry, judge'.$lock, [$contest]) as $recusal) {
+            $recusals[$this->known($sequences, $recusal['entry'])][] = Rows::text($recusal['judge']);
         }
 
         return new Show(
@@ -260,18 +290,18 @@ final readonly class DbalShowStore implements ShowStore
             Rows::nullableText($row['seed']),
             $order,
             Rows::boolean($row['order_published']),
-            null === $row['awards'] ? null : self::awards(Rows::decoded($row['awards'])),
+            null === $row['awards'] ? null : $this->awards(Rows::decoded($row['awards'])),
         );
     }
 
     /**
      * @return array{Registrations, array<string, string>, array<int, string>} the registrations, who registered each entry, and the entries by sequence
      */
-    private function registrations(Contest $contest): array
+    private function registrations(Contest $contest, string $lock): array
     {
         $people = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT entry, person FROM '.ContestantRecord::TABLE.self::OF_CONTEST.' ORDER BY entry, position', [$contest->id]) as $row) {
+        foreach ($this->connection->fetchAllAssociative('SELECT entry, person FROM '.ContestantRecord::TABLE.\sprintf(self::OF_CONTEST, $lock).' ORDER BY entry, position'.$lock, [$contest->id]) as $row) {
             $people[Rows::integer($row['entry'])][] = Rows::text($row['person']);
         }
 
@@ -279,7 +309,7 @@ final readonly class DbalShowStore implements ShowStore
         $registrants = [];
         $sequences = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT * FROM '.EntryRecord::TABLE.' WHERE contest = ? ORDER BY seq', [$contest->id]) as $row) {
+        foreach ($this->connection->fetchAllAssociative('SELECT * FROM '.EntryRecord::TABLE.' WHERE contest = ? ORDER BY seq'.$lock, [$contest->id]) as $row) {
             $sequence = Rows::integer($row['seq']);
             $id = Rows::text($row['id']);
             $entries[] = [
@@ -307,16 +337,16 @@ final readonly class DbalShowStore implements ShowStore
     private function write(Show $before, Show $after): void
     {
         $contest = $after->contest;
-        $this->connection->update(ContestRecord::TABLE, self::contestRow($after), ['id' => $contest->id], self::CONTEST_TYPES);
+        $this->connection->update(ContestRecord::TABLE, $this->contestRow($after), ['id' => $contest->id], self::CONTEST_TYPES);
 
-        if (self::divisionRows($before->contest) !== self::divisionRows($contest)) {
+        if ($this->divisionRows($before->contest) !== $this->divisionRows($contest)) {
             $this->connection->delete(DivisionRecord::TABLE, ['contest' => $contest->id]);
             $this->writeDivisions($contest);
         }
 
         $sequences = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT seq, id FROM '.EntryRecord::TABLE.' WHERE contest = ?', [$contest->id]) as $row) {
+        foreach ($this->connection->fetchAllAssociative('SELECT seq, id FROM '.EntryRecord::TABLE.' WHERE contest = ?'.$this->lock(), [$contest->id]) as $row) {
             $sequences[Rows::text($row['id'])] = Rows::integer($row['seq']);
         }
 
@@ -330,7 +360,7 @@ final readonly class DbalShowStore implements ShowStore
         foreach ($after->registrations->all() as $entry) {
             $isKept = $before->registrations->has($entry->id);
 
-            if ($isKept && $before->registrations->entry($entry->id)->contestants === $entry->contestants && self::entryRow($before, $entry->id) === self::entryRow($after, $entry->id)) {
+            if ($isKept && $before->registrations->entry($entry->id)->contestants === $entry->contestants && $this->entryRow($before, $entry->id) === $this->entryRow($after, $entry->id)) {
                 continue;
             }
 
@@ -342,7 +372,7 @@ final readonly class DbalShowStore implements ShowStore
 
     private function writeEntry(Show $show, Entry $entry, ?int $sequence): int
     {
-        $values = self::entryRow($show, $entry->id);
+        $values = $this->entryRow($show, $entry->id);
         $types = ['minor' => Types::BOOLEAN, 'guardian_consent' => Types::BOOLEAN];
 
         if (null === $sequence) {
@@ -389,7 +419,7 @@ final readonly class DbalShowStore implements ShowStore
         foreach ($sequences as $entry => $sequence) {
             $sheets = $after->scores[$entry] ?? [];
 
-            if (self::scoreRows($before->scores[$entry] ?? []) !== self::scoreRows($sheets)) {
+            if (($before->scores[$entry] ?? []) !== $sheets) {
                 $this->connection->delete(ScoreRecord::TABLE, ['entry' => $sequence]);
 
                 foreach ($sheets as $judge => $sheet) {
@@ -411,7 +441,7 @@ final readonly class DbalShowStore implements ShowStore
 
     private function writeDivisions(Contest $contest): void
     {
-        foreach (self::divisionRows($contest) as $row) {
+        foreach ($this->divisionRows($contest) as $row) {
             $this->connection->insert(DivisionRecord::TABLE, $row);
         }
     }
@@ -419,12 +449,12 @@ final readonly class DbalShowStore implements ShowStore
     /**
      * @return list<non-empty-array<literal-string, string|int|null>>
      */
-    private static function divisionRows(Contest $contest): array
+    private function divisionRows(Contest $contest): array
     {
         $rows = [];
 
         foreach ($contest->divisions as $position => $division) {
-            $rows[] = ['contest' => $contest->id, 'id' => $division->id, 'position' => $position, 'label' => $division->label, 'capacity' => $division->capacity, 'stage_seconds' => $division->maxStageSeconds];
+            $rows[] = ['contest' => $contest->id, 'id' => $division->id, 'position' => $position, 'label' => Rows::kept($division->label), 'capacity' => $division->capacity, 'stage_seconds' => $division->maxStageSeconds];
         }
 
         return $rows;
@@ -433,7 +463,7 @@ final readonly class DbalShowStore implements ShowStore
     /**
      * @return non-empty-array<literal-string, string|int|bool|null>
      */
-    private static function entryRow(Show $show, string $id): array
+    private function entryRow(Show $show, string $id): array
     {
         $entry = $show->registrations->entry($id);
 
@@ -441,10 +471,10 @@ final readonly class DbalShowStore implements ShowStore
             'contest' => $show->contest->id,
             'division' => $entry->division,
             'registered_by' => $show->registrants[$id],
-            'persona' => $entry->character,
-            'work' => $entry->source,
+            'persona' => Rows::kept($entry->character),
+            'work' => Rows::kept($entry->source),
             'stage_seconds' => $entry->stageSeconds,
-            'music' => $entry->music,
+            'music' => null === $entry->music ? null : Rows::kept($entry->music),
             'photos' => $entry->photos->value,
             'minor' => $entry->minor,
             'guardian_consent' => $entry->guardianConsent,
@@ -453,22 +483,12 @@ final readonly class DbalShowStore implements ShowStore
     }
 
     /**
-     * @param array<array-key, ScoreSheet> $sheets
-     *
-     * @return array<array-key, array{array<string, int>, int}>
-     */
-    private static function scoreRows(array $sheets): array
-    {
-        return array_map(static fn (ScoreSheet $sheet): array => [$sheet->scores, $sheet->givenAt->getTimestamp()], $sheets);
-    }
-
-    /**
      * @return non-empty-array<literal-string, mixed>
      */
-    private static function contestRow(Show $show): array
+    private function contestRow(Show $show): array
     {
         return [
-            'name' => $show->contest->name,
+            'name' => Rows::kept($show->contest->name),
             'opens_at' => $show->contest->opens,
             'closes_at' => $show->contest->closes,
             'entries_per_person' => $show->contest->entriesPerPerson,
@@ -480,8 +500,8 @@ final readonly class DbalShowStore implements ShowStore
             'judging_closes_at' => Rows::utc($show->timetable->judgingCloses),
             'vote_opens_at' => Rows::utc($show->timetable->voteOpens),
             'vote_closes_at' => Rows::utc($show->timetable->voteCloses),
-            'seed' => $show->seed,
-            'running_order' => null === $show->order ? null : Rows::json(['entries' => $show->order->ids(), 'breakSeconds' => $show->order->breakSeconds]),
+            'seed' => null === $show->seed ? null : Rows::kept($show->seed),
+            'running_order' => $show->order instanceof RunningOrder ? Rows::json(['entries' => $show->order->ids(), 'breakSeconds' => $show->order->breakSeconds]) : null,
             'order_published' => $show->orderPublished,
             'awards' => null === $show->awards ? null : Rows::json(array_map(static fn (Award $award): array => ['kind' => $award->kind->value, 'division' => $award->division, 'entries' => $award->entries, 'score' => $award->score], $show->awards)),
         ];
@@ -492,13 +512,13 @@ final readonly class DbalShowStore implements ShowStore
      *
      * @return list<Award>
      */
-    private static function awards(array $rows): array
+    private function awards(array $rows): array
     {
         $awards = [];
 
         foreach ($rows as $row) {
             $kind = \is_array($row) ? AwardKind::tryFrom(Rows::text($row['kind'] ?? null)) : null;
-            $entries = \is_array($row) ? self::texts($row['entries'] ?? null) : [];
+            $entries = \is_array($row) ? $this->texts($row['entries'] ?? null) : [];
             $score = \is_array($row) ? $row['score'] ?? null : null;
 
             if (!\is_array($row) || null === $kind || [] === $entries || (!\is_int($score) && !\is_float($score))) {
@@ -514,7 +534,7 @@ final readonly class DbalShowStore implements ShowStore
     /**
      * @param array<int, string> $sequences
      */
-    private static function known(array $sequences, mixed $sequence): string
+    private function known(array $sequences, mixed $sequence): string
     {
         return $sequences[Rows::integer($sequence)] ?? throw InvalidCosplayContest::because('A row of the jury names an entry of the contest.');
     }
@@ -522,7 +542,7 @@ final readonly class DbalShowStore implements ShowStore
     /**
      * @return array<string, int>
      */
-    private static function grid(mixed $json): array
+    private function grid(mixed $json): array
     {
         $scores = [];
 
@@ -536,7 +556,7 @@ final readonly class DbalShowStore implements ShowStore
     /**
      * @return list<string>
      */
-    private static function texts(mixed $values): array
+    private function texts(mixed $values): array
     {
         return \is_array($values) ? array_map(Rows::text(...), array_values($values)) : throw InvalidCosplayContest::because('A row of the contests holds a list of entries.');
     }

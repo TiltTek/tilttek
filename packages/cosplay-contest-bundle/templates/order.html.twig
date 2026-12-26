@@ -3,6 +3,7 @@
  #}
 {% extends layout %}
 {%- set domain = 'tilttek_cosplay_contest' -%}
+{% block title %}{{ 'order.title'|trans({}, domain) }}{% endblock %}
 {% block body %}
 <main class="tilttek-cosplay-contest">
     <h1>{{ 'order.title'|trans({}, domain) }}</h1>
@@ -13,7 +14,7 @@
         <p id="tilttek-cosplay-contest-draw-help">{{ 'order.draw_help'|trans({}, domain) }}</p>
         <p><label for="tilttek-cosplay-contest-seed">{{ 'order.seed_label'|trans({}, domain) }}</label> <input id="tilttek-cosplay-contest-seed" name="seed" value="{{ show.seed ?? drawn }}" maxlength="200" required></p>
         <p><label for="tilttek-cosplay-contest-break">{{ 'order.break'|trans({}, domain) }}</label> <input id="tilttek-cosplay-contest-break" name="break" type="number" min="0" max="3600" value="{{ show.order.breakSeconds ?? 300 }}" required></p>
-        {% component (cosplay_contest_kit('Button')) with {type: 'submit', 'aria-describedby': 'tilttek-cosplay-contest-draw-help'} %}{% block content %}{{ 'order.draw'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', 'aria-describedby': 'tilttek-cosplay-contest-draw-help'} %}{% block content %}{{ 'order.draw'|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
     {%- if show.order %}
     {%- set off = show.offStage() %}
@@ -24,7 +25,7 @@
     <form method="post" action="{{ path('tilttek_cosplay_contest_publish', {contest: show.contest.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('tilttek_cosplay_contest') }}">
         <input type="hidden" name="published" value="{{ show.orderPublished ? '0' : '1' }}">
-        {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ (show.orderPublished ? 'order.hide' : 'order.publish')|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ (show.orderPublished ? 'order.hide' : 'order.publish')|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
     <ol>
         {%- for slot in show.order.slots() %}
@@ -37,12 +38,12 @@
                     <input type="hidden" name="entry" value="{{ slot.entry.id }}">
                     <label for="{{ about }}-to">{{ 'order.position'|trans({}, domain) }}</label>
                     <input id="{{ about }}-to" name="position" type="number" min="1" max="{{ show.order.ids()|length }}" value="{{ slot.position }}" required aria-describedby="{{ about }}">
-                    {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': about} %}{% block content %}{{ 'order.move'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': about} %}{% block content %}{{ 'order.move'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 </form>
                 <form method="post" action="{{ path('tilttek_cosplay_contest_scratch', {contest: show.contest.id}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('tilttek_cosplay_contest') }}">
                     <input type="hidden" name="entry" value="{{ slot.entry.id }}">
-                    {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': about} %}{% block content %}{{ 'order.scratch'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': about} %}{% block content %}{{ 'order.scratch'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 </form>
             </div>
         </li>

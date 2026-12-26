@@ -28,7 +28,7 @@ final readonly class EntryExport
         $lines = [implode(',', self::COLUMNS)];
 
         foreach ($show->registrations->all() as $entry) {
-            $lines[] = implode(',', array_map(self::cell(...), $this->row($show, $entry, $names, $labels, isset($positions[$entry->id]) ? $positions[$entry->id] + 1 : null)));
+            $lines[] = implode(',', array_map($this->cell(...), $this->row($show, $entry, $names, $labels, isset($positions[$entry->id]) ? $positions[$entry->id] + 1 : null)));
         }
 
         return implode("\r\n", $lines)."\r\n";
@@ -57,7 +57,7 @@ final readonly class EntryExport
         ];
     }
 
-    private static function cell(string|int|null $value): string
+    private function cell(string|int|null $value): string
     {
         if (!\is_string($value)) {
             return (string) $value;

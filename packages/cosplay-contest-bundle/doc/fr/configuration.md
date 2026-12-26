@@ -1,3 +1,4 @@
+<!-- phil-dev source-sha256=c1094cc5cb7834fce9fea0e9c0f103d1e1d71c265d921b6a7123c7c5b7eac1da -->
 # Configuration
 
 ```yaml
@@ -10,7 +11,6 @@ tilttek_cosplay_contest:
     music_library: App\Contest\Music
     vote_secret: '%kernel.secret%'
     layout: base.html.twig
-    kit_subdirectory: ~
 ```
 
 | Option | Défaut | Ce qu'elle fait |
@@ -20,6 +20,5 @@ tilttek_cosplay_contest:
 | `contestant_directory` | aucun | Les noms, les compagnons et les juges. Sans lui, les inscriptions sont en solo et il n'y a pas de juge. |
 | `badge_reader` | aucun | Les badges du vote du public. Sans lui, pas de vote du public. |
 | `music_library` | aucun | Où va la musique. Sans lui, le formulaire n'en demande pas. |
-| `vote_secret` | `%kernel.secret%` | Ce qui sert à hacher les badges. Ne le changez pas pendant un vote : les badges pourraient revoter. |
-| `layout` | `base.html.twig` | Le gabarit que les pages étendent. |
-| `kit_subdirectory` | celui de `ux_toolkit` | Où sont les recettes du kit, sous le dossier des composants. |
+| `vote_secret` | `%kernel.secret%` | Ce qui sert à hacher les badges. Ne le changez pas pendant un vote : les badges pourraient revoter. S'il est vide et que `badge_reader` est réglé, les pages d'un concours répondent une erreur. |
+| `layout` | `base.html.twig` | Le gabarit que les pages étendent, avec les blocs `title` et `body`. |

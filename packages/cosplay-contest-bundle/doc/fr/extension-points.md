@@ -1,3 +1,4 @@
+<!-- phil-dev source-sha256=950cb8af2d540f4a8d0963d60b569edc0fde389e93541b32eba675482136186b -->
 # Points d'extension
 
 Les interfaces et les services ci-dessous sont ceux sur lesquels une application s'appuie. Avant la 1.0, une version
@@ -41,9 +42,9 @@ Un identifiant a de 1 à 64 lettres ASCII, chiffres, « . », « _ » ou « - »
 
 ## Qui peut être nommé
 
-`ContestantDirectory` donne les noms, les membres avec qui s'inscrire, et ceux qui peuvent juger un concours. Être nommé dans
-un groupe prend une des inscriptions permises à une personne : proposez des amis, ou des membres qui ont accepté. Chacun
-peut quitter un groupe à la page du concours.
+`ContestantDirectory` donne les noms, les membres avec qui s'inscrire, et ceux qui peuvent juger un concours. Être
+nommé dans un groupe prend une des inscriptions permises à une personne : proposez des amis, ou des membres qui ont
+accepté. Chacun peut quitter un groupe à la page du concours.
 
 ## Les badges
 
@@ -74,9 +75,9 @@ L'identifiant du badge reste le même quand son code est réimprimé.
 
 ## La musique
 
-`MusicLibrary` garde les fichiers de 20 Mo au plus, dans un format audio, et donne une nouvelle référence pour chacun. Le
-bundle appelle `forget()` quand une inscription est refusée, retirée, effacée ou reçoit un autre fichier, et quand son
-concours est supprimé.
+`MusicLibrary` garde les fichiers de 20 Mo au plus, dans un format audio, et donne une nouvelle référence pour chacun.
+Le bundle appelle `forget()` quand une inscription est refusée, retirée, effacée ou reçoit un autre fichier, et quand
+son concours est supprimé.
 
 ## Les services
 
@@ -89,7 +90,8 @@ concours est supprimé.
 | `Ceremony` | Montre, annonce et reprend les prix. |
 | `ShowStore` | Lit un concours en entier, comme un `Show`. |
 
-Ils vérifient les règles du concours, pas qui demande : vérifiez-le avant de les appeler.
+Ils vérifient les règles du concours, pas qui demande : vérifiez-le avant de les appeler. Un refus est un
+`ContestRefused`, dont la `reason` est un mot que les pages traduisent ; un concours inconnu est un `ContestNotFound`.
 
 ## Les événements
 
@@ -101,7 +103,9 @@ Ils vérifient les règles du concours, pas qui demande : vérifiez-le avant de 
 | `RunningOrderPublished` | L'ordre de passage est publié. |
 | `AwardsAnnounced` | Les prix sont annoncés. |
 
-Ils partent une fois le changement gardé. Un écouteur qui échoue ne l'annule pas, mais la page répond une erreur.
+Ils partent une fois le changement gardé. Un écouteur qui échoue n'annule rien : son erreur va au journal, et le membre
+reçoit la réponse habituelle. Quand votre application appelle un service dans sa propre transaction, les événements
+partent avant sa validation.
 
 ## Les gabarits
 

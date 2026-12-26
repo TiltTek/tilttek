@@ -6,6 +6,7 @@ namespace Tilttek\CosplayContestBundle\Infrastructure\Http;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -50,6 +51,7 @@ final readonly class EntriesController
         $data = EntryData::blank();
         $form = $this->forms->create(EntryType::class, $data, $this->options($show, $member, null));
         $form->handleRequest($request);
+
         $id = NewId::of('e', $data->key);
 
         if ($this->screens->submit($form, fn (): mixed => $this->registry->register($contest, $data->entry($id, $member), $member, $data->file))) {
@@ -71,10 +73,10 @@ final readonly class EntriesController
         }
 
         $data = EntryData::of($kept);
-        $form = $this->forms->create(EntryType::class, $data, $this->options($show, $show->registrants[$entry], $kept));
+        $form = $this->forms->create(EntryType::class, $data, ['keeps_minor' => $kept->minor && !$organizes] + $this->options($show, $show->registrants[$entry], $kept));
         $form->handleRequest($request);
 
-        if ($this->screens->submit($form, fn (): mixed => $this->done(fn () => $this->registry->correct($contest, $data->entry($entry, null), $organizes, $data->file, $data->withoutMusic)))) {
+        if ($this->screens->submit($form, fn (): mixed => $this->done(fn () => $this->registry->correct($contest, $data->entry($entry, null), $organizes, $data->file, $data->withoutMusic, $data->seen ?? '')))) {
             return $this->screens->redirect(self::EDIT, ['contest' => $contest, 'entry' => $entry, 'saved' => 1]);
         }
 
@@ -85,7 +87,7 @@ final readonly class EntriesController
         ], $form);
     }
 
-    public function withdraw(Request $request, string $contest, string $entry): Response
+    public function withdraw(Request $request, string $contest, string $entry): RedirectResponse
     {
         $member = $this->screens->member();
         $show = $this->screens->show($contest);
@@ -103,7 +105,7 @@ final readonly class EntriesController
     /**
      * A contestant leaves a group somebody registered them in.
      */
-    public function leave(Request $request, string $contest, string $entry): Response
+    public function leave(Request $request, string $contest, string $entry): RedirectResponse
     {
         $member = $this->screens->member();
         $show = $this->screens->show($contest);
@@ -129,12 +131,12 @@ final readonly class EntriesController
     /**
      * The members the form offers: those of the entry stay, even when nobody may choose them any more.
      *
-     * @return array{people: array<string, string>, divisions: array<string, string>, is_new: bool, has_music: bool, takes_music: bool}
+     * @return array{people: array<array-key, string>, divisions: array<string, string>, is_new: bool, has_music: bool, takes_music: bool}
      */
     private function options(Show $show, string $registrant, ?Entry $kept): array
     {
         $people = $this->directory->companions($registrant) + $this->people->names($kept->contestants ?? []);
-        unset($people[null === $kept ? $registrant : '']);
+        unset($people[$kept instanceof Entry ? '' : $registrant]);
         asort($people, \SORT_NATURAL | \SORT_FLAG_CASE);
         $divisions = [];
 

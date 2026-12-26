@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tilttek\CosplayContestBundle\Domain\Model;
 
 use DateTimeImmutable;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -14,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: self::TABLE)]
 #[ORM\Index(name: 'tilttek_cosplay_contest_score_judge', columns: ['judge'])]
-final readonly class ScoreRecord
+final class ScoreRecord
 {
     public const string TABLE = 'tilttek_cosplay_contest_score';
 
@@ -22,14 +21,14 @@ final readonly class ScoreRecord
         #[ORM\Id]
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(name: 'entry', referencedColumnName: 'seq', nullable: false, onDelete: 'CASCADE')]
-        public EntryRecord $entry,
+        public readonly EntryRecord $entry,
         #[ORM\Id]
-        #[ORM\Column(name: 'judge', type: Types::STRING, length: ContestRecord::IDENTIFIER)]
-        public string $judge,
-        #[ORM\Column(name: 'scores', type: Types::TEXT)]
-        public string $scores,
-        #[ORM\Column(name: 'given_at', type: Types::DATETIME_IMMUTABLE)]
-        public DateTimeImmutable $givenAt,
+        #[ORM\Column(name: 'judge', type: 'string', length: ContestRecord::IDENTIFIER)]
+        public readonly string $judge,
+        #[ORM\Column(name: 'scores', type: 'text')]
+        public readonly string $scores,
+        #[ORM\Column(name: 'given_at', type: 'datetime_immutable')]
+        public readonly DateTimeImmutable $givenAt,
     ) {
     }
 }

@@ -6,6 +6,7 @@ namespace Tilttek\CosplayContestBundle\Infrastructure\Http;
 
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -84,7 +85,7 @@ final readonly class DeskController
         $form->handleRequest($request);
 
         if ($this->screens->submit($form, function () use ($data, $contest): null {
-            $this->registry->configure($data->contest($contest), $data->timetable(), $data->published, $data->bestInShow);
+            $this->registry->configure($data->contest($contest), $data->timetable(), $data->published, $data->bestInShow, $data->seen ?? '');
 
             return null;
         })) {
@@ -94,7 +95,7 @@ final readonly class DeskController
         return $this->screens->render($request, 'settings.html.twig', $show, [], $form);
     }
 
-    public function delete(Request $request, string $contest): Response
+    public function delete(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
         $isConfirmed = '1' === $request->request->getString('confirm');
@@ -109,7 +110,7 @@ final readonly class DeskController
     /**
      * Names a judge of a division, one the directory offers, or takes one out.
      */
-    public function judge(Request $request, string $contest): Response
+    public function judge(Request $request, string $contest): RedirectResponse
     {
         $this->screens->run($contest);
         $person = $request->request->getString('person');

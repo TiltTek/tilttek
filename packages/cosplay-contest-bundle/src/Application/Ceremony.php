@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tilttek\CosplayContestBundle\Application;
 
 use Psr\Clock\ClockInterface;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Tilttek\CosplayContest\Award;
 use Tilttek\CosplayContest\Awards;
 use Tilttek\CosplayContestBundle\Application\Contract\ShowStore;
@@ -24,7 +23,7 @@ final readonly class Ceremony
         private JuryRoom $jury,
         private PublicPoll $poll,
         private ClockInterface $clock,
-        private EventDispatcherInterface $events,
+        private Announcements $events,
     ) {
     }
 
@@ -69,7 +68,7 @@ final readonly class Ceremony
         })->awards ?? [];
 
         if ($isNew) {
-            $this->events->dispatch(new AwardsAnnounced($contest, $awards));
+            $this->events->tell(new AwardsAnnounced($contest, $awards));
         }
     }
 

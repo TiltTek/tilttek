@@ -10,13 +10,15 @@
 
 ## Who reads it
 
-Everybody reads the characters on stage, never the names of the contestants. The judges read the names of the entries they
-score; the organisers read all of them, the consents included.
+Everybody reads the characters on stage, never the names of the contestants. The judges read the names of the entries
+they score. The organisers read all of them, and they alone read the agreements about the photos and the minors, with
+who registered the entry, in its form.
 
 ## Export and erasure
 
-With `phil/privacy-bundle`, the module `tilttek_cosplay_contest` gives a member their entries, their divisions as a judge,
-the scores they gave and the entries they left to the others.
+With `phil/privacy-bundle`, the module `tilttek_cosplay_contest` gives a member their entries, their divisions as a
+judge, the scores they gave and the entries they left to the others. Of a group, the agreements go to who registered it
+only: they may be about somebody else.
 
 The erasure withdraws the entries they are alone in, with their music, and takes them out of the groups, which go on
 without them. It removes them from the jury, with their scores and the entries they left, so the standings may change;

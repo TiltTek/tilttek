@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\CosplayContestBundle\Application;
 
+use DateTimeImmutable;
+use LogicException;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 use Tilttek\CosplayContest\Exception\CosplayContestExceptionInterface;
@@ -35,10 +37,20 @@ final readonly class PublicPoll
 
     /**
      * Whether a badge may vote now.
+     *
+     * @throws LogicException when the secret of the votes is empty: better on the first page opened than at the first vote
      */
     public function isOpen(Show $show): bool
     {
-        return $this->badges instanceof BadgeReader && $show->timetable->isVoting($this->clock->now()) && $this->ballot($show) instanceof PublicVote;
+        if (!$this->badges instanceof BadgeReader) {
+            return false;
+        }
+
+        if ('' === $this->secret) {
+            throw new LogicException('The secret of the public vote is empty: set APP_SECRET, or "vote_secret" of "tilttek_cosplay_contest".');
+        }
+
+        return $show->timetable->isVoting($this->clock->now()) && $this->ballot($show) instanceof PublicVote;
     }
 
     /**
@@ -66,7 +78,7 @@ final readonly class PublicPoll
         }
 
         $contest = $show->contest->id;
-        $badge = '' === $code || \strlen($code) > self::CODE || !mb_check_encoding($code, 'UTF-8') ? null : $this->badges?->read($contest, $code);
+        $badge = '' === $code || \strlen($code) > self::CODE || str_contains($code, "\0") || !mb_check_encoding($code, 'UTF-8') ? null : $this->badges?->read($contest, $code);
 
         if (!$badge instanceof Badge) {
             throw ContestRefused::badge();
@@ -80,6 +92,6 @@ final readonly class PublicPoll
      */
     public function count(Show $show): ?PublicVoteResult
     {
-        return null === $show->timetable->voteOpens ? null : $this->ballot($show)?->count($this->shows->votes($show->contest->id));
+        return $show->timetable->voteOpens instanceof DateTimeImmutable ? $this->ballot($show)?->count($this->shows->votes($show->contest->id)) : null;
     }
 }

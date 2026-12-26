@@ -10,7 +10,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tilttek\CosplayContestBundle\Infrastructure\DependencyInjection\CosplayContestServices;
-use Tilttek\CosplayContestBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 
 /**
  * Costume contests in a Symfony application, on `tilttek/cosplay-contest`:
@@ -24,8 +23,8 @@ use Tilttek\CosplayContestBundle\Infrastructure\DependencyInjection\KitSubdirect
  * ```
  *
  * The configuration names the services of the application that say who the viewer is and what they run, name the members,
- * read the badges of the public vote and keep the music, then the entity manager of the tables, the layout the pages extend
- * and where the recipes of the UX kit are.
+ * read the badges of the public vote and keep the music, then the entity manager of the tables and the layout the pages
+ * extend.
  *
  * @phpstan-import-type CosplayContestConfig from CosplayContestServices
  */
@@ -33,12 +32,6 @@ final class TilttekCosplayContestBundle extends AbstractBundle
 {
     #[Override]
     protected string $extensionAlias = 'tilttek_cosplay_contest';
-
-    #[Override]
-    public function build(ContainerBuilder $container): void
-    {
-        $container->addCompilerPass(new KitSubdirectoryPass());
-    }
 
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -72,13 +65,9 @@ final class TilttekCosplayContestBundle extends AbstractBundle
                     ->defaultValue('%kernel.secret%')
                 ->end()
                 ->scalarNode('layout')
-                    ->info('The template the pages extend; they fill its block "body".')
+                    ->info('The template the pages extend; they fill its blocks "title" and "body".')
                     ->cannotBeEmpty()
                     ->defaultValue('base.html.twig')
-                ->end()
-                ->scalarNode('kit_subdirectory')
-                    ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null.')
-                    ->defaultNull()
                 ->end()
             ->end();
     }
@@ -87,7 +76,7 @@ final class TilttekCosplayContestBundle extends AbstractBundle
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if ($builder->hasExtension('doctrine')) {
-            $container->extension('doctrine', ['orm' => ['entity_managers' => [self::entityManager($builder) => ['mappings' => ['TilttekCosplayContest' => [
+            $container->extension('doctrine', ['orm' => ['entity_managers' => [$this->entityManager($builder) => ['mappings' => ['TilttekCosplayContest' => [
                 'type' => 'attribute',
                 'is_bundle' => false,
                 'dir' => __DIR__.'/Domain/Model',
@@ -109,7 +98,7 @@ final class TilttekCosplayContestBundle extends AbstractBundle
     /**
      * The entity manager the tables are mapped on: the option, read before the tree above processes it.
      */
-    private static function entityManager(ContainerBuilder $builder): string
+    private function entityManager(ContainerBuilder $builder): string
     {
         $name = 'default';
 
