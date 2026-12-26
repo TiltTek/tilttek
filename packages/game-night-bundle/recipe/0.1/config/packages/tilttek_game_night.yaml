@@ -1,0 +1,20 @@
+tilttek_game_night:
+    # The service that keeps the catalogue of games, a Tilttek\GameCatalog\Contract\CatalogStore. Without it, the
+    # application defines Tilttek\GameCatalog\Catalog.
+    # catalog_store: App\Game\DoctrineCatalogStore
+    # The service that says who the viewer is and who plans nights. Every screen is refused without it.
+    # night_access: App\Night\Access
+    # The service that names the members, and gives those who may host. Without it, no member is named.
+    # member_directory: App\Night\Members
+    # The venues, their names by identifier. A night is planned in one of them.
+    # venues:
+    #     club: The club room
+    # The service that searches the games by title. Without it, a game is found by its identifier.
+    # game_index: App\Game\GameSearch
+    # The services that give the games of the club and those the members can bring, for the suggestions.
+    # club_library: App\Game\Library
+    # shelf_reader: App\Game\MemberShelves
+    # The service that keeps the games played, a Tilttek\GameNight\Contract\PlayJournal.
+    # play_journal: App\Play\NightPlayJournal
+    # The template the pages extend; they fill its blocks "title" and "body".
+    # layout: base.html.twig

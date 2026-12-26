@@ -1,0 +1,30 @@
+<!-- phil-dev source-sha256=a37482c2f9317ddacf47a0c7ec2f11987b05e0d0b363f5ede99a5238f46b57aa -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `tilttek/game-night-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.0-alpha.
+
+### Ajouté
+
+- `TilttekGameNightBundle` et sa configuration `tilttek_game_night` : le gestionnaire d'entités, les services de
+  l'application, les lieux, la mise en page et le kit de composants.
+- `DbalNightStore`, le stockage de `tilttek/game-night` sur Doctrine : les soirées, leurs tables, leurs inscriptions et
+  leurs votes, chaque soirée gardée à sa version.
+- Les pages d'un membre : les soirées à venir et les siennes, une place seul ou avec un invité, la liste d'attente, une
+  table et un vote.
+- Les pages d'un animateur : un brouillon, sa publication, ses tables, les jeux proposés, qui s'assoit où, l'annulation,
+  et une autre soirée comme une qu'il a animée.
+- Les jeux suggérés pour une table ou un nombre de joueurs, parmi ceux du club et ceux que les membres peuvent apporter.
+- Les parties jouées, envoyées au carnet de parties de l'application.
+- Les ports `NightAccess`, `MemberDirectory`, `VenueDirectory`, `GameIndex`, `ClubLibrary` et `NightCatalog`.
+- Les événements de `tilttek/game-night`, distribués par le répartiteur d'événements de l'application ; un écouteur qui
+  échoue est noté au journal et n'arrête pas les suivants.
+- L'exportation et l'effacement d'un membre par `phil/privacy-bundle`, et `NightForgetter` sans lui.
+- Les textes des pages en anglais et en français.

@@ -1,0 +1,66 @@
+{#
+ # The games that suit the players and the time there is, and why.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_night' -%}
+{% block title %}{{ 'suggestions.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+{%- set here = {night: night.id} -%}
+<main class="tilttek-game-night">
+    <h1>{{ 'suggestions.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameNight/_nav.html.twig', {current: ''}) }}
+    <form method="get" action="{{ path('tilttek_game_night_suggestions', here) }}" class="tilttek-game-night__actions">
+        <label for="tilttek-game-night-at">{{ 'suggestions.table'|trans({}, domain) }}</label>
+        <select id="tilttek-game-night-at" name="table">
+            <option value="">{{ 'suggestions.everybody'|trans({}, domain) }}</option>
+            {%- for choice in tables %}
+            <option value="{{ choice.id }}"{% if choice.id == table %} selected{% endif %}>{{ (choice.title is null ? 'table.number' : 'table.name')|trans({number: choice.number, game: choice.title}, domain) }}</option>
+            {%- endfor %}
+        </select>
+        <label for="tilttek-game-night-players">{{ 'suggestions.players'|trans({}, domain) }}</label>
+        <input id="tilttek-game-night-players" type="number" name="players" value="{{ players }}" min="1" max="{{ most }}" aria-describedby="tilttek-game-night-players-help">
+        {% component (game_night_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'suggestions.show'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+    <p id="tilttek-game-night-players-help">{{ 'suggestions.players_help'|trans({}, domain) }}</p>
+    <p>{{ 'suggestions.help'|trans({players: criteria.players, minutes: criteria.minutes}, domain) }}</p>
+    {%- if suggestions is empty %}
+    <p>{{ 'suggestions.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-game-night__list">
+        {%- for line in suggestions %}
+        {%- set game = line.suggestion %}
+        {%- set about = 'tilttek-game-night-suggestion-' ~ loop.index %}
+        <li>
+            <p id="{{ about }}"><strong>{{ game.name }}</strong> · {{ 'suggestions.count'|trans({min: game.players.min, max: game.players.max}, domain) }} · {{ (game.playtime is null ? 'suggestions.no_playtime' : 'suggestions.playtime')|trans({min: game.playtime.min|default(0), max: game.playtime.max|default(0)}, domain) }}</p>
+            {%- if game.choice is not null %}
+            <p>{{ ('suggestions.' ~ game.choice.value)|trans({players: criteria.players, count: game.choiceVotes}, domain) }}</p>
+            {%- endif %}
+            {%- if game.averageRating is not null %}
+            <p>{{ 'suggestions.rating'|trans({rating: game.averageRating / 100, count: game.ratingVotes}, domain) }}</p>
+            {%- endif %}
+            {%- if line.owners is not empty %}
+            <p>{{ 'suggestions.owners'|trans({names: line.owners|join(', ')}, domain) }}</p>
+            {%- endif %}
+            {%- if game.inLibrary %}
+            <p>{{ 'suggestions.library'|trans({}, domain) }}</p>
+            {%- endif %}
+            <div class="tilttek-game-night__actions">
+                {%- if game.boardGameGeekLink is not null %}
+                <a href="{{ game.boardGameGeekLink }}" rel="noopener noreferrer" aria-describedby="{{ about }}">{{ 'suggestions.bgg'|trans({}, domain) }}</a>
+                {%- endif %}
+                {%- if line.proposed %}
+                <span>{{ 'games.proposed'|trans({}, domain) }}</span>
+                {%- elseif night.runs and not night.started %}
+                {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_propose', here), fields: {game: game.game}, label: 'games.propose'|trans({}, domain), help: about}) }}
+                {%- endif %}
+                {%- if night.runs %}
+                <a href="{{ path('tilttek_game_night_table_add', {night: night.id, game: game.game}) }}" aria-describedby="{{ about }}">{{ 'games.plan'|trans({}, domain) }}</a>
+                {%- endif %}
+            </div>
+        </li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    <p><a href="{{ path('tilttek_game_night_night', here) }}">{{ 'suggestions.back'|trans({}, domain) }}</a></p>
+</main>
+{% endblock %}

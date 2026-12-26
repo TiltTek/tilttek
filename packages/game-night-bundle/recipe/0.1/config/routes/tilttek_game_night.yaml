@@ -1,0 +1,3 @@
+tilttek_game_night:
+    resource: '@TilttekGameNightBundle/config/routes.php'
+    prefix: /game-nights

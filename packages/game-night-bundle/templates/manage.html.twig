@@ -1,0 +1,121 @@
+{#
+ # The page a host runs a night from: its state, its tables, its vote and those who come.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_night' -%}
+{% block title %}{{ 'manage.title'|trans({at: night.line.startsAt}, domain) }}{% endblock %}
+{% block body %}
+{%- set line = night.line -%}
+{%- set here = {night: line.id} -%}
+{%- set alive = line.status.value != 'cancelled' -%}
+<main class="tilttek-game-night">
+    <h1>{{ 'manage.title'|trans({at: line.startsAt}, domain) }}</h1>
+    {{ include('@TilttekGameNight/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekGameNight/_notice.html.twig') }}
+    <p>{{ include('@TilttekGameNight/_facts.html.twig', {night: line}) }}{{ include('@TilttekGameNight/_status.html.twig', {night: line}) }}</p>
+    <ul role="list" class="tilttek-game-night__actions">
+        <li><a href="{{ path('tilttek_game_night_night', here) }}">{{ 'manage.night'|trans({}, domain) }}</a></li>
+        {%- if plans %}
+        <li><a href="{{ path('tilttek_game_night_again', here) }}">{{ 'manage.again'|trans({}, domain) }}</a></li>
+        {%- endif %}
+        {%- if alive %}
+        <li><a href="{{ path('tilttek_game_night_games', here) }}">{{ (journal and line.started and line.status.value == 'published' ? 'manage.games_played' : 'manage.games')|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_game_night_suggestions', here) }}">{{ 'suggestions.link'|trans({}, domain) }}</a></li>
+        {%- endif %}
+    </ul>
+    {%- if line.status.value == 'draft' and not line.started %}
+    <section aria-labelledby="tilttek-game-night-publish">
+        <h2 id="tilttek-game-night-publish">{{ 'publish.title'|trans({}, domain) }}</h2>
+        <p id="tilttek-game-night-publish-help">{{ (night.tables is empty ? 'publish.no_table' : 'publish.help')|trans({}, domain) }}</p>
+        {%- if night.tables is not empty %}
+        {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_publish', here), label: 'publish.title'|trans({}, domain), variant: 'primary', help: 'tilttek-game-night-publish-help'}) }}
+        {%- endif %}
+    </section>
+    {%- endif %}
+    <section aria-labelledby="tilttek-game-night-tables">
+        <h2 id="tilttek-game-night-tables">{{ 'tables.title'|trans({}, domain) }}</h2>
+        {%- if night.tables is empty %}
+        <p>{{ 'tables.none'|trans({}, domain) }}</p>
+        {%- else %}
+        <ul role="list" class="tilttek-game-night__list">
+            {%- for table in night.tables %}
+            {%- set about = 'tilttek-game-night-table-' ~ table.number %}
+            <li>
+                <p id="{{ about }}">{{ include('@TilttekGameNight/_table.html.twig') }}</p>
+                {%- if table.members is not empty %}
+                <p>{{ 'tables.members'|trans({names: table.members|join(', ')}, domain) }}</p>
+                {%- endif %}
+                {%- if alive %}
+                <div class="tilttek-game-night__actions">
+                    <a href="{{ path('tilttek_game_night_table_edit', {night: line.id, table: table.id}) }}" aria-describedby="{{ about }}">{{ 'tables.edit'|trans({}, domain) }}</a>
+                    {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_table_remove', {night: line.id, table: table.id}), label: 'tables.remove'|trans({}, domain), help: about}) }}
+                </div>
+                {%- endif %}
+            </li>
+            {%- endfor %}
+        </ul>
+        {%- endif %}
+        {%- if alive %}
+        <p><a href="{{ path('tilttek_game_night_table_add', here) }}">{{ 'tables.add'|trans({}, domain) }}</a></p>
+        {%- endif %}
+    </section>
+    <section aria-labelledby="tilttek-game-night-vote">
+        <h2 id="tilttek-game-night-vote">{{ 'vote.title'|trans({}, domain) }}</h2>
+        {%- if night.candidates is empty %}
+        <p>{{ 'vote.none'|trans({}, domain) }}</p>
+        {%- else %}
+        <p>{{ ('vote.' ~ night.outcome.value)|trans({count: night.votes}, domain) }}</p>
+        <ul role="list" class="tilttek-game-night__list">
+            {%- for game in night.candidates %}
+            {%- set about = 'tilttek-game-night-game-' ~ loop.index %}
+            <li>
+                <p id="{{ about }}">{{ include('@TilttekGameNight/_candidate.html.twig') }}</p>
+                {%- if alive and not line.started %}
+                {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_drop', here), fields: {game: game.id}, label: 'vote.drop'|trans({}, domain), help: about}) }}
+                {%- endif %}
+            </li>
+            {%- endfor %}
+        </ul>
+        {%- endif %}
+    </section>
+    <section aria-labelledby="tilttek-game-night-members">
+        <h2 id="tilttek-game-night-members">{{ 'members.title'|trans({}, domain) }}</h2>
+        {%- if night.members is empty %}
+        <p>{{ 'members.none'|trans({}, domain) }}</p>
+        {%- else %}
+        <ul role="list" class="tilttek-game-night__list">
+            {%- for member in night.members %}
+            {%- set about = 'tilttek-game-night-member-' ~ loop.index %}
+            <li>
+                <p id="{{ about }}"><strong>{{ member.name }}</strong>{% if member.guest %} · {{ 'members.guest'|trans({}, domain) }}{% endif %}{% if not member.confirmed %} · {{ 'members.waiting'|trans({}, domain) }}{% endif %}</p>
+                {%- if line.open %}
+                <div class="tilttek-game-night__actions">
+                    {%- if member.confirmed and night.tables is not empty %}
+                    <form method="post" action="{{ path('tilttek_game_night_seat', here) }}" class="tilttek-game-night__actions">
+                        <input type="hidden" name="_token" value="{{ csrf_token('tilttek_game_night') }}">
+                        <input type="hidden" name="member" value="{{ member.id }}">
+                        <label for="{{ about }}-at">{{ 'members.table'|trans({}, domain) }}</label>
+                        <select id="{{ about }}-at" name="table" aria-describedby="{{ about }}">
+                            <option value="">{{ 'members.nowhere'|trans({}, domain) }}</option>
+                            {%- for table in night.tables %}
+                            <option value="{{ table.id }}"{% if table.id == member.table %} selected{% endif %}>{{ (table.title is null ? 'table.number' : 'table.name')|trans({number: table.number, game: table.title}, domain) }}</option>
+                            {%- endfor %}
+                        </select>
+                        {% component (game_night_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': about} %}{% block content %}{{ 'members.seat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    </form>
+                    {%- endif %}
+                    {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_unregister', here), fields: {member: member.id}, label: 'members.remove'|trans({}, domain), help: about}) }}
+                </div>
+                {%- endif %}
+            </li>
+            {%- endfor %}
+        </ul>
+        {%- endif %}
+    </section>
+    {%- if line.status.value == 'draft' %}
+    {{ include('@TilttekGameNight/_confirmed.html.twig', {name: 'delete', action: path('tilttek_game_night_delete', here)}) }}
+    {%- elseif alive and not line.ended %}
+    {{ include('@TilttekGameNight/_confirmed.html.twig', {name: 'cancel_night', action: path('tilttek_game_night_cancel', here)}) }}
+    {%- endif %}
+</main>
+{% endblock %}

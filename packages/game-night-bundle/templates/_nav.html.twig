@@ -1,0 +1,14 @@
+{#
+ # The links between the screens.
+ #
+ # current: the key of the page shown, or an empty text
+ #}
+{%- set domain = 'tilttek_game_night' -%}
+<link rel="stylesheet" href="{{ path('tilttek_game_night_css') }}">
+<nav class="tilttek-game-night__nav" aria-label="{{ 'nav.label'|trans({}, domain) }}">
+    <ul role="list">
+        {%- for page in plans ? ['index', 'mine', 'hosted', 'plan'] : ['index', 'mine'] %}
+        <li><a href="{{ path('tilttek_game_night_' ~ page) }}"{% if current == page %} aria-current="page"{% endif %}>{{ ('nav.' ~ page)|trans({}, domain) }}</a></li>
+        {%- endfor %}
+    </ul>
+</nav>
