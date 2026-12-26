@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f162f19641458fb4cdd1d439321f8ef6e37b938a400719a41c2f5c5adf7b8093 -->
+<!-- phil-dev source-sha256=e273b0cb5b387e7785b6e3e7ce14ea7ccba2b72e0fbef21b7a43bcfb3b6d050c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/heraldry` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Svg\Style::Hatching`, le dernier argument de `Svg\SvgRenderer` : les armes dessinées en hachures héraldiques, chaque
+  métal et chaque couleur dans son motif de lignes ou de points, d'une seule encre sur blanc, pour imprimer en noir et
+  blanc ou pour qui ne distingue pas les couleurs. Les dessins en couleurs ne changent pas.
 
 ## Non publié
 
