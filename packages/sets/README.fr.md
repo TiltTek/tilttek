@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53a001fab357506c34fdd6f3dc8d6fd3d1c95f688a1115ff8818721e837412ca -->
+<!-- phil-dev source-sha256=73bf9fa76dbecc942b40d33af3dca68fcd6dc39867f4d760d867a8151acb84b1 -->
 # tilttek/sets
 
 **Des ensembles pour les badges, les collections et autres jeux de ludification : définitions versionnées, paliers,
@@ -26,7 +26,7 @@ PHP simple, avec des ports pour ses stockages et des adaptateurs en mémoire.
 
 | Partie | État |
 |---|---|
-| `SetDefinition`, `Tier`, `Reward` : ensembles versionnés, membres ordonnés, paliers vérifiés du plus facile au plus difficile, récompenses opaques, lus depuis des tableaux et du JSON et écrits vers eux | Implémenté et testé |
+| `SetDefinition`, `Tier`, `Reward` : ensembles versionnés, membres ordonnés, paliers vérifiés du plus facile au plus difficile, récompenses opaques, membres retirés, lus depuis des tableaux et du JSON et écrits vers eux | Implémenté et testé |
 | `Holdings`, `Evaluation` : ce qu'un détenteur possède, à un niveau, mesuré par rapport à un ensemble | Implémenté et testé |
 | `Sets`, `Progress`, `Completion` : versions définies, progression, complétions enregistrées une seule fois et jamais reprises | Implémenté et testé |
 | `Event\SetCompleted`, `Event\TierReached` : annoncés une seule fois, avec les récompenses déclarées | Implémenté et testé |

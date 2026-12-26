@@ -6,6 +6,16 @@ All notable changes to `tilttek/sets` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.5-alpha.
+
+### Added
+
+- `SetDefinition::$retired`: the members a set no longer requires, in a new version of it. `Evaluation::$retiredOwned`
+  gives those a holder owns, to be shown; no one is told they miss one, and they count in no percentage, no tier and no
+  completion. `requiredCount()` gives how many members the set still requires.
+
 ## 0.3.3-alpha - 2026-12-22
 
 ### Fixed

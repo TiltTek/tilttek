@@ -22,7 +22,7 @@ e-mail address; moments are in UTC. It is a plain PHP library, with ports for it
 
 | Part | State |
 |---|---|
-| `SetDefinition`, `Tier`, `Reward`: versioned sets, ordered members, tiers checked from easiest to hardest, opaque rewards, read from and written to arrays and JSON | Implemented and tested |
+| `SetDefinition`, `Tier`, `Reward`: versioned sets, ordered members, tiers checked from easiest to hardest, opaque rewards, retired members, read from and written to arrays and JSON | Implemented and tested |
 | `Holdings`, `Evaluation`: what a holder owns, at a level, measured against a set | Implemented and tested |
 | `Sets`, `Progress`, `Completion`: versions defined, progress, completions recorded once and never taken back | Implemented and tested |
 | `Event\SetCompleted`, `Event\TierReached`: told once, with the rewards declared | Implemented and tested |

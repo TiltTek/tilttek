@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d228947ccb6a1a56285d64cb3cee961bcb0a5790115ccb019c2ff95e838c954 -->
+<!-- phil-dev source-sha256=e29428aefa2618ab8b6370533040797521cff30cb81401546b85fb8a76a9638d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/sets` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.5-alpha.
+
+### Ajouté
+
+- `SetDefinition::$retired` : les membres qu'un ensemble n'exige plus, dans une nouvelle version de celui-ci.
+  `Evaluation::$retiredOwned` donne ceux qu'un détenteur possède, pour les montrer ; personne n'apprend qu'il lui en
+  manque un, et ils ne comptent dans aucun pourcentage, aucun palier ni aucune complétion. `requiredCount()` donne
+  combien de membres l'ensemble exige encore.
 
 ## 0.3.3-alpha - 2026-12-22
 

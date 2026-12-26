@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e50dbf0df6f07b87d902749d84b2f032bd893adeaf8a12ff91627ef640651436 -->
+<!-- phil-dev source-sha256=9c80f025e13a6ceffcea221a08697411c63ee403d40a7782489f991b608ff618 -->
 # Progression et complétions
 
 ## Possessions
@@ -15,9 +15,10 @@ au plus 100 000 membres, chacun à un niveau d'au plus 1 000.
 | De `Evaluation` | Donne |
 |---|---|
 | `$owned`, `$missing` | Les membres possédés et manquants, dans l'ordre de l'ensemble |
+| `$retiredOwned` | Les [membres retirés](defining-sets.md#membres-retirés) possédés, pour les montrer : ils ne comptent dans aucun des chiffres ci-dessous |
 | `total()`, `ownedCount()` | *12 sur 20* |
 | `percent()` | La part possédée, arrondie à l'inférieur : 100 seulement quand l'ensemble est complet |
-| `isComplete()` | Chaque membre possédé, à n'importe quel niveau |
+| `isComplete()` | Chaque membre que l'ensemble exige possédé, à n'importe quel niveau |
 | `$tiersReached`, `hasReached($code)`, `nextTier()` | Les paliers atteints, dans l'ordre, et le premier palier non atteint |
 
 ## Enregistrement
@@ -95,7 +96,7 @@ l'application. Sans répartiteur, une complétion est marquée remise dès qu'el
 | `$evaluation` | L'évaluation par rapport à la dernière version |
 | `$completions`, `$recorded` | Chaque complétion du détenteur dans l'ensemble, et celles que cet appel a écrites |
 | `completion()`, `completedOnce()` | La complétion de l'ensemble lui-même, sous n'importe quelle version |
-| `isComplete()` | Chaque membre de la dernière version possédé en ce moment |
+| `isComplete()` | Chaque membre que la dernière version exige possédé en ce moment |
 | `completedUnderEarlierVersion()` | Complété une fois, sous une version antérieure, et non complet sous la dernière |
 | `tierReachedOnce($code)` | Le palier atteint une fois, sous n'importe quelle version |
 
