@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=826fd2d419bfd38a298c3aa969b1def617ebb647e2c78b8d279311602ff67d45 -->
+<!-- phil-dev source-sha256=4e476cc890f14ce7791823d7e0aeda711473fa9be864976ae32bb49d27ba8942 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/rules-lookup` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Store\InMemoryRuleStore` : quand rien ne répond, chaque mot de cinq lettres ou plus est cherché de nouveau à une faute
+  de frappe près — une lettre ajoutée, oubliée ou remplacée, ou deux voisines inversées. `RuleMatches::$closeWords`,
+  `SearchResults::$closeWords` et `SearchResults::isApproximate()` le disent.
+- `RuleHit::excerpt()` et `ExcerptPart` : un court morceau du texte autour du mot trouvé, en parties de texte brut,
+  marquées ou non, jamais du HTML.
 
 ## Non publié
 

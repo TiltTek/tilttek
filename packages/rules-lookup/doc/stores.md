@@ -28,14 +28,17 @@ The store never changes once made: a worker shares it between requests, and `wit
 one identifier are refused with an `InvalidRule`.
 
 A search reads only the rules that hold every word in some title or text, found by the index, before scoring them in
-the reader's locale. The start of a word stands for at most 64 words of the store.
+the reader's locale. The start of a word, or a word with a typo, stands for at most 64 words of the store. Only a search
+that finds nothing reads the whole vocabulary, for the words one typo away.
 
 ## A store of your own
 
 A store in a database — on Doctrine DBAL — or in a search engine is an adapter the application writes, or a future
 bundle provides: it implements `Contract\RuleStore`, folds the words of the rules as the library does, and keeps every
 rule's provenance with it, so that each result still carries its attribution. The query it receives is already
-checked and folded: `RuleQuery::$words` and `RuleQuery::phrase()` are what it searches for.
+checked and folded: `RuleQuery::$words` and `RuleQuery::phrase()` are what it searches for. A store that forgives typos
+gives the words it searched instead in `RuleMatches::$closeWords`, folded, by word typed: the results are then said
+approximate, and the excerpts mark those words.
 
 When the rules of a system change — a data package imported or updated —, the application sends
 `Message\ReindexRules` with the system's key and version, and the handler of its own store reads the rules again

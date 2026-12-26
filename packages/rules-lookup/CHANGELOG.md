@@ -8,6 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Store\InMemoryRuleStore`: when nothing answers, each word of five letters or more is searched again one typo away — a
+  letter added, left out or replaced, or two neighbours swapped. `RuleMatches::$closeWords`,
+  `SearchResults::$closeWords` and `SearchResults::isApproximate()` say so.
+- `RuleHit::excerpt()` and `ExcerptPart`: a short piece of the text around the word found, in plain parts, marked or not,
+  never HTML.
+
+## Unreleased
+
 The next version is 0.1.2-alpha.
 
 ### Changed
