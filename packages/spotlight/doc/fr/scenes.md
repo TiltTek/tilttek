@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba1ada9b1ee6d712c9c873374c3da8a8019be9373dae155061d6934dc6966bdf -->
+<!-- phil-dev source-sha256=d51a3e29c66aabe33b40b76f5382da993171d13a6519486296a0d773ea0b07a9 -->
 # Scènes et parts
 
 Une table a de 1 à 20 joueurs dans l'ordre des sièges, chacun nommé par un identifiant opaque : de 1 à 128 lettres,
@@ -80,6 +80,28 @@ Une `FairnessPolicy` dit quand un joueur est en retard : son temps est sous `beh
 équitable — `total` divisé par les joueurs — une fois que `total` atteint `warmUp` millisecondes. La valeur par défaut
 est la moitié de la part équitable après dix minutes ; `behindBelow` va de 1 à 100 et `warmUp` de 0 à un jour. Un joueur
 seul n'est jamais en retard, ni personne tant que rien n'est compté.
+
+## Sur une campagne
+
+Un joueur un peu en retrait à chaque séance ne se voit que sur la durée. `campaign()` additionne les tables d'une
+campagne, que l'application lit dans son propre magasin, car une table ne connaît pas sa campagne :
+
+```php
+$view = $spotlight->campaign($tablesOfTheCampaign);   // at most 1000, each once
+$view->sessions;                                      // those that counted some time
+$view->player('player-2')->share;                     // 2000: 20 % of the time
+$view->player('player-2')->evenShare;                 // 3333: what an even split would give
+```
+
+Chaque `View\PlayerCampaign` se lit sur les séances où le joueur était, jamais sur les autres : une absence ne baisse
+aucune part. Il contient le nombre de ses `sessions`, les millisecondes `held`, les `scenes`, le `total` tenu par tous
+les joueurs à ces séances, la `share` du joueur en points de base, et l'`evenShare` qu'il aurait si chaque séance était
+partagée également entre ses joueurs. Un joueur qui a quitté une table est parti avec son compte, et se lit comme absent
+de celle-ci.
+
+Ce sont des faits, pas des notes : personne n'est signalé en retard, et les joueurs viennent dans l'ordre où ils se sont
+assis la première fois. Certains joueurs aiment écouter ; le meneur de jeu demande avant de conclure. La vue est pour le
+meneur de jeu seul, quelle que soit la `Visibility` des tables.
 
 ## Qui voit quoi
 

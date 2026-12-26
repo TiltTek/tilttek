@@ -25,6 +25,8 @@ use Tilttek\Spotlight\Exception\SpotlightNotFound;
 use Tilttek\Spotlight\Exception\SpotlightRefused;
 use Tilttek\Spotlight\Internal\Identifier;
 use Tilttek\Spotlight\Internal\Millis;
+use Tilttek\Spotlight\View\CampaignView;
+use Tilttek\Spotlight\View\PlayerCampaign;
 use Tilttek\Spotlight\View\PlayerSpotlight;
 use Tilttek\Spotlight\View\SpotlightView;
 
@@ -39,6 +41,9 @@ use Tilttek\Spotlight\View\SpotlightView;
  */
 final readonly class Spotlight
 {
+    /** The most sessions one campaign view reads. */
+    public const int MAX_SESSIONS = 1_000;
+
     public function __construct(
         private TableStore $store,
         private ClockInterface $clock,
@@ -303,6 +308,64 @@ final readonly class Spotlight
         }
 
         return new SpotlightView($table->id, $table->holder, $table->paused, $table->closed, $table->visibility, $total, $table->closed ? null : $this->suggest($table), $table->queue, $players, $table->version);
+    }
+
+    /**
+     * How the time was shared over the sessions of a campaign, one table each, closed or not, for the game master
+     * alone. A player is measured over the sessions they sat at only, so an absence never lowers their share; a table
+     * that counted no time is left out.
+     *
+     * @param iterable<Table> $tables at most `MAX_SESSIONS`, each once, as the application reads them for the campaign
+     *
+     * @throws InvalidSpotlight when a table comes twice, or there are too many
+     */
+    public function campaign(iterable $tables): CampaignView
+    {
+        $now = Millis::of($this->clock->now());
+        $seen = [];
+        $sessions = 0;
+        $total = 0;
+        $parts = [];
+
+        foreach ($tables as $table) {
+            if (isset($seen[$table->id])) {
+                throw InvalidSpotlight::because(\sprintf('The table %s comes twice in the campaign.', $table->id));
+            }
+
+            $seen[$table->id] = $table->id;
+
+            if (\count($seen) > self::MAX_SESSIONS) {
+                throw InvalidSpotlight::because(\sprintf('A campaign is read over at most %d sessions.', self::MAX_SESSIONS));
+            }
+
+            $counted = $table->total($now);
+
+            if (0 === $counted) {
+                continue;
+            }
+
+            ++$sessions;
+            $total += $counted;
+
+            foreach ($table->players as $player) {
+                $part = $parts[$player->id] ?? ['sessions' => 0, 'held' => 0, 'scenes' => 0, 'total' => 0, 'even' => 0];
+                $parts[$player->id] = [
+                    'sessions' => $part['sessions'] + 1,
+                    'held' => $part['held'] + $table->held($player, $now),
+                    'scenes' => $part['scenes'] + $player->scenes,
+                    'total' => $part['total'] + $counted,
+                    'even' => $part['even'] + intdiv($counted, \count($table->players)),
+                ];
+            }
+        }
+
+        $players = [];
+
+        foreach ($parts as $player => $part) {
+            $players[] = new PlayerCampaign($player, $part['sessions'], $part['held'], $part['scenes'], $part['total'], intdiv($part['held'] * 10_000, $part['total']), intdiv($part['even'] * 10_000, $part['total']));
+        }
+
+        return new CampaignView($sessions, $total, $players);
     }
 
     /**

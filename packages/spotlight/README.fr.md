@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=beaa05ebe6836671d096ddedc5d3eda6b8bf5a7700580ef67976b9e4b5c6fc61 -->
+<!-- phil-dev source-sha256=396b4001da12c567a78e413599c6a3065844c74eb5397bff07985b1b1575c6c9 -->
 # tilttek/spotlight
 
 **Le temps de jeu partagé entre les joueurs d'une table, et qui attend son tour.**
@@ -15,6 +15,8 @@ jeu le lit, seul par défaut, pour répartir le temps de jeu ; la table voit qui
 - **Les parts.** Le temps de chaque joueur, ses scènes et sa part du temps de la table, et s'il est en retard : sous une
   fraction de la part équitable une fois que la table a compté assez de temps — la moitié de cette part après dix
   minutes, par défaut.
+- **La campagne.** Les mêmes parts sur toutes les séances, pour le meneur de jeu : un joueur un peu en retrait chaque
+  fois ne se voit que sur la durée. Des faits à côté d'un partage égal, sans classement.
 - **Pauses et sièges.** La table met le compte en pause et le reprend ; un joueur s'assoit au dernier siège ou part avec
   son compte ; une table fermée ne change plus.
 - **Qui voit quoi.** Les comptes sont pour le meneur de jeu par défaut ; une table qui veut les montrer les montre à
@@ -34,6 +36,7 @@ tests.
 | `Table`, `PlayerShare`, `Visibility`, `FairnessPolicy` : une table et les comptes de ses joueurs, bornés et vérifiés | Implémenté et testé |
 | `Spotlight` : ouvrir, donner, donner au suivant, reprendre, lever et baisser la main, mettre en pause, reprendre, joindre, quitter, fermer | Implémenté et testé |
 | `View\SpotlightView` et `View\PlayerSpotlight` : les parts pour le meneur de jeu, et ce que voit la table | Implémenté et testé |
+| `View\CampaignView` et `View\PlayerCampaign` : les parts sur les séances d'une campagne | Implémenté et testé |
 | `Store\InMemoryTableStore` : le magasin des tests | Implémenté et testé |
 | Un bundle Symfony : le magasin Doctrine, Mercure et un affichage Stimulus | Pas commencé |
 

@@ -6,6 +6,16 @@ All notable changes to `tilttek/spotlight` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Spotlight::campaign()`, `View\CampaignView` and `View\PlayerCampaign`: how the time was shared over the sessions of
+  a campaign, for the game master. Each player's time, scenes and share are read over the sessions they sat at, beside
+  the share an even split would give, without any rank nor flag.
+
 ## 0.1.0-alpha - 2026-11-29
 
 ### Added

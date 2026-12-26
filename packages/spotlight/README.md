@@ -12,6 +12,8 @@ share the play time; the table sees who holds the scene and the queue.
   them out of it.
 - **The shares.** Each player's time, scenes and share of the table's time, and whether they are behind: below a part
   of the fair share once the table has counted enough time — half of it after ten minutes, by default.
+- **The campaign.** The same shares over all the sessions, for the game master: a player a little behind each time
+  shows only over the long run. Facts beside an even split, no rank.
 - **Pauses and seats.** The table pauses the count and resumes it; a player joins in the last seat or leaves with their
   count; a closed table changes no more.
 - **Who sees what.** The counts are for the game master by default; a table that wants them shows them to everyone.
@@ -29,6 +31,7 @@ It is a plain PHP library: one service, value objects, ports and a store kept in
 | `Table`, `PlayerShare`, `Visibility`, `FairnessPolicy`: a table and its players' counts, bounded and checked | Implemented and tested |
 | `Spotlight`: open, give, give next, release, raise and lower a hand, pause, resume, join, leave, close | Implemented and tested |
 | `View\SpotlightView` and `View\PlayerSpotlight`: the shares for the game master, and what the table sees | Implemented and tested |
+| `View\CampaignView` and `View\PlayerCampaign`: the shares over the sessions of a campaign | Implemented and tested |
 | `Store\InMemoryTableStore`: the store of the tests | Implemented and tested |
 | A Symfony bundle: the Doctrine store, Mercure and a Stimulus display | Not started |
 
