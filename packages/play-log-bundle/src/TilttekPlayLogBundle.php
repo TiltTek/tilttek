@@ -9,7 +9,6 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Tilttek\PlayLogBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Tilttek\PlayLogBundle\Infrastructure\DependencyInjection\PlayLogServices;
 
 /**
@@ -24,8 +23,8 @@ use Tilttek\PlayLogBundle\Infrastructure\DependencyInjection\PlayLogServices;
  * ```
  *
  * The configuration names the services of the application that keep the games, say who the viewer is, name the members,
- * search the games and give the consent of a member, then the entity manager of the tables, the layout the screens
- * extend and where the recipes of the UX kit are.
+ * search the games and give the consent of a member, then the entity manager of the tables, and the layout the
+ * screens extend.
  *
  * @phpstan-import-type PlayLogConfig from PlayLogServices
  */
@@ -33,12 +32,6 @@ final class TilttekPlayLogBundle extends AbstractBundle
 {
     #[Override]
     protected string $extensionAlias = 'tilttek_play_log';
-
-    #[Override]
-    public function build(ContainerBuilder $container): void
-    {
-        $container->addCompilerPass(new KitSubdirectoryPass());
-    }
 
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -74,10 +67,6 @@ final class TilttekPlayLogBundle extends AbstractBundle
                     ->info('The template the screens extend; they fill its block "body".')
                     ->cannotBeEmpty()
                     ->defaultValue('base.html.twig')
-                ->end()
-                ->scalarNode('kit_subdirectory')
-                    ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null.')
-                    ->defaultNull()
                 ->end()
             ->end();
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74f106f6e956613fcd29aa8579a0b69833e8109557f8d5531b3c7392a9084d4f -->
+<!-- phil-dev source-sha256=291c201208fc4348e63fcb0b7552de024a4335c98082e0c8c9b08c331a4aa6d5 -->
 # Installation
 
 ```sh
@@ -11,10 +11,11 @@ validateur, le traducteur et Twig de Symfony activés.
 
 ## Le bundle et les routes
 
-Symfony Flex enregistre le bundle et copie ses deux fichiers de configuration. Sans lui :
+Symfony Flex enregistre le bundle et celui du kit, et copie les deux fichiers de configuration. Sans lui :
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Tilttek\PlayLogBundle\TilttekPlayLogBundle::class => ['all' => true],
 ```
 
@@ -25,20 +26,27 @@ tilttek_play_log:
     prefix: /plays
 ```
 
-## Les composants
+## Les recettes du kit
 
-Les pages sont faites des recettes `button`, `badge` et `alert` du kit `phil/ux-kit-bundle`, installées dans
-l'application par la Symfony UX Toolkit :
+Les pages sont dessinées avec les recettes `alert`, `badge` et `button` du kit PHIL UX, `phil/ux-kit-bundle`, que le
+Symfony UX Toolkit copie dans l'application :
 
 ```sh
-composer require symfony/ux-toolkit symfony/ux-twig-component
+composer require --dev symfony/ux-toolkit
 ```
 
 ```sh
-php bin/console ux:install button badge alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+for recipe in alert badge button; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
-Un autre kit dont les composants portent les mêmes noms convient aussi.
+Elles sont cherchées dans le sous-dossier des composants que donne la configuration `ux_toolkit` ; là où le Toolkit
+n'est pas activé, comme en production, répétez-le dans `phil_ux_kit.components.subdirectory`. Le kit avertit d'une
+recette manquante à la construction du conteneur. Leur apparence vient de la feuille de style du kit, que charge la mise
+en page de l'application : son [guide d'installation][kit] dit comment.
+
+[kit]: https://github.com/parler-haut-interagir-librement/ux-kit-bundle/blob/main/doc/installation.md
 
 ## Les tables
 

@@ -18,7 +18,7 @@
         {%- for play in plays %}
         <li>
             <a href="{{ path('tilttek_play_log_play', {play: play.id}) }}">{{ play.game }}</a>
-            {%- if play.seat and play.seat.won %} {% component (play_log_kit('Badge')) with {} %}{% block content %}{{ 'play.you_won'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
+            {%- if play.seat and play.seat.won %} {% component (phil_ux_kit('Badge')) with {} %}{% block content %}{{ 'play.you_won'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
             <br>{{ ('results.' ~ play.result.value)|trans({}, domain) }} · {{ include('@TilttekPlayLog/_facts.html.twig') }}
         </li>
         {%- endfor %}

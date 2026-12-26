@@ -17,7 +17,7 @@
             <tbody>
                 {%- for seat in play.seats %}
                 <tr>
-                    <th scope="row">{{ seat.name }}{% if seat.own %} ({{ 'seat.you'|trans({}, domain) }}){% endif %}{% if seat.waiting %} {% component (play_log_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'seat.waiting'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}</th>
+                    <th scope="row">{{ seat.name }}{% if seat.own %} ({{ 'seat.you'|trans({}, domain) }}){% endif %}{% if seat.waiting %} {% component (phil_ux_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'seat.waiting'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}</th>
                     <td>{{ seat.score is null ? '—' : 'seat.points'|trans({score: seat.score}, domain) }}</td>
                     <td>{{ seat.won ? 'seat.won'|trans({}, domain) : '—' }}</td>
                 </tr>

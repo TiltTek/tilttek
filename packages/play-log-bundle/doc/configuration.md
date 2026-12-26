@@ -12,7 +12,6 @@ tilttek_play_log:
     game_index: null
     player_consent: null
     layout: base.html.twig
-    kit_subdirectory: null
 ```
 
 | Option | What it says |
@@ -24,7 +23,6 @@ tilttek_play_log:
 | `game_index` | The service implementing `GameIndex`; when null, a game is found by its identifier. |
 | `player_consent` | The service implementing `PlayerConsent` of `tilttek/play-log`; when null, every member confirms each seat. |
 | `layout` | The template the pages extend; they fill its block `body`. |
-| `kit_subdirectory` | Where the recipes of the kit are, under the components directory; that of `ux_toolkit` when null. |
 
 ## The catalogue
 

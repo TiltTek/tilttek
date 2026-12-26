@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92671bd40a52406940de4deac0ecafa4bfd6dcf73f6c03ef6f0496e9389ea582 -->
+<!-- phil-dev source-sha256=a05da9d5feb6955368bd5e07b07d7caa0a8f9a8c63f4d4d6fa8c74c9dcc57101 -->
 # Référence
 
 Les classes, sous `Tilttek\PlayLogBundle`. Ce qui est marqué `@internal` peut changer à toute version.
@@ -39,9 +39,3 @@ Leurs noms commencent par `tilttek_play_log_` :
 | `invalid` | Une valeur est hors de ses bornes. |
 | `game` | Le catalogue n'a pas le jeu. |
 | `unconfirmed` | La case qui confirme la suppression n'a pas été cochée. |
-
-## Twig
-
-| Fonction | Ce qu'elle donne |
-|---|---|
-| `play_log_kit(component)` | Le nom d'un composant du kit UX dans l'application. |

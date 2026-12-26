@@ -44,10 +44,6 @@ abstract class ScreensTestCase extends WebTestCase
     #[Override]
     protected function setUp(): void
     {
-        if (null === TestKernel::kit()) {
-            self::markTestSkipped('The PHIL UX kit is not beside the monorepo, nor among the requirements.');
-        }
-
         self::mockTime('2027-03-15 17:00:00 UTC');
         $this->client = self::createClient();
         $this->client->disableReboot();

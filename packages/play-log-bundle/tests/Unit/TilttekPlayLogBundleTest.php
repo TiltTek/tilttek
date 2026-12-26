@@ -28,7 +28,6 @@ use Tilttek\PlayLogBundle\Application\DispatchedEvents;
 use Tilttek\PlayLogBundle\Application\NoPlayerAccess;
 use Tilttek\PlayLogBundle\Application\NoPlayerDirectory;
 use Tilttek\PlayLogBundle\Application\PlayReader;
-use Tilttek\PlayLogBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Tilttek\PlayLogBundle\Infrastructure\DependencyInjection\PlayLogServices;
 use Tilttek\PlayLogBundle\Infrastructure\Doctrine\DbalPlayStore;
 use Tilttek\PlayLogBundle\Infrastructure\Doctrine\ExactIdentifiersListener;
@@ -41,11 +40,8 @@ use Tilttek\PlayLogBundle\Infrastructure\Http\SeatsController;
 use Tilttek\PlayLogBundle\Infrastructure\Http\StatisticsController;
 use Tilttek\PlayLogBundle\Infrastructure\Http\WritingController;
 use Tilttek\PlayLogBundle\Infrastructure\Privacy\PlayLogPrivacy;
-use Tilttek\PlayLogBundle\Infrastructure\Twig\KitComponents;
-use Tilttek\PlayLogBundle\Infrastructure\Twig\PlayLogExtension;
 use Tilttek\PlayLogBundle\TilttekPlayLogBundle;
 
-#[CoversClass(KitSubdirectoryPass::class)]
 #[CoversClass(PlayLogServices::class)]
 #[CoversClass(TilttekPlayLogBundle::class)]
 final class TilttekPlayLogBundleTest extends TestCase
@@ -73,8 +69,6 @@ final class TilttekPlayLogBundleTest extends TestCase
             PlayLog::class => [$store, new Reference(Catalog::class), new Reference(PlayObserver::class), null],
             PlayStatistics::class => [$store],
             PlayReader::class => [$log, $catalog, $access],
-            KitComponents::class => [null],
-            PlayLogExtension::class => [new Reference(KitComponents::class)],
             SeatType::class => [$translator],
             PlayLines::class => [$games, $directory, $access, $translator],
             PlayExport::class => [$reader, $lines],
@@ -100,7 +94,6 @@ final class TilttekPlayLogBundleTest extends TestCase
         }
 
         self::assertSame(['phil_privacy.exporter', 'phil_privacy.eraser'], array_keys($container->getDefinition(PlayLogPrivacy::class)->getTags()));
-        self::assertSame(['twig.attribute_extension', 'twig.runtime'], array_keys($container->getDefinition(PlayLogExtension::class)->getTags()));
         self::assertSame(['form.type'], array_keys($container->getDefinition(SeatType::class)->getTags()));
     }
 
@@ -114,7 +107,6 @@ final class TilttekPlayLogBundleTest extends TestCase
             'game_index' => 'app.search',
             'player_consent' => 'app.friends',
             'layout' => 'app.html.twig',
-            'kit_subdirectory' => 'kit',
         ]);
 
         self::assertEquals([new Reference('doctrine.orm.games_entity_manager'), 'getConnection'], $container->getDefinition('tilttek_play_log.connection')->getFactory());
@@ -122,7 +114,7 @@ final class TilttekPlayLogBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(NoPlayerAccess::class));
         self::assertEquals([[new Reference('app.games'), new Reference('clock')], true], [$container->getDefinition(Catalog::class)->getArguments(), $container->getDefinition(Catalog::class)->isPublic()]);
         self::assertEquals(new Reference('app.friends'), $container->getDefinition(PlayLog::class)->getArgument(3));
-        self::assertSame(['app.html.twig', 'kit'], [$container->getDefinition(Screens::class)->getArgument(6), $container->getDefinition(KitComponents::class)->getArgument(0)]);
+        self::assertSame('app.html.twig', $container->getDefinition(Screens::class)->getArgument(6));
     }
 
     /**
@@ -178,32 +170,6 @@ final class TilttekPlayLogBundleTest extends TestCase
         self::assertInstanceOf(PrependExtensionInterface::class, $extension);
         $extension->prepend($without);
         self::assertSame([], $without->getExtensionConfig('doctrine'));
-    }
-
-    public function testTheKitIsNamedAfterTheToolkit(): void
-    {
-        /** @param array<string, mixed> $config */
-        $directory = function (array $config, mixed $toolkit): mixed {
-            $container = $this->load($config);
-
-            if (null !== $toolkit) {
-                $container->setParameter(KitSubdirectoryPass::TOOLKIT_SUBDIRECTORY, \is_string($toolkit) ? $toolkit : []);
-            }
-
-            new KitSubdirectoryPass()->process($container);
-
-            return $container->getDefinition(KitComponents::class)->getArgument(0);
-        };
-
-        self::assertSame(['ui', '', '', 'kit', ''], [$directory([], 'ui'), $directory([], null), $directory([], []), $directory(['kit_subdirectory' => 'kit'], 'ui'), $directory(['kit_subdirectory' => ''], 'ui')]);
-
-        $empty = new ContainerBuilder();
-        new KitSubdirectoryPass()->process($empty);
-        self::assertFalse($empty->hasDefinition(KitComponents::class));
-
-        $container = new ContainerBuilder();
-        new TilttekPlayLogBundle()->build($container);
-        self::assertContains(KitSubdirectoryPass::class, array_map(get_class(...), $container->getCompilerPassConfig()->getBeforeOptimizationPasses()));
     }
 
     /**

@@ -9,10 +9,11 @@ application has a session, the CSRF protection, the forms, the validator, the tr
 
 ## The bundle and the routes
 
-Symfony Flex registers the bundle and copies its two configuration files. Without it:
+Symfony Flex registers the bundle and that of the kit, and copies the two configuration files. Without it:
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Tilttek\PlayLogBundle\TilttekPlayLogBundle::class => ['all' => true],
 ```
 
@@ -23,20 +24,27 @@ tilttek_play_log:
     prefix: /plays
 ```
 
-## The components
+## The recipes of the kit
 
-The pages are built of the recipes `button`, `badge` and `alert` of the kit `phil/ux-kit-bundle`, installed in the
-application through the Symfony UX Toolkit:
+The pages are drawn with the recipes `alert`, `badge` and `button` of the PHIL UX kit, `phil/ux-kit-bundle`, which the
+Symfony UX Toolkit copies into the application:
 
 ```sh
-composer require symfony/ux-toolkit symfony/ux-twig-component
+composer require --dev symfony/ux-toolkit
 ```
 
 ```sh
-php bin/console ux:install button badge alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+for recipe in alert badge button; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
-Another kit with components of the same names works as well.
+They are found under the components subdirectory of the `ux_toolkit` configuration; where the Toolkit is not enabled, as
+in production, repeat it in `phil_ux_kit.components.subdirectory`. The kit warns of a recipe that is missing when the
+container is built. Their look comes from the stylesheet of the kit, which the layout of the application loads: its
+[installation guide][kit] says how.
+
+[kit]: https://github.com/parler-haut-interagir-librement/ux-kit-bundle/blob/main/doc/installation.md
 
 ## The tables
 

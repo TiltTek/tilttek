@@ -10,7 +10,7 @@
     <form method="get" action="{{ play is null ? path('tilttek_play_log_add') : path('tilttek_play_log_game', {play: play}) }}" role="search" class="tilttek-play-log__actions">
         <label for="tilttek-play-log-q">{{ 'games.search'|trans({}, domain) }}</label>
         <input id="tilttek-play-log-q" type="search" name="q" value="{{ search }}" maxlength="200">
-        {% component (play_log_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'games.find'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'games.find'|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
     {%- if games is not empty %}
     <h2>{{ (search is same as('') ? 'games.recent' : 'games.found')|trans({}, domain) }}</h2>

@@ -34,8 +34,6 @@ use Tilttek\PlayLogBundle\Infrastructure\Http\SeatsController;
 use Tilttek\PlayLogBundle\Infrastructure\Http\StatisticsController;
 use Tilttek\PlayLogBundle\Infrastructure\Http\WritingController;
 use Tilttek\PlayLogBundle\Infrastructure\Privacy\PlayLogPrivacy;
-use Tilttek\PlayLogBundle\Infrastructure\Twig\KitComponents;
-use Tilttek\PlayLogBundle\Infrastructure\Twig\PlayLogExtension;
 
 /**
  * The services of the bundle, from its configuration.
@@ -50,7 +48,6 @@ use Tilttek\PlayLogBundle\Infrastructure\Twig\PlayLogExtension;
  *     game_index: string|null,
  *     player_consent: string|null,
  *     layout: string,
- *     kit_subdirectory: string|null,
  * }
  */
 final class PlayLogServices
@@ -71,7 +68,7 @@ final class PlayLogServices
         self::port($container, PlayerDirectory::class, $config['player_directory'], NoPlayerDirectory::class);
         self::port($container, GameIndex::class, $config['game_index'], CatalogGames::class, [new Reference(Catalog::class)]);
         self::application($container, $config['catalog_store'], $config['player_consent']);
-        self::screens($container, $config['layout'], $config['kit_subdirectory']);
+        self::screens($container, $config['layout']);
 
         // The privacy module, when `phil/privacy-bundle` is installed.
         if (interface_exists(PersonalDataEraser::class)) {
@@ -113,7 +110,7 @@ final class PlayLogServices
             ->setPublic(true);
     }
 
-    private static function screens(ContainerBuilder $container, string $layout, ?string $kit): void
+    private static function screens(ContainerBuilder $container, string $layout): void
     {
         $access = new Reference(PlayerAccess::class);
         $directory = new Reference(PlayerDirectory::class);
@@ -124,11 +121,6 @@ final class PlayLogServices
         $screens = new Reference(Screens::class);
         $lines = new Reference(PlayLines::class);
 
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([$kit]);
-        $container->register(PlayLogExtension::class, PlayLogExtension::class)
-            ->setArguments([new Reference(KitComponents::class)])
-            ->addTag('twig.attribute_extension')
-            ->addTag('twig.runtime');
         $container->register(SeatType::class, SeatType::class)->setArguments([$translator])->addTag('form.type');
         $container->register(PlayLines::class, PlayLines::class)->setArguments([$games, $directory, $access, $translator]);
         $container->register(PlayExport::class, PlayExport::class)->setArguments([$reader, $lines]);

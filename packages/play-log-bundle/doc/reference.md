@@ -38,9 +38,3 @@ Their names start with `tilttek_play_log_`:
 | `invalid` | A value is out of its bounds. |
 | `game` | The catalogue does not have the game. |
 | `unconfirmed` | The box that confirms the deletion was not ticked. |
-
-## Twig
-
-| Function | What it gives |
-|---|---|
-| `play_log_kit(component)` | The name of a component of the UX kit in the application. |

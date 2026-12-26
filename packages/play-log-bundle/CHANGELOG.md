@@ -12,8 +12,8 @@ The next version is 0.1.0-alpha.
 
 ### Added
 
-- `TilttekPlayLogBundle` and its configuration `tilttek_play_log`: the entity manager, the services of the application,
-  the layout and the component kit.
+- `TilttekPlayLogBundle` and its configuration `tilttek_play_log`: the entity manager, the services of the application
+  and the layout.
 - `DbalPlayStore`, the store of `tilttek/play-log` on Doctrine: the plays, their seats and the refusals, each play
   written whole at its version.
 - The pages where a member logs a play, corrects it, changes its game and deletes it; a form sent twice logs one play.
@@ -24,3 +24,5 @@ The next version is 0.1.0-alpha.
 - The events of `tilttek/play-log`, dispatched by the event dispatcher of the application.
 - The export and the erasure of a member through `phil/privacy-bundle`.
 - The texts of the pages in English and in French.
+- `phil/ux-kit-bundle` is required, with its recipes `alert`, `badge` and `button` declared: the pages call them through
+  `phil_ux_kit()`.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=900ee23362d190a07ebfba7f6f13a7140e8b3fb5ddb2e0c345af225a3046b4bf -->
+<!-- phil-dev source-sha256=2af47a726273d1a1f48bfa246efe955c89d0aecbcb440b335e2e413dc6ba3ff1 -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut :
@@ -13,7 +13,6 @@ tilttek_play_log:
     game_index: null
     player_consent: null
     layout: base.html.twig
-    kit_subdirectory: null
 ```
 
 | Option | Ce qu'elle dit |
@@ -25,7 +24,6 @@ tilttek_play_log:
 | `game_index` | Le service qui implémente `GameIndex` ; à null, un jeu se trouve par son identifiant. |
 | `player_consent` | Le service qui implémente `PlayerConsent` de `tilttek/play-log` ; à null, chaque membre confirme chaque place. |
 | `layout` | Le gabarit que les pages étendent ; elles remplissent son bloc `body`. |
-| `kit_subdirectory` | Où sont les recettes du kit, sous le dossier des composants ; celui de `ux_toolkit` à null. |
 
 ## Le catalogue
 

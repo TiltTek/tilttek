@@ -6,6 +6,8 @@ namespace Tilttek\PlayLogBundle\Tests\Functional\App;
 
 use Doctrine\DBAL\Logging\Middleware;
 use Override;
+use Phil\UxKitBundle\PhilUxKitBundle;
+use ReflectionClass;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -27,12 +29,6 @@ final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    private const array RECIPES = [
-        'alert/templates/components/Alert',
-        'badge/templates/components/Badge',
-        'button/templates/components/Button',
-    ];
-
     /**
      * @param array<string, mixed> $bundle    the configuration of the bundle, over that of the tests
      * @param array<string, mixed> $framework that of FrameworkBundle, over that of the tests
@@ -48,24 +44,16 @@ final class TestKernel extends Kernel
     }
 
     /**
-     * The PHIL UX kit in a PHIL monorepo beside the Tilttek one, or among the development requirements; null when none
-     * has it.
+     * The recipes the bundle declares in its `composer.json`.
+     *
+     * @return list<string>
      */
-    public static function kit(): ?string
+    public static function recipes(): array
     {
-        foreach (['phil', 'phil-prerelease'] as $monorepo) {
-            if (is_file($kit = __DIR__.'/../../../../../../../Phil/'.$monorepo.'/packages/ux-kit-bundle/manifest.json')) {
-                return \dirname($kit);
-            }
-        }
+        /** @var array{extra: array{phil-ux-kit: array{recipes: list<string>}}} $composer */
+        $composer = json_decode((string) file_get_contents(__DIR__.'/../../../composer.json'), true, flags: \JSON_THROW_ON_ERROR);
 
-        foreach ([__DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'] as $kit) {
-            if (is_file($kit.'/manifest.json')) {
-                return $kit;
-            }
-        }
-
-        return null;
+        return $composer['extra']['phil-ux-kit']['recipes'];
     }
 
     #[Override]
@@ -92,21 +80,25 @@ final class TestKernel extends Kernel
     }
 
     /**
-     * The templates of the recipes, where the kit's manifests copy them.
+     * The templates of the recipes declared, and no other, where the kit's manifests copy them.
      */
     private function installRecipes(): string
     {
-        $root = $this->root().'/templates';
-        $target = $root.'/components/ui';
+        $kit = \dirname((string) new ReflectionClass(PhilUxKitBundle::class)->getFileName(), 2);
+        $root = $this->root().'/templates-'.hash('xxh32', implode(' ', self::recipes()));
 
-        if (!is_dir($target)) {
-            mkdir($target, recursive: true);
-        }
+        foreach (self::recipes() as $recipe) {
+            $source = $kit.'/'.$recipe.'/templates/components';
 
-        $kit = self::kit();
+            foreach ([...(array) glob($source.'/*.html.twig'), ...(array) glob($source.'/*/*.html.twig')] as $file) {
+                $target = $root.'/components/ui'.substr((string) $file, \strlen($source));
 
-        foreach (null === $kit ? [] : self::RECIPES as $recipe) {
-            copy($kit.'/'.$recipe.'.html.twig', $target.'/'.basename($recipe).'.html.twig');
+                if (!is_dir(\dirname($target))) {
+                    mkdir(\dirname($target), recursive: true);
+                }
+
+                copy((string) $file, $target);
+            }
         }
 
         return $root;

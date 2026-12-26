@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc493e311188724fa53e86818f04edf660a85e8f36c1c2071b68bee7d01f624e -->
+<!-- phil-dev source-sha256=206b2667091bb00014714a9cd8fa9475e3cb41022084c48ce28c86e7a85fa64b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,7 +14,7 @@ La prochaine version est la 0.1.0-alpha.
 ### Ajouté
 
 - `TilttekPlayLogBundle` et sa configuration `tilttek_play_log` : le gestionnaire d'entités, les services de
-  l'application, la mise en page et le kit de composants.
+  l'application et la mise en page.
 - `DbalPlayStore`, le stockage de `tilttek/play-log` sur Doctrine : les parties, leurs places et les refus, chaque
   partie écrite en entier à sa version.
 - Les pages où un membre note une partie, la corrige, change son jeu et la supprime ; un formulaire envoyé deux fois
@@ -26,3 +26,5 @@ La prochaine version est la 0.1.0-alpha.
 - Les événements de `tilttek/play-log`, distribués par le répartiteur d'événements de l'application.
 - L'exportation et l'effacement d'un membre par `phil/privacy-bundle`.
 - Les textes des pages en anglais et en français.
+- `phil/ux-kit-bundle` est exigé, avec ses recettes `alert`, `badge` et `button` déclarées : les pages les appellent par
+  `phil_ux_kit()`.

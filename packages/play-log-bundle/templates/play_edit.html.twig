@@ -22,7 +22,7 @@
         <form method="post" action="{{ path('tilttek_play_log_delete', {play: play.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('tilttek_play_log') }}">
             <p><input id="tilttek-play-log-confirm" type="checkbox" name="confirm" value="1" required aria-describedby="tilttek-play-log-delete-help"> <label for="tilttek-play-log-confirm">{{ 'delete.confirm'|trans({}, domain) }}</label></p>
-            {% component (play_log_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ 'delete.title'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ 'delete.title'|trans({}, domain) }}{% endblock %}{% endcomponent %}
         </form>
     </section>
 </main>
