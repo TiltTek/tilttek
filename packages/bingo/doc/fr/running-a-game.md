@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee08cb2cff973948352b915cb6685c83785d6e72961c247156bebcbbcab12e73 -->
+<!-- phil-dev source-sha256=bd0aeff523df8d0898a8f0e7924d8c745005dee70a2e4846dcaed7de315e916b -->
 # Mener un jeu
 
 ## La réserve, la grille et les motifs
@@ -8,6 +8,28 @@ dans un jeu coché par l'activité, un `Trigger`. Une `Grid` fait de 3 à 9 cell
 centre pour une taille impaire par défaut (`new Grid(4, freeCentre: false)` pour une taille paire) ; ses cellules sont
 numérotées rangée par rangée à partir de 0. La réserve contient au moins autant de cases qu'un carton en tire : chaque
 cellule sauf la case libre du centre.
+
+### Des cartons aussi difficiles les uns que les autres
+
+Une case peut dire à quel point elle est difficile, de 1, la plus facile, à 10 :
+
+```php
+$pool = new SquarePool([
+    new Square('talk', 'Attend a talk', new Trigger('talk.attended'), difficulty: 1),
+    new Square('costume', 'Be photographed in costume', new Trigger('costume.photographed'), difficulty: 3),
+    // …
+]);
+
+$pool->mix($grid->squares());   // [1 => 10, 2 => 8, 3 => 6]: the squares of each level on every card
+```
+
+Chaque carton contient alors autant de cases de chaque niveau que tout autre, réparties au hasard dans ses cellules.
+Chaque niveau a sa part de la réserve : pour changer le dosage, ajoutez ou retirez des cases d'un niveau. Les cases sans
+difficulté comptent comme un niveau à part, 0 dans le dosage, et un niveau trop rare pour qu'un carton en tienne une case
+est laissé de côté : lisez le dosage avant de distribuer le premier carton. Sans aucune difficulté, les cases sont tirées
+de toute la réserve sans distinction.
+
+Le dosage rend les cartons égaux, pas leurs rangées : un carton peut encore avoir ses cases difficiles sur la même ligne.
 
 `WinPatterns` énumère de 1 à 16 motifs, vérifiés dans l'ordre : le premier qui correspond nomme la victoire.
 

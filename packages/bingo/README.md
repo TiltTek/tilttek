@@ -33,7 +33,7 @@ It is a plain PHP library whose dependencies are `tilttek/activity`, `psr/clock`
 | `CardDealer`: layouts and labels from the server's secret, fingerprints | Implemented and tested |
 | Printed batches: `Bingo::print()`, `SerialLabel`, `Bingo::verifyLabel()`, `View\PrintedCardView` and `templates/print.html.twig` | Implemented and tested |
 | `Mercure\BingoPublisher`: the calls, wins and ticks pushed through Mercure | Implemented and tested |
-| `Square`, `SquarePool`, `Trigger`, `Grid` | Implemented and tested |
+| `Square`, `SquarePool`, `Trigger`, `Grid`: the squares, their difficulty, and the same mix of levels on every card | Implemented and tested |
 | `WinPattern`, `WinPatterns`: row, column, diagonal, full card, four corners, custom | Implemented and tested |
 | `Activity\BingoActivityObserver`: the cards ticked from the activity journal | Implemented and tested |
 | Events: `BingoWon`, `SquareTicked`, `SquareCalled` | Implemented and tested |

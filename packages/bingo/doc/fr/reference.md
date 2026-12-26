@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d6478e859bbd7bf1b0344b0e99d663594ac18e6ec8965c3cb3814f5fa615abd -->
+<!-- phil-dev source-sha256=425304375048c005816cb2224a1ae96448a87727389aaccb550073364e6d89d2 -->
 # Référence
 
 | Type | Rôle |
@@ -10,7 +10,7 @@
 | `SerialLabel` | L'étiquette d'un carton imprimé : son numéro de série et son code de vérification, lue comme saisie |
 | `Claim` | Ce que le serveur a trouvé sur un carton : les cellules cochées et le motif gagnant |
 | `TickMode` | `Activity` ou `Called` |
-| `Square`, `SquarePool` | Une case, et la réserve où les cartons sont tirés |
+| `Square`, `SquarePool` | Une case et sa difficulté, et la réserve où les cartons sont tirés, avec le dosage des niveaux d'un carton |
 | `Trigger` | Le geste qui coche une case |
 | `Grid` | La taille d'un carton et sa case libre du centre |
 | `WinPattern`, `WinPatterns` | Une façon de gagner, et les façons d'un jeu dans l'ordre |
