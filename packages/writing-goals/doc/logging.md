@@ -12,9 +12,10 @@ $plan = $goals->correct('novel-2026', 950);                             // today
 `log()` adds to a day's count, in one step at the store, so two counts logged at once both count; a count taken back
 never brings a day below 0. `correct()` replaces a day's count. Each answers the plan on the author's today. A count
 logged is -1 000 000 000 to 1 000 000 000; a day counts 0 to 1 000 000 000. A day after the author's today is refused:
-words are logged on a day that has come; so is a day before the goal's first day.
+a count is logged on a day that has come; so is a day before the goal's first day.
 
-The application counts the words — of the author's manuscript, of a session in its editor — and logs the count; the
+The application counts — the words of the author's manuscript, the scenes marked finished, the minutes of a session in its
+editor — and logs the count; the
 library never reads a text.
 
 ## The goal reached

@@ -1,19 +1,19 @@
-<!-- phil-dev source-sha256=ea24576b8e306366c32f7694e8aee91a6be07e96abdd0896ba950263b228207d -->
+<!-- phil-dev source-sha256=99bd6f9288defd62a0c59ee5bca9daf6818ec5916cc1e42f307d346d17792de5 -->
 # tilttek/writing-goals
 
 **Les objectifs d'écriture d'un auteur : un plan qui s'ajuste aux jours où il écrit vraiment, et aucune série à ne pas rompre.**
 
 tilttek/writing-goals tient les objectifs d'écriture d'un auteur et en suit l'avancement. Un objectif est une cible en
-mots ou en pages, d'un premier jour à une échéance, les deux inclus, répartie sur les jours de la semaine où l'auteur
-choisit d'écrire, moins les dates qu'il met de côté. Son plan suit une courbe : la même part chaque jour, davantage au
-début, davantage à la fin, ou des poids que l'auteur dessine. Le quota de chaque jour d'écriture est ce qui reste,
-partagé entre les jours d'écriture restants, en proportion de leur poids dans l'ensemble du plan : un jour sans écriture
-n'est pas un échec, sa part passe aux jours suivants, qui gardent la forme de la courbe ; un jour d'avance les abaisse.
-L'auteur consigne ce qu'il écrit chaque jour, retire un compte consigné trop haut, ou corrige un jour. Un plan répond ce
-qui a été écrit, ce qui reste, le quota du jour et ce qu'il en reste, le quota de chaque jour d'écriture jusqu'à
-l'échéance, la part de la cible écrite, et si l'objectif est atteint — l'application en est informée une fois — ou
-dépassé son échéance, que l'auteur repousse sans rien perdre. Aucune série n'est comptée. Effacer un auteur supprime ses
-objectifs et ses comptes.
+mots, en pages, en chapitres, en scènes, en lignes ou en minutes, d'un premier jour à une échéance, les deux inclus,
+répartie sur les jours de la semaine où l'auteur choisit d'écrire, moins les dates qu'il met de côté. Son plan suit une
+courbe : la même part chaque jour, davantage au début, davantage à la fin, ou des poids que l'auteur dessine. Le quota
+de chaque jour d'écriture est ce qui reste, partagé entre les jours d'écriture restants, en proportion de leur poids
+dans l'ensemble du plan : un jour sans écriture n'est pas un échec, sa part passe aux jours suivants, qui gardent la
+forme de la courbe ; un jour d'avance les abaisse. L'auteur consigne ce qu'il écrit chaque jour, retire un compte
+consigné trop haut, ou corrige un jour. Un plan répond ce qui a été écrit, ce qui reste, le quota du jour et ce qu'il en
+reste, le quota de chaque jour d'écriture jusqu'à l'échéance, la part de la cible écrite, et si l'objectif est atteint —
+l'application en est informée une fois — ou dépassé son échéance, que l'auteur repousse sans rien perdre. Aucune série
+n'est comptée. Effacer un auteur supprime ses objectifs et ses comptes.
 
 Il s'adresse à une plateforme d'écriture ou à une communauté qui veut aider les auteurs à terminer ce qu'ils commencent
 — un roman en un mois, un livre-jeu en une saison — sans la pression d'une chaîne qui se rompt au premier jour manqué.
@@ -21,7 +21,7 @@ Il s'adresse à une plateforme d'écriture ou à une communauté qui veut aider 
 C'est une bibliothèque PHP simple dont les dépendances sont `phil/resource`, la référence opaque d'un auteur,
 `psr/clock`, l'horloge où se lit le jour d'aujourd'hui de l'auteur, et `psr/event-dispatcher`, qui informe l'application
 d'un objectif atteint. Les auteurs sont des références que donne l'application, `member:44` : la bibliothèque ne lit
-jamais un nom, un courriel ni un texte ; l'application compte les mots et consigne le compte.
+jamais un nom, un courriel ni un texte ; l'application compte et consigne le compte.
 
 La conception est petite : un `Goal` tient sa cible, ses `Day`, son `Unit`, sa `Curve` et ses `WritingDays` ; un
 `Planner` transforme un objectif et son `Progress` en un `Plan` de `DailyQuota` ; `WritingGoals` garde les objectifs
@@ -31,7 +31,7 @@ dans un `GoalStore`, consigne les comptes dans un `LogStore` et envoie `GoalReac
 
 | Partie | État |
 |---|---|
-| `Goal`, `Day`, `Unit` : une cible en mots ou en pages d'un premier jour à une échéance, dans le fuseau horaire de l'auteur | Implémenté et testé |
+| `Goal`, `Day`, `Unit` : une cible en mots, en pages, en chapitres, en scènes, en lignes ou en minutes d'un premier jour à une échéance, dans le fuseau horaire de l'auteur | Implémenté et testé |
 | `Curve`, `CurveShape` : linéaire, chargée au début, chargée à la fin ou poids personnalisés | Implémenté et testé |
 | `WritingDays` : les jours de la semaine où l'auteur écrit, moins les dates mises de côté | Implémenté et testé |
 | `Planner`, `Plan`, `DailyQuota` : le quota quotidien recalculé à partir de ce qui reste, en nombres entiers dont la somme est ce reste | Implémenté et testé |

@@ -2,16 +2,16 @@
 
 **An author's writing goals: a plan that bends to the days they actually write, and no streak to break.**
 
-tilttek/writing-goals keeps an author's writing goals and tracks them. A goal is a target in words or pages, from a
-first day to a deadline, both included, over the days of the week the author chooses to write, less the dates they set
-aside. Its plan follows a curve: the same share each day, more at the start, more at the end, or weights the author
-draws. Each writing day's quota is what remains shared among the writing days left, in proportion to their weights in
-the whole plan: a day without writing is not a failure, its share moves to the days after, which keep the curve's
-shape; a day ahead lowers them. The author logs what they write each day, takes back a count logged too high, or
-corrects a day. A plan answers what was written, what remains, today's quota and what is left of it, the quota of each
-writing day to the deadline, the share of the target written, and whether the goal is reached — the application is told
-once — or past its deadline, which the author extends without losing anything. No streak is counted. Erasing an author
-removes their goals and their counts.
+tilttek/writing-goals keeps an author's writing goals and tracks them. A goal is a target in words, pages, chapters,
+scenes, lines or minutes, from a first day to a deadline, both included, over the days of the week the author chooses to
+write, less the dates they set aside. Its plan follows a curve: the same share each day, more at the start, more at the
+end, or weights the author draws. Each writing day's quota is what remains shared among the writing days left, in
+proportion to their weights in the whole plan: a day without writing is not a failure, its share moves to the days
+after, which keep the curve's shape; a day ahead lowers them. The author logs what they write each day, takes back a
+count logged too high, or corrects a day. A plan answers what was written, what remains, today's quota and what is left
+of it, the quota of each writing day to the deadline, the share of the target written, and whether the goal is reached —
+the application is told once — or past its deadline, which the author extends without losing anything. No streak is
+counted. Erasing an author removes their goals and their counts.
 
 It is for a writing platform or a community that wants to help authors finish what they start — a novel in a month, a
 game book over a season — without the pressure of a chain that breaks at the first missed day.
@@ -19,7 +19,7 @@ game book over a season — without the pressure of a chain that breaks at the f
 It is a plain PHP library whose dependencies are `phil/resource`, the opaque reference of an author, `psr/clock`, the
 clock the author's today is read from, and `psr/event-dispatcher`, which tells the application of a goal reached.
 Authors are references the application gives, `member:44`: the library never reads a name, an e-mail or a text; the
-application counts the words and logs the count.
+application counts and logs the count.
 
 The design is small: a `Goal` holds its target, its `Day`s, its `Unit`, its `Curve` and its `WritingDays`; a `Planner`
 turns a goal and its `Progress` into a `Plan` of `DailyQuota`s; `WritingGoals` keeps the goals in a `GoalStore`, logs
@@ -29,7 +29,7 @@ the counts in a `LogStore`, and dispatches `GoalReached`.
 
 | Part | State |
 |---|---|
-| `Goal`, `Day`, `Unit`: a target in words or pages from a first day to a deadline, in the author's timezone | Implemented and tested |
+| `Goal`, `Day`, `Unit`: a target in words, pages, chapters, scenes, lines or minutes from a first day to a deadline, in the author's timezone | Implemented and tested |
 | `Curve`, `CurveShape`: linear, front-loaded, back-loaded or custom weights | Implemented and tested |
 | `WritingDays`: the days of the week the author writes, less the dates set aside | Implemented and tested |
 | `Planner`, `Plan`, `DailyQuota`: the daily quota recomputed from what remains, in whole numbers adding up to it | Implemented and tested |
