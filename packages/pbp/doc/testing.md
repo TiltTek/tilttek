@@ -23,5 +23,5 @@ each post a fixed date.
 of three bytes after it, seating and unseating players among them: results or the library's own exception, never another
 error. Posts are numbered without gaps and dated in order, a post that rolled dice is never edited, a player never reads
 a whisper not theirs nor a hidden post, nor a scene once unseated, the scene a player reads counts the posts of their
-thread, the turn rests with a participant, and a game that takes no link holds none. `composer fuzz` runs it from the
-corpus under `tests/Fuzz/corpus`.
+thread and has the summary as kept, the turn rests with a participant, and a game that takes no link holds none.
+`composer fuzz` runs it from the corpus under `tests/Fuzz/corpus`.

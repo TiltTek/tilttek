@@ -8,6 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
+A store of the application keeps `Scene::$summary`.
+
+### Added
+
+- `PlayByPost::summarize()`, `Scene::$summary` and `Scene::summarized()`: where the story of a scene stands, in 2,000
+  bytes at most, written by the game master and read by everyone in the scene. An archived scene may be summarized too,
+  and `openScene()` takes the summary of a new one.
+
+## Unreleased
+
 The next version is 0.2.2-alpha.
 
 ### Security

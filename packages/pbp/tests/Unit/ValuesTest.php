@@ -132,6 +132,11 @@ final class ValuesTest extends TestCase
         self::assertEquals($this->minutes(0), $scene->lastActivity());
         self::assertSame(0, new Scene('s', 'g', 't', $this->minutes(0))->turnIndex);
 
+        $summarized = $scene->summarized("They reached\nthe bridge.");
+        self::assertSame(["They reached\nthe bridge.", 1, ''], [$summarized->summary, $summarized->revision, $summarized->summarized('')->summary]);
+        self::assertSame($summarized->summary, $summarized->archived()->summary);
+        $this->invalid(static fn (): Scene => $scene->summarized(' '), 'The summary of a scene is UTF-8 text without control characters, 2000 bytes at most, not blank.');
+        self::assertSame($summarized->summary, $summarized->readAs(0, null)->summary);
         $this->invalid(fn (): Scene => new Scene('s', 'g', 't', $this->minutes(0), [...$twenty, 'p21']), 'The participants of a scene is between 0 and 20.');
         $this->invalid(fn (): Scene => new Scene('s', 'g', 't', $this->minutes(0), ['p1', 'p1']), 'A scene invites each participant once.');
         $this->invalid(fn (): Scene => new Scene('s', 'g', 't', $this->minutes(0), ['p1'], turnIndex: 1), 'The turn of a scene is between 0 and 0.');

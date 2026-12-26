@@ -16,6 +16,8 @@ the dice written in a post roll when it is sent.
 - **Turns, pace and absences**: a scene is played freely or in turn; the game announces its pace — a post a day by
   default —, `pace()` tells who the table waits for and who is late, and a declared absence passes the turn on and
   keeps a player from counting late. The game master skips a silent player's turn.
+- **Where the story stands**: the game master keeps a short summary of each scene, for a player who comes back after
+  weeks.
 - **Quiet scenes archived, and taken up again**: a scene quiet for the days the game allows is archived with its
   thread; the game master reopens it, and the turn starts over from then.
 - **Moderation**: the game master hides a post from the players with its reason; a game may refuse every post that
@@ -28,7 +30,7 @@ the dice written in a post roll when it is sent.
 | Part | State |
 |---|---|
 | `Game`, `Player`, `Absence`, `Scene`, `Post`, `Roll`: the values | Implemented and tested |
-| `PlayByPost`: the players, the scenes, the posts, the turns, the pace and the archive | Implemented and tested, fuzzed |
+| `PlayByPost`: the players, the scenes and their summaries, the posts, the turns, the pace and the archive | Implemented and tested, fuzzed |
 | `Turn`, `PaceStatus`, `PostKind`, `TurnMode`, `SceneStatus` | Implemented and tested |
 | `Store\InMemoryPbpStore`: the store of the tests | Implemented and tested |
 | The bundle: a Doctrine store, the threads on screen, the notifications and the scheduled archive | Not started |

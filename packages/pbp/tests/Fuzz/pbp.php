@@ -61,7 +61,8 @@ $config->setTarget(static function (string $input): void {
         $kind = $kinds[$b % 4];
 
         try {
-            match ($a % 9) {
+            // The seeds written before this action keep their meaning: none holds this byte.
+            255 === $a ? $pbp->summarize($scene, 0 === $b % 7 ? '' : $bodies[$c % 6], $member) : match ($a % 9) {
                 0, 1 => $pbp->post($scene, $member, $kind, $bodies[$c % 6], $at, PostKind::Whisper === $kind ? [$members[($c + 1) % 5]] : [], 0 === $b % 3, 'gm' === $member && $kind->isInCharacter() ? 'Npc' : null),
                 2 => $pbp->edit($scene, 1 + $b % 8, $member, $bodies[$b % 6], $at),
                 3 => $pbp->hide($scene, 1 + $c % 8, 'gm'),
@@ -85,6 +86,10 @@ $config->setTarget(static function (string $input): void {
 
             if (!$kept instanceof Scene || count($posts) !== $kept->posts || ([] !== $kept->participants && !isset($kept->participants[$kept->turnIndex]))) {
                 throw new LogicException('A scene lost count of its posts, or its turn rests with nobody.');
+            }
+
+            if (!$linksAllowed && str_contains($kept->summary, '://')) {
+                throw new LogicException('A game that takes no link summarizes a scene with one.');
             }
 
             $previous = null;
@@ -122,8 +127,8 @@ $config->setTarget(static function (string $input): void {
 
                 $read = array_values(array_filter($pbp->scenes('g', $participant), static fn (Scene $scene): bool => $scene->id === $id));
 
-                if (1 !== count($read) || count($thread) !== $read[0]->posts || 0 !== $read[0]->revision) {
-                    throw new LogicException('The scene a player reads counts other posts than their thread.');
+                if (1 !== count($read) || count($thread) !== $read[0]->posts || 0 !== $read[0]->revision || $kept->summary !== $read[0]->summary) {
+                    throw new LogicException('The scene a player reads counts other posts than their thread, or has another summary.');
                 }
             }
         }
