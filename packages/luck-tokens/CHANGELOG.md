@@ -8,6 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `LuckTokens::replaceHolder()`: a game master moves every token of a character to the one who replaces it, whether or
+  not the kinds are transferable, all together or none. `previewReplacement()` tells what would move, with nothing
+  written: a `Replacement` and its `ReplacedKind`s.
+- `Ledger\EntryType::ReplacedOut` and `ReplacedIn`, the two entries of each kind, and `Event\HolderReplaced`.
+
+### Changed
+
+- `Contract\TokenLedger::holders()` leaves out a holder whose last entry is `ReplacedOut`, so that a character replaced
+  receives nothing more at the start of a session. A ledger of the application does the same.
+
+## Unreleased
+
 The next version is 0.2.0-alpha.
 
 ### Added

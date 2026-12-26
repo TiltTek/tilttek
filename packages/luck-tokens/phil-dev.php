@@ -18,6 +18,8 @@ return [
         'mutators' => [
             // The holders are only read through a loop: the list is for the contract, and its keys are never seen.
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => ['.*return array_values\\(\\$holders\\);']],
+            // Every entry of an operation has its actor: the second says the same as the first.
+            'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['\\s*&& \\$done\\[0\\]->actor->equals\\(\\$actor\\),']],
             // `isset()` is true for a key holding false as well: the session is read by its key alone.
             'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*\\$this->sessions\\[\\$key\\]\\[\\$entry->session \\?\\? \'\'\\] = true;']],
         ],

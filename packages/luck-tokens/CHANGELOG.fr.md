@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19da93a13d75aec8be8e734eef4e1df40b4d8d387892b7e98604ab75ed70809f -->
+<!-- phil-dev source-sha256=0682bfbedda7f62bdee3ae162888f433d531f2573c21bd163bda0378ec14a5a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/luck-tokens` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `LuckTokens::replaceHolder()` : un meneur de jeu déplace tous les jetons d'un personnage vers celui qui le remplace,
+  que les sortes soient transférables ou non, tous ensemble ou aucun. `previewReplacement()` dit ce qui serait déplacé,
+  sans rien écrire : un `Replacement` et ses `ReplacedKind`.
+- `Ledger\EntryType::ReplacedOut` et `ReplacedIn`, les deux entrées de chaque sorte, et `Event\HolderReplaced`.
+
+### Modifié
+
+- `Contract\TokenLedger::holders()` laisse de côté un détenteur dont la dernière entrée est `ReplacedOut`, pour qu'un
+  personnage remplacé ne reçoive plus rien au début d'une séance. Un registre de l'application fait de même.
 
 ## Non publié
 
