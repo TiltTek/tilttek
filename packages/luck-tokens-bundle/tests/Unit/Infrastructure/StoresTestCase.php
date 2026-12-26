@@ -114,6 +114,47 @@ abstract class StoresTestCase extends TestCase
         self::assertSame([], $ledger->holders(Table::ref('table:2')));
     }
 
+    public function testAReplacementMovesEveryTokenAtOnceAndTheOneReplacedIsNoLongerInPlay(): void
+    {
+        $ledger = $this->ledger();
+        $tokens = $this->tokens($ledger);
+        $table = Table::ref('table:1');
+        $old = Table::ref('character:old');
+        $new = Table::ref('character:new');
+        $tokens->grant($table, 'fate', $old, 4, Table::gm(), 'op-1');
+        $tokens->grant($table, 'inspiration', $old, 1, Table::gm(), 'op-2');
+        $tokens->grant($table, 'fate', $new, 2, Table::gm(), 'op-3');
+
+        self::assertTrue($tokens->previewReplacement($table, $old, $new)->isPossible());
+        self::assertSame(3, $ledger->last($table));
+
+        $receipt = $tokens->replaceHolder($table, $old, $new, Table::gm(), 'swap', 'A new character');
+        self::assertTrue($tokens->replaceHolder($table, $old, $new, Table::gm(), 'swap', 'A new character')->replayed);
+        self::assertSame($this->rows($receipt->entries), $this->rows($ledger->operation($table, 'swap')));
+        self::assertSame([0, 6, 0, 1], [$ledger->balance($table, 'fate', $old), $ledger->balance($table, 'fate', $new), $ledger->balance($table, 'inspiration', $old), $ledger->balance($table, 'inspiration', $new)]);
+        self::assertEquals([$new], $ledger->holders($table));
+
+        $tokens->startSession($table, 's-1', [], Table::gm(), 'start');
+        self::assertSame([0, 3], [$ledger->balance($table, 'bennies', $old), $ledger->balance($table, 'bennies', $new)]);
+        $tokens->grant($table, 'fate', $old, 1, Table::gm(), 'back');
+        self::assertEquals([$old, $new], $ledger->holders($table));
+    }
+
+    public function testAReplacementThatMeetsAnotherWriterWritesNothingThenMovesWhatIsLeft(): void
+    {
+        $ledger = $this->ledger();
+        $tokens = $this->tokens($ledger);
+        $table = Table::ref('table:1');
+        $old = Table::ref('character:old');
+        $new = Table::ref('character:new');
+        $tokens->grant($table, 'fate', $old, 4, Table::gm(), 'op-1');
+        $this->interloper()->arm(fn (): Receipt => $this->tokens(new DbalTokenLedger($this->other()))->spend($table, 'fate', $old, 1, Table::gm(), 'meanwhile'));
+
+        $tokens->replaceHolder($table, $old, $new, Table::gm(), 'swap');
+
+        self::assertSame([0, 3], [$ledger->balance($table, 'fate', $old), $ledger->balance($table, 'fate', $new)]);
+    }
+
     public function testAnAppendAfterAPositionNoLongerLastIsAConflictAndKeepsNothing(): void
     {
         $ledger = $this->ledger();

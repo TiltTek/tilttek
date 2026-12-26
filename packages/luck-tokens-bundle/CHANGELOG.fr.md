@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0444e0b767011411f4ab3aede641cff46ec56f7256d49c7b2c434e514116ed5 -->
+<!-- phil-dev source-sha256=8faeb7f755a34145a8c7d0585e9500e4be0f6997e600b4d460a4cb7d5aa64283 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/luck-tokens-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `LockedLuckTokens::replaceHolder()` : un meneur de jeu déplace tous les jetons d'un personnage vers celui qui le
+  remplace, sous les verrous des deux et dans une seule transaction ; `LuckTokens::previewReplacement()` dit avant ce
+  qui serait déplacé.
+
+### Modifié
+
+- Exige `tilttek/luck-tokens` 0.3. Aucune migration : les deux nouveaux types d'entrées tiennent dans les colonnes
+  existantes.
+- Un personnage remplacé ne reçoit plus rien au début d'une séance : `DbalTokenLedger::holders()` le laisse de côté.
 
 ## Non publié
 
