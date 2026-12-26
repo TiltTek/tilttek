@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.2-alpha.
+
+### Fixed
+
+- Importing a file that says 0 plays no longer replaces the plays a member typed in their note: a collection gives 0 for
+  every game when its member logs no play.
+
+## Unreleased
+
 The next version is 0.2.1-alpha.
 
 ### Security

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8098d03966327e784876ff7b956eaf7bff1e3ed5cf8f545c79daca28ec86dc1a -->
+<!-- phil-dev source-sha256=afd8894fef230af4ab7c2daa13689746e72be747c52d9d52d55b1477cb4a525e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/game-shelf` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- L'importation d'un fichier qui dit 0 partie ne remplace plus les parties qu'un membre a tapées dans sa note : une
+  collection donne 0 pour chaque jeu quand son membre ne note aucune partie.
 
 ## Non publié
 
