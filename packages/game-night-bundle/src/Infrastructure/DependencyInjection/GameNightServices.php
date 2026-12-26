@@ -47,8 +47,6 @@ use Tilttek\GameNightBundle\Infrastructure\Http\Screens;
 use Tilttek\GameNightBundle\Infrastructure\Http\SignUpController;
 use Tilttek\GameNightBundle\Infrastructure\Http\TablesController;
 use Tilttek\GameNightBundle\Infrastructure\Privacy\GameNightPrivacy;
-use Tilttek\GameNightBundle\Infrastructure\Twig\GameNightExtension;
-use Tilttek\GameNightBundle\Infrastructure\Twig\KitComponents;
 
 /**
  * The services of the bundle, from its configuration.
@@ -67,7 +65,6 @@ use Tilttek\GameNightBundle\Infrastructure\Twig\KitComponents;
  *     shelf_reader: string|null,
  *     play_journal: string|null,
  *     layout: string,
- *     kit_subdirectory: string|null,
  * }
  */
 final class GameNightServices
@@ -91,7 +88,7 @@ final class GameNightServices
         self::port($container, ClubLibrary::class, $config['club_library'], new Definition(NoClubLibrary::class));
         self::port($container, ShelfReader::class, $config['shelf_reader'], new Definition(NoShelves::class));
         self::application($container, $config['catalog_store'], $config['play_journal']);
-        self::screens($container, $config['layout'], $config['kit_subdirectory'], null !== $config['play_journal']);
+        self::screens($container, $config['layout'], null !== $config['play_journal']);
 
         // The privacy module, when `phil/privacy-bundle` is installed.
         if (interface_exists(PersonalDataEraser::class)) {
@@ -147,7 +144,7 @@ final class GameNightServices
             ->setPublic(true);
     }
 
-    private static function screens(ContainerBuilder $container, string $layout, ?string $kit, bool $journal): void
+    private static function screens(ContainerBuilder $container, string $layout, bool $journal): void
     {
         $access = new Reference(NightAccess::class);
         $directory = new Reference(MemberDirectory::class);
@@ -162,11 +159,6 @@ final class GameNightServices
         $screens = new Reference(Screens::class);
         $lines = new Reference(NightLines::class);
 
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([$kit]);
-        $container->register(GameNightExtension::class, GameNightExtension::class)
-            ->setArguments([new Reference(KitComponents::class)])
-            ->addTag('twig.attribute_extension')
-            ->addTag('twig.runtime');
         $container->register(PlayedType::class, PlayedType::class)->setArguments([$translator])->addTag('form.type');
         $container->register(NightLines::class, NightLines::class)->setArguments([$reader, $index, $directory, $venues, $clock, $translator]);
         $container->register(Screens::class, Screens::class)->setArguments([

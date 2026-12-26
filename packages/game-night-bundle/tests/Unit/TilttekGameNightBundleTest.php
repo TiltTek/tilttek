@@ -40,7 +40,6 @@ use Tilttek\GameNightBundle\Application\NoNightAccess;
 use Tilttek\GameNightBundle\Application\NoShelves;
 use Tilttek\GameNightBundle\Application\OpenGames;
 use Tilttek\GameNightBundle\Infrastructure\DependencyInjection\GameNightServices;
-use Tilttek\GameNightBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Tilttek\GameNightBundle\Infrastructure\Doctrine\DbalNightStore;
 use Tilttek\GameNightBundle\Infrastructure\Doctrine\ExactIdentifiersListener;
 use Tilttek\GameNightBundle\Infrastructure\Form\PlayedType;
@@ -53,11 +52,8 @@ use Tilttek\GameNightBundle\Infrastructure\Http\Screens;
 use Tilttek\GameNightBundle\Infrastructure\Http\SignUpController;
 use Tilttek\GameNightBundle\Infrastructure\Http\TablesController;
 use Tilttek\GameNightBundle\Infrastructure\Privacy\GameNightPrivacy;
-use Tilttek\GameNightBundle\Infrastructure\Twig\GameNightExtension;
-use Tilttek\GameNightBundle\Infrastructure\Twig\KitComponents;
 use Tilttek\GameNightBundle\TilttekGameNightBundle;
 
-#[CoversClass(KitSubdirectoryPass::class)]
 #[CoversClass(GameNightServices::class)]
 #[CoversClass(TilttekGameNightBundle::class)]
 final class TilttekGameNightBundleTest extends TestCase
@@ -104,8 +100,6 @@ final class TilttekGameNightBundleTest extends TestCase
             Candidates::class => [$store, $clock, $catalog],
             NightReader::class => [$store, $nights, $access, $clock],
             NightForgetter::class => [$game, $store, $nights],
-            KitComponents::class => [null],
-            GameNightExtension::class => [new Reference(KitComponents::class)],
             PlayedType::class => [$translator],
             NightLines::class => [$reader, $index, $directory, $venues, $clock, $translator],
             Screens::class => [$access, new Reference('twig'), new Reference('security.csrf.token_manager'), new Reference('router'), $translator, 'base.html.twig'],
@@ -132,7 +126,6 @@ final class TilttekGameNightBundleTest extends TestCase
         }
 
         self::assertSame(['phil_privacy.exporter', 'phil_privacy.eraser'], array_keys($container->getDefinition(GameNightPrivacy::class)->getTags()));
-        self::assertSame(['twig.attribute_extension', 'twig.runtime'], array_keys($container->getDefinition(GameNightExtension::class)->getTags()));
         self::assertSame(['form.type'], array_keys($container->getDefinition(PlayedType::class)->getTags()));
     }
 
@@ -149,7 +142,6 @@ final class TilttekGameNightBundleTest extends TestCase
             'shelf_reader' => 'app.shelves',
             'play_journal' => 'app.plays',
             'layout' => 'app.html.twig',
-            'kit_subdirectory' => 'kit',
         ]);
 
         self::assertEquals([new Reference('doctrine.orm.games_entity_manager'), 'getConnection'], $container->getDefinition('tilttek_game_night.connection')->getFactory());
@@ -161,7 +153,7 @@ final class TilttekGameNightBundleTest extends TestCase
         self::assertEquals([[new Reference('app.games'), new Reference('clock')], true], [$container->getDefinition(Catalog::class)->getArguments(), $container->getDefinition(Catalog::class)->isPublic()]);
         self::assertEquals([[new Reference(NightStore::class), new Reference('clock'), new Reference(Catalog::class), new Reference('app.plays')], true], [$container->getDefinition(NightPlays::class)->getArguments(), $container->getDefinition(NightPlays::class)->isPublic()]);
         self::assertEquals([true, true, new Reference(NightPlays::class)], [$container->getDefinition(PlanningController::class)->getArgument(12), $container->getDefinition(GamesController::class)->getArgument(8), $container->getDefinition(PlaysController::class)->getArgument(6)]);
-        self::assertSame(['app.html.twig', 'kit'], [$container->getDefinition(Screens::class)->getArgument(5), $container->getDefinition(KitComponents::class)->getArgument(0)]);
+        self::assertSame('app.html.twig', $container->getDefinition(Screens::class)->getArgument(5));
         self::assertSame([['club-1' => 'The club', 'A.b:c_d' => 'Elsewhere']], $this->load(['venues' => ['club-1' => 'The club', 'A.b:c_d' => 'Elsewhere']])->getDefinition(ConfiguredVenues::class)->getArguments());
     }
 
@@ -223,32 +215,6 @@ final class TilttekGameNightBundleTest extends TestCase
         self::assertInstanceOf(PrependExtensionInterface::class, $extension);
         $extension->prepend($without);
         self::assertSame([], $without->getExtensionConfig('doctrine'));
-    }
-
-    public function testTheKitIsNamedAfterTheToolkit(): void
-    {
-        /** @param array<string, mixed> $config */
-        $directory = function (array $config, mixed $toolkit): mixed {
-            $container = $this->load($config);
-
-            if (null !== $toolkit) {
-                $container->setParameter(KitSubdirectoryPass::TOOLKIT_SUBDIRECTORY, \is_string($toolkit) ? $toolkit : []);
-            }
-
-            new KitSubdirectoryPass()->process($container);
-
-            return $container->getDefinition(KitComponents::class)->getArgument(0);
-        };
-
-        self::assertSame(['ui', '', '', 'kit', ''], [$directory([], 'ui'), $directory([], null), $directory([], []), $directory(['kit_subdirectory' => 'kit'], 'ui'), $directory(['kit_subdirectory' => ''], 'ui')]);
-
-        $empty = new ContainerBuilder();
-        new KitSubdirectoryPass()->process($empty);
-        self::assertFalse($empty->hasDefinition(KitComponents::class));
-
-        $container = new ContainerBuilder();
-        new TilttekGameNightBundle()->build($container);
-        self::assertContains(KitSubdirectoryPass::class, array_map(get_class(...), $container->getCompilerPassConfig()->getBeforeOptimizationPasses()));
     }
 
     /**

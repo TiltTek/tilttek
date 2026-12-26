@@ -11,6 +11,6 @@
     <form method="post" action="{{ action }}">
         <input type="hidden" name="_token" value="{{ csrf_token('tilttek_game_night') }}">
         <p><input id="tilttek-game-night-{{ name }}-confirm" type="checkbox" name="confirm" value="1" required aria-describedby="tilttek-game-night-{{ name }}-help"> <label for="tilttek-game-night-{{ name }}-confirm">{{ (name ~ '.confirm')|trans({}, domain) }}</label></p>
-        {% component (game_night_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ (name ~ '.title')|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ (name ~ '.title')|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
 </section>

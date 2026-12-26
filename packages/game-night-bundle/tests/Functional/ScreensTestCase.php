@@ -51,10 +51,6 @@ abstract class ScreensTestCase extends WebTestCase
     #[Override]
     protected function setUp(): void
     {
-        if (null === TestKernel::kit()) {
-            self::markTestSkipped('The PHIL UX kit is not beside the monorepo, nor among the requirements.');
-        }
-
         $this->zone = date_default_timezone_get();
         date_default_timezone_set('America/Toronto');
         self::mockTime('2027-03-15 17:00:00 UTC');

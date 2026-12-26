@@ -13,7 +13,7 @@ The next version is 0.1.0-alpha.
 ### Added
 
 - `TilttekGameNightBundle` and its configuration `tilttek_game_night`: the entity manager, the services of the
-  application, the venues, the layout and the component kit.
+  application, the venues and the layout.
 - `DbalNightStore`, the store of `tilttek/game-night` on Doctrine: the nights, their tables, their sign-ups and their
   votes, each night kept at its version.
 - The pages of a member: the nights to come and their own, a place alone or with a guest, the waiting list, a table and
@@ -27,3 +27,5 @@ The next version is 0.1.0-alpha.
   logged and does not stop the next ones.
 - The export and the erasure of a member through `phil/privacy-bundle`, and `NightForgetter` without it.
 - The texts of the pages in English and in French.
+- `phil/ux-kit-bundle` is required, with its recipes `alert`, `badge` and `button` declared: the pages call them through
+  `phil_ux_kit()`.

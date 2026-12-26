@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a37482c2f9317ddacf47a0c7ec2f11987b05e0d0b363f5ede99a5238f46b57aa -->
+<!-- phil-dev source-sha256=730c793ebdb69603bcbb895e88787d83be48ca4f312e6b6a5bd9e22fb95a1aad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,7 +14,7 @@ La prochaine version est la 0.1.0-alpha.
 ### Ajouté
 
 - `TilttekGameNightBundle` et sa configuration `tilttek_game_night` : le gestionnaire d'entités, les services de
-  l'application, les lieux, la mise en page et le kit de composants.
+  l'application, les lieux et la mise en page.
 - `DbalNightStore`, le stockage de `tilttek/game-night` sur Doctrine : les soirées, leurs tables, leurs inscriptions et
   leurs votes, chaque soirée gardée à sa version.
 - Les pages d'un membre : les soirées à venir et les siennes, une place seul ou avec un invité, la liste d'attente, une
@@ -28,3 +28,5 @@ La prochaine version est la 0.1.0-alpha.
   échoue est noté au journal et n'arrête pas les suivants.
 - L'exportation et l'effacement d'un membre par `phil/privacy-bundle`, et `NightForgetter` sans lui.
 - Les textes des pages en anglais et en français.
+- `phil/ux-kit-bundle` est exigé, avec ses recettes `alert`, `badge` et `button` déclarées : les pages les appellent par
+  `phil_ux_kit()`.

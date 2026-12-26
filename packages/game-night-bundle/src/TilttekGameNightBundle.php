@@ -10,7 +10,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tilttek\GameNightBundle\Infrastructure\DependencyInjection\GameNightServices;
-use Tilttek\GameNightBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 
 /**
  * The game nights of a club or a store in a Symfony application, on `tilttek/game-night`:
@@ -27,7 +26,7 @@ use Tilttek\GameNightBundle\Infrastructure\DependencyInjection\KitSubdirectoryPa
  *
  * The configuration names the services of the application that keep the games, say who the viewer is, name the members
  * and the venues, search the games, read those the club and the members own and keep the plays, then the entity manager of
- * the tables, the layout the screens extend and where the recipes of the UX kit are.
+ * the tables and the layout the screens extend.
  *
  * @phpstan-import-type GameNightConfig from GameNightServices
  */
@@ -35,12 +34,6 @@ final class TilttekGameNightBundle extends AbstractBundle
 {
     #[Override]
     protected string $extensionAlias = 'tilttek_game_night';
-
-    #[Override]
-    public function build(ContainerBuilder $container): void
-    {
-        $container->addCompilerPass(new KitSubdirectoryPass());
-    }
 
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -98,10 +91,6 @@ final class TilttekGameNightBundle extends AbstractBundle
                     ->info('The template the screens extend; they fill its blocks "title" and "body".')
                     ->cannotBeEmpty()
                     ->defaultValue('base.html.twig')
-                ->end()
-                ->scalarNode('kit_subdirectory')
-                    ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null.')
-                    ->defaultNull()
                 ->end()
             ->end();
     }

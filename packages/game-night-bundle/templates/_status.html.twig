@@ -4,8 +4,8 @@
  # night: the `NightLine`
  #}
 {%- set domain = 'tilttek_game_night' -%}
-{%- if night.status.value != 'published' %} {% component (game_night_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ ('status.' ~ night.status.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
-{%- elseif night.ended %} {% component (game_night_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'status.ended'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-{%- elseif night.started %} {% component (game_night_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'status.started'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- if night.status.value != 'published' %} {% component (phil_ux_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ ('status.' ~ night.status.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- elseif night.ended %} {% component (phil_ux_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'status.ended'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- elseif night.started %} {% component (phil_ux_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'status.started'|trans({}, domain) }}{% endblock %}{% endcomponent %}
 {%- endif %}
-{%- if night.registration and night.status.value != 'cancelled' and not night.ended %} {% component (game_night_kit('Badge')) with {} %}{% block content %}{{ (night.rank ? 'place.badge_waiting' : 'place.badge_held')|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif -%}
+{%- if night.registration and night.status.value != 'cancelled' and not night.ended %} {% component (phil_ux_kit('Badge')) with {} %}{% block content %}{{ (night.rank ? 'place.badge_waiting' : 'place.badge_held')|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif -%}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4a81ef7f2bbd16bb15896b75010bf5f1136d50c119c55c0c3ccb9b9fa61e6bc -->
+<!-- phil-dev source-sha256=25ae96a16ae99b74f9c9c8a16bbfe0f2beb7602271d032d7aa02060e7b3ef0cc -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut :
@@ -17,7 +17,6 @@ tilttek_game_night:
     shelf_reader: null
     play_journal: null
     layout: base.html.twig
-    kit_subdirectory: null
 ```
 
 | Option | Ce qu'elle dit |
@@ -33,7 +32,6 @@ tilttek_game_night:
 | `shelf_reader` | Le service qui implémente `ShelfReader` de `tilttek/game-night` ; à null, les membres n'apportent aucun jeu. |
 | `play_journal` | Le service qui implémente `PlayJournal` de `tilttek/game-night` ; à null, aucune page ne note une partie jouée. |
 | `layout` | Le gabarit que les pages étendent ; elles remplissent ses blocs `title` et `body`. |
-| `kit_subdirectory` | Où sont les recettes du kit, sous le dossier des composants ; celui de `ux_toolkit` à null. |
 
 ## Les lieux
 

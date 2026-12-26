@@ -101,7 +101,7 @@
                             <option value="{{ table.id }}"{% if table.id == member.table %} selected{% endif %}>{{ (table.title is null ? 'table.number' : 'table.name')|trans({number: table.number, game: table.title}, domain) }}</option>
                             {%- endfor %}
                         </select>
-                        {% component (game_night_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': about} %}{% block content %}{{ 'members.seat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': about} %}{% block content %}{{ 'members.seat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                     </form>
                     {%- endif %}
                     {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_unregister', here), fields: {member: member.id}, label: 'members.remove'|trans({}, domain), help: about}) }}

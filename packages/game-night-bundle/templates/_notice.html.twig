@@ -3,7 +3,7 @@
  #}
 {%- set domain = 'tilttek_game_night' -%}
 {%- if refused %}
-{% component (game_night_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ ('refusals.' ~ refused)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{% component (phil_ux_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ ('refusals.' ~ refused)|trans({}, domain) }}{% endblock %}{% endcomponent %}
 {%- elseif saved %}
-{% component (game_night_kit('Alert')) with {variant: 'success'} %}{% block content %}{{ 'saved'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{% component (phil_ux_kit('Alert')) with {variant: 'success'} %}{% block content %}{{ 'saved'|trans({}, domain) }}{% endblock %}{% endcomponent %}
 {%- endif %}

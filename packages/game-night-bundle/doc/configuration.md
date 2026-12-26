@@ -16,7 +16,6 @@ tilttek_game_night:
     shelf_reader: null
     play_journal: null
     layout: base.html.twig
-    kit_subdirectory: null
 ```
 
 | Option | What it says |
@@ -32,7 +31,6 @@ tilttek_game_night:
 | `shelf_reader` | The service implementing `ShelfReader` of `tilttek/game-night`; when null, the members bring no game. |
 | `play_journal` | The service implementing `PlayJournal` of `tilttek/game-night`; when null, no page logs a game played. |
 | `layout` | The template the pages extend; they fill its blocks `title` and `body`. |
-| `kit_subdirectory` | Where the recipes of the kit are, under the components directory; that of `ux_toolkit` when null. |
 
 ## The venues
 

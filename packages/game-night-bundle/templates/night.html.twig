@@ -31,7 +31,7 @@
             <input type="hidden" name="_token" value="{{ csrf_token('tilttek_game_night') }}">
             <p><input id="tilttek-game-night-guest" type="checkbox" name="guest" value="1" aria-describedby="tilttek-game-night-guest-help"> <label for="tilttek-game-night-guest">{{ 'place.guest'|trans({}, domain) }}</label></p>
             <p id="tilttek-game-night-guest-help">{{ 'place.guest_help'|trans({}, domain) }}</p>
-            {% component (game_night_kit('Button')) with {type: 'submit', 'aria-describedby': 'tilttek-game-night-place-help'} %}{% block content %}{{ 'place.register'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Button')) with {type: 'submit', 'aria-describedby': 'tilttek-game-night-place-help'} %}{% block content %}{{ 'place.register'|trans({}, domain) }}{% endblock %}{% endcomponent %}
         </form>
         {%- endif %}
     </section>
@@ -70,7 +70,7 @@
             {%- for game in night.candidates %}
             {%- set about = 'tilttek-game-night-game-' ~ loop.index %}
             <li>
-                <p id="{{ about }}">{{ include('@TilttekGameNight/_candidate.html.twig') }}{% if game.own %} {% component (game_night_kit('Badge')) with {} %}{% block content %}{{ 'vote.yours'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}</p>
+                <p id="{{ about }}">{{ include('@TilttekGameNight/_candidate.html.twig') }}{% if game.own %} {% component (phil_ux_kit('Badge')) with {} %}{% block content %}{{ 'vote.yours'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}</p>
                 {%- if line.open and own %}
                 {%- if game.own %}
                 {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_unvote', here), label: 'vote.withdraw'|trans({}, domain), help: about}) }}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca2ce6e5778fa22864e9208f715e3b1447b4466869a62a5468a01d7994902cdf -->
+<!-- phil-dev source-sha256=a58b41a1f1012afea14da2a7dca49d6bc925aee9630562e265983c9a7584583f -->
 # Référence
 
 Les classes, sous `Tilttek\GameNightBundle`. Ce qui est marqué `@internal` peut changer à toute version.
@@ -48,9 +48,3 @@ Leurs noms commencent par `tilttek_game_night_` :
 | `unconfirmed` | La case qui confirme le changement n'a pas été cochée. |
 
 Une partie jouée qui est refusée le dit sur son formulaire, jamais dans l'adresse.
-
-## Twig
-
-| Fonction | Ce qu'elle donne |
-|---|---|
-| `game_night_kit(component)` | Le nom d'un composant du kit UX dans l'application. |

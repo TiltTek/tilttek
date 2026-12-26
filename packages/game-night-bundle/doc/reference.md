@@ -47,9 +47,3 @@ Their names start with `tilttek_game_night_`:
 | `unconfirmed` | The box that confirms the change was not ticked. |
 
 A game played that is refused says so on its form, never in the address.
-
-## Twig
-
-| Function | What it gives |
-|---|---|
-| `game_night_kit(component)` | The name of a component of the UX kit in the application. |

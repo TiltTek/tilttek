@@ -19,7 +19,7 @@
         </select>
         <label for="tilttek-game-night-players">{{ 'suggestions.players'|trans({}, domain) }}</label>
         <input id="tilttek-game-night-players" type="number" name="players" value="{{ players }}" min="1" max="{{ most }}" aria-describedby="tilttek-game-night-players-help">
-        {% component (game_night_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'suggestions.show'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'suggestions.show'|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
     <p id="tilttek-game-night-players-help">{{ 'suggestions.players_help'|trans({}, domain) }}</p>
     <p>{{ 'suggestions.help'|trans({players: criteria.players, minutes: criteria.minutes}, domain) }}</p>

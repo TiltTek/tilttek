@@ -16,7 +16,7 @@
         {%- endif %}
         <label for="tilttek-game-night-q">{{ 'games.search'|trans({}, domain) }}</label>
         <input id="tilttek-game-night-q" type="search" name="q" value="{{ search }}" maxlength="200">
-        {% component (game_night_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'games.find'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'games.find'|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
     {%- if games is not empty %}
     <h2>{{ 'games.found'|trans({}, domain) }}</h2>
