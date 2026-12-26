@@ -92,6 +92,28 @@ final class InMemoryHandoutStore implements HandoutStore
         return $this->sortDisclosures($found);
     }
 
+    public function removeExpired(DateTimeImmutable $now, int $limit): array
+    {
+        $found = [];
+
+        foreach ($this->disclosures as $disclosures) {
+            foreach ($disclosures as $disclosure) {
+                if ($disclosure->isOver($now)) {
+                    $found[] = $disclosure;
+                }
+            }
+        }
+
+        usort($found, static fn (Disclosure $a, Disclosure $b): int => [$a->until, $a->handout->toString(), $a->key()] <=> [$b->until, $b->handout->toString(), $b->key()]);
+        $removed = \array_slice($found, 0, $limit);
+
+        foreach ($removed as $disclosure) {
+            $this->removeDisclosure($disclosure->handout->toString(), $disclosure->key());
+        }
+
+        return $removed;
+    }
+
     public function staged(string $handout, string $key): ?StagedReveal
     {
         return $this->staged[$handout][$key] ?? null;

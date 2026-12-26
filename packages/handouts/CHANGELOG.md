@@ -6,6 +6,23 @@ All notable changes to `tilttek/handouts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+`Contract\HandoutStore` has a new method, which a store of the application must implement, and `Change` a new case,
+`Expired`, which a `match` over its cases must handle.
+
+### Added
+
+- Reveals of a limited time: `Handouts::reveal()` and `stage()` take `forSeconds`, 1 to `Handouts::MAX_SECONDS`, 30
+  days. From the moment the time is up, `canSee()`, `visibleTo()`, `unseen()`, `audience()` and `markSeen()` no longer
+  know the reveal, without any other call. A staged reveal counts its time from its release.
+- `Disclosure::$until` and `isOver()`, `StagedReveal::$forSeconds`, and `Visible::$until`, the moment a screen hides the
+  handout.
+- `Handouts::clearExpired()`: clears the reveals whose time is up, in batches, each told as `Change::Expired`.
+- `Contract\HandoutStore::removeExpired()`, which `Store\InMemoryHandoutStore` implements.
+
 ## 0.2.0-alpha - 2026-12-18
 
 `Change` has a new case, `Withdrawn`, which a `match` over its cases must handle.

@@ -50,18 +50,28 @@ interface HandoutStore
     public function removeDisclosure(string $handout, string $key): void;
 
     /**
-     * The disclosures of a handout, the earliest revealed first.
+     * The disclosures of a handout, those whose time is up included, the earliest revealed first.
      *
      * @return list<Disclosure>
      */
     public function disclosures(string $handout): array;
 
     /**
-     * The disclosures of a table's handouts to everyone or to the player, the earliest revealed first.
+     * The disclosures of a table's handouts to everyone or to the player, those whose time is up included, the earliest
+     * revealed first.
      *
      * @return list<Disclosure>
      */
     public function disclosuresFor(string $table, string $player): array;
+
+    /**
+     * Removes at most `$limit` — 1 or more — disclosures of every table whose `until` is `$now` or earlier, the
+     * earliest first, and gives them. The condition holds at the removal itself: a disclosure saved again meanwhile,
+     * without an end or with a later one, stays.
+     *
+     * @return list<Disclosure>
+     */
+    public function removeExpired(DateTimeImmutable $now, int $limit): array;
 
     public function staged(string $handout, string $key): ?StagedReveal;
 

@@ -10,12 +10,13 @@ application's storage named by its reference, `file:9`, with its media type and 
 the library never reads, stores nor serves the file, and refuses media types the application does not allow — SVG is
 left out by default.
 
-A handout stays concealed until it is **revealed**: to everyone at the table, or to players named by their references.
-A reveal can also be **staged** ahead: at a moment, which the application's scheduler releases once it has come, or on
-a **cue** — `crypt.opened` — that the game master gives during play to reveal everything staged on it at once. A
-handout can be concealed again, from everyone or from some players. Each edit raises its **revision**, and each player
-marks what they open: the player's view lists the handouts they see with whether they have not opened them yet, saw an
-earlier revision, or saw the current one; the game master's view lists who saw which revision, and when.
+A handout stays concealed until it is **revealed**: to everyone at the table, or to players named by their references. A
+reveal can also be **staged** ahead: at a moment, which the application's scheduler releases once it has come, or on a
+**cue** — `crypt.opened` — that the game master gives during play to reveal everything staged on it at once. A handout
+can be concealed again, from everyone or from some players, or shown for a **limited time** — runes that explode, a note
+that burns — after which the library no longer lets any player see it. Each edit raises its **revision**, and each
+player marks what they open: the player's view lists the handouts they see with whether they have not opened them yet,
+saw an earlier revision, or saw the current one; the game master's view lists who saw which revision, and when.
 
 It is for a virtual table, a campaign manager or a game site. It is a plain PHP library whose dependencies are
 `phil/resource`, the opaque reference of a handout, a table, a player or a file, and `psr/clock`. Players are
@@ -30,6 +31,7 @@ identifiers only.
 | `Handouts`: create, edit, remove, read a table's handouts | Implemented and tested |
 | `Audience`, `Disclosure`: reveal to everyone or to some players, conceal, read the audience, `canSee()` | Implemented and tested |
 | `Trigger`, `StagedReveal`: stage a reveal at a moment or on a cue, unstage, `releaseDue()`, `cue()` | Implemented and tested |
+| `forSeconds`, `clearExpired()`: reveal for a limited time, after which the handout is no longer served | Implemented and tested |
 | `Sighting`, `Visible`, `Freshness`: what each player has seen, the player's view, what is unseen | Implemented and tested |
 | `forget()`: a player erased from every table | Implemented and tested |
 | `Contract\HandoutStore`, with `Store\InMemoryHandoutStore` | Implemented and tested |
