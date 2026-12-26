@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fedfbef73069ddcedc31b8d66d5a70f59c8f3301940c834427550073debb4e9 -->
+<!-- phil-dev source-sha256=e21e8fc002c2c78307e48388f73d1edb1ad86356f233cde101bb972ca0efab10 -->
 # Gabarits de fiche
 
 Chaque jeu déclare sa fiche : des sections, dans l'ordre où elles s'impriment, chacune avec ses champs. Un gabarit est
@@ -42,3 +42,25 @@ $template->isSameAs($other);                               // same game, same ve
 Un gabarit tient 1 à 50 sections, chacune d'au moins un champ, et 300 champs au plus ; une clé de section et une clé
 de champ viennent une fois chacune. Les données sensibles d'un joueur — son régime, sa santé — n'ont pas de champ ici :
 elles restent dans les paquets qui les chiffrent, et se joignent au personnage par son identifiant.
+
+## Des choix qui en exigent un autre
+
+Un choix peut en exiger un autre : tel sort demande telle classe. `withRequirements()` donne le gabarit avec ses
+exigences, à la place de celles qu'il avait, 1 000 au plus :
+
+```php
+$template = $template->withRequirements(
+    Requirement::of('spells', 'Fireball', 'class', 'Mage', 'Sorcerer'),   // Fireball: a mage or a sorcerer
+    Requirement::of('spells', 'Inferno', 'spells', 'Fireball'),           // Inferno: with Fireball
+);
+```
+
+`Requirement::of($field, $option, $needs, ...$options)` dit que `$option` ne se tient dans `$field` qu'avec une des
+`$options` dans `$needs`. Les deux champs sont à choix, unique ou multiples ; dans un même champ à choix multiples, une
+option peut en exiger une autre. Plusieurs exigences d'une même option doivent toutes être respectées.
+
+Le gabarit refuse une exigence qui nomme un champ ou une option qu'il ne déclare pas. Un personnage est vérifié à chaque
+écriture, comme l'expliquent les [Personnages](characters.md). Ajouter une exigence fait une nouvelle version du
+gabarit, comme changer un champ : les personnages déjà gardés peuvent ne pas la respecter.
+
+Un refus nomme les deux champs. Quand le champ exigé est celui de l'équipe, ne montrez le refus qu'à l'équipe.

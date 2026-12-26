@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\LarpCharacters;
 
 use Tilttek\LarpCharacters\Exception\InvalidLarpCharacters;
+use Tilttek\LarpCharacters\Exception\UnknownField;
 
 /**
  * The stored form of a sheet template, in plain values a JSON column or a file keeps. Each type of field has its own
@@ -22,7 +23,8 @@ use Tilttek\LarpCharacters\Exception\InvalidLarpCharacters;
  * ```
  *
  * A text and a long text add `max_length`, a number `min` and `max`, a choice and its picks `options`, a list
- * `max_items` and `max_length`; yes or no adds nothing.
+ * `max_items` and `max_length`; yes or no adds nothing. A template whose choices require one another adds
+ * `requirements`.
  */
 final readonly class TemplateCodec
 {
@@ -32,14 +34,16 @@ final readonly class TemplateCodec
 
     private const array SECTION_KEYS = ['key', 'title', 'fields'];
 
+    private const array REQUIREMENT_KEYS = ['field', 'option', 'needs', 'options'];
+
     private const array FIELD_KEYS = ['key', 'label', 'type', 'required', 'visibility'];
 
     /**
-     * @return array{version: int, game: string, template: int, sections: list<array<string, mixed>>}
+     * @return array{version: int, game: string, template: int, sections: list<array<string, mixed>>, requirements?: list<array{field: string, option: string, needs: string, options: list<string>}>}
      */
     public function toArray(SheetTemplate $template): array
     {
-        return [
+        $data = [
             'version' => self::VERSION,
             'game' => $template->game,
             'template' => $template->version,
@@ -49,6 +53,17 @@ final readonly class TemplateCodec
                 'fields' => array_map($this->field(...), $section->fields),
             ], $template->sections),
         ];
+
+        if ([] !== $template->requirements) {
+            $data['requirements'] = array_map(static fn (Requirement $requirement): array => [
+                'field' => $requirement->field,
+                'option' => $requirement->option,
+                'needs' => $requirement->needs,
+                'options' => $requirement->options,
+            ], $template->requirements);
+        }
+
+        return $data;
     }
 
     /**
@@ -58,7 +73,8 @@ final readonly class TemplateCodec
      */
     public function fromArray(array $data): SheetTemplate
     {
-        Stored::keys($data, self::KEYS, 'template');
+        // The forms written before the requirements have no such key.
+        Stored::keys($data, \array_key_exists('requirements', $data) ? [...self::KEYS, 'requirements'] : self::KEYS, 'template');
 
         if (self::VERSION !== $data['version']) {
             throw InvalidLarpCharacters::at('version', \sprintf('the stored form is version %d.', self::VERSION));
@@ -70,7 +86,31 @@ final readonly class TemplateCodec
             $sections[] = $this->section($value, \sprintf('sections[%d]', $index));
         }
 
-        return Stored::wrapped('template', static fn (): SheetTemplate => SheetTemplate::of(Stored::string($data['game'], 'game'), Stored::int($data['template'], 'template'), ...$sections));
+        $template = Stored::wrapped('template', static fn (): SheetTemplate => SheetTemplate::of(Stored::string($data['game'], 'game'), Stored::int($data['template'], 'template'), ...$sections));
+        $requirements = [];
+
+        foreach (Stored::list($data['requirements'] ?? [], 'requirements') as $index => $value) {
+            $requirements[] = $this->requirement($value, \sprintf('requirements[%d]', $index));
+        }
+
+        try {
+            return $template->withRequirements(...$requirements);
+        } catch (InvalidLarpCharacters|UnknownField $refusal) {
+            throw InvalidLarpCharacters::at('requirements', $refusal->getMessage());
+        }
+    }
+
+    private function requirement(mixed $value, string $place): Requirement
+    {
+        $value = Stored::map($value, $place);
+        Stored::keys($value, self::REQUIREMENT_KEYS, $place);
+
+        return Stored::wrapped($place, static fn (): Requirement => Requirement::of(
+            Stored::string($value['field'], $place.'.field'),
+            Stored::string($value['option'], $place.'.option'),
+            Stored::string($value['needs'], $place.'.needs'),
+            ...Stored::strings($value['options'], $place.'.options'),
+        ));
     }
 
     /**

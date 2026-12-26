@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=1966d3ea85433c3c4ab9c5c9768a6e709a25419c056b2f3ce234af0104fc4368 -->
+<!-- phil-dev source-sha256=97be8dd1f4d2d37692059fb7c4be5842a553cae3056b5b592ffde4263edc4bfe -->
 # tilttek/larp-characters
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/larp-characters/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/larp-characters)
+[![OpenSSF
+Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/larp-characters/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/larp-characters)
 
 **Fiches de personnages de GN dont chaque jeu déclare les champs, assemblées et imprimées en lot avant l'événement.**
 
@@ -15,6 +16,8 @@ enveloppes par faction, les fiches incomplètes retenues.
   des choix, oui ou non, une liste de lignes ; chacun requis ou non, lu par le joueur ou par l'équipe seulement.
 - **Des valeurs vérifiées à l'écriture** : une valeur n'est jamais vide, un nombre reste dans ses bornes, un choix est
   une des options, les choix sont gardés dans l'ordre des options.
+- **Des choix qui en exigent un autre** : tel sort demande telle classe ; une fiche incohérente est refusée à
+  l'écriture.
 - **Des fiches complètes** : une fiche est complète quand chaque champ requis a sa valeur ; le lot retient les autres
   à moins qu'on lui dise de les imprimer.
 - **De nouvelles versions d'un gabarit** : un personnage passé à une autre version garde les valeurs que le gabarit
@@ -42,7 +45,7 @@ enveloppes par faction, les fiches incomplètes retenues.
 | Partie | État |
 |---|---|
 | `Field`, `FieldType`, `Visibility` : les champs qu'un jeu déclare | Implémentés et testés |
-| `Section`, `SheetTemplate` : la fiche d'un jeu | Implémentés et testés |
+| `Section`, `SheetTemplate`, `Requirement` : la fiche d'un jeu | Implémentés et testés |
 | `Character` : les valeurs d'un personnage, vérifiées ; fiches complètes | Implémenté et testé |
 | `Rebase`, `SetAside` : un personnage passé à une autre version de son gabarit | Implémentés et testés |
 | `Batch`, `Copy`, `Order`, `Group`, `Sheet`, `SheetSection`, `Line` : l'impression en lot | Implémentés et testés |

@@ -14,6 +14,8 @@ Every exception of the library implements `Exception\LarpCharactersExceptionInte
 |---|---|
 | `Field "hit-points" holds a whole number from 1 to 10.` | A value out of the bounds of its field. |
 | `Field "faction" holds one of its options.` | A choice that is not an option. |
+| `Field "spells" holds "Fireball" only with one of these in field "class": Mage, Sorcerer.` | A choice without the one it requires. |
+| `A requirement names the option "Ice", which field "spells" does not offer.` | A requirement out of step with the fields. |
 | `The sheet template of "passes" has the field "title" twice.` | A key declared twice. |
 | `The sheet template of "passes" declares no field "class".` | An unknown key. |
 | `Character "aldric" is written against "passes" version 1, not version 2 of "passes": rebase it first.` | A batch of characters of another version. |
