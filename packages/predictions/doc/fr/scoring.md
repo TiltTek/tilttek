@@ -31,8 +31,10 @@ Le vrai nombre rapporte les points de la question ; un nombre proche en rapporte
 l'écart, jusqu'à rien quand l'écart atteint la marge de la question, arrondie à la demie supérieure :
 
 ```text
-points = round(maximum × (marge − écart) / marge)
+points = round(maximum × (margin − gap) / margin)
 ```
+
+Ici, `margin` est la marge de la question et `gap`, l'écart avec le vrai nombre.
 
 Pour 100 points et une marge de 50, avec 1 250 comme vrai nombre : 1 250 rapporte 100, 1 240 rapporte 80, 1 275 rapporte
 50, et 1 300 ne rapporte rien. Trop haut et trop bas comptent de la même façon. Une marge de 1 ne paie que le vrai nombre.
