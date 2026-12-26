@@ -18,8 +18,8 @@ Use `Store\InMemoryHandbookStore`.
 
 ## The fuzz target
 
-`tests/Fuzz/handbook.php` takes an action from each group of three bytes of its input — publish an edition whose
-first section's body is those bytes, mark an edition read, forget a player — for one of three players: results or the
+`tests/Fuzz/handbook.php` takes an action from each group of three bytes of its input — publish an edition whose first
+section's body is those bytes, mark an edition read, forget a player — for one of three players: results or the
 library's own exception, never another error. A refused change writes nothing, editions are numbered in turn, a player
-never reads a section not meant for them, the last read never moves back, and a change names only a section the
-player read. `composer fuzz` runs it from the corpus under `tests/Fuzz/corpus`.
+never reads a section not meant for them, by a link or otherwise, the last read never moves back, and a change names
+only a section the player read. `composer fuzz` runs it from the corpus under `tests/Fuzz/corpus`.

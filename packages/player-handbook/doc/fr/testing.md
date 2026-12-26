@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=303cbc9d2f47e74ff4c6a90c04e6e43a65c50396b001edec2ec190a31c8c0781 -->
+<!-- phil-dev source-sha256=a2caac830dac4c94aa423009f9ea138237def7d52c59301f1afc2db8fbf5aff5 -->
 # Tests
 
 ## Les tests du paquet
@@ -22,6 +22,6 @@ Utilisez `Store\InMemoryHandbookStore`.
 `tests/Fuzz/handbook.php` tire une action de chaque groupe de trois octets de son entrée — publier une édition dont le
 texte de la première section est ces octets, marquer une édition lue, oublier un joueur — pour l'un de trois joueurs :
 des résultats ou l'exception propre à la bibliothèque, jamais une autre erreur. Un changement refusé n'écrit rien, les
-éditions sont numérotées à leur tour, un joueur ne lit jamais une section qui ne lui est pas destinée, la dernière
-lecture ne recule jamais, et un changement ne nomme qu'une section que le joueur a lue. `composer fuzz` la lance à
-partir du corpus sous `tests/Fuzz/corpus`.
+éditions sont numérotées à leur tour, un joueur ne lit jamais une section qui ne lui est pas destinée, par un lien ou
+autrement, la dernière lecture ne recule jamais, et un changement ne nomme qu'une section que le joueur a lue.
+`composer fuzz` la lance à partir du corpus sous `tests/Fuzz/corpus`.
