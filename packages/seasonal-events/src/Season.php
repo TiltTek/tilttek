@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\SeasonalEvents;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Tilttek\SeasonalEvents\Exception\InvalidSeason;
 
 /**
@@ -26,12 +27,15 @@ final readonly class Season
     /**
      * @param list<Content>       $contents what the season brings while it lasts, 0 to 200
      * @param list<SeasonalEvent> $events   its events, 0 to 50, each starting inside it
+     * @param bool                $local    whether it follows the local time of each member, asked through `in()`, rather
+     *                                      than the one timezone of its schedule for all
      */
     public function __construct(
         public string $id,
         public SeasonSchedule $schedule,
         public array $contents = [],
         public array $events = [],
+        public bool $local = false,
     ) {
         if (1 !== preg_match(self::IDENTIFIER, $id)) {
             throw InvalidSeason::because(\sprintf('A season identifier is 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter or a digit; "%s" is not.', $id));
@@ -56,6 +60,16 @@ final readonly class Season
         }
 
         $this->byId = $byId;
+    }
+
+    /**
+     * The season as a member in this timezone lives it: on the same dates by their own clock when it follows the members,
+     * itself otherwise. Its identifier and the code of each of its times stay the same, so that what a member earns in it
+     * is not earned again by changing timezone.
+     */
+    public function in(DateTimeZone $timezone): self
+    {
+        return $this->local ? new self($this->id, $this->schedule->in($timezone), $this->contents, $this->events, true) : $this;
     }
 
     public function event(string $id): ?SeasonalEvent
@@ -101,10 +115,12 @@ final readonly class Season
             $first = $periodFirst + $event->fromDay - 1;
             $last = null === $event->days ? $periodLast : min($first + $event->days - 1, $periodLast);
 
-            if ($day >= $first && $day <= $last) {
+            if ($day < $first) {
+                if ($day >= $first - $event->announceDays) {
+                    $announced[] = $this->eventIn($event, $period);
+                }
+            } elseif ($day <= $last) {
                 $running[] = $this->eventIn($event, $period);
-            } elseif ($day < $first && $day >= $first - $event->announceDays) {
-                $announced[] = $this->eventIn($event, $period);
             }
         }
 

@@ -6,6 +6,17 @@ All notable changes to `tilttek/seasonal-events` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- A season can follow the local time of each member rather than the one timezone of the site: `Season::$local`, or
+  `'local' => true` in a definition. `SeasonalEvents::for($timezone)` answers for a member, through the same
+  `ActiveContent` port, and `Season::in($timezone)` gives the season to a bridge. A time of the season keeps its code in
+  every timezone, so that a quest is not done twice by changing timezone. The other seasons are unchanged.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

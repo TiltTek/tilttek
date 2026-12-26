@@ -5,12 +5,12 @@ year.**
 
 tilttek/seasonal-events keeps the seasons of a site — a winter festival, a spooky season, a harvest feast — and the
 events inside them. A season comes once, between two dates, or each year for a number of days from a date an RFC 5545
-yearly rule gives: the 15th of December, the fourth Thursday of November. Its days are counted in its timezone, from
-midnight on the wall clock, across changes of time. A season brings quests, items and decorations while it lasts; an
-event inside it adds its own for some of its days, and may multiply the gains of a ledger — only when it is announced at
-least a day ahead, so that nothing multiplies by surprise and the highest multiplier applies when events meet. Each time
-a season comes has a code, the date of its first day, so that what a member earns in it is told apart from the next
-year.
+yearly rule gives: the 15th of December, the fourth Thursday of November. Its days are counted in its timezone, or in
+that of each member when it is local, from midnight on the wall clock, across changes of time. A season brings quests,
+items and decorations while it lasts; an event inside it adds its own for some of its days, and may multiply the gains
+of a ledger — only when it is announced at least a day ahead, so that nothing multiplies by surprise and the highest
+multiplier applies when events meet. Each time a season comes has a code, the date of its first day, so that what a
+member earns in it is told apart from the next year.
 
 The other packages read what is on through one port, `ActiveContent`: the quests open now, the items offered, the
 decorations shown, the multiplier of a ledger. They never read the seasons themselves, and the library depends on none

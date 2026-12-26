@@ -84,6 +84,22 @@ final readonly class SeasonSchedule
         return new self($zone, $firstDate, self::length($days), $parsed);
     }
 
+    /**
+     * The same dates in another timezone: each day starts at midnight on the wall clock there.
+     */
+    public function in(DateTimeZone $timezone): self
+    {
+        $rule = $this->rule;
+
+        if ($rule instanceof RecurrenceRule && $rule->until instanceof DateTimeImmutable) {
+            // An end written as a moment would cut the last time of the season in the timezones behind: its day is kept.
+            $lastDay = str_replace('-', '', Days::date(Days::of($rule->until, $this->timezone)));
+            $rule = RecurrenceRule::parse((string) preg_replace('/(?<=UNTIL=)[^;]+/', $lastDay, (string) $rule), $timezone);
+        }
+
+        return new self($timezone, $this->firstDate, $this->days, $rule);
+    }
+
     public function isYearly(): bool
     {
         return $this->recurrence instanceof Recurrence;
