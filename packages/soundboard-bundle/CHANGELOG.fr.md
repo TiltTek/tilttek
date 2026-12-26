@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e04ff8ef0e322293c0cf0fed482275b6fe626255684fdc8b2e5de845957df186 -->
+<!-- phil-dev source-sha256=e8f838861d1d54eadf20dc5d68304fa69ddcc1f606928ee56293f8b98b5a88ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/soundboard-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Exige `tilttek/soundboard` 0.2. Le lecteur ne lit pas encore ses parties de boucle, ses fondus enchaînés et ses
+  intensités : une ambiance et une liste de lecture jouent comme avant.
 
 ## 0.1.0-alpha - 2026-12-26
 
