@@ -22,6 +22,20 @@ the city at the end of the campaign, whether the convention sells out: yes. Who 
 who will leave the group, how a member will behave: no. The application declares the outcome; the library refuses
 outcomes shaped like a member's reference, and the documentation forbids the rest.
 
+### A number to predict
+
+`askNumber($key, $closesAt, $points, $margin)` asks for a whole number, such as a score or a count of visitors:
+
+```php
+$predictions->askNumber('visitors:2026', new DateTimeImmutable('2026-12-05 19:00 UTC'), 100, 50);
+$predictions->predict('visitors:2026', $member, Pick::number(1240));
+$predictions->resolve('visitors:2026', 1250);     // 80 points: 10 away, out of a margin of 50
+```
+
+The margin, 1 to 1 000 000 000, is the gap at which a prediction earns nothing: the closer the number, the more points
+([Scoring](scoring.md#on-a-number)). A number is -1 000 000 000 to 1 000 000 000. The question has no outcomes, and once
+resolved its `outcome` is the right number, in decimal.
+
 ## The pick
 
 `predict($question, $member, $pick)` records the member's pick, in place of the one they made before:
@@ -32,8 +46,8 @@ $predictions->predict('campaign:12:end', $member, Pick::probabilities(['on-time'
 ```
 
 A question scored by choice takes `Pick::choice()`; one scored by probability takes `Pick::probabilities()`, whole
-percents from 0 to 100 summing to 100, an outcome left out given 0 %. The prediction keeps its random identifier when
-the member changes their pick.
+percents from 0 to 100 summing to 100, an outcome left out given 0 %; one on a number takes `Pick::number()`. The
+prediction keeps its random identifier when the member changes their pick.
 
 Nothing is staked: predicting costs the member no points, and the library never takes any.
 
@@ -70,6 +84,29 @@ settlement reads nothing and pays nothing; it takes no more predictions and cann
 
 `question($key)`, `predictionOf($question, $member)`, and `predictionsOf($member, $offset, $limit)`, the member's
 predictions in the order they were first made, at most 100 at once.
+
+## The members' answers, after the deadline
+
+`distribution($question)` counts the members who gave each answer, only from the deadline, so that nobody still to
+answer is influenced:
+
+```php
+$distribution = $predictions->distribution('final:2026');
+$distribution->counts;        // ['home' => 12, 'away' => 30, 'draw' => 0]
+$distribution->of('away');    // 30
+$distribution->total;         // 42 members
+```
+
+- Before the deadline it throws `DeadlineNotReached`, whose message says nothing of the predictions, not even whether
+  there are any. A question resolved or cancelled early still waits for its deadline.
+- By choice, every outcome is counted, in the question's order. By probability, a member counts for the outcome they find
+  the most likely, and for each of them on a tie, so the counts may exceed the total. On a number, the numbers given are
+  counted, the lowest first.
+- It reads every prediction. The counts no longer change after the deadline, save for a member erased: keep them rather
+  than count on each page.
+
+The store and a `Settlement` hold counts of their own: before the deadline, show neither to the members. In a small
+group, a count may also tell who answered what.
 
 ## Erasing a member
 

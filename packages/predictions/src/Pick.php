@@ -8,7 +8,8 @@ use Tilttek\Predictions\Exception\InvalidPrediction;
 
 /**
  * What a member predicts: one outcome for a question scored by choice, or a probability in percent for each outcome of
- * a question scored by probability, whole numbers summing to 100. An outcome left out of a forecast is given 0 %.
+ * a question scored by probability, whole numbers summing to 100, or a whole number for a question on one. An outcome
+ * left out of a forecast is given 0 %.
  */
 final readonly class Pick
 {
@@ -18,6 +19,7 @@ final readonly class Pick
     private function __construct(
         public ?string $choice,
         public array $percents,
+        public ?int $number = null,
     ) {
     }
 
@@ -53,12 +55,33 @@ final readonly class Pick
     }
 
     /**
-     * The pick as the question keeps it: a choice among its outcomes, or a probability for each of them in their order.
+     * @throws InvalidPrediction when the number is out of bounds
+     */
+    public static function number(int $number): self
+    {
+        return new self(null, [], Question::checkNumber($number));
+    }
+
+    /**
+     * The pick as the question keeps it: a choice among its outcomes, a probability for each of them in their order, or
+     * a number.
      *
      * @throws InvalidPrediction when the pick is not of the question's scoring, or names an outcome it does not have
      */
     public function for(Question $question): self
     {
+        if (Scoring::Number === $question->scoring) {
+            if (null === $this->number) {
+                throw InvalidPrediction::because(\sprintf('The question "%s" takes a number.', $question->key->value));
+            }
+
+            return $this;
+        }
+
+        if (null !== $this->number) {
+            throw InvalidPrediction::because(\sprintf('The question "%s" does not take a number.', $question->key->value));
+        }
+
         if (Scoring::Choice === $question->scoring) {
             if (null === $this->choice) {
                 throw InvalidPrediction::because(\sprintf('The question "%s" takes one outcome, not probabilities.', $question->key->value));
@@ -81,6 +104,21 @@ final readonly class Pick
         }
 
         return new self(null, $percents);
+    }
+
+    /**
+     * What the pick counts for among the answers to its question: its outcome, its number, or the outcomes it finds the
+     * most likely.
+     *
+     * @return list<int|string>
+     */
+    public function answers(): array
+    {
+        if ([] !== $this->percents) {
+            return array_keys($this->percents, max($this->percents), true);
+        }
+
+        return array_values(array_filter([$this->choice, $this->number], static fn (int|string|null $answer): bool => null !== $answer));
     }
 
     /**

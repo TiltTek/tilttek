@@ -61,6 +61,62 @@ final class QuestionTest extends TestCase
         self::assertSame(26, $forecast->resolved('home', new DateTimeImmutable())->pointsFor($pick));
     }
 
+    public function testAQuestionOnANumber(): void
+    {
+        $question = $this->numberQuestion();
+
+        foreach (['0', '-1000000000', '1000000000', '42'] as $number) {
+            self::assertTrue($question->hasOutcome($number), $number);
+        }
+
+        foreach (['', '-0', '042', '+42', '4.2', '4 ', 'home', '1000000001', '-1000000001', '99999999999999999999'] as $text) {
+            self::assertFalse($question->hasOutcome($text), $text);
+        }
+
+        self::assertFalse($this->question()->hasOutcome('42'));
+        self::assertTrue($this->question()->hasOutcome('draw'));
+
+        $at = new DateTimeImmutable('2026-12-05 21:00:00 UTC');
+        self::assertSame([20, '-5'], [$question->resolved('-5', $at)->margin, $question->resolved('-5', $at)->outcome]);
+        self::assertSame(20, $question->cancelled($at)->margin);
+        self::assertSame(0, $question->pointsFor(Pick::number(3)));
+        self::assertSame([18, 18, 30], [$question->resolved('-5', $at)->pointsFor(Pick::number(3)), $question->resolved('3', $at)->pointsFor(Pick::number(-5)), $question->resolved('3', $at)->pointsFor(Pick::number(3))]);
+        self::assertSame(0, $question->resolved('0', $at)->pointsFor(Pick::choice('home')));
+        self::assertFalse($question->sameAs(new Question($question->key, [], $question->closesAt, 30, Scoring::Number, margin: 21)));
+    }
+
+    public function testTheBoundsOfANumber(): void
+    {
+        self::assertSame([-1_000_000_000, 1_000_000_000], [Question::checkNumber(-1_000_000_000), Question::checkNumber(1_000_000_000)]);
+
+        $this->expectExceptionObject(InvalidPrediction::because('A number is -1000000000 to 1000000000; 1000000001 is out of bounds.'));
+        Question::checkNumber(1_000_000_001);
+    }
+
+    public function testInvalidQuestionsOnANumber(): void
+    {
+        $key = QuestionKey::fromString('visitors');
+        $at = new DateTimeImmutable('2026-12-05 19:00:00 UTC');
+
+        self::assertSame([1, 1_000_000_000], [new Question($key, [], $at, 30, Scoring::Number, margin: 1)->margin, new Question($key, [], $at, 30, Scoring::Number, margin: 1_000_000_000)->margin]);
+
+        foreach ([
+            ['A question has a margin exactly when it is on a number.', static fn (): Question => new Question($key, [], $at, 30, Scoring::Number)],
+            ['A question has a margin exactly when it is on a number.', static fn (): Question => new Question($key, ['home', 'away'], $at, 30, margin: 5)],
+            ['A margin is 1 to 1000000000; 0 is out of bounds.', static fn (): Question => new Question($key, [], $at, 30, Scoring::Number, margin: 0)],
+            ['A margin is 1 to 1000000000; 1000000001 is out of bounds.', static fn (): Question => new Question($key, [], $at, 30, Scoring::Number, margin: 1_000_000_001)],
+            ['A question on a number names no outcomes.', static fn (): Question => new Question($key, ['home', 'away'], $at, 30, Scoring::Number, margin: 5)],
+            ['"home" is not an outcome of the question "visitors".', fn (): Question => $this->numberQuestion()->resolved('home', $at)],
+        ] as [$message, $build]) {
+            try {
+                $build();
+                self::fail($message);
+            } catch (InvalidPrediction $invalid) {
+                self::assertSame($message, $invalid->getMessage());
+            }
+        }
+    }
+
     public function testSameAsComparesTheDefinition(): void
     {
         $question = $this->question();
@@ -125,6 +181,11 @@ final class QuestionTest extends TestCase
         } catch (InvalidPrediction $invalidPrediction) {
             self::assertSame('A question is closed at a moment exactly when it is resolved or cancelled.', $invalidPrediction->getMessage());
         }
+    }
+
+    private function numberQuestion(): Question
+    {
+        return new Question(QuestionKey::fromString('visitors'), [], new DateTimeImmutable('2026-12-05 19:00:00 UTC'), 30, Scoring::Number, margin: 20);
     }
 
     private function question(Scoring $scoring = Scoring::Choice): Question

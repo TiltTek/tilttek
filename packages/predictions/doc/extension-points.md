@@ -27,4 +27,5 @@ The library keeps no state between two calls; the store an application gives kee
   or update joined to the open question before its deadline —, returning null, writing nothing, otherwise;
 - `predictions()` reading a question's predictions in the order of their identifiers, after the one given, so that a
   prediction erased meanwhile shifts no page;
+- the margin of a question on a number and the number of a pick, which are whole numbers, null for the other questions;
 - `eraseMember()` deleting the member's predictions.

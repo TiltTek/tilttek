@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76fe6271b680fdc4defc0bc611655afa99635434a702f7799361b40104fc03ad -->
+<!-- phil-dev source-sha256=5f56685744e735ff190ad1f67ff362f5ad79cd276a806942d82b9698e86b8d6a -->
 # tilttek/predictions
 
 **Des prédictions sur le résultat daté d'événements, réglées en points : rien n'est misé, et une mauvaise réponse ne
@@ -9,7 +9,9 @@ finale, si la campagne se termine avant son échéance —, de recevoir leurs ch
 les bonnes réponses en points de `tilttek/points` une fois le résultat déclaré. Une question est notée par choix — le
 membre choisit un résultat, et un bon choix rapporte les points de la question —, ou par probabilité : le membre donne
 une probabilité à chaque résultat, et gagne une part des points qui croît à mesure que le score de Brier de sa
-prévision baisse, ce qui récompense une confiance calibrée plutôt qu'un pari audacieux.
+prévision baisse, ce qui récompense une confiance calibrée plutôt qu'un pari audacieux. Une question peut aussi demander
+un nombre entier, comme un nombre de visiteurs : plus il est proche, plus il rapporte de points. À partir de l'échéance,
+et jamais avant, la bibliothèque compte combien de membres ont donné chaque réponse.
 
 Rien n'est jamais misé, pas même en monnaie fictive : un membre ne donne jamais de points pour prédire, et la
 bibliothèque ne tient ni marché ni cotes. Une question porte sur un résultat d'un événement que l'application déclare,
@@ -29,8 +31,8 @@ et `psr/clock`.
 
 | Partie | État |
 |---|---|
-| `Predictions` : poser, prédire jusqu'à l'échéance, résoudre, régler, annuler, lire, effacer | Implémenté et testé |
-| `Question`, `Pick`, `Prediction`, `Brier`, `Settlement` | Implémenté et testé |
+| `Predictions` : poser, prédire jusqu'à l'échéance, résoudre, régler, annuler, lire, compter les réponses après l'échéance, effacer | Implémenté et testé |
+| `Question`, `Pick`, `Prediction`, `Brier`, `Closeness`, `Distribution`, `Settlement` | Implémenté et testé |
 | `Contract\PredictionStore`, avec `Store\InMemoryPredictionStore` | Implémenté et testé |
 | Un magasin sur Doctrine DBAL, et un bundle Symfony | Non commencé |
 | Des tableaux de tournoi remplis d'avance | Non commencé |
@@ -41,7 +43,7 @@ et `psr/clock`.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le câblage. |
 | [Poser et régler](doc/fr/predictions.md) | Les questions, les choix, l'échéance, la notation, le règlement versé une fois, l'annulation, l'effacement. |
-| [Notation](doc/fr/scoring.md) | Le choix et la probabilité, le score de Brier en nombres entiers, des valeurs calculées. |
+| [Notation](doc/fr/scoring.md) | Le choix, la probabilité et les nombres, le score de Brier en nombres entiers, des valeurs calculées. |
 | [Points d'extension](doc/fr/extension-points.md) | Le magasin, la devise, la source et la taille des lots. |
 | [Exceptions](doc/fr/exceptions.md) | `PredictionsException` et ses exceptions, avec leurs messages. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, et le test du code qui pose des questions. |
