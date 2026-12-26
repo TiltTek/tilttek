@@ -19,6 +19,12 @@ The next version is 0.3.1-alpha.
   derived salt is needed. `CollectionsServices::DERIVED_SALT` and `DERIVED_LOOT_SALT` are removed.
 - Requires `tilttek/collections` 0.4.1: with an earlier version, a day whose item changes stops the projection.
 
+### Fixed
+
+- `daily.salt` and `loot.salt` accept an environment variable, `%env(COLLECTIONS_LOOT_SALT)%`, as the documentation
+  advised: the container refused to compile. An empty variable, or one shorter than 32 bytes, is refused at the first
+  draw, with a message that names the option.
+
 ### Security
 
 - **If you revealed the loot's salt without having given a `salt` in the configuration, change `APP_SECRET` now.** That

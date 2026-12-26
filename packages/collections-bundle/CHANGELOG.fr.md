@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2c624b8b62c769717fc915659e307b5c390a57be4039b83686f8fa638ee5554 -->
+<!-- phil-dev source-sha256=5ed04d27330dbbfaecca92bddc90a93a7095a73200bbba79c42b25d62f12a024 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,12 @@ La prochaine version est la 0.3.1-alpha.
   `APP_SECRET` vide est refusé dès qu'un sel dérivé est nécessaire. `CollectionsServices::DERIVED_SALT` et
   `DERIVED_LOOT_SALT` sont retirées.
 - Exige `tilttek/collections` 0.4.1 : avec une version antérieure, un jour dont l'objet change arrête la projection.
+
+### Corrigé
+
+- `daily.salt` et `loot.salt` acceptent une variable d'environnement, `%env(COLLECTIONS_LOOT_SALT)%`, comme la
+  documentation le conseillait : le conteneur refusait de se compiler. Une variable vide, ou de moins de 32 octets, est
+  refusée au premier tirage, avec un message qui nomme l'option.
 
 ### Sécurité
 

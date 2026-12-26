@@ -47,7 +47,9 @@ rules, and a loot rule whose verb, sets or weights are refused.
 The `salt` is a secret: whoever knows it, with the catalog, computes the item of every day to come. Give it at least 32
 random bytes from an environment variable or a secret, or leave it out: the salt is then derived from `kernel.secret` by
 HKDF, for that use alone, and an empty `APP_SECRET` is refused once the salt is needed. A salt shorter than 32 bytes is
-refused. Change the `salt` and the free days of the calendar draw other items; the days already generated keep theirs.
+refused: when the container is compiled if it is written in the configuration, at the first draw if it comes from an
+environment variable, whose value is unknown before. Change the `salt` and the free days of the calendar draw other
+items; the days already generated keep theirs.
 
 The loot's `salt` is a secret too: whoever knows it computes which activity drops what. Publish its SHA-256,
 `ActivityLoot::commitment()`, before using it, and reveal it when you change it, so that the members can check their

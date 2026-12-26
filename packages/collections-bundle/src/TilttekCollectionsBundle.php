@@ -7,14 +7,17 @@ namespace Tilttek\CollectionsBundle;
 use Override;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
+use SensitiveParameter;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Collections\Loot\LootProjection;
 use Tilttek\CollectionsBundle\Infrastructure\DependencyInjection\CollectionsServices;
+use Tilttek\CollectionsBundle\Infrastructure\DependencyInjection\ConfiguredSalt;
 use Tilttek\CollectionsBundle\Infrastructure\Privacy\CollectionsPrivacy;
 
 /**
@@ -55,7 +58,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Privacy\CollectionsPrivacy;
 final class TilttekCollectionsBundle extends AbstractBundle
 {
     /** The shortest salt of the item of the day and of the loot, in bytes. */
-    public const int MIN_SALT = 32;
+    public const int MIN_SALT = ConfiguredSalt::MIN_BYTES;
 
     #[Override]
     protected string $extensionAlias = 'tilttek_collections';
@@ -116,7 +119,7 @@ final class TilttekCollectionsBundle extends AbstractBundle
                             ->info("The secret that makes the draw of a free day the site's own, at least 32 bytes; derived from kernel.secret when left out.")
                             ->defaultNull()
                             ->validate()
-                                ->ifTrue(static fn (mixed $salt): bool => !\is_string($salt) || \strlen($salt) < self::MIN_SALT)
+                                ->ifTrue(static fn (mixed $salt): bool => !\is_string($salt))
                                 ->thenInvalid('The salt of the item of the day is a secret of at least 32 bytes, such as "%%env(COLLECTIONS_DAILY_SALT)%%"; %s is not.')
                             ->end()
                         ->end()
@@ -159,7 +162,7 @@ final class TilttekCollectionsBundle extends AbstractBundle
                             ->info('The secret the draws of the loot depend on, at least 32 bytes; derived from kernel.secret when left out. Publish its SHA-256 before using it.')
                             ->defaultNull()
                             ->validate()
-                                ->ifTrue(static fn (mixed $salt): bool => !\is_string($salt) || \strlen($salt) < self::MIN_SALT)
+                                ->ifTrue(static fn (mixed $salt): bool => !\is_string($salt))
                                 ->thenInvalid('The salt of the loot is a secret of at least 32 bytes, such as "%%env(COLLECTIONS_LOOT_SALT)%%"; %s is not.')
                             ->end()
                         ->end()
@@ -186,11 +189,15 @@ final class TilttekCollectionsBundle extends AbstractBundle
 
     /**
      * @param array<array-key, mixed> $config
+     *
+     * @throws InvalidConfigurationException when a salt written in the configuration is shorter than 32 bytes
      */
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         /** @var array{store: string, connection: string, timezone: string, locale: string, catalog: string, rarities: array<string, mixed>, items: array<string, mixed>, sets: array<string, mixed>, packs: array<string, mixed>, daily: array{enabled: bool, verbs: list<string>, salt: ?string, sets: list<string>, dates: array<string, string>, computed: list<array{rule: string, item: string, days: int}>, projection: string}, loot: array{enabled: bool, rules: list<array{verb: string, chance: int, sets: list<string>, weights: array<string, int>}>, daily_cap: int, salt: ?string, projection: string}, translation_domain: string, privacy: array{member_kind: string}} $config */
+        $this->checkSalt($config['daily']['salt'], 'daily', 'The salt of the item of the day is a secret of at least 32 bytes, such as "%env(COLLECTIONS_DAILY_SALT)%".');
+        $this->checkSalt($config['loot']['salt'], 'loot', 'The salt of the loot is a secret of at least 32 bytes, such as "%env(COLLECTIONS_LOOT_SALT)%".');
         CollectionsServices::register($builder, $config);
 
         // The privacy module, when `phil/privacy-bundle` is installed: a member's collection leaves with their account.
@@ -200,5 +207,21 @@ final class TilttekCollectionsBundle extends AbstractBundle
                 ->addTag(PhilPrivacyBundle::EXPORTER_TAG)
                 ->addTag(PhilPrivacyBundle::ERASER_TAG);
         }
+    }
+
+    /**
+     * Not in the configuration tree: Symfony tries its rules with an empty string in place of an environment variable.
+     * Here a variable is still its placeholder, always longer; {@see ConfiguredSalt} checks its value.
+     */
+    private function checkSalt(#[SensitiveParameter] ?string $salt, string $draw, string $message): void
+    {
+        if (null === $salt || \strlen($salt) >= self::MIN_SALT) {
+            return;
+        }
+
+        $exception = new InvalidConfigurationException(\sprintf('Invalid configuration for path "tilttek_collections.%s.salt": %s', $draw, $message));
+        $exception->setPath(\sprintf('tilttek_collections.%s.salt', $draw));
+
+        throw $exception;
     }
 }
