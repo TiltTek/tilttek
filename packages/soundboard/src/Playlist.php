@@ -21,10 +21,13 @@ final readonly class Playlist
 
     /**
      * @param iterable<Track> $tracks
+     * @param Crossfade       $crossfade between a step and the next, in place of the fades of their tracks; a player starts
+     *                                   the next step that much before the end of the one playing
+     * @param Loudness|null   $level     what the tracks louder than it are brought down to; null leaves each as recorded
      *
      * @throws InvalidSound when the name is out of its shape or there are more than 200 tracks
      */
-    public function __construct(string $name, public PlaybackMode $mode, iterable $tracks = [])
+    public function __construct(string $name, public PlaybackMode $mode, iterable $tracks = [], public Crossfade $crossfade = new Crossfade(), public ?Loudness $level = null)
     {
         $this->name = Text::line($name, 'The name of a playlist', Effect::MAX_NAME);
         $list = [];
@@ -35,6 +38,14 @@ final readonly class Playlist
             throw InvalidSound::because(\sprintf('A playlist has at most %d tracks, not %d.', self::MAX_TRACKS, \count($list)));
         }
         $this->tracks = $list;
+    }
+
+    /**
+     * The volume a track plays at in this playlist, before the listener's own.
+     */
+    public function volumeOf(Track $track): Volume
+    {
+        return $this->level instanceof Loudness ? $track->levelled($this->level) : $track->volume;
     }
 
     /**
