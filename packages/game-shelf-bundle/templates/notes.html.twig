@@ -1,0 +1,32 @@
+{#
+ # What the member keeps of the games for themselves.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'notes.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'notes.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: 'notes'}) }}
+    {{ include('@TilttekGameShelf/_notice.html.twig') }}
+    <p>{{ 'notes.help'|trans({}, domain) }}</p>
+    {%- if notes is empty %}
+    <p>{{ 'notes.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-game-shelf__list">
+        {%- for line in notes %}
+        {%- set about = 'tilttek-game-shelf-note-' ~ loop.index %}
+        <li>
+            {{ include('@TilttekGameShelf/_note.html.twig') }}
+            <div class="tilttek-game-shelf__actions">
+                <a href="{{ path('tilttek_game_shelf_note', {game: line.note.game}) }}" aria-describedby="{{ about }}">{{ 'notes.edit'|trans({}, domain) }}</a>
+                <a href="{{ path('tilttek_game_shelf_note_remove', {game: line.note.game}|merge(paging.page > 1 ? {page: paging.page} : {})) }}" aria-describedby="{{ about }}">{{ 'notes.remove'|trans({}, domain) }}</a>
+            </div>
+        </li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekGameShelf/_pages.html.twig', {route: 'tilttek_game_shelf_notes', parameters: {}, page: paging.page, pages: paging.pages}) }}
+    <p><a href="{{ path('tilttek_game_shelf_export', {part: 'notes'}) }}">{{ 'notes.export'|trans({}, domain) }}</a></p>
+    {%- endif %}
+</main>
+{% endblock %}

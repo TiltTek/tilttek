@@ -176,6 +176,7 @@ then split into its own **read-only** repository, from which Composer installs i
 |---|---|
 | [`tilttek/game-catalog`](https://github.com/TiltTek/game-catalog) | Keep one catalogue of board and role-playing games: open database identifiers, errata, member corrections kept apart, and collections imported by file. |
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Know which games each member owns, trades and wants: copies with their statuses, a wishlist in their own order, private notes, collection import and CSV export. |
+| [`tilttek/game-shelf-bundle`](https://github.com/TiltTek/game-shelf-bundle) | Game shelves in a Symfony application: members list the games they own, trade and wish, import their collection and choose who sees it. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Log who played which game, when, how long, with scores and winners; players stay anonymous until they confirm, and statistics per member or group. |
 | [`tilttek/looking-for-group`](https://github.com/TiltTek/looking-for-group) | The values of looking for group: posts of tables and players by system, language and place or online, with seats, safety tools and weekly availability compared across time zones. |
 | [`tilttek/looking-for-group-bundle`](https://github.com/TiltTek/looking-for-group-bundle) | Looking for group in a Symfony application: posts and searches of tables on top of matchmaking-bundle, with their details and application messages kept in Doctrine DBAL tables. |

@@ -1,0 +1,18 @@
+{#
+ # The note a member is about to delete.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'note_remove.title'|trans({game: line.title}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'note_remove.title'|trans({game: line.title}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekGameShelf/_note.html.twig', {about: null}) }}
+    <p id="tilttek-game-shelf-lost">{{ 'note_remove.help'|trans({}, domain) }}</p>
+    <div class="tilttek-game-shelf__actions">
+        {{ include('@TilttekGameShelf/_button.html.twig', {action: path('tilttek_game_shelf_note_remove', {game: line.note.game}), label: 'note_remove.confirm'|trans({}, domain), page: list_page, variant: 'danger', help: 'tilttek-game-shelf-lost'}) }}
+        <a href="{{ path('tilttek_game_shelf_notes', list_page > 1 ? {page: list_page} : {}) }}">{{ 'cancel'|trans({}, domain) }}</a>
+    </div>
+</main>
+{% endblock %}

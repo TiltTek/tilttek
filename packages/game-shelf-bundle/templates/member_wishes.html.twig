@@ -1,0 +1,23 @@
+{#
+ # The wishlist of a member as the viewer may see it.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'member.wishes_title'|trans({name: name}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'member.wishes_title'|trans({name: name}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekGameShelf/_parts.html.twig', {current: 'wishlist'}) }}
+    {%- if wishes is empty %}
+    <p>{{ 'member.no_wish'|trans({}, domain) }}</p>
+    {%- else %}
+    <ol role="list" start="{{ paging.offset + 1 }}" class="tilttek-game-shelf__list">
+        {%- for line in wishes %}
+        <li>{{ include('@TilttekGameShelf/_wish.html.twig') }}</li>
+        {%- endfor %}
+    </ol>
+    {{ include('@TilttekGameShelf/_pages.html.twig', {route: 'tilttek_game_shelf_member_wishes', parameters: {member: member}, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+</main>
+{% endblock %}

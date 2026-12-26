@@ -1,0 +1,18 @@
+{#
+ # The wish a member is about to remove from their wishlist.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'wish_remove.title'|trans({game: line.title}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'wish_remove.title'|trans({game: line.title}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: ''}) }}
+    <p>{{ include('@TilttekGameShelf/_wish.html.twig') }}</p>
+    <p id="tilttek-game-shelf-lost">{{ 'wish_remove.help'|trans({}, domain) }}</p>
+    <div class="tilttek-game-shelf__actions">
+        {{ include('@TilttekGameShelf/_button.html.twig', {action: path('tilttek_game_shelf_wish_remove', {game: line.wish.game}), label: 'wish_remove.confirm'|trans({}, domain), page: list_page, variant: 'danger', help: 'tilttek-game-shelf-lost'}) }}
+        <a href="{{ path('tilttek_game_shelf_wishes', list_page > 1 ? {page: list_page} : {}) }}">{{ 'cancel'|trans({}, domain) }}</a>
+    </div>
+</main>
+{% endblock %}
