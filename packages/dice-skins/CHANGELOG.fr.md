@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca39d384e6a73d7622741d170fcfc9a39cd20dc173b519a06a44e5b53cc88d18 -->
+<!-- phil-dev source-sha256=395efea239818499ac1e7b976f58746a0d689dd0362c597d58e7b9c9801ba184 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.3-alpha.
 
 - Refuse `tilttek/dice-bundle` avant la 0.4 quand il est installé : la 0.4.0-alpha est sa dernière version de sécurité,
   et les versions antérieures ne sont plus acceptées.
+- Exige `tilttek/collections` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-22
 
