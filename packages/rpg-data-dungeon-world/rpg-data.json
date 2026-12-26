@@ -1,0 +1,186 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-dungeon-world",
+    "system": "dungeon-world",
+    "version": "2023",
+    "source": {
+        "title": "Dungeon World",
+        "licence": "CC-BY-3.0",
+        "attribution": "This work is based on Dungeon World (https://github.com/Sagelt/Dungeon-World), by Sage LaTorra and Adam Koebel. This work is licensed under the Creative Commons Attribution 3.0 Unported License. To view a copy of this license, visit http://creativecommons.org/licenses/by/3.0/ or send a letter to Creative Commons, 444 Castro Street, Suite 900, Mountain View, California, 94041, USA. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "author": "Sage LaTorra and Adam Koebel",
+        "url": "https://github.com/Sagelt/Dungeon-World"
+    },
+    "documents": {
+        "system.json": "e8a857ecdba50cfbac096accd1461e320b1574622e69605cd055b195926838c2"
+    },
+    "upstream": [
+        {
+            "title": "Dungeon World, LICENSE",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/LICENSE",
+            "sha256": "a7ee56d4993a1b876a1bc3896d6b16dd8ac3cf4e00a857d5eec7ba1e4e7d2e4e",
+            "bytes": 625,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Bard.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Bard.xml",
+            "sha256": "e69712dff829bf26298df3df3b8fb2c043129f699cadf0904c75934d13226f9b",
+            "bytes": 11349,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Cleric.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Cleric.xml",
+            "sha256": "03c4508d91c0a382e518b8d96c6c8322f9eb8ab8b5fd2a766702172820a9bcaf",
+            "bytes": 12459,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Druid.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Druid.xml",
+            "sha256": "84b3c401f8938dd968df2e4546bfd6fdaab050153c10bccbce97c83fce711b40",
+            "bytes": 13004,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Fighter.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Fighter.xml",
+            "sha256": "4132ae804d8bc14f225a7bab687e7ea4ccd102823d59ef9c3e04f6eaaffefbb2",
+            "bytes": 11346,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Paladin.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Paladin.xml",
+            "sha256": "0f95cca6a6c26ab9145f9e7702fac63008269e2312ae4606b6550b638272ab05",
+            "bytes": 10060,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Ranger.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Ranger.xml",
+            "sha256": "287d957551d8f6e77b74518ccf079b5b63bae36d30b49d299d97c5fe4b26acd3",
+            "bytes": 11216,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Thief.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Thief.xml",
+            "sha256": "7f7b9ee8812c1c83be2ea98756ce1b479632a949584155966aa1cde651f817b0",
+            "bytes": 10988,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Wizard.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Wizard.xml",
+            "sha256": "04ed672df4cb406941c708ea693a5044db4af3fdb483fcac46bb0961d9b13e79",
+            "bytes": 12054,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Moves.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Moves.xml",
+            "sha256": "4a9517ffe668a7ba1cc9513b5482d622c71241f92b1a9e3b52cc182214d0ac97",
+            "bytes": 11333,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Cleric_Spells.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Cleric_Spells.xml",
+            "sha256": "698412fe56e8f595bc44537df3f2893c9647f0ffc130a6bd76764dccf827737c",
+            "bytes": 12194,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Wizard_Spells.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Wizard_Spells.xml",
+            "sha256": "759386608c7d61c381660d3cd23f7b2157b2d58fca4b0984f2e47ebacd17e6d2",
+            "bytes": 12850,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Equipment.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Equipment.xml",
+            "sha256": "6a3bedc6385611540927f6ef43fba7c659f3909e504e7dd34057a8fc2fdedbc9",
+            "bytes": 39924,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Character_Creation.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Character_Creation.xml",
+            "sha256": "45add5f581fee92e40eb7b9ab122a22681136de576878700dada7f6076d8eb33",
+            "bytes": 10856,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/Playing_the_Game.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/Playing_the_Game.xml",
+            "sha256": "77276be2cc87af2a281fb32bb4f9941e4e32f030032d0fa909e040bf29245a7f",
+            "bytes": 51254,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Caverns.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Caverns.xml",
+            "sha256": "84f7099747672761bf87255d4181dd616daff8d642c6b60f89165d15cf1bf9e6",
+            "bytes": 15930,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Depths.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Depths.xml",
+            "sha256": "55a0848a086607501530d8afbc6fc8d3efb04967bf2e5e68085eca10fc0f5d0c",
+            "bytes": 13378,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Experiments.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Experiments.xml",
+            "sha256": "5700a9b4e1b11bdfa2ad5e545340e4542b018b9ec5a9b41d835c94db6a6485d0",
+            "bytes": 14806,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Folk.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Folk.xml",
+            "sha256": "23f3a2fb9379e16146dc3be7d8cb431205432fec3b0bee0e2eadd2bfdd6792c4",
+            "bytes": 13766,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Hordes.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Hordes.xml",
+            "sha256": "58d503775b0d89d6f29a6c9646ce0b4eb675707ea2c307378adc2059f0eddb21",
+            "bytes": 21137,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Planes.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Planes.xml",
+            "sha256": "0e5ee174a58a76a82d646ae4e60c908d99f8932ddb2f7722797f6f2e6fd4c1ff",
+            "bytes": 14148,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Swamp.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Swamp.xml",
+            "sha256": "9820cb1f344ef9cfb7c100e547a9af231255128c6207fcff6874fbbfa451b457",
+            "bytes": 19441,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Undead.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Undead.xml",
+            "sha256": "50a66fb018fbd3b4e073aa5293aad65b28d9472546a2e404564e54a0a5390075",
+            "bytes": 18093,
+            "locale": "en"
+        },
+        {
+            "title": "Dungeon World, text/monster_settings/Woods.xml",
+            "url": "https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/text/monster_settings/Woods.xml",
+            "sha256": "b0c4c5ff43e989101439541f9b82aae4d17bf42b89c58bc7e83d6dc83c893f1a",
+            "bytes": 19017,
+            "locale": "en"
+        }
+    ]
+}

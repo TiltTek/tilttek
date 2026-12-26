@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c3f7e22dab6a78ade483f637028218823bb8597df6559e751c1f7dcc9d3ad01 -->
+<!-- phil-dev source-sha256=c3c37a251ce64a260fd19bd12947435605b1424b0fb98d26ee5f7abd42eb061b -->
 # Paquets de données
 
 Un paquet de données porte une source ouverte, dans une version, déjà importée dans le format de la bibliothèque : un
@@ -20,10 +20,13 @@ Un paquet par source et par version, nommé d'après la source et sa version :
 | 24XX | `vendor/rpg-data-24xx` |
 | Boundless | `vendor/rpg-data-boundless` |
 | Breathless | `vendor/rpg-data-breathless` |
+| Basic Roleplaying | `vendor/rpg-data-basic-roleplaying` |
+| Dungeon World | `vendor/rpg-data-dungeon-world` |
+| Firelights | `vendor/rpg-data-firelights` |
 
 ## Paquets publiés
 
-Sept paquets de données sont gardés dans le monodépôt ; trois sont importés du fichier de leur éditeur, dont leur
+Dix paquets de données sont gardés dans le monodépôt ; cinq sont importés des fichiers de leur éditeur, dont leur
 manifeste nomme l'adresse, la taille et l'empreinte SHA-256 :
 
 | Paquet | Système | Version | Licence | Enregistrements |
@@ -35,13 +38,16 @@ manifeste nomme l'adresse, la taille et l'empreinte SHA-256 :
 | `tilttek/rpg-data-24xx` | `24xx` | `1.4` | `CC-BY-4.0` | 17 compétences, 6 spécialités, 3 origines, 29 pièces d'équipement et fonctions de vaisseau, 80 noms et attitudes ; 12 expressions de dés ; les nombres de difficulté `outcome`, `job-search` et `credits` |
 | `tilttek/rpg-data-boundless` | `boundless` | `1.4` | `ORC` | 4 attributs ; 60 termes ; 17 expressions de dés ; les nombres de difficulté `position`, `check`, `critical-save`, `enemy` et `character` |
 | `tilttek/rpg-data-breathless` | `breathless` | `2e` | `ORC` | 6 compétences, 5 positions et 72 entrées de tables aléatoires ; 6 expressions de dés ; les nombres de difficulté `check`, `luck`, `loot`, `item`, `ratings` et `harm` |
+| `tilttek/rpg-data-basic-roleplaying` | `basic-roleplaying` | `2023` | `ORC` | 7 attributs ; 57 compétences, 44 professions, 160 pouvoirs et sorts, 19 armes et armures ; 3 expressions de dés ; les nombres de difficulté `skill-base-chance`, `skill-rating`, `success` et `damage-modifier` |
+| `tilttek/rpg-data-dungeon-world` | `dungeon-world` | `2023` | `CC-BY-3.0` | 6 attributs ; 8 classes, 213 actions, 63 sorts, 129 objets et services, 154 monstres ; 9 expressions de dés ; les nombres de difficulté `move`, `modifier` et `character` |
+| `tilttek/rpg-data-firelights` | `firelights` | `2026-12-26` | `CC-BY-4.0` | 3 approches, 3 résultats, 7 actions, 4 Curses ; 1 expression de dés ; les nombres de difficulté `approaches`, `cards`, `journey`, `curse` et `oracle` |
 
-Les règles de 24XX, de Boundless et de Breathless sont lues sur une page web : leurs paquets ne nomment aucun fichier
-amont, et leurs profils d'importation sont gardés dans le monodépôt, pas dans `ImportProfile`.
+Les règles de 24XX, de Boundless, de Breathless et de Firelights sont lues sur une page web : leurs paquets ne nomment
+aucun fichier amont, et leurs profils d'importation sont gardés dans le monodépôt, pas dans `ImportProfile`.
 
-Les variantes de règles et les nombres de difficulté sont ceux que déclare le profil d'importation, tels que la source les
-donne ; aucune source ne déclare de rôles de groupe. Fate Core n'a pas de version numérotée : la version de son paquet
-est l'année de son édition.
+Les variantes de règles et les nombres de difficulté sont ceux que déclare le profil d'importation, tels que la source
+les donne ; aucune source ne déclare de rôles de groupe. Fate Core n'a pas de version numérotée : la version de son
+paquet est l'année de son édition.
 
 L'éditeur de Pathfinder Second Edition ne distribue aucun document de référence sous forme de fichier : les règles sous
 la licence ORC se lisent dans ses livres, Pathfinder Player Core et Pathfinder GM Core, dont l'année de droit d'auteur
@@ -168,8 +174,8 @@ répertoire, dont le manifeste déclare un autre nom que celui sous lequel il es
 `systems()` lève `InvalidRecord` quand deux paquets contiennent un système de la même clé. Les paquets sont trouvés et
 relus à chaque appel : une application qui les charge à chaque démarrage garde dans son cache les `Systems` qu'elle a lus.
 
-Le constructeur prend le lecteur — avec la limite de ses manifestes — et, à la place de la liste de Composer, les paquets
-et leurs répertoires par nom, pour un paquet gardé hors de `vendor/` ou pour un test :
+Le constructeur prend le lecteur — avec la limite de ses manifestes — et, à la place de la liste de Composer, les
+paquets et leurs répertoires par nom, pour un paquet gardé hors de `vendor/` ou pour un test :
 
 ```php
 $packages = new InstalledDataPackages(installed: ['acme/rpg-data-open-ranges' => __DIR__.'/data/open-ranges']);
@@ -200,10 +206,10 @@ champ inconnu est refusé avec son endroit. Les documents sont lus par `SystemRe
 ## Ce que la bibliothèque contient
 
 La bibliothèque ne contient aucune donnée de jeu : les enregistrements d'une source — ses attributs, termes, jets,
-variantes de règles et nombres de difficulté, avec leurs textes — viennent dans son paquet de données, sous la licence du
-contenu. Seuls les profils d'importation sont intégrés : ils disent comment un extrait de chaque source devient un système
-et énoncent les enregistrements que la source donne une fois pour toutes — les jets nommés, les variantes de règles et les
-nombres de difficulté, sans leurs textes au-delà de leurs noms —, de sorte qu'un paquet de données se construit à partir
-d'eux ([Importer des sources ouvertes](importing.md)). La bibliothèque ne récupère rien : l'application, ou le mainteneur
-d'un paquet de données, obtient les fichiers de la source auprès de leur éditeur et vérifie leur licence avant de les
-importer.
+variantes de règles et nombres de difficulté, avec leurs textes — viennent dans son paquet de données, sous la licence
+du contenu. Seuls les profils d'importation sont intégrés : ils disent comment un extrait de chaque source devient un
+système et énoncent les enregistrements que la source donne une fois pour toutes — les jets nommés, les variantes de
+règles et les nombres de difficulté, sans leurs textes au-delà de leurs noms —, de sorte qu'un paquet de données se
+construit à partir d'eux ([Importer des sources ouvertes](importing.md)). La bibliothèque ne récupère rien :
+l'application, ou le mainteneur d'un paquet de données, obtient les fichiers de la source auprès de leur éditeur et
+vérifie leur licence avant de les importer.

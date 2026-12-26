@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2427e1d1b1ee6b569cf67a4a4d59c7726567965717d617a615d2807cc7f2fb2e -->
+<!-- phil-dev source-sha256=48ceadef7ee9d43a3596a4ddb328d12cb033b41845acf1fa1e8078652e4a7552 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -141,6 +141,9 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/rpg-data-24xx`](https://github.com/TiltTek/rpg-data-24xx) | Employer les compétences, les dés, l'équipement et les résultats de 24XX dans votre application sans les retaper, avec le crédit qu'ils exigent. |
 | [`tilttek/rpg-data-boundless`](https://github.com/TiltTek/rpg-data-boundless) | Employer les attributs, les réserves de dés, les ennemis et les tables aléatoires de Boundless dans votre application sans les retaper, avec la mention de la licence ORC qu'ils exigent. |
 | [`tilttek/rpg-data-breathless`](https://github.com/TiltTek/rpg-data-breathless) | Employer les compétences, les dés dégressifs, les résultats de fouille et les tables aléatoires de Breathless dans votre application sans les retaper, avec la mention de la licence ORC qu'ils exigent. |
+| [`tilttek/rpg-data-basic-roleplaying`](https://github.com/TiltTek/rpg-data-basic-roleplaying) | Employer les caractéristiques, les compétences, les professions, les pouvoirs et les armures de Basic Roleplaying dans votre application sans les retaper, avec la notice de l'ORC License qu'ils exigent. |
+| [`tilttek/rpg-data-dungeon-world`](https://github.com/TiltTek/rpg-data-dungeon-world) | Employer les classes, les actions, les sorts, l'équipement et les monstres de Dungeon World dans votre application sans les retaper, avec les crédits qu'ils exigent. |
+| [`tilttek/rpg-data-firelights`](https://github.com/TiltTek/rpg-data-firelights) | Employer les approches, les actions, les Curses et la valeur des cartes de Firelights dans votre application sans les retaper, avec le crédit qu'ils exigent. |
 | [`tilttek/reference-tables`](https://github.com/TiltTek/reference-tables) | Consulter les tables de référence d'un système de jeu en cours de partie, par clé ou par plage, ou les tirer avec leur dé ; chaque table garde sa source, sa licence et sa page. |
 | [`tilttek/gm-screen`](https://github.com/TiltTek/gm-screen) | Tenir un écran du meneur pour chaque campagne : panneaux de règles, tables de référence, états et notes, dans l'ordre où le meneur les place. |
 | [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Chercher dans les règles d'un système de jeu, SRD compris, dans la langue du lecteur : chaque résultat montre la source et la licence dont il vient. |

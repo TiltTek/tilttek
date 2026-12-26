@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a66051983868a8ed46f9f8c6b5cfc12ce2b21ff542287c728087951a6dabbe0 -->
+<!-- phil-dev source-sha256=4c2554438e4fe2d2827df54bcc1ff74ed419bdb25ed90cd69299de85b32a6fb9 -->
 # tilttek/rpg-systems
 
 **Décrivez un système de jeu de rôle une seule fois pour que tous les outils le lisent : attributs, jets, termes,
@@ -52,6 +52,7 @@ de données qu'il a installés.
 | Les paquets de données `tilttek/rpg-data-srd-5.1`, `tilttek/rpg-data-srd-5.2` et `tilttek/rpg-data-fate-core`, importés d'après les fichiers des éditeurs | Construits et relus par les tests ; des paquets à part, chacun avec ses tests |
 | Le paquet de données `tilttek/rpg-data-pf2e`, les jets, les variantes de règles et les nombres de difficulté de Pathfinder Second Edition sous la licence ORC, sans fichier amont | Construit et relu par les tests ; un paquet à part, avec ses tests |
 | Les paquets de données `tilttek/rpg-data-24xx`, `tilttek/rpg-data-boundless` et `tilttek/rpg-data-breathless`, lus sur une page web, sans fichier amont | Construits et relus par les tests ; des paquets à part, chacun avec ses tests |
+| Les paquets de données `tilttek/rpg-data-basic-roleplaying`, `tilttek/rpg-data-dungeon-world` et `tilttek/rpg-data-firelights` | Construits et relus par les tests ; des paquets à part, chacun avec ses tests |
 | Exceptions sous une seule interface `RpgSystemsException` | Implémenté et testé |
 
 ## Documentation

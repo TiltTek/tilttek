@@ -19,6 +19,9 @@ monorepo runs them.
 | [`tilttek/rpg-data-24xx`](../packages/rpg-data-24xx/) | 24XX | 1.4 | CC BY 4.0 | None: a web page |
 | [`tilttek/rpg-data-boundless`](../packages/rpg-data-boundless/) | Boundless | 1.4 | ORC | None: a web page |
 | [`tilttek/rpg-data-breathless`](../packages/rpg-data-breathless/) | Breathless | 2e | ORC | None: a web page |
+| [`tilttek/rpg-data-basic-roleplaying`](../packages/rpg-data-basic-roleplaying/) | Basic Roleplaying | 2023 | ORC | The ORC Content Document, a PDF |
+| [`tilttek/rpg-data-dungeon-world`](../packages/rpg-data-dungeon-world/) | Dungeon World | 2023 | CC BY 3.0 | The XML files of the authors' repository |
+| [`tilttek/rpg-data-firelights`](../packages/rpg-data-firelights/) | Firelights | 2026-12-26 | CC BY 4.0 | None: a web page |
 
 The address, size and SHA-256 digest of each upstream file are in the package's manifest, `rpg-data.json`.
 
@@ -49,6 +52,18 @@ package.
 
 Each has a French translation of an older version than the page: 1.3 for 24XX, 1.0 for Boundless and Breathless. The
 packages are in English until a translation of the same version is read.
+
+## Basic Roleplaying, Dungeon World and Firelights
+
+Their profiles are in `tools/profiles.php` too. The packages are in English: no free French translation of the same
+version was found.
+
+- **Basic Roleplaying** is read from the ORC Content Document, never from the older BRP System Reference Document, whose
+  licence is another. Its extract is written by hand from the PDF: the names and figures of its tables.
+- **Dungeon World** is extracted by `php data/tools/extract-dungeon-world.php <directory> data/extracts/dungeon-world.json`,
+  where `<directory>` is the root of the authors' repository at the commit the manifest names. `php data/tools/build.php
+  dungeon-world <directory>` writes the package and the digest of each file.
+- **Firelights** is read from a web page, like the three systems above.
 
 ## Rebuilding a package
 

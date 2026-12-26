@@ -1,0 +1,1396 @@
+{
+    "attribution": "This product is based on the following Licensed Material: \"Basic Roleplaying: Universal Game Engine,\" copyright © 2024 Chaosium Inc., by Jason Durall and Steve Perrin. Powered by BRP. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.chaosium.com/orclicense, www.azoralaw.com/orclicense, www.gencon.com/orclicense and others. All warranties are disclaimed as set forth therein.",
+    "tables": {
+        "characteristics": [
+            {
+                "key": "strength",
+                "name": "Strength",
+                "abbreviation": "STR",
+                "description": "Brawn and muscle power."
+            },
+            {
+                "key": "constitution",
+                "name": "Constitution",
+                "abbreviation": "CON",
+                "description": "Health and vitality."
+            },
+            {
+                "key": "size",
+                "name": "Size",
+                "abbreviation": "SIZ",
+                "description": "Height and mass."
+            },
+            {
+                "key": "intelligence",
+                "name": "Intelligence",
+                "abbreviation": "INT",
+                "description": "Reasoning and memory."
+            },
+            {
+                "key": "power",
+                "name": "Power",
+                "abbreviation": "POW",
+                "description": "Willpower and spirit."
+            },
+            {
+                "key": "dexterity",
+                "name": "Dexterity",
+                "abbreviation": "DEX",
+                "description": "Agility and speed."
+            },
+            {
+                "key": "charisma",
+                "name": "Charisma",
+                "abbreviation": "CHA",
+                "description": "Leadership and charm."
+            }
+        ],
+        "characteristic-rolls": [
+            {
+                "key": "effort",
+                "name": "Effort",
+                "description": "STR×5."
+            },
+            {
+                "key": "stamina",
+                "name": "Stamina",
+                "description": "CON×5."
+            },
+            {
+                "key": "idea",
+                "name": "Idea",
+                "description": "INT×5."
+            },
+            {
+                "key": "luck",
+                "name": "Luck",
+                "description": "POW×5."
+            },
+            {
+                "key": "agility",
+                "name": "Agility",
+                "description": "DEX×5."
+            },
+            {
+                "key": "charm",
+                "name": "Charm",
+                "description": "CHA×5."
+            }
+        ],
+        "skill-categories": [
+            {
+                "key": "combat",
+                "name": "Combat"
+            },
+            {
+                "key": "communication",
+                "name": "Communication"
+            },
+            {
+                "key": "manipulation",
+                "name": "Manipulation"
+            },
+            {
+                "key": "mental",
+                "name": "Mental"
+            },
+            {
+                "key": "perception",
+                "name": "Perception"
+            },
+            {
+                "key": "physical",
+                "name": "Physical"
+            }
+        ],
+        "skills": [
+            {
+                "key": "appraise",
+                "name": "Appraise",
+                "description": "Mental. Base chance: 15%."
+            },
+            {
+                "key": "art",
+                "name": "Art",
+                "description": "Manipulation. Base chance: 5%."
+            },
+            {
+                "key": "artillery",
+                "name": "Artillery",
+                "description": "Combat. Base chance: per weapon specialty."
+            },
+            {
+                "key": "bargain",
+                "name": "Bargain",
+                "description": "Communication. Base chance: 5%."
+            },
+            {
+                "key": "brawl",
+                "name": "Brawl",
+                "description": "Combat. Base chance: 25%."
+            },
+            {
+                "key": "climb",
+                "name": "Climb",
+                "description": "Physical. Base chance: 40%."
+            },
+            {
+                "key": "command",
+                "name": "Command",
+                "description": "Communication. Base chance: 5%."
+            },
+            {
+                "key": "craft",
+                "name": "Craft",
+                "description": "Manipulation. Base chance: 5%."
+            },
+            {
+                "key": "demolition",
+                "name": "Demolition",
+                "description": "Manipulation. Base chance: 1%."
+            },
+            {
+                "key": "disguise",
+                "name": "Disguise",
+                "description": "Communication. Base chance: 1%."
+            },
+            {
+                "key": "dodge",
+                "name": "Dodge",
+                "description": "Physical. Base chance: DEX×2."
+            },
+            {
+                "key": "drive",
+                "name": "Drive",
+                "description": "Physical. Base chance: 20% or 1%."
+            },
+            {
+                "key": "energy-weapon",
+                "name": "Energy Weapon",
+                "description": "Combat. Base chance: per weapon specialty."
+            },
+            {
+                "key": "etiquette",
+                "name": "Etiquette",
+                "description": "Communication. Base chance: 5%."
+            },
+            {
+                "key": "fast-talk",
+                "name": "Fast Talk",
+                "description": "Communication. Base chance: 5%."
+            },
+            {
+                "key": "fine-manipulation",
+                "name": "Fine Manipulation",
+                "description": "Manipulation. Base chance: 5%."
+            },
+            {
+                "key": "firearm",
+                "name": "Firearm",
+                "description": "Combat. Base chance: per weapon specialty."
+            },
+            {
+                "key": "first-aid",
+                "name": "First Aid",
+                "description": "Mental. Base chance: 30%."
+            },
+            {
+                "key": "fly",
+                "name": "Fly",
+                "description": "Physical. Base chance: DEX×4 or 1/2 DEX."
+            },
+            {
+                "key": "gaming",
+                "name": "Gaming",
+                "description": "Mental. Base chance: INT+POW."
+            },
+            {
+                "key": "grapple",
+                "name": "Grapple",
+                "description": "Combat. Base chance: 25%."
+            },
+            {
+                "key": "heavy-machine",
+                "name": "Heavy Machine",
+                "description": "Manipulation. Base chance: 1%."
+            },
+            {
+                "key": "heavy-weapon",
+                "name": "Heavy Weapon",
+                "description": "Combat. Base chance: per weapon specialty."
+            },
+            {
+                "key": "hide",
+                "name": "Hide",
+                "description": "Physical. Base chance: 10%."
+            },
+            {
+                "key": "insight",
+                "name": "Insight",
+                "description": "Perception. Base chance: 5%."
+            },
+            {
+                "key": "jump",
+                "name": "Jump",
+                "description": "Physical. Base chance: 25%."
+            },
+            {
+                "key": "knowledge",
+                "name": "Knowledge",
+                "description": "Mental. Base chance: 5% or 0%."
+            },
+            {
+                "key": "language",
+                "name": "Language",
+                "description": "Communication. Base chance: INT (or EDU)×5 or 0%."
+            },
+            {
+                "key": "listen",
+                "name": "Listen",
+                "description": "Perception. Base chance: 25%."
+            },
+            {
+                "key": "literacy",
+                "name": "Literacy",
+                "description": "Mental. Base chance: 0% or equal to Language."
+            },
+            {
+                "key": "martial-arts",
+                "name": "Martial Arts",
+                "description": "Combat. Base chance: 1%."
+            },
+            {
+                "key": "medicine",
+                "name": "Medicine",
+                "description": "Mental. Base chance: 5%."
+            },
+            {
+                "key": "melee-weapon",
+                "name": "Melee Weapon",
+                "description": "Combat. Base chance: per weapon specialty."
+            },
+            {
+                "key": "missile-weapon",
+                "name": "Missile Weapon",
+                "description": "Combat. Base chance: per weapon specialty."
+            },
+            {
+                "key": "navigate",
+                "name": "Navigate",
+                "description": "Perception. Base chance: 10%."
+            },
+            {
+                "key": "parry",
+                "name": "Parry",
+                "description": "Combat. Base chance: per weapon specialty."
+            },
+            {
+                "key": "perform",
+                "name": "Perform",
+                "description": "Communication. Base chance: 5%."
+            },
+            {
+                "key": "persuade",
+                "name": "Persuade",
+                "description": "Communication. Base chance: 15%."
+            },
+            {
+                "key": "pilot",
+                "name": "Pilot",
+                "description": "Physical. Base chance: 1%."
+            },
+            {
+                "key": "projection",
+                "name": "Projection",
+                "description": "Physical. Base chance: DEX×2."
+            },
+            {
+                "key": "psychotherapy",
+                "name": "Psychotherapy",
+                "description": "Mental. Base chance: 1% or 0%."
+            },
+            {
+                "key": "repair",
+                "name": "Repair",
+                "description": "Manipulation. Base chance: 15%."
+            },
+            {
+                "key": "research",
+                "name": "Research",
+                "description": "Perception. Base chance: 25%."
+            },
+            {
+                "key": "ride",
+                "name": "Ride",
+                "description": "Physical. Base chance: 5%."
+            },
+            {
+                "key": "science",
+                "name": "Science",
+                "description": "Mental. Base chance: 1%."
+            },
+            {
+                "key": "sense",
+                "name": "Sense",
+                "description": "Perception. Base chance: 10%."
+            },
+            {
+                "key": "shield",
+                "name": "Shield",
+                "description": "Combat. Base chance: per shield."
+            },
+            {
+                "key": "sleight-of-hand",
+                "name": "Sleight of Hand",
+                "description": "Manipulation. Base chance: 5%."
+            },
+            {
+                "key": "spot",
+                "name": "Spot",
+                "description": "Perception. Base chance: 25%."
+            },
+            {
+                "key": "status",
+                "name": "Status",
+                "description": "Communication. Base chance: 15% or various."
+            },
+            {
+                "key": "stealth",
+                "name": "Stealth",
+                "description": "Physical. Base chance: 10%."
+            },
+            {
+                "key": "strategy",
+                "name": "Strategy",
+                "description": "Mental. Base chance: 1%."
+            },
+            {
+                "key": "swim",
+                "name": "Swim",
+                "description": "Physical. Base chance: 25%."
+            },
+            {
+                "key": "teach",
+                "name": "Teach",
+                "description": "Communication. Base chance: 10%."
+            },
+            {
+                "key": "technical-skill",
+                "name": "Technical Skill",
+                "description": "Mental. Base chance: 5%."
+            },
+            {
+                "key": "throw",
+                "name": "Throw",
+                "description": "Physical. Base chance: 25%."
+            },
+            {
+                "key": "track",
+                "name": "Track",
+                "description": "Perception. Base chance: 10%."
+            }
+        ],
+        "professions": [
+            {
+                "key": "artist",
+                "name": "Artist"
+            },
+            {
+                "key": "assassin",
+                "name": "Assassin"
+            },
+            {
+                "key": "athlete",
+                "name": "Athlete"
+            },
+            {
+                "key": "beggar",
+                "name": "Beggar"
+            },
+            {
+                "key": "clerk",
+                "name": "Clerk"
+            },
+            {
+                "key": "computer-tech",
+                "name": "Computer Tech"
+            },
+            {
+                "key": "crafter",
+                "name": "Crafter"
+            },
+            {
+                "key": "criminal",
+                "name": "Criminal"
+            },
+            {
+                "key": "detective",
+                "name": "Detective"
+            },
+            {
+                "key": "doctor",
+                "name": "Doctor"
+            },
+            {
+                "key": "engineer",
+                "name": "Engineer"
+            },
+            {
+                "key": "entertainer",
+                "name": "Entertainer"
+            },
+            {
+                "key": "explorer",
+                "name": "Explorer"
+            },
+            {
+                "key": "farmer",
+                "name": "Farmer"
+            },
+            {
+                "key": "gambler",
+                "name": "Gambler"
+            },
+            {
+                "key": "herder",
+                "name": "Herder"
+            },
+            {
+                "key": "hunter",
+                "name": "Hunter"
+            },
+            {
+                "key": "journalist",
+                "name": "Journalist"
+            },
+            {
+                "key": "laborer",
+                "name": "Laborer"
+            },
+            {
+                "key": "lawkeeper",
+                "name": "Lawkeeper"
+            },
+            {
+                "key": "lawyer",
+                "name": "Lawyer"
+            },
+            {
+                "key": "mechanic",
+                "name": "Mechanic"
+            },
+            {
+                "key": "merchant",
+                "name": "Merchant"
+            },
+            {
+                "key": "noble",
+                "name": "Noble"
+            },
+            {
+                "key": "occultist",
+                "name": "Occultist"
+            },
+            {
+                "key": "pilot",
+                "name": "Pilot"
+            },
+            {
+                "key": "politician",
+                "name": "Politician"
+            },
+            {
+                "key": "priest",
+                "name": "Priest"
+            },
+            {
+                "key": "sailor",
+                "name": "Sailor"
+            },
+            {
+                "key": "scholar",
+                "name": "Scholar"
+            },
+            {
+                "key": "scientist",
+                "name": "Scientist"
+            },
+            {
+                "key": "servant",
+                "name": "Servant"
+            },
+            {
+                "key": "shaman",
+                "name": "Shaman"
+            },
+            {
+                "key": "slave",
+                "name": "Slave"
+            },
+            {
+                "key": "soldier",
+                "name": "Soldier"
+            },
+            {
+                "key": "spy",
+                "name": "Spy"
+            },
+            {
+                "key": "student",
+                "name": "Student"
+            },
+            {
+                "key": "teacher",
+                "name": "Teacher"
+            },
+            {
+                "key": "technician",
+                "name": "Technician"
+            },
+            {
+                "key": "thief",
+                "name": "Thief"
+            },
+            {
+                "key": "tribesperson",
+                "name": "Tribesperson"
+            },
+            {
+                "key": "warrior",
+                "name": "Warrior"
+            },
+            {
+                "key": "wizard",
+                "name": "Wizard"
+            },
+            {
+                "key": "writer",
+                "name": "Writer"
+            }
+        ],
+        "magic-spells": [
+            {
+                "key": "blast",
+                "name": "Blast"
+            },
+            {
+                "key": "change",
+                "name": "Change"
+            },
+            {
+                "key": "conjure-elemental",
+                "name": "Conjure Elemental"
+            },
+            {
+                "key": "control",
+                "name": "Control"
+            },
+            {
+                "key": "countermagic",
+                "name": "Countermagic"
+            },
+            {
+                "key": "dark",
+                "name": "Dark"
+            },
+            {
+                "key": "diminish",
+                "name": "Diminish"
+            },
+            {
+                "key": "dispel",
+                "name": "Dispel"
+            },
+            {
+                "key": "dull",
+                "name": "Dull"
+            },
+            {
+                "key": "enhance",
+                "name": "Enhance"
+            },
+            {
+                "key": "fire",
+                "name": "Fire"
+            },
+            {
+                "key": "frost",
+                "name": "Frost"
+            },
+            {
+                "key": "heal",
+                "name": "Heal"
+            },
+            {
+                "key": "illusion",
+                "name": "Illusion"
+            },
+            {
+                "key": "invisibility",
+                "name": "Invisibility"
+            },
+            {
+                "key": "lift",
+                "name": "Lift"
+            },
+            {
+                "key": "light",
+                "name": "Light"
+            },
+            {
+                "key": "lightning",
+                "name": "Lightning"
+            },
+            {
+                "key": "perception",
+                "name": "Perception"
+            },
+            {
+                "key": "protection",
+                "name": "Protection"
+            },
+            {
+                "key": "resistance",
+                "name": "Resistance"
+            },
+            {
+                "key": "seal",
+                "name": "Seal"
+            },
+            {
+                "key": "sharpen",
+                "name": "Sharpen"
+            },
+            {
+                "key": "speak-to-mind",
+                "name": "Speak to Mind"
+            },
+            {
+                "key": "teleport",
+                "name": "Teleport"
+            },
+            {
+                "key": "unseal",
+                "name": "Unseal"
+            },
+            {
+                "key": "vision",
+                "name": "Vision"
+            },
+            {
+                "key": "wall",
+                "name": "Wall"
+            },
+            {
+                "key": "ward",
+                "name": "Ward"
+            },
+            {
+                "key": "wounding",
+                "name": "Wounding"
+            }
+        ],
+        "mutations": [
+            {
+                "key": "adaptability",
+                "name": "Adaptability",
+                "description": "Rolled on 01–03."
+            },
+            {
+                "key": "allergy",
+                "name": "Allergy",
+                "description": "Rolled on 04–05."
+            },
+            {
+                "key": "biped-quadruped",
+                "name": "Biped (Quadruped)",
+                "description": "Rolled on 06–09."
+            },
+            {
+                "key": "camouflage",
+                "name": "Camouflage",
+                "description": "Rolled on 10–12."
+            },
+            {
+                "key": "coloration",
+                "name": "Coloration",
+                "description": "Rolled on 13–15."
+            },
+            {
+                "key": "congenital-disease",
+                "name": "Congenital Disease",
+                "description": "Rolled on 16–19."
+            },
+            {
+                "key": "decreased-characteristic",
+                "name": "Decreased Characteristic",
+                "description": "Rolled on 20–22."
+            },
+            {
+                "key": "disease-carrier",
+                "name": "Disease Carrier",
+                "description": "Rolled on 23–25."
+            },
+            {
+                "key": "group-intelligence",
+                "name": "Group Intelligence",
+                "description": "Rolled on 26–29."
+            },
+            {
+                "key": "hands",
+                "name": "Hands",
+                "description": "Rolled on 30."
+            },
+            {
+                "key": "hardy",
+                "name": "Hardy",
+                "description": "Rolled on 31–33."
+            },
+            {
+                "key": "hybrid",
+                "name": "Hybrid",
+                "description": "Rolled on 34–35."
+            },
+            {
+                "key": "imitation",
+                "name": "Imitation",
+                "description": "Rolled on 36–37."
+            },
+            {
+                "key": "increased-characteristic",
+                "name": "Increased Characteristic",
+                "description": "Rolled on 38–44."
+            },
+            {
+                "key": "keen-sense",
+                "name": "Keen Sense",
+                "description": "Rolled on 45–48."
+            },
+            {
+                "key": "luminescence",
+                "name": "Luminescence",
+                "description": "Rolled on 49–50."
+            },
+            {
+                "key": "metabolic-improvement",
+                "name": "Metabolic Improvement",
+                "description": "Rolled on 51–53."
+            },
+            {
+                "key": "metabolic-weakness",
+                "name": "Metabolic Weakness",
+                "description": "Rolled on 54–57."
+            },
+            {
+                "key": "natural-armor",
+                "name": "Natural Armor",
+                "description": "Rolled on 58–60."
+            },
+            {
+                "key": "natural-weaponry",
+                "name": "Natural Weaponry",
+                "description": "Rolled on 61–65."
+            },
+            {
+                "key": "pain-sensitivity",
+                "name": "Pain Sensitivity",
+                "description": "Rolled on 66–67."
+            },
+            {
+                "key": "pheromone",
+                "name": "Pheromone",
+                "description": "Rolled on 68."
+            },
+            {
+                "key": "reduced-sense",
+                "name": "Reduced Sense",
+                "description": "Rolled on 69–70."
+            },
+            {
+                "key": "regeneration",
+                "name": "Regeneration",
+                "description": "Rolled on 71–72."
+            },
+            {
+                "key": "sensitivity",
+                "name": "Sensitivity",
+                "description": "Rolled on 73–74."
+            },
+            {
+                "key": "speech-mimicry",
+                "name": "Speech (Mimicry)",
+                "description": "Rolled on 75–76."
+            },
+            {
+                "key": "structural-improvement",
+                "name": "Structural Improvement",
+                "description": "Rolled on 77–81."
+            },
+            {
+                "key": "structural-weakness",
+                "name": "Structural Weakness",
+                "description": "Rolled on 82–86."
+            },
+            {
+                "key": "venom",
+                "name": "Venom",
+                "description": "Rolled on 87–89."
+            },
+            {
+                "key": "wings",
+                "name": "Wings",
+                "description": "Rolled on 90."
+            }
+        ],
+        "psychic-abilities": [
+            {
+                "key": "astral-projection",
+                "name": "Astral Projection"
+            },
+            {
+                "key": "aura-detection",
+                "name": "Aura Detection"
+            },
+            {
+                "key": "clairvoyance",
+                "name": "Clairvoyance"
+            },
+            {
+                "key": "cryokinesis",
+                "name": "Cryokinesis"
+            },
+            {
+                "key": "danger-sense",
+                "name": "Danger Sense"
+            },
+            {
+                "key": "dead-calm",
+                "name": "Dead Calm"
+            },
+            {
+                "key": "divination",
+                "name": "Divination"
+            },
+            {
+                "key": "eidetic-memory",
+                "name": "Eidetic Memory"
+            },
+            {
+                "key": "emotion-control",
+                "name": "Emotion Control"
+            },
+            {
+                "key": "empathy",
+                "name": "Empathy"
+            },
+            {
+                "key": "intuition",
+                "name": "Intuition"
+            },
+            {
+                "key": "levitation",
+                "name": "Levitation"
+            },
+            {
+                "key": "mind-blast",
+                "name": "Mind Blast"
+            },
+            {
+                "key": "mind-control",
+                "name": "Mind Control"
+            },
+            {
+                "key": "mind-shield",
+                "name": "Mind Shield"
+            },
+            {
+                "key": "precognition",
+                "name": "Precognition"
+            },
+            {
+                "key": "psychometry",
+                "name": "Psychometry"
+            },
+            {
+                "key": "pyrokinesis",
+                "name": "Pyrokinesis"
+            },
+            {
+                "key": "sensitivity",
+                "name": "Sensitivity"
+            },
+            {
+                "key": "telekinesis",
+                "name": "Telekinesis"
+            },
+            {
+                "key": "telepathy",
+                "name": "Telepathy"
+            }
+        ],
+        "sorcery-spells": [
+            {
+                "key": "birds-vision",
+                "name": "Bird’s Vision",
+                "description": "Level 1."
+            },
+            {
+                "key": "bolster-the-soul",
+                "name": "Bolster the Soul",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "bounty-of-the-sea",
+                "name": "Bounty of the Sea",
+                "description": "Level 4."
+            },
+            {
+                "key": "brazier-of-power",
+                "name": "Brazier of Power",
+                "description": "Level 4."
+            },
+            {
+                "key": "breath-of-life",
+                "name": "Breath of Life",
+                "description": "Level 1."
+            },
+            {
+                "key": "chain-of-being",
+                "name": "Chain of Being",
+                "description": "Level 4."
+            },
+            {
+                "key": "cloak-of-night",
+                "name": "Cloak of Night",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "curse-of-sorcery",
+                "name": "Curse of Sorcery",
+                "description": "Level 4."
+            },
+            {
+                "key": "farsight",
+                "name": "Farsight",
+                "description": "Level 1."
+            },
+            {
+                "key": "fires-of-the-sun",
+                "name": "Fires of the Sun",
+                "description": "Level 4."
+            },
+            {
+                "key": "fury",
+                "name": "Fury",
+                "description": "Level 1."
+            },
+            {
+                "key": "gift-of-the-earth",
+                "name": "Gift of the Earth",
+                "description": "Level 4."
+            },
+            {
+                "key": "hammer-of-the-gods",
+                "name": "Hammer of the Gods",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "heal",
+                "name": "Heal",
+                "description": "Level 2."
+            },
+            {
+                "key": "hells-razor",
+                "name": "Hell’s Razor",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "inescapable-bonds",
+                "name": "Inescapable Bonds",
+                "description": "Level 3."
+            },
+            {
+                "key": "inhuman-plasticity",
+                "name": "Inhuman Plasticity",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "keen-ear",
+                "name": "Keen Ear",
+                "description": "Level 1."
+            },
+            {
+                "key": "leap",
+                "name": "Leap",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "lightning-speed",
+                "name": "Lightning Speed",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "liken-shape",
+                "name": "Liken Shape",
+                "description": "Level 4."
+            },
+            {
+                "key": "make-fast",
+                "name": "Make Fast",
+                "description": "Level 1."
+            },
+            {
+                "key": "make-whole",
+                "name": "Make Whole",
+                "description": "Level 3."
+            },
+            {
+                "key": "midnight",
+                "name": "Midnight",
+                "description": "Level 1."
+            },
+            {
+                "key": "moonrise",
+                "name": "Moonrise",
+                "description": "Level 1."
+            },
+            {
+                "key": "muddle",
+                "name": "Muddle",
+                "description": "Level 1."
+            },
+            {
+                "key": "pox",
+                "name": "Pox",
+                "description": "Level 1."
+            },
+            {
+                "key": "refutation",
+                "name": "Refutation",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "relentless-vitality",
+                "name": "Relentless Vitality",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "sorcerys-sharp-flame",
+                "name": "Sorcery’s Sharp Flame",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "sorcerous-armor",
+                "name": "Sorcerous Armor",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "suppleness-of-the-serpent",
+                "name": "Suppleness of the Serpent",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "summon-demon",
+                "name": "Summon Demon",
+                "description": "Level 1."
+            },
+            {
+                "key": "summon-elemental",
+                "name": "Summon Elemental",
+                "description": "Level 1."
+            },
+            {
+                "key": "sureness",
+                "name": "Sureness",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "talons-of-the-beast",
+                "name": "Talons of the Beast",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "titans-strength",
+                "name": "Titan’s Strength",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "unearthly-beauty",
+                "name": "Unearthly Beauty",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "unbreakable-bulwark",
+                "name": "Unbreakable Bulwark",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "undo-sorcery",
+                "name": "Undo Sorcery",
+                "description": "Levels 1–4."
+            },
+            {
+                "key": "vermins-vision",
+                "name": "Vermin’s Vision",
+                "description": "Level 1."
+            },
+            {
+                "key": "ward",
+                "name": "Ward",
+                "description": "Level 3."
+            },
+            {
+                "key": "wings-of-the-sky",
+                "name": "Wings of the Sky",
+                "description": "Level 4."
+            },
+            {
+                "key": "wisdom-of-the-sage",
+                "name": "Wisdom of the Sage",
+                "description": "Levels 1–3."
+            },
+            {
+                "key": "witch-sight",
+                "name": "Witch Sight",
+                "description": "Level 3."
+            }
+        ],
+        "superpowers": [
+            {
+                "key": "absorption",
+                "name": "Absorption"
+            },
+            {
+                "key": "adaptation",
+                "name": "Adaptation"
+            },
+            {
+                "key": "alternate-form",
+                "name": "Alternate Form"
+            },
+            {
+                "key": "armor",
+                "name": "Armor"
+            },
+            {
+                "key": "barrier",
+                "name": "Barrier"
+            },
+            {
+                "key": "defense",
+                "name": "Defense"
+            },
+            {
+                "key": "density-control",
+                "name": "Density Control"
+            },
+            {
+                "key": "diminish-enhance-characteristic",
+                "name": "Diminish/Enhance Characteristic"
+            },
+            {
+                "key": "drain",
+                "name": "Drain"
+            },
+            {
+                "key": "energy-control",
+                "name": "Energy Control"
+            },
+            {
+                "key": "energy-projection",
+                "name": "Energy Projection"
+            },
+            {
+                "key": "extra-energy",
+                "name": "Extra Energy"
+            },
+            {
+                "key": "extra-hit-points",
+                "name": "Extra Hit Points"
+            },
+            {
+                "key": "flight",
+                "name": "Flight"
+            },
+            {
+                "key": "force-field",
+                "name": "Force Field"
+            },
+            {
+                "key": "intangibility",
+                "name": "Intangibility"
+            },
+            {
+                "key": "invisibility",
+                "name": "Invisibility"
+            },
+            {
+                "key": "leap",
+                "name": "Leap"
+            },
+            {
+                "key": "protection",
+                "name": "Protection"
+            },
+            {
+                "key": "regeneration",
+                "name": "Regeneration"
+            },
+            {
+                "key": "resistance",
+                "name": "Resistance"
+            },
+            {
+                "key": "sidekick",
+                "name": "Sidekick"
+            },
+            {
+                "key": "size-change",
+                "name": "Size Change"
+            },
+            {
+                "key": "snare-projection",
+                "name": "Snare Projection"
+            },
+            {
+                "key": "stretching",
+                "name": "Stretching"
+            },
+            {
+                "key": "super-characteristic",
+                "name": "Super Characteristic"
+            },
+            {
+                "key": "super-movement",
+                "name": "Super Movement"
+            },
+            {
+                "key": "super-sense",
+                "name": "Super Sense"
+            },
+            {
+                "key": "super-skill",
+                "name": "Super Skill"
+            },
+            {
+                "key": "super-speed",
+                "name": "Super Speed"
+            },
+            {
+                "key": "teleport",
+                "name": "Teleport"
+            },
+            {
+                "key": "transfer",
+                "name": "Transfer"
+            },
+            {
+                "key": "unarmed-combat",
+                "name": "Unarmed Combat"
+            },
+            {
+                "key": "weather-control",
+                "name": "Weather Control"
+            }
+        ],
+        "weapons": [
+            {
+                "key": "hand-axe",
+                "name": "Hand Axe",
+                "description": "Axe, base chance 15%, damage 1D6+1+dm, bleeding, 1H, 12 hit points."
+            },
+            {
+                "key": "heavy-club",
+                "name": "Heavy Club",
+                "description": "Club, base chance 25%, damage 1D8+dm, crushing, 2H, 22 hit points."
+            },
+            {
+                "key": "light-club",
+                "name": "Light Club",
+                "description": "Club, base chance 25%, damage 1D6+dm, crushing, 1H, 15 hit points."
+            },
+            {
+                "key": "knife",
+                "name": "Knife",
+                "description": "Dagger, base chance 25%, damage 1D3+1+dm, impaling, 1H, 15 hit points."
+            },
+            {
+                "key": "long-spear",
+                "name": "Long Spear",
+                "description": "Spear, base chance 15%, damage 1D10+1+dm, impaling, 2H, 15 hit points."
+            },
+            {
+                "key": "short-spear",
+                "name": "Short Spear",
+                "description": "Spear, base chance 15%, damage 1D6+1+dm, impaling, 1H or 2H, 15 hit points."
+            },
+            {
+                "key": "torch",
+                "name": "Torch",
+                "description": "Club, base chance 25%, damage 1D6+flame, crushing, 1H, 15 hit points."
+            }
+        ],
+        "armor": [
+            {
+                "key": "heavy-clothing",
+                "name": "Heavy Clothing",
+                "description": "Armor value 1, or 1D2–1 rolled; no burden."
+            },
+            {
+                "key": "soft-leather",
+                "name": "Soft Leather",
+                "description": "Armor value 1, or 1D6–1 rolled; light burden."
+            },
+            {
+                "key": "hard-leather",
+                "name": "Hard Leather",
+                "description": "Armor value 2, or 1D6 rolled; moderate burden."
+            },
+            {
+                "key": "cuirbouilli-leather",
+                "name": "Cuirbouilli Leather",
+                "description": "Armor value 3, or 2D3 rolled; light burden."
+            },
+            {
+                "key": "padded-or-quilted",
+                "name": "Padded or Quilted",
+                "description": "Armor value 1, or 1D2–1 rolled; no burden."
+            },
+            {
+                "key": "heavy-padded-or-quilted",
+                "name": "Heavy Padded or Quilted",
+                "description": "Armor value 2, or 1D3–1 rolled; light burden."
+            },
+            {
+                "key": "ring",
+                "name": "Ring",
+                "description": "Armor value 5, or 1D6 rolled; light burden."
+            },
+            {
+                "key": "scale",
+                "name": "Scale",
+                "description": "Armor value 6, or 2D4–1 rolled; moderate burden."
+            },
+            {
+                "key": "lamellar",
+                "name": "Lamellar",
+                "description": "Armor value 6, or 1D8–1 rolled; moderate burden."
+            },
+            {
+                "key": "chain",
+                "name": "Chain",
+                "description": "Armor value 7, or 1D8–1 rolled; moderate burden."
+            },
+            {
+                "key": "half-plate",
+                "name": "Half Plate",
+                "description": "Armor value 7, or 1D8 rolled; moderate burden."
+            },
+            {
+                "key": "full-plate",
+                "name": "Full Plate",
+                "description": "Armor value 8, or 1D10 rolled; cumbersome burden."
+            }
+        ]
+    }
+}

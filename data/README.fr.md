@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ba78d825fb1c088655b2f84d64a5b9adfc84a474bc3d21cd95bbc3b0bc82540 -->
+<!-- phil-dev source-sha256=dc07410b5d2e044eff6ce0fc6a5940a2419db820eac07aa2ebab401e2c10b54d -->
 # Paquets de données de tilttek/rpg-systems
 
 [English](README.md)
@@ -20,6 +20,9 @@ du monodépôt les exécute.
 | [`tilttek/rpg-data-24xx`](../packages/rpg-data-24xx/) | 24XX | 1.4 | CC BY 4.0 | Aucun : une page web |
 | [`tilttek/rpg-data-boundless`](../packages/rpg-data-boundless/) | Boundless | 1.4 | ORC | Aucun : une page web |
 | [`tilttek/rpg-data-breathless`](../packages/rpg-data-breathless/) | Breathless | 2e | ORC | Aucun : une page web |
+| [`tilttek/rpg-data-basic-roleplaying`](../packages/rpg-data-basic-roleplaying/) | Basic Roleplaying | 2023 | ORC | Le ORC Content Document, un PDF |
+| [`tilttek/rpg-data-dungeon-world`](../packages/rpg-data-dungeon-world/) | Dungeon World | 2023 | CC BY 3.0 | Les fichiers XML du dépôt des auteurs |
+| [`tilttek/rpg-data-firelights`](../packages/rpg-data-firelights/) | Firelights | 2026-12-26 | CC BY 4.0 | Aucun : une page web |
 
 L'adresse, la taille et l'empreinte SHA-256 de chaque fichier de l'éditeur sont dans le manifeste du paquet,
 `rpg-data.json`.
@@ -51,6 +54,18 @@ repris. `php data/tools/build.php boundless` construit un paquet.
 
 Chacun a une traduction française d'une version plus ancienne que la page : 1.3 pour 24XX, 1.0 pour Boundless et
 Breathless. Les paquets sont en anglais tant qu'une traduction de la même version n'a pas été lue.
+
+## Basic Roleplaying, Dungeon World et Firelights
+
+Leurs profils sont aussi dans `tools/profiles.php`. Les paquets sont en anglais : aucune traduction française libre de la
+même version n'a été trouvée.
+
+- **Basic Roleplaying** est lu dans le ORC Content Document, jamais dans l'ancien BRP System Reference Document, dont la
+  licence est autre. Son extrait est écrit à la main d'après le PDF : les noms et les nombres de ses tables.
+- **Dungeon World** est extrait par `php data/tools/extract-dungeon-world.php <directory> data/extracts/dungeon-world.json`,
+  où `<directory>` est la racine du dépôt des auteurs au commit que nomme le manifeste. `php data/tools/build.php
+  dungeon-world <directory>` écrit le paquet et l'empreinte de chaque fichier.
+- **Firelights** est lu sur une page web, comme les trois systèmes ci-dessus.
 
 ## Reconstruire un paquet
 

@@ -1,0 +1,28 @@
+The material of this package — `system.json` and the records it holds — is adapted from Basic Roleplaying: Universal
+Game Engine, ORC Content Document, by Jason Durall and Steve Perrin, Chaosium Inc.
+(https://www.chaosium.com/orclicense/), and licensed under the ORC License (Open RPG Creative licence).
+
+ORC Notice and Attribution
+
+This product is based on the following Licensed Material: "Basic Roleplaying: Universal Game Engine," copyright © 2024 Chaosium Inc., by Jason Durall and Steve Perrin. Powered by BRP. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.chaosium.com/orclicense, www.azoralaw.com/orclicense, www.gencon.com/orclicense and others. All warranties are disclaimed as set forth therein.
+
+If you use our Licensed Material in your own published works, please credit us as follows: tilttek/rpg-data-basic-roleplaying © 2026 Philippe Gamache, doing business as Le Gnome Archiviste; a Tilttek project.
+
+Reserved Material
+
+This package holds no Reserved Material of its own. The publisher reserves its artwork, illustrations and graphic
+design, and its trademarks, including Call of Cthulhu, Chaosium, Fantasy World, Futureworld, Pendragon, RuneQuest and
+Superworld: none names a record. Chaosium Inc. and Basic Roleplaying are named only to identify the source of the
+material, which implies no connection with, sponsorship by or endorsement from Chaosium Inc.
+
+Expressly Designated Licensed Material
+
+None.
+
+The text of the licence: https://paizo.com/orclicense, registered with the United States Copyright Office at
+TX 9-307-067.
+
+The licence comes with a disclaimer of warranties and a limitation of liability: the material is provided as is.
+
+The packaging — the manifest, the documentation and the tests — is distributed under the same licence.
+© Philippe Gamache, doing business as Le Gnome Archiviste, for the packaging; a Tilttek project.
