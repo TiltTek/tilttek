@@ -65,6 +65,13 @@ final class ProofTest extends TestCase
         self::assertNotContains('Context', array_column(Proof::ofSecretRoll(['context' => null] + $opening, str_repeat('c', 64), true)->revealed, 'label'));
     }
 
+    public function testAHiddenRollRevealedAsADecoySaysSo(): void
+    {
+        $proof = Proof::ofSecretRoll([...self::opening(), 'decoy' => true], str_repeat('c', 64), true);
+
+        self::assertSame(['label' => 'Decoy', 'value' => 'true'], array_last($proof->revealed));
+    }
+
     public function testALootDrawRevealedShowsItsBoxAndItsRewards(): void
     {
         $proof = Proof::ofLootDraw(self::draw(), true);

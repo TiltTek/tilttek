@@ -21,7 +21,7 @@ enum ProofKind: string
     {
         return match ($this) {
             self::Roll => 'The SHA-256 of "tilttek/dice commitment v2", a zero byte, the 32 bytes of the seed and the nonce as 8 big-endian bytes gives the commitment; rolling the expression with the seed, the client seed and the nonce gives the result.',
-            self::SecretRoll => 'The SHA-256 of the JSON ["tilttek-secret-rolls/1", roll, scene, position, expression, rounding, seed, result, context] gives the commitment; rolling the expression with the seed, the roll as the client seed and the nonce 0 gives the result.',
+            self::SecretRoll => 'The SHA-256 of the JSON ["tilttek-secret-rolls/1", roll, scene, position, expression, rounding, seed, result, context], with true added at the end for a decoy, gives the commitment; rolling the expression with the seed, the roll as the client seed and the nonce 0 gives the result.',
             self::LootDraw => 'The SHA-256 of "tilttek/loot-tables draw v1", a line break, the commitment, a line break and the fingerprint of the box gives the box commitment; rolling the expression of the box with the seed, the client seed and the nonce gives the faces, and the faces the rewards.',
         };
     }

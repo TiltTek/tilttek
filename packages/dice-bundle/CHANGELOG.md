@@ -8,6 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.1-alpha.
+
+### Changed
+
+- The proof page of a hidden roll revealed says when it was a decoy, which `tilttek/secret-rolls` 0.4 rolls, and its
+  recipe counts the `true` that ends the JSON of a decoy. The recipe is a translation key: an application that
+  translates it takes the new sentence.
+
+## Unreleased
+
 The next version is 0.4.0-alpha.
 
 ### Security
