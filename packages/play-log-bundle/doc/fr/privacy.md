@@ -1,0 +1,47 @@
+<!-- phil-dev source-sha256=7dfe4085690854dccd658a6298c3d98d45eafce63f94bfc79ac2e4d89ed0a8a3 -->
+# Vie privée
+
+## Ce qui est gardé d'un membre
+
+| Où | Quoi |
+|---|---|
+| Une partie qu'il a notée | Son identifiant, le jeu, la date, la durée, le groupe et le lieu. |
+| Une place | Son identifiant, son score, s'il a gagné, s'il a confirmé. |
+| Un refus | Son identifiant, pour que personne ne le nomme de nouveau dans cette partie. |
+
+Un invité n'a pas de nom : seulement un score et une victoire. Le lieu est une ligne que le membre écrit : le formulaire
+demande « au club » plutôt qu'une adresse. Le bundle n'écrit aucun journal technique.
+
+## Qui nomme qui
+
+Un membre est nommé par ceux qui le connaissent : `PlayerDirectory::companions()` décide qui peut donner une place à
+qui, et laisse de côté qui ne veut pas être trouvé. La place attend sa réponse, sauf si `PlayerConsent` dit qu'il a
+accepté d'avance. Une place refusée devient celle d'un invité : le score et la victoire restent, puisqu'ils
+appartiennent à la partie.
+
+Les statistiques d'un membre montrent, dans la liste de ses partenaires, seulement les membres dont la place est
+confirmée.
+
+Un compte fermé et un membre bloqué ne sont nommés nulle part, dès que `PlayerDirectory::names()` les omet : « Un
+membre » prend leur place dans une partie et dans les fichiers, et les statistiques les passent. La partie elle-même
+reste : bloquer un membre cache son nom, pas ce qui a été joué.
+
+## Exportation et effacement
+
+Avec `phil/privacy-bundle` installé, le module `tilttek_play_log` répond aux demandes d'un membre dont le sujet des
+données est l'identifiant que donne `PlayerAccess::member()`.
+
+| Partie | Exportation | Effacement |
+|---|---|---|
+| Parties qu'il a notées | Le jeu, la date, la durée, le résultat, le groupe, le lieu, le nombre de joueurs et sa propre place. | Supprimées, pour toutes les personnes qui y ont joué. |
+| Places que d'autres lui ont données | La même chose, avec sa confirmation ou non. | Deviennent celles d'un invité : le score et la victoire restent. |
+| Refus | La partie, marquée comme refusée. | Supprimés. |
+
+L'exportation compte les autres joueurs et n'en nomme aucun, puisque leur identité les concerne. Un effacement lancé
+deux fois donne le même rapport. Chaque partie supprimée ou changée lance ses événements : une application qui en a
+copié quelque chose efface sa copie.
+
+## Combien de temps
+
+Le bundle ne supprime rien de lui-même : une partie est un souvenir que ses membres gardent. Une application qui fixe
+une limite supprime les parties par `PlayLog::delete()`.

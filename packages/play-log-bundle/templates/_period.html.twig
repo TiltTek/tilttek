@@ -1,0 +1,20 @@
+{#
+ # The form that keeps the plays of a period.
+ #
+ # route: the route of the page
+ # parameters: its parameters, without the period
+ # period: the `Period`
+ #}
+{%- set domain = 'tilttek_play_log' -%}
+<form method="get" action="{{ path(route, parameters) }}" class="tilttek-play-log__actions">
+    <label for="tilttek-play-log-from">{{ 'period.from'|trans({}, domain) }}</label>
+    <input id="tilttek-play-log-from" type="date" name="from" value="{{ period.first ? period.first.format('Y-m-d') : '' }}">
+    <label for="tilttek-play-log-until">{{ 'period.until'|trans({}, domain) }}</label>
+    <input id="tilttek-play-log-until" type="date" name="until" value="{{ period.last ? period.last.format('Y-m-d') : '' }}">
+    {% component (play_log_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'period.show'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+</form>
+{%- if period.reversed %}
+<p>{{ 'period.reversed'|trans({}, domain) }}</p>
+{%- elseif period.first or period.last %}
+<p>{{ 'period.undated'|trans({}, domain) }}</p>
+{%- endif %}

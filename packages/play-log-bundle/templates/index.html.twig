@@ -1,0 +1,43 @@
+{#
+ # The plays of the member, those they logged, or those of a group, the latest first.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_play_log' -%}
+{% block body %}
+{%- set filter = parameters|merge(period.parameters) -%}
+<main class="tilttek-play-log">
+    <h1>{{ (current ~ '.title')|trans({name: group}, domain) }}</h1>
+    {{ include('@TilttekPlayLog/_nav.html.twig', {current_group: parameters.group|default('')}) }}
+    {{ include('@TilttekPlayLog/_notice.html.twig') }}
+    {{ include('@TilttekPlayLog/_period.html.twig') }}
+    <p>{{ 'index.count'|trans({count: paging.count}, domain) }}</p>
+    {%- if plays is empty %}
+    <p>{{ (current ~ '.none')|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-play-log__plays">
+        {%- for play in plays %}
+        <li>
+            <a href="{{ path('tilttek_play_log_play', {play: play.id}) }}">{{ play.game }}</a>
+            {%- if play.seat and play.seat.won %} {% component (play_log_kit('Badge')) with {} %}{% block content %}{{ 'play.you_won'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
+            <br>{{ ('results.' ~ play.result.value)|trans({}, domain) }} · {{ include('@TilttekPlayLog/_facts.html.twig') }}
+        </li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekPlayLog/_pages.html.twig', {parameters: filter, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+    {%- if current == 'group' %}
+    <p><a href="{{ path('tilttek_play_log_group_statistics', filter) }}">{{ 'group.statistics'|trans({name: group}, domain) }}</a></p>
+    {%- elseif current == 'index' %}
+    <section aria-labelledby="tilttek-play-log-export">
+        <h2 id="tilttek-play-log-export">{{ 'export.title'|trans({}, domain) }}</h2>
+        <p>{{ 'export.help'|trans({}, domain) }}</p>
+        <ul role="list" class="tilttek-play-log__actions">
+            {%- for format in ['csv', 'json'] %}
+            <li><a href="{{ path('tilttek_play_log_export', filter|merge({format: format})) }}">{{ ('export.' ~ format)|trans({}, domain) }}</a></li>
+            {%- endfor %}
+        </ul>
+    </section>
+    {%- endif %}
+    <p><a href="{{ path('tilttek_play_log_declined') }}">{{ 'declined.title'|trans({}, domain) }}</a></p>
+</main>
+{% endblock %}

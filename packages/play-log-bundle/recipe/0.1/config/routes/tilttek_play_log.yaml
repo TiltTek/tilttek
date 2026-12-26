@@ -1,0 +1,3 @@
+tilttek_play_log:
+    resource: '@TilttekPlayLogBundle/config/routes.php'
+    prefix: /plays

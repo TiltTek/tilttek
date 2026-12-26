@@ -1,0 +1,50 @@
+{#
+ # A play as the viewer reads it: a seat its member has not confirmed is a guest's to everybody but them and who logged it.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_play_log' -%}
+{% block body %}
+<main class="tilttek-play-log">
+    <h1>{{ play.game }}</h1>
+    {{ include('@TilttekPlayLog/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekPlayLog/_notice.html.twig') }}
+    <p>{{ ('results.' ~ play.result.value)|trans({}, domain) }} · {{ include('@TilttekPlayLog/_facts.html.twig') }}</p>
+    <p>{{ (play.own ? 'play.logged_by_you' : 'play.logged_by')|trans({name: play.recorder}, domain) }}</p>
+    <div class="tilttek-play-log__table" role="region" aria-labelledby="tilttek-play-log-players" tabindex="0">
+        <table>
+            <caption id="tilttek-play-log-players">{{ 'play.seats'|trans({}, domain) }}</caption>
+            <thead><tr><th scope="col">{{ 'seat.who'|trans({}, domain) }}</th><th scope="col">{{ 'seat.score'|trans({}, domain) }}</th><th scope="col">{{ 'seat.outcome'|trans({}, domain) }}</th></tr></thead>
+            <tbody>
+                {%- for seat in play.seats %}
+                <tr>
+                    <th scope="row">{{ seat.name }}{% if seat.own %} ({{ 'seat.you'|trans({}, domain) }}){% endif %}{% if seat.waiting %} {% component (play_log_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'seat.waiting'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}</th>
+                    <td>{{ seat.score is null ? '—' : 'seat.points'|trans({score: seat.score}, domain) }}</td>
+                    <td>{{ seat.won ? 'seat.won'|trans({}, domain) : '—' }}</td>
+                </tr>
+                {%- endfor %}
+            </tbody>
+        </table>
+    </div>
+    {%- if play.own %}
+    <p><a href="{{ path('tilttek_play_log_edit', {play: play.id}) }}">{{ 'play_edit.link'|trans({}, domain) }}</a></p>
+    {%- elseif play.seat %}
+    <section aria-labelledby="tilttek-play-log-seat">
+        <h2 id="tilttek-play-log-seat">{{ 'answer.title'|trans({}, domain) }}</h2>
+        <p id="tilttek-play-log-seat-help">{{ (play.seat.waiting ? 'answer.waiting' : 'answer.confirmed')|trans({}, domain) }}</p>
+        <div class="tilttek-play-log__actions">
+            {%- if play.seat.waiting %}
+            {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_confirm', {play: play.id}), label: 'answer.confirm'|trans({}, domain), variant: 'primary', help: 'tilttek-play-log-seat-help'}) }}
+            {%- endif %}
+            {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_decline', {play: play.id}), label: 'answer.decline'|trans({}, domain), help: 'tilttek-play-log-seat-help'}) }}
+        </div>
+    </section>
+    {%- endif %}
+    {%- if play.declined %}
+    <section aria-labelledby="tilttek-play-log-refusal">
+        <h2 id="tilttek-play-log-refusal">{{ 'lift.title'|trans({}, domain) }}</h2>
+        <p id="tilttek-play-log-refusal-help">{{ 'lift.help'|trans({}, domain) }}</p>
+        {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_lift', {play: play.id}), label: 'lift.lift'|trans({}, domain), help: 'tilttek-play-log-refusal-help'}) }}
+    </section>
+    {%- endif %}
+</main>
+{% endblock %}
