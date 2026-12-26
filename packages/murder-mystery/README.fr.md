@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8feeaa0ebc183305628b9cc45b097f168a1c2a0b83cc660b8259c7a40cdece53 -->
+<!-- phil-dev source-sha256=24cb3fe5264c7dd8bcb1c647d3d34be2ef0c5c3941f48208dc423966904e77a9 -->
 # tilttek/murder-mystery
 
 **Les soirées de meurtre et mystère : rôles, livrets par tour, indices, accusations et dénouement.**
@@ -13,8 +13,12 @@ que le scénario lui laisse, puis chaque invité nomme le coupable avant que l'h
 - **Les rôles selon les souhaits** : chaque invité choisit le rôle qu'il veut, jamais un rôle distribué selon le genre ;
   à partir de leurs souhaits, la bibliothèque propose une distribution, les premiers souhaits d'abord, que l'hôte garde
   ou change.
+- **Retardataires et remplacements** : pendant la soirée, l'hôte donne à un retardataire un rôle facultatif encore
+  libre, ou le rôle d'un invité parti à un nouveau venu, qui ne lit que ce rôle.
 - **Les livrets par tour** : chaque tour ouvre la partie suivante de chaque livret au signal de l'hôte ; l'hôte imprime
   chaque livret au complet avant la soirée.
+- **Un guide pour l'hôte** : une ouverture à lire à voix haute, et pour chaque tour ce qui s'y passe et quand avancer,
+  sans la solution.
 - **Les indices au bon moment** : un indice arrive à l'ouverture de son tour, ou quand l'hôte le remet, à tous les
   invités ou au joueur d'un seul personnage.
 - **L'accusation, puis le dénouement** : chaque invité nomme le coupable, et l'arme et le mobile quand le scénario les
@@ -31,9 +35,9 @@ que le scénario lui laisse, puis chaque invité nomme le coupable avant que l'h
 
 | Partie | État |
 |---|---|
-| `Character`, `Clue`, `Accusation`, `Mystery` : le scénario | Implémenté et testé |
+| `Character`, `Clue`, `Accusation`, `HostGuide`, `Mystery` : le scénario | Implémenté et testé |
 | `Party`, `PartyStage`, `Booklet`, `Reveal` : la soirée | Implémenté et testé |
-| `MurderMystery` : distribution, tours, indices, accusations et dénouement | Implémenté et testé, passé au fuzz |
+| `MurderMystery` : distribution, retardataires et remplacements, tours, indices, accusations et dénouement | Implémenté et testé, passé au fuzz |
 | `Store\InMemoryMysteryStore` : le magasin des tests | Implémenté et testé |
 | Le bundle : un magasin Doctrine, les livrets à l'écran et à l'impression | Pas commencé |
 

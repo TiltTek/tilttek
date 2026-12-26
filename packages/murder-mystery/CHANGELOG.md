@@ -6,6 +6,20 @@ All notable changes to `tilttek/murder-mystery` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `MurderMystery::castLate()` gives a latecomer an optional character nobody plays, between the first round and the
+  reveal.
+- `MurderMystery::replace()` and `Party::withReplacement()` give the role of a guest who left to a newcomer. The
+  newcomer reads the booklet and the clues of that role alone; the guest who left no longer sees the party, and their
+  accusation goes with them.
+- `HostGuide`, `Mystery::$guide` and `MurderMystery::guide()`: an opening to read aloud and a guide for each round, read
+  by the host only. It holds neither the solution, nor the booklets, nor the clues, so that it can be printed.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed
@@ -34,8 +48,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - `Party` and `PartyStage`: an evening, from the casting through the rounds and the accusations to the reveal.
 - `Booklet` and `Reveal`: what a player reads, and the solution with whose accusation was right.
 - `MurderMystery`: plan a party; hand out, take back and suggest roles from the guests' wishes; start, open the rounds,
-  hand out clues; read a booklet, print them all, read the clues received; accuse, reveal and read the result; each guest
-  sees only their own.
+  hand out clues; read a booklet, print them all, read the clues received; accuse, reveal and read the result; each
+  guest sees only their own.
 - `Contract\MysteryStoreInterface`, which saves a party only over the revision it was read at, and
   `Store\InMemoryMysteryStore`.
 - `Exception\MysteryExceptionInterface`, `Exception\InvalidMystery`, `Exception\MysteryConflict`,

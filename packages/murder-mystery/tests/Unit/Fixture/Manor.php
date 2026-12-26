@@ -7,6 +7,7 @@ namespace Tilttek\MurderMystery\Tests\Unit\Fixture;
 use Tilttek\MurderMystery\Accusation;
 use Tilttek\MurderMystery\Character;
 use Tilttek\MurderMystery\Clue;
+use Tilttek\MurderMystery\HostGuide;
 use Tilttek\MurderMystery\Mystery;
 
 /**
@@ -39,6 +40,7 @@ final class Manor
                 new Clue('footprint', 'A muddy footprint by the door.'),
                 new Clue('letter', 'A letter for the heir.', character: 'heir'),
             ],
+            guide: new HostGuide("Good evening.\nDinner is served.", ['Serve the starters; move on once everyone has spoken.', '', 'The lights go out.']),
         );
     }
 }

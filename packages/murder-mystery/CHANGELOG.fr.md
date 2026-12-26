@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62b38423b5036505890ca841091ceca3ab2977521d056094689c6daba55b8b9e -->
+<!-- phil-dev source-sha256=99b780df59807c25b4459c1cd4ea10ad9293b4835d4ef29a0f7fab286b074cee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `tilttek/murder-mystery` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `MurderMystery::castLate()` donne à un retardataire un personnage facultatif que personne ne joue, entre le premier
+  tour et le dénouement.
+- `MurderMystery::replace()` et `Party::withReplacement()` donnent à un nouveau venu le rôle d'un invité parti. Le
+  nouveau venu ne lit que le livret et les indices de ce rôle ; l'invité parti ne voit plus la soirée, et son accusation
+  part avec lui.
+- `HostGuide`, `Mystery::$guide` et `MurderMystery::guide()` : une ouverture à lire à voix haute et un guide pour chaque
+  tour, que seul l'hôte lit. Il ne contient ni la solution, ni les livrets, ni les indices, pour pouvoir s'imprimer.
 
 ## 0.2.1-alpha - 2026-12-22
 
@@ -35,8 +49,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - `Party` et `PartyStage` : une soirée, de la distribution des rôles aux tours, aux accusations et au dénouement.
 - `Booklet` et `Reveal` : ce qu'un joueur lit, et la solution avec qui avait vu juste.
 - `MurderMystery` : prévoir une soirée ; distribuer, reprendre et proposer les rôles selon les souhaits des invités ;
-  commencer, ouvrir les tours, remettre des indices ; lire un livret, les imprimer tous, lire les indices reçus ; accuser,
-  révéler et lire le résultat ; chaque invité ne voit que les siens.
+  commencer, ouvrir les tours, remettre des indices ; lire un livret, les imprimer tous, lire les indices reçus ;
+  accuser, révéler et lire le résultat ; chaque invité ne voit que les siens.
 - `Contract\MysteryStoreInterface`, qui n'enregistre une soirée que par-dessus la révision lue, et
   `Store\InMemoryMysteryStore`.
 - `Exception\MysteryExceptionInterface`, `Exception\InvalidMystery`, `Exception\MysteryConflict`,

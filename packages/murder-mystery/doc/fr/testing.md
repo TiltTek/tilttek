@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dfada0933a00ab2b7c7bcce302487519050740cff5559652de15819e763dbedf -->
+<!-- phil-dev source-sha256=4022e7d23ddf90a547b1582944cefdfb3c61255f6db23a98cb0541b1884794cc -->
 # Tests
 
 ## Les tests du paquet
@@ -20,8 +20,9 @@ Utilisez `Store\InMemoryMysteryStore`, et un petit scénario de deux ou trois pe
 ## La cible de fuzz
 
 `tests/Fuzz/party.php` tire un coup de chaque groupe de trois octets de son entrée — distribuer, reprendre un rôle,
-commencer, ouvrir un tour, remettre un indice, accuser, révéler — comme l'hôte, un invité ou un inconnu : des résultats
-ou l'exception de la bibliothèque, jamais une autre erreur. Un coup refusé n'écrit rien, seul l'hôte fait avancer la
-soirée, un invité ne lit aucune partie de son livret au-delà du tour atteint ni un indice destiné à un autre
-personnage, un personnage est joué une seule fois, et la solution reste cachée jusqu'au dénouement. `composer fuzz` la
-lance depuis le corpus sous `tests/Fuzz/corpus`.
+commencer, ouvrir un tour, remettre un indice, accuser, révéler, accueillir un retardataire, remplacer un invité — comme
+l'hôte, un invité ou un inconnu : des résultats ou l'exception de la bibliothèque, jamais une autre erreur. Un coup
+refusé n'écrit rien, seul l'hôte fait avancer la soirée, un invité ne lit aucune partie de son livret au-delà du tour
+atteint ni un indice destiné à un autre personnage, un personnage est joué une seule fois, un nouveau venu n'hérite
+d'aucune accusation, et la solution reste cachée jusqu'au dénouement. `composer fuzz` la lance depuis le corpus sous
+`tests/Fuzz/corpus`.
