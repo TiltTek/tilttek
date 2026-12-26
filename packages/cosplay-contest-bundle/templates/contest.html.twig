@@ -1,0 +1,72 @@
+{#
+ # A contest as everybody reads it: its awards, its entries on stage, its divisions, and the entries of the viewer.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ show.contest.name }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: 'show'}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    {%- if not show.published %}
+    <p>{{ 'contest.draft'|trans({}, domain) }}</p>
+    {%- endif %}
+    {%- if show.timetable.showAt %}
+    <p>{{ 'contest.on'|trans({at: show.timetable.showAt}, domain) }}</p>
+    {%- endif %}
+    {%- if show.awards %}
+    <section aria-labelledby="tilttek-cosplay-contest-awards">
+        <h2 id="tilttek-cosplay-contest-awards">{{ 'awards.title'|trans({}, domain) }}</h2>
+        {{ include('@TilttekCosplayContest/_awards.html.twig', {awards: show.awards}) }}
+        {% component (cosplay_contest_kit('Celebration')) with {message: 'awards.cheer'|trans({contest: show.contest.name}, domain)} %}{% block content %}<button type="button" data-action="celebration#play">{{ 'awards.celebrate'|trans({}, domain) }}</button>{% endblock %}{% endcomponent %}
+    </section>
+    {%- endif %}
+    {%- if voting %}
+    <p><a href="{{ path('tilttek_cosplay_contest_vote', {contest: show.contest.id}) }}">{{ 'vote.title'|trans({}, domain) }}</a></p>
+    {%- endif %}
+    <section aria-labelledby="tilttek-cosplay-contest-divisions">
+        <h2 id="tilttek-cosplay-contest-divisions">{{ 'contest.divisions'|trans({}, domain) }}</h2>
+        <p>{{ (open ? 'contest.open' : 'contest.window')|trans({opens: show.contest.opens, closes: show.contest.closes}, domain) }}</p>
+        <ul role="list">
+            {%- for division in show.contest.divisions %}
+            {%- set taken = show.registrations.registered(division.id)|length %}
+            <li>{{ division.label }} · {{ 'division.taken'|trans({count: taken}, domain) }}{% if division.capacity %} · {{ 'division.left'|trans({count: max(0, division.capacity - taken)}, domain) }}{% endif %} · {{ 'division.stage'|trans({count: division.maxStageSeconds}, domain) }}</li>
+            {%- endfor %}
+        </ul>
+        {%- if open %}
+        <p><a href="{{ path('tilttek_cosplay_contest_enter', {contest: show.contest.id}) }}">{{ 'enter.title'|trans({}, domain) }}</a></p>
+        {%- endif %}
+    </section>
+    {%- if mine is not empty %}
+    <section aria-labelledby="tilttek-cosplay-contest-mine">
+        <h2 id="tilttek-cosplay-contest-mine">{{ 'mine.title'|trans({}, domain) }}</h2>
+        <ul role="list">
+            {%- for entry in mine %}
+            {%- set about = 'tilttek-cosplay-contest-mine-' ~ loop.index %}
+            <li>
+                <p id="{{ about }}">{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }} · {{ ('status.' ~ show.registrations.statusOf(entry.id).value)|trans({}, domain) }} · {{ entry.contestants|map(person => names[person])|join(', ') }}</p>
+                <div class="tilttek-cosplay-contest__actions">
+                    {%- if show.isRegistrant(entry.id, member) %}
+                    <a href="{{ path('tilttek_cosplay_contest_entry', {contest: show.contest.id, entry: entry.id}) }}" aria-describedby="{{ about }}">{{ 'mine.edit'|trans({}, domain) }}</a>
+                    {%- else %}
+                    {{ include('@TilttekCosplayContest/_button.html.twig', {action: path('tilttek_cosplay_contest_leave', {contest: show.contest.id, entry: entry.id}), label: 'mine.leave'|trans({}, domain), variant: 'outline', help: about}) }}
+                    {%- endif %}
+                </div>
+            </li>
+            {%- endfor %}
+        </ul>
+    </section>
+    {%- endif %}
+    {%- if show.orderPublished and show.order %}
+    <section aria-labelledby="tilttek-cosplay-contest-order">
+        <h2 id="tilttek-cosplay-contest-order">{{ 'order.title'|trans({}, domain) }}</h2>
+        <ol>
+            {%- for slot in show.order.slots() %}
+            <li>{{ 'entry.name'|trans({character: slot.entry.character, work: slot.entry.source}, domain) }}{% if show.timetable.showAt %} · <time datetime="{{ show.timetable.at(slot.startsAt)|date('c') }}">{{ 'order.at'|trans({at: show.timetable.at(slot.startsAt)}, domain) }}</time>{% endif %}</li>
+            {%- endfor %}
+        </ol>
+        <p>{{ 'order.seed'|trans({seed: show.seed}, domain) }}</p>
+    </section>
+    {%- endif %}
+</main>
+{% endblock %}

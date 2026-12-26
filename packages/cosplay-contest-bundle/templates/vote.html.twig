@@ -1,0 +1,32 @@
+{#
+ # The vote of the public, opened by the QR code of a badge.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ 'vote.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    {%- if not voting %}
+    <p>{{ 'refusals.vote_closed'|trans({}, domain) }}</p>
+    {%- elseif not saved %}
+    <p>{{ 'vote.help'|trans({}, domain) }}</p>
+    <form method="post" action="{{ path('tilttek_cosplay_contest_cast', {contest: show.contest.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('tilttek_cosplay_contest') }}">
+        {%- if badge %}
+        <input type="hidden" name="badge" value="{{ badge }}">
+        {%- else %}
+        <p><label for="tilttek-cosplay-contest-badge">{{ 'vote.badge'|trans({}, domain) }}</label> <input id="tilttek-cosplay-contest-badge" name="badge" maxlength="200" required autocomplete="off"></p>
+        {%- endif %}
+        <fieldset>
+            <legend>{{ 'vote.choose'|trans({}, domain) }}</legend>
+            {%- for entry in entries %}
+            <p><input id="tilttek-cosplay-contest-vote-{{ loop.index }}" type="radio" name="entry" value="{{ entry.id }}" required> <label for="tilttek-cosplay-contest-vote-{{ loop.index }}">{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }}</label></p>
+            {%- endfor %}
+        </fieldset>
+        {% component (cosplay_contest_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'vote.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+    {%- endif %}
+</main>
+{% endblock %}

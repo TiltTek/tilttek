@@ -1,0 +1,35 @@
+{#
+ # The contests.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ 'index.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: 'index'}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    {%- if creates %}
+    <p><a href="{{ path('tilttek_cosplay_contest_create') }}">{{ 'index.create'|trans({}, domain) }}</a></p>
+    {%- endif %}
+    {%- if drafts is not empty %}
+    <section aria-labelledby="tilttek-cosplay-contest-drafts">
+        <h2 id="tilttek-cosplay-contest-drafts">{{ 'index.drafts'|trans({}, domain) }}</h2>
+        <ul role="list">
+            {%- for id, name in drafts %}
+            <li><a href="{{ path('tilttek_cosplay_contest_show', {contest: id}) }}">{{ name }}</a></li>
+            {%- endfor %}
+        </ul>
+    </section>
+    {%- endif %}
+    {%- if contests is empty %}
+    <p>{{ 'index.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list">
+        {%- for id, name in contests %}
+        <li><a href="{{ path('tilttek_cosplay_contest_show', {contest: id}) }}">{{ name }}</a></li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekCosplayContest/_pages.html.twig', {route: 'tilttek_cosplay_contest_index', parameters: {}, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+</main>
+{% endblock %}

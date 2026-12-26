@@ -1,0 +1,67 @@
+{#
+ # The entries and the judges of a contest, for its organisers.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ 'desk.title'|trans({contest: show.contest.name}, domain) }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: 'desk'}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    <p><a href="{{ path('tilttek_cosplay_contest_export', {contest: show.contest.id}) }}">{{ 'desk.export'|trans({}, domain) }}</a></p>
+    {%- for division in show.contest.divisions %}
+    {%- set number = loop.index %}
+    <section aria-labelledby="tilttek-cosplay-contest-division-{{ number }}">
+        <h2 id="tilttek-cosplay-contest-division-{{ number }}">{{ division.label }}</h2>
+        <div class="tilttek-cosplay-contest__table" role="region" tabindex="0" aria-label="{{ 'desk.entries'|trans({division: division.label}, domain) }}">
+            <table>
+                <thead><tr><th scope="col">{{ 'desk.entry'|trans({}, domain) }}</th><th scope="col">{{ 'desk.people'|trans({}, domain) }}</th><th scope="col">{{ 'desk.status'|trans({}, domain) }}</th><th scope="col">{{ 'desk.photos'|trans({}, domain) }}</th></tr></thead>
+                <tbody>
+                    {%- for entry in show.registrations.all()|filter(entry => entry.division is same as(division.id)) %}
+                    <tr>
+                        <th scope="row"><a href="{{ path('tilttek_cosplay_contest_entry', {contest: show.contest.id, entry: entry.id}) }}">{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }}</a></th>
+                        <td>{{ entry.contestants|map(person => names[person])|join(', ') }}</td>
+                        <td>{{ ('status.' ~ show.registrations.statusOf(entry.id).value)|trans({}, domain) }}</td>
+                        <td>{{ (entry.photosPublished ? 'photos.public' : (entry.photosShown ? 'photos.contest' : 'photos.none'))|trans({}, domain) }}</td>
+                    </tr>
+                    {%- else %}
+                    <tr><td colspan="4">{{ 'desk.none'|trans({}, domain) }}</td></tr>
+                    {%- endfor %}
+                </tbody>
+            </table>
+        </div>
+        <h3>{{ 'desk.judges'|trans({}, domain) }}</h3>
+        <ul role="list">
+            {%- for judge in show.judges[division.id]|default([]) %}
+            <li>
+                <form method="post" action="{{ path('tilttek_cosplay_contest_judge', {contest: show.contest.id}) }}" class="tilttek-cosplay-contest__line">
+                    <input type="hidden" name="_token" value="{{ csrf_token('tilttek_cosplay_contest') }}">
+                    <input type="hidden" name="division" value="{{ division.id }}">
+                    <input type="hidden" name="person" value="{{ judge }}">
+                    <input type="hidden" name="remove" value="1">
+                    <span id="tilttek-cosplay-contest-judge-{{ number }}-{{ loop.index }}">{{ names[judge] }}</span>
+                    {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm', 'aria-describedby': 'tilttek-cosplay-contest-judge-' ~ number ~ '-' ~ loop.index} %}{% block content %}{{ 'desk.unseat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                </form>
+            </li>
+            {%- else %}
+            <li>{{ 'desk.no_judge'|trans({}, domain) }}</li>
+            {%- endfor %}
+        </ul>
+        {%- if offered is not empty %}
+        <form method="post" action="{{ path('tilttek_cosplay_contest_judge', {contest: show.contest.id}) }}" class="tilttek-cosplay-contest__line">
+            <input type="hidden" name="_token" value="{{ csrf_token('tilttek_cosplay_contest') }}">
+            <input type="hidden" name="division" value="{{ division.id }}">
+            <label for="tilttek-cosplay-contest-seat-{{ number }}">{{ 'desk.seat_label'|trans({division: division.label}, domain) }}</label>
+            <select id="tilttek-cosplay-contest-seat-{{ number }}" name="person" required>
+                <option value="">{{ 'entry.choose'|trans({}, domain) }}</option>
+                {%- for id, name in offered %}
+                <option value="{{ id }}">{{ name }}</option>
+                {%- endfor %}
+            </select>
+            {% component (cosplay_contest_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'desk.seat'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        </form>
+        {%- endif %}
+    </section>
+    {%- endfor %}
+</main>
+{% endblock %}

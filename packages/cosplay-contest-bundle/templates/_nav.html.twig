@@ -1,0 +1,25 @@
+{#
+ # The links between the pages of a contest.
+ #
+ # current: the key of the page shown, or an empty text
+ # show: the contest, or null
+ #}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+<link rel="stylesheet" href="{{ path('tilttek_cosplay_contest_css') }}">
+<nav class="tilttek-cosplay-contest__nav" aria-label="{{ 'nav.label'|trans({}, domain) }}">
+    <ul role="list">
+        <li><a href="{{ path('tilttek_cosplay_contest_index') }}"{% if current == 'index' %} aria-current="page"{% endif %}>{{ 'nav.index'|trans({}, domain) }}</a></li>
+        {%- if show %}
+        <li><a href="{{ path('tilttek_cosplay_contest_show', {contest: show.contest.id}) }}"{% if current == 'show' %} aria-current="page"{% endif %}>{{ 'nav.show'|trans({}, domain) }}</a></li>
+        {%- if judges %}
+        <li><a href="{{ path('tilttek_cosplay_contest_jury', {contest: show.contest.id}) }}"{% if current == 'jury' %} aria-current="page"{% endif %}>{{ 'nav.jury'|trans({}, domain) }}</a></li>
+        {%- endif %}
+        {%- if organizes %}
+        <li><a href="{{ path('tilttek_cosplay_contest_desk', {contest: show.contest.id}) }}"{% if current == 'desk' %} aria-current="page"{% endif %}>{{ 'nav.desk'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_cosplay_contest_settings', {contest: show.contest.id}) }}"{% if current == 'settings' %} aria-current="page"{% endif %}>{{ 'nav.settings'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_cosplay_contest_order', {contest: show.contest.id}) }}"{% if current == 'order' %} aria-current="page"{% endif %}>{{ 'nav.order'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_cosplay_contest_awards', {contest: show.contest.id}) }}"{% if current == 'awards' %} aria-current="page"{% endif %}>{{ 'nav.awards'|trans({}, domain) }}</a></li>
+        {%- endif %}
+        {%- endif %}
+    </ul>
+</nav>

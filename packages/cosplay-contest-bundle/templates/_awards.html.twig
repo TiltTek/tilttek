@@ -1,0 +1,14 @@
+{#
+ # The awards, each with the entries that win it.
+ #
+ # awards: the awards
+ # show: the contest
+ #}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+<ul role="list" class="tilttek-cosplay-contest__awards">
+    {%- for award in awards %}
+    <li><strong>{{ ('awards.' ~ award.kind.value)|trans({}, domain) }}{% if award.division %} – {% for division in show.contest.divisions|filter(division => division.id is same as(award.division)) %}{{ division.label }}{% endfor %}{% endif %}</strong>:
+        {% for id in award.entries %}{% if not loop.first %}, {% endif %}{% if show.registrations.has(id) %}{% set entry = show.registrations.entry(id) %}{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }}{% else %}{{ 'entry.gone'|trans({}, domain) }}{% endif %}{% endfor %}
+    </li>
+    {%- endfor %}
+</ul>

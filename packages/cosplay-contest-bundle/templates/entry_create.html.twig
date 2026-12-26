@@ -1,0 +1,18 @@
+{#
+ # The registration of an entry.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ 'enter.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    {%- if open %}
+    <p>{{ 'enter.help'|trans({}, domain) }}</p>
+    {{ include('@TilttekCosplayContest/_form.html.twig', {submit: 'enter.submit'|trans({}, domain), back: path('tilttek_cosplay_contest_show', {contest: show.contest.id})}) }}
+    {%- else %}
+    <p>{{ 'refusals.closed'|trans({}, domain) }}</p>
+    {%- endif %}
+</main>
+{% endblock %}

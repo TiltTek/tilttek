@@ -1,0 +1,59 @@
+{#
+ # The awards for the organisers: the scores, the votes, then the announcement.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ 'awards.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: 'awards'}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    {%- if show.awards %}
+    <p>{{ 'awards.announced'|trans({}, domain) }}</p>
+    {{ include('@TilttekCosplayContest/_awards.html.twig', {awards: show.awards}) }}
+    {% component (cosplay_contest_kit('Celebration')) with {message: 'awards.cheer'|trans({contest: show.contest.name}, domain), effect: 'trophy', focus: '.tilttek-cosplay-contest__awards', autoplay: saved} %}{% block content %}<button type="button" data-action="celebration#play">{{ 'awards.celebrate'|trans({}, domain) }}</button>{% endblock %}{% endcomponent %}
+    {{ include('@TilttekCosplayContest/_button.html.twig', {action: path('tilttek_cosplay_contest_retract', {contest: show.contest.id}), label: 'awards.retract'|trans({}, domain), variant: 'outline', help: null}) }}
+    {%- else %}
+    <p>{{ (may_announce ? 'awards.ready' : 'refusals.early')|trans({}, domain) }}</p>
+    {%- if preview is empty %}
+    <p>{{ 'refusals.no_award'|trans({}, domain) }}</p>
+    {%- else %}
+    {{ include('@TilttekCosplayContest/_awards.html.twig', {awards: preview}) }}
+    {%- if may_announce %}
+    {{ include('@TilttekCosplayContest/_button.html.twig', {action: path('tilttek_cosplay_contest_announce', {contest: show.contest.id}), label: 'awards.announce'|trans({}, domain), variant: 'primary', help: null}) }}
+    {%- endif %}
+    {%- endif %}
+    {%- endif %}
+    {%- for division in show.contest.divisions|filter(division => standings[division.id] is defined) %}
+    <section aria-labelledby="tilttek-cosplay-contest-division-{{ loop.index }}">
+        <h2 id="tilttek-cosplay-contest-division-{{ loop.index }}">{{ division.label }}</h2>
+        <div class="tilttek-cosplay-contest__table" role="region" tabindex="0" aria-label="{{ 'awards.standings'|trans({division: division.label}, domain) }}">
+            <table>
+                <thead><tr><th scope="col">{{ 'desk.entry'|trans({}, domain) }}</th><th scope="col">{{ 'awards.score'|trans({}, domain) }}</th><th scope="col">{{ 'awards.sheets'|trans({}, domain) }}</th></tr></thead>
+                <tbody>
+                    {%- for standing in standings[division.id] %}
+                    {%- set entry = show.registrations.entry(standing.proposal) %}
+                    <tr>
+                        <th scope="row">{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }}</th>
+                        <td>{% if standing.score is null %}–{% else %}{{ 'awards.percent'|trans({score: (standing.score * 100)|round(1)}, domain) }}{% endif %}{% if not standing.enoughReviews %} ({{ 'awards.too_few'|trans({}, domain) }}){% endif %}</td>
+                        <td>{{ standing.reviews }}</td>
+                    </tr>
+                    {%- endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {%- endfor %}
+    {%- if count %}
+    <section aria-labelledby="tilttek-cosplay-contest-votes">
+        <h2 id="tilttek-cosplay-contest-votes">{{ 'vote.title'|trans({}, domain) }}</h2>
+        <ol>
+            {%- for standing in count.result.standings %}
+            {%- set entry = show.registrations.entry(standing.option) %}
+            <li>{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }} · {{ 'awards.votes'|trans({count: standing.score}, domain) }}</li>
+            {%- endfor %}
+        </ol>
+    </section>
+    {%- endif %}
+</main>
+{% endblock %}
