@@ -18,6 +18,7 @@
 | `Domain\Repository\LootDrawRepository` | interface | The store of the draws |
 | `Domain\Exception\LootDrawRefused` | `final class` | A draw refused |
 | `Infrastructure\Doctrine\DoctrineLootDrawRepository` | `final readonly class` | The draws in Doctrine |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | What the application names in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Memory\InMemoryLootDrawRepository` | `final class` | The draws in memory, for tests |
 | `Infrastructure\DependencyInjection\LootServices` | `final class` | The services of the configuration |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | compiler pass | Names the kit's recipes after the Toolkit's subdirectory |

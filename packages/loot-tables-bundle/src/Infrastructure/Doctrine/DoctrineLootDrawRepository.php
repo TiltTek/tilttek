@@ -35,6 +35,19 @@ final readonly class DoctrineLootDrawRepository implements LootDrawRepository
     #[Override]
     public function ofOrder(string $orderNumber): array
     {
-        return $this->entityManager->getRepository(LootDraw::class)->findBy(['orderNumber' => $orderNumber], ['line' => 'ASC', 'option' => 'ASC', 'unit' => 'ASC']);
+        /** @var list<LootDraw> $draws */
+        $draws = $this->entityManager->createQueryBuilder()
+            ->select('d')
+            ->from(LootDraw::class, 'd')
+            // `utf8mb4_bin` ignores trailing spaces, which the lengths tell apart.
+            ->where('d.orderNumber = :order AND LENGTH(d.orderNumber) = LENGTH(:order)')
+            ->setParameter('order', $orderNumber)
+            ->orderBy('d.line', 'ASC')
+            ->addOrderBy('d.option', 'ASC')
+            ->addOrderBy('d.unit', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $draws;
     }
 }

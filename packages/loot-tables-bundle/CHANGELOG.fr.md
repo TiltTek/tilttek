@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77f35614fa0d029c48b4d30458b5504ee2765f87c0806a4bacd6137c8776f41e -->
+<!-- phil-dev source-sha256=a81b04d41d58cb8fb47bb5b622fe5923b894b30aa4ea0b0a29ce84bc62de854a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.3-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
+exécutez la migration qu'écrit le prochain `doctrine:migrations:diff` ; chaque ligne est gardée. Voir [Passer à la
+0.4.0-alpha](doc/fr/installation.md#passer-à-la-040-alpha). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Sécurité
 
+- **Migration.** Sur MySQL et MariaDB, les tirages de la commande `A-1` ne sont plus donnés pour `a-1`, sur la page de
+  l'acheteur, dans les résultats et sur la fiche de production : `BinaryKeysListener` donne à `order_number`, `line`,
+  `option_code` et `drawer` la collation `utf8mb4_bin`. Les unités de deux lignes dont les clés diffèrent par la casse
+  ne se mêlent plus, et le dépôt distingue deux numéros qui diffèrent par une espace finale.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une
   pour l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 

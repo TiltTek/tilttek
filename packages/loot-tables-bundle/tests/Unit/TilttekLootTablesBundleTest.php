@@ -31,6 +31,7 @@ use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Console\ReplayDrawCommand;
 use Tilttek\LootTablesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Tilttek\LootTablesBundle\Infrastructure\DependencyInjection\LootServices;
+use Tilttek\LootTablesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Tilttek\LootTablesBundle\Infrastructure\Doctrine\DoctrineLootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Form\PhysicalDiceType;
 use Tilttek\LootTablesBundle\Infrastructure\Memory\InMemoryLootDrawRepository;
@@ -53,7 +54,7 @@ final class TilttekLootTablesBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('tilttek_loot_tables', $this->extension()->getAlias());
-        self::assertSame(['service_container', LootCatalog::class, LootDrawer::class, SecureSeeds::class, Drawers::class, DoctrineLootDrawRepository::class, LootCommitments::class, LootOptionDrawer::class, LootReengagements::class, PhysicalDice::class, LootResults::class, LootPrint::class, CommitOnPlace::class, PhysicalDiceType::class, PhysicalDiceComponent::class, KitComponents::class, CommitmentsComponent::class, OddsComponent::class, ReplayDrawCommand::class, LootSheetPdf::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', LootCatalog::class, LootDrawer::class, SecureSeeds::class, Drawers::class, BinaryKeysListener::class, DoctrineLootDrawRepository::class, LootCommitments::class, LootOptionDrawer::class, LootReengagements::class, PhysicalDice::class, LootResults::class, LootPrint::class, CommitOnPlace::class, PhysicalDiceType::class, PhysicalDiceComponent::class, KitComponents::class, CommitmentsComponent::class, OddsComponent::class, ReplayDrawCommand::class, LootSheetPdf::class], array_keys($container->getDefinitions()));
         self::assertSame([LootServices::class, 'catalog'], $container->getDefinition(LootCatalog::class)->getFactory());
         self::assertSame([['tables' => [], 'boxes' => []]], $container->getDefinition(LootCatalog::class)->getArguments());
         self::assertTrue($container->getDefinition(LootCatalog::class)->isPublic());
@@ -61,6 +62,7 @@ final class TilttekLootTablesBundleTest extends TestCase
         self::assertSame([], $container->getDefinition(SecureSeeds::class)->getArguments());
         self::assertFalse($container->getDefinition(SecureSeeds::class)->isPublic());
         self::assertEquals([new Reference(LootCatalog::class)], $container->getDefinition(Drawers::class)->getArguments());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineLootDrawRepository::class)->getArguments());
         self::assertSame([DoctrineLootDrawRepository::class, true], [(string) $container->getAlias(LootDrawRepository::class), $container->getAlias(LootDrawRepository::class)->isPublic()]);
         self::assertEquals([new Reference(Drawers::class), new Reference(LineOptions::class), new Reference(LootDrawRepository::class), new Reference(SecureSeeds::class), new Reference('clock')], $container->getDefinition(LootCommitments::class)->getArguments());
@@ -119,6 +121,7 @@ final class TilttekLootTablesBundleTest extends TestCase
         self::assertSame([InMemoryLootDrawRepository::class, true], [(string) $container->getAlias(LootDrawRepository::class), $container->getAlias(LootDrawRepository::class)->isPublic()]);
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryLootDrawRepository::class)->getTags());
         self::assertFalse($container->hasDefinition(DoctrineLootDrawRepository::class));
+        self::assertTrue($container->hasDefinition(BinaryKeysListener::class), 'the table is mapped whatever the store');
     }
 
     public function testTheKitIsNamedAfterTheToolkitUnlessTheBundleSaysWhere(): void
