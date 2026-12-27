@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\PlayLogBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use RuntimeException;
 use Tilttek\PlayLog\PlayQuery;
 use Tilttek\PlayLog\Seat;
 use Tilttek\PlayLogBundle\Infrastructure\Http\PlaysController;
@@ -12,8 +13,10 @@ use Tilttek\PlayLogBundle\Infrastructure\Http\Screens;
 use Tilttek\PlayLogBundle\Infrastructure\Http\SeatsController;
 use Tilttek\PlayLogBundle\Infrastructure\Http\StatisticsController;
 use Tilttek\PlayLogBundle\Infrastructure\Http\WritingController;
+use Tilttek\PlayLogBundle\Tests\Functional\App\Log;
 use Tilttek\PlayLogBundle\Tests\Functional\App\QueryCounter;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Consent;
+use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Listener;
 
 #[CoversClass(PlaysController::class)]
 #[CoversClass(Screens::class)]
@@ -318,6 +321,21 @@ final class JourneyTest extends ScreensTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/json');
         self::assertStringContainsString('"two"', (string) $this->client->getResponse()->getContent());
         self::assertSame(404, $this->answer('/export.xml'));
+    }
+
+    /**
+     * As in tilttek/game-night-bundle: the play is kept already, and the log says what failed.
+     */
+    public function testAListenerThatFailsLeavesThePageAnswer(): void
+    {
+        $this->service(Listener::class)->does = static fn (): never => throw new RuntimeException('Down.');
+        $this->as('ada');
+        $this->open('/add/azul');
+        $this->client->submitForm('Log the play');
+
+        self::assertResponseStatusCodeSame(303);
+        self::assertCount(1, [...$this->log->plays(PlayQuery::recordedBy('ada'), 5)]);
+        self::assertSame(['error: A listener of the event {event} of the play {play} failed.'], $this->service(Log::class, 'logger')->lines);
     }
 
     public function testEveryPageInFrench(): void

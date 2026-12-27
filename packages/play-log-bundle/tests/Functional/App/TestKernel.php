@@ -14,8 +14,10 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Tilttek\GameCatalog\Store\InMemoryCatalogStore;
+use Tilttek\PlayLog\Event\PlayRecorded;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Access;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Consent;
+use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Listener;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Players;
 use Tilttek\PlayLogBundle\TilttekPlayLogBundle;
 
@@ -133,6 +135,9 @@ final class TestKernel extends Kernel
         foreach ([InMemoryCatalogStore::class, Access::class, Players::class, Consent::class] as $service) {
             $services->set($service)->public();
         }
+
+        $services->set('logger', Log::class)->public();
+        $services->set(Listener::class)->public()->tag('kernel.event_listener', ['event' => PlayRecorded::class, 'method' => 'dispatch']);
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

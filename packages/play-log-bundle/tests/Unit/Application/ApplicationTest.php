@@ -6,12 +6,18 @@ namespace Tilttek\PlayLogBundle\Tests\Unit\Application;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use RuntimeException;
+use Stringable;
+use Tilttek\PlayLog\Event\PlayDeleted;
+use Tilttek\PlayLog\Event\PlayRecorded;
 use Tilttek\PlayLogBundle\Application\CatalogGames;
 use Tilttek\PlayLogBundle\Application\DispatchedEvents;
 use Tilttek\PlayLogBundle\Application\NewId;
 use Tilttek\PlayLogBundle\Application\NoPlayerAccess;
 use Tilttek\PlayLogBundle\Application\NoPlayerDirectory;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Database;
+use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Listener;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Site;
 
 #[CoversClass(CatalogGames::class)]
@@ -58,5 +64,32 @@ final class ApplicationTest extends TestCase
         $site->log->confirm('one', 'bob');
 
         self::assertSame(['PlayRecorded', 'SeatLinked', 'SeatPending', 'SeatLinked'], $site->listener->told());
+    }
+
+    public function testAListenerThatFailsIsLoggedAndTheNextEventsStillGo(): void
+    {
+        $logger = new class extends AbstractLogger {
+            /** @var list<array{mixed, string, array<mixed>}> */
+            public array $lines = [];
+
+            public function log(mixed $level, string|Stringable $message, array $context = []): void
+            {
+                $this->lines[] = [$level, (string) $message, $context];
+            }
+        };
+        $listener = new Listener();
+        $failure = new RuntimeException('Down.');
+        $listener->does = static fn (object $event): mixed => $event instanceof PlayRecorded ? throw $failure : null;
+        $events = new DispatchedEvents($listener, $logger);
+
+        $events->notify(new PlayRecorded('one', 'azul', 'ada'));
+        $events->notify($deleted = new PlayDeleted('one', 'azul', 'ada'));
+
+        self::assertSame([['error', 'A listener of the event {event} of the play {play} failed.', ['event' => PlayRecorded::class, 'play' => 'one', 'exception' => $failure]]], $logger->lines);
+        self::assertSame($deleted, $listener->events[1] ?? null);
+
+        // Without a logger, the page answers all the same.
+        new DispatchedEvents($listener)->notify(new PlayRecorded('one', 'azul', 'ada'));
+        self::assertCount(3, $listener->events);
     }
 }

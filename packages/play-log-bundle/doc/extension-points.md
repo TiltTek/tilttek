@@ -124,7 +124,8 @@ asked for each seat not confirmed yet, when the play is logged and at each corre
 - `SeatLinked` and `SeatUnlinked` feed an activity journal. A correction that changes only the game sends
   `PlayCorrected` alone: read the play again there, or the journal keeps the old game.
 
-A listener that throws stops the page after the play was written: hand slow or fragile work to a queue.
+A listener that throws is written to the log as an error, the next events still go, and the page answers as usual, since
+the play is kept already. An event lost that way is not sent again: hand slow or fragile work to a queue.
 
 ## The templates
 

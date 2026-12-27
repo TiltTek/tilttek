@@ -9,7 +9,7 @@
 | A refusal | Their identifier, so that nobody names them in that play again. |
 
 A guest has no name: only a score and a win. The place is a line the member types: the form asks for "at the club"
-rather than an address. The bundle writes no log.
+rather than an address. The bundle writes no log, but for a listener that fails: the event, the play and the error.
 
 ## Who names whom
 

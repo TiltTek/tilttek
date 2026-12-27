@@ -21,7 +21,8 @@ The next version is 0.1.0-alpha.
 - The plays of a member and of their groups, by period, and the statistics of both.
 - The plays of a member as CSV and JSON.
 - The ports `PlayerAccess`, `PlayerDirectory`, `GameIndex` and `PlayCatalog`.
-- The events of `tilttek/play-log`, dispatched by the event dispatcher of the application.
+- The events of `tilttek/play-log`, dispatched by the event dispatcher of the application; a listener that fails is
+  written to the log, and the next events still go.
 - The export and the erasure of a member through `phil/privacy-bundle`.
 - The texts of the pages in English and in French.
 - `phil/ux-kit-bundle` is required, with its recipes `alert`, `badge` and `button` declared: the pages call them through

@@ -31,3 +31,5 @@ never share an identifier, and `groups()` leaves out a group the member has left
 Then check its `PlayerDirectory`: `companions()` never gives an account that is closed, or that asked not to be found,
 and `names()` never gives an e-mail address, nor the name of a member who blocked the viewer or whom the viewer
 blocked.
+
+A listener that throws does not stop a page: a test of a listener looks at what it did, or at the log.

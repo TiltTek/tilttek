@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7dfe4085690854dccd658a6298c3d98d45eafce63f94bfc79ac2e4d89ed0a8a3 -->
+<!-- phil-dev source-sha256=9abac09cfcf7af99bd2f4c8686cc343570530381347bc70810bff0a63b5e9f9f -->
 # Vie privée
 
 ## Ce qui est gardé d'un membre
@@ -10,7 +10,8 @@
 | Un refus | Son identifiant, pour que personne ne le nomme de nouveau dans cette partie. |
 
 Un invité n'a pas de nom : seulement un score et une victoire. Le lieu est une ligne que le membre écrit : le formulaire
-demande « au club » plutôt qu'une adresse. Le bundle n'écrit aucun journal technique.
+demande « au club » plutôt qu'une adresse. Le bundle n'écrit aucun journal technique, sauf pour un écouteur qui échoue :
+l'événement, la partie et l'erreur.
 
 ## Qui nomme qui
 

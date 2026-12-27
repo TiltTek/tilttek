@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -65,7 +66,7 @@ final class TilttekPlayLogBundleTest extends TestCase
         foreach ([
             DbalPlayStore::class => [new Reference('tilttek_play_log.connection')],
             CatalogGames::class => [new Reference(Catalog::class)],
-            DispatchedEvents::class => [new Reference('event_dispatcher')],
+            DispatchedEvents::class => [new Reference('event_dispatcher'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)],
             PlayLog::class => [$store, new Reference(Catalog::class), new Reference(PlayObserver::class), null],
             PlayStatistics::class => [$store],
             PlayReader::class => [$log, $catalog, $access],

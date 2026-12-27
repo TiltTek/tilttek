@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f6d843296e4e189b309403ff3eecc0e3e536cb681e9168ad695a5b64f26a92d -->
+<!-- phil-dev source-sha256=885846a2ccab36336d4f12cfa400ec620cd1aa50101e469cedd3441a21ee3f14 -->
 # Tests
 
 ## Les tests du paquet
@@ -33,3 +33,5 @@ comptes ne partagent jamais un identifiant, et `groups()` omet un groupe que le 
 Vérifiez ensuite son `PlayerDirectory` : `companions()` ne donne jamais un compte fermé, ni un compte qui a demandé à
 ne pas être trouvé, et `names()` ne donne jamais une adresse courriel, ni le nom d'un membre qui a bloqué la personne
 qui lit ou qu'elle a bloqué.
+
+Un écouteur qui lance une exception n'arrête pas une page : un test d'écouteur regarde ce qu'il a fait, ou le journal.

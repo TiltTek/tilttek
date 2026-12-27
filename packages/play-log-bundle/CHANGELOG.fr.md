@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=206b2667091bb00014714a9cd8fa9475e3cb41022084c48ce28c86e7a85fa64b -->
+<!-- phil-dev source-sha256=a7b58c22c5842358575e091907869c08e29278712c85caca5639e6e0cbb19f8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,7 +23,8 @@ La prochaine version est la 0.1.0-alpha.
 - Les parties d'un membre et de ses groupes, par période, et les statistiques des deux.
 - Les parties d'un membre en CSV et en JSON.
 - Les ports `PlayerAccess`, `PlayerDirectory`, `GameIndex` et `PlayCatalog`.
-- Les événements de `tilttek/play-log`, distribués par le répartiteur d'événements de l'application.
+- Les événements de `tilttek/play-log`, distribués par le répartiteur d'événements de l'application ; un écouteur qui
+  échoue est noté au journal, et les événements suivants partent quand même.
 - L'exportation et l'effacement d'un membre par `phil/privacy-bundle`.
 - Les textes des pages en anglais et en français.
 - `phil/ux-kit-bundle` est exigé, avec ses recettes `alert`, `badge` et `button` déclarées : les pages les appellent par

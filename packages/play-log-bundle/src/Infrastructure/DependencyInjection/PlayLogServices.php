@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\GameCatalog\Catalog;
 use Tilttek\PlayLog\Contract\PlayObserver;
@@ -99,7 +100,8 @@ final class PlayLogServices
 
         $store = new Reference(PlayStore::class);
 
-        $container->register(DispatchedEvents::class, DispatchedEvents::class)->setArguments([new Reference('event_dispatcher')]);
+        $container->register(DispatchedEvents::class, DispatchedEvents::class)
+            ->setArguments([new Reference('event_dispatcher'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->setAlias(PlayObserver::class, DispatchedEvents::class);
         $container->register(PlayLog::class, PlayLog::class)
             ->setArguments([$store, new Reference(Catalog::class), new Reference(PlayObserver::class), null === $consent ? null : new Reference($consent)])

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0034d876264e53a70e7ac416d8617f96ececea0047b90acd72fdd9759853526b -->
+<!-- phil-dev source-sha256=6514ac537cb322c6ff26374d8480b562d9a9cb1c523147de38bc7ad490b21180 -->
 # Points d'extension
 
 Les interfaces et les services ci-dessous sont ceux sur lesquels une application s'appuie. Avant la 1.0, une version
@@ -128,8 +128,9 @@ identifiants.
 - `SeatLinked` et `SeatUnlinked` alimentent un journal d'activité. Une correction qui change seulement le jeu envoie
   `PlayCorrected` seul : relisez-y la partie, sinon le journal garde l'ancien jeu.
 
-Un écouteur qui lance une exception arrête la page après l'écriture de la partie : confiez le travail lent ou fragile à
-une file.
+Un écouteur qui lance une exception est noté au journal comme une erreur, les événements suivants partent quand même, et
+la page répond comme d'habitude, puisque la partie est déjà gardée. Un événement perdu ainsi n'est pas renvoyé : confiez
+le travail lent ou fragile à une file.
 
 ## Les gabarits
 
