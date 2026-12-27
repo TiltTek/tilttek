@@ -6,6 +6,7 @@ namespace Tilttek\LookingForGroupBundle\Tests\Integration;
 
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Schema\ColumnEditor;
 use Override;
 use Phil\Listings\ListingId;
 use Phil\Listings\MemberId;
@@ -66,6 +67,28 @@ abstract class ServerTestCase extends RecordLedgerTestCase
 
             self::assertTrue($difference->isEmpty(), $name);
         }
+    }
+
+    public function testTheTemplatesOfTheVersionBeforeAreMigratedWithTheirRowsKept(): void
+    {
+        $connection = $this->connection();
+        $manager = $connection->createSchemaManager();
+        $name = LookingForGroupTables::details();
+        $wanted = ServerDatabase::schema($connection)->getTable($name);
+        $connection->executeStatement('DROP TABLE '.$name);
+        $manager->createTable($wanted->edit()->modifyColumnByUnquotedName('template', static function (ColumnEditor $column): void {
+            $column->setCharset(null)->setCollation(null);
+        })->create());
+        $this->site()->publish('T-1', 'gm', new TableDetails(PostKind::Table, ['srd-5.2'], ['fr-CA'], Seats::of(4), template: 'first-steps'));
+        $rows = $connection->fetchAllAssociative('SELECT * FROM '.$name);
+        self::assertCount(1, $rows);
+
+        $manager->alterTable($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $wanted));
+
+        self::assertTrue($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $wanted)->isEmpty());
+        self::assertSame($rows, $connection->fetchAllAssociative('SELECT * FROM '.$name));
+        self::assertSame([], $connection->fetchFirstColumn('SELECT listing FROM '.$name.' WHERE template = ?', ['First-Steps']));
+        self::assertSame(['T-1'], $connection->fetchFirstColumn('SELECT listing FROM '.$name.' WHERE template = ?', ['first-steps']));
     }
 
     public function testIdentifiersThatDifferByCaseAreTwo(): void

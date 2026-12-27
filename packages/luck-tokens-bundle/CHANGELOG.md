@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Security
+
+- On MySQL and MariaDB, the tokens of a member are no longer spent, listed or erased as those of a member whose
+  identifier differs by final spaces only, which these databases ignore, and the ledger of a table is no longer read as
+  that of another: the lengths are compared too. There is no migration.
+
 ### Added
 
 - `LockedLuckTokens::replaceHolder()`: a game master moves every token of a character to the one who replaces it, under

@@ -82,7 +82,7 @@ final readonly class DbalGameStore implements GameStore
     {
         $games = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT id, state FROM '.EscapeRoomTables::GAMES.' WHERE team = ? ORDER BY id', [$team->toString()]) as $row) {
+        foreach ($this->connection->fetchAllAssociative('SELECT id, state FROM '.EscapeRoomTables::GAMES.' WHERE '.Rows::same('team').' ORDER BY id', [$team->toString(), $team->toString()]) as $row) {
             $games[Rows::text($row['id'])] = $this->values($row['state']);
         }
 
@@ -97,7 +97,7 @@ final readonly class DbalGameStore implements GameStore
             $rows = Rows::locking($connection->createQueryBuilder()
                 ->select('id', 'state')
                 ->from(EscapeRoomTables::GAMES)
-                ->where('team = :team')
+                ->where('team = :team AND LENGTH(team) = LENGTH(:team)')
                 ->orderBy('id')
                 ->setParameter('team', $team->toString()), $connection->getDatabasePlatform())
                 ->fetchAllAssociative();

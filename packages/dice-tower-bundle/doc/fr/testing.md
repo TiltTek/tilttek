@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efe5291cd3375102f61d3a2a3ace2de40a3085fbf8cdc2ecbe951628a009b794 -->
+<!-- phil-dev source-sha256=d5b0adcf123e19ac5d25c7bfd4dad89f7b928746a314d8e2d551dc59ebe80cae -->
 # Tests
 
 ## Les tests du bundle
@@ -49,3 +49,11 @@ final class RecordingHub implements Symfony\Component\Mercure\HubInterface
 
 Les stockages en mémoire sont vidés entre deux requêtes du client de test, comme dans un *worker* : déposez les jets
 dans la requête qui les lit, ou dans le même test avant la première requête.
+
+## La migration de la collation
+
+`ServerBinaryKeysTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit des lignes dans
+chacune, les amène aux tables de l'écouteur, et vérifie que chaque ligne est gardée, qu'il ne reste rien à migrer et que
+des identifiants qui diffèrent par la casse ou les accents restent séparés. `FinalSpacesTestCase` fait de même pour des
+identifiants qui diffèrent par des espaces finales, sur MySQL et sur SQLite. Les URL sont lues dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

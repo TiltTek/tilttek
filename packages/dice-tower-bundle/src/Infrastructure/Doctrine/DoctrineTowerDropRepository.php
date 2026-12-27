@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\DiceTowerBundle\Domain\Contract\TowerDropRepository;
@@ -21,6 +22,11 @@ use Tilttek\DiceTowerBundle\Domain\Model\TowerDrop;
  */
 final readonly class DoctrineTowerDropRepository implements TowerDropRepository
 {
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text, which the lengths tell apart. */
+    private const string OF_TABLE = 'drop.table = :table AND LENGTH(drop.table) = LENGTH(:table)';
+
+    private const string OF_CURSOR = 'tower_table = ? AND LENGTH(tower_table) = LENGTH(?)';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -43,7 +49,7 @@ final readonly class DoctrineTowerDropRepository implements TowerDropRepository
         return $this->entityManager->createQueryBuilder()
             ->select('drop')
             ->from(TowerDrop::class, 'drop')
-            ->where('drop.table = :table')
+            ->where(self::OF_TABLE)
             ->andWhere('drop.position > :position')
             ->orderBy('drop.position', 'ASC')
             ->setParameter('table', $table->toString())
@@ -57,7 +63,15 @@ final readonly class DoctrineTowerDropRepository implements TowerDropRepository
     public function latest(ResourceReference $table, int $limit): array
     {
         /** @var list<TowerDrop> $drops */
-        $drops = $this->entityManager->getRepository(TowerDrop::class)->findBy(['table' => $table->toString()], ['position' => 'DESC'], $limit);
+        $drops = $this->entityManager->createQueryBuilder()
+            ->select('drop')
+            ->from(TowerDrop::class, 'drop')
+            ->where(self::OF_TABLE)
+            ->orderBy('drop.position', 'DESC')
+            ->setParameter('table', $table->toString())
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
 
         return array_reverse($drops);
     }
@@ -65,13 +79,22 @@ final readonly class DoctrineTowerDropRepository implements TowerDropRepository
     #[Override]
     public function at(ResourceReference $table, int $position): ?TowerDrop
     {
-        return $this->entityManager->getRepository(TowerDrop::class)->findOneBy(['table' => $table->toString(), 'position' => $position]);
+        $drop = $this->entityManager->getRepository(TowerDrop::class)->findOneBy(['table' => $table->toString(), 'position' => $position]);
+
+        return $drop instanceof TowerDrop && $drop->table()->equals($table) ? $drop : null;
     }
 
     #[Override]
     public function eraseRoller(ResourceReference $roller): int
     {
-        $drops = $this->entityManager->getRepository(TowerDrop::class)->findBy(['roller' => $roller->toString()]);
+        /** @var list<TowerDrop> $drops */
+        $drops = $this->entityManager->createQueryBuilder()
+            ->select('drop')
+            ->from(TowerDrop::class, 'drop')
+            ->where('drop.roller = :roller AND LENGTH(drop.roller) = LENGTH(:roller)')
+            ->setParameter('roller', $roller->toString())
+            ->getQuery()
+            ->getResult();
 
         foreach ($drops as $drop) {
             $this->entityManager->remove($drop);
@@ -86,8 +109,8 @@ final readonly class DoctrineTowerDropRepository implements TowerDropRepository
     public function generation(ResourceReference $table): int
     {
         return self::integer($this->entityManager->getConnection()->fetchOne(
-            \sprintf('SELECT %s FROM %s WHERE tower_table = ?', TowerCursor::GENERATION, TowerCursor::TABLE),
-            [$table->toString()],
+            \sprintf('SELECT %s FROM %s WHERE %s', TowerCursor::GENERATION, TowerCursor::TABLE, self::OF_CURSOR),
+            [$table->toString(), $table->toString()],
         ));
     }
 
@@ -102,14 +125,18 @@ final readonly class DoctrineTowerDropRepository implements TowerDropRepository
      * one in that column.
      *
      * @param TowerCursor::LAST_POSITION|TowerCursor::GENERATION $column
+     *
+     * @throws InvalidArgumentException when a table whose reference differs by final spaces only has a tower, on a
+     *                                  database that ignores them
      */
     private function advance(ResourceReference $table, string $column): int
     {
         $reference = $table->toString();
-        $update = \sprintf('UPDATE %1$s SET %2$s = %2$s + 1 WHERE tower_table = ?', TowerCursor::TABLE, $column);
+        $twice = [$reference, $reference];
+        $update = \sprintf('UPDATE %1$s SET %2$s = %2$s + 1 WHERE %3$s', TowerCursor::TABLE, $column, self::OF_CURSOR);
 
-        return $this->entityManager->getConnection()->transactional(static function (Connection $connection) use ($reference, $column, $update): int {
-            if (0 === $connection->executeStatement($update, [$reference])) {
+        return $this->entityManager->getConnection()->transactional(static function (Connection $connection) use ($reference, $twice, $column, $update): int {
+            if (0 === $connection->executeStatement($update, $twice)) {
                 try {
                     // In a savepoint: on PostgreSQL, a failed statement would otherwise abort the whole transaction.
                     $connection->transactional(static fn (Connection $savepoint): int|string => $savepoint->insert(TowerCursor::TABLE, [
@@ -118,12 +145,18 @@ final readonly class DoctrineTowerDropRepository implements TowerDropRepository
                         TowerCursor::GENERATION => TowerCursor::GENERATION === $column ? 1 : 0,
                     ]));
                 } catch (UniqueConstraintViolationException) {
-                    // Another process created the cursor between the two statements.
-                    $connection->executeStatement($update, [$reference]);
+                    // Another process created the cursor between the two statements, or it is another table's.
+                    $connection->executeStatement($update, $twice);
                 }
             }
 
-            return self::integer($connection->fetchOne(\sprintf('SELECT %s FROM %s WHERE tower_table = ?', $column, TowerCursor::TABLE), [$reference]));
+            $value = $connection->fetchOne(\sprintf('SELECT %s FROM %s WHERE %s', $column, TowerCursor::TABLE, self::OF_CURSOR), $twice);
+
+            if (false === $value) {
+                throw new InvalidArgumentException(\sprintf('The table "%s" differs by final spaces only from one that has a tower, and MySQL and MariaDB take the two for the same: give each its own reference.', $reference));
+            }
+
+            return self::integer($value);
         });
     }
 

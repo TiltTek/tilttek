@@ -28,7 +28,7 @@ final readonly class DbalBookShelf implements BookShelfInterface
     #[Override]
     public function has(string $id): bool
     {
-        return false !== $this->connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE id = ?', ReadingTables::BOOKS), [$id]);
+        return false !== $this->connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE %s', ReadingTables::BOOKS, Rows::same('id')), [$id, $id]);
     }
 
     /**
@@ -37,7 +37,7 @@ final readonly class DbalBookShelf implements BookShelfInterface
     #[Override]
     public function get(string $id): Book
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT id, pages, facts FROM %s WHERE id = ?', ReadingTables::BOOKS), [$id]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT id, pages, facts FROM %s WHERE %s', ReadingTables::BOOKS, Rows::same('id')), [$id, $id]);
 
         if (false === $row) {
             throw UnknownBook::named($id);
@@ -79,6 +79,6 @@ final readonly class DbalBookShelf implements BookShelfInterface
 
     public function remove(string $id): void
     {
-        $this->connection->delete(ReadingTables::BOOKS, ['id' => $id]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ReadingTables::BOOKS, Rows::same('id')), [$id, $id]);
     }
 }

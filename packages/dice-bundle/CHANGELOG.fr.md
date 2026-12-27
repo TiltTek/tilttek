@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb3c33889f5563723de4047854c7740e6c9910b733c92e006a763cde279c9215 -->
+<!-- phil-dev source-sha256=b83b9a3d83352e716477517ac2640e18f1ff9ae2992952ee5b6dd41c7cad9f1d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux identifiants
+qui ne diffèrent que par des espaces finales. Voir [De 0.4 à 0.5](doc/fr/upgrading.md#de-04-à-05). Sur PostgreSQL, il
+n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les macros et les lancers d'`ann` ne sont plus lus, remplacés, exportés ni effacés comme ceux
+  d'`Ann` ou d'`ánn` : `BinaryKeysListener` donne au propriétaire, au contexte et au nom d'une macro la collation
+  `utf8mb4_bin`, au lieu de celle du serveur par défaut, qui ignore la casse et les accents.
+- Sur MySQL et MariaDB, les macros et les lancers d'un propriétaire ou d'un contexte ne sont plus pris pour ceux d'un
+  identifiant qui ne diffère que par des espaces finales, que ces bases ignorent : les longueurs sont comparées aussi.
 
 ### Modifié
 

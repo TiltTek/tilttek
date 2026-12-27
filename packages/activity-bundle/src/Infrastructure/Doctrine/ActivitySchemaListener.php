@@ -24,6 +24,6 @@ final readonly class ActivitySchemaListener
             return;
         }
 
-        $event->setSchema(ActivityTables::configure($event->getSchema()));
+        $event->setSchema(ActivityTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

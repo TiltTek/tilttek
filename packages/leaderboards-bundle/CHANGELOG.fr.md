@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0bbf5cbe8fe9c3dbf00fedad0931898822ff981ec5b435290d2e38c2d006ce1d -->
+<!-- phil-dev source-sha256=78bc9a123cd720df3dbcedec7b266a1b67ee0095d0f801b38d800932def213e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 
 ### Sécurité
 
+- Refuse `tilttek/activity-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
+  seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
 - Sur MySQL et MariaDB, les scores, les exclusions et le choix de paraître par son nom ou un pseudonyme d'`ann` ne sont
   plus lus, remplacés, exportés ou effacés comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut
   du serveur, qui ignore la casse et les accents. `LeaderboardsTables::configure()` prend la plateforme de la connexion,

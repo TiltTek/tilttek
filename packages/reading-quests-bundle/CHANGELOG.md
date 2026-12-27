@@ -4,6 +4,18 @@ All notable changes to `tilttek/reading-quests-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- On MySQL and MariaDB, the readings and the goals of a member are no longer read, replaced, exported or erased as those
+  of a member whose identifier differs by final spaces only, which these databases ignore: the lengths are compared too.
+  There is no migration.
+- Requires `tilttek/activity-bundle` 0.3.0-alpha, its latest security release, whose migration is to be run on MySQL and
+  MariaDB; earlier versions are no longer accepted.
+
 ## 0.3.0-alpha - 2026-12-26
 
 `tilttek_reading_progress` gains two nullable columns, `unit` and `total`: generate the migration and run it before the

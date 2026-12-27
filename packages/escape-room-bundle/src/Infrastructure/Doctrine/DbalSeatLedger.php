@@ -37,7 +37,8 @@ final readonly class DbalSeatLedger implements SeatLedger, PartyBookings
     }
 
     /**
-     * @throws InvalidRoom when an identifier is longer than 255 bytes
+     * @throws InvalidRoom when an identifier is longer than 255 bytes, or a booking's differs from another's by final spaces
+     *                     only, on a database that ignores them
      */
     #[Override]
     public function hold(Session $session, SeatBooking $booking, Closure $decide): ?BookingRefusal
@@ -54,12 +55,14 @@ final readonly class DbalSeatLedger implements SeatLedger, PartyBookings
                 [$session->id, $now],
                 [1 => Types::DATETIME_UTC_IMMUTABLE],
             );
+            // Without the lengths: two sessions MySQL takes for the same share this row, and wait for each other.
             $connection->update(EscapeRoomTables::SESSION_LOCKS, ['locked_at' => $now], ['session' => $session->id], ['locked_at' => Types::DATETIME_UTC_IMMUTABLE]);
 
             $held = $this->read($connection, $session->id);
             $refusal = $decide($held);
 
             if (!$refusal instanceof BookingRefusal) {
+                Rows::assertFree($connection, EscapeRoomTables::BOOKINGS, Rows::near('id'), [$booking->id, $booking->id]);
                 $connection->insert(EscapeRoomTables::BOOKINGS, [
                     'id' => $booking->id,
                     'session' => $session->id,
@@ -79,13 +82,13 @@ final readonly class DbalSeatLedger implements SeatLedger, PartyBookings
     #[Override]
     public function ofParty(ResourceReference $party): array
     {
-        return array_map($this->booking(...), $this->connection->fetchAllAssociative('SELECT * FROM '.EscapeRoomTables::BOOKINGS.' WHERE party = ? ORDER BY session, position', [$party->toString()]));
+        return array_map($this->booking(...), $this->connection->fetchAllAssociative('SELECT * FROM '.EscapeRoomTables::BOOKINGS.' WHERE '.Rows::same('party').' ORDER BY session, position', [$party->toString(), $party->toString()]));
     }
 
     #[Override]
     public function eraseParty(ResourceReference $party, ResourceReference $pseudonym): int
     {
-        return (int) $this->connection->update(EscapeRoomTables::BOOKINGS, ['party' => $pseudonym->toString()], ['party' => $party->toString()]);
+        return (int) $this->connection->executeStatement('UPDATE '.EscapeRoomTables::BOOKINGS.' SET party = ? WHERE '.Rows::same('party'), [$pseudonym->toString(), $party->toString(), $party->toString()]);
     }
 
     /**
@@ -93,7 +96,7 @@ final readonly class DbalSeatLedger implements SeatLedger, PartyBookings
      */
     private function read(Connection $connection, string $session): array
     {
-        return array_map($this->booking(...), $connection->fetchAllAssociative('SELECT * FROM '.EscapeRoomTables::BOOKINGS.' WHERE session = ? ORDER BY position', [$session]));
+        return array_map($this->booking(...), $connection->fetchAllAssociative(\sprintf('SELECT * FROM %s WHERE %s ORDER BY position', EscapeRoomTables::BOOKINGS, Rows::same('session')), [$session, $session]));
     }
 
     /**

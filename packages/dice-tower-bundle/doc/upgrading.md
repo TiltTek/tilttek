@@ -1,5 +1,34 @@
 # Upgrading
 
+## From 0.3 to 0.4
+
+Until 0.4, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
+server, `utf8mb4_0900_ai_ci` on MySQL 8, which ignores case and accents. The identifiers now take `utf8mb4_bin`:
+`doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is kept. It was
+tried on MySQL 8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet
+moment for large ones. On PostgreSQL and SQLite, which already compare the bytes, there is nothing to run.
+
+**`utf8mb4_bin` ignores the spaces that end a text.** The bundle compares the lengths too: of two identifiers that
+differ by these spaces only, neither reads, replaces nor erases what is the other's. A table whose identifier differs so
+from one that has a tower is refused with an `InvalidArgumentException`, and nothing is written. If a table holds both
+under one key, the migration stops on `Duplicate entry` without losing a row; rename or delete the one with the spaces,
+then run it again. This query finds them; ask it of each table and column that holds an identifier of the application:
+
+```sql
+SELECT tower_table FROM tilttek_dice_tower_drop WHERE tower_table LIKE '% ';
+```
+
+**What the collation had already confused stays to be repaired.** Only identifiers that differ by case or accents are
+concerned, never numbers or UUIDs written one way. This query lists them, `app_user` and `id` being the table and the
+column of the application's accounts; on MariaDB, name the default collation of the server instead:
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Each roll dropped kept its own table. Until the migration, two such tables counted their positions together and were
+shown each other's rolls; from the migration on, each has its own, with gaps where the other's were.
+
 ## From 0.2.1
 
 `dropped_at` holds UTC, and `TowerDrop::droppedAt()` gives it in UTC. Until 0.2.1, it held the wall clock of the time

@@ -25,7 +25,7 @@
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "tilttek/dice": "^0.4@dev",
-        "tilttek/dice-bundle": "^0.4@dev",
+        "tilttek/dice-bundle": "^0.5@dev",
         "tilttek/dice-probability": "^0.2.1@dev"
     },
     "require-dev": {

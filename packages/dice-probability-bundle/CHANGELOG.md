@@ -6,6 +6,14 @@ All notable changes to `tilttek/dice-probability-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Security
+
+- Requires `tilttek/dice-bundle` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.2-alpha - 2026-12-26
 
 ### Changed

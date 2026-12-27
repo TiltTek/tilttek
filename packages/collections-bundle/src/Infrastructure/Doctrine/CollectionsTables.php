@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\CollectionsBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -24,6 +26,9 @@ use Doctrine\DBAL\Types\Types;
  * - `tilttek_collections_definition`: the catalog itself, for a catalog kept in the database, each definition as JSON;
  * - `tilttek_collections_loot`: the items the activity dropped, one row per activity — the primary key is what makes
  *   an activity drop once —, counted per member and day against the cap.
+ *
+ * On MySQL and MariaDB, the identifiers and the codes take the `utf8mb4_bin` collation, so that two members whose
+ * identifiers differ by case or accent stay two.
  */
 final class CollectionsTables
 {
@@ -59,18 +64,21 @@ final class CollectionsTables
 
     /**
      * The schema with the seven tables added, those it already has left as they are.
+     * Without a platform, the columns keep the connection's default collation: the schema listener always gives the
+     * platform of its connection.
      */
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
         $editor = $schema->edit();
+        $collation = $platform instanceof AbstractMySQLPlatform ? 'utf8mb4_bin' : null;
 
         if (!$schema->hasTable(self::COPIES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::COPIES)
-                ->addColumn(self::string('id', 32))
-                ->addColumn(self::string('item', 64))
-                ->addColumn(self::string('owner', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('source', 16))
+                ->addColumn(self::string('id', 32, $collation))
+                ->addColumn(self::string('item', 64, $collation))
+                ->addColumn(self::string('owner', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('source', 16, $collation))
                 ->addColumn(self::date('acquired_at'))
                 ->addColumn(self::boolean('tradable'))
                 ->addColumn(self::boolean('moved'))
@@ -84,9 +92,9 @@ final class CollectionsTables
         if (!$schema->hasTable(self::CLAIMS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::CLAIMS)
-                ->addColumn(self::string('copy_key', self::KEY_LENGTH))
-                ->addColumn(self::string('copy', 32))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('copy_key', self::KEY_LENGTH, $collation))
+                ->addColumn(self::string('copy', 32, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('copy_key')->create())
                 ->addIndex(self::index(self::CLAIMS.'_copy', 'copy'))
                 ->addIndex(self::index(self::CLAIMS.'_member', 'member'))
@@ -96,8 +104,8 @@ final class CollectionsTables
         if (!$schema->hasTable(self::COMPLETIONS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::COMPLETIONS)
-                ->addColumn(self::string('set_code', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('set_code', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(self::date('completed_at'))
                 ->addColumn(self::boolean('foil', false))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('set_code', 'member', 'foil')->create())
@@ -108,11 +116,11 @@ final class CollectionsTables
         if (!$schema->hasTable(self::OPENINGS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::OPENINGS)
-                ->addColumn(self::string('opening_key', 200))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('pack', 64))
-                ->addColumn(self::string('seed', 128))
-                ->addColumn(self::string('commitment', 64))
+                ->addColumn(self::string('opening_key', 200, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('pack', 64, $collation))
+                ->addColumn(self::string('seed', 128, $collation))
+                ->addColumn(self::string('commitment', 64, $collation))
                 ->addColumn(self::text('client_seed'))
                 ->addColumn(self::text('items'))
                 ->addColumn(self::text('copies'))
@@ -125,9 +133,9 @@ final class CollectionsTables
         if (!$schema->hasTable(self::CHOICES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::CHOICES)
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('sides')->setTypeName(Types::INTEGER)->create())
-                ->addColumn(self::string('copy_id', 32))
+                ->addColumn(self::string('copy_id', 32, $collation))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'sides')->create())
                 ->create());
         }
@@ -135,9 +143,9 @@ final class CollectionsTables
         if (!$schema->hasTable(self::DAILY)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::DAILY)
-                ->addColumn(self::string('day', 10))
-                ->addColumn(self::string('item', 64))
-                ->addColumn(self::string('origin', 16))
+                ->addColumn(self::string('day', 10, $collation))
+                ->addColumn(self::string('item', 64, $collation))
+                ->addColumn(self::string('origin', 16, $collation))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('day')->create())
                 ->create());
         }
@@ -145,8 +153,8 @@ final class CollectionsTables
         if (!$schema->hasTable(self::DEFINITIONS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::DEFINITIONS)
-                ->addColumn(self::string('kind', 16))
-                ->addColumn(self::string('code', 64))
+                ->addColumn(self::string('kind', 16, $collation))
+                ->addColumn(self::string('code', 64, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('position')->setTypeName(Types::INTEGER)->create())
                 ->addColumn(self::text('definition'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('kind', 'code')->create())
@@ -156,13 +164,13 @@ final class CollectionsTables
         if (!$schema->hasTable(self::LOOT)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::LOOT)
-                ->addColumn(self::string('activity', 255))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('day', 10))
-                ->addColumn(self::string('verb', 128))
-                ->addColumn(self::string('item', 64))
-                ->addColumn(self::string('seed', 64))
-                ->addColumn(self::string('copy_id', 32))
+                ->addColumn(self::string('activity', 255, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('day', 10, $collation))
+                ->addColumn(self::string('verb', 128, $collation))
+                ->addColumn(self::string('item', 64, $collation))
+                ->addColumn(self::string('seed', 64, $collation))
+                ->addColumn(self::string('copy_id', 32, $collation))
                 ->addColumn(self::date('dropped_at'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('activity')->create())
                 ->addIndex(self::index(self::LOOT.'_member_day', 'member', 'day'))
@@ -174,11 +182,12 @@ final class CollectionsTables
     }
 
     /**
-     * @param non-empty-string $name
+     * @param non-empty-string      $name
+     * @param non-empty-string|null $collation
      */
-    private static function string(string $name, int $length): Column
+    private static function string(string $name, int $length, ?string $collation): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->create();
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setCollation($collation)->create();
     }
 
     /**

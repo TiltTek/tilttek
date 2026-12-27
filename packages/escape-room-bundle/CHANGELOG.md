@@ -8,6 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.6.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers that differ by
+final spaces only. See [Upgrading](doc/upgrading.md#the-collation-of-the-identifiers). On PostgreSQL, there is nothing
+to run.
+
+### Security
+
+- On MySQL and MariaDB, the games, results and bookings of the team `ann` are no longer read, exported or erased as
+  those of `Ann` or `ánn`, and the seats of two sessions whose identifiers differ by case are no longer counted
+  together: the tables took the default collation of the server, which ignores case and accents.
+  `EscapeRoomTables::configure()` takes the platform of the connection, which the schema listener gives.
+- On MySQL and MariaDB, the games and the bookings of a team or a session are no longer taken for those of an identifier
+  that differs by final spaces only, which these databases ignore: the lengths are compared too.
+
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as

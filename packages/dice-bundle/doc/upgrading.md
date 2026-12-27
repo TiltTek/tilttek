@@ -1,5 +1,34 @@
 # Upgrading
 
+## From 0.4 to 0.5
+
+Until 0.5, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
+server, `utf8mb4_0900_ai_ci` on MySQL 8, which ignores case and accents. The identifiers now take `utf8mb4_bin`:
+`doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is kept. It was
+tried on MySQL 8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet
+moment for large ones. On PostgreSQL and SQLite, which already compare the bytes, there is nothing to run.
+
+**`utf8mb4_bin` ignores the spaces that end a text.** The bundle compares the lengths too: of two identifiers that
+differ by these spaces only, neither reads, replaces nor erases what is the other's. A macro name the first already took
+is refused to the second with `InvalidDefinition`, and nothing is written. If a table holds both under one key, the
+migration stops on `Duplicate entry` without losing a row; rename or delete the one with the spaces, then run it again.
+This query finds them; ask it of each table and column that holds an identifier of the application:
+
+```sql
+SELECT owner FROM tilttek_dice_macro WHERE owner LIKE '% ';
+```
+
+**What the collation had already confused stays to be repaired.** Only identifiers that differ by case or accents are
+concerned, never numbers or UUIDs written one way. This query lists them, `app_user` and `id` being the table and the
+column of the application's accounts; on MariaDB, name the default collation of the server instead:
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Each roll kept its own owner. A macro had one row for both owners, under the identifier written first, and holds the
+last expression either gave: check it, and define the other owner's again.
+
 ## From 0.3 to 0.4
 
 A roll takes at most 1,000 dice and items again — the dice behind `@`, `@1`, `b[…]` and `m[…]`, the totals of a group

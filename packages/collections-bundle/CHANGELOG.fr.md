@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=177fd7074bf9c0807d0e77616b3754259479b0373553b0a9848dda215d7c8c27 -->
+<!-- phil-dev source-sha256=40939d2ff35a67a9ba456572d3f8224f4abe3c64d86f5f2dfffb4e97fd1b47e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.2-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux identifiants
+qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
+0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Sécurité
 
+- Refuse `tilttek/dice-bundle` avant la 0.5.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un seul
+  deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
+- Refuse `tilttek/activity-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
+  seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
+- Sur MySQL et MariaDB, les exemplaires, les séries, les ouvertures et les dés d'`ann` ne sont plus lus, remplacés,
+  exportés ni effacés comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du serveur, qui
+  ignore la casse et les accents. `CollectionsTables::configure()` prend la plateforme de la connexion, que l'écouteur
+  de schéma donne.
+- Sur MySQL et MariaDB, les exemplaires et les dés d'un membre ne sont plus pris pour ceux d'un identifiant qui ne
+  diffère que par des espaces finales, que ces bases ignorent : les longueurs sont comparées aussi.
 - Refuse `tilttek/exchange-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
   seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
   acceptées.

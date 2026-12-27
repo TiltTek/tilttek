@@ -17,6 +17,7 @@
 | `Application\Contract\TowerPublisher` | Pushes each new entry to the viewers, and tells them of a renewed topic |
 | `Application\Contract\TowerRelay` | Carries each new entry to another channel |
 | `Application\NoTableAccess`, `Application\NoTowerPublisher` | Nobody may watch; nothing is pushed |
+| `Infrastructure\Doctrine\BinaryKeysListener` | What the application names in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineTowerDropRepository` | The log in Doctrine |
 | `Infrastructure\Memory\InMemoryTowerDropRepository` | The log in memory, for tests |
 | `Infrastructure\Mercure\MercureTowerPublisher` | Pushes each entry to the private topic of its table |

@@ -87,7 +87,7 @@ final class LookingForGroupTables
             self::string('time_zone', self::TIME_ZONE_LENGTH, nullable: true),
             self::text('slots', nullable: true),
             self::string('format', self::ENUM_LENGTH, nullable: true),
-            self::string('template', self::KEY_LENGTH, nullable: true),
+            self::string('template', self::KEY_LENGTH, $binary, true),
         ]);
 
         $schema = self::add($schema, self::messages($prefix), ['response'], [

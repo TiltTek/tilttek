@@ -25,6 +25,10 @@ References are 320 characters, identifiers 64; times are the library's text in U
 collation, so that `member:Ana` and `member:ana` are two holders, as they are in PHP; SQLite and PostgreSQL compare byte
 by byte already.
 
+`utf8mb4_bin` ignores the spaces that end a text: the lengths are compared too, so that of two identifiers that differ
+by these spaces only, neither reads, replaces nor erases what is the other's. A table whose reference differs so from
+one that has a ledger or rules is refused with `InvalidTokenRule`.
+
 ## Writers at once
 
 `LuckTokens` reads the last position, checks the operation against the balances, and asks the store to append its

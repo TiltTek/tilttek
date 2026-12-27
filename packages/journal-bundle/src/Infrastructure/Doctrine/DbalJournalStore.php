@@ -46,6 +46,11 @@ final readonly class DbalJournalStore implements JournalStoreInterface
     /** How many times a read is made before its blocks and entries are found at the same version. */
     public const int READS = 3;
 
+    /**
+     * MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `member:ann ` would equal `member:ann`.
+     */
+    private const string OF_AUTHOR = 'author = ? AND LENGTH(author) = LENGTH(?)';
+
     private const string BLOCK_COLUMNS = 'b.entry_id, b.block_id, b.body, b.kind, b.audience, b.secret, b.origin, b.source, e.seq AS entry_seq, e.version AS entry_version';
 
     public function __construct(
@@ -150,12 +155,12 @@ final readonly class DbalJournalStore implements JournalStoreInterface
         return $this->settled(
             \sprintf('The entries of %s', $author),
             fn (): array => $this->connection->fetchAllAssociative(
-                \sprintf('SELECT %s FROM %s WHERE author = ? AND seq > ? ORDER BY seq LIMIT %d', self::ENTRY_COLUMNS, JournalTables::ENTRIES, max(1, $limit)),
-                [$author, $after],
+                \sprintf('SELECT %s FROM %s WHERE %s AND seq > ? ORDER BY seq LIMIT %d', self::ENTRY_COLUMNS, JournalTables::ENTRIES, self::OF_AUTHOR, max(1, $limit)),
+                [$author, $author, $after],
             ),
             fn (array $rows): array => $this->connection->fetchAllAssociative(
-                \sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.author = ? AND e.seq > ? AND e.seq <= ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES),
-                [$author, $after, Rows::integer(array_last($rows)['seq'])],
+                \sprintf('SELECT %s FROM %s b INNER JOIN %s e ON e.id = b.entry_id WHERE e.author = ? AND LENGTH(e.author) = LENGTH(?) AND e.seq > ? AND e.seq <= ? ORDER BY b.entry_id, b.position', self::BLOCK_COLUMNS, JournalTables::BLOCKS, JournalTables::ENTRIES),
+                [$author, $author, $after, Rows::integer(array_last($rows)['seq'])],
             ),
         );
     }
@@ -177,17 +182,17 @@ final readonly class DbalJournalStore implements JournalStoreInterface
 
         return $this->connection->transactional(static function (Connection $connection) use ($author, $pseudonym): array {
             $kept = \sprintf("genre = '%s' AND state = '%s' AND audience = '%s'", Genre::Session->value, EntryState::Published->value, Audience::Everyone->value);
-            $erased = \sprintf('author = ?%s', null === $pseudonym ? '' : \sprintf(' AND NOT (%s)', $kept));
-            $rows = $connection->fetchAllAssociative(\sprintf('SELECT id, journal FROM %s WHERE %s ORDER BY seq', JournalTables::ENTRIES, $erased), [$author]);
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE entry_id IN (SELECT id FROM %s WHERE %s)', JournalTables::BLOCKS, JournalTables::ENTRIES, $erased), [$author]);
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', JournalTables::ENTRIES, $erased), [$author]);
+            $erased = \sprintf('%s%s', self::OF_AUTHOR, null === $pseudonym ? '' : \sprintf(' AND NOT (%s)', $kept));
+            $rows = $connection->fetchAllAssociative(\sprintf('SELECT id, journal FROM %s WHERE %s ORDER BY seq', JournalTables::ENTRIES, $erased), [$author, $author]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE entry_id IN (SELECT id FROM %s WHERE %s)', JournalTables::BLOCKS, JournalTables::ENTRIES, $erased), [$author, $author]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', JournalTables::ENTRIES, $erased), [$author, $author]);
 
             if (null !== $pseudonym) {
                 $connection->executeStatement(
-                    \sprintf("DELETE FROM %s WHERE audience = '%s' AND entry_id IN (SELECT id FROM %s WHERE author = ?)", JournalTables::BLOCKS, Audience::Author->value, JournalTables::ENTRIES),
-                    [$author],
+                    \sprintf("DELETE FROM %s WHERE audience = '%s' AND entry_id IN (SELECT id FROM %s WHERE %s)", JournalTables::BLOCKS, Audience::Author->value, JournalTables::ENTRIES, self::OF_AUTHOR),
+                    [$author, $author],
                 );
-                $connection->executeStatement(\sprintf('UPDATE %s SET author = ?, version = version + 1 WHERE author = ?', JournalTables::ENTRIES), [$pseudonym, $author]);
+                $connection->executeStatement(\sprintf('UPDATE %s SET author = ?, version = version + 1 WHERE %s', JournalTables::ENTRIES, self::OF_AUTHOR), [$pseudonym, $author, $author]);
             }
 
             return array_map(static fn (array $row): array => ['entry' => Rows::text($row['id']), 'journal' => Rows::text($row['journal'])], $rows);

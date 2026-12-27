@@ -39,10 +39,10 @@ final readonly class DbalReadingRepository implements ReadingRepository
     public function current(string $reader, string $book): ?StoredReading
     {
         $sql = $this->connection->getDatabasePlatform()->modifyLimitQuery(
-            \sprintf('SELECT reading, progress, version, unit, total FROM %s WHERE reader = ? AND book = ? ORDER BY reading DESC', ReadingTables::READINGS),
+            \sprintf('SELECT reading, progress, version, unit, total FROM %s WHERE %s AND %s ORDER BY reading DESC', ReadingTables::READINGS, Rows::same('reader'), Rows::same('book')),
             1,
         );
-        $row = $this->connection->fetchAssociative($sql, [$reader, $book]);
+        $row = $this->connection->fetchAssociative($sql, [$reader, $reader, $book, $book]);
 
         return false === $row ? null : new StoredReading(Rows::integer($row['reading']), Progress::fromString(Rows::text($row['progress'])), Rows::integer($row['version']), $this->total($row));
     }
@@ -52,6 +52,8 @@ final readonly class DbalReadingRepository implements ReadingRepository
     {
         try {
             if (0 === $reading->version) {
+                // Before the insertion, whose refusal would end the caller's transaction on PostgreSQL.
+                Rows::assertFree($this->connection, ReadingTables::READINGS, Rows::near('reader').' AND book = ? AND reading = ?', [$reader, $reader, $book, $reading->reading]);
                 $this->connection->insert(ReadingTables::READINGS, [
                     'reader' => $reader,
                     'book' => $book,
@@ -62,8 +64,8 @@ final readonly class DbalReadingRepository implements ReadingRepository
                     'total' => $reading->total?->amount,
                 ]);
             } elseif (1 !== $this->connection->executeStatement(
-                \sprintf('UPDATE %s SET progress = ?, unit = ?, total = ?, version = version + 1 WHERE reader = ? AND book = ? AND reading = ? AND version = ?', ReadingTables::READINGS),
-                [$reading->progress->toString(), $reading->total?->unit->value, $reading->total?->amount, $reader, $book, $reading->reading, $reading->version],
+                \sprintf('UPDATE %s SET progress = ?, unit = ?, total = ?, version = version + 1 WHERE %s AND %s AND reading = ? AND version = ?', ReadingTables::READINGS, Rows::same('reader'), Rows::same('book')),
+                [$reading->progress->toString(), $reading->total?->unit->value, $reading->total?->amount, $reader, $reader, $book, $book, $reading->reading, $reading->version],
             )) {
                 throw ReadingConflict::on($reader, $book, $reading->reading);
             }
@@ -93,8 +95,8 @@ final readonly class DbalReadingRepository implements ReadingRepository
     public function readingsOf(string $reader): iterable
     {
         $rows = $this->connection->iterateAssociative(
-            \sprintf('SELECT book, reading, progress FROM %s WHERE reader = ? ORDER BY book, reading', ReadingTables::READINGS),
-            [$reader],
+            \sprintf('SELECT book, reading, progress FROM %s WHERE %s ORDER BY book, reading', ReadingTables::READINGS, Rows::same('reader')),
+            [$reader, $reader],
         );
 
         foreach ($rows as $row) {
@@ -107,7 +109,7 @@ final readonly class DbalReadingRepository implements ReadingRepository
      */
     public function eraseReader(string $reader): void
     {
-        $this->connection->delete(ReadingTables::READINGS, ['reader' => $reader]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ReadingTables::READINGS, Rows::same('reader')), [$reader, $reader]);
     }
 
     /**

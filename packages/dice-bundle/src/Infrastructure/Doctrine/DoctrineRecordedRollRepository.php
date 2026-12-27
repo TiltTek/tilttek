@@ -49,19 +49,19 @@ final readonly class DoctrineRecordedRollRepository implements RecordedRollRepos
     #[Override]
     public function ofOwner(ResourceReference $owner, int $limit): array
     {
-        return $this->entityManager->getRepository(RecordedRoll::class)->findBy(['owner' => $owner->toString()], ['rolledAt' => 'DESC', 'id' => 'ASC'], $limit);
+        return $this->latest('owner', $owner, $limit);
     }
 
     #[Override]
     public function ofContext(ResourceReference $context, int $limit): array
     {
-        return $this->entityManager->getRepository(RecordedRoll::class)->findBy(['context' => $context->toString()], ['rolledAt' => 'DESC', 'id' => 'ASC'], $limit);
+        return $this->latest('context', $context, $limit);
     }
 
     #[Override]
     public function eraseOwner(ResourceReference $owner): int
     {
-        $rolls = $this->entityManager->getRepository(RecordedRoll::class)->findBy(['owner' => $owner->toString()]);
+        $rolls = $this->latest('owner', $owner);
 
         foreach ($rolls as $roll) {
             $this->entityManager->remove($roll);
@@ -70,5 +70,28 @@ final readonly class DoctrineRecordedRollRepository implements RecordedRollRepos
         $this->entityManager->flush();
 
         return \count($rolls);
+    }
+
+    /**
+     * The rolls whose owner or context is the reference, the latest first. MySQL's `utf8mb4_bin` ignores the spaces that end a text,
+     * which the lengths tell apart.
+     *
+     * @param 'owner'|'context' $field
+     *
+     * @return list<RecordedRoll>
+     */
+    private function latest(string $field, ResourceReference $reference, ?int $limit = null): array
+    {
+        /** @var list<RecordedRoll> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('roll')
+            ->from(RecordedRoll::class, 'roll')
+            ->where(\sprintf('roll.%1$s = :reference AND LENGTH(roll.%1$s) = LENGTH(:reference)', $field))
+            ->orderBy('roll.rolledAt', 'DESC')
+            ->addOrderBy('roll.id', 'ASC')
+            ->setParameter('reference', $reference->toString())
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 }

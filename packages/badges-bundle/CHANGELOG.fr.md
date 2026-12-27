@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfea222101d60d1c702156173accb67c8e849ffaff7f2f2e337f4cef3fc92290 -->
+<!-- phil-dev source-sha256=640ac4fad454b4c23f9ef82bddf46d9a5e4c93d2380103d0ab44b5bd240165a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 
 ### Sécurité
 
+- Refuse `tilttek/activity-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
+  seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
 - Sur MySQL et MariaDB, les badges, le profil et les consentements d'`ann` ne sont plus lus, remplacés, exportés ou
   effacés comme ceux d'`Ann` ou d'`ánn`, dont une application autorisée par `ann` pouvait lire les badges : les tables
   prenaient la collation par défaut du serveur, qui ignore la casse et les accents. `BadgesTables::configure()` prend la

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dfa0abb800e926405d8b408870ccdb843c74a72495e6f97b9d1a3b9e42ff4ce -->
+<!-- phil-dev source-sha256=873d0a97c5b9a04103436bf7c4be801da688c049bea1d7bb0e61f89424f5675a -->
 # Le journal dans la base de données
 
 ## Les tables
@@ -70,3 +70,50 @@ Les filtres sont écrits en SQL : le membre, l'objet et la période comparent de
 préfixe compare le début du verbe par le `SUBSTRING` de la plateforme, qu'un trait de soulignement dans un verbe ne peut
 pas tromper comme il le ferait avec un `LIKE`. Une ligne dont le contexte ou les colonnes ne se lisent pas — écrite à la
 main, ou par une version plus ancienne — lève `UnexpectedValueException` avec la colonne en faute.
+
+## Mise à niveau depuis la 0.2
+
+Avant la 0.3, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants prennent maintenant
+`utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et chaque ligne
+est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et retient les écritures
+pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets,
+il n'y a rien à exécuter.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\ActivityBundle\Infrastructure\Doctrine\ActivityTables;
+
+$manager = $connection->createSchemaManager();
+$tables = ActivityTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux identifiants
+qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Les clés d'idempotence
+ne contiennent aucune espace. Cette requête les trouve ; posez-la à chaque table et colonne qui contient un identifiant
+de l'application :
+
+```sql
+SELECT member FROM tilttek_activity_entry WHERE member LIKE '% ';
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Seuls les identifiants qui diffèrent par la casse ou les
+accents sont concernés, jamais les nombres ni les UUID écrits d'une seule façon. Cette requête les liste, `app_user` et
+`id` étant la table et la colonne des comptes de l'application ; sur MariaDB, nommez plutôt la collation par défaut du
+serveur :
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Chaque entrée a gardé son propre membre. Un geste dont la clé ne diffère d'une autre que par la casse ou les accents
+était pris pour déjà enregistré, et n'était pas écrit : enregistrez-le de nouveau. Les projections lisent les entrées
+par l'identifiant exact, et celles des autres paquets se réparent comme le dit leur propre documentation.

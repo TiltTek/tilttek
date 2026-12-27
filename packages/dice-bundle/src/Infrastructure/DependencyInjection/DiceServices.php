@@ -30,6 +30,7 @@ use Tilttek\DiceBundle\Application\NoDiceAppearance;
 use Tilttek\DiceBundle\Application\Port\DiceAppearance;
 use Tilttek\DiceBundle\Domain\Repository\DiceMacroRepository;
 use Tilttek\DiceBundle\Domain\Repository\RecordedRollRepository;
+use Tilttek\DiceBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Tilttek\DiceBundle\Infrastructure\Doctrine\DoctrineDiceMacroRepository;
 use Tilttek\DiceBundle\Infrastructure\Doctrine\DoctrineRecordedRollRepository;
 use Tilttek\DiceBundle\Infrastructure\Form\DiceExpressionType;
@@ -73,6 +74,10 @@ final class DiceServices
             ->setArguments([new Reference(Limits::class), new Reference(CustomDice::class), new Reference(Notations::class), new Reference(Dialects::class)])
             ->setPublic(true);
         $container->register('tilttek_dice.randomizer', Randomizer::class)->setArguments([new Definition(Secure::class)]);
+
+        // Whatever the store: the entities are mapped, and their tables created, as soon as DoctrineBundle is installed.
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)
+            ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         if ('memory' === $config['store']) {
             $container->register(InMemoryRecordedRollRepository::class, InMemoryRecordedRollRepository::class)->addTag('kernel.reset', ['method' => 'reset']);

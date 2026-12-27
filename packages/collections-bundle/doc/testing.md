@@ -20,3 +20,12 @@ monorepo, Infection holds the bundle at 100 % of covered mutants.
 Set `store: memory` in the test environment to keep the collections in memory, and replace the `clock` service by a
 `MockClock` to place activities on a given day. Replace the `SeedSource` alias by a source of fixed seeds to know what a
 pack draws.
+
+## The migration of the collation
+
+`ServerCollectionsTablesCollationTestCase` creates the tables of the version before on MySQL and PostgreSQL, writes rows
+in each, brings them to the tables of the schema listener, and checks that every row is kept, that nothing is left to
+migrate and that identifiers which differ by case or accents are kept apart. `FinalSpacesTestCase` does so for
+identifiers that differ by final spaces, on MySQL and on SQLite. The URLs are read from
+`TILTTEK_COLLECTIONS_TEST_MYSQL_URL` and `TILTTEK_COLLECTIONS_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL` and
+`PHIL_TEST_POSTGRESQL_URL`; without them, the tests are skipped.

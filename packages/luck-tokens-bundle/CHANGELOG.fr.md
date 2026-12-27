@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6b5609b84e7335110a09e5a274f3083e60b3d81e09bce6586a58067d1f75074 -->
+<!-- phil-dev source-sha256=0a11bba74e9aa4d02cbc087fca57e1f70e9ed12ed247f443559312c8f64f6631 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les jetons d'un membre ne sont plus dépensés, listés ni effacés comme ceux d'un membre dont
+  l'identifiant ne diffère que par des espaces finales, que ces bases ignorent, et le registre d'une table n'est plus lu
+  comme celui d'une autre : les longueurs sont comparées aussi. Il n'y a pas de migration.
 
 ### Ajouté
 

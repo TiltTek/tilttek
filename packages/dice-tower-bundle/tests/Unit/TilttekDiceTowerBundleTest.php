@@ -31,6 +31,7 @@ use Tilttek\DiceTowerBundle\Application\TowerTopics;
 use Tilttek\DiceTowerBundle\Domain\Contract\TowerDropRepository;
 use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\TowerServices;
+use Tilttek\DiceTowerBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Tilttek\DiceTowerBundle\Infrastructure\Doctrine\DoctrineTowerDropRepository;
 use Tilttek\DiceTowerBundle\Infrastructure\Http\TowerEntriesController;
 use Tilttek\DiceTowerBundle\Infrastructure\Memory\InMemoryTowerDropRepository;
@@ -51,9 +52,10 @@ final class TilttekDiceTowerBundleTest extends TestCase
 
         self::assertSame('tilttek_dice_tower', $this->extension()->getAlias());
         self::assertSame(
-            ['service_container', DoctrineTowerDropRepository::class, NoTableAccess::class, TowerTopics::class, MercureTowerPublisher::class, TowerRelays::class, DiceTower::class, TowerSubscriptions::class, TowerEntriesController::class, KitComponents::class, TowerView::class, DiceTowerExtension::class],
+            ['service_container', BinaryKeysListener::class, DoctrineTowerDropRepository::class, NoTableAccess::class, TowerTopics::class, MercureTowerPublisher::class, TowerRelays::class, DiceTower::class, TowerSubscriptions::class, TowerEntriesController::class, KitComponents::class, TowerView::class, DiceTowerExtension::class],
             array_keys($container->getDefinitions()),
         );
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineTowerDropRepository::class)->getArguments());
         self::assertSame(DoctrineTowerDropRepository::class, (string) $container->getAlias(TowerDropRepository::class));
         self::assertTrue($container->getAlias(TowerDropRepository::class)->isPublic());

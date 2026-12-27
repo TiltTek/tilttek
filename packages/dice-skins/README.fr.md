@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f400cf385b44e5d17305bb9cd9bb7686b47ab9900060412e339b21ec0b240ac -->
+<!-- phil-dev source-sha256=6fa248eeef05cec569d708058164914dccafa53358968d3449b114279b5647c6 -->
 # tilttek/dice-skins
 
 **Apparence des dés d'un membre (skins, couleurs, matières et dés possédés) appliquée au lanceur, chiffres toujours lisibles.**
@@ -28,7 +28,7 @@ les dés possédés viennent de `tilttek/collections`, lus par un port. Un adapt
 | `DiceSkins`, `DieAppearance` : les choix des membres et l'apparence de chaque dé, en contraste standard ou élevé | Implémenté et testé |
 | `Contract\SkinCatalog`, `Contract\SkinChoiceStore`, `Contract\OwnedDice`, avec des stockages en mémoire | Implémenté et testé |
 | `Collections\ShelfOwnedDice` : les dés possédés lus dans `tilttek/collections` | Implémenté et testé |
-| `DiceBundle\DiceSkinsAppearance` : l'apparence donnée au lanceur de `tilttek/dice-bundle` 0.4 | Implémenté et testé |
+| `DiceBundle\DiceSkinsAppearance` : l'apparence donnée au lanceur de `tilttek/dice-bundle` 0.5 | Implémenté et testé |
 | Exceptions sous une seule interface `DiceSkinsException` | Implémenté et testé |
 
 ## Documentation
@@ -67,7 +67,7 @@ $skins->appearance($member, 6, Accessibility::HighContrast)->toArray();
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, `phil/resource` et `tilttek/collections` 0.1 ; `tilttek/dice-bundle` 0.4.0-alpha ou
+PHP 8.5 ou une version plus récente, `phil/resource` et `tilttek/collections` 0.1 ; `tilttek/dice-bundle` 0.5.0-alpha ou
 une version plus récente pour l'apparence de son lanceur.
 
 ## Contribuer

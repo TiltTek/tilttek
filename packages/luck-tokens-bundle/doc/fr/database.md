@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=966dbd1c91589fcb19a00ed351d1aa7971f61f9072b102dd01cc33335c6edf06 -->
+<!-- phil-dev source-sha256=965894fa413be450540bfe12c2c10d6b59474150bfed9341b237ba1f70bff655 -->
 # Les registres dans la base de données
 
 ## Les tables
@@ -25,6 +25,10 @@ registre. Les références font 320 caractères, les identifiants 64 ; les heure
 à la microseconde, `2026-11-13T20:15:03.250000Z`, qui se trie comme il se lit. Sur MySQL et MariaDB, les colonnes de
 texte prennent la collation `utf8mb4_bin`, de sorte que `member:Ana` et `member:ana` sont deux détenteurs, comme ils le
 sont en PHP ; SQLite et PostgreSQL comparent déjà octet par octet.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte : les longueurs sont comparées aussi, de sorte que de deux
+identifiants qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une table
+dont la référence diffère ainsi de celle d'une table qui a un registre ou des règles est refusée par `InvalidTokenRule`.
 
 ## Les écrivains simultanés
 

@@ -65,7 +65,7 @@ final readonly class DbalCopyStore implements CopyStore
     {
         return array_map(
             static fn (array $row): array => ['key' => Rows::text($row['copy_key']), 'copy' => Rows::text($row['copy'])],
-            $this->connection->fetchAllAssociative(\sprintf('SELECT copy_key, copy FROM %s WHERE member = ? ORDER BY copy_key', CollectionsTables::CLAIMS), [$member->toString()]),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT copy_key, copy FROM %s WHERE %s ORDER BY copy_key', CollectionsTables::CLAIMS, Rows::same('member')), [$member->toString(), $member->toString()]),
         );
     }
 
@@ -78,16 +78,16 @@ final readonly class DbalCopyStore implements CopyStore
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->read('WHERE owner = ?', [$member->toString()]);
+        return $this->read('WHERE '.Rows::same('owner'), [$member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function reassign(string $id, ResourceReference $from, ResourceReference $to): bool
     {
         return 0 < $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET owner = ?, moved = ? WHERE id = ? AND owner = ?', CollectionsTables::COPIES),
-            [$to->toString(), true, $id, $from->toString()],
-            [ParameterType::STRING, ParameterType::BOOLEAN, ParameterType::STRING, ParameterType::STRING],
+            \sprintf('UPDATE %s SET owner = ?, moved = ? WHERE id = ? AND %s', CollectionsTables::COPIES, Rows::same('owner')),
+            [$to->toString(), true, $id, $from->toString(), $from->toString()],
+            [ParameterType::STRING, ParameterType::BOOLEAN],
         );
     }
 
@@ -96,13 +96,13 @@ final readonly class DbalCopyStore implements CopyStore
     {
         $copy = $this->given($key);
 
-        return $copy instanceof Copy && 0 < $this->remove('id = ? AND owner = ? AND moved = ?', [$copy->id, $member->toString(), false], [ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN]);
+        return $copy instanceof Copy && 0 < $this->remove('id = ? AND moved = ? AND '.Rows::same('owner'), [$copy->id, false, $member->toString(), $member->toString()], [ParameterType::STRING, ParameterType::BOOLEAN]);
     }
 
     #[Override]
     public function consume(string $id, ResourceReference $member): bool
     {
-        return 0 < $this->remove('id = ? AND owner = ?', [$id, $member->toString()]);
+        return 0 < $this->remove('id = ? AND '.Rows::same('owner'), [$id, $member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -119,9 +119,9 @@ final readonly class DbalCopyStore implements CopyStore
     public function eraseOwner(ResourceReference $member): int
     {
         return $this->connection->transactional(function (Connection $connection) use ($member): int {
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', CollectionsTables::CLAIMS), [$member->toString()]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', CollectionsTables::CLAIMS, Rows::same('member')), [$member->toString(), $member->toString()]);
 
-            return $this->remove('owner = ?', [$member->toString()]);
+            return $this->remove(Rows::same('owner'), [$member->toString(), $member->toString()]);
         });
     }
 

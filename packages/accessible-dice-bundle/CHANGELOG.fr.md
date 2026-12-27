@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c222f46192b0b78e2047162835f40f06c52cb3c000fe73db7386a2a9432bc320 -->
+<!-- phil-dev source-sha256=79574186add5216757342001cfb0add385a42aadfc64093421e6f1715b22aca9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/accessible-dice-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.10-alpha.
+
+### Sécurité
+
+- Exige `tilttek/dice-bundle` 0.5.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.9-alpha - 2026-12-26
 

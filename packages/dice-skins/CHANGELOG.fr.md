@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4446f4f90a092336483cb8968205427e675f99e978cfc6cc2e83e3ed15a5d5ec -->
+<!-- phil-dev source-sha256=fa5b146057b34883a29fb2491b7698486d9d0502634ffc6071344f175b79a9f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/dice-skins` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- Refuse `tilttek/dice-bundle` avant la 0.5.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un seul
+  deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.3-alpha - 2026-12-26
 

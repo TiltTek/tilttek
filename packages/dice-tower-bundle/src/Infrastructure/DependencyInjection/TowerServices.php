@@ -23,6 +23,7 @@ use Tilttek\DiceTowerBundle\Application\RelayDropHandler;
 use Tilttek\DiceTowerBundle\Application\TowerRelays;
 use Tilttek\DiceTowerBundle\Application\TowerTopics;
 use Tilttek\DiceTowerBundle\Domain\Contract\TowerDropRepository;
+use Tilttek\DiceTowerBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Tilttek\DiceTowerBundle\Infrastructure\Doctrine\DoctrineTowerDropRepository;
 use Tilttek\DiceTowerBundle\Infrastructure\Http\TowerEntriesController;
 use Tilttek\DiceTowerBundle\Infrastructure\Memory\InMemoryTowerDropRepository;
@@ -52,6 +53,10 @@ final class TowerServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
+        // Whatever the store: the entities are mapped, and their tables created, as soon as DoctrineBundle is installed.
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)
+            ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
+
         if ('memory' === $config['store']) {
             $container->register(InMemoryTowerDropRepository::class, InMemoryTowerDropRepository::class)->addTag('kernel.reset', ['method' => 'reset']);
             $container->setAlias(TowerDropRepository::class, InMemoryTowerDropRepository::class)->setPublic(true);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9362cfbfe377e4f99097f692213f43e11710ee8a56436c8e1463cb10c93c528 -->
+<!-- phil-dev source-sha256=5b1963cb4defc852617807dabfb9539470ff7a6faa9b0e9d2416c2672bc09f43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/activity-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis la
+0.2](doc/fr/database.md#mise-à-niveau-depuis-la-02). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, le journal d'`ann` n'est plus lu, exporté ou effacé avec celui d'`Ann` ou d'`ánn`, et un geste
+  dont la clé ne diffère d'une autre que par la casse ou les accents est enregistré : les tables prenaient la collation
+  par défaut du serveur, qui ignore la casse et les accents. `ActivityTables::configure()` prend la plateforme de la
+  connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les gestes d'un membre ou d'un objet ne sont plus pris pour ceux d'un identifiant qui ne diffère
+  que par des espaces finales, que ces bases ignorent : les longueurs sont comparées aussi.
 
 ## 0.2.5-alpha - 2026-12-18
 

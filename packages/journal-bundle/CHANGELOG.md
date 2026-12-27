@@ -8,6 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.1-alpha.
+
+### Security
+
+- On MySQL and MariaDB, the entries of an author are no longer exported or erased with those of an author whose
+  identifier differs by final spaces only, which these databases ignore: the lengths are compared too. There is no
+  migration.
+
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8ec8951772ac783c50d78b44af968a1bff0eb48a70c4ef8f6f24f76d5c8c824 -->
+<!-- phil-dev source-sha256=d66f10bc5811868d0dd3736bf10817d8b6d343be1c12d372df98544047b19121 -->
 # Les lectures en base de données
 
 Les dépôts travaillent sur une connexion Doctrine DBAL, dans des tables que `ReadingTables` décrit pour chaque
@@ -29,6 +29,10 @@ lecteur aussi.
 `pages`, null quand il n'en a pas, et ses `facts` sous forme d'objet JSON.
 
 Sur MySQL et MariaDB, les identifiants se comparent octet par octet, comme en PHP.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte : les longueurs sont comparées aussi, de sorte que de deux
+identifiants qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une
+lecture ou un objectif dont un autre lecteur a ainsi pris la clé est refusé par `InvalidReadingQuest`.
 
 ## Rédacteurs simultanés
 
