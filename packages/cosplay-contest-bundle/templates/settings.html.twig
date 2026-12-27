@@ -1,0 +1,46 @@
+{#
+ # The settings of a contest, new or not, and its removal.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block title %}{{ show ? 'settings.title'|trans({contest: show.contest.name}, domain) : 'index.create'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ show ? 'settings.title'|trans({contest: show.contest.name}, domain) : 'index.create'|trans({}, domain) }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: 'settings'}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {%- if form.id is defined %}
+        {{ form_row(form.id) }}
+        {%- endif %}
+        {{ form_row(form.name) }}
+        {{ form_row(form.opens) }}
+        {{ form_row(form.closes) }}
+        <fieldset aria-describedby="{{ form.divisions.vars.id }}_help">
+            <legend>{{ 'contest.divisions'|trans({}, domain) }}</legend>
+            {{ form_help(form.divisions) }}
+            {{ form_errors(form.divisions) }}
+            {%- for line in form.divisions %}
+            <div role="group" aria-label="{{ 'division.line'|trans({number: loop.index}, domain) }}" class="tilttek-cosplay-contest__line">
+                {{ form_errors(line) }}
+                {{ form_rest(line) }}
+            </div>
+            {%- endfor %}
+            {%- do form.divisions.setRendered() %}
+        </fieldset>
+        {{ form_rest(form) }}
+        <div class="tilttek-cosplay-contest__actions">
+            {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'settings.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            <a href="{{ show ? path('tilttek_cosplay_contest_desk', {contest: show.contest.id}) : path('tilttek_cosplay_contest_index') }}">{{ 'cancel'|trans({}, domain) }}</a>
+        </div>
+    {{ form_end(form) }}
+    {%- if show %}
+    <section aria-labelledby="tilttek-cosplay-contest-delete">
+        <h2 id="tilttek-cosplay-contest-delete">{{ 'delete.title'|trans({}, domain) }}</h2>
+        <p>{{ 'delete.help'|trans({}, domain) }}</p>
+        {{ include('@TilttekCosplayContest/_confirm.html.twig', {action: path('tilttek_cosplay_contest_delete', {contest: show.contest.id}), id: 'tilttek-cosplay-contest-confirm', label: 'delete.confirm'|trans({}, domain), button: 'delete.title'|trans({}, domain)}) }}
+    </section>
+    {%- endif %}
+</main>
+{% endblock %}

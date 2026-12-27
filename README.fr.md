@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3187855d41aa544a0973ede60998fd488254446d65d05d421f6921cdf1169386 -->
+<!-- phil-dev source-sha256=992837c4ba72bc42e178b6287a35d0515e39190ac5c0c5d36851a1485fa623f8 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -90,6 +90,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/predictions`](https://github.com/TiltTek/predictions) | Laisser les membres prédire l'issue d'événements datés, comme une finale, et récompenser en points les choix justes ou bien calibrés, payés une seule fois, sans mise et sans argent. |
 | [`tilttek/fan-awards`](https://github.com/TiltTek/fan-awards) | Mener des prix du public par tours : mises en nomination ouvertes avec propositions libres, une demi-finale, une finale classée avec une option « aucun prix », des règles d'admissibilité, des comptes par phil/poll. |
 | [`tilttek/cosplay-contest`](https://github.com/TiltTek/cosplay-contest) | Un concours de costumes : divisions, inscriptions et liste d'attente, ordre de passage tiré d'une graine, notes du jury, vote du public par badge, et les prix. |
+| [`tilttek/cosplay-contest-bundle`](https://github.com/TiltTek/cosplay-contest-bundle) | Des concours de costumes dans une application Symfony : inscriptions et liste d'attente, jury, ordre de passage, vote du public par badge et prix. |
 
 ### Construction de jeux
 

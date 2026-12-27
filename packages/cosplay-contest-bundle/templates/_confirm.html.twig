@@ -1,0 +1,14 @@
+{#
+ # A form that asks for a tick before it deletes something.
+ #
+ # action: where it posts
+ # id: the identifier of its box
+ # label: the words of the box
+ # button: the words on the button
+ #}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+<form method="post" action="{{ action }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('tilttek_cosplay_contest') }}">
+    <p><input id="{{ id }}" type="checkbox" name="confirm" value="1" required> <label for="{{ id }}">{{ label }}</label></p>
+    {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ button }}{% endblock %}{% endcomponent %}
+</form>

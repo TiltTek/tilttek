@@ -1,0 +1,27 @@
+{#
+ # The correction of an entry, and its withdrawal.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_cosplay_contest' -%}
+{% block title %}{{ 'edit.title'|trans({character: entry.character}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-cosplay-contest">
+    <h1>{{ 'edit.title'|trans({character: entry.character}, domain) }}</h1>
+    {{ include('@TilttekCosplayContest/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekCosplayContest/_notice.html.twig') }}
+    <p>{{ ('status.' ~ show.registrations.statusOf(entry.id).value)|trans({}, domain) }}</p>
+    {%- if music %}
+    <p><a href="{{ music }}" rel="noreferrer">{{ 'edit.music'|trans({}, domain) }}</a></p>
+    {%- endif %}
+    {%- if open %}
+    {{ include('@TilttekCosplayContest/_form.html.twig', {submit: 'edit.submit'|trans({}, domain), back: path('tilttek_cosplay_contest_show', {contest: show.contest.id})}) }}
+    {%- else %}
+    <p>{{ 'refusals.closed'|trans({}, domain) }}</p>
+    {%- endif %}
+    <section aria-labelledby="tilttek-cosplay-contest-withdraw">
+        <h2 id="tilttek-cosplay-contest-withdraw">{{ 'withdraw.title'|trans({}, domain) }}</h2>
+        <p>{{ 'withdraw.help'|trans({}, domain) }}</p>
+        {{ include('@TilttekCosplayContest/_confirm.html.twig', {action: path('tilttek_cosplay_contest_withdraw', {contest: show.contest.id, entry: entry.id}), id: 'tilttek-cosplay-contest-confirm', label: 'withdraw.confirm'|trans({}, domain), button: 'withdraw.title'|trans({}, domain)}) }}
+    </section>
+</main>
+{% endblock %}
