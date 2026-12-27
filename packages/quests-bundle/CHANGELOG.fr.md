@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b091c890b14454b9cd6f5ecc220043e746e1d7269bb0ac00d5a3f82c3570e06a -->
+<!-- phil-dev source-sha256=295e981e6ee676176dd2374dd7cb44abddaf56fe9e8d9228bef5049ae332163d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 
 ### Sécurité
 
+- Refuse `tilttek/activity-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
+  seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
 - Sur MySQL et MariaDB, les quêtes, invitations et duels d'`ann` ne sont plus lus, remplacés, exportés ou effacés comme
   ceux d'`Ann` ou d'`ánn`, et les progrès de l'un ne s'ajoutent plus à ceux de l'autre : les tables prenaient la
   collation par défaut du serveur, qui ignore la casse et les accents. `QuestsTables::configure()` prend la plateforme
