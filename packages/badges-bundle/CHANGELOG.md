@@ -8,6 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [Upgrading from 0.3](doc/database.md#upgrading-from-03). On PostgreSQL, there is
+nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the badges, the profile and the consents of `ann` are no longer read, replaced, exported or
+  erased as those of `Ann` or `ánn`, whose badges an application allowed by `ann` could read: the tables took the
+  default collation of the server, which ignores case and accents. `BadgesTables::configure()` takes the platform of the
+  connection, which the schema listener gives.
+
+## Unreleased
+
 The next version is 0.3.4-alpha.
 
 ### Changed

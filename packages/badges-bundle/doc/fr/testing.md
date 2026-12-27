@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f10e1e2905581f128382e6a26d6f0dc3835abee65d029113015501c3b35bd8eb -->
+<!-- phil-dev source-sha256=c49f479a9b724b84f474b83ce8212e220d016983148a236e6bc3f81a05e2dcda -->
 # Tests
 
 ## Les tests du bundle
@@ -28,3 +28,11 @@ couverts.
 
 Fixez `store: memory` dans l'environnement de test, enregistrez des activités dans le `Journal` et faites vos
 assertions sur `Badges`. Écoutez `BadgeAwarded` pour vérifier un avis.
+
+## La migration de la collation
+
+`ServerBadgesTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_BADGES_TEST_MYSQL_URL` et `TILTTEK_BADGES_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_MYSQL_URL` et
+`PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.
