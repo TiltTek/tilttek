@@ -51,13 +51,16 @@ The file is uploaded by a member and nobody checked it: `Limits` bounds it.
 | `errors` | 100 | Further row errors are counted in `moreErrors`, not kept |
 
 A file that is not UTF-8, has no header, or lacks a required column raises `InvalidCollectionFile`. A row that cannot
-be read — an identifier out of its shape, a status that is neither yes nor no, a priority or plays out of bounds, a
-game already on an earlier row, no cell for one of the columns read, a cell filled beyond the header — is left out with
-its line, the header being line 1, and the reader goes on.
+be read — an identifier out of its shape, a status that is neither yes nor no, a priority or plays out of bounds, no cell
+for one of the columns read, a cell filled beyond the header — is left out with its line, the header being line 1, and
+the reader goes on. A game on two rows is no error: a member may own two copies of it.
 
 ## Finding the games
 
 `CollectionImporter::import()` finds each row's entry by its identifier. It imports the role-playing games, unless
 given other `GameKind`s; an entry hidden or not in the catalogue goes to `unmatched`, an entry of another kind to
-`otherKinds`, and an entry already imported from an earlier row — the same game under another identifier — is
-counted in `duplicates`.
+`otherKinds`, each identifier once.
+
+The rows of one entry — two copies of a game, or the same game under two identifiers — make one item, and those after the
+first are counted in `duplicates`. The item has every status its rows give, the highest priority and the most plays. When
+one copy was sold and another is still owned, the game is owned.

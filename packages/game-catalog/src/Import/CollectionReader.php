@@ -131,7 +131,6 @@ final readonly class CollectionReader
         $rows = [];
         $errors = [];
         $more = 0;
-        $seen = [];
         $line = 1;
 
         while (null !== ($record = $next())) {
@@ -154,14 +153,7 @@ final readonly class CollectionReader
                     throw InvalidEntry::because('A row has no more cells than the header.');
                 }
 
-                $row = $this->row($line, $record, $positions, $columns, $limits);
-
-                if (isset($seen[$row->identifier->key()])) {
-                    throw InvalidEntry::because(\sprintf('The game %s is on row %d already.', $row->identifier->key(), $seen[$row->identifier->key()]));
-                }
-
-                $seen[$row->identifier->key()] = $line;
-                $rows[] = $row;
+                $rows[] = $this->row($line, $record, $positions, $columns, $limits);
             } catch (InvalidEntry $error) {
                 if (\count($errors) < $limits->errors) {
                     $errors[] = new RowError($line, $error->getMessage());
