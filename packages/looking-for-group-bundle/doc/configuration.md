@@ -30,9 +30,15 @@ tilttek_looking_for_group:
 | `<prefix>ledger` | `kind`, `id` | Who wrote the details of each post and the message of each application, for which listing, and when. |
 
 With `doctrine/orm`, `LookingForGroupSchemaListener` adds them to the schema the migrations compare; otherwise
-`LookingForGroupTables::configure()` adds them to a `Schema`. On MySQL and MariaDB the keys are stored in
-`utf8mb4_bin`, so that `T-1` and `t-1` stay two posts. The role of the application needs `SELECT`, `INSERT`,
+`LookingForGroupTables::configure()` adds them to a `Schema`. On MySQL and MariaDB the keys are stored in `utf8mb4_bin`,
+so that `T-1` and `t-1` stay two posts, and so is the template. The role of the application needs `SELECT`, `INSERT`,
 `UPDATE` and `DELETE` on the three tables.
 
 Put them on the connection of the "doctrine" store of `phil/matchmaking-bundle`, whose own default is `service`: a
 listing and its details, or a response and its message, are then written in one transaction.
+
+## Upgrading from 0.1
+
+On MySQL and MariaDB, the `template` of the details takes `utf8mb4_bin`, as the keys already do.
+`doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is kept; nothing
+is to be repaired, a template being compared by its exact key in PHP. On PostgreSQL and SQLite, there is nothing to run.

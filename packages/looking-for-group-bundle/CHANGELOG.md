@@ -6,6 +6,19 @@ All notable changes to `tilttek/looking-for-group-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings `template` to `utf8mb4_bin` and keeps every row. See [Upgrading from
+0.1](doc/configuration.md#upgrading-from-01). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the `template` of a post takes the `utf8mb4_bin` collation of the other keys: two templates
+  whose keys differ by case are two in the database as they are in PHP.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

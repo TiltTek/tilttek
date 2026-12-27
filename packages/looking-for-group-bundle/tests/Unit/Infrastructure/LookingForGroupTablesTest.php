@@ -115,6 +115,7 @@ final class LookingForGroupTablesTest extends TestCase
         self::assertSame('utf8mb4_bin', $mysql->getTable('tilttek_lfg_details')->getColumn('listing')->getCollation());
         self::assertSame('utf8mb4', $mysql->getTable('tilttek_lfg_details')->getColumn('listing')->getCharset());
         self::assertSame('utf8mb4_bin', $mysql->getTable('tilttek_lfg_application_message')->getColumn('response')->getCollation());
+        self::assertSame('utf8mb4_bin', $mysql->getTable('tilttek_lfg_details')->getColumn('template')->getCollation());
         self::assertNull($mysql->getTable('tilttek_lfg_details')->getColumn('time_zone')->getCollation());
         self::assertNull($postgresql->getTable('tilttek_lfg_details')->getColumn('listing')->getCollation());
         self::assertNull(LookingForGroupTables::configure(Schema::editor()->create())->getTable('tilttek_lfg_details')->getColumn('listing')->getCollation());

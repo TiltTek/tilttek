@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=140fc0f3742786899db0ecc0355db52b846b41bd51a0ab1d27f6785731d91692 -->
+<!-- phil-dev source-sha256=9c03a327efbf7791061f1293cdb775c9bef89b3a02341134b6f66a9e3d297e30 -->
 # Configuration
 
 La configuration du bundle vit sous `tilttek_looking_for_group` :
@@ -32,8 +32,15 @@ tilttek_looking_for_group:
 
 Avec `doctrine/orm`, `LookingForGroupSchemaListener` les ajoute au schéma que comparent les migrations ; sinon,
 `LookingForGroupTables::configure()` les ajoute à un `Schema`. Sous MySQL et MariaDB, les clés sont gardées en
-`utf8mb4_bin`, pour que `T-1` et `t-1` restent deux annonces. Le rôle de l'application a besoin de `SELECT`, `INSERT`,
-`UPDATE` et `DELETE` sur les trois tables.
+`utf8mb4_bin`, pour que `T-1` et `t-1` restent deux annonces, et le gabarit aussi. Le rôle de l'application a besoin de
+`SELECT`, `INSERT`, `UPDATE` et `DELETE` sur les trois tables.
 
 Mettez-les sur la connexion du magasin « doctrine » de `phil/matchmaking-bundle`, dont le défaut est `service` : une
 annonce et ses détails, ou une réponse et son message, sont alors écrits dans une même transaction.
+
+## Mise à niveau depuis la 0.1
+
+Sur MySQL et MariaDB, le `template` des détails prend `utf8mb4_bin`, comme les clés le font déjà.
+`doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et chaque ligne est gardée ; il
+n'y a rien à réparer, un gabarit étant comparé par sa clé exacte en PHP. Sur PostgreSQL et SQLite, il n'y a rien à
+exécuter.
