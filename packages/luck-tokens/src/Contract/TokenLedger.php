@@ -38,7 +38,8 @@ interface TokenLedger
     public function balance(ResourceReference $table, string $kind, ResourceReference $holder): int;
 
     /**
-     * The holders the table's entries of a kind name, in the order they first appear.
+     * The holders in play: those the table's entries of a kind name, in the order they first appear, less those whose
+     * last entry is `EntryType::ReplacedOut` — a holder replaced receives nothing more at the start of a session.
      *
      * @return list<ResourceReference>
      */

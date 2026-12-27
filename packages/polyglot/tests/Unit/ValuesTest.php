@@ -190,6 +190,64 @@ final class ValuesTest extends TestCase
         ], $refusals);
     }
 
+    public function testARelatedLanguageGivesAShareOfOneToAHundred(): void
+    {
+        $runes = new Script('runes', 'Runes');
+        $ignan = new Language('ignan', 'Ignan', $runes);
+        $aquan = new Language('aquan', 'Aquan');
+        $refusals = [];
+
+        $related = $ignan->relatedTo($aquan, 1)->relatedTo(new Language('7', 'Seventh'), 100);
+        self::assertSame(['ignan', 'Ignan', $runes], [$related->id, $related->name, $related->script]);
+        self::assertSame([7 => 100, 'aquan' => 1], $related->related);
+        self::assertSame(['aquan' => 60], $ignan->relatedTo($aquan, 50)->relatedTo($aquan, 60)->related);
+        self::assertSame([], $ignan->related);
+
+        foreach ([
+            static fn (): Language => $ignan->relatedTo($aquan, 0),
+            static fn (): Language => $ignan->relatedTo($aquan, 101),
+            static fn (): Language => $ignan->relatedTo($ignan, 50),
+            static fn (): Language => new Language('7', 'Seventh', related: [7 => 50]),
+            static fn (): Language => new Language('ignan', 'Ignan', related: [' ' => 50]),
+        ] as $make) {
+            try {
+                $make();
+            } catch (InvalidLanguage $refusal) {
+                $refusals[] = $refusal->getMessage();
+            }
+        }
+
+        self::assertSame([
+            'The share a related language gives is 1 to 100, not 0.',
+            'The share a related language gives is 1 to 100, not 101.',
+            'The language "ignan" is not related to itself.',
+            'The language "7" is not related to itself.',
+            'The identifier of a related language is a UTF-8 text of 1 to 255 bytes, not blank.',
+        ], $refusals);
+    }
+
+    public function testAMessageKeepsItsKnownWords(): void
+    {
+        $common = new Language('common', 'Common');
+        $message = Message::spoken('Brienne of Tarth', $common, 'seed')->withKnownWords('Brienne', 'Tarth')->withKnownWords('Brienne', 'Rose');
+
+        self::assertSame(['Brienne', 'Tarth', 'Rose'], $message->knownWords);
+        self::assertSame($message->knownWords, $message->withOriginal('Bryn')->withTranslation(Message::spoken('Ami', $common, 'gloss'))->knownWords);
+
+        $words = array_map(strval(...), range(1, 64));
+        self::assertSame($words, Message::spoken('', $common, 'seed')->withKnownWords(...$words)->withKnownWords('64')->knownWords);
+
+        $this->expectExceptionObject(InvalidLanguage::because('A message has at most 64 known words, not 65.'));
+        Message::spoken('', $common, 'seed')->withKnownWords(...$words)->withKnownWords('65');
+    }
+
+    public function testAKnownWordIsNotBlank(): void
+    {
+        $this->expectExceptionObject(InvalidLanguage::because('A known word is a UTF-8 text of 1 to 255 bytes, not blank.'));
+
+        Message::spoken('', new Language('common', 'Common'), 'seed')->withKnownWords(' ');
+    }
+
     public function testTheGlyphObscurerHidesEveryCharacter(): void
     {
         $message = Message::spoken('Élan', new Language('common', 'Common'), 'seed');

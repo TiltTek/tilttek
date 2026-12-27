@@ -68,7 +68,7 @@ final class WritingGoalsTest extends TestCase
     public function testADayThatHasNotComeIsRefused(): void
     {
         $this->expectException(InvalidGoal::class);
-        $this->expectExceptionMessageIsOrContains('Words are logged on a day that has come; 2026-11-03 is after 2026-11-02.');
+        $this->expectExceptionMessageIsOrContains('A count is logged on a day that has come; 2026-11-03 is after 2026-11-02.');
 
         $this->goals->log('novel', 100, Day::fromString('2026-11-03'));
     }
@@ -78,7 +78,7 @@ final class WritingGoalsTest extends TestCase
         self::assertSame(10, $this->goals->log('novel', 10, Day::fromString('2026-11-01'))->written);
 
         $this->expectException(InvalidGoal::class);
-        $this->expectExceptionMessageIsOrContains("Words are logged from the goal's first day; 2026-10-31 is before 2026-11-01.");
+        $this->expectExceptionMessageIsOrContains("A count is logged from the goal's first day; 2026-10-31 is before 2026-11-01.");
 
         $this->goals->correct('novel', 100, Day::fromString('2026-10-31'));
     }

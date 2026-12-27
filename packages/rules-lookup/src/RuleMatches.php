@@ -10,10 +10,12 @@ namespace Tilttek\RulesLookup;
 final readonly class RuleMatches
 {
     /**
-     * @param list<RuleMatch> $matches the page asked for, best first
-     * @param int             $total   how many rules answer the query, on every page
+     * @param list<RuleMatch>                       $matches    the page asked for, best first
+     * @param int                                   $total      how many rules answer the query, on every page
+     * @param array<string, non-empty-list<string>> $closeWords when nothing answered the words as typed, the folded words
+     *                                                          of the store searched beside each of them
      */
-    public function __construct(public array $matches, public int $total)
+    public function __construct(public array $matches, public int $total, public array $closeWords = [])
     {
     }
 }

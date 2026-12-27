@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c9641e3e342faaf284972a423c5fa516a1dcc3c97ba3baeb70fad22020b246b -->
+<!-- phil-dev source-sha256=4a3cda3bc35da94bb43dd7af896b401e8e4a0f00bd76e286d105cc67a392ed80 -->
 # tilttek/heraldry
 
 **Des armoiries d'abord comme modèle : générées à partir d'un germe, blasonnées en anglais et en français, dessinées en
@@ -24,7 +24,7 @@ qui a besoin de bannières, ou à un livre qui les décrit. C'est une bibliothè
 | `TinctureRule` et `Violation` : la règle de couleur vérifiée sur n'importe quel écu | Implémenté et testé |
 | `Generator\CoatGenerator` et `Generator\Seed` : des armes semées et reproductibles qui respectent la règle | Implémenté et testé |
 | `Blazon\Blazonry`, `Blazon\EnglishBlazon`, `Blazon\FrenchBlazon` : le blason écrit en anglais et en français | Implémenté et testé |
-| `Svg\SvgRenderer`, `Svg\Palette` : le dessin SVG, quatre formes d'écu et les fourrures | Implémenté et testé |
+| `Svg\SvgRenderer`, `Svg\Palette`, `Svg\Style` : le dessin SVG, quatre formes d'écu et les fourrures, en couleurs ou en hachures | Implémenté et testé |
 | La lecture d'un blason écrit pour le remettre dans le modèle | Pas commencé |
 
 ## Documentation
@@ -36,7 +36,7 @@ qui a besoin de bannières, ou à un livre qui les décrit. C'est une bibliothè
 | [La règle de couleur](doc/fr/tincture-rule.md) | Métal, couleur et fourrure ; où la règle lie et où elle ne lie pas. |
 | [Générer des armes](doc/fr/generating.md) | Les germes, la reproductibilité, et ce que le générateur tire, et à quelle fréquence. |
 | [Le blason](doc/fr/blazon.md) | L'ordre et la grammaire des blasons anglais et français. |
-| [Le dessin](doc/fr/drawing.md) | L'image SVG, son accessibilité, ses identifiants, la palette et l'assainisseur. |
+| [Le dessin](doc/fr/drawing.md) | L'image SVG, son accessibilité, ses identifiants, la palette, les hachures et l'assainisseur. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet, ses cibles de fuzzing et ses bancs d'essai. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48b136dd21599868566ebd9ab4d18caa2f6ce20c1b90bbc8dc279a5de1a58575 -->
+<!-- phil-dev source-sha256=e1a0dffc8d17f6160e5bebed5c95f3f70d73f0c24ca86ebcae2ac85445340bb7 -->
 # Éditions et phases
 
 Une édition est une année des prix, ou celle d'un congrès : sa clé, son nom, ses catégories, et si elle compte une
@@ -76,7 +76,8 @@ moins de deux options ne prend aucun bulletin.
 Un `Nominee` dans un bulletin, dont la clé n'est pas encore un candidat, est un ajout : la `NomineeEligibility` de
 l'application le vérifie d'abord, et un refus est lancé comme `Refusal::Ineligible` avec la raison donnée, pour que le
 votant la lise. Un candidat qu'un organisateur propose est vérifié de la même façon. Une catégorie offre au plus 100
-candidats dans une phase, le maximum qu'un bulletin de `phil/poll` contient ; au-delà, `Refusal::TooManyCandidates`.
+candidats dans une phase, le maximum qu'un bulletin de `phil/poll` contient, et 99 quand sa finale offre « aucun prix »,
+qui prend la dernière place : une égalité peut mener tous les candidats en finale. Au-delà, `Refusal::TooManyCandidates`.
 Un ajout ne rejoint les candidats que si son bulletin est valide.
 
 ## Votants

@@ -13,13 +13,17 @@ of any game system: the rules of a system declare the activities, and the librar
   on the resources the system names.
 - **A queue per character.** Up to 8 open activities a character, worked on in the order chosen. An advance spends its
   days on each queue: the days one activity does not need go to the next.
+- **Projects several characters share.** An activity chosen as a shared project is joined by other characters of the
+  campaign: each spends its own days on it, once, and the project keeps how many.
+- **Steps that follow one another.** An activity may require others completed, or a measure of the character at a
+  minimum; the game master may waive them.
 - **Rolls from the table or from a roller.** An activity whose days are spent ends with its outcome when it is fixed,
   or when a roller rolls its dice; otherwise it waits for the total rolled at the table.
 - **The game master decides.** They confirm the outcome, or choose another, and may cancel an open activity; a player
   cancels theirs while it is queued. The application debits the costs and applies the effects when it is told.
 - **A log that does not change with the rules.** Each entry keeps the activity as it was declared when it was chosen.
-- **Bounded.** 64 activities a system, 16 outcomes and 16 bands an activity, 8 costs and 8 effects, 1000 entries a
-  read, 365 days an advance.
+- **Bounded.** 64 activities a system, 16 outcomes and 16 bands an activity, 8 costs, 8 effects and 8 requirements, 20
+  characters a project, 1000 entries a read, 365 days an advance.
 
 The service is the only way to change an entry. Each change is made on the version read, kept by the store — an advance
 keeps every entry it changes, or none —, then told to an observer, by identifiers only. The service keeps no state
@@ -33,8 +37,10 @@ It is a plain PHP library: one service, value objects, ports, a rule book and a 
 |---|---|
 | `Activity`, `Cost`, `Outcome`, `Effect`, `Resolution`, `Band`, `SystemRules`: the activities a system declares, bounded and checked as a whole | Implemented and tested |
 | `Entry` and `Stage`: an activity in the log of a character, from queued to confirmed or cancelled | Implemented and tested |
-| `Downtime`: choose, advance a campaign, record a roll, confirm, cancel, read a log | Implemented and tested |
-| `Contract\Roster`, `Contract\Roller`, `Contract\RuleBook`, `Contract\EntryStore` and `Contract\DowntimeObserver` | Implemented and tested |
+| `Contribution`: the days each character spent on a shared project | Implemented and tested |
+| `Requirement`: the activities completed and the measures an activity requires | Implemented and tested |
+| `Downtime`: choose, join and leave a shared project, advance a campaign, record a roll, confirm, cancel, read a log | Implemented and tested |
+| `Contract\Roster`, `Contract\Roller`, `Contract\RuleBook`, `Contract\EntryStore`, `Contract\Measures` and `Contract\DowntimeObserver` | Implemented and tested |
 | `Rules\InMemoryRuleBook` and `Store\InMemoryEntryStore` | Implemented and tested |
 | A Symfony bundle: the Doctrine store, the rules read from configuration, the forms and a Stimulus log | Not started |
 

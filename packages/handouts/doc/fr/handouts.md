@@ -35,9 +35,9 @@ l'échappe là où elle le montre.
 
 ## Pièces jointes et types de média
 
-Une `Attachment` nomme un fichier du stockage de l'application par sa référence, avec son type de média — `type/soustype`
-en minuscules, sans paramètres — et une description de 1 à 500 caractères, qui le remplace là où on ne peut ni le voir
-ni l'entendre : un lecteur d'écran, une feuille imprimée, une connexion lente.
+Une `Attachment` nomme un fichier du stockage de l'application par sa référence, avec son type de média —
+`type/soustype` en minuscules, sans paramètres — et une description de 1 à 500 caractères, qui le remplace là où on ne
+peut ni le voir ni l'entendre : un lecteur d'écran, une feuille imprimée, une connexion lente.
 
 La bibliothèque ne lit, ne stocke ni ne sert jamais le fichier. L'application vérifie le vrai type du fichier quand elle
 le stocke, et ne le sert qu'à un joueur pour qui `canSee()` est vrai.

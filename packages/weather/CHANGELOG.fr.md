@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ec8ec6090dd7db92b82e05fbb4f683a8721e2533024944cfa755bd079898eae -->
+<!-- phil-dev source-sha256=f902148cd3818ca5d35876da09448ed2033f1bce66053f059546935d8cad3006 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/weather` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Modifié
 

@@ -13,6 +13,7 @@ use Tilttek\Heraldry\Generator\CoatGenerator;
 use Tilttek\Heraldry\Generator\Seed;
 use Tilttek\Heraldry\Language;
 use Tilttek\Heraldry\ShieldShape;
+use Tilttek\Heraldry\Svg\Style;
 use Tilttek\Heraldry\Svg\SvgRenderer;
 use Tilttek\Heraldry\TinctureRule;
 
@@ -20,15 +21,16 @@ require getenv('PHIL_DEV_AUTOLOAD');
 
 $generator = new CoatGenerator();
 $renderer = new SvgRenderer();
+$engraver = new SvgRenderer(style: Style::Hatching);
 $rule = new TinctureRule();
 $sanitizer = new SvgSanitizer(new Policy()->withIdPrefix(null)->withAttributes('role', 'aria-labelledby'));
 $shapes = ShieldShape::cases();
 
 /** @var PhpFuzzer\Config $config */
-$config->setTarget(static function (string $input) use ($generator, $renderer, $rule, $sanitizer, $shapes): void {
+$config->setTarget(static function (string $input) use ($generator, $renderer, $engraver, $rule, $sanitizer, $shapes): void {
     $coat = $generator->generate(Seed::fromHex(hash('sha256', $input)));
     $byte = '' === $input ? 0 : ord($input[0]);
-    $svg = $renderer->render($coat, $shapes[$byte % 4], 0 === $byte % 2 ? Language::English : Language::French, $input);
+    $svg = (0 === $byte % 3 ? $engraver : $renderer)->render($coat, $shapes[$byte % 4], 0 === $byte % 2 ? Language::English : Language::French, $input);
 
     if (!$rule->respects($coat)) {
         throw new LogicException('A generated coat breaks the rule of tincture.');

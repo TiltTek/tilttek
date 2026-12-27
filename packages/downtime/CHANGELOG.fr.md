@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cbc5b785dae350800ecec2ff6fcf1b616f746e3aebe175fb09dff1f40eb241c -->
+<!-- phil-dev source-sha256=78dc4f992104b8a2dbfc454c31d7997a139bb2adf584ebaf14a855d2ed31c99d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,31 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+`Contract\EntryStore` a une nouvelle méthode, et ses méthodes `entriesOf()` et `openOf()` lisent les projets communs
+d'un personnage : un magasin de l'application doit suivre.
+
+### Ajouté
+
+- Projets communs : `Downtime::choose()` prend `shared`, et `join()` et `leave()` mettent d'autres personnages de la
+  campagne au travail sur le projet et les en retirent. `Contribution` garde les jours que chacun a dépensés ; une
+  avance dépense une seule fois les jours de chaque personnage, un jour chacun à tour de rôle, et ceux dont le projet
+  n'a pas besoin vont à l'entrée suivante de chaque file. Le projet est une seule entrée à une seule version : de deux
+  changements faits en même temps, le second est refusé et rien n'en est conservé.
+- `Entry::$contributions`, `isShared()`, `contributors()`, `spentBy()`, `concerns()`, `joinedBy()`, `leftBy()` et
+  `advancedWith()` ; `Entry::MAX_CONTRIBUTORS`, 20 personnages.
+- `Event\ProjectJoined` et `Event\ProjectLeft`.
+- Prérequis : `Activity::$requirements`, jusqu'à 8 `Requirement`, chacun une activité terminée, avec les issues qui
+  comptent, ou une mesure du personnage à un minimum. `Downtime::choose()` refuse avec `Exception\RequirementsUnmet`,
+  sauf si le maître de jeu passe `waive` ; `Downtime::unmet()` dit ce qui manque.
+- `Contract\Measures` : les mesures des personnages, telles que l'application les garde.
+- `SystemRules::following()` : les activités qui en exigent une, les étapes suivantes d'une chaîne. Des règles dont les
+  prérequis nomment une activité ou une issue non déclarée, ou forment un cercle, sont refusées.
+- `Contract\EntryStore::confirmedOutcomes()` : les issues confirmées d'une activité à laquelle un personnage a
+  travaillé.
+
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92e253d6dce7520d58934032831610175caeb2dc2bf3e997631218377142b74c -->
+<!-- phil-dev source-sha256=913bbec940512be30a8bb7a6d096eb70e97ec99bf2e42609ae35867c716b4b7e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.4.2-alpha.
+
+### Modifié
+
+- Exige `tilttek/sets` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
+
+## 0.4.1-alpha - 2026-12-26
 
 ### Corrigé
 

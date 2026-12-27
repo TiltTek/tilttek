@@ -1,0 +1,95 @@
+{
+    "attribution": "This work is based on Firelights, product of Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and licensed for our use under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/)",
+    "tables": {
+        "approaches": [
+            {
+                "key": "forceful",
+                "name": "Forceful"
+            },
+            {
+                "key": "patient",
+                "name": "Patient"
+            },
+            {
+                "key": "quick",
+                "name": "Quick"
+            }
+        ],
+        "outcomes": [
+            {
+                "key": "light",
+                "name": "Light",
+                "description": "The score is higher than both cards."
+            },
+            {
+                "key": "shade",
+                "name": "Shade",
+                "description": "The score is higher than one card."
+            },
+            {
+                "key": "darkness",
+                "name": "Darkness",
+                "description": "The score is higher than neither card."
+            }
+        ],
+        "actions": [
+            {
+                "key": "confront-risk",
+                "name": "Confront Risk",
+                "description": "Action+Approach. A full success, a partial success, or a setback and 1 Fatigue."
+            },
+            {
+                "key": "search-for-treasures",
+                "name": "Search for Treasures",
+                "description": "Action+Approach. 2 treasures, 1 treasure, or a Curse and 1 Fatigue."
+            },
+            {
+                "key": "buy-information",
+                "name": "Buy Information",
+                "description": "Action+Treasures spent. Precise, partial or ambiguous information."
+            },
+            {
+                "key": "discover-a-region",
+                "name": "Discover a Region",
+                "description": "Action+Approach. Both cards join the map, one does, or one does face down with 1 Fatigue."
+            },
+            {
+                "key": "fight-a-curse",
+                "name": "Fight a Curse",
+                "description": "Action+Approach. Both cards are stacked on the Curse, one is, or Evade Danger follows."
+            },
+            {
+                "key": "evade-danger",
+                "name": "Evade Danger",
+                "description": "Action+Approach. No harm, 1 Fatigue, or 2 Fatigue."
+            },
+            {
+                "key": "get-an-answer-from-the-oracle",
+                "name": "Get an Answer From the Oracle",
+                "description": "Action+2 if likely, +0 if unlikely, +1 otherwise. “Yes, and”, “yes, but”, or “no, and”."
+            }
+        ],
+        "curses": [
+            {
+                "key": "calamity",
+                "name": "Calamity",
+                "description": "Strength 5. Hearts and diamonds count as two cards."
+            },
+            {
+                "key": "screecher",
+                "name": "Screecher",
+                "description": "Strength 8. Spades and clubs count as two cards."
+            },
+            {
+                "key": "hollow",
+                "name": "Hollow",
+                "description": "Strength 8. Spades count as two cards."
+            },
+            {
+                "key": "talon",
+                "name": "Talon",
+                "description": "Strength 13. Hearts count as two cards."
+            }
+        ]
+    }
+}

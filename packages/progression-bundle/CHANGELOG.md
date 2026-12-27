@@ -21,9 +21,7 @@ to run.
   as those of `Ann` or `ánn`: the tables took the default collation of the server, which ignores case and accents.
   `ProgressionTables::configure()` takes the platform of the connection, which the schema listener gives.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-26
 
 ### Changed
 

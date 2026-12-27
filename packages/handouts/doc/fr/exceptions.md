@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d01ff5f781e999fbc88f39b8c906fd3f473ec4129bc1cc7851e8214475eba81 -->
+<!-- phil-dev source-sha256=96fc90e96f96cdf9144c96494bb328f0e569bb6f5bb004ff5e59e499d3be25c3 -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Exception\HandoutException` : attrapez celle-ci pour les attraper
@@ -6,7 +6,7 @@ toutes.
 
 | Exception | Étend | Levée quand |
 |---|---|---|
-| `Exception\InvalidHandout` | `InvalidArgumentException` | Une valeur est hors des bornes : un titre, un texte, une pièce jointe, un type de média, un signal, une audience ou une limite |
+| `Exception\InvalidHandout` | `InvalidArgumentException` | Une valeur est hors des bornes : un titre, un texte, une pièce jointe, un type de média, un signal, une audience, une durée limitée ou une limite |
 | `Exception\UnknownHandout` | `OutOfBoundsException` | Aucun document ne porte la référence |
 | `Exception\HandoutRefused` | `DomainException` | Un acte que les règles refusent, avec son `Refusal` dans `$refusal` |
 

@@ -9,6 +9,7 @@ Every public type of the package, with its role.
 | `Visibility` | Read by the player, or by the team only. |
 | `Section` | A titled part of a sheet and its fields. |
 | `SheetTemplate` | The sheet of a game, at a version. |
+| `Requirement` | An option of the sheet that asks for another one. |
 | `Character` | A character of a game, its player and its values. |
 | `Rebase` | A character moved to another version of its template. |
 | `SetAside` | A value the other version no longer holds, and why. |

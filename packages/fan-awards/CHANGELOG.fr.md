@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6627aae5ef379c2045ff1e70475cbba7124ae351a43517990c00db5e94b4da64 -->
+<!-- phil-dev source-sha256=92103aee1a1004c64b8c04e0a49529cbe39df1d2ea2385f192b48df9a88ac470 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- Une finale de 100 candidats à égalité qui offrait aussi « aucun prix » avait 101 options, une de plus que ce que
+  `phil/poll` accepte : aucun bulletin n'était reçu, la phase ne pouvait pas être fermée, et l'édition restait en finale.
+  Une catégorie dont la finale offre « aucun prix » prend maintenant 99 candidats, et `Refusal::TooManyCandidates`
+  au-delà : « aucun prix » garde toujours sa place.
+- Une édition déjà arrêtée là continue : `FanAwards::finalOptions()` donne ses 100 finalistes sans « aucun prix ».
+
+## 0.2.0-alpha - 2026-12-26
 
 ### Modifié
 

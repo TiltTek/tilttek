@@ -6,6 +6,16 @@ All notable changes to `tilttek/player-handbook` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `PlayerHandbook::sectionFor()`: one section as the player reads it, for a link that leads straight to it. Who may read
+  it is checked again each time, and the refusal, `HandbookNotFound::forSection()`, is the same for a hidden section and
+  for one that does not exist.
+
 ## 0.1.0-alpha - 2026-12-15
 
 ### Added

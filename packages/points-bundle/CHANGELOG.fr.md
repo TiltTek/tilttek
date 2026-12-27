@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12b68129a877c911d59bf40065850a9efa938fed3459e789e650aa32cf286043 -->
+<!-- phil-dev source-sha256=c69c327af382ec84b381dbfbad6fcebc76a723c9184d44dd5cb9ec6a76bdaba0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,9 +23,7 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
   sont distinctes : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
   `PointsTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
 
-## Unreleased
-
-La prochaine version est la 0.3.2-alpha.
+## 0.3.2-alpha - 2026-12-26
 
 ### Corrigé
 

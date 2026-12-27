@@ -57,6 +57,16 @@ final class TokenRefused extends DomainException implements LuckTokensException
         return new self(\sprintf('%s cannot pass tokens to themselves.', $holder->toString()));
     }
 
+    public static function replacedByThemselves(ResourceReference $holder): self
+    {
+        return new self(\sprintf('%s cannot replace themselves.', $holder->toString()));
+    }
+
+    public static function notInPlay(ResourceReference $holder): self
+    {
+        return new self(\sprintf('%s has no tokens to move: the ledger does not name them, or they were replaced already.', $holder->toString()));
+    }
+
     public static function operationReused(string $operation): self
     {
         return new self(\sprintf('The operation %s was done already, with other values; an operation identifier names one operation.', $operation));

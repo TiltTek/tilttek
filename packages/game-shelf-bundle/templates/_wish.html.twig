@@ -1,0 +1,8 @@
+{#
+ # A wish on one line: its game, how much it is wanted and what is wished of it.
+ #
+ # line: the `WishLine`
+ #}
+{%- set domain = 'tilttek_game_shelf' -%}
+<strong>{{ line.title }}</strong> · {{ ('level.' ~ (line.wish.level.value|default('none')))|trans({}, domain) }}
+{%- for kind in line.wish.kinds %} {% component (phil_ux_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ ('kind.' ~ kind.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endfor -%}

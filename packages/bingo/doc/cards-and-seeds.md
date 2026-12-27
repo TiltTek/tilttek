@@ -16,6 +16,10 @@ and it seeds PHP's `Xoshiro256StarStar` engine, from which a `Random\Randomizer`
 and shuffles them; the free centre is put back in the middle. A seeded engine and these methods give the same results
 on every PHP version, so the same secret, game and serial always draw the same layout.
 
+When squares say [how hard they are](running-a-game.md#cards-as-hard-as-one-another), the generator picks from each level
+in turn, the easiest first, then shuffles them all. The pool and its difficulties are part of the draw: changing either
+in a game under way changes the layout of its cards, which then fail their check.
+
 No seed comes from the browser: without the secret, nobody can tell another player's card nor choose their own, and
 the server needs nothing but the serial to draw a card again.
 

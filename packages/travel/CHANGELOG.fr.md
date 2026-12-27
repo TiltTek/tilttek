@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed722916c546e7fa912b12f102a1e6cd56946f389a5ace5d5e94970a09825a86 -->
+<!-- phil-dev source-sha256=57e4f211aac72f9cf35c3603241516f949bfc5a94f9a4eb0144d7aea5c47cb12 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/travel` seront consignés dans ce fich
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

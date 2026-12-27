@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20e9d4e6a7561d01feed6afd6221f85dfd032494c4b6c39b0c9b6f46ff49495d -->
+<!-- phil-dev source-sha256=e1fbcd9c19c05a1c73bd7cc5efe98c438f4ee01c17484d367ba960759d5061c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,9 +21,7 @@ qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne.
   ne partagent plus un seul compte : les tables prenaient la collation par défaut du serveur, qui ignore la casse et
   les accents. `PlayInsightsTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Modifié
 

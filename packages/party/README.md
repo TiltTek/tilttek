@@ -35,11 +35,12 @@ account, and its events carry identifiers only.
 | `Parties`: form, rename, change system, disband, join, leave, assign roles, set standing, read, erase | Implemented and tested |
 | `Purse`, `Split`: the shared coins, deposits, withdrawals, shares and their distribution | Implemented and tested |
 | `LootItem`: shared loot, its quantity, its holder or the stash | Implemented and tested |
+| `LedgerEntry`: what moved in the purse and the loot, how many, to whom and by whom | Implemented and tested |
 | `Note`: the notes members share, with their author and moments | Implemented and tested |
 | `Composition\RoleCatalogue`, `Composition\CompositionAdvisor`, `Composition\Composition`: the composition against the system's roles | Implemented and tested |
 | `Contract\PartyStore`, with `Store\InMemoryPartyStore` | Implemented and tested |
 | `Contract\PartyObserver`, `PartyChanged`: what is told, identifiers only | Implemented and tested |
-| `Limits`: members per party, parties per member, loot entries and notes per party | Implemented and tested |
+| `Limits`: members per party, parties per member, loot entries, notes and ledger lines per party | Implemented and tested |
 | A Symfony bundle: Doctrine store, services, forms and translations | Not started |
 
 ## Documentation
@@ -48,7 +49,7 @@ account, and its events carry identifiers only.
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
 | [Parties and members](doc/parties.md) | Forming, joining, roles, standing, leaving, disbanding and erasure. |
-| [What the party shares](doc/shared.md) | The purse and its shares, the loot and its holders, the notes. |
+| [What the party shares](doc/shared.md) | The purse and its shares, the loot and its holders, the ledger, the notes. |
 | [Composition](doc/composition.md) | Roles from a system, the fair share, missing and crowded roles. |
 | [Extension points](doc/extension-points.md) | The store, observers, limits and the clock. |
 | [Exceptions](doc/exceptions.md) | `PartyException` and its exceptions, with the refusals and their messages. |

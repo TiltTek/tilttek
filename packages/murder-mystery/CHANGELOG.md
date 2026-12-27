@@ -6,6 +6,20 @@ All notable changes to `tilttek/murder-mystery` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `MurderMystery::castLate()` gives a latecomer an optional character nobody plays, between the first round and the
+  reveal.
+- `MurderMystery::replace()` and `Party::withReplacement()` give the role of a guest who left to a newcomer. The
+  newcomer reads the booklet and the clues of that role alone; the guest who left no longer sees the party, and their
+  accusation goes with them.
+- `HostGuide`, `Mystery::$guide` and `MurderMystery::guide()`: an opening to read aloud and a guide for each round, read
+  by the host only. It holds neither the solution, nor the booklets, nor the clues, so that it can be printed.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e13ba8941c501430c02364d5b7d0acd8ccd56411de177d3a978f0c1c741b6f38 -->
+<!-- phil-dev source-sha256=6de19cb58bacc1dbf5fed2f33f8ecdfbef0227dadf4f635bc1f3acf8786d47b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-26
 
 ### Sécurité
 

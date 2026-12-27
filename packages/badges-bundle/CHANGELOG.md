@@ -22,9 +22,7 @@ nothing to run.
   default collation of the server, which ignores case and accents. `BadgesTables::configure()` takes the platform of the
   connection, which the schema listener gives.
 
-## Unreleased
-
-The next version is 0.3.4-alpha.
+## 0.3.4-alpha - 2026-12-26
 
 ### Changed
 

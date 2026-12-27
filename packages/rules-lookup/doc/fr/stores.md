@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a9eba4da3035c7d1e5acfab20a4b889deb934b145e8e8cb72f5ad1738214003 -->
+<!-- phil-dev source-sha256=50179b5cb1c272f4ff93973acd13c13d1016678ad023ecb7928db7043a67edef -->
 # Dépôts
 
 ## Le port
@@ -30,7 +30,8 @@ Le dépôt ne change plus une fois construit : un *worker* le partage entre les 
 dépôt. Deux règles de même identifiant sont refusées avec une `InvalidRule`.
 
 Une recherche ne lit que les règles qui contiennent chaque mot dans un titre ou un texte, trouvées par l'index, avant de
-les noter dans la locale du lecteur. Le début d'un mot tient lieu de 64 mots du dépôt au plus.
+les noter dans la locale du lecteur. Le début d'un mot, ou un mot avec une faute de frappe, tient lieu de 64 mots du
+dépôt au plus. Seule une recherche qui ne trouve rien lit tout le vocabulaire, pour les mots à une faute de frappe près.
 
 ## Un dépôt à vous
 
@@ -38,7 +39,9 @@ Un dépôt dans une base de données — sur Doctrine DBAL — ou dans un moteur
 l'application écrit, ou qu'un futur bundle fournit : il implémente `Contract\RuleStore`, normalise les mots des règles
 comme le fait la bibliothèque, et garde avec lui la provenance de chaque règle, pour que chaque résultat porte encore
 son attribution. La requête qu'il reçoit est déjà vérifiée et normalisée : `RuleQuery::$words` et
-`RuleQuery::phrase()` sont ce qu'il cherche.
+`RuleQuery::phrase()` sont ce qu'il cherche. Un dépôt qui pardonne les
+fautes de frappe donne les mots qu'il a cherchés à la place dans `RuleMatches::$closeWords`, normalisés, par mot tapé :
+les résultats sont alors dits approximatifs, et les extraits marquent ces mots.
 
 Quand les règles d'un système changent — un paquet de données importé ou mis à jour —, l'application envoie
 `Message\ReindexRules` avec la clé et la version du système, et le *handler* de son propre dépôt relit les règles et les

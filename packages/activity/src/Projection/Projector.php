@@ -6,6 +6,7 @@ namespace Tilttek\Activity\Projection;
 
 use DateTimeImmutable;
 use Tilttek\Activity\Contract\OutOfPlay;
+use Tilttek\Activity\Entry;
 use Tilttek\Activity\Exception\InvalidActivity;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Log\ActivityLog;
@@ -17,6 +18,9 @@ use Tilttek\Activity\Log\ActivityLog;
  * The checkpoint moves after each batch, so a failure loses at most one batch, handed again on the next run. Entries
  * the projection's filter leaves out move the checkpoint too: a projection that reads one verb does not scan the
  * same thousand entries of another verb on every run.
+ *
+ * A rebuild stopped halfway stays marked in the checkpoints, and the next catch-up takes it up: where it stopped once
+ * the projection was reset, from the reset otherwise.
  *
  * The entries of a member out of play are not handed to it; the checkpoint moves past them.
  *
@@ -37,32 +41,33 @@ final readonly class Projector
     }
 
     /**
-     * Hands the projection the entries after its checkpoint.
+     * Hands the projection the entries after its checkpoint, once the rebuild left unfinished is, if there is one.
      *
      * @return int how many entries it applied
      */
     public function catchUp(Projection $projection): int
     {
-        return $this->run($projection, $projection->filter(), $this->checkpoints->position($projection->name()));
+        $mark = new RebuildMark($this->checkpoints, $projection->name());
+
+        if ($mark->isPending()) {
+            return $this->replay($projection, $mark, $mark->since());
+        }
+
+        return $this->run($projection, $projection->filter());
     }
 
     /**
      * Resets the projection from `since` on — entirely when `since` is null — and hands it the activities of that
-     * period again, from the start of the journal.
+     * period again, from the start of the journal. The start is the earlier one when a rebuild left unfinished had
+     * forgotten more.
      *
      * @return int how many entries it applied
      */
     public function rebuild(Projection $projection, ?DateTimeImmutable $since = null): int
     {
-        $projection->reset($since);
-        $filter = $projection->filter();
+        $mark = new RebuildMark($this->checkpoints, $projection->name());
 
-        // The later of the two starts: a projection that reads from a date on never reads earlier.
-        if ($since instanceof DateTimeImmutable) {
-            $filter = $filter->since(max($filter->since ?? $since, $since));
-        }
-
-        return $this->run($projection, $filter, 0);
+        return $this->replay($projection, $mark, $mark->begin($since, $this->log->lastPosition()));
     }
 
     /**
@@ -81,14 +86,45 @@ final readonly class Projector
         return max(0, $this->log->lastPosition() - $this->checkpoints->position($projection->name()));
     }
 
-    private function run(Projection $projection, Filter $filter, int $after): int
+    private function replay(Projection $projection, RebuildMark $mark, ?DateTimeImmutable $since): int
+    {
+        if (!$mark->isReset()) {
+            // Before the reset: a reset that is not followed by its replay must show as a lag.
+            $this->checkpoints->save($projection->name(), 0);
+            $projection->reset($since);
+            $mark->reset();
+        }
+
+        $filter = $projection->filter();
+
+        // The later of the two starts: a projection that reads from a date on never reads earlier.
+        if ($since instanceof DateTimeImmutable) {
+            $filter = $filter->since(max($filter->since ?? $since, $since));
+        }
+
+        $applied = $this->run($projection, $filter, $mark->end());
+        $mark->clear();
+
+        // What was written since the rebuild began is no part of its period: an older activity cancelled meanwhile counts.
+        return $applied + $this->run($projection, $projection->filter());
+    }
+
+    /**
+     * Hands the projection the entries after its checkpoint, up to the position when one is given.
+     */
+    private function run(Projection $projection, Filter $filter, ?int $until = null): int
     {
         $name = $projection->name();
-        $end = $this->log->lastPosition();
+        $after = $this->checkpoints->position($name);
+        $end = $until ?? $this->log->lastPosition();
         $applied = 0;
 
         do {
-            $entries = $this->log->read($after, $this->batchSize, $filter);
+            $entries = array_filter(
+                $this->log->read($after, $this->batchSize, $filter),
+                static fn (Entry $entry): bool => $entry->position <= ($until ?? \PHP_INT_MAX),
+            );
+            $full = \count($entries) === $this->batchSize;
 
             foreach ($entries as $entry) {
                 $after = $entry->position;
@@ -103,7 +139,6 @@ final readonly class Projector
 
             // A short batch is the last: the checkpoint then moves to the end of the journal as it was when the run
             // began, past the entries the filter left out.
-            $full = \count($entries) === $this->batchSize;
             $this->checkpoints->save($name, $full ? $after : max($after, $end));
         } while ($full);
 

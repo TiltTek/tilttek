@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bb018b6f6e5109606ace534e59accea2bca67f27708ded82b4b29e040491724 -->
+<!-- phil-dev source-sha256=5c64089ca22c1e0c3769decdbc71d6a180a2c17b17e4a7e9265afc7024d078e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.1.2-alpha.
+
+### Corrigé
+
+- Le guide de contribution français nomme la licence du matériel, CC BY 4.0, et non plus CC BY 3.0.
+
+## 0.1.1-alpha - 2026-12-26
 
 ### Sécurité
 

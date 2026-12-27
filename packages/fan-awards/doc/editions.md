@@ -73,7 +73,8 @@ the first nominees of an open category arrive one by one. A final with fewer tha
 A `Nominee` in a ballot whose key is not yet a candidate is written in: the application's `NomineeEligibility` checks
 it first, and a refusal is thrown as `Refusal::Ineligible` with the reason it gave, for the voter to read. A nominee an
 organiser proposes is checked the same way. A category offers at most 100 nominees in a phase, the most a ballot of
-`phil/poll` holds; beyond, `Refusal::TooManyCandidates`. A write-in joins the candidates only when its ballot is valid.
+`phil/poll` holds, and 99 when its final offers "no award", which takes the last place: a tie may send every nominee to
+the final. Beyond, `Refusal::TooManyCandidates`. A write-in joins the candidates only when its ballot is valid.
 
 ## Voters
 

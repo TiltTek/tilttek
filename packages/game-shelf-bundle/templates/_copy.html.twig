@@ -1,0 +1,11 @@
+{#
+ # A copy on one line: its game, its statuses and its edition, and its location for its member alone.
+ #
+ # line: the `CopyLine`
+ #}
+{%- set domain = 'tilttek_game_shelf' -%}
+{%- set copy = line.copy -%}
+<strong>{{ line.title }}</strong>
+{%- for status in copy.statuses %} {% component (phil_ux_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ ('status.' ~ status.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endfor %}
+{%- if copy.edition is not null %} · {{ 'copy.of_edition'|trans({edition: copy.edition}, domain) }}{% endif %}
+{%- if copy.location is not null %} · {{ 'copy.kept_at'|trans({location: copy.location}, domain) }}{% endif -%}

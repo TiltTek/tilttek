@@ -22,9 +22,7 @@ to run.
   ignores case and accents. `TableSafetyTables::configure()` takes the platform of the connection, which the schema
   listener gives.
 
-## Unreleased
-
-The next version is 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-26
 
 The answers gain a place in the database, which takes a migration; the renewal of a subscription is a `POST` with a CSRF
 token; and `symfony/rate-limiter` is required: see `doc/upgrading.md`.

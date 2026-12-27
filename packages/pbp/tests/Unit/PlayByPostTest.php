@@ -336,10 +336,10 @@ final class PlayByPostTest extends TestCase
         self::assertSame('Links: https://example.com', $this->pbp->post('free', 'a', PostKind::OutOfCharacter, 'Links: https://example.com', $this->minutes(20))->body);
 
         foreach (['See https://example.com', 'See WWW.example.com', 'ftp://x', 'git+ssh://host'] as $body) {
-            $this->invalid(fn (): mixed => $this->pbp->post('closed', 'a', PostKind::OutOfCharacter, $body, $this->minutes(2)), 'The game "strict" takes no link in its posts.');
+            $this->invalid(fn (): mixed => $this->pbp->post('closed', 'a', PostKind::OutOfCharacter, $body, $this->minutes(2)), 'The game "strict" takes no link.');
         }
 
-        $this->invalid(fn (): mixed => $this->pbp->edit('closed', 1, 'a', 'www.example.com', $this->minutes(2)), 'The game "strict" takes no link in its posts.');
+        $this->invalid(fn (): mixed => $this->pbp->edit('closed', 1, 'a', 'www.example.com', $this->minutes(2)), 'The game "strict" takes no link.');
     }
 
     public function testASceneHoldsTenThousandPosts(): void
@@ -663,6 +663,45 @@ final class PlayByPostTest extends TestCase
         self::assertEquals($this->minutes(50), $this->pbp->scenes('g', 'b')[0]->lastActivityAt);
         $this->pbp->post('turns', 'a', PostKind::Whisper, 'Only gm.', $this->minutes(20), ['gm']);
         self::assertEquals(new Scene('turns', 'g', 'The fight', $this->minutes(10), ['a', 'b', 'c'], TurnMode::Ordered, turnSince: $this->minutes(10)), $this->pbp->scenes('g', 'c')[0]);
+    }
+
+    public function testTheGameMasterKeepsWhereTheStoryStands(): void
+    {
+        $this->pbp->post('turns', 'a', PostKind::InCharacter, 'I draw my sword.', $this->minutes(11));
+        $before = $this->pbp->scene('turns');
+
+        $summarized = $this->pbp->summarize('turns', "The bandits hold the bridge.\nBen is hurt.", 'gm');
+
+        self::assertSame($summarized, $this->store->scene('turns'));
+        self::assertSame("The bandits hold the bridge.\nBen is hurt.", $summarized->summary);
+        self::assertSame($before->revision + 1, $summarized->revision);
+        self::assertEquals([$before->turnIndex, $before->turnSince, $before->lastActivityAt, $before->posts], [$summarized->turnIndex, $summarized->turnSince, $summarized->lastActivityAt, $summarized->posts]);
+        self::assertSame($summarized->summary, $this->pbp->scenes('g', 'c')[0]->summary);
+        self::assertSame('', $this->pbp->scenes('g', 'a')[0]->summary);
+
+        $this->pbp->post('turns', 'b', PostKind::InCharacter, 'I fall back.', $this->minutes(12));
+        self::assertSame($summarized->summary, $this->pbp->archive('turns', 'gm')->summary);
+        self::assertSame('Ben is safe.', $this->pbp->summarize('turns', 'Ben is safe.', 'gm')->summary);
+        self::assertFalse($this->pbp->scene('turns')->isOpen());
+        self::assertSame('', $this->pbp->summarize('turns', '', 'gm')->summary);
+    }
+
+    public function testASummaryIsTheGameMastersAndKeepsTheRulesOfTheGame(): void
+    {
+        $this->denied(fn (): mixed => $this->pbp->summarize('free', 'Mine now.', 'a'), 'Only the game master of "g" does this.');
+        $this->fails(fn (): mixed => $this->pbp->summarize('none', 'Nothing.', 'gm'), SceneNotFound::class, 'No scene "none".');
+        $this->invalid(fn (): mixed => $this->pbp->summarize('free', ' ', 'gm'), 'The summary of a scene is UTF-8 text without control characters, 2000 bytes at most, not blank.');
+        $this->invalid(fn (): mixed => $this->pbp->summarize('free', str_repeat('a', 2_001), 'gm'), 'The summary of a scene is UTF-8 text without control characters, 2000 bytes at most, not blank.');
+        self::assertSame('', $this->pbp->scene('free')->summary);
+        self::assertSame(2_000, \strlen($this->pbp->summarize('free', str_repeat('a', 2_000), 'gm')->summary));
+
+        $this->pbp->createGame(new Game('plain', 'gm', 'No links', linksAllowed: false));
+        self::assertSame('It begins.', $this->pbp->openScene(new Scene('start', 'plain', 'Start', $this->minutes(0), summary: 'It begins.'), 'gm')->summary);
+        $refusal = 'The game "plain" takes no link.';
+        $this->invalid(fn (): mixed => $this->pbp->summarize('start', 'See https://example.com', 'gm'), $refusal);
+        $this->invalid(fn (): mixed => $this->pbp->openScene(new Scene('next', 'plain', 'Next', $this->minutes(0), summary: 'See https://example.com'), 'gm'), $refusal);
+        self::assertSame('It begins.', $this->pbp->scene('start')->summary);
+        self::assertNull($this->store->scene('next'));
     }
 
     private function diceError(string $notation): string

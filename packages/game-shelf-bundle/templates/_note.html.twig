@@ -1,0 +1,17 @@
+{#
+ # A note: its game, its rating, its plays, its tags and its comment.
+ #
+ # line: the `NoteLine`
+ # about: the identifier the links of the note are described by, or null
+ #}
+{%- set domain = 'tilttek_game_shelf' -%}
+{%- set note = line.note -%}
+<p{% if about is not null %} id="{{ about }}"{% endif %}><strong>{{ line.title }}</strong>
+    {%- if note.rating is not null %} · {{ 'notes.rating'|trans({rating: note.rating}, domain) }}{% endif %}
+    {%- if note.plays > 0 %} · {{ 'notes.plays'|trans({count: note.plays}, domain) }}{% endif %}</p>
+{%- if note.tags is not empty %}
+<p>{{ 'notes.tags'|trans({tags: note.tags|join(', ')}, domain) }}</p>
+{%- endif %}
+{%- if note.comment is not null %}
+<p class="tilttek-game-shelf__comment">{{ note.comment }}</p>
+{%- endif %}

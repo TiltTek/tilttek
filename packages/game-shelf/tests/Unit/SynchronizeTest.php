@@ -16,6 +16,7 @@ use Tilttek\GameCatalog\ExternalId;
 use Tilttek\GameCatalog\Import\CollectionFile;
 use Tilttek\GameCatalog\Import\CollectionImport;
 use Tilttek\GameCatalog\Import\CollectionItem;
+use Tilttek\GameCatalog\Import\RowError;
 use Tilttek\GameCatalog\Store\InMemoryCatalogStore;
 use Tilttek\GameShelf\Copy;
 use Tilttek\GameShelf\CopyStatus;
@@ -125,12 +126,13 @@ final class SynchronizeTest extends TestCase
 
     public function testACopyAlreadyPreviouslyOwnedIsNotCountedAgain(): void
     {
-        $this->import([new CollectionItem('harbour', [CollectionStatus::PreviouslyOwned], null, null), $this->owned('tide')]);
-        $this->import([]);
+        $harbour = new CollectionItem('harbour', [CollectionStatus::PreviouslyOwned], null, null);
+        $this->import([$harbour, $this->owned('tide')]);
+        $this->import([$harbour]);
 
-        $import = $this->import([]);
+        $import = $this->import([$harbour]);
 
-        self::assertSame([0, 0], [$import->copiesPreviouslyOwned, $import->unchanged]);
+        self::assertSame([0, 1], [$import->copiesPreviouslyOwned, $import->unchanged]);
         self::assertSame([CopyStatus::PreviouslyOwned], $import->shelf->copy('tide')?->statuses);
     }
 
@@ -164,6 +166,39 @@ final class SynchronizeTest extends TestCase
         self::assertSame([CopyStatus::Owned], $import->shelf->copy('harbour')?->statuses);
         self::assertSame([CopyStatus::Owned], $import->shelf->copy('tide')?->statuses);
         self::assertSame([CopyStatus::PreviouslyOwned], $import->shelf->copy('ebb')?->statuses);
+    }
+
+    public function testAFileWithARowInErrorMovesNoCopy(): void
+    {
+        $this->import([$this->owned('harbour'), $this->owned('tide')]);
+
+        foreach ([new CollectionFile([], [new RowError(3, 'unread')]), new CollectionFile([], moreErrors: 1)] as $file) {
+            $import = $this->shelves->import('member', new CollectionImport([$this->owned('harbour'), $this->owned('ebb')], [], [], 0, $file), ImportMode::Synchronize);
+
+            self::assertSame(0, $import->copiesPreviouslyOwned);
+            self::assertSame([CopyStatus::Owned], $import->shelf->copy('tide')?->statuses);
+            self::assertSame([CopyStatus::Owned], $import->shelf->copy('ebb')?->statuses);
+        }
+
+        self::assertSame(1, $this->import([$this->owned('harbour'), $this->owned('ebb')])->copiesPreviouslyOwned);
+    }
+
+    public function testAFileInWhichNoGameWasReadMovesNoCopy(): void
+    {
+        $this->import([$this->owned('harbour')]);
+
+        $import = $this->import([]);
+
+        self::assertSame(0, $import->copiesPreviouslyOwned);
+        self::assertSame([CopyStatus::Owned], $import->shelf->copy('harbour')?->statuses);
+        self::assertSame(1, $this->import([], unmatched: [ExternalId::boardGameGeek(99)])->copiesPreviouslyOwned);
+    }
+
+    public function testAFileOfOneKindMovesTheCopiesItNoLongerNames(): void
+    {
+        $this->import([$this->owned('harbour')]);
+
+        self::assertSame(1, $this->import([], otherKinds: [ExternalId::boardGameGeek(2)])->copiesPreviouslyOwned);
     }
 
     public function testAnImportThatAddsOnlyKeepsTheCopiesTheFileNoLongerNames(): void

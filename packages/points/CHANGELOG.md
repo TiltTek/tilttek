@@ -8,7 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.2-alpha.
+The next version is 0.4.3-alpha.
+
+### Fixed
+
+- Points a released hold gives back to a credit that expired in part expire in their turn. The second expiry of the credit
+  was written under the key of the first: it was refused with `MovementConflict`, or with `LedgerContention` when both had
+  the same amount, and every spending, transfer and hold of the member was refused with it. Its key is now
+  `#expire-<position>:<hash>`; the credit is named by `Movement::$reverses`, as before. The accounts already blocked are
+  freed by their next expiry.
+- `Points::expireAll()` stopped at the first member whose expiry failed. It sees to every member, then raises the first
+  failure again.
+
+## 0.4.2-alpha - 2026-12-26
 
 ### Fixed
 

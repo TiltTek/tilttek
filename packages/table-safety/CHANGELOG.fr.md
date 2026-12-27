@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a4b60c9a2e58c31af4ab792106ce04a21539b4b2810529e7f32178dbd2a4221 -->
+<!-- phil-dev source-sha256=b60dd2d76de5b91033508f188100cd30206dc2af1e1a2a3ce41dfac4b4395e0e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/table-safety` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-26
 
 Un stockage de l'application suit de nouveau son contrat (`doc/fr/writing-a-store.md`) :
 `FeedbackStore::eraseParticipant()` et `purge()` laissent une place vide, `FeedbackStore::save()` et

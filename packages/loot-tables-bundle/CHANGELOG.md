@@ -8,7 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.2-alpha.
+The next version is 0.3.3-alpha.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
+## 0.3.2-alpha - 2026-12-26
 
 ### Changed
 

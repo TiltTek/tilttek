@@ -1,0 +1,360 @@
+{
+    "attribution": "This product is based on Breathless, published by Fari RPGs (https://farirpgs.com/), developed and authored by Rene-Pier Deshaies-Gelinas, and is licensed for use under the Open RPG Creative License. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.azoralaw.com/orclicense and others. All warranties are disclaimed as set forth therein.",
+    "tables": {
+        "skills": [
+            {
+                "key": "bash",
+                "name": "Bash",
+                "description": "To wreck, move or force something."
+            },
+            {
+                "key": "dash",
+                "name": "Dash",
+                "description": "To run, jump or climb."
+            },
+            {
+                "key": "sneak",
+                "name": "Sneak",
+                "description": "To hide, skulk or lurk."
+            },
+            {
+                "key": "shoot",
+                "name": "Shoot",
+                "description": "To track, throw or fire."
+            },
+            {
+                "key": "think",
+                "name": "Think",
+                "description": "To perceive, analyze or repair."
+            },
+            {
+                "key": "sway",
+                "name": "Sway",
+                "description": "To charm, manipulate or intimidate."
+            }
+        ],
+        "positions": [
+            {
+                "key": "absolute",
+                "name": "Absolute",
+                "description": "The action succeeds without a roll."
+            },
+            {
+                "key": "good",
+                "name": "Good",
+                "description": "The Skill die is one step higher for the roll."
+            },
+            {
+                "key": "standard",
+                "name": "Standard",
+                "description": "The Skill die is rolled as it is."
+            },
+            {
+                "key": "bad",
+                "name": "Bad",
+                "description": "The Skill die is one step lower for the roll."
+            },
+            {
+                "key": "impossible",
+                "name": "Impossible",
+                "description": "The action cannot be attempted."
+            }
+        ],
+        "weapons": [
+            {
+                "key": "splintered-plank",
+                "name": "Splintered plank"
+            },
+            {
+                "key": "baseball-bat",
+                "name": "Baseball bat"
+            },
+            {
+                "key": "sledgehammer",
+                "name": "Sledgehammer"
+            },
+            {
+                "key": "crowbar",
+                "name": "Crowbar"
+            },
+            {
+                "key": "cast-iron-pan",
+                "name": "Cast iron pan"
+            },
+            {
+                "key": "golf-club",
+                "name": "Golf club"
+            },
+            {
+                "key": "rusted-katana",
+                "name": "Rusted katana"
+            },
+            {
+                "key": "shovel",
+                "name": "Shovel"
+            },
+            {
+                "key": "machete",
+                "name": "Machete"
+            },
+            {
+                "key": "police-baton",
+                "name": "Police baton"
+            },
+            {
+                "key": "pitchfork",
+                "name": "Pitchfork"
+            },
+            {
+                "key": "banjo",
+                "name": "Banjo"
+            },
+            {
+                "key": "chainsaw",
+                "name": "Chainsaw"
+            },
+            {
+                "key": "skateboard",
+                "name": "Skateboard"
+            },
+            {
+                "key": "dumbbell",
+                "name": "Dumbbell"
+            },
+            {
+                "key": "cricket-bat",
+                "name": "Cricket bat"
+            },
+            {
+                "key": "fire-axe",
+                "name": "Fire axe"
+            },
+            {
+                "key": "lead-pipe",
+                "name": "Lead pipe"
+            },
+            {
+                "key": "pickaxe",
+                "name": "Pickaxe"
+            },
+            {
+                "key": "hatchet",
+                "name": "Hatchet"
+            }
+        ],
+        "long-range-weapons": [
+            {
+                "key": "revolver",
+                "name": "Revolver"
+            },
+            {
+                "key": "9mm-pistol",
+                "name": "9mm pistol"
+            },
+            {
+                "key": "hunting-rifle",
+                "name": "Hunting rifle"
+            },
+            {
+                "key": "shotgun",
+                "name": "Shotgun"
+            },
+            {
+                "key": "bow",
+                "name": "Bow"
+            },
+            {
+                "key": "flamethrower",
+                "name": "Flamethrower"
+            },
+            {
+                "key": "sniper-rifle",
+                "name": "Sniper rifle"
+            },
+            {
+                "key": "assault-rifle",
+                "name": "Assault rifle"
+            },
+            {
+                "key": "crossbow",
+                "name": "Crossbow"
+            },
+            {
+                "key": "molotov-cocktail",
+                "name": "Molotov cocktail"
+            },
+            {
+                "key": "grenade",
+                "name": "Grenade"
+            },
+            {
+                "key": "pipe-bomb",
+                "name": "Pipe bomb"
+            }
+        ],
+        "occupations": [
+            {
+                "key": "chef",
+                "name": "Chef"
+            },
+            {
+                "key": "it-technician",
+                "name": "IT technician"
+            },
+            {
+                "key": "nurse",
+                "name": "Nurse"
+            },
+            {
+                "key": "fitness-coach",
+                "name": "Fitness coach"
+            },
+            {
+                "key": "content-creator",
+                "name": "Content creator"
+            },
+            {
+                "key": "police-officer",
+                "name": "Police officer"
+            },
+            {
+                "key": "architect",
+                "name": "Architect"
+            },
+            {
+                "key": "teacher",
+                "name": "Teacher"
+            },
+            {
+                "key": "soldier",
+                "name": "Soldier"
+            },
+            {
+                "key": "mechanic",
+                "name": "Mechanic"
+            },
+            {
+                "key": "park-ranger",
+                "name": "Park ranger"
+            },
+            {
+                "key": "student",
+                "name": "Student"
+            },
+            {
+                "key": "dj",
+                "name": "DJ"
+            },
+            {
+                "key": "engineer",
+                "name": "Engineer"
+            },
+            {
+                "key": "drifter",
+                "name": "Drifter"
+            },
+            {
+                "key": "contractor",
+                "name": "Contractor"
+            },
+            {
+                "key": "bartender",
+                "name": "Bartender"
+            },
+            {
+                "key": "firefighter",
+                "name": "Firefighter"
+            },
+            {
+                "key": "farmer",
+                "name": "Farmer"
+            },
+            {
+                "key": "scientist",
+                "name": "Scientist"
+            }
+        ],
+        "locations": [
+            {
+                "key": "apartments",
+                "name": "Apartments"
+            },
+            {
+                "key": "mall",
+                "name": "Mall"
+            },
+            {
+                "key": "market",
+                "name": "Market"
+            },
+            {
+                "key": "hospital",
+                "name": "Hospital"
+            },
+            {
+                "key": "church",
+                "name": "Church"
+            },
+            {
+                "key": "arcade",
+                "name": "Arcade"
+            },
+            {
+                "key": "school",
+                "name": "School"
+            },
+            {
+                "key": "hotel",
+                "name": "Hotel"
+            },
+            {
+                "key": "worksite",
+                "name": "Worksite"
+            },
+            {
+                "key": "club",
+                "name": "Club"
+            },
+            {
+                "key": "factory",
+                "name": "Factory"
+            },
+            {
+                "key": "motel",
+                "name": "Motel"
+            },
+            {
+                "key": "gas-station",
+                "name": "Gas station"
+            },
+            {
+                "key": "parking-garage",
+                "name": "Parking garage"
+            },
+            {
+                "key": "subway-station",
+                "name": "Subway station"
+            },
+            {
+                "key": "warehouse",
+                "name": "Warehouse"
+            },
+            {
+                "key": "police-station",
+                "name": "Police station"
+            },
+            {
+                "key": "pharmacy",
+                "name": "Pharmacy"
+            },
+            {
+                "key": "fire-station",
+                "name": "Fire station"
+            },
+            {
+                "key": "sewers",
+                "name": "Sewers"
+            }
+        ]
+    }
+}

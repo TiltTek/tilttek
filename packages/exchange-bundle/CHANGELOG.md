@@ -15,6 +15,11 @@ brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It st
 that differ by final spaces only. See [Upgrading from 0.3](doc/database.md#upgrading-from-03). On PostgreSQL, there is
 nothing to run.
 
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+
 ### Security
 
 - On MySQL and MariaDB, the reservations, transfers and offers of `ann` are no longer read, counted, exported or erased
@@ -23,13 +28,6 @@ nothing to run.
   connection, which the schema listener gives.
 - Refuses `tilttek/points-bundle` before 0.4.0-alpha when it is installed, where MySQL and MariaDB added together the
   points of two members whose identifiers differ by case or accents; earlier versions are no longer accepted.
-
-## Unreleased
-
-### Changed
-
-- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
-  0.6.
 
 ## 0.3.2-alpha - 2026-12-18
 

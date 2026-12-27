@@ -22,14 +22,14 @@ $import->file->errors; // the rows left out, with their line and why
 ## The file
 
 CSV after RFC 4180: a header row first, UTF-8 with or without its byte order mark, fields quoted with `"` when they
-hold the delimiter, a quote or a line break. `Columns` says which columns are read, by their header, matched without
-case and without the spaces around them:
+hold the delimiter, a quote or a line break; the lines end with CRLF, LF or CR. `Columns` says which columns are read,
+by their header, matched without case and without the spaces around them:
 
 | Column | Read as |
 |---|---|
 | The identifier | An identifier of the database, required |
 | The database, or one database for the file | `boardgamegeek`, `rpggeek` or `wikidata` |
-| Each status column | `1`, `yes`, `true` or `x` give the status; `0`, `no`, `false` or empty do not |
+| Each status column | `1`, `yes`, `y`, `oui`, `o`, `true` or `x` give the status; `0`, `no`, `n`, `non`, `false` or empty do not |
 | The priority | A wish's priority, 1 to 5 |
 | The plays | The games played, 0 to 100 000 |
 
@@ -52,7 +52,8 @@ The file is uploaded by a member and nobody checked it: `Limits` bounds it.
 
 A file that is not UTF-8, has no header, or lacks a required column raises `InvalidCollectionFile`. A row that cannot
 be read — an identifier out of its shape, a status that is neither yes nor no, a priority or plays out of bounds, a
-game already on an earlier row — is left out with its line, the header being line 1, and the reader goes on.
+game already on an earlier row, no cell for one of the columns read, a cell filled beyond the header — is left out with
+its line, the header being line 1, and the reader goes on.
 
 ## Finding the games
 

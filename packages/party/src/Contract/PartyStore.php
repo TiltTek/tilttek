@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Party\Contract;
 
+use Phil\Resource\ResourceReference;
+use Tilttek\Party\LedgerEntry;
 use Tilttek\Party\LootItem;
 use Tilttek\Party\Member;
 use Tilttek\Party\Note;
@@ -25,7 +27,7 @@ interface PartyStore
     public function saveParty(Party $party): void;
 
     /**
-     * Removes the party with its members, its purse, its loot and its notes.
+     * Removes the party with its members, its purse, its loot, its notes and its ledger.
      */
     public function removeParty(string $party): void;
 
@@ -103,4 +105,35 @@ interface PartyStore
      * @return list<Note>
      */
     public function notesBy(string $author): array;
+
+    /**
+     * The number of the last line written in the party's ledger, 0 when it has none.
+     */
+    public function lastLedgerNumber(string $party): int;
+
+    /**
+     * Writes the line, replacing the line of the same number in that party.
+     */
+    public function saveLedgerEntry(LedgerEntry $entry): void;
+
+    /**
+     * Lines of the party's ledger, the last written first.
+     *
+     * @param ?int $before only the lines whose number is lower, when given
+     *
+     * @return list<LedgerEntry>
+     */
+    public function ledger(string $party, int $limit, ?int $before = null): array;
+
+    /**
+     * Removes the lines of the party's ledger up to that number, included.
+     */
+    public function removeLedgerThrough(string $party, int $number): void;
+
+    /**
+     * The lines that name the reference as the member, the former holder or who acted, in every party, in any order.
+     *
+     * @return list<LedgerEntry>
+     */
+    public function ledgerNaming(ResourceReference $reference): array;
 }

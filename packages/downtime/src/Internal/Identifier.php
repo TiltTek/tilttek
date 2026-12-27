@@ -56,9 +56,9 @@ final class Identifier
     }
 
     /**
-     * The first value that comes twice in the list, or null.
+     * The first value that comes twice, or null.
      *
-     * @param list<string> $values
+     * @param array<string> $values
      */
     public static function twice(array $values): ?string
     {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdac227cc8356d35e269c095186de59e959f323f633d8f7e22144841ffa3677e -->
+<!-- phil-dev source-sha256=cb71046fe3d3928cbc53ab40e059797a1404f9bf14c84e552c47027434646b66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,9 +23,7 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
   prenaient la collation par défaut du serveur, qui ignore la casse et les accents. `BadgesTables::configure()` prend la
   plateforme de la connexion, que l'écouteur de schéma donne.
 
-## Unreleased
-
-La prochaine version est la 0.3.4-alpha.
+## 0.3.4-alpha - 2026-12-26
 
 ### Modifié
 

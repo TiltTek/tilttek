@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b45864fd1e8be00ce6a1630039e92813d7e76c50ed4d75a190c902bd8391136a -->
+<!-- phil-dev source-sha256=1548eab35c7141d724ca4528e1546afb008763ff084542ff8776a63b84a1e5d4 -->
 # Référence
 
 | Type | Rôle |
@@ -27,10 +27,11 @@
 | `Contract\BlazonWriter` | Un rédacteur de blasons |
 | `Svg\SvgRenderer` | L'image SVG accessible d'un écu |
 | `Svg\Palette` | Les couleurs des émaux et des contours |
+| `Svg\Style` | `Colours` ou `Hatching` : comment le dessin distingue les émaux |
 | `Exception\HeraldryException` | L'interface de chaque exception de la bibliothèque |
 | `Exception\InvalidCoat` | Un écu que le modèle ne peut pas contenir |
 | `Exception\InvalidSeed` | Un germe qui n'est pas de 64 chiffres hexadécimaux |
 | `Exception\InvalidPalette` | Une palette que le moteur de rendu refuse |
 | `Exception\InvalidDrawing` | Un préfixe d'identifiants que le moteur de rendu refuse |
 
-`Svg\Shapes` est interne : les tracés et les emplacements du dessin.
+`Svg\Shapes` et `Svg\Hatching` sont internes : les tracés et les emplacements du dessin, et les motifs de ses lignes.

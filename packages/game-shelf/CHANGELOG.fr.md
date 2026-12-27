@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8098d03966327e784876ff7b956eaf7bff1e3ed5cf8f545c79daca28ec86dc1a -->
+<!-- phil-dev source-sha256=6bed137505c9eae7d824a262497f485ef630c0664262db6a086c68561d249c95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,19 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- L'importation d'un fichier qui dit 0 partie ne remplace plus les parties qu'un membre a tapées dans sa note : une
+  collection donne 0 pour chaque jeu quand son membre ne note aucune partie.
+- Une importation synchronisée passait à « possédé auparavant » les jeux des rangées qu'elle ne pouvait pas lire : une
+  collection entière, quand ses statuts étaient écrits d'une façon que le lecteur refuse. Un fichier qui a une rangée en
+  erreur, ou dans lequel aucun jeu n'a été lu, ne fait plus qu'ajouter et mettre à jour : `copiesPreviouslyOwned` vaut 0,
+  et `CollectionImport::$file` dit quelles rangées corriger avant d'importer de nouveau le fichier. Un membre qui n'a
+  vraiment plus aucun jeu change ses derniers exemplaires à la main.
+
+## 0.2.1-alpha - 2026-12-26
 
 ### Sécurité
 

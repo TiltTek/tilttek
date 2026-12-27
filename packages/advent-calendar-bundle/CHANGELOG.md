@@ -15,22 +15,18 @@ brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It st
 that differ by final spaces only. See [Upgrading from 0.2](doc/database.md#upgrading-from-02). On PostgreSQL, there is
 nothing to run.
 
+### Changed
+
+- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+
 ### Security
 
 - On MySQL and MariaDB, a box opened by `ann` no longer stands open for `Ann` or `ánn`, who could not open it, and the
   openings of one are no longer exported or erased with the other's: the tables took the default collation of the
   server, which ignores case and accents. `AdventCalendarTables::configure()` takes the platform of the connection,
   which the schema listener gives.
-
-## Unreleased
-
-The next version is 0.2.1-alpha.
-
-### Changed
-
-- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
-- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
-  0.6.
 
 ## 0.2.0-alpha - 2026-12-22
 

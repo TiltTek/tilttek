@@ -18,6 +18,8 @@ use Tilttek\Points\Ledger\InMemoryLedger;
 use Tilttek\Points\MovementKey;
 use Tilttek\Points\Points;
 use Tilttek\Predictions\Contract\PredictionStore;
+use Tilttek\Predictions\Distribution;
+use Tilttek\Predictions\Exception\DeadlineNotReached;
 use Tilttek\Predictions\Exception\InvalidPrediction;
 use Tilttek\Predictions\Exception\QuestionClosed;
 use Tilttek\Predictions\Exception\UnknownQuestion;
@@ -35,6 +37,8 @@ use Tilttek\Predictions\Tests\Unit\Fixture\VanishingQuestionStore;
 #[CoversClass(Predictions::class)]
 #[CoversClass(Settlement::class)]
 #[CoversClass(QuestionClosed::class)]
+#[CoversClass(DeadlineNotReached::class)]
+#[CoversClass(Distribution::class)]
 #[CoversClass(UnknownQuestion::class)]
 final class PredictionsTest extends TestCase
 {
@@ -437,6 +441,111 @@ final class PredictionsTest extends TestCase
 
         $this->expectExceptionObject(InvalidPrediction::because('"draw" is not an outcome of the question "final:2026".'));
         $this->predictions($store)->resolve('final:2026', 'draw');
+    }
+
+    public function testTheCountsAreShownOnlyFromTheDeadline(): void
+    {
+        $this->predictions()->ask('final:2026', ['home', 'draw', 'away'], new DateTimeImmutable('2026-12-05 19:00:00 UTC'), 50);
+
+        foreach ([1 => 'away', 2 => 'home', 3 => 'away'] as $id => $outcome) {
+            $this->predictions()->predict('final:2026', $this->member($id), Pick::choice($outcome));
+        }
+
+        $this->clock->modify('2026-12-05 19:00:00 UTC');
+        $distribution = $this->predictions(batchSize: 2)->distribution('final:2026');
+
+        self::assertSame(['home' => 1, 'draw' => 0, 'away' => 2], $distribution->counts);
+        self::assertSame(3, $distribution->total);
+        self::assertSame($this->predictions()->question('final:2026'), $distribution->question);
+        self::assertSame([2, 0, 0], [$distribution->of('away'), $distribution->of('draw'), $distribution->of('nobody')]);
+    }
+
+    public function testTheCountsStayHiddenBeforeTheDeadlineEvenOnceTheQuestionIsClosed(): void
+    {
+        $unread = new InterleavingPredictionStore($this->store, 'predictions', static fn (): never => self::fail('The predictions were read.'));
+
+        foreach (['open', 'resolved', 'cancelled'] as $key) {
+            $this->predictions()->ask($key, ['home', 'away'], new DateTimeImmutable('2026-12-05 19:00:00 UTC'), 50);
+            $this->predictions()->predict($key, $this->member(1), Pick::choice('home'));
+        }
+
+        $this->clock->modify('2026-12-05 18:59:59 UTC');
+        $this->predictions()->resolve('resolved', 'home');
+        $this->predictions()->cancel('cancelled');
+
+        foreach (['open', 'resolved', 'cancelled'] as $key) {
+            try {
+                $this->predictions($unread)->distribution($key);
+                self::fail($key);
+            } catch (DeadlineNotReached $hidden) {
+                self::assertSame('The question "'.$key.'" shows its counts only from its deadline.', $hidden->getMessage());
+            }
+        }
+
+        $this->clock->modify('2026-12-05 19:00:00 UTC');
+
+        foreach (['open', 'resolved', 'cancelled'] as $key) {
+            self::assertSame(['home' => 1, 'away' => 0], $this->predictions()->distribution($key)->counts);
+        }
+    }
+
+    public function testTheCountsOfAnUnknownQuestion(): void
+    {
+        $this->expectExceptionObject(UnknownQuestion::named(QuestionKey::fromString('nope')));
+        $this->predictions()->distribution('nope');
+    }
+
+    public function testTheCountsOfForecastsAreThoseOfTheirMostLikelyOutcomes(): void
+    {
+        $this->predictions()->ask('final:2026', ['2026', 'draw', 'away'], new DateTimeImmutable('2026-12-05 19:00:00 UTC'), 50, Scoring::Probability);
+        $this->predictions()->predict('final:2026', $this->member(1), Pick::probabilities(['2026' => 60, 'draw' => 40]));
+        $this->predictions()->predict('final:2026', $this->member(2), Pick::probabilities(['2026' => 50, 'draw' => 50]));
+        $this->clock->modify('2026-12-05 19:00:00 UTC');
+
+        $distribution = $this->predictions()->distribution('final:2026');
+
+        self::assertSame([2026 => 2, 'draw' => 1, 'away' => 0], $distribution->counts);
+        self::assertSame([2, 2], [$distribution->total, $distribution->of('2026')]);
+    }
+
+    public function testAQuestionOnANumberPaysMoreTheCloserThePrediction(): void
+    {
+        $question = $this->predictions()->askNumber('visitors:2026', new DateTimeImmutable('2026-12-05 19:00:00 UTC'), 100, 50);
+        self::assertSame([Scoring::Number, 50, [], 100], [$question->scoring, $question->margin, $question->outcomes, $question->points]);
+        self::assertSame($question, $this->predictions()->askNumber('visitors:2026', new DateTimeImmutable('2026-12-05 19:00:00 UTC'), 100, 50));
+
+        foreach ([1 => 1_250, 2 => 1_240, 3 => 1_275, 4 => 1_300, 5 => 900, 6 => 1_240] as $id => $number) {
+            $this->predictions()->predict('visitors:2026', $this->member($id), Pick::number($number));
+        }
+
+        $this->clock->modify('2026-12-05 21:00:00 UTC');
+        $settlement = $this->predictions()->resolve('visitors:2026', 1_250);
+
+        self::assertSame('1250', $settlement->question->outcome);
+        self::assertSame([6, 4, 310, 4], [$settlement->predictions, $settlement->rewarded, $settlement->points, $settlement->written]);
+        self::assertSame([100, 80, 50, 0, 0, 80], array_map(fn (int $id): int => $this->points->balance($this->member($id)), range(1, 6)));
+        self::assertSame(0, $this->predictions()->resolve('visitors:2026', '1250')->written);
+        self::assertSame([900 => 1, 1_240 => 2, 1_250 => 1, 1_275 => 1, 1_300 => 1], $this->predictions()->distribution('visitors:2026')->counts);
+    }
+
+    public function testAQuestionOnANumberAskedDifferentlyOrResolvedWithoutANumberIsRefused(): void
+    {
+        $at = new DateTimeImmutable('2026-12-05 19:00:00 UTC');
+        $this->predictions()->askNumber('visitors:2026', $at, 100, 50);
+
+        foreach ([
+            'A question is asked under the key "visitors:2026" differently.' => fn (): mixed => $this->predictions()->askNumber('visitors:2026', $at, 100, 51),
+            'The question "past" closes in the past.' => fn (): mixed => $this->predictions()->askNumber('past', new DateTimeImmutable('2026-11-20 12:00:00 UTC'), 100, 50),
+            '"many" is not an outcome of the question "visitors:2026".' => fn (): mixed => $this->predictions()->resolve('visitors:2026', 'many'),
+            'The question "visitors:2026" takes a number.' => fn (): mixed => $this->predictions()->predict('visitors:2026', $this->member(1), Pick::choice('home')),
+        ] as $message => $refused) {
+            try {
+                $refused();
+                self::fail($message);
+            } catch (InvalidPrediction $invalid) {
+                self::assertSame($message, $invalid->getMessage());
+            }
+        }
     }
 
     public function testTheSettingsAreChecked(): void

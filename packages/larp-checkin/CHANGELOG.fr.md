@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45ed176d3ec48db0f0c885e443ccf9562f79349fc3aad6e0228987fcd349877f -->
+<!-- phil-dev source-sha256=9b6b2112ed3d31e9d9b6317757c81a9696729667017a22dde044eeb804835ed2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,22 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.1.4-alpha.
+
+### Corrigé
+
+- La liste de sécurité garde un participant revenu avant que sa sortie, lue hors ligne, soit synchronisée :
+  `SiteRegister::onSite()` l'omettait alors qu'il était sur le terrain. `Presence::$toVerify` dit qu'il est à vérifier,
+  pour que l'écran le montre, et `Presence::mayBeOnSite()` est la règle de la liste. **`phil/checkin` le dit à partir de
+  la 0.3.2-alpha : mettez-le à jour aussi.** Avec une version antérieure, encore acceptée, la liste reste ce qu'elle
+  était.
+- `EntryRulebook`, `EntryRules` et `ExperienceAward` sont relus quel que soit l'ordre de leurs clés. Le `jsonb` de
+  PostgreSQL et le `JSON` de MySQL les rendent dans le leur, et la forme était refusée.
+- [Sur le terrain](doc/fr/on-site.md) dit ce que la liste de sécurité demande aux portes : le titre du terrain lu aux
+  portes du terrain seulement, son identifiant gardé quand un badge est réimprimé, et une sortie refusée notée par
+  l'équipe.
+
+## 0.1.3-alpha - 2026-12-26
 
 ### Modifié
 

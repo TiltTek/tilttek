@@ -10,8 +10,8 @@ use Phil\Resource\ResourceReference;
 use Tilttek\WritingGoals\Exception\InvalidGoal;
 
 /**
- * An author's writing goal: a target in words or pages, from a first day to a deadline, both included, the curve its
- * plan follows, the days the author writes, and the timezone their days are counted in.
+ * An author's writing goal: a target in words, pages or another `Unit`, from a first day to a deadline, both included,
+ * the curve its plan follows, the days the author writes, and the timezone their days are counted in.
  */
 final readonly class Goal
 {

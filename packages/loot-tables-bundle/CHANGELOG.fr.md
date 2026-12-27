@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1ac27b681ac5f383aa73acea3e720506f2c6e9877f857566c4ef14588dc4080 -->
+<!-- phil-dev source-sha256=77f35614fa0d029c48b4d30458b5504ee2765f87c0806a4bacd6137c8776f41e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.2-alpha.
+La prochaine version est la 0.3.3-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une
+  pour l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+## 0.3.2-alpha - 2026-12-26
 
 ### Modifié
 

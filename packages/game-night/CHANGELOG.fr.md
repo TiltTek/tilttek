@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00fa91606cba26c75ac35ac54de4e52615a0c9b2e5e3db2e51744a79556324cd -->
+<!-- phil-dev source-sha256=1f3004f817a06cb9a0461560f5b10db08d7ad769337619acedd5b06b5cab4fa3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `NightPlays::record()` prend l'identifiant de la partie, que `PlayedGame` porte dans `$id` : un formulaire envoyé deux
+  fois envoie une seule partie. Un `PlayJournal` garde une seule partie par identifiant ; ceux qui sont déjà écrits
+  gardent les deux tant qu'ils ne le lisent pas.
+- `GameNights::addTable()` prend la table telle qu'elle a été lue, pour ne remplacer que celle-là : `NightConflict` est
+  lancée quand quelqu'un d'autre l'a changée entre-temps. `Table::equals()` compare deux tables.
+
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

@@ -9,7 +9,7 @@ use Tilttek\LarpCheckin\Exception\InvalidLarpCheckin;
 
 /**
  * The shapes of the names the library keeps: identifiers in printable ASCII, as `phil/checkin` keeps a credential's,
- * and faction names written into an entry rule, which hold neither a quote nor a backslash.
+ * and faction names written into an entry rule, which hold neither a quote nor a backslash; and the keys of its stored forms.
  *
  * @internal
  */
@@ -22,6 +22,17 @@ final class Names
 
     private function __construct()
     {
+    }
+
+    /**
+     * Whether a stored map holds these keys and no other, in any order: a JSON column gives them back in its own.
+     *
+     * @param list<string> $keys
+     * @param array<mixed> $stored
+     */
+    public static function areKeysOf(array $keys, array $stored): bool
+    {
+        return \count($keys) === \count($stored) && [] === array_diff_key(array_flip($keys), $stored);
     }
 
     /**

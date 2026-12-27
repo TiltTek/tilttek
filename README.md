@@ -89,6 +89,7 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/predictions`](https://github.com/TiltTek/predictions) | Let members forecast dated event outcomes, like a final, and reward right or well-calibrated picks in points, paid once, with no stakes and no money. |
 | [`tilttek/fan-awards`](https://github.com/TiltTek/fan-awards) | Run fan awards in rounds: open nominations with write-ins, a semifinal, a ranked final with a "no award" option, eligibility rules, counts by phil/poll. |
 | [`tilttek/cosplay-contest`](https://github.com/TiltTek/cosplay-contest) | A costume contest: divisions, registrations and waitlist, a running order drawn from a seed, jury scores, a public vote by badge, and the awards. |
+| [`tilttek/cosplay-contest-bundle`](https://github.com/TiltTek/cosplay-contest-bundle) | Costume contests in a Symfony application: entries and waitlist, a jury, the running order, a public vote by badge, and the awards. |
 
 ### Game building
 
@@ -118,6 +119,8 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Prepare a game session: scenes, secrets and their clues, NPCs, places, notes and a checklist, with what the table reveals recorded and leftovers carried over. |
 | [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | Short advice for game masters, picked for the situation at hand, such as a quiet player or a fight that drags, and written with its sources cited. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Keep a campaign's sessions on track: recurring dates planned in batches, absences with notice, postponing, substitute game masters and reminders. |
+| [`tilttek/play-log-bundle`](https://github.com/TiltTek/play-log-bundle) | A play log in a Symfony application: members log games with scores and winners, confirm the seats others give them, and read their and their groups' statistics. |
+| [`tilttek/game-night-bundle`](https://github.com/TiltTek/game-night-bundle) | Game nights in a Symfony application: members sign up with a guest, wait for a place, choose a table and vote on the games their hosts plan. |
 | [`tilttek/session-scheduler-bundle`](https://github.com/TiltTek/session-scheduler-bundle) | Campaign sessions in a Symfony application: recurring dates, attendance and absences, substitute game masters, reminders and a personal iCalendar feed. |
 | [`tilttek/legacy-campaign`](https://github.com/TiltTek/legacy-campaign) | Legacy campaigns for tabletop games: elements unlocked or destroyed for good, sealed envelopes opened by events, and a journal of every permanent change. |
 | [`tilttek/west-marches`](https://github.com/TiltTek/west-marches) | Open tabletop campaigns run by several game masters: outings proposed by players, changing parties, a mandatory report and a shared map that uncovers. |
@@ -137,6 +140,13 @@ then split into its own **read-only** repository, from which Composer installs i
 | [`tilttek/rpg-data-srd-5.2`](https://github.com/TiltTek/rpg-data-srd-5.2) | Show the 5e rules of the SRD 5.2.1 in your app without retyping them: checked against the official PDF, each record with the CC BY 4.0 credit it requires. |
 | [`tilttek/rpg-data-fate-core`](https://github.com/TiltTek/rpg-data-fate-core) | Show the Fate Core and Fate Accelerated rules in your app without retyping them: checked against the official SRD, each with the CC BY 3.0 credit it requires. |
 | [`tilttek/rpg-data-pf2e`](https://github.com/TiltTek/rpg-data-pf2e) | Use Pathfinder 2e rolls, variant rules, DCs and encounter budgets in your app without retyping them, with the ORC License notice they require. |
+| [`tilttek/rpg-data-24xx`](https://github.com/TiltTek/rpg-data-24xx) | Use 24XX skills, dice, gear and outcomes in your app without retyping them, with the credit they require. |
+| [`tilttek/rpg-data-boundless`](https://github.com/TiltTek/rpg-data-boundless) | Use Boundless attributes, dice pools, enemies and random tables in your app without retyping them, with the ORC License notice they require. |
+| [`tilttek/rpg-data-breathless`](https://github.com/TiltTek/rpg-data-breathless) | Use Breathless skills, stepped dice, loot results and random tables in your app without retyping them, with the ORC License notice they require. |
+| [`tilttek/rpg-data-charge`](https://github.com/TiltTek/rpg-data-charge) | Use Charge actions, dice pools, consequences and clocks in your app without retyping them, with the credits they require. |
+| [`tilttek/rpg-data-basic-roleplaying`](https://github.com/TiltTek/rpg-data-basic-roleplaying) | Use Basic Roleplaying characteristics, skills, professions, powers and armor in your app without retyping them, with the ORC License notice they require. |
+| [`tilttek/rpg-data-dungeon-world`](https://github.com/TiltTek/rpg-data-dungeon-world) | Use Dungeon World classes, moves, spells, equipment and monsters in your app without retyping them, with the credits they require. |
+| [`tilttek/rpg-data-firelights`](https://github.com/TiltTek/rpg-data-firelights) | Use Firelights approaches, actions, Curses and card values in your app without retyping them, with the credit they require. |
 | [`tilttek/reference-tables`](https://github.com/TiltTek/reference-tables) | Look up a game system's reference tables during play, by key or by range, or roll them with their die; each table keeps its source, licence and page. |
 | [`tilttek/gm-screen`](https://github.com/TiltTek/gm-screen) | Keep a game master's screen for each campaign: panels of rules, reference tables, conditions and notes, in the order the game master places them. |
 | [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Search the rules of a game system, SRD included, in the reader's language: every result shows the source and licence it comes from. |
@@ -176,6 +186,7 @@ then split into its own **read-only** repository, from which Composer installs i
 |---|---|
 | [`tilttek/game-catalog`](https://github.com/TiltTek/game-catalog) | Keep one catalogue of board and role-playing games: open database identifiers, errata, member corrections kept apart, and collections imported by file. |
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Know which games each member owns, trades and wants: copies with their statuses, a wishlist in their own order, private notes, collection import and CSV export. |
+| [`tilttek/game-shelf-bundle`](https://github.com/TiltTek/game-shelf-bundle) | Game shelves in a Symfony application: members list the games they own, trade and wish, import their collection and choose who sees it. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Log who played which game, when, how long, with scores and winners; players stay anonymous until they confirm, and statistics per member or group. |
 | [`tilttek/looking-for-group`](https://github.com/TiltTek/looking-for-group) | The values of looking for group: posts of tables and players by system, language and place or online, with seats, safety tools and weekly availability compared across time zones. |
 | [`tilttek/looking-for-group-bundle`](https://github.com/TiltTek/looking-for-group-bundle) | Looking for group in a Symfony application: posts and searches of tables on top of matchmaking-bundle, with their details and application messages kept in Doctrine DBAL tables. |

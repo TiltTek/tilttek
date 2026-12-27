@@ -8,7 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha.
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `LockedLuckTokens::replaceHolder()`: a game master moves every token of a character to the one who replaces it, under
+  the locks of both and in one transaction; `LuckTokens::previewReplacement()` tells what would move before.
+
+### Changed
+
+- Requires `tilttek/luck-tokens` 0.3. No migration: the two new types of entries fit the columns there are.
+- A character replaced receives nothing more at the start of a session: `DbalTokenLedger::holders()` leaves it out.
+
+## 0.2.0-alpha - 2026-12-26
 
 ### Added
 

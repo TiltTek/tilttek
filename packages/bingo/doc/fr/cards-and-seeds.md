@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1eb7e14d470195d4843e97b4c9149a219a2dd5a4039f2e3e307ad3c8640329aa -->
+<!-- phil-dev source-sha256=6857302b559a9b1203b0b2a721e4537a1b3d8df3263ad67d4e992a03d751f1db -->
 # Les cartons et leur germe
 
 ## Comment un carton est tiré
@@ -18,6 +18,11 @@ et il alimente le moteur `Xoshiro256StarStar` de PHP, avec lequel un `Random\Ran
 carton en contient et les mélange ; la case libre du centre est remise au milieu. Un moteur à germe et ces méthodes
 donnent les mêmes résultats sur toutes les versions de PHP : le même secret, le même jeu et le même numéro de série
 tirent donc toujours la même disposition.
+
+Quand des cases disent [à quel point elles sont difficiles](running-a-game.md#des-cartons-aussi-difficiles-les-uns-que-les-autres),
+le générateur choisit dans chaque niveau à son tour, le plus facile d'abord, puis mélange le tout. La réserve et ses
+difficultés font partie du tirage : changer l'une ou l'autre dans un jeu en cours change la disposition de ses cartons,
+qui ratent alors leur vérification.
 
 Aucun germe ne vient du navigateur : sans le secret, personne ne peut deviner le carton d'un autre joueur ni choisir le
 sien, et le serveur n'a besoin que du numéro de série pour tirer un carton de nouveau.

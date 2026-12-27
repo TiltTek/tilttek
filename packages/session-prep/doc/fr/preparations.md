@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ebea4f60212d96ab98addcb0a530d549f1e581ed55fae05ce015ac3c96d3bfca -->
+<!-- phil-dev source-sha256=6386b4bdbab63d00df751ee071f87c117adc891643ef7853dbc89da55e93ca3f -->
 # Préparations
 
 ## Une préparation
@@ -20,6 +20,7 @@ Une `Preparation` est la préparation, par le maître de jeu, d'une séance d'un
 | `checklist` | de 0 à 50 `ChecklistItem` | les étapes de la préparation |
 | `status` | un `PreparationStatus`, `Draft` par défaut | en rédaction, prête ou fermée |
 | `version` | 0 ou plus, 0 par défaut | 0 pour une nouvelle préparation ; sinon la version du dépôt |
+| `minutes` | de 1 à 1440, ou null par défaut | la durée de la séance |
 
 Un identifiant compte de 1 à 128 lettres, chiffres, `_`, `.`, `:` ou `-`, et commence par une lettre : une référence
 opaque, jamais un nom ou une adresse. L'identifiant de la séance est celui que donne le planificateur de l'application,
@@ -32,7 +33,7 @@ lettre, est unique parmi les parties de son genre dans la préparation, et la no
 
 | Partie | Valeurs |
 |---|---|
-| `Scene` | `title`, une ligne de 1 à 200 caractères ; `summary`, des lignes d'au plus 4000 ; `characters`, les clés d'au plus 20 personnages qu'elle met en scène ; `places`, les clés d'au plus 10 lieux où elle se passe ; `status`, un `SceneStatus` : `Planned`, `Played` ou `Skipped` |
+| `Scene` | `title`, une ligne de 1 à 200 caractères ; `summary`, des lignes d'au plus 4000 ; `characters`, les clés d'au plus 20 personnages qu'elle met en scène ; `places`, les clés d'au plus 10 lieux où elle se passe ; `status`, un `SceneStatus` : `Planned`, `Played` ou `Skipped` ; `minutes`, sa durée prévue, de 1 à 1440, ou null ; `optional`, si elle peut être coupée |
 | `Secret` | `text`, des lignes de 1 à 1000 caractères ; `clues`, au plus 10 `Clue` ; `revealed` |
 | `Clue` | `text`, une ligne de 1 à 500 caractères — une lettre, une rumeur, une piste — ; `found` |
 | `NonPlayerCharacter` | `name`, une ligne de 1 à 120 caractères ; `role`, une ligne d'au plus 200 — ce qu'il veut, ce qu'il fait — ; `notes`, des lignes d'au plus 2000 ; `reference`, l'identifiant de sa fiche ailleurs, ou null |
@@ -55,7 +56,7 @@ première telle qu'elle était.
 
 | Méthode | Retourne la préparation |
 |---|---|
-| `withTitle()`, `withGameMaster()`, `withSession()`, `withStatus()`, `withVersion()` | avec cette valeur |
+| `withTitle()`, `withGameMaster()`, `withSession()`, `withStatus()`, `withVersion()`, `withMinutes()` | avec cette valeur |
 | `withScene()`, `withSecret()`, `withCharacter()`, `withPlace()`, `withNote()`, `withItem()` | avec la partie à la place de la partie de sa clé, ou après les autres |
 | `withoutScene()`, `withoutSecret()`, `withoutNote()`, `withoutItem()` | sans la partie de la clé |
 | `withoutCharacter()`, `withoutPlace()` | sans la partie de la clé, ni aucune scène qui la met en scène |
@@ -69,6 +70,33 @@ partie n'a lève `InvalidPreparation`, tout comme une liste rendue trop longue.
 `scene()`, `secret()`, `character()`, `place()`, `note()` et `item()` donnent une partie par sa clé, ou null.
 `unrevealedSecrets()` donne les secrets pas encore révélés, et `missingItems()` les clés des éléments exigés pas encore
 cochés.
+
+## La durée prévue
+
+Un maître de jeu qui donne une durée à chaque scène, et marque celles dont la séance peut se passer, voit avant la
+partie s'il a trop préparé :
+
+```php
+$timing = $preparation
+    ->withMinutes(240)
+    ->withScene(new Scene('market', 'The market', minutes: 45, optional: true))
+    ->timing();
+
+$timing->total();                 // the minutes of every scene
+$timing->over();                  // those beyond the session, 0 when everything fits
+$timing->cuttable;                // ['market'], the optional scenes, in their order
+$timing->overWithoutOptional();   // what stays too long once they are all cut
+$timing->untimed;                 // the scenes without a time, counted nowhere
+```
+
+Une scène sautée ne compte nulle part. Une scène jouée compte parmi les minutes gardées, `kept`, facultative ou non :
+elle ne peut plus être coupée. Lu pendant la séance, `timing()` suit les scènes marquées jouées ou sautées ; il ne
+mesure pas le temps écoulé. Sans les minutes de la séance, `over()` et `overWithoutOptional()` valent null. La
+bibliothèque ne coupe rien et ne conseille aucune scène plutôt qu'une autre : le maître de jeu marque une scène
+`Skipped`.
+
+Les minutes de la séance sont celles du maître de jeu, ou celles que l'application copie de son horaire avec
+`withMinutes()` ; `SessionPreparer::carryOver()` garde celles de la préparation où l'on reporte.
 
 ## Les gabarits de liste de contrôle
 

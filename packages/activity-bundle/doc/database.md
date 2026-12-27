@@ -20,7 +20,8 @@
 Indexes: `tilttek_activity_entry_key` (unique: `idempotency_key`, `kind`), `tilttek_activity_entry_member`,
 `tilttek_activity_entry_object`, `tilttek_activity_entry_verb` (`verb`, `occurred_at`).
 
-`tilttek_activity_checkpoint`: `projection` (string 64, primary key), `position` (big integer), `updated_at`.
+`tilttek_activity_checkpoint`: `projection` (string 64, primary key), `position` (big integer), `updated_at`. A projection
+rebuilt has two more rows, whose names start with `#`: they say whether its rebuild is unfinished.
 
 ## Writing once
 

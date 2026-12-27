@@ -53,8 +53,8 @@ already there, and the same key for another movement — another kind, currency,
 The application gives the key of each operation it decides, built from what makes the operation unique —
 `order:2026-0193:redeem`, `gift:2026-11-07:44:12` — never from the time it runs. The keys the library derives start with
 `#`, which the application's keys cannot start with: `#earn:<rule>:<activity key>`, `#reverse:<earning key>`,
-`#expire:<credit key>`, `#refund:<spending key>`, `#capture:<hold key>`, `#release:<hold key>`. A key is 1 to 400 bytes,
-without whitespace or control characters.
+`#expire:<credit key>`, `#expire-<position>:<hash>`, `#refund:<spending key>`, `#capture:<hold key>`,
+`#release:<hold key>`. A key is 1 to 400 bytes, without whitespace or control characters.
 
 ## Balances and histories
 

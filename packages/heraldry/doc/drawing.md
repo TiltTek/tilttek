@@ -25,10 +25,11 @@ and control characters other than tab and line breaks are left out.
 
 ## Ids
 
-Every `id` starts with the prefix given — a letter, then up to 47 letters, digits, `-` or `_` —, or with `arms-` and
-12 hexadecimal digits derived from the arms, the shape and, when one is given, the title and its language: the same
-arms drawn for two owners under their own titles do not clash, and the same call always draws the same image. Give
-each image its own prefix when the same arms appear twice under the same title. Any other prefix throws `Exception\InvalidDrawing`.
+Every `id` starts with the prefix given — a letter, then up to 47 letters, digits, `-` or `_` —, or with `arms-` and 12
+hexadecimal digits derived from the arms, the shape, the style and, when one is given, the title and its language: the
+same arms drawn for two owners under their own titles do not clash, and the same call always draws the same image. Give
+each image its own prefix when the same arms appear twice under the same title. Any other prefix throws
+`Exception\InvalidDrawing`.
 
 ## Palette
 
@@ -38,6 +39,32 @@ default. Ermine is drawn as sable spots on argent, vair as argent and azure bell
 ```php
 $renderer = new SvgRenderer(new Palette(['azure' => '#2255aa'], outline: '#222222'));
 ```
+
+## Hatching
+
+`Svg\Style::Hatching` draws the arms without colours, as engravers do, each tincture in its own pattern:
+
+```php
+use Tilttek\Heraldry\Svg\Style;
+
+$renderer = new SvgRenderer(style: Style::Hatching);
+```
+
+| Tincture | Pattern |
+|---|---|
+| Or | Dots |
+| Argent | None, plain white |
+| Gules | Upright lines |
+| Azure | Level lines |
+| Vert | Slanting lines, from the upper left to the lower right |
+| Purpure | Slanting lines, from the upper right to the lower left |
+| Sable | Upright and level lines, crossed |
+| Ermine | Its spots, in ink on white |
+| Vair | White bells on level lines |
+
+The image has one ink, the outline of the palette, on white: the other colours of the palette are not used. The lines
+are as wide and as far apart on the charges as on the field, and a line parts the two sides of a divided field. The
+patterns are 4 to 8 units wide on a shield of 200: print the shield at 25 mm or more for the lines to stay apart.
 
 ## Sanitizing
 

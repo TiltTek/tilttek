@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62c1a46764fca48973666ba86516cdbd9d9a02c033309f43eeb6749869f37944 -->
+<!-- phil-dev source-sha256=e85d12713c6a60f6b2af21ad78b3675013c01b65cef50e59ceb3fb8069ad1730 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/encounter` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

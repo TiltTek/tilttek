@@ -136,6 +136,25 @@ final class PlayerHandbookTest extends TestCase
         $this->fails(fn (): mixed => $this->handbook->changesFor('d', 'ana'), HandbookNotFound::class, 'The campaign "d" has no handbook yet.');
     }
 
+    public function testALinkLeadsToASectionThePlayerMayStillRead(): void
+    {
+        $open = $this->section('rest');
+        $revised = $this->section('rest', title: 'Resting');
+        $this->handbook->publish('c', [$open, $this->section('cult', Audience::players(['ana']))], 'gm', $this->at);
+        $this->handbook->publish('c', [$revised, $this->section('cult', Audience::gameMaster())], 'gm', $this->at);
+
+        self::assertSame($revised, $this->handbook->sectionFor('c', 'bob', 'rest'));
+        self::assertSame($open, $this->handbook->sectionFor('c', 'bob', 'rest', 1));
+        self::assertSame('cult', $this->handbook->sectionFor('c', 'ana', 'cult', 1)->key);
+
+        $refusal = 'The handbook of the campaign "c" has no such section for this player.';
+        $this->fails(fn (): Section => $this->handbook->sectionFor('c', 'ana', 'cult'), HandbookNotFound::class, $refusal);
+        $this->fails(fn (): Section => $this->handbook->sectionFor('c', 'bob', 'cult', 1), HandbookNotFound::class, $refusal);
+        $this->fails(fn (): Section => $this->handbook->sectionFor('c', 'bob', 'none'), HandbookNotFound::class, $refusal);
+        $this->fails(fn (): Section => $this->handbook->sectionFor('c', 'bob', 'rest', 3), HandbookNotFound::class, 'The handbook of the campaign "c" has no edition 3.');
+        $this->fails(fn (): Section => $this->handbook->sectionFor('c', 'a b', 'rest'), InvalidHandbook::class, 'The identifier of a player is 1 to 128 letters, digits, "_", ".", ":" or "-", starting with a letter.');
+    }
+
     public function testAReadIsMarkedOnAnEditionThatExists(): void
     {
         $this->handbook->publish('c', [$this->section('a')], 'gm', $this->at);

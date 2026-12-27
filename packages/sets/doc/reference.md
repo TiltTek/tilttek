@@ -3,15 +3,14 @@
 | Type | Role |
 |---|---|
 | `Sets` | Defines versions, measures progress, records completions and dispatches their events until they are delivered, for a holder or for the holders waiting the longest |
-| `SetDefinition` | A version of a set: members, tiers and rewards; evaluates holdings; read from and written to arrays and JSON |
+| `SetDefinition` | A version of a set: members, tiers, rewards and retired members; evaluates holdings; read from and written to arrays and JSON |
 | `Tier` | A step of a set: a number of members at a level or higher, with its rewards |
 | `Reward` | An opaque reward a set or a tier declares: kind, reference and quantity |
 | `Holdings` | What a holder owns: each member with its highest level |
-| `Evaluation` | A set measured against holdings: owned, missing, percentage, tiers reached |
+| `Evaluation` | A set measured against holdings: owned, missing, retired ones owned, percentage, tiers reached |
 | `Progress` | An evaluation with the holder's completions, those kept and those the call recorded |
 | `Completion` | A set or tier completed once by a holder, with the version and the moment in UTC |
 | `Identifiers` | The shapes of codes, members and holders, which other packages reuse |
-| `UtcClock` | Symfony's global clock in UTC, as `Sets` reads it by default. Deprecated since 0.3.2, removed in 0.4: use `new Clock(timezone: new DateTimeZone('UTC'))` of symfony/clock |
 | `DeliveryBackoff` | How long `Sets::deliverPending()` waits before telling again a holder whose delivery failed, and from how many failures in a row each one is reported |
 | `Contract\DefinitionStore` | Where the versions of the sets are kept |
 | `Contract\CompletionStore` | Where the completions are kept |

@@ -107,7 +107,8 @@ final readonly class FanAwards
     }
 
     /**
-     * The final ballot's options of the category: its finalists, then "no award" when the category offers it.
+     * The final ballot's options of the category: its finalists, then "no award" when the category offers it and its
+     * finalists leave it a place, among the most options a ballot of `phil/poll` has.
      *
      * @return list<string>
      */
@@ -116,7 +117,7 @@ final readonly class FanAwards
         $rules = $this->edition($edition)->category($category);
         $options = array_map(static fn (Nominee $nominee): string => $nominee->key, $this->store->candidates($edition, $category, Phase::Final));
 
-        return $rules->noAward && [] !== $options ? [...$options, Nominee::NO_AWARD] : $options;
+        return $rules->noAward && [] !== $options && \count($options) < PollRules::MAX_OPTIONS ? [...$options, Nominee::NO_AWARD] : $options;
     }
 
     /**
@@ -368,7 +369,8 @@ final readonly class FanAwards
 
     private function admit(Edition $edition, Category $category, Nominee $nominee, int $candidates): void
     {
-        if ($candidates >= PollRules::MAX_OPTIONS) {
+        // Every nominee may reach the final, by a tie: "no award" keeps its place there.
+        if ($candidates >= PollRules::MAX_OPTIONS - ($category->noAward ? 1 : 0)) {
             throw AwardRefused::because(Refusal::TooManyCandidates);
         }
 

@@ -8,7 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha.
+The next version is 0.2.1-alpha.
+
+### Added
+
+- The documentation lists seven more data packages: `tilttek/rpg-data-24xx`, `tilttek/rpg-data-boundless`,
+  `tilttek/rpg-data-breathless`, `tilttek/rpg-data-charge`, `tilttek/rpg-data-basic-roleplaying`,
+  `tilttek/rpg-data-dungeon-world` and `tilttek/rpg-data-firelights`.
+
+## 0.2.0-alpha - 2026-12-26
 
 ### Changed
 

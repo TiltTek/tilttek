@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5de8bd865a8a513eae8f0a84b46c230e6a0be8fe3081e6fc088b029bcf63069 -->
+<!-- phil-dev source-sha256=7895363228d653ad92b1c83e583dce62604b157fd8c9e704ee26aaca30b77922 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,19 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.1.2-alpha.
+
+### Corrigé
+
+- `Import\CollectionReader` lisait un fichier dont les lignes finissent par un retour chariot seul, comme certains
+  tableurs l'écrivent, comme un en-tête sans rangée, et sans erreur : une importation synchronisée passait alors toute la
+  collection à « possédé auparavant ». Un fichier qui mélange ses fins de ligne ne perd plus de rangées non plus.
+- Un statut est aussi `y`, `oui`, `o`, `n` ou `non` : les rangées d'une collection remplie en français étaient refusées
+  une par une.
+- Une rangée qui s'arrête avant la dernière colonne lue est écartée avec sa raison, au lieu d'être lue comme si les
+  statuts absents étaient non ; une rangée qui contient quelque chose au-delà de la dernière colonne de l'en-tête aussi.
+
+## 0.1.1-alpha - 2026-12-26
 
 ### Sécurité
 

@@ -15,19 +15,17 @@ brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It st
 that differ by final spaces only. See [Upgrading from 0.3](doc/database.md#upgrading-from-03). On PostgreSQL, there is
 nothing to run.
 
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+
 ### Security
 
 - On MySQL and MariaDB, the scores, the exclusions and the choice to appear by name or pseudonym of `ann` are no longer
   read, replaced, exported or erased as those of `Ann` or `ánn`: the tables took the default collation of the server,
   which ignores case and accents. `LeaderboardsTables::configure()` takes the platform of the connection, which the
   schema listener gives.
-
-## Unreleased
-
-### Changed
-
-- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
-  0.6.
 
 ## 0.3.2-alpha - 2026-12-22
 

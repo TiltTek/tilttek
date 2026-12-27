@@ -1,0 +1,37 @@
+{#
+ # A search of the catalogue, and what a member does with a game found.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'games.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'games.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: 'games'}) }}
+    <form method="get" action="{{ path('tilttek_game_shelf_games') }}" role="search" class="tilttek-game-shelf__actions">
+        <label for="tilttek-game-shelf-q">{{ 'games.search'|trans({}, domain) }}</label>
+        <input id="tilttek-game-shelf-q" type="search" name="q" value="{{ search }}" maxlength="200">
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'games.find'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+    {%- if games is not empty %}
+    <h2>{{ 'games.found'|trans({}, domain) }}</h2>
+    <ul role="list" class="tilttek-game-shelf__list">
+        {%- for id, title in games %}
+        {%- set about = 'tilttek-game-shelf-found-' ~ loop.index %}
+        <li>
+            <p id="{{ about }}"><strong>{{ title }}</strong></p>
+            <div class="tilttek-game-shelf__actions">
+                <a href="{{ path('tilttek_game_shelf_copy_add', {game: id}) }}" aria-describedby="{{ about }}">{{ 'games.place'|trans({}, domain) }}</a>
+                <a href="{{ path('tilttek_game_shelf_wish', {game: id}) }}" aria-describedby="{{ about }}">{{ 'games.wish'|trans({}, domain) }}</a>
+                <a href="{{ path('tilttek_game_shelf_note', {game: id}) }}" aria-describedby="{{ about }}">{{ 'note.link'|trans({}, domain) }}</a>
+            </div>
+        </li>
+        {%- endfor %}
+    </ul>
+    {%- elseif search is not same as('') %}
+    <p>{{ 'games.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <p>{{ 'games.help'|trans({}, domain) }}</p>
+    {%- endif %}
+</main>
+{% endblock %}

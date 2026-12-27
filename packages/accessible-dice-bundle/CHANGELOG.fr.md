@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac19853f3f06d2dae15f79087b6d2b985859544d73e1dc15d20b8f2f36dd0130 -->
+<!-- phil-dev source-sha256=c222f46192b0b78e2047162835f40f06c52cb3c000fe73db7386a2a9432bc320 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/accessible-dice-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.9-alpha.
+## 0.1.9-alpha - 2026-12-26
 
 ### Sécurité
 

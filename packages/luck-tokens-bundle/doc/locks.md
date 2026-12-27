@@ -33,13 +33,14 @@ $this->tokens->spend($table, 'fate', $member, 1, $member, $operation, 'Reroll');
 |---|---|---|
 | `grant()`, `spend()`, `adjust()` | the holder | the table |
 | `transfer()` | both holders, in the order of their references | the table |
+| `replaceHolder()` | both holders, in the order of their references | the table |
 | `startSession()` | the table | the table |
 | `eraseHolder()` | the member | the member |
 
-The keys are `tilttek_luck_tokens.holder.<reference>` and `tilttek_luck_tokens.table.<reference>`. A transfer takes
-the locks of its two holders always in the same order, so that two transfers between the same holders, one each way,
-never hold one lock each while waiting for the other. Each lock is taken waiting, held for the operation alone, and
-released even when the operation is refused.
+The keys are `tilttek_luck_tokens.holder.<reference>` and `tilttek_luck_tokens.table.<reference>`. A transfer or a
+replacement takes the locks of its two holders always in the same order, so that two transfers between the same holders,
+one each way, never hold one lock each while waiting for the other. Each lock is taken waiting, held for the operation
+alone, and released even when the operation is refused.
 
 - `holder` serializes what one holder does — a double click with two identifiers, two tabs — and leaves the others
   free; two holders of the same table may still meet in the ledger, and the library reads it again.

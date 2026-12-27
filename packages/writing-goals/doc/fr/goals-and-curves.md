@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=942527443b126fdc3dc6d3884b28f68278c6dd6f81ad0f9cd497d9075478066e -->
+<!-- phil-dev source-sha256=95fa9487627ce14802d3a3b7e322e07d5ac3911f8865607e3b44e7dcce3b5e3c -->
 # Objectifs et courbes
 
 ## Un objectif
@@ -10,7 +10,7 @@ $goal = new Goal(
     50_000,                               // the target
     Day::fromString('2026-11-01'),        // the first day, included
     Day::fromString('2026-11-30'),        // the deadline, included
-    Unit::Words,                          // or Unit::Pages
+    Unit::Words,                          // what the goal counts
     Curve::linear(),                      // the default
     WritingDays::everyDay(),              // the default
     'America/Montreal',                   // the author's timezone, UTC by default
@@ -26,6 +26,26 @@ $goal = new Goal(
 
 `writingDaysOfPlan()` liste dans l'ordre les jours d'écriture de l'objectif. Un objectif est une valeur : pour repousser
 une échéance ou changer une courbe, enregistrez un nouveau `Goal` avec le même identifiant ; ce qui a été consigné reste.
+
+## Unités
+
+| `Unit` | Compte | Pour |
+|---|---|---|
+| `Words`, la valeur par défaut | Des mots | Un premier jet |
+| `Pages` | Des pages | Un scénario, une bande dessinée, une mise en page |
+| `Chapters` | Des chapitres finis | Une révision, chapitre par chapitre |
+| `Scenes` | Des scènes finies | Une révision, un scénario |
+| `Lines` | Des lignes | Des vers, des dialogues |
+| `Minutes` | Des minutes passées | Des recherches, une révision, une habitude d'écriture |
+
+En révision, un auteur qui coupe voit ses mots diminuer alors que le travail avance : un objectif en chapitres, en scènes
+ou en minutes le montre. Chaque compte est un nombre entier : un chapitre ou une scène se consigne une fois fini, et une
+heure fait 60 minutes. Un quota peut alors être de 0 certains jours : 12 chapitres sur 30 jours n'en demandent aucun la
+plupart des jours.
+
+Un objectif compte une seule unité. Un auteur qui en suit deux, les mots et les minutes, a deux objectifs, chacun avec
+son plan. Pour compter dans une autre unité, commencez un objectif avec un autre identifiant : enregistré sous le même,
+il prendrait pour siens les comptes consignés dans la première unité.
 
 ## Jours
 

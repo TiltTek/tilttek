@@ -6,6 +6,19 @@ All notable changes to `tilttek/soundboard` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `LoopSpan`, given to an `Ambience`: the part of its loop that repeats, with a crossfade over the seam if wanted, so
+  that a player schedules each turn itself and leaves no gap.
+- `Crossfade`, given to a `Playlist`: how long a track and the next are heard together, and the gain of each.
+- `Loudness`, measured by the application, on a `Track` and as the `level` of a `Playlist`: `Playlist::volumeOf()`
+  brings the tracks louder than the level down to it.
+- The library gives the values; the player of `tilttek/soundboard-bundle` does not read them yet.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

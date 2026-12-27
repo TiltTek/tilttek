@@ -2,10 +2,10 @@
 
 | Type | Role |
 |---|---|
-| `SecretRolls` | Rolls out of sight in a mode, reveals, closes a scene, tells what a person is shown, gives the journal and the sealed rolls |
+| `SecretRolls` | Rolls out of sight in a mode, rolls decoys, reveals, closes a scene, tells what a person is shown, gives the journal and the sealed rolls |
 | `HiddenRoll` | A sealed roll: its opening, who rolled it, when and in which mode; written and read back as plain values |
 | `RollMode` | Who sees a roll before its reveal: public, game master, blind or for oneself; read from a chat command |
-| `RollOpening` | Everything a roll is: identifier, scene, position, expression, rounding, seed, result and context |
+| `RollOpening` | Everything a roll is: identifier, scene, position, expression, rounding, seed, result, context and whether it is a decoy |
 | `RollCommitment` | The SHA-256 of an opening, compared in constant time |
 | `RollVerifier` | Checks an opening against its commitment and rolls it again from its seed |
 | `Journal\SceneJournal` | The public journal of a scene: its state, its withheld rolls, its check and its JSON export |

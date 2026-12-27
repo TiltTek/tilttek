@@ -4,7 +4,7 @@ Every exception of the library implements `Exception\HandoutException`: catch it
 
 | Exception | Extends | Thrown when |
 |---|---|---|
-| `Exception\InvalidHandout` | `InvalidArgumentException` | A value is out of bounds: a title, a text, an attachment, a media type, a cue, an audience or a limit |
+| `Exception\InvalidHandout` | `InvalidArgumentException` | A value is out of bounds: a title, a text, an attachment, a media type, a cue, an audience, a limited time or a limit |
 | `Exception\UnknownHandout` | `OutOfBoundsException` | No handout holds the reference |
 | `Exception\HandoutRefused` | `DomainException` | An act the rules refuse, with its `Refusal` in `$refusal` |
 

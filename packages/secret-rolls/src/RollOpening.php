@@ -12,7 +12,9 @@ use Tilttek\SecretRolls\Exception\InvalidSecretRoll;
  * seed, its result as `PoolResult::toArray()` writes it, and its context.
  *
  * Its commitment is the SHA-256 of the canonical JSON of `["tilttek-secret-rolls/1", roll, scene, position,
- * expression, rounding, seed, result, context]`: whoever holds the revealed opening computes it with any tool.
+ * expression, rounding, seed, result, context]`, followed by `true` for a decoy: whoever holds the revealed opening
+ * computes it with any tool. An opening that is no decoy says nothing of it, so that a roll made before the decoys keeps
+ * its commitment, and a roll committed as one kind cannot be revealed as the other.
  */
 final readonly class RollOpening
 {
@@ -34,6 +36,7 @@ final readonly class RollOpening
         public string $seed,
         public array $result,
         public ?string $context,
+        public bool $decoy = false,
     ) {
     }
 
@@ -47,8 +50,14 @@ final readonly class RollOpening
      */
     public static function fromArray(array $data): self
     {
-        if (self::FIELDS !== array_keys($data)) {
+        $decoy = \array_key_exists('decoy', $data);
+
+        if (($decoy ? [...self::FIELDS, 'decoy'] : self::FIELDS) !== array_keys($data)) {
             throw InvalidSecretRoll::because('An opening holds roll, scene, position, expression, rounding, seed, result and context, in this order.');
+        }
+
+        if ($decoy && true !== $data['decoy']) {
+            throw InvalidSecretRoll::because('The decoy of an opening is true, or left out.');
         }
 
         ['roll' => $roll, 'scene' => $scene, 'position' => $position, 'expression' => $expression, 'rounding' => $rounding, 'seed' => $seed, 'result' => $result, 'context' => $context] = $data;
@@ -74,7 +83,7 @@ final readonly class RollOpening
         }
 
         /** @var list<array<array-key, mixed>> $result checked above, its content compared with the roll made again */
-        return new self($roll, Encoding::scene($scene), $position, $expression, $rounding, Encoding::hex64($seed, 'seed'), $result, Encoding::text($context, 'context', Encoding::MAX_CONTEXT));
+        return new self($roll, Encoding::scene($scene), $position, $expression, $rounding, Encoding::hex64($seed, 'seed'), $result, Encoding::text($context, 'context', Encoding::MAX_CONTEXT), $decoy);
     }
 
     public function commitment(): RollCommitment
@@ -93,11 +102,11 @@ final readonly class RollOpening
     }
 
     /**
-     * @return array{roll: string, scene: string, position: int, expression: string, rounding: string, seed: string, result: list<array<array-key, mixed>>, context: ?string}
+     * @return array{roll: string, scene: string, position: int, expression: string, rounding: string, seed: string, result: list<array<array-key, mixed>>, context: ?string, decoy?: true}
      */
     public function toArray(): array
     {
-        return [
+        $opening = [
             'roll' => $this->roll,
             'scene' => $this->scene,
             'position' => $this->position,
@@ -107,5 +116,7 @@ final readonly class RollOpening
             'result' => $this->result,
             'context' => $this->context,
         ];
+
+        return $this->decoy ? [...$opening, 'decoy' => true] : $opening;
     }
 }

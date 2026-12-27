@@ -1,0 +1,41 @@
+{#
+ # The member's own wishlist: by level, then in their own order, which two buttons change.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'wishes.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'wishes.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: 'wishes'}) }}
+    {{ include('@TilttekGameShelf/_notice.html.twig') }}
+    {%- if wishes is empty %}
+    <p>{{ 'wishes.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <p>{{ 'wishes.help'|trans({}, domain) }}</p>
+    <ol role="list" start="{{ paging.offset + 1 }}" class="tilttek-game-shelf__list">
+        {%- for line in wishes %}
+        {%- set about = 'tilttek-game-shelf-wish-' ~ loop.index %}
+        {%- set here = {game: line.wish.game} %}
+        <li>
+            <p id="{{ about }}">{{ include('@TilttekGameShelf/_wish.html.twig') }}</p>
+            <div class="tilttek-game-shelf__actions">
+                {%- if not line.first %}
+                {{ include('@TilttekGameShelf/_button.html.twig', {action: path('tilttek_game_shelf_wish_up', here), label: 'wishes.up'|trans({}, domain), page: paging.page, help: about}) }}
+                {%- endif %}
+                {%- if not line.last %}
+                {{ include('@TilttekGameShelf/_button.html.twig', {action: path('tilttek_game_shelf_wish_down', here), label: 'wishes.down'|trans({}, domain), page: paging.page, help: about}) }}
+                {%- endif %}
+                <a href="{{ path('tilttek_game_shelf_wish', here) }}" aria-describedby="{{ about }}">{{ 'wishes.edit'|trans({}, domain) }}</a>
+                <a href="{{ path('tilttek_game_shelf_copy_add', here) }}" aria-describedby="{{ about }}">{{ 'wishes.got'|trans({}, domain) }}</a>
+                <a href="{{ path('tilttek_game_shelf_wish_remove', here|merge(paging.page > 1 ? {page: paging.page} : {})) }}" aria-describedby="{{ about }}">{{ 'wishes.remove'|trans({}, domain) }}</a>
+            </div>
+        </li>
+        {%- endfor %}
+    </ol>
+    {{ include('@TilttekGameShelf/_pages.html.twig', {route: 'tilttek_game_shelf_wishes', parameters: {}, page: paging.page, pages: paging.pages}) }}
+    <p><a href="{{ path('tilttek_game_shelf_export', {part: 'wishlist'}) }}">{{ 'wishes.export'|trans({}, domain) }}</a></p>
+    {%- endif %}
+    <p><a href="{{ path('tilttek_game_shelf_games') }}">{{ 'wishes.add'|trans({}, domain) }}</a></p>
+</main>
+{% endblock %}

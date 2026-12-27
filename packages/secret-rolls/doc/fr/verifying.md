@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ab3bf4dd09ebc75826a280ce9718527b6a0f19310fcdcd87f460c131a30fd79 -->
+<!-- phil-dev source-sha256=4ac416c79116b518c4c6a114a8dc05383ed3ef2c95d6540b3b49d21f41961175 -->
 # Vérifier
 
 ## L'engagement
@@ -8,6 +8,9 @@ L'engagement d'un jet est le SHA-256, en 64 chiffres hexadécimaux minuscules, d
 ```text
 ["tilttek-secret-rolls/1", roll, scene, position, expression, rounding, seed, result, context]
 ```
+
+L'ouverture d'un [leurre](hidden-rolls.md#leurres) se termine par une valeur de plus, `true`, après le contexte, et son
+JSON par `"decoy":true`. Une ouverture qui ne l'a pas est celle d'un jet qui n'est pas un leurre.
 
 Le JSON canonique est le `json_encode()` de PHP avec `JSON_UNESCAPED_SLASHES`, `JSON_UNESCAPED_UNICODE` et
 `JSON_PRESERVE_ZERO_FRACTION` : aucune espace, aucune barre oblique échappée, les caractères hors ASCII écrits en

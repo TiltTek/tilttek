@@ -37,6 +37,7 @@ $config->setTarget(static function (string $input): void {
 
         $period = $season->periodAt($moment);
         $season->schedule->nextPeriod($moment);
+        $season->schedule->in(new DateTimeZone('Pacific/Kiritimati'))->nextPeriod($moment);
 
         foreach ($period instanceof Period ? $season->events : [] as $event) {
             $season->eventIn($event, $period)->isAnnouncedAt($moment);

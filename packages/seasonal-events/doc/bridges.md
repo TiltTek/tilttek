@@ -16,6 +16,9 @@ $schedule = new SeasonQuestSchedule($winter);                              // wh
 $giftWeek = new SeasonQuestSchedule($winter, $winter->event('gift-week')); // while the event runs
 ```
 
+A quest of a local season takes the season on the member's clock: `new SeasonQuestSchedule($newYear->in($timezone))`.
+Its occurrence has the same code in every timezone.
+
 ## Collections
 
 `Bridge\Collections\SeasonalItems` lists the items of a `tilttek/collections` catalog that the seasons bring at a

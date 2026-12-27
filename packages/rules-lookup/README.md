@@ -30,8 +30,8 @@ the extension is missing, and the `mbstring` extension.
 |---|---|
 | `Rule`, `RuleId`: rules with their system, version, key, titles and texts by locale, category, references and source | Implemented and tested |
 | `RuleQuery`: words folded without case nor accents, locale, system, version, category and page, with their bounds | Implemented and tested |
-| `Contract\RuleStore`, `Store\InMemoryRuleStore`: the store port, and the store in memory with its scoring | Implemented and tested |
-| `RulesLookup`, `SearchResults`, `RuleHit`: search, a rule by its identifier, references both ways, the attribution of every result | Implemented and tested |
+| `Contract\RuleStore`, `Store\InMemoryRuleStore`: the store port, and the store in memory with its scoring and its search one typo away | Implemented and tested |
+| `RulesLookup`, `SearchResults`, `RuleHit`, `ExcerptPart`: search, an excerpt around the words found, a rule by its identifier, references both ways, the attribution of every result | Implemented and tested |
 | `RulesFromSystem`: the rules of a system of `tilttek/rpg-systems` | Implemented and tested |
 | `Message\ReindexRules`: the message of a system whose rules changed | Implemented and tested |
 | A store on Doctrine DBAL or on a search engine | Not started: an adapter of the application, or of a future bundle |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06c24060237d91d069bcf1d7494c312e5f6be3bde74264f9a49cb2a8909a4550 -->
+<!-- phil-dev source-sha256=177fd7074bf9c0807d0e77616b3754259479b0373553b0a9848dda215d7c8c27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,9 +17,7 @@ La prochaine version est la 0.3.2-alpha.
   seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
   acceptées.
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-26
 
 ### Modifié
 

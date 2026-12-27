@@ -8,7 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.1.2-alpha.
+
+### Fixed
+
+- The French contribution guide names the licence of the material, CC BY 4.0, and no longer CC BY 3.0.
+
+## 0.1.1-alpha - 2026-12-26
 
 ### Security
 

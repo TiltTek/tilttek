@@ -35,6 +35,12 @@ final class GoalAndProgressTest extends TestCase
         self::assertSame('2026-11-30', $goal->writingDaysOfPlan()[29]->toString());
     }
 
+    public function testWhatAGoalCounts(): void
+    {
+        self::assertSame(['words', 'pages', 'chapters', 'scenes', 'lines', 'minutes'], array_column(Unit::cases(), 'value'));
+        self::assertSame(Unit::Chapters, new Goal('revision', ResourceReference::of('member', '1'), 12, Day::fromString('2026-11-01'), Day::fromString('2026-11-30'), Unit::Chapters)->unit);
+    }
+
     public function testAGoalOnSomeDays(): void
     {
         $goal = new Goal('A1.b:c_d-e', ResourceReference::of('member', '1'), 300, Day::fromString('2026-11-02'), Day::fromString('2026-11-15'), Unit::Pages, Curve::backLoaded(), WritingDays::on(1, 3, 5)->except(Day::fromString('2026-11-04')), 'America/Montreal');

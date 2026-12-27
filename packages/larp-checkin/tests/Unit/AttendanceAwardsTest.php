@@ -71,6 +71,7 @@ final class AttendanceAwardsTest extends TestCase
             'recipients' => ['member:ana', 'member:ben'],
         ], $stored);
         self::assertEquals($award, ExperienceAward::fromArray($stored));
+        self::assertEquals($award, ExperienceAward::fromArray(array_reverse($stored)));
         self::assertSame('UTC', $award->awardedAt->getTimezone()->getName());
     }
 
@@ -124,7 +125,7 @@ final class AttendanceAwardsTest extends TestCase
     {
         $good = ExperienceAward::of('game:1', 3, 'member:dee', 'Spring.', new DateTimeImmutable('2027-05-01 10:00:00 UTC'), ['member:ana'])->toArray();
 
-        yield 'missing key' => [['version' => 1], 'award: a map of version, event, points, author, reason, awarded_at, recipients, in this order, at version 1.'];
+        yield 'missing key' => [['version' => 1], 'award: a map of version, event, points, author, reason, awarded_at, recipients, at version 1.'];
         yield 'another version' => [array_replace($good, ['version' => 2]), 'award: a map of version'];
         yield 'event not a text' => [array_replace($good, ['event' => 1]), 'event: a text.'];
         yield 'author not a text' => [array_replace($good, ['author' => null]), 'author: a text.'];

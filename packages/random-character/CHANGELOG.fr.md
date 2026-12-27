@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e62368848765467ebadd2e6a4aa69de0f4a57c4a5a6ff64d3eb6b09d5ce75ab3 -->
+<!-- phil-dev source-sha256=42e14ec0e979b8df2af8553ab931daa582df1a90290aefe811270e5cd9c5e33e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/random-character` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-26
 
 ### Modifié
 

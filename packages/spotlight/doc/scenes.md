@@ -79,6 +79,27 @@ divided by the players — once `total` reaches `warmUp` milliseconds. The defau
 minutes; `behindBelow` is 1 to 100 and `warmUp` 0 to a day. A player alone is never behind, nor anyone while nothing is
 counted.
 
+## Over a campaign
+
+A player a little behind at each session shows only over the long run. `campaign()` adds up the tables of a campaign,
+which the application reads from its own store, since a table does not know its campaign:
+
+```php
+$view = $spotlight->campaign($tablesOfTheCampaign);   // at most 1000, each once
+$view->sessions;                                      // those that counted some time
+$view->player('player-2')->share;                     // 2000: 20 % of the time
+$view->player('player-2')->evenShare;                 // 3333: what an even split would give
+```
+
+Each `View\PlayerCampaign` is read over the sessions the player sat at, never the others: an absence lowers no share. It
+holds their number of `sessions`, the `held` milliseconds, the `scenes`, the `total` every player held at those
+sessions, the player's `share` of it in basis points, and the `evenShare` they would have, were each session split
+evenly between its players. A player who left a table went away with their count, and is read as absent from it.
+
+These are facts, not marks: no one is flagged as behind, and the players come in the order they first sat. Some players
+like to listen; the game master asks before drawing a conclusion. The view is for the game master alone, whatever the
+`Visibility` of the tables.
+
 ## Who sees what
 
 `Visibility` says who sees the counts:

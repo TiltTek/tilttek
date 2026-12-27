@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58c11c19bb4ded3affa0ca30bfb24948486d92b1962228b382bc5f5019dd6172 -->
+<!-- phil-dev source-sha256=e0dee8ad5c46723ee096e9fd7e661119136b5f589a21956e32121b72d5c14fd0 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -10,11 +10,11 @@ Chaque type public du paquet, avec son rôle.
 | `Attachment` | Un fichier du stockage de l'application : référence, type de média, description |
 | `MediaTypes` | Les types de média que peuvent avoir les pièces jointes |
 | `Audience` | Toute la table, ou des joueurs nommés |
-| `Disclosure` | Un document révélé à toute la table ou à un joueur : révision montrée, moment, référence qui agit |
+| `Disclosure` | Un document révélé à toute la table ou à un joueur : révision montrée, moment, référence qui agit, fin d'une durée limitée |
 | `Trigger` | Un moment ou un signal |
-| `StagedReveal` | Une révélation préparée d'avance pour toute la table ou un joueur, sur son déclencheur |
+| `StagedReveal` | Une révélation préparée d'avance pour toute la table ou un joueur, sur son déclencheur, pour une durée limitée ou non |
 | `Sighting` | Ce qu'un joueur a ouvert d'un document : révision, premier et dernier moments |
-| `Visible` | Un document tel que le joueur le trouve : première révélation, fraîcheur, vue |
+| `Visible` | Un document tel que le joueur le trouve : première révélation, fraîcheur, vue, jusqu'à quand |
 | `Freshness` | `Unseen`, `Outdated` ou `Seen` |
 | `Limits` | Documents par table, pièces jointes par document, audiences par document, révélations par déclenchement |
 | `HandoutChanged` | Communiqué après chaque acte, identifiants seulement |

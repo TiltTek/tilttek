@@ -74,7 +74,8 @@ $config->setTarget(static function (string $input): void {
                 }
             }
 
-            match ($a % 9) {
+            // The seeds written before this action keep their meaning: none holds this byte.
+            255 === $a ? $mail->leaveUnanswered($letter, $member) : match ($a % 9) {
                 0, 1 => $mail->send('l'.$sent++, 'c', $member, 'Subject', $bodies[$c % 5], $at, 0 !== $c % 7, [$members[1 + $c % 4]], 0 === $b % 3 ? ['The duke'] : [], 0 === $c % 2, 'gm' === $member ? 'The duke' : null, 0 === $b % 4 ? 'l0' : null, 0 === $a % 3 ? 'rot' : null, 0 === $a % 3 ? 'k' : null),
                 2 => $mail->open($letter, $member),
                 3 => $mail->solve($letter, $member, 0 === $b % 2 ? 'meet at DAWN' : 'wrong'),
@@ -94,6 +95,12 @@ $config->setTarget(static function (string $input): void {
 
         if (!$campaign instanceof Campaign || $campaign->today < $today) {
             throw new LogicException('The day of the campaign went back.');
+        }
+
+        foreach ($mail->awaitingAnswer('c', 'gm') as $kept) {
+            if ('gm' === $kept->author || [] === $kept->npcRecipients || $kept->leftUnanswered || !$kept->isDeliveredOn($campaign->today)) {
+                throw new LogicException('A letter awaits an answer that nobody owes.');
+            }
         }
 
         foreach ($store->letters('c') as $kept) {

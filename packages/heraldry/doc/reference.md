@@ -26,10 +26,11 @@
 | `Contract\BlazonWriter` | A writer of blazons |
 | `Svg\SvgRenderer` | The accessible SVG image of a coat |
 | `Svg\Palette` | The colours of the tinctures and outlines |
+| `Svg\Style` | `Colours` or `Hatching`: how the drawing tells the tinctures apart |
 | `Exception\HeraldryException` | The interface of every exception of the library |
 | `Exception\InvalidCoat` | A coat the model cannot hold |
 | `Exception\InvalidSeed` | A seed that is not 64 hexadecimal digits |
 | `Exception\InvalidPalette` | A palette the renderer refuses |
 | `Exception\InvalidDrawing` | A prefix of ids the renderer refuses |
 
-`Svg\Shapes` is internal: the paths and the places of the drawing.
+`Svg\Shapes` and `Svg\Hatching` are internal: the paths and the places of the drawing, and the patterns of its lines.

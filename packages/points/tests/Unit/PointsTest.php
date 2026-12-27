@@ -416,6 +416,32 @@ final class PointsTest extends TestCase
         self::assertSame(80, $points->balance($this->member(4)));
     }
 
+    public function testAMemberWhoseExpiryFailsDoesNotStopTheOthers(): void
+    {
+        $currencies = new Currencies(new Currency('stars', 'P1D'));
+        $this->clock->set('2026-01-01 00:00:00 UTC');
+
+        foreach ([1, 2, 3, 4] as $member) {
+            $this->points->grant($this->member($member), 10, 'a'.$member, currency: 'stars');
+        }
+
+        // The statements of the second and the third members never show an entry that their balances count.
+        $this->points->grant($this->member(2), 5, 'late', currency: 'stars');
+        $this->points->transfer($this->member(2), $this->member(3), 5, 'hidden', 'stars');
+
+        $this->clock->set('2026-01-02 00:00:00 UTC');
+        $points = new Points(new LaggingLedger($this->ledger, 'hidden'), $this->clock, $currencies);
+
+        try {
+            $points->expireAll();
+            self::fail('The failure was swallowed.');
+        } catch (LedgerContention $ledgerContention) {
+            self::assertStringContainsString('"member:member:2"', $ledgerContention->getMessage());
+        }
+
+        self::assertSame([0, 10, 15, 0], array_map(fn (int $member): int => $this->points->balance($this->member($member), 'stars'), [1, 2, 3, 4]));
+    }
+
     public function testErasingAMember(): void
     {
         $this->points->grant($this->member(1), 30, 'a');

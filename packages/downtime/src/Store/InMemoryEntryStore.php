@@ -52,19 +52,33 @@ final class InMemoryEntryStore implements EntryStore
     #[Override]
     public function entriesOf(string $campaign, string $character, int $limit): array
     {
-        return $this->read($limit, static fn (Entry $entry): bool => $entry->campaign === $campaign && $entry->character === $character);
+        return $this->read($limit, static fn (Entry $entry): bool => $entry->campaign === $campaign && $entry->concerns($character));
     }
 
     #[Override]
     public function openOf(string $campaign, string $character, int $limit): array
     {
-        return $this->read($limit, static fn (Entry $entry): bool => $entry->campaign === $campaign && $entry->character === $character && $entry->stage->isOpen());
+        return $this->read($limit, static fn (Entry $entry): bool => $entry->campaign === $campaign && $entry->stage->isOpen() && \in_array($character, $entry->contributors(), true));
     }
 
     #[Override]
     public function queuedIn(string $campaign, int $limit): array
     {
         return $this->read($limit, static fn (Entry $entry): bool => $entry->campaign === $campaign && Stage::Queued === $entry->stage);
+    }
+
+    #[Override]
+    public function confirmedOutcomes(string $campaign, string $character, string $system, string $activity): array
+    {
+        $outcomes = [];
+
+        foreach ($this->entries as $entry) {
+            if (Stage::Confirmed === $entry->stage && $entry->campaign === $campaign && $entry->system === $system && $entry->activity->key === $activity && $entry->spentBy($character) > 0 && null !== $entry->outcome) {
+                $outcomes[] = $entry->outcome;
+            }
+        }
+
+        return array_values(array_unique($outcomes));
     }
 
     /**

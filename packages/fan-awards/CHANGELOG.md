@@ -8,7 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha.
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- A final of 100 tied nominees that also offered "no award" had 101 options, one more than `phil/poll` takes: no ballot
+  was accepted, the phase could not be closed, and the edition stayed in its final. A category whose final offers "no
+  award" now takes 99 nominees, `Refusal::TooManyCandidates` beyond, so that "no award" always keeps its place.
+- An edition already stopped there goes on: `FanAwards::finalOptions()` gives its 100 finalists without "no award".
+
+## 0.2.0-alpha - 2026-12-26
 
 ### Changed
 

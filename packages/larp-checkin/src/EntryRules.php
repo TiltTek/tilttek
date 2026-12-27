@@ -59,8 +59,8 @@ final readonly class EntryRules
      */
     public static function fromArray(array $stored, string $place = 'rules'): self
     {
-        if (self::KEYS !== array_keys($stored)) {
-            throw InvalidLarpCheckin::at($place, \sprintf('a map of %s, in this order.', implode(', ', self::KEYS)));
+        if (!Names::areKeysOf(self::KEYS, $stored)) {
+            throw InvalidLarpCheckin::at($place, \sprintf('a map of %s.', implode(', ', self::KEYS)));
         }
 
         foreach (['rules_quiz', 'waiver', 'adult'] as $key) {

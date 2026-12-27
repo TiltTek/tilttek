@@ -13,6 +13,7 @@ use Tilttek\RulesLookup\RuleId;
 use Tilttek\RulesLookup\RuleMatch;
 use Tilttek\RulesLookup\RuleMatches;
 use Tilttek\RulesLookup\RuleQuery;
+use Tilttek\RulesLookup\Typo;
 
 /**
  * The rules kept in memory, their words folded and indexed once when the store is made: what an application reads
@@ -22,6 +23,9 @@ use Tilttek\RulesLookup\RuleQuery;
  * Scoring: each word found in the title counts 10, as the start of a title word 6, in the text 3, as the start of a
  * text word 1 — the start of a word only for the last word typed, of two characters or more —; a title equal to the
  * words searched adds 100, a title that starts with them 20. Ties go to the title, then to the identifier.
+ *
+ * When no rule answers, the words of five letters or more are searched again with the words of the store one typo away:
+ * a letter added, left out or replaced, or two neighbours swapped. Such a word counts 5 in the title and 1 in the text.
  */
 final readonly class InMemoryRuleStore implements RuleStore
 {
@@ -30,6 +34,9 @@ final readonly class InMemoryRuleStore implements RuleStore
 
     /** The most words the start of a word stands for. */
     private const int MAX_EXPANSIONS = 64;
+
+    /** A word long enough for a typo to leave it recognisable: letters only, since another number is another rule. */
+    private const string TYPO_WORD = '/^\p{L}{5,}$/uD';
 
     /** @var array<string, Rule> by identifier */
     private array $rules;
@@ -144,16 +151,33 @@ final readonly class InMemoryRuleStore implements RuleStore
 
     public function search(RuleQuery $query): RuleMatches
     {
+        $matches = $this->find($query);
+
+        if (0 < $matches->total) {
+            return $matches;
+        }
+
+        $closeWords = $this->closeWords($query->words);
+
+        return [] === $closeWords ? $matches : $this->find($query, $closeWords);
+    }
+
+    /**
+     * @param array<string, non-empty-list<string>> $closeWords by word typed
+     */
+    private function find(RuleQuery $query, array $closeWords = []): RuleMatches
+    {
         $words = $query->words;
+        $close = array_map(array_flip(...), $closeWords);
         $last = array_key_last($words);
-        $starts = null !== $last && mb_strlen($words[$last]) >= 2 ? array_flip($this->expand($words[$last])) : [];
+        $starts = null !== $last && mb_strlen($words[$last]) >= RuleQuery::MIN_START ? array_flip($this->expand($words[$last])) : [];
         $phrase = $query->phrase();
         $scores = [];
         $titles = [];
         $ids = [];
         $rules = [];
 
-        foreach ($this->candidates($words, $starts) as $id => $rule) {
+        foreach ($this->candidates($words, $starts, $close) as $id => $rule) {
             if (!$this->filtered($rule, $query)) {
                 continue;
             }
@@ -164,7 +188,7 @@ final readonly class InMemoryRuleStore implements RuleStore
             $score = 0;
 
             foreach ($words as $index => $word) {
-                $points = $this->points($word, $index === $last ? $starts : [], $title, $text);
+                $points = $this->points($word, $index === $last ? $starts : [], $close[$word] ?? [], $title, $text);
 
                 if (0 === $points) {
                     continue 2;
@@ -198,19 +222,21 @@ final readonly class InMemoryRuleStore implements RuleStore
             $matches[] = new RuleMatch($rule, $scores[$position]);
         }
 
-        return new RuleMatches($matches, \count($rules));
+        return new RuleMatches($matches, \count($rules), $closeWords);
     }
 
     /**
      * The rules that hold every word somewhere — in a title or a text of any locale, the last word or a word it
-     * starts —, found by the postings rather than by reading every rule; every rule when no word is searched.
+     * starts, a word or one close to it —, found by the postings rather than by reading every rule; every rule when no
+     * word is searched.
      *
-     * @param list<string>       $words
-     * @param array<string, int> $starts the words the last word starts, as keys
+     * @param list<string>                      $words
+     * @param array<string, int>                $starts the words the last word starts, as keys
+     * @param array<string, array<string, int>> $close  the words close to each word, as keys
      *
      * @return array<string, Rule>
      */
-    private function candidates(array $words, array $starts): array
+    private function candidates(array $words, array $starts, array $close): array
     {
         $candidates = null;
         $last = array_key_last($words);
@@ -218,10 +244,8 @@ final readonly class InMemoryRuleStore implements RuleStore
         foreach ($words as $index => $word) {
             $ids = $this->postings[$word] ?? [];
 
-            if ($index === $last) {
-                foreach (array_keys($starts) as $start) {
-                    $ids += $this->postings[$start] ?? [];
-                }
+            foreach (($index === $last ? $starts : []) + ($close[$word] ?? []) as $other => $position) {
+                $ids += $this->postings[$other] ?? [];
             }
 
             $candidates = null === $candidates ? $ids : array_intersect_key($candidates, $ids);
@@ -243,22 +267,60 @@ final readonly class InMemoryRuleStore implements RuleStore
     }
 
     /**
-     * The points of one word: 10 in the title, 6 as the start of a title word, 3 in the text, 1 as the start of a text
-     * word, 0 when it is in neither.
+     * The points of one word: 10 in the title, 6 as the start of a title word, 5 with a typo in the title, 3 in the
+     * text, 1 as the start of a text word or with a typo in the text, 0 when it is in neither.
      *
      * @param array<string, int>  $starts the words the word starts, as keys, when it is the last word typed
+     * @param array<string, int>  $close  the words one typo away from the word, as keys
      * @param array<string, true> $title
      * @param array<string, true> $text
      */
-    private function points(string $word, array $starts, array $title, array $text): int
+    private function points(string $word, array $starts, array $close, array $title, array $text): int
     {
         return match (true) {
             isset($title[$word]) => 10,
             [] !== array_intersect_key($title, $starts) => 6,
+            [] !== array_intersect_key($title, $close) => 5,
             isset($text[$word]) => 3,
-            [] !== array_intersect_key($text, $starts) => 1,
+            [] !== array_intersect_key($text, $starts + $close) => 1,
             default => 0,
         };
+    }
+
+    /**
+     * The words of the store one typo away from each word long enough, at most `MAX_EXPANSIONS` for each.
+     *
+     * @param list<string> $words
+     *
+     * @return array<string, non-empty-list<string>> by word typed
+     */
+    private function closeWords(array $words): array
+    {
+        $close = [];
+
+        foreach ($words as $word) {
+            if (1 !== preg_match(self::TYPO_WORD, $word)) {
+                continue;
+            }
+
+            $found = [];
+
+            foreach ($this->vocabulary as $candidate) {
+                if (Typo::separates($word, $candidate)) {
+                    $found[] = $candidate;
+
+                    if (self::MAX_EXPANSIONS === \count($found)) {
+                        break;
+                    }
+                }
+            }
+
+            if ([] !== $found) {
+                $close[$word] = $found;
+            }
+        }
+
+        return $close;
     }
 
     /**

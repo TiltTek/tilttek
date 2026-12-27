@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3c60f45b0912f837e38ae869fb3cf1c3fed6154fea7513c0093a0a33523fc55 -->
+<!-- phil-dev source-sha256=a8a9eea477c5f6aa3190bb298063c8ce977422d08fc98d1925cfc2df6305bc7b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rpg-data-pf2e` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3eb1286d3a8a0801c0fe142545516788b9c596ee2b4b046a6df5abce6569ba01 -->
+<!-- phil-dev source-sha256=fb3c33889f5563723de4047854c7740e6c9910b733c92e006a763cde279c9215 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha.
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- La page de preuve d'un jet caché révélé dit quand c'était un leurre, que `tilttek/secret-rolls` 0.4 lance, et sa
+  recette compte le `true` qui termine le JSON d'un leurre. La recette est une clé de traduction : une application qui
+  la traduit prend la nouvelle phrase.
+
+## 0.4.0-alpha - 2026-12-26
 
 ### Sécurité
 

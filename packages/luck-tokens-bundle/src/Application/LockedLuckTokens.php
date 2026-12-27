@@ -23,6 +23,7 @@ use Tilttek\LuckTokens\Receipt;
  * |---|---|---|
  * | `grant()`, `spend()`, `adjust()` | the holder | the table |
  * | `transfer()` | both holders, in the order of their references | the table |
+ * | `replaceHolder()` | both holders, in the order of their references | the table |
  * | `startSession()` | the table | the table |
  * | `eraseHolder()` | the member | the member |
  *
@@ -64,6 +65,16 @@ final readonly class LockedLuckTokens
     public function transfer(ResourceReference $table, string $kind, ResourceReference $from, ResourceReference $to, int $amount, ResourceReference $actor, string $operation, ?string $reason = null): Receipt
     {
         return $this->locked($this->keys($table, $from, $to), fn (): Receipt => $this->tokens->transfer($table, $kind, $from, $to, $amount, $actor, $operation, $reason));
+    }
+
+    /**
+     * The preview, `LuckTokens::previewReplacement()`, writes nothing and takes no lock.
+     *
+     * @see LuckTokens::replaceHolder()
+     */
+    public function replaceHolder(ResourceReference $table, ResourceReference $from, ResourceReference $to, ResourceReference $actor, string $operation, ?string $reason = null): Receipt
+    {
+        return $this->locked($this->keys($table, $from, $to), fn (): Receipt => $this->tokens->replaceHolder($table, $from, $to, $actor, $operation, $reason));
     }
 
     /**

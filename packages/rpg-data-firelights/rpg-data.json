@@ -1,0 +1,16 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-firelights",
+    "system": "firelights",
+    "version": "2026-12-26",
+    "source": {
+        "title": "Firelights Creator Kit",
+        "licence": "CC-BY-4.0",
+        "attribution": "This work is based on Firelights, product of Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and licensed for our use under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/)",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.com/firelights/creator-kit"
+    },
+    "documents": {
+        "system.json": "8f47138b3eb9474f7eaa378d5c882b78df82403f0d8fac2123592381d21ca250"
+    }
+}

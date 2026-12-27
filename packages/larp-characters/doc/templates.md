@@ -41,3 +41,25 @@ $template->isSameAs($other);                               // same game, same ve
 A template holds 1 to 50 sections, each with at least one field, and 300 fields at most; a section key and a field key
 come once each. The sensitive data of a player — their diet, their health — has no field here: it stays in the
 packages that encrypt it, and is joined to the character by its identifier.
+
+## Choices that require another
+
+A choice may ask for another one: such a spell for such a class. `withRequirements()` gives the template with its
+requirements, in place of those it had, 1,000 at most:
+
+```php
+$template = $template->withRequirements(
+    Requirement::of('spells', 'Fireball', 'class', 'Mage', 'Sorcerer'),   // Fireball: a mage or a sorcerer
+    Requirement::of('spells', 'Inferno', 'spells', 'Fireball'),           // Inferno: with Fireball
+);
+```
+
+`Requirement::of($field, $option, $needs, ...$options)` says that `$option` is held in `$field` only with one of
+`$options` in `$needs`. Both fields are choices, one or some; within one field of some choices, an option may require
+another. Several requirements of the same option must all be met.
+
+The template refuses a requirement that names a field or an option it does not declare. A character is checked each time
+it is written, as [Characters](characters.md) explains. Adding a requirement makes a new version of the template, like
+changing a field: the characters kept may not meet it.
+
+A refusal names both fields. When the field required is the team's, show the refusal to the team only.

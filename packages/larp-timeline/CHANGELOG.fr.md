@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76fff4b530a95066099923386614c4a48fb7d57be264d5afe3cb217f3590cd26 -->
+<!-- phil-dev source-sha256=fb7fc272c42ff07a82ca713ba6ca322489b143e7ad0f8b2f8a6595fd5c5f68c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/larp-timeline` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

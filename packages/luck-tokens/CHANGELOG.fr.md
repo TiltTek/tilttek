@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19da93a13d75aec8be8e734eef4e1df40b4d8d387892b7e98604ab75ed70809f -->
+<!-- phil-dev source-sha256=4de8cb8a714eb55026631bf186b0f4e1aed5425e20902f4dd93fb48155ecb2f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `LuckTokens::replaceHolder()` : un meneur de jeu déplace tous les jetons d'un personnage vers celui qui le remplace,
+  que les sortes soient transférables ou non, tous ensemble ou aucun. `previewReplacement()` dit ce qui serait déplacé,
+  sans rien écrire : un `Replacement` et ses `ReplacedKind`.
+- `Ledger\EntryType::ReplacedOut` et `ReplacedIn`, les deux entrées de chaque sorte, et `Event\HolderReplaced`.
+
+### Modifié
+
+- `Contract\TokenLedger::holders()` laisse de côté un détenteur dont la dernière entrée est `ReplacedOut`, pour qu'un
+  personnage remplacé ne reçoive plus rien au début d'une séance. Un registre de l'application fait de même.
+
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

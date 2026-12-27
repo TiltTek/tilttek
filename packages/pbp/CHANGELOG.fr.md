@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5ce47af22764cb7b89cf162ab0e46580a4f41ac39d4a246ee29d7ddaedabd74 -->
+<!-- phil-dev source-sha256=744641fc1964c868b620fd0b121d14fdff4b812e50d6146f66d7c65bb72898fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+Un magasin de l'application garde `Scene::$summary`.
+
+### Ajouté
+
+- `PlayByPost::summarize()`, `Scene::$summary` et `Scene::summarized()` : où en est l'histoire d'une scène, en 2 000
+  octets au plus, écrit par le meneur et lu par toute la scène. Une scène archivée peut aussi avoir son résumé, et
+  `openScene()` prend celui d'une nouvelle scène.
+
+## 0.2.2-alpha - 2026-12-26
 
 ### Sécurité
 

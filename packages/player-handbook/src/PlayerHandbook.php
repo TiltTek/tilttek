@@ -86,6 +86,21 @@ final readonly class PlayerHandbook
     }
 
     /**
+     * One section as the player reads it, for a link that leads straight to it. The audience is checked again each time
+     * the link is followed, so that a link kept or passed on shows nothing once the section is hidden.
+     *
+     * @param int|null $number the latest edition when null
+     *
+     * @throws HandbookNotFound when the campaign has no handbook, no edition has the number, or the player reads no
+     *                          section with the key: the refusal never tells that a hidden section exists
+     * @throws InvalidHandbook  when the player's identifier is out of its shape
+     */
+    public function sectionFor(string $campaign, string $player, string $key, ?int $number = null): Section
+    {
+        return $this->readFor($campaign, $player, $number)->section($key) ?? throw HandbookNotFound::forSection($campaign);
+    }
+
+    /**
      * What changed for the player between an edition and the latest, among the sections they may read.
      *
      * @param int|null $since the last edition the player read when null; every section they read is added when they

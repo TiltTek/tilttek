@@ -1,0 +1,10 @@
+{#
+ # When a play took place, how long it lasted, where and with whom, on one line.
+ #
+ # play: the `PlayLine`
+ #}
+{%- set domain = 'tilttek_play_log' -%}
+{%- if play.playedAt %}<time datetime="{{ play.playedAt|date('c') }}">{{ 'play.date'|trans({at: play.playedAt}, domain) }}</time>{% else %}{{ 'play.no_date'|trans({}, domain) }}{% endif %}
+{%- if play.minutes %} · {{ 'play.length'|trans({count: play.minutes}, domain) }}{% endif %}
+{%- if play.place %} · {{ play.place }}{% endif %}
+{%- if play.group %} · {{ play.group }}{% endif %} · {{ 'play.players'|trans({count: play.seats|length}, domain) -}}

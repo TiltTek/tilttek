@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0e163162316602e8a52869ca1843c8d27c2f2f499b497d19eb2ca14af45d2fb -->
+<!-- phil-dev source-sha256=f9c39b5aabe939e56d46bca01e2a1e9b5a6300c67fa7e695ce62327f7f24f077 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/math-trade` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

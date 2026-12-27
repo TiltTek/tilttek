@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1982d1e7bdf3d7b41f3218e24e9ab5a43f94ded6775b1f794d860723b003732 -->
+<!-- phil-dev source-sha256=17d1b04a6c3a1ba050f19d383af14f3f0d221525978b50807802bb5396b5fec3 -->
 # Rechercher
 
 ## Une requête
@@ -48,6 +48,19 @@ la requête : le texte de la locale, de sa langue, en anglais, puis le premier t
 Le dernier mot tapé tient aussi lieu des mots qu'il commence, à partir de deux caractères : `blin` trouve `Blinded`, à
 mesure que le lecteur tape. Les autres mots sont des mots entiers.
 
+### Une faute de frappe
+
+Quand rien ne répond aux mots tels qu'ils sont tapés, le dépôt en mémoire cherche de nouveau chaque mot de cinq lettres
+ou plus, avec les mots de ses règles à une faute de frappe près : une lettre ajoutée, oubliée ou remplacée, ou deux
+voisines inversées. `blidned` trouve `Blinded`. Un mot qui contient un chiffre n'est jamais changé : un autre nombre est
+une autre règle.
+
+```php
+$results = $lookup->search(new RuleQuery('blidned'));
+$results->isApproximate();    // true: tell the reader the words were not found as typed
+$results->closeWords;         // ['blidned' => ['blinded']], folded
+```
+
 ## Score
 
 Dans le dépôt en mémoire, chaque mot marque :
@@ -56,8 +69,9 @@ Dans le dépôt en mémoire, chaque mot marque :
 |---|---|
 | Un mot du titre | 10 |
 | Le début d'un mot du titre (le dernier mot seulement) | 6 |
+| À une faute de frappe d'un mot du titre (quand rien ne répond tel quel) | 5 |
 | Un mot du texte | 3 |
-| Le début d'un mot du texte (le dernier mot seulement) | 1 |
+| Le début d'un mot du texte (le dernier mot seulement), ou à une faute de frappe d'un mot du texte | 1 |
 
 Un titre égal aux mots cherchés ajoute 100, un titre qui commence par eux 20. Les résultats viennent du meilleur au
 moins bon ; les égalités vont au titre dans l'ordre alphabétique de ses mots normalisés, puis à l'identifiant. Une
@@ -76,6 +90,24 @@ $hit->text;
 $hit->score;
 $hit->attribution;            // the notice of the rule's source
 ```
+
+## Extraits
+
+`RuleHit::excerpt()` donne un court morceau du texte autour du mot trouvé, sur une seule ligne, pour un clavardage ou une
+liste :
+
+```php
+foreach ($hit->excerpt(160) as $part) {      // 20 to 1 000 characters, 160 by default
+    $text = htmlspecialchars($part->text);
+    echo $part->marked ? '<mark>'.$text.'</mark>' : $text;
+}
+```
+
+Chaque `ExcerptPart` est du texte brut, marqué ou non, jamais du HTML : l'application l'échappe et choisit l'aspect d'une
+marque. L'extrait est coupé autour du plus long mot trouvé, entre deux mots quand c'est possible ; des points de
+suspension, non comptés dans la longueur, tiennent la place de chaque bout coupé. Quand seul le titre contient les mots,
+ou pour une règle qui n'a pas été cherchée, l'extrait est le début du texte. Une page qui montre des extraits montre
+toujours les mentions de leurs sources.
 
 ## Attribution
 

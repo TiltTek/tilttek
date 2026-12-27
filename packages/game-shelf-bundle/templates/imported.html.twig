@@ -1,0 +1,49 @@
+{#
+ # What the last import did, and what it left out.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'imported.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'imported.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: ''}) }}
+    {%- if report.refusal is not null %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}{{ ('imported.' ~ report.refusal.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    {%- endif %}
+    <ul>
+        <li>{{ 'imported.rows'|trans({count: report.rows}, domain) }}</li>
+        <li>{{ 'imported.copies'|trans({added: report.copiesAdded, updated: report.copiesUpdated}, domain) }}</li>
+        {%- if report.previouslyOwned > 0 %}
+        <li>{{ 'imported.previously_owned'|trans({count: report.previouslyOwned}, domain) }}</li>
+        {%- endif %}
+        <li>{{ 'imported.wishes'|trans({added: report.wishesAdded, updated: report.wishesUpdated}, domain) }}</li>
+        <li>{{ 'imported.plays'|trans({count: report.playsUpdated}, domain) }}</li>
+        <li>{{ 'imported.unchanged'|trans({count: report.unchanged}, domain) }}</li>
+        {%- if report.duplicates > 0 %}
+        <li>{{ 'imported.duplicates'|trans({count: report.duplicates}, domain) }}</li>
+        {%- endif %}
+        {%- if report.otherKinds > 0 %}
+        <li>{{ 'imported.other_kinds'|trans({count: report.otherKinds}, domain) }}</li>
+        {%- endif %}
+    </ul>
+    {%- if report.badRowsCount > 0 %}
+    <h2>{{ 'imported.bad_rows'|trans({count: report.badRowsCount}, domain) }}</h2>
+    <p>{{ 'imported.bad_rows_help'|trans({rows: report.badRows|join(', '), more: report.badRowsCount - report.badRows|length}, domain) }}</p>
+    {%- endif %}
+    {%- if report.refusedCount > 0 %}
+    <h2>{{ 'imported.refused'|trans({count: report.refusedCount}, domain) }}</h2>
+    <p>{{ 'imported.refused_help'|trans({games: left_out|join(', '), more: report.refusedCount - left_out|length}, domain) }}</p>
+    {%- endif %}
+    {%- if report.unmatchedCount > 0 %}
+    <h2>{{ 'imported.unmatched'|trans({count: report.unmatchedCount}, domain) }}</h2>
+    <p>{{ 'imported.unmatched_help'|trans({more: report.unmatchedCount - report.unmatched|length}, domain) }}</p>
+    <ul>
+        {%- for id, link in report.unmatched %}
+        <li><a href="{{ link }}" rel="noopener noreferrer">{{ id }}</a></li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    <p><a href="{{ path('tilttek_game_shelf_mine') }}">{{ 'imported.shelf'|trans({}, domain) }}</a></p>
+</main>
+{% endblock %}

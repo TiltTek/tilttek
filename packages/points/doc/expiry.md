@@ -24,6 +24,10 @@ Each credit whose lifetime has ended with points left is expired by a movement `
 task a scheduler runs; it looks at the members credited before the cutoff of each currency, one by one. A spending and
 a transfer expire the payer's credits first, so a member never spends points that have already expired.
 
+A hold released after its credit expired gives its points back to that credit, already due: the next expiry takes them by
+a second movement, `#expire-<position>:<hash>`, dated like the first and naming the same credit in `reverses`. When the
+expiry of a member fails, `expireAll()` goes on with the others, then raises the first failure again.
+
 ## Expiry notices
 
 ```php

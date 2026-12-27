@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f52053a0b47132cb9a709552fca7bf82fd717176958397a0c0d5760db5587fc -->
+<!-- phil-dev source-sha256=a5a9349347ebd2c6ac4cb157687fd4a0f713bdb7de42769cdfc6d2d8165f4c31 -->
 # Groupes et membres
 
 ## Former un groupe
@@ -17,7 +17,7 @@ eux.
 
 `rename()` change le nom, `useSystem()` change le système ou l'efface avec `null` — les membres gardent leurs rôles,
 que la composition lit alors d'après le nouveau système —, et `disband()` retire le groupe avec ses membres, sa bourse,
-son butin et ses notes.
+son butin, ses notes et son journal.
 
 ## Qui peut agir
 
@@ -59,5 +59,6 @@ auteur. Les actes sur une référence qui n'est pas un membre sont refusés avec
 ## Effacement
 
 `forget($member)` efface un personnage de tous les groupes : il quitte chacun, le butin qu'il portait retourne à la
-réserve, et les notes qu'il a écrites, dans n'importe quel groupe, perdent leur auteur et gardent leur texte. Chaque
-groupe reçoit `Change::Forgotten`.
+réserve, et les notes qu'il a écrites, dans n'importe quel groupe, perdent leur auteur et gardent leur texte. Les lignes
+de chaque journal qui le nomment perdent cette référence et gardent ce qui a bougé, qu'il appartienne encore au groupe
+ou non. Chaque groupe reçoit `Change::Forgotten`.

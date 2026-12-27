@@ -1,0 +1,31 @@
+{#
+ # Which game was played, for a new play or for one logged under the wrong game.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_play_log' -%}
+{% block body %}
+<main class="tilttek-play-log">
+    <h1>{{ (play is null ? 'games.title' : 'games.title_change')|trans({}, domain) }}</h1>
+    {{ include('@TilttekPlayLog/_nav.html.twig', {current: play is null ? 'add' : ''}) }}
+    <form method="get" action="{{ play is null ? path('tilttek_play_log_add') : path('tilttek_play_log_game', {play: play}) }}" role="search" class="tilttek-play-log__actions">
+        <label for="tilttek-play-log-q">{{ 'games.search'|trans({}, domain) }}</label>
+        <input id="tilttek-play-log-q" type="search" name="q" value="{{ search }}" maxlength="200">
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'games.find'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+    {%- if games is not empty %}
+    <h2>{{ (search is same as('') ? 'games.recent' : 'games.found')|trans({}, domain) }}</h2>
+    <ul>
+        {%- for id, title in games %}
+        <li><a href="{{ play is null ? path('tilttek_play_log_create', {game: id}) : path('tilttek_play_log_edit', {play: play, game: id}) }}">{{ title }}</a></li>
+        {%- endfor %}
+    </ul>
+    {%- elseif search is not same as('') %}
+    <p>{{ 'games.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <p>{{ 'games.help'|trans({}, domain) }}</p>
+    {%- endif %}
+    {%- if play is not null %}
+    <p><a href="{{ path('tilttek_play_log_edit', {play: play}) }}">{{ 'cancel'|trans({}, domain) }}</a></p>
+    {%- endif %}
+</main>
+{% endblock %}

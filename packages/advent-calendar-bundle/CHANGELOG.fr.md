@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b128a6512659b50256da2e7be918722ea7763692cb7c046cfb71f729f314f316 -->
+<!-- phil-dev source-sha256=605378c27d3bfbbb18628fc1fec8cb3b02b58df587ecd0514a55ed567deeef20 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,23 +16,19 @@ qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne.
 identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
 0.2](doc/fr/database.md#mise-à-niveau-depuis-la-02). Sur PostgreSQL, il n'y a rien à exécuter.
 
-### Sécurité
-
-- Sur MySQL et MariaDB, une case ouverte par `ann` ne l'est plus pour `Ann` ou `ánn`, qui ne pouvait pas l'ouvrir, et
-  les ouvertures de l'un ne sont plus exportées ou effacées avec celles de l'autre : les tables prenaient la collation
-  par défaut du serveur, qui ignore la casse et les accents. `AdventCalendarTables::configure()` prend la plateforme de
-  la connexion, que l'écouteur de schéma donne.
-
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
-
 ### Modifié
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure qui sort avec lui, et aucune
   plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, une case ouverte par `ann` ne l'est plus pour `Ann` ou `ánn`, qui ne pouvait pas l'ouvrir, et
+  les ouvertures de l'un ne sont plus exportées ou effacées avec celles de l'autre : les tables prenaient la collation
+  par défaut du serveur, qui ignore la casse et les accents. `AdventCalendarTables::configure()` prend la plateforme de
+  la connexion, que l'écouteur de schéma donne.
 
 ## 0.2.0-alpha - 2026-12-22
 

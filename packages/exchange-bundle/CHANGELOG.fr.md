@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3dccd6e1d7535f6b6d802fb9eda12a4ec293f44d74fb0eba2c04daa992ef8604 -->
+<!-- phil-dev source-sha256=0e72d8305eecab16fbdc3f6c4a66069a312ed73b3bb944d9fbc0d941ccbeb584 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,9 +6,6 @@
 Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-- Refuse `tilttek/points-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB additionnaient les
-  points de deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont
-  plus acceptées.
 
 ## Non publié
 
@@ -19,19 +16,20 @@ qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne.
 identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
 0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
 
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+
 ### Sécurité
 
 - Sur MySQL et MariaDB, les réservations, transferts et offres d'`ann` ne sont plus lus, comptés, exportés ou effacés
   comme ceux d'`Ann` ou d'`ánn`, et deux clés ou deux objets qui diffèrent par la casse ou les accents sont distincts :
   les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
   `ExchangeTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
-
-## Non publié
-
-### Modifié
-
-- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
-  principale, ainsi que 0.6.
+- Refuse `tilttek/points-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB additionnaient les
+  points de deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.2-alpha - 2026-12-18
 

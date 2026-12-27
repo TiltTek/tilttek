@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=500b937517e1f2017da82425f94537015aa1caec254858983fe5bc4d01efd958 -->
+<!-- phil-dev source-sha256=4e5da2defec65c68ec004588e1450ecf639ef0d1d52a04142181017873243410 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Accepte `tilttek/rules-lookup` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
+
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

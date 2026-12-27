@@ -12,7 +12,7 @@ use Tilttek\Bingo\Exception\InvalidBingo;
 /**
  * Draws the layout of a card from a secret of the server alone: the seed of card `n` of a game is the HMAC-SHA256 of
  * the game and the serial under a key that HKDF-SHA256 derives from the secret with the label `LAYOUT_KEY_USAGE`, and a
- * seeded generator picks and shuffles the squares. The same secret draws the same card again, so that a printed card
+ * seeded generator picks and shuffles the squares, as many of each difficulty on every card (`SquarePool::mix()`). The same secret draws the same card again, so that a printed card
  * is checked by its serial; without the secret, no player can tell the cards of others or choose their own. No seed
  * comes from the browser.
  */
@@ -52,9 +52,17 @@ final readonly class CardDealer
     {
         $seed = hash_hmac('sha256', \sprintf("tilttek-bingo\0%s\0%d", $game->id, $serial), $this->layoutKey, true);
         $randomizer = new Randomizer(new Xoshiro256StarStar($seed));
-        $squares = $game->pool->squares;
-        $picked = $randomizer->shuffleArray($randomizer->pickArrayKeys($squares, $game->grid->squares()));
-        $layout = array_map(static fn (int $key): string => $squares[$key]->id, $picked);
+        $levels = $game->pool->byDifficulty();
+        $picked = [];
+
+        foreach ($game->pool->mix($game->grid->squares()) as $level => $count) {
+            // The generator refuses to pick nothing: a level too rare for the card is passed over.
+            foreach ($count > 0 ? $randomizer->pickArrayKeys($levels[$level], $count) : [] as $key) {
+                $picked[] = $levels[$level][$key]->id;
+            }
+        }
+
+        $layout = $randomizer->shuffleArray($picked);
         $centre = $game->grid->centre();
 
         if (null !== $centre) {

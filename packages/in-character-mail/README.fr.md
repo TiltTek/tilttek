@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fb12e92666fbaa3d484fe05378872b785f7473c1251fe6b326e54ca31f542cb -->
+<!-- phil-dev source-sha256=819fbe4243fdd7fa16c3ad06777e0f1a1bf5b801c482c947d04abb020e872209 -->
 # tilttek/in-character-mail
 
 **Des lettres écrites en personnage entre les séances, lues par le meneur.**
@@ -15,6 +15,8 @@ meneur les lit toutes.
   les lettres dues arrivent.
 - **Le meneur lit tout, et le dit** : une lettre est refusée si son auteur n'a pas vu, avant l'envoi, que le meneur lit
   toutes les lettres. Le meneur voit chaque lettre telle qu'elle est vraiment.
+- **Les lettres qui attendent une réponse** : le meneur liste les lettres à ses personnages auxquelles il n'a pas encore
+  répondu, et en classe une « lue, sans réponse ».
 - **Interceptée, retardée ou perdue** : le meneur peut arrêter une lettre en chemin, par la main d'un autre personnage
   qui la lit alors, la relâcher plus tard, la retarder ou la hâter, ou la perdre. Son auteur garde le jour où elle
   était attendue et n'apprend jamais ce qu'elle est devenue.
@@ -29,7 +31,7 @@ meneur les lit toutes.
 | Partie | État |
 |---|---|
 | `Campaign`, `Correspondent`, `Letter`, `Interception`, `LetterView` : les valeurs | Implémenté et testé |
-| `InCharacterMail` : correspondants, envoi, boîtes de réception et d'envoi, ouverture, chiffres, interception, retards et pertes | Implémenté et testé, passé au fuzz |
+| `InCharacterMail` : correspondants, envoi, boîtes de réception et d'envoi, lettres en attente de réponse, ouverture, chiffres, interception, retards et pertes | Implémenté et testé, passé au fuzz |
 | `Contract\GameCipherInterface` : les chiffres de jeu que donne l'application | Implémenté et testé |
 | `Store\InMemoryMailStore` : le magasin des tests | Implémenté et testé |
 | Le bundle : un magasin Doctrine, les lettres à l'écran, la notification d'une lettre arrivée | Pas commencé |

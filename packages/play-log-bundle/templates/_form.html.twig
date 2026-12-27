@@ -1,0 +1,33 @@
+{#
+ # The form of a play: how it ended, its players a line each, then what is known of it.
+ #
+ # form: the form
+ # submit: the words on the button
+ # back: where the cancel link goes
+ #}
+{%- set domain = 'tilttek_play_log' -%}
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.result) }}
+    <fieldset class="tilttek-play-log__seats" aria-describedby="{{ form.seats.vars.id }}_help">
+        <legend>{{ 'play.seats'|trans({}, domain) }}</legend>
+        {{ form_help(form.seats) }}
+        {{ form_errors(form.seats) }}
+        {%- for seat in form.seats %}
+        <div role="group" aria-label="{{ 'seat.line'|trans({number: loop.index}, domain) }}" class="tilttek-play-log__seat">
+            {{ form_errors(seat) }}
+            {{ form_row(seat.who) }}
+            {{ form_row(seat.score) }}
+            {{ form_row(seat.winner) }}
+        </div>
+        {%- endfor %}
+        {%- do form.seats.setRendered() %}
+    </fieldset>
+    {{ form_rest(form) }}
+    {#- The button that saves comes first: it is the one the Enter key presses. #}
+    <div class="tilttek-play-log__actions">
+        {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ submit }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', name: 'more', value: '1', formnovalidate: 'formnovalidate', variant: 'outline'} %}{% block content %}{{ 'seat.more'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        <a href="{{ back }}">{{ 'cancel'|trans({}, domain) }}</a>
+    </div>
+{{ form_end(form) }}

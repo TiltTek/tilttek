@@ -1,18 +1,17 @@
-<!-- phil-dev source-sha256=4cd4e4d3a1a20e6f2ce2f5b4fa55500f7ef18ca4a765df353554d9cc45195b4f -->
+<!-- phil-dev source-sha256=9ac37356bf704b6dc098af9f2b5482335f16543ec64b342235dc144cde22e2a8 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `Sets` | Définit des versions, mesure la progression, enregistre les complétions et répartit leurs événements jusqu'à leur remise, pour un détenteur ou pour les détenteurs qui attendent depuis le plus longtemps |
-| `SetDefinition` | Une version d'un ensemble : membres, paliers et récompenses ; évalue des possessions ; lue depuis des tableaux et du JSON et écrite vers eux |
+| `SetDefinition` | Une version d'un ensemble : membres, paliers, récompenses et membres retirés ; évalue des possessions ; lue depuis des tableaux et du JSON et écrite vers eux |
 | `Tier` | Une étape d'un ensemble : un nombre de membres à un niveau ou à un niveau supérieur, avec ses récompenses |
 | `Reward` | Une récompense opaque qu'un ensemble ou un palier déclare : genre, référence et quantité |
 | `Holdings` | Ce qu'un détenteur possède : chaque membre avec son niveau le plus élevé |
-| `Evaluation` | Un ensemble mesuré par rapport à des possessions : possédés, manquants, pourcentage, paliers atteints |
+| `Evaluation` | Un ensemble mesuré par rapport à des possessions : possédés, manquants, retirés possédés, pourcentage, paliers atteints |
 | `Progress` | Une évaluation avec les complétions du détenteur, celles conservées et celles que l'appel a enregistrées |
 | `Completion` | Un ensemble ou un palier complété une fois par un détenteur, avec la version et le moment en UTC |
 | `Identifiers` | Les formes des codes, des membres et des détenteurs, que d'autres paquets réutilisent |
-| `UtcClock` | L'horloge globale de Symfony en UTC, telle que `Sets` la lit par défaut. Obsolète depuis la 0.3.2, retirée en 0.4 : employer `new Clock(timezone: new DateTimeZone('UTC'))` de symfony/clock |
 | `DeliveryBackoff` | Combien de temps `Sets::deliverPending()` attend avant d'informer de nouveau un détenteur dont la remise a échoué, et à partir de combien d'échecs de suite chacun est signalé |
 | `Contract\DefinitionStore` | Où les versions des ensembles sont gardées |
 | `Contract\CompletionStore` | Où les complétions sont gardées |

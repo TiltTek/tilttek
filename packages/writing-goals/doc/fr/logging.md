@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be69dc79f0e9287313097f8e803997dd6377436ba0360bdd9168eab95512891e -->
+<!-- phil-dev source-sha256=57630cc8d57c21af5355610584f8d6d223e77289177e85fba92db7c6fec4276f -->
 # Consigner
 
 ## Consigner ce qui a été écrit
@@ -13,10 +13,11 @@ $plan = $goals->correct('novel-2026', 950);                             // today
 `log()` ajoute au compte d'un jour, en une seule étape auprès du magasin, de sorte que deux comptes consignés en même
 temps comptent tous deux ; un compte retiré ne fait jamais descendre un jour sous 0. `correct()` remplace le compte d'un
 jour. Chacune répond le plan au jour d'aujourd'hui de l'auteur. Un compte consigné va de -1 000 000 000 à
-1 000 000 000 ; un jour compte de 0 à 1 000 000 000. Un jour postérieur au jour d'aujourd'hui de l'auteur est refusé : on
-consigne des mots sur un jour venu ; un jour antérieur au premier jour de l'objectif l'est aussi.
+1 000 000 000 ; un jour compte de 0 à 1 000 000 000. Un jour postérieur au jour d'aujourd'hui de l'auteur est refusé : un
+compte se consigne sur un jour venu ; un jour antérieur au premier jour de l'objectif l'est aussi.
 
-L'application compte les mots — du manuscrit de l'auteur, d'une séance dans son éditeur — et consigne le compte ; la
+L'application compte — les mots du manuscrit de l'auteur, les scènes marquées finies, les minutes d'une séance dans son
+éditeur — et consigne le compte ; la
 bibliothèque ne lit jamais un texte.
 
 ## L'objectif atteint

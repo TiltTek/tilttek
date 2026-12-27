@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f228ff8cf15aae4d212fb8365c254ee6e6788127c86c34d6084127dbc13aaf05 -->
+<!-- phil-dev source-sha256=27c149754a4316b0fb5a972625aeb9348dc324a63b063179dfd57dd64fc8ed97 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `tilttek/writing-goals` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `Unit::Chapters`, `Unit::Scenes`, `Unit::Lines` et `Unit::Minutes`, à côté des mots et des pages : un auteur qui
+  révise avance vers un objectif même quand les mots du manuscrit diminuent. Un `match` sur chaque `Unit` prend les
+  quatre nouveaux cas.
+
+### Modifié
+
+- Le refus d'un jour à venir, ou antérieur au premier jour de l'objectif, parle d'un compte, et non plus de mots.
 
 ## 0.2.0-alpha - 2026-11-14
 

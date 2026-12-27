@@ -9,7 +9,7 @@ use Phil\Resource\ResourceReference;
 
 /**
  * A handout revealed to everyone at its table, or to one player: the revision shown then, the moment and the reference
- * that revealed it. Players see the handout's current revision; the disclosure keeps which one was shown.
+ * that revealed it, and until when for a reveal that lasts a limited time. Players see the handout's current revision; the disclosure keeps which one was shown.
  */
 final readonly class Disclosure
 {
@@ -20,7 +20,16 @@ final readonly class Disclosure
         public int $revision,
         public DateTimeImmutable $revealedAt,
         public ?ResourceReference $by = null,
+        public ?DateTimeImmutable $until = null,
     ) {
+    }
+
+    /**
+     * Whether the time of the reveal is up: from its last moment on, it shows the handout to no one.
+     */
+    public function isOver(DateTimeImmutable $now): bool
+    {
+        return $this->until instanceof DateTimeImmutable && $this->until <= $now;
     }
 
     /**

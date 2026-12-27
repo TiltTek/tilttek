@@ -8,7 +8,29 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
+
+`Contract\EntryStore` has a new method, and its `entriesOf()` and `openOf()` read the shared projects of a character: a
+store of the application must follow.
+
+### Added
+
+- Shared projects: `Downtime::choose()` takes `shared`, and `join()` and `leave()` put other characters of the campaign
+  to work on the project and take them off it. `Contribution` keeps the days each spent; an advance spends the days of
+  each character once, a day each in turn, and those the project does not need go to the next entry of each queue. The
+  project is one entry at one version: of two changes made at once, the second is refused and nothing of it is kept.
+- `Entry::$contributions`, `isShared()`, `contributors()`, `spentBy()`, `concerns()`, `joinedBy()`, `leftBy()` and
+  `advancedWith()`; `Entry::MAX_CONTRIBUTORS`, 20 characters.
+- `Event\ProjectJoined` and `Event\ProjectLeft`.
+- Requirements: `Activity::$requirements`, up to 8 `Requirement`, each an activity completed, with the outcomes that
+  count, or a measure of the character at a minimum. `Downtime::choose()` refuses with `Exception\RequirementsUnmet`,
+  unless the game master passes `waive`; `Downtime::unmet()` tells what is missing.
+- `Contract\Measures`: the measures of the characters, as the application keeps them.
+- `SystemRules::following()`: the activities that require one, the next steps of a chain. Rules whose requirements name
+  an activity or an outcome not declared, or close a circle, are refused.
+- `Contract\EntryStore::confirmedOutcomes()`: the outcomes confirmed for an activity a character worked on.
+
+## 0.1.1-alpha - 2026-12-26
 
 ### Changed
 

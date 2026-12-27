@@ -13,6 +13,7 @@ use Tilttek\SeasonalEvents\ActiveEvent;
 use Tilttek\SeasonalEvents\ActiveSeason;
 use Tilttek\SeasonalEvents\Content;
 use Tilttek\SeasonalEvents\ContentKind;
+use Tilttek\SeasonalEvents\Days;
 use Tilttek\SeasonalEvents\Exception\InvalidSeason;
 use Tilttek\SeasonalEvents\Multiplier;
 use Tilttek\SeasonalEvents\Period;
@@ -187,6 +188,24 @@ final class SeasonTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         $build();
+    }
+
+    public function testADayAsksWhichEventsRunAndWhichAreAnnounced(): void
+    {
+        $season = new Season('winter', SeasonSchedule::once(self::ZONE, '2026-12-15', '2026-12-20'), [], [
+            new SeasonalEvent('two-days', 3, 2, announceDays: 1),
+            new SeasonalEvent('rest', 5),
+        ]);
+        $period = $season->periodAt($this->at('2026-12-15 10:00'));
+        self::assertInstanceOf(Period::class, $period);
+        $days = [];
+
+        for ($day = 0; $day <= 6; ++$day) {
+            [$running, $announced] = $season->eventsOn($period, Days::number('2026-12-15') + $day);
+            $days[] = implode(' ', [...array_map(static fn (ActiveEvent $event): string => $event->event->id, $running), ...array_map(static fn (ActiveEvent $event): string => '('.$event->event->id.')', $announced)]);
+        }
+
+        self::assertSame(['', '(two-days)', 'two-days', 'two-days', 'rest', 'rest', ''], $days);
     }
 
     public function testTheBoundsOfASeasonAreAccepted(): void

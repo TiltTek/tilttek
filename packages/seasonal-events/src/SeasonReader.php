@@ -15,6 +15,7 @@ use Tilttek\SeasonalEvents\Exception\InvalidSeason;
  * [
  *     'id' => 'winter-festival',
  *     'timezone' => 'America/Toronto',
+ *     'local' => true,                                             // left out: the same moment for every member
  *     'yearly' => ['from' => '2026-12-15', 'days' => 23],          // or 'once' => ['from' => …, 'through' => …]
  *     'decorations' => ['decoration:snowflakes'],
  *     'events' => [
@@ -31,7 +32,7 @@ final class SeasonReader
     /** The most seasons one list holds: every question of the library reads them all. */
     public const int MAX_SEASONS = 100;
 
-    private const array SEASON_KEYS = ['id', 'timezone', 'once', 'yearly', 'quests', 'items', 'decorations', 'events'];
+    private const array SEASON_KEYS = ['id', 'timezone', 'local', 'once', 'yearly', 'quests', 'items', 'decorations', 'events'];
 
     private const array EVENT_KEYS = ['id', 'from_day', 'days', 'announce_days', 'quests', 'items', 'decorations', 'multiplier'];
 
@@ -74,13 +75,19 @@ final class SeasonReader
             default => throw InvalidSeason::because(\sprintf('The season "%s" comes "once" or "yearly", one of the two.', $id)),
         };
 
+        $local = $definition['local'] ?? false;
+
+        if (!\is_bool($local)) {
+            throw InvalidSeason::because(\sprintf('The "local" of the season "%s" is true or false.', $id));
+        }
+
         $events = self::map($definition['events'] ?? [], 'The events of a season');
 
         if (!array_is_list($events)) {
             throw InvalidSeason::because('The events of a season are a list.');
         }
 
-        return new Season($id, $schedule, self::contents($definition), array_map(static fn (mixed $event): SeasonalEvent => self::event(self::map($event, 'An event')), $events));
+        return new Season($id, $schedule, self::contents($definition), array_map(static fn (mixed $event): SeasonalEvent => self::event(self::map($event, 'An event')), $events), $local);
     }
 
     /**
@@ -93,6 +100,11 @@ final class SeasonReader
         $schedule = $season->schedule;
         $first = Days::number($schedule->firstDate);
         $written = ['id' => $season->id, 'timezone' => $schedule->timezone->getName()];
+
+        if ($season->local) {
+            $written['local'] = true;
+        }
+
         $written += $schedule->isYearly()
             ? ['yearly' => ['from' => $schedule->firstDate, 'days' => $schedule->days, 'rule' => (string) $schedule->rule]]
             : ['once' => ['from' => $schedule->firstDate, 'through' => Days::date($first + $schedule->days - 1)]];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ddd16c60b64a1118dcee634c53a226a337584a7a3247a81e98ddc60dde1242c4 -->
+<!-- phil-dev source-sha256=3d7e911b1a5d3477b8c6c80d2e4ce14f2aa4232ff8db0f63ce0c3470b5facc0a -->
 # Saisons et événements
 
 ## Calendriers
@@ -27,6 +27,30 @@ de l'année suivante.
 | `periodAt($moment)` | La venue de la saison où tombe un moment, ou null. |
 | `nextPeriod($after)` | La première venue qui commence après un moment, ou null quand elle ne revient plus. |
 | `periods($from, $through, $limit)` | Les venues qui commencent entre deux dates, au plus un certain nombre. |
+
+## Des saisons à l'heure de chaque membre
+
+Pour une communauté sur plusieurs continents, une saison dans un seul fuseau horaire commence en plein après-midi pour
+un membre et finit avant la soirée d'un autre. Une saison locale garde les mêmes dates partout et commence à minuit pour
+chaque membre :
+
+```php
+$newYear = new Season('new-year', SeasonSchedule::yearly('America/Toronto', '2026-12-31', 2), local: true);
+
+$member = $seasons->for(new DateTimeZone('Asia/Tokyo'));   // the member's timezone
+$member->at();                                             // what is on for them
+```
+
+`SeasonalEvents::for()` répond à toutes les questions de `SeasonalEvents` pour ce membre, et c'est un `ActiveContent`
+comme lui : donnez-le à la boutique, au thème ou au registre qui le sert. Sans `for()`, une saison locale suit le fuseau
+de son calendrier, comme pour un visiteur dont le fuseau n'est pas connu. `Season::in($timezone)` donne une seule saison
+à cette heure. Une saison qui n'est pas locale reste la même pour tous.
+
+Une venue de la saison a le même code dans tous les fuseaux : un membre qui change le sien ne la recommence pas. Il peut
+l'allonger : une saison locale dure environ 26 heures de plus du premier fuseau au dernier. Lisez le fuseau dans le profil
+du membre, jamais dans la requête, et limitez la fréquence de ses changements quand un événement multiplie les gains. Une
+tâche qui s'exécute une fois la saison finie pour tous demande `$seasons->for(new DateTimeZone('Etc/GMT+12'))`, la
+dernière horloge du monde.
 
 ## Saisons
 

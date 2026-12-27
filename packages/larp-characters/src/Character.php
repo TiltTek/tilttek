@@ -55,18 +55,39 @@ final readonly class Character
 
     /**
      * @throws UnknownField          when the template declares no such field
-     * @throws InvalidLarpCharacters when the field does not hold the value
+     * @throws InvalidLarpCharacters when the field does not hold the value, or a requirement of the template would not be
+     *                               met
      */
     public function with(string $key, mixed $value): self
     {
-        $values = $this->values;
-        $values[$key] = $this->template->field($key)->accept($value);
-
-        return new self($this->template, $this->id, $this->name, $this->player, $values);
+        return $this->withValues([$key => $value]);
     }
 
     /**
-     * @throws UnknownField when the template declares no such field
+     * Several values set at once, the requirements of the template checked only then: a class and its spells change
+     * together, in any order.
+     *
+     * @param array<mixed> $values by field key
+     *
+     * @throws UnknownField          when the template declares no such field
+     * @throws InvalidLarpCharacters when a field does not hold its value, or a requirement of the template would not be
+     *                               met
+     */
+    public function withValues(array $values): self
+    {
+        $set = $this->values;
+
+        foreach ($values as $key => $value) {
+            $key = (string) $key;
+            $set[$key] = $this->template->field($key)->accept($value);
+        }
+
+        return $this->holding($set);
+    }
+
+    /**
+     * @throws UnknownField          when the template declares no such field
+     * @throws InvalidLarpCharacters when another value the character holds requires this one
      */
     public function without(string $key): self
     {
@@ -74,7 +95,7 @@ final readonly class Character
         $values = $this->values;
         unset($values[$key]);
 
-        return new self($this->template, $this->id, $this->name, $this->player, $values);
+        return $this->holding($values);
     }
 
     /**
@@ -140,6 +161,20 @@ final readonly class Character
         }
 
         return $template->rebase($this->id, $this->name, $this->player, $this->values());
+    }
+
+    /**
+     * @param array<string, string|int|bool|list<string>> $values
+     */
+    private function holding(array $values): self
+    {
+        $unmet = $this->template->unmetBy($values);
+
+        if ($unmet instanceof Requirement) {
+            throw InvalidLarpCharacters::because($unmet->reason());
+        }
+
+        return new self($this->template, $this->id, $this->name, $this->player, $values);
     }
 
     private static function name(string $name): string

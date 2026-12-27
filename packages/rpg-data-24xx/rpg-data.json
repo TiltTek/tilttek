@@ -1,0 +1,25 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-24xx",
+    "system": "24xx",
+    "version": "1.41",
+    "source": {
+        "title": "24XX System Reference Document 1.41",
+        "licence": "CC-BY-4.0",
+        "attribution": "24XX rules are CC BY Jason Tocci.",
+        "author": "Jason Tocci",
+        "url": "https://jasontocci.itch.io/24xx"
+    },
+    "documents": {
+        "system.json": "d3cad2880360fe6bf0819b47a6c82b1c6d865253d7b14d58de91c3bc210c7e4a"
+    },
+    "upstream": [
+        {
+            "title": "24XX SRD.txt, version 1.41, English",
+            "url": "https://jasontocci.itch.io/24xx",
+            "sha256": "ce6b0b8fec63efedb7e6a917c0180ae3fdc8c15b2b9b1936223b2c3170d41dd2",
+            "bytes": 10817,
+            "locale": "en"
+        }
+    ]
+}

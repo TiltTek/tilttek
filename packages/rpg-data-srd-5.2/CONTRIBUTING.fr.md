@@ -27,8 +27,8 @@ monodépôt passent.
 
 ## Licence
 
-Le matériel de ce paquet est placé sous la licence Creative Commons Attribution 3.0 Unported (CC BY 3.0), comme le dit
-son [LICENSE](LICENSE). En contribuant, vous acceptez de placer votre contribution sous la même licence.
+Le matériel de ce paquet est placé sous la licence Creative Commons Attribution 4.0 International (CC BY 4.0), comme le
+dit son [LICENSE](LICENSE). En contribuant, vous acceptez de placer votre contribution sous la même licence.
 
 ## Code de conduite
 

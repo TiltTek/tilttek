@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dfd2e10a2eb5e3c03ce58abcbc17001cea3e3d924ea0f4c592385d4cd7785e85 -->
+<!-- phil-dev source-sha256=0ccc82c6f4593887f9dd2af6658c16b7198ac741ec3c875e56a3b472d7de184a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,19 +16,17 @@ qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne.
 identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
 0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
 
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+
 ### Sécurité
 
 - Sur MySQL et MariaDB, les scores, les exclusions et le choix de paraître par son nom ou un pseudonyme d'`ann` ne sont
   plus lus, remplacés, exportés ou effacés comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut
   du serveur, qui ignore la casse et les accents. `LeaderboardsTables::configure()` prend la plateforme de la connexion,
   que l'écouteur de schéma donne.
-
-## Non publié
-
-### Modifié
-
-- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
-  principale, ainsi que 0.6.
 
 ## 0.3.2-alpha - 2026-12-22
 

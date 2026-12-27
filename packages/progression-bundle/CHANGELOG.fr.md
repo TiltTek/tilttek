@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ae9827397271fd955c1d1d786bcbb3176262ca1fef6bb0088db224880cacb0b -->
+<!-- phil-dev source-sha256=aeb7434fa164a1044a08227e30fec14149bf068e1ac611b296c387a1f65d120b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,9 +22,7 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.6 à l
   comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les
   accents. `ProgressionTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
 
-## Unreleased
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-26
 
 ### Modifié
 

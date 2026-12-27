@@ -1,0 +1,843 @@
+{
+    "format": "tilttek-rpg-systems/1",
+    "system": {
+        "key": "breathless",
+        "names": {
+            "en": "Breathless"
+        },
+        "version": "2e"
+    },
+    "source": {
+        "title": "Breathless SRD, second edition",
+        "licence": "ORC",
+        "attribution": "This product is based on Breathless, published by Fari RPGs (https://farirpgs.com/), developed and authored by Rene-Pier Deshaies-Gelinas, and is licensed for use under the Open RPG Creative License. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.azoralaw.com/orclicense and others. All warranties are disclaimed as set forth therein.",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.com/breathless/creator-kit/breathless-srd/"
+    },
+    "dice": [
+        {
+            "key": "rating-d4",
+            "notation": "1d4",
+            "names": {
+                "en": "Rating d4"
+            }
+        },
+        {
+            "key": "rating-d6",
+            "notation": "1d6",
+            "names": {
+                "en": "Rating d6"
+            }
+        },
+        {
+            "key": "rating-d8",
+            "notation": "1d8",
+            "names": {
+                "en": "Rating d8"
+            }
+        },
+        {
+            "key": "rating-d10",
+            "notation": "1d10",
+            "names": {
+                "en": "Rating d10"
+            }
+        },
+        {
+            "key": "rating-d12",
+            "notation": "1d12",
+            "names": {
+                "en": "Rating d12"
+            }
+        },
+        {
+            "key": "grit",
+            "notation": "1d12",
+            "names": {
+                "en": "Grit"
+            }
+        }
+    ],
+    "terms": [
+        {
+            "key": "skill.bash",
+            "names": {
+                "en": "Bash"
+            },
+            "category": "skill",
+            "descriptions": {
+                "en": "To wreck, move or force something."
+            }
+        },
+        {
+            "key": "skill.dash",
+            "names": {
+                "en": "Dash"
+            },
+            "category": "skill",
+            "descriptions": {
+                "en": "To run, jump or climb."
+            }
+        },
+        {
+            "key": "skill.sneak",
+            "names": {
+                "en": "Sneak"
+            },
+            "category": "skill",
+            "descriptions": {
+                "en": "To hide, skulk or lurk."
+            }
+        },
+        {
+            "key": "skill.shoot",
+            "names": {
+                "en": "Shoot"
+            },
+            "category": "skill",
+            "descriptions": {
+                "en": "To track, throw or fire."
+            }
+        },
+        {
+            "key": "skill.think",
+            "names": {
+                "en": "Think"
+            },
+            "category": "skill",
+            "descriptions": {
+                "en": "To perceive, analyze or repair."
+            }
+        },
+        {
+            "key": "skill.sway",
+            "names": {
+                "en": "Sway"
+            },
+            "category": "skill",
+            "descriptions": {
+                "en": "To charm, manipulate or intimidate."
+            }
+        },
+        {
+            "key": "position.absolute",
+            "names": {
+                "en": "Absolute"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "The action succeeds without a roll."
+            }
+        },
+        {
+            "key": "position.good",
+            "names": {
+                "en": "Good"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "The Skill die is one step higher for the roll."
+            }
+        },
+        {
+            "key": "position.standard",
+            "names": {
+                "en": "Standard"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "The Skill die is rolled as it is."
+            }
+        },
+        {
+            "key": "position.bad",
+            "names": {
+                "en": "Bad"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "The Skill die is one step lower for the roll."
+            }
+        },
+        {
+            "key": "position.impossible",
+            "names": {
+                "en": "Impossible"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "The action cannot be attempted."
+            }
+        },
+        {
+            "key": "weapon.splintered-plank",
+            "names": {
+                "en": "Splintered plank"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.baseball-bat",
+            "names": {
+                "en": "Baseball bat"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.sledgehammer",
+            "names": {
+                "en": "Sledgehammer"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.crowbar",
+            "names": {
+                "en": "Crowbar"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.cast-iron-pan",
+            "names": {
+                "en": "Cast iron pan"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.golf-club",
+            "names": {
+                "en": "Golf club"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.rusted-katana",
+            "names": {
+                "en": "Rusted katana"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.shovel",
+            "names": {
+                "en": "Shovel"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.machete",
+            "names": {
+                "en": "Machete"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.police-baton",
+            "names": {
+                "en": "Police baton"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.pitchfork",
+            "names": {
+                "en": "Pitchfork"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.banjo",
+            "names": {
+                "en": "Banjo"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.chainsaw",
+            "names": {
+                "en": "Chainsaw"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.skateboard",
+            "names": {
+                "en": "Skateboard"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.dumbbell",
+            "names": {
+                "en": "Dumbbell"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.cricket-bat",
+            "names": {
+                "en": "Cricket bat"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.fire-axe",
+            "names": {
+                "en": "Fire axe"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.lead-pipe",
+            "names": {
+                "en": "Lead pipe"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.pickaxe",
+            "names": {
+                "en": "Pickaxe"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "weapon.hatchet",
+            "names": {
+                "en": "Hatchet"
+            },
+            "category": "weapon"
+        },
+        {
+            "key": "long-range-weapon.revolver",
+            "names": {
+                "en": "Revolver"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.9mm-pistol",
+            "names": {
+                "en": "9mm pistol"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.hunting-rifle",
+            "names": {
+                "en": "Hunting rifle"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.shotgun",
+            "names": {
+                "en": "Shotgun"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.bow",
+            "names": {
+                "en": "Bow"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.flamethrower",
+            "names": {
+                "en": "Flamethrower"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.sniper-rifle",
+            "names": {
+                "en": "Sniper rifle"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.assault-rifle",
+            "names": {
+                "en": "Assault rifle"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.crossbow",
+            "names": {
+                "en": "Crossbow"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.molotov-cocktail",
+            "names": {
+                "en": "Molotov cocktail"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.grenade",
+            "names": {
+                "en": "Grenade"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "long-range-weapon.pipe-bomb",
+            "names": {
+                "en": "Pipe bomb"
+            },
+            "category": "long-range-weapon"
+        },
+        {
+            "key": "occupation.chef",
+            "names": {
+                "en": "Chef"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.it-technician",
+            "names": {
+                "en": "IT technician"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.nurse",
+            "names": {
+                "en": "Nurse"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.fitness-coach",
+            "names": {
+                "en": "Fitness coach"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.content-creator",
+            "names": {
+                "en": "Content creator"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.police-officer",
+            "names": {
+                "en": "Police officer"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.architect",
+            "names": {
+                "en": "Architect"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.teacher",
+            "names": {
+                "en": "Teacher"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.soldier",
+            "names": {
+                "en": "Soldier"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.mechanic",
+            "names": {
+                "en": "Mechanic"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.park-ranger",
+            "names": {
+                "en": "Park ranger"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.student",
+            "names": {
+                "en": "Student"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.dj",
+            "names": {
+                "en": "DJ"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.engineer",
+            "names": {
+                "en": "Engineer"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.drifter",
+            "names": {
+                "en": "Drifter"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.contractor",
+            "names": {
+                "en": "Contractor"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.bartender",
+            "names": {
+                "en": "Bartender"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.firefighter",
+            "names": {
+                "en": "Firefighter"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.farmer",
+            "names": {
+                "en": "Farmer"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "occupation.scientist",
+            "names": {
+                "en": "Scientist"
+            },
+            "category": "occupation"
+        },
+        {
+            "key": "location.apartments",
+            "names": {
+                "en": "Apartments"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.mall",
+            "names": {
+                "en": "Mall"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.market",
+            "names": {
+                "en": "Market"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.hospital",
+            "names": {
+                "en": "Hospital"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.church",
+            "names": {
+                "en": "Church"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.arcade",
+            "names": {
+                "en": "Arcade"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.school",
+            "names": {
+                "en": "School"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.hotel",
+            "names": {
+                "en": "Hotel"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.worksite",
+            "names": {
+                "en": "Worksite"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.club",
+            "names": {
+                "en": "Club"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.factory",
+            "names": {
+                "en": "Factory"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.motel",
+            "names": {
+                "en": "Motel"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.gas-station",
+            "names": {
+                "en": "Gas station"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.parking-garage",
+            "names": {
+                "en": "Parking garage"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.subway-station",
+            "names": {
+                "en": "Subway station"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.warehouse",
+            "names": {
+                "en": "Warehouse"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.police-station",
+            "names": {
+                "en": "Police station"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.pharmacy",
+            "names": {
+                "en": "Pharmacy"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.fire-station",
+            "names": {
+                "en": "Fire station"
+            },
+            "category": "location"
+        },
+        {
+            "key": "location.sewers",
+            "names": {
+                "en": "Sewers"
+            },
+            "category": "location"
+        }
+    ],
+    "difficulties": [
+        {
+            "key": "check",
+            "names": {
+                "en": "Results of a Check"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "failure",
+                    "names": {
+                        "en": "Failure"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "reduced",
+                    "names": {
+                        "en": "Reduced effect"
+                    },
+                    "number": 3
+                },
+                {
+                    "key": "success",
+                    "names": {
+                        "en": "Success"
+                    },
+                    "number": 5
+                }
+            ]
+        },
+        {
+            "key": "luck",
+            "names": {
+                "en": "Results of a test of luck"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "trouble",
+                    "names": {
+                        "en": "Trouble"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "twist",
+                    "names": {
+                        "en": "Twist"
+                    },
+                    "number": 3
+                },
+                {
+                    "key": "fortune",
+                    "names": {
+                        "en": "Fortune"
+                    },
+                    "number": 5
+                }
+            ]
+        },
+        {
+            "key": "loot",
+            "names": {
+                "en": "Results of a Loot Check"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "nothing",
+                    "names": {
+                        "en": "Nothing, and a Consequence"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "lower",
+                    "names": {
+                        "en": "A lesser Item"
+                    },
+                    "number": 3
+                },
+                {
+                    "key": "item",
+                    "names": {
+                        "en": "An Item"
+                    },
+                    "number": 5
+                }
+            ]
+        },
+        {
+            "key": "item",
+            "names": {
+                "en": "Results of the use of an Item"
+            },
+            "method": "highest-die",
+            "bands": [
+                {
+                    "key": "steps-down",
+                    "names": {
+                        "en": "Steps down"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "stressed",
+                    "names": {
+                        "en": "Stressed"
+                    },
+                    "number": 3
+                },
+                {
+                    "key": "unchanged",
+                    "names": {
+                        "en": "Unchanged"
+                    },
+                    "number": 5
+                }
+            ]
+        },
+        {
+            "key": "ratings",
+            "names": {
+                "en": "Die ratings"
+            },
+            "method": "die-ladder",
+            "numbers": {
+                "ladder": [
+                    4,
+                    6,
+                    8,
+                    10,
+                    12
+                ],
+                "starting-skills": [
+                    10,
+                    8,
+                    6,
+                    4,
+                    4,
+                    4
+                ],
+                "starting-loot": 12,
+                "starting-item": 10
+            }
+        },
+        {
+            "key": "harm",
+            "names": {
+                "en": "Harm"
+            },
+            "method": "harm",
+            "numbers": {
+                "vulnerable": 5,
+                "consequence": {
+                    "minimum": 1,
+                    "maximum": 3
+                },
+                "safe-rest": {
+                    "minimum": 1,
+                    "maximum": 3
+                }
+            }
+        }
+    ]
+}

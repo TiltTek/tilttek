@@ -12,6 +12,7 @@ use Tilttek\Points\Exception\InsufficientPoints;
 use Tilttek\Points\Exception\InvalidPoints;
 use Tilttek\Points\Exception\LedgerContention;
 use Tilttek\Points\Exception\MovementConflict;
+use Tilttek\Points\Exception\PointsException;
 use Tilttek\Points\Exception\UnknownCurrency;
 use Tilttek\Points\Exception\UnknownMovement;
 use Tilttek\Points\Ledger\Ledger;
@@ -393,11 +394,15 @@ final readonly class Points
 
     /**
      * Expires the credits due of every member, in every currency with a lifetime: the task a scheduler runs. Returns
-     * how many points expired.
+     * how many points expired. A member whose expiry fails does not stop the others: every member is seen to, then the
+     * first failure is raised again.
+     *
+     * @throws PointsException
      */
     public function expireAll(): int
     {
         $expired = 0;
+        $failure = null;
 
         foreach ($this->currencies->all() as $currency) {
             if (!$currency->lifetime instanceof DateInterval) {
@@ -408,9 +413,17 @@ final readonly class Points
                 $member = $account->memberReference();
 
                 if ($member instanceof ResourceReference) {
-                    $expired += $this->expire($member, $currency->code);
+                    try {
+                        $expired += $this->expire($member, $currency->code);
+                    } catch (PointsException $exception) {
+                        $failure ??= $exception;
+                    }
                 }
             }
+        }
+
+        if ($failure instanceof PointsException) {
+            throw $failure;
         }
 
         return $expired;
@@ -464,7 +477,7 @@ final readonly class Points
 
             if ($expiredAt instanceof DateTimeImmutable) {
                 $recorded = $this->ledger->appendAfter(new Movement(
-                    MovementKey::derived('expire', $lot->key->value),
+                    $this->expiryKey($lot, $after),
                     MovementKind::Expired,
                     $currency->code,
                     $account,
@@ -491,6 +504,18 @@ final readonly class Points
         }
 
         return $expired;
+    }
+
+    /**
+     * The key of the lot's expiry. A hold released after its lot expired puts points back in it, already due: the lot then
+     * expires again, under a key made of the position of the account's last entry, which no other expiry of the lot was
+     * written after, and of a hash of the credit's key, which may already take all the length a key has.
+     */
+    private function expiryKey(Lot $lot, int $after): MovementKey
+    {
+        $key = MovementKey::derived('expire', $lot->key->value);
+
+        return $this->ledger->find($key) instanceof LedgerEntry ? MovementKey::derived('expire-'.$after, hash('xxh128', $lot->key->value)) : $key;
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69706bff98ffde0c89cb24817077bb641d2dc9d088bc0f233adfa40da93402ed -->
+<!-- phil-dev source-sha256=37f64208dc3ccf592042fd62d1bc21bb0b8ddf6cd69f247d1d296eb587844abe -->
 # Révélations
 
 Un document est caché de tous les joueurs jusqu'à ce qu'il soit révélé. Une `Audience` dit à qui :
@@ -32,6 +32,40 @@ Un document est révélé à au plus `Limits::$audiencePerHandout` audiences —
 `canSee($handout, $player)` est vrai quand le document est révélé à toute la table, ou au joueur nommément.
 L'application le demande avant de montrer un document ou de servir un de ses fichiers. `audience($handout)` lit les
 divulgations, la plus ancienne d'abord.
+
+## Révéler pour une durée limitée
+
+```php
+$handouts->reveal($runes, Audience::everyone(), $gm, forSeconds: 30);
+$handouts->stage($note, Audience::players($ada), Trigger::cue('candle.lit'), $gm, forSeconds: 60);
+```
+
+`forSeconds` va de 1 à `Handouts::MAX_SECONDS`, 30 jours. Une révélation planifiée compte sa durée à partir de son
+déclenchement. La divulgation porte la fin dans `$until`, null sans limite.
+
+Dès ce moment, la révélation ne montre plus le document à personne : `canSee()` répond faux, `visibleTo()`, `unseen()`
+et `audience()` l'omettent, et `markSeen()` est refusé avec `Refusal::NotRevealed`. Cela repose sur l'horloge à chaque
+lecture, sur aucun planificateur. Ce que les joueurs ont vu reste dans leurs vues.
+
+Un joueur à qui le document est révélé deux fois, nommément et avec toute la table, le voit jusqu'à la dernière des deux
+fins, que donne `Visible::$until`. Révéler de nouveau à la même audience remplace le temps restant : sans `forSeconds`,
+le document reste jusqu'à ce qu'il soit caché.
+
+Deux choses restent à l'application :
+
+- les écrans : une page déjà ouverte garde ce qu'elle a reçu, aussi elle cache le document à `Visible::$until`, ou quand
+  elle reçoit `Change::Expired` ;
+- les caches : une réponse qui porte le document ou un de ses fichiers est envoyée avec `Cache-Control: no-store`, et
+  une adresse signée du stockage se termine au plus tard à `$until`.
+
+```php
+$handouts->clearExpired();
+```
+
+`clearExpired()` retire les révélations dont la durée est écoulée, la plus ancienne fin d'abord, au plus
+`Limits::$releaseBatch` par appel, et annonce chacune comme `Change::Expired`. Le planificateur de l'application
+l'appelle, et rappelle tant qu'un appel en retire autant. Une révélation dont la durée est écoulée ne prend aucune place
+dans la limite d'audiences, retirée ou non.
 
 ## Cacher de nouveau
 

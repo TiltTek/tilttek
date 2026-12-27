@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67141c4a448734f9e3f55e5be3f6e124e7b4d4858d43e7f8e318775dd597821a -->
+<!-- phil-dev source-sha256=91aea31ea7f65b12ec3aa21ef79499664d706c57c0b86aad61f7d83b176183a7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `SecretRolls::decoy()` lance un leurre, pour qu'un engagement au journal ne dise plus à la table qu'un jet qui compte
+  a eu lieu : son entrée a la forme et la taille de toute autre, et son ouverture, scellée sous le même engagement, dit
+  que c'est un leurre une fois révélée (`RollOpening::$decoy`). Les ouvertures et les engagements des autres jets ne
+  changent pas. Une version antérieure refuse un journal qui révèle un leurre.
+
+## 0.3.1-alpha - 2026-12-26
 
 ### Modifié
 

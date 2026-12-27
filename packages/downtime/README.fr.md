@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dca37511d22cba85d3655f1e1a7d6ac893f01170022776cc81506afc68935bd5 -->
+<!-- phil-dev source-sha256=192cd3449b8c9e2fc370d31f8c32ea04322823d3a3da25e2ad815658f66242fc -->
 # tilttek/downtime
 
 **Suivez ce que font les personnages entre les séances : des activités que le système de jeu déclare, avec leurs
@@ -16,6 +16,10 @@ activités, et la bibliothèque les applique.
 - **Une file par personnage.** Jusqu'à 8 activités ouvertes par personnage, travaillées dans l'ordre où elles ont été
   choisies. Une avance dépense ses jours sur chaque file : les jours dont une activité n'a pas besoin vont à la
   suivante.
+- **Des projets communs à plusieurs personnages.** D'autres personnages de la campagne rejoignent une activité choisie
+  comme projet commun : chacun y dépense ses propres jours, une seule fois, et le projet garde combien.
+- **Des étapes qui s'enchaînent.** Une activité peut en exiger d'autres terminées, ou une mesure du personnage à un
+  minimum ; le maître de jeu peut l'en dispenser.
 - **Des jets de la table ou d'un lanceur.** Une activité dont les jours sont écoulés se termine par son issue quand
   celle-ci est fixe, ou quand un lanceur lance ses dés ; sinon, elle attend le total obtenu à la table.
 - **Le maître de jeu décide.** Il confirme l'issue, ou en choisit une autre, et peut annuler une activité ouverte ;
@@ -23,8 +27,8 @@ activités, et la bibliothèque les applique.
   elle en est avertie.
 - **Un journal qui ne change pas avec les règles.** Chaque entrée garde l'activité telle qu'elle était déclarée au
   moment où elle a été choisie.
-- **Borné.** 64 activités par système, 16 issues et 16 plages par activité, 8 coûts et 8 effets, 1000 entrées par
-  lecture, 365 jours par avance.
+- **Borné.** 64 activités par système, 16 issues et 16 plages par activité, 8 coûts, 8 effets et 8 prérequis,
+  20 personnages par projet, 1000 entrées par lecture, 365 jours par avance.
 
 Le service est la seule façon de changer une entrée. Chaque changement se fait sur la version lue, que le magasin
 conserve — une avance conserve toutes les entrées qu'elle change, ou aucune —, puis est annoncé à un observateur, par
@@ -39,8 +43,10 @@ en mémoire.
 |---|---|
 | `Activity`, `Cost`, `Outcome`, `Effect`, `Resolution`, `Band`, `SystemRules` : les activités que déclare un système, bornées et vérifiées d'un bloc | Implémenté et testé |
 | `Entry` et `Stage` : une activité dans le journal d'un personnage, de la mise en file à la confirmation ou à l'annulation | Implémenté et testé |
-| `Downtime` : choisir, faire avancer une campagne, enregistrer un jet, confirmer, annuler, lire un journal | Implémenté et testé |
-| `Contract\Roster`, `Contract\Roller`, `Contract\RuleBook`, `Contract\EntryStore` et `Contract\DowntimeObserver` | Implémenté et testé |
+| `Contribution` : les jours que chaque personnage a dépensés sur un projet commun | Implémenté et testé |
+| `Requirement` : les activités terminées et les mesures qu'exige une activité | Implémenté et testé |
+| `Downtime` : choisir, rejoindre et quitter un projet commun, faire avancer une campagne, enregistrer un jet, confirmer, annuler, lire un journal | Implémenté et testé |
+| `Contract\Roster`, `Contract\Roller`, `Contract\RuleBook`, `Contract\EntryStore`, `Contract\Measures` et `Contract\DowntimeObserver` | Implémenté et testé |
 | `Rules\InMemoryRuleBook` et `Store\InMemoryEntryStore` | Implémenté et testé |
 | Un bundle Symfony : le magasin Doctrine, les règles lues de la configuration, les formulaires et un journal Stimulus | Non commencé |
 

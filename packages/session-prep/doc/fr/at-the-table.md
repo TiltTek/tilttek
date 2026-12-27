@@ -19,9 +19,9 @@ chaque élément non coché — quoi que dise la préparation donnée.
 de jeu peut la remettre à un autre membre ; elle reste dans sa campagne. La séance, le statut et les faits de la table
 restent ce qu'ils étaient, et une partie ajoutée part comme dans `create()` : chacun se modifie par sa propre méthode,
 pour que l'observateur en soit informé. Un changement fait sur une version qui n'est plus celle du dépôt lève
-`PreparationConflict` : relisez la préparation et refaites le changement. Un changement à une autre version que celle sur
-laquelle son maître de jeu a été vérifié la lève aussi, même quand le dépôt détient la préparation à cette version : un
-transfert fait entre-temps n'est jamais écrasé.
+`PreparationConflict` : relisez la préparation et refaites le changement. Un changement à une autre version que celle
+sur laquelle son maître de jeu a été vérifié la lève aussi, même quand le dépôt détient la préparation à cette version :
+un transfert fait entre-temps n'est jamais écrasé.
 
 ```php
 $preparation = $preparer->preparation('prep-12');

@@ -1,0 +1,12 @@
+{#
+ # A new play of a game.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_play_log' -%}
+{% block body %}
+<main class="tilttek-play-log">
+    <h1>{{ 'play_create.title'|trans({game: title}, domain) }}</h1>
+    {{ include('@TilttekPlayLog/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekPlayLog/_form.html.twig', {submit: 'play_create.save'|trans({}, domain), back: path('tilttek_play_log_add')}) }}
+</main>
+{% endblock %}

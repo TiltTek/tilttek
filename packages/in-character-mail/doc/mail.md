@@ -7,10 +7,10 @@ A `Campaign` has one game master, who runs it and writes as the characters it vo
 many days of the campaign a letter takes to arrive: three by default, from 0, which delivers on the day of writing, to
 365.
 
-The game master enrols each `Correspondent` with the character they play: the identifier of the character's sheet,
-kept on each of their letters, and its name, which signs them. A campaign has 50 correspondents, each member and each
-character once. `withdraw()` takes a correspondent out: they write and receive no more letters, not even those already on
-their way to them, which `Letter::$withdrawnRecipients` lists; they keep reading those they wrote and those that had
+The game master enrols each `Correspondent` with the character they play: the identifier of the character's sheet, kept
+on each of their letters, and its name, which signs them. A campaign has 50 correspondents, each member and each
+character once. `withdraw()` takes a correspondent out: they write and receive no more letters, not even those already
+on their way to them, which `Letter::$withdrawnRecipients` lists; they keep reading those they wrote and those that had
 reached them. Enrolled again, they receive the letters written from then on: a letter that was on its way at an earlier
 withdrawal stays out of their reach, even once its day comes. They may be withdrawn again at any time.
 
@@ -37,7 +37,7 @@ is on its way, with `reschedule()`, from the day the campaign has reached up to 
 
 | Member | Reads | Sees |
 |---|---|---|
-| The game master | Every letter, with `letters()`, `inTransit()` and `view()`. | The plain text, the day it truly arrives, a broken seal. |
+| The game master | Every letter, with `letters()`, `inTransit()`, `awaitingAnswer()` and `view()`. | The plain text, the day it truly arrives, a broken seal. |
 | The writer | Their letters, with `outbox()`. | The plain text and the day it was due when they wrote it, never whether it was held or lost. |
 | A recipient | The letters that reached them, with `inbox()`, in the order they arrived. | The text in cipher until they solve it, the day it arrived, a broken seal. |
 | An interceptor | The letter they intercepted and opened. | As a recipient does. |
@@ -50,6 +50,15 @@ letter that does not exist, and `send()` refuses an answer to either with the sa
 methods of the game master answer anyone else as they answer a letter that does not exist. A refusal never tells a
 member that a letter is there. `letter()` gives any letter to whoever asks: it is for the application and the tools of
 the game master, never to answer a member's request.
+
+## The letters awaiting an answer
+
+`awaitingAnswer()` gives the game master the letters of the correspondents that reached one of its characters and that
+it has not answered, in the order they arrived. A letter is answered once the game master sends its writer a letter that
+names it in `inReplyTo`, signed by any character it voices, wherever that answer stands on its way.
+
+`leaveUnanswered()` files a letter as read, without an answer: it leaves the list, `Letter::$leftUnanswered` keeps the
+choice, and its writer is not told. The game master may still answer it later.
 
 ## Seals
 

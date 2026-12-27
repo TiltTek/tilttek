@@ -30,6 +30,15 @@ master and the application.
 
 The game master posts at any time in either mode, and posts out of character and whispers wait for no turn.
 
+### Where the story stands
+
+`summarize()` writes the summary of a scene, `Scene::$summary`, in place of the last one: a few lines, 2,000 bytes at
+most, for a player who comes back after weeks and would otherwise read the whole thread again. The game master alone
+writes it, at any time, even in an archived scene; an empty text takes it away. A new scene may open with one.
+
+Everyone in the scene reads it, so it says nothing of a whisper. It is no post: it moves neither the turn, nor the last
+activity, nor the count of posts. A game that takes no link takes none in a summary either.
+
 ## Posts and who reads them
 
 | Kind | Speaks as | Read by |

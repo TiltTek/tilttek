@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b9f222ffda5afa7a5d92c629e5bf62498125feddb1860b1e56a403fa1332d96 -->
+<!-- phil-dev source-sha256=4e9582e924557bd5adb0ad5c8377d585d323ca954a5b50658d3229c95cf7777f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/reference-tables` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-26
 
 ### Modifié
 

@@ -1,0 +1,5876 @@
+{
+    "format": "tilttek-rpg-systems/1",
+    "system": {
+        "key": "dungeon-world",
+        "names": {
+            "en": "Dungeon World"
+        },
+        "version": "2023"
+    },
+    "source": {
+        "title": "Dungeon World",
+        "licence": "CC-BY-3.0",
+        "attribution": "This work is based on Dungeon World (https://github.com/Sagelt/Dungeon-World), by Sage LaTorra and Adam Koebel. This work is licensed under the Creative Commons Attribution 3.0 Unported License. To view a copy of this license, visit http://creativecommons.org/licenses/by/3.0/ or send a letter to Creative Commons, 444 Castro Street, Suite 900, Mountain View, California, 94041, USA. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "author": "Sage LaTorra and Adam Koebel",
+        "url": "https://github.com/Sagelt/Dungeon-World"
+    },
+    "attributes": [
+        {
+            "key": "strength",
+            "names": {
+                "en": "Strength"
+            },
+            "abbreviations": {
+                "en": "STR"
+            },
+            "minimum": 1,
+            "maximum": 18
+        },
+        {
+            "key": "dexterity",
+            "names": {
+                "en": "Dexterity"
+            },
+            "abbreviations": {
+                "en": "DEX"
+            },
+            "minimum": 1,
+            "maximum": 18
+        },
+        {
+            "key": "constitution",
+            "names": {
+                "en": "Constitution"
+            },
+            "abbreviations": {
+                "en": "CON"
+            },
+            "minimum": 1,
+            "maximum": 18
+        },
+        {
+            "key": "intelligence",
+            "names": {
+                "en": "Intelligence"
+            },
+            "abbreviations": {
+                "en": "INT"
+            },
+            "minimum": 1,
+            "maximum": 18
+        },
+        {
+            "key": "wisdom",
+            "names": {
+                "en": "Wisdom"
+            },
+            "abbreviations": {
+                "en": "WIS"
+            },
+            "minimum": 1,
+            "maximum": 18
+        },
+        {
+            "key": "charisma",
+            "names": {
+                "en": "Charisma"
+            },
+            "abbreviations": {
+                "en": "CHA"
+            },
+            "minimum": 1,
+            "maximum": 18
+        }
+    ],
+    "dice": [
+        {
+            "key": "move",
+            "notation": "2d6",
+            "names": {
+                "en": "Move"
+            }
+        },
+        {
+            "key": "damage-bard",
+            "notation": "1d6",
+            "names": {
+                "en": "Damage of the Bard"
+            }
+        },
+        {
+            "key": "damage-cleric",
+            "notation": "1d6",
+            "names": {
+                "en": "Damage of the Cleric"
+            }
+        },
+        {
+            "key": "damage-druid",
+            "notation": "1d6",
+            "names": {
+                "en": "Damage of the Druid"
+            }
+        },
+        {
+            "key": "damage-fighter",
+            "notation": "1d10",
+            "names": {
+                "en": "Damage of the Fighter"
+            }
+        },
+        {
+            "key": "damage-paladin",
+            "notation": "1d10",
+            "names": {
+                "en": "Damage of the Paladin"
+            }
+        },
+        {
+            "key": "damage-ranger",
+            "notation": "1d8",
+            "names": {
+                "en": "Damage of the Ranger"
+            }
+        },
+        {
+            "key": "damage-thief",
+            "notation": "1d8",
+            "names": {
+                "en": "Damage of the Thief"
+            }
+        },
+        {
+            "key": "damage-wizard",
+            "notation": "1d4",
+            "names": {
+                "en": "Damage of the Wizard"
+            }
+        }
+    ],
+    "terms": [
+        {
+            "key": "class.bard",
+            "names": {
+                "en": "Bard"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 6+Constitution, base damage d6."
+            }
+        },
+        {
+            "key": "class.cleric",
+            "names": {
+                "en": "Cleric"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 8+Constitution, base damage d6."
+            }
+        },
+        {
+            "key": "class.druid",
+            "names": {
+                "en": "Druid"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 6+Constitution, base damage d6."
+            }
+        },
+        {
+            "key": "class.fighter",
+            "names": {
+                "en": "Fighter"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 10+Constitution, base damage d10."
+            }
+        },
+        {
+            "key": "class.paladin",
+            "names": {
+                "en": "Paladin"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 10+Constitution, base damage d10."
+            }
+        },
+        {
+            "key": "class.ranger",
+            "names": {
+                "en": "Ranger"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 8+Constitution, base damage d8."
+            }
+        },
+        {
+            "key": "class.thief",
+            "names": {
+                "en": "Thief"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 6+Constitution, base damage d8."
+            }
+        },
+        {
+            "key": "class.wizard",
+            "names": {
+                "en": "Wizard"
+            },
+            "category": "class",
+            "descriptions": {
+                "en": "Maximum HP 4+Constitution, base damage d4."
+            }
+        },
+        {
+            "key": "basic-move.hack-and-slash",
+            "names": {
+                "en": "Hack and Slash"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "basic-move.volley",
+            "names": {
+                "en": "Volley"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "basic-move.defy-danger",
+            "names": {
+                "en": "Defy Danger"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "basic-move.defend",
+            "names": {
+                "en": "Defend"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "basic-move.spout-lore",
+            "names": {
+                "en": "Spout Lore"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "basic-move.discern-realities",
+            "names": {
+                "en": "Discern Realities"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "basic-move.parley",
+            "names": {
+                "en": "Parley"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "basic-move.aid-or-interfere",
+            "names": {
+                "en": "Aid or Interfere"
+            },
+            "category": "basic-move"
+        },
+        {
+            "key": "special-move.last-breath",
+            "names": {
+                "en": "Last Breath"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.encumbrance",
+            "names": {
+                "en": "Encumbrance"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.make-camp",
+            "names": {
+                "en": "Make Camp"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.take-watch",
+            "names": {
+                "en": "Take Watch"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.undertake-a-perilous-journey",
+            "names": {
+                "en": "Undertake a Perilous Journey"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.level-up",
+            "names": {
+                "en": "Level Up"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.end-of-session",
+            "names": {
+                "en": "End of Session"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.carouse",
+            "names": {
+                "en": "Carouse"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.supply",
+            "names": {
+                "en": "Supply"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.recover",
+            "names": {
+                "en": "Recover"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.recruit",
+            "names": {
+                "en": "Recruit"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.outstanding-warrants",
+            "names": {
+                "en": "Outstanding Warrants"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "special-move.bolster",
+            "names": {
+                "en": "Bolster"
+            },
+            "category": "special-move"
+        },
+        {
+            "key": "class-move.bard-arcane-art",
+            "names": {
+                "en": "Arcane Art"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, starting move."
+            }
+        },
+        {
+            "key": "class-move.bard-bardic-lore",
+            "names": {
+                "en": "Bardic Lore"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, starting move."
+            }
+        },
+        {
+            "key": "class-move.bard-charming-and-open",
+            "names": {
+                "en": "Charming and Open"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, starting move."
+            }
+        },
+        {
+            "key": "class-move.bard-a-port-in-the-storm",
+            "names": {
+                "en": "A Port in the Storm"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, starting move."
+            }
+        },
+        {
+            "key": "class-move.bard-healing-song",
+            "names": {
+                "en": "Healing Song"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-vicious-cacophony",
+            "names": {
+                "en": "Vicious Cacophony"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-it-goes-to-eleven",
+            "names": {
+                "en": "It Goes To Eleven"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-metal-hurlant",
+            "names": {
+                "en": "Metal Hurlant"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-a-little-help-from-my-friends",
+            "names": {
+                "en": "A Little Help From My Friends"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-eldritch-tones",
+            "names": {
+                "en": "Eldritch Tones"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-duelists-parry",
+            "names": {
+                "en": "Duelist’s Parry"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-bamboozle",
+            "names": {
+                "en": "Bamboozle"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-multiclass-dabbler",
+            "names": {
+                "en": "Multiclass Dabbler"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-multiclass-initiate",
+            "names": {
+                "en": "Multiclass Initiate"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.bard-healing-chorus",
+            "names": {
+                "en": "Healing Chorus"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-vicious-blast",
+            "names": {
+                "en": "Vicious Blast"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-unforgettable-face",
+            "names": {
+                "en": "Unforgettable Face"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-reputation",
+            "names": {
+                "en": "Reputation"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-eldritch-chord",
+            "names": {
+                "en": "Eldritch Chord"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-an-ear-for-magic",
+            "names": {
+                "en": "An Ear For Magic"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-devious",
+            "names": {
+                "en": "Devious"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-duelists-block",
+            "names": {
+                "en": "Duelist’s Block"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-con",
+            "names": {
+                "en": "Con"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.bard-multiclass-master",
+            "names": {
+                "en": "Multiclass Master"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Bard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-deity",
+            "names": {
+                "en": "Deity"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, starting move."
+            }
+        },
+        {
+            "key": "class-move.cleric-divine-guidance",
+            "names": {
+                "en": "Divine Guidance"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, starting move."
+            }
+        },
+        {
+            "key": "class-move.cleric-turn-undead",
+            "names": {
+                "en": "Turn Undead"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, starting move."
+            }
+        },
+        {
+            "key": "class-move.cleric-commune",
+            "names": {
+                "en": "Commune"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, starting move."
+            }
+        },
+        {
+            "key": "class-move.cleric-cast-a-spell",
+            "names": {
+                "en": "Cast a Spell"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, starting move."
+            }
+        },
+        {
+            "key": "class-move.cleric-chosen-one",
+            "names": {
+                "en": "Chosen One"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-invigorate",
+            "names": {
+                "en": "Invigorate"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-the-scales-of-life-and-death",
+            "names": {
+                "en": "The Scales of Life and Death"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-serenity",
+            "names": {
+                "en": "Serenity"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-first-aid",
+            "names": {
+                "en": "First Aid"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-divine-intervention",
+            "names": {
+                "en": "Divine Intervention"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-penitent",
+            "names": {
+                "en": "Penitent"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-empower",
+            "names": {
+                "en": "Empower"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-orison-for-guidance",
+            "names": {
+                "en": "Orison for Guidance"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-divine-protection",
+            "names": {
+                "en": "Divine Protection"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-devoted-healer",
+            "names": {
+                "en": "Devoted Healer"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.cleric-anointed",
+            "names": {
+                "en": "Anointed"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-apotheosis",
+            "names": {
+                "en": "Apotheosis"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-reaper",
+            "names": {
+                "en": "Reaper"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-providence",
+            "names": {
+                "en": "Providence"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-greater-first-aid",
+            "names": {
+                "en": "Greater First Aid"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-divine-invincibility",
+            "names": {
+                "en": "Divine Invincibility"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-martyr",
+            "names": {
+                "en": "Martyr"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-divine-armor",
+            "names": {
+                "en": "Divine Armor"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-greater-empower",
+            "names": {
+                "en": "Greater Empower"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.cleric-multiclass-dabbler",
+            "names": {
+                "en": "Multiclass Dabbler"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Cleric, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-born-of-the-soil",
+            "names": {
+                "en": "Born of the Soil"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, starting move."
+            }
+        },
+        {
+            "key": "class-move.druid-by-nature-sustained",
+            "names": {
+                "en": "By Nature Sustained"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, starting move."
+            }
+        },
+        {
+            "key": "class-move.druid-spirit-tongue",
+            "names": {
+                "en": "Spirit Tongue"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, starting move."
+            }
+        },
+        {
+            "key": "class-move.druid-shapeshifter",
+            "names": {
+                "en": "Shapeshifter"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, starting move."
+            }
+        },
+        {
+            "key": "class-move.druid-studied-essence",
+            "names": {
+                "en": "Studied Essence"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, starting move."
+            }
+        },
+        {
+            "key": "class-move.druid-hunters-brother",
+            "names": {
+                "en": "Hunter’s Brother"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-red-of-tooth-and-claw",
+            "names": {
+                "en": "Red of Tooth and Claw"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-communion-of-whispers",
+            "names": {
+                "en": "Communion of Whispers"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-barkskin",
+            "names": {
+                "en": "Barkskin"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-eyes-of-the-tiger",
+            "names": {
+                "en": "Eyes of the Tiger"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-shed",
+            "names": {
+                "en": "Shed"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-thing-talker",
+            "names": {
+                "en": "Thing-Talker"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-formcrafter",
+            "names": {
+                "en": "Formcrafter"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-elemental-mastery",
+            "names": {
+                "en": "Elemental Mastery"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-balance",
+            "names": {
+                "en": "Balance"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.druid-embracing-no-form",
+            "names": {
+                "en": "Embracing No Form"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-doppelg-ngers-dance",
+            "names": {
+                "en": "Doppelgänger’s Dance"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-blood-and-thunder",
+            "names": {
+                "en": "Blood and Thunder"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-the-druid-sleep",
+            "names": {
+                "en": "The Druid Sleep"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-world-talker",
+            "names": {
+                "en": "World-Talker"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-stalkers-sister",
+            "names": {
+                "en": "Stalker’s Sister"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-formshaper",
+            "names": {
+                "en": "Formshaper"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-chimera",
+            "names": {
+                "en": "Chimera"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.druid-weather-weaver",
+            "names": {
+                "en": "Weather Weaver"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Druid, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-bend-bars-lift-gates",
+            "names": {
+                "en": "Bend Bars, Lift Gates"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, starting move."
+            }
+        },
+        {
+            "key": "class-move.fighter-armored",
+            "names": {
+                "en": "Armored"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, starting move."
+            }
+        },
+        {
+            "key": "class-move.fighter-signature-weapon",
+            "names": {
+                "en": "Signature Weapon"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, starting move."
+            }
+        },
+        {
+            "key": "class-move.fighter-merciless",
+            "names": {
+                "en": "Merciless"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-heirloom",
+            "names": {
+                "en": "Heirloom"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-armor-mastery",
+            "names": {
+                "en": "Armor Mastery"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-improved-weapon",
+            "names": {
+                "en": "Improved Weapon"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-seeing-red",
+            "names": {
+                "en": "Seeing Red"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-interrogator",
+            "names": {
+                "en": "Interrogator"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-scent-of-blood",
+            "names": {
+                "en": "Scent of Blood"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-multiclass-dabbler",
+            "names": {
+                "en": "Multiclass Dabbler"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-iron-hide",
+            "names": {
+                "en": "Iron Hide"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-blacksmith",
+            "names": {
+                "en": "Blacksmith"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.fighter-bloodthirsty",
+            "names": {
+                "en": "Bloodthirsty"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-armored-perfection",
+            "names": {
+                "en": "Armored Perfection"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-evil-eye",
+            "names": {
+                "en": "Evil Eye"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-taste-of-blood",
+            "names": {
+                "en": "Taste of Blood"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-multiclass-initiate",
+            "names": {
+                "en": "Multiclass Initiate"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-steel-hide",
+            "names": {
+                "en": "Steel Hide"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-through-deaths-eyes",
+            "names": {
+                "en": "Through Death’s Eyes"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-eye-for-weaponry",
+            "names": {
+                "en": "Eye for Weaponry"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.fighter-superior-warrior",
+            "names": {
+                "en": "Superior Warrior"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Fighter, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-lay-on-hands-cha",
+            "names": {
+                "en": "Lay on Hands (Cha)"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, starting move."
+            }
+        },
+        {
+            "key": "class-move.paladin-armored",
+            "names": {
+                "en": "Armored"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, starting move."
+            }
+        },
+        {
+            "key": "class-move.paladin-i-am-the-law",
+            "names": {
+                "en": "I Am the Law"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, starting move."
+            }
+        },
+        {
+            "key": "class-move.paladin-quest",
+            "names": {
+                "en": "Quest"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, starting move."
+            }
+        },
+        {
+            "key": "class-move.paladin-divine-favor",
+            "names": {
+                "en": "Divine Favor"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-bloody-aegis",
+            "names": {
+                "en": "Bloody Aegis"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-smite",
+            "names": {
+                "en": "Smite"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-exterminatus",
+            "names": {
+                "en": "Exterminatus"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-charge",
+            "names": {
+                "en": "Charge!"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-staunch-defender",
+            "names": {
+                "en": "Staunch Defender"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-setup-strike",
+            "names": {
+                "en": "Setup Strike"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-holy-protection",
+            "names": {
+                "en": "Holy Protection"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-voice-of-authority",
+            "names": {
+                "en": "Voice of Authority"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-hospitaller",
+            "names": {
+                "en": "Hospitaller"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.paladin-evidence-of-faith",
+            "names": {
+                "en": "Evidence of Faith"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-holy-smite",
+            "names": {
+                "en": "Holy Smite"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-ever-onward",
+            "names": {
+                "en": "Ever Onward"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-impervious-defender",
+            "names": {
+                "en": "Impervious Defender"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-tandem-strike",
+            "names": {
+                "en": "Tandem Strike"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-divine-protection",
+            "names": {
+                "en": "Divine Protection"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-divine-authority",
+            "names": {
+                "en": "Divine Authority"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-perfect-hospitaller",
+            "names": {
+                "en": "Perfect Hospitaller"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-indomitable",
+            "names": {
+                "en": "Indomitable"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.paladin-perfect-knight",
+            "names": {
+                "en": "Perfect Knight"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Paladin, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-hunt-and-track-wis",
+            "names": {
+                "en": "Hunt and Track (Wis)"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, starting move."
+            }
+        },
+        {
+            "key": "class-move.ranger-called-shot",
+            "names": {
+                "en": "Called Shot"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, starting move."
+            }
+        },
+        {
+            "key": "class-move.ranger-animal-companion",
+            "names": {
+                "en": "Animal Companion"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, starting move."
+            }
+        },
+        {
+            "key": "class-move.ranger-command",
+            "names": {
+                "en": "Command"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, starting move."
+            }
+        },
+        {
+            "key": "class-move.ranger-half-elven",
+            "names": {
+                "en": "Half-Elven"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-wild-empathy",
+            "names": {
+                "en": "Wild Empathy"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-familiar-prey",
+            "names": {
+                "en": "Familiar Prey"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-vipers-strike",
+            "names": {
+                "en": "Viper’s Strike"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-camouflage",
+            "names": {
+                "en": "Camouflage"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-mans-best-friend",
+            "names": {
+                "en": "Man’s Best Friend"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-blot-out-the-sun",
+            "names": {
+                "en": "Blot Out the Sun"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-well-trained",
+            "names": {
+                "en": "Well-Trained"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-god-amidst-the-wastes",
+            "names": {
+                "en": "God Amidst the Wastes"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-follow-me",
+            "names": {
+                "en": "Follow Me"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-a-safe-place",
+            "names": {
+                "en": "A Safe Place"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.ranger-wild-speech",
+            "names": {
+                "en": "Wild Speech"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-hunters-prey",
+            "names": {
+                "en": "Hunter’s Prey"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-vipers-fangs",
+            "names": {
+                "en": "Viper’s Fangs"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-smaugs-belly",
+            "names": {
+                "en": "Smaug’s Belly"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-strider",
+            "names": {
+                "en": "Strider"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-a-safer-place",
+            "names": {
+                "en": "A Safer Place"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-observant",
+            "names": {
+                "en": "Observant"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-special-trick",
+            "names": {
+                "en": "Special Trick"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.ranger-unnatural-ally",
+            "names": {
+                "en": "Unnatural Ally"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Ranger, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-trap-expert",
+            "names": {
+                "en": "Trap Expert"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, starting move."
+            }
+        },
+        {
+            "key": "class-move.thief-tricks-of-the-trade",
+            "names": {
+                "en": "Tricks of the Trade"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, starting move."
+            }
+        },
+        {
+            "key": "class-move.thief-backstab",
+            "names": {
+                "en": "Backstab"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, starting move."
+            }
+        },
+        {
+            "key": "class-move.thief-flexible-morals",
+            "names": {
+                "en": "Flexible Morals"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, starting move."
+            }
+        },
+        {
+            "key": "class-move.thief-poisoner",
+            "names": {
+                "en": "Poisoner"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, starting move."
+            }
+        },
+        {
+            "key": "class-move.thief-cheap-shot",
+            "names": {
+                "en": "Cheap Shot"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-cautious",
+            "names": {
+                "en": "Cautious"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-wealth-and-taste",
+            "names": {
+                "en": "Wealth and Taste"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-shoot-first",
+            "names": {
+                "en": "Shoot First"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-poison-master",
+            "names": {
+                "en": "Poison Master"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-envenom",
+            "names": {
+                "en": "Envenom"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-brewer",
+            "names": {
+                "en": "Brewer"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-underdog",
+            "names": {
+                "en": "Underdog"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-connections",
+            "names": {
+                "en": "Connections"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.thief-dirty-fighter",
+            "names": {
+                "en": "Dirty Fighter"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-extremely-cautious",
+            "names": {
+                "en": "Extremely Cautious"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-alchemist",
+            "names": {
+                "en": "Alchemist"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-serious-underdog",
+            "names": {
+                "en": "Serious Underdog"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-evasion",
+            "names": {
+                "en": "Evasion"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-strong-arm-true-aim",
+            "names": {
+                "en": "Strong Arm, True Aim"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-escape-route",
+            "names": {
+                "en": "Escape Route"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-disguise",
+            "names": {
+                "en": "Disguise"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.thief-heist",
+            "names": {
+                "en": "Heist"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Thief, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-spellbook",
+            "names": {
+                "en": "Spellbook"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, starting move."
+            }
+        },
+        {
+            "key": "class-move.wizard-prepare-spells",
+            "names": {
+                "en": "Prepare Spells"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, starting move."
+            }
+        },
+        {
+            "key": "class-move.wizard-cast-a-spell-int",
+            "names": {
+                "en": "Cast a Spell (Int)"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, starting move."
+            }
+        },
+        {
+            "key": "class-move.wizard-spell-defense",
+            "names": {
+                "en": "Spell Defense"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, starting move."
+            }
+        },
+        {
+            "key": "class-move.wizard-ritual",
+            "names": {
+                "en": "Ritual"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, starting move."
+            }
+        },
+        {
+            "key": "class-move.wizard-prodigy",
+            "names": {
+                "en": "Prodigy"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-empowered-magic",
+            "names": {
+                "en": "Empowered Magic"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-fount-of-knowledge",
+            "names": {
+                "en": "Fount of Knowledge"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-know-it-all",
+            "names": {
+                "en": "Know-It-All"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-expanded-spellbook",
+            "names": {
+                "en": "Expanded Spellbook"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-enchanter",
+            "names": {
+                "en": "Enchanter"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-logical",
+            "names": {
+                "en": "Logical"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-arcane-ward",
+            "names": {
+                "en": "Arcane Ward"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-counterspell",
+            "names": {
+                "en": "Counterspell"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-quick-study",
+            "names": {
+                "en": "Quick Study"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 2–5."
+            }
+        },
+        {
+            "key": "class-move.wizard-master",
+            "names": {
+                "en": "Master"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-greater-empowered-magic",
+            "names": {
+                "en": "Greater Empowered Magic"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-enchanters-soul",
+            "names": {
+                "en": "Enchanter’s Soul"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-highly-logical",
+            "names": {
+                "en": "Highly Logical"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-arcane-armor",
+            "names": {
+                "en": "Arcane Armor"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-protective-counter",
+            "names": {
+                "en": "Protective Counter"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-ethereal-tether",
+            "names": {
+                "en": "Ethereal Tether"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-mystical-puppet-strings",
+            "names": {
+                "en": "Mystical Puppet Strings"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-spell-augmentation",
+            "names": {
+                "en": "Spell Augmentation"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "class-move.wizard-self-powered",
+            "names": {
+                "en": "Self-Powered"
+            },
+            "category": "class-move",
+            "descriptions": {
+                "en": "Wizard, levels 6–10."
+            }
+        },
+        {
+            "key": "cleric-spell.light",
+            "names": {
+                "en": "Light"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Rote."
+            }
+        },
+        {
+            "key": "cleric-spell.sanctify",
+            "names": {
+                "en": "Sanctify"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Rote."
+            }
+        },
+        {
+            "key": "cleric-spell.guidance",
+            "names": {
+                "en": "Guidance"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Rote."
+            }
+        },
+        {
+            "key": "cleric-spell.bless",
+            "names": {
+                "en": "Bless"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 1, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.cure-light-wounds",
+            "names": {
+                "en": "Cure Light Wounds"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 1."
+            }
+        },
+        {
+            "key": "cleric-spell.detect-alignment",
+            "names": {
+                "en": "Detect Alignment"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 1."
+            }
+        },
+        {
+            "key": "cleric-spell.cause-fear",
+            "names": {
+                "en": "Cause Fear"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 1, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.magic-weapon",
+            "names": {
+                "en": "Magic Weapon"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 1, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.sanctuary",
+            "names": {
+                "en": "Sanctuary"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 1."
+            }
+        },
+        {
+            "key": "cleric-spell.speak-with-dead",
+            "names": {
+                "en": "Speak With Dead"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 1."
+            }
+        },
+        {
+            "key": "cleric-spell.animate-dead",
+            "names": {
+                "en": "Animate Dead"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 3, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.cure-moderate-wounds",
+            "names": {
+                "en": "Cure Moderate Wounds"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 3."
+            }
+        },
+        {
+            "key": "cleric-spell.darkness",
+            "names": {
+                "en": "Darkness"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 3, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.resurrection",
+            "names": {
+                "en": "Resurrection"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 3."
+            }
+        },
+        {
+            "key": "cleric-spell.hold-person",
+            "names": {
+                "en": "Hold Person"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 3."
+            }
+        },
+        {
+            "key": "cleric-spell.revelation",
+            "names": {
+                "en": "Revelation"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 5."
+            }
+        },
+        {
+            "key": "cleric-spell.cure-critical-wounds",
+            "names": {
+                "en": "Cure Critical Wounds"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 5."
+            }
+        },
+        {
+            "key": "cleric-spell.divination",
+            "names": {
+                "en": "Divination"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 5."
+            }
+        },
+        {
+            "key": "cleric-spell.contagion",
+            "names": {
+                "en": "Contagion"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 5, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.words-of-the-unspeaking",
+            "names": {
+                "en": "Words of the Unspeaking"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 5."
+            }
+        },
+        {
+            "key": "cleric-spell.true-seeing",
+            "names": {
+                "en": "True Seeing"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 5, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.trap-soul",
+            "names": {
+                "en": "Trap Soul"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 5."
+            }
+        },
+        {
+            "key": "cleric-spell.word-of-recall",
+            "names": {
+                "en": "Word of Recall"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 7."
+            }
+        },
+        {
+            "key": "cleric-spell.heal",
+            "names": {
+                "en": "Heal"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 7."
+            }
+        },
+        {
+            "key": "cleric-spell.harm",
+            "names": {
+                "en": "Harm"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 7."
+            }
+        },
+        {
+            "key": "cleric-spell.sever",
+            "names": {
+                "en": "Sever"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 7, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.mark-of-death",
+            "names": {
+                "en": "Mark of Death"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 7."
+            }
+        },
+        {
+            "key": "cleric-spell.control-weather",
+            "names": {
+                "en": "Control Weather"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 7."
+            }
+        },
+        {
+            "key": "cleric-spell.storm-of-vengeance",
+            "names": {
+                "en": "Storm of Vengeance"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 9."
+            }
+        },
+        {
+            "key": "cleric-spell.repair",
+            "names": {
+                "en": "Repair"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 9."
+            }
+        },
+        {
+            "key": "cleric-spell.divine-presence",
+            "names": {
+                "en": "Divine Presence"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 9, Ongoing."
+            }
+        },
+        {
+            "key": "cleric-spell.consume-unlife",
+            "names": {
+                "en": "Consume Unlife"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 9."
+            }
+        },
+        {
+            "key": "cleric-spell.plague",
+            "names": {
+                "en": "Plague"
+            },
+            "category": "cleric-spell",
+            "descriptions": {
+                "en": "Level 9, Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.light",
+            "names": {
+                "en": "Light"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Cantrip."
+            }
+        },
+        {
+            "key": "wizard-spell.unseen-servant",
+            "names": {
+                "en": "Unseen Servant"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Cantrip, Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.prestidigitation",
+            "names": {
+                "en": "Prestidigitation"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Cantrip."
+            }
+        },
+        {
+            "key": "wizard-spell.contact-spirits",
+            "names": {
+                "en": "Contact Spirits"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 1, Summoning."
+            }
+        },
+        {
+            "key": "wizard-spell.detect-magic",
+            "names": {
+                "en": "Detect Magic"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 1, Divination."
+            }
+        },
+        {
+            "key": "wizard-spell.telepathy",
+            "names": {
+                "en": "Telepathy"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 1, Divination Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.charm-person",
+            "names": {
+                "en": "Charm Person"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 1, Enchantment Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.invisibility",
+            "names": {
+                "en": "Invisibility"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 1, Illusion Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.magic-missile",
+            "names": {
+                "en": "Magic Missile"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 1, Evocation."
+            }
+        },
+        {
+            "key": "wizard-spell.alarm",
+            "names": {
+                "en": "Alarm"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 1."
+            }
+        },
+        {
+            "key": "wizard-spell.dispel-magic",
+            "names": {
+                "en": "Dispel Magic"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 3."
+            }
+        },
+        {
+            "key": "wizard-spell.visions-through-time",
+            "names": {
+                "en": "Visions Through Time"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 3, Divination."
+            }
+        },
+        {
+            "key": "wizard-spell.fireball",
+            "names": {
+                "en": "Fireball"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 3, Evocation."
+            }
+        },
+        {
+            "key": "wizard-spell.mimic",
+            "names": {
+                "en": "Mimic"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 3, Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.mirror-image",
+            "names": {
+                "en": "Mirror Image"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 3, Illusion."
+            }
+        },
+        {
+            "key": "wizard-spell.sleep",
+            "names": {
+                "en": "Sleep"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 3, Enchantment."
+            }
+        },
+        {
+            "key": "wizard-spell.cage",
+            "names": {
+                "en": "Cage"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 5, Evocation Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.contact-other-plane",
+            "names": {
+                "en": "Contact Other Plane"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 5, Divination."
+            }
+        },
+        {
+            "key": "wizard-spell.polymorph",
+            "names": {
+                "en": "Polymorph"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 5, Enchantment."
+            }
+        },
+        {
+            "key": "wizard-spell.summon-monster",
+            "names": {
+                "en": "Summon Monster"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 5, Summoning Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.dominate",
+            "names": {
+                "en": "Dominate"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 7, Enchantment Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.true-seeing",
+            "names": {
+                "en": "True Seeing"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 7, Divination Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.shadow-walk",
+            "names": {
+                "en": "Shadow Walk"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 7, Illusion."
+            }
+        },
+        {
+            "key": "wizard-spell.contingency",
+            "names": {
+                "en": "Contingency"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 7, Evocation."
+            }
+        },
+        {
+            "key": "wizard-spell.cloudkill",
+            "names": {
+                "en": "Cloudkill"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 7, Summoning Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.antipathy",
+            "names": {
+                "en": "Antipathy"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 9, Enchantment Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.alert",
+            "names": {
+                "en": "Alert"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 9, Divination."
+            }
+        },
+        {
+            "key": "wizard-spell.soul-gem",
+            "names": {
+                "en": "Soul Gem"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 9."
+            }
+        },
+        {
+            "key": "wizard-spell.shelter",
+            "names": {
+                "en": "Shelter"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 9, Evocation Ongoing."
+            }
+        },
+        {
+            "key": "wizard-spell.perfect-summons",
+            "names": {
+                "en": "Perfect Summons"
+            },
+            "category": "wizard-spell",
+            "descriptions": {
+                "en": "Level 9, Summoning."
+            }
+        },
+        {
+            "key": "weapon.ragged-bow",
+            "names": {
+                "en": "Ragged Bow"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Near, 15 coins, 2 weight"
+            }
+        },
+        {
+            "key": "weapon.fine-bow",
+            "names": {
+                "en": "Fine Bow"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Near, far, 60 coins, 2 weight"
+            }
+        },
+        {
+            "key": "weapon.hunters-bow",
+            "names": {
+                "en": "Hunter’s Bow"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Near, far, 100 coins, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.crossbow",
+            "names": {
+                "en": "Crossbow"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Near, +1 damage, reload, 35 coins, 3 weight"
+            }
+        },
+        {
+            "key": "weapon.bundle-of-arrows",
+            "names": {
+                "en": "Bundle of Arrows"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "3 ammo, 1 coin, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.elven-arrows",
+            "names": {
+                "en": "Elven Arrows"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "4 ammo, 20 coins, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.club-shillelagh",
+            "names": {
+                "en": "Club, Shillelagh"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Close, 1 coin, 2 weight"
+            }
+        },
+        {
+            "key": "weapon.staff",
+            "names": {
+                "en": "Staff"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Close, two-handed, 1 coin, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.dagger-shiv-knife",
+            "names": {
+                "en": "Dagger, Shiv, Knife"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Hand, 2 coins, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.throwing-dagger",
+            "names": {
+                "en": "Throwing Dagger"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Thrown, near, 1 coin, 0 weight"
+            }
+        },
+        {
+            "key": "weapon.short-sword-axe-warhammer-mace",
+            "names": {
+                "en": "Short Sword, Axe, Warhammer, Mace"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Close, 8 coins, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.spear",
+            "names": {
+                "en": "Spear"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Reach, thrown, near, 5 coins, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.long-sword-battle-axe-flail",
+            "names": {
+                "en": "Long Sword, Battle Axe, Flail"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Close, +1 damage, 15 coins, 2 weight"
+            }
+        },
+        {
+            "key": "weapon.halberd",
+            "names": {
+                "en": "Halberd"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Reach, +1 damage, two-handed, 9 coins, 2 weight"
+            }
+        },
+        {
+            "key": "weapon.rapier",
+            "names": {
+                "en": "Rapier"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Close, precise, 25 coins, 1 weight"
+            }
+        },
+        {
+            "key": "weapon.dueling-rapier",
+            "names": {
+                "en": "Dueling Rapier"
+            },
+            "category": "weapon",
+            "descriptions": {
+                "en": "Close, 1 piercing, precise, 50 coins, 2 weight"
+            }
+        },
+        {
+            "key": "armor.leather-chainmail",
+            "names": {
+                "en": "Leather, Chainmail"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "1 armor, worn, 10 coins, 1 weight"
+            }
+        },
+        {
+            "key": "armor.scale-mail",
+            "names": {
+                "en": "Scale Mail"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "2 armor, worn, clumsy, 50 coins, 3 weight"
+            }
+        },
+        {
+            "key": "armor.plate",
+            "names": {
+                "en": "Plate"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "3 armor, worn, clumsy, 350 coins, 4 weight"
+            }
+        },
+        {
+            "key": "armor.shield",
+            "names": {
+                "en": "Shield"
+            },
+            "category": "armor",
+            "descriptions": {
+                "en": "+1 armor, 15 coins, 2 weight"
+            }
+        },
+        {
+            "key": "gear.adventuring-gear",
+            "names": {
+                "en": "Adventuring Gear"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "5 uses, 20 coins, 1 weight"
+            }
+        },
+        {
+            "key": "gear.bandages",
+            "names": {
+                "en": "Bandages"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "3 uses, slow, 5 coins, 0 weight"
+            }
+        },
+        {
+            "key": "gear.poultices-and-herbs",
+            "names": {
+                "en": "Poultices and Herbs"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "2 uses, slow, 10 coins, 1 weight"
+            }
+        },
+        {
+            "key": "gear.healing-potion",
+            "names": {
+                "en": "Healing Potion"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "50 coins, 0 weight"
+            }
+        },
+        {
+            "key": "gear.keg-of-dwarven-stout",
+            "names": {
+                "en": "Keg of Dwarven Stout"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "10 coins, 4 weight"
+            }
+        },
+        {
+            "key": "gear.bag-of-books",
+            "names": {
+                "en": "Bag of Books"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "5 uses, 10 coins, 2 weight"
+            }
+        },
+        {
+            "key": "gear.antitoxin",
+            "names": {
+                "en": "Antitoxin"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "10 coins, 0 weight"
+            }
+        },
+        {
+            "key": "gear.dungeon-rations",
+            "names": {
+                "en": "Dungeon Rations"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "Ration, 5 uses, 3 coins, 1 weight"
+            }
+        },
+        {
+            "key": "gear.personal-feast",
+            "names": {
+                "en": "Personal Feast"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "Ration, 1 use, 10 coins, 1 weight"
+            }
+        },
+        {
+            "key": "gear.dwarven-hardtack",
+            "names": {
+                "en": "Dwarven Hardtack"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "Requires Dwarf, ration, 7 uses, 3 coins, 1 weight"
+            }
+        },
+        {
+            "key": "gear.elven-bread",
+            "names": {
+                "en": "Elven Bread"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "Ration, 7 uses, 10 coins, 1 weight"
+            }
+        },
+        {
+            "key": "gear.halfling-pipeleaf",
+            "names": {
+                "en": "Halfling Pipeleaf"
+            },
+            "category": "gear",
+            "descriptions": {
+                "en": "6 uses, 5 coins, 0 weight"
+            }
+        },
+        {
+            "key": "poison.oil-of-tagit",
+            "names": {
+                "en": "Oil of Tagit"
+            },
+            "category": "poison",
+            "descriptions": {
+                "en": "Dangerous, applied, 15 coins, 0 weight"
+            }
+        },
+        {
+            "key": "poison.bloodweed",
+            "names": {
+                "en": "Bloodweed"
+            },
+            "category": "poison",
+            "descriptions": {
+                "en": "Dangerous, touch, 12 coins, 0 weight"
+            }
+        },
+        {
+            "key": "poison.goldenroot",
+            "names": {
+                "en": "Goldenroot"
+            },
+            "category": "poison",
+            "descriptions": {
+                "en": "Dangerous, applied, 20 coins, 0 weight"
+            }
+        },
+        {
+            "key": "poison.serpents-tears",
+            "names": {
+                "en": "Serpent’s Tears"
+            },
+            "category": "poison",
+            "descriptions": {
+                "en": "Dangerous, touch, 10 coins, 0 weight"
+            }
+        },
+        {
+            "key": "service.a-weeks-stay-at-a-peasant-inn",
+            "names": {
+                "en": "A week’s stay at a peasant inn"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "14-Charisma coins"
+            }
+        },
+        {
+            "key": "service.a-weeks-stay-at-a-civilized-inn",
+            "names": {
+                "en": "A week’s stay at a civilized inn"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "30-Charisma coins"
+            }
+        },
+        {
+            "key": "service.a-weeks-stay-at-the-fanciest-inn-in-town",
+            "names": {
+                "en": "A week’s stay at the fanciest inn in town"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "43-Charisma coins"
+            }
+        },
+        {
+            "key": "service.a-weeks-unskilled-mundane-labor",
+            "names": {
+                "en": "A week’s unskilled mundane labor"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "10 coins"
+            }
+        },
+        {
+            "key": "service.a-months-pay-for-enlistment-in-an-army",
+            "names": {
+                "en": "A month’s pay for enlistment in an army"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "30 coins"
+            }
+        },
+        {
+            "key": "service.a-custom-item-from-a-blacksmith",
+            "names": {
+                "en": "A custom item from a blacksmith"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "Base Item + 50 coins"
+            }
+        },
+        {
+            "key": "service.a-nights-companionship",
+            "names": {
+                "en": "A night’s “companionship”"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "20-Charisma coins"
+            }
+        },
+        {
+            "key": "service.an-evening-of-song-and-dance",
+            "names": {
+                "en": "An evening of song and dance"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "18-Charisma coins"
+            }
+        },
+        {
+            "key": "service.escort-for-a-day-along-a-bandit-infested-road",
+            "names": {
+                "en": "Escort for a day along a bandit-infested road"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "20 coins"
+            }
+        },
+        {
+            "key": "service.escort-for-a-day-along-a-monster-infested-road",
+            "names": {
+                "en": "Escort for a day along a monster-infested road"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "54 coins"
+            }
+        },
+        {
+            "key": "service.a-run-of-the-mill-killing",
+            "names": {
+                "en": "A run-of-the-mill killing"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "5 coins"
+            }
+        },
+        {
+            "key": "service.an-assassination",
+            "names": {
+                "en": "An assassination"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "120 coins"
+            }
+        },
+        {
+            "key": "service.healing-from-a-chirurgeon",
+            "names": {
+                "en": "Healing from a chirurgeon"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "5 coins"
+            }
+        },
+        {
+            "key": "service.a-months-prayers-for-the-departed",
+            "names": {
+                "en": "A month’s prayers for the departed"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "1 coin"
+            }
+        },
+        {
+            "key": "service.repairs-to-a-mundane-item",
+            "names": {
+                "en": "Repairs to a mundane item"
+            },
+            "category": "service",
+            "descriptions": {
+                "en": "25% of the item’s cost"
+            }
+        },
+        {
+            "key": "meal.a-hearty-meal-for-one",
+            "names": {
+                "en": "A hearty meal for one"
+            },
+            "category": "meal",
+            "descriptions": {
+                "en": "1 coin"
+            }
+        },
+        {
+            "key": "meal.a-poor-meal-for-a-family",
+            "names": {
+                "en": "A poor meal for a family"
+            },
+            "category": "meal",
+            "descriptions": {
+                "en": "1 coin"
+            }
+        },
+        {
+            "key": "meal.a-feast",
+            "names": {
+                "en": "A feast"
+            },
+            "category": "meal",
+            "descriptions": {
+                "en": "15 coins per person"
+            }
+        },
+        {
+            "key": "transport.cart-and-donkey-sworn-to-carry-your-burdens",
+            "names": {
+                "en": "Cart and Donkey, sworn to carry your burdens"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "50 coins, load 20"
+            }
+        },
+        {
+            "key": "transport.horse",
+            "names": {
+                "en": "Horse"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "75 coins, load 10"
+            }
+        },
+        {
+            "key": "transport.warhorse",
+            "names": {
+                "en": "Warhorse"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "400 coins, load 12"
+            }
+        },
+        {
+            "key": "transport.wagon",
+            "names": {
+                "en": "Wagon"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "150 coins, load 40"
+            }
+        },
+        {
+            "key": "transport.barge",
+            "names": {
+                "en": "Barge"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "50 coins, load 15"
+            }
+        },
+        {
+            "key": "transport.river-boat",
+            "names": {
+                "en": "River boat"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "150 coins, load 20"
+            }
+        },
+        {
+            "key": "transport.merchant-ship",
+            "names": {
+                "en": "Merchant ship"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "5,000 coins, load 200"
+            }
+        },
+        {
+            "key": "transport.war-ship",
+            "names": {
+                "en": "War ship"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "20,000 coins, load 100"
+            }
+        },
+        {
+            "key": "transport.passage-on-a-safe-route",
+            "names": {
+                "en": "Passage on a safe route"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "1 coin"
+            }
+        },
+        {
+            "key": "transport.passage-on-a-tough-route",
+            "names": {
+                "en": "Passage on a tough route"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "10 coins"
+            }
+        },
+        {
+            "key": "transport.passage-on-a-dangerous-route",
+            "names": {
+                "en": "Passage on a dangerous route"
+            },
+            "category": "transport",
+            "descriptions": {
+                "en": "100 coins"
+            }
+        },
+        {
+            "key": "building.a-hovel",
+            "names": {
+                "en": "A hovel"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "20 coins"
+            }
+        },
+        {
+            "key": "building.a-cottage",
+            "names": {
+                "en": "A cottage"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "500 coins"
+            }
+        },
+        {
+            "key": "building.a-house",
+            "names": {
+                "en": "A house"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "2,500 coins"
+            }
+        },
+        {
+            "key": "building.a-mansion",
+            "names": {
+                "en": "A mansion"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "50,000 coins"
+            }
+        },
+        {
+            "key": "building.a-keep",
+            "names": {
+                "en": "A keep"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "75,000 coins"
+            }
+        },
+        {
+            "key": "building.a-castle",
+            "names": {
+                "en": "A castle"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "250,000 coins"
+            }
+        },
+        {
+            "key": "building.a-grand-castle",
+            "names": {
+                "en": "A grand castle"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "1,000,000 coins"
+            }
+        },
+        {
+            "key": "building.a-months-upkeep",
+            "names": {
+                "en": "A month’s upkeep"
+            },
+            "category": "building",
+            "descriptions": {
+                "en": "1% of the cost"
+            }
+        },
+        {
+            "key": "bribe.a-peasant-dowry",
+            "names": {
+                "en": "A peasant dowry"
+            },
+            "category": "bribe",
+            "descriptions": {
+                "en": "20-Charisma coins"
+            }
+        },
+        {
+            "key": "bribe.protection-for-a-small-business",
+            "names": {
+                "en": "“Protection” for a small business"
+            },
+            "category": "bribe",
+            "descriptions": {
+                "en": "100-Charisma coins"
+            }
+        },
+        {
+            "key": "bribe.a-government-bribe",
+            "names": {
+                "en": "A government bribe"
+            },
+            "category": "bribe",
+            "descriptions": {
+                "en": "50-Charisma coins"
+            }
+        },
+        {
+            "key": "bribe.a-compelling-bribe",
+            "names": {
+                "en": "A compelling bribe"
+            },
+            "category": "bribe",
+            "descriptions": {
+                "en": "80-Charisma coins"
+            }
+        },
+        {
+            "key": "bribe.an-offer-you-cant-refuse",
+            "names": {
+                "en": "An offer you can’t refuse"
+            },
+            "category": "bribe",
+            "descriptions": {
+                "en": "500-Charisma coins"
+            }
+        },
+        {
+            "key": "finery.a-peasant-gift",
+            "names": {
+                "en": "A peasant gift"
+            },
+            "category": "finery",
+            "descriptions": {
+                "en": "1 coin"
+            }
+        },
+        {
+            "key": "finery.a-fine-gift",
+            "names": {
+                "en": "A fine gift"
+            },
+            "category": "finery",
+            "descriptions": {
+                "en": "55 coins"
+            }
+        },
+        {
+            "key": "finery.a-noble-gift",
+            "names": {
+                "en": "A noble gift"
+            },
+            "category": "finery",
+            "descriptions": {
+                "en": "200 coins"
+            }
+        },
+        {
+            "key": "finery.a-ring-or-cameo",
+            "names": {
+                "en": "A ring or cameo"
+            },
+            "category": "finery",
+            "descriptions": {
+                "en": "75 coins"
+            }
+        },
+        {
+            "key": "finery.finery",
+            "names": {
+                "en": "Finery"
+            },
+            "category": "finery",
+            "descriptions": {
+                "en": "105 coins"
+            }
+        },
+        {
+            "key": "finery.a-fine-tapestry",
+            "names": {
+                "en": "A fine tapestry"
+            },
+            "category": "finery",
+            "descriptions": {
+                "en": "350+ coins"
+            }
+        },
+        {
+            "key": "finery.a-crown-fit-for-a-king",
+            "names": {
+                "en": "A crown fit for a king"
+            },
+            "category": "finery",
+            "descriptions": {
+                "en": "5,000 coins"
+            }
+        },
+        {
+            "key": "hoard.a-goblins-stash",
+            "names": {
+                "en": "A goblin’s stash"
+            },
+            "category": "hoard",
+            "descriptions": {
+                "en": "2 coins"
+            }
+        },
+        {
+            "key": "hoard.a-lizardmans-trinkets",
+            "names": {
+                "en": "A lizardman’s trinkets"
+            },
+            "category": "hoard",
+            "descriptions": {
+                "en": "5 coins"
+            }
+        },
+        {
+            "key": "hoard.a-priceless-sword",
+            "names": {
+                "en": "A “priceless” sword"
+            },
+            "category": "hoard",
+            "descriptions": {
+                "en": "80 coins"
+            }
+        },
+        {
+            "key": "hoard.an-orc-warchiefs-tribute",
+            "names": {
+                "en": "An orc warchief’s tribute"
+            },
+            "category": "hoard",
+            "descriptions": {
+                "en": "250 coins"
+            }
+        },
+        {
+            "key": "hoard.a-dragons-mound-of-coins-and-gems",
+            "names": {
+                "en": "A dragon’s mound of coins and gems"
+            },
+            "category": "hoard",
+            "descriptions": {
+                "en": "130,000 coins"
+            }
+        },
+        {
+            "key": "magic-item.argo-thaan-holy-avenger",
+            "names": {
+                "en": "Argo-Thaan, Holy Avenger"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "Close, 2 weight"
+            }
+        },
+        {
+            "key": "magic-item.arrows-of-acheron",
+            "names": {
+                "en": "Arrows of Acheron"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 ammo, 1 weight"
+            }
+        },
+        {
+            "key": "magic-item.axe-of-the-conqueror-king",
+            "names": {
+                "en": "Axe of the Conqueror-King"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "Close, 1 weight"
+            }
+        },
+        {
+            "key": "magic-item.barb-of-the-black-gate",
+            "names": {
+                "en": "Barb of the Black Gate"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.bag-of-holding",
+            "names": {
+                "en": "Bag of Holding"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-burning-wheel",
+            "names": {
+                "en": "The Burning Wheel"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "2 weight"
+            }
+        },
+        {
+            "key": "magic-item.captain-blighs-cornucopia",
+            "names": {
+                "en": "Captain Bligh’s Cornucopia"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-carcosan-spire",
+            "names": {
+                "en": "The Carcosan Spire"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "Reach, Thrown, 3 weight"
+            }
+        },
+        {
+            "key": "magic-item.cloak-of-silent-stars",
+            "names": {
+                "en": "Cloak of Silent Stars"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.coin-of-remembering",
+            "names": {
+                "en": "Coin of Remembering"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.common-scroll",
+            "names": {
+                "en": "Common Scroll"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 use, 0 weight"
+            }
+        },
+        {
+            "key": "magic-item.devilsbane-oil",
+            "names": {
+                "en": "Devilsbane Oil"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 use, 0 weight"
+            }
+        },
+        {
+            "key": "magic-item.earworm-wax",
+            "names": {
+                "en": "Earworm Wax"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 use, 0 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-echo",
+            "names": {
+                "en": "The Echo"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-epoch-lens",
+            "names": {
+                "en": "The Epoch Lens"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.farsight-stone",
+            "names": {
+                "en": "Farsight Stone"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-fiasco-codex",
+            "names": {
+                "en": "The Fiasco Codex"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.flask-of-breath",
+            "names": {
+                "en": "Flask of Breath"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.folly-held-aloft-the-wax-wings-a-huge-mistake",
+            "names": {
+                "en": "Folly Held Aloft, The Wax Wings, A Huge Mistake"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.immovable-rod",
+            "names": {
+                "en": "Immovable Rod"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.infinite-book",
+            "names": {
+                "en": "Infinite Book"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.inspectacles",
+            "names": {
+                "en": "Inspectacles"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-kumeh-maneuver",
+            "names": {
+                "en": "The Ku’meh Maneuver"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.lamented-memento",
+            "names": {
+                "en": "Lamented Memento"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.lodestone-shield",
+            "names": {
+                "en": "Lodestone Shield"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "+1 armor, 1 weight"
+            }
+        },
+        {
+            "key": "magic-item.map-of-the-last-patrol",
+            "names": {
+                "en": "Map of the Last Patrol"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.neds-head",
+            "names": {
+                "en": "Ned’s Head"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.nightsiders-key",
+            "names": {
+                "en": "Nightsider’s Key"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.sacred-herbs",
+            "names": {
+                "en": "Sacred Herbs"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-sartar-duck",
+            "names": {
+                "en": "The Sartar Duck"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.tears-of-annalise",
+            "names": {
+                "en": "Tears of Annalise"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.teleportation-room",
+            "names": {
+                "en": "Teleportation Room"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "Slow"
+            }
+        },
+        {
+            "key": "magic-item.timunns-armor",
+            "names": {
+                "en": "Timunn’s Armor"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 armor, 1 weight"
+            }
+        },
+        {
+            "key": "magic-item.titus-truthful-tallow",
+            "names": {
+                "en": "Titus’ Truthful Tallow"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.tricksy-rope",
+            "names": {
+                "en": "Tricksy Rope"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.the-sterling-hand",
+            "names": {
+                "en": "The Sterling Hand"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "0 weight"
+            }
+        },
+        {
+            "key": "magic-item.velliuss-gauntlets",
+            "names": {
+                "en": "Vellius’s Gauntlets"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "1 weight"
+            }
+        },
+        {
+            "key": "magic-item.violation-glaive",
+            "names": {
+                "en": "Violation Glaive"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "Reach, 2 weight"
+            }
+        },
+        {
+            "key": "magic-item.vorpal-sword",
+            "names": {
+                "en": "Vorpal Sword"
+            },
+            "category": "magic-item",
+            "descriptions": {
+                "en": "Close, 3 piercing, 2 weight"
+            }
+        },
+        {
+            "key": "monster.ankheg",
+            "names": {
+                "en": "Ankheg"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large. Bite (d8+1 damage), 10 HP, 3 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.cave-rat",
+            "names": {
+                "en": "Cave Rat"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Small. Gnaw (d6 damage 1 piercing), 7 HP, 1 Armor. Close, Messy."
+            }
+        },
+        {
+            "key": "monster.choker",
+            "names": {
+                "en": "Choker"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Stealthy, Intelligent. Choke (d10 damage), 15 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.cloaker",
+            "names": {
+                "en": "Cloaker"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Stealthy. Constrict (d10 damage ignores armor), 12 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.dwarven-warrior",
+            "names": {
+                "en": "Dwarven Warrior"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Organized. Axe (d6 damage), 7 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.earth-elemental",
+            "names": {
+                "en": "Earth Elemental"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge. Smash (d10+5 damage), 27 HP, 4 Armor. Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.fire-beetle",
+            "names": {
+                "en": "Fire Beetle"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Small. Flames (d6 damage ignores armor), 3 HP, 3 Armor. Near."
+            }
+        },
+        {
+            "key": "monster.gargoyle",
+            "names": {
+                "en": "Gargoyle"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Stealthy, Hoarder. Claw (d6 damage), 3 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.gelatinous-cube",
+            "names": {
+                "en": "Gelatinous Cube"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Stealthy, Amorphous. Engulf (d10+1 damage ignores armor), 20 HP, 1 Armor. Hand."
+            }
+        },
+        {
+            "key": "monster.goblin",
+            "names": {
+                "en": "Goblin"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Small, Intelligent, Organized. Spear (d6 damage), 3 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.goblin-orkaster",
+            "names": {
+                "en": "Goblin Orkaster"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Small, Magical, Intelligent, Organized. Acid orb (d10+1 damage ignores armor), 12 HP, 0 Armor. Near, Far."
+            }
+        },
+        {
+            "key": "monster.goliath",
+            "names": {
+                "en": "Goliath"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Huge, Organized, Intelligent. Mace (d8+7 damage), 14 HP, 1 Armor. Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.otyugh",
+            "names": {
+                "en": "Otyugh"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large. Tentacles (d10+3 damage), 20 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.maggot-squid",
+            "names": {
+                "en": "Maggot-Squid"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Small. Chew (d6 damage), 3 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.purple-worm",
+            "names": {
+                "en": "Purple Worm"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge. Bite (d10+5 damage), 20 HP, 2 Armor. Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.roper",
+            "names": {
+                "en": "Roper"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Stealthy, Intelligent. Bite (d10+1 damage), 16 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.rot-grub",
+            "names": {
+                "en": "Rot Grub"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Tiny. Burrow (d6-2 damage), 3 HP, 0 Armor. Hand."
+            }
+        },
+        {
+            "key": "monster.spiderlord",
+            "names": {
+                "en": "Spiderlord"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Devious, Intelligent. Mandibles (d8+4 damage), 16 HP, 3 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.troglodyte",
+            "names": {
+                "en": "Troglodyte"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Organized. Club (d8 damage), , 10 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.aboleth",
+            "names": {
+                "en": "Aboleth"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Huge, Intelligent. Tentacle (d10+3 damage), 18 HP, 0 Armor. Reach."
+            }
+        },
+        {
+            "key": "monster.apocalypse-dragon",
+            "names": {
+                "en": "Apocalypse Dragon"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge, Magical, Divine. Bite (b[2d12]+9 damage, 4 piercing), 26 HP, 5 Armor. Reach, Forceful, Messy."
+            }
+        },
+        {
+            "key": "monster.chaos-spawn",
+            "names": {
+                "en": "Chaos Spawn"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Amorphous. Chaotic touch (d10 damage), 19 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.chuul",
+            "names": {
+                "en": "Chuul"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large, Cautious. Claws (d8+1 damage, 3 piercing), 10 HP, 4 Armor. Close, Reach, Messy."
+            }
+        },
+        {
+            "key": "monster.deep-elf-assassin",
+            "names": {
+                "en": "Deep Elf Assassin"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Intelligent, Organized. Poisoned blade (d8 damage, 1 piercing), 6 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.deep-elf-swordmaster",
+            "names": {
+                "en": "Deep Elf Swordmaster"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Intelligent, Organized. Barbed blade (b[2d8]+2 damage, 1 piercing), 6 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.deep-elf-priest",
+            "names": {
+                "en": "Deep Elf Priest"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Divine, Intelligent, Organized. Smite (d10+2 damage), 14 HP, 0 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.dragon",
+            "names": {
+                "en": "Dragon"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge, Terrifying, Cautious, Hoarder. Bite (b[2d12]+5 damage, 4 piercing), 16 HP, 5 Armor. Reach, Messy."
+            }
+        },
+        {
+            "key": "monster.gray-render",
+            "names": {
+                "en": "Gray Render"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large. Rending claws (d10+3 damage, 3 piercing), 16 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.magmin",
+            "names": {
+                "en": "Magmin"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent, Organized, Hoarder. Flaming hammer (d6+2 damage), 7 HP, 4 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.minotaur",
+            "names": {
+                "en": "Minotaur"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large. Axe (d10+1 damage), 16 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.naga",
+            "names": {
+                "en": "Naga"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent, Organized, Hoarder, Magical. Bite (d10 damage), 12 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.salamander",
+            "names": {
+                "en": "Salamander"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Large, Intelligent, Organized, Planar. Flaming spear (b[2d6]+3 damage), 7 HP, 3 Armor. Close, Reach, Near."
+            }
+        },
+        {
+            "key": "monster.bulette",
+            "names": {
+                "en": "Bulette"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge, Construct. Bite (d10+5 damage, 3 piercing), 20 HP, 3 Armor. Close, Forceful."
+            }
+        },
+        {
+            "key": "monster.chimera",
+            "names": {
+                "en": "Chimera"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Construct. Bite (d10+1 damage), 16 HP, 1 Armor. Reach."
+            }
+        },
+        {
+            "key": "monster.derro",
+            "names": {
+                "en": "Derro"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Devious, Intelligent, Organized. Pickaxe (d6 damage), 3 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.digester",
+            "names": {
+                "en": "Digester"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Construct. Acid (d10+1 damage ignores armor), 16 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.ethereal-filcher",
+            "names": {
+                "en": "Ethereal Filcher"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Devious, Planar. Stolen dagger (w[2d8] damage), 12 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.ettin",
+            "names": {
+                "en": "Ettin"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Construct. Club (d10+3 damage), 16 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.girallon",
+            "names": {
+                "en": "Girallon"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge. Rending hands (d10+5 damage), 20 HP, 1 Armor. Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.iron-golem",
+            "names": {
+                "en": "Iron Golem"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large, Construct. Metal fists (d8+5 damage), 10 HP, 3 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.flesh-golem",
+            "names": {
+                "en": "Flesh Golem"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde. Miscellaneous Claws and Teeth (d6+2 damage), 3 HP, 0 Armor. Close, Forceful."
+            }
+        },
+        {
+            "key": "monster.kraken",
+            "names": {
+                "en": "Kraken"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge. Giant tentacles (d10+5 damage), 20 HP, 2 Armor. Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.manticore",
+            "names": {
+                "en": "Manticore"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Construct. Stinger (d10+1 damage, 1 piercing), 16 HP, 3 Armor. Close, Reach, Messy."
+            }
+        },
+        {
+            "key": "monster.owlbear",
+            "names": {
+                "en": "Owlbear"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Construct. Claws (d10 damage), 12 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.pegasus",
+            "names": {
+                "en": "Pegasus"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Construct. Sharp hooves (d8 damage), 10 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.rust-monster",
+            "names": {
+                "en": "Rust Monster"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Construct. Corrosive touch (d8 damage, ignores armor), 6 HP, 3 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.xorn",
+            "names": {
+                "en": "Xorn"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Construct. Maw (d10 damage), 12 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.acolyte",
+            "names": {
+                "en": "Acolyte"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.adventurer",
+            "names": {
+                "en": "Adventurer"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent. Sword (d6 damage), 3 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.bandit",
+            "names": {
+                "en": "Bandit"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent, Organized. Dirk (d6 damage), , 3 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.bandit-king",
+            "names": {
+                "en": "Bandit King"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent, Organized. Trusty knife (b[2d10] damage), 12 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.fool",
+            "names": {
+                "en": "Fool"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.guardsman",
+            "names": {
+                "en": "Guardsman"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Intelligent, Organized. Spear (d8 damage), 6 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.halfling-thief",
+            "names": {
+                "en": "Halfling Thief"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Small, Intelligent, Stealthy, Devious. Dagger (w[2d8] damage), 12 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.hedge-wizard",
+            "names": {
+                "en": "Hedge Wizard"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Magical."
+            }
+        },
+        {
+            "key": "monster.high-priest",
+            "names": {
+                "en": "High Priest"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.hunter",
+            "names": {
+                "en": "Hunter"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Intelligent. Ragged bow (d6 damage), 6 HP, 1 Armor. Near, Far."
+            }
+        },
+        {
+            "key": "monster.knight",
+            "names": {
+                "en": "Knight"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent, Organized, Cautious. Sword (b[2d10] damage), 12 HP, 4 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.merchant",
+            "names": {
+                "en": "Merchant"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.noble",
+            "names": {
+                "en": "Noble"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.peasant",
+            "names": {
+                "en": "Peasant"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.rebel",
+            "names": {
+                "en": "Rebel"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent, Organized. Axe (d6 damage), 3 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.soldier",
+            "names": {
+                "en": "Soldier"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent, Organized. Spear (d6 damage), 3 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.spy",
+            "names": {
+                "en": "Spy"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.tinkerer",
+            "names": {
+                "en": "Tinkerer"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "."
+            }
+        },
+        {
+            "key": "monster.formian-drone",
+            "names": {
+                "en": "Formian Drone"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Organized, Cautious. Bite (d6 damage), 7 HP, 4 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.formian-taskmaster",
+            "names": {
+                "en": "Formian Taskmaster"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Organized, Intelligent. Spiked whip (d8 damage), 6 HP, 3 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.formian-centurion",
+            "names": {
+                "en": "Formian Centurion"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent, Organized. Barbed spear (b[2d6]+2 damage), 7 HP, 3 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.formian-queen",
+            "names": {
+                "en": "Formian Queen"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge, Organized, Intelligent, Hoarder. Crushing mandibles (d10+5 damage), 24 HP, 3 Armor. Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.gnoll-tracker",
+            "names": {
+                "en": "Gnoll Tracker"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Organized, Intelligent. Bow (d8 damage), , 6 HP, 1 Armor. Near, Far."
+            }
+        },
+        {
+            "key": "monster.gnoll-emissary",
+            "names": {
+                "en": "Gnoll Emissary"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Divine, Intelligent, Organized. Ceremonial dagger (d10+2 damage), 18 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.gnoll-alpha",
+            "names": {
+                "en": "Gnoll Alpha"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent, Organized. Sword (b[2d10] damage, 1 piercing), , 12 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.orc-bloodwarrior",
+            "names": {
+                "en": "Orc Bloodwarrior"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent, Organized. Jagged blade (d6+2 damage, 1 piercing), 3 HP, 0 Armor. Close, Messy."
+            }
+        },
+        {
+            "key": "monster.orc-berserker",
+            "names": {
+                "en": "Orc Berserker"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Divine, Intelligent, Organized. Cleaver (d10+5 damage), 20 HP, 0 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.orc-breaker",
+            "names": {
+                "en": "Orc Breaker"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large. Hammer (d10+3 damage ignores armor), 16 HP, 0 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.orc-one-eye",
+            "names": {
+                "en": "Orc One-Eye"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Divine, Magical, Intelligent, Organized. Inflict Wounds (d8+2 damage ignores armor), 6 HP, 0 Armor. Close, Reach, Near, Far."
+            }
+        },
+        {
+            "key": "monster.orc-shaman",
+            "names": {
+                "en": "Orc Shaman"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent, Organized. Elemental blast (d10 damage ignores armor), 12 HP, 0 Armor. Close, Reach, Near, Far."
+            }
+        },
+        {
+            "key": "monster.orc-slaver",
+            "names": {
+                "en": "Orc Slaver"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Stealthy, Intelligent, Organized. Whip (d6 damage), 3 HP, 0 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.orc-shadowhunter",
+            "names": {
+                "en": "Orc Shadowhunter"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Stealthy, Magical, Intelligent. Poisoned dagger (d10 damage, 1 piercing), 10 HP, 0 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.orc-warchief",
+            "names": {
+                "en": "Orc Warchief"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent, Organized. Iron Sword of Ages (b[2d10]+2 damage), 16 HP, 0 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.triton-spy",
+            "names": {
+                "en": "Triton Spy"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Stealthy, Intelligent, Organized. Trident (w[2d10] damage), 12 HP, 2 Armor. Close, Near."
+            }
+        },
+        {
+            "key": "monster.triton-tidecaller",
+            "names": {
+                "en": "Triton Tidecaller"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Divine, Magical, Intelligent. Waves (d8+2 damage, ignores armor), 6 HP, 2 Armor. Near, Far."
+            }
+        },
+        {
+            "key": "monster.triton-sub-mariner",
+            "names": {
+                "en": "Triton Sub-Mariner"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Organized, Intelligent. Harpoon (b[2d8] damage), 6 HP, 3 Armor. Close, Near, Far."
+            }
+        },
+        {
+            "key": "monster.triton-noble",
+            "names": {
+                "en": "Triton Noble"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Organized, Intelligent. Trident (d8 damage), 6 HP, 2 Armor. Close, Near, Far."
+            }
+        },
+        {
+            "key": "monster.angel",
+            "names": {
+                "en": "Angel"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Terrifying, Divine, Intelligent, Organized. Sword of Flames (b[2d10]+4 damage, ignores armor), 18 HP, 4 Armor. Close, Forceful."
+            }
+        },
+        {
+            "key": "monster.barbed-devil",
+            "names": {
+                "en": "Barbed Devil"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Planar, Terrifying. Spines (d10+3 damage, 3 piercing), 16 HP, 3 Armor. Close, Reach, Messy."
+            }
+        },
+        {
+            "key": "monster.chain-devil",
+            "names": {
+                "en": "Chain Devil"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Planar. Crush (d10 damage, ignores armor), 12 HP, 3 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.concept-elemental",
+            "names": {
+                "en": "Concept Elemental"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Devious, Planar, Amorphous."
+            }
+        },
+        {
+            "key": "monster.corrupter",
+            "names": {
+                "en": "Corrupter"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Devious, Planar, Hoarder. Secret dagger (w[2d8] damage), 12 HP, 0 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.djinn",
+            "names": {
+                "en": "Djinn"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large, Magical. Flame (d8+1 damage, ignores armor), 14 HP, 4 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.hell-hound",
+            "names": {
+                "en": "Hell Hound"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Planar, Organized. Fiery Bite (d8 damage), 10 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.imp",
+            "names": {
+                "en": "Imp"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Planar, Intelligent, Organized. Flame gout (d6 damage, ignores armor), 7 HP, 1 Armor. Close, Near, Far."
+            }
+        },
+        {
+            "key": "monster.inevitable",
+            "names": {
+                "en": "Inevitable"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large, Magical, Cautious, Amorphous, Planar. Hammer (d10+1 damage), 21 HP, 5 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.larvae",
+            "names": {
+                "en": "Larvae"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Devious, Planar, Intelligent. Slime (w[2d4] damage), 10 HP, 0 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.nightmare",
+            "names": {
+                "en": "Nightmare"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Large, Magical, Terrifying, Planar. Trample (d6+1 damage), 7 HP, 4 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.quasit",
+            "names": {
+                "en": "Quasit"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Planar. Hellish weaponry (d6 damage), 7 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.the-tarrasque",
+            "names": {
+                "en": "The Tarrasque"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge, Planar."
+            }
+        },
+        {
+            "key": "monster.word-demon",
+            "names": {
+                "en": "Word Demon"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Planar, Magical."
+            }
+        },
+        {
+            "key": "monster.bakunawa",
+            "names": {
+                "en": "Bakunawa"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Intelligent, Messy, Forceful. Bite (d10+3 damage, 1 piercing), 16 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.basilisk",
+            "names": {
+                "en": "Basilisk"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Hoarder. Bite (d10 damage), 12 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.black-pudding",
+            "names": {
+                "en": "Black Pudding"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Amorphous. Corrosive touch (d10 damage, ignores armor), 15 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.coutal",
+            "names": {
+                "en": "Coutal"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent, Devious. Light ray (d8 damage, ignores armor), 12 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.crocodilian",
+            "names": {
+                "en": "Crocodilian"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large. Bite (d8+3 damage), 10 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.doppelg-nger",
+            "names": {
+                "en": "Doppelgänger"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Devious, Intelligent. Dagger (d6 damage), 12 HP, 0 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.dragon-turtle",
+            "names": {
+                "en": "Dragon Turtle"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge, Cautious. Bite (d10+3 damage), 20 HP, 4 Armor. Reach."
+            }
+        },
+        {
+            "key": "monster.dragon-whelp",
+            "names": {
+                "en": "Dragon Whelp"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Small, Intelligent, Cautious, Hoarder. Elemental breath (d10+2 damage), 16 HP, 3 Armor. Close, Near."
+            }
+        },
+        {
+            "key": "monster.ekek",
+            "names": {
+                "en": "Ekek"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde. Talons (d6 damage), 3 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.fire-eels",
+            "names": {
+                "en": "Fire Eels"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Tiny. Burning touch (d6-2 damage, ignores armor), 3 HP, 0 Armor. Hand."
+            }
+        },
+        {
+            "key": "monster.frogman",
+            "names": {
+                "en": "Frogman"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Small, Intelligent. Spear (d6 damage), 7 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.hydra",
+            "names": {
+                "en": "Hydra"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large. Bite (d10+3 damage), 16 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.kobold",
+            "names": {
+                "en": "Kobold"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Small, Stealthy, Intelligent, Organized. Spear (d6 damage), 3 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.lizardman",
+            "names": {
+                "en": "Lizardman"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Stealthy, Intelligent, Organized. Spear (d8 damage), 6 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.medusa",
+            "names": {
+                "en": "Medusa"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Devious, Intelligent, Hoarder. Claws (d6 damage), 12 HP, 0 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.sahuagin",
+            "names": {
+                "en": "Sahuagin"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent. Endless teeth (d6+4 damage, 1 piercing), 3 HP, 2 Armor. Close, Forceful, Messy."
+            }
+        },
+        {
+            "key": "monster.sauropod",
+            "names": {
+                "en": "Sauropod"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Huge, Cautious. Trample (d10+5 damage), 18 HP, 4 Armor. Reach."
+            }
+        },
+        {
+            "key": "monster.swamp-shambler",
+            "names": {
+                "en": "Swamp Shambler"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Magical. Lash (d10+1 damage), 23 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.troll",
+            "names": {
+                "en": "Troll"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large. Club (d10+3 damage), 20 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.will-o-wisp",
+            "names": {
+                "en": "Will-o-wisp"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Tiny, Magical. Ray (w[2d8-2] damage), 12 HP, 0 Armor. Near."
+            }
+        },
+        {
+            "key": "monster.abomination",
+            "names": {
+                "en": "Abomination"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Construct, Terrifying. Slam (d10+3 damage), 20 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.banshee",
+            "names": {
+                "en": "Banshee"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Magical, Intelligent. Scream (d10 damage), 16 HP, 0 Armor. Near."
+            }
+        },
+        {
+            "key": "monster.devourer",
+            "names": {
+                "en": "Devourer"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Large, Intelligent, Hoarder. Smash (d10+3 damage), 16 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.dragonbone",
+            "names": {
+                "en": "Dragonbone"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Huge. Bite (d10+3 damage, 3 piercing), 20 HP, 2 Armor. Reach, Messy."
+            }
+        },
+        {
+            "key": "monster.draugr",
+            "names": {
+                "en": "Draugr"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Organized. Rusty sword (d6+1 damage), 7 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.ghost",
+            "names": {
+                "en": "Ghost"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Devious, Terrifying. Phantom touch (d6 damage), 16 HP, 0 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.ghoul",
+            "names": {
+                "en": "Ghoul"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group. Talons (d8 damage, 1 piercing), 10 HP, 1 Armor. Close, Messy."
+            }
+        },
+        {
+            "key": "monster.lich",
+            "names": {
+                "en": "Lich"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Magical, Intelligent, Cautious, Hoarder, Construct. Magical Force (d10+3 damage, ignores armor), 16 HP, 5 Armor. Near, Far."
+            }
+        },
+        {
+            "key": "monster.mohrg",
+            "names": {
+                "en": "Mohrg"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group. Bite (d8 damage), 10 HP, 0 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.mummy",
+            "names": {
+                "en": "Mummy"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Divine, Hoarder. Smash (d10+2 damage), 16 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.nightwing",
+            "names": {
+                "en": "Nightwing"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Stealthy. Rend (d6 damage), 7 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.shadow",
+            "names": {
+                "en": "Shadow"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Large, Magical, Construct. Shadow touch (d6+1 damage), 11 HP, 4 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.sigben",
+            "names": {
+                "en": "Sigben"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Large, Construct. Tail whip (d6+1 damage), 11 HP, 2 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.skeleton",
+            "names": {
+                "en": "Skeleton"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde. Slam (d6 damage), 7 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.spectre",
+            "names": {
+                "en": "Spectre"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Hoarder. Withering touch (d10 damage), 12 HP, 0 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.vampire",
+            "names": {
+                "en": "Vampire"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Stealthy, Organized, Intelligent. Supernatural force (d8+5 damage, 1 piercing), 10 HP, 2 Armor. Close, Forceful."
+            }
+        },
+        {
+            "key": "monster.wight-wolf",
+            "names": {
+                "en": "Wight-Wolf"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Organized, Intelligent. Pounce (d6+1 damage 1 piercing), 7 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.zombie",
+            "names": {
+                "en": "Zombie"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde. Bite (d6 damage), 11 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.assassin-vine",
+            "names": {
+                "en": "Assassin Vine"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Stealthy, Amorphous. Thorns (d10 damage, 1 piercing), 15 HP, 1 Armor. Close, Reach, Messy."
+            }
+        },
+        {
+            "key": "monster.blink-dog",
+            "names": {
+                "en": "Blink Dog"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Small, Magical, Organized. Bite (d8 damage), , 6 HP, 4 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.centaur",
+            "names": {
+                "en": "Centaur"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Large, Organized, Intelligent. Bow (d6+2 damage, 1 piercing), 11 HP, 1 Armor. Close, Reach, Near."
+            }
+        },
+        {
+            "key": "monster.chaos-ooze",
+            "names": {
+                "en": "Chaos Ooze"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Planar, Terrifying, Amorphous. Warping touch (d10 damage ignores armor), 23 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.cockatrice",
+            "names": {
+                "en": "Cockatrice"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Small, Hoarder. Beak (d8 damage), 6 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.dryad",
+            "names": {
+                "en": "Dryad"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Magical, Intelligent, Devious,. Crushing vines (w[2d8]damage), 12 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.eagle-lord",
+            "names": {
+                "en": "Eagle Lord"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large, Organized, Intelligent. Talons (b[2d8]+1 damage, 1 piercing), 10 HP, 1 Armor. Close, Reach."
+            }
+        },
+        {
+            "key": "monster.elvish-warrior",
+            "names": {
+                "en": "Elvish Warrior"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Intelligent, Organized. Sword (b[2d6] damage), 3 HP, 2 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.elvish-high-arcanist",
+            "names": {
+                "en": "Elvish High Arcanist"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Magical, Intelligent, Organized. Arcane fire (d10 damage ignores armor), 12 HP, 0 Armor. Near, Far."
+            }
+        },
+        {
+            "key": "monster.griffin",
+            "names": {
+                "en": "Griffin"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large, Organized. Talons (d8+3 damage), 10 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.hill-giant",
+            "names": {
+                "en": "Hill Giant"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Huge, Intelligent, Organized. Thrown rocks (d8+3 damage), 10 HP, 1 Armor. Reach, Near, Far, Forceful."
+            }
+        },
+        {
+            "key": "monster.ogre",
+            "names": {
+                "en": "Ogre"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Large, Intelligent. Club (d8+5 damage), 10 HP, 1 Armor. Close, Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.razor-boar",
+            "names": {
+                "en": "Razor Boar"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary. Tusks (d10 damage, 3 piercing), 16 HP, 1 Armor. Close, Messy."
+            }
+        },
+        {
+            "key": "monster.satyr",
+            "names": {
+                "en": "Satyr"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Devious, Magical, Hoarder. Charge (w[2d8] damage), 10 HP, 1 Armor. Close."
+            }
+        },
+        {
+            "key": "monster.sprite",
+            "names": {
+                "en": "Sprite"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Tiny, Stealthy, Magical, Devious, Intelligent. Dagger (w[2d4] damage), 3 HP, 0 Armor. Hand."
+            }
+        },
+        {
+            "key": "monster.treant",
+            "names": {
+                "en": "Treant"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Group, Huge, Intelligent, Amorphous. Walloping branches (d10+5 damage), 21 HP, 4 Armor. Reach, Forceful."
+            }
+        },
+        {
+            "key": "monster.werewolf",
+            "names": {
+                "en": "Werewolf"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Solitary, Intelligent. Bite (d10+2 damage, 1 piercing), 12 HP, 1 Armor. Close, Messy."
+            }
+        },
+        {
+            "key": "monster.worg",
+            "names": {
+                "en": "Worg"
+            },
+            "category": "monster",
+            "descriptions": {
+                "en": "Horde, Organized. Bite (d6 damage), 3 HP, 1 Armor. Close."
+            }
+        }
+    ],
+    "difficulties": [
+        {
+            "key": "move",
+            "names": {
+                "en": "Results of a move"
+            },
+            "method": "sum",
+            "bands": [
+                {
+                    "key": "miss",
+                    "names": {
+                        "en": "Trouble, and mark XP"
+                    },
+                    "number": 2
+                },
+                {
+                    "key": "partial",
+                    "names": {
+                        "en": "Success with compromises or cost"
+                    },
+                    "number": 7
+                },
+                {
+                    "key": "success",
+                    "names": {
+                        "en": "Success"
+                    },
+                    "number": 10
+                }
+            ]
+        },
+        {
+            "key": "modifier",
+            "names": {
+                "en": "Modifiers by score"
+            },
+            "method": "score",
+            "bands": [
+                {
+                    "key": "minus-3",
+                    "names": {
+                        "en": "−3"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "minus-2",
+                    "names": {
+                        "en": "−2"
+                    },
+                    "number": 4
+                },
+                {
+                    "key": "minus-1",
+                    "names": {
+                        "en": "−1"
+                    },
+                    "number": 6
+                },
+                {
+                    "key": "zero",
+                    "names": {
+                        "en": "0"
+                    },
+                    "number": 9
+                },
+                {
+                    "key": "plus-1",
+                    "names": {
+                        "en": "+1"
+                    },
+                    "number": 13
+                },
+                {
+                    "key": "plus-2",
+                    "names": {
+                        "en": "+2"
+                    },
+                    "number": 16
+                },
+                {
+                    "key": "plus-3",
+                    "names": {
+                        "en": "+3"
+                    },
+                    "number": 18
+                }
+            ]
+        },
+        {
+            "key": "character",
+            "names": {
+                "en": "Starting numbers of a character"
+            },
+            "method": "character",
+            "numbers": {
+                "scores": [
+                    16,
+                    15,
+                    13,
+                    12,
+                    9,
+                    8
+                ],
+                "hit-points-base": {
+                    "bard": 6,
+                    "cleric": 8,
+                    "druid": 6,
+                    "fighter": 10,
+                    "paladin": 10,
+                    "ranger": 8,
+                    "thief": 6,
+                    "wizard": 4
+                }
+            }
+        }
+    ]
+}

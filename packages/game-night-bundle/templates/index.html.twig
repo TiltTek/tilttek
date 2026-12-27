@@ -1,0 +1,26 @@
+{#
+ # The nights to come, those the member signed up for, or those they run.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_night' -%}
+{% block title %}{{ (current ~ '.title')|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-night">
+    <h1>{{ (current ~ '.title')|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameNight/_nav.html.twig') }}
+    {{ include('@TilttekGameNight/_notice.html.twig') }}
+    {%- if nights is empty %}
+    <p>{{ (current ~ '.none')|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-game-night__list">
+        {%- for night in nights %}
+        <li>
+            <a href="{{ path(current == 'hosted' ? 'tilttek_game_night_manage' : 'tilttek_game_night_night', {night: night.id}) }}">{{ 'night.title'|trans({at: night.startsAt}, domain) }}</a>{{ include('@TilttekGameNight/_status.html.twig') }}
+            <br>{{ include('@TilttekGameNight/_facts.html.twig') }}
+        </li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekGameNight/_pages.html.twig', {route: 'tilttek_game_night_' ~ current, parameters: {}, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+</main>
+{% endblock %}

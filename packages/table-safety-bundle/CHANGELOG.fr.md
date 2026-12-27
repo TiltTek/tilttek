@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f39ab8e9e05f0c763375f7ed001b9d2b2bc8bb738631c866176462d07b21f8fe -->
+<!-- phil-dev source-sha256=d8df5ddab181315fc67b6150cfe9ccb31857a375b18e156ab024827cb8ed55b4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,9 +23,7 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.4 à l
   serveur, qui ignore la casse et les accents. `TableSafetyTables::configure()` prend la plateforme de la connexion, que
   l'écouteur de schéma donne.
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-26
 
 Les réponses gagnent une place dans la base, ce qui demande une migration ; le renouvellement d'un abonnement est un
 `POST` avec un jeton CSRF ; et `symfony/rate-limiter` est exigé : voir `doc/fr/upgrading.md`.

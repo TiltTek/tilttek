@@ -38,6 +38,25 @@ address. The context is sealed with the result and revealed with it.
 
 The commitment tells nothing of the result: the 32 secret bytes of the seed are hashed with it.
 
+## Decoys
+
+The journal shows each commitment at once, so the table knows that a roll took place. A decoy hides which of them
+matter:
+
+```php
+$decoy = $rolls->decoy('scene:12', '1d20', roller: 'seat:gm');
+```
+
+`decoy()` takes what `roll()` takes, rolls the dice for good and appends an ordinary entry: the same fields, a
+commitment of the same size, the mode and the roller of any other roll. Its opening alone says it is a decoy
+(`$decoy->opening->decoy`), sealed under the commitment: a roll cannot be passed off as a decoy afterwards, nor a decoy
+as a roll. The journal never says that a roll not revealed may be a decoy.
+
+What surrounds the roll can still give it away. Give the decoys the roller and the mode of the rolls they hide, make
+them at moments of their own rather than at regular ones, and treat them alike in the application: the same request,
+the same sound, no separate table or log a player can read. A public decoy is refused, a public roll being revealed at
+once.
+
 ## Revealing
 
 ```php

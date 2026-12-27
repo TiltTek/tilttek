@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03b8cba7026a1a2ae43e9e33954fe04291b6bd79828976e8d062ed21e3dd3683 -->
+<!-- phil-dev source-sha256=523846942a7c7ab964ae8fb96b3f4a16f3447190e635cc4828813939341c528e -->
 # Sons
 
 Chaque son que la bibliothèque manipule désigne son audio par une source : la référence de l'application au fichier,
@@ -29,6 +29,18 @@ puis par l'ordre des couches. Le planificateur reçoit un `Random\Randomizer` : 
 scène, pour un test ou un enregistrement. L'application planifie un tronçon d'avance et planifie de nouveau avant
 qu'il s'épuise.
 
+Un fichier rejoué quand il finit laisse un court trou : un navigateur met un instant à recommencer, et un encodeur
+ajoute du silence aux deux bouts. Un `LoopSpan` dit la partie qui se répète, en millisecondes, pour qu'un lecteur qui
+planifie ses sons, avec l'API Web Audio par exemple, commence le tour `n` à `n` fois sa `period` :
+
+```php
+new Ambience('Forest', 'loops/forest.ogg', span: new LoopSpan(25, 48_025)); // a turn every 48 000 ms
+new Ambience('Rain', 'loops/rain.ogg', span: new LoopSpan(0, 60_000, new Crossfade(800))); // every 59 200 ms
+```
+
+Un enregistrement fait pour boucler n'a besoin que de ses deux bouts. Pour un autre, le fondu enchaîné couvre le
+raccord : chaque tour commence `overlap` millisecondes avant la fin du précédent.
+
 ## Les listes de lecture
 
 Une `Playlist` garde jusqu'à 200 `Track`, chacune avec un volume, un fondu d'entrée et un fondu de sortie de 0 à
@@ -41,6 +53,26 @@ Une `Playlist` garde jusqu'à 200 `Track`, chacune avec un volume, un fondu d'en
 | `Shuffle` | Chaque piste seule, dans un ordre tiré par le générateur aléatoire donné. |
 | `Simultaneous` | Toutes les pistes à la fois. |
 | `OnDemand` | Rien : le meneur lance chaque piste. |
+
+Un `Crossfade` d'au plus 30 000 millisecondes enchaîne chaque étape d'une liste avec la suivante, à la place des fondus
+de leurs pistes. `overlap()` donne le temps pendant lequel deux pistes s'entendent ensemble, au plus la moitié de la
+plus courte, et `in()` et `out()` leurs gains à une part de ce temps, dont la puissance reste égale :
+
+```php
+$level = new Loudness(Loudness::BROADCAST); // -23 LUFS
+$tavern = new Track('Tavern', 'music/tavern.ogg', loudness: new Loudness(-17.0));
+$travel = new Playlist('Travel', PlaybackMode::Sequential, [$tavern, $road], new Crossfade(4_000), $level);
+
+$travel->crossfade->overlap(180_000, 200_000); // 4000: the next track starts 4 seconds before the end
+$travel->volumeOf($tavern)->percent;           // 50: 6 LU above the level
+```
+
+L'application mesure la `Loudness` de chaque enregistrement, de -70 à 0 LUFS, à son téléversement. Une piste plus forte
+que le niveau de sa liste y est ramenée ; une piste plus faible, ou que personne n'a mesurée, joue à son propre volume,
+puisqu'un volume ne dépasse jamais l'enregistrement : choisissez un niveau proche de la piste la plus faible.
+
+La bibliothèque ne joue rien : ces valeurs sont pour le lecteur. Celui de `tilttek/soundboard-bundle` ne les lit pas
+encore.
 
 ## Les volumes
 

@@ -15,9 +15,7 @@ The next version is 0.3.2-alpha.
 - Refuses `tilttek/exchange-bundle` before 0.4.0-alpha when it is installed, where MySQL and MariaDB took two members
   whose identifiers differ by case or accents for one; earlier versions are no longer accepted.
 
-## Unreleased
-
-The next version is 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-26
 
 ### Changed
 

@@ -29,7 +29,7 @@ Each game of the file is split between a copy and a wish:
   marked `imported`;
 - its statuses wishlist, want to buy, want in trade and want to play make **a wish**, at the level its priority
   gives when the priority is 1 to 5;
-- its plays, when the file gives them, become the plays of the member's **note** of the game.
+- its plays, when the file counts some, become the plays of the member's **note** of the game.
 
 The whole import is kept in one write, and the observer is told what changed, as for any other change.
 
@@ -43,7 +43,8 @@ changed:
   no longer names stays, unless the import [synchronizes](#synchronizing);
 - the wish takes the kinds of the file, and its level when the file gives a priority; a new wish goes last of the
   member's order, and a wish kept keeps its place;
-- the note takes the plays of the file, and keeps its rating, comment and tags; a note left with nothing is dropped.
+- the note takes the plays of the file, and keeps its rating, comment and tags; a file that says 0 changes nothing, since
+  it is what a collection gives when its member logs no play.
 
 A game that changes nothing is counted in `unchanged`. A game whose statuses do not go together — owned and
 previously owned, or for trade without being owned — is left out and named in `refused`, and so is a game that would
@@ -74,6 +75,10 @@ A synchronized import never touches:
 - the copy of a game the file names but the import left out, because the catalogue hides it or it is of a kind not
   imported: the identifiers in `unmatched` and `otherKinds` of the `CollectionImport` are looked up in the catalogue,
   one read each.
+
+It moves no copy at all when a row of the file is in error, a game listed twice included, or when no game was read in it:
+the games missing from the import may be those that could not be read. The import then adds and updates only. Show the
+member `$found->file->errors`, and import the file again once it is corrected.
 
 An import of only some kinds of games moves the copies of the other kinds only when the file no longer names them at
 all: a file that still lists them keeps them through `otherKinds`.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7562bd87933a8a38372fe0108d8e384a2288abb4bcaf4103a3db8e86534a1b4a -->
+<!-- phil-dev source-sha256=ddf882a82952570b3504285fb36877378e326bc40505d4580a6cb4bb8b6d3d2a -->
 # Verrous
 
 Le registre refuse déjà deux écrivains après la même position, et la bibliothèque le relit, trois fois en tout. C'est
@@ -35,13 +35,14 @@ $this->tokens->spend($table, 'fate', $member, 1, $member, $operation, 'Reroll');
 |---|---|---|
 | `grant()`, `spend()`, `adjust()` | le détenteur | la table |
 | `transfer()` | les deux détenteurs, dans l'ordre de leurs références | la table |
+| `replaceHolder()` | les deux détenteurs, dans l'ordre de leurs références | la table |
 | `startSession()` | la table | la table |
 | `eraseHolder()` | le membre | le membre |
 
-Les clés sont `tilttek_luck_tokens.holder.<reference>` et `tilttek_luck_tokens.table.<reference>`. Un transfert prend les
-verrous de ses deux détenteurs toujours dans le même ordre, de sorte que deux transferts entre les mêmes détenteurs,
-un dans chaque sens, ne tiennent jamais chacun un verrou en attendant l'autre. Chaque verrou est pris en attendant,
-tenu pour la seule opération, et libéré même quand l'opération est refusée.
+Les clés sont `tilttek_luck_tokens.holder.<reference>` et `tilttek_luck_tokens.table.<reference>`. Un transfert ou un
+remplacement prend les verrous de ses deux détenteurs toujours dans le même ordre, de sorte que deux transferts entre
+les mêmes détenteurs, un dans chaque sens, ne tiennent jamais chacun un verrou en attendant l'autre. Chaque verrou est
+pris en attendant, tenu pour la seule opération, et libéré même quand l'opération est refusée.
 
 - `holder` sérialise ce que fait un détenteur — un double clic avec deux identifiants, deux onglets — et laisse les
   autres libres ; deux détenteurs de la même table peuvent encore se rencontrer dans le registre, et la bibliothèque le

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f3878e131ad7ecd6d537bf34160312273c8793628ff9c04ec9e161e1c8a0041 -->
+<!-- phil-dev source-sha256=02888df4c9f40416c63f329407f808c24d93584e47b41225453fdd48abee3e33 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `Scene::$minutes` et `Scene::$optional` : la durée prévue d'une scène, de 1 à 1440 minutes, et si elle peut être
+  coupée.
+- `Preparation::$minutes` et `withMinutes()` : la durée de la séance.
+- `Preparation::timing()` et `Timing` : les minutes des scènes à côté de celles de la séance, les minutes en trop avec
+  et sans les scènes facultatives, les scènes qui peuvent être coupées et celles sans durée.
+
+## 0.2.0-alpha - 2026-12-26
 
 ### Modifié
 

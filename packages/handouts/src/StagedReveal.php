@@ -8,8 +8,8 @@ use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 
 /**
- * A reveal prepared ahead, to everyone at the table or to one player, that happens on its trigger: at a moment, or on
- * a cue.
+ * A reveal prepared ahead, to everyone at the table or to one player, that happens on its trigger — at a moment, or on
+ * a cue —, and lasts until it is concealed, or for some seconds from then.
  */
 final readonly class StagedReveal
 {
@@ -20,6 +20,7 @@ final readonly class StagedReveal
         public Trigger $trigger,
         public DateTimeImmutable $stagedAt,
         public ?ResourceReference $by = null,
+        public ?int $forSeconds = null,
     ) {
     }
 

@@ -24,6 +24,7 @@ use Tilttek\Party\Exception\UnknownParty;
  * $parties->join($party, $character, ['role.healer']);
  * $parties->deposit($party, 'gp', 250);
  * $parties->distribute($party, 'gp');                   // each active member's share, the remainder kept
+ * $parties->ledger($party);                              // who took what, how many, the last first
  * $parties->composition($party, RoleCatalogue::fromSystem($system))->missing();
  * ```
  *
@@ -32,6 +33,8 @@ use Tilttek\Party\Exception\UnknownParty;
  */
 final readonly class Parties
 {
+    public const int MAX_LEDGER_PAGE = 200;
+
     /** @var list<PartyObserver> */
     private array $observers;
 
@@ -102,7 +105,7 @@ final readonly class Parties
     }
 
     /**
-     * Disbands the party with its members, purse, loot and notes.
+     * Disbands the party with its members, purse, loot, notes and ledger.
      */
     public function disband(ResourceReference $party, ?ResourceReference $by = null): void
     {
@@ -146,7 +149,7 @@ final readonly class Parties
     {
         $this->belonging($party, $member);
         $this->store->removeMember($party->toString(), $member->toString());
-        $this->stashLootOf($party, $member);
+        $this->stashLootOf($party, $member, $by);
         $this->tell($party, Change::Left, $member, null, $by);
     }
 
@@ -227,6 +230,7 @@ final readonly class Parties
     {
         $purse = $this->purse($party)->deposit($currency, $amount);
         $this->store->savePurse($party->toString(), $purse);
+        $this->record($party, Change::Deposited, $currency, null, $amount, null, null, $by);
         $this->tell($party, Change::Deposited, null, $currency, $by);
 
         return $purse;
@@ -239,6 +243,7 @@ final readonly class Parties
     {
         $purse = $this->purse($party)->withdraw($currency, $amount);
         $this->store->savePurse($party->toString(), $purse);
+        $this->record($party, Change::Withdrawn, $currency, null, $amount, null, null, $by);
         $this->tell($party, Change::Withdrawn, null, $currency, $by);
 
         return $purse;
@@ -274,6 +279,10 @@ final readonly class Parties
 
         if ($split->distributed() > 0) {
             $this->store->savePurse($party->toString(), $this->store->purse($party->toString())->withdraw($currency, $split->distributed()));
+
+            foreach ($split->members as $member) {
+                $this->record($party, Change::Distributed, $currency, null, $split->share, $member, null, $by);
+            }
         }
 
         $this->tell($party, Change::Distributed, null, $currency, $by);
@@ -302,6 +311,7 @@ final readonly class Parties
         }
 
         $this->store->saveLoot($item);
+        $this->record($party, Change::LootAdded, $key, $name, $quantity, $holder, null, $by);
         $this->tell($party, Change::LootAdded, $holder, $key, $by);
 
         return $item;
@@ -318,8 +328,7 @@ final readonly class Parties
             $this->belonging($party, $holder);
         }
 
-        $given = $item->heldBy($holder);
-        $this->store->saveLoot($given);
+        $given = $this->handOver($item, $holder, $by);
         $this->tell($party, Change::LootGiven, $holder, $key, $by);
 
         return $given;
@@ -348,6 +357,7 @@ final readonly class Parties
             $this->store->removeLoot($party->toString(), $key);
         }
 
+        $this->record($party, Change::LootRemoved, $key, $item->name, $quantity, $item->holder, null, $by);
         $this->tell($party, Change::LootRemoved, $item->holder, $key, $by);
 
         return $left;
@@ -373,6 +383,25 @@ final readonly class Parties
         $this->party($party);
 
         return $this->store->loot($party->toString());
+    }
+
+    /**
+     * The party's ledger: the coins and the loot that moved, with how many and who, the last written first.
+     *
+     * @param int  $limit  1 to `MAX_LEDGER_PAGE`
+     * @param ?int $before the number of the last line already read, for the next page
+     *
+     * @return list<LedgerEntry>
+     */
+    public function ledger(ResourceReference $party, int $limit = 50, ?int $before = null): array
+    {
+        if ($limit < 1 || $limit > self::MAX_LEDGER_PAGE) {
+            throw InvalidParty::because(\sprintf('A page of a ledger is 1 to %d lines; %d is not.', self::MAX_LEDGER_PAGE, $limit));
+        }
+
+        $this->party($party);
+
+        return $this->store->ledger($party->toString(), $limit, $before);
     }
 
     /**
@@ -449,18 +478,23 @@ final readonly class Parties
 
     /**
      * Erases a member from every party: it leaves each, the loot it carried goes back to the stash, and the notes it
-     * wrote, in any party, lose their author and keep their text.
+     * wrote, in any party, lose their author and keep their text. The lines of the ledgers that name it, as a member or
+     * as who acted, lose that reference and keep what moved.
      */
     public function forget(ResourceReference $member): void
     {
         foreach ($this->store->membershipsOf($member->toString()) as $membership) {
             $this->store->removeMember($membership->party->toString(), $member->toString());
-            $this->stashLootOf($membership->party, $member);
+            $this->stashLootOf($membership->party, $member, null);
             $this->tell($membership->party, Change::Forgotten, $member, null, null);
         }
 
         foreach ($this->store->notesBy($member->toString()) as $note) {
             $this->store->saveNote($note->withoutAuthor());
+        }
+
+        foreach ($this->store->ledgerNaming($member) as $entry) {
+            $this->store->saveLedgerEntry($entry->without($member));
         }
     }
 
@@ -498,12 +532,34 @@ final readonly class Parties
         return array_values($receivers);
     }
 
-    private function stashLootOf(ResourceReference $party, ResourceReference $member): void
+    private function stashLootOf(ResourceReference $party, ResourceReference $member, ?ResourceReference $by): void
     {
         foreach ($this->store->loot($party->toString()) as $item) {
             if ($item->holder instanceof ResourceReference && $item->holder->equals($member)) {
-                $this->store->saveLoot($item->heldBy(null));
+                $this->handOver($item, null, $by);
             }
+        }
+    }
+
+    private function handOver(LootItem $item, ?ResourceReference $holder, ?ResourceReference $by): LootItem
+    {
+        $given = $item->heldBy($holder);
+        $this->store->saveLoot($given);
+
+        if ($item->holder?->toString() !== $holder?->toString()) {
+            $this->record($item->party, Change::LootGiven, $item->key, $item->name, $item->quantity, $holder, $item->holder, $by);
+        }
+
+        return $given;
+    }
+
+    private function record(ResourceReference $party, Change $change, string $subject, ?string $name, int $quantity, ?ResourceReference $member, ?ResourceReference $from, ?ResourceReference $by): void
+    {
+        $number = $this->store->lastLedgerNumber($party->toString()) + 1;
+        $this->store->saveLedgerEntry(new LedgerEntry($party, $number, $change, $subject, $name, $quantity, $member, $from, $by, $this->clock->now()));
+
+        if ($number > $this->limits->ledgerPerParty) {
+            $this->store->removeLedgerThrough($party->toString(), $number - $this->limits->ledgerPerParty);
         }
     }
 

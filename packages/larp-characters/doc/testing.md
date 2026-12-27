@@ -19,13 +19,13 @@ fragment of `HtmlSheets` with the one expected.
 
 ## The fuzz targets
 
-`tests/Fuzz/template.php` reads the stored form of a template from any JSON text: a template or
-`InvalidLarpCharacters`, never another error; a template written back reads back to the same form, and a character of
-it prints. `tests/Fuzz/character.php` rebases the stored form of a character from any JSON text the same way, writes it
-back to the same form, checks that a form read as it is loses nothing when rebased, and prints both copies.
-`tests/Fuzz/resume.php` reads the stored form of a LARP résumé the same way, writes it back to the same form, and
-checks that no reader but its owner reads a hidden record, or anything without consent.
-`composer fuzz` runs them from the corpus under `tests/Fuzz/corpus`.
+`tests/Fuzz/template.php` reads the stored form of a template from any JSON text: a template or `InvalidLarpCharacters`,
+never another error; a template written back reads back to the same form, and a character of it prints.
+`tests/Fuzz/character.php` rebases the stored form of a character from any JSON text the same way, writes it back to the
+same form, requirements of the template included, checks that a form read as it is loses nothing when rebased, and
+prints both copies. `tests/Fuzz/resume.php` reads the stored form of a LARP résumé the same way, writes it back to the
+same form, and checks that no reader but its owner reads a hidden record, or anything without consent. `composer fuzz`
+runs them from the corpus under `tests/Fuzz/corpus`.
 
 ## The benchmark
 

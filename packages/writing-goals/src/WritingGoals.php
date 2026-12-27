@@ -139,11 +139,11 @@ final readonly class WritingGoals
         $on = $day ?? $today;
 
         if ($on->isAfter($today)) {
-            throw InvalidGoal::because(\sprintf('Words are logged on a day that has come; %s is after %s.', $on->toString(), $today->toString()));
+            throw InvalidGoal::because(\sprintf('A count is logged on a day that has come; %s is after %s.', $on->toString(), $today->toString()));
         }
 
         if ($on->isBefore($goal->start)) {
-            throw InvalidGoal::because(\sprintf("Words are logged from the goal's first day; %s is before %s.", $on->toString(), $goal->start->toString()));
+            throw InvalidGoal::because(\sprintf("A count is logged from the goal's first day; %s is before %s.", $on->toString(), $goal->start->toString()));
         }
 
         $before = $this->logs->progress($goal->id)->total();

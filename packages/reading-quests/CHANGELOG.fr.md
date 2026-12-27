@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e7bcab48c4b52af2823c097f8d01976b4a1a2b3914daaa9784db07ef4e1d42d -->
+<!-- phil-dev source-sha256=ab91e525b521f72145b68e1d7ddce8a20fa8e5bbcfa5a1dcb0fe2426240ae963 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/reading-quests` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 `ReadingUpdate` prend le `ReadingTotal` de la lecture comme deuxième argument, et la clé d'idempotence de `book.read`
 nomme l'unité et le total. Une application qui appelle elle-même `ReadingRecorder` garde `ReadingUpdate::$total` avec la

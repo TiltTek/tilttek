@@ -9,7 +9,7 @@ use Tilttek\Sets\Exception\InvalidSet;
 /**
  * A step of a set beyond or before its completion: the number of members a holder owns at a level or higher — *5 of
  * 20*, *all 20 at level 2* —, with the rewards that step declares. A set redone at higher levels declares one tier per
- * level; `required` left out means every member of the set.
+ * level; `required` left out means every member the set requires.
  */
 final readonly class Tier
 {
@@ -44,7 +44,7 @@ final readonly class Tier
     }
 
     /**
-     * How many members the tier requires in a set of `$members`.
+     * How many members the tier requires in a set that requires `$members`.
      */
     public function requiredOf(int $members): int
     {
