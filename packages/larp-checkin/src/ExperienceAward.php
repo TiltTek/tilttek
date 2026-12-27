@@ -86,8 +86,8 @@ final readonly class ExperienceAward
      */
     public static function fromArray(array $stored): self
     {
-        if (self::KEYS !== array_keys($stored) || self::VERSION !== $stored['version']) {
-            throw InvalidLarpCheckin::at('award', \sprintf('a map of %s, in this order, at version %d.', implode(', ', self::KEYS), self::VERSION));
+        if (!Names::areKeysOf(self::KEYS, $stored) || self::VERSION !== $stored['version']) {
+            throw InvalidLarpCheckin::at('award', \sprintf('a map of %s, at version %d.', implode(', ', self::KEYS), self::VERSION));
         }
 
         foreach (['event', 'author', 'reason', 'awarded_at'] as $key) {

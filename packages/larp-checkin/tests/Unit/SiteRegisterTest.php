@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\LarpCheckin\Tests\Unit;
 
 use DateTimeImmutable;
+use Phil\Checkin\Attendance;
 use Phil\Checkin\ScanOutcome;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,43 @@ final class SiteRegisterTest extends TestCase
         self::assertSame(1, $onSite[0]->entries);
         self::assertTrue($onSite[0]->inside);
         self::assertEquals(new DateTimeImmutable('2027-05-01 09:00:00 UTC'), $onSite[0]->lastEntryAt);
+    }
+
+    /**
+     * The exit of Ana, scanned offline at another gate, reaches the ledger after her return.
+     */
+    public function testAParticipantWhoCameBackBeforeTheirExitWasSynchronisedStaysOnTheSafetyList(): void
+    {
+        if (!property_exists(Attendance::class, 'toVerify')) {
+            self::markTestSkipped('phil/checkin says when a presence is to verify from 0.3.2 on.');
+        }
+
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-05-01 09:00:00 UTC');
+        $game->scan('ticket-ana', at: '2027-05-01 13:00:00 UTC');
+        $game->scan('ticket-ana', ScanOutcome::CheckedOut, '2027-05-01 12:00:00 UTC', true);
+        $game->scan('ticket-ben', at: '2027-05-01 09:00:00 UTC');
+        $game->scan('ticket-ben', ScanOutcome::CheckedOut, '2027-05-01 12:00:00 UTC', true);
+
+        $register = new SiteRegister($game->ledger, $game->roster);
+        $onSite = $register->onSite();
+
+        self::assertCount(1, $onSite);
+        self::assertSame(['member:ana', false, true], [$onSite[0]->participant->participantId, $onSite[0]->inside, $onSite[0]->toVerify]);
+        self::assertSame([true, false, false, false], array_map(static fn (Presence $presence): bool => $presence->toVerify, $register->presences()));
+
+        // The next scan made online settles it.
+        $game->scan('ticket-ana', ScanOutcome::CheckedOut, '2027-05-01 18:00:00 UTC');
+        self::assertSame([], $register->onSite());
+    }
+
+    public function testThePresencesOnTheSafetyListAreThoseInsideOrToVerify(): void
+    {
+        $ana = Participant::of('ticket-ana', 'member:ana');
+
+        self::assertTrue(new Presence($ana, 2, false, null, true)->mayBeOnSite());
+        self::assertTrue(new Presence($ana, 1, true, null)->mayBeOnSite());
+        self::assertFalse(new Presence($ana, 1, false, null)->mayBeOnSite());
     }
 
     public function testAttendanceIsEveryoneWhoCameInOfTheRolesAsked(): void
