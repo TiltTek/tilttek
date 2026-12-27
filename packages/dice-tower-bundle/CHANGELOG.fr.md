@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3cbea6690e1af046a1e045dc0b1bb8c267d6831949b1dd8c91fe8e9b701f7a55 -->
+<!-- phil-dev source-sha256=78a43f639c640ec779699ddc37aff4a7c42de045c9d11c4d0e7c79e93ba6c9b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/dice-tower-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux identifiants
+qui ne diffèrent que par des espaces finales. Voir [De 0.3 à 0.4](doc/fr/upgrading.md#de-03-à-04). Sur PostgreSQL, il
+n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les jets déposés à la table `ann` ne sont plus montrés à `Ann` ou à `ánn`, ni effacés avec ceux
+  d'un lanceur dont l'identifiant diffère par la casse ou les accents : `BinaryKeysListener` donne à la table et au
+  lanceur la collation `utf8mb4_bin`, au lieu de celle du serveur par défaut, qui ignore la casse et les accents.
+- Sur MySQL et MariaDB, les jets d'une table ou d'un lanceur ne sont plus pris pour ceux d'un identifiant qui ne diffère
+  que par des espaces finales, que ces bases ignorent : les longueurs sont comparées aussi.
+- Exige `tilttek/dice-bundle` 0.5.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-26
 

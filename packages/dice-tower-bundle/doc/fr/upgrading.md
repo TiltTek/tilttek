@@ -1,5 +1,38 @@
-<!-- phil-dev source-sha256=b305d069e0aa4a607c2a2ee67b0803dc91d6c839c629d31ad28715e946d35831 -->
+<!-- phil-dev source-sha256=5cd23baf6bebf4ea9348aec784f73e7b27931663a5ab629c096351a8cc96e9d7 -->
 # Mise à niveau
+
+## De 0.3 à 0.4
+
+Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants prennent maintenant
+`utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et chaque ligne
+est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et retient les écritures
+pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets,
+il n'y a rien à exécuter.
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux identifiants
+qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une table dont
+l'identifiant diffère ainsi de celui d'une table qui a une tour est refusée par une `InvalidArgumentException`, et rien
+n'est écrit. Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre
+de ligne ; renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque
+table et colonne qui contient un identifiant de l'application :
+
+```sql
+SELECT tower_table FROM tilttek_dice_tower_drop WHERE tower_table LIKE '% ';
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Seuls les identifiants qui diffèrent par la casse ou les
+accents sont concernés, jamais les nombres ni les UUID écrits d'une seule façon. Cette requête les liste, `app_user` et
+`id` étant la table et la colonne des comptes de l'application ; sur MariaDB, nommez plutôt la collation par défaut du
+serveur :
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Chaque jet déposé a gardé sa propre table. Jusqu'à la migration, deux telles tables comptaient leurs positions ensemble
+et montraient les jets l'une de l'autre ; à partir de la migration, chacune a les siens, avec des trous là où étaient
+ceux de l'autre.
 
 ## Depuis la 0.2.1
 

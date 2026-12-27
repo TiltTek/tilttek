@@ -6,6 +6,23 @@ All notable changes to `tilttek/dice-tower-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers that differ by
+final spaces only. See [From 0.3 to 0.4](doc/upgrading.md#from-03-to-04). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the rolls dropped at the table `ann` are no longer shown at `Ann` or `ánn`, nor erased with
+  those of a roller whose identifier differs by case or accents: `BinaryKeysListener` gives the table and the roller the
+  `utf8mb4_bin` collation, in place of the default one of the server, which ignores case and accents.
+- On MySQL and MariaDB, the rolls of a table or a roller are no longer taken for those of an identifier that differs by
+  final spaces only, which these databases ignore: the lengths are compared too.
+- Requires `tilttek/dice-bundle` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Added

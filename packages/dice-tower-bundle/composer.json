@@ -34,7 +34,7 @@
         "symfony/http-kernel": "^8.2.2",
         "symfony/mercure": "^0.10",
         "tilttek/dice": "^0.4@dev",
-        "tilttek/dice-bundle": "^0.4@dev"
+        "tilttek/dice-bundle": "^0.5@dev"
     },
     "require-dev": {
         "phil/ux-kit-bundle": "^0.11@dev",
@@ -78,7 +78,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

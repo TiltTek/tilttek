@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6a228e308a88f6e915d88bace48cdc218faa4e44832435ee6d2d3bfbc9ec1da -->
+<!-- phil-dev source-sha256=c0519f99cae0fc471ca9420ab4380c1576b8e4fd73bca9a569627e685adde0b1 -->
 # Référence
 
 | Type | Rôle |
@@ -18,6 +18,7 @@
 | `Application\Contract\TowerPublisher` | Pousse chaque nouvelle entrée aux spectateurs, et les avertit d'un sujet renouvelé |
 | `Application\Contract\TowerRelay` | Porte chaque nouvelle entrée vers un autre canal |
 | `Application\NoTableAccess`, `Application\NoTowerPublisher` | Personne ne peut regarder ; rien n'est poussé |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Ce que nomme l'application en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineTowerDropRepository` | Le journal dans Doctrine |
 | `Infrastructure\Memory\InMemoryTowerDropRepository` | Le journal en mémoire, pour les tests |
 | `Infrastructure\Mercure\MercureTowerPublisher` | Pousse chaque entrée sur le sujet privé de sa table |
