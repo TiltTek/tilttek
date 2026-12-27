@@ -1,0 +1,55 @@
+{#
+ # A search of the catalogue, and what a host does with a game found: propose it, plan a table of it, log that it was
+ # played, or put it on the table the page is for.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_night' -%}
+{% block title %}{{ (table is null ? 'games.title' : 'games.title_table')|trans({}, domain) }}{% endblock %}
+{% block body %}
+{%- set here = {night: night.id} -%}
+<main class="tilttek-game-night">
+    <h1>{{ (table is null ? 'games.title' : 'games.title_table')|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameNight/_nav.html.twig', {current: ''}) }}
+    <form method="get" action="{{ path('tilttek_game_night_games', here) }}" role="search" class="tilttek-game-night__actions">
+        {%- if table is not null %}
+        <input type="hidden" name="table" value="{{ table }}">
+        {%- endif %}
+        <label for="tilttek-game-night-q">{{ 'games.search'|trans({}, domain) }}</label>
+        <input id="tilttek-game-night-q" type="search" name="q" value="{{ search }}" maxlength="200">
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', size: 'sm'} %}{% block content %}{{ 'games.find'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+    {%- if games is not empty %}
+    <h2>{{ 'games.found'|trans({}, domain) }}</h2>
+    <ul role="list" class="tilttek-game-night__list">
+        {%- for id, title in games %}
+        {%- set about = 'tilttek-game-night-found-' ~ loop.index %}
+        <li>
+            <p id="{{ about }}"><strong>{{ title }}</strong></p>
+            <div class="tilttek-game-night__actions">
+                {%- if table is not null %}
+                <a href="{{ path('tilttek_game_night_table_edit', {night: night.id, table: table, game: id}) }}" aria-describedby="{{ about }}">{{ 'games.put'|trans({}, domain) }}</a>
+                {%- else %}
+                {%- if id in proposed %}
+                <span>{{ 'games.proposed'|trans({}, domain) }}</span>
+                {%- elseif night.status.value != 'cancelled' and not night.started %}
+                {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_propose', here), fields: {game: id}, label: 'games.propose'|trans({}, domain), help: about}) }}
+                {%- endif %}
+                {%- if night.status.value != 'cancelled' %}
+                <a href="{{ path('tilttek_game_night_table_add', {night: night.id, game: id}) }}" aria-describedby="{{ about }}">{{ 'games.plan'|trans({}, domain) }}</a>
+                {%- endif %}
+                {%- if journal and night.started and night.status.value == 'published' and night.seats > 0 %}
+                <a href="{{ path('tilttek_game_night_played', {night: night.id, game: id}) }}" aria-describedby="{{ about }}">{{ 'games.log'|trans({}, domain) }}</a>
+                {%- endif %}
+                {%- endif %}
+            </div>
+        </li>
+        {%- endfor %}
+    </ul>
+    {%- elseif search is not same as('') %}
+    <p>{{ 'games.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <p>{{ 'games.help'|trans({}, domain) }}</p>
+    {%- endif %}
+    <p><a href="{{ path('tilttek_game_night_manage', here) }}">{{ 'games.back'|trans({}, domain) }}</a></p>
+</main>
+{% endblock %}

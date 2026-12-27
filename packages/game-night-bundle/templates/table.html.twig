@@ -1,0 +1,14 @@
+{#
+ # A new table, or a table of the night.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_night' -%}
+{% block title %}{{ (table is null ? 'table.title_add' : 'table.title_edit')|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-night">
+    <h1>{{ (table is null ? 'table.title_add' : 'table.title_edit')|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameNight/_nav.html.twig', {current: ''}) }}
+    <p><a href="{{ path('tilttek_game_night_games', table is null ? {night: night} : {night: night, table: table}) }}">{{ 'table.choose'|trans({}, domain) }}</a></p>
+    {{ include('@TilttekGameNight/_form.html.twig', {submit: 'table.save'|trans({}, domain), back: path('tilttek_game_night_manage', {night: night})}) }}
+</main>
+{% endblock %}

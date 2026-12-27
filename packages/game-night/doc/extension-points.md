@@ -54,6 +54,7 @@ shelves their members show to the other members, never those of a private collec
 ## The play log
 
 `Contract\PlayJournal::record()` receives a `PlayedGame`, once its night, table, players and guests were checked.
+When it has an `id`, keep one play for it: the same `id` again is the same play sent twice, to be left without an error.
 
 ## Worker-safe
 

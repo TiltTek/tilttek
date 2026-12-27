@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a1c0cc5fdba705e16a46e5a82abcc108c08abaa51934784fb85f9b9638936d -->
+<!-- phil-dev source-sha256=7c30db22f482ea7d8d0d254b2937c843eaf5f10b9d889186cf69a016e8f752a8 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -57,7 +57,8 @@ les jeux des étagères que leur membre montre aux autres membres, jamais ceux d
 ## Le journal des parties
 
 `Contract\PlayJournal::record()` reçoit un `PlayedGame`, une fois sa soirée, sa table, ses joueurs et ses invités
-vérifiés.
+vérifiés. Quand il a un `id`, gardez une seule partie pour lui : le même `id` de nouveau est la même partie envoyée deux
+fois, à laisser sans erreur.
 
 ## Compatible avec les workers
 

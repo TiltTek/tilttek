@@ -13,10 +13,12 @@ use Tilttek\GameCatalog\Catalog;
 use Tilttek\GameCatalog\Details;
 use Tilttek\GameCatalog\Exception\EntryNotFound;
 use Tilttek\GameCatalog\Store\InMemoryCatalogStore;
+use Tilttek\GameNight\Exception\InvalidNight;
 use Tilttek\GameNight\Exception\NightNotFound;
 use Tilttek\GameNight\Exception\NightRefused;
 use Tilttek\GameNight\GameNights;
 use Tilttek\GameNight\NightPlays;
+use Tilttek\GameNight\PlayedGame;
 use Tilttek\GameNight\Store\InMemoryNightStore;
 use Tilttek\GameNight\Table;
 use Tilttek\GameNight\Tests\Unit\Fixture\Journal;
@@ -68,6 +70,23 @@ final class NightPlaysTest extends TestCase
         self::assertNull($alone->minutes);
         self::assertSame(0, $alone->guests);
         self::assertSame([$play, $alone], $this->journal->plays);
+    }
+
+    public function testAPlaySentTwiceReachesThePlayLogUnderOneIdentifier(): void
+    {
+        $this->plays->record('n-1', 't-1', 'g-1', ['m-1'], id: 'play-1');
+        $this->clock->modify('+1 second');
+        $this->plays->record('n-1', 't-1', 'g-1', ['m-1'], id: 'play-1');
+        $this->plays->record('n-1', 't-1', 'g-1', ['m-1']);
+
+        self::assertSame(['play-1', 'play-1', null], array_map(static fn (PlayedGame $play): ?string => $play->id, $this->journal->plays));
+    }
+
+    public function testAPlayTakesAnIdentifierOnly(): void
+    {
+        $this->expectException(InvalidNight::class);
+
+        $this->plays->record('n-1', 't-1', 'g-1', ['m-1'], id: 'play 1');
     }
 
     public function testAGameIsNotRecordedBeforeTheNightStarts(): void

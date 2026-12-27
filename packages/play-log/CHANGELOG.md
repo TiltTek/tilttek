@@ -6,6 +6,15 @@ All notable changes to `tilttek/play-log` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Fixed
+
+- The documentation keeps one play when `tilttek/game-night` sends the same one twice: its adapter reads
+  `PlayedGame::$id`, new in 0.2.0-alpha.
+
 ## 0.2.1-alpha - 2026-12-26
 
 ### Security

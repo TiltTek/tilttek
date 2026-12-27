@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf3e96e3abfb5bbbd5b88866e5bebf190914013d249b35b2fa17c5ee158fe2fc -->
+<!-- phil-dev source-sha256=3187855d41aa544a0973ede60998fd488254446d65d05d421f6921cdf1169386 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -120,6 +120,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | De courts conseils pour les meneurs de jeu, choisis selon la situation du moment, comme un joueur discret ou un combat qui traîne, et écrits avec leurs sources citées. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
 | [`tilttek/play-log-bundle`](https://github.com/TiltTek/play-log-bundle) | Un carnet de parties dans une application Symfony : les membres notent leurs parties avec scores et gagnants, confirment les places qu'on leur donne, et lisent leurs statistiques et celles de leurs groupes. |
+| [`tilttek/game-night-bundle`](https://github.com/TiltTek/game-night-bundle) | Des soirées de jeux dans une application Symfony : les membres s'inscrivent avec un invité, attendent une place, choisissent une table et votent pour les jeux que leurs animateurs prévoient. |
 | [`tilttek/session-scheduler-bundle`](https://github.com/TiltTek/session-scheduler-bundle) | Les séances d'une campagne dans une application Symfony : dates récurrentes, présences et absences, maîtres de jeu remplaçants, rappels et un calendrier iCalendar par personne. |
 | [`tilttek/legacy-campaign`](https://github.com/TiltTek/legacy-campaign) | Des campagnes à héritage pour les jeux de table : éléments débloqués ou détruits pour de bon, enveloppes scellées ouvertes par les événements, et journal de chaque changement permanent. |
 | [`tilttek/west-marches`](https://github.com/TiltTek/west-marches) | Des campagnes ouvertes menées par plusieurs meneurs : sorties proposées par les joueurs, groupes changeants, compte rendu obligatoire et carte commune qui se découvre. |
