@@ -28,7 +28,7 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/translation-contracts": "^3.8",
         "tilttek/dice": "^0.4@dev",
-        "tilttek/dice-bundle": "^0.4@dev"
+        "tilttek/dice-bundle": "^0.5@dev"
     },
     "require-dev": {
         "php-webdriver/webdriver": "^1.16",
