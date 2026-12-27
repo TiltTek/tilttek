@@ -7,7 +7,8 @@ the campaign ends by its deadline —, take their picks until the deadline, and 
 `tilttek/points` once it declares the outcome. A question is scored by choice — the member picks one outcome, and a
 right pick earns the question's points —, or by probability: the member gives each outcome a probability, and earns a
 share of the points that grows as the Brier score of their forecast falls, which rewards calibrated confidence rather
-than a bold guess.
+than a bold guess. A question may also ask for a whole number, such as a count of visitors: the closer, the more points.
+From the deadline, and never before, the library counts how many members gave each answer.
 
 Nothing is ever staked, not even in play money: a member never gives points to predict, and the library holds no
 market and no odds. A question is about an outcome of an event the application declares, never about a person: its
@@ -24,8 +25,8 @@ betting. It is a plain PHP library whose dependencies are `tilttek/points`, `phi
 
 | Part | State |
 |---|---|
-| `Predictions`: ask, predict until the deadline, resolve, settle, cancel, read, erase | Implemented and tested |
-| `Question`, `Pick`, `Prediction`, `Brier`, `Settlement` | Implemented and tested |
+| `Predictions`: ask, predict until the deadline, resolve, settle, cancel, read, count the answers after the deadline, erase | Implemented and tested |
+| `Question`, `Pick`, `Prediction`, `Brier`, `Closeness`, `Distribution`, `Settlement` | Implemented and tested |
 | `Contract\PredictionStore`, with `Store\InMemoryPredictionStore` | Implemented and tested |
 | A store on Doctrine DBAL, and a Symfony bundle | Not started |
 | Tournament brackets filled in ahead | Not started |
@@ -36,7 +37,7 @@ betting. It is a plain PHP library whose dependencies are `tilttek/points`, `phi
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and wiring. |
 | [Asking and settling](doc/predictions.md) | Questions, picks, the deadline, scoring, the settlement paid once, cancelling, erasing. |
-| [Scoring](doc/scoring.md) | Choice and probability, the Brier score in whole numbers, worked values. |
+| [Scoring](doc/scoring.md) | Choice, probability and numbers, the Brier score in whole numbers, worked values. |
 | [Extension points](doc/extension-points.md) | The store, the currency, the source and the batch size. |
 | [Exceptions](doc/exceptions.md) | `PredictionsException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests, and testing code that asks questions. |

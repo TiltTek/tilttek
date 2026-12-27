@@ -41,6 +41,16 @@ $config->setTarget(static function (string $input): void {
     $characters = mb_str_split($text, 1, 'UTF-8');
     $original = mb_str_split($content, 1, 'UTF-8');
 
+    $known = mb_substr($content, 0, 3, 'UTF-8');
+
+    if ('' !== trim($known)) {
+        $marked = $interpreter->understand($message->withKnownWords($known), LanguageSkills::none())->text;
+
+        if (mb_strlen($marked, 'UTF-8') !== count($original)) {
+            throw new LogicException('A known word changes the length of the text.');
+        }
+    }
+
     if (count($characters) !== count($original)) {
         throw new LogicException('The text does not keep the length of the content.');
     }

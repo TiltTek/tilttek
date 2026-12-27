@@ -45,6 +45,18 @@ text of the locale, of its language, in English, then the first text the rule ho
 The last word typed also stands for the words it starts, from two characters: `blin` finds `Blinded`, as the reader
 types it. The other words are whole words.
 
+### One typo
+
+When nothing answers the words as typed, the store in memory searches each word of five letters or more again, with the
+words of its rules one typo away: a letter added, left out or replaced, or two neighbours swapped. `blidned` finds
+`Blinded`. A word with a digit is never changed: another number is another rule.
+
+```php
+$results = $lookup->search(new RuleQuery('blidned'));
+$results->isApproximate();    // true: tell the reader the words were not found as typed
+$results->closeWords;         // ['blidned' => ['blinded']], folded
+```
+
 ## Scoring
 
 In the store in memory, each word scores:
@@ -53,8 +65,9 @@ In the store in memory, each word scores:
 |---|---|
 | A word of the title | 10 |
 | The start of a word of the title (the last word only) | 6 |
+| One typo away from a word of the title (when nothing answers as typed) | 5 |
 | A word of the text | 3 |
-| The start of a word of the text (the last word only) | 1 |
+| The start of a word of the text (the last word only), or one typo away from one | 1 |
 
 A title equal to the words searched adds 100, a title that starts with them 20. The results come best first; ties
 go to the title in alphabetical order of its folded words, then to the identifier. A query with a category and no
@@ -73,6 +86,22 @@ $hit->text;
 $hit->score;
 $hit->attribution;            // the notice of the rule's source
 ```
+
+## Excerpts
+
+`RuleHit::excerpt()` gives a short piece of the text around the word found, on one line, for a chat message or a list:
+
+```php
+foreach ($hit->excerpt(160) as $part) {      // 20 to 1 000 characters, 160 by default
+    $text = htmlspecialchars($part->text);
+    echo $part->marked ? '<mark>'.$text.'</mark>' : $text;
+}
+```
+
+Each `ExcerptPart` is plain text, marked or not, never HTML: the application escapes it and chooses how a mark looks. The
+excerpt is cut around the longest word found, between two words when it can; an ellipsis, not counted in the length,
+stands at each end that was cut. When only the title holds the words, or for a rule that was not searched, the excerpt is
+the start of the text. A page that shows excerpts still shows the notices of their sources.
 
 ## Attribution
 

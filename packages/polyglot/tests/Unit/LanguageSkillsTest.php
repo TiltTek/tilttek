@@ -108,6 +108,27 @@ final class LanguageSkillsTest extends TestCase
         self::assertSame([], LanguageSkills::none()->languageIds());
     }
 
+    public function testARelatedLanguageLendsUnderstandingAndReadingOnly(): void
+    {
+        $aquan = new Language('7', 'Aquan');
+        $auran = new Language('auran', 'Auran');
+        $ignan = new Language('ignan', 'Ignan')->relatedTo($aquan, 50)->relatedTo($auran, 30);
+        $terran = new Language('terran', 'Terran')->relatedTo($ignan, 100);
+        $skills = LanguageSkills::none()->withAll($aquan, 75)->with($auran, Skill::Understand, 100);
+
+        self::assertSame(37, $skills->comprehension($ignan, Skill::Understand));
+        self::assertSame(37, $skills->comprehension($ignan, Skill::Read));
+        self::assertSame(0, $skills->comprehension($ignan, Skill::Speak));
+        self::assertSame(0, $skills->comprehension($ignan, Skill::Write));
+        self::assertSame(30, $skills->with($aquan, Skill::Understand, 10)->comprehension($ignan, Skill::Understand));
+        self::assertSame(60, $skills->with($ignan, Skill::Understand, 60)->comprehension($ignan, Skill::Understand));
+        self::assertSame(20, $skills->with($ignan, Skill::Speak, 20)->comprehension($ignan, Skill::Speak));
+        self::assertSame(100, $skills->with($ignan, Skill::Read, 100)->comprehension($terran, Skill::Read));
+        self::assertSame(0, $skills->comprehension($terran, Skill::Understand), 'Never through a third language.');
+        self::assertSame(0, $skills->proficiency($ignan, Skill::Understand));
+        self::assertFalse($skills->canSpeak($ignan));
+    }
+
     public function testCombinedSkillsKeepTheHigherProficiency(): void
     {
         $elvish = new Language('elvish', 'Elvish');

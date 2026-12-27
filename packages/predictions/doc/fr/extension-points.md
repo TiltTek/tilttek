@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88c4fff313bfdb5681f38dcc44582a165dc83a10f41d9e26179c68d735f37ac9 -->
+<!-- phil-dev source-sha256=a145590b7c705b49da0d0319416eb3c28c97693d51c33fdacba62064e20b0a31 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -29,4 +29,5 @@ La bibliothèque ne garde aucun état entre deux appels ; le magasin qu'une appl
   dans le cas contraire ;
 - `predictions()`, qui lit les prédictions d'une question dans l'ordre de leurs identifiants, après celui qu'on lui
   donne, pour qu'une prédiction effacée entre-temps ne décale aucune page ;
+- la marge d'une question sur un nombre et le nombre d'un choix, des nombres entiers, null pour les autres questions ;
 - `eraseMember()`, qui supprime les prédictions du membre.

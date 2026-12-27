@@ -11,6 +11,7 @@ use Tilttek\RpgSystems\Licence;
 use Tilttek\RpgSystems\Provenance;
 use Tilttek\RpgSystems\Translations;
 use Tilttek\RulesLookup\Exception\RulesLookupException;
+use Tilttek\RulesLookup\ExcerptPart;
 use Tilttek\RulesLookup\Rule;
 use Tilttek\RulesLookup\RuleId;
 use Tilttek\RulesLookup\RuleQuery;
@@ -41,6 +42,14 @@ $config->setTarget(static function (string $input) use ($lookup): void {
     }
 
     $results = $lookup->search($query);
+
+    foreach ($results->hits as $hit) {
+        $excerpt = implode('', array_map(static fn (ExcerptPart $part): string => $part->text, $hit->excerpt(20)));
+
+        if (!mb_check_encoding($excerpt, 'UTF-8') || mb_strlen($excerpt) > 22) {
+            throw new LogicException('An excerpt is longer than asked for, or not UTF-8.');
+        }
+    }
 
     if (count($results->hits) > $query->limit || $results->total < count($results->hits)) {
         throw new LogicException('A page holds more than its bounds.');

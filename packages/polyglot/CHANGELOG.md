@@ -6,6 +6,17 @@ All notable changes to `tilttek/polyglot` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Message::withKnownWords()`: words or expressions everyone gets, such as a proper name or a well-known cry, shown in
+  the message and in its translations at any proficiency, without changing which other words are drawn.
+- `Language::relatedTo()` and `LanguageSkills::comprehension()`: related languages; understanding or reading one gives a
+  share of that proficiency in the other, one way, and never the speaking nor the writing of it.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

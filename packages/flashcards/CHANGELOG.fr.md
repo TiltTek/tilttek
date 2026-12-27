@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=481889ebd1dc9347411636f9995b37715f7b4ebddbdaed39b05eef7bb60fabc9 -->
+<!-- phil-dev source-sha256=4e5da2defec65c68ec004588e1450ecf639ef0d1d52a04142181017873243410 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/flashcards` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Accepte `tilttek/rules-lookup` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
 
 ## 0.1.2-alpha - 2026-12-26
 

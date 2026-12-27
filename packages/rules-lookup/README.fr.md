@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a48123d7d7fd712bc5630d3ec6b10d98f91b27346a0138642c59b224594b5e1 -->
+<!-- phil-dev source-sha256=fc3cf39d031503895e97ca0da980103e8479ef6904a7bc0cda1c5409324b52cd -->
 # tilttek/rules-lookup
 
 **Cherchez dans les règles d'un système de jeu, SRD compris, dans la langue du lecteur : chaque résultat montre la
@@ -32,8 +32,8 @@ dépendances sont `tilttek/rpg-systems`, pour les systèmes, les provenances et 
 |---|---|
 | `Rule`, `RuleId` : des règles avec leur système, leur version, leur clé, leurs titres et textes par locale, leur catégorie, leurs renvois et leur source | Implémenté et testé |
 | `RuleQuery` : des mots normalisés sans casse ni accents, la locale, le système, la version, la catégorie et la page, avec leurs bornes | Implémenté et testé |
-| `Contract\RuleStore`, `Store\InMemoryRuleStore` : le port du dépôt, et le dépôt en mémoire avec son calcul de score | Implémenté et testé |
-| `RulesLookup`, `SearchResults`, `RuleHit` : la recherche, une règle par son identifiant, les renvois dans les deux sens, l'attribution de chaque résultat | Implémenté et testé |
+| `Contract\RuleStore`, `Store\InMemoryRuleStore` : le port du dépôt, et le dépôt en mémoire avec son calcul de score et sa recherche à une faute de frappe près | Implémenté et testé |
+| `RulesLookup`, `SearchResults`, `RuleHit`, `ExcerptPart` : la recherche, un extrait autour des mots trouvés, une règle par son identifiant, les renvois dans les deux sens, l'attribution de chaque résultat | Implémenté et testé |
 | `RulesFromSystem` : les règles d'un système de `tilttek/rpg-systems` | Implémenté et testé |
 | `Message\ReindexRules` : le message d'un système dont les règles ont changé | Implémenté et testé |
 | Un dépôt sur Doctrine DBAL ou sur un moteur de recherche | Non commencé : un adaptateur de l'application, ou d'un futur bundle |

@@ -90,6 +90,70 @@ final class InMemoryRuleStoreTest extends TestCase
         self::assertSame([['srd@5.2:spell.epee', 16]], $this->ids($this->store->search(new RuleQuery('ÉPÉE LUM', 'fr'))), 'the start of an accented word');
     }
 
+    public function testATypoIsForgivenWhenNothingAnswers(): void
+    {
+        foreach (['blidned', 'blnded', 'blindded', 'blended', 'linded'] as $typed) {
+            $matches = $this->store->search(new RuleQuery($typed, system: 'srd', version: '5.2'));
+
+            self::assertSame([['srd@5.2:condition.blinded', 5], ['srd@5.2:combat.cover', 1]], $this->ids($matches), $typed);
+            self::assertSame(2, $matches->total);
+            self::assertSame([$typed => ['blinded']], $matches->closeWords);
+        }
+
+        self::assertSame([['srd@5.2:combat.cover', 11]], $this->ids($this->store->search(new RuleQuery('blidned cover'))), 'a word well typed keeps its points');
+        self::assertSame([['srd@5.2:combat.cover', 2]], $this->ids($this->store->search(new RuleQuery('blidned acrher'))), 'one typo in each word');
+        self::assertSame([['srd@5.2:condition.prone', 10]], $this->ids($this->store->search(new RuleQuery('creatrue lies pro'))), 'the last word still stands for the words it starts');
+        self::assertSame([['srd@5.2:condition.prone', 4]], $this->ids($this->store->search(new RuleQuery('lies creatrue'))), 'a short word before the typo');
+        self::assertSame([['srd@5.2:condition.blinded', 5]], $this->ids($this->store->search(new RuleQuery('aveulgé', 'fr'))));
+    }
+
+    public function testATypoIsNotLookedForWhenTheWordsAsTypedAnswer(): void
+    {
+        $store = new InMemoryRuleStore(
+            $this->rule('a', ['en' => 'Cover'], [], 'x'),
+            $this->rule('b', ['en' => 'Hover'], [], 'x'),
+            $this->rule('c', ['en' => 'Coven'], [], 'y'),
+        );
+
+        $matches = $store->search(new RuleQuery('cover'));
+        self::assertSame([['srd@5.2:a', 110]], $this->ids($matches));
+        self::assertSame([], $matches->closeWords);
+        self::assertSame([], $this->ids($store->search(new RuleQuery('cover', offset: 1))), 'a page past the last one is not an empty search');
+        self::assertSame([['srd@5.2:c', 5]], $this->ids($store->search(new RuleQuery('cover', category: 'y'))), 'nothing answers in this category');
+        self::assertSame([['srd@5.2:c', 5], ['srd@5.2:a', 5]], $this->ids($store->search(new RuleQuery('coved'))), 'every close word, by title');
+    }
+
+    public function testShortWordsAndNumbersForgiveNoTypo(): void
+    {
+        $store = new InMemoryRuleStore(
+            $this->rule('a', ['en' => 'Near'], ['en' => 'Page 12345, table 1d100a.'], 'x'),
+            $this->rule('b', ['en' => 'Prone'], [], 'x'),
+        );
+
+        foreach (['naer', '12354', '1d100b', 'prnoes', 'zzzzz'] as $typed) {
+            $matches = $store->search(new RuleQuery($typed));
+
+            self::assertSame([], $matches->matches, $typed);
+            self::assertSame([], $matches->closeWords, $typed);
+        }
+
+        self::assertSame([['srd@5.2:b', 5]], $this->ids($store->search(new RuleQuery('prnoe'))));
+    }
+
+    public function testAWordStandsForSixtyFourCloseWordsAtMost(): void
+    {
+        $rules = [];
+
+        foreach (range(0, 69) as $index) {
+            $rules[] = $this->rule('r'.$index, ['en' => 'cover'.mb_chr(0x4E00 + $index)], [], 'x');
+        }
+
+        $matches = new InMemoryRuleStore(...$rules)->search(new RuleQuery('coverz'));
+
+        self::assertSame(64, $matches->total);
+        self::assertCount(64, $matches->closeWords['coverz']);
+    }
+
     public function testFiltersNarrowTheSearch(): void
     {
         self::assertSame(['srd@5.2:condition.blinded', 'srd@5.2:combat.cover'], array_column($this->ids($this->store->search(new RuleQuery('blinded', version: '5.2'))), 0));

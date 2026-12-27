@@ -10,6 +10,7 @@ use Tilttek\RpgSystems\Format\SystemReader;
 use Tilttek\RpgSystems\Licence;
 use Tilttek\RpgSystems\Provenance;
 use Tilttek\RpgSystems\Translations;
+use Tilttek\RulesLookup\ExcerptPart;
 use Tilttek\RulesLookup\Rule;
 use Tilttek\RulesLookup\RuleHit;
 use Tilttek\RulesLookup\RuleId;
@@ -154,6 +155,48 @@ final class RulesLookupTest extends TestCase
         self::assertSame([], $this->lookup->references($blinded));
         self::assertSame([], $this->lookup->references(RuleId::fromString('open-rules@1.0:combat.missing')));
         self::assertSame([], $this->lookup->referencedBy($cover));
+    }
+
+    public function testAnApproximateSearchSaysSoAndMarksTheWordsFound(): void
+    {
+        $results = $this->lookup->search(new RuleQuery('blidned'));
+
+        self::assertTrue($results->isApproximate());
+        self::assertSame(['blidned' => ['blinded']], $results->closeWords);
+        self::assertSame(['Blinded', 'Cover'], array_map(static fn (RuleHit $hit): string => $hit->title, $results->hits));
+        self::assertEquals([new ExcerptPart('A '), new ExcerptPart('blinded', true), new ExcerptPart(' archer misses.')], $results->hits[1]->excerpt());
+
+        self::assertFalse($this->lookup->search(new RuleQuery('blinded'))->isApproximate());
+        self::assertFalse($this->lookup->search(new RuleQuery('nothing'))->isApproximate());
+        self::assertFalse($this->lookup->search(new RuleQuery('blidned', offset: 9))->isApproximate());
+    }
+
+    public function testAnExcerptMarksTheWordsSearchedAndTheLastWordAsAStart(): void
+    {
+        $excerpt = fn (string $words): array => array_map(
+            static fn (ExcerptPart $part): string => $part->marked ? '['.$part->text.']' : $part->text,
+            $this->lookup->search(new RuleQuery($words, category: 'combat'))->hits[0]->excerpt(),
+        );
+
+        self::assertSame(['A ', '[blinded]', ' archer ', '[misses]', '.'], $excerpt('blinded mi'));
+        self::assertSame(['[A]', ' blinded archer misses.'], $excerpt('a'), 'a single character starts no word');
+        self::assertSame(['A blinded archer misses.'], $excerpt('cover'), 'found in the title only');
+        self::assertSame(['A blinded archer misses.'], $excerpt(''));
+        self::assertEquals([new ExcerptPart('A blinded archer misses.')], $this->lookup->rule(RuleId::fromString('open-rules@1.0:combat.cover'))?->excerpt());
+    }
+
+    public function testASingleLetterOfSeveralBytesStartsNoWord(): void
+    {
+        $rule = new Rule(new RuleId('a', 'b'), Translations::of(['en' => 'B']), new Provenance('A', Licence::Cc0), Translations::of(['en' => 'ω ωα']));
+
+        self::assertEquals([new ExcerptPart('ω', true), new ExcerptPart(' ωα')], new RulesLookup(new InMemoryRuleStore($rule))->search(new RuleQuery('ω'))->hits[0]->excerpt());
+    }
+
+    public function testAnExcerptHoldsOneHundredAndSixtyCharactersByDefault(): void
+    {
+        $rule = new Rule(new RuleId('a', 'b'), Translations::of(['en' => 'B']), new Provenance('A', Licence::Cc0));
+
+        self::assertEquals([new ExcerptPart(str_repeat('é', 160).'…')], new RuleHit($rule, 'B', str_repeat('é', 200), '')->excerpt());
     }
 
     public function testAHitKeepsWhatItIsGiven(): void

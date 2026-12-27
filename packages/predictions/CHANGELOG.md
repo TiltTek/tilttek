@@ -6,6 +6,23 @@ All notable changes to `tilttek/predictions` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Predictions::distribution()` and `Distribution`: how many members gave each answer, from the question's deadline only.
+  Before it, `Exception\DeadlineNotReached` says nothing of the predictions.
+- `Predictions::askNumber()`, `Pick::number()`, `Scoring::Number` and `Closeness`: questions on a whole number, which pay
+  more points the closer the prediction, down to none at the question's margin. `Predictions::resolve()` accepts an
+  integer.
+
+### Changed
+
+- A store of the application's own keeps the new `Question::$margin` and `Pick::$number`, and a `match` on `Scoring`
+  has a third case.
+
 ## 0.1.2-alpha - 2026-12-16
 
 ### Changed

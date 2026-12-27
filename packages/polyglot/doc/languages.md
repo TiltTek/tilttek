@@ -15,6 +15,24 @@ $runes = new Script('runes', 'Runes', ['ᛗ' => 'm', 'ᛖ' => 'e', 'ᛚ' => 'l']
 $runes->transliterate('ᛗᛖᛚᛚon'); // mellon
 ```
 
+### Related languages
+
+`relatedTo()` says that whoever knows another language gets part of this one: a share of their proficiency, in percent.
+
+```php
+$aquan = new Language('aquan', 'Aquan');
+$ignan = new Language('ignan', 'Ignan')->relatedTo($aquan, 50);
+
+LanguageSkills::none()->withAll($aquan, 100)->comprehension($ignan, Skill::Understand); // 50
+```
+
+- The relation serves to understand and to read, never to speak nor to write; reading still asks for the script.
+- It goes one way, from the language known to the language declared: relate the other one too when both apply.
+- It never goes through a third language. Of several related languages, the best share counts, not their sum, and the
+  character's own proficiency counts when it is higher.
+
+Give the message the language with its relations: they are read from it, not from the skills.
+
 ## A character's skills
 
 `LanguageSkills` holds what a character does with each language, as a proficiency of 0 to 100 for each `Skill`:
@@ -50,6 +68,16 @@ unless another one is given; a language without a script cannot be written witho
   reader of its script sounds out without understanding them.
 - Its **translations**, given with `withTranslation()`, are versions in other languages, reached the same way, spoken or
   written: the gloss of a scholar, the words of an interpreter.
+- Its **known words**, given with `withKnownWords()`, are shown to everyone, in the message and in its translations: a
+  proper name, a well-known cry. 64 at most.
+
+```php
+$message = Message::spoken("Brienne holds the bridge. For the King!", $dwarvish, 'letter-2')
+    ->withKnownWords('Brienne', 'For the King');
+```
+
+A known word, or expression, is found as a whole and exactly as written, capitals included: `Rose` shows neither `rose`
+nor `Roseline`. In a word joined by an apostrophe or a hyphen, such as `d'Alice`, only the known part is shown.
 
 A message is server-side. The application keeps it, and sends each character the text of their comprehension, never
 the message.
@@ -60,13 +88,16 @@ the message.
 version read, the `proficiency` it was read with, and whether it was a translation.
 
 1. The proficiency of a heard message is the skill `Understand`; that of a written one, the skill `Read`, or 0 when the
-   character does not know its script.
+   character does not know its script. A related language may raise it.
 2. The version read is the message, or a translation the character gets strictly better; on a tie, the message.
 3. Each word is got when its draw, from 0 to 99, hashed from the seed and the place of the word, is below the
    proficiency. At 0 no word is got, at 100 every word is; a higher proficiency gets every word a lower one gets.
 4. Every word got: `Full`. Some: `Partial`, the others obscured. None: a listener hears the original wording, and a
    reader of the script sounds it out, transliterated — `SoundedOut`; without an original, or without the script,
    `None`, every word obscured.
+5. The known words are shown at any proficiency, change the draw of no other word and count neither as got nor as
+   missed: a message of known words alone is `Full`. The original wording, when it is heard or sounded out, takes the
+   place of the whole text: write the names in it too.
 
 A word is a run of letters, marks and digits, joined by an apostrophe or a hyphen: `L'épée-courte` is one word. A run
 of symbols, emoji or private-use characters is obscured the same way, on the draw of the word that would stand there. Spaces

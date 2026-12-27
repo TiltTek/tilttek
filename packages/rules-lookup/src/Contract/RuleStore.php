@@ -22,7 +22,8 @@ interface RuleStore
 
     /**
      * The rules that answer a query — every word found in the title or the text a reader of its locale sees, narrowed
-     * by its filters —, best first, the page the query asks for.
+     * by its filters —, best first, the page the query asks for. When none does, a store may search close words, one
+     * typo away, and names them in the matches.
      */
     public function search(RuleQuery $query): RuleMatches;
 

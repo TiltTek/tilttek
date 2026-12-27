@@ -22,12 +22,18 @@ final readonly class RulesLookup
     public function search(RuleQuery $query): SearchResults
     {
         $matches = $this->store->search($query);
+        $last = array_last($query->words);
+        $excerpt = new Excerpt(
+            array_merge($query->words, ...array_values($matches->closeWords)),
+            null !== $last && mb_strlen($last) >= RuleQuery::MIN_START ? $last : null,
+        );
 
         return new SearchResults(
             $query,
-            array_map(fn (RuleMatch $match): RuleHit => $this->hit($match->rule, $query->locale, $match->score), $matches->matches),
+            array_map(fn (RuleMatch $match): RuleHit => $this->hit($match->rule, $query->locale, $match->score, $excerpt), $matches->matches),
             $matches->total,
             $this->renderer,
+            $matches->closeWords,
         );
     }
 
@@ -72,8 +78,8 @@ final readonly class RulesLookup
         return array_map(fn (Rule $rule): RuleHit => $this->hit($rule, $locale), $this->store->referencing($id));
     }
 
-    private function hit(Rule $rule, string $locale, int $score = 0): RuleHit
+    private function hit(Rule $rule, string $locale, int $score = 0, Excerpt $excerpt = new Excerpt()): RuleHit
     {
-        return new RuleHit($rule, $rule->title($locale), $rule->text($locale), $this->renderer->text([$rule->provenance], all: true), $score);
+        return new RuleHit($rule, $rule->title($locale), $rule->text($locale), $this->renderer->text([$rule->provenance], all: true), $score, $excerpt);
     }
 }

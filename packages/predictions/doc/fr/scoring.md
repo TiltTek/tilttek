@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48104b919587c5e66c867e83bed66dc1821742397598996ef83a5d65374f8341 -->
+<!-- phil-dev source-sha256=400f56611c965654a3b4b267034411933d95daa5a1c2eb859ea43fbce021566a -->
 # Notation
 
 ## Par choix
@@ -25,9 +25,25 @@ Le score de Brier est une règle de notation propre : un membre gagne le plus, e
 auxquelles il croit. Un 100 % audacieux rapporte tout quand il est juste et rien quand il ne l'est pas ; une prévision
 prudente rapporte quelques points dans les deux cas.
 
+## Sur un nombre
+
+Le vrai nombre rapporte les points de la question ; un nombre proche en rapporte une part, qui baisse régulièrement avec
+l'écart, jusqu'à rien quand l'écart atteint la marge de la question, arrondie à la demie supérieure :
+
+```text
+points = round(maximum × (margin − gap) / margin)
+```
+
+Ici, `margin` est la marge de la question et `gap`, l'écart avec le vrai nombre.
+
+Pour 100 points et une marge de 50, avec 1 250 comme vrai nombre : 1 250 rapporte 100, 1 240 rapporte 80, 1 275 rapporte
+50, et 1 300 ne rapporte rien. Trop haut et trop bas comptent de la même façon. Une marge de 1 ne paie que le vrai nombre.
+
+`Closeness::points()` les calcule pour une application qui montre à un membre ce que rapporterait un écart.
+
 ## Valeurs calculées
 
-Pour une question de 100 points :
+Pour une question de 100 points notée par probabilité :
 
 | Prévision | Résultat | Score | Points |
 |---|---|---|---|

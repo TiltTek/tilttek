@@ -13,15 +13,25 @@ use Tilttek\RpgSystems\Provenance;
 final readonly class SearchResults
 {
     /**
-     * @param list<RuleHit> $hits  the page, best first
-     * @param int           $total how many rules answer the query, on every page
+     * @param list<RuleHit>                         $hits       the page, best first
+     * @param int                                   $total      how many rules answer the query, on every page
+     * @param array<string, non-empty-list<string>> $closeWords the words searched beside those typed, by word typed
      */
     public function __construct(
         public RuleQuery $query,
         public array $hits,
         public int $total,
         private AttributionRenderer $renderer = new AttributionRenderer(),
+        public array $closeWords = [],
     ) {
+    }
+
+    /**
+     * Whether nothing answered the words as typed, and these results answer close words: tell the reader so.
+     */
+    public function isApproximate(): bool
+    {
+        return [] !== $this->hits && [] !== $this->closeWords;
     }
 
     /**
