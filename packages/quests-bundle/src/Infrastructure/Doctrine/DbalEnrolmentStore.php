@@ -30,7 +30,8 @@ final readonly class DbalEnrolmentStore implements EnrolmentStore
     public function save(Enrolment $enrolment): void
     {
         $this->connection->transactional(static function (Connection $connection) use ($enrolment): void {
-            $connection->delete(QuestsTables::ENROLMENTS, ['quest' => $enrolment->quest, 'member' => $enrolment->member->toString()]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE quest = ? AND %s', QuestsTables::ENROLMENTS, Rows::same('member')), [$enrolment->quest, $enrolment->member->toString(), $enrolment->member->toString()]);
+            Rows::assertFree($connection, QuestsTables::ENROLMENTS, 'quest = ? AND member = ?', [$enrolment->quest, $enrolment->member->toString()]);
             $connection->insert(QuestsTables::ENROLMENTS, [
                 'quest' => $enrolment->quest,
                 'member' => $enrolment->member->toString(),
@@ -44,7 +45,7 @@ final readonly class DbalEnrolmentStore implements EnrolmentStore
     #[Override]
     public function find(string $quest, ResourceReference $member): ?Enrolment
     {
-        return $this->read('WHERE quest = ? AND member = ?', [$quest, $member->toString()])[0] ?? null;
+        return $this->read('WHERE quest = ? AND '.Rows::same('member'), [$quest, $member->toString(), $member->toString()])[0] ?? null;
     }
 
     #[Override]
@@ -56,13 +57,13 @@ final readonly class DbalEnrolmentStore implements EnrolmentStore
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->read('WHERE member = ? ORDER BY quest', [$member->toString()]);
+        return $this->read('WHERE '.Rows::same('member').' ORDER BY quest', [$member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', QuestsTables::ENROLMENTS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', QuestsTables::ENROLMENTS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**

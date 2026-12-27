@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23ccaf5256114b036481d62c8ca3a49b91b29b7504ebc58749ced7c8f8256f79 -->
+<!-- phil-dev source-sha256=b091c890b14454b9cd6f5ecc220043e746e1d7269bb0ac00d5a3f82c3570e06a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,11 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
   ceux d'`Ann` ou d'`ánn`, et les progrès de l'un ne s'ajoutent plus à ceux de l'autre : les tables prenaient la
   collation par défaut du serveur, qui ignore la casse et les accents. `QuestsTables::configure()` prend la plateforme
   de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les accomplissements, contributions, inscriptions, invitations et duels de `ann` ne sont plus
+  lus, comptés, exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales,
+  que ces bases ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est
+  refusée avec `InvalidQuest`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à
+  ce que l'un des deux identifiants soit corrigé.
 
 ## 0.4.3-alpha - 2026-12-22
 

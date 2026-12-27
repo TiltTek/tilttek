@@ -67,7 +67,7 @@ final readonly class DbalCatalog implements WritableCatalog
         $quests = $this->quests();
         unset($quests[$code]);
         Chains::check($quests);
-        $this->connection->delete(QuestsTables::DEFINITIONS, ['code' => $code]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', QuestsTables::DEFINITIONS, Rows::same('code')), [$code, $code]);
     }
 
     /**

@@ -73,13 +73,16 @@ final readonly class DbalContributionStore implements ContributionStore
             $types[] = Types::DATETIME_IMMUTABLE;
         }
 
-        return $this->read('WHERE '.implode(' AND ', $where), $parameters, $types);
+        $contributions = $this->read('WHERE '.implode(' AND ', $where), $parameters, $types);
+
+        // Compared here too: MySQL's `utf8mb4_bin` ignores the spaces that end a text.
+        return null === $members ? $contributions : array_values(array_filter($contributions, static fn (Contribution $contribution): bool => array_any($members, $contribution->member->equals(...))));
     }
 
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->read('WHERE member = ?', [$member->toString()]);
+        return $this->read('WHERE '.Rows::same('member'), [$member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -95,7 +98,7 @@ final readonly class DbalContributionStore implements ContributionStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', QuestsTables::CONTRIBUTIONS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', QuestsTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**

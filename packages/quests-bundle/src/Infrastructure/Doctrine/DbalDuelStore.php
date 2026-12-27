@@ -22,6 +22,9 @@ final readonly class DbalDuelStore implements DuelStore
 {
     private const string COLUMNS = 'duel_key, quest, challenger, opponent, offered_at, status, accepted_at, ends_at, winner, decided_at';
 
+    /** With the lengths, as `Rows::same()`: MySQL's `utf8mb4_bin` ignores the spaces that end a text. */
+    private const string OF_MEMBER = '((challenger = ? AND LENGTH(challenger) = LENGTH(?)) OR (opponent = ? AND LENGTH(opponent) = LENGTH(?)))';
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -63,19 +66,19 @@ final readonly class DbalDuelStore implements DuelStore
     #[Override]
     public function find(string $key): ?Duel
     {
-        return $this->read('WHERE duel_key = ?', [$key])[0] ?? null;
+        return $this->read('WHERE '.Rows::same('duel_key'), [$key, $key])[0] ?? null;
     }
 
     #[Override]
     public function accepted(string $quest, ResourceReference $member): array
     {
-        return $this->read('WHERE status = ? AND quest = ? AND (challenger = ? OR opponent = ?) ORDER BY duel_key', [DuelStatus::Accepted->value, $quest, $member->toString(), $member->toString()]);
+        return $this->read('WHERE status = ? AND quest = ? AND '.self::OF_MEMBER.' ORDER BY duel_key', [DuelStatus::Accepted->value, $quest, $member->toString(), $member->toString(), $member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->read('WHERE challenger = ? OR opponent = ? ORDER BY offered_at, duel_key', [$member->toString(), $member->toString()]);
+        return $this->read('WHERE '.self::OF_MEMBER.' ORDER BY offered_at, duel_key', [$member->toString(), $member->toString(), $member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -105,7 +108,7 @@ final readonly class DbalDuelStore implements DuelStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE challenger = ? OR opponent = ?', QuestsTables::DUELS), [$member->toString(), $member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', QuestsTables::DUELS, self::OF_MEMBER), [$member->toString(), $member->toString(), $member->toString(), $member->toString()]));
     }
 
     private static function utc(?DateTimeImmutable $date): ?DateTimeImmutable
