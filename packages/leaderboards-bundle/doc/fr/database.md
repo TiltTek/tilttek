@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=692fb8a3cacef451cb2f0f79939e1245aac41dbde9ba2cf0dc7882737ffeb30b -->
+<!-- phil-dev source-sha256=f243786f7f064211405e48e03b74265f199aa1fd3a921969cd5a93ec1025e5f3 -->
 # Base de données
 
 | Table | Clé | Contient |
@@ -77,10 +77,18 @@ foreach ($tables as $table) {
 
 **`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux membres dont
 les identifiants ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une table
-garde un seul des deux sous une clé : écrire le second lève `InvalidLeaderboard`, et la ligne du premier reste telle
-quelle. Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de
-ligne ; renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque
-table et colonne qui nomme un membre :
+garde un seul des deux sous une clé : écrire le second lève `IdentifierTaken`, et la ligne du premier reste telle
+quelle. L'entrée dans une ligue est refusée de la même façon.
+
+Une projection ne s'arrête pas sur ce refus : elle journalise l'identifiant comme une erreur, saute le score ou la place
+dans la ligue et continue pour les autres. Corrigez l'un des deux identifiants dans votre application et dans l'activité
+gardée, puis reconstruisez la projection. Une reconstruction sans correction donne le même résultat. Une semaine d'une
+ligue qui contenait déjà les deux reste à régler, et elle est journalisée aussi. Toute autre erreur arrête encore la
+projection.
+
+Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ;
+renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et
+colonne qui nomme un membre :
 
 ```sql
 SELECT member FROM tilttek_leaderboards_appearance WHERE member LIKE '% ';

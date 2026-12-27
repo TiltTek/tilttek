@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0241a471de3960400fc6bc8430b3346c998ffbc7326627214162eb4e625c9bd9 -->
+<!-- phil-dev source-sha256=99be5c927ded4e0f15ca48012b0769eb26017adf193f9fc236b596fb9def943d -->
 # Exceptions
 
 | Exception | Levée quand |
@@ -8,4 +8,5 @@
 | `Tilttek\Activity\Exception\InvalidActivity` | Un motif de verbe ou une condition de contexte d'un classement est refusé, à la compilation du conteneur |
 | `Tilttek\Leaderboards\Exception\UnknownBoard`, `UnknownPeriod` | Un gabarit, une commande ou un service demande un classement ou une période qui n'existe pas |
 | `Tilttek\Leaderboards\Exception\PeriodNotOver` | Un instantané est demandé pour une période qui n'est pas terminée |
+| `Tilttek\LeaderboardsBundle\Infrastructure\Exception\IdentifierTaken` | MySQL ou MariaDB doit garder un identifiant qui ne diffère que par des espaces finales d'un autre déjà gardé sous la même clé ; une projection le journalise et continue |
 | `UnexpectedValueException` | Une ligne d'une table contient une valeur d'un autre type que sa colonne : une base de données modifiée à la main |

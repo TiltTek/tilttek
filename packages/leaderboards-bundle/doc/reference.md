@@ -12,9 +12,11 @@
 | `Infrastructure\Doctrine\DbalLeagueStore` | The tiers, memberships and settled weeks on DBAL |
 | `Infrastructure\Doctrine\DbalLeadStore` | The leads taken on DBAL |
 | `Infrastructure\Doctrine\Rows` | The insertion written once and the reading of a row |
+| `Infrastructure\Exception\IdentifierTaken` | The refusal of an identifier that differs by final spaces only from one already kept |
 | `Infrastructure\Event\DispatchingObserver`, `SnapshotTaken`, `LeagueSettled`, `TopReached` | A snapshot, a settled week and a member who reached the top as events |
 | `Infrastructure\Event\Summit` | How a member reached the top: first place, lead or highest tier, the rules shared by the event and the screen |
 | `Infrastructure\Event\CelebrateOn` | When a first place is told and celebrated: at the close of the period or on a score change |
+| `Infrastructure\Projection\SkippingScoreStore`, `SkippingLeagueStore`, `SkippedMembers` | The scores and the leagues as the projection keeps them: skip and log one refused with `IdentifierTaken` |
 | `Infrastructure\Lead\LeadWatch` | The store of scores that watches the lead, with `celebrate_on: score_change` |
 | `Infrastructure\Lead\Lead`, `LeadStore` (public alias), `InMemoryLeadStore` | A lead taken, and where the leads are kept once per board, period and member |
 | `Infrastructure\Twig\LeaderboardsExtension` | The Twig functions |
