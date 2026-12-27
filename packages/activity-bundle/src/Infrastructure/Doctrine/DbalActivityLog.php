@@ -61,6 +61,9 @@ final readonly class DbalActivityLog implements ActivityLog
 
     private const string INSERTED = 'kind, idempotency_key, member, verb, object, quantity, context, occurred_at, recorded_at';
 
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `member:ann ` would equal `member:ann`. */
+    private const string SAME = '%1$s = %2$s AND LENGTH(%1$s) = LENGTH(%2$s)';
+
     private const string COLUMNS = 'position, '.self::INSERTED;
 
     /**
@@ -198,8 +201,8 @@ final readonly class DbalActivityLog implements ActivityLog
     public function eraseMember(ResourceReference $member): Erasure
     {
         return $this->connection->transactional(fn (Connection $connection): Erasure => new Erasure(
-            $this->integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', ActivityTables::ENTRIES), [$member->toString()])),
-            $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET object = NULL WHERE object = ?', ActivityTables::ENTRIES), [$member->toString()])),
+            $this->integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ActivityTables::ENTRIES, \sprintf(self::SAME, 'member', '?')), [$member->toString(), $member->toString()])),
+            $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET object = NULL WHERE %s', ActivityTables::ENTRIES, \sprintf(self::SAME, 'object', '?')), [$member->toString(), $member->toString()])),
         ));
     }
 
@@ -320,11 +323,11 @@ final readonly class DbalActivityLog implements ActivityLog
     private function filter(QueryBuilder $query, Filter $filter): void
     {
         if ($filter->member instanceof ResourceReference) {
-            $query->andWhere('member = '.$query->createNamedParameter($filter->member->toString()));
+            $query->andWhere(\sprintf(self::SAME, 'member', $query->createNamedParameter($filter->member->toString())));
         }
 
         if ($filter->object instanceof ResourceReference) {
-            $query->andWhere('object = '.$query->createNamedParameter($filter->object->toString()));
+            $query->andWhere(\sprintf(self::SAME, 'object', $query->createNamedParameter($filter->object->toString())));
         }
 
         if ($filter->since instanceof DateTimeImmutable) {

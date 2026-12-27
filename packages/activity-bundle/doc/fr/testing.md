@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=300f7ae90164f2f1881af8e2311d41f917d087b6ef15d238896f7f5cca5b7002 -->
+<!-- phil-dev source-sha256=7af375498c7abc497e5ddaf76376140a20cf70c6f340f6150fca419a03089e10 -->
 # Tests
 
 ## Les tests du bundle
@@ -30,3 +30,12 @@ une base de données de test pour éprouver la véritable insertion. Relisez le 
 tilttek_activity:
     store: memory
 ```
+
+## La migration de la collation
+
+`ServerActivityTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit des
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents restent séparés.
+`FinalSpacesTestCase` fait de même pour des identifiants qui diffèrent par des espaces finales, sur MySQL et sur SQLite.
+Les URL sont lues dans `TILTTEK_ACTIVITY_TEST_MYSQL_URL` et `TILTTEK_ACTIVITY_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

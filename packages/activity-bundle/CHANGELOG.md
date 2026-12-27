@@ -6,6 +6,23 @@ All notable changes to `tilttek/activity-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers to `utf8mb4_bin` and keeps every row. See [Upgrading from
+0.2](doc/database.md#upgrading-from-02). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the journal of `ann` is no longer read, exported or erased with that of `Ann` or `ánn`, and a
+  gesture whose key differs from another's by case or accents only is recorded: the tables took the default collation of
+  the server, which ignores case and accents. `ActivityTables::configure()` takes the platform of the connection, which
+  the schema listener gives.
+- On MySQL and MariaDB, the entries of a member or an object are no longer taken for those of an identifier that differs
+  by final spaces only, which these databases ignore: the lengths are compared too.
+
 ## 0.2.5-alpha - 2026-12-18
 
 ### Changed

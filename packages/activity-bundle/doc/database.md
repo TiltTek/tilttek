@@ -66,3 +66,47 @@ Filters are written in SQL: the member, the object and the period compare column
 compares the start of the verb by the platform's `SUBSTRING`, which an underscore in a verb cannot fool as it would a
 `LIKE`. A row whose context or columns do not read — written by hand, or by an older version — raises
 `UnexpectedValueException` with the column at fault.
+
+## Upgrading from 0.2
+
+Until 0.3, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
+server, `utf8mb4_0900_ai_ci` on MySQL 8, which ignores case and accents. The identifiers now take `utf8mb4_bin`:
+`doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is kept. It was
+tried on MySQL 8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet
+moment for large ones. On PostgreSQL and SQLite, which already compare the bytes, there is nothing to run.
+
+Without the ORM, bring each table to its new columns in a migration of the application:
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\ActivityBundle\Infrastructure\Doctrine\ActivityTables;
+
+$manager = $connection->createSchemaManager();
+$tables = ActivityTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**`utf8mb4_bin` ignores the spaces that end a text.** The bundle compares the lengths too: of two identifiers that
+differ by these spaces only, neither reads, replaces nor erases what is the other's. The idempotency keys hold no space.
+This query finds them; ask it of each table and column that holds an identifier of the application:
+
+```sql
+SELECT member FROM tilttek_activity_entry WHERE member LIKE '% ';
+```
+
+**What the collation had already confused stays to be repaired.** Only identifiers that differ by case or accents are
+concerned, never numbers or UUIDs written one way. This query lists them, `app_user` and `id` being the table and the
+column of the application's accounts; on MariaDB, name the default collation of the server instead:
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Each entry kept its own member. A gesture whose key differs from another's by case or accents only was taken for already
+recorded, and was not written: record it again. The projections read each member's entries by the exact identifier, and
+those of the other packages are repaired as their own documentation says.

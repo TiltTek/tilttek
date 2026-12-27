@@ -28,3 +28,12 @@ to exercise the real insertion. Read the journal back through the `Journal` serv
 tilttek_activity:
     store: memory
 ```
+
+## The migration of the collation
+
+`ServerActivityTablesCollationTestCase` creates the tables of the version before on MySQL and PostgreSQL, writes rows in
+each, brings them to the tables of the schema listener, and checks that every row is kept, that nothing is left to
+migrate and that identifiers which differ by case or accents are kept apart. `FinalSpacesTestCase` does so for
+identifiers that differ by final spaces, on MySQL and on SQLite. The URLs are read from
+`TILTTEK_ACTIVITY_TEST_MYSQL_URL` and `TILTTEK_ACTIVITY_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL` and
+`PHIL_TEST_POSTGRESQL_URL`; without them, the tests are skipped.
