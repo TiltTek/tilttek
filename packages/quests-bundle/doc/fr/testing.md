@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9049d35c77b632b8826a19e9ea250ef8b3df08ffcf6c2d81f5791bdd517b67d0 -->
+<!-- phil-dev source-sha256=59aff001b36803ab4490e96d4f6e4676198f3859c0c21cda84a64173f064535a -->
 # Tests
 
 ## Les tests du bundle
@@ -28,3 +28,11 @@ when@test:
     tilttek_quests:
         store: memory
 ```
+
+## La migration de la collation
+
+`ServerQuestsTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_QUESTS_TEST_MYSQL_URL` et `TILTTEK_QUESTS_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_MYSQL_URL` et
+`PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

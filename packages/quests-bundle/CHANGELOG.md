@@ -6,6 +6,22 @@ All notable changes to `tilttek/quests-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [Upgrading from 0.4](doc/database.md#upgrading-from-04). On PostgreSQL, there is
+nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the quests, invitations and duels of `ann` are no longer read, replaced, exported or erased as
+  those of `Ann` or `ánn`, and the progress of one is no longer added to the other's: the tables took the default
+  collation of the server, which ignores case and accents. `QuestsTables::configure()` takes the platform of the
+  connection, which the schema listener gives.
+
 ## 0.4.3-alpha - 2026-12-22
 
 ### Changed

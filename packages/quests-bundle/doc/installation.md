@@ -22,7 +22,7 @@ one. Install as well, when you need them:
 ## The tables
 
 With the ORM, `doctrine:migrations:diff` writes the migration that creates the five tables of the
-[Database](database.md). Without it, create them from `QuestsTables::configure()`.
+[Database](database.md). Without it, create them from `QuestsTables::configure($schema, $platform)`.
 
 ## The projection
 

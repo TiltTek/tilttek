@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fb02cce5b6ad7ff17dded27795482ad1a6e5dd0cde76edd2236d5e156de11ed -->
+<!-- phil-dev source-sha256=b99e8c229841cbb0b8f225d72c0aa85ab149a357c499c7e89305f2a983ea5985 -->
 # Installation
 
 ```sh
@@ -22,8 +22,8 @@ enregistre. Installez aussi, selon vos besoins :
 
 ## Les tables
 
-Avec l'ORM, `doctrine:migrations:diff` écrit la migration qui crée les cinq tables décrites dans
-[Base de données](database.md). Sans l'ORM, créez-les à partir de `QuestsTables::configure()`.
+Avec l'ORM, `doctrine:migrations:diff` écrit la migration qui crée les cinq tables décrites dans [Base de
+données](database.md). Sans l'ORM, créez-les à partir de `QuestsTables::configure($schema, $platform)`.
 
 ## La projection
 
