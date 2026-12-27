@@ -103,7 +103,7 @@ final readonly class TablesController
 
     private function form(Request $request, GameNight $night, TableData $data, ?Table $current, ?string $game): Response
     {
-        $form = $this->forms->create(TableType::class, $data, ['leaders' => $this->leaders($night, $current), 'title' => null === $game ? null : $this->lines->titles([$game])[$game]]);
+        $form = $this->forms->create(TableType::class, $data, ['leaders' => $this->leaders($night, $current, $this->screens->member()), 'title' => null === $game ? null : $this->lines->titles([$game])[$game]]);
         $form->handleRequest($request);
 
         $id = $current->id ?? NewId::table($data->key);
@@ -143,7 +143,7 @@ final readonly class TablesController
      *
      * @return array<string, string>
      */
-    private function leaders(GameNight $night, ?Table $current): array
+    private function leaders(GameNight $night, ?Table $current, string $viewer): array
     {
         $members = array_map(static fn (Registration $registration): string => $registration->member, $night->confirmed());
 
@@ -151,7 +151,7 @@ final readonly class TablesController
             $members[] = $current->leader;
         }
 
-        $leaders = $this->directory->hosts() + $this->lines->names([$night->host, ...$members]);
+        $leaders = $this->directory->hosts() + $this->lines->names([$night->host, ...$members], $viewer);
         asort($leaders, \SORT_NATURAL | \SORT_FLAG_CASE);
 
         return $leaders;

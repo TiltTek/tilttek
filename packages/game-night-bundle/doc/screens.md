@@ -26,7 +26,8 @@ exists for those who run it only: for anybody else, it is not found, as if it di
 
 The names of the members signed up, where they sit and which games they can bring are for those who hold a place at the
 night and for those who run it. A member who waits, or who has not signed up, reads the places taken only. The name of
-the host and of who leads a table are for every member. The vote shows what each game received, to everybody the same.
+the host and of who leads a table are for every member. `MemberDirectory::names()` knows who looks, and may leave out a
+member they blocked, who then reads as "A member". The vote shows what each game received, to everybody the same.
 
 ## Signing up
 

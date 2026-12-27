@@ -18,15 +18,18 @@ final class Members implements MemberDirectory
     /** @var array<string, string> */
     public array $hosts = ['hal' => 'Hal', 'ivy' => 'Ivy'];
 
+    /** @var array<string, list<string>> the members a viewer blocked, by viewer */
+    public array $blocked = [];
+
     /** @var list<list<string>> the members asked for, by call */
     public array $asked = [];
 
     #[Override]
-    public function names(array $members): array
+    public function names(array $members, string $viewer): array
     {
         $this->asked[] = $members;
 
-        return array_intersect_key($this->names + $this->hosts, array_flip($members));
+        return array_diff_key(array_intersect_key($this->names + $this->hosts, array_flip($members)), array_flip($this->blocked[$viewer] ?? []));
     }
 
     #[Override]

@@ -13,7 +13,7 @@ use Tilttek\GameNightBundle\Application\Contract\MemberDirectory;
 final readonly class NoMemberDirectory implements MemberDirectory
 {
     #[Override]
-    public function names(array $members): array
+    public function names(array $members, string $viewer): array
     {
         return [];
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5c9f2ff4588199853846d64b66524e483660ec005e6808e6c38e057e032e653 -->
+<!-- phil-dev source-sha256=bf39ca059504be1088657dd8d4be829517b8ca018466696890ac3ead5604d06a -->
 # Points d'extension
 
 Les interfaces et les services ci-dessous sont ceux sur lesquels une application s'appuie. Avant la 1.0, une version
@@ -58,9 +58,9 @@ final readonly class Members implements MemberDirectory
     ) {
     }
 
-    public function names(array $members): array
+    public function names(array $members, string $viewer): array
     {
-        return $this->accounts->displayNames($members);
+        return $this->accounts->displayNames($members, for: $viewer);
     }
 
     public function hosts(): array
@@ -71,7 +71,11 @@ final readonly class Members implements MemberDirectory
 ```
 
 `Accounts` est un service de l'application. Les deux méthodes donnent des noms par identifiant. `hosts()` remplit une
-liste de choix : quelques centaines de noms au plus. Un membre absent de `names()` se lit « Un membre ».
+liste de choix : quelques centaines de noms au plus.
+
+`names()` reçoit aussi le membre qui lit la page : omettez un compte fermé, un membre que cette personne a bloqué et un
+membre qui l'a bloquée. Un membre omis se lit « Un membre ». La page de qui anime la soirée demande de la même façon :
+nommez-y tout le monde quand vos animateurs doivent savoir qui vient.
 
 ## Les lieux
 

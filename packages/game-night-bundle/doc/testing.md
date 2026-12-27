@@ -29,7 +29,7 @@ alone; the pages also need `NightCatalog`, which `DbalNightStore` implements.
 The first thing to check in an application is its `NightAccess`: a visitor gets `null` from `member()`, two accounts
 never share an identifier, and `plans()` and `manages()` answer no to a member without the role.
 
-Then check its `MemberDirectory`, whose `names()` never gives an e-mail address, and its `ShelfReader`, which never
-gives a game of a private collection.
+Then check its `MemberDirectory`, whose `names()` never gives an e-mail address, nor the name of a member who
+blocked the viewer or whom the viewer blocked, and its `ShelfReader`, which never gives a game of a private collection.
 
 A listener that throws does not stop a page: a test of a listener looks at what it did, or at the log.

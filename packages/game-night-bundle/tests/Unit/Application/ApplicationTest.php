@@ -113,7 +113,7 @@ final class ApplicationTest extends TestCase
     {
         $access = new NoNightAccess();
         self::assertSame([null, false, false], [$access->member(), $access->plans('ada'), $access->manages('ada')]);
-        self::assertSame([[], []], [new NoMemberDirectory()->names(['ada']), new NoMemberDirectory()->hosts()]);
+        self::assertSame([[], []], [new NoMemberDirectory()->names(['ada'], 'ada'), new NoMemberDirectory()->hosts()]);
         self::assertSame([[], []], [[...new NoClubLibrary()->games()], [...new NoShelves()->games(['ada'], 5)]]);
     }
 

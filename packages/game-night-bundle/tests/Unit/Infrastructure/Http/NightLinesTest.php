@@ -145,7 +145,19 @@ final class NightLinesTest extends TestCase
 
         self::assertSame(['tilttek_game_night:night.unnamed_venue', $unnamed], [$page->line->venue, $page->line->host]);
         self::assertSame(['lost', $unnamed, 'lost', $unnamed], [$page->tables[0]->title, $page->tables[0]->leader, $page->candidates[0]->title, $page->members[0]->name]);
-        self::assertSame([[], []], [$this->lines->names([]), $this->lines->titles([])]);
+        self::assertSame([[], []], [$this->lines->names([], 'ada'), $this->lines->titles([])]);
+    }
+
+    public function testTheDirectoryHidesAMemberFromTheOneWhoLooks(): void
+    {
+        $this->members->blocked = ['cleo' => ['hal', 'ada']];
+        $this->site->night(members: ['ada', 'cleo']);
+        $night = $this->site->nights->get('one');
+        $unnamed = 'tilttek_game_night:member.unnamed';
+        $names = fn (string $viewer): array => [$this->lines->of([$night], $viewer)[0]->host, ...array_map(static fn (MemberLine $member): string => $member->name, $this->lines->page($night, $viewer)->members)];
+
+        self::assertSame([[$unnamed, $unnamed, 'Cléo'], ['Hal', 'Ada', 'Cléo']], [$names('cleo'), $names('ada')]);
+        self::assertSame(['ada' => $unnamed], $this->lines->names(['ada'], 'cleo'));
     }
 
     public function testAListAsksForItsNamesOnce(): void

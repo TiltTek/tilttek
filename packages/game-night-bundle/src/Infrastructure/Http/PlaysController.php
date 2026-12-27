@@ -63,7 +63,7 @@ final readonly class PlaysController
 
         $form = $this->forms->create(PlayedType::class, $data, [
             'tables' => $this->tables($kept, $member),
-            'players' => $this->lines->names(array_map(static fn (Registration $registration): string => $registration->member, $kept->confirmed())),
+            'players' => $this->lines->names(array_map(static fn (Registration $registration): string => $registration->member, $kept->confirmed()), $member),
         ]);
         $form->handleRequest($request);
 

@@ -57,9 +57,9 @@ final readonly class Members implements MemberDirectory
     ) {
     }
 
-    public function names(array $members): array
+    public function names(array $members, string $viewer): array
     {
-        return $this->accounts->displayNames($members);
+        return $this->accounts->displayNames($members, for: $viewer);
     }
 
     public function hosts(): array
@@ -70,7 +70,11 @@ final readonly class Members implements MemberDirectory
 ```
 
 `Accounts` is a service of the application. Both methods give names by identifier. `hosts()` fills a list of choices: a
-few hundred names at most. A member left out of `names()` reads as "A member".
+few hundred names at most.
+
+`names()` also receives the member who reads the page: leave out a closed account, one the viewer blocked and one that
+blocked them. A member left out reads as "A member". The page of who runs the night asks the same way: name everybody
+there when your hosts must know who comes.
 
 ## The venues
 

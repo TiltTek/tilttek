@@ -132,7 +132,7 @@ final readonly class GamesController
             $owners = [...$owners, ...$suggestion->owners];
         }
 
-        $names = $this->lines->names($owners);
+        $names = $this->lines->names($owners, $member);
         $page = $this->lines->page($kept, $member);
 
         return $this->screens->render($request, 'suggestions.html.twig', [

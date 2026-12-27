@@ -282,6 +282,29 @@ final class JourneyTest extends ScreensTestCase
         self::assertNull($this->nights->get('one')->tables[0]->game);
     }
 
+    public function testABlockedMemberIsNamedNowhereToTheOneWhoBlockedThem(): void
+    {
+        $this->night(members: ['ada', 'cleo']);
+        $this->nights->addTable('one', new Table('first', 4, 'azul', 'ada'));
+        $this->shelves()->games = ['ada' => ['azul']];
+        $this->members()->blocked = ['hal' => ['ada'], 'cleo' => ['ada']];
+        $this->at('2027-03-20 20:00');
+        $paths = ['/night/one', '/night/one/suggestions?players=2', '/night/one/manage', '/night/one/table/first', '/night/one/played/azul'];
+
+        foreach (['hal' => $paths, 'cleo' => \array_slice($paths, 0, 2)] as $viewer => $read) {
+            $this->as($viewer);
+
+            foreach ($read as $path) {
+                $main = $this->open($path);
+                self::assertStringNotContainsString('Ada', $main, $path);
+                self::assertStringContainsString('A member', $main, $path);
+            }
+        }
+
+        $this->as('max');
+        self::assertStringContainsString('Ada', $this->open('/night/one/manage'));
+    }
+
     public function testASecondHostDoesNotUndoTheChangeOfTheFirst(): void
     {
         $this->night();

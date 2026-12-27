@@ -40,7 +40,7 @@ final readonly class NightLines
      */
     public function of(array $nights, string $viewer): array
     {
-        $names = $this->names(array_map(static fn (GameNight $night): string => $night->host, $nights));
+        $names = $this->names(array_map(static fn (GameNight $night): string => $night->host, $nights), $viewer);
         $venues = $this->venueNames(array_map(static fn (GameNight $night): string => $night->venue, $nights));
 
         return array_map(fn (GameNight $night): NightLine => $this->line($night, $viewer, $names[$night->host], $venues[$night->venue]), $nights);
@@ -68,7 +68,7 @@ final readonly class NightLines
             }
         }
 
-        $names = $this->names($members);
+        $names = $this->names($members, $viewer);
         $titles = $this->titles($games);
         $own = $night->registration($viewer);
         $result = $night->voteResult();
@@ -123,17 +123,17 @@ final readonly class NightLines
     }
 
     /**
-     * The names of the members; the same words for each one without a name to show.
+     * The names of the members as the viewer may read them; the same words for each one without a name to show.
      *
      * @param list<string> $members
      *
      * @return array<string, string>
      */
-    public function names(array $members): array
+    public function names(array $members, string $viewer): array
     {
         $members = array_values(array_unique($members));
 
-        return [] === $members ? [] : $this->directory->names($members) + array_fill_keys($members, $this->translator->trans('member.unnamed', [], Checks::DOMAIN));
+        return [] === $members ? [] : $this->directory->names($members, $viewer) + array_fill_keys($members, $this->translator->trans('member.unnamed', [], Checks::DOMAIN));
     }
 
     /**

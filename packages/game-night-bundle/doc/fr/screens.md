@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e213a10925aabfd89bbc63d60631755ea873d0d8688e179142b28c6fd180387 -->
+<!-- phil-dev source-sha256=f7d77d5bd68e1fe091c2054702810735a2c5dc3bf62fa3ec1af9798a17f3f0f2 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -28,8 +28,9 @@ n'existait pas.
 
 Les noms des membres inscrits, où ils s'assoient et quels jeux ils peuvent apporter sont pour ceux qui ont une place à
 la soirée et pour ceux qui l'animent. Un membre qui attend, ou qui n'est pas inscrit, lit seulement les places prises.
-Le nom de l'animateur et de qui mène une table sont pour tous les membres. Le vote montre ce que chaque jeu a reçu, le
-même à tout le monde.
+Le nom de l'animateur et de qui mène une table sont pour tous les membres. `MemberDirectory::names()` sait qui regarde,
+et peut omettre un membre que cette personne a bloqué, qui se lit alors « Un membre ». Le vote montre ce que chaque jeu
+a reçu, le même à tout le monde.
 
 ## S'inscrire
 

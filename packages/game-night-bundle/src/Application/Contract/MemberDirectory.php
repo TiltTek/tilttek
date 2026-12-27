@@ -10,13 +10,15 @@ namespace Tilttek\GameNightBundle\Application\Contract;
 interface MemberDirectory
 {
     /**
-     * The names of the members, by identifier; one without a name to show, such as a closed account, is left out.
+     * The names of the members as the viewer may read them, by identifier. One without a name to show is left out: a
+     * closed account, or one that blocked the viewer or that the viewer blocked.
      *
      * @param list<string> $members
+     * @param string       $viewer  the member who reads the page
      *
      * @return array<string, string>
      */
-    public function names(array $members): array;
+    public function names(array $members, string $viewer): array;
 
     /**
      * The members who may host a night or lead a table, their names by identifier. The forms list them all: give a few

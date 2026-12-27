@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f441cd4cb7ceb44e7a442972c857723c92eeace36c582a0b5e514f7381df8e30 -->
+<!-- phil-dev source-sha256=5b78e1660cb7993e6c73ccd7b55bcfbc828ef1f713326638c5d5d737891874f9 -->
 # Tests
 
 ## Les tests du paquet
@@ -30,7 +30,8 @@ seul ; les pages ont aussi besoin de `NightCatalog`, que `DbalNightStore` implé
 La première chose à vérifier dans une application est son `NightAccess` : un visiteur reçoit `null` de `member()`, deux
 comptes ne partagent jamais un identifiant, et `plans()` et `manages()` répondent non à un membre sans le rôle.
 
-Vérifiez ensuite son `MemberDirectory`, dont `names()` ne donne jamais une adresse courriel, et son `ShelfReader`, qui
-ne donne jamais un jeu d'une collection privée.
+Vérifiez ensuite son `MemberDirectory`, dont `names()` ne donne jamais une adresse courriel, ni le nom d'un membre qui
+a bloqué la personne qui lit ou qu'elle a bloqué, et son `ShelfReader`, qui ne donne jamais un jeu d'une collection
+privée.
 
 Un écouteur qui lance une exception n'arrête pas une page : un test d'écouteur regarde ce qu'il a fait, ou le journal.
