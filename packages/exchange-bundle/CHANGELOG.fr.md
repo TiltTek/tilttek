@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4663b77d80f7e3e3f00eef816eb6fa077e6d8a10379abc747089fd79763208f -->
+<!-- phil-dev source-sha256=3dccd6e1d7535f6b6d802fb9eda12a4ec293f44d74fb0eba2c04daa992ef8604 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,9 @@
 Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+- Refuse `tilttek/points-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB additionnaient les
+  points de deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont
+  plus acceptées.
 
 ## Non publié
 

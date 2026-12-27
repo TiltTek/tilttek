@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88995f0fc1e5263f12aed1ff657e69cc32d9bf7c22841ea2717eb401ff0442e9 -->
+<!-- phil-dev source-sha256=12b68129a877c911d59bf40065850a9efa938fed3459e789e650aa32cf286043 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
+0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les points d'`ann` ne s'ajoutent plus au solde d'`Ann` ou d'`ánn`, qui pouvait les dépenser, et
+  ne sont plus exportés ou effacés avec les siens ; deux clés de mouvement qui diffèrent par la casse ou les accents
+  sont distinctes : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
+  `PointsTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
 
 ## Unreleased
 

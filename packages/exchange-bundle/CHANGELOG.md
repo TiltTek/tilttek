@@ -21,6 +21,8 @@ nothing to run.
   as those of `Ann` or `ánn`, and two keys or items that differ by case or accents are two: the tables took the default
   collation of the server, which ignores case and accents. `ExchangeTables::configure()` takes the platform of the
   connection, which the schema listener gives.
+- Refuses `tilttek/points-bundle` before 0.4.0-alpha when it is installed, where MySQL and MariaDB added together the
+  points of two members whose identifiers differ by case or accents; earlier versions are no longer accepted.
 
 ## Unreleased
 

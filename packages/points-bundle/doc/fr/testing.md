@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1499fafb205d7ba141843f90e914dc9e5b530596a98e81b4080bfd857cb41860 -->
+<!-- phil-dev source-sha256=6553fdbc46937fcf05d109a86a53effafd3a28209155ebc483d5195f966a59df -->
 # Tests
 
 ## Les tests du bundle
@@ -34,3 +34,11 @@ tilttek_points:
 ```
 
 Figez le service `clock` (`MockClock`) pour tester les plafonds, les périodes et l'expiration.
+
+## La migration de la collation
+
+`ServerPointsTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_POINTS_TEST_MYSQL_URL` et `TILTTEK_POINTS_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_MYSQL_URL` et
+`PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.
