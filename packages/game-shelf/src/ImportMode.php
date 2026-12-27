@@ -14,7 +14,8 @@ enum ImportMode: string
 
     /**
      * The file adds and updates, and the imported copies it no longer names move to previously owned; the copies the
-     * member entered by hand are never touched.
+     * member entered by hand are never touched. A file with a row in error, or in which no game was read, only adds and
+     * updates.
      */
     case Synchronize = 'synchronize';
 }

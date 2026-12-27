@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78b60ae88b5ce93cceb848ea1627f93cc0c486153dc8b56985db556448fe8d82 -->
+<!-- phil-dev source-sha256=8808857ac5fd334ae04c683f7c6e10b0a575528bf052ef6b69d6ad390e7ad007 -->
 # Importation et exportation
 
 ## Importer un fichier de collection
@@ -78,6 +78,11 @@ Une importation synchronisée ne touche jamais :
 - l'exemplaire d'un jeu que le fichier nomme mais que l'importation a laissé de côté, parce que le catalogue le cache ou
   qu'il est d'un genre non importé : les identifiants de `unmatched` et de `otherKinds` de la `CollectionImport` sont
   cherchés dans le catalogue, une lecture chacun.
+
+Elle ne déplace aucun exemplaire quand une rangée du fichier est en erreur, y compris un jeu nommé deux fois, ou quand
+aucun jeu n'y a été lu : les jeux absents de l'importation sont peut-être ceux qui n'ont pas pu être lus. L'importation
+ne fait alors qu'ajouter et mettre à jour. Montrez au membre `$found->file->errors`, et importez de nouveau le fichier
+une fois corrigé.
 
 Une importation de certains genres de jeux ne déplace les exemplaires des autres genres que lorsque le fichier ne les
 nomme plus du tout : un fichier qui les liste encore les garde par `otherKinds`.
