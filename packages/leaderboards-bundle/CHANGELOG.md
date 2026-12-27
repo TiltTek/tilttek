@@ -22,6 +22,8 @@ nothing to run.
 
 ### Security
 
+- Refuses `tilttek/activity-bundle` before 0.3.0-alpha when it is installed, where MySQL and MariaDB took two members
+  whose identifiers differ by case or accents for one; earlier versions are no longer accepted.
 - On MySQL and MariaDB, the scores, the exclusions and the choice to appear by name or pseudonym of `ann` are no longer
   read, replaced, exported or erased as those of `Ann` or `ánn`: the tables took the default collation of the server,
   which ignores case and accents. `LeaderboardsTables::configure()` takes the platform of the connection, which the
