@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=640ac4fad454b4c23f9ef82bddf46d9a5e4c93d2380103d0ab44b5bd240165a2 -->
+<!-- phil-dev source-sha256=04cb83a8dff829d87af3360ef49eb78e1daa8b3c8c9a79a4ec9e577b3ecd7948 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,8 +28,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 - Sur MySQL et MariaDB, les badges, la progression, le profil et les consentements de `ann` ne sont plus lus, comptés,
   exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases
   ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec
-  `InvalidBadge`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à ce que l'un
-  des deux identifiants soit corrigé.
+  `IdentifierTaken`, et la sienne reste telle quelle. Une projection le journalise comme une erreur, saute l'attribution
+  et continue pour les autres ; corrigez l'un des deux identifiants, puis reconstruisez-la. Toute autre erreur l'arrête
+  encore.
 
 ## 0.3.4-alpha - 2026-12-26
 

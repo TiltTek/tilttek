@@ -45,6 +45,7 @@ use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalProgressStore;
 use Tilttek\BadgesBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\BadgesBundle\Infrastructure\OpenBadges\BadgeCredentials;
 use Tilttek\BadgesBundle\Infrastructure\Privacy\BadgesPrivacy;
+use Tilttek\BadgesBundle\Infrastructure\Projection\SkippingAwardStore;
 use Tilttek\BadgesBundle\Infrastructure\Twig\BadgesExtension;
 use Tilttek\BadgesBundle\TilttekBadgesBundle;
 
@@ -60,7 +61,7 @@ final class TilttekBadgesBundleTest extends TestCase
         self::assertSame('tilttek_badges', $this->extension()->getAlias());
         self::assertSame([
             'service_container', DbalProgressStore::class, DbalAwardStore::class, DbalProfileStore::class, DbalGrantStore::class, BadgesSchemaListener::class,
-            Catalog::class, Evaluator::class, Badges::class, DispatchingObserver::class, BadgeProjection::class,
+            Catalog::class, Evaluator::class, Badges::class, DispatchingObserver::class, SkippingAwardStore::class, BadgeProjection::class,
             AwardCommand::class, RevokeCommand::class, ListCommand::class, BadgesExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
@@ -79,7 +80,8 @@ final class TilttekBadgesBundleTest extends TestCase
         self::assertEquals([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(AwardStore::class), new Reference(ProfileStore::class), new Reference(GrantStore::class), new Reference('clock'), 6], $container->getDefinition(Badges::class)->getArguments());
         self::assertTrue($container->getDefinition(Badges::class)->isPublic());
         self::assertEquals([new Reference(EventDispatcherInterface::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
-        self::assertEquals([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(AwardStore::class), new Reference(DispatchingObserver::class), 'badges', 10], $container->getDefinition(BadgeProjection::class)->getArguments());
+        self::assertEquals([new Reference(AwardStore::class), 'badges', new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SkippingAwardStore::class)->getArguments());
+        self::assertEquals([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(SkippingAwardStore::class), new Reference(DispatchingObserver::class), 'badges', 10], $container->getDefinition(BadgeProjection::class)->getArguments());
         self::assertSame(['tilttek_activity.projection' => [[]], 'kernel.reset' => [['method' => 'clearReplay']]], $container->getDefinition(BadgeProjection::class)->getTags());
         self::assertTrue($container->getDefinition(BadgeProjection::class)->isPublic());
 
@@ -129,7 +131,7 @@ final class TilttekBadgesBundleTest extends TestCase
 
         self::assertSame([
             'service_container', InMemoryProgressStore::class, InMemoryAwardStore::class, InMemoryProfileStore::class, InMemoryGrantStore::class,
-            Catalog::class, Evaluator::class, Badges::class, DispatchingObserver::class, BadgeProjection::class,
+            Catalog::class, Evaluator::class, Badges::class, DispatchingObserver::class, SkippingAwardStore::class, BadgeProjection::class,
             AwardCommand::class, RevokeCommand::class, ListCommand::class, BadgesExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryAwardStore::class)->getArguments());
@@ -141,6 +143,7 @@ final class TilttekBadgesBundleTest extends TestCase
         self::assertSame([$badges, 'America/Toronto'], $container->getDefinition(Catalog::class)->getArguments());
         self::assertSame(3, $container->getDefinition(Badges::class)->getArgument(6));
         self::assertSame('trophies', $container->getDefinition(BadgeProjection::class)->getArgument(4));
+        self::assertSame('trophies', $container->getDefinition(SkippingAwardStore::class)->getArgument(1));
         self::assertSame(4, $container->getDefinition(BadgeProjection::class)->getArgument(5));
         self::assertSame(BadgeProjection::MAX_AWARDS_PER_ACTIVITY, $this->load([])->getDefinition(BadgeProjection::class)->getArgument(5));
         self::assertSame('trophies', $container->getDefinition(BadgesExtension::class)->getArgument(1));

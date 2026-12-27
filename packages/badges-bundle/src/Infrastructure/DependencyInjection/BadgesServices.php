@@ -37,6 +37,7 @@ use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalProfileStore;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalProgressStore;
 use Tilttek\BadgesBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\BadgesBundle\Infrastructure\OpenBadges\BadgeCredentials;
+use Tilttek\BadgesBundle\Infrastructure\Projection\SkippingAwardStore;
 use Tilttek\BadgesBundle\Infrastructure\Twig\BadgesExtension;
 use Twig\Attribute\AsTwigFunction;
 
@@ -124,8 +125,10 @@ final class BadgesServices
             ->setPublic(true);
         $container->register(DispatchingObserver::class, DispatchingObserver::class)
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
+        $container->register(SkippingAwardStore::class, SkippingAwardStore::class)
+            ->setArguments([new Reference(AwardStore::class), $config['projection'], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->register(BadgeProjection::class, BadgeProjection::class)
-            ->setArguments([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(AwardStore::class), new Reference(DispatchingObserver::class), $config['projection'], $config['max_awards_per_activity']])
+            ->setArguments([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(SkippingAwardStore::class), new Reference(DispatchingObserver::class), $config['projection'], $config['max_awards_per_activity']])
             ->addTag(self::PROJECTION_TAG)
             ->addTag('kernel.reset', ['method' => 'clearReplay'])
             ->setPublic(true);

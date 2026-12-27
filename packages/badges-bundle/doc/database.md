@@ -46,9 +46,14 @@ foreach ($tables as $table) {
 
 **`utf8mb4_bin` ignores the spaces that end a text.** The bundle compares the lengths too: of two members whose
 identifiers differ by these spaces only, neither reads, replaces nor erases what is the other's. A table keeps one of
-the two under a key: writing the second throws `InvalidBadge`, and the row of the first stays as it is. If a table holds
-both under one key, the migration stops on `Duplicate entry` without losing a row; rename or delete the one with the
-spaces, then run it again. This query finds them; ask it of each table and column that names a member:
+the two under a key: writing the second throws `IdentifierTaken`, and the row of the first stays as it is.
+
+A projection does not stop on this refusal: it logs the identifier as an error, skips the award and goes on for the
+others. Correct one of the two identifiers in your application and in the activity kept, then rebuild the projection. A
+rebuild without a correction gives the same result. Any other error still stops the projection.
+
+If a table holds both under one key, the migration stops on `Duplicate entry` without losing a row; rename or delete the
+one with the spaces, then run it again. This query finds them; ask it of each table and column that names a member:
 
 ```sql
 SELECT member FROM tilttek_badges_award WHERE member LIKE '% ';

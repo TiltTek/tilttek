@@ -12,12 +12,12 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Badges\Award;
 use Tilttek\Badges\Contribution;
-use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Profile;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalAwardStore;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalGrantStore;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalProfileStore;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalProgressStore;
+use Tilttek\BadgesBundle\Infrastructure\Exception\IdentifierTaken;
 
 /**
  * Two identifiers that differ by final spaces only, on a database that ignores them: neither reads, replaces nor erases
@@ -122,8 +122,8 @@ abstract class FinalSpacesTestCase extends TestCase
     {
         try {
             $write();
-        } catch (InvalidBadge $invalidBadge) {
-            self::assertStringContainsString('final spaces', $invalidBadge->getMessage());
+        } catch (IdentifierTaken $identifierTaken) {
+            self::assertStringContainsString('final spaces', $identifierTaken->getMessage());
 
             return;
         }
