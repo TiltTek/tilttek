@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e65f99348d94be09ea9e13513acf567d40d95e6a8fd9c1fe58319d2342bf76fd -->
+<!-- phil-dev source-sha256=f3bb4c669f164d2ab4400de979e09c617fde124a4fd13b960e74211097f524cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 
 ### Sécurité
 
+- Refuse `tilttek/activity-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
+  seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
 - Sur MySQL et MariaDB, les points d'`ann` ne s'ajoutent plus au solde d'`Ann` ou d'`ánn`, qui pouvait les dépenser, et
   ne sont plus exportés ou effacés avec les siens ; deux clés de mouvement qui diffèrent par la casse ou les accents
   sont distinctes : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.

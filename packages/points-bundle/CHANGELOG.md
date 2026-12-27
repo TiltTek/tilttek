@@ -17,6 +17,8 @@ nothing to run.
 
 ### Security
 
+- Refuses `tilttek/activity-bundle` before 0.3.0-alpha when it is installed, where MySQL and MariaDB took two members
+  whose identifiers differ by case or accents for one; earlier versions are no longer accepted.
 - On MySQL and MariaDB, the points of `ann` are no longer added to the balance of `Ann` or `ánn`, who could spend them,
   nor exported or erased with theirs, and two movement keys that differ by case or accents are two: the tables took the
   default collation of the server, which ignores case and accents. `PointsTables::configure()` takes the platform of the
