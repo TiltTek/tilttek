@@ -30,7 +30,7 @@ final readonly class DbalCatalog implements WritableCatalog
     #[Override]
     public function get(string $code): Reward
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE code = ?', self::COLUMNS, ExchangeTables::REWARDS), [$code]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE %s', self::COLUMNS, ExchangeTables::REWARDS, Rows::same('code')), [$code, $code]);
 
         return false === $row ? throw UnknownReward::named($code) : $this->hydrate($row);
     }
@@ -68,7 +68,7 @@ final readonly class DbalCatalog implements WritableCatalog
     #[Override]
     public function remove(string $code): void
     {
-        $this->connection->delete(ExchangeTables::REWARDS, ['code' => $code]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ExchangeTables::REWARDS, Rows::same('code')), [$code, $code]);
     }
 
     /**

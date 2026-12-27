@@ -138,16 +138,16 @@ final readonly class DbalReservationStore implements ReservationStore
     public function ofMember(ResourceReference $member): array
     {
         return $this->hydrateAll($this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE member = ? OR recipient = ? ORDER BY reserved_at, reservation_key', self::COLUMNS, ExchangeTables::RESERVATIONS),
-            [$member->toString(), $member->toString()],
+            \sprintf('SELECT %s FROM %s WHERE (%s) OR (%s) ORDER BY reserved_at, reservation_key', self::COLUMNS, ExchangeTables::RESERVATIONS, Rows::same('member'), Rows::same('recipient')),
+            [$member->toString(), $member->toString(), $member->toString(), $member->toString()],
         ));
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        $deleted = Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', ExchangeTables::RESERVATIONS), [$member->toString()]));
-        $this->connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE recipient = ?', ExchangeTables::RESERVATIONS), [Erasure::ERASED, $member->toString()]);
+        $deleted = Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ExchangeTables::RESERVATIONS, Rows::same('member')), [$member->toString(), $member->toString()]));
+        $this->connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE %s', ExchangeTables::RESERVATIONS, Rows::same('recipient')), [Erasure::ERASED, $member->toString(), $member->toString()]);
 
         return $deleted;
     }
@@ -168,11 +168,11 @@ final readonly class DbalReservationStore implements ReservationStore
         $query = $connection->createQueryBuilder()
             ->select('COALESCE(SUM(quantity), 0)')
             ->from(ExchangeTables::RESERVATIONS);
-        $query->where('reward = '.$query->createNamedParameter($reward))
+        $query->where(Rows::sameIn($query, 'reward', $reward))
             ->andWhere('status IN ('.$query->createNamedParameter(array_map(static fn (ReservationStatus $status): string => $status->value, ReservationStatus::holding()), ArrayParameterType::STRING).')');
 
         if ($member instanceof ResourceReference) {
-            $query->andWhere('COALESCE(recipient, member) = '.$query->createNamedParameter($member->toString()));
+            $query->andWhere(Rows::sameIn($query, 'COALESCE(recipient, member)', $member->toString()));
         }
 
         return $query;

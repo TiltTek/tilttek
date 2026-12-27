@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c98cfc95a95e7728b76d0179b11c9bea1c9a93c80fce6399ba7b94fa44d81b69 -->
+<!-- phil-dev source-sha256=8693b0b547f28603ebc03f926821eb847436402d15c9bbebfce52a1a87d03b56 -->
 # Les échanges en base de données
 
 ## Les tables
@@ -75,8 +75,9 @@ nomme aucune est laissé à l'application, qui le garde alors elle-même sur la 
 Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
 serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
 maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
-chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
-calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+chaque ligne est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les
+écritures pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà
+les octets, il n'y a rien à exécuter.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
@@ -96,10 +97,12 @@ foreach ($tables as $table) {
 
 Ajoutez `catalog: false` quand le catalogue n'est pas gardé en base de données : sa table n'existe pas.
 
-**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Deux membres dont les identifiants ne diffèrent que par ces
-espaces comptent maintenant pour un seul : ne donnez jamais les deux à deux personnes. Si une table contient les deux
-sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a
-les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui nomme un membre :
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux membres dont
+les identifiants ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Deux
+objets de la sorte ne sont jamais retenus en même temps : l'offre qui retiendrait le second est refusée avec
+`ExchangeRefused`, pour `Refusal::AlreadyHeld`. Si une table contient les deux sous une même clé, la migration s'arrête
+sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette
+requête les trouve ; posez-la à chaque table et colonne qui nomme un membre :
 
 ```sql
 SELECT member FROM tilttek_exchange_reservation WHERE member LIKE '% ';

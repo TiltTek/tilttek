@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e72d8305eecab16fbdc3f6c4a66069a312ed73b3bb944d9fbc0d941ccbeb584 -->
+<!-- phil-dev source-sha256=c9884640daebe0ea4a40480f3185d7f67b491bdde8b589463ce50d2df6600a07 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,10 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
   comme ceux d'`Ann` ou d'`ánn`, et deux clés ou deux objets qui diffèrent par la casse ou les accents sont distincts :
   les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
   `ExchangeTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les réservations, transferts et offres de `ann` ne sont plus lus, comptés, exportés ni effacés
+  comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent : les
+  longueurs sont comparées aussi. L'offre qui retiendrait le second de deux objets de la sorte est refusée avec
+  `ExchangeRefused`.
 - Refuse `tilttek/points-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB additionnaient les
   points de deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont
   plus acceptées.

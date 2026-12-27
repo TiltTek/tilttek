@@ -10,6 +10,7 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Phil\Resource\ResourceReference;
 use UnexpectedValueException;
 
@@ -37,6 +38,23 @@ final class Rows
             $platform instanceof SQLitePlatform => 'INSERT OR IGNORE '.$into,
             default => 'INSERT '.$into,
         };
+    }
+
+    /**
+     * The condition of a column equal to a text, given twice. MySQL's `utf8mb4_bin` ignores the spaces that end a text:
+     * without the lengths, `member:ann ` would equal `member:ann`.
+     */
+    public static function same(string $column): string
+    {
+        return \sprintf('%1$s = ? AND LENGTH(%1$s) = LENGTH(?)', $column);
+    }
+
+    /**
+     * The same condition for a query builder, the text in one named parameter.
+     */
+    public static function sameIn(QueryBuilder $query, string $column, string $text): string
+    {
+        return \sprintf('%1$s = %2$s AND LENGTH(%1$s) = LENGTH(%2$s)', $column, $query->createNamedParameter($text));
     }
 
     /**

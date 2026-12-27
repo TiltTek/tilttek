@@ -52,7 +52,7 @@ final readonly class DbalTransferLog implements TransferLog
         $query = $this->connection->createQueryBuilder()
             ->select('COALESCE(SUM(amount), 0)')
             ->from(ExchangeTables::TRANSFERS);
-        $query->where('from_member = '.$query->createNamedParameter($member->toString()))
+        $query->where(Rows::sameIn($query, 'from_member', $member->toString()))
             ->andWhere('currency = '.$query->createNamedParameter($currency));
 
         if ($since instanceof DateTimeImmutable) {
@@ -70,8 +70,8 @@ final readonly class DbalTransferLog implements TransferLog
     public function ofMember(ResourceReference $member): array
     {
         return $this->hydrateAll($this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE from_member = ? OR to_member = ? ORDER BY position', self::COLUMNS, ExchangeTables::TRANSFERS),
-            [$member->toString(), $member->toString()],
+            \sprintf('SELECT %s FROM %s WHERE (%s) OR (%s) ORDER BY position', self::COLUMNS, ExchangeTables::TRANSFERS, Rows::same('from_member'), Rows::same('to_member')),
+            [$member->toString(), $member->toString(), $member->toString(), $member->toString()],
         ));
     }
 
@@ -91,8 +91,8 @@ final readonly class DbalTransferLog implements TransferLog
     {
         $erased = Erasure::ERASED;
 
-        return $this->connection->transactional(static fn (Connection $connection): int => Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET from_member = ? WHERE from_member = ?', ExchangeTables::TRANSFERS), [$erased, $member->toString()]))
-            + Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET to_member = ? WHERE to_member = ?', ExchangeTables::TRANSFERS), [$erased, $member->toString()])));
+        return $this->connection->transactional(static fn (Connection $connection): int => Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET from_member = ? WHERE %s', ExchangeTables::TRANSFERS, Rows::same('from_member')), [$erased, $member->toString(), $member->toString()]))
+            + Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET to_member = ? WHERE %s', ExchangeTables::TRANSFERS, Rows::same('to_member')), [$erased, $member->toString(), $member->toString()])));
     }
 
     /**
