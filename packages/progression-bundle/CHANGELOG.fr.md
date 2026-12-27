@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14fa0465437083db155f72314dcb1cba3a36a255a894cbd68fc57c20af062632 -->
+<!-- phil-dev source-sha256=5a4229874ac3fef0cdd0f74f820130f6757f87b9ca1de5424c47dfd639689d83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.6 à l
 
 ### Sécurité
 
+- Refuse `tilttek/activity-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
+  seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
 - Sur MySQL et MariaDB, l'expérience, les jalons et les séries d'`ann` ne sont plus lus, remplacés, exportés ou effacés
   comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les
   accents. `ProgressionTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
