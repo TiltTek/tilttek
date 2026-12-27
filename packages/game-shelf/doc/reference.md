@@ -6,7 +6,7 @@ Every public type of the package, with its role. The types marked internal may c
 
 | Type | Role |
 |---|---|
-| `GameShelves` | The service: copies, wishes and their order, notes, visibility, import and the games members can bring. |
+| `GameShelves` | The service: copies placed and removed one by one or all at once, wishes and their order, notes, visibility, import and the games members can bring. |
 | `Shelf` | A member's shelf: its copies, its wishes in the member's order, its notes, its visibility and its version. |
 | `Copy` | A box: its game, its statuses, its edition, its location, whether it can be brought and whether an import placed it. |
 | `CopyStatus` | Owned, previously owned, preordered or for trade. |
@@ -18,7 +18,7 @@ Every public type of the package, with its role. The types marked internal may c
 | `Viewer` | The member, another member, or anyone. |
 | `ShelfView` | What a viewer sees of a shelf. |
 | `BringableGame` | A game a member can bring to a game night. |
-| `ShelfImport` | What an import changed. |
+| `ShelfImport` | What an import changed, and whether its synchronization was refused. |
 | `ImportMode` | Whether an import adds only, or synchronizes the imported copies with the file. |
 
 ## Export

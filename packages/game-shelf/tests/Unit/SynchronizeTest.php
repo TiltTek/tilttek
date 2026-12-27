@@ -13,9 +13,14 @@ use Tilttek\GameCatalog\Catalog;
 use Tilttek\GameCatalog\CollectionStatus;
 use Tilttek\GameCatalog\Details;
 use Tilttek\GameCatalog\ExternalId;
+use Tilttek\GameCatalog\GameKind;
+use Tilttek\GameCatalog\IdentifierScheme;
 use Tilttek\GameCatalog\Import\CollectionFile;
 use Tilttek\GameCatalog\Import\CollectionImport;
+use Tilttek\GameCatalog\Import\CollectionImporter;
 use Tilttek\GameCatalog\Import\CollectionItem;
+use Tilttek\GameCatalog\Import\CollectionReader;
+use Tilttek\GameCatalog\Import\Columns;
 use Tilttek\GameCatalog\Import\RowError;
 use Tilttek\GameCatalog\Store\InMemoryCatalogStore;
 use Tilttek\GameShelf\Copy;
@@ -33,6 +38,8 @@ use Tilttek\GameShelf\Tests\Unit\Fixture\Observed;
 #[CoversClass(Copy::class)]
 final class SynchronizeTest extends TestCase
 {
+    private InMemoryCatalogStore $games;
+
     private InMemoryShelfStore $store;
 
     private Observed $observed;
@@ -43,7 +50,7 @@ final class SynchronizeTest extends TestCase
     protected function setUp(): void
     {
         $this->store = new InMemoryShelfStore();
-        $catalog = new Catalog(new InMemoryCatalogStore(), new MockClock(new DateTimeImmutable('2027-03-01 10:00 UTC')));
+        $catalog = new Catalog($this->games = new InMemoryCatalogStore(), new MockClock(new DateTimeImmutable('2027-03-01 10:00 UTC')));
         $this->observed = new Observed();
         $this->shelves = new GameShelves($this->store, $catalog, $this->observed);
 
@@ -178,9 +185,35 @@ final class SynchronizeTest extends TestCase
             self::assertSame(0, $import->copiesPreviouslyOwned);
             self::assertSame([CopyStatus::Owned], $import->shelf->copy('tide')?->statuses);
             self::assertSame([CopyStatus::Owned], $import->shelf->copy('ebb')?->statuses);
+            self::assertSame([true, $file->errors], [$import->synchronizationRefused, $import->unreadRows]);
         }
 
-        self::assertSame(1, $this->import([$this->owned('harbour'), $this->owned('ebb')])->copiesPreviouslyOwned);
+        $import = $this->import([$this->owned('harbour'), $this->owned('ebb')]);
+        self::assertSame([1, false, []], [$import->copiesPreviouslyOwned, $import->synchronizationRefused, $import->unreadRows]);
+    }
+
+    public function testAnImportThatOnlyAddsIsNoSynchronizationRefused(): void
+    {
+        $errors = [new RowError(3, 'unread')];
+
+        $import = $this->shelves->import('member', new CollectionImport([], [], [], 0, new CollectionFile([], $errors)));
+
+        self::assertSame([false, $errors], [$import->synchronizationRefused, $import->unreadRows]);
+    }
+
+    /**
+     * The file of a member who owns two copies of a game, and sold another game.
+     */
+    public function testTwoCopiesOfAGameDoNotHoldBackTheSynchronization(): void
+    {
+        $this->import([$this->owned('harbour'), $this->owned('tide')]);
+        $file = new CollectionReader()->read("objectid,own,fortrade\n1,1,0\n1,1,1\n", Columns::geekExport(IdentifierScheme::BoardGameGeek));
+
+        $import = $this->shelves->import('member', new CollectionImporter($this->games)->import($file, [GameKind::Board]), ImportMode::Synchronize);
+
+        self::assertSame([1, false], [$import->copiesPreviouslyOwned, $import->synchronizationRefused]);
+        self::assertSame([CopyStatus::Owned, CopyStatus::ForTrade], $import->shelf->copy('harbour')?->statuses);
+        self::assertSame([CopyStatus::PreviouslyOwned], $import->shelf->copy('tide')?->statuses);
     }
 
     public function testAFileInWhichNoGameWasReadMovesNoCopy(): void
@@ -189,7 +222,7 @@ final class SynchronizeTest extends TestCase
 
         $import = $this->import([]);
 
-        self::assertSame(0, $import->copiesPreviouslyOwned);
+        self::assertSame([0, true], [$import->copiesPreviouslyOwned, $import->synchronizationRefused]);
         self::assertSame([CopyStatus::Owned], $import->shelf->copy('harbour')?->statuses);
         self::assertSame(1, $this->import([], unmatched: [ExternalId::boardGameGeek(99)])->copiesPreviouslyOwned);
     }

@@ -170,6 +170,11 @@ final readonly class Shelf
         return $this->with(copies: $copies);
     }
 
+    public function withoutCopies(): self
+    {
+        return $this->with(copies: []);
+    }
+
     /**
      * Wishes a game, last of the member's order, or replaces the wish of the same game at its place.
      *

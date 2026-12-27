@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00c73771a6e6e27086957adae3faa41c030a327192deb03c8ecba51a9f1aa7e7 -->
+<!-- phil-dev source-sha256=59ca413070f603efd88aff8af55fd53ccefd4a53162c52cc7548739e03dca0ea -->
 # Étagères
 
 Un membre a une étagère, lue par `GameShelves::shelf()` : un membre qui n'a jamais rien gardé a une étagère vide à la
@@ -41,6 +41,18 @@ Un exemplaire qu'une importation a placé est `imported` ; un exemplaire que le 
 placé par-dessus un exemplaire importé du même jeu reste importé, pour que le membre puisse nommer son édition ou son
 emplacement ; s'il reçoit un autre jeu, c'est un exemplaire saisi à la main. Seule une importation synchronisée lit la
 marque : voir [Importation et exportation](import-export.md).
+
+### Retirer tous les exemplaires
+
+`removeAll()` vide l'étagère en une seule écriture : tous les exemplaires partent, ceux saisis à la main compris, et
+l'observateur l'apprend pour chacun. Les souhaits, les notes et qui les voit restent. C'est sans retour : demandez au
+membre de confirmer, et passez la version de l'étagère qu'il a vue. Quand l'étagère a changé depuis, rien n'est retiré et
+`ShelfConflict` est levée.
+
+```php
+$shelf = $shelves->shelf('member-1');     // shown to the member, who confirms
+$shelves->removeAll('member-1', $shelf->version);
+```
 
 ## Souhaits
 

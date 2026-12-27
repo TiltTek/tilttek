@@ -184,6 +184,8 @@ final class ImportTest extends TestCase
 
         self::assertSame([0, 0, 0, 0, 0, 0, []], $this->counts($import));
         self::assertSame(0, $import->copiesPreviouslyOwned);
+        self::assertFalse($import->synchronizationRefused);
+        self::assertSame([], $import->unreadRows);
     }
 
     public function testAWishWhoseKindsChangeIsUpdated(): void

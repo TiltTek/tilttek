@@ -39,6 +39,17 @@ A copy an import placed is `imported`; a copy the member places is not. A copy p
 same game stays imported, so that the member may name its edition or its location; given another game, it is a copy
 entered by hand. Only a synchronized import reads the mark: see [Import and export](import-export.md).
 
+### Removing every copy
+
+`removeAll()` empties the shelf in one write: every copy goes, those entered by hand included, and the observer is told
+of each. The wishes, the notes and who sees them stay. It cannot be undone: ask the member to confirm, and pass the
+version of the shelf they saw. When the shelf changed since, nothing is removed and `ShelfConflict` is raised.
+
+```php
+$shelf = $shelves->shelf('member-1');     // shown to the member, who confirms
+$shelves->removeAll('member-1', $shelf->version);
+```
+
 ## Wishes
 
 A `Wish` is a game the member wishes, with what they wish of it and how much.
