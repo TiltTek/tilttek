@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0b74a10359a902d9a12d61a1dcc0f058a09503e659639a59a0a8b274630ede4 -->
+<!-- phil-dev source-sha256=331c19cbf05a74c4a5e12661181fb68e15edf5dd89119d7a75d5d47041500957 -->
 # Expiration
 
 Une devise créée avec une durée de vie (`new Currency('stars', 'P1Y')`) fait expirer chaque crédit à un membre ce temps
@@ -26,6 +26,11 @@ Chaque crédit dont la durée de vie est terminée et à qui il reste des points
 rien à faire expirer. `expireAll()` est la tâche que lance un planificateur ; elle examine un par un les membres
 crédités avant la date limite de chaque devise. Une dépense et un transfert font d'abord expirer les crédits du payeur :
 un membre ne dépense ainsi jamais des points déjà expirés.
+
+Une retenue libérée après l'expiration de son crédit rend ses points à ce crédit, déjà dû : l'expiration suivante les
+prend par un deuxième mouvement, `#expire-<position>:<hash>`, daté comme le premier et qui nomme le même crédit dans
+`reverses`. Quand l'expiration d'un membre échoue, `expireAll()` continue avec les autres, puis lève de nouveau le
+premier échec.
 
 ## Avis d'expiration
 

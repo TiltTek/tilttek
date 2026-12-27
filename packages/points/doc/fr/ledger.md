@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6aaec5e7620723a366aaff74ba71180a3348f67b89b5db7d7943e555a2335e16 -->
+<!-- phil-dev source-sha256=93ec3c7fb88f56a679b8b3eb811f709f92cd76291e12b241fe87ce4afec675b3 -->
 # Le registre
 
 ## Comptes
@@ -55,9 +55,9 @@ doublon.
 L'application donne la clé de chaque opération qu'elle décide, construite à partir de ce qui rend l'opération unique
 (`order:2026-0193:redeem`, `gift:2026-11-07:44:12`), jamais à partir du moment où elle s'exécute. Les clés que la
 bibliothèque dérive commencent par `#`, par quoi les clés de l'application ne peuvent pas commencer :
-`#earn:<rule>:<activity key>`, `#reverse:<earning key>`, `#expire:<credit key>`, `#refund:<spending key>`,
-`#capture:<hold key>`, `#release:<hold key>`. Une clé compte de 1 à 400 octets, sans espace blanc ni caractère de
-contrôle.
+`#earn:<rule>:<activity key>`, `#reverse:<earning key>`, `#expire:<credit key>`, `#expire-<position>:<hash>`,
+`#refund:<spending key>`, `#capture:<hold key>`, `#release:<hold key>`. Une clé compte de 1 à 400 octets, sans espace
+blanc ni caractère de contrôle.
 
 ## Soldes et historiques
 

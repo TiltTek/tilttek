@@ -14,7 +14,9 @@ use Tilttek\Points\Currency;
 use Tilttek\Points\Exception\InsufficientPoints;
 use Tilttek\Points\Exception\UnknownMovement;
 use Tilttek\Points\Ledger\InMemoryLedger;
+use Tilttek\Points\LedgerEntry;
 use Tilttek\Points\LotsCheckpoint;
+use Tilttek\Points\MovementKind;
 use Tilttek\Points\Points;
 use Tilttek\Points\Recorded;
 use Tilttek\Points\Tests\Unit\Fixture\Clock;
@@ -213,6 +215,50 @@ final class HoldsTest extends TestCase
         $this->points->grant($this->member(1), 1, 'b', currency: 'stars');
         self::assertSame(0, $this->points->expire($this->member(1), 'stars'));
         self::assertSame(['g'], array_keys($this->kept(1)->holds ?? []));
+    }
+
+    public function testPointsReleasedInALotThatExpiredExpireInTheirTurn(): void
+    {
+        // The second release gives back as many points as had expired, the first one a different number.
+        foreach ([[10, 3, 2], [8, 4, 4]] as $case => [$granted, $first, $second]) {
+            $member = $case + 1;
+            $this->clock->set('2026-11-07 12:00:00 UTC');
+            $this->points->grant($this->member($member), $granted, 'a'.$case, currency: 'stars');
+            $this->points->hold($this->member($member), $first, 'h'.$case, 'stars');
+            $this->points->hold($this->member($member), $second, 'g'.$case, 'stars');
+            $this->clock->set('2026-12-08 12:00:00 UTC');
+
+            // The holds of the second case take everything: nothing is left to expire before the first release.
+            self::assertSame($granted - $first - $second, $this->points->expire($this->member($member), 'stars'));
+
+            foreach (['h' => $first, 'g' => $second] as $hold => $left) {
+                $this->points->release($hold.$case);
+                self::assertSame($left, $this->points->expire($this->member($member), 'stars'));
+                self::assertSame(0, $this->points->balance($this->member($member), 'stars'));
+                self::assertSame(0, $this->points->expire($this->member($member), 'stars'));
+            }
+
+            $expired = array_values(array_filter($this->points->history($this->member($member), 'stars'), static fn (LedgerEntry $entry): bool => MovementKind::Expired === $entry->movement->kind));
+            self::assertSame('#expire:a'.$case, $expired[0]->movement->key->value);
+            self::assertMatchesRegularExpression('/^#expire-\d+:[0-9a-f]{32}$/D', $expired[1]->movement->key->value);
+            self::assertSame(['a'.$case], array_values(array_unique(array_map(static fn (LedgerEntry $entry): ?string => $entry->movement->reverses?->value, $expired))));
+            self::assertSame(['2026-12-07 12:00:00'], array_values(array_unique(array_map(static fn (LedgerEntry $entry): string => $entry->movement->occurredAt->format('Y-m-d H:i:s'), $expired))));
+        }
+    }
+
+    public function testPointsReleasedInALotThatExpiredDoNotStopTheSpendings(): void
+    {
+        $key = str_repeat('k', 392);
+        $this->points->grant($this->member(1), 10, $key, currency: 'stars');
+        $this->points->hold($this->member(1), 4, 'h', 'stars');
+
+        $this->clock->set('2026-12-08 12:00:00 UTC');
+        $this->points->grant($this->member(1), 5, 'b', currency: 'stars');
+        self::assertSame(6, $this->points->expire($this->member(1), 'stars'));
+
+        $this->points->release('h');
+        self::assertTrue($this->points->spend($this->member(1), 5, 'c', 'reward:1', 'stars')->new);
+        self::assertSame([0, 0, 0], $this->balances(1, 'stars'));
     }
 
     public function testAHoldWithANumericKey(): void
