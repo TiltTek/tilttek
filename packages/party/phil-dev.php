@@ -8,4 +8,12 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests'],
     'docs' => ['public' => true, 'translations' => 'blocking'],
+    'infection' => [
+        'mutators' => [
+            // The lines are numbered from 1: at the limit exactly, the mutant removes the lines through number 0, none.
+            'GreaterThan' => [
+                'ignoreSourceCodeByRegex' => ['.*\\$number > \\$this->limits->ledgerPerParty.*'],
+            ],
+        ],
+    ],
 ];

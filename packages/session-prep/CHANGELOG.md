@@ -6,6 +6,17 @@ All notable changes to `tilttek/session-prep` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `Scene::$minutes` and `Scene::$optional`: how long a scene should last, 1 to 1440 minutes, and whether it may be cut.
+- `Preparation::$minutes` and `withMinutes()`: how long the session lasts.
+- `Preparation::timing()` and `Timing`: the minutes of the scenes beside those of the session, the minutes over with and
+  without the optional scenes, the scenes that may be cut and those without a time.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Changed

@@ -6,6 +6,27 @@ All notable changes to `tilttek/party` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+`Contract\PartyStore` has five new methods, which a store of the application must implement.
+
+### Added
+
+- `Parties::ledger()` and `LedgerEntry`: the coins and the loot of a party that moved, with the amount or the quantity,
+  who received or carried them, who had them before, who acted and when, the last written first, page by page. A
+  distribution writes one line per member who received a share; loot that goes back to the stash when its holder leaves
+  is written too.
+- `Limits::$ledgerPerParty`: the lines kept for a party, 2000 by default, the oldest dropped beyond them.
+- `Contract\PartyStore`: `lastLedgerNumber()`, `saveLedgerEntry()`, `ledger()`, `removeLedgerThrough()` and
+  `ledgerNaming()`; `removeParty()` removes the ledger too. `Store\InMemoryPartyStore` implements them.
+
+### Changed
+
+- `Parties::forget()` takes the erased member out of every line of every ledger: the line keeps what moved and says that
+  a reference was erased.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Security

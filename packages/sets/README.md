@@ -22,7 +22,7 @@ e-mail address; moments are in UTC. It is a plain PHP library, with ports for it
 
 | Part | State |
 |---|---|
-| `SetDefinition`, `Tier`, `Reward`: versioned sets, ordered members, tiers checked from easiest to hardest, opaque rewards, read from and written to arrays and JSON | Implemented and tested |
+| `SetDefinition`, `Tier`, `Reward`: versioned sets, ordered members, tiers checked from easiest to hardest, opaque rewards, retired members, read from and written to arrays and JSON | Implemented and tested |
 | `Holdings`, `Evaluation`: what a holder owns, at a level, measured against a set | Implemented and tested |
 | `Sets`, `Progress`, `Completion`: versions defined, progress, completions recorded once and never taken back | Implemented and tested |
 | `Event\SetCompleted`, `Event\TierReached`: told once, with the rewards declared | Implemented and tested |
@@ -41,6 +41,7 @@ e-mail address; moments are in UTC. It is a plain PHP library, with ports for it
 | [Extension points](doc/extension-points.md) | What an application gives the library. |
 | [Exceptions](doc/exceptions.md) | `SetsException` and its exceptions, with their messages. |
 | [Testing](doc/testing.md) | The library's tests, fuzz target and benchmarks. |
+| [Upgrading](doc/upgrading.md) | What a new version asks of an application. |
 | [Reference](doc/reference.md) | Every type of the library, with its role. |
 
 ## Quick start

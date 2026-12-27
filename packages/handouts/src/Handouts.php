@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Handouts;
 
+use DateInterval;
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Handouts\Contract\HandoutObserver;
@@ -14,13 +16,14 @@ use Tilttek\Handouts\Exception\UnknownHandout;
 
 /**
  * The handouts of the application's tables: prepared by the game master, revealed to everyone or to some players —
- * now, at a moment, or on a cue given during play —, concealed again, and what each player has seen of them.
+ * now, at a moment, or on a cue given during play, for a limited time or not —, concealed again, and what each player has seen of them.
  *
  * ```php
  * $handouts->create(ResourceReference::of('handout', '4'), $table, 'The miller\'s letter', 'Meet me at the mill.');
  * $handouts->reveal($handout, Audience::players($ada));
  * $handouts->stage($map, Audience::everyone(), Trigger::cue('crypt.opened'));
  * $handouts->cue($table, 'crypt.opened');                 // reveals what was staged on it
+ * $handouts->reveal($runes, Audience::everyone(), forSeconds: 30);  // concealed on their own 30 seconds later
  * $handouts->markSeen($handout, $ada);
  * $handouts->unseen($table, $bo);                          // what Bo has not opened yet
  * ```
@@ -31,6 +34,9 @@ use Tilttek\Handouts\Exception\UnknownHandout;
  */
 final readonly class Handouts
 {
+    /** The longest a reveal of a limited time lasts: 30 days. */
+    public const int MAX_SECONDS = 2_592_000;
+
     /** @var list<HandoutObserver> */
     private array $observers;
 
@@ -140,20 +146,27 @@ final readonly class Handouts
      * Reveals the handout to the audience now, at its current revision. Revealing again to the same audience shows it
      * again, at the new moment and revision; a reveal staged for the same audience is done with.
      *
+     * With a limit of time, the players stop seeing the handout once it is up, without any other call. Revealing again
+     * to the same audience replaces the earlier limit, or its absence.
+     *
+     * @param ?int $forSeconds 1 to `MAX_SECONDS`, or null until it is concealed
+     *
      * @return list<Disclosure> one per player, or one for everyone
      *
+     * @throws InvalidHandout
      * @throws UnknownHandout
      * @throws HandoutRefused
      *
      * @phpstan-impure
      */
-    public function reveal(ResourceReference $handout, Audience $audience, ?ResourceReference $by = null): array
+    public function reveal(ResourceReference $handout, Audience $audience, ?ResourceReference $by = null, ?int $forSeconds = null): array
     {
         $revealed = $this->handout($handout);
         $this->checkAudience($audience);
-        $this->checkRoom($revealed, $audience, $this->store->disclosures(...), Refusal::TooManyRevealed);
+        $this->checkSeconds($forSeconds);
+        $this->checkRoom($revealed, $audience, $this->currentDisclosures(...), Refusal::TooManyRevealed);
 
-        return $this->disclose($revealed, $audience->members(), $by);
+        return $this->disclose($revealed, $audience->members(), $by, $forSeconds);
     }
 
     /**
@@ -180,7 +193,8 @@ final readonly class Handouts
     }
 
     /**
-     * Whether the player sees the handout: it is revealed to everyone, or to them by name.
+     * Whether the player sees the handout now: it is revealed to everyone, or to them by name, and the time of that
+     * reveal is not up.
      *
      * @throws UnknownHandout
      */
@@ -188,12 +202,12 @@ final readonly class Handouts
     {
         $this->handout($handout);
 
-        return $this->store->disclosure($handout->toString(), Audience::EVERYONE) instanceof Disclosure
-            || $this->store->disclosure($handout->toString(), $player->toString()) instanceof Disclosure;
+        return $this->current($handout->toString(), Audience::EVERYONE) instanceof Disclosure
+            || $this->current($handout->toString(), $player->toString()) instanceof Disclosure;
     }
 
     /**
-     * To whom the handout is revealed, the earliest first.
+     * To whom the handout is revealed now, the earliest first; the reveals whose time is up are left out.
      *
      * @return list<Disclosure>
      *
@@ -203,31 +217,37 @@ final readonly class Handouts
     {
         $this->handout($handout);
 
-        return $this->store->disclosures($handout->toString());
+        return $this->currentDisclosures($handout->toString());
     }
 
     /**
      * Prepares a reveal to the audience, on a trigger: at a moment, which `releaseDue()` reveals once it has come, or
-     * on a cue, which `cue()` reveals. Staging again for the same audience replaces the earlier trigger.
+     * on a cue, which `cue()` reveals. Staging again for the same audience replaces the earlier trigger
+     * and limit of time.
+     *
+     * @param ?int $forSeconds how long the handout is shown from the reveal on, 1 to `MAX_SECONDS`, or null until it is
+     *                         concealed
      *
      * @return list<StagedReveal> one per player, or one for everyone
      *
+     * @throws InvalidHandout
      * @throws UnknownHandout
      * @throws HandoutRefused
      *
      * @phpstan-impure
      */
-    public function stage(ResourceReference $handout, Audience $audience, Trigger $trigger, ?ResourceReference $by = null): array
+    public function stage(ResourceReference $handout, Audience $audience, Trigger $trigger, ?ResourceReference $by = null, ?int $forSeconds = null): array
     {
         $staged = $this->handout($handout);
         $this->checkAudience($audience);
+        $this->checkSeconds($forSeconds);
         $this->checkRoom($staged, $audience, $this->store->stagedOf(...), Refusal::TooManyStaged);
 
         $reveals = [];
         $now = $this->clock->now();
 
         foreach ($audience->members() as $player) {
-            $reveal = new StagedReveal($staged->reference, $staged->table, $player, $trigger, $now, $by);
+            $reveal = new StagedReveal($staged->reference, $staged->table, $player, $trigger, $now, $by, $forSeconds);
             $this->store->saveStaged($reveal);
             $this->tell($staged, Change::Staged, $player, $by);
             $reveals[] = $reveal;
@@ -287,6 +307,26 @@ final readonly class Handouts
         $now = $this->clock->now();
 
         return $this->release(fn (int $limit): array => $this->store->due($now, $limit), $by);
+    }
+
+    /**
+     * Clears the reveals of every table whose time is up, the earliest first, at most the limit's release batch, and
+     * tells each as `Change::Expired`: the application's scheduler calls it again while it clears as many. It is
+     * housekeeping: the players stopped seeing those handouts at the end of their time, whether this runs or not.
+     *
+     * @return list<Disclosure> those cleared
+     *
+     * @phpstan-impure
+     */
+    public function clearExpired(?ResourceReference $by = null): array
+    {
+        $cleared = $this->store->removeExpired($this->clock->now(), $this->limits->releaseBatch);
+
+        foreach ($cleared as $disclosure) {
+            $this->tell($this->stored($disclosure->handout->toString()), Change::Expired, $disclosure->player, $by);
+        }
+
+        return $cleared;
     }
 
     /**
@@ -359,9 +399,17 @@ final readonly class Handouts
     public function visibleTo(ResourceReference $table, ResourceReference $player): array
     {
         $first = [];
+        $until = [];
+        $now = $this->clock->now();
 
         foreach ($this->store->disclosuresFor($table->toString(), $player->toString()) as $disclosure) {
-            $first[$disclosure->handout->toString()] ??= $disclosure->revealedAt;
+            if ($disclosure->isOver($now)) {
+                continue;
+            }
+
+            $reference = $disclosure->handout->toString();
+            $until[$reference] = isset($first[$reference]) ? $this->later($until[$reference], $disclosure->until) : $disclosure->until;
+            $first[$reference] ??= $disclosure->revealedAt;
         }
 
         $visible = [];
@@ -371,7 +419,7 @@ final readonly class Handouts
 
             if (isset($first[$reference])) {
                 $sighting = $this->store->sighting($reference, $player->toString());
-                $visible[] = new Visible($handout, $first[$reference], $this->freshness($handout, $sighting), $sighting);
+                $visible[] = new Visible($handout, $first[$reference], $this->freshness($handout, $sighting), $sighting, $until[$reference]);
             }
         }
 
@@ -437,7 +485,7 @@ final readonly class Handouts
                     continue;
                 }
 
-                array_push($disclosures, ...$this->disclose($handout, [$staged->player], $actor));
+                array_push($disclosures, ...$this->disclose($handout, [$staged->player], $actor, $staged->forSeconds));
             }
         } while (\count($batch) === $wanted && \count($disclosures) < $this->limits->releaseBatch);
 
@@ -449,13 +497,14 @@ final readonly class Handouts
      *
      * @return list<Disclosure>
      */
-    private function disclose(Handout $handout, array $players, ?ResourceReference $by): array
+    private function disclose(Handout $handout, array $players, ?ResourceReference $by, ?int $forSeconds): array
     {
         $disclosures = [];
         $now = $this->clock->now();
+        $until = null === $forSeconds ? null : $now->add(new DateInterval('PT'.$forSeconds.'S'));
 
         foreach ($players as $player) {
-            $disclosure = new Disclosure($handout->reference, $handout->table, $player, $handout->revision, $now, $by);
+            $disclosure = new Disclosure($handout->reference, $handout->table, $player, $handout->revision, $now, $by, $until);
             $this->store->saveDisclosure($disclosure);
             $this->store->removeStaged($handout->reference->toString(), $disclosure->key());
             $this->tell($handout, Change::Revealed, $player, $by);
@@ -522,8 +571,43 @@ final readonly class Handouts
     {
         $reference = $handout->reference->toString();
 
-        return $this->store->disclosure($reference, $key) instanceof Disclosure
-            || \count($this->store->disclosures($reference)) < $this->limits->audiencePerHandout;
+        return $this->current($reference, $key) instanceof Disclosure
+            || \count($this->currentDisclosures($reference)) < $this->limits->audiencePerHandout;
+    }
+
+    private function current(string $handout, string $key): ?Disclosure
+    {
+        $disclosure = $this->store->disclosure($handout, $key);
+
+        return true === $disclosure?->isOver($this->clock->now()) ? null : $disclosure;
+    }
+
+    /**
+     * @return list<Disclosure>
+     */
+    private function currentDisclosures(string $handout): array
+    {
+        $now = $this->clock->now();
+
+        return array_values(array_filter($this->store->disclosures($handout), static fn (Disclosure $disclosure): bool => !$disclosure->isOver($now)));
+    }
+
+    /**
+     * The later of two ends, none being later than any.
+     */
+    private function later(?DateTimeImmutable $a, ?DateTimeImmutable $b): ?DateTimeImmutable
+    {
+        return !$a instanceof DateTimeImmutable || !$b instanceof DateTimeImmutable ? null : max($a, $b);
+    }
+
+    /**
+     * @throws InvalidHandout
+     */
+    private function checkSeconds(?int $seconds): void
+    {
+        if (null !== $seconds && ($seconds < 1 || $seconds > self::MAX_SECONDS)) {
+            throw InvalidHandout::because(\sprintf('A reveal of a limited time lasts 1 to %d seconds; %d is not.', self::MAX_SECONDS, $seconds));
+        }
     }
 
     private function freshness(Handout $handout, ?Sighting $sighting): Freshness

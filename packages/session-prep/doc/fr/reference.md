@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=239d70c163f00df27df8263fd0239278b3bbfb3a7365b7d5f08b0ddd3f3542ca -->
+<!-- phil-dev source-sha256=02a6b6c73bad9c89a8708e92846566a03e5d538e6c63020d6464ef7ed99c0016 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -11,7 +11,8 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | `Preparation` | La préparation d'une séance : son titre, sa séance, ses parties et son statut. |
 | `PreparationStatus` | Brouillon, prête ou fermée. |
 | `Part` | Un élément d'une préparation, retrouvé par sa clé. |
-| `Scene` | Une scène qui pourrait avoir lieu, les personnages et les lieux qu'elle met en scène, et son statut. |
+| `Scene` | Une scène qui pourrait avoir lieu, les personnages et les lieux qu'elle met en scène, son statut, sa durée et si elle est facultative. |
+| `Timing` | La durée prévue des scènes à côté de celle de la séance, et les scènes qui peuvent être coupées. |
 | `SceneStatus` | Planifiée, jouée ou sautée. |
 | `Secret` | Quelque chose que les joueurs peuvent apprendre, ses indices, et s'il est révélé. |
 | `Clue` | Une façon de tomber sur un secret, et si elle a été trouvée. |

@@ -25,7 +25,7 @@ $config->setTarget(static function (string $input): void {
         throw new LogicException('A definition does not read back as itself.');
     }
 
-    $evaluation = $definition->evaluate(Holdings::of(array_slice($definition->members, 0, 1)));
+    $evaluation = $definition->evaluate(Holdings::of(array_slice(array_diff($definition->members, $definition->retired), 0, 1)));
 
     if (1 !== $evaluation->ownedCount() || $evaluation->percent() > 100) {
         throw new LogicException('An evaluation counts what it was not given.');

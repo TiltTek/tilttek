@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c9f8f989e1a41530f79d5ca66665c1769140c64be266ae4410111f7ea3c2669 -->
+<!-- phil-dev source-sha256=fc4f1f2c307017f2329134c2a51bfca77a854e839b0077e6012b79ada8b7806a -->
 # tilttek/party
 
 **Le groupe d'une campagne : ses membres et leurs rôles, la bourse, le butin et les notes qu'ils partagent, et la
@@ -37,11 +37,12 @@ identifiants.
 | `Parties` : former, renommer, changer de système, dissoudre, rejoindre, quitter, attribuer des rôles, fixer le statut, lire, effacer | Implémenté et testé |
 | `Purse`, `Split` : les pièces communes, les dépôts, les retraits, les parts et leur distribution | Implémenté et testé |
 | `LootItem` : le butin partagé, sa quantité, son porteur ou la réserve | Implémenté et testé |
+| `LedgerEntry` : ce qui a bougé dans la bourse et le butin, combien, à qui et par qui | Implémenté et testé |
 | `Note` : les notes que partagent les membres, avec leur auteur et leurs moments | Implémenté et testé |
 | `Composition\RoleCatalogue`, `Composition\CompositionAdvisor`, `Composition\Composition` : la composition d'après les rôles du système | Implémenté et testé |
 | `Contract\PartyStore`, avec `Store\InMemoryPartyStore` | Implémenté et testé |
 | `Contract\PartyObserver`, `PartyChanged` : ce qui est communiqué, identifiants seulement | Implémenté et testé |
-| `Limits` : membres par groupe, groupes par membre, entrées de butin et notes par groupe | Implémenté et testé |
+| `Limits` : membres par groupe, groupes par membre, entrées de butin, notes et lignes du journal par groupe | Implémenté et testé |
 | Un bundle Symfony : dépôt Doctrine, services, formulaires et traductions | Non commencé |
 
 ## Documentation
@@ -50,7 +51,7 @@ identifiants.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et le câblage. |
 | [Groupes et membres](doc/fr/parties.md) | Former, rejoindre, les rôles, le statut, quitter, dissoudre et l'effacement. |
-| [Ce que le groupe partage](doc/fr/shared.md) | La bourse et ses parts, le butin et ses porteurs, les notes. |
+| [Ce que le groupe partage](doc/fr/shared.md) | La bourse et ses parts, le butin et ses porteurs, le journal, les notes. |
 | [Composition](doc/fr/composition.md) | Les rôles d'un système, la juste part, les rôles manquants et surchargés. |
 | [Points d'extension](doc/fr/extension-points.md) | Le dépôt de stockage, les observateurs, les limites et l'horloge. |
 | [Exceptions](doc/fr/exceptions.md) | `PartyException` et ses exceptions, avec les refus et leurs messages. |

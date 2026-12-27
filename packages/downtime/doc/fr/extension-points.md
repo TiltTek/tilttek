@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93acd9e3d44b9057d23e758e5e7676f883120e367af1a3ad43de391df026ed9c -->
+<!-- phil-dev source-sha256=ca7c1e827b29666d7e2fa3abb36f6eb77723103dabb9fb25f6fcb18287817a33 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -10,6 +10,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Déclarer les activités de chaque système | Passez `Rules\InMemoryRuleBook`, ou implémentez `Contract\RuleBook`. |
 | Dire qui mène une campagne et qui joue un personnage | Implémentez `Contract\Roster`. |
 | Lancer les dés des systèmes | Implémentez `Contract\Roller`, ou ne passez rien pour enregistrer les jets faits à la table. |
+| Donner les mesures que nomment les prérequis | Implémentez `Contract\Measures`, et passez-le à `Downtime`. |
 | Agir sur ce qui s'est passé | Implémentez `Contract\DowntimeObserver`, et passez-le à `Downtime`. |
 
 ## Le magasin
@@ -23,7 +24,14 @@ version mineure peut les changer, et son CHANGELOG dit comment.
   entrée donnée deux fois dans un même appel est conservée à chacune de ses versions tour à tour ;
 - `entriesOf()` donne le journal d'un personnage dans une campagne, `openOf()` ses entrées ouvertes — en file, en
   attente d'un jet ou résolues —, et `queuedIn()` les entrées en file d'une campagne, celles de chaque personnage :
-  toutes dans l'ordre choisi, au plus la limite, et `InvalidDowntime` pour une limite sous 1.
+  toutes dans l'ordre choisi, au plus la limite, et `InvalidDowntime` pour une limite sous 1 ;
+- `confirmedOutcomes()` donne les issues confirmées d'une activité d'un système dans une campagne, chacune une fois,
+  parmi les entrées où le personnage a dépensé au moins un jour.
+
+Un projet commun appartient à plusieurs personnages : `entriesOf()` le donne à chacun de ceux de ses contributions,
+`openOf()` à ceux qui y travaillent encore, et `confirmedOutcomes()` à ceux qui y ont dépensé un jour. Une base de
+données garde les contributions dans leur propre table, une ligne par entrée et par personnage, écrite dans la
+transaction de l'entrée, dont la version les protège.
 
 « L'ordre choisi » est l'ordre où les entrées ont d'abord été conservées : un magasin garde une colonne de séquence, ou
 un horodatage de création avec l'identifiant pour départager, et lit par un index sur la campagne, le personnage et
@@ -58,6 +66,12 @@ l'appelle quand une avance dépense le dernier jour d'une activité à jet, une 
 ±1 000 000. Un lanceur lit les expressions de ses systèmes — avec une bibliothèque de dés au choix de l'application — et
 tire d'une source sûre au sens cryptographique. Sans lanceur, l'entrée attend `record()`.
 
+## Les mesures
+
+`Contract\Measures::measure()` donne la valeur d'une mesure pour un personnage, 0 quand il n'en a pas. Le service la
+demande une fois par prérequis portant sur une mesure, quand une activité est choisie ou que `unmet()` est lu. Sans ce
+port, aucune mesure n'est atteinte : des règles qui en nomment une exigent le port, ou une dispense du maître de jeu.
+
 ## L'observateur et ses événements
 
 `Contract\DowntimeObserver::notify()` est averti de chaque fait une fois les entrées conservées, par identifiants
@@ -71,6 +85,8 @@ seulement :
 | `Event\ActivityResolved` | Une activité s'est terminée par son issue, par une avance ou par un jet enregistré. |
 | `Event\ActivityConfirmed` | Le maître de jeu a confirmé l'issue : appliquez ses effets. |
 | `Event\ActivityCancelled` | Une activité a été annulée : remboursez ce que les règles remboursent. |
+| `Event\ProjectJoined` | Un personnage a rejoint un projet commun. |
+| `Event\ProjectLeft` | Un personnage a quitté un projet commun ; ses jours restent. |
 
 Tout événement implémente `Event\DowntimeEvent`, dont `entry`, `campaign` et `character` sont des identifiants. Une
 application en tire un message — par Messenger, avec les identifiants seuls — et lit le reste dans le magasin : sur

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5767f91fa16abf536751ba20aa63d90ab6cfb9c939a786a4480310440f09e91f -->
+<!-- phil-dev source-sha256=344c4966a3741b608763e260c3ecdab328eefd416e260a972ec1879d8606ad6e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/spotlight` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Spotlight::campaign()`, `View\CampaignView` et `View\PlayerCampaign` : le partage du temps sur les séances d'une
+  campagne, pour le meneur de jeu. Le temps, les scènes et la part de chaque joueur se lisent sur les séances où il
+  était, à côté de la part que donnerait un partage égal, sans aucun classement ni signalement.
 
 ## 0.1.0-alpha - 2026-11-29
 

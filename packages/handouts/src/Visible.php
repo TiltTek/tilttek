@@ -8,7 +8,7 @@ use DateTimeImmutable;
 
 /**
  * A handout as one player finds it: the handout, the earliest moment it was revealed to them — to everyone or to them
- * by name —, and what they have seen of it.
+ * by name —, what they have seen of it, and until when they see it, null when no limit of time is set.
  */
 final readonly class Visible
 {
@@ -17,6 +17,7 @@ final readonly class Visible
         public DateTimeImmutable $revealedAt,
         public Freshness $freshness,
         public ?Sighting $sighting,
+        public ?DateTimeImmutable $until = null,
     ) {
     }
 }

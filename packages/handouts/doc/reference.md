@@ -9,11 +9,11 @@ Every public type of the package, with its role.
 | `Attachment` | A file of the application's storage: reference, media type, description |
 | `MediaTypes` | The media types attachments may have |
 | `Audience` | Everyone at the table, or players named |
-| `Disclosure` | A handout revealed to everyone or to a player: revision shown, moment, acting reference |
+| `Disclosure` | A handout revealed to everyone or to a player: revision shown, moment, acting reference, end of a limited time |
 | `Trigger` | A moment or a cue |
-| `StagedReveal` | A reveal prepared ahead for everyone or a player, on its trigger |
+| `StagedReveal` | A reveal prepared ahead for everyone or a player, on its trigger, for a limited time or not |
 | `Sighting` | What a player opened of a handout: revision, first and last moments |
-| `Visible` | A handout as a player finds it: earliest reveal, freshness, sighting |
+| `Visible` | A handout as a player finds it: earliest reveal, freshness, sighting, until when |
 | `Freshness` | `Unseen`, `Outdated` or `Seen` |
 | `Limits` | Handouts per table, attachments per handout, audiences per handout, reveals per release |
 | `HandoutChanged` | Told after each act, identifiers only |

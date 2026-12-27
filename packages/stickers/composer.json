@@ -20,7 +20,7 @@
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
-        "tilttek/sets": "^0.3@dev"
+        "tilttek/sets": "^0.4@dev"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",

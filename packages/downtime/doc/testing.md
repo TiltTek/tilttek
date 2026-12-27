@@ -9,15 +9,16 @@ vendor/bin/phpunit --no-configuration tests
 
 The unit suite, under `tests/Unit`, runs without a kernel, a database or a network: the entries live in
 `Store\InMemoryEntryStore`, the rules in `Rules\InMemoryRuleBook`, a roster of the tests holds one game master per
-campaign and one player per character, a roller of the tests gives the totals it is given and records the expressions
-it was asked to roll, and an observer of the tests records the events in order. In the monorepo, Infection holds the
-package at 100 % of covered mutants.
+campaign and one player per character, a roller of the tests gives the totals it is given and records the expressions it
+was asked to roll, and an observer of the tests records the events in order. A store on which someone else writes
+between a read and a write shows that a shared project neither loses nor counts twice a day. In the monorepo, Infection
+holds the package at 100 % of covered mutants.
 
 An application tests its own `EntryStore` against the rules of [the store](extension-points.md#the-store): nothing for
 an identifier never kept, a new entry kept once, a stale one refused, a list kept all or none, the version raised by one
-at each write, the activity read back whole, and the three reads in the order chosen, filtered by campaign, character
-and stage, up to the limit. It tests its own roster for a game master, a player, and a member who is neither, and its
-roller for totals within the range of each expression.
+at each write, the activity and the contributions read back whole, a shared project read for each of its characters, and
+the three reads in the order chosen, filtered by campaign, character and stage, up to the limit. It tests its own roster
+for a game master, a player, and a member who is neither, and its roller for totals within the range of each expression.
 
 ## Benchmarks
 

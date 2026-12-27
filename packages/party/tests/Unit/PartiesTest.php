@@ -115,6 +115,7 @@ final class PartiesTest extends TestCase
         $this->parties->deposit($this->party, 'gp', 10);
         $this->parties->addLoot($this->party, 'rope', 'Rope');
         $this->parties->writeNote($this->party, 'lead', $ada, 'A lead');
+        self::assertCount(2, $this->store->ledger('party:7', 10));
 
         $this->parties->disband($this->party, $this->gm);
 
@@ -123,6 +124,7 @@ final class PartiesTest extends TestCase
         self::assertTrue($this->store->purse('party:7')->isEmpty());
         self::assertSame([], $this->store->loot('party:7'));
         self::assertSame([], $this->store->notes('party:7'));
+        self::assertSame([], $this->store->ledger('party:7', 10));
         self::assertSame([], $this->parties->partiesOf($ada));
         self::assertSame('party:7 disbanded - - player:1', $this->lastChange());
     }

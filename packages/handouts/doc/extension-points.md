@@ -21,7 +21,9 @@ its key: `*` for everyone, or a player's reference. It keeps:
   the earliest created first;
 - the disclosures, one per handout and key — `disclosure()`, `saveDisclosure()`, `removeDisclosure()`,
   `disclosures($handout)`, the earliest revealed first, and `disclosuresFor($table, $player)`, the disclosures of the
-  table's handouts under `*` or the player's key, the earliest revealed first;
+  table's handouts under `*` or the player's key, the earliest revealed first — all three give those whose time is up
+  too, which the library leaves out —, and `removeExpired($now, $limit)`, which removes and gives those whose `until` is
+  no later than `$now`, the earliest first;
 - the staged reveals, one per handout and key — `staged()`, `saveStaged()`, `removeStaged()`, `stagedOf($handout)`, the
   earliest staged first, `due($until, $limit)`, the reveals of every table staged at a moment no later than `$until`,
   the earliest moment first, and `onCue($table, $cue, $limit)`, the earliest staged first;
@@ -32,6 +34,10 @@ its key: `*` for everyone, or a player's reference. It keeps:
 
 Moments that tie are read in the byte order of the handout's reference, then of the key or the player. A store keeps
 `due()` fast with an index on the moment of staged reveals, and `disclosuresFor()` with one on the table and the key.
+
+`removeExpired()` states its condition in the removal itself — `DELETE … WHERE until <= :now`, or the rows locked before
+they are removed —, never by the handout and the key read earlier: a handout revealed again meanwhile would be
+concealed.
 
 The library checks the limits before it writes: an application that serves concurrent requests runs each act of
 `Handouts` in a transaction, or under a lock on the handout, so that two reveals never pass the limit together, and
@@ -48,9 +54,10 @@ application, which checks `canSee()`.
 | `Change` | Player |
 |---|---|
 | `Created`, `Edited`, `Removed` | — |
-| `Revealed`, `Concealed`, `Staged`, `Unstaged`, `Withdrawn` | The player, or none for everyone |
+| `Revealed`, `Concealed`, `Expired`, `Staged`, `Unstaged`, `Withdrawn` | The player, or none for everyone |
 | `Seen`, `Forgotten` | The player |
 
 `Revealed`, `Concealed`, `Staged` and `Unstaged` are told once per player of the audience, or once for everyone.
+`Expired` is told by `clearExpired()`, after the end of the reveal: the players stopped seeing the handout before it.
 `Unstaged` is a staged reveal withdrawn by `unstage()`; `Withdrawn`, one withdrawn on its release because the handout
 is revealed to as many audiences as the limit allows.

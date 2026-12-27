@@ -11,7 +11,7 @@ use Tilttek\Downtime\Internal\Text;
 /**
  * An activity the rules of a system declare for the time between sessions — crafting, research, training, carousing —:
  * how many days it takes, what it costs, the outcomes it may end with and how one is chosen. It is checked as a whole:
- * each outcome once, each cost's resource once, every outcome the resolution names declared.
+ * each outcome once, each cost's resource once, each requirement once, every outcome the resolution names declared.
  */
 final readonly class Activity
 {
@@ -30,6 +30,9 @@ final readonly class Activity
     /** The most costs of one activity. */
     public const int MAX_COSTS = 8;
 
+    /** The most requirements of one activity. */
+    public const int MAX_REQUIREMENTS = 8;
+
     public string $name;
 
     public string $description;
@@ -40,13 +43,18 @@ final readonly class Activity
     /** @var list<Cost> */
     public array $costs;
 
+    /** @var list<Requirement> */
+    public array $requirements;
+
     /**
-     * @param string        $key         the key of the activity within the rules of its system
-     * @param string        $name        one line of 1 to `MAX_NAME` characters
-     * @param int           $days        1 to `MAX_DAYS`
-     * @param list<Outcome> $outcomes    1 to `MAX_OUTCOMES`, each key once
-     * @param list<Cost>    $costs       up to `MAX_COSTS`, each resource once
-     * @param string        $description lines of up to `MAX_DESCRIPTION` characters, possibly empty
+     * @param string            $key          the key of the activity within the rules of its system
+     * @param string            $name         one line of 1 to `MAX_NAME` characters
+     * @param int               $days         1 to `MAX_DAYS`
+     * @param list<Outcome>     $outcomes     1 to `MAX_OUTCOMES`, each key once
+     * @param list<Cost>        $costs        up to `MAX_COSTS`, each resource once
+     * @param string            $description  lines of up to `MAX_DESCRIPTION` characters, possibly empty
+     * @param list<Requirement> $requirements up to `MAX_REQUIREMENTS`, all of them needed, each activity and each
+     *                                        measure once
      *
      * @throws InvalidDowntime when a value is out of its shape or its bounds, a key or a resource comes twice, or the
      *                         resolution names an outcome the activity does not declare
@@ -59,6 +67,7 @@ final readonly class Activity
         public Resolution $resolution,
         array $costs = [],
         string $description = '',
+        array $requirements = [],
     ) {
         Identifier::key($key, 'an activity');
         $this->name = Text::line($name, self::MAX_NAME, 'name of an activity');
@@ -95,6 +104,19 @@ final readonly class Activity
             throw InvalidDowntime::because(\sprintf('The resource %s comes twice among the costs of the activity %s.', $twice, $key));
         }
 
+        if (\count($requirements) > self::MAX_REQUIREMENTS) {
+            throw InvalidDowntime::because(\sprintf('An activity has at most %d requirements.', self::MAX_REQUIREMENTS));
+        }
+
+        foreach (['activity', 'measure'] as $kind) {
+            $twice = Identifier::twice(array_filter(array_column($requirements, $kind), is_string(...)));
+
+            if (null !== $twice) {
+                throw InvalidDowntime::because(\sprintf('The %s %s comes twice among the requirements of the activity %s.', $kind, $twice, $key));
+            }
+        }
+
+        $this->requirements = $requirements;
         $this->outcomes = $outcomes;
         $this->costs = $costs;
     }

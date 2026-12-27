@@ -56,6 +56,37 @@ A key holds one entry (`Refusal::LootExists`); a party holds at most `Limits::$l
 refused with `Refusal::NotEnoughLoot`. `loot()` reads the entries, the earliest added first, ties by key. Loot a member
 carried goes back to the stash when it leaves or is erased.
 
+## The ledger
+
+Each act that moves coins or loot writes a line in the party's ledger, so that the group sees who took what:
+
+```php
+foreach ($parties->ledger($party, limit: 50) as $line) {   // the last written first
+    $line->change;     // Deposited, Withdrawn, Distributed, LootAdded, LootGiven or LootRemoved
+    $line->subject;    // 'gp', or 'loot.rope'
+    $line->name;       // 'Silk rope', the name it had then; null for coins
+    $line->quantity;   // the coins, or how many
+    $line->member;     // who received the share or carries the loot, null for the purse or the stash
+    $line->from;       // for loot given, who carried it before, null for the stash
+    $line->by;         // who acted, as the application said
+    $line->at;
+}
+
+$parties->ledger($party, 50, before: $line->number);       // the next page
+```
+
+A distribution writes one line per member who received a share. Loot that goes back to the stash because its holder
+leaves is written as `LootGiven`, with no member. An act that moves nothing — a share smaller than a coin, loot given to
+the member who already carries it — writes no line. A withdrawal names only who acted: give `$by` to know who took the
+coins.
+
+A page holds 1 to `Parties::MAX_LEDGER_PAGE` lines, 200. A party keeps its last `Limits::$ledgerPerParty` lines; the
+older ones are dropped, and the numbers of the others do not change. Which members may read the ledger is the
+application's to decide.
+
+Lines are never edited, except when a member is erased: the reference goes from every line, `erased` becomes true, and
+what moved stays. A line whose `erased` is true may have had a person where it now has null.
+
 ## Notes
 
 A member writes a note under a key, 1 to 5000 characters of UTF-8, not blank, with line breaks and tabs the only

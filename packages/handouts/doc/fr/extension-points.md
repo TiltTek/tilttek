@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b0f642ec6eb79d49289a0b9147ac0b48195c8243d8f3b28f5c89efc41af57e4 -->
+<!-- phil-dev source-sha256=f4e758dc110e210f48cb3651c78d394fe59740d886338371046b419b17b86a41 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -22,7 +22,9 @@ une audience par sa clé : `*` pour toute la table, ou la référence d'un joueu
   `handouts($table)`, le plus ancien créé d'abord ;
 - les divulgations, une par document et par clé — `disclosure()`, `saveDisclosure()`, `removeDisclosure()`,
   `disclosures($handout)`, la plus anciennement révélée d'abord, et `disclosuresFor($table, $player)`, les divulgations
-  des documents de la table sous `*` ou sous la clé du joueur, la plus anciennement révélée d'abord ;
+  des documents de la table sous `*` ou sous la clé du joueur, la plus anciennement révélée d'abord — toutes trois
+  donnent aussi celles dont la durée est écoulée, que la bibliothèque omet —, et `removeExpired($now, $limit)`, qui
+  supprime et donne celles dont `until` est au plus égal à `$now`, la plus ancienne d'abord ;
 - les révélations planifiées, une par document et par clé — `staged()`, `saveStaged()`, `removeStaged()`,
   `stagedOf($handout)`, la plus anciennement planifiée d'abord, `due($until, $limit)`, les révélations de toutes les
   tables planifiées à un moment au plus égal à `$until`, le plus ancien moment d'abord, et
@@ -35,6 +37,10 @@ une audience par sa clé : `*` pour toute la table, ou la référence d'un joueu
 Les moments à égalité sont lus dans l'ordre des octets de la référence du document, puis de la clé ou du joueur. Un
 dépôt garde `due()` rapide avec un index sur le moment des révélations planifiées, et `disclosuresFor()` avec un index
 sur la table et la clé.
+
+`removeExpired()` pose sa condition dans la suppression même — `DELETE … WHERE until <= :now`, ou les lignes
+verrouillées avant d'être supprimées —, jamais par le document et la clé lus plus tôt : un document révélé de nouveau
+entre-temps serait caché.
 
 La bibliothèque vérifie les limites avant d'écrire : une application qui sert des requêtes concurrentes exécute chaque
 acte de `Handouts` dans une transaction, ou sous un verrou sur le document, pour que deux révélations ne dépassent
@@ -52,9 +58,10 @@ appels. Un écran qui le reçoit lit le document par l'application, qui vérifie
 | `Change` | Joueur |
 |---|---|
 | `Created`, `Edited`, `Removed` | — |
-| `Revealed`, `Concealed`, `Staged`, `Unstaged`, `Withdrawn` | Le joueur, ou aucun pour toute la table |
+| `Revealed`, `Concealed`, `Expired`, `Staged`, `Unstaged`, `Withdrawn` | Le joueur, ou aucun pour toute la table |
 | `Seen`, `Forgotten` | Le joueur |
 
 `Revealed`, `Concealed`, `Staged` et `Unstaged` sont communiqués une fois par joueur de l'audience, ou une fois pour
-toute la table. `Unstaged` est une révélation planifiée retirée par `unstage()` ; `Withdrawn`, une révélation retirée à
-son déclenchement parce que le document est révélé à autant d'audiences que la limite le permet.
+toute la table. `Expired` est communiqué par `clearExpired()`, après la fin de la révélation : les joueurs ont cessé de
+voir le document avant lui. `Unstaged` est une révélation planifiée retirée par `unstage()` ; `Withdrawn`, une
+révélation retirée à son déclenchement parce que le document est révélé à autant d'audiences que la limite le permet.
