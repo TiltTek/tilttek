@@ -23,7 +23,7 @@ final readonly class DbalTableStore implements TableStore
     #[Override]
     public function settings(ResourceReference $table): ?TableSettings
     {
-        $settings = $this->connection->fetchOne(\sprintf('SELECT settings FROM %s WHERE table_ref = ?', TableSafetyTables::TABLES), [$table->toString()]);
+        $settings = $this->connection->fetchOne(\sprintf('SELECT settings FROM %s WHERE %s', TableSafetyTables::TABLES, Rows::same('table_ref')), [$table->toString(), $table->toString()]);
 
         return false === $settings ? null : TableSettings::fromArray(Rows::decode($settings));
     }
@@ -33,6 +33,7 @@ final readonly class DbalTableStore implements TableStore
     {
         $this->connection->transactional(function (Connection $connection) use ($table, $settings): void {
             $this->remove($table);
+            Rows::assertFree($connection, TableSafetyTables::TABLES, 'table_ref = ?', [$table->toString()]);
             $connection->insert(TableSafetyTables::TABLES, ['table_ref' => $table->toString(), 'settings' => Rows::json($settings->toArray())]);
         });
     }
@@ -40,6 +41,6 @@ final readonly class DbalTableStore implements TableStore
     #[Override]
     public function remove(ResourceReference $table): void
     {
-        $this->connection->delete(TableSafetyTables::TABLES, ['table_ref' => $table->toString()]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', TableSafetyTables::TABLES, Rows::same('table_ref')), [$table->toString(), $table->toString()]);
     }
 }

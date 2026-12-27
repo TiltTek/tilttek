@@ -50,9 +50,9 @@ final readonly class DbalSignalStore implements SignalStore
     public function acknowledge(ResourceReference $table, string $id, DateTimeImmutable $at): ?Signal
     {
         $changed = $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET acknowledged_at = ? WHERE id = ? AND table_ref = ? AND acknowledged_at IS NULL', TableSafetyTables::SIGNALS),
-            [Rows::utc($at), $id, $table->toString()],
-            [Types::DATETIME_IMMUTABLE, ParameterType::STRING, ParameterType::STRING],
+            \sprintf('UPDATE %s SET acknowledged_at = ? WHERE id = ? AND %s AND acknowledged_at IS NULL', TableSafetyTables::SIGNALS, Rows::same('table_ref')),
+            [Rows::utc($at), $id, $table->toString(), $table->toString()],
+            [Types::DATETIME_IMMUTABLE],
         );
 
         return 0 === $changed ? null : $this->where('id = ?', [$id], 'id')[0] ?? null;
@@ -61,9 +61,9 @@ final readonly class DbalSignalStore implements SignalStore
     #[Override]
     public function recent(ResourceReference $table, ?DateTimeImmutable $after = null, int $limit = 100, ?Audience $audience = null): array
     {
-        $condition = 'table_ref = ?';
-        $parameters = [$table->toString()];
-        $types = [ParameterType::STRING];
+        $condition = Rows::same('table_ref');
+        $parameters = [$table->toString(), $table->toString()];
+        $types = [ParameterType::STRING, ParameterType::STRING];
 
         if ($after instanceof DateTimeImmutable) {
             $condition .= ' AND raised_us > ?';
@@ -84,7 +84,7 @@ final readonly class DbalSignalStore implements SignalStore
     public function unacknowledged(ResourceReference $table, int $limit, ?string $after = null): array
     {
         [$condition, $parameters] = $this->waiting($table);
-        $raisedAt = null === $after ? false : $this->connection->fetchOne('SELECT raised_us FROM '.TableSafetyTables::SIGNALS.' WHERE id = ? AND table_ref = ?', [$after, $table->toString()]);
+        $raisedAt = null === $after ? false : $this->connection->fetchOne('SELECT raised_us FROM '.TableSafetyTables::SIGNALS.' WHERE id = ? AND '.Rows::same('table_ref'), [$after, $table->toString(), $table->toString()]);
 
         if (false !== $raisedAt) {
             $raisedAt = Rows::integer($raisedAt);
@@ -108,7 +108,7 @@ final readonly class DbalSignalStore implements SignalStore
     #[Override]
     public function lastCheckIn(ResourceReference $table): ?Signal
     {
-        return $this->where('table_ref = ? AND kind = ?', [$table->toString(), SignalKind::CheckIn->value], 'raised_us DESC, id DESC', 1)[0] ?? null;
+        return $this->where(Rows::same('table_ref').' AND kind = ?', [$table->toString(), $table->toString(), SignalKind::CheckIn->value], 'raised_us DESC, id DESC', 1)[0] ?? null;
     }
 
     #[Override]
@@ -116,8 +116,8 @@ final readonly class DbalSignalStore implements SignalStore
     {
         $counts = [];
         $rows = $this->connection->fetchAllAssociative(
-            \sprintf('SELECT kind, COUNT(*) AS answers FROM %s WHERE check_in = ? AND table_ref = ? GROUP BY kind', TableSafetyTables::SIGNALS),
-            [$checkIn, $table->toString()],
+            \sprintf('SELECT kind, COUNT(*) AS answers FROM %s WHERE check_in = ? AND %s GROUP BY kind', TableSafetyTables::SIGNALS, Rows::same('table_ref')),
+            [$checkIn, $table->toString(), $table->toString()],
         );
 
         foreach ($rows as $row) {
@@ -130,13 +130,13 @@ final readonly class DbalSignalStore implements SignalStore
     #[Override]
     public function ofParticipant(ResourceReference $participant): array
     {
-        return $this->where('raised_by = ?', [$participant->toString()], 'raised_us, id');
+        return $this->where(Rows::same('raised_by'), [$participant->toString(), $participant->toString()], 'raised_us, id');
     }
 
     #[Override]
     public function forgetParticipant(ResourceReference $participant): int
     {
-        return (int) $this->connection->update(TableSafetyTables::SIGNALS, ['raised_by' => null], ['raised_by' => $participant->toString()]);
+        return (int) $this->connection->executeStatement(\sprintf('UPDATE %s SET raised_by = NULL WHERE %s', TableSafetyTables::SIGNALS, Rows::same('raised_by')), [$participant->toString(), $participant->toString()]);
     }
 
     #[Override]
@@ -155,8 +155,8 @@ final readonly class DbalSignalStore implements SignalStore
         $alerts = array_map(static fn (SignalKind $kind): string => $kind->value, SignalKind::alerts());
 
         return [
-            \sprintf('table_ref = ? AND acknowledged_at IS NULL AND kind IN (%s)', implode(', ', array_fill_keys($alerts, '?'))),
-            [$table->toString(), ...$alerts],
+            \sprintf('%s AND acknowledged_at IS NULL AND kind IN (%s)', Rows::same('table_ref'), implode(', ', array_fill_keys($alerts, '?'))),
+            [$table->toString(), $table->toString(), ...$alerts],
         ];
     }
 

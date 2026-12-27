@@ -49,7 +49,8 @@ final class Places
     }
 
     /**
-     * The place after the last one of the rows with these values.
+     * The place after the last one of the rows with these values. The values are compared as the unique index of the
+     * places compares them, final spaces ignored on MySQL: two tables it takes for one share their places.
      *
      * @param array<string, string> $rows by column
      */

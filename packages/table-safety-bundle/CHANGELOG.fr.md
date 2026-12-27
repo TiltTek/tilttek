@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8df5ddab181315fc67b6150cfe9ccb31857a375b18e156ab024827cb8ed55b4 -->
+<!-- phil-dev source-sha256=cd41c3e2acf0e4f534f0116833fa4b9515d97706c6d9e35e64219f46c172f4db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,11 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.4 à l
   remplacés, exportés ou effacés comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du
   serveur, qui ignore la casse et les accents. `TableSafetyTables::configure()` prend la plateforme de la connexion, que
   l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les lignes et voiles, la session zéro, les étoiles et souhaits et la place à la table de `ann`
+  ne sont plus lus, comptés, exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des
+  espaces finales, que ces bases ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de
+  l'autre est refusée avec `InvalidAnswer`, que les formulaires montrent comme une erreur, et la sienne reste telle
+  quelle.
 
 ## 0.4.0-alpha - 2026-12-26
 

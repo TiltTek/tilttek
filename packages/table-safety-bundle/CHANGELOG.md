@@ -21,6 +21,10 @@ to run.
   replaced, exported or erased as those of `Ann` or `ánn`: the tables took the default collation of the server, which
   ignores case and accents. `TableSafetyTables::configure()` takes the platform of the connection, which the schema
   listener gives.
+- On MySQL and MariaDB, the lines and veils, the session zero, the stars and wishes and the place at the table of `ann`
+  are no longer read, counted, exported or erased as those of a member whose identifier differs by final spaces only,
+  which these databases ignore: the lengths are compared too. A row whose key is already the other's is refused with
+  `InvalidAnswer`, which the forms show as an error, and theirs stays as it is.
 
 ## 0.4.0-alpha - 2026-12-26
 

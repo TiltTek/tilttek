@@ -6,6 +6,9 @@ namespace Tilttek\TableSafetyBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
+use Tilttek\TableSafety\Exception\InvalidAnswer;
 use UnexpectedValueException;
 
 /**
@@ -16,6 +19,31 @@ final class Rows
 {
     private function __construct()
     {
+    }
+
+    /**
+     * The condition of a column equal to a text, given twice. MySQL's `utf8mb4_bin` ignores the spaces that end a text:
+     * without the lengths, `member:ann ` would equal `member:ann`.
+     */
+    public static function same(string $column): string
+    {
+        return \sprintf('%1$s = ? AND LENGTH(%1$s) = LENGTH(?)', $column);
+    }
+
+    /**
+     * Refuses a key whose row is another's: called once the row of the very key is deleted, any row the condition still
+     * finds, compared without the lengths, differs by final spaces only.
+     *
+     * @param list<mixed>                $parameters
+     * @param list<ParameterType|string> $types
+     *
+     * @throws InvalidAnswer
+     */
+    public static function assertFree(Connection $connection, string $table, string $condition, array $parameters, array $types = []): void
+    {
+        if (false !== $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE %s', $table, $condition), $parameters, $types)) {
+            throw InvalidAnswer::because('An identifier that differs by final spaces only is already kept, and MySQL and MariaDB take the two for the same: give each its own.');
+        }
     }
 
     public static function utc(DateTimeImmutable $date): DateTimeImmutable
