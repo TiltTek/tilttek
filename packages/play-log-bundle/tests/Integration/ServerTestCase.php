@@ -61,6 +61,8 @@ abstract class ServerTestCase extends PlayStoreTestCase
 
     public function testAMigrationGeneratedAgainChangesNothing(): void
     {
+        // The packages of the monorepo share one database.
+        $this->connection()->getConfiguration()->setSchemaAssetsFilter(static fn (string $name): bool => str_starts_with($name, 'tilttek_play_log_'));
         $manager = Database::manager($this->connection());
         $classes = $manager->getMetadataFactory()->getAllMetadata();
 
