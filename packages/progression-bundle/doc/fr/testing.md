@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b31306578c2fd22820e49923648ce4807f54c98541bf76569b0b35201087807b -->
+<!-- phil-dev source-sha256=6c3f96b61bb264401ba2d46a46dc63891fa2dd5a58a902dfc1c12fe1191f4c8b -->
 # Tests
 
 ## Les tests du bundle
@@ -23,3 +23,11 @@ n'est alors enregistré.
 
 Configurez `store: memory` dans l'environnement de test, enregistrez des activités par `Tilttek\Activity\Journal`, puis
 lisez `Tilttek\Progression\Progression`. Figez le service `clock` pour tester les séries et les saisons.
+
+## La migration de la collation
+
+`ServerProgressionTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_PROGRESSION_TEST_MYSQL_URL` et `TILTTEK_PROGRESSION_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.
