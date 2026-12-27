@@ -24,6 +24,6 @@ final readonly class GameEngineSchemaListener
             return;
         }
 
-        $event->setSchema(GameEngineTables::configure($event->getSchema()));
+        $event->setSchema(GameEngineTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

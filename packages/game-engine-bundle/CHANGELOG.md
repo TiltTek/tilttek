@@ -6,6 +6,20 @@ All notable changes to `tilttek/game-engine-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. See [Upgrading from
+0.3](doc/storage.md#upgrading-from-03). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the identifier `Table-1` no longer opens, appends to or removes the table `table-1`: the tables
+  took the default collation of the server, which ignores case and accents. `GameEngineTables::configure()` takes the
+  platform of the connection, which the schema listener gives.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Security

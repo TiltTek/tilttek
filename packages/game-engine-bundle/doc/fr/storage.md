@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2f6e170762ff17bdecfa621ee2c19bf5ceb4bc238d60947b1f6214fa8558fd7 -->
+<!-- phil-dev source-sha256=312590dd33ffa220d4b3e9c72998b80d862a87b5e5b3d3d0fab53b7c42b2b7f1 -->
 # Stockage
 
 ## Les journaux
@@ -110,3 +110,33 @@ exporter ni à effacer.
 
 La garde attrape les erreurs usuelles, pas toutes les façons de nommer une personne : un siège tiré au hasard ou numéroté
 dans la table est celui qui garde le journal libre de renseignements personnels.
+
+## Mise à niveau depuis la 0.3
+
+Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
+maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
+chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
+calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\GameEngineBundle\Infrastructure\Doctrine\GameEngineTables;
+
+$manager = $connection->createSchemaManager();
+$tables = GameEngineTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**Ce que la collation avait déjà confondu.** Une table dont l'identifiant ne diffère d'un autre que par la casse,
+`Table-1` après `table-1`, ne pouvait pas être créée, et son identifiant ouvrait l'autre table. Chaque journal a gardé
+ses lignes et son identifiant : après la migration, seuls les identifiants que l'application a donnés à une table
+jamais créée ne trouvent rien. Les identifiants que l'application écrit d'une seule façon, comme les ULID, n'ont jamais
+été confondus.

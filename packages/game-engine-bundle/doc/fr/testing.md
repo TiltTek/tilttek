@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe0087e4ad7195e877111dfe03a1985e4ea4327236fe69525a5afd1787143ee3 -->
+<!-- phil-dev source-sha256=9ad0e18ed718c0d02b0e9ea3ca86fb4617f34ed022d82cd5fae98319a98ce726 -->
 # Tests
 
 ## Les tests du paquet
@@ -52,3 +52,11 @@ tilttek_game_engine:
 $tables = static::getContainer()->get(GameTables::class);
 $tables->open('chess', 'table:1', ['seat:1', 'seat:2'], [], str_repeat('0', 64));
 ```
+
+## La migration de la collation
+
+`ServerGameEngineTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_GAME_ENGINE_TEST_MYSQL_URL` et `TILTTEK_GAME_ENGINE_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

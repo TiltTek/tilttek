@@ -50,3 +50,11 @@ tilttek_game_engine:
 $tables = static::getContainer()->get(GameTables::class);
 $tables->open('chess', 'table:1', ['seat:1', 'seat:2'], [], str_repeat('0', 64));
 ```
+
+## The migration of the collation
+
+`ServerGameEngineTablesCollationTestCase` creates the tables of the version before on MySQL and PostgreSQL, writes two
+rows in each, brings them to the tables of the schema listener, and checks that every row is kept, that nothing is left
+to migrate and that identifiers which differ by case or accents are written beside them. The URLs are read from
+`TILTTEK_GAME_ENGINE_TEST_MYSQL_URL` and `TILTTEK_GAME_ENGINE_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL` and
+`PHIL_TEST_POSTGRESQL_URL`; without them, the tests are skipped.
