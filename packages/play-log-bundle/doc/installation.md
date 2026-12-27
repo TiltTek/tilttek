@@ -24,6 +24,10 @@ tilttek_play_log:
     prefix: /plays
 ```
 
+The container does not build without the catalogue of games: with Symfony Flex, `composer require` ends on the error of
+`cache:clear`, which names `Tilttek\GameCatalog\Catalog`. Set `catalog_store` in
+`config/packages/tilttek_play_log.yaml` first, or define that service, then run `composer install` again.
+
 ## The recipes of the kit
 
 The pages are drawn with the recipes `alert`, `badge` and `button` of the PHIL UX kit, `phil/ux-kit-bundle`, which the

@@ -27,3 +27,4 @@ The next version is 0.1.0-alpha.
 - The texts of the pages in English and in French.
 - `phil/ux-kit-bundle` is required, with its recipes `alert`, `badge` and `button` declared: the pages call them through
   `phil_ux_kit()`.
+- The recipe says to give the catalogue of games first: the container does not build without it.
