@@ -1,0 +1,16 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-boundless",
+    "system": "boundless",
+    "version": "1.4",
+    "source": {
+        "title": "Boundless Core Rules 1.4",
+        "licence": "ORC",
+        "attribution": "This product is based on Boundless, published by Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and is licensed for use under the Open RPG Creative License. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.azoralaw.com/orclicense and others. All warranties are disclaimed as set forth therein.",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.com/boundless/game/rules"
+    },
+    "documents": {
+        "system.json": "eab61eac1e26a5b1410322033ccb9acfd9d416f04e2214bf5673c6f72dc5aecb"
+    }
+}

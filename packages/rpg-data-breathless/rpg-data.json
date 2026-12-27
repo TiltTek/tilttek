@@ -1,0 +1,16 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-breathless",
+    "system": "breathless",
+    "version": "2e",
+    "source": {
+        "title": "Breathless SRD, second edition",
+        "licence": "ORC",
+        "attribution": "This product is based on Breathless, published by Fari RPGs (https://farirpgs.com/), developed and authored by Rene-Pier Deshaies-Gelinas, and is licensed for use under the Open RPG Creative License. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.azoralaw.com/orclicense and others. All warranties are disclaimed as set forth therein.",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.com/breathless/creator-kit/breathless-srd/"
+    },
+    "documents": {
+        "system.json": "f059ab8279d9e395f58bcc3e0544245ab03304d1be94dac222a58660127a4786"
+    }
+}

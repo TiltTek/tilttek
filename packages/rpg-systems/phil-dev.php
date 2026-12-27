@@ -7,7 +7,11 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true],
+    'docs' => [
+        'public' => true,
+        // The name of a game whose data package the documentation lists.
+        'words' => ['Firelights'],
+    ],
     'deptrac' => [
         // Composer's runtime API, which every Composer 2.2 install provides through `composer-runtime-api`: the data
         // packages installed are listed by `InstalledDataPackages`.

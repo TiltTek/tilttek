@@ -1,0 +1,37 @@
+{
+    "name": "tilttek/rpg-data-basic-roleplaying",
+    "description": "Use Basic Roleplaying characteristics, skills, professions, powers and armor in your app without retyping them, with the ORC License notice they require.",
+    "license": "LicenseRef-ORC",
+    "type": "tilttek-rpg-data",
+    "keywords": [
+        "rpg",
+        "ttrpg",
+        "rpg-data",
+        "basic-roleplaying",
+        "brp",
+        "d100",
+        "orc-license"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Maintainer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "tilttek/rpg-systems": "^0.2@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\RpgDataBasicRoleplaying\\Tests\\": "tests/"
+        }
+    }
+}

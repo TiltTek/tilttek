@@ -1,0 +1,297 @@
+{
+    "attribution": "This product is based on Boundless, published by Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and is licensed for use under the Open RPG Creative License. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.azoralaw.com/orclicense and others. All warranties are disclaimed as set forth therein.",
+    "tables": {
+        "attributes": [
+            {
+                "key": "strength",
+                "name": "Strength",
+                "description": "Physical power, endurance and resistance to bodily harm."
+            },
+            {
+                "key": "agility",
+                "name": "Agility",
+                "description": "Reflexes, stealth and precise movement."
+            },
+            {
+                "key": "presence",
+                "name": "Presence",
+                "description": "Awareness, instinct and influence on others."
+            },
+            {
+                "key": "willpower",
+                "name": "Willpower",
+                "description": "Resolve, magic and resistance to mental strain."
+            }
+        ],
+        "conditions": [
+            {
+                "key": "fatigued",
+                "name": "Fatigued"
+            },
+            {
+                "key": "sick",
+                "name": "Sick"
+            },
+            {
+                "key": "deprived",
+                "name": "Deprived"
+            },
+            {
+                "key": "poisoned",
+                "name": "Poisoned"
+            }
+        ],
+        "positions": [
+            {
+                "key": "absolute",
+                "name": "Absolute",
+                "description": "Success is certain: no roll."
+            },
+            {
+                "key": "good",
+                "name": "Good",
+                "description": "A 4, 5 or 6 is a Hit."
+            },
+            {
+                "key": "standard",
+                "name": "Standard",
+                "description": "A 5 or 6 is a Hit."
+            },
+            {
+                "key": "bad",
+                "name": "Bad",
+                "description": "Only a 6 is a Hit."
+            },
+            {
+                "key": "impossible",
+                "name": "Impossible",
+                "description": "Success is out of reach: no roll."
+            }
+        ],
+        "pools": [
+            {
+                "key": "usage-pool",
+                "name": "Usage Pool",
+                "description": "What is left of an item: its quantity or its durability."
+            },
+            {
+                "key": "event-pool",
+                "name": "Event Pool",
+                "description": "The time left before an event happens."
+            },
+            {
+                "key": "strain-pool",
+                "name": "Strain Pool",
+                "description": "How long a character holds under pressure."
+            }
+        ],
+        "physiques": [
+            {
+                "key": "lean",
+                "name": "Lean"
+            },
+            {
+                "key": "broad",
+                "name": "Broad"
+            },
+            {
+                "key": "tall",
+                "name": "Tall"
+            },
+            {
+                "key": "short",
+                "name": "Short"
+            },
+            {
+                "key": "muscular",
+                "name": "Muscular"
+            },
+            {
+                "key": "scarred",
+                "name": "Scarred"
+            }
+        ],
+        "ages": [
+            {
+                "key": "very-young",
+                "name": "Very young"
+            },
+            {
+                "key": "young",
+                "name": "Young"
+            },
+            {
+                "key": "adult",
+                "name": "Adult"
+            },
+            {
+                "key": "middle-aged",
+                "name": "Middle-aged"
+            },
+            {
+                "key": "older",
+                "name": "Older"
+            },
+            {
+                "key": "ancient",
+                "name": "Ancient"
+            }
+        ],
+        "looks": [
+            {
+                "key": "calm",
+                "name": "Calm"
+            },
+            {
+                "key": "sharp",
+                "name": "Sharp"
+            },
+            {
+                "key": "tired",
+                "name": "Tired"
+            },
+            {
+                "key": "focused",
+                "name": "Focused"
+            },
+            {
+                "key": "cold",
+                "name": "Cold"
+            },
+            {
+                "key": "gentle",
+                "name": "Gentle"
+            }
+        ],
+        "speeches": [
+            {
+                "key": "quiet",
+                "name": "Quiet"
+            },
+            {
+                "key": "rough",
+                "name": "Rough"
+            },
+            {
+                "key": "clear",
+                "name": "Clear"
+            },
+            {
+                "key": "warm",
+                "name": "Warm"
+            },
+            {
+                "key": "fast",
+                "name": "Fast"
+            },
+            {
+                "key": "slow",
+                "name": "Slow"
+            }
+        ],
+        "physical-spells": [
+            {
+                "key": "flame",
+                "name": "Flame"
+            },
+            {
+                "key": "frost",
+                "name": "Frost"
+            },
+            {
+                "key": "stone",
+                "name": "Stone"
+            },
+            {
+                "key": "storm",
+                "name": "Storm"
+            },
+            {
+                "key": "blood",
+                "name": "Blood"
+            },
+            {
+                "key": "bone",
+                "name": "Bone"
+            }
+        ],
+        "physical-effects": [
+            {
+                "key": "burn",
+                "name": "Burn"
+            },
+            {
+                "key": "freeze",
+                "name": "Freeze"
+            },
+            {
+                "key": "shatter",
+                "name": "Shatter"
+            },
+            {
+                "key": "push",
+                "name": "Push"
+            },
+            {
+                "key": "bind",
+                "name": "Bind"
+            },
+            {
+                "key": "shape",
+                "name": "Shape"
+            }
+        ],
+        "ethereal-spells": [
+            {
+                "key": "shadow",
+                "name": "Shadow"
+            },
+            {
+                "key": "spirit",
+                "name": "Spirit"
+            },
+            {
+                "key": "dream",
+                "name": "Dream"
+            },
+            {
+                "key": "mind",
+                "name": "Mind"
+            },
+            {
+                "key": "light",
+                "name": "Light"
+            },
+            {
+                "key": "fate",
+                "name": "Fate"
+            }
+        ],
+        "ethereal-effects": [
+            {
+                "key": "reveal",
+                "name": "Reveal"
+            },
+            {
+                "key": "curse",
+                "name": "Curse"
+            },
+            {
+                "key": "charm",
+                "name": "Charm"
+            },
+            {
+                "key": "drain",
+                "name": "Drain"
+            },
+            {
+                "key": "silence",
+                "name": "Silence"
+            },
+            {
+                "key": "veil",
+                "name": "Veil"
+            }
+        ]
+    }
+}

@@ -16,6 +16,13 @@ monorepo runs them.
 | [`tilttek/rpg-data-srd-5.2`](../packages/rpg-data-srd-5.2/) | System Reference Document 5.2.1 | 5.2.1 | CC BY 4.0 | `SRD_CC_v5.2.1.pdf`, 6 031 375 bytes |
 | [`tilttek/rpg-data-fate-core`](../packages/rpg-data-fate-core/) | Fate Core System and Fate Accelerated Edition | 2013 | CC BY 3.0 | `CC-BY-SRDs.zip`, 920 452 bytes |
 | [`tilttek/rpg-data-pf2e`](../packages/rpg-data-pf2e/) | Pathfinder Player Core and Pathfinder GM Core | 2023 | ORC | None: printed books |
+| [`tilttek/rpg-data-24xx`](../packages/rpg-data-24xx/) | 24XX | 1.41 | CC BY 4.0 | `24XX SRD.txt`, 10 817 bytes |
+| [`tilttek/rpg-data-boundless`](../packages/rpg-data-boundless/) | Boundless | 1.4 | ORC | None: a web page |
+| [`tilttek/rpg-data-breathless`](../packages/rpg-data-breathless/) | Breathless | 2e | ORC | None: a web page |
+| [`tilttek/rpg-data-charge`](../packages/rpg-data-charge/) | Charge | 1.2 | CC BY 4.0 | `charge-srd.md`, 40 254 bytes |
+| [`tilttek/rpg-data-basic-roleplaying`](../packages/rpg-data-basic-roleplaying/) | Basic Roleplaying | 2023 | ORC | The ORC Content Document, a PDF |
+| [`tilttek/rpg-data-dungeon-world`](../packages/rpg-data-dungeon-world/) | Dungeon World | 2023 | CC BY 3.0 | The XML files of the authors' repository |
+| [`tilttek/rpg-data-firelights`](../packages/rpg-data-firelights/) | Firelights | 2026-12-26 | CC BY 4.0 | None: a web page |
 
 The address, size and SHA-256 digest of each upstream file are in the package's manifest, `rpg-data.json`.
 
@@ -35,6 +42,33 @@ attribution of every record. The package's README and `LICENSE` add the other no
 credit the package, its Reserved Material — none of its own — and its Expressly Designated Licensed Material — none.
 Only material the ORC License covers is taken: no proper noun, setting or other Reserved Material. Material under the
 OGL 1.0a is refused, whatever the source.
+
+## 24XX, Boundless, Breathless and Charge
+
+The profiles of these small systems are in `tools/profiles.php`. Boundless and Breathless were read from a web page,
+which is no file whose digest holds, so their manifests name no upstream file. 24XX and Charge were read from the text
+file their authors offer on itch.io, whose address expires: their manifests name the page, the size and the digest.
+Their extracts in `extracts/` are written by hand from the page or the file: the names and numbers of the rules, and
+short descriptions written for the package. Neither their setting, nor their characters, nor their long texts are taken.
+`php data/tools/build.php boundless` builds a package, and `php data/tools/build.php charge <charge-srd.md>` one whose
+file is named.
+
+24XX, Boundless and Breathless have a French translation of an older version: 1.3 for 24XX, 1.0 for the two others. That
+of Charge was not found. The packages are in English until a translation of the same version is read.
+
+## Basic Roleplaying, Dungeon World and Firelights
+
+Their profiles are in `tools/profiles.php` too. The packages are in English: no free French translation of the same
+version was found.
+
+- **Basic Roleplaying** is read from the ORC Content Document, never from the older BRP System Reference Document, whose
+  licence is another. Its extract, the names and figures of its tables, is written on macOS by
+  `swift data/tools/pdf-text.swift <document.pdf> > <document.txt>`, then
+  `php data/tools/extract-basic-roleplaying.php <document.txt> data/extracts/basic-roleplaying.json`.
+- **Dungeon World** is extracted by `php data/tools/extract-dungeon-world.php <directory> data/extracts/dungeon-world.json`,
+  where `<directory>` is the root of the authors' repository at the commit the manifest names. `php data/tools/build.php
+  dungeon-world <directory>` writes the package and the digest of each file.
+- **Firelights** is read from a web page, like Boundless and Breathless.
 
 ## Rebuilding a package
 
