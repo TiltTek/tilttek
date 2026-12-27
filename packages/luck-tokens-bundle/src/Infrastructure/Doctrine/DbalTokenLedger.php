@@ -38,8 +38,8 @@ final readonly class DbalTokenLedger implements TokenLedger
     public function entries(ResourceReference $table): array
     {
         return $this->hydrate($this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE table_ref = ? ORDER BY position', self::COLUMNS, LuckTokensTables::ENTRIES),
-            [$table->toString()],
+            \sprintf('SELECT %s FROM %s WHERE %s ORDER BY position', self::COLUMNS, LuckTokensTables::ENTRIES, Rows::same('table_ref')),
+            [$table->toString(), $table->toString()],
         ));
     }
 
@@ -55,12 +55,12 @@ final readonly class DbalTokenLedger implements TokenLedger
         $balance = $this->connection->createQueryBuilder()
             ->select('balance')
             ->from(LuckTokensTables::ENTRIES)
-            ->where('table_ref = ?')
+            ->where(Rows::same('table_ref'))
             ->andWhere('token_kind = ?')
-            ->andWhere('holder = ?')
+            ->andWhere(Rows::same('holder'))
             ->orderBy('position', 'DESC')
             ->setMaxResults(1)
-            ->setParameters([$table->toString(), $kind, $holder->toString()])
+            ->setParameters([$table->toString(), $table->toString(), $kind, $holder->toString(), $holder->toString()])
             ->fetchOne();
 
         return false === $balance ? 0 : Rows::integer($balance);
@@ -72,8 +72,8 @@ final readonly class DbalTokenLedger implements TokenLedger
         return array_map(
             static fn (mixed $holder): ResourceReference => ResourceReference::fromString(Rows::text($holder)),
             $this->connection->fetchFirstColumn(
-                \sprintf('SELECT holder FROM %s WHERE table_ref = ? AND token_kind IS NOT NULL GROUP BY holder HAVING MAX(position) <> MAX(CASE WHEN entry_type = ? THEN position ELSE 0 END) ORDER BY MIN(position)', LuckTokensTables::ENTRIES),
-                [$table->toString(), EntryType::ReplacedOut->value],
+                \sprintf('SELECT holder FROM %s WHERE %s AND token_kind IS NOT NULL GROUP BY holder, LENGTH(holder) HAVING MAX(position) <> MAX(CASE WHEN entry_type = ? THEN position ELSE 0 END) ORDER BY MIN(position)', LuckTokensTables::ENTRIES, Rows::same('table_ref')),
+                [$table->toString(), $table->toString(), EntryType::ReplacedOut->value],
             ),
         );
     }
@@ -82,8 +82,8 @@ final readonly class DbalTokenLedger implements TokenLedger
     public function operation(ResourceReference $table, string $operation): array
     {
         return $this->hydrate($this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE table_ref = ? AND operation_id = ? ORDER BY position', self::COLUMNS, LuckTokensTables::ENTRIES),
-            [$table->toString(), $operation],
+            \sprintf('SELECT %s FROM %s WHERE %s AND operation_id = ? ORDER BY position', self::COLUMNS, LuckTokensTables::ENTRIES, Rows::same('table_ref')),
+            [$table->toString(), $table->toString(), $operation],
         ));
     }
 
@@ -93,11 +93,11 @@ final readonly class DbalTokenLedger implements TokenLedger
         return false !== $this->connection->createQueryBuilder()
             ->select('position')
             ->from(LuckTokensTables::ENTRIES)
-            ->where('table_ref = ?')
+            ->where(Rows::same('table_ref'))
             ->andWhere('session_key = ?')
             ->andWhere('entry_type = ?')
             ->setMaxResults(1)
-            ->setParameters([$table->toString(), $session, EntryType::SessionStarted->value])
+            ->setParameters([$table->toString(), $table->toString(), $session, EntryType::SessionStarted->value])
             ->fetchOne();
     }
 
@@ -123,6 +123,8 @@ final readonly class DbalTokenLedger implements TokenLedger
                 }
             });
         } catch (UniqueConstraintViolationException|RetryableException) {
+            Rows::assertFree($this->connection, LuckTokensTables::ENTRIES, Rows::near('table_ref'), [$table->toString(), $table->toString()]);
+
             throw LedgerConflict::after($table, $after, $this->last($table));
         }
     }
@@ -138,9 +140,9 @@ final readonly class DbalTokenLedger implements TokenLedger
         $to = $pseudonym->toString();
 
         return $this->connection->transactional(static function (Connection $connection) use ($from, $to): int {
-            $erased = Rows::integer($connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE holder = ? OR actor = ?', LuckTokensTables::ENTRIES), [$from, $from]));
-            $connection->executeStatement(\sprintf('UPDATE %s SET holder = ?, reason = NULL WHERE holder = ?', LuckTokensTables::ENTRIES), [$to, $from]);
-            $connection->executeStatement(\sprintf('UPDATE %s SET actor = ? WHERE actor = ?', LuckTokensTables::ENTRIES), [$to, $from]);
+            $erased = Rows::integer($connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE (%s) OR (%s)', LuckTokensTables::ENTRIES, Rows::same('holder'), Rows::same('actor')), [$from, $from, $from, $from]));
+            $connection->executeStatement(\sprintf('UPDATE %s SET holder = ?, reason = NULL WHERE %s', LuckTokensTables::ENTRIES, Rows::same('holder')), [$to, $from, $from]);
+            $connection->executeStatement(\sprintf('UPDATE %s SET actor = ? WHERE %s', LuckTokensTables::ENTRIES, Rows::same('actor')), [$to, $from, $from]);
 
             return $erased;
         });
@@ -148,7 +150,7 @@ final readonly class DbalTokenLedger implements TokenLedger
 
     private static function lastOn(Connection $connection, ResourceReference $table): int
     {
-        return Rows::integer($connection->fetchOne(\sprintf('SELECT COALESCE(MAX(position), 0) FROM %s WHERE table_ref = ?', LuckTokensTables::ENTRIES), [$table->toString()]));
+        return Rows::integer($connection->fetchOne(\sprintf('SELECT COALESCE(MAX(position), 0) FROM %s WHERE %s', LuckTokensTables::ENTRIES, Rows::same('table_ref')), [$table->toString(), $table->toString()]));
     }
 
     /**

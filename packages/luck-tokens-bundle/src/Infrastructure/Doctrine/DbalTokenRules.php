@@ -33,7 +33,7 @@ final readonly class DbalTokenRules implements TokenRules
     #[Override]
     public function rulesFor(ResourceReference $table): ?TableRules
     {
-        $json = $this->connection->fetchOne(\sprintf('SELECT rules FROM %s WHERE table_ref = ?', LuckTokensTables::RULES), [$table->toString()]);
+        $json = $this->connection->fetchOne(\sprintf('SELECT rules FROM %s WHERE %s', LuckTokensTables::RULES, Rows::same('table_ref')), [$table->toString(), $table->toString()]);
 
         return false === $json ? null : TableRules::fromJson($table, Rows::text($json));
     }
@@ -47,7 +47,8 @@ final readonly class DbalTokenRules implements TokenRules
         $json = json_encode($rules->toArray(), \JSON_THROW_ON_ERROR);
 
         $this->connection->transactional(static function (Connection $connection) use ($table, $json): void {
-            $connection->delete(LuckTokensTables::RULES, ['table_ref' => $table]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LuckTokensTables::RULES, Rows::same('table_ref')), [$table, $table]);
+            Rows::assertFree($connection, LuckTokensTables::RULES, Rows::near('table_ref'), [$table, $table]);
             $connection->insert(LuckTokensTables::RULES, ['table_ref' => $table, 'rules' => $json]);
         });
     }
@@ -101,6 +102,6 @@ final readonly class DbalTokenRules implements TokenRules
      */
     public function remove(ResourceReference $table): bool
     {
-        return 0 < $this->connection->delete(LuckTokensTables::RULES, ['table_ref' => $table->toString()]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LuckTokensTables::RULES, Rows::same('table_ref')), [$table->toString(), $table->toString()]);
     }
 }
