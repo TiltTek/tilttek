@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16b93d8e1effeb0d90439c02786d71aa390ceaad25dcb0160cc7f05e7af9f7cf -->
+<!-- phil-dev source-sha256=7f3a92f9cae752f389c45323e1c27862137109b482cab8dfb160fb6dd27e798d -->
 # Installation
 
 ```sh
@@ -79,5 +79,3 @@ Les [points d'extension](extension-points.md) montrent les services, et la [conf
 | `tilttek/game-night-bundle` | Les soirées de jeux, dont les suggestions lisent les jeux que les membres ont accepté d'y montrer. |
 
 Les pages fonctionnent sans JavaScript.
-
-[kit]: https://github.com/parler-haut-interagir-librement/ux-kit-bundle/blob/main/doc/installation.md

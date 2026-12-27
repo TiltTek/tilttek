@@ -2,21 +2,22 @@
 
 [Français](README.fr.md)
 
-**Game shelves in a Symfony application: members list the games they own, trade and wish, import their collection and choose who sees it.**
+**Game shelves in a Symfony application: members list the games they own, trade and wish, import their collection and
+choose who sees it.**
 
-tilttek/game-shelf-bundle brings `tilttek/game-shelf` to a Symfony application. The library holds the rules — the copies and
-their statuses, the wishes and their order, the notes, the import — and `tilttek/game-catalog` the games; the bundle adds
-the tables, the pages, the access and the requests about personal data. An application without Symfony uses the library
-alone.
+tilttek/game-shelf-bundle brings `tilttek/game-shelf` to a Symfony application. The library holds the rules — the copies
+and their statuses, the wishes and their order, the notes, the import — and `tilttek/game-catalog` the games; the bundle
+adds the tables, the pages, the access and the requests about personal data. An application without Symfony uses the
+library alone.
 
 - **One line per box.** Two editions of a game are two copies: one kept, the other for trade.
 - **A wishlist in the member's own order**, by level first, moved up and down with two buttons.
-- **Private until the member says so.** The shelf and the wishlist are each shown to nobody, to the signed-in members or to
-  anyone. The location of a box and the notes are never shown.
-- **Game nights apart.** Showing one's games at a night is a choice of its own: a private shelf can be of use there, and a
-  public one can stay out of it.
-- **A collection brought in one file**, exported from BoardGameGeek or RPGGeek. A file read in part never marks a game as
-  given away.
+- **Private until the member says so.** The shelf and the wishlist are each shown to nobody, to the signed-in members or
+  to anyone. The location of a box and the notes are never shown.
+- **Game nights apart.** Showing one's games at a night is a choice of its own: a private shelf can be of use there, and
+  a public one can stay out of it.
+- **A collection brought in one file**, exported from BoardGameGeek or RPGGeek. A file read in part never marks a game
+  as given away.
 - **What a member keeps, they can take**: their copies, their wishes and their notes in CSV.
 - **Works without JavaScript**, in English and in French.
 
@@ -78,8 +79,8 @@ PHP 8.5 or later, Symfony 8.2 or later, and Doctrine's ORM 3.8 or later. The app
 ## Contributing
 
 Contributions are welcome on the PHIL monorepo: read the [contributing guide](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md). Report a vulnerability in private, as the [security policy](SECURITY.md) explains,
-never in a public issue.
+[code of conduct](CODE_OF_CONDUCT.md). Report a vulnerability in private, as the [security policy](SECURITY.md)
+explains, never in a public issue.
 
 ## License
 

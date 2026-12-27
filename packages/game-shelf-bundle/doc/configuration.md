@@ -26,6 +26,7 @@ tilttek_game_shelf:
 
 ## The catalogue
 
-With `catalog_store`, the bundle defines the service `Tilttek\GameCatalog\Catalog` on that store. `tilttek/game-night-bundle`
-has the same option: give both the same service. An application whose catalogue has an observer or a barcode resolver leaves
-the option out and defines the service itself; the pages of the import are then not found.
+With `catalog_store`, the bundle defines the service `Tilttek\GameCatalog\Catalog` on that store.
+`tilttek/game-night-bundle` has the same option: give both the same service. An application whose catalogue has an
+observer or a barcode resolver leaves the option out and defines the service itself; the pages of the import are then
+not found.

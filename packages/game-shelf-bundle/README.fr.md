@@ -1,21 +1,23 @@
-<!-- phil-dev source-sha256=72fa51a17eb240f87ceba7c3584ebff99fad7000453b4cdbc94023cf53e18d08 -->
+<!-- phil-dev source-sha256=a0a379d90c393ea4cdca4a947a775726dad3009287c646744514ea3dad2d7988 -->
 # Tilttek Game Shelf Bundle
 
 [English](README.md)
 
-**Des ludothèques dans une application Symfony : les membres listent les jeux qu'ils possèdent, échangent et souhaitent, importent leur collection et choisissent qui la voit.**
+**Des ludothèques dans une application Symfony : les membres listent les jeux qu'ils possèdent, échangent et souhaitent,
+importent leur collection et choisissent qui la voit.**
 
 tilttek/game-shelf-bundle apporte `tilttek/game-shelf` à une application Symfony. La bibliothèque porte les règles — les
-exemplaires et leurs statuts, les souhaits et leur ordre, les notes, l'importation — et `tilttek/game-catalog` les jeux ; le
-bundle ajoute les tables, les pages, les droits et les demandes sur les données personnelles. Une application sans Symfony
-utilise la bibliothèque seule.
+exemplaires et leurs statuts, les souhaits et leur ordre, les notes, l'importation — et `tilttek/game-catalog` les
+jeux ; le bundle ajoute les tables, les pages, les droits et les demandes sur les données personnelles. Une application
+sans Symfony utilise la bibliothèque seule.
 
 - **Une ligne par boîte.** Deux éditions d'un jeu sont deux exemplaires : l'un gardé, l'autre à échanger.
 - **Une liste de souhaits dans l'ordre du membre**, par niveau d'abord, qui se monte et se descend avec deux boutons.
 - **Privé tant que le membre n'en décide pas autrement.** La ludothèque et la liste de souhaits se montrent chacune à
-  personne, aux membres connectés ou à tout le monde. L'endroit où une boîte est rangée et les notes ne sont jamais montrés.
-- **Les soirées de jeux à part.** Montrer ses jeux à une soirée est un choix distinct : une ludothèque privée peut y servir,
-  et une publique peut en rester absente.
+  personne, aux membres connectés ou à tout le monde. L'endroit où une boîte est rangée et les notes ne sont jamais
+  montrés.
+- **Les soirées de jeux à part.** Montrer ses jeux à une soirée est un choix distinct : une ludothèque privée peut y
+  servir, et une publique peut en rester absente.
 - **Une collection apportée en un fichier**, exporté de BoardGameGeek ou de RPGGeek. Un fichier lu en partie ne marque
   jamais un jeu comme donné.
 - **Ce qu'un membre garde, il peut l'emporter** : ses exemplaires, ses souhaits et ses notes en CSV.
@@ -74,8 +76,8 @@ Toutes les pages sont refusées tant que `shelf_access` ne nomme pas un service 
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, et l'ORM de Doctrine 3.8 ou une version plus
-récente. L'application garde les jeux de `tilttek/game-catalog` dans son propre stockage.
+PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, et l'ORM de Doctrine 3.8 ou une version
+plus récente. L'application garde les jeux de `tilttek/game-catalog` dans son propre stockage.
 
 ## Contribuer
 

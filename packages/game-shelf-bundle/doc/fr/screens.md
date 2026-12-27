@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=b7d3975c84aa34a59722c936dda2ee2f2646841ce5da39ff2db0102948269fbc -->
+<!-- phil-dev source-sha256=ccd776b23dbb90afd9d78eafee0b8db35a3dd04e4eecd645eb36ad56f70a66e5 -->
 # Écrans
 
-Sous le préfixe des routes. Chaque réponse est privée et jamais gardée en cache, celle d'une ludothèque publique aussi. Un
-visiteur est envoyé à la connexion du pare-feu, sauf pour une ludothèque montrée à tout le monde.
+Sous le préfixe des routes. Chaque réponse est privée et jamais gardée en cache, celle d'une ludothèque publique aussi.
+Un visiteur est envoyé à la connexion du pare-feu, sauf pour une ludothèque montrée à tout le monde.
 
 | Page | Qui | Ce qu'elle fait |
 |---|---|---|
@@ -22,31 +22,31 @@ visiteur est envoyé à la connexion du pare-feu, sauf pour une ludothèque mont
 
 ## La ludothèque d'un autre membre
 
-`ShelfAccess::opens()` est demandé d'abord, puis la visibilité que le membre a choisie. Une ludothèque qui n'existe pas, une
-gardée privée et une que l'application refuse répondent la même chose : un membre reçoit une page introuvable, un visiteur
-est envoyé à la connexion. Quand seule la liste de souhaits est montrée, la page de la ludothèque y mène.
+`ShelfAccess::opens()` est demandé d'abord, puis la visibilité que le membre a choisie. Une ludothèque qui n'existe pas,
+une gardée privée et une que l'application refuse répondent la même chose : un membre reçoit une page introuvable, un
+visiteur est envoyé à la connexion. Quand seule la liste de souhaits est montrée, la page de la ludothèque y mène.
 
-Les autres lisent les jeux, les statuts, l'édition et les souhaits. Ils ne lisent jamais où une boîte est rangée, si elle
-peut sortir de la maison, si elle a été importée, ni les notes. Un jeu que le catalogue cache se lit pour eux « Un jeu qui
-n'est plus dans la liste », et garde son titre pour son propriétaire. Ces pages demandent aux moteurs de recherche de ne pas
-les indexer.
+Les autres lisent les jeux, les statuts, l'édition et les souhaits. Ils ne lisent jamais où une boîte est rangée, si
+elle peut sortir de la maison, si elle a été importée, ni les notes. Un jeu que le catalogue cache se lit pour eux « Un
+jeu qui n'est plus dans la liste », et garde son titre pour son propriétaire. Ces pages demandent aux moteurs de
+recherche de ne pas les indexer.
 
 Un membre qui ouvre sa propre page la voit comme les autres membres.
 
 ## La liste de souhaits
 
-Elle se lit par niveau, « Il me le faut » d'abord, puis les souhaits sans niveau. Les deux boutons déplacent un souhait d'une
-place dans son niveau ; pour changer de niveau, le membre le modifie. « Ajouter à ma ludothèque » ouvre un nouvel exemplaire
-du jeu et laisse le souhait où il est.
+Elle se lit par niveau, « Il me le faut » d'abord, puis les souhaits sans niveau. Les deux boutons déplacent un souhait
+d'une place dans son niveau ; pour changer de niveau, le membre le modifie. « Ajouter à ma ludothèque » ouvre un nouvel
+exemplaire du jeu et laisse le souhait où il est.
 
 ## Ce que répond une page
 
-Rien n'est retiré en un clic : le lien d'une liste ouvre une page qui montre ce qui part, et son bouton l'efface. La page
-fonctionne sans JavaScript.
+Rien n'est retiré en un clic : le lien d'une liste ouvre une page qui montre ce qui part, et son bouton l'efface. La
+page fonctionne sans JavaScript.
 
 Un formulaire refusé est montré de nouveau avec sa raison et l'état 422. Un bouton refusé revient à sa page, qui dit
-pourquoi. Un bouton dont le jeton CSRF manque ou est trop vieux reçoit l'état 403. Le formulaire d'un nouvel exemplaire garde
-une clé tirée avec la page : envoyé deux fois, il ajoute un seul exemplaire.
+pourquoi. Un bouton dont le jeton CSRF manque ou est trop vieux reçoit l'état 403. Le formulaire d'un nouvel exemplaire
+garde une clé tirée avec la page : envoyé deux fois, il ajoute un seul exemplaire.
 
-Un changement fait pendant que la ludothèque change ailleurs est réessayé, cinq fois au plus, avant que la page le dise. Une
-page qui trouve la ludothèque changée à chacune de cinq lectures répond 503, à redemander une seconde plus tard.
+Un changement fait pendant que la ludothèque change ailleurs est réessayé, cinq fois au plus, avant que la page le dise.
+Une page qui trouve la ludothèque changée à chacune de cinq lectures répond 503, à redemander une seconde plus tard.

@@ -76,5 +76,3 @@ The [extension points](extension-points.md) show the services, and the [configur
 | `tilttek/game-night-bundle` | The game nights, whose suggestions read the games the members agreed to show there. |
 
 The pages work without JavaScript.
-
-[kit]: https://github.com/parler-haut-interagir-librement/ux-kit-bundle/blob/main/doc/installation.md

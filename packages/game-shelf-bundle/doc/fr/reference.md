@@ -43,5 +43,5 @@ Leurs noms commencent par `tilttek_game_shelf_` :
 | `refused` | Ce que le membre change n'est plus dans la ludothèque, ou elle est pleine : 5000 exemplaires, 1000 souhaits, 5000 notes. |
 | `invalid` | Une valeur dépasse ses bornes. |
 
-Un formulaire dit ses refus sur sa propre page, jamais dans l'adresse : ces trois-là, un jeu que le catalogue n'a plus et un
-fichier de collection illisible.
+Un formulaire dit ses refus sur sa propre page, jamais dans l'adresse : ces trois-là, un jeu que le catalogue n'a plus
+et un fichier de collection illisible.

@@ -1,7 +1,7 @@
 # Extension points
 
-The interfaces and the services below are those an application builds on. Until 1.0, a minor version may change them, and
-the changelog says so.
+The interfaces and the services below are those an application builds on. Until 1.0, a minor version may change them,
+and the changelog says so.
 
 ## Who the viewer is
 
@@ -35,9 +35,9 @@ final readonly class Access implements ShelfAccess
 }
 ```
 
-`Account` and `Blocks` are those of the application. An identifier has 1 to 128 ASCII letters, digits, `_`, `.`, `:` or `-`,
-and starts with a letter: an e-mail address does not fit, and a UUID needs a prefix. Keep it for the life of the account, and
-never give it to another one: it is in the address of a shelf that is shown.
+`Account` and `Blocks` are those of the application. An identifier has 1 to 128 ASCII letters, digits, `_`, `.`, `:` or
+`-`, and starts with a letter: an e-mail address does not fit, and a UUID needs a prefix. Keep it for the life of the
+account, and never give it to another one: it is in the address of a shelf that is shown.
 
 `opens()` is asked before another member's shelf is read. Answering yes shows nothing more than what that member chose.
 
@@ -96,7 +96,8 @@ catalogue hides. `tilttek/game-night-bundle` has an interface of the same shape:
 
 ## The game nights
 
-With `tilttek/game-night` installed, the bundle registers an adapter that gives a night the games of the members who agreed:
+With `tilttek/game-night` installed, the bundle registers an adapter that gives a night the games of the members who
+agreed:
 
 ```yaml
 # config/packages/tilttek_game_night.yaml
@@ -104,9 +105,9 @@ tilttek_game_night:
     shelf_reader: Tilttek\GameShelfBundle\Infrastructure\Night\MemberShelves
 ```
 
-Both bundles must know a member by the same identifier. Another service reads the same games through `NightGames::of()`. Do
-not use `GameShelves::bringable()` of the library for that: it follows the visibility of the shelf, not the member's choice
-for the nights.
+Both bundles must know a member by the same identifier. Another service reads the same games through `NightGames::of()`.
+Do not use `GameShelves::bringable()` of the library for that: it follows the visibility of the shelf, not the member's
+choice for the nights.
 
 ## The services
 
@@ -148,11 +149,12 @@ final readonly class ListOfferedCopy
 }
 ```
 
-`CopyOffered` is a message of the application. An event is sent whatever the visibility of the shelf: its handler checks that
-the member shows it before it tells anyone. A first import may send thousands of them: hand the work to a queue, as above.
+`CopyOffered` is a message of the application. An event is sent whatever the visibility of the shelf: its handler checks
+that the member shows it before it tells anyone. A first import may send thousands of them: hand the work to a queue, as
+above.
 
-A listener that throws is written to the log as an error, the next events still go, and the page answers as usual, since the
-shelf is kept already. An event lost that way is not sent again.
+A listener that throws is written to the log as an error, the next events still go, and the page answers as usual, since
+the shelf is kept already. An event lost that way is not sent again.
 
 ## The templates
 
@@ -162,5 +164,5 @@ The pages extend `layout` and fill its blocks `title` and `body`. Replace one in
 {# templates/bundles/TilttekGameShelfBundle/_copy.html.twig #}
 ```
 
-The classes start with `tilttek-game-shelf`. The style sheet of the bundle, linked by `_nav.html.twig`, only lays out the
-lists and the lines of buttons; the kit and the application dress the pages.
+The classes start with `tilttek-game-shelf`. The style sheet of the bundle, linked by `_nav.html.twig`, only lays out
+the lists and the lines of buttons; the kit and the application dress the pages.

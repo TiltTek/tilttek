@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44f6310cdc0958a5a189bbd2ffe08d29e772b06e5552d7fcfec6cb608dfbbb6e -->
+<!-- phil-dev source-sha256=d6a794cd2c0ab5b27711c0fee2905f3a611fccf5dfcee7d05004e4c02537c33e -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut :
@@ -27,6 +27,7 @@ tilttek_game_shelf:
 
 ## Le catalogue
 
-Avec `catalog_store`, le bundle définit le service `Tilttek\GameCatalog\Catalog` sur ce stockage. `tilttek/game-night-bundle`
-a la même option : donnez le même service aux deux. Une application dont le catalogue a un observateur ou un résolveur de
-codes-barres laisse l'option de côté et définit elle-même le service ; les pages de l'importation sont alors introuvables.
+Avec `catalog_store`, le bundle définit le service `Tilttek\GameCatalog\Catalog` sur ce stockage.
+`tilttek/game-night-bundle` a la même option : donnez le même service aux deux. Une application dont le catalogue a un
+observateur ou un résolveur de codes-barres laisse l'option de côté et définit elle-même le service ; les pages de
+l'importation sont alors introuvables.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe9ad92ae3c78ab237497ff84b19c462728c2ef04b54115765231599509e27f6 -->
+<!-- phil-dev source-sha256=869c39fe0394e8a8dc4f1eeba107c0dd702ba500f3e6b4befa1476972e8ac5ca -->
 # Points d'extension
 
 Les interfaces et les services ci-dessous sont ceux sur lesquels une application s'appuie. Jusqu'à la 1.0, une version
@@ -36,12 +36,12 @@ final readonly class Access implements ShelfAccess
 }
 ```
 
-`Account` et `Blocks` sont ceux de l'application. Un identifiant a de 1 à 128 lettres ASCII, chiffres, `_`, `.`, `:` ou `-`,
-et commence par une lettre : une adresse courriel n'y entre pas, et un UUID a besoin d'un préfixe. Gardez-le pour la vie du
-compte, et ne le donnez jamais à un autre : il est dans l'adresse d'une ludothèque montrée.
+`Account` et `Blocks` sont ceux de l'application. Un identifiant a de 1 à 128 lettres ASCII, chiffres, `_`, `.`, `:` ou
+`-`, et commence par une lettre : une adresse courriel n'y entre pas, et un UUID a besoin d'un préfixe. Gardez-le pour
+la vie du compte, et ne le donnez jamais à un autre : il est dans l'adresse d'une ludothèque montrée.
 
-`opens()` est demandé avant de lire la ludothèque d'un autre membre. Répondre oui ne montre rien de plus que ce que ce membre
-a choisi.
+`opens()` est demandé avant de lire la ludothèque d'un autre membre. Répondre oui ne montre rien de plus que ce que ce
+membre a choisi.
 
 ## Les noms des membres
 
@@ -64,8 +64,8 @@ final readonly class Members implements MemberDirectory
 }
 ```
 
-`Accounts` est un service de l'application, qui donne par identifiant les noms que la personne qui regarde peut lire, null
-étant un visiteur. Un membre laissé de côté se lit « Un membre ».
+`Accounts` est un service de l'application, qui donne par identifiant les noms que la personne qui regarde peut lire,
+null étant un visiteur. Un membre laissé de côté se lit « Un membre ».
 
 ## Les jeux
 
@@ -93,14 +93,14 @@ final readonly class GameSearch implements GameIndex
 }
 ```
 
-`Games` est un service de l'application. Les deux méthodes donnent les titres par identifiant, et la recherche laisse de côté
-les jeux que le catalogue cache. `tilttek/game-night-bundle` a une interface de la même forme : une seule classe peut
-implémenter les deux.
+`Games` est un service de l'application. Les deux méthodes donnent les titres par identifiant, et la recherche laisse de
+côté les jeux que le catalogue cache. `tilttek/game-night-bundle` a une interface de la même forme : une seule classe
+peut implémenter les deux.
 
 ## Les soirées de jeux
 
-Avec `tilttek/game-night` installé, le bundle enregistre un adaptateur qui donne à une soirée les jeux des membres qui ont
-accepté :
+Avec `tilttek/game-night` installé, le bundle enregistre un adaptateur qui donne à une soirée les jeux des membres qui
+ont accepté :
 
 ```yaml
 # config/packages/tilttek_game_night.yaml
@@ -109,8 +109,8 @@ tilttek_game_night:
 ```
 
 Les deux bundles doivent connaître un membre par le même identifiant. Un autre service lit les mêmes jeux par
-`NightGames::of()`. N'employez pas `GameShelves::bringable()` de la bibliothèque pour cela : elle suit la visibilité de la
-ludothèque, pas le choix du membre pour les soirées.
+`NightGames::of()`. N'employez pas `GameShelves::bringable()` de la bibliothèque pour cela : elle suit la visibilité de
+la ludothèque, pas le choix du membre pour les soirées.
 
 ## Les services
 
@@ -153,20 +153,21 @@ final readonly class ListOfferedCopy
 }
 ```
 
-`CopyOffered` est un message de l'application. Un événement est distribué quelle que soit la visibilité de la ludothèque : son
-gestionnaire vérifie que le membre la montre avant de le dire à quelqu'un. Une première importation peut en envoyer des
-milliers : confiez le travail à une file, comme ci-dessus.
+`CopyOffered` est un message de l'application. Un événement est distribué quelle que soit la visibilité de la
+ludothèque : son gestionnaire vérifie que le membre la montre avant de le dire à quelqu'un. Une première importation
+peut en envoyer des milliers : confiez le travail à une file, comme ci-dessus.
 
-Un écouteur qui lance une exception est noté au journal comme une erreur, les événements suivants partent quand même, et la
-page répond comme d'habitude, puisque la ludothèque est déjà gardée. Un événement perdu ainsi n'est pas renvoyé.
+Un écouteur qui lance une exception est noté au journal comme une erreur, les événements suivants partent quand même, et
+la page répond comme d'habitude, puisque la ludothèque est déjà gardée. Un événement perdu ainsi n'est pas renvoyé.
 
 ## Les gabarits
 
-Les pages étendent `layout` et remplissent ses blocs `title` et `body`. Remplacez-en un de la façon habituelle de Symfony :
+Les pages étendent `layout` et remplissent ses blocs `title` et `body`. Remplacez-en un de la façon habituelle de
+Symfony :
 
 ```twig
 {# templates/bundles/TilttekGameShelfBundle/_copy.html.twig #}
 ```
 
-Les classes commencent par `tilttek-game-shelf`. La feuille de style du bundle, liée par `_nav.html.twig`, place seulement les
-listes et les lignes de boutons ; le kit et l'application habillent les pages.
+Les classes commencent par `tilttek-game-shelf`. La feuille de style du bundle, liée par `_nav.html.twig`, place
+seulement les listes et les lignes de boutons ; le kit et l'application habillent les pages.

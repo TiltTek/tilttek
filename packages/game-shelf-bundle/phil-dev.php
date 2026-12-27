@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['preordered']],
     'infection' => [
         'mutators' => [
             // The class of a definition made here is known: the cast only tells the analyser so.
