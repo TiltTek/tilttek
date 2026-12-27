@@ -10,7 +10,6 @@ use Doctrine\DBAL\Connection;
 use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\TestCase;
-use Tilttek\Progression\Exception\InvalidProgression;
 use Tilttek\Progression\Experience\Gain;
 use Tilttek\Progression\ReachedMilestone;
 use Tilttek\Progression\Store\Total;
@@ -22,6 +21,7 @@ use Tilttek\Progression\Streak\StreakState;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalExperienceStore;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalMilestoneStore;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalStreakStore;
+use Tilttek\ProgressionBundle\Infrastructure\Exception\IdentifierTaken;
 
 /**
  * Two identifiers that differ by final spaces only, on a database that ignores them: neither reads, replaces nor erases
@@ -214,8 +214,8 @@ abstract class FinalSpacesTestCase extends TestCase
     {
         try {
             $write();
-        } catch (InvalidProgression $invalidProgression) {
-            self::assertStringContainsString('final spaces', $invalidProgression->getMessage());
+        } catch (IdentifierTaken $identifierTaken) {
+            self::assertStringContainsString('final spaces', $identifierTaken->getMessage());
 
             return;
         }

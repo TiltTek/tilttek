@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a4229874ac3fef0cdd0f74f820130f6757f87b9ca1de5424c47dfd639689d83 -->
+<!-- phil-dev source-sha256=0c2327949764130b6cc7c576f26a32e6576b957d56f8a9a6740b666bf8e800d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,8 +27,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.6 à l
 - Sur MySQL et MariaDB, l'expérience, les jalons, les séries et les rappels de `ann` ne sont plus lus, comptés, exportés
   ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent :
   les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec
-  `InvalidProgression`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à ce que
-  l'un des deux identifiants soit corrigé.
+  `IdentifierTaken`, et la sienne reste telle quelle. Une projection le journalise comme une erreur, saute le jalon ou
+  la série et continue pour les autres ; corrigez l'un des deux identifiants, puis reconstruisez-la. Toute autre erreur
+  l'arrête encore.
 
 ## 0.6.0-alpha - 2026-12-26
 

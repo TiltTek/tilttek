@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Progression\Contract\DayStartResolver;
 use Tilttek\Progression\Lock\InMemorySharedStreakLock;
@@ -38,6 +39,9 @@ use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalMilestoneStore;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalStreakStore;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\ProgressionSchemaListener;
 use Tilttek\ProgressionBundle\Infrastructure\Event\DispatchingObserver;
+use Tilttek\ProgressionBundle\Infrastructure\Projection\SkippedIdentifiers;
+use Tilttek\ProgressionBundle\Infrastructure\Projection\SkippingMilestoneStore;
+use Tilttek\ProgressionBundle\Infrastructure\Projection\SkippingStreakStore;
 use Tilttek\ProgressionBundle\Infrastructure\Twig\ProgressionExtension;
 use Twig\Attribute\AsTwigFunction;
 
@@ -137,7 +141,7 @@ final class ProgressionServices
 
         $container->register(DispatchingObserver::class, DispatchingObserver::class)
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
-        $container->register(StreakKeeper::class, StreakKeeper::class)
+        $keeper = $container->register(StreakKeeper::class, StreakKeeper::class)
             ->setArguments([new Reference(StreakRules::class), new Reference(StreakStore::class), new Reference(DispatchingObserver::class)]);
         if ('memory' === $config['store']) {
             $container->register(self::SHARED_LOCK, InMemorySharedStreakLock::class);
@@ -148,8 +152,14 @@ final class ProgressionServices
         $container->register(Progression::class, Progression::class)
             ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference(StreakStore::class), new Reference('clock'), $config['shared_streaks']['limit'], new Reference(self::SHARED_LOCK)])
             ->setPublic(true);
+        $container->register(SkippedIdentifiers::class, SkippedIdentifiers::class)
+            ->setArguments([$config['projection'], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+        $container->register(SkippingMilestoneStore::class, SkippingMilestoneStore::class)
+            ->setArguments([new Reference(MilestoneStore::class), new Reference(SkippedIdentifiers::class)]);
+        $container->register(SkippingStreakStore::class, SkippingStreakStore::class)
+            ->setArguments([new Reference(StreakStore::class), new Reference(SkippedIdentifiers::class)]);
         $container->register(ProgressionProjection::class, ProgressionProjection::class)
-            ->setArguments([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), $config['projection'], new Reference(DayStartResolver::class)])
+            ->setArguments([new Reference(Tracks::class), (clone $keeper)->replaceArgument(1, new Reference(SkippingStreakStore::class)), new Reference(ExperienceStore::class), new Reference(SkippingMilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), $config['projection'], new Reference(DayStartResolver::class)])
             ->addTag(self::PROJECTION_TAG)
             ->addTag('kernel.reset', ['method' => 'clearReplay'])
             ->setPublic(true);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96c8f91f95cb4a9f0a073b30f92aa7d156b58e8df1d8a536477a4d88e9dd00a8 -->
+<!-- phil-dev source-sha256=1eb5b93d52f36664979417bbdcfc827e00cfcbc2ab6fc892d7f401f71bf2898c -->
 <!-- phil-dev source-sha256=0 -->
 # Mise à niveau
 
@@ -29,10 +29,17 @@ foreach ($tables as $table) {
 
 **`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux membres dont
 les identifiants ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une table
-garde un seul des deux sous une clé : écrire le second lève `InvalidProgression`, et la ligne du premier reste telle
-quelle. Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de
-ligne ; renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque
-table et colonne qui nomme un membre :
+garde un seul des deux sous une clé : écrire le second lève `IdentifierTaken`, et la ligne du premier reste telle
+quelle.
+
+Une projection ne s'arrête pas sur ce refus : elle journalise l'identifiant comme une erreur, saute le jalon ou la série
+et continue pour les autres. Corrigez l'un des deux identifiants dans votre application et dans l'activité gardée, puis
+reconstruisez la projection. Une reconstruction sans correction donne le même résultat. Toute autre erreur arrête encore
+la projection.
+
+Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ;
+renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et
+colonne qui nomme un membre :
 
 ```sql
 SELECT member FROM tilttek_progression_streak_state WHERE member LIKE '% ';

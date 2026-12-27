@@ -24,8 +24,9 @@ to run.
   `ProgressionTables::configure()` takes the platform of the connection, which the schema listener gives.
 - On MySQL and MariaDB, the experience, the milestones, the streaks and the reminders of `ann` are no longer read,
   counted, exported or erased as those of a member whose identifier differs by final spaces only, which these databases
-  ignore: the lengths are compared too. A row whose key is already the other's is refused with `InvalidProgression`, and
-  theirs stays as it is. A projection then stops at that activity, until one of the two identifiers is corrected.
+  ignore: the lengths are compared too. A row whose key is already the other's is refused with `IdentifierTaken`, and
+  theirs stays as it is. A projection logs this as an error, skips the milestone or the streak and goes on for the
+  others; correct one of the two identifiers, then rebuild it. Any other error still stops it.
 
 ## 0.6.0-alpha - 2026-12-26
 
