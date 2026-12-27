@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=987a9cb4d3767b7dd0832cab0c354a74ff3859c0355878e987071b3ae430af1e -->
+<!-- phil-dev source-sha256=85018e1674d01e75bc7f5b479e6fd86616b537f062fda14e55c35dbbe5b3ffbb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,7 @@ La prochaine version est la 0.1.0-alpha.
 - Les prix, lus par l'équipe, puis annoncés avec la célébration du kit UX.
 - Les ports `ContestAccess`, `ContestantDirectory`, `BadgeReader`, `MusicLibrary` et `ShowStore`.
 - Les événements `EntryRegistered`, `EntryPromoted`, `EntryWithdrawn`, `RunningOrderPublished` et `AwardsAnnounced`.
+- L'accord du tuteur d'une personne mineure sur les photos, confirmé par l'équipe avant toute photo.
 - Un refus quand quelqu'un a changé l'inscription ou les réglages depuis l'ouverture du formulaire.
 - Une ligne au journal pour un écouteur qui échoue : le changement est gardé, et le membre reçoit sa réponse.
 - L'exportation et l'effacement d'un membre par `phil/privacy-bundle`.

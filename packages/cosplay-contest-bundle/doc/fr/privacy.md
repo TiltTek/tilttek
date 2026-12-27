@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92a77248a3740520bd0a4a8bb3ef9fdb03d7512bd0d28e27aa244834d6bd5211 -->
+<!-- phil-dev source-sha256=4eb2f3c4e6f0fcd40b3452112392b0bfb6f4505fae900a8f44fead376cfc222e -->
 # Vie privée
 
 ## Ce qui est gardé
@@ -6,7 +6,8 @@
 - Les membres par l'identifiant que donne votre application, jamais un nom ni une adresse : qui porte un costume, qui
   l'a inscrit, qui est juge, les notes données et les inscriptions laissées aux autres juges.
 - D'une inscription : le personnage, l'œuvre, les secondes sur scène, la référence de sa musique, ce qu'elle permet de
-  ses photos, si elle compte une personne mineure et si un tuteur accepte. Le bundle ne garde ni photo ni âge.
+  ses photos, si elle compte une personne mineure, si un tuteur accepte et si l'équipe doit encore le confirmer. Le
+  bundle ne garde ni photo ni âge.
 - D'un vote : l'inscription et un hachage à clé du badge. Qui a le secret et la liste des badges pourrait encore les
   rapprocher.
 

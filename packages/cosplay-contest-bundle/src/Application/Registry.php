@@ -11,6 +11,7 @@ use Tilttek\CosplayContest\Contest;
 use Tilttek\CosplayContest\Entry;
 use Tilttek\CosplayContest\Exception\CosplayContestExceptionInterface;
 use Tilttek\CosplayContest\Exception\UnknownEntry;
+use Tilttek\CosplayContest\PhotoConsent;
 use Tilttek\CosplayContest\Registrations;
 use Tilttek\CosplayContest\Status;
 use Tilttek\CosplayContestBundle\Application\Contract\MusicLibrary;
@@ -39,6 +40,8 @@ final readonly class Registry
      * Registers an entry, or gives it back when the same member already registered it: a form sent twice makes one. The
      * file of its music, when there is one, is kept with it, and forgotten when the entry is refused.
      *
+     * The agreement of a guardian is what the member says: the photos wait until an organiser confirms it by `correct()`.
+     *
      * @throws CosplayContestExceptionInterface when the library refuses it
      * @throws ContestNotFound
      */
@@ -59,7 +62,9 @@ final readonly class Registry
                 $registrants = $show->registrants;
                 $registrants[$entry->id] = $registrant;
 
-                return $show->withRegistrations($show->registrations->register($entry, $this->clock->now()), $registrants);
+                [$entry, $isUnconfirmed] = $this->said($entry, null);
+
+                return $show->withRegistrations($show->registrations->register($entry, $this->clock->now()), $registrants)->withUnconfirmed($entry->id, $isUnconfirmed);
             });
         });
         $kept = $show->registrations->entry($entry->id);
@@ -80,7 +85,8 @@ final readonly class Registry
      * is done, unless a file replaces it or it is asked to go: the music of `$entry` is not read.
      *
      * An entry with a minor stays one until an organiser says otherwise: its photos would be shown without the agreement of
-     * the guardian.
+     * the guardian. An organiser who says that the guardian agrees confirms it; from anybody else, the agreement waits to be
+     * confirmed, and again when a contestant joins the entry or more people may see its photos.
      *
      * @param string|null $seen the `Fingerprint` of the entry the correction was made on; null replaces it whatever it is
      *
@@ -107,9 +113,13 @@ final readonly class Registry
                     throw ContestRefused::minor();
                 }
 
-                if (null !== $seen && Fingerprint::entry($kept) !== $seen) {
+                if (null !== $seen && Fingerprint::entry($kept, $show->isUnconfirmed($entry->id)) !== $seen) {
                     throw ContestRefused::changed();
                 }
+
+                // The team changed something else: what the member said is still to confirm.
+                [$entry, $isUnconfirmed] = $byOrganiser ? [$entry, $entry->minor && !$entry->guardianConsent && $show->isUnconfirmed($entry->id)] : $this->said($entry, $kept);
+                $show = $show->withUnconfirmed($entry->id, $isUnconfirmed);
 
                 if (null === $entry->music && !$withoutMusic) {
                     return self::replaced($show, $entry->withMusic($kept->music));
@@ -270,6 +280,32 @@ final readonly class Registry
         if (null !== $reference) {
             $this->music?->forget($reference);
         }
+    }
+
+    /**
+     * The entry as a member gives it, with the agreement of the guardian only when the team confirmed it already, and
+     * whether it is to confirm.
+     *
+     * @return array{Entry, bool}
+     */
+    private function said(Entry $entry, ?Entry $kept): array
+    {
+        if (!$entry->minor || !$entry->guardianConsent || ($kept instanceof Entry && $kept->guardianConsent && $this->asksNoMore($entry, $kept))) {
+            return [$entry, false];
+        }
+
+        return [$entry->withMinor(false), true];
+    }
+
+    /**
+     * Whether what was agreed for an entry covers it as corrected: nobody joins it, and nobody else sees its photos.
+     */
+    private function asksNoMore(Entry $entry, Entry $kept): bool
+    {
+        $reach = array_column(PhotoConsent::cases(), 'value');
+
+        return [] === array_diff($entry->contestants, $kept->contestants)
+            && array_search($entry->photos->value, $reach, true) <= array_search($kept->photos->value, $reach, true);
     }
 
     /**

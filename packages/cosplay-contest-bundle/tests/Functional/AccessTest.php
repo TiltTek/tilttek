@@ -195,12 +195,13 @@ final class AccessTest extends ScreensTestCase
         $this->as('cleo');
         $this->open('/contest/gala/enter');
         self::assertSame(['42', 'ada'], $this->sorted('input[name="entry[people][]"]'));
-        self::assertStringNotContainsString('Bob', $this->html());
+        // As a word: the letters may come up in a token drawn at random.
+        self::assertDoesNotMatchRegularExpression('/\bBob\b/', $this->html());
         $this->as('tess');
 
         foreach (['/contest/gala/desk', '/contest/gala/entries.csv'] as $page) {
             $this->client->request('GET', '/contests'.$page);
-            self::assertStringNotContainsString('Bob', $this->html());
+            self::assertDoesNotMatchRegularExpression('/\bBob\b/', $this->html());
         }
 
         unset($this->service(Members::class)->names['jo']);

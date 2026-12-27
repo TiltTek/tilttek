@@ -74,7 +74,11 @@ final class EntryType extends AbstractType
             ->add('stageSeconds', IntegerType::class, ['label' => 'entry.seconds', 'help' => 'entry.seconds_help', 'attr' => ['min' => 1, 'max' => Division::MAX_STAGE_SECONDS], 'constraints' => [new NotNull(), new Range(min: 1, max: Division::MAX_STAGE_SECONDS)]])
             ->add('photos', EnumType::class, ['class' => PhotoConsent::class, 'label' => 'entry.photos', 'expanded' => true, 'choice_label' => static fn (PhotoConsent $consent): string => 'photos.'.$consent->value, 'constraints' => [new NotNull()]])
             ->add('minor', CheckboxType::class, ['label' => 'entry.minor', 'help' => true === $options['keeps_minor'] ? 'entry.minor_kept' : null, 'required' => false, 'disabled' => $options['keeps_minor']])
-            ->add('guardianConsent', CheckboxType::class, ['label' => 'entry.guardian', 'help' => 'entry.guardian_help', 'required' => false]);
+            ->add('guardianConsent', CheckboxType::class, ['label' => true === $options['confirms'] ? 'entry.guardian_confirm' : 'entry.guardian', 'help' => match ([$options['confirms'], $options['unconfirmed']]) {
+                [true, true] => 'entry.guardian_said',
+                [false, true] => 'entry.guardian_waiting',
+                default => 'entry.guardian_help',
+            }, 'required' => false]);
 
         if (true === $options['takes_music']) {
             $builder->add('file', FileType::class, ['label' => 'entry.music', 'help' => true === $options['has_music'] ? 'entry.music_replace' : 'entry.music_help', 'required' => false, 'attr' => ['accept' => 'audio/*'], 'constraints' => [new File(maxSize: '20M', mimeTypes: self::AUDIO)]]);
@@ -88,11 +92,13 @@ final class EntryType extends AbstractType
     #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => EntryData::class, 'people' => [], 'divisions' => [], 'is_new' => false, 'keeps_minor' => false, 'has_music' => false, 'takes_music' => false, 'translation_domain' => Screens::DOMAIN, 'csrf_token_id' => 'tilttek_cosplay_contest_entry']);
+        $resolver->setDefaults(['data_class' => EntryData::class, 'people' => [], 'divisions' => [], 'is_new' => false, 'keeps_minor' => false, 'confirms' => false, 'unconfirmed' => false, 'has_music' => false, 'takes_music' => false, 'translation_domain' => Screens::DOMAIN, 'csrf_token_id' => 'tilttek_cosplay_contest_entry']);
         $resolver->setAllowedTypes('people', 'string[]');
         $resolver->setAllowedTypes('divisions', 'string[]');
         $resolver->setAllowedTypes('is_new', 'bool');
         $resolver->setAllowedTypes('keeps_minor', 'bool');
+        $resolver->setAllowedTypes('confirms', 'bool');
+        $resolver->setAllowedTypes('unconfirmed', 'bool');
         $resolver->setAllowedTypes('has_music', 'bool');
         $resolver->setAllowedTypes('takes_music', 'bool');
     }

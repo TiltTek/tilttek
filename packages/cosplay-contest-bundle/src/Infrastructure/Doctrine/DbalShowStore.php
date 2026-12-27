@@ -252,7 +252,7 @@ final readonly class DbalShowStore implements ShowStore
         $divisions = array_map(static fn (array $division): Division => new Division(Rows::text($division['id']), Rows::text($division['label']), Rows::nullableInteger($division['capacity']), Rows::integer($division['stage_seconds'])), $this->connection->fetchAllAssociative('SELECT id, label, capacity, stage_seconds FROM '.DivisionRecord::TABLE.' WHERE contest = ? ORDER BY position'.$lock, [$contest]));
         $moment = fn (string $column): ?DateTimeImmutable => Rows::nullableMoment($row[$column], $this->connection->getDatabasePlatform());
         $rules = new Contest(Rows::text($row['id']), Rows::text($row['name']), $divisions, $moment('opens_at') ?? throw InvalidCosplayContest::because('A contest opens.'), $moment('closes_at') ?? throw InvalidCosplayContest::because('A contest closes.'), Rows::integer($row['entries_per_person']), Rows::integer($row['changeover_seconds']));
-        [$registrations, $registrants, $sequences] = $this->registrations($rules, $lock);
+        [$registrations, $registrants, $sequences, $unconfirmed] = $this->registrations($rules, $lock);
         $order = null;
 
         if (null !== $row['running_order']) {
@@ -291,11 +291,12 @@ final readonly class DbalShowStore implements ShowStore
             $order,
             Rows::boolean($row['order_published']),
             null === $row['awards'] ? null : $this->awards(Rows::decoded($row['awards'])),
+            $unconfirmed,
         );
     }
 
     /**
-     * @return array{Registrations, array<string, string>, array<int, string>} the registrations, who registered each entry, and the entries by sequence
+     * @return array{Registrations, array<string, string>, array<int, string>, list<string>} the registrations, who registered each entry, the entries by sequence, and those whose guardian's agreement is to confirm
      */
     private function registrations(Contest $contest, string $lock): array
     {
@@ -308,6 +309,7 @@ final readonly class DbalShowStore implements ShowStore
         $entries = [];
         $registrants = [];
         $sequences = [];
+        $unconfirmed = [];
 
         foreach ($this->connection->fetchAllAssociative('SELECT * FROM '.EntryRecord::TABLE.' WHERE contest = ? ORDER BY seq'.$lock, [$contest->id]) as $row) {
             $sequence = Rows::integer($row['seq']);
@@ -329,9 +331,15 @@ final readonly class DbalShowStore implements ShowStore
             ];
             $registrants[$id] = Rows::text($row['registered_by']);
             $sequences[$sequence] = $id;
+
+            if (Rows::boolean($row['guardian_unconfirmed'])) {
+                $unconfirmed[] = $id;
+            }
         }
 
-        return [Registrations::restore($contest, $entries), $registrants, $sequences];
+        sort($unconfirmed);
+
+        return [Registrations::restore($contest, $entries), $registrants, $sequences, $unconfirmed];
     }
 
     private function write(Show $before, Show $after): void
@@ -373,7 +381,7 @@ final readonly class DbalShowStore implements ShowStore
     private function writeEntry(Show $show, Entry $entry, ?int $sequence): int
     {
         $values = $this->entryRow($show, $entry->id);
-        $types = ['minor' => Types::BOOLEAN, 'guardian_consent' => Types::BOOLEAN];
+        $types = ['minor' => Types::BOOLEAN, 'guardian_consent' => Types::BOOLEAN, 'guardian_unconfirmed' => Types::BOOLEAN];
 
         if (null === $sequence) {
             $this->connection->insert(EntryRecord::TABLE, ['id' => $entry->id] + $values, $types);
@@ -478,6 +486,7 @@ final readonly class DbalShowStore implements ShowStore
             'photos' => $entry->photos->value,
             'minor' => $entry->minor,
             'guardian_consent' => $entry->guardianConsent,
+            'guardian_unconfirmed' => $show->isUnconfirmed($id),
             'status' => $show->registrations->statusOf($id)->value,
         ];
     }

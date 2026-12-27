@@ -117,7 +117,7 @@ final readonly class CosplayContestPrivacy implements PersonalDataExporter, Pers
                     'contestants' => \count($entry->contestants),
                     'stage_seconds' => $entry->stageSeconds,
                     'music' => $entry->music,
-                    ...$gave ? ['photos' => $entry->photos->value, 'minor' => $entry->minor, 'guardian_consent' => $entry->guardianConsent] : [],
+                    ...$gave ? ['photos' => $entry->photos->value, 'minor' => $entry->minor, 'guardian_consent' => $entry->guardianConsent, 'guardian_consent_to_confirm' => $show->isUnconfirmed($entry->id)] : [],
                     'registered_by_them' => $show->isRegistrant($entry->id, $member),
                 ];
             }

@@ -114,7 +114,7 @@ final class DbalShowStoreTest extends ShowStoreTestCase
         $connection->reads = static function (string $query) use ($connection, &$done): void {
             if (!$done && str_contains($query, 'SELECT * FROM '.EntryRecord::TABLE)) {
                 $done = true;
-                $connection->executeStatement('INSERT INTO '.EntryRecord::TABLE.' (id, contest, division, registered_by, persona, work, stage_seconds, photos, minor, guardian_consent, status) VALUES (?, ?, ?, ?, ?, ?, 60, ?, 0, 0, ?)', ['e-1', 'gala', '42', 'ada', 'Fox', 'Work', 'none', 'registered']);
+                $connection->executeStatement('INSERT INTO '.EntryRecord::TABLE.' (id, contest, division, registered_by, persona, work, stage_seconds, photos, minor, guardian_consent, guardian_unconfirmed, status) VALUES (?, ?, ?, ?, ?, ?, 60, ?, 0, 0, 0, ?)', ['e-1', 'gala', '42', 'ada', 'Fox', 'Work', 'none', 'registered']);
                 $connection->executeStatement('INSERT INTO '.ContestantRecord::TABLE.' (entry, person, position) VALUES (1, ?, 0)', ['ada']);
                 $connection->executeStatement('UPDATE '.ContestRecord::TABLE.' SET revision = revision + 1');
             }

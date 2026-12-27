@@ -23,7 +23,7 @@
                         <th scope="row"><a href="{{ path('tilttek_cosplay_contest_entry', {contest: show.contest.id, entry: entry.id}) }}">{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }}</a></th>
                         <td>{{ entry.contestants|map(person => names[person])|join(', ') }}</td>
                         <td>{{ ('status.' ~ show.registrations.statusOf(entry.id).value)|trans({}, domain) }}</td>
-                        <td>{{ (entry.photosPublished ? 'photos.public' : (entry.photosShown ? 'photos.contest' : 'photos.none'))|trans({}, domain) }}</td>
+                        <td>{{ (show.isUnconfirmed(entry.id) and entry.photos.value != 'none' ? 'photos.to_confirm' : entry.photosPublished ? 'photos.public' : (entry.photosShown ? 'photos.contest' : 'photos.none'))|trans({}, domain) }}</td>
                     </tr>
                     {%- else %}
                     <tr><td colspan="4">{{ 'desk.none'|trans({}, domain) }}</td></tr>

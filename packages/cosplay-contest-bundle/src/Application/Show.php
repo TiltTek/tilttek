@@ -26,6 +26,7 @@ final readonly class Show
      * @param array<string, array<array-key, ScoreSheet>> $scores      by entry, then by judge
      * @param array<string, list<string>>                 $recusals    the judges who will not score it, by entry
      * @param list<Award>|null                            $awards      null until they are announced
+     * @param list<string>                                $unconfirmed the entries whose guardian agrees to the photos, says who registered them, and that the team has not confirmed
      */
     public function __construct(
         public Registrations $registrations,
@@ -40,6 +41,7 @@ final readonly class Show
         public ?RunningOrder $order = null,
         public bool $orderPublished = false,
         public ?array $awards = null,
+        public array $unconfirmed = [],
     ) {
         $this->contest = $registrations->contest;
     }
@@ -73,6 +75,7 @@ final readonly class Show
             $order,
             $this->orderPublished,
             $this->awards,
+            array_values(array_filter($this->unconfirmed, $isIn)),
         );
     }
 
@@ -80,12 +83,12 @@ final readonly class Show
     {
         $show = $this->withRegistrations($registrations, $this->registrants);
 
-        return new self($registrations, $timetable, $published, $bestInShow, $show->registrants, $show->judges, $show->scores, $show->recusals, $show->seed, $show->order, $show->orderPublished, $show->awards);
+        return new self($registrations, $timetable, $published, $bestInShow, $show->registrants, $show->judges, $show->scores, $show->recusals, $show->seed, $show->order, $show->orderPublished, $show->awards, $show->unconfirmed);
     }
 
     public function withOrder(?string $seed, ?RunningOrder $order, bool $published): self
     {
-        return new self($this->registrations, $this->timetable, $this->published, $this->bestInShow, $this->registrants, $this->judges, $this->scores, $this->recusals, $seed, $order, $published, $this->awards);
+        return new self($this->registrations, $this->timetable, $this->published, $this->bestInShow, $this->registrants, $this->judges, $this->scores, $this->recusals, $seed, $order, $published, $this->awards, $this->unconfirmed);
     }
 
     /**
@@ -95,7 +98,7 @@ final readonly class Show
      */
     public function withJury(array $judges, array $scores, array $recusals): self
     {
-        return new self($this->registrations, $this->timetable, $this->published, $this->bestInShow, $this->registrants, $judges, $scores, $recusals, $this->seed, $this->order, $this->orderPublished, $this->awards);
+        return new self($this->registrations, $this->timetable, $this->published, $this->bestInShow, $this->registrants, $judges, $scores, $recusals, $this->seed, $this->order, $this->orderPublished, $this->awards, $this->unconfirmed);
     }
 
     /**
@@ -103,7 +106,27 @@ final readonly class Show
      */
     public function withAwards(?array $awards): self
     {
-        return new self($this->registrations, $this->timetable, $this->published, $this->bestInShow, $this->registrants, $this->judges, $this->scores, $this->recusals, $this->seed, $this->order, $this->orderPublished, $awards);
+        return new self($this->registrations, $this->timetable, $this->published, $this->bestInShow, $this->registrants, $this->judges, $this->scores, $this->recusals, $this->seed, $this->order, $this->orderPublished, $awards, $this->unconfirmed);
+    }
+
+    /**
+     * Says whether the team has still to confirm that the guardian of a minor of the entry agrees to its photos.
+     */
+    public function withUnconfirmed(string $entry, bool $isUnconfirmed): self
+    {
+        $unconfirmed = array_values(array_filter($this->unconfirmed, static fn (string $other): bool => $other !== $entry));
+
+        if ($isUnconfirmed) {
+            $unconfirmed[] = $entry;
+            sort($unconfirmed);
+        }
+
+        return new self($this->registrations, $this->timetable, $this->published, $this->bestInShow, $this->registrants, $this->judges, $this->scores, $this->recusals, $this->seed, $this->order, $this->orderPublished, $this->awards, $unconfirmed);
+    }
+
+    public function isUnconfirmed(string $entry): bool
+    {
+        return \in_array($entry, $this->unconfirmed, true);
     }
 
     /**

@@ -20,11 +20,11 @@ final class Fingerprint
     }
 
     /**
-     * The entry without its music, which a form never puts back.
+     * The entry without its music, which a form never puts back, and whether the agreement of a guardian is to confirm.
      */
-    public static function entry(Entry $entry): string
+    public static function entry(Entry $entry, bool $isUnconfirmed = false): string
     {
-        return self::of([$entry->contestants, $entry->character, $entry->source, $entry->stageSeconds, $entry->photos->value, $entry->minor, $entry->guardianConsent]);
+        return self::of([$entry->contestants, $entry->character, $entry->source, $entry->stageSeconds, $entry->photos->value, $entry->minor, $entry->guardianConsent, $isUnconfirmed]);
     }
 
     /**

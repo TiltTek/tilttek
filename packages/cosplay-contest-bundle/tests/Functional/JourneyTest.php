@@ -127,8 +127,20 @@ final class JourneyTest extends ScreensTestCase
 
         $this->open('/contest/gala/entry/e-2');
         $this->press('Save', ['entry[guardianConsent]' => '1']);
-        self::assertTrue($this->kept('e-2')->photosShown());
+        self::assertFalse($this->kept('e-2')->photosShown());
+        self::assertStringContainsString('The organisers have not confirmed this agreement yet', $this->main());
+        self::assertCheckboxChecked('entry[guardianConsent]');
+
         $this->as('tess');
+        self::assertStringContainsString('To confirm with the guardian', $this->open('/contest/gala/desk'));
+        self::assertStringContainsString('says that a guardian agrees', $this->open('/contest/gala/entry/e-2'));
+        self::assertCheckboxNotChecked('entry[guardianConsent]');
+        $this->press('Save', ['entry[character]' => 'Another fox']);
+        self::assertSame([false, ['e-2']], [$this->kept('e-2')->photosShown(), $this->show()->unconfirmed]);
+        $this->press('Save', ['entry[guardianConsent]' => '1']);
+        self::assertTrue($this->kept('e-2')->photosShown());
+        self::assertStringNotContainsString('To confirm with the guardian', $this->open('/contest/gala/desk'));
+
         $this->open('/contest/gala/entry/e-2');
         $this->client->submitForm('Save', ['entry[minor]' => false]);
         self::assertResponseStatusCodeSame(422);

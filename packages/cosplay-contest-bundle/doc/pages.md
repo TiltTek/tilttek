@@ -24,6 +24,10 @@ organisers.
 - A form tells when somebody else changed the entry or the settings since it was opened: it keeps nothing, and asks to
   open the page again.
 - Only an organiser unticks "minor" once it is kept. The photos of a minor are never allowed without their guardian.
+- Who registers an entry may be the minor. When they say that a guardian agrees to the photos, the desk shows "To confirm
+  with the guardian": an organiser checks it with the guardian, then ticks the box in the form of the entry. Until then,
+  no photo is allowed. The agreement is to confirm again when a contestant joins the entry, or when its photos may be
+  seen by more people.
 - An entry promoted after the draw is not in the running order: the page counts those missing, and a new draw adds them.
 - An entry needs the scores of three judges to win an award of the jury.
 - A judge scores between the opening and the closing of the judging, and may change their scores until then.

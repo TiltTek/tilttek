@@ -23,6 +23,7 @@ The next version is 0.1.0-alpha.
 - The awards, read by the organisers, then announced with the celebration of the UX kit.
 - The ports `ContestAccess`, `ContestantDirectory`, `BadgeReader`, `MusicLibrary` and `ShowStore`.
 - The events `EntryRegistered`, `EntryPromoted`, `EntryWithdrawn`, `RunningOrderPublished` and `AwardsAnnounced`.
+- The agreement of a minor's guardian to the photos, confirmed by the organisers before any photo is allowed.
 - A refusal when somebody changed the entry or the settings since the form was opened.
 - A line in the log for a listener that fails: the change is kept, and the member is answered.
 - The export and the erasure of a member through `phil/privacy-bundle`.

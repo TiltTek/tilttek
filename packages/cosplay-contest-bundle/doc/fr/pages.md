@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b09626513af557bea1a4e3681588b5ee906116af1447a6674886754942f6510 -->
+<!-- phil-dev source-sha256=3aa0e403df0db2b5f6896df0593a1725f344f147a0b2d60d63a0537635bac3ab -->
 # Pages
 
 Les adresses sont sous le préfixe de vos routes. Un concours qui n'est pas publié est introuvable, sauf pour son équipe.
@@ -24,6 +24,10 @@ Les adresses sont sous le préfixe de vos routes. Un concours qui n'est pas publ
   rien, et demande de rouvrir la page.
 - Seule l'équipe décoche « mineure » une fois gardé. Les photos d'une personne mineure ne sont jamais permises sans son
   tuteur.
+- La personne qui fait l'inscription peut être la personne mineure. Quand elle dit qu'un tuteur accepte les photos, la
+  page de l'équipe montre « À confirmer avec le tuteur » : l'équipe le vérifie auprès du tuteur, puis coche la case dans
+  le formulaire de l'inscription. D'ici là, aucune photo n'est permise. L'accord est à confirmer de nouveau quand un
+  participant s'ajoute, ou quand plus de gens peuvent voir les photos.
 - Une inscription montée après le tirage n'est pas dans l'ordre de passage : la page compte celles qui manquent, et un
   nouveau tirage les ajoute.
 - Une inscription a besoin des notes de trois juges pour gagner un prix du jury.

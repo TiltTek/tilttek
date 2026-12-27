@@ -15,8 +15,8 @@ pages, the access and the requests about personal data. An application without S
 - **A jury that stays independent.** Judges are named by division, never score their own entry, and never see the
   scores of the others.
 - **One vote a badge.** The QR code of a badge opens the vote; the table never tells who voted for whom.
-- **Photos by consent.** Each entry says what may be shown, and a guardian agrees for a minor;
-  only the organisers read these agreements.
+- **Photos by consent.** Each entry says what may be shown. For a minor, a guardian agrees and the organisers confirm it
+  before any photo; only they read these agreements.
 - **Works without JavaScript**, in English and in French; only the celebration of the awards uses some.
 
 ## Status

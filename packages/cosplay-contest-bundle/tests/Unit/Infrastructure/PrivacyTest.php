@@ -20,7 +20,7 @@ final class PrivacyTest extends TestCase
     {
         $site = $this->site();
         $ada = DataSubject::fromString('ada');
-        $consents = ['photos' => 'public', 'minor' => true, 'guardian_consent' => false];
+        $consents = ['photos' => 'public', 'minor' => true, 'guardian_consent' => false, 'guardian_consent_to_confirm' => false];
         $entry = ['id' => 'e-1', 'division' => 'Group', 'status' => 'registered', 'character' => 'Character e-1', 'work' => 'Work', 'contestants' => 2, 'stage_seconds' => 60, 'music' => 'music-1'];
 
         self::assertSame('tilttek_cosplay_contest', $this->privacy($site)->module()->value);

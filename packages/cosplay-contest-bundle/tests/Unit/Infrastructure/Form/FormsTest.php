@@ -210,6 +210,31 @@ final class FormsTest extends TestCase
     }
 
     /**
+     * The member finds the box as they left it; the team's own box starts empty, and says what is left to do.
+     */
+    public function testTheBoxOfTheGuardianIsOfTheMemberOrOfTheTeam(): void
+    {
+        foreach ([
+            [false, false, false, 'entry.guardian', 'entry.guardian_help'],
+            [true, false, true, 'entry.guardian', 'entry.guardian_waiting'],
+            [false, true, false, 'entry.guardian_confirm', 'entry.guardian_help'],
+            [true, true, false, 'entry.guardian_confirm', 'entry.guardian_said'],
+        ] as [$isUnconfirmed, $confirms, $ticked, $label, $help]) {
+            $entry = Site::entry('e-1', minor: true);
+            $data = EntryData::of($entry, $isUnconfirmed, $confirms);
+            $box = self::factory()->create(EntryType::class, $data, ['confirms' => $confirms, 'unconfirmed' => $isUnconfirmed])->get('guardianConsent')->getConfig();
+            self::assertSame([$ticked, $label, $help], [$data->guardianConsent, $box->getOption('label'), $box->getOption('help')]);
+            self::assertSame(Fingerprint::entry($entry, $isUnconfirmed), $data->seen);
+        }
+
+        self::assertTrue(EntryData::of(Site::entry('e-1', minor: true), true)->guardianConsent);
+
+        foreach ([false, true] as $confirms) {
+            self::assertTrue(EntryData::of(Site::entry('e-1', minor: true, guardian: true), confirms: $confirms)->guardianConsent);
+        }
+    }
+
+    /**
      * Sent without its box or with it unticked, an entry with a minor stays one.
      */
     public function testTheBoxOfAMinorIsKeptTicked(): void
@@ -344,7 +369,7 @@ final class FormsTest extends TestCase
     {
         $refused = 0;
 
-        foreach ([[ContestType::class, 'is_new', 1], [EntryType::class, 'people', [1]], [EntryType::class, 'divisions', [1]], [EntryType::class, 'is_new', 1], [EntryType::class, 'keeps_minor', 1], [EntryType::class, 'has_music', 1], [EntryType::class, 'takes_music', 1], [ScoreType::class, 'criteria', ['x']]] as [$type, $option, $value]) {
+        foreach ([[ContestType::class, 'is_new', 1], [EntryType::class, 'people', [1]], [EntryType::class, 'divisions', [1]], [EntryType::class, 'is_new', 1], [EntryType::class, 'keeps_minor', 1], [EntryType::class, 'confirms', 1], [EntryType::class, 'unconfirmed', 1], [EntryType::class, 'has_music', 1], [EntryType::class, 'takes_music', 1], [ScoreType::class, 'criteria', ['x']]] as [$type, $option, $value]) {
             try {
                 self::factory()->create($type, null, [$option => $value]);
             } catch (InvalidOptionsException $invalid) {
@@ -353,7 +378,7 @@ final class FormsTest extends TestCase
             }
         }
 
-        self::assertSame(8, $refused);
+        self::assertSame(10, $refused);
         self::assertSame([ContestData::class, EntryData::class], array_map(static fn (string $type): ?string => self::factory()->create($type)->getConfig()->getDataClass(), [ContestType::class, EntryType::class]));
         self::assertTrue(self::factory()->create(EntryType::class)->has('seen'));
     }

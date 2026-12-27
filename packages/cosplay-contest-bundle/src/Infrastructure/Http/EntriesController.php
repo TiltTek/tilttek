@@ -72,8 +72,9 @@ final readonly class EntriesController
             throw new NotFoundHttpException('No such entry.');
         }
 
-        $data = EntryData::of($kept);
-        $form = $this->forms->create(EntryType::class, $data, ['keeps_minor' => $kept->minor && !$organizes] + $this->options($show, $show->registrants[$entry], $kept));
+        $isUnconfirmed = $show->isUnconfirmed($entry);
+        $data = EntryData::of($kept, $isUnconfirmed, $organizes);
+        $form = $this->forms->create(EntryType::class, $data, ['keeps_minor' => $kept->minor && !$organizes, 'confirms' => $organizes, 'unconfirmed' => $isUnconfirmed] + $this->options($show, $show->registrants[$entry], $kept));
         $form->handleRequest($request);
 
         if ($this->screens->submit($form, fn (): mixed => $this->done(fn () => $this->registry->correct($contest, $data->entry($entry, null), $organizes, $data->file, $data->withoutMusic, $data->seen ?? '')))) {

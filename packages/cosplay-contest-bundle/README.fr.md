@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb89f636ccea05192f3155e11eaaa5b2733d8db6fb32ea81fedf016081f6498f -->
+<!-- phil-dev source-sha256=ba5c734a7e354a61650637995c645a63510f7ea3ce59e6b0f2073cead140f9fb -->
 # Tilttek Cosplay Contest Bundle
 
 [English](README.md)
@@ -17,8 +17,8 @@ librairie seule.
 - **Un jury indépendant.** Les juges sont nommés par division, ne notent jamais leur propre inscription et ne voient
   jamais les notes des autres.
 - **Un vote par badge.** Le code QR d'un badge ouvre le vote ; la table ne dit jamais qui a voté pour qui.
-- **Des photos avec accord.** Chaque inscription dit ce qui peut être montré, et un tuteur accepte pour une personne
-  mineure ; seule l'équipe lit ces accords.
+- **Des photos avec accord.** Chaque inscription dit ce qui peut être montré. Pour une personne mineure, un tuteur
+  accepte et l'équipe le confirme avant toute photo ; seule l'équipe lit ces accords.
 - **Sans JavaScript**, en français et en anglais ; seule la célébration des prix en emploie.
 
 ## État

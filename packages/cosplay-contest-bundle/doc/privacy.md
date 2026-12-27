@@ -5,7 +5,8 @@
 - The members by the identifier your application gives, never a name nor an address: who wears a costume, who registered
   it, who judges, the scores they gave, and the entries they left to the other judges.
 - Of an entry: the character, the work, the seconds on stage, the reference of its music, what it allows of its photos,
-  whether one of its contestants is a minor and whether a guardian agrees. The bundle keeps no photo and no age.
+  whether one of its contestants is a minor, whether a guardian agrees, and whether the team has still to confirm it. The
+  bundle keeps no photo and no age.
 - Of a vote: the entry and a keyed hash of the badge. Who has the secret and the list of badges could still match them.
 
 ## Who reads it

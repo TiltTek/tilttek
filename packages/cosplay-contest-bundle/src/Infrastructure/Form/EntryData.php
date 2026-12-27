@@ -56,10 +56,14 @@ final class EntryData
         return $data;
     }
 
-    public static function of(Entry $entry): self
+    /**
+     * @param bool $isUnconfirmed whether the team has still to confirm the agreement of the guardian
+     * @param bool $confirms      whether the form is for the team, whose box confirms it
+     */
+    public static function of(Entry $entry, bool $isUnconfirmed = false, bool $confirms = false): self
     {
         $data = new self();
-        $data->seen = Fingerprint::entry($entry);
+        $data->seen = Fingerprint::entry($entry, $isUnconfirmed);
         $data->division = $entry->division;
         $data->people = $entry->contestants;
         $data->character = $entry->character;
@@ -67,7 +71,7 @@ final class EntryData
         $data->stageSeconds = $entry->stageSeconds;
         $data->photos = $entry->photos;
         $data->minor = $entry->minor;
-        $data->guardianConsent = $entry->guardianConsent;
+        $data->guardianConsent = $entry->guardianConsent || ($isUnconfirmed && !$confirms);
 
         return $data;
     }

@@ -190,12 +190,79 @@ final class RegistryTest extends TestCase
         $this->assertReason('minor', static fn () => $site->registry->correct('gala', Site::entry('e-1', photos: PhotoConsent::Public), false));
         self::assertFalse($shown());
 
-        $site->registry->correct('gala', Site::entry('e-1', photos: PhotoConsent::Public, minor: true, guardian: true), false);
+        $site->registry->correct('gala', Site::entry('e-1', photos: PhotoConsent::Public, minor: true, guardian: true), true);
         self::assertTrue($shown());
         $site->registry->correct('gala', Site::entry('e-1', photos: PhotoConsent::Public, minor: true), false);
         self::assertFalse($shown());
         $site->registry->correct('gala', Site::entry('e-1', photos: PhotoConsent::Public), true);
         self::assertTrue($shown());
+    }
+
+    /**
+     * Who registers may be the minor: the photos wait until the team has checked with the guardian.
+     */
+    public function testTheTeamConfirmsTheAgreementOfTheGuardian(): void
+    {
+        $site = $this->site();
+        $agreed = static fn (array $people = ['ada', 'bob'], PhotoConsent $photos = PhotoConsent::Contest, bool $guardian = true): Entry => Site::entry('e-1', people: $people, photos: $photos, minor: true, guardian: $guardian);
+        $state = static fn (): array => [$site->show()->registrations->entry('e-1')->photosShown(), $site->show()->unconfirmed];
+        [$waiting, $confirmed, $refused] = [[false, ['e-1']], [true, []], [false, []]];
+
+        $site->registry->register('gala', $agreed(), 'ada');
+        self::assertSame($waiting, $state());
+        // The registration sent again changes nothing.
+        $site->registry->register('gala', $agreed(), 'ada');
+        self::assertSame($waiting, $state());
+
+        foreach ([
+            'said again' => [$agreed(), false, $waiting],
+            'the team changes something else' => [$agreed(guardian: false), true, $waiting],
+            'taken back' => [$agreed(guardian: false), false, $refused],
+            'said once more' => [$agreed(), false, $waiting],
+            'confirmed' => [$agreed(), true, $confirmed],
+            'kept through a correction' => [$agreed(), false, $confirmed],
+            'fewer people' => [$agreed(['ada']), false, $confirmed],
+            'no photo any more' => [$agreed(['ada'], PhotoConsent::None), false, $refused],
+            'photos again' => [$agreed(['ada']), false, $waiting],
+            'confirmed again' => [$agreed(['ada']), true, $confirmed],
+            'photos seen by more people' => [$agreed(['ada'], PhotoConsent::Public), false, $waiting],
+            'confirmed for everybody' => [$agreed(['ada'], PhotoConsent::Public), true, $confirmed],
+            'photos seen by fewer people' => [$agreed(['ada']), false, $confirmed],
+            'somebody else in the group' => [$agreed(['ada', 'bob']), false, $waiting],
+            'confirmed for both' => [$agreed(), true, $confirmed],
+            'withdrawn by the team' => [$agreed(guardian: false), true, $refused],
+        ] as $step => [$entry, $byOrganiser, $expected]) {
+            $site->registry->correct('gala', $entry, $byOrganiser);
+            self::assertSame($expected, $state(), $step);
+        }
+    }
+
+    public function testAnAgreementToConfirmFollowsItsEntry(): void
+    {
+        $site = $this->site();
+        $site->registry->register('gala', Site::entry('e-2', people: ['cleo'], photos: PhotoConsent::Public, minor: true, guardian: true), 'cleo');
+        $site->registry->register('gala', Site::entry('e-1', people: ['ada', 'bob'], photos: PhotoConsent::Public, minor: true, guardian: true), 'ada');
+        $site->registry->leave('gala', 'e-1', 'ada');
+        $site->judging();
+        self::assertSame(['e-1', 'e-2'], $site->show()->unconfirmed);
+
+        // The team says that nobody is a minor: there is nothing left to confirm.
+        $site->registry->correct('gala', Site::entry('e-1', people: ['bob'], photos: PhotoConsent::Public), true);
+        self::assertSame(['e-2'], $site->show()->unconfirmed);
+        $site->registry->withdraw('gala', 'e-2');
+        self::assertSame([], $site->show()->unconfirmed);
+    }
+
+    public function testTheAgreementsToConfirmAreThoseOfTheEntriesInOrder(): void
+    {
+        $now = new DateTimeImmutable('2026-05-01 UTC');
+        $registrations = Registrations::of(Site::contest())->register(Site::entry('e-2'), $now)->register(Site::entry('e-3', people: ['bob']), $now);
+        $show = new Show($registrations, Site::timetable())
+            ->withUnconfirmed('e-3', true)->withUnconfirmed('e-1', true)->withUnconfirmed('e-2', true);
+
+        self::assertSame(['e-1', 'e-2', 'e-3'], $show->unconfirmed);
+        self::assertSame(['e-2', 'e-3'], $show->withRegistrations($show->registrations, [])->unconfirmed);
+        self::assertSame(['e-2', 'e-3'], $show->withUnconfirmed('e-1', false)->unconfirmed);
     }
 
     public function testAnOldFormNeverPutsBackWhoLeft(): void
@@ -227,6 +294,7 @@ final class RegistryTest extends TestCase
 
         self::assertCount(9, array_unique($prints));
         self::assertSame($prints[0], Fingerprint::entry($entry->withMusic('music')));
+        self::assertNotSame($prints[0], Fingerprint::entry($entry, isUnconfirmed: true));
     }
 
     public function testTheSettingsAnotherOrganiserChangedAreNotPutBack(): void
@@ -285,6 +353,7 @@ final class RegistryTest extends TestCase
     {
         $site = $this->site();
         $site->registry->register('gala', Site::entry('e-1', people: ['ada', 'bob', 'cleo'], photos: PhotoConsent::Contest, minor: true, guardian: true), 'ada', self::file());
+        $site->registry->correct('gala', Site::entry('e-1', people: ['ada', 'bob', 'cleo'], photos: PhotoConsent::Contest, minor: true, guardian: true), true);
         $site->registry->leave('gala', 'e-1', 'cleo');
         self::assertTrue($site->show()->isRegistrant('e-1', 'ada'));
 

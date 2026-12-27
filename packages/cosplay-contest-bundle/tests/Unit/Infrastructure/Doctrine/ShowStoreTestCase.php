@@ -53,6 +53,11 @@ abstract class ShowStoreTestCase extends TestCase
             $site->enter('e-'.$member, $member, 'solo');
         }
 
+        self::assertSame(['e-1'], $this->other()->show()->unconfirmed);
+        $site->registry->correct('gala', $site->show()->registrations->entry('e-1')->withMinor(true), true);
+        $said = $site->show()->registrations->entry('e-dan')->withMinor(true);
+        $site->registry->correct('gala', $said, false);
+
         foreach ([['42', 'jo'], ['42', '7'], ['solo', 'jo']] as [$division, $judge]) {
             $site->jury->seat('gala', $division, $judge, true);
         }
@@ -72,6 +77,7 @@ abstract class ShowStoreTestCase extends TestCase
         $show = $site->show();
         $again = $this->other()->show();
         self::assertEquals($show, $again);
+        self::assertSame(['e-dan'], $again->unconfirmed);
         $entry = $again->registrations->entry('e-1');
         self::assertSame([['ada', 'Ada', '42'], "L'été 🎭", 'Œuvre', 75, 'music-1', PhotoConsent::Public, true, true], [$entry->contestants, $entry->character, $entry->source, $entry->stageSeconds, $entry->music, $entry->photos, $entry->minor, $entry->guardianConsent]);
         self::assertSame(['e-1' => 'registered', 'e-bob' => 'registered', 'e-cleo' => 'registered', 'e-dan' => 'waitlisted'], $site->statuses());

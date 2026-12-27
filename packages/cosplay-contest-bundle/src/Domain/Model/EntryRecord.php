@@ -49,6 +49,8 @@ final class EntryRecord
         public readonly bool $minor,
         #[ORM\Column(name: 'guardian_consent', type: 'boolean')]
         public readonly bool $guardianConsent,
+        #[ORM\Column(name: 'guardian_unconfirmed', type: 'boolean')]
+        public readonly bool $guardianUnconfirmed,
         #[ORM\Column(name: 'status', type: 'string', length: 16, enumType: Status::class)]
         public readonly Status $status,
     ) {
