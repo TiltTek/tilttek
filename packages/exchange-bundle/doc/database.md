@@ -24,6 +24,9 @@ ask to drop them.
   reservations of the same reward count the units held one after the other. On MySQL and MariaDB the count is a
   locking read (`FOR UPDATE`): in `REPEATABLE READ` a plain read sees the snapshot of the transaction's first read,
   taken before the lock or by an enclosing transaction, and would miss a reservation written meanwhile.
+  From MariaDB 11.6.2, whose `innodb_snapshot_isolation` is on by default, a reservation inside a transaction the
+  application opened fails with a `DeadlockException` when another process reserved the reward since that
+  transaction's first read: run the transaction again.
 - Rows that must be written once are inserted by a statement that writes nothing when the key is there:
   `ON CONFLICT DO NOTHING` on PostgreSQL, `INSERT IGNORE` on MySQL and MariaDB, `INSERT OR IGNORE` on SQLite; a plain
   insertion elsewhere, whose unique violation reaches the caller.

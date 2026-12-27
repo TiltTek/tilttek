@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8693b0b547f28603ebc03f926821eb847436402d15c9bbebfce52a1a87d03b56 -->
+<!-- phil-dev source-sha256=793e60a0d4eb976bb14d2f78aad049fb1f091cb087e9e8023cabc2f4fd801b8b -->
 # Les échanges en base de données
 
 ## Les tables
@@ -26,6 +26,9 @@ pas de les supprimer.
   retenues l'une après l'autre. Sur MySQL et MariaDB, le compte est une lecture qui verrouille (`FOR UPDATE`) : en
   `REPEATABLE READ`, une lecture simple voit l'instantané de la première lecture de la transaction, pris avant le
   verrou ou par une transaction englobante, et manquerait une réservation écrite entre-temps.
+  À partir de MariaDB 11.6.2, dont `innodb_snapshot_isolation` est activé par défaut, une réservation dans une
+  transaction que l'application a ouverte échoue avec une `DeadlockException` quand un autre processus a réservé la
+  récompense depuis la première lecture de cette transaction : relancez la transaction.
 - Les lignes qui doivent être écrites une seule fois sont insérées par une instruction qui n'écrit rien quand la clé
   existe : `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, `INSERT OR IGNORE` sur
   SQLite. Ailleurs, c'est une insertion simple, dont la violation d'unicité parvient à l'appelant.
