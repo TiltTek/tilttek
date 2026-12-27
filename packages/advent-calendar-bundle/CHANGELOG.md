@@ -27,6 +27,9 @@ nothing to run.
   openings of one are no longer exported or erased with the other's: the tables took the default collation of the
   server, which ignores case and accents. `AdventCalendarTables::configure()` takes the platform of the connection,
   which the schema listener gives.
+- On MySQL and MariaDB, the boxes opened of `ann` are no longer read, counted, exported or erased as those of a member
+  whose identifier differs by final spaces only, which these databases ignore: the lengths are compared too. A row whose
+  key is already the other's is refused with `InvalidCalendar`, and theirs stays as it is.
 
 ## 0.2.0-alpha - 2026-12-22
 

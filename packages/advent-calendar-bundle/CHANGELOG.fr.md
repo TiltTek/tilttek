@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=605378c27d3bfbbb18628fc1fec8cb3b02b58df587ecd0514a55ed567deeef20 -->
+<!-- phil-dev source-sha256=10e771be5395fbc15e7f66633d065609e77bc0e5386ed38ecdb6f8b23507759f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,10 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
   les ouvertures de l'un ne sont plus exportées ou effacées avec celles de l'autre : les tables prenaient la collation
   par défaut du serveur, qui ignore la casse et les accents. `AdventCalendarTables::configure()` prend la plateforme de
   la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les cases ouvertes de `ann` ne sont plus lus, comptés, exportés ni effacés comme ceux d'un
+  membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent : les longueurs sont
+  comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec `InvalidCalendar`, et la sienne
+  reste telle quelle.
 
 ## 0.2.0-alpha - 2026-12-22
 
