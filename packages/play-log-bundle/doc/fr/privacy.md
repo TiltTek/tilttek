@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9abac09cfcf7af99bd2f4c8686cc343570530381347bc70810bff0a63b5e9f9f -->
+<!-- phil-dev source-sha256=cf453b9d6fce167cc6348b261e5d97444310ace6fcfc12f817051f7fe23d8a74 -->
 # Vie privée
 
 ## Ce qui est gardé d'un membre
@@ -41,6 +41,9 @@ données est l'identifiant que donne `PlayerAccess::member()`.
 L'exportation compte les autres joueurs et n'en nomme aucun, puisque leur identité les concerne. Un effacement lancé
 deux fois donne le même rapport. Chaque partie supprimée ou changée lance ses événements : une application qui en a
 copié quelque chose efface sa copie.
+
+Une exportation faite pendant qu'on écrit les parties du membre peut en manquer une, comme les fichiers des pages :
+voir [Une exportation pendant qu'on écrit](screens.md#une-exportation-pendant-quon-écrit).
 
 ## Combien de temps
 

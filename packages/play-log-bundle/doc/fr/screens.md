@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44918edb5bc18fffd21a694f97b808f88e0990529c4bdef9fb757f6167bb161d -->
+<!-- phil-dev source-sha256=8d69afb2867fa1a3a1363b08a35ddf2122a9ea234a67f2aedfaabda3c0be0b2e -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -17,6 +17,13 @@ connexion du pare-feu.
 | `/play/{play}/edit` | La correction et la suppression, pour le membre qui a noté la partie. |
 | `/play/{play}/game` | Un autre jeu pour une partie notée sous le mauvais. |
 | `/export.csv`, `/export.json` | Les parties de `/mine`, 10 000 au plus, de la période de l'adresse si elle en a une. |
+
+## Une exportation pendant qu'on écrit
+
+Une exportation lit les parties 200 à la fois. Une de ces parties notée, corrigée ou supprimée pendant ce temps peut
+déplacer celles qui la suivent : une partie peut alors manquer au fichier, ou y être deux fois. Rien n'est perdu dans
+le carnet : la même exportation demandée de nouveau, quand personne n'écrit, contient chaque partie une fois. Un
+programme qui lit le fichier distingue deux parties par leur `id`.
 
 ## Qui lit une partie
 

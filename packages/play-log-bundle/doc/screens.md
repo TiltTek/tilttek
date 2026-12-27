@@ -17,6 +17,12 @@ firewall.
 | `/play/{play}/game` | Another game for a play logged under the wrong one. |
 | `/export.csv`, `/export.json` | The plays of `/mine`, 10,000 at most, of the period of the address when it has one. |
 
+## An export while plays are written
+
+An export reads the plays 200 at a time. One of these plays logged, corrected or deleted meanwhile can move those after
+it: a play may then be missing from the file, or be there twice. Nothing is lost in the log: the same export asked again, while
+nobody writes, holds every play once. A program that reads the file tells two plays apart by their `id`.
+
 ## Who reads a play
 
 The member who logged it, those who hold a seat of it, those who declined one, and the members of its group. For

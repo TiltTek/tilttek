@@ -38,6 +38,9 @@ The export counts the other players and names none, since who they are is about 
 same report. Each play deleted or changed raises its events: an application that copied something from them erases its
 copy.
 
+An export made while the plays of the member are written may miss one, as the files of the pages may: see
+[An export while plays are written](screens.md#an-export-while-plays-are-written).
+
 ## How long
 
 The bundle deletes nothing by itself: a play is a memory its members keep. An application that sets a limit deletes the
