@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79cdfde91307fae20bd1260b74ce4fdce45e92b67b36a9b2dfd82b2f2cb5e7dd -->
+<!-- phil-dev source-sha256=04c669fb5b3ed71c5485fa4b807d03a1bfbedc7945840e249be51b0faccb48d1 -->
 # Temps libre
 
 ## Les activités
@@ -13,6 +13,7 @@ sa clé dans les règles de son système, et contient :
 | `costs` | Jusqu'à 8 `Cost` : une ressource que nomme le système — pièces d'or, provisions, une faveur — et un montant, payé une fois (`new Cost()`) ou chaque jour (`Cost::perDay()`). |
 | `outcomes` | De 1 à 16 `Outcome` : une clé, un libellé, un texte, et jusqu'à 8 `Effect`, chacun un gain ou une perte dans une ressource. |
 | `resolution` | Comment une issue est choisie : une `Resolution`. |
+| `requirements` | Jusqu'à 8 `Requirement`, tous nécessaires : voir [les prérequis](#prérequis-et-enchaînements). |
 
 `Activity::totals()` donne ce qu'elle coûte sur ses jours, par ressource. La bibliothèque compte les coûts et les
 effets ; l'application les débite et les applique, dans les ressources qu'elle tient.
@@ -27,7 +28,9 @@ la ressource de chaque effet une fois dans son issue, et toute issue que nomme l
 | Activités d'un système | 64 (`SystemRules::MAX_ACTIVITIES`) |
 | Jours d'une activité | 1 à 365 (`Activity::MAX_DAYS`) |
 | Issues d'une activité | 1 à 16 (`Activity::MAX_OUTCOMES`) |
-| Coûts d'une activité, effets d'une issue | 8 (`Activity::MAX_COSTS`, `Outcome::MAX_EFFECTS`) |
+| Coûts et prérequis d'une activité, effets d'une issue | 8 (`Activity::MAX_COSTS`, `Activity::MAX_REQUIREMENTS`, `Outcome::MAX_EFFECTS`) |
+| Personnages d'un projet commun | 20 (`Entry::MAX_CONTRIBUTORS`), ceux qui l'ont quitté compris |
+| Minimum d'une mesure | 1 à 1 000 000 (`Requirement::MAX_MINIMUM`) |
 | Montant d'un coût | 1 à 1 000 000 (`Cost::MAX_AMOUNT`) |
 | Changement d'un effet | −1 000 000 à 1 000 000, jamais 0 (`Effect::MAX_DELTA`) |
 | Nom d'une activité, libellé d'une issue | une ligne de 1 à 120 caractères |
@@ -55,11 +58,37 @@ L'expression de dés est celle du système : jusqu'à 64 lettres, chiffres, espa
 sans espace à l'une ou l'autre extrémité. La bibliothèque ne la lit jamais ; c'est le `Contract\Roller` de
 l'application qui la lit.
 
+## Prérequis et enchaînements
+
+```php
+new SystemRules('fantasy', [
+    new Activity('foundations', 'Lay the foundations', 20, $outcomes, $resolution),
+    new Activity('walls', 'Raise the walls', 40, $outcomes, $resolution, requirements: [
+        Requirement::completed('foundations', ['sound']),   // that outcome, or any without the list
+        Requirement::atLeast('masonry', 3),                 // as Contract\Measures gives it
+    ]),
+]);
+```
+
+Une activité est terminée pour un personnage quand une entrée de son journal est confirmée dans la même campagne et le
+même système, et qu'il y a dépensé au moins un jour ; un projet commun compte pour chacun des personnages qui y ont
+dépensé des jours. Une mesure est un nombre que garde l'application — une compétence, un rang —, lu par
+`Contract\Measures` ; sans ce port, aucune mesure n'est atteinte.
+
+`choose()` refuse une activité dont les prérequis ne sont pas tous remplis avec `RequirementsUnmet`, qui les énumère ;
+`Downtime::unmet()` donne la même liste avant le choix, pour la page où un joueur choisit. Le maître de jeu peut laisser
+un personnage commencer quand même, avec `waive: true`. Les prérequis sont lus au moment du choix seulement : une mesure
+qui baisse ensuite n'arrête pas l'entrée.
+
+`SystemRules::following('foundations')` donne les activités qui en exigent une, pour proposer l'étape suivante une fois
+celle-ci confirmée. Des règles dont les prérequis nomment une activité ou une issue qu'elles ne déclarent pas, ou
+forment un cercle où aucun personnage ne pourrait entrer, sont refusées à leur construction.
+
 ## Le journal et la file
 
 Une `Entry` est une activité dans le journal d'un personnage : sa campagne, son personnage, le membre qui l'a choisie,
-le système, l'activité telle qu'elle était alors déclarée, les jours écoulés, le jet, l'issue, l'étape (`Stage`) et la version.
-Des règles changées plus tard ne changent jamais une entrée.
+le système, l'activité telle qu'elle était alors déclarée, les jours écoulés, le jet, l'issue, l'étape (`Stage`) et la
+version. Des règles changées plus tard ne changent jamais une entrée.
 
 | Étape | L'entrée |
 |---|---|
@@ -79,6 +108,9 @@ travaillées dans l'ordre où elles ont été choisies.
 | Appel | Qui | Fait |
 |---|---|---|
 | `choose()` | Le joueur du personnage, ou le maître de jeu | Écrit dans le journal une activité des règles, mise en file après les entrées ouvertes. |
+| `unmet()` | Le joueur, ou le maître de jeu | Dit quels prérequis d'une activité le personnage ne remplit pas. |
+| `join()` | Le joueur du personnage qui rejoint, ou le maître de jeu | Met le personnage au travail sur un projet commun en file. |
+| `leave()` | Le joueur du personnage qui quitte, ou le maître de jeu | L'en retire ; les jours qu'il a dépensés restent. |
 | `advance()` | Le maître de jeu | Dépense de 1 à 365 jours sur chaque file de la campagne. |
 | `record()` | Le joueur, ou le maître de jeu | Enregistre le total obtenu à la table pour une entrée qui attend son jet. |
 | `confirm()` | Le maître de jeu | Confirme l'issue, ou celle qu'il choisit à la place. |
@@ -105,6 +137,35 @@ Une exception de l'observateur est une autre affaire : l'avance est conservée, 
 seconde fois. Relisez plutôt les entrées, comme le dit
 [l'observateur](extension-points.md#lobservateur-et-ses-événements).
 
+### Projets communs
+
+Une activité choisie avec `shared: true` peut être rejointe par tout autre personnage de la campagne tant qu'elle est en
+file :
+
+```php
+$downtime->choose('entry-9', $campaign, 'aria', 'fantasy', 'foundations', $by, shared: true);
+$downtime->join('entry-9', 'bram', $bramsPlayer);
+$downtime->advance($campaign, 7, $gameMaster);
+
+$entry = $downtime->entry('entry-9');
+$entry->contributors();     // ['aria', 'bram'], those at work
+$entry->spentBy('bram');    // 7
+```
+
+Le projet est une seule entrée, dans la file et le journal de chacun de ses personnages, à la place où il a été choisi ;
+il compte parmi les 8 entrées ouvertes de chacun. Une avance donne ses jours une seule fois à chaque personnage, quel
+que soit le nombre de ses entrées : sur un projet commun, ceux à qui il reste des jours travaillent côte à côte, un jour
+chacun à tour de rôle dans l'ordre où ils l'ont rejoint, jusqu'à ce qu'il n'en faille plus ; ce qui reste à chacun va à
+son entrée suivante.
+
+Un personnage qui quitte le projet le retire de sa file. Ses jours restent dans le projet, il le lit toujours dans son
+journal, et il peut le rejoindre de nouveau. Le personnage pour qui le projet a été choisi ne le quitte pas : le projet
+est plutôt annulé. C'est le joueur de ce personnage qui enregistre le jet et peut annuler le projet tant qu'il est en
+file. Les prérequis sont exigés de ce personnage seulement, pas de ceux qui le rejoignent.
+
+`Entry::$contributions` garde les jours de chacun, dont la somme est la progression. L'application partage les coûts et
+les effets entre les personnages comme le disent ses règles.
+
 ### Confirmer
 
 `confirm()` prend une entrée résolue, ou une entrée qui attend son jet quand le maître de jeu nomme l'issue : il la
@@ -122,4 +183,9 @@ l'activité ; `Entry::result()` donne l'issue.
 
 Chaque changement se fait sur la version lue. `choose()` compte les entrées ouvertes du personnage avant d'en
 conserver une nouvelle ; deux choix faits au même moment peuvent passer tous deux le compte, et un magasin qui doit
-tenir la borne exactement la vérifie quand il conserve une nouvelle entrée.
+tenir la borne exactement la vérifie quand il conserve une nouvelle entrée. Il en va de même pour `join()`.
+
+Un projet commun est une seule entrée à une seule version. De deux changements faits au même moment — deux personnages
+qui rejoignent le projet, une avance et un personnage qui le quitte, deux avances —, le premier est conservé et le
+second lève `DowntimeConflict`, sans que rien n'en soit conservé, les autres entrées d'une avance comprises : refait sur
+ce qui est lu de nouveau, il ne perd aucun jour et n'en compte aucun deux fois.

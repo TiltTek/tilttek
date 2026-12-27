@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f18ca21393bc9f4a42d8cdbb6d195633db7839e98cf5be8258cca9401e292196 -->
+<!-- phil-dev source-sha256=198e179a3d4a93245796258e30606b03a74b74e1a6752c67f284279d8d06b72c -->
 # tilttek/session-prep
 
 **Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la
@@ -38,6 +38,7 @@ tests.
 | Partie | État |
 |---|---|
 | `Preparation` et ses parties : scènes, secrets et indices, personnages, lieux, notes et liste de contrôle, bornées et vérifiées | Implémenté et testé |
+| `Timing` : la durée prévue des scènes à côté de celle de la séance, et les scènes à couper | Implémenté et testé |
 | `ChecklistTemplate` : les étapes standard d'une préparation, ou celles d'une application | Implémenté et testé |
 | `SessionPreparer` : créer, modifier, lier à une séance, marquer les faits, rendre prête, fermer, rouvrir, reporter et supprimer | Implémenté et testé |
 | `PreparationQuery`, `Contract\PreparationStore` et `Store\InMemoryPreparationStore` | Implémenté et testé |

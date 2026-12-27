@@ -12,6 +12,23 @@ set is shown in, and the order of `Evaluation::$owned` and `Evaluation::$missing
 | A member | 1 to 255 ASCII letters, digits, `_`, `.`, `:`, `/` or `-`, starting with a letter or a digit; never an `@` |
 | A version | 1 to 1 000 000 |
 
+## Retired members
+
+A member no longer given — a badge that closed, a sticker out of print — is retired in a new version of the set. It
+stays in `members`, at its place, and is named in `retired`:
+
+```php
+new SetDefinition('starter-dice', 3, ['d4', 'd6', 'd8', 'd20'], retired: ['d8']);
+```
+
+Whoever owns it still sees it, in `Evaluation::$retiredOwned`; no one else is told they miss it. It counts towards
+nothing: not the percentage, nor a tier, nor the completion, even for its holders. A tier that requires more members
+than those left is refused: lower it in the same version. At least one member is not retired.
+
+A holder who missed only that member completes the set at the next `Sets::record()`. Completions and tiers earned under
+an earlier version stay. To show a set to someone, show `owned`, `missing` and `retiredOwned`, never `members`, which
+names the retired ones too.
+
 ## Tiers
 
 A `Tier` counts the members a holder owns at a level or higher: `new Tier('bronze', required: 5)` is *5 of 20*,
@@ -52,9 +69,9 @@ always measured against the latest version; completions keep the version they we
 
 ## Reading a definition
 
-`SetDefinition::fromArray()` reads the array `toArray()` writes — from the application's configuration, a form or
-a database column —, and `fromJson()` reads JSON of at most 1 MiB, nested no deeper than a definition. Both refuse an unknown
-key, a missing key and a value of the wrong type with `InvalidSet`, never another exception.
+`SetDefinition::fromArray()` reads the array `toArray()` writes — from the application's configuration, a form or a
+database column —, and `fromJson()` reads JSON of at most 1 MiB, nested no deeper than a definition. Both refuse an
+unknown key, a missing key and a value of the wrong type with `InvalidSet`, never another exception.
 
 ```json
 {
@@ -66,4 +83,5 @@ key, a missing key and a value of the wrong type with `InvalidSet`, never anothe
 }
 ```
 
-`level` defaults to 1, `required` to every member, `quantity` to 1, `tiers` and `rewards` to none.
+`level` defaults to 1, `required` to every member, `quantity` to 1, `tiers`, `rewards` and `retired` to none.
+`toArray()` writes `retired` only when a member is.

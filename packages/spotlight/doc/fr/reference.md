@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=214f73b76b34cf5026591e5b65356e0c8ce0667e9aca33ca602144d5eea1fe34 -->
+<!-- phil-dev source-sha256=039c83d6a35572854e715dd04de0160561ebdcd2df7a1e26f728020e9a26fb7b -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -7,13 +7,15 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 
 | Type | Rôle |
 |---|---|
-| `Spotlight` | Le service : ouvrir, donner, donner au suivant, reprendre, lever et baisser la main, mettre en pause, reprendre, joindre, quitter, fermer et voir. |
+| `Spotlight` | Le service : ouvrir, donner, donner au suivant, reprendre, lever et baisser la main, mettre en pause, reprendre, joindre, quitter, fermer, voir, et voir une campagne. |
 | `Table` | Une table : ses joueurs dans l'ordre des sièges, la scène en cours, la file d'attente, son état et sa version. |
 | `PlayerShare` | Le compte d'un joueur : temps tenu, scènes, la fin de sa dernière scène, et depuis quand il attend. |
 | `Visibility` | Qui voit les comptes : le meneur de jeu ou toute la table. |
 | `FairnessPolicy` | Quand un joueur est en retard : une fraction de la part équitable, après une période de chauffe. |
 | `View\SpotlightView` | La table à un instant, pour le meneur de jeu ou pour la table. |
 | `View\PlayerSpotlight` | Le projecteur d'un joueur à un instant. |
+| `View\CampaignView` | Le temps partagé sur les séances d'une campagne, pour le meneur de jeu. |
+| `View\PlayerCampaign` | La part d'un joueur, sur les séances où il était. |
 
 ## Ports et magasins
 

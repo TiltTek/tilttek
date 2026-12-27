@@ -44,7 +44,7 @@ final readonly class Progress
     }
 
     /**
-     * Whether the holder owns every member of the latest version right now.
+     * Whether the holder owns every member the latest version requires right now.
      */
     public function isComplete(): bool
     {

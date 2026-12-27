@@ -6,6 +6,15 @@ All notable changes to `tilttek/soundboard-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Requires `tilttek/soundboard` 0.2. Its loop spans, fades between tracks and loudness are not read by the player yet:
+  an ambience and a playlist play as before.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

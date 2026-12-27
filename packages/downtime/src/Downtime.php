@@ -7,6 +7,7 @@ namespace Tilttek\Downtime;
 use Throwable;
 use Tilttek\Downtime\Contract\DowntimeObserver;
 use Tilttek\Downtime\Contract\EntryStore;
+use Tilttek\Downtime\Contract\Measures;
 use Tilttek\Downtime\Contract\Roller;
 use Tilttek\Downtime\Contract\Roster;
 use Tilttek\Downtime\Contract\RuleBook;
@@ -17,10 +18,13 @@ use Tilttek\Downtime\Event\ActivityConfirmed;
 use Tilttek\Downtime\Event\ActivityProgressed;
 use Tilttek\Downtime\Event\ActivityResolved;
 use Tilttek\Downtime\Event\DowntimeEvent;
+use Tilttek\Downtime\Event\ProjectJoined;
+use Tilttek\Downtime\Event\ProjectLeft;
 use Tilttek\Downtime\Exception\DowntimeConflict;
 use Tilttek\Downtime\Exception\DowntimeRefused;
 use Tilttek\Downtime\Exception\EntryNotFound;
 use Tilttek\Downtime\Exception\InvalidDowntime;
+use Tilttek\Downtime\Exception\RequirementsUnmet;
 use Tilttek\Downtime\Exception\UnknownActivity;
 use Tilttek\Downtime\Internal\Identifier;
 
@@ -28,7 +32,8 @@ use Tilttek\Downtime\Internal\Identifier;
  * The service of the time between sessions: a player chooses an activity the rules of the system declare for their
  * character, which waits in the character's queue; the game master advances the campaign by days, spent on each
  * character's queue in the order chosen; an activity whose days are spent ends with its outcome, rolled by the roller
- * or recorded from the table; the game master confirms it, or cancels it. It reads from the store, changes, keeps, then
+ * or recorded from the table; the game master confirms it, or cancels it. Several characters may work on one activity
+ * chosen as a shared project. It reads from the store, changes, keeps, then
  * tells the observer what happened, each fact once. It keeps no state between calls.
  */
 final readonly class Downtime
@@ -48,6 +53,7 @@ final readonly class Downtime
         private Roster $roster,
         private ?Roller $roller = null,
         private ?DowntimeObserver $observer = null,
+        private ?Measures $measures = null,
     ) {
     }
 
@@ -85,38 +91,110 @@ final readonly class Downtime
      * Writes an activity the rules of the system declare in the log of the character, after the open entries of its
      * queue.
      *
-     * @throws InvalidDowntime  when an identifier or a key is not one
-     * @throws DowntimeRefused  when the member neither plays the character nor runs the campaign, an entry has the
-     *                          identifier, or the queue of the character is full
-     * @throws UnknownActivity  when the rules of the system declare no activity of the key
-     * @throws DowntimeConflict when an entry of the identifier was kept meanwhile
+     * @param bool $shared whether other characters of the campaign may join it
+     * @param bool $waive  whether the game master lets the character begin without its requirements
+     *
+     * @throws InvalidDowntime   when an identifier or a key is not one
+     * @throws DowntimeRefused   when the member neither plays the character nor runs the campaign, or waives the
+     *                           requirements without running it, an entry has the identifier, or the queue of the
+     *                           character is full
+     * @throws RequirementsUnmet when the character does not meet the requirements of the activity
+     * @throws UnknownActivity   when the rules of the system declare no activity of the key
+     * @throws DowntimeConflict  when an entry of the identifier was kept meanwhile
      */
-    public function choose(string $id, string $campaign, string $character, string $system, string $activity, string $by): Entry
+    public function choose(string $id, string $campaign, string $character, string $system, string $activity, string $by, bool $shared = false, bool $waive = false): Entry
     {
         Identifier::check($id, 'an entry');
         Identifier::check($system, 'a system');
         Identifier::key($activity, 'an activity');
-        $this->atTable($campaign, $character, $by);
+        $isGameMaster = $this->atTable($campaign, $character, $by);
+
+        if ($waive && !$isGameMaster) {
+            throw DowntimeRefused::because(\sprintf('Only the game master of the campaign %s waives requirements.', $campaign));
+        }
 
         if ($this->store->entry($id) instanceof Entry) {
             throw DowntimeRefused::because(\sprintf('An entry has the identifier %s.', $id));
         }
 
-        $declared = $this->rules->activity($system, $activity) ?? throw UnknownActivity::in($system, $activity);
+        $declared = $this->declared($system, $activity);
+        $this->checkQueue($campaign, $character);
+        $unmet = $waive ? [] : $this->unmetBy($campaign, $character, $system, $declared);
 
-        if (\count($this->store->openOf($campaign, $character, self::MAX_QUEUE)) >= self::MAX_QUEUE) {
-            throw DowntimeRefused::because(\sprintf('The character %s has %d open entries already.', $character, self::MAX_QUEUE));
+        if ([] !== $unmet) {
+            throw RequirementsUnmet::of($character, $activity, $unmet);
         }
 
-        [$kept] = $this->store->save([new Entry($id, $campaign, $character, $by, $system, $declared)]);
+        [$kept] = $this->store->save([new Entry($id, $campaign, $character, $by, $system, $declared, contributions: $shared ? [new Contribution($character)] : [])]);
         $this->tell(new ActivityChosen($kept->id, $kept->campaign, $kept->character));
 
         return $kept;
     }
 
     /**
+     * The requirements of an activity the character does not meet, none when it may choose it.
+     *
+     * @return list<Requirement>
+     *
+     * @throws InvalidDowntime when an identifier or a key is not one
+     * @throws DowntimeRefused when the member neither plays the character nor runs the campaign
+     * @throws UnknownActivity when the rules of the system declare no activity of the key
+     */
+    public function unmet(string $campaign, string $character, string $system, string $activity, string $by): array
+    {
+        Identifier::check($system, 'a system');
+        Identifier::key($activity, 'an activity');
+        $this->atTable($campaign, $character, $by);
+
+        return $this->unmetBy($campaign, $character, $system, $this->declared($system, $activity));
+    }
+
+    /**
+     * Puts a character to work on a shared project of its campaign, which takes its place in the character's queue
+     * where it was chosen. Its requirements are those of the character it was chosen for: they are not asked again.
+     *
+     * @throws EntryNotFound    when no entry has the identifier
+     * @throws InvalidDowntime  when an identifier is not one
+     * @throws DowntimeRefused  when the member neither plays the character nor runs the campaign, the entry is not a
+     *                          queued shared project, the character works on it already, the project has as many
+     *                          characters as allowed, or the queue of the character is full
+     * @throws DowntimeConflict when the project changed meanwhile
+     */
+    public function join(string $id, string $character, string $by): Entry
+    {
+        $entry = $this->entry($id);
+        $this->atTable($entry->campaign, $character, $by);
+        $joined = $entry->joinedBy($character);
+        $this->checkQueue($entry->campaign, $character);
+        [$kept] = $this->store->save([$joined]);
+        $this->tell(new ProjectJoined($kept->id, $kept->campaign, $character));
+
+        return $kept;
+    }
+
+    /**
+     * Takes a character off a shared project; the days it spent stay in the project.
+     *
+     * @throws EntryNotFound    when no entry has the identifier
+     * @throws InvalidDowntime  when an identifier is not one
+     * @throws DowntimeRefused  when the member neither plays the character nor runs the campaign, the entry is not
+     *                          queued, or the character does not work on it or is the one it was chosen for
+     * @throws DowntimeConflict when the project changed meanwhile
+     */
+    public function leave(string $id, string $character, string $by): Entry
+    {
+        $entry = $this->entry($id);
+        $this->atTable($entry->campaign, $character, $by);
+        [$kept] = $this->store->save([$entry->leftBy($character)]);
+        $this->tell(new ProjectLeft($kept->id, $kept->campaign, $character));
+
+        return $kept;
+    }
+
+    /**
      * Spends so many days of the campaign on the queue of each character, in the order chosen: the days an entry does
-     * not need go to the next one. An entry whose days are all spent ends with its outcome when its resolution is
+     * not need go to the next one. The characters of a shared project work on it side by side, a day each in turn. An
+     * entry whose days are all spent ends with its outcome when its resolution is
      * fixed, or when a roller rolls its dice; otherwise it awaits the roll from the table. Every entry is kept, or none.
      * The observer is told of every entry changed, even when it fails on one; its first exception is then thrown, the
      * advance staying kept: made again, it would spend the days twice.
@@ -147,14 +225,23 @@ final readonly class Downtime
         $changed = [];
 
         foreach ($queued as $entry) {
-            $budget = $left[$entry->character] ?? $days;
+            $budgets = [];
 
-            if (0 === $budget) {
+            foreach ($entry->contributors() as $character) {
+                $budgets[$character] = $left[$character] ?? $days;
+            }
+
+            if (0 === array_sum($budgets)) {
                 continue;
             }
 
-            $left[$entry->character] = $budget - min($budget, $entry->remaining());
-            $changed[] = $this->settled($entry->advancedBy($budget));
+            $advanced = $entry->advancedWith($budgets);
+
+            foreach ($budgets as $character => $budget) {
+                $left[$character] = $budget - ($advanced->spentBy($character) - $entry->spentBy($character));
+            }
+
+            $changed[] = $this->settled($advanced);
         }
 
         $kept = $this->store->save($changed);
@@ -233,6 +320,34 @@ final readonly class Downtime
         }
 
         return $this->keep($entry->cancelled(), ActivityCancelled::class);
+    }
+
+    /**
+     * @throws UnknownActivity
+     */
+    private function declared(string $system, string $activity): Activity
+    {
+        return $this->rules->activity($system, $activity) ?? throw UnknownActivity::in($system, $activity);
+    }
+
+    /**
+     * @throws DowntimeRefused
+     */
+    private function checkQueue(string $campaign, string $character): void
+    {
+        if (\count($this->store->openOf($campaign, $character, self::MAX_QUEUE)) >= self::MAX_QUEUE) {
+            throw DowntimeRefused::because(\sprintf('The character %s has %d open entries already.', $character, self::MAX_QUEUE));
+        }
+    }
+
+    /**
+     * @return list<Requirement>
+     */
+    private function unmetBy(string $campaign, string $character, string $system, Activity $activity): array
+    {
+        return array_values(array_filter($activity->requirements, fn (Requirement $requirement): bool => null === $requirement->activity
+            ? !$this->measures instanceof Measures || $this->measures->measure($campaign, $character, (string) $requirement->measure) < $requirement->minimum
+            : !$requirement->acceptsOutcomes($this->store->confirmedOutcomes($campaign, $character, $system, $requirement->activity))));
     }
 
     /**

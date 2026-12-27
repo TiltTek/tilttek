@@ -300,6 +300,45 @@ final readonly class InCharacterMail
     }
 
     /**
+     * The letters of the correspondents that reached a character of the game master and await an answer: neither
+     * answered to their writer, by any character the game master voices, nor left without an answer.
+     *
+     * @return list<Letter> in the order they arrived
+     *
+     * @throws CampaignNotFound when no campaign has the identifier
+     * @throws NotAllowed       when the member is not the game master
+     */
+    public function awaitingAnswer(string $campaign, string $by): array
+    {
+        $awaiting = $this->unanswered($this->gameMaster($campaign, $by));
+        // usort() numbers the list again from 0.
+        usort($awaiting, static fn (Letter $a, Letter $b): int => $a->arrivesOn <=> $b->arrivesOn);
+
+        return $awaiting;
+    }
+
+    /**
+     * Files a letter as read, without an answer: it leaves the letters awaiting one, and its writer is not told. The
+     * game master may still answer it.
+     *
+     * @throws LetterNotFound when no letter has the identifier, or the member is not the game master of its campaign
+     * @throws MailConflict   when the letter awaits no answer of the game master
+     */
+    public function leaveUnanswered(string $letter, string $by): Letter
+    {
+        [$kept, $campaign] = $this->handledBy($letter, $by);
+
+        if (!array_any($this->unanswered($campaign), static fn (Letter $awaiting): bool => $awaiting->id === $letter)) {
+            throw MailConflict::because(\sprintf('The letter "%s" awaits no answer.', $letter));
+        }
+
+        $left = $kept->leftWithoutAnswer();
+        $this->store->saveLetter($left);
+
+        return $left;
+    }
+
+    /**
      * The letters that reached the member, in the order they arrived.
      *
      * @return list<LetterView>
@@ -528,6 +567,27 @@ final readonly class InCharacterMail
         $game = $this->ciphers[$cipher] ?? throw InvalidMail::because(\sprintf('No cipher "%s".', $cipher));
 
         return $game->encipher($body, $key);
+    }
+
+    /**
+     * @return array<int, Letter> in the order they were written
+     */
+    private function unanswered(Campaign $campaign): array
+    {
+        $letters = $this->store->letters($campaign->id);
+        $answeredTo = [];
+
+        foreach ($letters as $answer) {
+            if ($answer->author === $campaign->gameMaster && null !== $answer->inReplyTo) {
+                $answeredTo[$answer->inReplyTo] = [...$answeredTo[$answer->inReplyTo] ?? [], ...$answer->recipients];
+            }
+        }
+
+        return array_filter($letters, static fn (Letter $letter): bool => [] !== $letter->npcRecipients
+            && $letter->author !== $campaign->gameMaster
+            && !$letter->leftUnanswered
+            && $letter->isDeliveredOn($campaign->today)
+            && !\in_array($letter->author, $answeredTo[$letter->id] ?? [], true));
     }
 
     private function viewOf(Campaign $campaign, Letter $letter, string $member): LetterView

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a502536e826cc753f7d26862d2af1ad722b3253ca9eb99806f9f24d3ff9ae736 -->
+<!-- phil-dev source-sha256=1f7119ba96bc025e8560e87918f6dfac18bc37cfbe8f38ad3a790d7fd884d4ae -->
 # Ce que les joueurs ont vu
 
 ## Marquer ce qu'un joueur a ouvert
@@ -22,6 +22,7 @@ foreach ($handouts->visibleTo($table, $ada) as $visible) {
     $visible->revealedAt;     // the earliest moment it was revealed to Ada, to everyone or by name
     $visible->freshness;      // Freshness::Unseen, Outdated or Seen
     $visible->sighting;       // what Ada opened, or null
+    $visible->until;          // when she stops seeing it, or null: see reveals of a limited time
 }
 ```
 

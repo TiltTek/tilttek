@@ -23,11 +23,11 @@ exchanged.
 
 | Part | State |
 |---|---|
-| `LuckTokens`: grants, spendings, transfers and the start of a session, idempotent, checked against the rules | Implemented and tested |
+| `LuckTokens`: grants, spendings, transfers, the replacement of a character and the start of a session, idempotent, checked against the rules | Implemented and tested |
 | `TokenKind`, `TableRules`: the kinds of a table, their cap, carry-over, refresh, grants and transfers; read from JSON | Implemented and tested |
 | `LuckTokens::adjust()`, `Luck\EvolvingLuck`: a roll changes the luck left for the next ones, by zones, each change explained in the ledger | Implemented and tested |
 | `Ledger\LedgerEntry`, `Ledger\EntryType`, `Receipt`, `Balance`: the append-only ledger and what an operation wrote | Implemented and tested |
-| `Event\TokensGranted`, `TokensSpent`, `TokensTransferred`, `SessionStarted`, dispatched through PSR-14 | Implemented and tested |
+| `Event\TokensGranted`, `TokensSpent`, `TokensTransferred`, `HolderReplaced`, `SessionStarted`, dispatched through PSR-14 | Implemented and tested |
 | `eraseHolder()`: a member erased under a pseudonym, and `Event\HolderErased` | Implemented and tested |
 | `Contract\TokenRules`, `Contract\TokenLedger`, `Contract\HolderAccess`, with memory stores | Implemented and tested |
 | Exceptions under one `LuckTokensException` interface | Implemented and tested |

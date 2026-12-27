@@ -13,9 +13,10 @@ that are not in the set are ignored. Holdings hold at most 100 000 members, each
 | Of `Evaluation` | Gives |
 |---|---|
 | `$owned`, `$missing` | The members owned and missing, in the set's order |
+| `$retiredOwned` | The [retired members](defining-sets.md#retired-members) owned, to be shown: they count in none of the figures below |
 | `total()`, `ownedCount()` | *12 of 20* |
 | `percent()` | The share owned, rounded down: 100 only when the set is complete |
-| `isComplete()` | Every member owned, at any level |
+| `isComplete()` | Every member the set requires owned, at any level |
 | `$tiersReached`, `hasReached($code)`, `nextTier()` | The tiers reached, in order, and the first tier not reached |
 
 ## Recording
@@ -70,7 +71,8 @@ new Sets($definitions, $completions, $clock, $dispatcher, new DeliveryBackoff(
 ));
 ```
 
-`record()` and `deliver()` tell a holder at once, postponed or not. See [Resuming deliveries](installation.md#resuming-deliveries).
+`record()` and `deliver()` tell a holder at once, postponed or not. See [Resuming
+deliveries](installation.md#resuming-deliveries).
 
 A completion is therefore told **at least once**, not exactly once: a handler that granted the rewards and failed
 afterwards tells it twice, and so do two processes delivering the same completion at the same moment — the schedule
@@ -87,7 +89,7 @@ delivered as soon as it is recorded.
 | `$evaluation` | The evaluation against the latest version |
 | `$completions`, `$recorded` | Every completion of the holder in the set, and those this call wrote |
 | `completion()`, `completedOnce()` | The completion of the set itself, under any version |
-| `isComplete()` | Every member of the latest version owned right now |
+| `isComplete()` | Every member the latest version requires owned right now |
 | `completedUnderEarlierVersion()` | Completed once, under an earlier version, and not complete under the latest |
 | `tierReachedOnce($code)` | The tier reached once, under any version |
 

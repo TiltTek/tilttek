@@ -8,7 +8,8 @@ declare(strict_types=1);
  *
  *     php data/tools/build.php <source> [<upstream file>]
  *
- * <source> is srd-5.1, srd-5.2, fate-core or pf2e; the extract is read from data/extracts/<source>.json and the
+ * <source> is srd-5.1, srd-5.2, fate-core, pf2e, 24xx, boundless, breathless, charge, firelights,
+ * basic-roleplaying or dungeon-world; the extract is read from data/extracts/<source>.json and the
  * package is written into packages/rpg-data-<source>/, a package of the monorepo split like the others. The upstream
  * file is the one the extract was taken from: its digest and size go into the manifest, so that anyone can check the
  * import against the publisher's file. Without it, the package is rebuilt from the same extract — after a change of the
@@ -18,6 +19,12 @@ declare(strict_types=1);
  * Pathfinder Second Edition has no upstream file: its publisher prints the rules under the ORC licence in books and
  * distributes no reference document as a file. Its extract holds the ORC notice alone, no table, and its package holds
  * the records its import profile states, read against the books the notice names.
+ *
+ * Boundless, Breathless and Firelights are read from a web page, which is no file whose digest holds: their packages name
+ * no upstream file either. 24XX and Charge are read from a file itch.io gives at an address that expires: the manifest
+ * names the page that offers it. Dungeon World is read from the XML files of its authors' repository: the upstream file
+ * is then the root of the repository, and the manifest names each file at the pinned commit. The profiles of these
+ * systems, and that of Basic Roleplaying, are in profiles.php.
  */
 
 use Tilttek\RpgSystems\Format\SystemWriter;
@@ -31,11 +38,14 @@ use Tilttek\RpgSystems\Provenance;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
+/** @var array<string, ImportProfile> $profiles */
+$profiles = require __DIR__.'/profiles.php';
+
 /**
  * What each source is: its profile, its version, its provenance — the attribution comes from the extract, copied from
  * the source itself — and the upstream file it is imported from.
  *
- * @var array<string, array{profile: ImportProfile, title: string, licence: Licence, author: string, url: string, file: ?array{title: string, url: string, locale: string}}>
+ * @var array<string, array{profile: ImportProfile, title: string, licence: Licence, author: string, url: string, file: ?array{title: string, url: string, locale: string}, files?: list<string>}>
  */
 $sources = [
     'srd-5.1' => [
@@ -72,13 +82,80 @@ $sources = [
         'url' => 'https://paizo.com/pathfinder',
         'file' => null,
     ],
+    '24xx' => [
+        'profile' => $profiles['24xx'],
+        'title' => '24XX System Reference Document 1.41',
+        'licence' => Licence::CcBy40,
+        'author' => 'Jason Tocci',
+        'url' => 'https://jasontocci.itch.io/24xx',
+        'file' => ['title' => '24XX SRD.txt, version 1.41, English', 'url' => 'https://jasontocci.itch.io/24xx', 'locale' => 'en'],
+    ],
+    'boundless' => [
+        'profile' => $profiles['boundless'],
+        'title' => 'Boundless Core Rules 1.4',
+        'licence' => Licence::Orc,
+        'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
+        'url' => 'https://farirpgs.com/boundless/game/rules',
+        'file' => null,
+    ],
+    'breathless' => [
+        'profile' => $profiles['breathless'],
+        'title' => 'Breathless SRD, second edition',
+        'licence' => Licence::Orc,
+        'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
+        'url' => 'https://farirpgs.com/breathless/creator-kit/breathless-srd/',
+        'file' => null,
+    ],
+    'charge' => [
+        'profile' => $profiles['charge'],
+        'title' => 'Charge SRD 1.2',
+        'licence' => Licence::CcBy40,
+        'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
+        'url' => 'https://farirpgs.itch.io/charge-srd',
+        'file' => ['title' => 'charge-srd.md, English', 'url' => 'https://farirpgs.itch.io/charge-srd', 'locale' => 'en'],
+    ],
+    'firelights' => [
+        'profile' => $profiles['firelights'],
+        'title' => 'Firelights Creator Kit',
+        'licence' => Licence::CcBy40,
+        'author' => 'René-Pier Deshaies-Gélinas, Fari RPGs',
+        'url' => 'https://farirpgs.com/firelights/creator-kit',
+        'file' => null,
+    ],
+    'basic-roleplaying' => [
+        'profile' => $profiles['basic-roleplaying'],
+        'title' => 'Basic Roleplaying: Universal Game Engine, ORC Content Document',
+        'licence' => Licence::Orc,
+        'author' => 'Jason Durall and Steve Perrin, Chaosium Inc.',
+        'url' => 'https://www.chaosium.com/orclicense/',
+        'file' => ['title' => 'Basic Roleplaying ORC Content Document, English', 'url' => 'https://www.chaosium.com/content/orclicense/BasicRoleplaying-ORC-Content-Document.pdf', 'locale' => 'en'],
+    ],
+    'dungeon-world' => [
+        'profile' => $profiles['dungeon-world'],
+        'title' => 'Dungeon World',
+        'licence' => Licence::CcBy30,
+        'author' => 'Sage LaTorra and Adam Koebel',
+        'url' => 'https://github.com/Sagelt/Dungeon-World',
+        'file' => ['title' => 'Dungeon World', 'url' => 'https://raw.githubusercontent.com/Sagelt/Dungeon-World/e67bd51c09d24518a7f989149b76094fbcc7fecc/', 'locale' => 'en'],
+        'files' => [
+            'LICENSE',
+            'text/Bard.xml', 'text/Cleric.xml', 'text/Druid.xml', 'text/Fighter.xml', 'text/Paladin.xml',
+            'text/Ranger.xml', 'text/Thief.xml', 'text/Wizard.xml', 'text/Moves.xml', 'text/Cleric_Spells.xml',
+            'text/Wizard_Spells.xml', 'text/Equipment.xml', 'text/Character_Creation.xml',
+            'text/Playing_the_Game.xml',
+            'text/monster_settings/Caverns.xml', 'text/monster_settings/Depths.xml',
+            'text/monster_settings/Experiments.xml', 'text/monster_settings/Folk.xml',
+            'text/monster_settings/Hordes.xml', 'text/monster_settings/Planes.xml',
+            'text/monster_settings/Swamp.xml', 'text/monster_settings/Undead.xml', 'text/monster_settings/Woods.xml',
+        ],
+    ],
 ];
 
 /** @var list<string> $argv */
 $argv = $_SERVER['argv'] ?? [];
 
 if (!in_array(count($argv), [2, 3], true) || !isset($sources[$argv[1]])) {
-    fwrite(\STDERR, "Usage: php data/tools/build.php <srd-5.1|srd-5.2|fate-core|pf2e> [<upstream file>]\n");
+    fwrite(\STDERR, "Usage: php data/tools/build.php <srd-5.1|srd-5.2|fate-core|pf2e|24xx|boundless|breathless|charge|firelights|basic-roleplaying|dungeon-world> [<upstream file>]\n");
 
     exit(1);
 }
@@ -108,6 +185,7 @@ $system = new Importer()->import($source['profile'], $extract['tables'], $proven
 $files = match (true) {
     null === $source['file'] => [],
     null === $upstream => new DataPackageReader()->manifest($directory)->upstream,
+    isset($source['files']) => array_map(static fn (string $file): UpstreamFile => new UpstreamFile($source['file']['title'].', '.$file, $source['file']['url'].$file, (string) hash_file('sha256', $upstream.'/'.$file), (int) filesize($upstream.'/'.$file), $source['file']['locale']), $source['files']),
     default => [new UpstreamFile($source['file']['title'], $source['file']['url'], (string) hash_file('sha256', $upstream), (int) filesize($upstream), $source['file']['locale'])],
 };
 

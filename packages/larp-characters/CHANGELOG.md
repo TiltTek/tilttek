@@ -6,6 +6,25 @@ All notable changes to `tilttek/larp-characters` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Requirement` and `SheetTemplate::withRequirements()`: an option of the sheet may ask for another one, such a spell
+  for such a class. A character that does not meet a requirement is refused when it is written, and a move to another
+  template sets the choice aside with its reason. `SheetTemplate::unmetBy()` gives the first requirement not met.
+- `Character::withValues()` sets several values at once and checks the requirements only then, so that a class and its
+  spells change together.
+- The stored form of a template takes a `requirements` key, left out when there are none: the forms already kept read
+  as before.
+
+### Changed
+
+- `Character::without()` refuses, with `InvalidLarpCharacters`, to take away a value another one requires; a template
+  without requirements is not concerned.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

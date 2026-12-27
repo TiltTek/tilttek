@@ -59,4 +59,10 @@ final class Recorded implements EntryStore
 
         return $this->store->queuedIn($campaign, $limit);
     }
+
+    #[Override]
+    public function confirmedOutcomes(string $campaign, string $character, string $system, string $activity): array
+    {
+        return $this->store->confirmedOutcomes($campaign, $character, $system, $activity);
+    }
 }

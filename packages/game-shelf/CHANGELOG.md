@@ -12,6 +12,8 @@ The next version is 0.2.2-alpha.
 
 ### Fixed
 
+- Importing a file that says 0 plays no longer replaces the plays a member typed in their note: a collection gives 0 for
+  every game when its member logs no play.
 - A synchronized import moved to previously owned the games of the rows it could not read — a whole collection, when its
   statuses were written in a way the reader refuses. A file with a row in error, or in which no game was read, now adds
   and updates only: `copiesPreviouslyOwned` is 0, and `CollectionImport::$file` says which rows to correct before the

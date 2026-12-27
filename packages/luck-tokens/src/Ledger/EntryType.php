@@ -15,6 +15,13 @@ enum EntryType: string
     case TransferredIn = 'transferred-in';
 
     /**
+     * Everything a holder has of a kind, moved to the one who replaces them, whether or not the kind is transferable; zero
+     * included, so that the ledger tells that the holder left.
+     */
+    case ReplacedOut = 'replaced-out';
+    case ReplacedIn = 'replaced-in';
+
+    /**
      * A roll counted by the evolving luck of the kind, even when it changes nothing.
      */
     case Adjusted = 'adjusted';

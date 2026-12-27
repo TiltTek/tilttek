@@ -9,6 +9,7 @@ change them, and its CHANGELOG says how.
 | Declare the activities of each system | Pass `Rules\InMemoryRuleBook`, or implement `Contract\RuleBook`. |
 | Say who runs a campaign and who plays a character | Implement `Contract\Roster`. |
 | Roll the dice of the systems | Implement `Contract\Roller`, or pass nothing to record the rolls made at the table. |
+| Give the measures requirements name | Implement `Contract\Measures`, and pass it to `Downtime`. |
 | Act on what happened | Implement `Contract\DowntimeObserver`, and pass it to `Downtime`. |
 
 ## The store
@@ -22,7 +23,13 @@ change them, and its CHANGELOG says how.
   each of its versions in turn;
 - `entriesOf()` gives the log of a character in a campaign, `openOf()` its open entries — queued, awaiting a roll or
   resolved —, and `queuedIn()` the queued entries of a campaign, every character's: all in the order chosen, at most
-  the limit, and `InvalidDowntime` for a limit below 1.
+  the limit, and `InvalidDowntime` for a limit below 1;
+- `confirmedOutcomes()` gives the outcomes confirmed for an activity of a system in a campaign, each once, among the
+  entries the character spent at least a day on.
+
+A shared project belongs to several characters: `entriesOf()` gives it to each one in its contributions, `openOf()` to
+those still at work, and `confirmedOutcomes()` to those who spent a day on it. A database keeps the contributions in a
+table of their own, one row per entry and character, written in the transaction of the entry, whose version guards them.
 
 "The order chosen" is the order the entries were first kept: a store keeps a sequence column, or a creation timestamp
 with the identifier to break ties, and reads by an index on the campaign, the character and the stage.
@@ -54,6 +61,12 @@ an advance spends the last day of a rolled activity, once per entry; it keeps th
 reads the expressions of its systems — with a dice library of the application's choice — and draws from a
 cryptographically secure source. Without a roller, the entry waits for `record()`.
 
+## The measures
+
+`Contract\Measures::measure()` gives the value of a measure for a character, 0 when it has none. The service asks it
+once per requirement on a measure, when an activity is chosen or `unmet()` is read. Without it, no measure is met: rules
+that name one need the port, or the game master to waive.
+
 ## The observer and its events
 
 `Contract\DowntimeObserver::notify()` is told each fact once the entries are kept, by identifiers only:
@@ -66,8 +79,12 @@ cryptographically secure source. Without a roller, the entry waits for `record()
 | `Event\ActivityResolved` | An activity ended with its outcome, by an advance or by a roll recorded. |
 | `Event\ActivityConfirmed` | The game master confirmed the outcome: apply its effects. |
 | `Event\ActivityCancelled` | An activity was cancelled: refund what the rules refund. |
+| `Event\ProjectJoined` | A character joined a shared project. |
+| `Event\ProjectLeft` | A character left a shared project; its days stay. |
 
-Every event implements `Event\DowntimeEvent`, whose `entry`, `campaign` and `character` are identifiers. An application
+Every event implements `Event\DowntimeEvent`, whose `entry`, `campaign` and `character` are identifiers. The
+character is the one the entry was chosen for, except for the last two, which name the one who joined or left; the
+others of a shared project are read from the entry. An application
 sends a message from them — through Messenger, with the identifiers alone — and reads the rest from the store: on
 `ActivityCompleted`, the player is asked for their roll. An advance tells one event per entry it changed, in the order
 chosen.

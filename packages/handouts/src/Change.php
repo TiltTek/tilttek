@@ -19,6 +19,9 @@ enum Change: string
 
     case Concealed = 'concealed';
 
+    /** A reveal of a limited time cleared once its time is up; the players stopped seeing the handout at that time. */
+    case Expired = 'expired';
+
     case Staged = 'staged';
 
     /** A staged reveal withdrawn by `Handouts::unstage()`. */

@@ -35,6 +35,7 @@ It is a plain PHP library: one service, value objects, ports and a store kept in
 | Part | State |
 |---|---|
 | `Preparation` and its parts: scenes, secrets and clues, characters, places, notes and checklist, bounded and checked | Implemented and tested |
+| `Timing`: the time the scenes should take beside the time of the session, and the scenes to cut | Implemented and tested |
 | `ChecklistTemplate`: the standard steps of a preparation, or an application's own | Implemented and tested |
 | `SessionPreparer`: create, change, link to a session, mark the facts, ready, close, reopen, carry over and delete | Implemented and tested |
 | `PreparationQuery`, `Contract\PreparationStore` and `Store\InMemoryPreparationStore` | Implemented and tested |

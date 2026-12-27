@@ -1,0 +1,14 @@
+{#
+ # The note of a game.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'note.title'|trans({game: title}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'note.title'|trans({game: title}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: ''}) }}
+    <p>{{ 'note.help'|trans({}, domain) }}</p>
+    {{ include('@TilttekGameShelf/_form.html.twig', {submit: 'note.save'|trans({}, domain), back: path('tilttek_game_shelf_notes')}) }}
+</main>
+{% endblock %}

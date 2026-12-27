@@ -14,6 +14,8 @@ way, and the game master reads every one of them.
   arrive.
 - **The game master reads everything, and says so**: a letter is refused unless its writer was shown, before sending,
   that the game master reads every letter. The game master sees each letter as it truly stands.
+- **The letters awaiting an answer**: the game master lists the letters to its characters it has not answered yet, and
+  files one as read, without an answer.
 - **Intercepted, delayed or lost**: the game master may stop a letter on its way, by the hand of another character
   who then reads it, release it later, delay or hasten it, or lose it. Its writer keeps the day it was due and never
   learns what became of it.
@@ -28,7 +30,7 @@ way, and the game master reads every one of them.
 | Part | State |
 |---|---|
 | `Campaign`, `Correspondent`, `Letter`, `Interception`, `LetterView`: the values | Implemented and tested |
-| `InCharacterMail`: correspondents, sending, inbox and outbox, opening, ciphers, interception, delays and losses | Implemented and tested, fuzzed |
+| `InCharacterMail`: correspondents, sending, inbox and outbox, letters awaiting an answer, opening, ciphers, interception, delays and losses | Implemented and tested, fuzzed |
 | `Contract\GameCipherInterface`: the game ciphers the application gives | Implemented and tested |
 | `Store\InMemoryMailStore`: the store of the tests | Implemented and tested |
 | The bundle: a Doctrine store, the letters on screen, the notification of a letter arrived | Not started |

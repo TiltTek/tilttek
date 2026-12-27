@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=992837c4ba72bc42e178b6287a35d0515e39190ac5c0c5d36851a1485fa623f8 -->
+<!-- phil-dev source-sha256=afe94480e828835a661103402448150d34d2e4729bb6ae30243adf8dbf2121ed -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -141,6 +141,13 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/rpg-data-srd-5.2`](https://github.com/TiltTek/rpg-data-srd-5.2) | Afficher les règles 5e du SRD 5.2.1 dans votre application sans les retaper : vérifiées sur le PDF officiel, chaque fiche avec le crédit CC BY 4.0 qu'elle exige. |
 | [`tilttek/rpg-data-fate-core`](https://github.com/TiltTek/rpg-data-fate-core) | Afficher les règles de Fate Core et de Fate Accelerated dans votre application sans les retaper : vérifiées sur le SRD officiel, chacune avec le crédit CC BY 3.0 qu'elle exige. |
 | [`tilttek/rpg-data-pf2e`](https://github.com/TiltTek/rpg-data-pf2e) | Employer les jets, les règles optionnelles, les DD et les budgets de rencontre de Pathfinder 2e dans votre application sans les retaper, avec la mention de la licence ORC qu'ils exigent. |
+| [`tilttek/rpg-data-24xx`](https://github.com/TiltTek/rpg-data-24xx) | Employer les compétences, les dés, l'équipement et les résultats de 24XX dans votre application sans les retaper, avec le crédit qu'ils exigent. |
+| [`tilttek/rpg-data-boundless`](https://github.com/TiltTek/rpg-data-boundless) | Employer les attributs, les réserves de dés, les ennemis et les tables aléatoires de Boundless dans votre application sans les retaper, avec la mention de la licence ORC qu'ils exigent. |
+| [`tilttek/rpg-data-breathless`](https://github.com/TiltTek/rpg-data-breathless) | Employer les compétences, les dés dégressifs, les résultats de fouille et les tables aléatoires de Breathless dans votre application sans les retaper, avec la mention de la licence ORC qu'ils exigent. |
+| [`tilttek/rpg-data-charge`](https://github.com/TiltTek/rpg-data-charge) | Employer les actions, les réserves de dés, les conséquences et les horloges de Charge dans votre application sans les retaper, avec les crédits qu'ils exigent. |
+| [`tilttek/rpg-data-basic-roleplaying`](https://github.com/TiltTek/rpg-data-basic-roleplaying) | Employer les caractéristiques, les compétences, les professions, les pouvoirs et les armures de Basic Roleplaying dans votre application sans les retaper, avec la mention de la licence ORC qu'ils exigent. |
+| [`tilttek/rpg-data-dungeon-world`](https://github.com/TiltTek/rpg-data-dungeon-world) | Employer les classes, les actions, les sorts, l'équipement et les monstres de Dungeon World dans votre application sans les retaper, avec les crédits qu'ils exigent. |
+| [`tilttek/rpg-data-firelights`](https://github.com/TiltTek/rpg-data-firelights) | Employer les approches, les actions, les Curses et la valeur des cartes de Firelights dans votre application sans les retaper, avec le crédit qu'ils exigent. |
 | [`tilttek/reference-tables`](https://github.com/TiltTek/reference-tables) | Consulter les tables de référence d'un système de jeu en cours de partie, par clé ou par plage, ou les tirer avec leur dé ; chaque table garde sa source, sa licence et sa page. |
 | [`tilttek/gm-screen`](https://github.com/TiltTek/gm-screen) | Tenir un écran du meneur pour chaque campagne : panneaux de règles, tables de référence, états et notes, dans l'ordre où le meneur les place. |
 | [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Chercher dans les règles d'un système de jeu, SRD compris, dans la langue du lecteur : chaque résultat montre la source et la licence dont il vient. |
@@ -180,6 +187,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 |---|---|
 | [`tilttek/game-catalog`](https://github.com/TiltTek/game-catalog) | Tenir un seul catalogue de jeux de société et de jeux de rôle : identifiants de bases ouvertes, errata, corrections des membres tenues à part, et collections importées par fichier. |
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Savoir quels jeux chaque membre possède, échange et désire : exemplaires avec leurs statuts, une liste de souhaits dans son propre ordre, notes privées, import de collection et export CSV. |
+| [`tilttek/game-shelf-bundle`](https://github.com/TiltTek/game-shelf-bundle) | Des ludothèques dans une application Symfony : les membres listent les jeux qu'ils possèdent, échangent et souhaitent, importent leur collection et choisissent qui la voit. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Noter qui a joué à quel jeu, quand, combien de temps, avec scores et gagnants ; les joueurs restent anonymes jusqu'à ce qu'ils confirment, et des statistiques par membre ou par groupe. |
 | [`tilttek/looking-for-group`](https://github.com/TiltTek/looking-for-group) | Les valeurs de la recherche de groupe : annonces de tables et de joueurs par système, langue et lieu ou en ligne, avec places, outils de sécurité et disponibilités hebdomadaires comparées d'un fuseau à l'autre. |
 | [`tilttek/looking-for-group-bundle`](https://github.com/TiltTek/looking-for-group-bundle) | Recherche de groupe dans une application Symfony : annonces et recherches de tables sur matchmaking-bundle, avec leurs détails et les messages de candidature gardés dans des tables Doctrine DBAL. |

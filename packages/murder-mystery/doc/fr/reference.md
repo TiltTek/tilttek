@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=617441d3fa75134e972c821bd43ea612d91591cb4e94ea6121ab2d29fb54289f -->
+<!-- phil-dev source-sha256=9dfbe2e330787ecfcb7efd1dc975b82584bdb7c20b6f617347ade9a4056f8267 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,12 +8,13 @@ Chaque type public du paquet, avec son rôle.
 | `Character` | Un rôle : son nom, sa présentation, son livret par tour, s'il est facultatif. |
 | `Clue` | Un indice remis à un tour ou par l'hôte, à tous les invités ou à un personnage : `isHandedOutByHost()`, `isFor()`. |
 | `Accusation` | Le coupable, l'arme et le mobile ; l'`AnswerCheck` puzzle-builder de la solution : `guess()`, `fromGuess()`, `check()`. |
+| `HostGuide` | L'ouverture à lire à voix haute et le guide de chaque tour, sans la solution : `round()`. |
 | `Mystery` | Le scénario et son scénario puzzle-builder : `character()`, `clue()`, `check()`. |
 | `PartyStage` | Distribution, tours, accusations ou dénouement. |
-| `Party` | Une soirée : son hôte, sa distribution, son tour, les indices remis, les accusations : `saved()`, `withCast()`, `at()`, `withHandedOut()`, `withAccusation()`, `isGuest()`, `isSeenBy()`. |
+| `Party` | Une soirée : son hôte, sa distribution, son tour, les indices remis, les accusations : `saved()`, `withCast()`, `withReplacement()`, `at()`, `withHandedOut()`, `withAccusation()`, `isGuest()`, `isSeenBy()`. |
 | `Booklet` | Ce que lit le joueur d'un personnage : `of()`. |
 | `Reveal` | La solution et ce qu'a donné chaque accusation : `rightGuests()`. |
-| `MurderMystery` | Le service : `addMystery()`, `mystery()`, `plan()`, `party()`, `stage()`, `roles()`, `cast()`, `uncast()`, `suggest()`, `start()`, `nextRound()`, `handOut()`, `booklet()`, `booklets()`, `clues()`, `accuse()`, `reveal()`, `result()`. |
+| `MurderMystery` | Le service : `addMystery()`, `mystery()`, `plan()`, `party()`, `stage()`, `roles()`, `cast()`, `uncast()`, `castLate()`, `replace()`, `suggest()`, `start()`, `nextRound()`, `handOut()`, `booklet()`, `booklets()`, `guide()`, `clues()`, `accuse()`, `reveal()`, `result()`. |
 | `Contract\MysteryStoreInterface` | Garde les mystères et leurs soirées. |
 | `Store\InMemoryMysteryStore` | Le magasin des tests. |
 | `Exception\MysteryExceptionInterface` | Toutes les exceptions de la bibliothèque. |

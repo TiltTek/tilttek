@@ -20,6 +20,7 @@
 | Key | Holds |
 |---|---|
 | `id`, `timezone` | The season's identifier and timezone, required. |
+| `local` | `true` for a season on [each member's clock](seasons-and-events.md#seasons-on-each-members-clock), `false` by default. |
 | `once` | `from` and `through`, both days included. |
 | `yearly` | `from`, `days`, and `rule`, `FREQ=YEARLY` by default. |
 | `quests`, `items`, `decorations` | References, `kind:identifier`. |

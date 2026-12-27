@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Tilttek\PlayerHandbook\Audience;
 use Tilttek\PlayerHandbook\ChangeKind;
 use Tilttek\PlayerHandbook\Edition;
+use Tilttek\PlayerHandbook\Exception\HandbookNotFound;
 use Tilttek\PlayerHandbook\Exception\PlayerHandbookExceptionInterface;
 use Tilttek\PlayerHandbook\PlayerHandbook;
 use Tilttek\PlayerHandbook\Section;
@@ -78,6 +79,18 @@ $config->setTarget(static function (string $input): void {
             foreach ($view->sections as $section) {
                 if (!$section->audience->includes($reader)) {
                     throw new LogicException('A player reads a section not meant for them.');
+                }
+            }
+
+            foreach (['s0', 's1', 's2', 's3', 's4', 's5'] as $key) {
+                try {
+                    $linked = $handbook->sectionFor('c', $reader, $key);
+                } catch (HandbookNotFound) {
+                    $linked = null;
+                }
+
+                if ($linked !== $view->section($key)) {
+                    throw new LogicException('A link shows a section the player does not read, or misses one they do.');
                 }
             }
 

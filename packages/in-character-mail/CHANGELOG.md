@@ -6,6 +6,19 @@ All notable changes to `tilttek/in-character-mail` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+A store of the application keeps `Letter::$leftUnanswered`.
+
+### Added
+
+- `InCharacterMail::awaitingAnswer()`: the letters that reached a character of the game master and that nobody has
+  answered yet, in the order they arrived.
+- `InCharacterMail::leaveUnanswered()`, `Letter::leftWithoutAnswer()` and `Letter::$leftUnanswered`: the game master
+  files a letter as read, without an answer. Its writer is not told, and the game master may still answer it.
+
 ## 0.2.1-alpha - 2026-12-26
 
 ### Security

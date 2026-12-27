@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e142602f9957bb77b2ae57c4279451a7869313626eeaf8e1c8d1b7b6f17e5683 -->
+<!-- phil-dev source-sha256=1500e0353d764e70a4638e9f702f582da40291eaa7ceec2ea26c24ec87acd042 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -10,6 +10,7 @@ Chaque type public du paquet, avec son rôle.
 | `Visibility` | Lu par le joueur, ou par l'équipe seulement. |
 | `Section` | Une partie titrée d'une fiche et ses champs. |
 | `SheetTemplate` | La fiche d'un jeu, à une version. |
+| `Requirement` | Une option de la fiche qui en exige une autre. |
 | `Character` | Un personnage d'un jeu, son joueur et ses valeurs. |
 | `Rebase` | Un personnage passé à une autre version de son gabarit. |
 | `SetAside` | Une valeur que l'autre version n'accepte plus, et pourquoi. |

@@ -8,7 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Svg\Style::Hatching`, the last argument of `Svg\SvgRenderer`: the arms drawn in heraldic hatching, each metal and
+  colour in its pattern of lines or dots, in one ink on white, for a print in black and white or a reader who does not
+  tell the colours apart. The drawings in colours are unchanged.
 
 ### Changed
 

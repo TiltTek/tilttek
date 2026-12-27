@@ -26,6 +26,29 @@ clock says, so that a quest done or an item earned in it is told apart from the 
 | `nextPeriod($after)` | The first time that starts after a moment, or null when it never comes again. |
 | `periods($from, $through, $limit)` | The times that start between two dates, at most so many. |
 
+## Seasons on each member's clock
+
+For a community over several continents, a season in one timezone starts in the middle of a member's afternoon and ends
+before another's evening. A local season keeps the same dates everywhere and starts at midnight for each member:
+
+```php
+$newYear = new Season('new-year', SeasonSchedule::yearly('America/Toronto', '2026-12-31', 2), local: true);
+
+$member = $seasons->for(new DateTimeZone('Asia/Tokyo'));   // the member's timezone
+$member->at();                                             // what is on for them
+```
+
+`SeasonalEvents::for()` answers every question of `SeasonalEvents` for that member, and is an `ActiveContent` like it:
+give it to the shop, the theme or the ledger that serves them. Without `for()`, a local season follows the timezone of
+its schedule, as it does for a visitor whose timezone is not known. `Season::in($timezone)` gives one season on that
+clock. A season that is not local stays the same for all.
+
+A time of the season has the same code in every timezone, so a member who changes theirs does not start it again. They
+may lengthen it: a local season lasts about 26 hours more from the first timezone to the last. Read the timezone from the
+member's profile, never from the request, and limit how often it changes when an event multiplies gains. A task that
+runs once the season is over for everyone asks `$seasons->for(new DateTimeZone('Etc/GMT+12'))`, the last clock of the
+world.
+
 ## Seasons
 
 A `Season` has a stable identifier — the same from one year to the next —, its schedule, what it brings while it lasts,

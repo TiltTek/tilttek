@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41e803c651609909111afd3a45aefbaee90c9410589e4555770fb4b18881d054 -->
+<!-- phil-dev source-sha256=d9119f2d9c9f888fd69ddcd5f54db2e21349037f8df2cca40dd64ceaa5a16cf0 -->
 # tilttek/pbp
 
 **Le jeu par messages, en fils de scène.**
@@ -18,6 +18,8 @@ les dés écrits dans un message roulent à l'envoi.
 - **Tours, rythme et absences** : une scène se joue librement ou à tour de rôle ; la partie annonce son rythme — un
   message par jour par défaut —, `pace()` dit qui la table attend et qui est en retard, et une absence déclarée passe
   le tour et empêche un joueur de compter en retard. Le meneur passe le tour d'un joueur silencieux.
+- **Où en est l'histoire** : le meneur tient un court résumé de chaque scène, pour un joueur qui revient après des
+  semaines.
 - **Des scènes tranquilles archivées, puis reprises** : une scène tranquille depuis les jours que la partie permet est
   archivée avec son fil ; le meneur la rouvre, et le tour repart de ce moment.
 - **Modération** : le meneur cache un message aux joueurs, avec sa raison ; une partie peut refuser tout message qui
@@ -31,7 +33,7 @@ les dés écrits dans un message roulent à l'envoi.
 | Partie | État |
 |---|---|
 | `Game`, `Player`, `Absence`, `Scene`, `Post`, `Roll` : les valeurs | Implémenté et testé |
-| `PlayByPost` : les joueurs, les scènes, les messages, les tours, le rythme et l'archive | Implémenté et testé, passé au fuzz |
+| `PlayByPost` : les joueurs, les scènes et leurs résumés, les messages, les tours, le rythme et l'archive | Implémenté et testé, passé au fuzz |
 | `Turn`, `PaceStatus`, `PostKind`, `TurnMode`, `SceneStatus` | Implémenté et testé |
 | `Store\InMemoryPbpStore` : le magasin des tests | Implémenté et testé |
 | Le bundle : un magasin Doctrine, les fils à l'écran, les notifications et l'archivage planifié | Pas commencé |

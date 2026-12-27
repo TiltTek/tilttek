@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=704806084a7f23ee73ef2d5c3aea6c72073ce01524c9ccfd868e4f8dcf81b3db -->
+<!-- phil-dev source-sha256=51fdc3bc9e5a71b974e21c83bcc8051765d2ac38982a32f0297c49bcfb3a5dfb -->
 # Le manuel
 
 ## Les sections
@@ -73,6 +73,21 @@ sections dont le public comprend le joueur, dans l'ordre de lecture, avec le num
 que l'application rend en page, ou passe à phil/paged-media pour un PDF. Lire ne marque pas l'édition lue :
 l'application appelle `markRead($campaign, $player, $number)` une fois que le joueur l'a vue. Marquer de nouveau lue
 une édition plus ancienne laisse la dernière lecture telle quelle.
+
+## Un lien vers une section
+
+`sectionFor($campaign, $player, $key)` donne une seule section de la dernière édition, ou de celle du numéro donné, pour
+un lien qui mène un joueur droit à une règle. L'application met la campagne et la clé de la section dans l'adresse,
+jamais le joueur : elle le prend de la session de la personne qui suit le lien.
+
+```php
+$section = $handbook->sectionFor('campaign-1', $player, 'rest');
+```
+
+Le public de la section est vérifié chaque fois que le lien est suivi : un lien gardé, ou passé à un autre joueur, ne
+montre rien qu'il ne puisse lire. Une section cachée au joueur et une section qui n'existe pas reçoivent la même
+`Exception\HandbookNotFound` ; l'application répond aux deux par la même page, pour qu'un lien ne dise jamais qu'une
+section cachée existe.
 
 ## Ce qui a changé
 

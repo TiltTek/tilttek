@@ -6,7 +6,8 @@ namespace Tilttek\Sets;
 
 /**
  * A set measured against holdings, with nothing recorded: the members owned and missing in the set's order — *12 of
- * 20* —, the percentage, and the tiers reached.
+ * 20* —, the percentage, and the tiers reached. The retired members owned stand apart, to be shown: they count in none
+ * of the figures.
  */
 final readonly class Evaluation
 {
@@ -14,12 +15,14 @@ final readonly class Evaluation
      * @param list<string> $owned
      * @param list<string> $missing
      * @param list<Tier>   $tiersReached
+     * @param list<string> $retiredOwned in the order of the set
      */
     public function __construct(
         public SetDefinition $set,
         public array $owned,
         public array $missing,
         public array $tiersReached,
+        public array $retiredOwned = [],
     ) {
     }
 
@@ -42,7 +45,7 @@ final readonly class Evaluation
     }
 
     /**
-     * Whether the holder owns every member of the set, at any level.
+     * Whether the holder owns every member the set requires, at any level.
      */
     public function isComplete(): bool
     {

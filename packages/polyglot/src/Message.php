@@ -16,8 +16,12 @@ use Tilttek\Polyglot\Exception\InvalidLanguage;
  */
 final readonly class Message
 {
+    /** The text is searched once for each of them. */
+    public const int MAX_KNOWN_WORDS = 64;
+
     /**
-     * @param list<self> $translations
+     * @param list<self>   $translations
+     * @param list<string> $knownWords
      */
     private function __construct(
         public string $content,
@@ -27,6 +31,7 @@ final readonly class Message
         public string $seed,
         public ?string $original = null,
         public array $translations = [],
+        public array $knownWords = [],
     ) {
     }
 
@@ -51,7 +56,7 @@ final readonly class Message
 
     public function withOriginal(string $original): self
     {
-        return new self($this->content, $this->language, $this->medium, $this->script, $this->seed, Guard::text($original, 'The original of a message'), $this->translations);
+        return new self($this->content, $this->language, $this->medium, $this->script, $this->seed, Guard::text($original, 'The original of a message'), $this->translations, $this->knownWords);
     }
 
     /**
@@ -64,6 +69,27 @@ final readonly class Message
             throw InvalidLanguage::because('A translation reaches its audience the way the message does: both spoken or both written.');
         }
 
-        return new self($this->content, $this->language, $this->medium, $this->script, $this->seed, $this->original, [...$this->translations, $translation]);
+        return new self($this->content, $this->language, $this->medium, $this->script, $this->seed, $this->original, [...$this->translations, $translation], $this->knownWords);
+    }
+
+    /**
+     * Words everyone gets whatever their skills, in the message and in its translations: a proper name, a well-known
+     * cry. Each is a word or an expression, found as a whole and exactly as written, capitals included.
+     */
+    public function withKnownWords(string ...$words): self
+    {
+        $knownWords = $this->knownWords;
+
+        foreach ($words as $word) {
+            $knownWords[] = Guard::name($word, 'A known word');
+        }
+
+        $knownWords = array_values(array_unique($knownWords));
+
+        if (\count($knownWords) > self::MAX_KNOWN_WORDS) {
+            throw InvalidLanguage::because(\sprintf('A message has at most %d known words, not %d.', self::MAX_KNOWN_WORDS, \count($knownWords)));
+        }
+
+        return new self($this->content, $this->language, $this->medium, $this->script, $this->seed, $this->original, $this->translations, $knownWords);
     }
 }

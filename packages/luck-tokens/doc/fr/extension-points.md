@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=545c566ed409f225d1aae6af21251c0f394de4f2da1b2d0a95e3dfaee063099e -->
+<!-- phil-dev source-sha256=fb03bddb1938e58e2efe53e90b07cdc1a34258d6f939556dea889105109ea895 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -27,7 +27,8 @@ jamais ; le seul changement qu'il fait à une entrée est l'effacement d'un memb
 - `last()` donne la dernière position, 0 s'il n'y en a pas.
 - `balance()` donne le solde de la dernière entrée du détenteur pour la sorte, 0 s'il n'y en a pas ; un index sur la
   table, la sorte, le détenteur et la position y répond sans lire le registre.
-- `holders()` liste les détenteurs des entrées qui ont une sorte, dans l'ordre où ils apparaissent d'abord.
+- `holders()` liste les détenteurs des entrées qui ont une sorte, dans l'ordre où ils apparaissent
+  d'abord, sauf ceux dont la dernière entrée est `ReplacedOut` : un personnage remplacé n'est plus rafraîchi.
 - `operation()` donne les entrées d'une opération ; `hasSession()` indique si le début d'une session s'y trouve.
 - `entries()` liste toutes les entrées, pour la vérification.
 - `eraseHolder($member, $pseudonym)` écrit le pseudonyme à la place du membre, comme détenteur et comme acteur, dans
@@ -50,6 +51,7 @@ Chaque événement est réparti une fois ses entrées dans le registre, jamais p
 | `Event\TokensGranted` | L'entrée, et `amount()` |
 | `Event\TokensSpent` | L'entrée, et `amount()`, toujours positif |
 | `Event\TokensTransferred` | Les entrées sortante et entrante, et `amount()` |
+| `Event\HolderReplaced` | Les deux détenteurs, les entrées sortante et entrante de chaque sorte, et `amounts()` |
 | `Event\LuckShifted` | L'entrée, avec sa `luck`, et `change()`, zéro compris |
 | `Event\SessionStarted` | L'entrée du début, et les rafraîchissements |
 | `Event\HolderErased` | Le pseudonyme et le nombre d'entrées réécrites ; jamais le membre ni une table |

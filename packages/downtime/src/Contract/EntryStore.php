@@ -32,7 +32,8 @@ interface EntryStore
     public function save(array $entries): array;
 
     /**
-     * The log of a character in a campaign: its entries in the order they were chosen, at most the limit.
+     * The log of a character in a campaign: its entries and the shared projects it worked on, left since or not
+     * (`Entry::concerns()`), in the order they were chosen, at most the limit.
      *
      * @param int $limit 1 or more
      *
@@ -43,8 +44,8 @@ interface EntryStore
     public function entriesOf(string $campaign, string $character, int $limit): array;
 
     /**
-     * The open entries of a character in a campaign — queued, awaiting a roll or resolved —, in the order they were
-     * chosen, at most the limit.
+     * The open entries of a character in a campaign — queued, awaiting a roll or resolved —, the shared projects it
+     * works on included (`Entry::contributors()`), in the order they were chosen, at most the limit.
      *
      * @param int $limit 1 or more
      *
@@ -64,4 +65,12 @@ interface EntryStore
      * @throws InvalidDowntime when the limit is below 1
      */
     public function queuedIn(string $campaign, int $limit): array;
+
+    /**
+     * The keys of the outcomes confirmed for an activity of a system in a campaign, each once, in any order, among the
+     * entries the character spent at least a day on (`Entry::spentBy()`).
+     *
+     * @return list<string>
+     */
+    public function confirmedOutcomes(string $campaign, string $character, string $system, string $activity): array;
 }

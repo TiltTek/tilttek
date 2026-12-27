@@ -188,11 +188,12 @@ final readonly class PlayByPost
      * @throws GameNotFound when no game has the identifier
      * @throws NotAllowed   when the member is not the game master
      * @throws PbpConflict  when a scene already has the identifier, or a participant is not a player of the game
-     * @throws InvalidPbp   when the scene is not new, or the game already has its 1,000 scenes
+     * @throws InvalidPbp   when the scene is not new, the game already has its 1,000 scenes, or it takes no link and the
+     *                      summary carries one
      */
     public function openScene(Scene $scene, string $by): Scene
     {
-        $this->gameMaster($scene->game, $by);
+        $game = $this->gameMaster($scene->game, $by);
 
         if (0 !== $scene->revision || 0 !== $scene->posts || !$scene->isOpen() || 0 !== $scene->turnIndex || $scene->turnSince instanceof DateTimeImmutable || $scene->lastActivityAt instanceof DateTimeImmutable) {
             throw InvalidPbp::because('A scene opens new, never saved before.');
@@ -210,7 +211,8 @@ final readonly class PlayByPost
             throw InvalidPbp::because(\sprintf('A game holds %d scenes at most.', self::MAX_SCENES));
         }
 
-        $kept = new Scene($scene->id, $scene->game, $scene->title, $scene->openedAt, $scene->participants, $scene->turnMode, turnSince: $scene->openedAt, revision: 1);
+        $this->refuseLinks($game, $scene->summary);
+        $kept = new Scene($scene->id, $scene->game, $scene->title, $scene->openedAt, $scene->participants, $scene->turnMode, turnSince: $scene->openedAt, revision: 1, summary: $scene->summary);
         $this->store->saveScene($kept);
 
         return $kept;
@@ -249,6 +251,29 @@ final readonly class PlayByPost
         }
 
         return $scenes;
+    }
+
+    /**
+     * Writes where the story of a scene stands, in place of what was written before, for a player who comes back to it
+     * after weeks. Everyone in the scene reads it, and an archived scene may be summarized too. It is no post: it moves
+     * neither the turn, nor the last activity, nor the counts.
+     *
+     * @param string $summary empty to take the summary away
+     *
+     * @throws SceneNotFound when no scene has the identifier
+     * @throws NotAllowed    when the member is not the game master
+     * @throws InvalidPbp    when the summary is out of its shape, or carries a link the game does not take
+     * @throws PbpConflict   when another writer saved the scene first
+     */
+    public function summarize(string $scene, string $summary, string $by): Scene
+    {
+        $kept = $this->scene($scene);
+        $game = $this->gameMaster($kept->game, $by);
+        $summarized = $kept->summarized($summary);
+        $this->refuseLinks($game, $summary);
+        $this->store->saveScene($summarized);
+
+        return $summarized;
     }
 
     /**
@@ -695,7 +720,7 @@ final readonly class PlayByPost
     private function refuseLinks(Game $game, string $body): void
     {
         if (!$game->linksAllowed && 1 === preg_match(self::LINK, $body)) {
-            throw InvalidPbp::because(\sprintf('The game "%s" takes no link in its posts.', $game->id));
+            throw InvalidPbp::because(\sprintf('The game "%s" takes no link.', $game->id));
         }
     }
 

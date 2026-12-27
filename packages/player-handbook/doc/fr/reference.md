@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1265d0c5d474c5f78c34ad2856c75eee9c8f001716b2786f87e75f109afea8d -->
+<!-- phil-dev source-sha256=fe7ee545580b2ad6a2c1035b93d49dba63a0a29ae4f8f0072bdea2e75df59825 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -14,10 +14,10 @@ Chaque type public du paquet, avec son rôle.
 | `ChangeKind` | Ajoutée, révisée ou retirée. |
 | `Change` | Une section qui a changé pour un joueur : sa sorte de changement, sa clé et son titre. |
 | `Changes` | Ce qui a changé pour un joueur entre deux éditions : `between()`, `isEmpty()`. |
-| `PlayerHandbook` | Le service : `publish()`, `edition()`, `readFor()`, `changesFor()`, `markRead()`, `lastRead()`, `forget()`. |
+| `PlayerHandbook` | Le service : `publish()`, `edition()`, `readFor()`, `sectionFor()`, `changesFor()`, `markRead()`, `lastRead()`, `forget()`. |
 | `Contract\HandbookStoreInterface` | Garde les éditions et la dernière lecture de chaque joueur. |
 | `Store\InMemoryHandbookStore` | Le magasin des tests. |
 | `Exception\PlayerHandbookExceptionInterface` | Toutes les exceptions de la bibliothèque. |
 | `Exception\InvalidHandbook` | Une valeur hors de sa forme ou de ses bornes. |
 | `Exception\HandbookConflict` | Une édition que le manuel ne peut pas prendre. |
-| `Exception\HandbookNotFound` | Aucun manuel, ou aucune édition de ce numéro. |
+| `Exception\HandbookNotFound` | Aucun manuel, aucune édition de ce numéro, ou aucune section de cette clé que le joueur lise. |

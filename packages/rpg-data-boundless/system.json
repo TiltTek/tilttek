@@ -1,0 +1,783 @@
+{
+    "format": "tilttek-rpg-systems/1",
+    "system": {
+        "key": "boundless",
+        "names": {
+            "en": "Boundless"
+        },
+        "version": "1.4"
+    },
+    "source": {
+        "title": "Boundless Core Rules 1.4",
+        "licence": "ORC",
+        "attribution": "This product is based on Boundless, published by Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and is licensed for use under the Open RPG Creative License. This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.azoralaw.com/orclicense and others. All warranties are disclaimed as set forth therein.",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.com/boundless/game/rules"
+    },
+    "attributes": [
+        {
+            "key": "strength",
+            "names": {
+                "en": "Strength"
+            },
+            "descriptions": {
+                "en": "Physical power, endurance and resistance to bodily harm."
+            },
+            "minimum": 0,
+            "maximum": 6
+        },
+        {
+            "key": "agility",
+            "names": {
+                "en": "Agility"
+            },
+            "descriptions": {
+                "en": "Reflexes, stealth and precise movement."
+            },
+            "minimum": 0,
+            "maximum": 6
+        },
+        {
+            "key": "presence",
+            "names": {
+                "en": "Presence"
+            },
+            "descriptions": {
+                "en": "Awareness, instinct and influence on others."
+            },
+            "minimum": 0,
+            "maximum": 6
+        },
+        {
+            "key": "willpower",
+            "names": {
+                "en": "Willpower"
+            },
+            "descriptions": {
+                "en": "Resolve, magic and resistance to mental strain."
+            },
+            "minimum": 0,
+            "maximum": 6
+        }
+    ],
+    "dice": [
+        {
+            "key": "pool-p2",
+            "notation": "2d6>=5",
+            "names": {
+                "en": "Pool P2"
+            }
+        },
+        {
+            "key": "pool-p4",
+            "notation": "4d6>=5",
+            "names": {
+                "en": "Pool P4"
+            }
+        },
+        {
+            "key": "pool-p6",
+            "notation": "6d6>=5",
+            "names": {
+                "en": "Pool P6"
+            }
+        },
+        {
+            "key": "pool-p8",
+            "notation": "8d6>=5",
+            "names": {
+                "en": "Pool P8"
+            }
+        },
+        {
+            "key": "fortune-very-likely",
+            "notation": "4d6>=5",
+            "names": {
+                "en": "Fortune Roll, very likely"
+            }
+        },
+        {
+            "key": "fortune-likely",
+            "notation": "3d6>=5",
+            "names": {
+                "en": "Fortune Roll, likely"
+            }
+        },
+        {
+            "key": "fortune-even",
+            "notation": "2d6>=5",
+            "names": {
+                "en": "Fortune Roll, even odds"
+            }
+        },
+        {
+            "key": "fortune-unlikely",
+            "notation": "1d6>=5",
+            "names": {
+                "en": "Fortune Roll, unlikely"
+            }
+        },
+        {
+            "key": "fortune-very-unlikely",
+            "notation": "1d6=6",
+            "names": {
+                "en": "Fortune Roll, very unlikely"
+            }
+        },
+        {
+            "key": "damage-weak",
+            "notation": "1d6",
+            "names": {
+                "en": "Damage of a weak enemy"
+            }
+        },
+        {
+            "key": "damage-standard",
+            "notation": "1d6+1",
+            "names": {
+                "en": "Damage of a standard enemy"
+            }
+        },
+        {
+            "key": "damage-dangerous",
+            "notation": "1d6+2",
+            "names": {
+                "en": "Damage of a dangerous enemy"
+            }
+        },
+        {
+            "key": "damage-deadly",
+            "notation": "1d6+3",
+            "names": {
+                "en": "Damage of a deadly enemy"
+            }
+        },
+        {
+            "key": "damage-bad-position",
+            "notation": "1d6-1",
+            "names": {
+                "en": "Damage from a Bad Position"
+            }
+        },
+        {
+            "key": "damage-good-position",
+            "notation": "1d6+3",
+            "names": {
+                "en": "Damage from a Good Position"
+            }
+        },
+        {
+            "key": "short-rest",
+            "notation": "1d6",
+            "names": {
+                "en": "Hit Points recovered by a Short Rest"
+            }
+        },
+        {
+            "key": "starting-coins",
+            "notation": "1d6*10",
+            "names": {
+                "en": "Starting coins"
+            }
+        }
+    ],
+    "terms": [
+        {
+            "key": "condition.fatigued",
+            "names": {
+                "en": "Fatigued"
+            },
+            "category": "condition"
+        },
+        {
+            "key": "condition.sick",
+            "names": {
+                "en": "Sick"
+            },
+            "category": "condition"
+        },
+        {
+            "key": "condition.deprived",
+            "names": {
+                "en": "Deprived"
+            },
+            "category": "condition"
+        },
+        {
+            "key": "condition.poisoned",
+            "names": {
+                "en": "Poisoned"
+            },
+            "category": "condition"
+        },
+        {
+            "key": "position.absolute",
+            "names": {
+                "en": "Absolute"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "Success is certain: no roll."
+            }
+        },
+        {
+            "key": "position.good",
+            "names": {
+                "en": "Good"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "A 4, 5 or 6 is a Hit."
+            }
+        },
+        {
+            "key": "position.standard",
+            "names": {
+                "en": "Standard"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "A 5 or 6 is a Hit."
+            }
+        },
+        {
+            "key": "position.bad",
+            "names": {
+                "en": "Bad"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "Only a 6 is a Hit."
+            }
+        },
+        {
+            "key": "position.impossible",
+            "names": {
+                "en": "Impossible"
+            },
+            "category": "position",
+            "descriptions": {
+                "en": "Success is out of reach: no roll."
+            }
+        },
+        {
+            "key": "pool.usage-pool",
+            "names": {
+                "en": "Usage Pool"
+            },
+            "category": "pool",
+            "descriptions": {
+                "en": "What is left of an item: its quantity or its durability."
+            }
+        },
+        {
+            "key": "pool.event-pool",
+            "names": {
+                "en": "Event Pool"
+            },
+            "category": "pool",
+            "descriptions": {
+                "en": "The time left before an event happens."
+            }
+        },
+        {
+            "key": "pool.strain-pool",
+            "names": {
+                "en": "Strain Pool"
+            },
+            "category": "pool",
+            "descriptions": {
+                "en": "How long a character holds under pressure."
+            }
+        },
+        {
+            "key": "physique.lean",
+            "names": {
+                "en": "Lean"
+            },
+            "category": "physique"
+        },
+        {
+            "key": "physique.broad",
+            "names": {
+                "en": "Broad"
+            },
+            "category": "physique"
+        },
+        {
+            "key": "physique.tall",
+            "names": {
+                "en": "Tall"
+            },
+            "category": "physique"
+        },
+        {
+            "key": "physique.short",
+            "names": {
+                "en": "Short"
+            },
+            "category": "physique"
+        },
+        {
+            "key": "physique.muscular",
+            "names": {
+                "en": "Muscular"
+            },
+            "category": "physique"
+        },
+        {
+            "key": "physique.scarred",
+            "names": {
+                "en": "Scarred"
+            },
+            "category": "physique"
+        },
+        {
+            "key": "age.very-young",
+            "names": {
+                "en": "Very young"
+            },
+            "category": "age"
+        },
+        {
+            "key": "age.young",
+            "names": {
+                "en": "Young"
+            },
+            "category": "age"
+        },
+        {
+            "key": "age.adult",
+            "names": {
+                "en": "Adult"
+            },
+            "category": "age"
+        },
+        {
+            "key": "age.middle-aged",
+            "names": {
+                "en": "Middle-aged"
+            },
+            "category": "age"
+        },
+        {
+            "key": "age.older",
+            "names": {
+                "en": "Older"
+            },
+            "category": "age"
+        },
+        {
+            "key": "age.ancient",
+            "names": {
+                "en": "Ancient"
+            },
+            "category": "age"
+        },
+        {
+            "key": "look.calm",
+            "names": {
+                "en": "Calm"
+            },
+            "category": "look"
+        },
+        {
+            "key": "look.sharp",
+            "names": {
+                "en": "Sharp"
+            },
+            "category": "look"
+        },
+        {
+            "key": "look.tired",
+            "names": {
+                "en": "Tired"
+            },
+            "category": "look"
+        },
+        {
+            "key": "look.focused",
+            "names": {
+                "en": "Focused"
+            },
+            "category": "look"
+        },
+        {
+            "key": "look.cold",
+            "names": {
+                "en": "Cold"
+            },
+            "category": "look"
+        },
+        {
+            "key": "look.gentle",
+            "names": {
+                "en": "Gentle"
+            },
+            "category": "look"
+        },
+        {
+            "key": "speech.quiet",
+            "names": {
+                "en": "Quiet"
+            },
+            "category": "speech"
+        },
+        {
+            "key": "speech.rough",
+            "names": {
+                "en": "Rough"
+            },
+            "category": "speech"
+        },
+        {
+            "key": "speech.clear",
+            "names": {
+                "en": "Clear"
+            },
+            "category": "speech"
+        },
+        {
+            "key": "speech.warm",
+            "names": {
+                "en": "Warm"
+            },
+            "category": "speech"
+        },
+        {
+            "key": "speech.fast",
+            "names": {
+                "en": "Fast"
+            },
+            "category": "speech"
+        },
+        {
+            "key": "speech.slow",
+            "names": {
+                "en": "Slow"
+            },
+            "category": "speech"
+        },
+        {
+            "key": "physical-spell.flame",
+            "names": {
+                "en": "Flame"
+            },
+            "category": "physical-spell"
+        },
+        {
+            "key": "physical-spell.frost",
+            "names": {
+                "en": "Frost"
+            },
+            "category": "physical-spell"
+        },
+        {
+            "key": "physical-spell.stone",
+            "names": {
+                "en": "Stone"
+            },
+            "category": "physical-spell"
+        },
+        {
+            "key": "physical-spell.storm",
+            "names": {
+                "en": "Storm"
+            },
+            "category": "physical-spell"
+        },
+        {
+            "key": "physical-spell.blood",
+            "names": {
+                "en": "Blood"
+            },
+            "category": "physical-spell"
+        },
+        {
+            "key": "physical-spell.bone",
+            "names": {
+                "en": "Bone"
+            },
+            "category": "physical-spell"
+        },
+        {
+            "key": "physical-effect.burn",
+            "names": {
+                "en": "Burn"
+            },
+            "category": "physical-effect"
+        },
+        {
+            "key": "physical-effect.freeze",
+            "names": {
+                "en": "Freeze"
+            },
+            "category": "physical-effect"
+        },
+        {
+            "key": "physical-effect.shatter",
+            "names": {
+                "en": "Shatter"
+            },
+            "category": "physical-effect"
+        },
+        {
+            "key": "physical-effect.push",
+            "names": {
+                "en": "Push"
+            },
+            "category": "physical-effect"
+        },
+        {
+            "key": "physical-effect.bind",
+            "names": {
+                "en": "Bind"
+            },
+            "category": "physical-effect"
+        },
+        {
+            "key": "physical-effect.shape",
+            "names": {
+                "en": "Shape"
+            },
+            "category": "physical-effect"
+        },
+        {
+            "key": "ethereal-spell.shadow",
+            "names": {
+                "en": "Shadow"
+            },
+            "category": "ethereal-spell"
+        },
+        {
+            "key": "ethereal-spell.spirit",
+            "names": {
+                "en": "Spirit"
+            },
+            "category": "ethereal-spell"
+        },
+        {
+            "key": "ethereal-spell.dream",
+            "names": {
+                "en": "Dream"
+            },
+            "category": "ethereal-spell"
+        },
+        {
+            "key": "ethereal-spell.mind",
+            "names": {
+                "en": "Mind"
+            },
+            "category": "ethereal-spell"
+        },
+        {
+            "key": "ethereal-spell.light",
+            "names": {
+                "en": "Light"
+            },
+            "category": "ethereal-spell"
+        },
+        {
+            "key": "ethereal-spell.fate",
+            "names": {
+                "en": "Fate"
+            },
+            "category": "ethereal-spell"
+        },
+        {
+            "key": "ethereal-effect.reveal",
+            "names": {
+                "en": "Reveal"
+            },
+            "category": "ethereal-effect"
+        },
+        {
+            "key": "ethereal-effect.curse",
+            "names": {
+                "en": "Curse"
+            },
+            "category": "ethereal-effect"
+        },
+        {
+            "key": "ethereal-effect.charm",
+            "names": {
+                "en": "Charm"
+            },
+            "category": "ethereal-effect"
+        },
+        {
+            "key": "ethereal-effect.drain",
+            "names": {
+                "en": "Drain"
+            },
+            "category": "ethereal-effect"
+        },
+        {
+            "key": "ethereal-effect.silence",
+            "names": {
+                "en": "Silence"
+            },
+            "category": "ethereal-effect"
+        },
+        {
+            "key": "ethereal-effect.veil",
+            "names": {
+                "en": "Veil"
+            },
+            "category": "ethereal-effect"
+        }
+    ],
+    "difficulties": [
+        {
+            "key": "position",
+            "names": {
+                "en": "Lowest face that is a Hit"
+            },
+            "method": "hit-face",
+            "bands": [
+                {
+                    "key": "good",
+                    "names": {
+                        "en": "Good"
+                    },
+                    "number": 4
+                },
+                {
+                    "key": "standard",
+                    "names": {
+                        "en": "Standard"
+                    },
+                    "number": 5
+                },
+                {
+                    "key": "bad",
+                    "names": {
+                        "en": "Bad"
+                    },
+                    "number": 6
+                }
+            ]
+        },
+        {
+            "key": "check",
+            "names": {
+                "en": "Hits of a Check"
+            },
+            "method": "hits",
+            "bands": [
+                {
+                    "key": "failure",
+                    "names": {
+                        "en": "Failure"
+                    },
+                    "number": 0
+                },
+                {
+                    "key": "partial",
+                    "names": {
+                        "en": "Partial success"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "success",
+                    "names": {
+                        "en": "Success"
+                    },
+                    "number": 2
+                }
+            ]
+        },
+        {
+            "key": "critical-save",
+            "names": {
+                "en": "Hits of a Critical Save"
+            },
+            "method": "hits",
+            "bands": [
+                {
+                    "key": "taken-out",
+                    "names": {
+                        "en": "Taken out"
+                    },
+                    "number": 0
+                },
+                {
+                    "key": "wounded",
+                    "names": {
+                        "en": "Wounded"
+                    },
+                    "number": 1
+                }
+            ],
+            "numbers": {
+                "attribute-loss-max": 2
+            }
+        },
+        {
+            "key": "enemy",
+            "names": {
+                "en": "Hit Points of an enemy"
+            },
+            "method": "hit-points",
+            "bands": [
+                {
+                    "key": "weak",
+                    "names": {
+                        "en": "Weak"
+                    },
+                    "number": 1
+                },
+                {
+                    "key": "standard",
+                    "names": {
+                        "en": "Standard"
+                    },
+                    "number": 5
+                },
+                {
+                    "key": "dangerous",
+                    "names": {
+                        "en": "Dangerous"
+                    },
+                    "number": 8
+                },
+                {
+                    "key": "deadly",
+                    "names": {
+                        "en": "Deadly"
+                    },
+                    "number": 13
+                }
+            ],
+            "numbers": {
+                "maximum": {
+                    "weak": 5,
+                    "standard": 8,
+                    "dangerous": 13
+                }
+            }
+        },
+        {
+            "key": "character",
+            "names": {
+                "en": "Numbers of a character"
+            },
+            "method": "creation",
+            "numbers": {
+                "attribute-scores": [
+                    4,
+                    3,
+                    2,
+                    1
+                ],
+                "hit-points-base": 4,
+                "slots": 10,
+                "advancement": {
+                    "hit-points": 2,
+                    "attribute": 1
+                }
+            }
+        }
+    ]
+}

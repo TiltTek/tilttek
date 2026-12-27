@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1ad74290b713d7357ac13eac82dd1d24f21d33ec93244ff30c375e7eb692ecb -->
+<!-- phil-dev source-sha256=76d5915dab970222eab25978889724d12e2714e84f9f1d504c0f7ac752f64d00 -->
 # Les formes stockées
 
 Un gabarit, un personnage et un CV de GNiste se gardent en valeurs simples, dans une colonne JSON ou un fichier.
@@ -25,6 +25,12 @@ borne, et nomme le lieu d'un refus, comme `sections[1].fields[0].max_length: a w
 | `choice`, `choices` | `options` |
 | `yes-no` | — |
 | `list` | `max_items`, `max_length` |
+
+Un gabarit dont des choix en exigent d'autres ajoute une dernière clé, omise quand il n'y en a aucun :
+
+```php
+'requirements' => [['field' => 'spells', 'option' => 'Fireball', 'needs' => 'class', 'options' => ['Mage', 'Sorcerer']]]
+```
 
 `TemplateCodec::toArray()` l'écrit ; `fromArray()` le relit.
 

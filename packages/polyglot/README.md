@@ -18,6 +18,9 @@ they cannot read.
   sounds out an inscription of the dwarves without understanding it, transliterated into the letters of the table.
 - **Partial understanding**: a proficiency is the share of the words a character gets, drawn from the seed of the
   message, so the same character sees the same words every time and a better speaker gets every word a weaker one gets.
+- **Related languages**: who understands one language may get part of a message in another, at the share the
+  application gives.
+- **Words everyone knows**: a proper name or a well-known cry, marked in the message, is never hidden.
 - **Translations apart from the message**: the gloss of a scholar or the words of an interpreter, read by whoever gets
   them better than the message itself.
 - **Skills lent for a scene**: a spell or an interpreter combined with a character's own skills, at the higher

@@ -13,6 +13,7 @@ use Tilttek\LarpCharacters\Copy;
 use Tilttek\LarpCharacters\Exception\InvalidLarpCharacters;
 use Tilttek\LarpCharacters\Field;
 use Tilttek\LarpCharacters\HtmlSheets;
+use Tilttek\LarpCharacters\Requirement;
 use Tilttek\LarpCharacters\Section;
 use Tilttek\LarpCharacters\SheetTemplate;
 
@@ -36,6 +37,9 @@ $template = SheetTemplate::of(
         Field::choices('skills', 'Skills', ['Herbalism', 'Sword']),
         Field::list('contacts', 'Contacts', 3, 30)->forTeam(),
     ),
+)->withRequirements(
+    Requirement::of('skills', 'Sword', 'faction', 'North'),
+    Requirement::of('skills', 'Herbalism', 'skills', 'Sword'),
 );
 
 /** @var PhpFuzzer\Config $config */

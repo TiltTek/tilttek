@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc23117e818108c576ee389da547aa7e7cb88c6f770834512090e23bf27ff904 -->
+<!-- phil-dev source-sha256=bf53cb94b8748421a9ec072d89d7fb43a840b8609ce00a7f3e1ec28bf3c465f8 -->
 # tilttek/polyglot
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/polyglot/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/polyglot)
@@ -20,6 +20,9 @@ jamais ce qu'il ne peut pas lire.
 - **Une compréhension partielle** : une maîtrise est la part des mots qu'un personnage saisit, tirée de la graine du
   message ; le même personnage voit les mêmes mots chaque fois, et un meilleur locuteur saisit tous les mots qu'en
   saisit un moins bon.
+- **Des langues parentes** : qui comprend une langue peut saisir une partie d'un message dans une autre, selon la part
+  que donne l'application.
+- **Des mots connus de tous** : un nom propre ou un cri connu, marqué dans le message, n'est jamais masqué.
 - **Les traductions à part du message** : la glose d'un érudit ou les mots d'un interprète, lus par qui les saisit
   mieux que le message lui-même.
 - **Des compétences prêtées le temps d'une scène** : un sort ou un interprète combiné aux compétences du personnage,

@@ -39,7 +39,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2",
-        "tilttek/soundboard": "^0.1@dev",
+        "tilttek/soundboard": "^0.2@dev",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {

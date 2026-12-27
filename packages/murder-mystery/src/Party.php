@@ -85,6 +85,21 @@ final readonly class Party
         return $this->with(cast: $cast);
     }
 
+    /** The newcomer in the place and the role of a guest who left, whose accusation goes with them. */
+    public function withReplacement(string $guest, string $newcomer): self
+    {
+        $cast = [];
+
+        foreach ($this->cast as $player => $character) {
+            $cast[$player === $guest ? $newcomer : $player] = $character;
+        }
+
+        $accusations = $this->accusations;
+        unset($accusations[$guest]);
+
+        return $this->with(cast: $cast, accusations: $accusations);
+    }
+
     public function at(PartyStage $stage, int $round): self
     {
         return $this->with(stage: $stage, round: $round);

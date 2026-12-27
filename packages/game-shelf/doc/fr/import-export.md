@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8808857ac5fd334ae04c683f7c6e10b0a575528bf052ef6b69d6ad390e7ad007 -->
+<!-- phil-dev source-sha256=05372ededbd8a79204f9fca15f81ae9ebd5e4b1cbe12101934a053abe865be0d -->
 # Importation et exportation
 
 ## Importer un fichier de collection
@@ -30,7 +30,7 @@ Chaque jeu du fichier se partage entre un exemplaire et un souhait :
   du jeu**, marqué `imported` ;
 - ses statuts liste de souhaits, veut acheter, veut en échange et veut jouer font **un souhait**, au niveau que sa
   priorité donne quand elle va de 1 à 5 ;
-- ses parties jouées, quand le fichier les donne, deviennent les parties jouées de la **note** du membre pour ce jeu.
+- ses parties jouées, quand le fichier en compte, deviennent les parties jouées de la **note** du membre pour ce jeu.
 
 L'importation entière est gardée en une seule écriture, et l'observateur apprend ce qui a changé, comme pour tout autre
 changement.
@@ -45,8 +45,8 @@ ce que le fichier a changé :
   exemplaire que le fichier ne nomme plus reste, sauf si l'importation [synchronise](#synchroniser) ;
 - le souhait prend les genres du fichier, et son niveau quand le fichier donne une priorité ; un nouveau souhait va en
   dernier dans l'ordre du membre, et un souhait gardé garde sa place ;
-- la note prend les parties jouées du fichier, et garde sa cote, son commentaire et ses étiquettes ; une note qui ne
-  contient plus rien est supprimée.
+- la note prend les parties jouées du fichier, et garde sa cote, son commentaire et ses étiquettes ; un fichier qui dit
+  0 ne change rien, puisque c'est ce que donne une collection dont le membre ne note aucune partie.
 
 Un jeu qui ne change rien est compté dans `unchanged`. Un jeu dont les statuts ne vont pas ensemble — possédé et
 possédé auparavant, ou à échanger sans être possédé — est laissé de côté et nommé dans `refused`, tout comme un jeu qui

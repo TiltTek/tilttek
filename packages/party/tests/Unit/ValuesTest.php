@@ -349,13 +349,13 @@ final class ValuesTest extends TestCase
     public function testLimitsHaveDefaultsAndBounds(): void
     {
         $limits = new Limits();
-        self::assertSame([12, 10, 500, 200], [$limits->membersPerParty, $limits->partiesPerMember, $limits->lootPerParty, $limits->notesPerParty]);
+        self::assertSame([12, 10, 500, 200, 2000], [$limits->membersPerParty, $limits->partiesPerMember, $limits->lootPerParty, $limits->notesPerParty, $limits->ledgerPerParty]);
 
-        $edges = new Limits(100, 100, 10_000, 5000);
-        self::assertSame([100, 100, 10_000, 5000], [$edges->membersPerParty, $edges->partiesPerMember, $edges->lootPerParty, $edges->notesPerParty]);
+        $edges = new Limits(100, 100, 10_000, 5000, 100_000);
+        self::assertSame([100, 100, 10_000, 5000, 100_000], [$edges->membersPerParty, $edges->partiesPerMember, $edges->lootPerParty, $edges->notesPerParty, $edges->ledgerPerParty]);
 
-        $low = new Limits(1, 1, 1, 1);
-        self::assertSame([1, 1, 1, 1], [$low->membersPerParty, $low->partiesPerMember, $low->lootPerParty, $low->notesPerParty]);
+        $low = new Limits(1, 1, 1, 1, 1);
+        self::assertSame([1, 1, 1, 1, 1], [$low->membersPerParty, $low->partiesPerMember, $low->lootPerParty, $low->notesPerParty, $low->ledgerPerParty]);
     }
 
     /**
@@ -371,6 +371,8 @@ final class ValuesTest extends TestCase
         yield 'too much loot' => [static fn (): Limits => new Limits(lootPerParty: 10_001), 'The limit of loot entries per party is 1 to 10000; it is 10001.'];
         yield 'no note' => [static fn (): Limits => new Limits(notesPerParty: 0), 'The limit of notes per party is 1 to 5000; it is 0.'];
         yield 'too many notes' => [static fn (): Limits => new Limits(notesPerParty: 5001), 'The limit of notes per party is 1 to 5000; it is 5001.'];
+        yield 'no ledger line' => [static fn (): Limits => new Limits(ledgerPerParty: 0), 'The limit of ledger lines per party is 1 to 100000; it is 0.'];
+        yield 'too many ledger lines' => [static fn (): Limits => new Limits(ledgerPerParty: 100_001), 'The limit of ledger lines per party is 1 to 100000; it is 100001.'];
     }
 
     /**

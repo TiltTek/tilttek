@@ -1,12 +1,12 @@
-<!-- phil-dev source-sha256=c056a33f41ac920e9d0fbe049cf7d3522368cd52a88c74e48ad0b33b2bafc1b6 -->
+<!-- phil-dev source-sha256=137a14269f7dea325622a262556440a0cc17397b6c30f548ab11a00ca2d711d3 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `SecretRolls` | Lance hors de vue dans un mode, révèle, clôt une scène, dit ce qu'une personne voit, donne le journal et les jets scellés |
+| `SecretRolls` | Lance hors de vue dans un mode, lance des leurres, révèle, clôt une scène, dit ce qu'une personne voit, donne le journal et les jets scellés |
 | `HiddenRoll` | Un jet scellé : son ouverture, qui l'a lancé, quand et dans quel mode ; écrit et relu en valeurs simples |
 | `RollMode` | Qui voit un jet avant sa révélation : public, meneur, aveugle ou pour soi ; lu d'une commande de clavardage |
-| `RollOpening` | Tout ce qu'un jet est : identifiant, scène, position, expression, arrondi, germe, résultat et contexte |
+| `RollOpening` | Tout ce qu'un jet est : identifiant, scène, position, expression, arrondi, germe, résultat, contexte et s'il est un leurre |
 | `RollCommitment` | Le SHA-256 d'une ouverture, comparé en temps constant |
 | `RollVerifier` | Vérifie une ouverture avec son engagement et la relance à partir de son germe |
 | `Journal\SceneJournal` | Le journal public d'une scène : son état, ses jets retenus, sa vérification et son export JSON |

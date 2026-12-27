@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=20e900cf54f51881c6bdad2a43fa2cf8fb94011216b35f4218fdfee1e4a6688e -->
+<!-- phil-dev source-sha256=c0657077d3f5cc96ae3326b2c81065192eff0ac94c267db568f6947aad81a509 -->
 # Installation
 
 ## Prérequis
 
 - PHP 8.5 ou une version plus récente, avec `ext-mbstring` et `ext-sodium`.
 - `phil/resource` 0.1, dont `ResourceReference` nomme les détenteurs et les surfaces.
-- `tilttek/sets` 0.3, pour les planches et les albums d'autocollants.
+- `tilttek/sets` 0.4, pour les planches et les albums d'autocollants.
 - `symfony/clock` : l'horloge globale de Symfony, `Clock::get()`, lue en UTC quand `Stickers` ne reçoit aucune horloge.
 - `psr/clock` et `psr/event-dispatcher` : l'horloge des placements et le répartiteur des événements, tous deux
   facultatifs.

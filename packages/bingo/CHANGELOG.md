@@ -6,6 +6,17 @@ All notable changes to `tilttek/bingo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `Square::$difficulty`, optional, from 1 to 10: every card of the game then holds as many squares of each level as any
+  other, each level having its share of the pool. `SquarePool::mix()` tells how many before the first card is dealt, and
+  `SquarePool::byDifficulty()` gives the squares of each level. A pool without a difficulty draws the same cards as
+  before.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Security

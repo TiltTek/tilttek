@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01bbb71f96a2f0eaca75e1fc4951ea583f583007c0c13c6bf839ae71a583380c -->
+<!-- phil-dev source-sha256=958d80bd6b82cc70770261144090ae1b337d8c68d5ed4f81d9799a2ebb79b64d -->
 # tilttek/player-handbook
 
 **Le manuel du joueur d'une campagne : assemblé des pièces de la table, versionné, et lu par chaque joueur selon ce
@@ -17,6 +17,8 @@ joueur ne lit que ce qui lui est destiné, et voit ce qui a changé depuis la de
   édition qui ne change rien, ou datée d'avant celle en vigueur, est refusée.
 - **Ce qui a changé pour moi** : depuis la dernière édition qu'un joueur a lue, les sections ajoutées, révisées et
   retirées, parmi celles qu'il peut lire seulement : une section cachée qui a changé n'apparaît jamais.
+- **Un lien vers une section** : le meneur envoie un joueur droit à une règle ; qui peut la lire est revérifié chaque
+  fois, et une section cachée ressemble à une section qui n'existe pas.
 - **Des sources créditées** : une section tirée d'une autre œuvre porte sa source et sa licence ; la vue d'un joueur
   liste les attributions des sections qu'il lit, pour la page des crédits.
 - **Borné et vérifié** : 200 sections par édition, 20 000 octets par section, 100 joueurs nommés par section, 10 000
@@ -29,7 +31,7 @@ joueur ne lit que ce qui lui est destiné, et voit ce qui a changé depuis la de
 |---|---|
 | `SectionKind`, `Audience`, `Attribution`, `Section`, `Edition` : les valeurs | Implémenté et testé |
 | `PlayerView`, `Changes`, `Change`, `ChangeKind` : ce qu'un joueur lit et ce qui a changé | Implémenté et testé |
-| `PlayerHandbook` : publication, lecture, changements, dernière lecture | Implémenté et testé, passé au fuzz |
+| `PlayerHandbook` : publication, lecture, liens vers une section, changements, dernière lecture | Implémenté et testé, passé au fuzz |
 | `Store\InMemoryHandbookStore` : le magasin des tests | Implémenté et testé |
 | Le bundle : un magasin Doctrine, le manuel à l'écran, son PDF | Pas commencé |
 

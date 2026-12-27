@@ -10,7 +10,8 @@ vendor/bin/phpunit --no-configuration tests
 The unit suite, under `tests/Unit`, runs without a kernel, a database or a network, on the in-memory store and the
 `MockClock` of `symfony/clock`: handouts created, edited and removed at the edges of their bounds and limits; titles,
 texts, attachments and media types refused; reveals to everyone and to players, again at a new revision, at the edges
-of the audience limits; concealing from everyone and from players; reveals staged at a moment and on a cue, replaced,
+of the audience limits; reveals of a limited time, no longer served at their end, replaced, cleared in
+batches; concealing from everyone and from players; reveals staged at a moment and on a cue, replaced,
 withdrawn, released in batches the earliest first, finished by a reveal; sightings once per revision; the player's
 view with its freshness and its order; the game master's views; erasing a player; the order every list is read in;
 and the events told. In the monorepo, Infection holds the library at 100 % of covered mutants.

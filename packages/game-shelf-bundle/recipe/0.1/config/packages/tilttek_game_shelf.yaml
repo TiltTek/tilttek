@@ -1,0 +1,14 @@
+tilttek_game_shelf:
+    # The service that keeps the catalogue of games, a Tilttek\GameCatalog\Contract\CatalogStore. Without it, the
+    # application defines Tilttek\GameCatalog\Catalog, and no collection file is imported.
+    # catalog_store: App\Game\DoctrineCatalogStore
+    # The service that says who the viewer is and whose shelf they may open. Every screen is refused without it.
+    # shelf_access: App\Shelf\Access
+    # The service that names the members. Without it, no member is named.
+    # member_directory: App\Shelf\Members
+    # The service that searches the games by title. Without it, a game is found by its identifier.
+    # game_index: App\Game\GameSearch
+    # The kinds of games an import takes: board, card, role-playing, miniatures and larp by default.
+    # import_kinds: [board, card]
+    # The template the pages extend; they fill its blocks "title" and "body".
+    # layout: base.html.twig

@@ -1,0 +1,255 @@
+{
+    "format": "tilttek-rpg-systems/1",
+    "system": {
+        "key": "firelights",
+        "names": {
+            "en": "Firelights"
+        },
+        "version": "2026-12-26"
+    },
+    "source": {
+        "title": "Firelights Creator Kit",
+        "licence": "CC-BY-4.0",
+        "attribution": "This work is based on Firelights, product of Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and licensed for our use under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/)",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.com/firelights/creator-kit"
+    },
+    "dice": [
+        {
+            "key": "action",
+            "notation": "2d6",
+            "names": {
+                "en": "Action"
+            }
+        }
+    ],
+    "terms": [
+        {
+            "key": "approach.forceful",
+            "names": {
+                "en": "Forceful"
+            },
+            "category": "approach"
+        },
+        {
+            "key": "approach.patient",
+            "names": {
+                "en": "Patient"
+            },
+            "category": "approach"
+        },
+        {
+            "key": "approach.quick",
+            "names": {
+                "en": "Quick"
+            },
+            "category": "approach"
+        },
+        {
+            "key": "outcome.light",
+            "names": {
+                "en": "Light"
+            },
+            "category": "outcome",
+            "descriptions": {
+                "en": "The score is higher than both cards."
+            }
+        },
+        {
+            "key": "outcome.shade",
+            "names": {
+                "en": "Shade"
+            },
+            "category": "outcome",
+            "descriptions": {
+                "en": "The score is higher than one card."
+            }
+        },
+        {
+            "key": "outcome.darkness",
+            "names": {
+                "en": "Darkness"
+            },
+            "category": "outcome",
+            "descriptions": {
+                "en": "The score is higher than neither card."
+            }
+        },
+        {
+            "key": "action.confront-risk",
+            "names": {
+                "en": "Confront Risk"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Action+Approach. A full success, a partial success, or a setback and 1 Fatigue."
+            }
+        },
+        {
+            "key": "action.search-for-treasures",
+            "names": {
+                "en": "Search for Treasures"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Action+Approach. 2 treasures, 1 treasure, or a Curse and 1 Fatigue."
+            }
+        },
+        {
+            "key": "action.buy-information",
+            "names": {
+                "en": "Buy Information"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Action+Treasures spent. Precise, partial or ambiguous information."
+            }
+        },
+        {
+            "key": "action.discover-a-region",
+            "names": {
+                "en": "Discover a Region"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Action+Approach. Both cards join the map, one does, or one does face down with 1 Fatigue."
+            }
+        },
+        {
+            "key": "action.fight-a-curse",
+            "names": {
+                "en": "Fight a Curse"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Action+Approach. Both cards are stacked on the Curse, one is, or Evade Danger follows."
+            }
+        },
+        {
+            "key": "action.evade-danger",
+            "names": {
+                "en": "Evade Danger"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Action+Approach. No harm, 1 Fatigue, or 2 Fatigue."
+            }
+        },
+        {
+            "key": "action.get-an-answer-from-the-oracle",
+            "names": {
+                "en": "Get an Answer From the Oracle"
+            },
+            "category": "action",
+            "descriptions": {
+                "en": "Action+2 if likely, +0 if unlikely, +1 otherwise. “Yes, and”, “yes, but”, or “no, and”."
+            }
+        },
+        {
+            "key": "curse.calamity",
+            "names": {
+                "en": "Calamity"
+            },
+            "category": "curse",
+            "descriptions": {
+                "en": "Strength 5. Hearts and diamonds count as two cards."
+            }
+        },
+        {
+            "key": "curse.screecher",
+            "names": {
+                "en": "Screecher"
+            },
+            "category": "curse",
+            "descriptions": {
+                "en": "Strength 8. Spades and clubs count as two cards."
+            }
+        },
+        {
+            "key": "curse.hollow",
+            "names": {
+                "en": "Hollow"
+            },
+            "category": "curse",
+            "descriptions": {
+                "en": "Strength 8. Spades count as two cards."
+            }
+        },
+        {
+            "key": "curse.talon",
+            "names": {
+                "en": "Talon"
+            },
+            "category": "curse",
+            "descriptions": {
+                "en": "Strength 13. Hearts count as two cards."
+            }
+        }
+    ],
+    "difficulties": [
+        {
+            "key": "approaches",
+            "names": {
+                "en": "Modifiers of the approaches"
+            },
+            "method": "modifier",
+            "numbers": {
+                "starting": [
+                    2,
+                    1,
+                    0
+                ]
+            }
+        },
+        {
+            "key": "cards",
+            "names": {
+                "en": "Values of the cards"
+            },
+            "method": "cards",
+            "numbers": {
+                "drawn": 2,
+                "ace": 1,
+                "jack": 11,
+                "queen": 12,
+                "king": 13
+            }
+        },
+        {
+            "key": "journey",
+            "names": {
+                "en": "Numbers of the journey"
+            },
+            "method": "track",
+            "numbers": {
+                "fatigue": 5,
+                "beacons": 6
+            }
+        },
+        {
+            "key": "curse",
+            "names": {
+                "en": "Strength of the Curses"
+            },
+            "method": "stack",
+            "numbers": {
+                "calamity": 5,
+                "screecher": 8,
+                "hollow": 8,
+                "talon": 13
+            }
+        },
+        {
+            "key": "oracle",
+            "names": {
+                "en": "Modifiers of the Oracle"
+            },
+            "method": "modifier",
+            "numbers": {
+                "likely": 2,
+                "otherwise": 1,
+                "unlikely": 0
+            }
+        }
+    ]
+}

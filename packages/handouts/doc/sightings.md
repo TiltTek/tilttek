@@ -21,6 +21,7 @@ foreach ($handouts->visibleTo($table, $ada) as $visible) {
     $visible->revealedAt;     // the earliest moment it was revealed to Ada, to everyone or by name
     $visible->freshness;      // Freshness::Unseen, Outdated or Seen
     $visible->sighting;       // what Ada opened, or null
+    $visible->until;          // when she stops seeing it, or null: see reveals of a limited time
 }
 ```
 

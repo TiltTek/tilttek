@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d82cd154d0f60a9ddc707d6d51e2a3007d6894ced2dca2c2a67b904974dc6988 -->
+<!-- phil-dev source-sha256=3d529d9aa7105d410042492138a260cc44b2949d86ae421dee3a0a61537398dc -->
 # Définir des ensembles
 
 ## Membres
@@ -12,6 +12,23 @@ celui dans lequel l'ensemble est présenté, et celui de `Evaluation::$owned` et
 | Le code d'un ensemble, d'un palier ou d'un genre de récompense | De 1 à 64 lettres minuscules, chiffres, `_`, `.` ou `-`, commençant par une lettre ou un chiffre |
 | Un membre | De 1 à 255 lettres ASCII, chiffres, `_`, `.`, `:`, `/` ou `-`, commençant par une lettre ou un chiffre ; jamais de `@` |
 | Une version | De 1 à 1 000 000 |
+
+## Membres retirés
+
+Un membre qu'on ne donne plus — un badge fermé, un autocollant épuisé — est retiré dans une nouvelle version de
+l'ensemble. Il reste dans `members`, à sa place, et est nommé dans `retired` :
+
+```php
+new SetDefinition('starter-dice', 3, ['d4', 'd6', 'd8', 'd20'], retired: ['d8']);
+```
+
+Qui le possède le voit encore, dans `Evaluation::$retiredOwned` ; personne d'autre n'apprend qu'il lui manque. Il ne
+compte dans rien : ni le pourcentage, ni un palier, ni la complétion, même pour ses détenteurs. Un palier qui exige plus
+de membres qu'il n'en reste est refusé : il s'abaisse dans la même version. Un membre au moins n'est pas retiré.
+
+Un détenteur à qui ne manquait que ce membre complète l'ensemble au prochain `Sets::record()`. Les complétions et les
+paliers obtenus sous une version antérieure restent. Pour montrer un ensemble à quelqu'un, montrer `owned`, `missing` et
+`retiredOwned`, jamais `members`, qui nomme aussi les membres retirés.
 
 ## Paliers
 
@@ -73,4 +90,5 @@ avec `InvalidSet`, jamais une autre exception.
 }
 ```
 
-`level` vaut 1 par défaut, `required` vaut tous les membres, `quantity` vaut 1, et `tiers` et `rewards` valent aucun.
+`level` vaut 1 par défaut, `required` vaut tous les membres, `quantity` vaut 1, et `tiers`, `rewards` et `retired`
+valent aucun. `toArray()` n'écrit `retired` que si un membre l'est.

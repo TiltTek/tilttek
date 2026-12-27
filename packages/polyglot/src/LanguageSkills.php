@@ -59,7 +59,26 @@ final readonly class LanguageSkills
 
     public function proficiency(Language $language, Skill $skill): int
     {
-        return $this->proficiencies[$language->id][$skill->value] ?? 0;
+        return $this->ownProficiency($language->id, $skill);
+    }
+
+    /**
+     * The proficiency a message is understood or read with: the character's own, or the best share a related language
+     * gives when it is higher. Speaking and writing are never lent by a related language.
+     */
+    public function comprehension(Language $language, Skill $skill): int
+    {
+        $best = $this->proficiency($language, $skill);
+
+        if (Skill::Understand !== $skill && Skill::Read !== $skill) {
+            return $best;
+        }
+
+        foreach ($language->related as $id => $share) {
+            $best = max($best, intdiv($this->ownProficiency($id, $skill) * $share, 100));
+        }
+
+        return $best;
     }
 
     public function knowsScript(Script $script): bool
@@ -115,5 +134,10 @@ final readonly class LanguageSkills
     public function scriptIds(): array
     {
         return array_map(strval(...), array_keys($this->scripts));
+    }
+
+    private function ownProficiency(int|string $languageId, Skill $skill): int
+    {
+        return $this->proficiencies[$languageId][$skill->value] ?? 0;
     }
 }

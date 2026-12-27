@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc34d1432ea29219de5304fb3d61202db84a32a82fb28ec0345b1ff0f795bc6c -->
+<!-- phil-dev source-sha256=18bfb2a7f0d01e4a7bfb8a25d1646c40011297310365cce1bb7ddcb8e79b2e12 -->
 # tilttek/handouts
 
 **Les documents remis aux joueurs pendant une partie : révélés à toute la table ou à certains joueurs — tout de suite,
@@ -14,10 +14,11 @@ média que l'application n'autorise pas — le SVG est exclu par défaut.
 Un document reste caché jusqu'à ce qu'il soit **révélé** : à toute la table, ou à des joueurs nommés par leurs
 références. Une révélation peut aussi être **planifiée** d'avance : à un moment, que le planificateur de l'application
 déclenche une fois venu, ou sur un **signal** — `crypt.opened` — que le meneur de jeu donne pendant la partie pour
-révéler d'un coup tout ce qui l'attend. Un document peut être caché de nouveau, à tous ou à certains joueurs. Chaque
-modification augmente sa **révision**, et chaque joueur marque ce qu'il ouvre : la vue du joueur liste les documents
-qu'il voit, et dit s'il ne les a pas encore ouverts, s'il a vu une révision antérieure ou s'il a vu la révision
-courante ; la vue du meneur de jeu liste qui a vu quelle révision, et quand.
+révéler d'un coup tout ce qui l'attend. Un document peut être caché de nouveau, à tous ou à certains joueurs, ou montré
+pour une **durée limitée** — des runes qui explosent, une note qui brûle —, après laquelle la bibliothèque ne laisse
+plus aucun joueur le voir. Chaque modification augmente sa **révision**, et chaque joueur marque ce qu'il ouvre : la vue
+du joueur liste les documents qu'il voit, et dit s'il ne les a pas encore ouverts, s'il a vu une révision antérieure ou
+s'il a vu la révision courante ; la vue du meneur de jeu liste qui a vu quelle révision, et quand.
 
 Le paquet s'adresse à une table virtuelle, à un gestionnaire de campagne ou à un site de jeu. C'est une bibliothèque
 PHP simple dont les dépendances sont `phil/resource`, la référence opaque d'un document, d'une table, d'un joueur ou
@@ -32,6 +33,7 @@ nom, un courriel ni un compte, et ses événements ne portent que des identifian
 | `Handouts` : créer, modifier, supprimer, lire les documents d'une table | Implémenté et testé |
 | `Audience`, `Disclosure` : révéler à toute la table ou à certains joueurs, cacher, lire l'audience, `canSee()` | Implémenté et testé |
 | `Trigger`, `StagedReveal` : planifier une révélation à un moment ou sur un signal, annuler, `releaseDue()`, `cue()` | Implémenté et testé |
+| `forSeconds`, `clearExpired()` : révéler pour une durée limitée, après laquelle le document n'est plus servi | Implémenté et testé |
 | `Sighting`, `Visible`, `Freshness` : ce que chaque joueur a vu, la vue du joueur, ce qui n'est pas vu | Implémenté et testé |
 | `forget()` : un joueur effacé de toutes les tables | Implémenté et testé |
 | `Contract\HandoutStore`, avec `Store\InMemoryHandoutStore` | Implémenté et testé |

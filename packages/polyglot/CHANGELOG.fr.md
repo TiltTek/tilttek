@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0446ac590d502b8d088960652d9e0a5c7c2eb4feb8f30fcbe85465b3d300e24c -->
+<!-- phil-dev source-sha256=79fcec4101b4e22cd9f977f1d8a4c5d25e56cdda9d83d3975f3602100cbdc82a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/polyglot` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Message::withKnownWords()` : des mots ou des expressions que tout le monde comprend, comme un nom propre ou un cri
+  connu, montrés dans le message et dans ses traductions à toute maîtrise, sans changer le tirage des autres mots.
+- `Language::relatedTo()` et `LanguageSkills::comprehension()` : des langues parentes ; comprendre ou lire l'une donne une
+  part de cette maîtrise dans l'autre, dans un seul sens, et jamais la parole ni l'écriture.
 
 ## 0.1.0-alpha - 2026-12-26
 

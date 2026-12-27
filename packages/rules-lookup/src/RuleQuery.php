@@ -18,6 +18,9 @@ final readonly class RuleQuery
     /** The most words a search holds. */
     public const int MAX_WORDS = 16;
 
+    /** The fewest characters the last word needs to stand for the words it starts. */
+    public const int MIN_START = 2;
+
     /** The most results one page holds. */
     public const int MAX_LIMIT = 100;
 

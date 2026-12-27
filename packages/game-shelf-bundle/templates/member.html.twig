@@ -1,0 +1,23 @@
+{#
+ # The copies of a member as the viewer may see them.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'member.title'|trans({name: name}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'member.title'|trans({name: name}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekGameShelf/_parts.html.twig', {current: 'shelf'}) }}
+    {%- if copies is empty %}
+    <p>{{ 'member.no_copy'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-game-shelf__list">
+        {%- for line in copies %}
+        <li>{{ include('@TilttekGameShelf/_copy.html.twig') }}</li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekGameShelf/_pages.html.twig', {route: 'tilttek_game_shelf_member', parameters: {member: member}, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+</main>
+{% endblock %}

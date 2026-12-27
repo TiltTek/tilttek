@@ -18,6 +18,6 @@ enum Understanding: string
     /** The sounds of the original wording, without its meaning. */
     case SoundedOut = 'sounded-out';
 
-    /** Nothing: every word is obscured. */
+    /** Nothing: every word is obscured, save those known to everyone. */
     case None = 'none';
 }

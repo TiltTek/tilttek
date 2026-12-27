@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d228947ccb6a1a56285d64cb3cee961bcb0a5790115ccb019c2ff95e838c954 -->
+<!-- phil-dev source-sha256=59f75b08a200df63faba2c1ef929de3a291e7f2d719b2e9d47a52e6b5f139836 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/sets` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `SetDefinition::$retired` : les membres qu'un ensemble n'exige plus, dans une nouvelle version de celui-ci.
+  `Evaluation::$retiredOwned` donne ceux qu'un détenteur possède, pour les montrer ; personne n'apprend qu'il lui en
+  manque un, et ils ne comptent dans aucun pourcentage, aucun palier ni aucune complétion. `requiredCount()` donne
+  combien de membres l'ensemble exige encore.
+
+### Retiré
+
+- `UtcClock`, obsolète depuis la 0.3.2 : le `new Clock(timezone: new DateTimeZone('UTC'))` de symfony/clock donne la
+  même heure ; voir la [mise à niveau](doc/fr/upgrading.md#de-la-03-à-la-04).
 
 ## 0.3.3-alpha - 2026-12-22
 

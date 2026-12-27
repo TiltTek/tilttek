@@ -14,6 +14,7 @@ use Tilttek\Points\Exception\InvalidPoints;
 use Tilttek\Points\Exception\MovementConflict;
 use Tilttek\Points\Points;
 use Tilttek\Predictions\Contract\PredictionStore;
+use Tilttek\Predictions\Exception\DeadlineNotReached;
 use Tilttek\Predictions\Exception\InvalidPrediction;
 use Tilttek\Predictions\Exception\QuestionClosed;
 use Tilttek\Predictions\Exception\UnknownQuestion;
@@ -77,22 +78,19 @@ final readonly class Predictions
      */
     public function ask(string $key, array $outcomes, DateTimeImmutable $closesAt, int $points, Scoring $scoring = Scoring::Choice): Question
     {
-        $question = new Question(QuestionKey::fromString($key), $outcomes, $closesAt, $points, $scoring);
-        $kept = $this->store->question($question->key);
+        return $this->keep(new Question(QuestionKey::fromString($key), $outcomes, $closesAt, $points, $scoring));
+    }
 
-        if (!$kept instanceof Question) {
-            if ($question->closesAt <= $this->clock->now()) {
-                throw InvalidPrediction::because(\sprintf('The question "%s" closes in the past.', $key));
-            }
-
-            $kept = $this->store->addQuestion($question);
-        }
-
-        if (!$kept->sameAs($question)) {
-            throw InvalidPrediction::because(\sprintf('A question is asked under the key "%s" differently.', $key));
-        }
-
-        return $kept;
+    /**
+     * Asks for a whole number — a score, a count of visitors —: the right one earns the points, a close one a share of
+     * them, and one as far as the margin or further nothing. The same question asked again is returned as it is.
+     *
+     * @throws InvalidPrediction when a value is out of bounds, the deadline is not in the future, or a question is
+     *                           asked under the key differently
+     */
+    public function askNumber(string $key, DateTimeImmutable $closesAt, int $points, int $margin): Question
+    {
+        return $this->keep(new Question(QuestionKey::fromString($key), [], $closesAt, $points, Scoring::Number, margin: $margin));
     }
 
     public function question(string $key): ?Question
@@ -143,19 +141,56 @@ final readonly class Predictions
     }
 
     /**
+     * How many members gave each answer, from the question's deadline only, even when it is resolved or cancelled
+     * before: the members still to answer are not influenced. It reads every prediction; the counts no longer change
+     * afterwards, save for a member erased, so an application may keep them.
+     *
+     * @throws UnknownQuestion
+     * @throws DeadlineNotReached before the deadline, without reading a prediction
+     */
+    public function distribution(string $question): Distribution
+    {
+        $asked = $this->asked($question);
+
+        if ($this->clock->now() < $asked->closesAt) {
+            throw DeadlineNotReached::forCounts($asked->key);
+        }
+
+        $counts = array_fill_keys($asked->outcomes, 0);
+        $total = 0;
+
+        foreach ($this->predictionsOn($asked) as $prediction) {
+            ++$total;
+
+            foreach ($prediction->pick->answers() as $answer) {
+                $counts[$answer] = ($counts[$answer] ?? 0) + 1;
+            }
+        }
+
+        if (Scoring::Number === $asked->scoring) {
+            ksort($counts, \SORT_NUMERIC);
+        }
+
+        return new Distribution($asked, $counts, $total);
+    }
+
+    /**
      * Declares the question's outcome, which closes it to predictions, and settles it. Declared again with the same
      * outcome, it settles again, paying nothing twice.
+     *
+     * @param string|int $outcome one of the question's, or the right number
      *
      * @throws UnknownQuestion
      * @throws InvalidPrediction when the outcome is not one of the question's
      * @throws QuestionClosed    when the question is cancelled, or resolved with another outcome
      * @throws MovementConflict  when a prediction's key is written in the ledger for other points
      */
-    public function resolve(string $question, string $outcome): Settlement
+    public function resolve(string $question, string|int $outcome): Settlement
     {
         $asked = $this->asked($question);
+        $outcome = (string) $outcome;
 
-        if (!\in_array($outcome, $asked->outcomes, true)) {
+        if (!$asked->hasOutcome($outcome)) {
             throw InvalidPrediction::because(\sprintf('"%s" is not an outcome of the question "%s".', $outcome, $question));
         }
 
@@ -211,27 +246,20 @@ final readonly class Predictions
         }
 
         $read = 0;
-        $after = null;
         $rewarded = 0;
         $points = 0;
         $written = 0;
 
-        do {
-            $batch = $this->store->predictions($asked->key, $after, $this->batchSize);
+        foreach ($this->predictionsOn($asked) as $prediction) {
+            ++$read;
+            $earned = $asked->pointsFor($prediction->pick);
 
-            foreach ($batch as $prediction) {
-                $after = $prediction->id;
-                $earned = $asked->pointsFor($prediction->pick);
-
-                if ($earned > 0) {
-                    ++$rewarded;
-                    $points += $earned;
-                    $written += $this->points->grant($prediction->member, $earned, 'prediction:'.$prediction->id->value, $this->source, $this->currency)->new ? 1 : 0;
-                }
+            if ($earned > 0) {
+                ++$rewarded;
+                $points += $earned;
+                $written += $this->points->grant($prediction->member, $earned, 'prediction:'.$prediction->id->value, $this->source, $this->currency)->new ? 1 : 0;
             }
-
-            $read += \count($batch);
-        } while (\count($batch) === $this->batchSize);
+        }
 
         return new Settlement($asked, $read, $rewarded, $points, $written);
     }
@@ -242,6 +270,48 @@ final readonly class Predictions
     public function erase(ResourceReference $member): int
     {
         return $this->store->eraseMember($member);
+    }
+
+    /**
+     * @throws InvalidPrediction when the question is new and closes in the past, or is kept differently
+     */
+    private function keep(Question $question): Question
+    {
+        $kept = $this->store->question($question->key);
+
+        if (!$kept instanceof Question) {
+            if ($question->closesAt <= $this->clock->now()) {
+                throw InvalidPrediction::because(\sprintf('The question "%s" closes in the past.', $question->key->value));
+            }
+
+            $kept = $this->store->addQuestion($question);
+        }
+
+        if (!$kept->sameAs($question)) {
+            throw InvalidPrediction::because(\sprintf('A question is asked under the key "%s" differently.', $question->key->value));
+        }
+
+        return $kept;
+    }
+
+    /**
+     * Every prediction on the question, read one batch at a time.
+     *
+     * @return iterable<Prediction>
+     */
+    private function predictionsOn(Question $question): iterable
+    {
+        $after = null;
+
+        do {
+            $batch = $this->store->predictions($question->key, $after, $this->batchSize);
+
+            foreach ($batch as $prediction) {
+                $after = $prediction->id;
+
+                yield $prediction;
+            }
+        } while (\count($batch) === $this->batchSize);
     }
 
     /**

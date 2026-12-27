@@ -1,0 +1,25 @@
+{
+    "format": "tilttek-rpg-data/1",
+    "name": "tilttek/rpg-data-charge",
+    "system": "charge",
+    "version": "1.2",
+    "source": {
+        "title": "Charge SRD 1.2",
+        "licence": "CC-BY-4.0",
+        "attribution": "This work is based on Charge, product of Fari RPGs (https://farirpgs.com/), developed and authored by René-Pier Deshaies-Gélinas, and licensed for our use under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/). This work is also based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).",
+        "author": "René-Pier Deshaies-Gélinas, Fari RPGs",
+        "url": "https://farirpgs.itch.io/charge-srd"
+    },
+    "documents": {
+        "system.json": "5fc78bf1ffb5d7172bef1fdc7dad79249f8cfff3a629727af98f46d21d1d763a"
+    },
+    "upstream": [
+        {
+            "title": "charge-srd.md, English",
+            "url": "https://farirpgs.itch.io/charge-srd",
+            "sha256": "68ae87069174686533a9badef27c02ddfb976384a1f456ec08103a1b2ad51fe8",
+            "bytes": 40254,
+            "locale": "en"
+        }
+    ]
+}

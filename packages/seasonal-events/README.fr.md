@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d3f9c562f08c01c8972d7216d9f8d62961f854dc538b2f0f7cda86dafaf4c77 -->
+<!-- phil-dev source-sha256=0b7c9a2cb898fe29ce0daa2246d2556f40a24bc6b45fbfe924d8a6426bc1e468 -->
 # tilttek/seasonal-events
 
 **Les saisons et leurs événements : les quêtes, les objets et les décorations d'une période, dans le fuseau horaire du
@@ -7,12 +7,12 @@ site, qui reviennent chaque année.**
 tilttek/seasonal-events garde les saisons d'un site — un festival d'hiver, une saison de l'épouvante, une fête des
 récoltes — et les événements qu'elles contiennent. Une saison vient une seule fois, entre deux dates, ou chaque année
 pour un nombre de jours à partir d'une date que donne une règle annuelle de la RFC 5545 : le 15 décembre, le quatrième
-jeudi de novembre. Ses jours se comptent dans son fuseau horaire, à partir de minuit à l'horloge murale, malgré les
-changements d'heure. Une saison apporte des quêtes, des objets et des décorations tant qu'elle dure ; un événement qui
-s'y trouve ajoute les siens pour certains de ses jours, et peut multiplier les gains d'un registre — seulement s'il est
-annoncé au moins un jour d'avance, afin que rien ne se multiplie par surprise ; le plus haut multiplicateur s'applique
-quand des événements se recoupent. Chaque venue d'une saison a un code, la date de son premier jour, de sorte que ce
-qu'un membre gagne pendant elle se distingue de l'année suivante.
+jeudi de novembre. Ses jours se comptent dans son fuseau horaire, ou dans celui de chaque membre quand elle est locale,
+à partir de minuit à l'horloge murale, malgré les changements d'heure. Une saison apporte des quêtes, des objets et des
+décorations tant qu'elle dure ; un événement qui s'y trouve ajoute les siens pour certains de ses jours, et peut
+multiplier les gains d'un registre — seulement s'il est annoncé au moins un jour d'avance, afin que rien ne se multiplie
+par surprise ; le plus haut multiplicateur s'applique quand des événements se recoupent. Chaque venue d'une saison a un
+code, la date de son premier jour, de sorte que ce qu'un membre gagne pendant elle se distingue de l'année suivante.
 
 Les autres paquets lisent ce qui est en cours par un seul port, `ActiveContent` : les quêtes ouvertes maintenant, les
 objets offerts, les décorations affichées, le multiplicateur d'un registre. Ils ne lisent jamais les saisons

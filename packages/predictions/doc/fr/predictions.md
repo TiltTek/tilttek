@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8c58cea0450522aaf10a0c495dcb59348a885c841997429ddf3b0491e7921bd -->
+<!-- phil-dev source-sha256=065a9bee627f3de4b43fc0ec1c7f0c148612cee49d8dd6b49621e48baaae469e -->
 # Poser et régler
 
 ## La question
@@ -24,6 +24,20 @@ faction tient la ville à la fin de la campagne, si le congrès affiche complet 
 beauté, qui quittera le groupe, comment un membre se comportera : non. L'application déclare le résultat ; la
 bibliothèque refuse les résultats qui ont la forme de la référence d'un membre, et la documentation interdit le reste.
 
+### Un nombre à prédire
+
+`askNumber($key, $closesAt, $points, $margin)` demande un nombre entier, comme un score ou un nombre de visiteurs :
+
+```php
+$predictions->askNumber('visitors:2026', new DateTimeImmutable('2026-12-05 19:00 UTC'), 100, 50);
+$predictions->predict('visitors:2026', $member, Pick::number(1240));
+$predictions->resolve('visitors:2026', 1250);     // 80 points: 10 away, out of a margin of 50
+```
+
+La marge, de 1 à 1 000 000 000, est l'écart à partir duquel une prédiction ne rapporte rien : plus le nombre est proche,
+plus il rapporte de points ([Notation](scoring.md#sur-un-nombre)). Un nombre va de -1 000 000 000 à 1 000 000 000. La
+question n'a pas de résultats, et une fois résolue, son `outcome` est le vrai nombre, en décimal.
+
 ## Le choix
 
 `predict($question, $member, $pick)` enregistre le choix du membre, à la place de celui qu'il a fait auparavant :
@@ -34,8 +48,9 @@ $predictions->predict('campaign:12:end', $member, Pick::probabilities(['on-time'
 ```
 
 Une question notée par choix accepte `Pick::choice()` ; une question notée par probabilité accepte
-`Pick::probabilities()`, des pourcentages entiers de 0 à 100 dont la somme est 100, un résultat omis recevant 0 %. La
-prédiction garde son identifiant aléatoire quand le membre change son choix.
+`Pick::probabilities()`, des pourcentages entiers de 0 à 100 dont la somme est 100, un résultat omis recevant 0 % ; une
+question sur un nombre accepte `Pick::number()`. La prédiction garde son identifiant aléatoire quand le membre change
+son choix.
 
 Rien n'est misé : prédire ne coûte aucun point au membre, et la bibliothèque n'en prend jamais.
 
@@ -74,6 +89,29 @@ Son règlement ne lit rien et ne verse rien ; elle n'accepte plus de prédiction
 
 `question($key)`, `predictionOf($question, $member)` et `predictionsOf($member, $offset, $limit)`, les prédictions du
 membre dans l'ordre où elles ont été faites la première fois, au plus 100 à la fois.
+
+## Les réponses des membres, après l'échéance
+
+`distribution($question)` compte les membres qui ont donné chaque réponse, seulement à partir de l'échéance, pour
+n'influencer personne qui n'a pas encore répondu :
+
+```php
+$distribution = $predictions->distribution('final:2026');
+$distribution->counts;        // ['home' => 12, 'away' => 30, 'draw' => 0]
+$distribution->of('away');    // 30
+$distribution->total;         // 42 members
+```
+
+- Avant l'échéance, elle lève `DeadlineNotReached`, dont le message ne dit rien des prédictions, pas même s'il y en a.
+  Une question résolue ou annulée plus tôt attend quand même son échéance.
+- Par choix, chaque résultat est compté, dans l'ordre de la question. Par probabilité, un membre compte pour le résultat
+  qu'il juge le plus probable, et pour chacun d'eux en cas d'égalité : la somme peut donc dépasser le total. Sur un
+  nombre, les nombres donnés sont comptés, le plus petit d'abord.
+- Elle lit toutes les prédictions. Les comptes ne changent plus après l'échéance, sauf si un membre est effacé :
+  gardez-les plutôt que de compter à chaque page.
+
+Le magasin et un `Settlement` contiennent aussi des comptes : avant l'échéance, ne montrez ni l'un ni l'autre aux
+membres. Dans un petit groupe, un compte peut aussi dire qui a répondu quoi.
 
 ## Effacer un membre
 

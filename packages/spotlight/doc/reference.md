@@ -6,13 +6,15 @@ Every public type of the package, with its role. The types marked internal may c
 
 | Type | Role |
 |---|---|
-| `Spotlight` | The service: open, give, give next, release, raise and lower a hand, pause, resume, join, leave, close and view. |
+| `Spotlight` | The service: open, give, give next, release, raise and lower a hand, pause, resume, join, leave, close, view, and view a campaign. |
 | `Table` | A table: its players in seat order, the scene in progress, the queue, its state and its version. |
 | `PlayerShare` | One player's count: time held, scenes, the end of their last scene, and since when they wait. |
 | `Visibility` | Who sees the counts: the game master or the whole table. |
 | `FairnessPolicy` | When a player is behind: a part of the fair share, after a warm-up. |
 | `View\SpotlightView` | The table at a moment, for the game master or for the table. |
 | `View\PlayerSpotlight` | One player's spotlight at a moment. |
+| `View\CampaignView` | The time shared over the sessions of a campaign, for the game master. |
+| `View\PlayerCampaign` | One player's part of it, over the sessions they sat at. |
 
 ## Ports and stores
 

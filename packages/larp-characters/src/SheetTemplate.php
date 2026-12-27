@@ -18,17 +18,21 @@ final readonly class SheetTemplate
 
     public const int MAX_FIELDS = 300;
 
+    public const int MAX_REQUIREMENTS = 1_000;
+
     public const int MAX_VERSION = 1_000_000;
 
     /**
      * @param list<Section>        $sections
      * @param array<string, Field> $fields
+     * @param list<Requirement>    $requirements
      */
     private function __construct(
         public string $game,
         public int $version,
         public array $sections,
         private array $fields,
+        public array $requirements = [],
     ) {
     }
 
@@ -75,6 +79,45 @@ final readonly class SheetTemplate
     }
 
     /**
+     * The template whose choices ask for one another, in place of the requirements it had: a character that does not
+     * meet them is refused when it is written.
+     *
+     * @throws UnknownField          when a requirement names a field the template does not declare
+     * @throws InvalidLarpCharacters when there are too many requirements, or one names a field that offers no options, an
+     *                               option its field does not offer, or an option that could never be picked
+     */
+    public function withRequirements(Requirement ...$requirements): self
+    {
+        if (\count($requirements) > self::MAX_REQUIREMENTS) {
+            throw InvalidLarpCharacters::because(\sprintf('A sheet template holds %d requirements at most.', self::MAX_REQUIREMENTS));
+        }
+
+        foreach ($requirements as $requirement) {
+            $this->offers($requirement->field, $requirement->option);
+
+            foreach ($requirement->options as $option) {
+                $this->offers($requirement->needs, $option);
+            }
+
+            if ($requirement->field === $requirement->needs && (FieldType::Choice === $this->field($requirement->field)->type || \in_array($requirement->option, $requirement->options, true))) {
+                throw InvalidLarpCharacters::because(\sprintf('Option "%s" of field "%s" requires an option of another field, or another option of a field of some choices.', $requirement->option, $requirement->field));
+            }
+        }
+
+        return new self($this->game, $this->version, $this->sections, $this->fields, array_values($requirements));
+    }
+
+    /**
+     * The first requirement these values, by field key, do not meet, or null.
+     *
+     * @param array<string|int|bool|list<string>> $values
+     */
+    public function unmetBy(array $values): ?Requirement
+    {
+        return array_find($this->requirements, static fn (Requirement $requirement): bool => !$requirement->isMetBy($values));
+    }
+
+    /**
      * @throws UnknownField when the template declares no such field
      */
     public function field(string $key): Field
@@ -117,7 +160,8 @@ final readonly class SheetTemplate
 
     /**
      * A character built from values written against another version of the template: each value this template holds
-     * is kept, each other one set aside with its reason, never dropped unseen.
+     * is kept, each other one set aside with its reason, never dropped unseen. A choice whose requirement is not met is
+     * set aside too, and with it those that required it.
      *
      * @param array<mixed> $values
      *
@@ -126,24 +170,49 @@ final readonly class SheetTemplate
     public function rebase(string $id, string $name, ?string $player, array $values): Rebase
     {
         $character = $this->character($id, $name, $player);
-        $setAside = [];
+        $kept = [];
+        $reasons = [];
 
         foreach ($values as $key => $value) {
             $key = (string) $key;
 
             if (!$this->has($key)) {
-                $setAside[] = new SetAside($key, $value, \sprintf('The sheet template of "%s" declares no field "%s".', $this->game, Text::shown($key)));
+                $reasons[$key] = \sprintf('The sheet template of "%s" declares no field "%s".', $this->game, Text::shown($key));
 
                 continue;
             }
 
             try {
-                $character = $character->with($key, $value);
+                $kept[$key] = $this->field($key)->accept($value);
             } catch (InvalidLarpCharacters $invalidLarpCharacters) {
-                $setAside[] = new SetAside($key, $value, $invalidLarpCharacters->getMessage());
+                $reasons[$key] = $invalidLarpCharacters->getMessage();
             }
         }
 
-        return new Rebase($character, $setAside);
+        while (($unmet = $this->unmetBy($kept)) instanceof Requirement) {
+            $reasons[$unmet->field] = $unmet->reason();
+            unset($kept[$unmet->field]);
+        }
+
+        $setAside = [];
+
+        foreach ($values as $key => $value) {
+            if (isset($reasons[$key])) {
+                $setAside[] = new SetAside((string) $key, $value, $reasons[$key]);
+            }
+        }
+
+        return new Rebase($character->withValues($kept), $setAside);
+    }
+
+    /**
+     * @throws UnknownField          when the template declares no such field
+     * @throws InvalidLarpCharacters when the field does not offer the option
+     */
+    private function offers(string $key, string $option): void
+    {
+        if (!\in_array($option, $this->field($key)->options, true)) {
+            throw InvalidLarpCharacters::because(\sprintf('A requirement names the option "%s", which field "%s" does not offer.', Text::shown($option), $key));
+        }
     }
 }

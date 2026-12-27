@@ -64,6 +64,24 @@ final class LockedLuckTokensTest extends TestCase
         self::assertSame([self::BO], $held->keys);
     }
 
+    public function testAReplacementLocksTheTwoCharacters(): void
+    {
+        [$locked, , $held] = $this->tokens(LockScope::Holder);
+        $table = Table::ref('table:1');
+        $ana = Table::ref('member:ana');
+        $bo = Table::ref('member:bo');
+        $locked->grant($table, 'fate', $bo, 2, Table::gm(), 'op-1');
+
+        $receipt = $locked->replaceHolder($table, $bo, $ana, Table::gm(), 'op-2', 'A new character');
+        self::assertSame([self::ANA, self::BO], $held->keys);
+        self::assertSame(['fate', 'member:ana', 2, 'A new character'], [$receipt->entries[5]->kind, $receipt->entries[5]->holder->toString(), $receipt->entries[5]->change, $receipt->entries[5]->reason]);
+
+        [$locked, , $held] = $this->tokens(LockScope::Table);
+        $locked->grant($table, 'fate', $bo, 2, Table::gm(), 'op-1');
+        $locked->replaceHolder($table, $bo, $ana, Table::gm(), 'op-2');
+        self::assertSame([self::TABLE], $held->keys);
+    }
+
     public function testATableScopeLocksTheWholeTable(): void
     {
         [$locked, , $held] = $this->tokens(LockScope::Table, 5.0);

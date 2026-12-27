@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb615e2f58ca4277ff20b0af4110da524689998507f2560019136450faba6c27 -->
+<!-- phil-dev source-sha256=2c2c3ba3201dcf92fb12509e1e2ccd7e6130537cef4355acb888e7b9694afef7 -->
 # Passerelles
 
 La bibliothèque ne dépend d'aucun autre paquet de Tilttek. Les passerelles sous `Bridge\` ne servent que lorsque
@@ -16,6 +16,9 @@ use Tilttek\SeasonalEvents\Bridge\Quests\SeasonQuestSchedule;
 $schedule = new SeasonQuestSchedule($winter);                              // while the season lasts
 $giftWeek = new SeasonQuestSchedule($winter, $winter->event('gift-week')); // while the event runs
 ```
+
+Une quête d'une saison locale prend la saison à l'heure du membre : `new SeasonQuestSchedule($newYear->in($timezone))`.
+Son occurrence a le même code dans tous les fuseaux.
 
 ## Collections
 

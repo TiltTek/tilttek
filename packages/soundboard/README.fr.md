@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8531acd231af988511d86a9cd9feec965563db047e7e6bd798a4caff69e6181c -->
+<!-- phil-dev source-sha256=23bdabdfdb5f476fe58c5693178cf286c9958e6f02c1b4c95a65a27de81e7397 -->
 # tilttek/soundboard
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/soundboard/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/soundboard)
@@ -35,8 +35,8 @@ fichier audio et ne lit jamais le fichier. Ranger, mesurer et servir l'audio rev
 | Partie | État |
 |---|---|
 | `Effect`, `EffectLimits`, `Board`, `PlayPolicy` : les sons courts et qui les joue | Implémenté et testé |
-| `Ambience`, `Layer`, `AmbienceScheduler`, `Cue` : les ambiances en couches | Implémenté et testé |
-| `Playlist`, `Track`, `PlaybackMode` : les listes de lecture | Implémenté et testé |
+| `Ambience`, `LoopSpan`, `Layer`, `AmbienceScheduler`, `Cue` : les ambiances en couches | Implémenté et testé |
+| `Playlist`, `Track`, `PlaybackMode`, `Crossfade`, `Loudness` : les listes de lecture | Implémenté et testé |
 | `Mixer`, `Channel`, `Volume` : les volumes d'un auditeur | Implémenté et testé |
 | Le lecteur du navigateur et la télécommande du meneur | Dans `tilttek/soundboard-bundle` |
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2610f1313d9024b92285fc716ca1a6991d601753f357e6a0787d4862eb2c7f8 -->
+<!-- phil-dev source-sha256=22c4da1d2ae579ccec8b13ea549ad83b7a8f7ed9f7df276b5b83b25e5aac83d0 -->
 # Paquets de données
 
 Un paquet de données porte une source ouverte, dans une version, déjà importée dans le format de la bibliothèque : un
@@ -17,21 +17,39 @@ Un paquet par source et par version, nommé d'après la source et sa version :
 | System Reference Document 5.2 | `vendor/rpg-data-srd-5.2` |
 | Pathfinder Second Edition | `vendor/rpg-data-pf2e` |
 | Fate Core System | `vendor/rpg-data-fate-core` |
+| 24XX | `vendor/rpg-data-24xx` |
+| Boundless | `vendor/rpg-data-boundless` |
+| Breathless | `vendor/rpg-data-breathless` |
+| Charge | `vendor/rpg-data-charge` |
+| Basic Roleplaying | `vendor/rpg-data-basic-roleplaying` |
+| Dungeon World | `vendor/rpg-data-dungeon-world` |
+| Firelights | `vendor/rpg-data-firelights` |
 
 ## Paquets publiés
 
-Quatre paquets de données sont publiés ; trois sont importés du fichier de leur éditeur, dont leur manifeste nomme
-l'adresse, la taille et l'empreinte SHA-256 :
+Onze paquets de données sont gardés dans le monodépôt ; sept sont importés des fichiers de leur éditeur, dont leur
+manifeste nomme l'adresse, la taille et l'empreinte SHA-256 :
 
 | Paquet | Système | Version | Licence | Enregistrements |
 |---|---|---|---|---|
 | `tilttek/rpg-data-srd-5.1` | `srd-5.1` | `5.1` | `CC-BY-4.0` | 6 attributs ; 18 compétences, 15 états, 13 types de dégâts et 8 écoles de magie ; 3 expressions de dés ; 2 variantes de règles ; les nombres de difficulté `check` |
 | `tilttek/rpg-data-srd-5.2` | `srd-5.2` | `5.2.1` | `CC-BY-4.0` | 6 attributs ; 18 compétences, 15 états, 13 types de dégâts et 8 écoles de magie ; 3 expressions de dés ; les nombres de difficulté `check` et `encounter` |
 | `tilttek/rpg-data-fate-core` | `fate-core` | `2013` | `CC-BY-3.0` | 18 compétences, 6 approches de Fate Accelerated et les 11 échelons de l'échelle ; 1 expression de dés |
+| `tilttek/rpg-data-pf2e` | `pf2e` | `2023` | `ORC` | 3 expressions de dés ; 4 variantes de règles ; les nombres de difficulté `simple`, `level` et `encounter` |
+| `tilttek/rpg-data-24xx` | `24xx` | `1.41` | `CC-BY-4.0` | 17 compétences, 6 spécialités, 3 origines, 29 pièces d'équipement et fonctions de vaisseau, 80 noms et attitudes ; 12 expressions de dés ; les nombres de difficulté `outcome`, `job-search` et `credits` |
+| `tilttek/rpg-data-boundless` | `boundless` | `1.4` | `ORC` | 4 attributs ; 60 termes ; 17 expressions de dés ; les nombres de difficulté `position`, `check`, `critical-save`, `enemy` et `character` |
+| `tilttek/rpg-data-breathless` | `breathless` | `2e` | `ORC` | 6 compétences, 5 positions et 72 entrées de tables aléatoires ; 6 expressions de dés ; les nombres de difficulté `check`, `luck`, `loot`, `item`, `ratings` et `harm` |
+| `tilttek/rpg-data-charge` | `charge` | `1.2` | `CC-BY-4.0` | 12 actions, 5 conséquences et 18 autres termes ; 5 expressions de dés ; les nombres de difficulté `outcome`, `determination`, `mission`, `momentum`, `consequence-rating`, `clock` et `character` |
+| `tilttek/rpg-data-basic-roleplaying` | `basic-roleplaying` | `2023` | `ORC` | 7 attributs ; 57 compétences, 44 professions, 160 pouvoirs et sorts, 26 armes et armures ; 3 expressions de dés ; les nombres de difficulté `skill-base-chance`, `skill-rating`, `success` et `damage-modifier` |
+| `tilttek/rpg-data-dungeon-world` | `dungeon-world` | `2023` | `CC-BY-3.0` | 6 attributs ; 8 classes, 213 actions, 63 sorts, 129 objets et services, 154 monstres ; 9 expressions de dés ; les nombres de difficulté `move`, `modifier` et `character` |
+| `tilttek/rpg-data-firelights` | `firelights` | `2026-12-26` | `CC-BY-4.0` | 3 approches, 3 résultats, 7 actions, 4 Curses ; 1 expression de dés ; les nombres de difficulté `approaches`, `cards`, `journey`, `curse` et `oracle` |
 
-Les variantes de règles et les nombres de difficulté sont ceux que déclare le profil d'importation, tels que la source les
-donne ; aucune source ne déclare de rôles de groupe. Fate Core n'a pas de version numérotée : la version de son paquet
-est l'année de son édition.
+Les règles de Boundless, de Breathless et de Firelights sont lues sur une page web : leurs paquets ne nomment
+aucun fichier amont, et leurs profils d'importation sont gardés dans le monodépôt, pas dans `ImportProfile`.
+
+Les variantes de règles et les nombres de difficulté sont ceux que déclare le profil d'importation, tels que la source
+les donne ; aucune source ne déclare de rôles de groupe. Fate Core n'a pas de version numérotée : la version de son
+paquet est l'année de son édition.
 
 L'éditeur de Pathfinder Second Edition ne distribue aucun document de référence sous forme de fichier : les règles sous
 la licence ORC se lisent dans ses livres, Pathfinder Player Core et Pathfinder GM Core, dont l'année de droit d'auteur
@@ -158,8 +176,8 @@ répertoire, dont le manifeste déclare un autre nom que celui sous lequel il es
 `systems()` lève `InvalidRecord` quand deux paquets contiennent un système de la même clé. Les paquets sont trouvés et
 relus à chaque appel : une application qui les charge à chaque démarrage garde dans son cache les `Systems` qu'elle a lus.
 
-Le constructeur prend le lecteur — avec la limite de ses manifestes — et, à la place de la liste de Composer, les paquets
-et leurs répertoires par nom, pour un paquet gardé hors de `vendor/` ou pour un test :
+Le constructeur prend le lecteur — avec la limite de ses manifestes — et, à la place de la liste de Composer, les
+paquets et leurs répertoires par nom, pour un paquet gardé hors de `vendor/` ou pour un test :
 
 ```php
 $packages = new InstalledDataPackages(installed: ['acme/rpg-data-open-ranges' => __DIR__.'/data/open-ranges']);
@@ -190,10 +208,10 @@ champ inconnu est refusé avec son endroit. Les documents sont lus par `SystemRe
 ## Ce que la bibliothèque contient
 
 La bibliothèque ne contient aucune donnée de jeu : les enregistrements d'une source — ses attributs, termes, jets,
-variantes de règles et nombres de difficulté, avec leurs textes — viennent dans son paquet de données, sous la licence du
-contenu. Seuls les profils d'importation sont intégrés : ils disent comment un extrait de chaque source devient un système
-et énoncent les enregistrements que la source donne une fois pour toutes — les jets nommés, les variantes de règles et les
-nombres de difficulté, sans leurs textes au-delà de leurs noms —, de sorte qu'un paquet de données se construit à partir
-d'eux ([Importer des sources ouvertes](importing.md)). La bibliothèque ne récupère rien : l'application, ou le mainteneur
-d'un paquet de données, obtient les fichiers de la source auprès de leur éditeur et vérifie leur licence avant de les
-importer.
+variantes de règles et nombres de difficulté, avec leurs textes — viennent dans son paquet de données, sous la licence
+du contenu. Seuls les profils d'importation sont intégrés : ils disent comment un extrait de chaque source devient un
+système et énoncent les enregistrements que la source donne une fois pour toutes — les jets nommés, les variantes de
+règles et les nombres de difficulté, sans leurs textes au-delà de leurs noms —, de sorte qu'un paquet de données se
+construit à partir d'eux ([Importer des sources ouvertes](importing.md)). La bibliothèque ne récupère rien :
+l'application, ou le mainteneur d'un paquet de données, obtient les fichiers de la source auprès de leur éditeur et
+vérifie leur licence avant de les importer.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e5c5c082f2ba49789ee98b11ebe2509b399842ad496f286d18e81cb8b1013c0 -->
+<!-- phil-dev source-sha256=f6eeb47d5a2c9c711c9e5c7acb2519027c1cf365bb6666b9103d2e36816c603f -->
 # Ce que le groupe partage
 
 ## La bourse
@@ -58,6 +58,39 @@ Une clé contient une entrée (`Refusal::LootExists`) ; un groupe contient au pl
 (`Refusal::TooMuchLoot`) ; un porteur appartient au groupe (`Refusal::NotMember`) ; retirer plus que la quantité est
 refusé avec `Refusal::NotEnoughLoot`. `loot()` lit les entrées, la plus ancienne ajoutée en premier, les égalités par
 clé. Le butin qu'un membre portait retourne à la réserve quand il quitte le groupe ou est effacé.
+
+## Le journal
+
+Chaque acte qui déplace des pièces ou du butin écrit une ligne dans le journal du groupe, pour que tous voient qui a
+pris quoi :
+
+```php
+foreach ($parties->ledger($party, limit: 50) as $line) {   // the last written first
+    $line->change;     // Deposited, Withdrawn, Distributed, LootAdded, LootGiven or LootRemoved
+    $line->subject;    // 'gp', or 'loot.rope'
+    $line->name;       // 'Silk rope', the name it had then; null for coins
+    $line->quantity;   // the coins, or how many
+    $line->member;     // who received the share or carries the loot, null for the purse or the stash
+    $line->from;       // for loot given, who carried it before, null for the stash
+    $line->by;         // who acted, as the application said
+    $line->at;
+}
+
+$parties->ledger($party, 50, before: $line->number);       // the next page
+```
+
+Un partage écrit une ligne par membre qui a reçu une part. Le butin qui retourne à la réserve parce que son porteur
+quitte le groupe est écrit comme `LootGiven`, sans membre. Un acte qui ne déplace rien — une part inférieure à une
+pièce, du butin donné au membre qui le porte déjà — n'écrit aucune ligne. Un retrait ne nomme que la personne qui agit :
+donnez `$by` pour savoir qui a pris les pièces.
+
+Une page contient de 1 à `Parties::MAX_LEDGER_PAGE` lignes, soit 200. Un groupe garde ses `Limits::$ledgerPerParty`
+dernières lignes ; les plus anciennes sont retirées, et les numéros des autres ne changent pas. C'est à l'application de
+décider quels membres peuvent lire le journal.
+
+Les lignes ne sont jamais modifiées, sauf quand un membre est effacé : sa référence disparaît de chaque ligne, `erased`
+devient vrai, et ce qui a bougé reste. Une ligne dont `erased` est vrai a pu nommer une personne là où elle a maintenant
+null.
 
 ## Notes
 

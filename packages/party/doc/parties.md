@@ -15,7 +15,7 @@ is 1 to 96 lowercase letters, digits, `_`, `-`, or single dots between them.
 
 `rename()` changes the name, `useSystem()` changes the system or clears it with `null` — the members keep their roles,
 which the composition then reads against the new system —, and `disband()` removes the party with its members, its
-purse, its loot and its notes.
+purse, its loot, its notes and its ledger.
 
 ## Who may act
 
@@ -54,4 +54,6 @@ Acts on a reference that is not a member are refused with `Refusal::NotMember`.
 ## Erasure
 
 `forget($member)` erases a character from every party: it leaves each, the loot it carried goes back to the stash, and
-the notes it wrote, in any party, lose their author and keep their text. Each party is told `Change::Forgotten`.
+the notes it wrote, in any party, lose their author and keep their text. The lines of every ledger that name it lose
+that reference and keep what moved, whether or not it still belongs to the party. Each party is told
+`Change::Forgotten`.

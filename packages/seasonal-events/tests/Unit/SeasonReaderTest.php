@@ -83,7 +83,7 @@ final class SeasonReaderTest extends TestCase
         yield 'seasons not in a list' => [['a' => $season], 'The seasons are a list of definitions.'];
         yield 'too many seasons' => [array_fill(0, 101, $season), 'A list holds at most 100 seasons; 101 were given.'];
         yield 'a season not an array' => [['winter'], 'A season is written as an array.'];
-        yield 'an unknown key' => [[[...$season, 'colour' => 'red']], 'A season has no key "colour"; its keys are "id", "timezone", "once", "yearly", "quests", "items", "decorations", "events".'];
+        yield 'an unknown key' => [[[...$season, 'colour' => 'red']], 'A season has no key "colour"; its keys are "id", "timezone", "local", "once", "yearly", "quests", "items", "decorations", "events".'];
         yield 'no identifier' => [[['timezone' => 'UTC', 'once' => $once]], 'A season has a text "id".'];
         yield 'no timezone' => [[['id' => 's', 'once' => $once]], 'The season "s" has a text "timezone".'];
         yield 'neither once nor yearly' => [[['id' => 's', 'timezone' => 'UTC']], 'The season "s" comes "once" or "yearly", one of the two.'];

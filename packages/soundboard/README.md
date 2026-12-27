@@ -31,8 +31,8 @@ never reads the file. Storing, measuring and serving the audio is the applicatio
 | Part | State |
 |---|---|
 | `Effect`, `EffectLimits`, `Board`, `PlayPolicy`: the short sounds and who plays them | Implemented and tested |
-| `Ambience`, `Layer`, `AmbienceScheduler`, `Cue`: the layered ambiences | Implemented and tested |
-| `Playlist`, `Track`, `PlaybackMode`: the playlists | Implemented and tested |
+| `Ambience`, `LoopSpan`, `Layer`, `AmbienceScheduler`, `Cue`: the layered ambiences | Implemented and tested |
+| `Playlist`, `Track`, `PlaybackMode`, `Crossfade`, `Loudness`: the playlists | Implemented and tested |
 | `Mixer`, `Channel`, `Volume`: the volumes of a listener | Implemented and tested |
 | The player of the browser and the remote control of the game master | In `tilttek/soundboard-bundle` |
 

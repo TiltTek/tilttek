@@ -6,6 +6,14 @@ All notable changes to `tilttek/flashcards` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- Accepts `tilttek/rules-lookup` 0.2, the minor version its main branch opens, as well as 0.1.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Security

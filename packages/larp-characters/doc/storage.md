@@ -25,6 +25,12 @@ refusal, as `sections[1].fields[0].max_length: a whole number.`
 | `yes-no` | — |
 | `list` | `max_items`, `max_length` |
 
+A template whose choices require one another adds a last key, left out when there are none:
+
+```php
+'requirements' => [['field' => 'spells', 'option' => 'Fireball', 'needs' => 'class', 'options' => ['Mage', 'Sorcerer']]]
+```
+
 `TemplateCodec::toArray()` writes it; `fromArray()` reads it back.
 
 ## A character

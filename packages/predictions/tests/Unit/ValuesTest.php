@@ -117,6 +117,31 @@ final class ValuesTest extends TestCase
         $this->assertInvalid('An outcome is 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter or a digit; "Home" is not.', static fn (): Pick => Pick::probabilities(['Home' => 100]));
     }
 
+    public function testANumber(): void
+    {
+        $question = new Question(QuestionKey::fromString('visitors'), [], new DateTimeImmutable(), 10, Scoring::Number, margin: 5);
+        $pick = Pick::number(-1_000_000_000);
+
+        self::assertSame([-1_000_000_000, null, []], [$pick->number, $pick->choice, $pick->percents]);
+        self::assertSame($pick, $pick->for($question));
+        self::assertSame([[-1_000_000_000], [0], ['home'], ['home', 'away']], [$pick->answers(), Pick::number(0)->answers(), Pick::choice('home')->answers(), Pick::probabilities(['home' => 40, 'draw' => 20, 'away' => 40])->answers()]);
+        self::assertSame(1_000_000_000, Pick::number(1_000_000_000)->number);
+
+        foreach ([
+            'A number is -1000000000 to 1000000000; 1000000001 is out of bounds.' => static fn (): Pick => Pick::number(1_000_000_001),
+            'A number is -1000000000 to 1000000000; -1000000001 is out of bounds.' => static fn (): Pick => Pick::number(-1_000_000_001),
+            'The question "visitors" takes a number.' => static fn (): Pick => Pick::choice('home')->for($question),
+            'The question "final" does not take a number.' => static fn (): Pick => Pick::number(3)->for(new Question(QuestionKey::fromString('final'), ['3', '4'], new DateTimeImmutable(), 10)),
+        ] as $message => $build) {
+            try {
+                $build();
+                self::fail($message);
+            } catch (InvalidPrediction $invalid) {
+                self::assertSame($message, $invalid->getMessage());
+            }
+        }
+    }
+
     public function testAPrediction(): void
     {
         $prediction = new Prediction(PredictionId::fromString(str_repeat('a', 32)), QuestionKey::fromString('q'), ResourceReference::of('member', '1'), Pick::choice('home'), new DateTimeImmutable('2026-11-20 07:00:00-05:00'));

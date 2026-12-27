@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e418516cc57aa22b376d3ffb20ae218d3a87b824118bea2ecb6619cc017c458f -->
+<!-- phil-dev source-sha256=73e509c989e275dce4446c1249c2917944ebb86a0835385e3529629af23b2e02 -->
 # Utilisation
 
 ## Les sortes de jetons
@@ -53,6 +53,33 @@ $tokens->transfer($table, 'bennies', $ana, $bo, 1, $ana, 'op-3');
 Un montant va de 1 au plafond de sa sorte. Une raison, si elle est donnée, compte de 1 à 280 caractères, sans caractère
 de contrôle. Chaque opération retourne un `Receipt` : les entrées qu'elle a écrites, le solde qu'elle a laissé à son
 premier détenteur, et `replayed` quand elle avait déjà été faite.
+
+## Remplacer un personnage
+
+Quand un joueur change de personnage, un meneur de jeu déplace tout ce que l'ancien détient vers le nouveau, en une seule
+opération :
+
+```php
+$preview = $tokens->previewReplacement($table, $old, $new);
+
+foreach ($preview->kinds as $kind) {
+    // $kind->kind, how many move ($kind->amount), and what the new one has before and after ($kind->before, $kind->after)
+}
+
+if ($preview->isPossible()) {
+    $tokens->replaceHolder($table, $old, $new, $gm, 'op-5', 'Old fell in the pit');
+}
+```
+
+Chaque sorte des règles est déplacée, transférable ou non, toutes ou aucune : quand une sorte ferait dépasser le plafond
+au nouveau personnage, `fits()` est faux pour elle et le remplacement est refusé ; dépensez-en ou relevez d'abord le
+plafond. Les jetons détenus au-dessus d'un plafond abaissé depuis sont déplacés tels quels. Les soldes sont relus quand
+le remplacement s'écrit : l'aperçu dit ce qui se passerait à ce moment.
+
+Seul un meneur de jeu remplace un détenteur. L'ancien personnage reste à zéro et ne fait plus partie des détenteurs
+qu'une séance rafraîchit, sauf si un meneur lui redonne des jetons ou le nomme au début de la séance. Le remplacement d'un
+détenteur que le registre ne nomme pas, ou déjà remplacé, est refusé. Les jetons d'une sorte retirée des règles restent
+où ils sont.
 
 ## La chance évolutive
 

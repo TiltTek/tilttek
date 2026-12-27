@@ -23,9 +23,23 @@ The Brier score is a proper scoring rule: a member earns the most, on average, b
 believe. A bold 100 % earns everything when right and nothing when wrong; a cautious forecast earns some points either
 way.
 
+## On a number
+
+The right number earns the question's points; a close one earns a share that falls evenly with the gap, down to nothing
+once the gap reaches the question's margin, rounded half up:
+
+```text
+points = round(maximum × (margin − gap) / margin)
+```
+
+For 100 points and a margin of 50, with 1 250 as the right number: 1 250 earns 100, 1 240 earns 80, 1 275 earns 50, and
+1 300 earns nothing. Too high and too low count the same. A margin of 1 pays the right number only.
+
+`Closeness::points()` computes them for an application that shows a member what a gap would earn.
+
 ## Worked values
 
-For a question of 100 points:
+For a question of 100 points by probability:
 
 | Forecast | Outcome | Score | Points |
 |---|---|---|---|

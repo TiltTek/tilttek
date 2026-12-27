@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d8782e70123994eb310868a618bd088ae779f5c4cc5bdb48e7594c3a02f5db0 -->
+<!-- phil-dev source-sha256=87843a4c28971e1650e83f74f79b1107f2eb46899d6889a52de9e7f90c400c49 -->
 # Jeu par messages
 
 ## Parties et joueurs
@@ -32,6 +32,15 @@ telle que gardée, pour le meneur et l'application.
 
 Le meneur écrit n'importe quand dans les deux modes, et les messages hors personnage et les chuchotements n'attendent
 aucun tour.
+
+### Où en est l'histoire
+
+`summarize()` écrit le résumé d'une scène, `Scene::$summary`, à la place du précédent : quelques lignes, 2 000 octets au
+plus, pour un joueur qui revient après des semaines et devrait sinon relire tout le fil. Seul le meneur l'écrit,
+n'importe quand, même dans une scène archivée ; un texte vide l'enlève. Une nouvelle scène peut s'ouvrir avec un résumé.
+
+Toute la scène le lit : il ne dit donc rien d'un chuchotement. Ce n'est pas un message : il ne fait bouger ni le tour,
+ni la dernière activité, ni le nombre de messages. Une partie qui refuse les liens les refuse aussi dans un résumé.
 
 ## Les messages et qui les lit
 

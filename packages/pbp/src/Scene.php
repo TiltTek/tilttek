@@ -16,6 +16,8 @@ final readonly class Scene
 {
     public const int MAX_TITLE_BYTES = 200;
 
+    public const int MAX_SUMMARY_BYTES = 2_000;
+
     public const int MAX_PARTICIPANTS = 20;
 
     public const int MAX_POSTS = 10_000;
@@ -28,6 +30,8 @@ final readonly class Scene
      * @param DateTimeImmutable|null $lastActivityAt null before the first post or reopening
      * @param int                    $posts          how many posts the scene holds; the next one takes the following number
      * @param int                    $revision       how many times the store has saved it: 0 for a scene not kept yet
+     * @param string                 $summary        where the story stands, kept by the game master for everyone in the scene;
+     *                                               empty for none
      *
      * @throws InvalidPbp when a value is out of its shape, or the scene does not hold together
      */
@@ -44,6 +48,7 @@ final readonly class Scene
         public ?DateTimeImmutable $lastActivityAt = null,
         public int $posts = 0,
         public int $revision = 0,
+        public string $summary = '',
     ) {
         Guard::identifier($id, 'a scene');
         Guard::identifier($game, 'a game');
@@ -52,6 +57,10 @@ final readonly class Scene
         Guard::range($turnIndex, 0, max(0, \count($participants) - 1), 'The turn of a scene');
         Guard::range($posts, 0, self::MAX_POSTS, 'The posts of a scene');
         Guard::range($revision, 0, \PHP_INT_MAX, 'The revision of a scene');
+
+        if ('' !== $summary) {
+            Guard::text($summary, self::MAX_SUMMARY_BYTES, 'The summary of a scene', lines: true);
+        }
 
         foreach ($participants as $participant) {
             Guard::identifier($participant, 'a participant');
@@ -103,6 +112,11 @@ final readonly class Scene
         return $this->with(turnIndex: $turnIndex, turnSince: $since);
     }
 
+    public function summarized(string $summary): self
+    {
+        return $this->with(summary: $summary);
+    }
+
     public function archived(): self
     {
         return $this->with(status: SceneStatus::Archived);
@@ -126,7 +140,7 @@ final readonly class Scene
      */
     public function readAs(int $posts, ?DateTimeImmutable $lastActivityAt): self
     {
-        return new self($this->id, $this->game, $this->title, $this->openedAt, $this->participants, $this->turnMode, $this->status, $this->turnIndex, $this->turnSince, $lastActivityAt, $posts);
+        return new self($this->id, $this->game, $this->title, $this->openedAt, $this->participants, $this->turnMode, $this->status, $this->turnIndex, $this->turnSince, $lastActivityAt, $posts, summary: $this->summary);
     }
 
     /**
@@ -154,6 +168,7 @@ final readonly class Scene
         ?DateTimeImmutable $turnSince = null,
         ?DateTimeImmutable $lastActivityAt = null,
         ?int $posts = null,
+        ?string $summary = null,
     ): self {
         return new self(
             $this->id,
@@ -168,6 +183,7 @@ final readonly class Scene
             $lastActivityAt ?? $this->lastActivityAt,
             $posts ?? $this->posts,
             $this->revision + 1,
+            $summary ?? $this->summary,
         );
     }
 }

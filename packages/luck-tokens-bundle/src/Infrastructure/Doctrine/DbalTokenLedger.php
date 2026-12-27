@@ -72,8 +72,8 @@ final readonly class DbalTokenLedger implements TokenLedger
         return array_map(
             static fn (mixed $holder): ResourceReference => ResourceReference::fromString(Rows::text($holder)),
             $this->connection->fetchFirstColumn(
-                \sprintf('SELECT holder FROM %s WHERE table_ref = ? AND token_kind IS NOT NULL GROUP BY holder ORDER BY MIN(position)', LuckTokensTables::ENTRIES),
-                [$table->toString()],
+                \sprintf('SELECT holder FROM %s WHERE table_ref = ? AND token_kind IS NOT NULL GROUP BY holder HAVING MAX(position) <> MAX(CASE WHEN entry_type = ? THEN position ELSE 0 END) ORDER BY MIN(position)', LuckTokensTables::ENTRIES),
+                [$table->toString(), EntryType::ReplacedOut->value],
             ),
         );
     }

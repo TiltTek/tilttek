@@ -84,7 +84,7 @@ $proof = Proof::ofLootDraw($draw->proof(), $drawer->verify($box, $draw->proof())
 
 The page, `@TilttekDice/proof.html.twig`, shows the verdict in words with `role="status"`, the expression, what was
 published before the roll (the commitments), what the reveal published (seed, client seed, nonce, rounding, and the
-scene and position of a hidden roll, or the box and its fingerprint of a draw), the outcome, and how to compute the
-proof again without trusting the page. Its words — the verdict, the titles, the labels and the recipe — go through the
-translator in the configured domain; the values, the instructions rolled and the tables drawn are data and stay as they
-are. Like the detail of a roll, the page escapes its texts itself.
+scene and position of a hidden roll and whether it was a decoy, or the box and its fingerprint of a draw), the outcome,
+and how to compute the proof again without trusting the page. Its words — the verdict, the titles, the labels and the
+recipe — go through the translator in the configured domain; the values, the instructions rolled and the tables drawn
+are data and stay as they are. Like the detail of a roll, the page escapes its texts itself.

@@ -30,6 +30,39 @@ A handout is revealed to at most `Limits::$audiencePerHandout` audiences — eve
 asks it before it shows a handout or serves one of its files. `audience($handout)` reads the disclosures, the earliest
 first.
 
+## Revealing for a limited time
+
+```php
+$handouts->reveal($runes, Audience::everyone(), $gm, forSeconds: 30);
+$handouts->stage($note, Audience::players($ada), Trigger::cue('candle.lit'), $gm, forSeconds: 60);
+```
+
+`forSeconds` is 1 to `Handouts::MAX_SECONDS`, 30 days. A staged reveal counts its time from its release. The disclosure
+carries the end in `$until`, null without a limit.
+
+From that moment on, the reveal shows the handout to no one: `canSee()` answers false, `visibleTo()`, `unseen()` and
+`audience()` leave it out, and `markSeen()` is refused with `Refusal::NotRevealed`. This rests on the clock at each
+read, on no scheduler. What the players saw stays in their sightings.
+
+A player revealed to twice, by name and with everyone, sees the handout until the last of the two ends, which
+`Visible::$until` gives. Revealing again to the same audience replaces the time left: without `forSeconds`, the handout
+stays until it is concealed.
+
+Two things remain the application's:
+
+- the screens: a page already open keeps what it received, so it hides the handout at `Visible::$until`, or when it is
+  told `Change::Expired`;
+- the caches: an answer that carries the handout or one of its files is sent with `Cache-Control: no-store`, and a
+  signed address of the storage ends no later than `$until`.
+
+```php
+$handouts->clearExpired();
+```
+
+`clearExpired()` removes the reveals whose time is up, the earliest first, at most `Limits::$releaseBatch` per call, and
+tells each as `Change::Expired`. The application's scheduler calls it, and calls again while a call clears as many. A
+reveal whose time is up takes no room in the limit of audiences, cleared or not.
+
 ## Concealing again
 
 ```php
