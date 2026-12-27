@@ -15,8 +15,8 @@
 
 Tout le monde lit les personnages sur scène, jamais le nom des participants. Les juges lisent les noms des inscriptions
 qu'ils notent. Ils lisent aussi « Aucune photo de cette inscription » quand aucune n'est permise, jamais pourquoi : une
-inscription qui les refuse et une avec une personne mineure se lisent pareil. L'équipe les lit tous, et elle seule lit les accords sur les photos et les personnes mineures, avec qui a
-fait l'inscription, dans son formulaire.
+inscription qui les refuse et une avec une personne mineure se lisent pareil. L'équipe les lit tous, et elle
+seule lit les accords sur les photos et les personnes mineures, avec qui a fait l'inscription, dans son formulaire.
 
 ## Exportation et effacement
 
