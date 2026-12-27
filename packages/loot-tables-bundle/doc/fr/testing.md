@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d6b66e57a503a69d97a01cd0e71019afd00b90c27be5f0282238bd6b9e9db1b -->
+<!-- phil-dev source-sha256=b7b768ef6c9ffa20c54a1344e0488313f465af59eb949abd6cba4080083bdab1 -->
 # Tests
 
 ## Les tests du bundle
@@ -18,6 +18,9 @@ qui engage ses tirages, la paie, laisse le noyau la tirer, vérifie et relance c
 tirages de l'acheteur avant et après le paiement, relance un tirage avec la commande, saisit des dés par le formulaire
 et son composant, et imprime la fiche de production. Elle est ignorée quand le répartiteur d'événements, une
 dépendance de développement, ou le kit PHIL UX manque.
+
+La suite Integration sépare les tirages de `A-1` et de `a-1` et migre la table de la version d'avant, sur les serveurs
+que nomment `PHIL_TEST_MYSQL_URL` (MySQL ou MariaDB) et `PHIL_TEST_POSTGRESQL_URL` ; elle est ignorée sans eux.
 
 ## Tester une application qui s'en sert
 

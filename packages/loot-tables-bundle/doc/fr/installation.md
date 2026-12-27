@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1051d883a8540a70bded6539ee88ddb9fd1308b79b536d839de45c16de7ce900 -->
+<!-- phil-dev source-sha256=0cefbc6420ca5bcc50dfdc9ed2c10054ef77ab8b6c47e109672cdf259464685b -->
 # Installation
 
 ## Prérequis
@@ -72,8 +72,34 @@ php bin/console doctrine:migrations:migrate
 
 Les dates sont gardées en UTC, quel que soit le fuseau de PHP.
 
+Sur MySQL et MariaDB, `order_number`, `line`, `option_code` et `drawer` sont en `utf8mb4_bin`, que le
+`BinaryKeysListener` du bundle règle quand l'ORM charge l'association : `A-1` et `a-1` sont deux commandes. PostgreSQL
+et SQLite les distinguent par défaut.
+
 Le germe d'un tirage pas encore révélé est un secret : quiconque le lit connaît le tirage avant le paiement. Gardez la
 table hors de portée de ce que voient les acheteurs, comme toute table du magasin.
+
+## Passer à la 0.4.0-alpha
+
+Sur MySQL et MariaDB, `order_number`, `line`, `option_code` et `drawer` prennent la collation `utf8mb4_bin`, comme les
+numéros de commande de `phil/commerce-bundle` 0.8. `doctrine:migrations:diff` écrit une seule migration pour les deux
+paquets ; exécutez-la avec `doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit la table et
+retient les écritures pendant ce temps : choisissez un moment calme pour une grande table. Sur PostgreSQL et SQLite, le
+diff est vide.
+
+L'ancienne collation prenait `a-1` pour `A-1` : un tirage écrit sous une autre casse que sa commande était trouvé avec
+elle, et ne l'est plus après la migration. Le bundle écrit le numéro exact de la commande ; seuls des tirages faits par
+l'application elle-même peuvent différer. Listez-les **avant** la migration, pendant que les deux numéros sont encore
+égaux. Rien de listé, rien à faire :
+
+```sql
+SELECT o.number, d.order_number, d.id FROM phil_commerce_order o
+    JOIN tilttek_loot_draw d ON d.order_number = o.number AND CAST(d.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+L'`id` d'un tirage est dérivé du numéro exact de la commande, et le bundle lit un tirage par lui pour le révéler : un
+tirage listé n'a jamais servi à la commande avec laquelle il était montré. Il n'y a rien à y corriger ; effacez-le si
+aucune commande n'a le numéro qu'il porte.
 
 ## Mettre à jour depuis la 0.3.1-alpha
 

@@ -71,8 +71,32 @@ php bin/console doctrine:migrations:migrate
 
 The dates are kept in UTC, whatever PHP's time zone.
 
+On MySQL and MariaDB, `order_number`, `line`, `option_code` and `drawer` are in `utf8mb4_bin`, which the bundle's
+`BinaryKeysListener` sets as the ORM loads the mapping: `A-1` and `a-1` are two orders. PostgreSQL and SQLite tell them
+apart by default.
+
 The seed of a draw not yet revealed is a secret: whoever reads it knows the draw before the payment. Keep the table
 out of reach of what the buyers see, as any table of the store.
+
+## Upgrading to 0.4.0-alpha
+
+On MySQL and MariaDB, `order_number`, `line`, `option_code` and `drawer` take the `utf8mb4_bin` collation, as the order
+numbers of `phil/commerce-bundle` 0.8 do. `doctrine:migrations:diff` writes one migration for both packages; run it
+with `doctrine:migrations:migrate`. Every row is kept. The server rewrites the table and holds the writes meanwhile:
+choose a quiet moment for a large one. On PostgreSQL and SQLite the diff is empty.
+
+The old collation took `a-1` for `A-1`: a draw written under another case than its order's was found with it, and no
+longer is after the migration. The bundle writes the order's exact number; only draws an application made itself may
+differ. List them **before** the migration, while the two numbers are still equal. Nothing listed, nothing to do:
+
+```sql
+SELECT o.number, d.order_number, d.id FROM phil_commerce_order o
+    JOIN tilttek_loot_draw d ON d.order_number = o.number AND CAST(d.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+The `id` of a draw is derived from the order's exact number, and the bundle reads a draw by it to reveal it: a draw
+listed never served the order it was shown with. Nothing is to be corrected in it; delete it when no order has the
+number it holds.
 
 ## Upgrading from 0.3.1-alpha
 

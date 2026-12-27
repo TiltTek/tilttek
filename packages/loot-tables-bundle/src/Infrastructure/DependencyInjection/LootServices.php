@@ -29,6 +29,7 @@ use Tilttek\LootTablesBundle\Application\PhysicalDice;
 use Tilttek\LootTablesBundle\Application\SecureSeeds;
 use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Console\ReplayDrawCommand;
+use Tilttek\LootTablesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Tilttek\LootTablesBundle\Infrastructure\Doctrine\DoctrineLootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Form\PhysicalDiceType;
 use Tilttek\LootTablesBundle\Infrastructure\Memory\InMemoryLootDrawRepository;
@@ -65,6 +66,10 @@ final class LootServices
         $container->register(LootDrawer::class, LootDrawer::class);
         $container->register(SecureSeeds::class, SecureSeeds::class);
         $container->register(Drawers::class, Drawers::class)->setArguments([new Reference(LootCatalog::class)]);
+
+        // Whatever the store: the entity is mapped, and its table created, as soon as DoctrineBundle is installed.
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)
+            ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         if ('memory' === $config['store']) {
             $container->register(InMemoryLootDrawRepository::class, InMemoryLootDrawRepository::class)->addTag('kernel.reset', ['method' => 'reset']);
