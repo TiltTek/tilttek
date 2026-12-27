@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f11d304d0297638883db88adb2a9eafe92f08a8b4f6a99d3a190e70ecee86718 -->
+<!-- phil-dev source-sha256=1dfa0abb800e926405d8b408870ccdb843c74a72495e6f97b9d1a3b9e42ff4ce -->
 # Le journal dans la base de données
 
 ## Les tables
@@ -22,6 +22,8 @@ Index : `tilttek_activity_entry_key` (unique : `idempotency_key`, `kind`), `tilt
 `tilttek_activity_entry_object`, `tilttek_activity_entry_verb` (`verb`, `occurred_at`).
 
 `tilttek_activity_checkpoint` : `projection` (chaîne 64, clé primaire), `position` (grand entier), `updated_at`.
+Une projection reconstruite a deux lignes de plus, dont le nom commence par `#` : elles disent si sa reconstruction est
+inachevée.
 
 ## Écrire une seule fois
 

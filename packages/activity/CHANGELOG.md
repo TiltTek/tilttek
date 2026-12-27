@@ -6,6 +6,23 @@ All notable changes to `tilttek/activity` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Fixed
+
+- A rebuild stopped in its first batch — a crash, a deployment — left the projection emptied while its checkpoint stayed
+  at the end of the journal: the lag read 0, and `Projector::catchUp()` handed nothing again, so that points, scores and
+  progress stayed incomplete until another full rebuild. The lag now shows it, and the next catch-up finishes the
+  rebuild, over the same period.
+- A rebuild from a date stopped after its first batch was taken up without that date: the rules of today reached the
+  activities from before it. A cancellation written meanwhile is still handed over, whatever the date of its activity.
+- `Projector::rebuild()` asked while another rebuild is unfinished starts from the earlier of the two dates.
+
+`Checkpoints` keeps two more names per projection rebuilt, of 38 characters at most, which start with `#`: a store of
+your own accepts them. A rebuild stopped before this version leaves no trace: rebuild that projection once.
+
 ## 0.1.2-alpha - 2026-12-11
 
 ### Added

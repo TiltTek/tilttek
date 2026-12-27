@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4abdb899390c0f5d5103988706f0a15e9f376e8e09c8cb6f53325141f0f92a3d -->
+<!-- phil-dev source-sha256=6a62b62d41834484f741efa24c2fb42febbc0c6d253adcbbfdbbd912063c3e45 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `tilttek/activity` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- Une reconstruction arrêtée pendant son premier lot (un plantage, un déploiement) laissait la projection vidée alors que
+  son point de reprise restait à la fin du journal : le retard affiché était de 0 et `Projector::catchUp()` ne remettait
+  rien. Points, classements et progression restaient incomplets jusqu'à une autre reconstruction complète. Le retard le
+  montre maintenant, et le rattrapage suivant termine la reconstruction, sur la même période.
+- Une reconstruction depuis une date, arrêtée après son premier lot, reprenait sans cette date : les règles
+  d'aujourd'hui touchaient les activités d'avant. Une annulation écrite entre-temps est quand même remise, quelle que
+  soit la date de son activité.
+- `Projector::rebuild()`, demandé pendant qu'une autre reconstruction est inachevée, part de la plus ancienne des deux
+  dates.
+
+`Checkpoints` garde deux noms de plus par projection reconstruite, de 38 caractères au plus, qui commencent par `#` : un
+stockage à vous les accepte. Une reconstruction arrêtée avant cette version ne laisse aucune trace : reconstruisez cette
+projection une fois.
 
 ## 0.1.2-alpha - 2026-12-11
 
