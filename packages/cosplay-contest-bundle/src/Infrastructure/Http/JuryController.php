@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Tilttek\CosplayContest\Division;
 use Tilttek\CosplayContest\Entry;
 use Tilttek\CosplayContest\Jury;
 use Tilttek\CosplayContest\Status;
@@ -42,7 +43,7 @@ final readonly class JuryController
     {
         $member = $this->screens->member();
         $show = $this->screens->show($contest);
-        $divisions = array_values(array_filter($show->contest->divisions, static fn ($division): bool => $show->isJudge($division->id, $member)));
+        $divisions = array_values(array_filter($show->contest->divisions, static fn (Division $division): bool => $show->isJudge($division->id, $member)));
 
         if ([] === $divisions) {
             throw new NotFoundHttpException('No such jury.');

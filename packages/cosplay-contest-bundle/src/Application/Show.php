@@ -6,6 +6,7 @@ namespace Tilttek\CosplayContestBundle\Application;
 
 use Tilttek\CosplayContest\Award;
 use Tilttek\CosplayContest\Contest;
+use Tilttek\CosplayContest\Division;
 use Tilttek\CosplayContest\Entry;
 use Tilttek\CosplayContest\Exception\InvalidCosplayContest;
 use Tilttek\CosplayContest\Registrations;
@@ -68,7 +69,7 @@ final readonly class Show
             $this->published,
             $this->bestInShow,
             array_filter($registrants, $isIn, \ARRAY_FILTER_USE_KEY),
-            array_intersect_key($this->judges, array_flip(array_map(static fn ($division): string => $division->id, $registrations->contest->divisions))),
+            array_intersect_key($this->judges, array_flip(array_map(static fn (Division $division): string => $division->id, $registrations->contest->divisions))),
             array_filter($this->scores, $isIn, \ARRAY_FILTER_USE_KEY),
             array_filter($this->recusals, $isIn, \ARRAY_FILTER_USE_KEY),
             $this->seed,

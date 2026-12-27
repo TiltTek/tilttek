@@ -261,7 +261,7 @@ final class JourneyTest extends ScreensTestCase
         $this->client->submitForm('Search', ['q' => 'chess'], 'GET');
         $this->client->clickLink('Choose this game');
         self::assertStringContainsString('This table plays Chess <b>', $this->main());
-        self::assertSame(['nobody' => 'Nobody yet', 'ada' => 'Ada', 'hal' => 'Hal', 'ivy' => 'Ivy'], array_combine(['nobody', ...\array_slice($this->values($this->client->getCrawler(), 'select[name="table[leader]"] option', 'value'), 1)], $this->client->getCrawler()->filter('select[name="table[leader]"] option')->each(static fn ($option): string => $option->text())));
+        self::assertSame(['nobody' => 'Nobody yet', 'ada' => 'Ada', 'hal' => 'Hal', 'ivy' => 'Ivy'], array_combine(['nobody', ...\array_slice($this->values($this->client->getCrawler(), 'select[name="table[leader]"] option', 'value'), 1)], $this->client->getCrawler()->filter('select[name="table[leader]"] option')->each(static fn (Crawler $option): string => $option->text())));
         self::assertStringContainsString('Table 1: Chess <b> · 2 of 3 places taken · led by Ada', $this->press('Save the table', ['table[seats]' => '3', 'table[leader]' => 'ada']));
 
         // Two members sit there.

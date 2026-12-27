@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Tilttek\GameCatalog\Catalog;
@@ -220,7 +221,7 @@ final class AccessTest extends ScreensTestCase
 
         $this->as('max');
         $this->open('/plan');
-        self::assertSame(['You', 'Hal', 'Ivy'], $this->client->getCrawler()->filter('[name="plan[host]"] option')->each(static fn ($option): string => $option->text()));
+        self::assertSame(['You', 'Hal', 'Ivy'], $this->client->getCrawler()->filter('[name="plan[host]"] option')->each(static fn (Crawler $option): string => $option->text()));
         self::assertStringContainsString('hosted by Ivy', $this->press('Save the draft', ['plan[startsAt]' => '2027-03-20T19:00', 'plan[endsAt]' => '2027-03-20T22:00', 'plan[venue]' => 'cafe', 'plan[host]' => 'ivy']));
         // `ivy` runs it; `hal` does not know of it.
         $this->as('ivy');

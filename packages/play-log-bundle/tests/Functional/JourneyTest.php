@@ -6,6 +6,7 @@ namespace Tilttek\PlayLogBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
+use Symfony\Component\DomCrawler\Crawler;
 use Tilttek\PlayLog\PlayQuery;
 use Tilttek\PlayLog\Seat;
 use Tilttek\PlayLogBundle\Infrastructure\Http\PlaysController;
@@ -86,7 +87,7 @@ final class JourneyTest extends ScreensTestCase
 
         $this->as('ada');
         self::assertStringContainsString('A member declined their seat', $this->open($path.'/edit'));
-        self::assertNotContains('Bob', $this->client->getCrawler()->filter('select option')->each(static fn ($option): string => $option->text()));
+        self::assertNotContains('Bob', $this->client->getCrawler()->filter('select option')->each(static fn (Crawler $option): string => $option->text()));
 
         $this->as('bob');
         $this->open($path);

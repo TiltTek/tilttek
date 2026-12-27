@@ -6,6 +6,7 @@ namespace Tilttek\CosplayContestBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Tilttek\CosplayContest\Contest;
 use Tilttek\CosplayContest\Division;
@@ -299,7 +300,7 @@ final class JourneyTest extends ScreensTestCase
 
         $this->as('tess');
         $this->open('/contest/like/desk');
-        $sections = $this->client->getCrawler()->filter('main section')->each(static fn ($node): string => $node->filter('table')->text());
+        $sections = $this->client->getCrawler()->filter('main section')->each(static fn (Crawler $node): string => $node->filter('table')->text());
         self::assertStringContainsString('Dan', $sections[0]);
         self::assertStringNotContainsString('Ada', $sections[0]);
         self::assertStringContainsString('Ada', $sections[1]);
@@ -352,7 +353,7 @@ final class JourneyTest extends ScreensTestCase
                     self::assertSame($locale, $this->client->getCrawler()->filter('html')->attr('lang'));
                     self::assertSelectorCount(1, 'h1');
                     self::assertSame(trim($this->client->getCrawler()->filter('h1')->text()), trim($this->client->getCrawler()->filter('title')->text()));
-                    $ids = $this->client->getCrawler()->filter('[id]')->each(static fn ($node): string => (string) $node->attr('id'));
+                    $ids = $this->client->getCrawler()->filter('[id]')->each(static fn (Crawler $node): string => (string) $node->attr('id'));
                     self::assertSame(array_unique($ids), $ids, $page);
                     self::assertSelectorNotExists('script, [style], [onclick]');
                 }

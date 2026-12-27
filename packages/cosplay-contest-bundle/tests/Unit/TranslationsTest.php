@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\CosplayContestBundle\Tests\Unit;
 
 use MessageFormatter;
+use Phil\ProposalReview\Criterion;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
@@ -31,7 +32,7 @@ final class TranslationsTest extends TestCase
             ...array_map(static fn (Status $status): string => 'status.'.$status->value, Status::cases()),
             ...array_map(static fn (PhotoConsent $consent): string => 'photos.'.$consent->value, PhotoConsent::cases()),
             ...array_map(static fn (AwardKind $kind): string => 'awards.'.$kind->value, AwardKind::cases()),
-            ...array_map(static fn ($criterion): string => 'criteria.'.$criterion->id, Jury::criteria()),
+            ...array_map(static fn (Criterion $criterion): string => 'criteria.'.$criterion->id, Jury::criteria()),
             'people.unnamed',
         ];
 

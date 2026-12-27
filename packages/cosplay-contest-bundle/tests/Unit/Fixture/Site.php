@@ -7,6 +7,7 @@ namespace Tilttek\CosplayContestBundle\Tests\Unit\Fixture;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Phil\ProposalReview\Criterion;
 use Psr\Log\LoggerInterface;
 use SplFileInfo;
 use Symfony\Component\Clock\MockClock;
@@ -121,7 +122,7 @@ final readonly class Site
      */
     public static function grid(int $score): array
     {
-        return array_fill_keys(array_map(static fn ($criterion): string => $criterion->id, Jury::criteria()), $score);
+        return array_fill_keys(array_map(static fn (Criterion $criterion): string => $criterion->id, Jury::criteria()), $score);
     }
 
     /**
