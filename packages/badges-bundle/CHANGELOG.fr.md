@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb71046fe3d3928cbc53ab40e059797a1404f9bf14c84e552c47027434646b66 -->
+<!-- phil-dev source-sha256=bfea222101d60d1c702156173accb67c8e849ffaff7f2f2e337f4cef3fc92290 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,11 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
   effacés comme ceux d'`Ann` ou d'`ánn`, dont une application autorisée par `ann` pouvait lire les badges : les tables
   prenaient la collation par défaut du serveur, qui ignore la casse et les accents. `BadgesTables::configure()` prend la
   plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les badges, la progression, le profil et les consentements de `ann` ne sont plus lus, comptés,
+  exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases
+  ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec
+  `InvalidBadge`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à ce que l'un
+  des deux identifiants soit corrigé.
 
 ## 0.3.4-alpha - 2026-12-26
 

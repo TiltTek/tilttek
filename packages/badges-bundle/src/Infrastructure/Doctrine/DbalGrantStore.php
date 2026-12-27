@@ -26,23 +26,27 @@ final readonly class DbalGrantStore implements GrantStore
     #[Override]
     public function grant(ResourceReference $member, string $client, DateTimeImmutable $at): void
     {
-        $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (member, client, granted_at) VALUES (?, ?, ?)', BadgesTables::GRANTS), 'member, client'),
             [$member->toString(), $client, Rows::utc($at)],
             [ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, BadgesTables::GRANTS, Rows::near('member').' AND client = ?', [$member->toString(), $member->toString(), $client]);
+        }
     }
 
     #[Override]
     public function withdraw(ResourceReference $member, string $client): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND client = ?', BadgesTables::GRANTS), [$member->toString(), $client]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND client = ?', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString(), $client]);
     }
 
     #[Override]
     public function allows(ResourceReference $member, string $client): bool
     {
-        return false !== $this->connection->fetchOne(\sprintf('SELECT client FROM %s WHERE member = ? AND client = ?', BadgesTables::GRANTS), [$member->toString(), $client]);
+        return false !== $this->connection->fetchOne(\sprintf('SELECT client FROM %s WHERE %s AND client = ?', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString(), $client]);
     }
 
     #[Override]
@@ -50,7 +54,7 @@ final readonly class DbalGrantStore implements GrantStore
     {
         $clients = [];
 
-        foreach ($this->connection->fetchFirstColumn(\sprintf('SELECT client FROM %s WHERE member = ? ORDER BY client', BadgesTables::GRANTS), [$member->toString()]) as $client) {
+        foreach ($this->connection->fetchFirstColumn(\sprintf('SELECT client FROM %s WHERE %s ORDER BY client', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString()]) as $client) {
             $clients[] = Rows::text($client);
         }
 
@@ -60,6 +64,6 @@ final readonly class DbalGrantStore implements GrantStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', BadgesTables::GRANTS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 }

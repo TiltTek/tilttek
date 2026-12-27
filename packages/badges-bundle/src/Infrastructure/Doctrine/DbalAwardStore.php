@@ -26,7 +26,7 @@ final readonly class DbalAwardStore implements AwardStore
 
     private const string REVOKED = 'revoked';
 
-    private const string KEY = 'member = ? AND badge = ? AND number = ?';
+    private const string KEY = 'member = ? AND LENGTH(member) = LENGTH(?) AND badge = ? AND number = ?';
 
     public function __construct(
         private Connection $connection,
@@ -41,6 +41,10 @@ final readonly class DbalAwardStore implements AwardStore
             [$award->badge, $award->member->toString(), $award->number, Rows::utc($award->awardedAt), $award->cause, $award->manual, $award->manual ? null : self::AWARDED],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, Types::DATETIME_IMMUTABLE, ParameterType::STRING, ParameterType::BOOLEAN, ParameterType::STRING],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, BadgesTables::AWARDS, Rows::near('member').' AND badge = ? AND number = ?', $this->key($award));
+        }
 
         return 0 < $inserted;
     }
@@ -81,7 +85,7 @@ final readonly class DbalAwardStore implements AwardStore
     public function of(ResourceReference $member, ?string $badge = null): array
     {
         $query = $this->connection->createQueryBuilder()->select(self::COLUMNS)->from(BadgesTables::AWARDS)->orderBy('awarded_at')->addOrderBy('badge')->addOrderBy('number');
-        $query->where('member = '.$query->createNamedParameter($member->toString()));
+        $query->where(\sprintf('member = %1$s AND LENGTH(member) = LENGTH(%1$s)', $query->createNamedParameter($member->toString())));
         $query->andWhere('(notice IS NULL OR notice = '.$query->createNamedParameter(self::AWARDED).')');
 
         if (null !== $badge) {
@@ -121,15 +125,15 @@ final readonly class DbalAwardStore implements AwardStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', BadgesTables::AWARDS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::AWARDS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**
-     * @return array{string, string, int}
+     * @return array{string, string, string, int}
      */
     private function key(Award $award): array
     {
-        return [$award->member->toString(), $award->badge, $award->number];
+        return [$award->member->toString(), $award->member->toString(), $award->badge, $award->number];
     }
 
     /**
@@ -139,7 +143,7 @@ final readonly class DbalAwardStore implements AwardStore
      */
     private function noticed(ResourceReference $member, string $notice): array
     {
-        return array_map($this->hydrate(...), $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE member = ? AND notice = ? ORDER BY badge, number', self::COLUMNS, BadgesTables::AWARDS), [$member->toString(), $notice]));
+        return array_map($this->hydrate(...), $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE %s AND notice = ? ORDER BY badge, number', self::COLUMNS, BadgesTables::AWARDS, Rows::same('member')), [$member->toString(), $member->toString(), $notice]));
     }
 
     /**

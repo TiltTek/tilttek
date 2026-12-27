@@ -27,7 +27,7 @@ final readonly class DbalProfileStore implements ProfileStore
     #[Override]
     public function get(ResourceReference $member): Profile
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT shown, featured, title FROM %s WHERE member = ?', BadgesTables::PROFILES), [$member->toString()]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT shown, featured, title FROM %s WHERE %s', BadgesTables::PROFILES, Rows::same('member')), [$member->toString(), $member->toString()]);
 
         if (false === $row) {
             return new Profile($member);
@@ -40,12 +40,13 @@ final readonly class DbalProfileStore implements ProfileStore
     public function save(Profile $profile): void
     {
         $this->connection->transactional(static function (Connection $connection) use ($profile): void {
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', BadgesTables::PROFILES), [$profile->member->toString()]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::PROFILES, Rows::same('member')), [$profile->member->toString(), $profile->member->toString()]);
 
             if ($profile->isEmpty()) {
                 return;
             }
 
+            Rows::assertFree($connection, BadgesTables::PROFILES, 'member = ?', [$profile->member->toString()]);
             $connection->executeStatement(
                 \sprintf('INSERT INTO %s (member, shown, featured, title) VALUES (?, ?, ?, ?)', BadgesTables::PROFILES),
                 [$profile->member->toString(), $profile->shown, $profile->featured, $profile->title],
@@ -57,7 +58,7 @@ final readonly class DbalProfileStore implements ProfileStore
     #[Override]
     public function erase(ResourceReference $member): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', BadgesTables::PROFILES), [$member->toString()]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::PROFILES, Rows::same('member')), [$member->toString(), $member->toString()]);
     }
 
     /**

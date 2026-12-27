@@ -6,10 +6,13 @@ namespace Tilttek\BadgesBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Tilttek\Badges\Exception\InvalidBadge;
 use UnexpectedValueException;
 
 /**
@@ -20,6 +23,39 @@ final class Rows
 {
     private function __construct()
     {
+    }
+
+    /**
+     * The condition of a column equal to a text, given twice. MySQL's `utf8mb4_bin` ignores the spaces that end a text:
+     * without the lengths, `member:ann ` would equal `member:ann`.
+     */
+    public static function same(string $column): string
+    {
+        return \sprintf('%1$s = ? AND LENGTH(%1$s) = LENGTH(?)', $column);
+    }
+
+    /**
+     * The condition of a column that differs from a text by final spaces only, on a database that ignores them.
+     */
+    public static function near(string $column): string
+    {
+        return \sprintf('%1$s = ? AND LENGTH(%1$s) <> LENGTH(?)', $column);
+    }
+
+    /**
+     * Refuses a key whose row is another's: a row the condition finds — with `near()`, or without the lengths once the
+     * row of the very key is deleted — differs by final spaces only.
+     *
+     * @param list<mixed>                              $parameters
+     * @param array<int<0, max>, ParameterType|string> $types
+     *
+     * @throws InvalidBadge
+     */
+    public static function assertFree(Connection $connection, string $table, string $condition, array $parameters, array $types = []): void
+    {
+        if (false !== $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE %s', $table, $condition), $parameters, $types)) {
+            throw InvalidBadge::because('An identifier that differs by final spaces only is already kept, and MySQL and MariaDB take the two for the same: give each its own.');
+        }
     }
 
     /**

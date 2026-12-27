@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3c8e42911f348f2d01637ebcfa2c59d5b564eb3d35c896a17ad19dc31e3f4ef -->
+<!-- phil-dev source-sha256=341afd6558187adbecf539afd1213a88a900db05ed8d0217d82e8b939b691656 -->
 # Les badges dans la base de données
 
 | Table | Une ligne par | Colonnes |
@@ -28,8 +28,9 @@ l'application.
 Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
 serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
 maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
-chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
-calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+chaque ligne est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les
+écritures pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà
+les octets, il n'y a rien à exécuter.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
@@ -47,10 +48,12 @@ foreach ($tables as $table) {
 }
 ```
 
-**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Deux membres dont les identifiants ne diffèrent que par ces
-espaces comptent maintenant pour un seul : ne donnez jamais les deux à deux personnes. Si une table contient les deux
-sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a
-les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui nomme un membre :
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux membres dont
+les identifiants ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une table
+garde un seul des deux sous une clé : écrire le second lève `InvalidBadge`, et la ligne du premier reste telle quelle.
+Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ;
+renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et
+colonne qui nomme un membre :
 
 ```sql
 SELECT member FROM tilttek_badges_award WHERE member LIKE '% ';

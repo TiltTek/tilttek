@@ -21,6 +21,10 @@ nothing to run.
   erased as those of `Ann` or `ánn`, whose badges an application allowed by `ann` could read: the tables took the
   default collation of the server, which ignores case and accents. `BadgesTables::configure()` takes the platform of the
   connection, which the schema listener gives.
+- On MySQL and MariaDB, the badges, the progress, the profile and the consents of `ann` are no longer read, counted,
+  exported or erased as those of a member whose identifier differs by final spaces only, which these databases ignore:
+  the lengths are compared too. A row whose key is already the other's is refused with `InvalidBadge`, and theirs stays
+  as it is. A projection then stops at that activity, until one of the two identifiers is corrected.
 
 ## 0.3.4-alpha - 2026-12-26
 
