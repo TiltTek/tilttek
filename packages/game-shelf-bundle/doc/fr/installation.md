@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f3a92f9cae752f389c45323e1c27862137109b482cab8dfb160fb6dd27e798d -->
+<!-- phil-dev source-sha256=d557dbbf0f1c7b509fc745af6a9b48043a87b781b6b356082afbc1d6535b1587 -->
 # Installation
 
 ```sh
@@ -28,6 +28,10 @@ tilttek_game_shelf:
 
 Un visiteur ne lit une ludothèque montrée à tout le monde que si le pare-feu de l'application le laisse atteindre
 `/game-shelf/member/`.
+
+Le conteneur ne se compile pas sans le catalogue de jeux : avec Symfony Flex, `composer require` se termine sur l'erreur
+de `cache:clear`, qui nomme `Tilttek\GameCatalog\Catalog`. Réglez d'abord `catalog_store` dans
+`config/packages/tilttek_game_shelf.yaml`, ou définissez ce service, puis lancez de nouveau `composer install`.
 
 ## Les recettes du kit
 

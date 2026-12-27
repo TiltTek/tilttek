@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ede89f68ba35b0cfc7de27d4c679b3c286695fce0ddfa21a81de2d9ec8211e3 -->
+<!-- phil-dev source-sha256=25109dc5bb539159ba2946eae76431f3e4ddae7a189029b8df88c92a1e4cac99 -->
 # Sur le terrain
 
 ## La liste de sécurité
@@ -21,12 +21,20 @@ Le registre garde une présence par titre : une partie donne à chaque participa
 
 ### Une présence à vérifier
 
-Une porte sans réseau envoie ses lectures plus tard. Quand la sortie d'un participant arrive après son retour, le
-registre le croit dehors alors qu'il est sur le terrain. À partir de la 0.3.2, `phil/checkin` le dit, et
-`Presence::$toVerify` est vrai : le participant reste sur la liste de sécurité, que l'écran marque « à vérifier »,
-jusqu'à sa prochaine lecture faite en ligne. Les lectures ne sont jamais remises en ordre selon leur heure : l'horloge
-d'un appareil peut être fausse. Les versions antérieures de `phil/checkin` ne disent rien du doute, et le participant
-manque à la liste : mettez-le à jour avant une partie qui lit hors ligne.
+`Presence::$toVerify` est vrai quand les portes ne peuvent pas dire si un participant est sur le terrain :
+
+- une porte sans réseau envoie ses lectures plus tard, et sa sortie arrive après son retour : le registre le croit dehors
+  alors qu'il est sur le terrain ;
+- il est à l'intérieur, et une porte lui a refusé la sortie : son badge est révoqué, ou n'ouvre pas ce point de contrôle.
+  Il est peut-être parti quand même.
+
+Le participant reste sur la liste de sécurité, que votre écran marque « à vérifier », jusqu'à ce qu'une lecture règle la
+question. Les lectures ne sont jamais remises en ordre selon leur heure : l'horloge d'un appareil peut être fausse.
+
+Quand un tel participant entre, personne ne le retient : le poste de `phil/checkin-bundle` avertit l'équipe, qui regarde
+qui est entré, puis confirme d'un bouton. **Ajoutez les cibles `toConfirm` et `confirm` à la page de chaque porte**, comme
+le montre le guide du bundle, sous « A presence to confirm » de son `doc/javascript.md`. Sans elles, l'avertissement vient
+avec le résultat, et la lecture suivante le remplace.
 
 ### Ce que les portes doivent respecter
 
@@ -35,8 +43,8 @@ manque à la liste : mettez-le à jour avant une partie qui lit hors ligne.
   qu'il est sur le terrain. Donnez aux ateliers des titres à eux, ou n'y lisez aucune sortie.
 - **Un badge réimprimé garde l'identifiant de son titre**, et seul son code change. Sous un nouvel identifiant, le
   participant manque à la liste, et sa sortie est refusée.
-- **Une sortie refusée laisse le participant sur la liste.** `phil/checkin` refuse la sortie d'un titre révoqué, ou à un
-  point de contrôle que le titre n'ouvre pas : l'équipe à la porte note que la personne est partie.
+- **Une sortie refusée laisse le participant sur la liste**, à vérifier : l'équipe à la porte note si la personne est
+  partie.
 
 ## Le don d'expérience
 

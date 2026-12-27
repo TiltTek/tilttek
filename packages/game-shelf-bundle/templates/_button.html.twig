@@ -6,9 +6,13 @@
  # page: the page of the list to come back to; optional
  # variant: the variant of the button; "outline" by default
  # help: the identifier of the text that says what goes; optional
+ # version: the version of the shelf the member saw; optional
  #}
 <form method="post" action="{{ action }}">
     <input type="hidden" name="_token" value="{{ csrf_token('tilttek_game_shelf') }}">
     <input type="hidden" name="page" value="{{ page|default(1) }}">
+    {%- if version is defined %}
+    <input type="hidden" name="version" value="{{ version }}">
+    {%- endif %}
     {% component (phil_ux_kit('Button')) with {type: 'submit', variant: variant|default('outline'), size: 'sm', 'aria-describedby': help|default(null)} %}{% block content %}{{ label }}{% endblock %}{% endcomponent %}
 </form>

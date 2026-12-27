@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05372ededbd8a79204f9fca15f81ae9ebd5e4b1cbe12101934a053abe865be0d -->
+<!-- phil-dev source-sha256=41be5aa76affdf3375918629011557c6e9ff578ebbc8e16324dbb973039d9a59 -->
 # Importation et exportation
 
 ## Importer un fichier de collection
@@ -27,7 +27,8 @@ $result->shelf;           // the shelf kept
 Chaque jeu du fichier se partage entre un exemplaire et un souhait :
 
 - ses statuts possédé, possédé auparavant, précommandé et à échanger font **un exemplaire dont l'identifiant est celui
-  du jeu**, marqué `imported` ;
+  du jeu**, marqué `imported`. Un jeu sur deux rangées, dont le membre possède deux exemplaires, fait quand même un seul
+  exemplaire : le membre ajoute l'autre à la main ;
 - ses statuts liste de souhaits, veut acheter, veut en échange et veut jouer font **un souhait**, au niveau que sa
   priorité donne quand elle va de 1 à 5 ;
 - ses parties jouées, quand le fichier en compte, deviennent les parties jouées de la **note** du membre pour ce jeu.
@@ -79,10 +80,20 @@ Une importation synchronisée ne touche jamais :
   qu'il est d'un genre non importé : les identifiants de `unmatched` et de `otherKinds` de la `CollectionImport` sont
   cherchés dans le catalogue, une lecture chacun.
 
-Elle ne déplace aucun exemplaire quand une rangée du fichier est en erreur, y compris un jeu nommé deux fois, ou quand
-aucun jeu n'y a été lu : les jeux absents de l'importation sont peut-être ceux qui n'ont pas pu être lus. L'importation
-ne fait alors qu'ajouter et mettre à jour. Montrez au membre `$found->file->errors`, et importez de nouveau le fichier
-une fois corrigé.
+Elle ne déplace aucun exemplaire quand une rangée du fichier est en erreur, ou quand aucun jeu n'y a été lu : les jeux
+absents de l'importation sont peut-être ceux qui n'ont pas pu être lus. L'importation ne fait alors qu'ajouter et mettre
+à jour, et le dit :
+
+```php
+$result->synchronizationRefused; // true: no copy was moved to previously owned
+$result->unreadRows;             // the first rows in error, with their line and why
+```
+
+Dites au membre que rien n'a été retiré, montrez-lui les rangées, et importez de nouveau le fichier une fois corrigé. Un
+jeu sur deux rangées n'est pas une erreur, et ne retient rien.
+
+Un fichier vide ne vide jamais une étagère. Un membre qui n'a plus aucun jeu retire tous ses exemplaires avec
+[`removeAll()`](shelves.md#retirer-tous-les-exemplaires).
 
 Une importation de certains genres de jeux ne déplace les exemplaires des autres genres que lorsque le fichier ne les
 nomme plus du tout : un fichier qui les liste encore les garde par `otherKinds`.

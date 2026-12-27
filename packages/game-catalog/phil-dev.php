@@ -19,7 +19,10 @@ return [
         'excludePaths' => ['tests/Fuzz/*'],
     ],
     'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['BoardGameGeek', 'RPGGeek', 'OpenTabletop', 'Wikidata', 'GTIN', 'sourcebooks', 'larp', 'réimplémentation']],
+    // The tests of the reader read whole files at the limits: with coverage, they add up to more than Infection's 10
+    // seconds, and Infection would skip its mutants rather than run them.
     'infection' => [
+        'timeout' => 60,
         'mutators' => [
             // The check digit sums the digits of a string of digits: PHP multiplies a numeric string as the integer it
             // spells, so the cast to `int` only states it.

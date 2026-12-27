@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b6b2112ed3d31e9d9b6317757c81a9696729667017a22dde044eeb804835ed2 -->
+<!-- phil-dev source-sha256=5d884fde647e5c63b659adb1fd4ef56ca78a572b0e455e8a21ede618a0dff435 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,18 +11,24 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.1.4-alpha.
 
+### Modifié
+
+- Exige `phil/checkin` 0.3.2 et `phil/checkin-bundle` 0.5.1, et aucune plus ancienne : le premier dit quand une présence
+  est à vérifier, et le poste du second avertit l'équipe quand un tel participant entre. **Ajoutez les cibles `toConfirm`
+  et `confirm` à la page de vos portes** : voir [Une présence à vérifier](doc/fr/on-site.md#une-présence-à-vérifier).
+
 ### Corrigé
 
 - La liste de sécurité garde un participant revenu avant que sa sortie, lue hors ligne, soit synchronisée :
   `SiteRegister::onSite()` l'omettait alors qu'il était sur le terrain. `Presence::$toVerify` dit qu'il est à vérifier,
-  pour que l'écran le montre, et `Presence::mayBeOnSite()` est la règle de la liste. **`phil/checkin` le dit à partir de
-  la 0.3.2-alpha : mettez-le à jour aussi.** Avec une version antérieure, encore acceptée, la liste reste ce qu'elle
-  était.
+  pour que l'écran le montre, et `Presence::mayBeOnSite()` est la règle de la liste.
+- Un participant à l'intérieur dont la sortie a été refusée, son badge révoqué ou la porte pas la sienne, est à vérifier
+  aussi : il est peut-être parti quand même.
 - `EntryRulebook`, `EntryRules` et `ExperienceAward` sont relus quel que soit l'ordre de leurs clés. Le `jsonb` de
   PostgreSQL et le `JSON` de MySQL les rendent dans le leur, et la forme était refusée.
 - [Sur le terrain](doc/fr/on-site.md) dit ce que la liste de sécurité demande aux portes : le titre du terrain lu aux
-  portes du terrain seulement, son identifiant gardé quand un badge est réimprimé, et une sortie refusée notée par
-  l'équipe.
+  portes du terrain seulement, son identifiant gardé quand un badge est réimprimé, et ce que l'équipe note d'une
+  sortie refusée.
 
 ## 0.1.3-alpha - 2026-12-26
 

@@ -71,6 +71,22 @@ final class DbalShelfStoreTest extends ShelfRegistryTestCase
     }
 
     /**
+     * A member may remove thousands of copies at once.
+     */
+    public function testTheCopiesThatGoAreDeletedTogether(): void
+    {
+        $store = $this->store();
+        $kept = new Shelf('bob', [new Copy('box-1', 'azul')]);
+        $store->save($kept);
+        $shelf = $store->save(new Shelf('ada', [...array_map(static fn (int $number): Copy => new Copy('box-'.$number, 'azul'), range(1, 501)), new Copy('stays', 'go')], [new Wish('azul')]));
+
+        // Those two, and the one that stays: its place changed.
+        self::assertSame(['shelf', 'copy', 'copy'], $this->written(new Shelf('ada', [new Copy('stays', 'go')], $shelf->wishes(), version: $shelf->version)));
+        self::assertEquals(new Shelf('ada', [new Copy('stays', 'go')], [new Wish('azul')], version: 2), $store->shelf('ada'));
+        self::assertEquals($kept->copies(), $store->shelf('bob')->copies());
+    }
+
+    /**
      * SQLite ignores the foreign keys unless told otherwise.
      */
     public function testAShelfDeletedLeavesNoRowWithoutForeignKeys(): void

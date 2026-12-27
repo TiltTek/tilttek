@@ -201,13 +201,12 @@ final class CollectionReaderTest extends TestCase
         self::assertSame([], $file->errors);
     }
 
-    public function testAGameIsReadOnce(): void
+    public function testTwoCopiesOfAGameAreTwoRows(): void
     {
         $file = new CollectionReader()->read("id\n5\n6\n5\n", new Columns('id', IdentifierScheme::RpgGeek));
 
-        self::assertCount(2, $file->rows);
-        self::assertSame([4], array_map(static fn (RowError $error): int => $error->line, $file->errors));
-        self::assertSame('The game rpggeek:5 is on row 2 already.', $file->errors[0]->message);
+        self::assertSame([], $file->errors);
+        self::assertSame(['rpggeek:5', 'rpggeek:6', 'rpggeek:5'], array_map(static fn (CollectionRow $row): string => $row->identifier->key(), $file->rows));
     }
 
     public function testTheDatabaseOfARowIsOneOfThree(): void

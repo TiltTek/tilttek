@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=291c201208fc4348e63fcb0b7552de024a4335c98082e0c8c9b08c331a4aa6d5 -->
+<!-- phil-dev source-sha256=a09cd372b3eafd71ae5bdaa59ca29b1fced84669e3d1b06a08a557888bfe53bb -->
 # Installation
 
 ```sh
@@ -25,6 +25,10 @@ tilttek_play_log:
     resource: '@TilttekPlayLogBundle/config/routes.php'
     prefix: /plays
 ```
+
+Le conteneur ne se compile pas sans le catalogue de jeux : avec Symfony Flex, `composer require` se termine sur l'erreur
+de `cache:clear`, qui nomme `Tilttek\GameCatalog\Catalog`. Réglez d'abord `catalog_store` dans
+`config/packages/tilttek_play_log.yaml`, ou définissez ce service, puis lancez de nouveau `composer install`.
 
 ## Les recettes du kit
 

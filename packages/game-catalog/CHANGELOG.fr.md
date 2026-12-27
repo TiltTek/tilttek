@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7895363228d653ad92b1c83e583dce62604b157fd8c9e704ee26aaca30b77922 -->
+<!-- phil-dev source-sha256=b96a7febc324cafee4a5bd32d41a6adf889ad01100dda2630f9e51936a26a3fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,11 @@ La prochaine version est la 0.1.2-alpha.
   une par une.
 - Une rangée qui s'arrête avant la dernière colonne lue est écartée avec sa raison, au lieu d'être lue comme si les
   statuts absents étaient non ; une rangée qui contient quelque chose au-delà de la dernière colonne de l'en-tête aussi.
+- Un jeu sur deux rangées n'est plus une erreur : un membre peut en posséder deux exemplaires, et cette erreur retenait
+  la synchronisation de toute la collection. `Import\CollectionImporter` fait un seul élément des rangées d'un jeu, avec
+  tous les statuts qu'elles donnent, la plus haute priorité et le plus grand nombre de parties, alors qu'il ne gardait
+  que la première. Un jeu vendu dans un exemplaire et possédé dans un autre est possédé.
+- `CollectionImport::$unmatched` et `$otherKinds` nomment chaque identifiant une fois.
 
 ## 0.1.1-alpha - 2026-12-26
 

@@ -31,6 +31,8 @@ final readonly class CopiesController
 
     public const string REMOVE = 'tilttek_game_shelf_copy_remove';
 
+    public const string REMOVE_ALL = 'tilttek_game_shelf_mine_remove';
+
     public const int LISTED = 50;
 
     public function __construct(
@@ -102,6 +104,26 @@ final readonly class CopiesController
         }
 
         return $this->screens->act($request, fn (): mixed => $this->shelves->remove($member, $copy), self::LIST);
+    }
+
+    /**
+     * Says how many copies go, then removes them all once their member confirmed, unless the shelf changed since.
+     */
+    public function removeAll(Request $request): Response
+    {
+        $member = $this->screens->member();
+
+        if (!$request->isMethod('POST')) {
+            $shelf = $this->shelf($member);
+
+            return [] === $shelf->copies()
+                ? $this->screens->redirect(self::LIST)
+                : $this->screens->render($request, 'copies_remove.html.twig', ['count' => \count($shelf->copies()), 'version' => $shelf->version]);
+        }
+
+        $version = $request->request->getInt('version');
+
+        return $this->screens->act($request, fn (): mixed => $this->shelves->removeAll($member, $version), self::LIST);
     }
 
     private function form(Request $request, string $member, CopyData $data, ?Copy $current, string $game): Response

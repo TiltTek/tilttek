@@ -21,10 +21,13 @@ The next version is 0.1.0-alpha.
 - The shelf and the wishlist of another member, as far as they show them.
 - The choice to show one's games at the game nights, apart from the visibility of the shelf, with `NightGames` and an
   adapter for `tilttek/game-night`.
-- The import of a collection exported from BoardGameGeek or RPGGeek, whose synchronization is refused for a file read in
-  part, and the CSV files of a shelf. A file that says 0 plays keeps those typed in a note.
+- The import of a collection exported from BoardGameGeek or RPGGeek, and the CSV files of a shelf. The synchronization is
+  refused for a file read in part: the report says that nothing was removed, and names the row at fault. Two copies of a
+  game hold nothing back. A file that says 0 plays keeps those typed in a note.
+- "Remove all my copies", with a page that asks to confirm: an empty file never empties a shelf.
 - The ports `ShelfAccess`, `MemberDirectory`, `GameIndex` and `ShelfRegistry`.
 - The events of `tilttek/game-shelf`, sent through the event dispatcher of the application; a listener that fails is
   logged and does not stop the others.
 - The export and the erasure of a member through `phil/privacy-bundle`, and `ShelfForgetter` without it.
 - The texts of the pages in English and in French.
+- The recipe says to give the catalogue of games first: the container does not build without it.

@@ -181,6 +181,7 @@ final class AccessTest extends ScreensTestCase
             self::assertStringContainsString('refused=refused', (string) $this->client->getResponse()->headers->get('Location'), $path);
         }
 
+        self::assertSame(303, $this->answer('/mine/remove', 'POST', ['_token' => $token, 'version' => $this->shelves->shelf('ada')->version]));
         self::assertSame(303, $this->answer('/game/old/note/remove', 'POST', ['_token' => $token]));
         $shelf = $this->shelves->shelf('ada');
         self::assertSame([1, 1, 1], [\count($shelf->copies()), \count($shelf->wishes()), \count($shelf->notes())]);
@@ -201,7 +202,7 @@ final class AccessTest extends ScreensTestCase
 
         $version = $this->shelves->shelf('ada')->version;
 
-        foreach (['/copy/box/remove', '/game/azul/wish/remove', '/game/azul/wish/down', '/game/go/wish/up', '/game/azul/note/remove'] as $path) {
+        foreach (['/mine/remove', '/copy/box/remove', '/game/azul/wish/remove', '/game/azul/wish/down', '/game/go/wish/up', '/game/azul/note/remove'] as $path) {
             foreach ([[], ['_token' => ''], ['_token' => 'wrong']] as $fields) {
                 self::assertSame(403, $this->answer($path, 'POST', $fields), $path);
             }
@@ -225,6 +226,12 @@ final class AccessTest extends ScreensTestCase
         $this->client->request('HEAD', '/shelf/copy/box/remove');
         self::assertResponseIsSuccessful();
         self::assertSame(405, $this->answer('/copy/box/remove', 'DELETE'));
+        self::assertStringContainsString('Remove all my copies?', $this->open('/mine/remove'));
+        // Without the version its page gives, the button never empties a shelf.
+        $token = $this->values('input[name="_token"]', 'value')[0];
+        self::assertSame(303, $this->answer('/mine/remove', 'POST', ['_token' => $token]));
+        self::assertResponseRedirects('/shelf/mine?refused=stale');
+        self::assertSame(400, $this->answer('/mine/remove', 'POST', ['_token' => $token, 'version' => 'x']));
         self::assertCount(1, $this->shelves->shelf('ada')->copies());
     }
 

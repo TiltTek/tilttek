@@ -30,7 +30,7 @@ Their names start with `tilttek_game_shelf_`:
 | `mine`, `wishes`, `notes`, `games`, `imported`, `export` | GET |
 | `member`, `member_wishes` | GET |
 | `copy_add`, `copy_edit`, `wish`, `note`, `sharing`, `import` | GET, POST |
-| `copy_remove`, `wish_remove`, `note_remove` | GET to confirm, POST |
+| `mine_remove`, `copy_remove`, `wish_remove`, `note_remove` | GET to confirm, POST |
 | `wish_up`, `wish_down` | POST |
 | `css` | GET, public |
 

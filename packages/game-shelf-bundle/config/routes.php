@@ -29,6 +29,7 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add(MembersController::CSS, '/_assets/game-shelf.css')->controller([MembersController::class, 'css'])->methods(['GET']);
 
     $routes->add(CopiesController::LIST, '/mine')->controller([CopiesController::class, 'list'])->methods(['GET']);
+    $routes->add(CopiesController::REMOVE_ALL, '/mine/remove')->controller([CopiesController::class, 'removeAll'])->methods($form);
     $routes->add(CopiesController::ADD, '/game/{game}/copy')->controller([CopiesController::class, 'add'])->methods($form)->requirements($game);
     $routes->add(CopiesController::EDIT, '/copy/{copy}')->controller([CopiesController::class, 'edit'])->methods($form)->requirements($copy);
     $routes->add(CopiesController::REMOVE, '/copy/{copy}/remove')->controller([CopiesController::class, 'remove'])->methods($form)->requirements($copy);

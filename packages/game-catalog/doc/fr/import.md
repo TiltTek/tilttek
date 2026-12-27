@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8c1f6310fe0a158b978c519d1076b2f858a840b5e017f326a49486c3920f4ba -->
+<!-- phil-dev source-sha256=dc3080032e92a2efda6f5692ae49f31a718436a06b1cd89e7d165782671ab8a0 -->
 # Import de collection
 
 Un membre importe sa collection depuis le fichier qu'il exporte d'un autre catalogue. L'import lit le fichier, y trouve
@@ -54,13 +54,17 @@ Le fichier est téléversé par un membre et personne ne l'a vérifié : `Limits
 
 Un fichier qui n'est pas en UTF-8, n'a pas d'en-tête ou n'a pas une colonne obligatoire lève `InvalidCollectionFile`.
 Une ligne qui ne peut pas être lue — un identifiant hors de sa forme, un statut qui n'est ni oui ni non, une priorité ou
-des parties hors des bornes, un jeu déjà présent sur une ligne antérieure, une cellule manquante parmi les colonnes
-lues, une cellule remplie au-delà de l'en-tête — est écartée avec son numéro, l'en-tête étant la ligne 1, et le lecteur
-continue.
+des parties hors des bornes, une cellule manquante parmi les colonnes lues, une cellule remplie au-delà de l'en-tête —
+est écartée avec son numéro, l'en-tête étant la ligne 1, et le lecteur continue. Un jeu sur deux lignes n'est pas une
+erreur : un membre peut en posséder deux exemplaires.
 
 ## Trouver les jeux
 
 `CollectionImporter::import()` trouve l'entrée de chaque ligne par son identifiant. Il importe les jeux de rôle, sauf
 si on lui donne d'autres `GameKind` ; une entrée masquée ou absente du catalogue va dans `unmatched`, une entrée d'un
-autre genre dans `otherKinds`, et une entrée déjà importée d'une ligne antérieure — le même jeu sous un autre
-identifiant — est comptée dans `duplicates`.
+autre genre dans `otherKinds`, chaque identifiant une fois.
+
+Les lignes d'une même entrée — deux exemplaires d'un jeu, ou le même jeu sous deux identifiants — font un seul élément,
+et celles qui suivent la première sont comptées dans `duplicates`. L'élément a tous les statuts que donnent ses lignes,
+la plus haute priorité et le plus grand nombre de parties. Quand un exemplaire a été vendu et qu'un autre est encore
+possédé, le jeu est possédé.

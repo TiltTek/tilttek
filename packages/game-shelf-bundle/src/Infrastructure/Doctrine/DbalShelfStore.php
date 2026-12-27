@@ -41,7 +41,7 @@ final readonly class DbalShelfStore implements ShelfRegistry, ShelfStore
     /** The rows one statement writes: a first import may bring thousands. */
     private const int INSERTED = 50;
 
-    /** The members one statement names. */
+    /** The members, or the rows to delete, one statement names. */
     private const int NAMED = 500;
 
     public function __construct(
@@ -235,8 +235,8 @@ final readonly class DbalShelfStore implements ShelfRegistry, ShelfStore
             $before[$id] = $read($row);
         }
 
-        foreach (array_keys(array_diff_key($kept, $rows)) as $id) {
-            $this->connection->delete($table, ['shelf' => $sequence, $key => $id]);
+        foreach (array_chunk(array_keys(array_diff_key($kept, $rows)), self::NAMED) as $gone) {
+            $this->connection->executeStatement('DELETE FROM '.$table.' WHERE shelf = ? AND '.$key.' IN (?)', [$sequence, $gone], [ParameterType::INTEGER, ArrayParameterType::STRING]);
         }
 
         $positions = Positions::of($kept, array_keys($rows));

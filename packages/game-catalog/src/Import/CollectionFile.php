@@ -11,7 +11,7 @@ namespace Tilttek\GameCatalog\Import;
 final readonly class CollectionFile
 {
     /**
-     * @param list<CollectionRow> $rows
+     * @param list<CollectionRow> $rows   in the order of the file; a member who owns two copies of a game has two rows of it
      * @param list<RowError>      $errors
      */
     public function __construct(public array $rows, public array $errors = [], public int $moreErrors = 0)

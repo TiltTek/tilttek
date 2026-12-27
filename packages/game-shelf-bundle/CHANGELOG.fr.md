@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f210e7500afd90e8e37e943e6c1c2111ee8f6def581fd44e1939043101fa8301 -->
+<!-- phil-dev source-sha256=a5d0a9204a4cc417d4bc6a363f4a435f67b710c7d1e38d35bf27553cf1b7d9b4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,11 +23,14 @@ La prochaine version est la 0.1.0-alpha.
 - La ludothèque et la liste de souhaits d'un autre membre, dans la mesure où il les montre.
 - Le choix de montrer ses jeux aux soirées, à part de la visibilité de la ludothèque, avec `NightGames` et un adaptateur
   pour `tilttek/game-night`.
-- L'importation d'une collection exportée de BoardGameGeek ou de RPGGeek, dont la synchronisation est refusée pour un
-  fichier lu en partie, et les fichiers CSV d'une ludothèque. Un fichier qui dit 0 partie garde celles
-  tapées dans une note.
+- L'importation d'une collection exportée de BoardGameGeek ou de RPGGeek, et les fichiers CSV d'une ludothèque. La
+  synchronisation est refusée pour un fichier lu en partie : le rapport dit que rien n'a été retiré, et nomme la ligne en
+  cause. Deux exemplaires d'un jeu ne retiennent rien. Un fichier qui dit 0 partie garde celles tapées dans une note.
+- « Retirer tous mes exemplaires », avec une page qui demande de confirmer : un fichier vide ne vide jamais une
+  ludothèque.
 - Les ports `ShelfAccess`, `MemberDirectory`, `GameIndex` et `ShelfRegistry`.
 - Les événements de `tilttek/game-shelf`, distribués par le répartiteur d'événements de l'application ; un écouteur qui
   échoue est noté au journal et n'arrête pas les suivants.
 - L'exportation et l'effacement d'un membre par `phil/privacy-bundle`, et `ShelfForgetter` sans lui.
 - Les textes des pages en anglais et en français.
+- La recette dit de donner d'abord le catalogue de jeux : le conteneur ne se compile pas sans lui.

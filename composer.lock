@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2881f3be6940495dee21d20e34bbcb25",
+    "content-hash": "af03c5b350344e2c89e4aa23d5a2bb15",
     "packages": [],
     "packages-dev": [
         {
@@ -1923,17 +1923,11 @@
         },
         {
             "name": "phil/checkin",
-            "version": "0.3.1-alpha",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/parler-haut-interagir-librement/checkin.git",
-                "reference": "ffcc611e67093994e054c7429d902b2be236e871"
-            },
+            "version": "dev-main",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/checkin/zipball/ffcc611e67093994e054c7429d902b2be236e871",
-                "reference": "ffcc611e67093994e054c7429d902b2be236e871",
-                "shasum": ""
+                "type": "path",
+                "url": "../../Phil/phil/packages/checkin",
+                "reference": "c9a621889ffa85edc3a46539efa8c04ebd483ff6"
             },
             "require": {
                 "ext-sodium": "*",
@@ -1957,7 +1951,11 @@
                     "Phil\\Checkin\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Phil\\Checkin\\Tests\\": "tests/"
+                }
+            },
             "license": [
                 "MIT"
             ],
@@ -1979,30 +1977,22 @@
                 "offline",
                 "ticketing"
             ],
-            "support": {
-                "issues": "https://github.com/parler-haut-interagir-librement/checkin/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/checkin/tree/0.3.1-alpha"
-            },
-            "time": "2026-12-22T22:00:00+00:00",
-            "published-time": "2026-12-23T01:02:50+00:00"
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "phil/checkin-bundle",
-            "version": "0.4.0-alpha",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/parler-haut-interagir-librement/checkin-bundle.git",
-                "reference": "521527b3f77e5585c9fc1588a70cc85aa4d119d5"
-            },
+            "version": "dev-main",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/checkin-bundle/zipball/521527b3f77e5585c9fc1588a70cc85aa4d119d5",
-                "reference": "521527b3f77e5585c9fc1588a70cc85aa4d119d5",
-                "shasum": ""
+                "type": "path",
+                "url": "../../Phil/phil/packages/checkin-bundle",
+                "reference": "78e2a6964dd69cc01d31e9a1ad9c51e40cbc7871"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
-                "phil/checkin": "^0.2.1@dev || ^0.3@dev",
+                "phil/checkin": "^0.3.2@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
@@ -2043,7 +2033,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.4.x-dev"
+                    "dev-main": "0.5.x-dev"
                 }
             },
             "autoload": {
@@ -2051,7 +2041,11 @@
                     "Phil\\CheckinBundle\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Phil\\CheckinBundle\\Tests\\": "tests/"
+                }
+            },
             "license": [
                 "MIT"
             ],
@@ -2073,12 +2067,10 @@
                 "symfony-bundle",
                 "ticketing"
             ],
-            "support": {
-                "issues": "https://github.com/parler-haut-interagir-librement/checkin-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/checkin-bundle/tree/0.4.0-alpha"
-            },
-            "time": "2026-12-18T22:00:00+00:00",
-            "published-time": "2026-12-19T02:48:58+00:00"
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "phil/commerce-bundle",

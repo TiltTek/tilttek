@@ -14,9 +14,9 @@ final readonly class CollectionImport
 {
     /**
      * @param list<CollectionItem> $items      in the order of the file, one per entry
-     * @param list<ExternalId>     $unmatched  no visible entry holds them: a member may propose the game
-     * @param list<ExternalId>     $otherKinds their entry is of a kind not imported
-     * @param int                  $duplicates rows of an entry already imported from an earlier row
+     * @param list<ExternalId>     $unmatched  no visible entry holds them, each once: a member may propose the game
+     * @param list<ExternalId>     $otherKinds their entry is of a kind not imported, each once
+     * @param int                  $duplicates rows merged into the item of an earlier row, of the same entry
      */
     public function __construct(
         public array $items,

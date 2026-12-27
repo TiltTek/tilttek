@@ -4,5 +4,9 @@
     },
     "copy-from-recipe": {
         "config/": "%CONFIG_DIR%/"
-    }
+    },
+    "post-install-output": [
+        "  * Before anything else, give the <comment>catalogue of games</>: the container does not build without it. Name your <comment>Tilttek\\GameCatalog\\Contract\\CatalogStore</> in <comment>catalog_store</>, in <comment>%CONFIG_DIR%/packages/tilttek_game_shelf.yaml</>, or define the service <comment>Tilttek\\GameCatalog\\Catalog</>.",
+        "  * Then say who the viewer is, and create the tables: see <comment>vendor/tilttek/game-shelf-bundle/doc/installation.md</>."
+    ]
 }

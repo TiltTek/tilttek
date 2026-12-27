@@ -155,6 +155,46 @@ final class GameShelvesTest extends TestCase
         $this->shelves->remove('member', 'c1');
     }
 
+    public function testEveryCopyIsRemovedAtOnceAndTheRestStays(): void
+    {
+        $this->shelves->place('member', new Copy('one', 'harbour', [CopyStatus::Owned, CopyStatus::ForTrade]));
+        $this->shelves->place('member', new Copy('two', 'harbour', imported: true));
+        $this->shelves->wish('member', new Wish('tide'));
+        $this->shelves->note('member', new Note('harbour', 8));
+
+        $seen = $this->shelves->share('member', Visibility::Members, Visibility::Public);
+        $this->observed->take();
+
+        $shelf = $this->shelves->removeAll('member', $seen->version);
+
+        self::assertEquals($this->store->shelf('member'), $shelf);
+        self::assertEquals(new Shelf('member', [], [new Wish('tide')], [new Note('harbour', 8)], Visibility::Members, Visibility::Public, $seen->version + 1), $shelf);
+        self::assertEquals([new CopyWithdrawnFromTrade('member', 'one', 'harbour'), new CopyRemoved('member', 'one', 'harbour'), new CopyRemoved('member', 'two', 'harbour')], $this->observed->take());
+        // The form sent twice: the shelf is as the member asked.
+        self::assertEquals($shelf, $this->shelves->removeAll('member', $seen->version));
+    }
+
+    public function testACopyPlacedSinceTheMemberLookedIsNotRemovedUnseen(): void
+    {
+        $seen = $this->shelves->place('member', new Copy('one', 'harbour'));
+        $this->shelves->place('member', new Copy('two', 'tide'));
+
+        try {
+            $this->shelves->removeAll('member', $seen->version);
+            self::fail('The shelf changed.');
+        } catch (ShelfConflict) {
+            self::assertCount(2, $this->store->shelf('member')->copies());
+        }
+
+        self::assertSame([], $this->shelves->removeAll('member')->copies());
+    }
+
+    public function testAShelfWithoutACopyIsLeftAsItIs(): void
+    {
+        self::assertSame(0, $this->shelves->removeAll('member')->version);
+        self::assertSame(0, $this->store->shelf('member')->version);
+    }
+
     public function testAGameIsWishedMovedAndWithdrawn(): void
     {
         $this->shelves->wish('member', new Wish('harbour'));

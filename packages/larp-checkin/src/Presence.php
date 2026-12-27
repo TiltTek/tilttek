@@ -8,8 +8,8 @@ use DateTimeImmutable;
 
 /**
  * A participant as the gates saw them: how many times they came in, whether they are still inside, and when they
- * last came in. To verify, the order of their scans is not certain — an exit scanned offline and synchronised after their
- * return —: they may be on the site whatever `inside` says, until their next scan made online.
+ * last came in. To verify, the gates cannot say whether they are on the site — an exit scanned offline and synchronised
+ * after their return, or an exit refused to someone inside —: the safety list keeps them until a scan settles it.
  */
 final readonly class Presence
 {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2aa41bfa024da8a7224ad5c99b4cc1bdd41cbec2133039157adfb767fc7b04ae -->
+<!-- phil-dev source-sha256=3cfe63fb456c6b70ee96e3a473b49217985b1868330efc94046cd4e0b84163c5 -->
 # Installation
 
 ```sh
@@ -25,6 +25,10 @@ tilttek_game_night:
     resource: '@TilttekGameNightBundle/config/routes.php'
     prefix: /game-nights
 ```
+
+Le conteneur ne se compile pas sans le catalogue de jeux : avec Symfony Flex, `composer require` se termine sur l'erreur
+de `cache:clear`, qui nomme `Tilttek\GameCatalog\Catalog`. Réglez d'abord `catalog_store` dans
+`config/packages/tilttek_game_night.yaml`, ou définissez ce service, puis lancez de nouveau `composer install`.
 
 ## Les recettes du kit
 

@@ -26,7 +26,8 @@ $result->shelf;           // the shelf kept
 Each game of the file is split between a copy and a wish:
 
 - its statuses owned, previously owned, preordered and for trade make **one copy whose identifier is the game's**,
-  marked `imported`;
+  marked `imported`. A game on two rows, whose member owns two copies, is one copy all the same: the member adds the
+  other by hand;
 - its statuses wishlist, want to buy, want in trade and want to play make **a wish**, at the level its priority
   gives when the priority is 1 to 5;
 - its plays, when the file counts some, become the plays of the member's **note** of the game.
@@ -76,9 +77,19 @@ A synchronized import never touches:
   imported: the identifiers in `unmatched` and `otherKinds` of the `CollectionImport` are looked up in the catalogue,
   one read each.
 
-It moves no copy at all when a row of the file is in error, a game listed twice included, or when no game was read in it:
-the games missing from the import may be those that could not be read. The import then adds and updates only. Show the
-member `$found->file->errors`, and import the file again once it is corrected.
+It moves no copy at all when a row of the file is in error, or when no game was read in it: the games missing from the
+import may be those that could not be read. The import then adds and updates only, and says so:
+
+```php
+$result->synchronizationRefused; // true: no copy was moved to previously owned
+$result->unreadRows;             // the first rows in error, with their line and why
+```
+
+Tell the member that nothing was removed, show them the rows, and import the file again once it is corrected. A game on
+two rows is no error, and holds nothing back.
+
+An empty file never empties a shelf. A member who has no game left removes every copy with
+[`removeAll()`](shelves.md#removing-every-copy).
 
 An import of only some kinds of games moves the copies of the other kinds only when the file no longer names them at
 all: a file that still lists them keeps them through `otherKinds`.

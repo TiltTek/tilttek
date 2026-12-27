@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\LarpCheckin\Tests\Unit;
 
 use DateTimeImmutable;
-use Phil\Checkin\Attendance;
+use Phil\Checkin\Direction;
 use Phil\Checkin\ScanOutcome;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -47,10 +47,6 @@ final class SiteRegisterTest extends TestCase
      */
     public function testAParticipantWhoCameBackBeforeTheirExitWasSynchronisedStaysOnTheSafetyList(): void
     {
-        if (!property_exists(Attendance::class, 'toVerify')) {
-            self::markTestSkipped('phil/checkin says when a presence is to verify from 0.3.2 on.');
-        }
-
         $game = new Game();
         $game->scan('ticket-ana', at: '2027-05-01 09:00:00 UTC');
         $game->scan('ticket-ana', at: '2027-05-01 13:00:00 UTC');
@@ -68,6 +64,21 @@ final class SiteRegisterTest extends TestCase
         // The next scan made online settles it.
         $game->scan('ticket-ana', ScanOutcome::CheckedOut, '2027-05-01 18:00:00 UTC');
         self::assertSame([], $register->onSite());
+    }
+
+    /**
+     * The badge of Ana is revoked while she is on the site: the gate refuses her exit, and she may have left all the same.
+     */
+    public function testAParticipantWhoseExitWasRefusedIsToVerify(): void
+    {
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-05-01 09:00:00 UTC');
+        $game->scan('ticket-ben', at: '2027-05-01 09:00:00 UTC');
+        $game->scan('ticket-ana', ScanOutcome::Revoked, '2027-05-01 12:00:00 UTC', direction: Direction::Out);
+
+        $onSite = new SiteRegister($game->ledger, $game->roster)->onSite();
+
+        self::assertSame([['member:ana', true], ['member:ben', false]], array_map(static fn (Presence $presence): array => [$presence->participant->participantId, $presence->toVerify], $onSite));
     }
 
     public function testThePresencesOnTheSafetyListAreThoseInsideOrToVerify(): void

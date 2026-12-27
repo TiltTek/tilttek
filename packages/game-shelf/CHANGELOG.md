@@ -10,14 +10,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
+### Added
+
+- `GameShelves::removeAll()` removes every copy of a shelf at once, those entered by hand included, and keeps the wishes
+  and the notes. It takes the version of the shelf the member saw, so that a copy placed since is not removed unseen. An
+  empty file still empties nothing.
+- `ShelfImport::$synchronizationRefused` says that a synchronized import moved no copy, and `ShelfImport::$unreadRows`
+  names the first rows of the file in error: tell the member that nothing was removed, and why.
+
+### Changed
+
+- Requires `tilttek/game-catalog` 0.1.2, which reads two copies of a game: such a file synchronizes the shelf, where it
+  was held back as in error.
+
 ### Fixed
 
 - Importing a file that says 0 plays no longer replaces the plays a member typed in their note: a collection gives 0 for
   every game when its member logs no play.
 - A synchronized import moved to previously owned the games of the rows it could not read — a whole collection, when its
   statuses were written in a way the reader refuses. A file with a row in error, or in which no game was read, now adds
-  and updates only: `copiesPreviouslyOwned` is 0, and `CollectionImport::$file` says which rows to correct before the
-  file is imported again. A member who really has no game left moves the last copies by hand.
+  and updates only.
 
 ## 0.2.1-alpha - 2026-12-26
 

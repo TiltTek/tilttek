@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eba52d73267baef1e71b72d993f901f143520a563d31f670c633d65bb545ca3f -->
+<!-- phil-dev source-sha256=6e5a8246a9505e8267c08f9a2577d269a38bd3f06ecc88a0ec2e7a2d85856874 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -7,7 +7,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 
 | Type | Rôle |
 |---|---|
-| `GameShelves` | Le service : exemplaires, souhaits et leur ordre, notes, visibilité, importation et jeux que les membres peuvent apporter. |
+| `GameShelves` | Le service : exemplaires placés et retirés un à un ou tous d'un coup, souhaits et leur ordre, notes, visibilité, importation et jeux que les membres peuvent apporter. |
 | `Shelf` | L'étagère d'un membre : ses exemplaires, ses souhaits dans l'ordre du membre, ses notes, sa visibilité et sa version. |
 | `Copy` | Une boîte : son jeu, ses statuts, son édition, son emplacement, si elle peut être apportée et si une importation l'a placée. |
 | `CopyStatus` | Possédé, possédé auparavant, précommandé ou à échanger. |
@@ -19,7 +19,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | `Viewer` | Le membre, un autre membre, ou n'importe qui. |
 | `ShelfView` | Ce qu'un observateur voit d'une étagère. |
 | `BringableGame` | Un jeu qu'un membre peut apporter à une soirée de jeux. |
-| `ShelfImport` | Ce qu'une importation a changé. |
+| `ShelfImport` | Ce qu'une importation a changé, et si sa synchronisation a été refusée. |
 | `ImportMode` | Si une importation ajoute seulement, ou synchronise les exemplaires importés avec le fichier. |
 
 ## Exportation

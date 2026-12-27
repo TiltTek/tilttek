@@ -62,7 +62,7 @@ final class CollectionImportsTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{0: string, 1?: int}>
      */
     public static function complete(): iterable
     {
@@ -71,15 +71,16 @@ final class CollectionImportsTest extends TestCase
         yield 'in capitals' => ["OBJECTID,OWN\n230802,1\n"];
         yield 'between quotes' => ["\"objectid\",\"own\"\n230802,1\n"];
         yield 'a byte order mark, then quotes' => ["\u{FEFF}\"own\",\"objectid\"\n1,230802\n"];
+        yield 'with two copies of a game' => ["objectid,own\n230802,1\n230802,1\n", 2];
         yield 'with the line ends of Windows' => ["objectid,own\r\n230802,1\r\n"];
     }
 
     #[DataProvider('complete')]
-    public function testAFileOfTheWholeCollectionMarksWhatItNoLongerNames(string $contents): void
+    public function testAFileOfTheWholeCollectionMarksWhatItNoLongerNames(string $contents, int $rows = 1): void
     {
         $report = $this->import($contents);
 
-        self::assertSame([null, 1, 1, 1], [$report->refusal, $report->rows, $report->copiesAdded, $report->previouslyOwned]);
+        self::assertSame([null, $rows, 1, 1], [$report->refusal, $report->rows, $report->copiesAdded, $report->previouslyOwned]);
         self::assertSame([[CopyStatus::PreviouslyOwned], [CopyStatus::Owned], [CopyStatus::Owned]], [$this->statuses('chess'), $this->statuses('box'), $this->statuses('azul')]);
     }
 

@@ -1,6 +1,6 @@
 tilttek_play_log:
-    # The service that keeps the catalogue of games, a Tilttek\GameCatalog\Contract\CatalogStore. Without it, the
-    # application defines Tilttek\GameCatalog\Catalog.
+    # Set this first: the container does not build without a catalogue of games. It is the service that keeps it, a
+    # Tilttek\GameCatalog\Contract\CatalogStore; or define the service Tilttek\GameCatalog\Catalog yourself.
     # catalog_store: App\Game\DoctrineCatalogStore
     # The service that says who the viewer is and which groups they play in. Every screen is refused without it.
     # player_access: App\Play\PlayAccess

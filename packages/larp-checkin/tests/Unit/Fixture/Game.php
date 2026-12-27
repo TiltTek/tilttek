@@ -89,10 +89,10 @@ final readonly class Game
     /**
      * Records a scan of a credential at the main gate, decided on its attendance in the ledger.
      */
-    public function scan(string $credentialId, ScanOutcome $outcome = ScanOutcome::Admitted, string $at = '2027-05-01 10:00:00 UTC', bool $offline = false): void
+    public function scan(string $credentialId, ScanOutcome $outcome = ScanOutcome::Admitted, string $at = '2027-05-01 10:00:00 UTC', bool $offline = false, ?Direction $direction = null): void
     {
         $credential = Credential::of($credentialId, null, [CheckpointId::of('gate')], null, null, null);
-        $direction = ScanOutcome::CheckedOut === $outcome || ScanOutcome::NotInside === $outcome ? Direction::Out : Direction::In;
+        $direction ??= ScanOutcome::CheckedOut === $outcome || ScanOutcome::NotInside === $outcome ? Direction::Out : Direction::In;
         $seen = $this->ledger->attendance($credentialId);
         $when = new DateTimeImmutable($at);
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7b58c22c5842358575e091907869c08e29278712c85caca5639e6e0cbb19f8d -->
+<!-- phil-dev source-sha256=79700f4086be5c72ce33505642725655d817f7a7079ac896779d7f52eb1bc003 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,3 +29,4 @@ La prochaine version est la 0.1.0-alpha.
 - Les textes des pages en anglais et en français.
 - `phil/ux-kit-bundle` est exigé, avec ses recettes `alert`, `badge` et `button` déclarées : les pages les appellent par
   `phil_ux_kit()`.
+- La recette dit de donner d'abord le catalogue de jeux : le conteneur ne se compile pas sans lui.

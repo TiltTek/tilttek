@@ -24,8 +24,8 @@
         "phil/almanac": "^0.2@dev",
         "phil/bench": "^0.1@dev",
         "phil/calendar-sync": "^0.1.8@dev",
-        "phil/checkin": "^0.3@dev",
-        "phil/checkin-bundle": "^0.4@dev || ^0.5@dev",
+        "phil/checkin": "^0.3.2@dev",
+        "phil/checkin-bundle": "^0.5.1@dev",
         "phil/commerce-bundle": "^0.8@dev",
         "phil/content-warnings": "^0.1@dev",
         "phil/content-warnings-bundle": "^0.2.1@dev",
@@ -140,6 +140,20 @@
         {
             "type": "path",
             "url": "../../Phil/phil/packages/calendar-sync",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../Phil/phil/packages/checkin",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../Phil/phil/packages/checkin-bundle",
             "options": {
                 "symlink": true
             }
