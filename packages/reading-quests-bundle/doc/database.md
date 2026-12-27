@@ -28,6 +28,10 @@ has none, and its `facts` as a JSON object.
 
 On MySQL and MariaDB, the identifiers compare byte by byte, as they do in PHP.
 
+`utf8mb4_bin` ignores the spaces that end a text: the lengths are compared too, so that of two identifiers that differ
+by these spaces only, neither reads, replaces nor erases what is the other's. A reading or a goal whose key another
+reader so took is refused with `InvalidReadingQuest`.
+
 ## Writers at once
 
 A new reading, at version 0, is inserted; a second one of the same number meets the primary key. A known one is updated

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee6a6198d3afde26a7359037bbe9084272811cf14124880888045bf62fc53de6 -->
+<!-- phil-dev source-sha256=560556427a0d9d5dcd69bc78fd5501b91716da184b6a98d4516be797b29d5f14 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/reading-quests-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les lectures et les objectifs d'un membre ne sont plus lus, remplacés, exportés ni effacés comme
+  ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent : les longueurs
+  sont comparées aussi. Il n'y a pas de migration.
+- Exige `tilttek/activity-bundle` 0.3.0-alpha, sa dernière version de sécurité, dont la migration est à exécuter sur
+  MySQL et MariaDB ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-26
 

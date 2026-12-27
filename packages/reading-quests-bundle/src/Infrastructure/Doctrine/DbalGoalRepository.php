@@ -26,7 +26,7 @@ final readonly class DbalGoalRepository implements GoalRepository
     #[Override]
     public function goal(string $member, int $year): ?ReadingGoal
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT year, target, unit FROM %s WHERE member = ? AND year = ?', ReadingTables::GOALS), [$member, $year]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT year, target, unit FROM %s WHERE %s AND year = ?', ReadingTables::GOALS, Rows::same('member')), [$member, $member, $year]);
 
         return false === $row ? null : $this->hydrate($row);
     }
@@ -36,6 +36,9 @@ final readonly class DbalGoalRepository implements GoalRepository
     {
         $values = ['target' => $goal->target, 'unit' => $goal->unit?->value];
         $key = ['member' => $member, 'year' => $goal->year];
+
+        // Before the update: MySQL would take the row of the other member for this one's.
+        Rows::assertFree($this->connection, ReadingTables::GOALS, Rows::near('member').' AND year = ?', [$member, $member, $goal->year]);
 
         // A driver counts the rows an UPDATE matched or the rows it changed: an insertion that meets the row of the
         // year, unchanged or written by another request in between, updates it.
@@ -53,7 +56,7 @@ final readonly class DbalGoalRepository implements GoalRepository
     #[Override]
     public function remove(string $member, int $year): void
     {
-        $this->connection->delete(ReadingTables::GOALS, ['member' => $member, 'year' => $year]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND year = ?', ReadingTables::GOALS, Rows::same('member')), [$member, $member, $year]);
     }
 
     /**
@@ -65,7 +68,7 @@ final readonly class DbalGoalRepository implements GoalRepository
     {
         return array_map(
             $this->hydrate(...),
-            $this->connection->fetchAllAssociative(\sprintf('SELECT year, target, unit FROM %s WHERE member = ? ORDER BY year', ReadingTables::GOALS), [$member]),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT year, target, unit FROM %s WHERE %s ORDER BY year', ReadingTables::GOALS, Rows::same('member')), [$member, $member]),
         );
     }
 
@@ -74,7 +77,7 @@ final readonly class DbalGoalRepository implements GoalRepository
      */
     public function eraseMember(string $member): void
     {
-        $this->connection->delete(ReadingTables::GOALS, ['member' => $member]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ReadingTables::GOALS, Rows::same('member')), [$member, $member]);
     }
 
     /**
