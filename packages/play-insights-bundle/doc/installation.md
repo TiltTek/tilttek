@@ -41,8 +41,8 @@ which starts with the kind and the day, serves the reads by period. Without the 
 Until 0.2, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
 server, `utf8mb4_0900_ai_ci` on MySQL 8, which ignores case and accents. The identifiers and the codes now take
 `utf8mb4_bin`: `doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is
-kept. MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large ones. On PostgreSQL and
-SQLite, which already compare the bytes, there is nothing to run.
+kept. It was tried on MySQL 8.4 and MariaDB 11.8. MySQL rewrites the tables and holds the writes meanwhile: choose a
+quiet moment for large ones. On PostgreSQL and SQLite, which already compare the bytes, there is nothing to run.
 
 Without the ORM, bring each table to its new columns in a migration of the application:
 

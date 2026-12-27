@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d51a15159d751ec375009aaa9a57d72eb3a52d030def0e5ad1ca8325b9a1a4d6 -->
+<!-- phil-dev source-sha256=e0639649666048ebff7dde423dae43333d33c828329f4e8d4f119d5fa93fc8c3 -->
 # Installation
 
 ```sh
@@ -43,8 +43,9 @@ de `PlayInsightsTables::configure($schema, $platform)` dans une migration à vou
 Avant la 0.2, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
 serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
 maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
-chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
-calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+chaque ligne est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les
+écritures pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà
+les octets, il n'y a rien à exécuter.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
