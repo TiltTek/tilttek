@@ -33,10 +33,11 @@ final readonly class DbalExclusionStore implements ExclusionStore
         $this->connection->transactional(static function (Connection $connection) use ($exclusion): void {
             $board = $exclusion->board ?? self::EVERY_BOARD;
             $connection->executeStatement(
-                \sprintf('DELETE FROM %s WHERE member = ? AND board = ? AND starts_at = ?', LeaderboardsTables::EXCLUSIONS),
-                [$exclusion->member->toString(), $board, $exclusion->from],
-                [ParameterType::STRING, ParameterType::STRING, Types::DATETIME_UTC_IMMUTABLE],
+                \sprintf('DELETE FROM %s WHERE %s AND board = ? AND starts_at = ?', LeaderboardsTables::EXCLUSIONS, Rows::same('member')),
+                [$exclusion->member->toString(), $exclusion->member->toString(), $board, $exclusion->from],
+                [3 => Types::DATETIME_UTC_IMMUTABLE],
             );
+            Rows::assertFree($connection, LeaderboardsTables::EXCLUSIONS, 'member = ? AND board = ? AND starts_at = ?', [$exclusion->member->toString(), $board, $exclusion->from], [ParameterType::STRING, ParameterType::STRING, Types::DATETIME_UTC_IMMUTABLE]);
             $connection->insert(LeaderboardsTables::EXCLUSIONS, [
                 'member' => $exclusion->member->toString(),
                 'board' => $board,
@@ -52,7 +53,7 @@ final readonly class DbalExclusionStore implements ExclusionStore
     #[Override]
     public function of(ResourceReference $member): array
     {
-        return $this->read('WHERE member = ? ORDER BY starts_at, board', [$member->toString()]);
+        return $this->read('WHERE '.Rows::same('member').' ORDER BY starts_at, board', [$member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -64,7 +65,7 @@ final readonly class DbalExclusionStore implements ExclusionStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', LeaderboardsTables::EXCLUSIONS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LeaderboardsTables::EXCLUSIONS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**

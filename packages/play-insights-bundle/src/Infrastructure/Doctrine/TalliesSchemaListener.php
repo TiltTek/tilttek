@@ -24,6 +24,6 @@ final readonly class TalliesSchemaListener
             return;
         }
 
-        $event->setSchema(PlayInsightsTables::configure($event->getSchema()));
+        $event->setSchema(PlayInsightsTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

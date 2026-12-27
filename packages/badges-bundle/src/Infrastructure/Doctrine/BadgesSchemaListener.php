@@ -24,6 +24,6 @@ final readonly class BadgesSchemaListener
             return;
         }
 
-        $event->setSchema(BadgesTables::configure($event->getSchema()));
+        $event->setSchema(BadgesTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

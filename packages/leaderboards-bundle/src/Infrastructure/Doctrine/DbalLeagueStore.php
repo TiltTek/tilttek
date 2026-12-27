@@ -38,7 +38,7 @@ final readonly class DbalLeagueStore implements LeagueStore
     #[Override]
     public function tier(string $board, ResourceReference $member): ?string
     {
-        $tier = $this->connection->fetchOne(\sprintf('SELECT tier FROM %s WHERE board = ? AND member = ?', LeaderboardsTables::LEAGUE_TIERS), [$board, $member->toString()]);
+        $tier = $this->connection->fetchOne(\sprintf('SELECT tier FROM %s WHERE board = ? AND %s', LeaderboardsTables::LEAGUE_TIERS, Rows::same('member')), [$board, $member->toString(), $member->toString()]);
 
         return false === $tier ? null : Rows::text($tier);
     }
@@ -46,12 +46,13 @@ final readonly class DbalLeagueStore implements LeagueStore
     #[Override]
     public function membership(string $board, string $week, ResourceReference $member): ?Membership
     {
-        return $this->membershipsWhere('board = ? AND week = ? AND member = ?', [$board, $week, $member->toString()])[0] ?? null;
+        return $this->membershipsWhere('board = ? AND week = ? AND '.Rows::same('member'), [$board, $week, $member->toString(), $member->toString()])[0] ?? null;
     }
 
     #[Override]
     public function join(string $board, string $week, ResourceReference $member, string $tier, DateTimeImmutable $at, int $size, int $cohort = League::NO_COHORT): Membership
     {
+        $this->assertAlone($board, $member);
         $division = null;
         $highest = 0;
 
@@ -123,13 +124,14 @@ final readonly class DbalLeagueStore implements LeagueStore
 
             foreach ($settlement->memberships as $membership) {
                 $connection->executeStatement(
-                    \sprintf('UPDATE %s SET movement = ? WHERE board = ? AND week = ? AND member = ?', LeaderboardsTables::LEAGUE_MEMBERSHIPS),
-                    [$membership->movement?->value, $membership->board, $membership->week, $membership->member->toString()],
+                    \sprintf('UPDATE %s SET movement = ? WHERE board = ? AND week = ? AND %s', LeaderboardsTables::LEAGUE_MEMBERSHIPS, Rows::same('member')),
+                    [$membership->movement?->value, $membership->board, $membership->week, $membership->member->toString(), $membership->member->toString()],
                 );
             }
 
             foreach ($tiers as $member => $tier) {
-                $connection->executeStatement(\sprintf('DELETE FROM %s WHERE board = ? AND member = ?', LeaderboardsTables::LEAGUE_TIERS), [$settlement->board, $member]);
+                $connection->executeStatement(\sprintf('DELETE FROM %s WHERE board = ? AND %s', LeaderboardsTables::LEAGUE_TIERS, Rows::same('member')), [$settlement->board, $member, $member]);
+                Rows::assertFree($connection, LeaderboardsTables::LEAGUE_TIERS, 'board = ? AND member = ?', [$settlement->board, $member]);
                 $connection->insert(LeaderboardsTables::LEAGUE_TIERS, ['board' => $settlement->board, 'member' => $member, 'tier' => $tier]);
             }
 
@@ -142,7 +144,7 @@ final readonly class DbalLeagueStore implements LeagueStore
     {
         $tiers = [];
 
-        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT board, tier FROM %s WHERE member = ? ORDER BY board', LeaderboardsTables::LEAGUE_TIERS), [$member->toString()]) as $row) {
+        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT board, tier FROM %s WHERE %s ORDER BY board', LeaderboardsTables::LEAGUE_TIERS, Rows::same('member')), [$member->toString(), $member->toString()]) as $row) {
             $tiers[Rows::text($row['board'])] = Rows::text($row['tier']);
         }
 
@@ -152,14 +154,25 @@ final readonly class DbalLeagueStore implements LeagueStore
     #[Override]
     public function membershipsOf(ResourceReference $member): array
     {
-        return $this->membershipsWhere('member = ?', [$member->toString()], 'ORDER BY board, week');
+        return $this->membershipsWhere(Rows::same('member'), [$member->toString(), $member->toString()], 'ORDER BY board, week');
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', LeaderboardsTables::LEAGUE_TIERS), [$member->toString()]))
-            + Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', LeaderboardsTables::LEAGUE_MEMBERSHIPS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LeaderboardsTables::LEAGUE_TIERS, Rows::same('member')), [$member->toString(), $member->toString()]))
+            + Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LeaderboardsTables::LEAGUE_MEMBERSHIPS, Rows::same('member')), [$member->toString(), $member->toString()]));
+    }
+
+    /**
+     * Refuses a member whose identifier differs by final spaces only from one the league already knows, before they join:
+     * MySQL and MariaDB keep one tier for the two, and the settlement of the week would stop on the second.
+     */
+    private function assertAlone(string $board, ResourceReference $member): void
+    {
+        foreach ([LeaderboardsTables::LEAGUE_TIERS, LeaderboardsTables::LEAGUE_MEMBERSHIPS] as $table) {
+            Rows::assertFree($this->connection, $table, 'board = ? AND '.Rows::near('member'), [$board, $member->toString(), $member->toString()]);
+        }
     }
 
     /**

@@ -49,7 +49,7 @@ final class Server
     public static function connect(string $url): Connection
     {
         $connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
-        $tables = ExchangeTables::configure(Schema::editor()->create())->getTables();
+        $tables = ExchangeTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
 
         if (!isset(self::$created[$url])) {
             foreach ($tables as $table) {

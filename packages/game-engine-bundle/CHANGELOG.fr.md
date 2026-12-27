@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11a6c61f1405d4b5aaca4c54e2d4a279f2ecde98e7a1baf8d907f749f6e599ca -->
+<!-- phil-dev source-sha256=15fe9d8afe75924d1fc87703345b8b4f29315f05236a298b9d434ee3ffc821f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/game-engine-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis la
+0.3](doc/fr/storage.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'identifiant `Table-1` n'ouvre, n'allonge et ne retire plus la table `table-1` : les tables
+  prenaient la collation par défaut du serveur, qui ignore la casse et les accents. `GameEngineTables::configure()`
+  prend la plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, l'identifiant `table-1` suivi d'une espace n'ouvre plus ni ne supprime la table `table-1` : ces
+  bases ignorent les espaces à la fin d'un texte, et les longueurs sont comparées aussi.
 
 ## 0.3.1-alpha - 2026-12-22
 

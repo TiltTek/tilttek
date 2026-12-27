@@ -6,6 +6,26 @@ All notable changes to `tilttek/table-safety-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [From 0.4 to 0.5](doc/upgrading.md#from-04-to-05). On PostgreSQL, there is nothing
+to run.
+
+### Security
+
+- On MySQL and MariaDB, the lines and veils, the session zero and the stars and wishes of `ann` are no longer read,
+  replaced, exported or erased as those of `Ann` or `ánn`: the tables took the default collation of the server, which
+  ignores case and accents. `TableSafetyTables::configure()` takes the platform of the connection, which the schema
+  listener gives.
+- On MySQL and MariaDB, the lines and veils, the session zero, the stars and wishes and the place at the table of `ann`
+  are no longer read, counted, exported or erased as those of a member whose identifier differs by final spaces only,
+  which these databases ignore: the lengths are compared too. A row whose key is already the other's is refused with
+  `InvalidAnswer`, which the forms show as an error, and theirs stays as it is.
+
 ## 0.4.0-alpha - 2026-12-26
 
 The answers gain a place in the database, which takes a migration; the renewal of a subscription is a `POST` with a CSRF

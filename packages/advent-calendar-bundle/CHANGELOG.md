@@ -8,13 +8,29 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [Upgrading from 0.2](doc/database.md#upgrading-from-02). On PostgreSQL, there is
+nothing to run.
 
 ### Changed
 
+- The development requirements take `symfony/dom-crawler`, which the functional tests read the pages with.
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
+
+### Security
+
+- On MySQL and MariaDB, a box opened by `ann` no longer stands open for `Ann` or `ánn`, who could not open it, and the
+  openings of one are no longer exported or erased with the other's: the tables took the default collation of the
+  server, which ignores case and accents. `AdventCalendarTables::configure()` takes the platform of the connection,
+  which the schema listener gives.
+- On MySQL and MariaDB, the boxes opened of `ann` are no longer read, counted, exported or erased as those of a member
+  whose identifier differs by final spaces only, which these databases ignore: the lengths are compared too. A row whose
+  key is already the other's is refused with `InvalidCalendar`, and theirs stays as it is.
 
 ## 0.2.0-alpha - 2026-12-22
 

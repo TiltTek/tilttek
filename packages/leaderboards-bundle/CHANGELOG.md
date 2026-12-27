@@ -8,10 +8,28 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [Upgrading from 0.3](doc/database.md#upgrading-from-03). On PostgreSQL, there is
+nothing to run.
+
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
+
+### Security
+
+- On MySQL and MariaDB, the scores, the exclusions and the choice to appear by name or pseudonym of `ann` are no longer
+  read, replaced, exported or erased as those of `Ann` or `ánn`: the tables took the default collation of the server,
+  which ignores case and accents. `LeaderboardsTables::configure()` takes the platform of the connection, which the
+  schema listener gives.
+- On MySQL and MariaDB, the scores, exclusions, leagues, leads and appearances of `ann` are no longer read, counted,
+  exported or erased as those of a member whose identifier differs by final spaces only, which these databases ignore:
+  the lengths are compared too. A row whose key is already the other's is refused with `InvalidLeaderboard`, and theirs
+  stays as it is. A projection then stops at that activity, until one of the two identifiers is corrected.
 
 ## 0.3.2-alpha - 2026-12-22
 

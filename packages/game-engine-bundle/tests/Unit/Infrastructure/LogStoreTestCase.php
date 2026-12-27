@@ -41,7 +41,7 @@ abstract class LogStoreTestCase extends TestCase
         $schemaManager = $this->connection->createSchemaManager();
         $current = $schemaManager->introspectSchema();
 
-        foreach ($this->connection->getDatabasePlatform()->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($current, GameEngineTables::configure($current))) as $sql) {
+        foreach ($this->connection->getDatabasePlatform()->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($current, GameEngineTables::configure($current, $this->connection->getDatabasePlatform()))) as $sql) {
             $this->connection->executeStatement($sql);
         }
 

@@ -24,6 +24,9 @@ ask to drop them.
   reservations of the same reward count the units held one after the other. On MySQL and MariaDB the count is a
   locking read (`FOR UPDATE`): in `REPEATABLE READ` a plain read sees the snapshot of the transaction's first read,
   taken before the lock or by an enclosing transaction, and would miss a reservation written meanwhile.
+  From MariaDB 11.6.2, whose `innodb_snapshot_isolation` is on by default, a reservation inside a transaction the
+  application opened fails with a `DeadlockException` when another process reserved the reward since that
+  transaction's first read: run the transaction again.
 - Rows that must be written once are inserted by a statement that writes nothing when the key is there:
   `ON CONFLICT DO NOTHING` on PostgreSQL, `INSERT IGNORE` on MySQL and MariaDB, `INSERT OR IGNORE` on SQLite; a plain
   insertion elsewhere, whose unique violation reaches the caller.
@@ -66,3 +69,53 @@ $container->register(CardInventory::class)
 An untagged service is read by its arguments: a DBAL connection among them is its connection. A service that names
 none is left to the application, which then keeps it on the exchanges' connection itself; `CollectionsInventory` of
 `tilttek/collections-bundle` carries the tag.
+
+## Upgrading from 0.3
+
+Until 0.4, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
+server, `utf8mb4_0900_ai_ci` on MySQL 8, which ignores case and accents. The identifiers and the codes now take
+`utf8mb4_bin`: `doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is
+kept. It was tried on MySQL 8.4 and MariaDB 11.8. MySQL rewrites the tables and holds the writes meanwhile: choose a
+quiet moment for large ones. On PostgreSQL and SQLite, which already compare the bytes, there is nothing to run.
+
+Without the ORM, bring each table to its new columns in a migration of the application:
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\ExchangeBundle\Infrastructure\Doctrine\ExchangeTables;
+
+$manager = $connection->createSchemaManager();
+$tables = ExchangeTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+Add `catalog: false` when the catalogue is not kept in the database: its table does not exist.
+
+**`utf8mb4_bin` ignores the spaces that end a text.** The bundle compares the lengths too: of two members whose
+identifiers differ by these spaces only, neither reads, replaces nor erases what is the other's. Two such items are
+never held at once: the offer that would hold the second is refused with `ExchangeRefused`, for `Refusal::AlreadyHeld`.
+If a table holds both under one key, the migration stops on `Duplicate entry` without losing a row; rename or delete the
+one with the spaces, then run it again. This query finds them; ask it of each table and column that names a member:
+
+```sql
+SELECT member FROM tilttek_exchange_reservation WHERE member LIKE '% ';
+```
+
+**What the collation had already confused stays to be repaired.** Only members whose identifiers differ by case or
+accents are concerned, never numbers or UUIDs written one way. This query lists them, `app_user` and `id` being the
+table and the column of the application's accounts; on MariaDB, name the default collation of the server instead:
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Each reservation, transfer and offer kept its own row, under the member who made it, and is read apart from the
+migration on. Until then, the units of one counted against the limits of the other, each saw the exchanges of the other,
+and an erasure or an export reached both. A key or an item that differs from another by case or accents only was taken
+for it: a second reservation under such a key was not written, and an item could not be offered while the other was
+held.

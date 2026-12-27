@@ -42,3 +42,11 @@ test.
 Configure `store: memory` in the test environment, record activities through the `Journal` service, and read
 `Leaderboards`; a `MockClock` as the `clock` service moves time to the end of a period before taking its snapshot, or to
 the end of a week before settling it with `Leagues::settleDue()`.
+
+## The migration of the collation
+
+`ServerLeaderboardsTablesCollationTestCase` creates the tables of the version before on MySQL and PostgreSQL, writes two
+rows in each, brings them to the tables of the schema listener, and checks that every row is kept, that nothing is left
+to migrate and that identifiers which differ by case or accents are written beside them. The URLs are read from
+`TILTTEK_LEADERBOARDS_TEST_MYSQL_URL` and `TILTTEK_LEADERBOARDS_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL`
+and `PHIL_TEST_POSTGRESQL_URL`; without them, the tests are skipped.

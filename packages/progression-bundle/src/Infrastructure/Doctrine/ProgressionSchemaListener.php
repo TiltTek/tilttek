@@ -24,6 +24,6 @@ final readonly class ProgressionSchemaListener
             return;
         }
 
-        $event->setSchema(ProgressionTables::configure($event->getSchema()));
+        $event->setSchema(ProgressionTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

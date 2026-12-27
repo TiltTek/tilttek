@@ -37,6 +37,9 @@ final readonly class DbalLogStore implements LogStore
 
     private const int JSON_DEPTH = 16;
 
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `table-1 ` would equal `table-1`. */
+    private const string OF_TABLE = 'game_id = ? AND LENGTH(game_id) = LENGTH(?)';
+
     /** The reads of a whole log that changes while it is read, before giving up. */
     private const int READS = 3;
 
@@ -93,7 +96,7 @@ final readonly class DbalLogStore implements LogStore
     #[Override]
     public function header(string $gameId): ?LogHeader
     {
-        $table = $this->connection->fetchAssociative(\sprintf('SELECT game, version, seed, seats, options, moves, revision FROM %s WHERE game_id = ?', GameEngineTables::TABLES), [$gameId]);
+        $table = $this->connection->fetchAssociative(\sprintf('SELECT game, version, seed, seats, options, moves, revision FROM %s WHERE %s', GameEngineTables::TABLES, self::OF_TABLE), [$gameId, $gameId]);
 
         if (false === $table) {
             return null;
@@ -122,8 +125,8 @@ final readonly class DbalLogStore implements LogStore
 
         while ($next <= $to) {
             $rows = $this->connection->fetchAllAssociative(
-                \sprintf('SELECT number, type, seat, payload, drew FROM %s WHERE game_id = ? AND number >= ? AND number <= ? ORDER BY number', GameEngineTables::MOVES),
-                [$gameId, $next, min($to, $next + self::WINDOW - 1)],
+                \sprintf('SELECT number, type, seat, payload, drew FROM %s WHERE %s AND number >= ? AND number <= ? ORDER BY number', GameEngineTables::MOVES, self::OF_TABLE),
+                [$gameId, $gameId, $next, min($to, $next + self::WINDOW - 1)],
             );
 
             foreach ($rows as $row) {
@@ -191,9 +194,9 @@ final readonly class DbalLogStore implements LogStore
     public function delete(string $gameId): bool
     {
         return $this->connection->transactional(static function (Connection $connection) use ($gameId): bool {
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE game_id = ?', GameEngineTables::MOVES), [$gameId]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', GameEngineTables::MOVES, self::OF_TABLE), [$gameId, $gameId]);
 
-            return 0 < $connection->executeStatement(\sprintf('DELETE FROM %s WHERE game_id = ?', GameEngineTables::TABLES), [$gameId]);
+            return 0 < $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', GameEngineTables::TABLES, self::OF_TABLE), [$gameId, $gameId]);
         });
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54928fe060691f0e1d6fb2cc2dd03fa508b3bd4a8e6af257ad571fce1b1f879a -->
+<!-- phil-dev source-sha256=df116021979b60bcd5e6bcec77f72ff76f4b9bec5b6f12a1b2d84cc1adaf6f6f -->
 # Installation
 
 ## Prérequis
@@ -40,4 +40,4 @@ php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 
-Sans l'ORM, créez-les à partir de `BadgesTables::configure()`.
+Sans l'ORM, créez-les à partir de `BadgesTables::configure($schema, $platform)`.

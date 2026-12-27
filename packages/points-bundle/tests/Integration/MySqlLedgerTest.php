@@ -43,7 +43,7 @@ final class MySqlLedgerTest extends LedgerTestCase
             $this->connection->executeStatement('DROP TABLE IF EXISTS '.$table);
         }
 
-        $schema = PointsTables::configure($this->connection->createSchemaManager()->introspectSchema());
+        $schema = PointsTables::configure($this->connection->createSchemaManager()->introspectSchema(), $this->connection->getDatabasePlatform());
 
         foreach ($this->connection->getDatabasePlatform()->getCreateTablesSQL([$schema->getTable(PointsTables::MOVEMENTS), $schema->getTable(PointsTables::LOCKS), $schema->getTable(PointsTables::LOTS)]) as $sql) {
             $this->connection->executeStatement($sql);

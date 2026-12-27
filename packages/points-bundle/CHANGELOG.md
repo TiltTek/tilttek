@@ -6,6 +6,25 @@ All notable changes to `tilttek/points-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [Upgrading from 0.3](doc/database.md#upgrading-from-03). On PostgreSQL, there is
+nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the points of `ann` are no longer added to the balance of `Ann` or `ánn`, who could spend them,
+  nor exported or erased with theirs, and two movement keys that differ by case or accents are two: the tables took the
+  default collation of the server, which ignores case and accents. `PointsTables::configure()` takes the platform of the
+  connection, which the schema listener gives.
+- On MySQL and MariaDB, the balance, the holds, the lots and the movements of `ann` are no longer read, counted,
+  exported or erased as those of a member whose identifier differs by final spaces only, which these databases ignore:
+  the lengths are compared too. Neither spends the points of the other.
+
 ## 0.3.2-alpha - 2026-12-26
 
 ### Fixed

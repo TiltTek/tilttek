@@ -31,23 +31,29 @@ final readonly class DbalCompletionStore implements CompletionStore
     #[Override]
     public function add(Completion $completion): bool
     {
-        return 0 < $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?)', QuestsTables::COMPLETIONS, self::COLUMNS), 'quest, occurrence, subject'),
             [$completion->quest, $completion->occurrence, $completion->subject->toString(), Rows::utc($completion->completedAt), $completion->activity],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::STRING],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, QuestsTables::COMPLETIONS, Rows::near('subject').' AND quest = ? AND occurrence = ?', [$completion->subject->toString(), $completion->subject->toString(), $completion->quest, $completion->occurrence]);
+        }
+
+        return 0 < $inserted;
     }
 
     #[Override]
     public function find(string $quest, string $occurrence, ResourceReference $subject): ?Completion
     {
-        return $this->read('WHERE quest = ? AND occurrence = ? AND subject = ?', [$quest, $occurrence, $subject->toString()])[0] ?? null;
+        return $this->read('WHERE quest = ? AND occurrence = ? AND '.Rows::same('subject'), [$quest, $occurrence, $subject->toString(), $subject->toString()])[0] ?? null;
     }
 
     #[Override]
     public function latest(string $quest, ResourceReference $subject): ?Completion
     {
-        $completions = $this->read('WHERE quest = ? AND subject = ?', [$quest, $subject->toString()]);
+        $completions = $this->read('WHERE quest = ? AND '.Rows::same('subject'), [$quest, $subject->toString(), $subject->toString()]);
 
         return [] === $completions ? null : end($completions);
     }
@@ -55,7 +61,7 @@ final readonly class DbalCompletionStore implements CompletionStore
     #[Override]
     public function ofSubject(ResourceReference $subject): array
     {
-        return $this->read('WHERE subject = ?', [$subject->toString()]);
+        return $this->read('WHERE '.Rows::same('subject'), [$subject->toString(), $subject->toString()]);
     }
 
     #[Override]
@@ -77,7 +83,7 @@ final readonly class DbalCompletionStore implements CompletionStore
     #[Override]
     public function eraseSubject(ResourceReference $subject): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE subject = ?', QuestsTables::COMPLETIONS), [$subject->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', QuestsTables::COMPLETIONS, Rows::same('subject')), [$subject->toString(), $subject->toString()]));
     }
 
     /**

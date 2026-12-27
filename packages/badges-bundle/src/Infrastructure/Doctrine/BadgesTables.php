@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\BadgesBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -23,6 +25,9 @@ use Tilttek\Badges\Catalog;
  * - `tilttek_badges_profile`: what each member shows — the badges, the showcase, the title —, one row per member who
  *   shows a badge;
  * - `tilttek_badges_grant`: the applications each member allows to read their badges.
+ *
+ * On MySQL and MariaDB, the identifiers and the codes take the `utf8mb4_bin` collation, so that two members whose
+ * identifiers differ by case or accent stay two.
  */
 final class BadgesTables
 {
@@ -45,18 +50,21 @@ final class BadgesTables
 
     /**
      * The schema with the four tables added, those it already has left as they are.
+     * Without a platform, the columns keep the connection's default collation: the schema listener always gives the
+     * platform of its connection.
      */
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
         $editor = $schema->edit();
+        $collation = $platform instanceof AbstractMySQLPlatform ? 'utf8mb4_bin' : null;
 
         if (!$schema->hasTable(self::CONTRIBUTIONS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::CONTRIBUTIONS)
-                ->addColumn(self::string('badge', 64))
-                ->addColumn(self::string('path', Catalog::MAX_PATH_LENGTH))
-                ->addColumn(self::string('activity', 255))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('badge', 64, $collation))
+                ->addColumn(self::string('path', Catalog::MAX_PATH_LENGTH, $collation))
+                ->addColumn(self::string('activity', 255, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('quantity')->setTypeName(Types::INTEGER)->create())
                 ->addColumn(Column::editor()->setUnquotedName('occurred_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('badge', 'path', 'activity')->create())
@@ -69,13 +77,13 @@ final class BadgesTables
         if (!$schema->hasTable(self::AWARDS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::AWARDS)
-                ->addColumn(self::string('badge', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('badge', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('number')->setTypeName(Types::INTEGER)->create())
                 ->addColumn(Column::editor()->setUnquotedName('awarded_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create())
-                ->addColumn(Column::editor()->setUnquotedName('cause')->setTypeName(Types::STRING)->setLength(255)->setNotNull(false)->create())
+                ->addColumn(Column::editor()->setUnquotedName('cause')->setTypeName(Types::STRING)->setLength(255)->setCollation($collation)->setNotNull(false)->create())
                 ->addColumn(Column::editor()->setUnquotedName('manual')->setTypeName(Types::BOOLEAN)->create())
-                ->addColumn(Column::editor()->setUnquotedName('notice')->setTypeName(Types::STRING)->setLength(16)->setNotNull(false)->create())
+                ->addColumn(Column::editor()->setUnquotedName('notice')->setTypeName(Types::STRING)->setLength(16)->setCollation($collation)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'badge', 'number')->create())
                 ->addIndex(Index::editor()->setUnquotedName(self::AWARDS.'_awarded')->setUnquotedColumnNames('manual', 'awarded_at')->create())
                 ->create());
@@ -84,10 +92,10 @@ final class BadgesTables
         if (!$schema->hasTable(self::PROFILES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::PROFILES)
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('shown')->setTypeName(Types::JSON)->create())
                 ->addColumn(Column::editor()->setUnquotedName('featured')->setTypeName(Types::JSON)->create())
-                ->addColumn(Column::editor()->setUnquotedName('title')->setTypeName(Types::STRING)->setLength(64)->setNotNull(false)->create())
+                ->addColumn(Column::editor()->setUnquotedName('title')->setTypeName(Types::STRING)->setLength(64)->setCollation($collation)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member')->create())
                 ->create());
         }
@@ -95,8 +103,8 @@ final class BadgesTables
         if (!$schema->hasTable(self::GRANTS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::GRANTS)
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('client', 64))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('client', 64, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('granted_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member', 'client')->create())
                 ->create());
@@ -106,10 +114,11 @@ final class BadgesTables
     }
 
     /**
-     * @param non-empty-string $name
+     * @param non-empty-string      $name
+     * @param non-empty-string|null $collation
      */
-    private static function string(string $name, int $length): Column
+    private static function string(string $name, int $length, ?string $collation): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->create();
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setCollation($collation)->create();
     }
 }

@@ -230,7 +230,7 @@ final class DbalLedgerTest extends LedgerTestCase
         $insertion = DbalLedger::lockInsertion(new MySQLPlatform());
         $update = 'UPDATE tilttek_points_lock SET payments = payments + 1 WHERE account = ? AND currency = ?';
         $read = 'SELECT position, movement_key, kind, currency, debit, credit, amount, occurred_at, recorded_at, cause, reverses FROM tilttek_points_movement WHERE movement_key = ?';
-        $balance = 'SELECT COALESCE(SUM(CASE WHEN credit = ? THEN amount ELSE 0 - amount END), 0) FROM tilttek_points_movement WHERE currency = ? AND (credit = ? OR debit = ?)';
+        $balance = 'SELECT COALESCE(SUM(CASE WHEN (credit = ? AND LENGTH(credit) = LENGTH(?)) THEN amount ELSE 0 - amount END), 0) FROM tilttek_points_movement WHERE currency = ? AND ((credit = ? AND LENGTH(credit) = LENGTH(?)) OR (debit = ? AND LENGTH(debit) = LENGTH(?)))';
 
         self::assertSame(['SET TRANSACTION ISOLATION LEVEL READ COMMITTED', $insertion, $update, $read, $balance], $this->mySqlPayment(false));
         self::assertSame([$insertion, $update, $read.' LOCK IN SHARE MODE', $balance.' LOCK IN SHARE MODE'], $this->mySqlPayment(true));
@@ -293,7 +293,7 @@ final class DbalLedgerTest extends LedgerTestCase
         new DbalLedger($connection)->keepLots(new LotsCheckpoint(Account::fromString('member:member:1'), 'points', 3));
         self::assertSame([
             'INSERT INTO tilttek_points_lots (account, currency, position, lots) VALUES (?, ?, ?, ?)',
-            'UPDATE tilttek_points_lots SET position = ?, lots = ? WHERE account = ? AND currency = ? AND position < ?',
+            'UPDATE tilttek_points_lots SET position = ?, lots = ? WHERE account = ? AND LENGTH(account) = LENGTH(?) AND currency = ? AND position < ?',
         ], $statements);
     }
 
@@ -306,7 +306,7 @@ final class DbalLedgerTest extends LedgerTestCase
         $insertion = DbalLedger::lockInsertion(new MySQLPlatform());
         $update = 'UPDATE tilttek_points_lock SET payments = payments + 1 WHERE account = ? AND currency = ?';
         $read = 'SELECT position, movement_key, kind, currency, debit, credit, amount, occurred_at, recorded_at, cause, reverses FROM tilttek_points_movement WHERE movement_key = ?';
-        $newer = 'SELECT COUNT(*) FROM tilttek_points_movement WHERE position > ? AND currency = ? AND (credit = ? OR debit = ?)';
+        $newer = 'SELECT COUNT(*) FROM tilttek_points_movement WHERE position > ? AND currency = ? AND ((credit = ? AND LENGTH(credit) = LENGTH(?)) OR (debit = ? AND LENGTH(debit) = LENGTH(?)))';
 
         self::assertSame(['SET TRANSACTION ISOLATION LEVEL READ COMMITTED', $insertion, $update, $read, $newer], $this->mySqlExpiry(false));
         self::assertSame([$insertion, $update, $read.' LOCK IN SHARE MODE', $newer.' LOCK IN SHARE MODE'], $this->mySqlExpiry(true));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc81c3a88ce03e2d75a11e35e87a9c8b70e6419809eb9c500718e8f2b0f4b54e -->
+<!-- phil-dev source-sha256=cd41c3e2acf0e4f534f0116833fa4b9515d97706c6d9e35e64219f46c172f4db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `tilttek/table-safety-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.4 à la
+0.5](doc/fr/upgrading.md#de-la-04-à-la-05). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les lignes et voiles, la séance zéro et les étoiles et souhaits d'`ann` ne sont plus lus,
+  remplacés, exportés ou effacés comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du
+  serveur, qui ignore la casse et les accents. `TableSafetyTables::configure()` prend la plateforme de la connexion, que
+  l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les lignes et voiles, la session zéro, les étoiles et souhaits et la place à la table de `ann`
+  ne sont plus lus, comptés, exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des
+  espaces finales, que ces bases ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de
+  l'autre est refusée avec `InvalidAnswer`, que les formulaires montrent comme une erreur, et la sienne reste telle
+  quelle.
 
 ## 0.4.0-alpha - 2026-12-26
 

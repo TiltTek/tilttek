@@ -24,6 +24,6 @@ final readonly class QuestsSchemaListener
             return;
         }
 
-        $event->setSchema(QuestsTables::configure($event->getSchema()));
+        $event->setSchema(QuestsTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

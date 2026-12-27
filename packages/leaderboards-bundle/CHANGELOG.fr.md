@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e31a5558fb2756464d20911337e0f135a645a94b633f2122c02aacf2590b5cd -->
+<!-- phil-dev source-sha256=0bbf5cbe8fe9c3dbf00fedad0931898822ff981ec5b435290d2e38c2d006ce1d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,29 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
+0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les scores, les exclusions et le choix de paraître par son nom ou un pseudonyme d'`ann` ne sont
+  plus lus, remplacés, exportés ou effacés comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut
+  du serveur, qui ignore la casse et les accents. `LeaderboardsTables::configure()` prend la plateforme de la connexion,
+  que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les scores, exclusions, ligues, meneurs et apparences de `ann` ne sont plus lus, comptés,
+  exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases
+  ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec
+  `InvalidLeaderboard`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à ce que
+  l'un des deux identifiants soit corrigé.
 
 ## 0.3.2-alpha - 2026-12-22
 

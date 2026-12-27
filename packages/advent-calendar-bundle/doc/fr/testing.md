@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c968bad384673ded5f7f1e2ba3e83530cf29376481609a2c7d38442bdc041ee9 -->
+<!-- phil-dev source-sha256=888924494c1a9580adee59e1024147953a32f65e8d72512934e1e4cdc426c2db -->
 # Tests
 
 ## Les tests du bundle
@@ -26,3 +26,11 @@ réponses du serveur. Dans le monodépôt, Infection maintient le bundle à 100 
 Configurez `store: memory` dans l'environnement de test, enregistrez un `MemberResolver` que le test pilote, et un
 `MockClock` comme service `clock` réglé sur un jour du calendrier. Vérifiez les surprises que votre écouteur de
 `BoxOpened` a accordées.
+
+## La migration de la collation
+
+`ServerAdventCalendarTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit
+deux lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_ADVENT_CALENDAR_TEST_MYSQL_URL` et `TILTTEK_ADVENT_CALENDAR_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

@@ -27,17 +27,23 @@ final readonly class DbalLeadStore implements LeadStore
     #[Override]
     public function claim(Lead $lead): bool
     {
-        return 0 < $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (board, period, member, taken_at) VALUES (?, ?, ?, ?)', LeaderboardsTables::LEADS), 'board, period, member'),
             [$lead->board, $lead->period, $lead->member->toString(), $lead->takenAt],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_UTC_IMMUTABLE],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, LeaderboardsTables::LEADS, 'board = ? AND period = ? AND '.Rows::near('member'), [$lead->board, $lead->period, $lead->member->toString(), $lead->member->toString()]);
+        }
+
+        return 0 < $inserted;
     }
 
     #[Override]
     public function has(string $board, string $period, ResourceReference $member): bool
     {
-        return false !== $this->connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE board = ? AND period = ? AND member = ?', LeaderboardsTables::LEADS), [$board, $period, $member->toString()]);
+        return false !== $this->connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE board = ? AND period = ? AND %s', LeaderboardsTables::LEADS, Rows::same('member')), [$board, $period, $member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -45,7 +51,7 @@ final readonly class DbalLeadStore implements LeadStore
     {
         $leads = [];
 
-        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT board, period, taken_at FROM %s WHERE member = ? ORDER BY board, period', LeaderboardsTables::LEADS), [$member->toString()]) as $row) {
+        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT board, period, taken_at FROM %s WHERE %s ORDER BY board, period', LeaderboardsTables::LEADS, Rows::same('member')), [$member->toString(), $member->toString()]) as $row) {
             $leads[] = new Lead(Rows::text($row['board']), Rows::text($row['period']), $member, Rows::date($row['taken_at']));
         }
 
@@ -55,6 +61,6 @@ final readonly class DbalLeadStore implements LeadStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', LeaderboardsTables::LEADS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LeaderboardsTables::LEADS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 }

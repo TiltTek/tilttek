@@ -6,6 +6,15 @@ All notable changes to `tilttek/collections-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Security
+
+- Refuses `tilttek/exchange-bundle` before 0.4.0-alpha when it is installed, where MySQL and MariaDB took two members
+  whose identifiers differ by case or accents for one; earlier versions are no longer accepted.
+
 ## 0.3.1-alpha - 2026-12-26
 
 ### Changed

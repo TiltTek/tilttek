@@ -67,13 +67,13 @@ final readonly class DbalSnapshotStore implements SnapshotStore
     #[Override]
     public function placings(ResourceReference $member): array
     {
-        return $this->placingsWhere('member = ? ORDER BY board, period', [$member->toString()]);
+        return $this->placingsWhere(Rows::same('member').' ORDER BY board, period', [$member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', LeaderboardsTables::PLACINGS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LeaderboardsTables::PLACINGS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**

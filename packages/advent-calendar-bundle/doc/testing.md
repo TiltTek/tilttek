@@ -23,3 +23,11 @@ server's answers. In the monorepo, Infection holds the bundle at 100 % of covere
 
 Configure `store: memory` in the test environment, register a `MemberResolver` the test drives, and a `MockClock` as the
 `clock` service set on a day of the calendar. Assert on the surprises your listener of `BoxOpened` granted.
+
+## The migration of the collation
+
+`ServerAdventCalendarTablesCollationTestCase` creates the tables of the version before on MySQL and PostgreSQL, writes
+two rows in each, brings them to the tables of the schema listener, and checks that every row is kept, that nothing is
+left to migrate and that identifiers which differ by case or accents are written beside them. The URLs are read from
+`TILTTEK_ADVENT_CALENDAR_TEST_MYSQL_URL` and `TILTTEK_ADVENT_CALENDAR_TEST_POSTGRESQL_URL`, else from
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`; without them, the tests are skipped.

@@ -62,13 +62,13 @@ final readonly class DbalProgressStore implements ProgressStore
     #[Override]
     public function count(string $badge, string $path, ResourceReference $member): int
     {
-        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE member = ? AND badge = ? AND path = ?', BadgesTables::CONTRIBUTIONS), [$member->toString(), $badge, $path]));
+        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE %s AND badge = ? AND path = ?', BadgesTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString(), $badge, $path]));
     }
 
     #[Override]
     public function quantity(string $badge, string $path, ResourceReference $member): int
     {
-        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COALESCE(SUM(quantity), 0) FROM %s WHERE member = ? AND badge = ? AND path = ?', BadgesTables::CONTRIBUTIONS), [$member->toString(), $badge, $path]));
+        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COALESCE(SUM(quantity), 0) FROM %s WHERE %s AND badge = ? AND path = ?', BadgesTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString(), $badge, $path]));
     }
 
     #[Override]
@@ -76,7 +76,7 @@ final readonly class DbalProgressStore implements ProgressStore
     {
         return array_map(
             Rows::date(...),
-            $this->connection->fetchFirstColumn(\sprintf('SELECT occurred_at FROM %s WHERE member = ? AND badge = ? AND path = ? ORDER BY occurred_at', BadgesTables::CONTRIBUTIONS), [$member->toString(), $badge, $path]),
+            $this->connection->fetchFirstColumn(\sprintf('SELECT occurred_at FROM %s WHERE %s AND badge = ? AND path = ? ORDER BY occurred_at', BadgesTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString(), $badge, $path]),
         );
     }
 
@@ -93,6 +93,6 @@ final readonly class DbalProgressStore implements ProgressStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', BadgesTables::CONTRIBUTIONS), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 }

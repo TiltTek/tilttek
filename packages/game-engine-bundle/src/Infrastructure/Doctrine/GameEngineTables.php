@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\GameEngineBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
@@ -21,6 +23,9 @@ use Doctrine\DBAL\Types\Types;
  *
  * The seats, options and payloads are JSON in text columns, written and read by the store, so that no database
  * reorders the keys of a mapping a game reads in order.
+ *
+ * On MySQL and MariaDB, the identifiers and the codes take the `utf8mb4_bin` collation, so that two of them that differ
+ * by case stay two.
  */
 final class GameEngineTables
 {
@@ -40,18 +45,21 @@ final class GameEngineTables
 
     /**
      * The schema with the two tables added, those it already has left as they are.
+     * Without a platform, the columns keep the connection's default collation: the schema listener always gives the
+     * platform of its connection.
      */
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
         $editor = $schema->edit();
+        $collation = $platform instanceof AbstractMySQLPlatform ? 'utf8mb4_bin' : null;
 
         if (!$schema->hasTable(self::TABLES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::TABLES)
-                ->addColumn(self::string('game_id', self::IDENTIFIER_LENGTH))
-                ->addColumn(self::string('game', self::NAME_LENGTH))
-                ->addColumn(self::string('version', self::NAME_LENGTH))
-                ->addColumn(self::string('seed', 64))
+                ->addColumn(self::string('game_id', self::IDENTIFIER_LENGTH, $collation))
+                ->addColumn(self::string('game', self::NAME_LENGTH, $collation))
+                ->addColumn(self::string('version', self::NAME_LENGTH, $collation))
+                ->addColumn(self::string('seed', 64, $collation))
                 ->addColumn(self::text('seats'))
                 ->addColumn(self::text('options'))
                 ->addColumn(Column::editor()->setUnquotedName('moves')->setTypeName(Types::INTEGER)->create())
@@ -63,10 +71,10 @@ final class GameEngineTables
         if (!$schema->hasTable(self::MOVES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::MOVES)
-                ->addColumn(self::string('game_id', self::IDENTIFIER_LENGTH))
+                ->addColumn(self::string('game_id', self::IDENTIFIER_LENGTH, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('number')->setTypeName(Types::INTEGER)->create())
-                ->addColumn(self::string('type', self::NAME_LENGTH))
-                ->addColumn(Column::editor()->setUnquotedName('seat')->setTypeName(Types::STRING)->setLength(self::IDENTIFIER_LENGTH)->setNotNull(false)->create())
+                ->addColumn(self::string('type', self::NAME_LENGTH, $collation))
+                ->addColumn(Column::editor()->setUnquotedName('seat')->setTypeName(Types::STRING)->setLength(self::IDENTIFIER_LENGTH)->setCollation($collation)->setNotNull(false)->create())
                 ->addColumn(self::text('payload'))
                 ->addColumn(Column::editor()->setUnquotedName('drew')->setTypeName(Types::BOOLEAN)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('game_id', 'number')->create())
@@ -77,11 +85,12 @@ final class GameEngineTables
     }
 
     /**
-     * @param non-empty-string $name
+     * @param non-empty-string      $name
+     * @param non-empty-string|null $collation
      */
-    private static function string(string $name, int $length): Column
+    private static function string(string $name, int $length, ?string $collation): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->create();
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setCollation($collation)->create();
     }
 
     /**

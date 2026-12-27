@@ -41,7 +41,7 @@ final readonly class DbalExperienceStore implements ExperienceStore
     #[Override]
     public function undelivered(ResourceReference $subject): array
     {
-        return $this->gains(\sprintf('SELECT %s FROM %s WHERE subject = ? AND delivered = ? ORDER BY occurred_at, track, rule_name', self::COLUMNS, ProgressionTables::GAINS), [$subject->toString(), false], [ParameterType::STRING, ParameterType::BOOLEAN]);
+        return $this->gains(\sprintf('SELECT %s FROM %s WHERE %s AND delivered = ? ORDER BY occurred_at, track, rule_name', self::COLUMNS, ProgressionTables::GAINS, Rows::same('subject')), [$subject->toString(), $subject->toString(), false], [ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN]);
     }
 
     #[Override]
@@ -68,26 +68,26 @@ final readonly class DbalExperienceStore implements ExperienceStore
     #[Override]
     public function total(string $track, ResourceReference $subject, string $season): int
     {
-        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COALESCE(SUM(amount), 0) FROM %s WHERE subject = ? AND track = ? AND season = ?', ProgressionTables::GAINS), [$subject->toString(), $track, $season]));
+        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COALESCE(SUM(amount), 0) FROM %s WHERE %s AND track = ? AND season = ?', ProgressionTables::GAINS, Rows::same('subject')), [$subject->toString(), $subject->toString(), $track, $season]));
     }
 
     #[Override]
     public function lifetime(string $track, ResourceReference $subject): int
     {
-        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COALESCE(SUM(amount), 0) FROM %s WHERE subject = ? AND track = ?', ProgressionTables::GAINS), [$subject->toString(), $track]));
+        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COALESCE(SUM(amount), 0) FROM %s WHERE %s AND track = ?', ProgressionTables::GAINS, Rows::same('subject')), [$subject->toString(), $subject->toString(), $track]));
     }
 
     #[Override]
     public function seasons(string $track, ResourceReference $subject): array
     {
-        return $this->totals(\sprintf("SELECT track, subject, season, SUM(amount) AS experience FROM %s WHERE subject = ? AND track = ? AND season <> '' GROUP BY track, subject, season ORDER BY season", ProgressionTables::GAINS), [$subject->toString(), $track]);
+        return $this->totals(\sprintf("SELECT track, subject, season, SUM(amount) AS experience FROM %s WHERE %s AND track = ? AND season <> '' GROUP BY track, subject, season ORDER BY season", ProgressionTables::GAINS, Rows::same('subject')), [$subject->toString(), $subject->toString(), $track]);
     }
 
     #[Override]
     public function earned(string $track, string $rule, ResourceReference $subject, ?DateTimeImmutable $since, ?DateTimeImmutable $until): int
     {
         $query = $this->connection->createQueryBuilder()->select('COALESCE(SUM(amount), 0)')->from(ProgressionTables::GAINS);
-        $query->where('subject = '.$query->createNamedParameter($subject->toString()))
+        $query->where(\sprintf('subject = %1$s AND LENGTH(subject) = LENGTH(%1$s)', $query->createNamedParameter($subject->toString())))
             ->andWhere('track = '.$query->createNamedParameter($track))
             ->andWhere('rule_name = '.$query->createNamedParameter($rule));
 
@@ -105,14 +105,15 @@ final readonly class DbalExperienceStore implements ExperienceStore
     #[Override]
     public function totalsSince(?DateTimeImmutable $since): array
     {
+        // Grouped by the length as well: MySQL's `utf8mb4_bin` would add up two subjects that differ by final spaces only.
         $sums = \sprintf('SELECT g.track, g.subject, g.season, SUM(g.amount) AS experience FROM %s g', ProgressionTables::GAINS);
 
         if (!$since instanceof DateTimeImmutable) {
-            return $this->totals($sums.' GROUP BY g.track, g.subject, g.season');
+            return $this->totals($sums.' GROUP BY g.track, g.subject, LENGTH(g.subject), g.season');
         }
 
         return $this->totals(
-            $sums.\sprintf(' WHERE EXISTS (SELECT 1 FROM %s r WHERE r.track = g.track AND r.subject = g.subject AND r.season = g.season AND r.occurred_at >= ?) GROUP BY g.track, g.subject, g.season', ProgressionTables::GAINS),
+            $sums.\sprintf(' WHERE EXISTS (SELECT 1 FROM %s r WHERE r.track = g.track AND r.subject = g.subject AND LENGTH(r.subject) = LENGTH(g.subject) AND r.season = g.season AND r.occurred_at >= ?) GROUP BY g.track, g.subject, LENGTH(g.subject), g.season', ProgressionTables::GAINS),
             [Rows::utc($since)],
             [Types::DATETIME_IMMUTABLE],
         );
@@ -121,13 +122,13 @@ final readonly class DbalExperienceStore implements ExperienceStore
     #[Override]
     public function of(ResourceReference $subject): array
     {
-        return $this->gains(\sprintf('SELECT %s FROM %s WHERE subject = ? ORDER BY occurred_at, track, rule_name', self::COLUMNS, ProgressionTables::GAINS), [$subject->toString()]);
+        return $this->gains(\sprintf('SELECT %s FROM %s WHERE %s ORDER BY occurred_at, track, rule_name', self::COLUMNS, ProgressionTables::GAINS, Rows::same('subject')), [$subject->toString(), $subject->toString()]);
     }
 
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->gains(\sprintf('SELECT %s FROM %s WHERE subject = ? OR member = ? ORDER BY occurred_at, track, rule_name', self::COLUMNS, ProgressionTables::GAINS), [$member->toString(), $member->toString()]);
+        return $this->gains(\sprintf('SELECT %s FROM %s WHERE (%s) OR (%s) ORDER BY occurred_at, track, rule_name', self::COLUMNS, ProgressionTables::GAINS, Rows::same('subject'), Rows::same('member')), [$member->toString(), $member->toString(), $member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -143,7 +144,7 @@ final readonly class DbalExperienceStore implements ExperienceStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE subject = ? OR member = ?', ProgressionTables::GAINS), [$member->toString(), $member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE (%s) OR (%s)', ProgressionTables::GAINS, Rows::same('subject'), Rows::same('member')), [$member->toString(), $member->toString(), $member->toString(), $member->toString()]));
     }
 
     /**
@@ -171,7 +172,7 @@ final readonly class DbalExperienceStore implements ExperienceStore
 
     /**
      * @param list<mixed>                $parameters
-     * @param list<string|ParameterType> $types|ParameterType> $types
+     * @param list<string|ParameterType> $types
      *
      * @return list<Total>
      */

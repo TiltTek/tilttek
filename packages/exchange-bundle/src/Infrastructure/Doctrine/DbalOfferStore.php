@@ -107,7 +107,7 @@ final readonly class DbalOfferStore implements OfferStore
                 }
 
                 if (1 !== $connection->executeStatement(Rows::ignoring($platform, \sprintf('INTO %s (item, offer_key) VALUES (?, ?)', ExchangeTables::HOLDS), 'item'), [$item->toString(), $offer->key->value])) {
-                    throw ExchangeRefused::because(Refusal::AlreadyHeld, \sprintf('"%s" is held by another offer.', $item->toString()));
+                    throw ExchangeRefused::because(Refusal::AlreadyHeld, \sprintf('"%s" is held by another offer, or an item whose identifier differs by final spaces only is, which MySQL and MariaDB take for the same.', $item->toString()));
                 }
             }
 
@@ -152,7 +152,7 @@ final readonly class DbalOfferStore implements OfferStore
     #[Override]
     public function holder(ResourceReference $item): ?ExchangeKey
     {
-        $key = $this->connection->fetchOne(\sprintf('SELECT offer_key FROM %s WHERE item = ?', ExchangeTables::HOLDS), [$item->toString()]);
+        $key = $this->connection->fetchOne(\sprintf('SELECT offer_key FROM %s WHERE %s', ExchangeTables::HOLDS, Rows::same('item')), [$item->toString(), $item->toString()]);
 
         return false === $key ? null : ExchangeKey::fromString(Rows::text($key));
     }
@@ -163,7 +163,7 @@ final readonly class DbalOfferStore implements OfferStore
         $query = $this->connection->createQueryBuilder()
             ->select('COUNT(*)')
             ->from(ExchangeTables::OFFERS);
-        $query->where('proposer = '.$query->createNamedParameter($proposer->toString()));
+        $query->where(Rows::sameIn($query, 'proposer', $proposer->toString()));
 
         if ($since instanceof DateTimeImmutable) {
             $query->andWhere('made_at >= '.$query->createNamedParameter($since, Types::DATETIME_UTC_IMMUTABLE));
@@ -196,8 +196,8 @@ final readonly class DbalOfferStore implements OfferStore
     public function ofMember(ResourceReference $member): array
     {
         return $this->hydrateAll($this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE proposer = ? OR recipient = ? ORDER BY made_at, offer_key', self::COLUMNS, ExchangeTables::OFFERS),
-            [$member->toString(), $member->toString()],
+            \sprintf('SELECT %s FROM %s WHERE (%s) OR (%s) ORDER BY made_at, offer_key', self::COLUMNS, ExchangeTables::OFFERS, Rows::same('proposer'), Rows::same('recipient')),
+            [$member->toString(), $member->toString(), $member->toString(), $member->toString()],
         ));
     }
 
@@ -209,8 +209,8 @@ final readonly class DbalOfferStore implements OfferStore
         return $this->connection->transactional(static function (Connection $connection) use ($erased, $member): int {
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE proposer_hash = ?', ExchangeTables::PROPOSER_LOCKS), [self::proposerHash($member)]);
 
-            return Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET proposer = ? WHERE proposer = ?', ExchangeTables::OFFERS), [$erased, $member->toString()]))
-                + Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE recipient = ?', ExchangeTables::OFFERS), [$erased, $member->toString()]));
+            return Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET proposer = ? WHERE %s', ExchangeTables::OFFERS, Rows::same('proposer')), [$erased, $member->toString(), $member->toString()]))
+                + Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET recipient = ? WHERE %s', ExchangeTables::OFFERS, Rows::same('recipient')), [$erased, $member->toString(), $member->toString()]));
         });
     }
 

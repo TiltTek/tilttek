@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c2cc88940dfa7c44c8a59f644ab95c73686af36159a2990af392f1fd0679bcb -->
+<!-- phil-dev source-sha256=c9884640daebe0ea4a40480f3185d7f67b491bdde8b589463ce50d2df6600a07 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,31 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
+0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les réservations, transferts et offres d'`ann` ne sont plus lus, comptés, exportés ou effacés
+  comme ceux d'`Ann` ou d'`ánn`, et deux clés ou deux objets qui diffèrent par la casse ou les accents sont distincts :
+  les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
+  `ExchangeTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, les réservations, transferts et offres de `ann` ne sont plus lus, comptés, exportés ni effacés
+  comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent : les
+  longueurs sont comparées aussi. L'offre qui retiendrait le second de deux objets de la sorte est refusée avec
+  `ExchangeRefused`.
+- Refuse `tilttek/points-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB additionnaient les
+  points de deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.2-alpha - 2026-12-18
 

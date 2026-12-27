@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9242d50028b1ce932f413151150c0f50a12036e185867ac2ecbdfb9f0244bb3 -->
+<!-- phil-dev source-sha256=e65f99348d94be09ea9e13513acf567d40d95e6a8fd9c1fe58319d2342bf76fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
+0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les points d'`ann` ne s'ajoutent plus au solde d'`Ann` ou d'`ánn`, qui pouvait les dépenser, et
+  ne sont plus exportés ou effacés avec les siens ; deux clés de mouvement qui diffèrent par la casse ou les accents
+  sont distinctes : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
+  `PointsTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, le solde, les retenues, les lots et les mouvements de `ann` ne sont plus lus, comptés, exportés
+  ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent :
+  les longueurs sont comparées aussi. Aucun ne dépense les points de l'autre.
 
 ## 0.3.2-alpha - 2026-12-26
 

@@ -33,10 +33,11 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-Without the ORM, create the tables from `PointsTables::configure()` in the application's own migration tool:
+Without the ORM, create the tables from `PointsTables::configure($schema, $platform)` in the application's own migration
+tool:
 
 ```php
-foreach ($platform->getCreateTablesSQL(PointsTables::configure(new Schema())->getTables()) as $sql) {
+foreach ($platform->getCreateTablesSQL(PointsTables::configure(new Schema(), $platform)->getTables()) as $sql) {
     $connection->executeStatement($sql);
 }
 ```

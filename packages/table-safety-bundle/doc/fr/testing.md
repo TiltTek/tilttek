@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aaf664a0d5a691d8c58b3416ce8200e0aa1d81a18cb31f803e709aa6be705b94 -->
+<!-- phil-dev source-sha256=a95b7cebf9f44f486ca2863e1a6d6aa42536e21ceac5b5697b55c5dfa8f15744 -->
 # Tests
 
 ## Les tests du bundle
@@ -23,3 +23,11 @@ monodépôt, Infection maintient le bundle à 100 % des mutants couverts.
 
 Configurez `store: memory` dans l'environnement de test, enregistrez un `TableAccess` que le test pilote, et une
 `MockClock` comme service `clock`.
+
+## La migration de la collation
+
+`ServerTableSafetyTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_TABLE_SAFETY_TEST_MYSQL_URL` et `TILTTEK_TABLE_SAFETY_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

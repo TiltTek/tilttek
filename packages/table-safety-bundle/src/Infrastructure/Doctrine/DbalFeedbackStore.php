@@ -36,10 +36,11 @@ final readonly class DbalFeedbackStore implements FeedbackStore
         Places::write($this->connection, static function (Connection $connection) use ($feedback): void {
             $session = ['table_ref' => $feedback->table->toString(), 'session' => $feedback->session];
             $row = [...$session, 'participant' => $feedback->participant->toString()];
-            $place = $connection->fetchOne('SELECT place FROM '.TableSafetyTables::FEEDBACK.' WHERE table_ref = ? AND session = ? AND participant = ?', array_values($row));
+            $place = $connection->fetchOne(\sprintf('SELECT place FROM %s WHERE %s AND %s', TableSafetyTables::FEEDBACK, self::ofTheSession(), Rows::same('participant')), self::key($feedback));
             $place = false === $place ? Places::next($connection, TableSafetyTables::FEEDBACK, 'place', $session) : Rows::integer($place);
 
-            $connection->delete(TableSafetyTables::FEEDBACK, $row);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND %s', TableSafetyTables::FEEDBACK, self::ofTheSession(), Rows::same('participant')), self::key($feedback));
+            Rows::assertFree($connection, TableSafetyTables::FEEDBACK, 'table_ref = ? AND session = ? AND participant = ?', array_values($row));
             $connection->insert(TableSafetyTables::FEEDBACK, [
                 ...$row,
                 'feedback' => Rows::json($feedback->starsAndWishes->toArray()),
@@ -53,13 +54,13 @@ final readonly class DbalFeedbackStore implements FeedbackStore
     #[Override]
     public function ofSession(ResourceReference $table, string $session): array
     {
-        return $this->where('table_ref = ? AND session = ?', [$table->toString(), $session]);
+        return $this->where(self::ofTheSession(), [$table->toString(), $table->toString(), $session]);
     }
 
     #[Override]
     public function ofParticipant(ResourceReference $participant): array
     {
-        return $this->where('participant = ?', [$participant->toString()]);
+        return $this->where(Rows::same('participant'), [$participant->toString(), $participant->toString()]);
     }
 
     #[Override]
@@ -73,9 +74,8 @@ final readonly class DbalFeedbackStore implements FeedbackStore
     {
         $purged = 0;
 
-        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT DISTINCT table_ref, session FROM %s WHERE given_at < ? AND %s', TableSafetyTables::FEEDBACK, self::NAMED), [Rows::utc($before)], [Types::DATETIME_IMMUTABLE]) as $row) {
-            $session = [Rows::text($row['table_ref']), Rows::text($row['session'])];
-            $given = array_filter($this->where('table_ref = ? AND session = ?', $session), static fn (Feedback $given): bool => !$given->isVacated());
+        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT DISTINCT table_ref, session, LENGTH(table_ref) FROM %s WHERE given_at < ? AND %s', TableSafetyTables::FEEDBACK, self::NAMED), [Rows::utc($before)], [Types::DATETIME_IMMUTABLE]) as $row) {
+            $given = array_filter($this->ofSession(ResourceReference::fromString(Rows::text($row['table_ref'])), Rows::text($row['session'])), static fn (Feedback $given): bool => !$given->isVacated());
             $purged += $this->takeOut($given, $before);
         }
 
@@ -97,23 +97,39 @@ final readonly class DbalFeedbackStore implements FeedbackStore
 
             foreach ($given as $feedback) {
                 $place = $feedback->vacated();
-                $session = [$feedback->table->toString(), $feedback->session];
+                $session = \array_slice(self::key($feedback), 0, 3);
                 $sessions[implode("\n", $session)] = $session;
                 $taken += Rows::integer($connection->executeStatement(
-                    \sprintf('UPDATE %s SET participant = ?, feedback = ?, given_at = ? WHERE table_ref = ? AND session = ? AND participant = ?%s', TableSafetyTables::FEEDBACK, [] === $limit ? '' : ' AND given_at < ?'),
-                    [$place->participant->toString(), Rows::json($place->starsAndWishes->toArray()), Rows::utc($place->givenAt), ...$session, $feedback->participant->toString(), ...$limit],
-                    [2 => Types::DATETIME_IMMUTABLE, 6 => Types::DATETIME_IMMUTABLE],
+                    \sprintf('UPDATE %s SET participant = ?, feedback = ?, given_at = ? WHERE %s AND %s%s', TableSafetyTables::FEEDBACK, self::ofTheSession(), Rows::same('participant'), [] === $limit ? '' : ' AND given_at < ?'),
+                    [$place->participant->toString(), Rows::json($place->starsAndWishes->toArray()), Rows::utc($place->givenAt), ...self::key($feedback), ...$limit],
+                    [2 => Types::DATETIME_IMMUTABLE, 8 => Types::DATETIME_IMMUTABLE],
                 ));
             }
 
             foreach ($sessions as $session) {
-                if (false === $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE table_ref = ? AND session = ? AND %s', TableSafetyTables::FEEDBACK, self::NAMED), $session)) {
-                    $connection->executeStatement(\sprintf('DELETE FROM %s WHERE table_ref = ? AND session = ? AND participant LIKE ?', TableSafetyTables::FEEDBACK), [...$session, Feedback::VACATED.':%']);
+                if (false === $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE %s AND %s', TableSafetyTables::FEEDBACK, self::ofTheSession(), self::NAMED), $session)) {
+                    $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND participant LIKE ?', TableSafetyTables::FEEDBACK, self::ofTheSession()), [...$session, Feedback::VACATED.':%']);
                 }
             }
 
             return $taken;
         });
+    }
+
+    private static function ofTheSession(): string
+    {
+        return Rows::same('table_ref').' AND session = ?';
+    }
+
+    /**
+     * @return list<string> the parameters of `ofTheSession()`, then of `Rows::same()` for the participant
+     */
+    private static function key(Feedback $feedback): array
+    {
+        $table = $feedback->table->toString();
+        $participant = $feedback->participant->toString();
+
+        return [$table, $table, $feedback->session, $participant, $participant];
     }
 
     /**

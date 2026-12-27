@@ -32,7 +32,7 @@ final readonly class DbalParticipationStore implements ParticipationStore
     #[Override]
     public function find(ResourceReference $table, ResourceReference $participant): ?Participation
     {
-        return $this->where('table_ref = ? AND participant = ?', [$table->toString(), $participant->toString()])[0] ?? null;
+        return $this->where(Rows::same('table_ref').' AND '.Rows::same('participant'), $this->key($table, $participant))[0] ?? null;
     }
 
     #[Override]
@@ -44,6 +44,7 @@ final readonly class DbalParticipationStore implements ParticipationStore
             $agreementPlace = $participation->answersAgreement() ? $kept->agreementPlace ?? Places::next($connection, TableSafetyTables::PARTICIPATIONS, 'agreement_place', $table) : null;
             $pactPlace = $participation->answersPact() ? $kept->pactPlace ?? Places::next($connection, TableSafetyTables::PARTICIPATIONS, 'pact_place', $table) : null;
             $this->remove($participation->table, $participation->participant);
+            Rows::assertFree($connection, TableSafetyTables::PARTICIPATIONS, 'table_ref = ? AND participant = ?', [$participation->table->toString(), $participation->participant->toString()]);
             $connection->insert(TableSafetyTables::PARTICIPATIONS, [
                 ...$table,
                 'participant' => $participation->participant->toString(),
@@ -61,25 +62,33 @@ final readonly class DbalParticipationStore implements ParticipationStore
     #[Override]
     public function remove(ResourceReference $table, ResourceReference $participant): void
     {
-        $this->connection->delete(TableSafetyTables::PARTICIPATIONS, ['table_ref' => $table->toString(), 'participant' => $participant->toString()]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND %s', TableSafetyTables::PARTICIPATIONS, Rows::same('table_ref'), Rows::same('participant')), $this->key($table, $participant));
     }
 
     #[Override]
     public function ofTable(ResourceReference $table): array
     {
-        return $this->where('table_ref = ?', [$table->toString()]);
+        return $this->where(Rows::same('table_ref'), [$table->toString(), $table->toString()]);
     }
 
     #[Override]
     public function ofParticipant(ResourceReference $participant): array
     {
-        return $this->where('participant = ?', [$participant->toString()]);
+        return $this->where(Rows::same('participant'), [$participant->toString(), $participant->toString()]);
     }
 
     #[Override]
     public function eraseParticipant(ResourceReference $participant): int
     {
-        return (int) $this->connection->delete(TableSafetyTables::PARTICIPATIONS, ['participant' => $participant->toString()]);
+        return (int) $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', TableSafetyTables::PARTICIPATIONS, Rows::same('participant')), [$participant->toString(), $participant->toString()]);
+    }
+
+    /**
+     * @return list<string> the parameters of `Rows::same()` for the table, then for the participant
+     */
+    private function key(ResourceReference $table, ResourceReference $participant): array
+    {
+        return [$table->toString(), $table->toString(), $participant->toString(), $participant->toString()];
     }
 
     /**

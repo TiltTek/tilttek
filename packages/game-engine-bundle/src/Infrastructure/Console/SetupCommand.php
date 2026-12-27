@@ -30,7 +30,7 @@ final readonly class SetupCommand
     ): int {
         $schemaManager = $this->connection->createSchemaManager();
         $current = $schemaManager->introspectSchema();
-        $statements = $this->connection->getDatabasePlatform()->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($current, GameEngineTables::configure($current)));
+        $statements = $this->connection->getDatabasePlatform()->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($current, GameEngineTables::configure($current, $this->connection->getDatabasePlatform())));
 
         if ([] === $statements) {
             $io->writeln('The tables of the logs exist.');

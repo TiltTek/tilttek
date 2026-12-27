@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94c9baa08dfaa2579eb4608b33290bbcb8ae02df05da60f4e11f9e7bf8540e49 -->
+<!-- phil-dev source-sha256=14fa0465437083db155f72314dcb1cba3a36a255a894cbd68fc57c20af062632 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `tilttek/progression-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.6 à la
+0.7](doc/fr/upgrading.md#de-la-06-à-la-07). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'expérience, les jalons et les séries d'`ann` ne sont plus lus, remplacés, exportés ou effacés
+  comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les
+  accents. `ProgressionTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, l'expérience, les jalons, les séries et les rappels de `ann` ne sont plus lus, comptés, exportés
+  ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent :
+  les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec
+  `InvalidProgression`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à ce que
+  l'un des deux identifiants soit corrigé.
 
 ## 0.6.0-alpha - 2026-12-26
 

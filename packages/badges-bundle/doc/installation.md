@@ -39,4 +39,4 @@ php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 
-Without the ORM, create them from `BadgesTables::configure()`.
+Without the ORM, create them from `BadgesTables::configure($schema, $platform)`.

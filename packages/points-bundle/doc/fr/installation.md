@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0408d3444382743c9d2aad14d04008d96de3b7ad7e64940530c2296b53561134 -->
+<!-- phil-dev source-sha256=2814e29cc4f390e65e97e7773a62305b1ec4fb3a7e85c11f99f852cfd3e73cd3 -->
 # Installation
 
 ## Prérequis
@@ -33,11 +33,11 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-Sans l'ORM, créez les tables à partir de `PointsTables::configure()` dans l'outil de migration propre à
-l'application :
+Sans l'ORM, créez les tables à partir de `PointsTables::configure($schema, $platform)` dans l'outil de migration propre
+à l'application :
 
 ```php
-foreach ($platform->getCreateTablesSQL(PointsTables::configure(new Schema())->getTables()) as $sql) {
+foreach ($platform->getCreateTablesSQL(PointsTables::configure(new Schema(), $platform)->getTables()) as $sql) {
     $connection->executeStatement($sql);
 }
 ```

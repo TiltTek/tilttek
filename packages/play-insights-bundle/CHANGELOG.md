@@ -6,6 +6,20 @@ All notable changes to `tilttek/play-insights-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. See [Upgrading from
+0.1](doc/installation.md#upgrading-from-01). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, two quests, badges, tracks or steps whose codes differ by case, `Chess` and `chess`, no longer
+  share one count: the tables took the default collation of the server, which ignores case and accents.
+  `PlayInsightsTables::configure()` takes the platform of the connection, which the schema listener gives.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

@@ -6,6 +6,25 @@ All notable changes to `tilttek/progression-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [From 0.6 to 0.7](doc/upgrading.md#from-06-to-07). On PostgreSQL, there is nothing
+to run.
+
+### Security
+
+- On MySQL and MariaDB, the experience, milestones and streaks of `ann` are no longer read, replaced, exported or erased
+  as those of `Ann` or `ánn`: the tables took the default collation of the server, which ignores case and accents.
+  `ProgressionTables::configure()` takes the platform of the connection, which the schema listener gives.
+- On MySQL and MariaDB, the experience, the milestones, the streaks and the reminders of `ann` are no longer read,
+  counted, exported or erased as those of a member whose identifier differs by final spaces only, which these databases
+  ignore: the lengths are compared too. A row whose key is already the other's is refused with `InvalidProgression`, and
+  theirs stays as it is. A projection then stops at that activity, until one of the two identifiers is corrected.
+
 ## 0.6.0-alpha - 2026-12-26
 
 ### Changed

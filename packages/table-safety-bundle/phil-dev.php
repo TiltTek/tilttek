@@ -36,7 +36,7 @@ return [
             // rows reads the same check-in as a limit of one.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
-                    '.*return \$this->where\(\'table_ref = \? AND kind = \?\', .*, 1\)\[0\] \?\? null;',
+                    '.*SignalKind::CheckIn->value\\], .*, 1\\)\\[0\\] \\?\\? null;',
                 ],
             ],
             // The domain of the options of a written question: `true` stands for the domain of the field, which is

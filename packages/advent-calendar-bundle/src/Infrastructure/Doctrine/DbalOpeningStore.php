@@ -13,6 +13,7 @@ use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\AdventCalendar\Contract\OpeningStore;
+use Tilttek\AdventCalendar\Exception\InvalidCalendar;
 use Tilttek\AdventCalendar\Opening;
 use Tilttek\AdventCalendar\Surprise;
 use Tilttek\AdventCalendar\SurpriseKind;
@@ -29,6 +30,9 @@ use UnexpectedValueException;
  */
 final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
 {
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `member:ann ` would equal `member:ann`. */
+    private const string OF_MEMBER = 'member = ? AND LENGTH(member) = LENGTH(?)';
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -37,7 +41,7 @@ final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
     #[Override]
     public function find(string $calendar, ResourceReference $member, int $day): ?Opening
     {
-        return $this->where('calendar = ? AND member = ? AND day = ?', [$calendar, $member->toString(), $day], [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER])[0] ?? null;
+        return $this->where('calendar = ? AND '.self::OF_MEMBER.' AND day = ?', [$calendar, $member->toString(), $member->toString(), $day], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER])[0] ?? null;
     }
 
     #[Override]
@@ -52,6 +56,10 @@ final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
                 'surprise' => $opening->surprise?->toArray(),
             ], [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, Types::DATETIME_IMMUTABLE, Types::JSON]));
         } catch (UniqueConstraintViolationException) {
+            if (false !== $this->connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE calendar = ? AND day = ? AND member = ? AND LENGTH(member) <> LENGTH(?)', AdventCalendarTables::OPENINGS), [$opening->calendar, $opening->day, $opening->member->toString(), $opening->member->toString()], [ParameterType::STRING, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING])) {
+                throw InvalidCalendar::because('A member whose identifier differs by final spaces only opened this box, and MySQL and MariaDB take the two for the same: give each member an identifier of their own.');
+            }
+
             return false;
         }
 
@@ -61,35 +69,35 @@ final readonly class DbalOpeningStore implements OpeningStore, MemberOpenings
     #[Override]
     public function undelivered(ResourceReference $member): array
     {
-        return $this->where('member = ? AND delivered = ?', [$member->toString(), false], [ParameterType::STRING, ParameterType::BOOLEAN]);
+        return $this->where(self::OF_MEMBER.' AND delivered = ?', [$member->toString(), $member->toString(), false], [ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN]);
     }
 
     #[Override]
     public function markDelivered(Opening $opening): void
     {
         $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET delivered = ? WHERE calendar = ? AND member = ? AND day = ? AND delivered = ?', AdventCalendarTables::OPENINGS),
-            [true, $opening->calendar, $opening->member->toString(), $opening->day, false],
-            [ParameterType::BOOLEAN, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::BOOLEAN],
+            \sprintf('UPDATE %s SET delivered = ? WHERE calendar = ? AND %s AND day = ? AND delivered = ?', AdventCalendarTables::OPENINGS, self::OF_MEMBER),
+            [true, $opening->calendar, $opening->member->toString(), $opening->member->toString(), $opening->day, false],
+            [ParameterType::BOOLEAN, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::BOOLEAN],
         );
     }
 
     #[Override]
     public function openingsOf(string $calendar, ResourceReference $member): array
     {
-        return $this->where('calendar = ? AND member = ?', [$calendar, $member->toString()]);
+        return $this->where('calendar = ? AND '.self::OF_MEMBER, [$calendar, $member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return (int) $this->connection->delete(AdventCalendarTables::OPENINGS, ['member' => $member->toString()]);
+        return (int) $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', AdventCalendarTables::OPENINGS, self::OF_MEMBER), [$member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->where('member = ?', [$member->toString()]);
+        return $this->where(self::OF_MEMBER, [$member->toString(), $member->toString()]);
     }
 
     /**

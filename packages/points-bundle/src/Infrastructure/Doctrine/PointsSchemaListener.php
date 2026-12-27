@@ -24,6 +24,6 @@ final readonly class PointsSchemaListener
             return;
         }
 
-        $event->setSchema(PointsTables::configure($event->getSchema()));
+        $event->setSchema(PointsTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }
