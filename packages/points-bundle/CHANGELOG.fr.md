@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88995f0fc1e5263f12aed1ff657e69cc32d9bf7c22841ea2717eb401ff0442e9 -->
+<!-- phil-dev source-sha256=c9242d50028b1ce932f413151150c0f50a12036e185867ac2ecbdfb9f0244bb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est la 0.3.2-alpha.
+## 0.3.2-alpha - 2026-12-26
 
 ### Corrigé
 

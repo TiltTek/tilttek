@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3997be1ade606641c1883e3c93f148f4b7212dac75957656c580efb5422ccb5e -->
+<!-- phil-dev source-sha256=40c5ba04dc3ceeee7cb535d6d172311b50ae1c4de500f5eba4ec5a1de4eb1882 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/character-retirement` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-26
 
 ### Sécurité
 

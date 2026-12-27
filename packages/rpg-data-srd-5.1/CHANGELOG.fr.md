@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9e49bb95f57585e4a6fd616314a7b118f3540e0c1fb100fcbb398ff41e4da85 -->
+<!-- phil-dev source-sha256=86176f3bba445566ea4086a53da8d3c45cf9b06c39f79575f7ad20736192041a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rpg-data-srd-5.1` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Sécurité
 

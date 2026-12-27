@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8acf245793e0083461433e0c6c985df67d89d0b2fd082355b51844caa42739e3 -->
+<!-- phil-dev source-sha256=dc81c3a88ce03e2d75a11e35e87a9c8b70e6419809eb9c500718e8f2b0f4b54e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-26
 
 Les réponses gagnent une place dans la base, ce qui demande une migration ; le renouvellement d'un abonnement est un
 `POST` avec un jeton CSRF ; et `symfony/rate-limiter` est exigé : voir `doc/fr/upgrading.md`.

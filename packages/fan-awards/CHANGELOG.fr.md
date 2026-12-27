@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6627aae5ef379c2045ff1e70475cbba7124ae351a43517990c00db5e94b4da64 -->
+<!-- phil-dev source-sha256=3a35b8b17faf880dd3c4d12feecf59d82d51c5c188d57e94e0b2a8ea3f6a99c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/fan-awards` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Modifié
 

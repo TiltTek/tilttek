@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cbc5b785dae350800ecec2ff6fcf1b616f746e3aebe175fb09dff1f40eb241c -->
+<!-- phil-dev source-sha256=45cf8d312d622621c6dc7350a48594ccfa4fd36af44de3d524e76f3d647deb48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/downtime` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

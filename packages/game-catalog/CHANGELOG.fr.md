@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5de8bd865a8a513eae8f0a84b46c230e6a0be8fe3081e6fc088b029bcf63069 -->
+<!-- phil-dev source-sha256=024da171ca9fb99f86a58205905734fe8f7b293806b137f01593f4e690c07297 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/game-catalog` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Sécurité
 

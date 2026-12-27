@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15d20293bb49ffb3697ce635ac93d09c1bb9b45b9c9d6f3ddf3073528d496f1f -->
+<!-- phil-dev source-sha256=ee6a6198d3afde26a7359037bbe9084272811cf14124880888045bf62fc53de6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/reading-quests-bundle` seront consign�
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 `tilttek_reading_progress` gagne deux colonnes qui acceptent null, `unit` et `total` : générez la migration et lancez-la
 avant le nouveau code (`doc/fr/database.md`).

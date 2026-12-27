@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a16378d49d8adfd3adce3e2b977d5164a942404d4e1bc3525863cf2ab8eb613 -->
+<!-- phil-dev source-sha256=518c7df7bf3f1d21cdbd2405b7a5cd16c0f188655e242671859c5b170190bc96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/fantasy-calendar` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

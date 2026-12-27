@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c2a91fd9574880e04a597531a5d94b333c6bcd3e3c25231d3a43d36cc1f80f6 -->
+<!-- phil-dev source-sha256=b2408d6f5a04aac5922688b5f875c483b0d651a2dfeb00bbc611805793fa7a39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/table-rules` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

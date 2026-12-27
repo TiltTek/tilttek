@@ -6,9 +6,7 @@ All notable changes to `tilttek/table-safety` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-26
 
 A store of the application follows its contract again (`doc/writing-a-store.md`): `FeedbackStore::eraseParticipant()`
 and `purge()` leave a vacated place behind, `FeedbackStore::save()` and `ParticipationStore::save()` give each answer

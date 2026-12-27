@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48d8fc1e81759f39bbfe56a31043fd6eada424bc2ba4437988540812d55cbce6 -->
+<!-- phil-dev source-sha256=30d75597b2dcb1cdd749907389cc08fafd9fd881d064b6a30de905274a8fc2d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/card-deck` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Modifié
 

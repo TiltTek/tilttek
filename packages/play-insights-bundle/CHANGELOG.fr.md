@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ce93dc3dedfaa2ace97c07c53b3054ac6d676c237e20e21d95743aa9bf24432 -->
+<!-- phil-dev source-sha256=6fb7c3353f423aa75fd9f98abb693661caaf5c8fbe4a45b796ceec23ab1affe8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/play-insights-bundle` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Modifié
 

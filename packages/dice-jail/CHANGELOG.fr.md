@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81f6ecfc8340d5b60227e1505b0b1519394640739a8dc38dc5daf5e1306b47be -->
+<!-- phil-dev source-sha256=ac297ffd89012bb116d1110bced5af758b07a77c2daa4e0160f86accb939811b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-jail` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-26
 
 ### Sécurité
 

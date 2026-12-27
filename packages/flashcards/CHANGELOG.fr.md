@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=500b937517e1f2017da82425f94537015aa1caec254858983fe5bc4d01efd958 -->
+<!-- phil-dev source-sha256=481889ebd1dc9347411636f9995b37715f7b4ebddbdaed39b05eef7bb60fabc9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/flashcards` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

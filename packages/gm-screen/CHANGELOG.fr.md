@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f7bc5a050a88bc91c196ca89fcd24433a33689d80f19e3d456943bc19a274f9 -->
+<!-- phil-dev source-sha256=b6832d0ac8ba7b0b4000a5ec0206628caf18f741cb2b833c75336048c72ed4e8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/gm-screen` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

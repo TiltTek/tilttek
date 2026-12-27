@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7f191a6063c97e722a43ece8a5fbc7aec5a16248806a938a53cdb301e47636e -->
+<!-- phil-dev source-sha256=39bfea84929d1815238c227c9871ab951e3f4b62966afd9bdffa99d245d46749 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/badges-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est la 0.3.4-alpha.
+## 0.3.4-alpha - 2026-12-26
 
 ### Modifié
 

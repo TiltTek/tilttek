@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2d4ba957d8e7136a13ae9532e3d9b3ef73f385189e34c4ee23f6c4a45c10f49 -->
+<!-- phil-dev source-sha256=81e89d033907802c970ac9f08b8274c3b51c426946504f6814960e50c23d5449 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/party` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 
