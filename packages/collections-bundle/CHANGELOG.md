@@ -24,7 +24,10 @@ final spaces only. See [Upgrading from 0.3](doc/database.md#upgrading-from-03). 
   or erased as those of `Ann` or `ánn`: the tables took the default collation of the server, which ignores case and
   accents. `CollectionsTables::configure()` takes the platform of the connection, which the schema listener gives.
 - On MySQL and MariaDB, the copies and the dice of a member are no longer taken for those of an identifier that differs
-  by final spaces only, which these databases ignore: the lengths are compared too.
+  by final spaces only, which these databases ignore: the lengths are compared too. A row whose key is already the
+  other's is refused with `IdentifierTaken`, and theirs stays as it is. A projection logs this as an error, skips the
+  set completed and goes on for the others; correct one of the two identifiers, then rebuild it. Any other error still
+  stops it.
 - Refuses `tilttek/exchange-bundle` before 0.4.0-alpha when it is installed, where MySQL and MariaDB took two members
   whose identifiers differ by case or accents for one; earlier versions are no longer accepted.
 

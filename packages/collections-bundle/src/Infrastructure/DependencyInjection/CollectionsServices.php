@@ -12,6 +12,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use SensitiveParameter;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Collections\CatalogProvider;
@@ -59,6 +60,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalLootStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalOpeningStore;
 use Tilttek\CollectionsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\CollectionsBundle\Infrastructure\Exchange\CollectionsInventory;
+use Tilttek\CollectionsBundle\Infrastructure\Projection\SkippingCompletionStore;
 use Tilttek\CollectionsBundle\Infrastructure\Twig\CollectionsExtension;
 use Tilttek\DiceBundle\Application\Port\DiceAppearance;
 use Tilttek\Exchange\Trade\Inventory;
@@ -156,7 +158,9 @@ final class CollectionsServices
 
         $container->register(DispatchingObserver::class, DispatchingObserver::class)
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
-        $container->register(Collections::class, Collections::class)
+        $container->register(SkippingCompletionStore::class, SkippingCompletionStore::class)
+            ->setArguments([new Reference(CompletionStore::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+        $collections = $container->register(Collections::class, Collections::class)
             ->setArguments([new Reference(CatalogProvider::class), new Reference(CopyStore::class), new Reference(CompletionStore::class), new Reference('clock'), new Reference(DispatchingObserver::class)])
             ->setPublic(true);
         $container->register(SecureSeeds::class, SecureSeeds::class);
@@ -179,17 +183,17 @@ final class CollectionsServices
 
         if ($config['daily']['enabled']) {
             $container->register(DailyProjection::class, DailyProjection::class)
-                ->setArguments([new Reference(Daily::class), $config['daily']['verbs'], $config['daily']['projection']])
+                ->setArguments([self::projecting($container->getDefinition(Daily::class), 1, $collections), $config['daily']['verbs'], $config['daily']['projection']])
                 ->addTag(self::PROJECTION_TAG)
                 ->setPublic(true);
         }
 
         if ($config['loot']['enabled']) {
-            $container->register(ActivityLoot::class, ActivityLoot::class)
+            $loot = $container->register(ActivityLoot::class, ActivityLoot::class)
                 ->setArguments([new Reference(Collections::class), new Reference(LootStore::class), self::lootRules($config['loot']['rules']), $config['loot']['daily_cap'], self::salt($container, $config['loot']['salt'], DerivedSalt::LOOT), new Definition(DateTimeZone::class, [$config['timezone']])])
                 ->setPublic(true);
             $container->register(LootProjection::class, LootProjection::class)
-                ->setArguments([new Reference(ActivityLoot::class), $config['loot']['projection']])
+                ->setArguments([self::projecting($loot, 0, $collections), $config['loot']['projection']])
                 ->addTag(self::PROJECTION_TAG)
                 ->setPublic(true);
         }
@@ -221,6 +225,18 @@ final class CollectionsServices
                 ->addTag('twig.runtime')
                 ->setPublic(true);
         }
+    }
+
+    /**
+     * The service as a projection calls it: a set refused to a member is skipped there, and still refused elsewhere.
+     *
+     * @param int $argument where the service is given the collections
+     */
+    private static function projecting(Definition $service, int $argument, Definition $collections): Definition
+    {
+        return (clone $service)
+            ->replaceArgument($argument, (clone $collections)->replaceArgument(2, new Reference(SkippingCompletionStore::class))->setPublic(false))
+            ->setPublic(false);
     }
 
     /**

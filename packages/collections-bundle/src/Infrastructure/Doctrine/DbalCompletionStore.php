@@ -33,7 +33,7 @@ final readonly class DbalCompletionStore implements CompletionStore
         );
 
         if (!$added) {
-            Rows::assertFree($this->connection, CollectionsTables::COMPLETIONS, 'set_code = ? AND '.Rows::near('member'), [$completion->set, $completion->member->toString(), $completion->member->toString()]);
+            Rows::assertFree($this->connection, CollectionsTables::COMPLETIONS, 'set_code = ? AND '.Rows::near('member').' AND foil = ?', [$completion->set, $completion->member->toString(), $completion->member->toString(), $completion->foil], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN]);
         }
 
         return $added;

@@ -13,7 +13,6 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\Collections\CollectionKey;
 use Tilttek\Collections\Copy;
 use Tilttek\Collections\Dice\DieChoice;
-use Tilttek\Collections\Exception\InvalidCollection;
 use Tilttek\Collections\Loot\LootDrop;
 use Tilttek\Collections\Pack\PackOpening;
 use Tilttek\Collections\SetCompletion;
@@ -23,6 +22,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalCompletionStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalCopyStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalLootStore;
 use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalOpeningStore;
+use Tilttek\CollectionsBundle\Infrastructure\Exception\IdentifierTaken;
 
 /**
  * Two identifiers that differ by final spaces only, on a database that ignores them: neither reads, replaces nor erases
@@ -80,6 +80,17 @@ abstract class FinalSpacesTestCase extends TestCase
 
         self::assertEquals([$completion], $store->ofMember(self::member('ann')));
         self::assertSame(1, $store->eraseMember(self::member('ann')));
+    }
+
+    public function testAFoilSetKeptIsNotRefusedForThePlainSetOfAnother(): void
+    {
+        $store = new DbalCompletionStore($this->connection);
+        self::assertTrue($store->add(new SetCompletion('crew', self::member('ann'), self::at())));
+        $foil = new SetCompletion('crew', self::member('ann '), self::at(), true);
+        self::assertTrue($store->add($foil));
+
+        self::assertFalse($store->add($foil));
+        $this->assertRefused(static fn (): bool => $store->add(new SetCompletion('crew', self::member('ann'), self::at(), true)));
     }
 
     public function testTheDiceOfAMemberAreNeverThoseOfAnother(): void
@@ -147,8 +158,8 @@ abstract class FinalSpacesTestCase extends TestCase
     {
         try {
             $write();
-        } catch (InvalidCollection $invalidCollection) {
-            self::assertStringContainsString('final spaces', $invalidCollection->getMessage());
+        } catch (IdentifierTaken $identifierTaken) {
+            self::assertStringContainsString('final spaces', $identifierTaken->getMessage());
 
             return;
         }

@@ -16,6 +16,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
@@ -69,6 +70,7 @@ use Tilttek\CollectionsBundle\Infrastructure\Doctrine\DbalOpeningStore;
 use Tilttek\CollectionsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\CollectionsBundle\Infrastructure\Exchange\CollectionsInventory;
 use Tilttek\CollectionsBundle\Infrastructure\Privacy\CollectionsPrivacy;
+use Tilttek\CollectionsBundle\Infrastructure\Projection\SkippingCompletionStore;
 use Tilttek\CollectionsBundle\Infrastructure\Twig\CollectionsExtension;
 use Tilttek\CollectionsBundle\TilttekCollectionsBundle;
 
@@ -84,7 +86,7 @@ final class TilttekCollectionsBundleTest extends TestCase
         self::assertSame('tilttek_collections', $this->extension()->getAlias());
         self::assertSame([
             'service_container', DbalCopyStore::class, DbalCompletionStore::class, DbalOpeningStore::class, DbalChoiceStore::class, DbalDailyStore::class, DbalLootStore::class, CollectionsSchemaListener::class,
-            CatalogProvider::class, DispatchingObserver::class, Collections::class, SecureSeeds::class, Packs::class, DiceShelf::class, DailyCalendar::class, Daily::class, MemberData::class,
+            CatalogProvider::class, DispatchingObserver::class, SkippingCompletionStore::class, Collections::class, SecureSeeds::class, Packs::class, DiceShelf::class, DailyCalendar::class, Daily::class, MemberData::class,
             CollectionsInventory::class, CollectionDiceAppearance::class, DailyCommand::class, GrantCommand::class, AlbumCommand::class, CollectionsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
@@ -101,6 +103,7 @@ final class TilttekCollectionsBundleTest extends TestCase
         self::assertSame([['rarities' => [], 'items' => [], 'sets' => [], 'packs' => []]], $container->getDefinition(CatalogProvider::class)->getArguments());
         self::assertTrue($container->getDefinition(CatalogProvider::class)->isPublic());
         self::assertEquals([new Reference(EventDispatcherInterface::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
+        self::assertEquals([new Reference(CompletionStore::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SkippingCompletionStore::class)->getArguments());
         self::assertEquals([new Reference(CatalogProvider::class), new Reference(CopyStore::class), new Reference(CompletionStore::class), new Reference('clock'), new Reference(DispatchingObserver::class)], $container->getDefinition(Collections::class)->getArguments());
         self::assertSame([SecureSeeds::class, false], [(string) $container->getAlias(SeedSource::class), $container->getAlias(SeedSource::class)->isPublic()]);
         self::assertFalse($container->getDefinition(SecureSeeds::class)->isPublic());
@@ -215,7 +218,7 @@ final class TilttekCollectionsBundleTest extends TestCase
 
         self::assertSame([
             'service_container', InMemoryCopyStore::class, InMemoryCompletionStore::class, InMemoryOpeningStore::class, InMemoryChoiceStore::class, InMemoryDailyStore::class, InMemoryLootStore::class,
-            CatalogProvider::class, DispatchingObserver::class, Collections::class, SecureSeeds::class, Packs::class, DiceShelf::class, DailyCalendar::class, Daily::class, MemberData::class, DailyProjection::class,
+            CatalogProvider::class, DispatchingObserver::class, SkippingCompletionStore::class, Collections::class, SecureSeeds::class, Packs::class, DiceShelf::class, DailyCalendar::class, Daily::class, MemberData::class, DailyProjection::class,
             ActivityLoot::class, LootProjection::class,
             CollectionsInventory::class, CollectionDiceAppearance::class, DailyCommand::class, GrantCommand::class, AlbumCommand::class, CollectionsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
@@ -232,7 +235,9 @@ final class TilttekCollectionsBundleTest extends TestCase
             [new Definition(LootRule::class, ['quest.*', 2500, ['ember-set'], ['very-common' => 2]]), new Definition(LootRule::class, ['forum.posted', 10, [], []])],
             5, str_repeat('l', 32), new Definition(DateTimeZone::class, ['America/Toronto']),
         ], $container->getDefinition(ActivityLoot::class)->getArguments());
-        self::assertEquals([new Reference(ActivityLoot::class), 'loot-drops'], $container->getDefinition(LootProjection::class)->getArguments());
+        self::assertEquals(new Reference(CompletionStore::class), $container->getDefinition(Collections::class)->getArgument(2));
+        $collections = (clone $container->getDefinition(Collections::class))->replaceArgument(2, new Reference(SkippingCompletionStore::class))->setPublic(false);
+        self::assertEquals([(clone $container->getDefinition(ActivityLoot::class))->replaceArgument(0, $collections)->setPublic(false), 'loot-drops'], $container->getDefinition(LootProjection::class)->getArguments());
         self::assertSame(['tilttek_activity.projection' => [[]]], $container->getDefinition(LootProjection::class)->getTags());
         self::assertTrue($container->getDefinition(ActivityLoot::class)->isPublic());
         self::assertTrue($container->getDefinition(LootProjection::class)->isPublic());
@@ -246,7 +251,7 @@ final class TilttekCollectionsBundleTest extends TestCase
             [new Definition(FixedDate::class, ['10-31', 'ember-d6']), new Definition(FixedDate::class, ['2026-12-25', 'ember-d6'])],
             ['ember-set'],
         ], $container->getDefinition(DailyCalendar::class)->getArguments());
-        self::assertEquals([new Reference(Daily::class), ['page.viewed'], 'daily-gift'], $container->getDefinition(DailyProjection::class)->getArguments());
+        self::assertEquals([(clone $container->getDefinition(Daily::class))->replaceArgument(1, $collections)->setPublic(false), ['page.viewed'], 'daily-gift'], $container->getDefinition(DailyProjection::class)->getArguments());
         self::assertSame(['tilttek_activity.projection' => [[]]], $container->getDefinition(DailyProjection::class)->getTags());
         self::assertTrue($container->getDefinition(DailyProjection::class)->isPublic());
         self::assertSame('fr', $container->getDefinition(CollectionDiceAppearance::class)->getArgument(1));

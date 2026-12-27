@@ -7,13 +7,14 @@ namespace Tilttek\CollectionsBundle\Infrastructure\Doctrine;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use JsonException;
 use Phil\Resource\ResourceReference;
-use Tilttek\Collections\Exception\InvalidCollection;
+use Tilttek\CollectionsBundle\Infrastructure\Exception\IdentifierTaken;
 use UnexpectedValueException;
 
 /**
@@ -47,14 +48,15 @@ final class Rows
     /**
      * Refuses a key whose row is another's: the condition, written with `near()`, finds it.
      *
-     * @param list<mixed> $parameters
+     * @param list<mixed>         $parameters
+     * @param list<ParameterType> $types
      *
-     * @throws InvalidCollection
+     * @throws IdentifierTaken
      */
-    public static function assertFree(Connection $connection, string $table, string $condition, array $parameters): void
+    public static function assertFree(Connection $connection, string $table, string $condition, array $parameters, array $types = []): void
     {
-        if (false !== $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE %s', $table, $condition), $parameters)) {
-            throw InvalidCollection::because('An identifier that differs by final spaces only is already kept, and MySQL and MariaDB take the two for the same: give each its own.');
+        if (false !== $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE %s', $table, $condition), $parameters, $types)) {
+            throw new IdentifierTaken();
         }
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1eb0958e178fc8d71b0149d039cca4df60cf8d7c3dff20d61984654c150900d8 -->
+<!-- phil-dev source-sha256=397b5d3ed4c36a7036e3d3f03ce87f2a5852ee70af43052c1f301cf88682ec6f -->
 # Référence
 
 | Classe | Rôle |
@@ -10,12 +10,14 @@
 | `Infrastructure\Doctrine\CollectionsTables` | Les six tables |
 | `Infrastructure\Doctrine\CollectionsSchemaListener` | Les tables dans le schéma que génère l'ORM |
 | `Infrastructure\Doctrine\Rows` | L'insertion idempotente selon la plateforme, et les valeurs d'une ligne |
+| `Infrastructure\Exception\IdentifierTaken` | Le refus d'un identifiant qui ne diffère que par des espaces finales d'un autre déjà gardé |
 | `Infrastructure\Doctrine\DbalCopyStore`, `DbalCompletionStore`, `DbalOpeningStore`, `DbalChoiceStore`, `DbalDailyStore` | Les stockages de la bibliothèque sur DBAL |
 | `Infrastructure\Doctrine\DbalCatalog` | Le catalogue dans la base de données |
 | `Infrastructure\Almanac\AlmanacDateRule` | Un objet du jour à des dates calculées |
 | `Infrastructure\Exchange\CollectionsInventory` | L'inventaire de `tilttek/exchange` |
 | `Infrastructure\Dice\CollectionDiceAppearance` | L'apparence des dés de `tilttek/dice-bundle` |
 | `Infrastructure\Event\DispatchingObserver`, `CopyGranted` | Les événements |
+| `Infrastructure\Projection\SkippingCompletionStore` | Les séries complétées telles que les projections les gardent : saute et journalise celle qui est refusée avec `IdentifierTaken` |
 | `Infrastructure\Console\DailyCommand`, `GrantCommand`, `AlbumCommand` | Les commandes |
 | `Infrastructure\Twig\CollectionsExtension` | Les fonctions Twig |
 | `Infrastructure\Privacy\CollectionsPrivacy` | Le module de `phil/privacy-bundle` |
