@@ -23,6 +23,7 @@
 | `Infrastructure\Doctrine\DoctrineDiceMacroRepository`, `Infrastructure\Memory\InMemoryDiceMacroRepository` | The macros in Doctrine, in memory |
 | `Domain\Model\RecordedRoll` | A row of the journal |
 | `Domain\Repository\RecordedRollRepository` | The journal's port |
+| `Infrastructure\Doctrine\BinaryKeysListener` | What the application names in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineRecordedRollRepository` | The journal in Doctrine |
 | `Infrastructure\Memory\InMemoryRecordedRollRepository` | The journal in memory |
 | `Infrastructure\Validator\DiceExpression`, `DiceExpressionValidator` | The constraint |

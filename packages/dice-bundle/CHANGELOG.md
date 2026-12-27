@@ -8,7 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers that differ by
+final spaces only. See [From 0.4 to 0.5](doc/upgrading.md#from-04-to-05). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the macros and the rolls of `ann` are no longer read, replaced, exported or erased as those of
+  `Ann` or `ánn`: `BinaryKeysListener` gives the owner, the context and the name of a macro the `utf8mb4_bin` collation,
+  in place of the default one of the server, which ignores case and accents.
+- On MySQL and MariaDB, the macros and the rolls of an owner or a context are no longer taken for those of an identifier
+  that differs by final spaces only, which these databases ignore: the lengths are compared too.
 
 ### Changed
 

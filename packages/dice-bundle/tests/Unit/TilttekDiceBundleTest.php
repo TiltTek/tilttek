@@ -33,6 +33,7 @@ use Tilttek\DiceBundle\Application\Port\DiceAppearance;
 use Tilttek\DiceBundle\Domain\Repository\DiceMacroRepository;
 use Tilttek\DiceBundle\Domain\Repository\RecordedRollRepository;
 use Tilttek\DiceBundle\Infrastructure\DependencyInjection\DiceServices;
+use Tilttek\DiceBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Tilttek\DiceBundle\Infrastructure\Doctrine\DoctrineDiceMacroRepository;
 use Tilttek\DiceBundle\Infrastructure\Doctrine\DoctrineRecordedRollRepository;
 use Tilttek\DiceBundle\Infrastructure\Form\DiceExpressionType;
@@ -51,7 +52,8 @@ final class TilttekDiceBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('tilttek_dice', $this->extension()->getAlias());
-        self::assertSame(['service_container', Limits::class, CustomDice::class, Notations::class, Dialects::class, DiceRoller::class, 'tilttek_dice.randomizer', DoctrineRecordedRollRepository::class, DoctrineDiceMacroRepository::class, NoDiceAppearance::class, DiceRolls::class, DiceMacros::class, DiceExpressionValidator::class, DiceExpressionType::class, DiceExtension::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', Limits::class, CustomDice::class, Notations::class, Dialects::class, DiceRoller::class, 'tilttek_dice.randomizer', BinaryKeysListener::class, DoctrineRecordedRollRepository::class, DoctrineDiceMacroRepository::class, NoDiceAppearance::class, DiceRolls::class, DiceMacros::class, DiceExpressionValidator::class, DiceExpressionType::class, DiceExtension::class], array_keys($container->getDefinitions()));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([100, 1000, 100, 10, 256, 100, 100, 4096, 1000], $container->getDefinition(Limits::class)->getArguments());
         self::assertSame([DiceServices::class, 'customDice'], $container->getDefinition(CustomDice::class)->getFactory());
         self::assertSame([[]], $container->getDefinition(CustomDice::class)->getArguments());

@@ -21,6 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/resource": "^0.1@dev",
         "psr/clock": "^1.0",
@@ -30,7 +31,6 @@
         "tilttek/dice": "^0.4@dev"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
@@ -70,7 +70,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

@@ -1,5 +1,38 @@
-<!-- phil-dev source-sha256=bcb0700e30244095221a7d5896eb4f1c2e0ec79475a9e685ce8f4d404c1d7e2f -->
+<!-- phil-dev source-sha256=e738ba3c2261a7f5f6f1a6779b7468533a3380ab930e24fdc13b7c8ae21bf9a1 -->
 # Mise à niveau
+
+## De 0.4 à 0.5
+
+Avant la 0.5, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants prennent maintenant
+`utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et chaque ligne
+est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et retient les écritures
+pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets,
+il n'y a rien à exécuter.
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux identifiants
+qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Un nom de macro que le
+premier a déjà prise est refusée au second par `InvalidDefinition`, et rien n'est écrit. Si une table contient les deux
+sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a
+les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui contient un identifiant
+de l'application :
+
+```sql
+SELECT owner FROM tilttek_dice_macro WHERE owner LIKE '% ';
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Seuls les identifiants qui diffèrent par la casse ou les
+accents sont concernés, jamais les nombres ni les UUID écrits d'une seule façon. Cette requête les liste, `app_user` et
+`id` étant la table et la colonne des comptes de l'application ; sur MariaDB, nommez plutôt la collation par défaut du
+serveur :
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Chaque lancer a gardé son propre propriétaire. Une macro avait une seule ligne pour les deux propriétaires, sous
+l'identifiant écrit en premier, et porte la dernière expression que l'un ou l'autre a donnée : vérifiez-la, et
+définissez de nouveau celle de l'autre.
 
 ## De 0.3 à 0.4
 

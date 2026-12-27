@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d66f35eacc15a8e48c2d34a6bda305f132bcaa451c5997478a0e5dce69b17f34 -->
+<!-- phil-dev source-sha256=af15a7eaa7197c1f877f9e26959e77bc78b539e2e5bd4308675d679225da8aa5 -->
 # Référence
 
 | Type | Rôle |
@@ -24,6 +24,7 @@
 | `Infrastructure\Doctrine\DoctrineDiceMacroRepository`, `Infrastructure\Memory\InMemoryDiceMacroRepository` | Les macros dans Doctrine, en mémoire |
 | `Domain\Model\RecordedRoll` | Une ligne du journal |
 | `Domain\Repository\RecordedRollRepository` | Le port du journal |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Ce que nomme l'application en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineRecordedRollRepository` | Le journal dans Doctrine |
 | `Infrastructure\Memory\InMemoryRecordedRollRepository` | Le journal en mémoire |
 | `Infrastructure\Validator\DiceExpression`, `DiceExpressionValidator` | La contrainte |
