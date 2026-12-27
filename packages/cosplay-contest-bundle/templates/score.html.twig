@@ -10,6 +10,10 @@
     {{ include('@TilttekCosplayContest/_nav.html.twig', {current: ''}) }}
     {{ include('@TilttekCosplayContest/_notice.html.twig') }}
     <p>{{ entry.contestants|map(person => names[person])|join(', ') }}</p>
+    {#- Never why: a refusal, a minor and an agreement to confirm read the same. #}
+    {%- if not entry.photosShown %}
+    <p>{{ 'jury.no_photos'|trans({}, domain) }}</p>
+    {%- endif %}
     {%- if judging %}
     {{ include('@TilttekCosplayContest/_form.html.twig', {submit: 'jury.submit'|trans({}, domain), back: path('tilttek_cosplay_contest_jury', {contest: show.contest.id})}) }}
     {%- else %}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85018e1674d01e75bc7f5b479e6fd86616b537f062fda14e55c35dbbe5b3ffbb -->
+<!-- phil-dev source-sha256=f41002c5fcf235bf734c82be212b9961327ea97649fd324a71f60ec8e1daf8bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,7 +19,8 @@ La prochaine version est la 0.1.0-alpha.
 - Les pages où un membre s'inscrit, seul ou en groupe, corrige l'inscription, la quitte ou la retire.
 - Les réglages d'un concours, ses divisions, ses inscriptions et leur fichier CSV, et ses juges.
 - L'ordre de passage, tiré d'une graine, changé à la main et publié avec ses heures.
-- La grille des juges sur `phil/proposal-review`, et les inscriptions qu'ils laissent aux autres.
+- La grille des juges sur `phil/proposal-review`, et les inscriptions qu'ils laissent aux autres ; un juge lit quelles
+  inscriptions refusent les photos, jamais pourquoi.
 - Le vote du public, un par badge, par son code QR ou son code tapé.
 - Les prix, lus par l'équipe, puis annoncés avec la célébration du kit UX.
 - Les ports `ContestAccess`, `ContestantDirectory`, `BadgeReader`, `MusicLibrary` et `ShowStore`.

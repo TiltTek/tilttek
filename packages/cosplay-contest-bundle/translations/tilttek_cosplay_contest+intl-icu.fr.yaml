@@ -112,6 +112,8 @@ jury:
     scored: 'notée'
     waiting: 'à noter'
     not_yours: 'laissée aux autres juges'
+    no_photos: 'Aucune photo de cette inscription, s’il vous plaît.'
+    no_photos_short: 'aucune photo'
     none: 'Aucune inscription pour le moment.'
     grid: 'De {min, number} à {max, number}, coefficient {weight, number}.'
     submit: 'Enregistrer les notes'

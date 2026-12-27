@@ -15,7 +15,7 @@
         <h2 id="tilttek-cosplay-contest-division-{{ loop.index }}">{{ division.label }}</h2>
         <ul role="list">
             {%- for entry in show.registrations.registered(division.id) %}
-            <li>{% if may[entry.id] %}<a href="{{ path('tilttek_cosplay_contest_score', {contest: show.contest.id, entry: entry.id}) }}">{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }}</a> · {{ (show.scores[entry.id][member] is defined ? 'jury.scored' : 'jury.waiting')|trans({}, domain) }}{% else %}{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }} · {{ 'jury.not_yours'|trans({}, domain) }}{% endif %}</li>
+            <li>{% if may[entry.id] %}<a href="{{ path('tilttek_cosplay_contest_score', {contest: show.contest.id, entry: entry.id}) }}">{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }}</a> · {{ (show.scores[entry.id][member] is defined ? 'jury.scored' : 'jury.waiting')|trans({}, domain) }}{% else %}{{ 'entry.name'|trans({character: entry.character, work: entry.source}, domain) }} · {{ 'jury.not_yours'|trans({}, domain) }}{% endif %}{% if not entry.photosShown %} · {{ 'jury.no_photos_short'|trans({}, domain) }}{% endif %}</li>
             {%- else %}
             <li>{{ 'jury.none'|trans({}, domain) }}</li>
             {%- endfor %}

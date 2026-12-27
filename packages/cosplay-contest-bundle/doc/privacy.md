@@ -12,8 +12,9 @@
 ## Who reads it
 
 Everybody reads the characters on stage, never the names of the contestants. The judges read the names of the entries
-they score. The organisers read all of them, and they alone read the agreements about the photos and the minors, with
-who registered the entry, in its form.
+they score. They also read "No photos of this entry" when none may be taken, never why: an entry that refuses
+them and one with a minor read the same. The organisers read all of them, and they alone read the agreements about the
+photos and the minors, with who registered the entry, in its form.
 
 ## Export and erasure
 

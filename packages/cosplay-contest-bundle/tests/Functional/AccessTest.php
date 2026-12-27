@@ -7,6 +7,7 @@ namespace Tilttek\CosplayContestBundle\Tests\Functional;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
+use Tilttek\CosplayContest\Entry;
 use Tilttek\CosplayContest\PhotoConsent;
 use Tilttek\CosplayContestBundle\Application\JuryRoom;
 use Tilttek\CosplayContestBundle\Application\Registry;
@@ -153,7 +154,7 @@ final class AccessTest extends ScreensTestCase
         foreach ([null, 'dan', 'bob', 'ada', 'jo'] as $member) {
             $this->as($member);
 
-            foreach (['/', '/contest/gala', '/contest/gala/vote', ...'jo' === $member ? ['/contest/gala/jury', '/contest/gala/jury/e-1'] : []] as $page) {
+            foreach (['/', '/contest/gala', '/contest/gala/vote'] as $page) {
                 $words = $this->open($page);
                 self::assertDoesNotMatchRegularExpression('/minor|guardian|photo/i', $words, $page);
             }
@@ -207,6 +208,34 @@ final class AccessTest extends ScreensTestCase
         unset($this->service(Members::class)->names['jo']);
         $this->open('/contest/gala/desk');
         self::assertNotContains('jo', $this->sorted('option'));
+    }
+
+    /**
+     * A judge must not photograph an entry that refuses it, and nothing tells why: a refusal and a minor read the same.
+     */
+    public function testAJudgeReadsThatAnEntryRefusesPhotosAndNotWhy(): void
+    {
+        $entry = static fn (PhotoConsent $photos, bool $minor = false, bool $guardian = false): Entry => Site::entry('e-1', people: ['ada', 'bob'], photos: $photos, minor: $minor, guardian: $guardian);
+        $read = function (Entry $entry, bool $byOrganiser = true): array {
+            $this->service(Registry::class)->correct('gala', $entry, $byOrganiser);
+            $this->judging();
+            $this->as('jo');
+            $words = [$this->open('/contest/gala/jury'), $this->open('/contest/gala/jury/e-1')];
+            self::assertDoesNotMatchRegularExpression('/minor|guardian|confirm/i', implode(' ', $words));
+
+            return $words;
+        };
+
+        $unconfirmed = $read($entry(PhotoConsent::Public, minor: true, guardian: true), false);
+        self::assertSame(['e-1'], $this->show()->unconfirmed);
+        $minor = $read($entry(PhotoConsent::Public, minor: true));
+        $refused = $read($entry(PhotoConsent::None));
+        $shown = $read($entry(PhotoConsent::Contest, minor: true, guardian: true));
+
+        self::assertStringContainsString('No photos of this entry', $refused[1]);
+        self::assertSame([$refused, $refused], [$minor, $unconfirmed]);
+        self::assertStringNotContainsString('No photos', $shown[1]);
+        self::assertSame(1, substr_count($refused[0], 'no photos') - substr_count($shown[0], 'no photos'));
     }
 
     public function testAnotherJudgeReadsNoScore(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4eb2f3c4e6f0fcd40b3452112392b0bfb6f4505fae900a8f44fead376cfc222e -->
+<!-- phil-dev source-sha256=52dbff3e3b1cadccff1c597700d6aa128b89a306f9c85b64a5ccc2f11a8f9f21 -->
 # Vie privée
 
 ## Ce qui est gardé
@@ -14,7 +14,8 @@
 ## Qui le lit
 
 Tout le monde lit les personnages sur scène, jamais le nom des participants. Les juges lisent les noms des inscriptions
-qu'ils notent. L'équipe les lit tous, et elle seule lit les accords sur les photos et les personnes mineures, avec qui a
+qu'ils notent. Ils lisent aussi « Aucune photo de cette inscription » quand aucune n'est permise, jamais pourquoi : une
+inscription qui les refuse et une avec une personne mineure se lisent pareil. L'équipe les lit tous, et elle seule lit les accords sur les photos et les personnes mineures, avec qui a
 fait l'inscription, dans son formulaire.
 
 ## Exportation et effacement

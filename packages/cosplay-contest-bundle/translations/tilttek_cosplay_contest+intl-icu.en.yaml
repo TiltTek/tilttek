@@ -112,6 +112,8 @@ jury:
     scored: 'scored'
     waiting: 'to score'
     not_yours: 'left to the other judges'
+    no_photos: 'No photos of this entry, please.'
+    no_photos_short: 'no photos'
     none: 'No entry yet.'
     grid: 'From {min, number} to {max, number}, weight {weight, number}.'
     submit: 'Save the scores'

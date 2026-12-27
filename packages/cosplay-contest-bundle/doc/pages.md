@@ -30,6 +30,7 @@ organisers.
   seen by more people.
 - An entry promoted after the draw is not in the running order: the page counts those missing, and a new draw adds them.
 - An entry needs the scores of three judges to win an award of the jury.
+- A judge reads which entries refuse photos, on their list and on the grid of each entry, without the reason.
 - A judge scores between the opening and the closing of the judging, and may change their scores until then.
 - The ballot holds the running order once it is published, or else every registered entry; 2 to 100 of them.
   Past 100, publish a running order of fewer entries, or there is no vote.

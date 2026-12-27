@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3aa0e403df0db2b5f6896df0593a1725f344f147a0b2d60d63a0537635bac3ab -->
+<!-- phil-dev source-sha256=8b4ed42a2cd09e5ff62f58ca7ddf2715ccd8a97281947b7044a25e3ab1d907b3 -->
 # Pages
 
 Les adresses sont sous le préfixe de vos routes. Un concours qui n'est pas publié est introuvable, sauf pour son équipe.
@@ -31,6 +31,7 @@ Les adresses sont sous le préfixe de vos routes. Un concours qui n'est pas publ
 - Une inscription montée après le tirage n'est pas dans l'ordre de passage : la page compte celles qui manquent, et un
   nouveau tirage les ajoute.
 - Une inscription a besoin des notes de trois juges pour gagner un prix du jury.
+- Un juge lit quelles inscriptions refusent les photos, dans sa liste et sur la grille de chacune, sans la raison.
 - Un juge note entre l'ouverture et la clôture du jury, et peut changer ses notes jusque-là.
 - Le bulletin tient l'ordre de passage une fois publié, sinon toutes les inscriptions retenues ; de 2 à 100.
   Au-delà de 100, publiez un ordre de passage plus court, sinon il n'y a pas de vote.
