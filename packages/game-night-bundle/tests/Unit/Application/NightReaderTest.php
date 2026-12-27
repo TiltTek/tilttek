@@ -70,6 +70,14 @@ final class NightReaderTest extends TestCase
         self::assertSame(['one'], array_map(static fn (GameNight $night): string => $night->id, $site->reader->page(NightQuery::all(), 1, 1)));
     }
 
+    public function testWhoHostsANight(): void
+    {
+        $site = new Site(Database::sqlite());
+        $site->night(members: ['ada']);
+
+        self::assertSame([true, false, false], array_map($site->reader->hosts(...), ['hal', 'ada', '42']));
+    }
+
     public function testAQueryNamesAMemberByTheirIdentifier(): void
     {
         foreach ([NightQuery::signedUp(...), NightQuery::hostedBy(...), NightQuery::naming(...)] as $query) {

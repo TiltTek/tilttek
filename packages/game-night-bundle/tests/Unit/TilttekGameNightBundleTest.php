@@ -102,7 +102,7 @@ final class TilttekGameNightBundleTest extends TestCase
             NightForgetter::class => [$game, $store, $nights],
             PlayedType::class => [$translator],
             NightLines::class => [$reader, $index, $directory, $venues, $clock, $translator],
-            Screens::class => [$access, new Reference('twig'), new Reference('security.csrf.token_manager'), new Reference('router'), $translator, 'base.html.twig'],
+            Screens::class => [$access, $reader, new Reference('twig'), new Reference('security.csrf.token_manager'), new Reference('router'), $translator, 'base.html.twig'],
             GameNightPrivacy::class => [$nights, $forgetter],
         ] as $class => $arguments) {
             self::assertEquals($arguments, $container->getDefinition($class)->getArguments(), $class);
@@ -153,7 +153,7 @@ final class TilttekGameNightBundleTest extends TestCase
         self::assertEquals([[new Reference('app.games'), new Reference('clock')], true], [$container->getDefinition(Catalog::class)->getArguments(), $container->getDefinition(Catalog::class)->isPublic()]);
         self::assertEquals([[new Reference(NightStore::class), new Reference('clock'), new Reference(Catalog::class), new Reference('app.plays')], true], [$container->getDefinition(NightPlays::class)->getArguments(), $container->getDefinition(NightPlays::class)->isPublic()]);
         self::assertEquals([true, true, new Reference(NightPlays::class)], [$container->getDefinition(PlanningController::class)->getArgument(12), $container->getDefinition(GamesController::class)->getArgument(8), $container->getDefinition(PlaysController::class)->getArgument(6)]);
-        self::assertSame('app.html.twig', $container->getDefinition(Screens::class)->getArgument(5));
+        self::assertSame('app.html.twig', $container->getDefinition(Screens::class)->getArgument(6));
         self::assertSame([['club-1' => 'The club', 'A.b:c_d' => 'Elsewhere']], $this->load(['venues' => ['club-1' => 'The club', 'A.b:c_d' => 'Elsewhere']])->getDefinition(ConfiguredVenues::class)->getArguments());
     }
 

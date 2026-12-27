@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{{ path('tilttek_game_night_css') }}">
 <nav class="tilttek-game-night__nav" aria-label="{{ 'nav.label'|trans({}, domain) }}">
     <ul role="list">
-        {%- for page in plans ? ['index', 'mine', 'hosted', 'plan'] : ['index', 'mine'] %}
+        {%- for page in ['index', 'mine', ...(hosts ? ['hosted'] : []), ...(plans ? ['plan'] : [])] %}
         <li><a href="{{ path('tilttek_game_night_' ~ page) }}"{% if current == page %} aria-current="page"{% endif %}>{{ ('nav.' ~ page)|trans({}, domain) }}</a></li>
         {%- endfor %}
     </ul>

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
+use Symfony\Component\DomCrawler\Crawler;
 use Tilttek\GameCatalog\Ballot;
 use Tilttek\GameCatalog\PlayerCountChoice;
 use Tilttek\GameCatalog\Store\InMemoryCatalogStore;
@@ -303,6 +304,30 @@ final class JourneyTest extends ScreensTestCase
 
         $this->as('max');
         self::assertStringContainsString('Ada', $this->open('/night/one/manage'));
+    }
+
+    public function testAHostWhoMayNotPlanFindsTheNightsTheyRun(): void
+    {
+        $links = fn (): array => $this->client->getCrawler()->filter('nav.tilttek-game-night__nav a')->each(static fn (Crawler $link): string => $link->text());
+        $this->as('bob');
+        $this->open('/upcoming');
+        self::assertSame(['Coming nights', 'My nights'], $links());
+
+        $this->night(host: 'bob');
+        $this->open('/upcoming');
+        self::assertSame(['Coming nights', 'My nights', 'Nights I run'], $links());
+        $this->client->clickLink('Nights I run');
+        self::assertStringContainsString('March 20, 2027', $this->main());
+        self::assertSelectorTextSame('nav a[aria-current="page"]', 'Nights I run');
+        $this->open('/night/one/manage');
+        self::assertSelectorNotExists('a[href$="/again"]');
+
+        // One who plans nights finds the page before their first one; a member of an unknown shape hosts none.
+        foreach (['hal' => 4, '42' => 2] as $member => $shown) {
+            $this->as((string) $member);
+            $this->open('/upcoming');
+            self::assertSelectorCount($shown, 'nav.tilttek-game-night__nav a', (string) $member);
+        }
     }
 
     public function testASecondHostDoesNotUndoTheChangeOfTheFirst(): void

@@ -6,6 +6,7 @@ namespace Tilttek\GameNightBundle\Application;
 
 use Psr\Clock\ClockInterface;
 use Tilttek\GameNight\Contract\NightStore;
+use Tilttek\GameNight\Exception\InvalidNight;
 use Tilttek\GameNight\Exception\NightNotFound;
 use Tilttek\GameNight\GameNight;
 use Tilttek\GameNight\NightStatus;
@@ -62,6 +63,19 @@ final readonly class NightReader
     public function meets(GameNight $night, string $member): bool
     {
         return true === $night->registration($member)?->isConfirmed() || $this->runs($night, $member);
+    }
+
+    /**
+     * Whether the member hosts a night, a draft, a past or a cancelled one included.
+     */
+    public function hosts(string $member): bool
+    {
+        try {
+            return $this->catalog->count(NightQuery::hostedBy($member)) > 0;
+        } catch (InvalidNight) {
+            // No night is hosted under another shape.
+            return false;
+        }
     }
 
     /**

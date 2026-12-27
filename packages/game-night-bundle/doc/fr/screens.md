@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7d77d5bd68e1fe091c2054702810735a2c5dc3bf62fa3ec1af9798a17f3f0f2 -->
+<!-- phil-dev source-sha256=bb553011a69d6592605ea33809e64e35321b607ae3523f92b5f7aa3c30760550 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -23,6 +23,9 @@ connexion du pare-feu.
 Son animateur, et chaque membre pour qui `NightAccess::manages()` répond oui. Seul un gestionnaire choisit un autre
 animateur. Un brouillon n'existe que pour ceux qui l'animent : pour toute autre personne, il est introuvable, comme s'il
 n'existait pas.
+
+Le menu montre « Soirées que j'anime » à qui prévoit des soirées et à chaque membre qui en anime une, même sans le droit
+d'en prévoir : un gestionnaire a pu lui confier la soirée.
 
 ## Qui lit les noms
 

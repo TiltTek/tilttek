@@ -163,6 +163,7 @@ final class GameNightServices
         $container->register(NightLines::class, NightLines::class)->setArguments([$reader, $index, $directory, $venues, $clock, $translator]);
         $container->register(Screens::class, Screens::class)->setArguments([
             $access,
+            $reader,
             new Reference('twig'),
             new Reference('security.csrf.token_manager'),
             new Reference('router'),

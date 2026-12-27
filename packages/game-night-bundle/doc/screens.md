@@ -22,6 +22,9 @@ firewall.
 Its host, and every member for whom `NightAccess::manages()` says yes. Only a manager chooses another host. A draft
 exists for those who run it only: for anybody else, it is not found, as if it did not exist.
 
+The menu shows "Nights I run" to who plans nights and to every member who hosts one, even without the right to plan:
+a manager may have given them the night.
+
 ## Who reads the names
 
 The names of the members signed up, where they sit and which games they can bring are for those who hold a place at the

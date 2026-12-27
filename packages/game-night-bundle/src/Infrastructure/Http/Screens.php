@@ -24,6 +24,7 @@ use Tilttek\GameNight\Exception\NightConflict;
 use Tilttek\GameNight\Exception\NightNotFound;
 use Tilttek\GameNightBundle\Application\Attempts;
 use Tilttek\GameNightBundle\Application\Contract\NightAccess;
+use Tilttek\GameNightBundle\Application\NightReader;
 use Tilttek\GameNightBundle\Infrastructure\Form\Checks;
 use Twig\Environment;
 
@@ -41,6 +42,7 @@ final readonly class Screens
 
     public function __construct(
         private NightAccess $access,
+        private NightReader $reader,
         private Environment $twig,
         private CsrfTokenManagerInterface $tokens,
         private UrlGeneratorInterface $urls,
@@ -150,12 +152,15 @@ final readonly class Screens
         $refused = $request->query->getString('refused');
         // A form posts to the address of its page, which may still say what the one before did.
         $answers = true === $form?->isSubmitted();
+        $plans = $this->access->plans($member) || $this->access->manages($member);
 
         return self::private(new Response($this->twig->render('@TilttekGameNight/'.$template, [
             ...$context,
             'form' => $form?->createView(),
             'layout' => $this->layout,
-            'plans' => $this->access->plans($member) || $this->access->manages($member),
+            'plans' => $plans,
+            // A manager may give a night to a member who plans none.
+            'hosts' => $plans || $this->reader->hosts($member),
             'saved' => !$answers && $request->query->has('saved'),
             'refused' => !$answers && \in_array($refused, self::REASONS, true) ? $refused : null,
         ]), $answers ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
