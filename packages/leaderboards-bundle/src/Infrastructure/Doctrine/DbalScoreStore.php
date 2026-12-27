@@ -60,7 +60,7 @@ final readonly class DbalScoreStore implements ScoreStore
     #[Override]
     public function contributions(string $board, string $period, ResourceReference $member): array
     {
-        return $this->contributionsWhere('board = ? AND period = ? AND member = ?', [$board, $period, $member->toString()]);
+        return $this->contributionsWhere('board = ? AND period = ? AND '.Rows::same('member'), [$board, $period, $member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -96,6 +96,7 @@ final readonly class DbalScoreStore implements ScoreStore
     {
         $this->connection->transactional(function (Connection $connection) use ($score): void {
             $this->delete($score->board, $score->period, $score->member);
+            Rows::assertFree($connection, LeaderboardsTables::SCORES, 'board = ? AND period = ? AND member = ?', [$score->board, $score->period, $score->member->toString()]);
             $connection->executeStatement(
                 \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', LeaderboardsTables::SCORES, self::SCORE_COLUMNS),
                 [$score->board, $score->period, $score->member->toString(), $score->value, $score->reachedAt, ...$this->tieBreaks($score->tieBreaks)],
@@ -125,23 +126,29 @@ final readonly class DbalScoreStore implements ScoreStore
         [$condition, $values] = Measure::Latest === $measure ? $this->same($score, $ranking) : $this->better($score, $ranking);
         $latest = Measure::Latest === $measure;
 
-        return 1 === $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET score = ?, reached_at = ?, tie_breaks = ?, tie_break_1 = ?, tie_break_2 = ? WHERE board = ? AND period = ? AND member = ? AND %s', LeaderboardsTables::SCORES, $latest ? 'reached_at <= ? AND NOT ('.$condition.')' : $condition),
-            [$score->value, $score->reachedAt, ...$this->tieBreaks($score->tieBreaks), $score->board, $score->period, $score->member->toString(), ...($latest ? [$score->reachedAt] : []), ...$values],
-            [ParameterType::INTEGER, Types::DATETIME_UTC_IMMUTABLE, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ...($latest ? [Types::DATETIME_UTC_IMMUTABLE] : [])],
+        $kept = 1 === $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET score = ?, reached_at = ?, tie_breaks = ?, tie_break_1 = ?, tie_break_2 = ? WHERE board = ? AND period = ? AND %s AND %s', LeaderboardsTables::SCORES, Rows::same('member'), $latest ? 'reached_at <= ? AND NOT ('.$condition.')' : $condition),
+            [$score->value, $score->reachedAt, ...$this->tieBreaks($score->tieBreaks), $score->board, $score->period, $score->member->toString(), $score->member->toString(), ...($latest ? [$score->reachedAt] : []), ...$values],
+            [ParameterType::INTEGER, Types::DATETIME_UTC_IMMUTABLE, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ...($latest ? [Types::DATETIME_UTC_IMMUTABLE] : [])],
         );
+
+        if (!$kept) {
+            Rows::assertFree($this->connection, LeaderboardsTables::SCORES, 'board = ? AND period = ? AND '.Rows::near('member'), [$score->board, $score->period, $score->member->toString(), $score->member->toString()]);
+        }
+
+        return $kept;
     }
 
     #[Override]
     public function delete(string $board, string $period, ResourceReference $member): void
     {
-        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE board = ? AND period = ? AND member = ?', LeaderboardsTables::SCORES), [$board, $period, $member->toString()]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE board = ? AND period = ? AND %s', LeaderboardsTables::SCORES, Rows::same('member')), [$board, $period, $member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function score(string $board, string $period, ResourceReference $member): ?Score
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE board = ? AND period = ? AND member = ?', self::SCORE_COLUMNS, LeaderboardsTables::SCORES), [$board, $period, $member->toString()]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE board = ? AND period = ? AND %s', self::SCORE_COLUMNS, LeaderboardsTables::SCORES, Rows::same('member')), [$board, $period, $member->toString(), $member->toString()]);
 
         return false === $row ? null : $this->row($row);
     }
@@ -198,15 +205,15 @@ final readonly class DbalScoreStore implements ScoreStore
     {
         return array_map(
             $this->row(...),
-            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE member = ? ORDER BY board, period', self::SCORE_COLUMNS, LeaderboardsTables::SCORES), [$member->toString()]),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE %s ORDER BY board, period', self::SCORE_COLUMNS, LeaderboardsTables::SCORES, Rows::same('member')), [$member->toString(), $member->toString()]),
         );
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', LeaderboardsTables::CONTRIBUTIONS), [$member->toString()]))
-            + Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', LeaderboardsTables::SCORES), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LeaderboardsTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString()]))
+            + Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', LeaderboardsTables::SCORES, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**
@@ -218,7 +225,10 @@ final readonly class DbalScoreStore implements ScoreStore
         $query->where('board = '.$query->createNamedParameter($board))->andWhere('period = '.$query->createNamedParameter($period));
 
         if ($among instanceof Circle) {
-            $query->andWhere('member IN ('.$query->createNamedParameter($among->members, ArrayParameterType::STRING).')');
+            // The second condition closes each identifier with a full stop: MySQL's `utf8mb4_bin` ignores the spaces that end a
+            // text, and the first, which the index serves, would count a member outside the circle.
+            $query->andWhere('member IN ('.$query->createNamedParameter($among->members, ArrayParameterType::STRING).')')
+                ->andWhere($this->connection->getDatabasePlatform()->getConcatExpression('member', "'.'").' IN ('.$query->createNamedParameter(array_map(static fn (string $member): string => $member.'.', $among->members), ArrayParameterType::STRING).')');
         }
 
         return $query;

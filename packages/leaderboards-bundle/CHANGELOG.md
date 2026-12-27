@@ -26,6 +26,10 @@ nothing to run.
   read, replaced, exported or erased as those of `Ann` or `ánn`: the tables took the default collation of the server,
   which ignores case and accents. `LeaderboardsTables::configure()` takes the platform of the connection, which the
   schema listener gives.
+- On MySQL and MariaDB, the scores, exclusions, leagues, leads and appearances of `ann` are no longer read, counted,
+  exported or erased as those of a member whose identifier differs by final spaces only, which these databases ignore:
+  the lengths are compared too. A row whose key is already the other's is refused with `InvalidLeaderboard`, and theirs
+  stays as it is. A projection then stops at that activity, until one of the two identifiers is corrected.
 
 ## 0.3.2-alpha - 2026-12-22
 
