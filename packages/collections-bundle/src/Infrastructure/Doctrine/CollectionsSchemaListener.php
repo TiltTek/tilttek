@@ -24,6 +24,6 @@ final readonly class CollectionsSchemaListener
             return;
         }
 
-        $event->setSchema(CollectionsTables::configure($event->getSchema()));
+        $event->setSchema(CollectionsTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

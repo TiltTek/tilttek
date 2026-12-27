@@ -43,13 +43,14 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2",
         "tilttek/activity": "^0.1@dev",
-        "tilttek/activity-bundle": "^0.2@dev",
-        "tilttek/dice-bundle": "^0.4@dev",
+        "tilttek/activity-bundle": "^0.3@dev",
+        "tilttek/dice-bundle": "^0.5@dev",
         "tilttek/exchange": "^0.4@dev",
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "tilttek/dice-bundle": "<0.4",
+        "tilttek/activity-bundle": "<0.3",
+        "tilttek/dice-bundle": "<0.5",
         "tilttek/exchange-bundle": "<0.4",
         "twig/twig": "<3.32.1"
     },
@@ -78,7 +79,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

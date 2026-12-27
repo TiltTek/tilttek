@@ -45,13 +45,13 @@ final readonly class DbalLootStore implements LootStore
     #[Override]
     public function countOn(ResourceReference $member, string $day): int
     {
-        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE member = ? AND day = ?', CollectionsTables::LOOT), [$member->toString(), $day]));
+        return Rows::integer($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE %s AND day = ?', CollectionsTables::LOOT, Rows::same('member')), [$member->toString(), $member->toString(), $day]));
     }
 
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->read('WHERE member = ?', [$member->toString()]);
+        return $this->read('WHERE '.Rows::same('member'), [$member->toString(), $member->toString()]);
     }
 
     #[Override]
@@ -71,7 +71,7 @@ final readonly class DbalLootStore implements LootStore
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', CollectionsTables::LOOT), [$member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', CollectionsTables::LOOT, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f435028e2cfe14985a61158c035a90dcc2fa06ccd9152814e2c033b509cd529 -->
+<!-- phil-dev source-sha256=93174026dd2fea53b5405fa7c93fc63bb63e82a88d028e2681bf9048e74e54b6 -->
 # La base de données
 
 ## Les tables
@@ -53,3 +53,52 @@ service `WritableCatalog` : `define(DefinitionKind::Item, 'pirate', [...])` ajou
 toute écriture — un objet dont la rareté a disparu, un paquet qui n'a rien à tirer, est refusé. Une définition garde la
 position de sa première définition, pour que les raretés gardent leur ordre. Définissez un ensemble avant les objets
 qui lui appartiennent ; un ensemble encore sans objets n'est jamais complet.
+
+## Mise à niveau depuis la 0.3
+
+Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants prennent maintenant
+`utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et chaque ligne
+est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et retient les écritures
+pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets,
+il n'y a rien à exécuter.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\CollectionsBundle\Infrastructure\Doctrine\CollectionsTables;
+
+$manager = $connection->createSchemaManager();
+$tables = CollectionsTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux identifiants
+qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une clé que le premier
+a déjà prise est refusée au second par `InvalidCollection`, et rien n'est écrit. Si une table contient les deux sous une
+même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a les
+espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui contient un identifiant de
+l'application :
+
+```sql
+SELECT owner FROM tilttek_collections_copy WHERE owner LIKE '% ';
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Seuls les identifiants qui diffèrent par la casse ou les
+accents sont concernés, jamais les nombres ni les UUID écrits d'une seule façon. Cette requête les liste, `app_user` et
+`id` étant la table et la colonne des comptes de l'application ; sur MariaDB, nommez plutôt la collation par défaut du
+serveur :
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Chaque exemplaire a gardé son propre propriétaire. La complétion d'une série et le choix d'un dé avaient une seule ligne
+pour les deux membres, sous l'identifiant écrit en premier : cette ligne lui reste, et l'autre membre n'en a pas tant
+qu'il ne complète pas la série de nouveau ou ne choisit pas ses dés.

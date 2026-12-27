@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d516ccd1fe6c046ad539e8e1ddbeae38aa0f0fa443e5355b42a9200bf5dbd0c9 -->
+<!-- phil-dev source-sha256=90946992bfc57ee7996b310f1c0c37ba6be563cebfa495a4a9a26809fbd0731f -->
 # Tests
 
 ## Les tests du bundle
@@ -22,3 +22,12 @@ mutants couverts.
 Fixez `store: memory` dans l'environnement de test pour garder les collections en mémoire, et remplacez le service
 `clock` par une `MockClock` pour placer des activités sur un jour donné. Remplacez l'alias `SeedSource` par une source
 de germes fixes pour savoir ce que tire un paquet.
+
+## La migration de la collation
+
+`ServerCollectionsTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit des
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents restent séparés.
+`FinalSpacesTestCase` fait de même pour des identifiants qui diffèrent par des espaces finales, sur MySQL et sur SQLite.
+Les URL sont lues dans `TILTTEK_COLLECTIONS_TEST_MYSQL_URL` et `TILTTEK_COLLECTIONS_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

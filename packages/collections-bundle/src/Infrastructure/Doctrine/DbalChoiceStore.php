@@ -26,33 +26,35 @@ final readonly class DbalChoiceStore implements ChoiceStore
     public function save(DieChoice $choice): void
     {
         $this->connection->transactional(static function (Connection $connection) use ($choice): void {
-            $connection->delete(CollectionsTables::CHOICES, ['member' => $choice->member->toString(), 'sides' => $choice->sides], [ParameterType::STRING, ParameterType::INTEGER]);
-            $connection->insert(CollectionsTables::CHOICES, ['member' => $choice->member->toString(), 'sides' => $choice->sides, 'copy_id' => $choice->copy], [ParameterType::STRING, ParameterType::INTEGER, ParameterType::STRING]);
+            $member = $choice->member->toString();
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND sides = ?', CollectionsTables::CHOICES, Rows::same('member')), [$member, $member, $choice->sides]);
+            Rows::assertFree($connection, CollectionsTables::CHOICES, Rows::near('member').' AND sides = ?', [$member, $member, $choice->sides]);
+            $connection->insert(CollectionsTables::CHOICES, ['member' => $member, 'sides' => $choice->sides, 'copy_id' => $choice->copy], [ParameterType::STRING, ParameterType::INTEGER, ParameterType::STRING]);
         });
     }
 
     #[Override]
     public function find(ResourceReference $member, int $sides): ?DieChoice
     {
-        return $this->read('WHERE member = ? AND sides = ?', [$member->toString(), $sides])[0] ?? null;
+        return $this->read('WHERE '.Rows::same('member').' AND sides = ?', [$member->toString(), $member->toString(), $sides])[0] ?? null;
     }
 
     #[Override]
     public function remove(ResourceReference $member, int $sides): bool
     {
-        return 0 < $this->connection->delete(CollectionsTables::CHOICES, ['member' => $member->toString(), 'sides' => $sides], [ParameterType::STRING, ParameterType::INTEGER]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND sides = ?', CollectionsTables::CHOICES, Rows::same('member')), [$member->toString(), $member->toString(), $sides]);
     }
 
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->read('WHERE member = ?', [$member->toString()]);
+        return $this->read('WHERE '.Rows::same('member'), [$member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->delete(CollectionsTables::CHOICES, ['member' => $member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', CollectionsTables::CHOICES, Rows::same('member')), [$member->toString(), $member->toString()]));
     }
 
     /**
