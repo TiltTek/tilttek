@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\LeaderboardsBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -30,6 +32,9 @@ use Doctrine\DBAL\Types\Types;
  *   key is what tells a member once that they took the lead;
  * - `tilttek_leaderboards_exclusion`: the members excluded from a board — or from every board, `*` — for a time, with
  *   the reason, one row per member, board and start.
+ *
+ * On MySQL and MariaDB, the identifiers and the codes take the `utf8mb4_bin` collation, so that two members whose
+ * identifiers differ by case or accent stay two.
  */
 final class LeaderboardsTables
 {
@@ -70,18 +75,21 @@ final class LeaderboardsTables
 
     /**
      * The schema with the ten tables added, those it already has left as they are.
+     * Without a platform, the columns keep the connection's default collation: the schema listener always gives the
+     * platform of its connection.
      */
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
         $editor = $schema->edit();
+        $collation = $platform instanceof AbstractMySQLPlatform ? 'utf8mb4_bin' : null;
 
         if (!$schema->hasTable(self::CONTRIBUTIONS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::CONTRIBUTIONS)
-                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH))
-                ->addColumn(self::string('activity', 255))
-                ->addColumn(self::string('period', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH, $collation))
+                ->addColumn(self::string('activity', 255, $collation))
+                ->addColumn(self::string('period', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(self::integer('amount'))
                 ->addColumn(self::date('occurred_at'))
                 ->addColumn(self::small('tie_breaks'))
@@ -98,9 +106,9 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::SCORES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::SCORES)
-                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH))
-                ->addColumn(self::string('period', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH, $collation))
+                ->addColumn(self::string('period', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(self::integer('score'))
                 ->addColumn(self::date('reached_at'))
                 ->addColumn(self::small('tie_breaks'))
@@ -115,8 +123,8 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::SNAPSHOTS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::SNAPSHOTS)
-                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH))
-                ->addColumn(self::string('period', 64))
+                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH, $collation))
+                ->addColumn(self::string('period', 64, $collation))
                 ->addColumn(self::date('taken_at'))
                 ->addColumn(self::integer('participants'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('board', 'period')->create())
@@ -126,9 +134,9 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::PLACINGS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::PLACINGS)
-                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH))
-                ->addColumn(self::string('period', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH, $collation))
+                ->addColumn(self::string('period', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(self::integer('placing'))
                 ->addColumn(self::integer('score'))
                 ->addColumn(self::date('reached_at'))
@@ -140,8 +148,8 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::APPEARANCES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::APPEARANCES)
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('visibility', 16))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('visibility', 16, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('pseudonym')->setTypeName(Types::STRING)->setLength(160)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('member')->create())
                 ->create());
@@ -150,9 +158,9 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::LEAGUE_TIERS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::LEAGUE_TIERS)
-                ->addColumn(self::string('board', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('tier', 64))
+                ->addColumn(self::string('board', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('tier', 64, $collation))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('board', 'member')->create())
                 ->addIndex(self::index(self::LEAGUE_TIERS.'_member', 'member'))
                 ->create());
@@ -161,14 +169,14 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::LEAGUE_MEMBERSHIPS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::LEAGUE_MEMBERSHIPS)
-                ->addColumn(self::string('board', 64))
-                ->addColumn(self::string('week', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('tier', 64))
+                ->addColumn(self::string('board', 64, $collation))
+                ->addColumn(self::string('week', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('tier', 64, $collation))
                 ->addColumn(self::integer('division'))
                 ->addColumn(self::small('cohort'))
                 ->addColumn(self::date('joined_at'))
-                ->addColumn(Column::editor()->setUnquotedName('movement')->setTypeName(Types::STRING)->setLength(16)->setNotNull(false)->create())
+                ->addColumn(Column::editor()->setUnquotedName('movement')->setTypeName(Types::STRING)->setLength(16)->setCollation($collation)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('board', 'week', 'member')->create())
                 ->addIndex(self::index(self::LEAGUE_MEMBERSHIPS.'_division', 'board', 'week', 'tier', 'division'))
                 ->addIndex(self::index(self::LEAGUE_MEMBERSHIPS.'_member', 'member'))
@@ -178,8 +186,8 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::LEAGUE_WEEKS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::LEAGUE_WEEKS)
-                ->addColumn(self::string('board', 64))
-                ->addColumn(self::string('week', 64))
+                ->addColumn(self::string('board', 64, $collation))
+                ->addColumn(self::string('week', 64, $collation))
                 ->addColumn(self::date('settled_at'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('board', 'week')->create())
                 ->create());
@@ -188,9 +196,9 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::LEADS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::LEADS)
-                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH))
-                ->addColumn(self::string('period', 64))
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('board', self::BOARD_KEY_LENGTH, $collation))
+                ->addColumn(self::string('period', 64, $collation))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(self::date('taken_at'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('board', 'period', 'member')->create())
                 ->addIndex(self::index(self::LEADS.'_member', 'member'))
@@ -200,8 +208,8 @@ final class LeaderboardsTables
         if (!$schema->hasTable(self::EXCLUSIONS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::EXCLUSIONS)
-                ->addColumn(self::string('member', self::REFERENCE_LENGTH))
-                ->addColumn(self::string('board', 64))
+                ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::string('board', 64, $collation))
                 ->addColumn(self::date('starts_at'))
                 ->addColumn(self::date('ends_at'))
                 ->addColumn(Column::editor()->setUnquotedName('reason')->setTypeName(Types::TEXT)->create())
@@ -216,11 +224,12 @@ final class LeaderboardsTables
     }
 
     /**
-     * @param non-empty-string $name
+     * @param non-empty-string      $name
+     * @param non-empty-string|null $collation
      */
-    private static function string(string $name, int $length): Column
+    private static function string(string $name, int $length, ?string $collation): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->create();
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setCollation($collation)->create();
     }
 
     /**

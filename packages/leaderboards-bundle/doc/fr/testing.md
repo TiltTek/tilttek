@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd13b30b1601ee381668bbac60eb4ed79631494c58d70bbf803c5252191ddf78 -->
+<!-- phil-dev source-sha256=03d165b242acc4eea146e39a1d275be936dc44652db1eefc6adfcba25e8c4f5c -->
 # Tests
 
 ## Les tests du bundle
@@ -44,3 +44,11 @@ chaque test.
 Configurez `store: memory` dans l'environnement de test, enregistrez des activités par le service `Journal` et lisez
 `Leaderboards`. Un `MockClock` comme service `clock` avance le temps jusqu'à la fin d'une période avant de prendre son
 instantané, ou jusqu'à la fin d'une semaine avant de la régler avec `Leagues::settleDue()`.
+
+## La migration de la collation
+
+`ServerLeaderboardsTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_LEADERBOARDS_TEST_MYSQL_URL` et `TILTTEK_LEADERBOARDS_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

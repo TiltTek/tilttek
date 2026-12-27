@@ -24,6 +24,6 @@ final readonly class LeaderboardsSchemaListener
             return;
         }
 
-        $event->setSchema(LeaderboardsTables::configure($event->getSchema()));
+        $event->setSchema(LeaderboardsTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }
