@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8808857ac5fd334ae04c683f7c6e10b0a575528bf052ef6b69d6ad390e7ad007 -->
+<!-- phil-dev source-sha256=05372ededbd8a79204f9fca15f81ae9ebd5e4b1cbe12101934a053abe865be0d -->
 # Importation et exportation
 
 ## Importer un fichier de collection

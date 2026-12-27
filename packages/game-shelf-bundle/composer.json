@@ -63,7 +63,7 @@
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2",
-        "tilttek/game-night": "^0.1.1@dev"
+        "tilttek/game-night": "^0.2@dev"
     },
     "suggest": {
         "phil/privacy-bundle": "To export and erase the shelf of a member with the rest of their account",

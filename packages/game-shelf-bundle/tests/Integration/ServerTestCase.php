@@ -67,6 +67,8 @@ abstract class ServerTestCase extends ShelfRegistryTestCase
 
     public function testAMigrationGeneratedAgainChangesNothing(): void
     {
+        // The packages of the monorepo share one database.
+        $this->connection()->getConfiguration()->setSchemaAssetsFilter(static fn (string $name): bool => str_starts_with($name, 'tilttek_game_shelf_'));
         $manager = Database::manager($this->connection());
         $classes = $manager->getMetadataFactory()->getAllMetadata();
 
