@@ -42,7 +42,9 @@ payment with a `LogicException`.
 On MySQL and MariaDB, whose default isolation, REPEATABLE READ, holds a transaction's reads to the snapshot of its first
 read, the payment's transaction runs at READ COMMITTED. A payment made inside a transaction the application already
 opened cannot change its isolation: it reads the movement and the balance with `LOCK IN SHARE MODE`, which reads the
-latest committed rows whatever the transaction read before.
+latest committed rows whatever the transaction read before. From MariaDB 11.6.2, whose `innodb_snapshot_isolation` is on
+by default, a payment there fails with a `DeadlockException` when another process paid from the account since the
+transaction's first read: run the transaction again.
 
 ## Expiries
 
@@ -66,8 +68,8 @@ A row whose amount or position is not an integer, whose text column is not text,
 Until 0.4, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
 server, `utf8mb4_0900_ai_ci` on MySQL 8, which ignores case and accents. The identifiers and the codes now take
 `utf8mb4_bin`: `doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is
-kept. MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large ones. On PostgreSQL and
-SQLite, which already compare the bytes, there is nothing to run.
+kept. It was tried on MySQL 8.4 and MariaDB 11.8. MySQL rewrites the tables and holds the writes meanwhile: choose a
+quiet moment for large ones. On PostgreSQL and SQLite, which already compare the bytes, there is nothing to run.
 
 Without the ORM, bring each table to its new columns in a migration of the application:
 
@@ -85,10 +87,12 @@ foreach ($tables as $table) {
 }
 ```
 
-**`utf8mb4_bin` ignores the spaces that end a text.** Two members whose identifiers differ by these spaces only now
-count as one: never give both to two people. If a table holds both under one key, the migration stops on `Duplicate
-entry` without losing a row; rename or delete the one with the spaces, then run it again. This query finds them; ask it
-of each table and column that names a member:
+**`utf8mb4_bin` ignores the spaces that end a text.** The bundle compares the lengths too: of two members whose
+identifiers differ by these spaces only, neither reads, replaces nor erases what is the other's. The two share the lock
+row of their payments, which only makes one wait for the other, and the first alone keeps its lots ahead of time: those
+of the second are counted from its movements each time. If a table holds both under one key, the migration stops on
+`Duplicate entry` without losing a row; rename or delete the one with the spaces, then run it again. This query finds
+them; ask it of each table and column that names a member:
 
 ```sql
 SELECT credit FROM tilttek_points_movement WHERE credit LIKE '% ';

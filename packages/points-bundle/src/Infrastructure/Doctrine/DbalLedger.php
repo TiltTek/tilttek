@@ -61,7 +61,14 @@ final readonly class DbalLedger implements Ledger
 
     private const string COLUMNS = 'position, '.self::INSERTED;
 
-    private const string BALANCE = 'SELECT COALESCE(SUM(CASE WHEN credit = ? THEN amount ELSE 0 - amount END), 0) FROM '.PointsTables::MOVEMENTS.' WHERE currency = ? AND (credit = ? OR debit = ?)';
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `member:ann ` would equal `member:ann`. */
+    private const string CREDIT = '(credit = ? AND LENGTH(credit) = LENGTH(?))';
+
+    private const string DEBIT = '(debit = ? AND LENGTH(debit) = LENGTH(?))';
+
+    private const string ACCOUNT = 'account = ? AND LENGTH(account) = LENGTH(?)';
+
+    private const string BALANCE = 'SELECT COALESCE(SUM(CASE WHEN '.self::CREDIT.' THEN amount ELSE 0 - amount END), 0) FROM '.PointsTables::MOVEMENTS.' WHERE currency = ? AND ('.self::CREDIT.' OR '.self::DEBIT.')';
 
     public function __construct(
         private Connection $connection,
@@ -102,8 +109,8 @@ final readonly class DbalLedger implements Ledger
 
             $account = $movement->debit->toString();
             $newer = $connection->fetchOne(
-                \sprintf('SELECT COUNT(*) FROM %s WHERE position > ? AND currency = ? AND (credit = ? OR debit = ?)', PointsTables::MOVEMENTS).$lock,
-                [$after, $movement->currency, $account, $account],
+                \sprintf('SELECT COUNT(*) FROM %s WHERE position > ? AND currency = ? AND (%s OR %s)', PointsTables::MOVEMENTS, self::CREDIT, self::DEBIT).$lock,
+                [$after, $movement->currency, $account, $account, $account, $account],
             );
 
             return 0 === $this->integer($newer) ? $this->write($movement, $at, $lock) : null;
@@ -135,8 +142,8 @@ final readonly class DbalLedger implements Ledger
 
         // Each hold has an account of its own, which its `Held` movement funds: its balance is what is left of it.
         return $this->integer($this->connection->fetchOne(
-            \sprintf('SELECT COALESCE(SUM(CASE WHEN m.credit = h.credit THEN m.amount ELSE 0 - m.amount END), 0) FROM %s h INNER JOIN %s m ON m.currency = h.currency AND (m.credit = h.credit OR m.debit = h.credit) WHERE h.kind = ? AND h.debit = ? AND h.currency = ?', $table, $table),
-            [MovementKind::Held->value, $account->toString(), $currency],
+            \sprintf('SELECT COALESCE(SUM(CASE WHEN m.credit = h.credit THEN m.amount ELSE 0 - m.amount END), 0) FROM %s h INNER JOIN %s m ON m.currency = h.currency AND (m.credit = h.credit OR m.debit = h.credit) WHERE h.kind = ? AND h.debit = ? AND LENGTH(h.debit) = LENGTH(?) AND h.currency = ?', $table, $table),
+            [MovementKind::Held->value, $account->toString(), $account->toString(), $currency],
         ));
     }
 
@@ -144,11 +151,13 @@ final readonly class DbalLedger implements Ledger
     public function net(Account $to, Account $from, string $currency, ?DateTimeImmutable $since = null, ?DateTimeImmutable $until = null): int
     {
         $query = $this->connection->createQueryBuilder();
-        $query->select(\sprintf('COALESCE(SUM(CASE WHEN credit = %s THEN amount ELSE 0 - amount END), 0)', $query->createNamedParameter($to->toString())))
+        $credited = \sprintf('(credit = %1$s AND LENGTH(credit) = LENGTH(%1$s))', $query->createNamedParameter($to->toString()));
+        $query->select(\sprintf('COALESCE(SUM(CASE WHEN %s THEN amount ELSE 0 - amount END), 0)', $credited))
             ->from(PointsTables::MOVEMENTS)
             ->where('currency = '.$query->createNamedParameter($currency))
             ->andWhere(\sprintf(
-                '((credit = %1$s AND debit = %2$s) OR (debit = %1$s AND credit = %2$s))',
+                '((%1$s AND debit = %3$s AND LENGTH(debit) = LENGTH(%3$s)) OR (debit = %2$s AND LENGTH(debit) = LENGTH(%2$s) AND credit = %3$s AND LENGTH(credit) = LENGTH(%3$s)))',
+                $credited,
                 $query->createNamedParameter($to->toString()),
                 $query->createNamedParameter($from->toString()),
             ));
@@ -175,7 +184,7 @@ final readonly class DbalLedger implements Ledger
             ->orderBy('position')
             ->setMaxResults($limit);
         $query->where('position > '.$query->createNamedParameter($after, ParameterType::INTEGER))
-            ->andWhere(\sprintf('(credit = %1$s OR debit = %1$s)', $query->createNamedParameter($account->toString())));
+            ->andWhere(\sprintf('((credit = %1$s AND LENGTH(credit) = LENGTH(%1$s)) OR (debit = %1$s AND LENGTH(debit) = LENGTH(%1$s)))', $query->createNamedParameter($account->toString())));
 
         if (null !== $currency) {
             $query->andWhere('currency = '.$query->createNamedParameter($currency));
@@ -194,7 +203,7 @@ final readonly class DbalLedger implements Ledger
     public function membersCreditedBefore(string $currency, DateTimeImmutable $cutoff): array
     {
         $accounts = $this->connection->fetchFirstColumn(
-            \sprintf("SELECT DISTINCT credit FROM %s WHERE currency = ? AND credit LIKE '%s:%%' AND occurred_at <= ? ORDER BY credit", PointsTables::MOVEMENTS, AccountType::Member->value),
+            \sprintf("SELECT DISTINCT credit, LENGTH(credit) FROM %s WHERE currency = ? AND credit LIKE '%s:%%' AND occurred_at <= ? ORDER BY credit", PointsTables::MOVEMENTS, AccountType::Member->value),
             [$currency, $this->utc($cutoff)],
             [ParameterType::STRING, Types::DATETIME_IMMUTABLE],
         );
@@ -205,7 +214,7 @@ final readonly class DbalLedger implements Ledger
     #[Override]
     public function keptLots(Account $account, string $currency): ?LotsCheckpoint
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT position, lots FROM %s WHERE account = ? AND currency = ?', PointsTables::LOTS), [$account->toString(), $currency]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT position, lots FROM %s WHERE %s AND currency = ?', PointsTables::LOTS, self::ACCOUNT), [$account->toString(), $account->toString(), $currency]);
 
         if (false === $row) {
             return null;
@@ -239,9 +248,11 @@ final readonly class DbalLedger implements Ledger
             // The row is there already, kept by an earlier expiry or by another process at the same moment.
         }
 
+        // An account that differs from another's by final spaces only finds the row taken, and keeps none: its lots are
+        // counted from its movements each time.
         $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET position = ?, lots = ? WHERE account = ? AND currency = ? AND position < ?', PointsTables::LOTS),
-            [$checkpoint->position, $lots, $account, $checkpoint->currency, $checkpoint->position],
+            \sprintf('UPDATE %s SET position = ?, lots = ? WHERE %s AND currency = ? AND position < ?', PointsTables::LOTS, self::ACCOUNT),
+            [$checkpoint->position, $lots, $account, $account, $checkpoint->currency, $checkpoint->position],
         );
     }
 
@@ -274,16 +285,18 @@ final readonly class DbalLedger implements Ledger
             // reads the table it deletes from only through a derived table, which DISTINCT keeps it from merging.
             $deleted = $this->integer($connection->executeStatement(
                 \sprintf(
-                    'DELETE FROM %1$s WHERE credit = ? AND debit NOT LIKE ? AND (debit NOT LIKE ? OR debit IN (SELECT own.credit FROM (SELECT DISTINCT credit FROM %1$s WHERE debit = ? AND kind = ?) own))',
+                    'DELETE FROM %1$s WHERE %2$s AND debit NOT LIKE ? AND (debit NOT LIKE ? OR debit IN (SELECT own.credit FROM (SELECT DISTINCT credit FROM %1$s WHERE %3$s AND kind = ?) own))',
                     $table,
+                    self::CREDIT,
+                    self::DEBIT,
                 ),
-                [$account, $members, $holds, $account, MovementKind::Held->value],
-            )) + $this->integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE debit = ? AND credit NOT LIKE ?', $table), [$account, $members]));
-            $connection->executeStatement(\sprintf('UPDATE %s SET cause = NULL WHERE credit = ? AND debit LIKE ?', $table), [$account, $holds]);
-            $detached = $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET debit = ? WHERE debit = ?', $table), [$erased, $account]))
-                + $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET credit = ? WHERE credit = ?', $table), [$erased, $account]));
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE account = ?', PointsTables::LOCKS), [$account]);
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE account = ?', PointsTables::LOTS), [$account]);
+                [$account, $account, $members, $holds, $account, $account, MovementKind::Held->value],
+            )) + $this->integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND credit NOT LIKE ?', $table, self::DEBIT), [$account, $account, $members]));
+            $connection->executeStatement(\sprintf('UPDATE %s SET cause = NULL WHERE %s AND debit LIKE ?', $table, self::CREDIT), [$account, $account, $holds]);
+            $detached = $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET debit = ? WHERE %s', $table, self::DEBIT), [$erased, $account, $account]))
+                + $this->integer($connection->executeStatement(\sprintf('UPDATE %s SET credit = ? WHERE %s', $table, self::CREDIT), [$erased, $account, $account]));
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', PointsTables::LOCKS, self::ACCOUNT), [$account, $account]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', PointsTables::LOTS, self::ACCOUNT), [$account, $account]);
 
             return new Erasure($deleted, $detached);
         });
@@ -340,6 +353,7 @@ final readonly class DbalLedger implements Ledger
         return $this->connection->transactional(function (Connection $connection) use ($movement, $platform, $current, $steps): mixed {
             $account = $movement->debit->toString();
             $connection->executeStatement(self::lockInsertion($platform), [$account, $movement->currency]);
+            // Without the lengths: two accounts that differ by final spaces only wait for one lock, which holds nothing else.
             $locked = $connection->executeStatement(\sprintf('UPDATE %s SET payments = payments + 1 WHERE account = ? AND currency = ?', PointsTables::LOCKS), [$account, $movement->currency]);
 
             if (1 !== $this->integer($locked)) {
@@ -384,7 +398,9 @@ final readonly class DbalLedger implements Ledger
      */
     private function balanceParameters(Account $account, string $currency): array
     {
-        return [$account->toString(), $currency, $account->toString(), $account->toString()];
+        $text = $account->toString();
+
+        return [$text, $text, $currency, $text, $text, $text, $text];
     }
 
     private function insert(Movement $movement, DateTimeImmutable $at): bool

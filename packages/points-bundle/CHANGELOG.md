@@ -21,6 +21,9 @@ nothing to run.
   nor exported or erased with theirs, and two movement keys that differ by case or accents are two: the tables took the
   default collation of the server, which ignores case and accents. `PointsTables::configure()` takes the platform of the
   connection, which the schema listener gives.
+- On MySQL and MariaDB, the balance, the holds, the lots and the movements of `ann` are no longer read, counted,
+  exported or erased as those of a member whose identifier differs by final spaces only, which these databases ignore:
+  the lengths are compared too. Neither spends the points of the other.
 
 ## 0.3.2-alpha - 2026-12-26
 

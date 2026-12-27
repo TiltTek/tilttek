@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c69c327af382ec84b381dbfbad6fcebc76a723c9184d44dd5cb9ec6a76bdaba0 -->
+<!-- phil-dev source-sha256=e65f99348d94be09ea9e13513acf567d40d95e6a8fd9c1fe58319d2342bf76fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
   ne sont plus exportés ou effacés avec les siens ; deux clés de mouvement qui diffèrent par la casse ou les accents
   sont distinctes : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
   `PointsTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, le solde, les retenues, les lots et les mouvements de `ann` ne sont plus lus, comptés, exportés
+  ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent :
+  les longueurs sont comparées aussi. Aucun ne dépense les points de l'autre.
 
 ## 0.3.2-alpha - 2026-12-26
 

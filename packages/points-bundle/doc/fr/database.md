@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d3be7ed28e12e760768b74a4c9066b49a65d32d40d0521c5897f2a82b1e18f8 -->
+<!-- phil-dev source-sha256=aa307d4df5715050d210ca46d0c401514569c1c9b335b4b9429dbcae6d8db101 -->
 # Le registre en base de données
 
 ## Les tables
@@ -44,7 +44,10 @@ ligne de verrou qui ne peut pas être mise à jour arrête le paiement avec une 
 Sur MySQL et MariaDB, dont l'isolation par défaut, REPEATABLE READ, tient les lectures d'une transaction à l'instantané
 de sa première lecture, la transaction du paiement s'exécute en READ COMMITTED. Un paiement fait dans une transaction
 que l'application a déjà ouverte ne peut pas en changer l'isolation : il lit le mouvement et le solde avec
-`LOCK IN SHARE MODE`, qui lit les dernières lignes validées, quoi que la transaction ait lu avant.
+`LOCK IN SHARE MODE`, qui lit les dernières lignes validées, quoi que la transaction ait lu avant. À partir de MariaDB
+11.6.2, dont `innodb_snapshot_isolation` est activé par défaut, un tel paiement échoue avec une `DeadlockException`
+quand un autre processus a payé à partir du compte depuis la première lecture de la transaction : relancez la
+transaction.
 
 ## Expirations
 
@@ -69,8 +72,9 @@ comme autre chose.
 Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
 serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
 maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
-chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
-calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+chaque ligne est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les
+écritures pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà
+les octets, il n'y a rien à exécuter.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
@@ -88,10 +92,12 @@ foreach ($tables as $table) {
 }
 ```
 
-**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Deux membres dont les identifiants ne diffèrent que par ces
-espaces comptent maintenant pour un seul : ne donnez jamais les deux à deux personnes. Si une table contient les deux
-sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a
-les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui nomme un membre :
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux membres dont
+les identifiants ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Les deux
+partagent la ligne de verrou de leurs paiements, ce qui fait seulement attendre l'un après l'autre, et le premier seul
+garde ses lots d'avance : ceux du second sont comptés à partir de ses mouvements chaque fois. Si une table contient les
+deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle
+qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui nomme un membre :
 
 ```sql
 SELECT credit FROM tilttek_points_movement WHERE credit LIKE '% ';
