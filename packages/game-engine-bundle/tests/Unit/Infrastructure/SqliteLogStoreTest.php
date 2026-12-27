@@ -42,7 +42,7 @@ final class SqliteLogStoreTest extends LogStoreTestCase
             self::fail('A log with a gap was read.');
         } catch (ConcurrentMove) {
             self::assertCount(3, $probe->reads('SELECT game, version'));
-            self::assertSame([['table:1', 1, 1], ['table:1', 1, 1], ['table:1', 1, 1]], $probe->reads('SELECT number'));
+            self::assertSame([['table:1', 'table:1', 1, 1], ['table:1', 'table:1', 1, 1], ['table:1', 'table:1', 1, 1]], $probe->reads('SELECT number'));
         }
     }
 
@@ -74,14 +74,14 @@ final class SqliteLogStoreTest extends LogStoreTestCase
 
         self::assertCount($count, [...$this->store->moves('table:1', 1, $count)]);
         self::assertSame([
-            ['table:1', 1, DbalLogStore::WINDOW],
-            ['table:1', DbalLogStore::WINDOW + 1, DbalLogStore::WINDOW * 2],
-            ['table:1', DbalLogStore::WINDOW * 2 + 1, $count],
+            ['table:1', 'table:1', 1, DbalLogStore::WINDOW],
+            ['table:1', 'table:1', DbalLogStore::WINDOW + 1, DbalLogStore::WINDOW * 2],
+            ['table:1', 'table:1', DbalLogStore::WINDOW * 2 + 1, $count],
         ], $probe->reads('SELECT number'));
 
         $probe->queries = [];
         self::assertCount(1, [...$this->store->moves('table:1', 0, 1)]);
-        self::assertSame([['table:1', 1, 1]], $probe->reads('SELECT number'));
+        self::assertSame([['table:1', 'table:1', 1, 1]], $probe->reads('SELECT number'));
     }
 
     public function testAMoveWhoseTypeOrSeatIsNotATextIsRefused(): void

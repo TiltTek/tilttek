@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=312590dd33ffa220d4b3e9c72998b80d862a87b5e5b3d3d0fab53b7c42b2b7f1 -->
+<!-- phil-dev source-sha256=2c5aafd55848427ad50976c6261fff927a9f9ea3d1993bb2a254485a1257906c -->
 # Stockage
 
 ## Les journaux
@@ -116,8 +116,9 @@ dans la table est celui qui garde le journal libre de renseignements personnels.
 Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
 serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
 maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
-chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
-calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+chaque ligne est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les
+écritures pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà
+les octets, il n'y a rien à exécuter.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
@@ -134,6 +135,9 @@ foreach ($tables as $table) {
     $manager->alterTable($manager->createComparator()->compareTables($current, $table));
 }
 ```
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le magasin compare aussi les longueurs : `table-1` suivi d'une
+espace, qu'aucune table ne peut porter, n'ouvre ni ne supprime la table `table-1`.
 
 **Ce que la collation avait déjà confondu.** Une table dont l'identifiant ne diffère d'un autre que par la casse,
 `Table-1` après `table-1`, ne pouvait pas être créée, et son identifiant ouvrait l'autre table. Chaque journal a gardé

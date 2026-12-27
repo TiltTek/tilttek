@@ -110,8 +110,8 @@ table is the one that keeps the log free of personal data.
 Until 0.4, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
 server, `utf8mb4_0900_ai_ci` on MySQL 8, which ignores case and accents. The identifiers and the codes now take
 `utf8mb4_bin`: `doctrine:migrations:diff` writes the migration, `doctrine:migrations:migrate` runs it, and every row is
-kept. MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large ones. On PostgreSQL and
-SQLite, which already compare the bytes, there is nothing to run.
+kept. It was tried on MySQL 8.4 and MariaDB 11.8. MySQL rewrites the tables and holds the writes meanwhile: choose a
+quiet moment for large ones. On PostgreSQL and SQLite, which already compare the bytes, there is nothing to run.
 
 Without the ORM, bring each table to its new columns in a migration of the application:
 
@@ -128,6 +128,9 @@ foreach ($tables as $table) {
     $manager->alterTable($manager->createComparator()->compareTables($current, $table));
 }
 ```
+
+**`utf8mb4_bin` ignores the spaces that end a text.** The store compares the lengths too: `table-1` followed by a space,
+which no table can be named, neither opens nor removes the table `table-1`.
 
 **What the collation had already confused.** A table whose identifier differs from another's by case only, `Table-1`
 after `table-1`, could not be created, and its identifier opened the other table. Each log kept its own rows and its own
