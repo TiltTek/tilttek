@@ -1,0 +1,20 @@
+{#
+ # The links between the screens of the log.
+ #
+ # current: the key of the page shown, or an empty text
+ # current_group: the identifier of the group shown; optional
+ #}
+{%- set domain = 'tilttek_play_log' -%}
+<link rel="stylesheet" href="{{ path('tilttek_play_log_css') }}">
+<nav class="tilttek-play-log__nav" aria-label="{{ 'nav.label'|trans({}, domain) }}">
+    <ul role="list">
+        <li><a href="{{ path('tilttek_play_log_index') }}"{% if current == 'index' %} aria-current="page"{% endif %}>{{ 'nav.index'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_play_log_recorded') }}"{% if current == 'recorded' %} aria-current="page"{% endif %}>{{ 'nav.recorded'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_play_log_pending') }}"{% if current == 'pending' %} aria-current="page"{% endif %}>{{ 'nav.pending'|trans({count: waiting}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_play_log_statistics') }}"{% if current == 'statistics' %} aria-current="page"{% endif %}>{{ 'nav.statistics'|trans({}, domain) }}</a></li>
+        {%- for id, name in groups %}
+        <li><a href="{{ path('tilttek_play_log_group', {group: id}) }}"{% if current == 'group' and id == current_group|default('') %} aria-current="page"{% endif %}>{{ 'nav.group'|trans({name: name}, domain) }}</a></li>
+        {%- endfor %}
+        <li><a href="{{ path('tilttek_play_log_add') }}"{% if current == 'add' %} aria-current="page"{% endif %}>{{ 'nav.add'|trans({}, domain) }}</a></li>
+    </ul>
+</nav>

@@ -1,0 +1,75 @@
+{#
+ # What the plays of the member, or of a group, add up to.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_play_log' -%}
+{% block body %}
+<main class="tilttek-play-log">
+    <h1>{{ (group is null ? 'statistics.title' : 'statistics.title_group')|trans({name: group}, domain) }}</h1>
+    {{ include('@TilttekPlayLog/_nav.html.twig', {current: group is null ? 'statistics' : ''}) }}
+    {{ include('@TilttekPlayLog/_period.html.twig') }}
+    {%- if statistics.plays == 0 %}
+    <p>{{ 'statistics.none'|trans({}, domain) }}</p>
+    {%- else %}
+    {%- if statistics.truncated %}
+    <p>{{ 'statistics.truncated'|trans({count: statistics.plays}, domain) }}</p>
+    {%- endif %}
+    <dl>
+        <dt>{{ 'statistics.plays'|trans({}, domain) }}</dt>
+        <dd>{{ 'statistics.number'|trans({count: statistics.plays}, domain) }}</dd>
+        {%- if statistics.wins is not null %}
+        <dt>{{ 'statistics.wins'|trans({}, domain) }}</dt>
+        <dd>{{ 'statistics.number'|trans({count: statistics.wins}, domain) }}</dd>
+        {%- endif %}
+        <dt>{{ 'statistics.unfinished'|trans({}, domain) }}</dt>
+        <dd>{{ 'statistics.number'|trans({count: statistics.unfinished}, domain) }}</dd>
+        <dt>{{ 'statistics.time'|trans({}, domain) }}</dt>
+        <dd>{{ 'statistics.duration'|trans({hours: statistics.minutes // 60, minutes: statistics.minutes % 60}, domain) }}</dd>
+        {%- if statistics.averageMinutes is not null %}
+        <dt>{{ 'statistics.average'|trans({}, domain) }}</dt>
+        <dd>{{ 'play.length'|trans({count: statistics.averageMinutes}, domain) }}</dd>
+        {%- endif %}
+        <dt>{{ 'statistics.h_index'|trans({}, domain) }}</dt>
+        <dd>{{ 'statistics.h_index_help'|trans({count: statistics.hIndex}, domain) }}</dd>
+    </dl>
+    <div class="tilttek-play-log__table" role="region" aria-labelledby="tilttek-play-log-games" tabindex="0">
+        <table>
+            <caption id="tilttek-play-log-games">{{ 'statistics.games'|trans({}, domain) }}</caption>
+            <thead><tr><th scope="col">{{ 'statistics.game'|trans({}, domain) }}</th><th scope="col">{{ 'statistics.plays'|trans({}, domain) }}</th>{% if statistics.wins is not null %}<th scope="col">{{ 'statistics.wins'|trans({}, domain) }}</th>{% endif %}<th scope="col">{{ 'statistics.time'|trans({}, domain) }}</th><th scope="col">{{ 'statistics.highest'|trans({}, domain) }}</th><th scope="col">{{ 'statistics.last'|trans({}, domain) }}</th></tr></thead>
+            <tbody>
+                {%- for line in games %}
+                <tr>
+                    <th scope="row">{{ titles[line.game] }}</th>
+                    <td>{{ 'statistics.number'|trans({count: line.plays}, domain) }}</td>
+                    {%- if statistics.wins is not null %}
+                    <td>{{ 'statistics.number'|trans({count: line.wins}, domain) }}</td>
+                    {%- endif %}
+                    <td>{{ 'statistics.duration'|trans({hours: line.minutes // 60, minutes: line.minutes % 60}, domain) }}</td>
+                    <td>{{ line.highestScore is null ? '—' : 'seat.points'|trans({score: line.highestScore}, domain) }}</td>
+                    <td>{% if line.lastPlayed %}<time datetime="{{ line.lastPlayed|date('c') }}">{{ 'statistics.day'|trans({at: line.lastPlayed}, domain) }}</time>{% else %}—{% endif %}</td>
+                </tr>
+                {%- endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ include('@TilttekPlayLog/_pages.html.twig', {parameters: parameters|merge(period.parameters), page: paging.page, pages: paging.pages}) }}
+    {%- if players is not empty %}
+    <div class="tilttek-play-log__table" role="region" aria-labelledby="tilttek-play-log-partners" tabindex="0">
+        <table>
+            <caption id="tilttek-play-log-partners">{{ (group is null ? 'statistics.partners' : 'statistics.members')|trans({}, domain) }}</caption>
+            <thead><tr><th scope="col">{{ 'seat.who'|trans({}, domain) }}</th><th scope="col">{{ (group is null ? 'statistics.shared' : 'statistics.plays')|trans({}, domain) }}</th><th scope="col">{{ (group is null ? 'statistics.their_wins' : 'statistics.wins')|trans({}, domain) }}</th></tr></thead>
+            <tbody>
+                {%- for player in players %}
+                <tr>
+                    <th scope="row">{{ names[player.member] }}</th>
+                    <td>{{ 'statistics.number'|trans({count: player.plays}, domain) }}</td>
+                    <td>{{ 'statistics.number'|trans({count: player.wins}, domain) }}</td>
+                </tr>
+                {%- endfor %}
+            </tbody>
+        </table>
+    </div>
+    {%- endif %}
+    {%- endif %}
+</main>
+{% endblock %}

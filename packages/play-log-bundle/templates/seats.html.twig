@@ -1,0 +1,34 @@
+{#
+ # The seats others gave the member and wait for their answer, or those the member declined.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_play_log' -%}
+{% block body %}
+<main class="tilttek-play-log">
+    <h1>{{ (current ~ '.title')|trans({}, domain) }}</h1>
+    {{ include('@TilttekPlayLog/_nav.html.twig') }}
+    {{ include('@TilttekPlayLog/_notice.html.twig') }}
+    <p>{{ (current ~ '.help')|trans({}, domain) }}</p>
+    {%- if plays is empty %}
+    <p>{{ (current ~ '.none')|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-play-log__plays">
+        {%- for play in plays %}
+        {%- set about = 'tilttek-play-log-seat-' ~ loop.index %}
+        <li>
+            <p id="{{ about }}"><a href="{{ path('tilttek_play_log_play', {play: play.id}) }}">{{ play.game }}</a> · {{ include('@TilttekPlayLog/_facts.html.twig') }} · {{ 'play.logged_by'|trans({name: play.recorder}, domain) }}</p>
+            <div class="tilttek-play-log__actions">
+                {%- if current == 'pending' %}
+                {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_confirm', {play: play.id}), label: 'answer.confirm'|trans({}, domain), variant: 'primary', help: about}) }}
+                {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_decline', {play: play.id}), label: 'answer.decline'|trans({}, domain), help: about}) }}
+                {%- else %}
+                {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_lift', {play: play.id}), label: 'lift.lift'|trans({}, domain), help: about}) }}
+                {%- endif %}
+            </div>
+        </li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekPlayLog/_pages.html.twig', {route: 'tilttek_play_log_' ~ current, parameters: {}, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+</main>
+{% endblock %}

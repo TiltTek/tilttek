@@ -1,0 +1,14 @@
+tilttek_play_log:
+    # The service that keeps the catalogue of games, a Tilttek\GameCatalog\Contract\CatalogStore. Without it, the
+    # application defines Tilttek\GameCatalog\Catalog.
+    # catalog_store: App\Game\DoctrineCatalogStore
+    # The service that says who the viewer is and which groups they play in. Every screen is refused without it.
+    # player_access: App\Play\PlayAccess
+    # The service that names the members, and gives those a member may seat. Without it, the other players are guests.
+    # player_directory: App\Play\Players
+    # The service that searches the games by title. Without it, a game is found by its identifier.
+    # game_index: App\Game\GameSearch
+    # The service that says which members agreed beforehand to be linked, a Tilttek\PlayLog\Contract\PlayerConsent.
+    # player_consent: App\Play\Friends
+    # The template the pages extend; they fill its block "body".
+    # layout: base.html.twig
