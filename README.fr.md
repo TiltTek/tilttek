@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0a100d0b677ccf5402f572062f65fb3a8af74a69b95b0d6bde6a92b487ea553 -->
+<!-- phil-dev source-sha256=afe94480e828835a661103402448150d34d2e4729bb6ae30243adf8dbf2121ed -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -187,6 +187,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 |---|---|
 | [`tilttek/game-catalog`](https://github.com/TiltTek/game-catalog) | Tenir un seul catalogue de jeux de société et de jeux de rôle : identifiants de bases ouvertes, errata, corrections des membres tenues à part, et collections importées par fichier. |
 | [`tilttek/game-shelf`](https://github.com/TiltTek/game-shelf) | Savoir quels jeux chaque membre possède, échange et désire : exemplaires avec leurs statuts, une liste de souhaits dans son propre ordre, notes privées, import de collection et export CSV. |
+| [`tilttek/game-shelf-bundle`](https://github.com/TiltTek/game-shelf-bundle) | Des ludothèques dans une application Symfony : les membres listent les jeux qu'ils possèdent, échangent et souhaitent, importent leur collection et choisissent qui la voit. |
 | [`tilttek/play-log`](https://github.com/TiltTek/play-log) | Noter qui a joué à quel jeu, quand, combien de temps, avec scores et gagnants ; les joueurs restent anonymes jusqu'à ce qu'ils confirment, et des statistiques par membre ou par groupe. |
 | [`tilttek/looking-for-group`](https://github.com/TiltTek/looking-for-group) | Les valeurs de la recherche de groupe : annonces de tables et de joueurs par système, langue et lieu ou en ligne, avec places, outils de sécurité et disponibilités hebdomadaires comparées d'un fuseau à l'autre. |
 | [`tilttek/looking-for-group-bundle`](https://github.com/TiltTek/looking-for-group-bundle) | Recherche de groupe dans une application Symfony : annonces et recherches de tables sur matchmaking-bundle, avec leurs détails et les messages de candidature gardés dans des tables Doctrine DBAL. |

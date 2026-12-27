@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7a04a60cc2e1b415e576c1fef228288921e4584f6278cd62245dd81c133236e -->
+<!-- phil-dev source-sha256=6bed137505c9eae7d824a262497f485ef630c0664262db6a086c68561d249c95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.2.2-alpha.
 
 ### Corrigé
 
+- L'importation d'un fichier qui dit 0 partie ne remplace plus les parties qu'un membre a tapées dans sa note : une
+  collection donne 0 pour chaque jeu quand son membre ne note aucune partie.
 - Une importation synchronisée passait à « possédé auparavant » les jeux des rangées qu'elle ne pouvait pas lire : une
   collection entière, quand ses statuts étaient écrits d'une façon que le lecteur refuse. Un fichier qui a une rangée en
   erreur, ou dans lequel aucun jeu n'a été lu, ne fait plus qu'ajouter et mettre à jour : `copiesPreviouslyOwned` vaut 0,

@@ -1,0 +1,50 @@
+{#
+ # The copies on the member's own shelf, all of them or those of one status.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_shelf' -%}
+{% block title %}{{ 'mine.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+{%- set filter = status is null ? {} : {status: status} -%}
+<main class="tilttek-game-shelf">
+    <h1>{{ 'mine.title'|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameShelf/_nav.html.twig', {current: 'mine'}) }}
+    {{ include('@TilttekGameShelf/_notice.html.twig') }}
+    {%- if total == 0 %}
+    <p>{{ 'mine.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <nav class="tilttek-game-shelf__nav" aria-label="{{ 'mine.filter'|trans({}, domain) }}">
+        <ul role="list">
+            <li><a href="{{ path('tilttek_game_shelf_mine') }}"{% if status is null %} aria-current="true"{% endif %}>{{ 'mine.all'|trans({count: total}, domain) }}</a></li>
+            {%- for key, count in counts %}
+            {%- if count > 0 or status == key %}
+            <li><a href="{{ path('tilttek_game_shelf_mine', {status: key}) }}"{% if status == key %} aria-current="true"{% endif %}>{{ 'mine.of_status'|trans({status: ('status.' ~ key)|trans({}, domain), count: count}, domain) }}</a></li>
+            {%- endif %}
+            {%- endfor %}
+        </ul>
+    </nav>
+    {%- if copies is empty %}
+    <p>{{ 'mine.none_of_status'|trans({}, domain) }}</p>
+    {%- else %}
+    <ul role="list" class="tilttek-game-shelf__list">
+        {%- for line in copies %}
+        {%- set about = 'tilttek-game-shelf-copy-' ~ loop.index %}
+        <li>
+            <p id="{{ about }}">{{ include('@TilttekGameShelf/_copy.html.twig') }}{% if line.copy.has(constant('Tilttek\\GameShelf\\CopyStatus::Owned')) and not line.copy.bringable %} · {{ 'copy.stays_home'|trans({}, domain) }}{% endif %}</p>
+            <div class="tilttek-game-shelf__actions">
+                <a href="{{ path('tilttek_game_shelf_copy_edit', {copy: line.copy.id}) }}" aria-describedby="{{ about }}">{{ 'copy.edit'|trans({}, domain) }}</a>
+                <a href="{{ path('tilttek_game_shelf_note', {game: line.copy.game}) }}" aria-describedby="{{ about }}">{{ 'note.link'|trans({}, domain) }}</a>
+                <a href="{{ path('tilttek_game_shelf_copy_remove', {copy: line.copy.id}|merge(status is null and paging.page > 1 ? {page: paging.page} : {})) }}" aria-describedby="{{ about }}">{{ 'copy.remove'|trans({}, domain) }}</a>
+            </div>
+        </li>
+        {%- endfor %}
+    </ul>
+    {{ include('@TilttekGameShelf/_pages.html.twig', {route: 'tilttek_game_shelf_mine', parameters: filter, page: paging.page, pages: paging.pages}) }}
+    {%- endif %}
+    {%- endif %}
+    <p><a href="{{ path('tilttek_game_shelf_games') }}">{{ 'mine.add'|trans({}, domain) }}</a></p>
+    {%- if total > 0 %}
+    <p><a href="{{ path('tilttek_game_shelf_export', {part: 'copies'}) }}">{{ 'mine.export'|trans({}, domain) }}</a></p>
+    {%- endif %}
+</main>
+{% endblock %}

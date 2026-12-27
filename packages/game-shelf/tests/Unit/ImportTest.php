@@ -130,6 +130,20 @@ final class ImportTest extends TestCase
         self::assertEquals([new CopyOfferedForTrade('member', 'harbour', 'harbour'), new GameWished('member', 'ebb')], $this->observed->take());
     }
 
+    public function testAFileWithoutPlaysKeepsThoseTheMemberTyped(): void
+    {
+        $this->store->save(new Shelf('member', notes: [new Note('harbour', plays: 12), new Note('tide', 7)]));
+
+        $import = $this->import([
+            new CollectionItem('harbour', [CollectionStatus::Owned], null, 0),
+            new CollectionItem('tide', [CollectionStatus::Owned], null, 0),
+        ]);
+
+        self::assertSame([2, 0, 0, 0, 0, 0, []], $this->counts($import));
+        self::assertSame(12, $import->shelf->note('harbour')?->plays);
+        self::assertEquals(new Note('tide', 7), $import->shelf->note('tide'));
+    }
+
     public function testAnImportOfTheSameFileChangesNothing(): void
     {
         $items = [
@@ -180,16 +194,6 @@ final class ImportTest extends TestCase
 
         self::assertSame([0, 0, 0, 1, 0, 0, []], $this->counts($import));
         self::assertSame([[WishKind::WantToPlay], WishLevel::MustHave], [$import->shelf->wish('tide')?->kinds, $import->shelf->wish('tide')?->level]);
-    }
-
-    public function testPlaysBackToZeroDropAnEmptyNote(): void
-    {
-        $this->import([new CollectionItem('harbour', [], null, 4)]);
-
-        $import = $this->import([new CollectionItem('harbour', [], null, 0)]);
-
-        self::assertSame([0, 0, 0, 0, 1, 0, []], $this->counts($import));
-        self::assertNull($import->shelf->note('harbour'));
     }
 
     public function testStatusesThatDoNotGoTogetherAreRefused(): void

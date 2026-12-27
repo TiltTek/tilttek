@@ -1,0 +1,18 @@
+{#
+ # The links between the parts of a shelf its member shows, and a word to them when they read their own.
+ #
+ # member: whose shelf it is
+ # current: "shelf" or "wishlist"
+ #}
+{%- set domain = 'tilttek_game_shelf' -%}
+{%- if own %}
+<p>{{ 'member.own'|trans({}, domain) }} <a href="{{ path('tilttek_game_shelf_sharing') }}">{{ 'member.change'|trans({}, domain) }}</a></p>
+{%- endif %}
+{%- if has_shelf and has_wishlist %}
+<nav class="tilttek-game-shelf__nav" aria-label="{{ 'member.parts'|trans({}, domain) }}">
+    <ul role="list">
+        <li><a href="{{ path('tilttek_game_shelf_member', {member: member}) }}"{% if current == 'shelf' %} aria-current="page"{% endif %}>{{ 'member.shelf'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('tilttek_game_shelf_member_wishes', {member: member}) }}"{% if current == 'wishlist' %} aria-current="page"{% endif %}>{{ 'member.wishlist'|trans({}, domain) }}</a></li>
+    </ul>
+</nav>
+{%- endif %}

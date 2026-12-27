@@ -1,0 +1,3 @@
+tilttek_game_shelf:
+    resource: '@TilttekGameShelfBundle/config/routes.php'
+    prefix: /game-shelf

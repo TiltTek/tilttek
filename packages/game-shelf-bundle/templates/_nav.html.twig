@@ -1,0 +1,16 @@
+{#
+ # The links between the screens of a member; a visitor has none.
+ #
+ # current: the key of the page shown, or an empty text
+ #}
+{%- set domain = 'tilttek_game_shelf' -%}
+<link rel="stylesheet" href="{{ path('tilttek_game_shelf_css') }}">
+{%- if signed_in %}
+<nav class="tilttek-game-shelf__nav" aria-label="{{ 'nav.label'|trans({}, domain) }}">
+    <ul role="list">
+        {%- for page in imports ? ['mine', 'wishes', 'notes', 'games', 'import', 'sharing'] : ['mine', 'wishes', 'notes', 'games', 'sharing'] %}
+        <li><a href="{{ path('tilttek_game_shelf_' ~ page) }}"{% if current == page %} aria-current="page"{% endif %}>{{ ('nav.' ~ page)|trans({}, domain) }}</a></li>
+        {%- endfor %}
+    </ul>
+</nav>
+{%- endif %}
