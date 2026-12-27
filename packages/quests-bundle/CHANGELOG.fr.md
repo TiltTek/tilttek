@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=295e981e6ee676176dd2374dd7cb44abddaf56fe9e8d9228bef5049ae332163d -->
+<!-- phil-dev source-sha256=d00a5ecc4bec8d309ed2c1a76532860a78fc867392cca93c0373b77e69ef16ac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,8 +28,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 - Sur MySQL et MariaDB, les accomplissements, contributions, inscriptions, invitations et duels de `ann` ne sont plus
   lus, comptés, exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales,
   que ces bases ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est
-  refusée avec `InvalidQuest`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à
-  ce que l'un des deux identifiants soit corrigé.
+  refusée avec `IdentifierTaken`, et la sienne reste telle quelle. Une projection le journalise comme une erreur, saute
+  l'accomplissement et continue pour les autres ; corrigez l'un des deux identifiants, puis reconstruisez-la. Toute
+  autre erreur l'arrête encore.
 
 ## 0.4.3-alpha - 2026-12-22
 

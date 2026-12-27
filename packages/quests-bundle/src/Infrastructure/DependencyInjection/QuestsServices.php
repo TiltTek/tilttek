@@ -11,6 +11,7 @@ use Phil\Almanac\Almanac;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Quests\Catalog;
@@ -48,6 +49,8 @@ use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalEnrolmentStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalInvitationStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\QuestsSchemaListener;
 use Tilttek\QuestsBundle\Infrastructure\Event\DispatchingObserver;
+use Tilttek\QuestsBundle\Infrastructure\Projection\SkippingCompletionStore;
+use Tilttek\QuestsBundle\Infrastructure\Projection\SkippingObserver;
 use Tilttek\QuestsBundle\Infrastructure\Twig\QuestsExtension;
 use Twig\Attribute\AsTwigFunction;
 
@@ -165,7 +168,7 @@ final class QuestsServices
 
         $container->register(DispatchingObserver::class, DispatchingObserver::class)
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
-        $container->register(Evaluator::class, Evaluator::class)
+        $evaluator = $container->register(Evaluator::class, Evaluator::class)
             ->setArguments([new Reference(Catalog::class), new Reference(ContributionStore::class), new Reference(EnrolmentStore::class), new Reference(CompletionStore::class), new Reference(DuelStore::class), self::draw($container, $config['draw'], $config['timezone']), new Reference(InvitationStore::class)]);
         $container->register(NoTeamMembership::class, NoTeamMembership::class);
         $container->setAlias(TeamMembership::class, NoTeamMembership::class);
@@ -175,8 +178,12 @@ final class QuestsServices
         $container->register(Duels::class, Duels::class)
             ->setArguments([new Reference(Evaluator::class), new Reference('clock'), new Reference(DispatchingObserver::class), $config['duels']['offer_lifetime']])
             ->setPublic(true);
+        $container->register(SkippingCompletionStore::class, SkippingCompletionStore::class)
+            ->setArguments([new Reference(CompletionStore::class), $config['projection'], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+        $container->register(SkippingObserver::class, SkippingObserver::class)
+            ->setArguments([new Reference(DispatchingObserver::class), new Reference(SkippingCompletionStore::class)]);
         $container->register(QuestProjection::class, QuestProjection::class)
-            ->setArguments([new Reference(Evaluator::class), new Reference(DispatchingObserver::class), $config['projection']])
+            ->setArguments([(clone $evaluator)->replaceArgument(3, new Reference(SkippingCompletionStore::class)), new Reference(SkippingObserver::class), $config['projection']])
             ->addTag(self::PROJECTION_TAG)
             ->addTag('kernel.reset', ['method' => 'clearReplay'])
             ->setPublic(true);

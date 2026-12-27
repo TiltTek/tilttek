@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -53,6 +54,8 @@ use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalInvitationStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\QuestsSchemaListener;
 use Tilttek\QuestsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\QuestsBundle\Infrastructure\Privacy\QuestsPrivacy;
+use Tilttek\QuestsBundle\Infrastructure\Projection\SkippingCompletionStore;
+use Tilttek\QuestsBundle\Infrastructure\Projection\SkippingObserver;
 use Tilttek\QuestsBundle\Infrastructure\Twig\QuestsExtension;
 use Tilttek\QuestsBundle\TilttekQuestsBundle;
 
@@ -68,7 +71,7 @@ final class TilttekQuestsBundleTest extends TestCase
         self::assertSame('tilttek_quests', $this->extension()->getAlias());
         self::assertSame([
             'service_container', DbalContributionStore::class, DbalEnrolmentStore::class, DbalCompletionStore::class, DbalDuelStore::class, DbalInvitationStore::class, QuestsSchemaListener::class,
-            QuestReader::class, ...$this->almanac(), Catalog::class, DispatchingObserver::class, Evaluator::class, NoTeamMembership::class, Quests::class, Duels::class, QuestProjection::class,
+            QuestReader::class, ...$this->almanac(), Catalog::class, DispatchingObserver::class, Evaluator::class, NoTeamMembership::class, Quests::class, Duels::class, SkippingCompletionStore::class, SkippingObserver::class, QuestProjection::class,
             ListCommand::class, ShowCommand::class, ExpireCommand::class, QuestsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
@@ -94,7 +97,9 @@ final class TilttekQuestsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(Quests::class)->isPublic());
         self::assertEquals([new Reference(Evaluator::class), new Reference('clock'), new Reference(DispatchingObserver::class), 'P7D'], $container->getDefinition(Duels::class)->getArguments());
         self::assertTrue($container->getDefinition(Duels::class)->isPublic());
-        self::assertEquals([new Reference(Evaluator::class), new Reference(DispatchingObserver::class), 'quests'], $container->getDefinition(QuestProjection::class)->getArguments());
+        self::assertEquals([new Reference(CompletionStore::class), 'quests', new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SkippingCompletionStore::class)->getArguments());
+        self::assertEquals([new Reference(DispatchingObserver::class), new Reference(SkippingCompletionStore::class)], $container->getDefinition(SkippingObserver::class)->getArguments());
+        self::assertEquals([(clone $container->getDefinition(Evaluator::class))->replaceArgument(3, new Reference(SkippingCompletionStore::class)), new Reference(SkippingObserver::class), 'quests'], $container->getDefinition(QuestProjection::class)->getArguments());
         self::assertSame(['tilttek_activity.projection' => [[]], 'kernel.reset' => [['method' => 'clearReplay']]], $container->getDefinition(QuestProjection::class)->getTags());
         self::assertTrue($container->getDefinition(QuestProjection::class)->isPublic());
         self::assertEquals([new Reference(Catalog::class)], $container->getDefinition(ListCommand::class)->getArguments());
@@ -163,7 +168,7 @@ final class TilttekQuestsBundleTest extends TestCase
 
         self::assertSame([
             'service_container', InMemoryContributionStore::class, InMemoryEnrolmentStore::class, InMemoryCompletionStore::class, InMemoryDuelStore::class, InMemoryInvitationStore::class,
-            QuestReader::class, ...$this->almanac(), Catalog::class, DispatchingObserver::class, Evaluator::class, NoTeamMembership::class, Quests::class, Duels::class, QuestProjection::class,
+            QuestReader::class, ...$this->almanac(), Catalog::class, DispatchingObserver::class, Evaluator::class, NoTeamMembership::class, Quests::class, Duels::class, SkippingCompletionStore::class, SkippingObserver::class, QuestProjection::class,
             ListCommand::class, ShowCommand::class, ExpireCommand::class, QuestsExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryDuelStore::class)->getArguments());
@@ -177,6 +182,7 @@ final class TilttekQuestsBundleTest extends TestCase
         self::assertSame(['first-steps' => $quests['first-steps'], 'weekly-hunt' => $quests['Weekly_Hunt']], $container->getDefinition(Catalog::class)->getArgument(0));
         self::assertSame('P2D', $container->getDefinition(Duels::class)->getArgument(3));
         self::assertSame('missions', $container->getDefinition(QuestProjection::class)->getArgument(2));
+        self::assertSame('missions', $container->getDefinition(SkippingCompletionStore::class)->getArgument(1));
         self::assertSame('missions', $container->getDefinition(QuestsExtension::class)->getArgument(2));
 
         $other = $this->load(['connection' => 'gamification', 'catalog' => 'doctrine']);

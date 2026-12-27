@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=930378fd4f53b917ab3979e4cabf95451755fca64dbf90e073e4ca7b74894e6b -->
+<!-- phil-dev source-sha256=73c46f850e47fe41a9e0bc1ab748fbdd715c6ff5a53b0e7b3429514b450db658 -->
 # Référence
 
 | Classe | Rôle | Service |
@@ -8,6 +8,7 @@
 | `Infrastructure\Doctrine\QuestsTables` | Les cinq tables | — |
 | `Infrastructure\Doctrine\QuestsSchemaListener` | Les ajoute au schéma généré par l'ORM | écouteur de `postGenerateSchema` |
 | `Infrastructure\Doctrine\Rows` | L'insertion écrite une seule fois, les valeurs d'une ligne | — |
+| `Infrastructure\Exception\IdentifierTaken` | Le refus d'un identifiant qui ne diffère que par des espaces finales d'un autre déjà gardé | — |
 | `Infrastructure\Doctrine\DbalContributionStore` | `ContributionStore` sur DBAL | alias `Tilttek\Quests\Store\ContributionStore` |
 | `Infrastructure\Doctrine\DbalEnrolmentStore` | `EnrolmentStore` sur DBAL | alias `Tilttek\Quests\Store\EnrolmentStore` |
 | `Infrastructure\Doctrine\DbalCompletionStore` | `CompletionStore` sur DBAL | alias `Tilttek\Quests\Store\CompletionStore` |
@@ -17,6 +18,8 @@
 | `Infrastructure\Almanac\AlmanacScheduleReader` | Lit `recurs` | fourni à `Tilttek\Quests\QuestReader` |
 | `Infrastructure\Event\DispatchingObserver` | Ce que la bibliothèque annonce, sous forme d'événements | — |
 | `Infrastructure\Event\DuelWon`, `Infrastructure\Event\DuelExpired` | Un duel gagné ; un duel expiré | événements |
+| `Infrastructure\Projection\SkippingCompletionStore` | Les accomplissements tels que la projection les garde : saute et journalise celui qui est refusé avec `IdentifierTaken` | — |
+| `Infrastructure\Projection\SkippingObserver` | Annonce ce que fait la projection, sauf les accomplissements sautés | — |
 | `Infrastructure\Twig\QuestsExtension` | Les fonctions Twig | runtime Twig |
 | `Infrastructure\Console\ListCommand`, `ShowCommand`, `ExpireCommand` | Les trois commandes | commandes de console |
 | `Infrastructure\Privacy\QuestsPrivacy` | Exportation et effacement pour `phil/privacy-bundle` | exportateur et effaceur |
