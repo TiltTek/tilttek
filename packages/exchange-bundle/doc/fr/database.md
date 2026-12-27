@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=978b400c2919935e815d9ed3f7d08c306a3fcdf32456c605bc6687ad5668c253 -->
+<!-- phil-dev source-sha256=c98cfc95a95e7728b76d0179b11c9bea1c9a93c80fce6399ba7b94fa44d81b69 -->
 # Les échanges en base de données
 
 ## Les tables
@@ -69,3 +69,53 @@ $container->register(CardInventory::class)
 Un service sans étiquette est lu par ses arguments : une connexion DBAL parmi eux est sa connexion. Un service qui n'en
 nomme aucune est laissé à l'application, qui le garde alors elle-même sur la connexion des échanges ;
 `CollectionsInventory` de `tilttek/collections-bundle` porte l'étiquette.
+
+## Mise à niveau depuis la 0.3
+
+Avant la 0.4, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
+maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
+chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
+calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\ExchangeBundle\Infrastructure\Doctrine\ExchangeTables;
+
+$manager = $connection->createSchemaManager();
+$tables = ExchangeTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+Ajoutez `catalog: false` quand le catalogue n'est pas gardé en base de données : sa table n'existe pas.
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Deux membres dont les identifiants ne diffèrent que par ces
+espaces comptent maintenant pour un seul : ne donnez jamais les deux à deux personnes. Si une table contient les deux
+sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a
+les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui nomme un membre :
+
+```sql
+SELECT member FROM tilttek_exchange_reservation WHERE member LIKE '% ';
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Seuls les membres dont les identifiants diffèrent par la
+casse ou les accents sont concernés, jamais les nombres ni les UUID écrits d'une seule façon. Cette requête les liste,
+`app_user` et `id` étant la table et la colonne des comptes de l'application ; sur MariaDB, nommez plutôt la collation
+par défaut du serveur :
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Chaque réservation, transfert et offre a gardé sa ligne, sous le membre qui l'a faite, et se lit séparément à partir de
+la migration. Jusque-là, les unités de l'un comptaient dans les limites de l'autre, chacun voyait les échanges de
+l'autre, et un effacement ou un export touchait les deux. Une clé ou un objet qui ne diffère d'un autre que par la casse
+ou les accents était pris pour lui : une deuxième réservation sous une telle clé n'était pas écrite, et un objet ne
+pouvait pas être offert pendant que l'autre était retenu.

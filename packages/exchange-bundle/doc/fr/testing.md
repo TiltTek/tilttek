@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0283b9f5357997647bdfd63b8599c9c8b6d9a2072ce90dec1903dade5118b489 -->
+<!-- phil-dev source-sha256=15a25154043da0afd8dfb5199536843fcbe54b7ab9acb655ec1c78255a36d488 -->
 # Tests
 
 ## Les tests du bundle
@@ -51,3 +51,11 @@ tilttek_exchange:
 Appelez ensuite les services depuis un `KernelTestCase` et lisez les soldes, les magasins et les événements qu'ont
 reçus vos écouteurs. Une retenue de points qui vous est propre passe le `PointsHoldTestCase` abstrait des tests du
 bundle, sur un membre à qui l'on a accordé 100 points.
+
+## La migration de la collation
+
+`ServerExchangeTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit deux
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents s'écrivent à côté. Les URL sont
+lues dans `TILTTEK_EXCHANGE_TEST_MYSQL_URL` et `TILTTEK_EXCHANGE_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_MYSQL_URL`
+et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

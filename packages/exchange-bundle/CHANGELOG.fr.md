@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c2cc88940dfa7c44c8a59f644ab95c73686af36159a2990af392f1fd0679bcb -->
+<!-- phil-dev source-sha256=c4663b77d80f7e3e3f00eef816eb6fa077e6d8a10379abc747089fd79763208f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
+0.3](doc/fr/database.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les réservations, transferts et offres d'`ann` ne sont plus lus, comptés, exportés ou effacés
+  comme ceux d'`Ann` ou d'`ánn`, et deux clés ou deux objets qui diffèrent par la casse ou les accents sont distincts :
+  les tables prenaient la collation par défaut du serveur, qui ignore la casse et les accents.
+  `ExchangeTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
 
 ## Non publié
 

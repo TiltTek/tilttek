@@ -50,6 +50,7 @@
     },
     "conflict": {
         "tilttek/dice-bundle": "<0.4",
+        "tilttek/exchange-bundle": "<0.4",
         "twig/twig": "<3.32.1"
     },
     "suggest": {

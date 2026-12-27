@@ -25,6 +25,6 @@ final readonly class ExchangeSchemaListener
             return;
         }
 
-        $event->setSchema(ExchangeTables::configure($event->getSchema(), $this->catalog));
+        $event->setSchema(ExchangeTables::configure($event->getSchema(), $this->catalog, $this->connection->getDatabasePlatform()));
     }
 }

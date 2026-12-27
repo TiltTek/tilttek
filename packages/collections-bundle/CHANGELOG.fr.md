@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ed04d27330dbbfaecca92bddc90a93a7095a73200bbba79c42b25d62f12a024 -->
+<!-- phil-dev source-sha256=06c24060237d91d069bcf1d7494c312e5f6be3bde74264f9a49cb2a8909a4550 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/collections-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Refuse `tilttek/exchange-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
+  seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
+  acceptées.
 
 ## Non publié
 
