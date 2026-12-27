@@ -20,11 +20,20 @@ The ledger keeps one attendance per credential: a game gives each participant a 
 
 ### A presence to verify
 
-A gate without a network sends its scans later. When the exit of a participant arrives after their return, the ledger
-has them outside while they are on the site. From 0.3.2 on, `phil/checkin` says so, and `Presence::$toVerify` is true: the
-participant stays on the safety list, marked by the screen as to verify, until their next scan made online. The scans are
-never put back in order by their time: the clock of a device may be wrong. Earlier versions of `phil/checkin` say nothing
-of the doubt, and the participant is missing from the list: update it before a game that scans offline.
+`Presence::$toVerify` is true when the gates cannot say whether a participant is on the site:
+
+- a gate without a network sends its scans later, and their exit arrives after their return: the ledger has them outside
+  while they are on the site;
+- they are inside, and a gate refused their exit: their badge is revoked, or the checkpoint does not open to it. They may
+  have left all the same.
+
+The participant stays on the safety list, which your screen marks as to verify, until a scan settles it. The scans are
+never put back in order by their time: the clock of a device may be wrong.
+
+When such a participant comes in, nobody holds them back: the desk of `phil/checkin-bundle` warns the team, who looks at
+who came in, then confirms with a button. **Add the targets `toConfirm` and `confirm` to the page of each gate**, as the
+guide of the bundle shows, under "A presence to confirm" in its `doc/javascript.md`. Without them, the warning goes with
+the result, and the next scan replaces it.
 
 ### What the gates must keep to
 
@@ -33,8 +42,7 @@ of the doubt, and the participant is missing from the list: update it before a g
   are on the site. Give the workshops credentials of their own, or scan no exit there.
 - **A badge printed again keeps the identifier of its credential**, and only its code changes. Under a new identifier,
   the participant is missing from the list, and their exit is refused.
-- **An exit refused leaves the participant on the list.** `phil/checkin` refuses the exit of a revoked credential, or one
-  at a checkpoint the credential does not open: the team at the gate notes that they left.
+- **An exit refused leaves the participant on the list**, to verify: the team at the gate notes whether they left.
 
 ## The experience award
 

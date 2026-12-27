@@ -8,7 +8,6 @@ use Phil\Checkin\Attendance;
 use Phil\Checkin\Contract\CheckInLedger;
 use Tilttek\LarpCheckin\Contract\Roster;
 use Tilttek\LarpCheckin\Exception\InvalidLarpCheckin;
-use Tilttek\LarpCheckin\Internal\Doubt;
 
 /**
  * Who is on the site and who came, read from the ledger of `phil/checkin` for the participants of the roster: the
@@ -88,7 +87,7 @@ final readonly class SiteRegister
 
             foreach ($batch as $participant) {
                 $attendance = $attendances[$participant->credentialId] ?? Attendance::none();
-                $presences[] = new Presence($participant, $attendance->entries, $attendance->inside, $attendance->lastEntryAt, Doubt::about($attendance));
+                $presences[] = new Presence($participant, $attendance->entries, $attendance->inside, $attendance->lastEntryAt, $attendance->toVerify);
             }
         }
 

@@ -10,16 +10,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.4-alpha.
 
+### Changed
+
+- Requires `phil/checkin` 0.3.2 and `phil/checkin-bundle` 0.5.1, and no earlier ones: the first says when a presence is
+  to verify, and the desk of the second warns the team when such a participant comes in. **Add the targets `toConfirm`
+  and `confirm` to the page of your gates**: see [A presence to verify](doc/on-site.md#a-presence-to-verify).
+
 ### Fixed
 
 - The safety list keeps a participant who came back before their exit, scanned offline, was synchronised:
   `SiteRegister::onSite()` left them out while they were on the site. `Presence::$toVerify` says that they are to verify,
-  for the screen to show it, and `Presence::mayBeOnSite()` is the rule of the list. **`phil/checkin` says it from
-  0.3.2-alpha on: update it too.** With an earlier version, still accepted, the list is what it was.
+  for the screen to show it, and `Presence::mayBeOnSite()` is the rule of the list.
+- A participant inside whose exit was refused, their badge revoked or the gate not theirs, is to verify too: they may have
+  left all the same.
 - `EntryRulebook`, `EntryRules` and `ExperienceAward` are read back whatever the order of their keys. The `jsonb` of
   PostgreSQL and the `JSON` of MySQL give them back in their own, and the form was refused.
 - [On the site](doc/on-site.md) says what the safety list asks of the gates: the credential of the site read at the gates
-  of the site alone, its identifier kept when a badge is printed again, and an exit refused noted by the team.
+  of the site alone, its identifier kept when a badge is printed again, and what the team notes of an exit refused.
 
 ## 0.1.3-alpha - 2026-12-26
 
