@@ -95,6 +95,18 @@ abstract class ShowStoreTestCase extends TestCase
         self::assertSame([1, 2, 0, 0, 0, 0, 0, 0], $this->rows());
     }
 
+    public function testTheAgreementsToConfirmAreReadInTheOrderTheyWereWritten(): void
+    {
+        $site = $this->site();
+        $site->open();
+
+        foreach (['e-2' => 'ada', 'e-1' => 'bob'] as $entry => $member) {
+            $site->registry->register('gala', Site::entry($entry, people: [$member], minor: true, guardian: true), $member);
+        }
+
+        self::assertSame(['e-1', 'e-2'], $this->other()->show()->unconfirmed);
+    }
+
     /**
      * A change writes the rows of its contest and of its entry, and no other.
      */
