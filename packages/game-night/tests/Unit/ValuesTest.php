@@ -22,6 +22,17 @@ use Tilttek\GameNight\Table;
 #[CoversClass(OwnedGame::class)]
 final class ValuesTest extends TestCase
 {
+    public function testATableEqualsTheSameTableOnly(): void
+    {
+        $table = new Table('t-1', 4, 'g-1', 'm-1');
+
+        self::assertTrue($table->equals(new Table('t-1', 4, 'g-1', 'm-1')));
+
+        foreach ([new Table('t-2', 4, 'g-1', 'm-1'), new Table('t-1', 5, 'g-1', 'm-1'), new Table('t-1', 4, 'g-2', 'm-1'), new Table('t-1', 4, 'g-1')] as $other) {
+            self::assertFalse($table->equals($other));
+        }
+    }
+
     public function testATableHasItsSeatsGameAndLeader(): void
     {
         $table = new Table('t-1', Table::MAX_SEATS, 'g@1', 'm-1');

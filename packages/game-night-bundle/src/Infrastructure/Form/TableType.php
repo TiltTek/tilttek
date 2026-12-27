@@ -45,7 +45,8 @@ final class TableType extends AbstractType
                 'choice_label' => static fn (string $leader): string => $leaders[$leader],
                 'choice_translation_domain' => false,
             ])
-            ->add('key', HiddenType::class);
+            ->add('key', HiddenType::class)
+            ->add('seen', HiddenType::class);
     }
 
     #[Override]

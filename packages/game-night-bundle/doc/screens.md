@@ -62,5 +62,7 @@ why. A button whose CSRF token is missing or old gets the status 403. A form tha
 table or logs a game keeps a key drawn with the page: sent twice, it does it once.
 
 A button pressed while somebody else changes the night is tried again after a short pause, ten times at most, before the
-page says that the night has changed. A page that finds the night changing under each of five readings answers 503, to
+page says that the night has changed. A form that changes a table is refused with the same words when somebody else
+changed that table since the page was opened, so that two hosts never undo each other's work; a sign-up meanwhile does
+not count. A page that finds the night changing under each of five readings answers 503, to
 be asked again a second later.

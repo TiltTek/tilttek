@@ -41,4 +41,12 @@ final readonly class Table
             Identifier::check($leader, 'a member');
         }
     }
+
+    /**
+     * Whether both are the same table with the same seats, game and leader.
+     */
+    public function equals(self $table): bool
+    {
+        return [$this->id, $this->seats, $this->game, $this->leader] === [$table->id, $table->seats, $table->game, $table->leader];
+    }
 }

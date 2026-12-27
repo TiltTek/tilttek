@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d90307a8e232c405f432b177088f578b3aeeaac03d042a593c4c5f8a784d0648 -->
+<!-- phil-dev source-sha256=7e213a10925aabfd89bbc63d60631755ea873d0d8688e179142b28c6fd180387 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -69,5 +69,7 @@ soirée, ajoute une table ou note une partie garde une clé tirée avec la page 
 fois.
 
 Un bouton pressé pendant que quelqu'un d'autre change la soirée est essayé de nouveau après une courte pause, dix fois
-au plus, avant que la page dise que la soirée a changé. Une page qui trouve la soirée changée à chacune de cinq lectures
-répond 503, à redemander une seconde plus tard.
+au plus, avant que la page dise que la soirée a changé. Un formulaire qui change une table est refusé avec les mêmes
+mots quand quelqu'un d'autre a changé cette table depuis l'ouverture de la page, pour que deux animateurs ne défassent
+jamais le travail l'un de l'autre ; une inscription entre-temps ne compte pas. Une page qui trouve la soirée changée à
+chacune de cinq lectures répond 503, à redemander une seconde plus tard.

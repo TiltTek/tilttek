@@ -22,6 +22,14 @@ most 50 tables; its places are the seats of all its tables.
 The seats it adds go to the members waiting. `removeTable()` removes a table when the other tables seat the confirmed
 places; the members seated at it are seated nowhere.
 
+Two hosts who change the same table undo each other's work: the last one written stays. Give `addTable()` the table as
+it was read, and it replaces that one only; `NightConflict` is raised when somebody changed or removed it meanwhile.
+
+```php
+$read = $nights->get('night-1')->table('table-1');
+$nights->addTable('night-1', new Table('table-1', 6), replacing: $read);
+```
+
 ## Publication
 
 `publish()` opens a draft night to sign-ups, when it has at least one seat and has not started. The observer is told

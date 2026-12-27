@@ -28,6 +28,9 @@ final class TableData
     /** Drawn with the page of a new table, so that the same form sent twice adds it once. */
     public ?string $key = null;
 
+    /** The mark of the table the form was shown with; null for a new one. */
+    public ?string $seen = null;
+
     /**
      * A new table, with the seats its game takes at most.
      */
@@ -44,8 +47,17 @@ final class TableData
         $data = new self();
         $data->seats = $table->seats;
         $data->leader = $table->leader;
+        $data->seen = self::mark($table);
 
         return $data;
+    }
+
+    /**
+     * What tells two states of a table apart, whatever else changed in its night.
+     */
+    public static function mark(?Table $table): ?string
+    {
+        return $table instanceof Table ? hash('xxh128', json_encode([$table->id, $table->seats, $table->game, $table->leader], \JSON_THROW_ON_ERROR)) : null;
     }
 
     /**

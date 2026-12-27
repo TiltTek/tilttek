@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b01a6a7ae982bcb4f2be768fa70f75bb2341e0c8a008f2d29a287c0eb614eb34 -->
+<!-- phil-dev source-sha256=5a7aafaea63e1f8f92641585274d7f43a621cffb9d0a59bf0b36f8c0e769692f -->
 # Soirées et inscriptions
 
 `GameNights` est le service des soirées. Il lit une soirée dans l'entrepôt, la modifie, la conserve à sa version
@@ -23,6 +23,15 @@ plus 50 tables ; ses places sont les sièges de toutes ses tables.
 `addTable()` ajoute une table, ou remplace la table du même identifiant ; elle conserve au moins les places qui y sont
 occupées. Les sièges qu'elle ajoute vont aux membres en attente. `removeTable()` retire une table quand les autres
 tables accueillent les places confirmées ; les membres qui y étaient assis ne sont assis nulle part.
+
+Deux animateurs qui changent la même table défont le travail l'un de l'autre : la dernière écrite reste. Donnez à
+`addTable()` la table telle qu'elle a été lue, et elle ne remplace que celle-là ; `NightConflict` est lancée quand
+quelqu'un l'a changée ou retirée entre-temps.
+
+```php
+$read = $nights->get('night-1')->table('table-1');
+$nights->addTable('night-1', new Table('table-1', 6), replacing: $read);
+```
 
 ## La publication
 

@@ -205,6 +205,17 @@ final class FormsTest extends TestCase
         self::assertSame([$seats, null, true, null], [$data->seats, $data->leader, $data->game, $data->key]);
     }
 
+    public function testEachStateOfATableHasItsMark(): void
+    {
+        $tables = [null, new Table('first', 3), new Table('second', 3), new Table('first', 4), new Table('first', 3, 'ada'), new Table('first', 3, null, 'ada'), new Table('first', 3, 'azul', 'ada')];
+        $marks = array_map(TableData::mark(...), $tables);
+
+        self::assertCount(\count($tables), array_unique($marks, \SORT_REGULAR));
+        self::assertNull($marks[0]);
+        self::assertSame([TableData::mark(new Table('first', 3)), $marks[1]], [$marks[1], TableData::of(new Table('first', 3))->seen]);
+        self::assertNull(TableData::for(null)->seen);
+    }
+
     public function testATableGoesThroughItsForm(): void
     {
         self::assertSame(4, TableData::for(null)->seats);
@@ -326,6 +337,7 @@ final class FormsTest extends TestCase
             'seats' => ['table.seats', null, true, ['min' => 1, 'max' => 30], []],
             'leader' => ['table.leader', 'table.leader_help', false, [], ['ada' => 'Ada']],
             'key' => [null, null, false, [], []],
+            'seen' => [null, null, false, [], []],
         ], $this->fields($form = $this->forms->create(TableType::class, new TableData(), ['leaders' => ['ada' => 'Ada'], 'title' => 'Azul'])));
         self::assertSame([['title' => 'Azul'], 'table.nobody'], [$form->createView()->children['game']->vars['label_translation_parameters'], $form->createView()->children['leader']->vars['placeholder']]);
 

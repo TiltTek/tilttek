@@ -282,6 +282,49 @@ final class JourneyTest extends ScreensTestCase
         self::assertNull($this->nights->get('one')->tables[0]->game);
     }
 
+    public function testASecondHostDoesNotUndoTheChangeOfTheFirst(): void
+    {
+        $this->night();
+        $this->as('max');
+        $this->open('/night/one/table/first');
+        $form = $this->client->getCrawler()->selectButton('Save the table')->form(['table[seats]' => '6']);
+
+        // A sign-up changes the night, not the table.
+        $this->nights->register('one', 'ada');
+        $this->nights->addTable('one', new Table('first', 4, 'azul', 'ivy'));
+
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('The night has changed since you opened the page.', $this->main());
+        self::assertEquals([new Table('first', 4, 'azul', 'ivy')], $this->nights->get('one')->tables);
+
+        $this->open('/night/one/table/first');
+        $this->nights->register('one', 'bob');
+        $form = $this->client->getCrawler()->selectButton('Save the table')->form(['table[seats]' => '6']);
+
+        // Sent twice, the same change is made once, and is no conflict with itself.
+        foreach ([1, 2] as $_) {
+            $this->client->submit($form);
+            self::assertResponseRedirects('/nights/night/one/manage?saved=1', 303);
+            self::assertEquals([new Table('first', 6, 'azul', 'ivy')], $this->nights->get('one')->tables);
+        }
+    }
+
+    public function testATableAddedThenChangedIsNotAddedAgain(): void
+    {
+        $this->night();
+        $this->as('hal');
+        $this->open('/night/one/tables/add');
+        $form = $this->client->getCrawler()->selectButton('Save the table')->form();
+        $this->client->submit($form);
+        $added = $this->nights->get('one')->tables[1];
+        $this->nights->addTable('one', new Table($added->id, 8, 'chess'));
+
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(8, $this->nights->get('one')->tables[1]->seats);
+    }
+
     public function testADraftIsDeletedAndANightIsCancelled(): void
     {
         $this->night(published: false);

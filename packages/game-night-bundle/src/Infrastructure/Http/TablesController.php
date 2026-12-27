@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tilttek\GameCatalog\Entry;
+use Tilttek\GameNight\Exception\NightConflict;
 use Tilttek\GameNight\GameNight;
 use Tilttek\GameNight\GameNights;
 use Tilttek\GameNight\Registration;
@@ -107,11 +108,34 @@ final readonly class TablesController
 
         $id = $current->id ?? NewId::table($data->key);
 
-        if ($this->screens->submit($form, fn (): GameNight => Attempts::run(fn (): GameNight => $this->nights->addTable($night->id, $data->table($id, $game))), 'table')) {
+        if ($this->screens->submit($form, fn (): null => $this->keep($night->id, $data->table($id, $game), $data->seen), 'table')) {
             return $this->screens->redirect(PlanningController::MANAGE, ['night' => $night->id, 'saved' => 1]);
         }
 
         return $this->screens->render($request, 'table.html.twig', ['night' => $night->id, 'table' => $current?->id], $form);
+    }
+
+    /**
+     * Adds the table, or changes the one the form was shown with. Sent twice, the form changes it once.
+     *
+     * @throws NightConflict when somebody else changed or removed the table since
+     */
+    private function keep(string $night, Table $table, ?string $seen): null
+    {
+        $kept = Attempts::run(function () use ($night, $table, $seen): bool {
+            $current = $this->nights->get($night)->table($table->id);
+
+            if (!\in_array(TableData::mark($current), [$seen, TableData::mark($table)], true)) {
+                return false;
+            }
+
+            $this->nights->addTable($night, $table, $current);
+
+            return true;
+        });
+
+        // Out of the attempts, which would try again a change that can no longer be made.
+        return $kept ? null : throw NightConflict::changed($night);
     }
 
     /**
