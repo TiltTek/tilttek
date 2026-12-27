@@ -22,9 +22,16 @@ previously owned. The bundle does it only when the file can say so, and adds the
 | It has no column `own` | Every game would. |
 | It owns no game | A wishlist exported alone, or an empty file. |
 
-The report says which one it was. It also gives the counts, the rows left out, the games whose statuses do not go
+The report then says first that nothing was removed from the shelf, and why: the row that could not be read, by its
+number in the file, and how many others. It also gives the counts, the rows left out, the games whose statuses do not go
 together and those the catalogue does not hold, 100 of each at most. It waits in the session of the member until their
 next import.
+
+Two rows of the same game are no mistake: a member may own two copies. The synchronization goes on, and the import places
+one copy; the report asks the member to add the others by hand.
+
+An empty file never empties a shelf. A member who has no game left opens "Remove all my copies", at the bottom of
+their shelf: a page says how many copies go, then asks to confirm. The wishes and the notes stay.
 
 ## From the code
 

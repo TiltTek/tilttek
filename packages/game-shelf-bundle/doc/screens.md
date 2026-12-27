@@ -10,6 +10,7 @@ is sent to the login of the firewall, but for a shelf shown to anyone.
 | `/game/{game}/copy` | Members | A new copy: its statuses, its edition, where it is kept and whether it may leave the house. |
 | `/copy/{copy}` | Its member | The same, for a copy of the shelf. |
 | `/copy/{copy}/remove`, `/game/{game}/wish/remove`, `/game/{game}/note/remove` | Its member | The copy, the wish or the note, and a button that removes it for good. |
+| `/mine/remove` | Members | How many copies they have, and a button that removes them all; the wishes and the notes stay. |
 | `/wishes` | Members | Their wishlist, by level, then in their own order. |
 | `/game/{game}/wish` | Members | A wish: what of the game, and how much. |
 | `/notes` | Members | Their notes. |
@@ -40,7 +41,8 @@ where it is.
 ## What a page answers
 
 Nothing is removed in one click: the link of a list opens a page that shows what goes, and its button removes it. The
-page works without JavaScript.
+page works without JavaScript. The page that removes all the copies keeps the version of the shelf it was drawn with:
+when a copy was placed or changed since, nothing is removed, and the member reads the page again.
 
 A form refused is shown again with its reason and the status 422. A button refused goes back to its page, which says
 why. A button whose CSRF token is missing or old gets the status 403. The form of a new copy keeps a key drawn with the

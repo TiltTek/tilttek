@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccd776b23dbb90afd9d78eafee0b8db35a3dd04e4eecd645eb36ad56f70a66e5 -->
+<!-- phil-dev source-sha256=45ae01fdf0714da505f24ca99afe4c11e199fb5581ed40dc0f6f12eb7f1c3098 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et jamais gardée en cache, celle d'une ludothèque publique aussi.
@@ -11,6 +11,7 @@ Un visiteur est envoyé à la connexion du pare-feu, sauf pour une ludothèque m
 | `/game/{game}/copy` | Les membres | Un nouvel exemplaire : ses statuts, son édition, où il est rangé et s'il peut sortir de la maison. |
 | `/copy/{copy}` | Son membre | La même chose, pour un exemplaire de la ludothèque. |
 | `/copy/{copy}/remove`, `/game/{game}/wish/remove`, `/game/{game}/note/remove` | Son membre | L'exemplaire, le souhait ou la note, et un bouton qui l'efface pour de bon. |
+| `/mine/remove` | Les membres | Combien d'exemplaires ils ont, et un bouton qui les retire tous ; les souhaits et les notes restent. |
 | `/wishes` | Les membres | Leur liste de souhaits, par niveau, puis dans leur propre ordre. |
 | `/game/{game}/wish` | Les membres | Un souhait : quoi au sujet du jeu, et à quel point. |
 | `/notes` | Les membres | Leurs notes. |
@@ -42,7 +43,8 @@ exemplaire du jeu et laisse le souhait où il est.
 ## Ce que répond une page
 
 Rien n'est retiré en un clic : le lien d'une liste ouvre une page qui montre ce qui part, et son bouton l'efface. La
-page fonctionne sans JavaScript.
+page fonctionne sans JavaScript. La page qui retire tous les exemplaires garde la version de la ludothèque avec laquelle
+elle a été dessinée : quand un exemplaire a été placé ou modifié depuis, rien n'est retiré, et le membre relit la page.
 
 Un formulaire refusé est montré de nouveau avec sa raison et l'état 422. Un bouton refusé revient à sa page, qui dit
 pourquoi. Un bouton dont le jeton CSRF manque ou est trop vieux reçoit l'état 403. Le formulaire d'un nouvel exemplaire

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4371a862e5ebc63df21019f9e2df2f5fb0741c164dadd2dd75a84ca0ff48ab36 -->
+<!-- phil-dev source-sha256=b5397e3f8c4e6d38107e0bb466f8808afd2496279b3d730aef2c67a86e7d4c71 -->
 # Référence
 
 Les classes, sous `Tilttek\GameShelfBundle`. Ce qui est marqué `@internal` peut changer à chaque version.
@@ -31,7 +31,7 @@ Leurs noms commencent par `tilttek_game_shelf_` :
 | `mine`, `wishes`, `notes`, `games`, `imported`, `export` | GET |
 | `member`, `member_wishes` | GET |
 | `copy_add`, `copy_edit`, `wish`, `note`, `sharing`, `import` | GET, POST |
-| `copy_remove`, `wish_remove`, `note_remove` | GET pour confirmer, POST |
+| `mine_remove`, `copy_remove`, `wish_remove`, `note_remove` | GET pour confirmer, POST |
 | `wish_up`, `wish_down` | POST |
 | `css` | GET, publique |
 

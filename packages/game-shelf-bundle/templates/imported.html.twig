@@ -9,7 +9,7 @@
     <h1>{{ 'imported.title'|trans({}, domain) }}</h1>
     {{ include('@TilttekGameShelf/_nav.html.twig', {current: ''}) }}
     {%- if report.refusal is not null %}
-    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}{{ ('imported.' ~ report.refusal.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}{{ ('imported.' ~ report.refusal.value)|trans({row: report.badRows|first, more: max(report.badRowsCount - 1, 0)}, domain) }}{% endblock %}{% endcomponent %}
     {%- endif %}
     <ul>
         <li>{{ 'imported.rows'|trans({count: report.rows}, domain) }}</li>

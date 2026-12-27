@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\GameCatalog\Catalog;
+use Tilttek\GameCatalog\Contract\CatalogStore;
 use Tilttek\GameCatalog\GameKind;
 use Tilttek\GameCatalog\Import\CollectionImporter;
 use Tilttek\GameShelf\Contract\ShelfObserver;
@@ -229,5 +230,22 @@ final class TilttekGameShelfBundleTest extends TestCase
                 return 'doctrine';
             }
         };
+    }
+
+    /**
+     * Symfony Flex shows this text alone, and the container does not build before it is followed.
+     */
+    public function testTheRecipeAsksForTheCatalogueFirst(): void
+    {
+        $manifest = json_decode((string) file_get_contents(\dirname(__DIR__, 2).'/recipe/0.1/manifest.json'), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($manifest);
+        self::assertArrayHasKey('post-install-output', $manifest);
+        self::assertIsArray($manifest['post-install-output']);
+        $first = $manifest['post-install-output'][0] ?? null;
+        self::assertIsString($first);
+
+        foreach (['Before anything else', 'catalog_store', 'tilttek_game_shelf.yaml', CatalogStore::class, Catalog::class.'<'] as $named) {
+            self::assertStringContainsString($named, $first);
+        }
     }
 }

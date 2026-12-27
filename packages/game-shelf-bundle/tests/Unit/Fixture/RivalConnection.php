@@ -100,6 +100,17 @@ final class RivalConnection extends Connection
         return parent::fetchAssociative($query, $params, $types);
     }
 
+    #[Override]
+    public function executeStatement(string $sql, array $params = [], array $types = []): int|string
+    {
+        // The rows deleted together; `delete()` comes here too, and is counted there.
+        if (1 === preg_match('/^DELETE FROM (\S+) .* IN \(/', $sql, $deleted)) {
+            $this->write($deleted[1]);
+        }
+
+        return parent::executeStatement($sql, $params, $types);
+    }
+
     private function write(string $table): void
     {
         $this->written[] = $table;

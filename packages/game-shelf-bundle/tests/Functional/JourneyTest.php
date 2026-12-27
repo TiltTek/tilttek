@@ -146,7 +146,7 @@ final class JourneyTest extends ScreensTestCase
         }
 
         $this->open('/mine?page=2');
-        self::assertSame(['/shelf/copy/box-51/remove?page=2', '/shelf/copy/box-52/remove?page=2'], array_values(array_filter($this->values('main a', 'href'), static fn (string $address): bool => str_contains($address, '/remove'))));
+        self::assertSame(['/shelf/copy/box-51/remove?page=2', '/shelf/copy/box-52/remove?page=2'], array_values(array_filter($this->values('main a', 'href'), static fn (string $address): bool => str_contains($address, '/copy/') && str_contains($address, '/remove'))));
         $this->follow('Remove from my shelf');
         self::assertContains('/shelf/mine?page=2', $this->values('main a', 'href'));
         $page = $this->press('Remove the copy');
@@ -215,10 +215,56 @@ final class JourneyTest extends ScreensTestCase
         self::assertSame([CopyStatus::PreviouslyOwned], $this->shelves->shelf('ada')->copy('chess')?->statuses);
 
         $page = $this->import("objectid,own\n230802,1\n188,perhaps\n", 'synchronize');
-        self::assertStringContainsString('Some rows could not be read.', $page);
+        self::assertStringContainsString('Nothing was removed from your shelf, because row 3 of the file could not be read', $page);
         self::assertStringContainsString('1 row could not be read', $page);
         self::assertStringContainsString('the header being row 1: 3.', $page);
         self::assertSame([CopyStatus::Owned], $this->shelves->shelf('ada')->copy('azul')?->statuses);
+    }
+
+    /**
+     * A member who gave their last games away: a file that owns nothing removes nothing, and says where to do it.
+     */
+    public function testAllTheCopiesAreRemovedAtOnceOnceConfirmed(): void
+    {
+        $this->shelves->place('ada', new Copy('azul', 'azul', imported: true));
+        $this->shelves->place('ada', new Copy('box', 'azul', edition: 'French'));
+        $this->shelves->wish('ada', new Wish('go'));
+        $this->shelves->note('ada', new Note('azul', 8));
+
+        $page = $this->import("objectid,own\n", 'synchronize');
+        self::assertStringContainsString('Nothing was removed from your shelf: the file names no game you own', $page);
+        self::assertStringContainsString('choose “Remove all my copies”', $page);
+        self::assertCount(2, $this->shelves->shelf('ada')->copies());
+
+        $this->follow('See my shelf');
+        $page = $this->follow('Remove all my copies');
+        self::assertStringContainsString('Your 2 copies go with their statuses', $page);
+        self::assertStringContainsString('This cannot be undone.', $page);
+        self::assertStringContainsString('Your wishlist, your notes', $page);
+        self::assertContains('/shelf/export/copies.csv', $this->values('main a', 'href'));
+        self::assertStringContainsString('All (2)', $this->follow('Cancel'));
+
+        // A copy placed in another window meanwhile is never removed unseen.
+        $this->follow('Remove all my copies');
+        $this->place('ada', 'new', 'go');
+        self::assertStringContainsString('Your shelf changed meanwhile', $this->press('Remove all my copies'));
+        self::assertCount(3, $this->shelves->shelf('ada')->copies());
+
+        self::assertStringContainsString('Your 3 copies', $this->follow('Remove all my copies'));
+        self::assertStringContainsString('Saved. Your shelf is empty.', $this->press('Remove all my copies'));
+        $shelf = $this->shelves->shelf('ada');
+        self::assertSame([0, 1, 1], [\count($shelf->copies()), \count($shelf->wishes()), \count($shelf->notes())]);
+        self::assertStringNotContainsString('Remove all my copies', $this->main());
+        self::assertSame(303, $this->answer('/mine/remove'));
+        self::assertResponseRedirects('/shelf/mine');
+    }
+
+    public function testTheRowsHoldingBackASynchronizationAreCounted(): void
+    {
+        self::assertStringContainsString('because row 3 of the file and 1 more could not be read', $this->import("objectid,own\n171,1\nx,1\ny,1\n", 'synchronize'));
+        self::assertStringContainsString('the file does not say which games you own', $this->import("objectid,wishlist\n171,1\n", 'synchronize'));
+        self::assertStringNotContainsString('Nothing was removed', $this->import("objectid,own\n171,1\n171,1\n", 'synchronize'));
+        self::assertStringContainsString('1 row names a game already read. The import places one copy of each game', $this->main());
     }
 
     /**
@@ -427,12 +473,12 @@ final class JourneyTest extends ScreensTestCase
         $this->shelves->share('ada', Visibility::Public, Visibility::Public);
 
         foreach (['en', 'fr'] as $locale) {
-            foreach (['/mine', '/games', '/games?q=azul', '/game/azul/copy', '/copy/box', '/copy/box/remove', '/wishes', '/game/go/wish', '/game/go/wish/remove', '/notes', '/game/azul/note', '/game/azul/note/remove', '/sharing', '/import', '/member/ada', '/member/ada/wishes'] as $path) {
+            foreach (['/mine', '/games', '/games?q=azul', '/game/azul/copy', '/copy/box', '/copy/box/remove', '/mine/remove', '/wishes', '/game/go/wish', '/game/go/wish/remove', '/notes', '/game/azul/note', '/game/azul/note/remove', '/sharing', '/import', '/member/ada', '/member/ada/wishes'] as $path) {
                 $this->client->request('GET', '/shelf'.$path, server: ['HTTP_ACCEPT_LANGUAGE' => $locale]);
                 self::assertResponseIsSuccessful($path);
                 self::assertSame($locale, $this->client->getRequest()->getLocale());
                 self::assertDoesNotMatchRegularExpression('/<script|<style|\sstyle="|\son\w+="/', $this->html(), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(?:mine|copy|copy_remove|wishes|wish|wish_remove|notes|note|note_remove|games|sharing|import|member|nav|pages|status|kind|level|visibility)\.[a-z]\w*\b/', $this->client->getCrawler()->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(?:mine|copy|copy_remove|copies_remove|wishes|wish|wish_remove|notes|note|note_remove|games|sharing|import|member|nav|pages|status|kind|level|visibility)\.[a-z]\w*\b/', $this->client->getCrawler()->filter('body')->text(), $path);
                 self::assertCount(1, $this->texts('h1'), $path);
                 self::assertSame([], array_diff(array_merge(...array_map(static fn (string $ids): array => explode(' ', $ids), $this->values('[aria-describedby]', 'aria-describedby'))), $this->values('[id]', 'id')), $path);
                 self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));

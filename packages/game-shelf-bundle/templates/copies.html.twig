@@ -45,6 +45,7 @@
     <p><a href="{{ path('tilttek_game_shelf_games') }}">{{ 'mine.add'|trans({}, domain) }}</a></p>
     {%- if total > 0 %}
     <p><a href="{{ path('tilttek_game_shelf_export', {part: 'copies'}) }}">{{ 'mine.export'|trans({}, domain) }}</a></p>
+    <p><a href="{{ path('tilttek_game_shelf_mine_remove') }}">{{ 'mine.remove'|trans({}, domain) }}</a></p>
     {%- endif %}
 </main>
 {% endblock %}

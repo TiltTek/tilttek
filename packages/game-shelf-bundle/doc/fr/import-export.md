@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc2ad5601ea470247223eca14d351a0121963f312912a634074122db5a6061cf -->
+<!-- phil-dev source-sha256=f37ecb5242619aaa8e8e48385caea7335ee6d0e8f588d5251b642e4d2b5e7874 -->
 # Importation et exportation
 
 ## Le fichier de collection
@@ -23,9 +23,17 @@ ceux-là comme déjà possédés. Le bundle le fait seulement quand le fichier p
 | Il n'a pas de colonne `own` | Tous les jeux y ressembleraient. |
 | Il ne possède aucun jeu | Une liste de souhaits exportée seule, ou un fichier vide. |
 
-Le rapport dit lequel c'était. Il donne aussi les nombres, les lignes laissées de côté, les jeux dont les statuts ne
-vont pas ensemble et ceux que le catalogue n'a pas, 100 de chaque au plus. Il attend dans la session du membre jusqu'à
-sa prochaine importation.
+Le rapport dit alors d'abord que rien n'a été retiré de la ludothèque, et pourquoi : la ligne qui n'a pas pu être lue,
+par son numéro dans le fichier, et combien d'autres. Il donne aussi les nombres, les lignes laissées de côté, les jeux
+dont les statuts ne vont pas ensemble et ceux que le catalogue n'a pas, 100 de chaque au plus. Il attend dans la session
+du membre jusqu'à sa prochaine importation.
+
+Deux lignes du même jeu ne sont pas une erreur : un membre peut en posséder deux exemplaires. La synchronisation
+continue, et l'importation place un seul exemplaire ; le rapport demande au membre d'ajouter les autres à la main.
+
+Un fichier vide ne vide jamais une ludothèque. Un membre qui n'a plus aucun jeu ouvre « Retirer tous mes exemplaires »,
+au bas de sa ludothèque : une page dit combien d'exemplaires partent, puis demande de confirmer. Les souhaits et les
+notes restent.
 
 ## Depuis le code
 
