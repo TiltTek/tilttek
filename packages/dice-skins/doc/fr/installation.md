@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f57ac2bec68671ac991944e4093cd3e8bdf8de870c69af75c9a5412139fd62d -->
+<!-- phil-dev source-sha256=f200f7c010f31cd04d50fd632c3ec655bf8eabb88106dfe6ac8635220a825214 -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,7 @@
 - PHP 8.5 ou une version plus récente, avec `mbstring`.
 - `phil/resource` 0.1, dont `ResourceReference` nomme un membre.
 - `tilttek/collections` 0.1, dont l'étagère de dés donne les dés qu'un membre possède.
-- Facultatif : `tilttek/dice-bundle` 0.4.0-alpha ou une version plus récente, dont le lanceur porte l'apparence par
+- Facultatif : `tilttek/dice-bundle` 0.5.0-alpha ou une version plus récente, dont le lanceur porte l'apparence par
   `DiceBundle\DiceSkinsAppearance`, comme l'explique [Lancer avec tilttek/dice-bundle](dice-bundle.md).
 
 ## Installer
