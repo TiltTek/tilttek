@@ -9,7 +9,7 @@ $goal = new Goal(
     50_000,                               // the target
     Day::fromString('2026-11-01'),        // the first day, included
     Day::fromString('2026-11-30'),        // the deadline, included
-    Unit::Words,                          // or Unit::Pages
+    Unit::Words,                          // what the goal counts
     Curve::linear(),                      // the default
     WritingDays::everyDay(),              // the default
     'America/Montreal',                   // the author's timezone, UTC by default
@@ -25,6 +25,25 @@ $goal = new Goal(
 
 `writingDaysOfPlan()` lists the goal's writing days in order. A goal is a value: to extend a deadline or change a
 curve, save a new `Goal` with the same identifier; what was logged stays.
+
+## Units
+
+| `Unit` | Counts | For |
+|---|---|---|
+| `Words`, the default | Words | A first draft |
+| `Pages` | Pages | A script, a comic, a layout |
+| `Chapters` | Chapters finished | A revision, chapter by chapter |
+| `Scenes` | Scenes finished | A revision, a scenario |
+| `Lines` | Lines | Verse, dialogue |
+| `Minutes` | Minutes spent | Research, revision, a habit of writing |
+
+In revision, an author who cuts sees the words go down while the work moves forward: a goal in chapters, scenes or
+minutes shows it. Every count is a whole number: a chapter or a scene is logged once finished, and an hour is 60 minutes.
+A quota may then be 0 on some days: 12 chapters over 30 days ask for none on most of them.
+
+A goal counts one unit. An author who follows two of them, words and minutes, has two goals, each with its plan. To count
+in another unit, start a goal with another identifier: saved under the same one, it would take the counts logged in the
+first unit as its own.
 
 ## Days
 

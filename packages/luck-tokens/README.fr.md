@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=500aecf167750134e8091864049849f3cf68b1a36e667fbec6a7959b8735eeee -->
+<!-- phil-dev source-sha256=d56f9934d7b5cd9f66a399f8bcc3be0604a097a0691382f651acafcac3089139 -->
 # tilttek/luck-tokens
 
 **Jetons de chance, d'inspiration ou de destin qu'une table distribue et dépense, chaque mouvement dans un registre en
@@ -27,11 +27,11 @@ gagnent pas par l'activité et ne s'échangent pas.
 
 | Partie | État |
 |---|---|
-| `LuckTokens` : octrois, dépenses, transferts et début d'une session, idempotents, vérifiés selon les règles | Implémenté et testé |
+| `LuckTokens` : octrois, dépenses, transferts, remplacement d'un personnage et début d'une session, idempotents, vérifiés selon les règles | Implémenté et testé |
 | `TokenKind`, `TableRules` : les sortes de jetons d'une table, leur plafond, leur conservation, leur rafraîchissement, leurs octrois et leurs transferts ; lus à partir de JSON | Implémenté et testé |
 | `LuckTokens::adjust()`, `Luck\EvolvingLuck` : un jet change la chance qui reste pour les suivants, par zones, chaque changement expliqué dans le registre | Implémenté et testé |
 | `Ledger\LedgerEntry`, `Ledger\EntryType`, `Receipt`, `Balance` : le registre en ajout seulement et ce qu'une opération a écrit | Implémenté et testé |
-| `Event\TokensGranted`, `TokensSpent`, `TokensTransferred`, `SessionStarted`, répartis par PSR-14 | Implémenté et testé |
+| `Event\TokensGranted`, `TokensSpent`, `TokensTransferred`, `HolderReplaced`, `SessionStarted`, répartis par PSR-14 | Implémenté et testé |
 | `eraseHolder()` : un membre effacé sous un pseudonyme, et `Event\HolderErased` | Implémenté et testé |
 | `Contract\TokenRules`, `Contract\TokenLedger`, `Contract\HolderAccess`, avec des stockages en mémoire | Implémenté et testé |
 | Exceptions sous une seule interface `LuckTokensException` | Implémenté et testé |

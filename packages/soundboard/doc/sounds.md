@@ -26,6 +26,18 @@ excluded, up to a day: each cue is a layer and the second it starts, sorted by s
 layers. The scheduler takes a `Random\Randomizer`: a seeded engine replays the same scene, for a test or for a
 recording. The application plans a stretch ahead and plans again before it runs out.
 
+A file played again when it ends leaves a short gap: a browser takes a moment to start over, and an encoder adds
+silence at both ends. A `LoopSpan` tells the part that repeats, in milliseconds, so that a player that schedules its
+sounds, with the Web Audio API for example, starts turn `n` at `n` times its `period`:
+
+```php
+new Ambience('Forest', 'loops/forest.ogg', span: new LoopSpan(25, 48_025)); // a turn every 48 000 ms
+new Ambience('Rain', 'loops/rain.ogg', span: new LoopSpan(0, 60_000, new Crossfade(800))); // every 59 200 ms
+```
+
+A recording made to loop needs only its two ends. For another one, the crossfade covers the seam: each turn starts
+`overlap` milliseconds before the one before it ends.
+
 ## The playlists
 
 A `Playlist` holds up to 200 `Track`s, each with a volume, a fade in and a fade out of 0 to 30 000 milliseconds, and
@@ -38,6 +50,26 @@ the tracks that start together:
 | `Shuffle` | Each track on its own, in an order drawn by the randomizer given. |
 | `Simultaneous` | Every track at once. |
 | `OnDemand` | Nothing: the game master starts each track. |
+
+A `Crossfade` of up to 30 000 milliseconds chains each step of a playlist with the next, in place of the fades of their
+tracks. `overlap()` gives how long two tracks are heard together, half of the shorter one at most, and `in()` and
+`out()` their gains at a share of that time, whose power stays even:
+
+```php
+$level = new Loudness(Loudness::BROADCAST); // -23 LUFS
+$tavern = new Track('Tavern', 'music/tavern.ogg', loudness: new Loudness(-17.0));
+$travel = new Playlist('Travel', PlaybackMode::Sequential, [$tavern, $road], new Crossfade(4_000), $level);
+
+$travel->crossfade->overlap(180_000, 200_000); // 4000: the next track starts 4 seconds before the end
+$travel->volumeOf($tavern)->percent;           // 50: 6 LU above the level
+```
+
+The application measures the `Loudness` of each recording, -70 to 0 LUFS, when it is uploaded. A track louder than the
+level of its playlist is brought down to it; a quieter one, or one nobody measured, plays at its own volume, since a
+volume never goes above the recording: choose a level near the quietest track.
+
+The library plays nothing: these values are for the player. The one of `tilttek/soundboard-bundle` does not read them
+yet.
 
 ## The volumes
 

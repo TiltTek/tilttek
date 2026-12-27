@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e8ad9370df8192c621f28782200fb795b8fb59388d37c5856caed8546d7f0f2 -->
+<!-- phil-dev source-sha256=554ba5fe0cd87953eb3897633d90c2f92c055c12641aa168f0659209583c8d35 -->
 # Définitions
 
 `SeasonReader` lit des saisons depuis des tableaux simples — une configuration PHP, un fichier JSON ou YAML — et les
@@ -22,6 +22,7 @@ réécrit :
 | Clé | Contient |
 |---|---|
 | `id`, `timezone` | L'identifiant et le fuseau horaire de la saison, obligatoires. |
+| `local` | `true` pour une saison [à l'heure de chaque membre](seasons-and-events.md#des-saisons-à-lheure-de-chaque-membre), `false` par défaut. |
 | `once` | `from` et `through`, les deux jours inclus. |
 | `yearly` | `from`, `days` et `rule`, `FREQ=YEARLY` par défaut. |
 | `quests`, `items`, `decorations` | Des références, `kind:identifier`. |

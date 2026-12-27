@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0ae23727377254866c684ded3b3de324953cd9ea0a48df49f0d1e91f0950c57 -->
+<!-- phil-dev source-sha256=719b644507c13ab8218cb106a5924accf4dc0ec7d9aacf87172ef9da54872d94 -->
 # Gabarits
 
 | Twig | Donne |
@@ -86,7 +86,7 @@ $proof = Proof::ofLootDraw($draw->proof(), $drawer->verify($box, $draw->proof())
 
 La page, `@TilttekDice/proof.html.twig`, montre le verdict en mots avec `role="status"`, l'expression, ce qui a été
 publié avant le jet (les engagements), ce que la révélation a publié (germe, germe du client, nonce, arrondi, et la
-scène et la position d'un jet caché, ou la boîte et son empreinte pour un tirage), le résultat, et la façon de refaire
-le calcul sans se fier à la page. Ses mots (le verdict, les titres, les libellés et la recette) passent par le
-traducteur dans le domaine configuré ; les valeurs, les instructions lancées et les tables tirées sont des données et
-restent telles quelles. Comme le détail d'un lancer, la page échappe elle-même ses textes.
+scène et la position d'un jet caché et s'il était un leurre, ou la boîte et son empreinte pour un tirage), le résultat,
+et la façon de refaire le calcul sans se fier à la page. Ses mots (le verdict, les titres, les libellés et la recette)
+passent par le traducteur dans le domaine configuré ; les valeurs, les instructions lancées et les tables tirées sont
+des données et restent telles quelles. Comme le détail d'un lancer, la page échappe elle-même ses textes.

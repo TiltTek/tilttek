@@ -53,6 +53,32 @@ An amount is 1 to the cap of its kind. A reason, if given, is 1 to 280 character
 operation returns a `Receipt`: the entries it wrote, the balance it left its first holder, and `replayed` when it had
 been done already.
 
+## Replacing a character
+
+When a player changes characters, a game master moves everything the old one holds to the new one, in one operation:
+
+```php
+$preview = $tokens->previewReplacement($table, $old, $new);
+
+foreach ($preview->kinds as $kind) {
+    // $kind->kind, how many move ($kind->amount), and what the new one has before and after ($kind->before, $kind->after)
+}
+
+if ($preview->isPossible()) {
+    $tokens->replaceHolder($table, $old, $new, $gm, 'op-5', 'Old fell in the pit');
+}
+```
+
+Every kind of the rules moves, transferable or not, all of them or none: when one kind would take the new character over
+its cap, `fits()` is false for it and the replacement is refused; spend some or raise the cap first. Tokens held above a
+cap lowered since move as they are. The balances are read again when the replacement is written, so the preview is what
+would happen at that moment.
+
+Only a game master replaces a holder. The old character is left at zero and is no longer among the holders a session
+refreshes, unless a game master gives it tokens again or names it at the start of the session. A replacement of a holder
+the ledger does not name, or replaced already, is refused. The tokens of a kind taken out of the rules stay where they
+are.
+
 ## Luck that evolves
 
 A kind with `evolving_luck` moves with the rolls of its holders: a high roll leaves more luck for the next ones, a low

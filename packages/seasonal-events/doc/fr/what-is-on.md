@@ -1,8 +1,11 @@
-<!-- phil-dev source-sha256=19cf966f07f96cb8aa0baa8884ec203283797c69774754be2c79980ece91a65a -->
+<!-- phil-dev source-sha256=b293b72210c05f7f0e67ea1b8f1698b7329d0cc393c1079c5f63dbe4b2256b96 -->
 # Ce qui est en cours
 
 `SeasonalEvents` répond pour un moment — maintenant, selon l'horloge reçue, sauf si l'appel en nomme un. Il lit le
 catalogue à chaque appel, de sorte qu'une saison modifiée dans une base de données est lue telle quelle.
+
+`$seasons->for($timezone)` répond pour un membre, dont les
+[saisons locales](seasons-and-events.md#des-saisons-à-lheure-de-chaque-membre) suivent l'horloge.
 
 ## Un instantané
 

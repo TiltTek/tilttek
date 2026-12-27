@@ -30,6 +30,9 @@ final class InMemoryTokenLedger implements TokenLedger
     /** @var array<string, array<string, ResourceReference>> */
     private array $holders = [];
 
+    /** @var array<string, array<string, ResourceReference>> by table, the holders whose last entry moved their tokens to another */
+    private array $replaced = [];
+
     /** @var array<string, array<string, true>> */
     private array $sessions = [];
 
@@ -54,7 +57,9 @@ final class InMemoryTokenLedger implements TokenLedger
     #[Override]
     public function holders(ResourceReference $table): array
     {
-        return array_values($this->holders[$table->toString()] ?? []);
+        $key = $table->toString();
+
+        return array_values(array_diff_key($this->holders[$key] ?? [], $this->replaced[$key] ?? []));
     }
 
     #[Override]
@@ -102,7 +107,7 @@ final class InMemoryTokenLedger implements TokenLedger
 
         foreach ($this->entries as $key => $entries) {
             $this->entries[$key] = [];
-            unset($this->operations[$key], $this->balances[$key], $this->holders[$key], $this->sessions[$key]);
+            unset($this->operations[$key], $this->balances[$key], $this->holders[$key], $this->replaced[$key], $this->sessions[$key]);
 
             foreach ($entries as $entry) {
                 $rewritten = $entry->pseudonymized($member, $pseudonym);
@@ -126,6 +131,12 @@ final class InMemoryTokenLedger implements TokenLedger
         if (null !== $entry->kind) {
             $this->balances[$key][$entry->kind."\n".$entry->holder->toString()] = $entry->balance;
             $this->holders[$key][$entry->holder->toString()] ??= $entry->holder;
+
+            if (EntryType::ReplacedOut === $entry->type) {
+                $this->replaced[$key][$entry->holder->toString()] = $entry->holder;
+            } else {
+                unset($this->replaced[$key][$entry->holder->toString()]);
+            }
         }
 
         if (EntryType::SessionStarted === $entry->type) {

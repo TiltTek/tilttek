@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57a5ca7e77399de33f47a254158451579af3fe1c6107376cd23fa1070237513a -->
+<!-- phil-dev source-sha256=4e42f64c530d6f5b47b65989ea9938866780b4bc6aadbf03ca4f72c544dbb58a -->
 # Référence
 
 | Type | Rôle |
@@ -12,7 +12,7 @@
 | `Receipt` | Les entrées qu'une opération a écrites, le solde qu'elle a laissé, et s'il s'agissait d'une reprise |
 | `Balance` | Combien de jetons d'une sorte un détenteur a |
 | `Ledger\LedgerEntry` | Une entrée du registre : position, opération, type, sorte, détenteur, changement, solde, acteur, heure, raison, session |
-| `Ledger\EntryType` | `Granted`, `Spent`, `TransferredOut`, `TransferredIn`, `Refreshed`, `SessionStarted` ou `Adjusted` |
+| `Ledger\EntryType` | `Granted`, `Spent`, `TransferredOut`, `TransferredIn`, `ReplacedOut`, `ReplacedIn`, `Refreshed`, `SessionStarted` ou `Adjusted` |
 | `Luck\EvolvingLuck` | La règle selon laquelle un jet donne ou prend des jetons, par zones de son étendue |
 | `Luck\LuckZone` | `Low`, `Middle` ou `High` |
 | `Luck\Roll` | Un résultat, avec le plus bas et le plus haut possibles |
@@ -20,6 +20,8 @@
 | `Event\TokensGranted` | Des jetons octroyés |
 | `Event\TokensSpent` | Des jetons dépensés |
 | `Event\TokensTransferred` | Des jetons passés d'un détenteur à un autre |
+| `Event\HolderReplaced` | Tous les jetons d'un détenteur déplacés vers celui qui le remplace |
+| `Replacement`, `ReplacedKind` | Ce qu'un remplacement déplacerait, avant de l'écrire |
 | `Event\LuckShifted` | Un jet compté par la chance évolutive d'une sorte |
 | `Event\SessionStarted` | Une session commencée, avec ses rafraîchissements |
 | `Event\HolderErased` | Un membre effacé sous un pseudonyme, avec le nombre d'entrées réécrites |

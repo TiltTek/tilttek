@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92fcf50966f9810fef26145447b31a446515c75e808334ef0b6683dd0b8e0df5 -->
+<!-- phil-dev source-sha256=1999166768ad555bc9a400555e78504aab46a8aa412c7450f0f92dc0d25adf22 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -10,11 +10,14 @@ Chaque type public du paquet, avec son rôle.
 | `EffectLimits` | La durée et la taille permises d'un son court ; `check()`. |
 | `PlayPolicy` | Le meneur, et tous les joueurs ou ceux nommés ; `allows()`. |
 | `Ambience` | Une boucle et jusqu'à 20 couches. |
+| `LoopSpan` | La partie d'une boucle qui se répète : `$period`, `$overlap`. |
 | `Layer` | Un son rejoué après un intervalle tiré entre deux bornes. |
 | `AmbienceScheduler` | Quand les couches d'une ambiance jouent sur un tronçon : `plan()`. |
 | `Cue` | Une couche et la seconde où elle commence. |
-| `Playlist` | Jusqu'à 200 pistes et leur mode ; `pass()`. |
-| `Track` | Une pièce d'une liste de lecture, avec ses fondus ; `nameShownTo()`. |
+| `Playlist` | Jusqu'à 200 pistes et leur mode, leur fondu enchaîné et leur niveau ; `pass()`, `volumeOf()`. |
+| `Crossfade` | Le temps pendant lequel deux sons s'entendent ensemble ; `overlap()`, `in()`, `out()`. |
+| `Loudness` | L'intensité d'un enregistrement, en LUFS ; `volumeFor()`. |
+| `Track` | Une pièce d'une liste de lecture, avec ses fondus et son intensité ; `nameShownTo()`, `levelled()`. |
 | `PlaybackMode` | Séquentiel, mélangé, simultané, à la demande. |
 | `Mixer` | Les volumes d'un auditeur : `withMaster()`, `withChannel()`, `channel()`, `level()`. |
 | `Channel` | Musique, ambiance, effets. |

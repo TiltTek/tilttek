@@ -14,6 +14,7 @@ use Tilttek\LuckTokens\Contract\HolderAccess;
 use Tilttek\LuckTokens\Contract\TokenLedger;
 use Tilttek\LuckTokens\Contract\TokenRules;
 use Tilttek\LuckTokens\Event\HolderErased;
+use Tilttek\LuckTokens\Event\HolderReplaced;
 use Tilttek\LuckTokens\Event\LuckShifted;
 use Tilttek\LuckTokens\Event\SessionStarted;
 use Tilttek\LuckTokens\Event\TokensGranted;
@@ -187,6 +188,59 @@ final readonly class LuckTokens
                 ];
             },
             static fn (array $entries): TokensTransferred => new TokensTransferred($entries[0], $entries[1]),
+        );
+    }
+
+    /**
+     * What `replaceHolder()` would move now, kind by kind, with nothing written: what a game master reads before
+     * confirming. The replacement reads the balances again.
+     *
+     * @throws TokenRefused when the table hands out no tokens, both are the same, or the one replaced is not in play
+     */
+    public function previewReplacement(ResourceReference $table, ResourceReference $from, ResourceReference $to): Replacement
+    {
+        return $this->replacement($this->rules($table), $table, $from, $to);
+    }
+
+    /**
+     * Moves every token of a holder to the one who replaces them — a player's new character —, whether or not the kinds
+     * are transferable: by a game master, all the kinds together or none. The one replaced is left at zero and receives
+     * nothing more at the start of a session, unless named there or given tokens again.
+     *
+     * @throws TokenRefused     when the actor is not a game master, both are the same, the one replaced is not in play, the
+     *                          new holder would go over a cap, or the identifier names another operation
+     * @throws InvalidTokenRule when the identifier or the reason is not one the library takes
+     * @throws LedgerConflict   when other writers kept the ledger busy three times in a row
+     */
+    public function replaceHolder(ResourceReference $table, ResourceReference $from, ResourceReference $to, ResourceReference $actor, string $operation, ?string $reason = null): Receipt
+    {
+        return $this->write(
+            $table,
+            $operation,
+            $actor,
+            $reason,
+            // The amounts are those of the moment, not asked by the caller: the two holders and the actor tell the operation.
+            static fn (array $done): bool => EntryType::ReplacedOut === $done[0]->type && $done[0]->holder->equals($from) && $done[1]->holder->equals($to)
+                && $done[0]->actor->equals($actor),
+            function (TableRules $rules, Closure $held, Closure $entry) use ($table, $from, $to, $actor): array {
+                if (!$rules->isGameMaster($actor)) {
+                    throw TokenRefused::notGameMaster($actor, 'replaces a holder');
+                }
+
+                $entries = [];
+
+                foreach ($this->replacement($rules, $table, $from, $to)->kinds as $moved) {
+                    if (!$moved->fits()) {
+                        throw TokenRefused::overCap($moved->kind, $to, $moved->before, $moved->amount, $moved->cap);
+                    }
+
+                    $entries[] = $entry(EntryType::ReplacedOut, $moved->kind, $from, -$moved->amount, 0);
+                    $entries[] = $entry(EntryType::ReplacedIn, $moved->kind, $to, $moved->amount, $moved->after);
+                }
+
+                return $entries;
+            },
+            static fn (array $entries): HolderReplaced => new HolderReplaced($from, $to, $entries),
         );
     }
 
@@ -411,6 +465,24 @@ final readonly class LuckTokens
 
             return new Receipt($operation, $entries);
         }
+    }
+
+    private function replacement(TableRules $rules, ResourceReference $table, ResourceReference $from, ResourceReference $to): Replacement
+    {
+        if ($from->equals($to)) {
+            throw TokenRefused::replacedByThemselves($from);
+        }
+
+        if ([] === $rules->kinds() || !array_any($this->ledger->holders($table), static fn (ResourceReference $holder): bool => $holder->equals($from))) {
+            throw TokenRefused::notInPlay($from);
+        }
+
+        return new Replacement($from, $to, array_map(fn (TokenKind $token): ReplacedKind => new ReplacedKind(
+            $token->key,
+            $this->ledger->balance($table, $token->key, $from),
+            $this->ledger->balance($table, $token->key, $to),
+            $token->cap,
+        ), $rules->kinds()));
     }
 
     private function mayMove(TableRules $rules, ResourceReference $actor, ResourceReference $holder): void

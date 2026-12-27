@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7edcfcb6c78fff26290d75dc2208dedb58c71448df19107c078aa47eb9bd91c3 -->
+<!-- phil-dev source-sha256=2dad65baa5211b338c37e2ec07936bc41647d96e904af9d53780f57babd829bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `tilttek/soundboard` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `LoopSpan`, donné à une `Ambience` : la partie de sa boucle qui se répète, avec un fondu enchaîné sur le raccord si
+  on le veut, pour qu'un lecteur planifie lui-même chaque tour et ne laisse aucun trou.
+- `Crossfade`, donné à une `Playlist` : le temps pendant lequel une piste et la suivante s'entendent ensemble, et le
+  gain de chacune.
+- `Loudness`, mesurée par l'application, sur une `Track` et comme `level` d'une `Playlist` : `Playlist::volumeOf()`
+  ramène au niveau les pistes plus fortes que lui.
+- La bibliothèque donne les valeurs ; le lecteur de `tilttek/soundboard-bundle` ne les lit pas encore.
 
 ## 0.1.0-alpha - 2026-12-18
 

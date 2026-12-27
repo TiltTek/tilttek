@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4255b5bf5aa6b032c832f11fa4c2ef394bf820322176590340da7c5bb5f33aa0 -->
+<!-- phil-dev source-sha256=fb3c33889f5563723de4047854c7740e6c9910b733c92e006a763cde279c9215 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/dice-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- La page de preuve d'un jet caché révélé dit quand c'était un leurre, que `tilttek/secret-rolls` 0.4 lance, et sa
+  recette compte le `true` qui termine le JSON d'un leurre. La recette est une clé de traduction : une application qui
+  la traduit prend la nouvelle phrase.
 
 ## 0.4.0-alpha - 2026-12-26
 

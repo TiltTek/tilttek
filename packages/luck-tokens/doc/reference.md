@@ -11,7 +11,7 @@
 | `Receipt` | The entries an operation wrote, the balance it left, and whether it was a replay |
 | `Balance` | How many tokens of a kind a holder has |
 | `Ledger\LedgerEntry` | One entry of the ledger: position, operation, type, kind, holder, change, balance, actor, time, reason, session |
-| `Ledger\EntryType` | `Granted`, `Spent`, `TransferredOut`, `TransferredIn`, `Refreshed`, `SessionStarted` or `Adjusted` |
+| `Ledger\EntryType` | `Granted`, `Spent`, `TransferredOut`, `TransferredIn`, `ReplacedOut`, `ReplacedIn`, `Refreshed`, `SessionStarted` or `Adjusted` |
 | `Luck\EvolvingLuck` | The rule by which a roll gives or takes tokens, by zones of its range |
 | `Luck\LuckZone` | `Low`, `Middle` or `High` |
 | `Luck\Roll` | A result, with the lowest and the highest it could be |
@@ -19,6 +19,8 @@
 | `Event\TokensGranted` | Tokens granted |
 | `Event\TokensSpent` | Tokens spent |
 | `Event\TokensTransferred` | Tokens passed from one holder to another |
+| `Event\HolderReplaced` | Every token of a holder moved to the one who replaces them |
+| `Replacement`, `ReplacedKind` | What a replacement would move, before it is written |
 | `Event\LuckShifted` | A roll counted by the evolving luck of a kind |
 | `Event\SessionStarted` | A session started, with its refreshes |
 | `Event\HolderErased` | A member erased under a pseudonym, with the number of entries rewritten |

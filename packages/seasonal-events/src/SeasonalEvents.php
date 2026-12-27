@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\SeasonalEvents;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
@@ -19,10 +20,24 @@ final readonly class SeasonalEvents implements ActiveContent
 {
     public const int MAX_UPCOMING = 50;
 
+    /**
+     * @param ?DateTimeZone $timezone the timezone of the member asked for, which the local seasons follow; each season's
+     *                                own when null
+     */
     public function __construct(
         private SeasonCatalogue $seasons,
         private ClockInterface $clock,
+        private ?DateTimeZone $timezone = null,
     ) {
+    }
+
+    /**
+     * The seasons as a member in this timezone lives them: give it, as the `ActiveContent` port, to what answers that
+     * member. The seasons that do not follow the members are the same for all.
+     */
+    public function for(DateTimeZone $timezone): self
+    {
+        return new self($this->seasons, $this->clock, $timezone);
     }
 
     /**
@@ -34,7 +49,7 @@ final readonly class SeasonalEvents implements ActiveContent
         $seasons = [];
         $events = [];
 
-        foreach ($this->seasons->all() as $season) {
+        foreach ($this->seasons() as $season) {
             $period = $season->periodAt($moment);
 
             if (!$period instanceof Period) {
@@ -59,7 +74,7 @@ final readonly class SeasonalEvents implements ActiveContent
         $moment ??= $this->clock->now();
         $announced = [];
 
-        foreach ($this->seasons->all() as $season) {
+        foreach ($this->seasons() as $season) {
             $day = Days::of($moment, $season->schedule->timezone);
 
             foreach (array_filter([$season->periodAt($moment), $season->schedule->nextPeriod($moment)]) as $period) {
@@ -77,7 +92,9 @@ final readonly class SeasonalEvents implements ActiveContent
      */
     public function next(string $season, ?DateTimeImmutable $after = null): ?Period
     {
-        return $this->seasons->find($season)?->schedule->nextPeriod($after ?? $this->clock->now());
+        $found = $this->seasons->find($season);
+
+        return $found instanceof Season ? $this->lived($found)->schedule->nextPeriod($after ?? $this->clock->now()) : null;
     }
 
     #[Override]
@@ -96,5 +113,18 @@ final readonly class SeasonalEvents implements ActiveContent
     public function multiplier(string $ledger, ?DateTimeImmutable $moment = null): ?Multiplier
     {
         return $this->at($moment)->multiplier($ledger);
+    }
+
+    /**
+     * @return list<Season>
+     */
+    private function seasons(): array
+    {
+        return array_map($this->lived(...), $this->seasons->all());
+    }
+
+    private function lived(Season $season): Season
+    {
+        return $this->timezone instanceof DateTimeZone ? $season->in($this->timezone) : $season;
     }
 }

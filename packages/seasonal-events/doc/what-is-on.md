@@ -3,6 +3,9 @@
 `SeasonalEvents` answers for a moment — now, by the clock it was given, unless the call names one. It reads the
 catalogue at each call, so that a season edited in a database is read as it is.
 
+`$seasons->for($timezone)` answers for a member, whose clock the
+[local seasons](seasons-and-events.md#seasons-on-each-members-clock) follow.
+
 ## A snapshot
 
 ```php

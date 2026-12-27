@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0563a68968b0c788c1c84bcf8a5d519d08f08d9e2e1797354713833fec37966d -->
+<!-- phil-dev source-sha256=8bbee27f4ec60f4590a5b2d890f01f11165b1c4cd3322250fdd59509713db6a6 -->
 # Le dessin
 
 `Svg\SvgRenderer::render()` écrit un écu comme un élément `<svg>` :
@@ -28,10 +28,10 @@ donné, ou « Coat of arms » / « Armoiries » ; la description est le blason d
 ## Identifiants
 
 Chaque `id` commence par le préfixe donné — une lettre, puis jusqu'à 47 lettres, chiffres, `-` ou `_` —, ou par `arms-`
-et 12 chiffres hexadécimaux dérivés des armes, de la forme et, quand il y en a un, du titre et de sa langue : les mêmes
-armes dessinées pour deux propriétaires sous leurs propres titres ne se heurtent pas, et le même appel dessine toujours
-la même image. Donnez à chaque image son préfixe quand les mêmes armes paraissent deux fois sous le même titre. Tout
-autre préfixe lance `Exception\InvalidDrawing`.
+et 12 chiffres hexadécimaux dérivés des armes, de la forme, du style et, quand il y en a un, du titre et de sa langue :
+les mêmes armes dessinées pour deux propriétaires sous leurs propres titres ne se heurtent pas, et le même appel dessine
+toujours la même image. Donnez à chaque image son préfixe quand les mêmes armes paraissent deux fois sous le même titre.
+Tout autre préfixe lance `Exception\InvalidDrawing`.
 
 ## Palette
 
@@ -42,6 +42,33 @@ d'azur, dans les couleurs de la palette.
 ```php
 $renderer = new SvgRenderer(new Palette(['azure' => '#2255aa'], outline: '#222222'));
 ```
+
+## Hachures
+
+`Svg\Style::Hatching` dessine les armes sans couleurs, comme les graveurs, chaque émail dans son propre motif :
+
+```php
+use Tilttek\Heraldry\Svg\Style;
+
+$renderer = new SvgRenderer(style: Style::Hatching);
+```
+
+| Émail | Motif |
+|---|---|
+| Or | Des points |
+| Argent | Aucun, blanc uni |
+| Gueules | Des lignes verticales |
+| Azur | Des lignes horizontales |
+| Sinople | Des lignes obliques, du haut à gauche au bas à droite |
+| Pourpre | Des lignes obliques, du haut à droite au bas à gauche |
+| Sable | Des lignes verticales et horizontales croisées |
+| Hermine | Ses mouchetures, à l'encre sur blanc |
+| Vair | Des clochettes blanches sur des lignes horizontales |
+
+L'image n'a qu'une encre, le contour de la palette, sur blanc : les autres couleurs de la palette ne servent pas. Les
+lignes sont aussi larges et aussi espacées sur les meubles que sur le champ, et un trait sépare les deux côtés d'un
+champ divisé. Les motifs font de 4 à 8 unités de large sur un écu de 200 : imprimez l'écu à 25 mm ou plus pour que les
+lignes restent séparées.
 
 ## Assainir
 

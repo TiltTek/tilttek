@@ -73,6 +73,7 @@ final readonly class Proof
             self::row('Position', \sprintf('%d', self::integer($opening, 'position'))),
             self::row('Rounding', self::text($opening, 'rounding')),
             ...(\is_string($context) ? [self::row('Context', $context)] : []),
+            ...(true === ($opening['decoy'] ?? null) ? [self::row('Decoy', 'true')] : []),
         ], self::totals($opening));
     }
 

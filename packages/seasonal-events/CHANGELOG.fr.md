@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36326ec4fbe5446564e8be9fafede9d178805a293ee8ed6a714f5c8da65bfeda -->
+<!-- phil-dev source-sha256=19997cb8afe7f97e5be39ab3bd509981d4b362bef853309c22c235b6e5141613 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/seasonal-events` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Une saison peut suivre l'heure locale de chaque membre au lieu du seul fuseau horaire du site : `Season::$local`, ou
+  `'local' => true` dans une définition. `SeasonalEvents::for($timezone)` répond pour un membre, par le même port
+  `ActiveContent`, et `Season::in($timezone)` donne la saison à une passerelle. Une venue de la saison garde son code
+  dans tous les fuseaux, de sorte qu'une quête ne se fait pas deux fois en changeant de fuseau. Les autres saisons ne
+  changent pas.
 
 ## 0.1.2-alpha - 2026-12-22
 

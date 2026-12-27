@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc1fe49d5d1fc604dad138ff5da4733e06d5e6ef475c1cdebf392faf11d1cc31 -->
+<!-- phil-dev source-sha256=7b98d56705cc9f0fe684f05ca7596e3f44f7c1985d40c9cc26353aad4c1738a1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/bingo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `Square::$difficulty`, facultatif, de 1 à 10 : chaque carton du jeu contient alors autant de cases de chaque niveau que
+  tout autre, chaque niveau ayant sa part de la réserve. `SquarePool::mix()` dit combien avant la distribution du
+  premier carton, et `SquarePool::byDifficulty()` donne les cases de chaque niveau. Une réserve sans difficulté tire les
+  mêmes cartons qu'avant.
 
 ## 0.2.3-alpha - 2026-12-22
 

@@ -7,6 +7,27 @@ game ticked by activity, a `Trigger`. A `Grid` is 3 to 9 cells wide, with a free
 (`new Grid(4, freeCentre: false)` for an even one); its cells are numbered row by row from 0. The pool holds at least
 as many squares as a card draws: every cell but the free centre.
 
+### Cards as hard as one another
+
+A square may say how hard it is, from 1, the easiest, to 10:
+
+```php
+$pool = new SquarePool([
+    new Square('talk', 'Attend a talk', new Trigger('talk.attended'), difficulty: 1),
+    new Square('costume', 'Be photographed in costume', new Trigger('costume.photographed'), difficulty: 3),
+    // …
+]);
+
+$pool->mix($grid->squares());   // [1 => 10, 2 => 8, 3 => 6]: the squares of each level on every card
+```
+
+Every card then holds as many squares of each level as any other, spread at random over its cells. Each level has its
+share of the pool: to change the mix, add or remove squares of a level. The squares without a difficulty count as a level
+of their own, 0 in the mix, and a level too rare for a card to hold one of its squares is left out: read the mix
+before the first card is dealt. Without any difficulty, the squares are drawn from the whole pool alike.
+
+The mix makes the cards even, not their rows: one card may still have its hard squares on the same line.
+
 `WinPatterns` lists 1 to 16 patterns, checked in order: the first matched names the win.
 
 | Pattern | Wins with |

@@ -22,7 +22,7 @@ that describes them. It is a plain PHP library without dependencies.
 | `TinctureRule` and `Violation`: the rule of tincture checked on any coat | Implemented and tested |
 | `Generator\CoatGenerator` and `Generator\Seed`: seeded, reproducible arms that keep the rule | Implemented and tested |
 | `Blazon\Blazonry`, `Blazon\EnglishBlazon`, `Blazon\FrenchBlazon`: the blazon written in English and French | Implemented and tested |
-| `Svg\SvgRenderer`, `Svg\Palette`: the SVG drawing, four shield shapes and the furs | Implemented and tested |
+| `Svg\SvgRenderer`, `Svg\Palette`, `Svg\Style`: the SVG drawing, four shield shapes and the furs, in colours or in hatching | Implemented and tested |
 | Reading a written blazon back into the model | Not started |
 
 ## Documentation
@@ -34,7 +34,7 @@ that describes them. It is a plain PHP library without dependencies.
 | [The rule of tincture](doc/tincture-rule.md) | Metal, colour and fur; where the rule binds and where it does not. |
 | [Generating arms](doc/generating.md) | Seeds, reproducibility, and what the generator draws how often. |
 | [Blazon](doc/blazon.md) | The order and grammar of the English and French blazons. |
-| [Drawing](doc/drawing.md) | The SVG image, its accessibility, its ids, the palette and the sanitizer. |
+| [Drawing](doc/drawing.md) | The SVG image, its accessibility, its ids, the palette, the hatching and the sanitizer. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add. |
 | [Testing](doc/testing.md) | The package's tests, fuzz targets and benchmarks. |
 | [Reference](doc/reference.md) | Every public type, with its role. |

@@ -26,7 +26,8 @@ change it makes to an entry is the erasure of a member. What every implementatio
 - `last()` gives the last position, 0 for none.
 - `balance()` gives the balance of the holder's last entry of the kind, 0 for none; an index on the table, the kind,
   the holder and the position answers it without reading the ledger.
-- `holders()` lists the holders of the entries that have a kind, in the order they first appear.
+- `holders()` lists the holders of the entries that have a kind, in the order they first
+  appear, less those whose last entry is `ReplacedOut`: a character replaced is not refreshed any more.
 - `operation()` gives the entries of an operation; `hasSession()` whether the start of a session is there.
 - `entries()` lists every entry, for the audit.
 - `eraseHolder($member, $pseudonym)` writes the pseudonym in place of the member, as holder and as actor, in every entry
@@ -48,6 +49,7 @@ Each event is dispatched once its entries are in the ledger, never for an operat
 | `Event\TokensGranted` | The entry, and `amount()` |
 | `Event\TokensSpent` | The entry, and `amount()`, always positive |
 | `Event\TokensTransferred` | The entries out and in, and `amount()` |
+| `Event\HolderReplaced` | The two holders, the entries out and in of each kind, and `amounts()` |
 | `Event\LuckShifted` | The entry, with its `luck`, and `change()`, zero included |
 | `Event\SessionStarted` | The entry of the start, and the refreshes |
 | `Event\HolderErased` | The pseudonym and the number of entries rewritten; never the member nor a table |

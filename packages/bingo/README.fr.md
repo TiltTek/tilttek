@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4bcbe5db341e929593f60ffec68f561351fc1cb1144a2a7282853a5523c04e5 -->
+<!-- phil-dev source-sha256=21adf199367784f48a1dfab0acb38b6189ccf67bf5ca4df11612281f59680900 -->
 # tilttek/bingo
 
 **Cartons de bingo pour un congrès ou une séance : des cartons uniques tirés d'une réserve par un germe du serveur, des
@@ -36,7 +36,7 @@ aux écrans des joueurs par Mercure. C'est une bibliothèque PHP ordinaire dont 
 | `CardDealer` : les dispositions tirées du secret du serveur, les empreintes | Implémenté et testé |
 | Lots imprimés : `Bingo::print()`, `SerialLabel`, `Bingo::verifyLabel()`, `View\PrintedCardView` et `templates/print.html.twig` | Implémentés et testés |
 | `Mercure\BingoPublisher` : les appels, les victoires et les cases cochées envoyés par Mercure | Implémenté et testé |
-| `Square`, `SquarePool`, `Trigger`, `Grid` | Implémentés et testés |
+| `Square`, `SquarePool`, `Trigger`, `Grid` : les cases, leur difficulté, et le même dosage des niveaux sur chaque carton | Implémentés et testés |
 | `WinPattern`, `WinPatterns` : ligne, colonne, diagonale, carton plein, quatre coins, personnalisé | Implémentés et testés |
 | `Activity\BingoActivityObserver` : les cartons cochés d'après le journal d'activité | Implémenté et testé |
 | Événements : `BingoWon`, `SquareTicked`, `SquareCalled` | Implémentés et testés |

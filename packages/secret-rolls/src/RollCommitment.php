@@ -8,7 +8,7 @@ use Tilttek\SecretRolls\Exception\InvalidSecretRoll;
 
 /**
  * What the table sees of a hidden roll the moment it is made: the SHA-256 of its opening — its seed, its expression,
- * its result and its context —, as 64 hexadecimal digits. The 32 secret bytes of the seed keep it from telling anything
+ * its result, its context and whether it is a decoy —, as 64 hexadecimal digits. The 32 secret bytes of the seed keep it from telling anything
  * of the result; once the opening is revealed, anyone computes the hash again and compares.
  */
 final readonly class RollCommitment

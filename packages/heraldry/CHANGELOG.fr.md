@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f162f19641458fb4cdd1d439321f8ef6e37b938a400719a41c2f5c5adf7b8093 -->
+<!-- phil-dev source-sha256=f275fec04fc075649128e314ceb85bd763bb83faa32f7f9093af661258544acd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Svg\Style::Hatching`, le dernier argument de `Svg\SvgRenderer` : les armes dessinées en hachures héraldiques, chaque
+  métal et chaque couleur dans son motif de lignes ou de points, d'une seule encre sur blanc, pour imprimer en noir et
+  blanc ou pour qui ne distingue pas les couleurs. Les dessins en couleurs ne changent pas.
 
 ### Modifié
 
