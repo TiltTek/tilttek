@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba7cfce3f8732cc225ecc107944a0747e94ed5792379a9560a4dc34a00d14c2e -->
+<!-- phil-dev source-sha256=d90307a8e232c405f432b177088f578b3aeeaac03d042a593c4c5f8a784d0648 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -57,14 +57,16 @@ pas suggéré.
 
 Une fois commencée une soirée publiée, et quand l'application nomme un `play_journal`, un jeu trouvé par la recherche
 ouvre un formulaire : la table, les joueurs parmi ceux qui ont une place, leurs invités et la durée. Le bundle n'en
-garde rien. Le même formulaire envoyé deux fois envoie la partie deux fois : c'est dans le carnet de parties qu'on en
-retire une.
+garde rien. Le même formulaire envoyé deux fois envoie la même partie, sous un seul identifiant : le carnet de parties
+garde la première et laisse la deuxième. La page ouverte de nouveau note une autre partie. Une partie notée par erreur se
+corrige ou se retire dans le carnet.
 
 ## Ce qu'une page répond
 
 Un formulaire refusé est montré de nouveau avec sa raison et le statut 422. Un bouton refusé revient à sa page, qui dit
-pourquoi. Un bouton dont le jeton CSRF manque ou est périmé reçoit le statut 403. Un formulaire qui prévoit une soirée
-ou ajoute une table garde une clé tirée avec la page : envoyé deux fois, il le fait une seule fois.
+pourquoi. Un bouton dont le jeton CSRF manque ou est périmé reçoit le statut 403. Un formulaire qui prévoit une
+soirée, ajoute une table ou note une partie garde une clé tirée avec la page : envoyé deux fois, il le fait une seule
+fois.
 
 Un bouton pressé pendant que quelqu'un d'autre change la soirée est essayé de nouveau après une courte pause, dix fois
 au plus, avant que la page dise que la soirée a changé. Une page qui trouve la soirée changée à chacune de cinq lectures

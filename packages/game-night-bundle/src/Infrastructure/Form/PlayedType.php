@@ -7,6 +7,7 @@ namespace Tilttek\GameNightBundle\Infrastructure\Form;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -57,7 +58,8 @@ final class PlayedType extends AbstractType
                 'constraints' => [new Count(min: 1, max: Table::MAX_SEATS)],
             ])
             ->add('guests', IntegerType::class, ['label' => 'played.guests', 'help' => 'played.guests_help', 'attr' => ['min' => 0, 'max' => Table::MAX_SEATS], 'constraints' => [new NotNull(), new Range(min: 0, max: Table::MAX_SEATS)]])
-            ->add('minutes', IntegerType::class, ['label' => 'played.minutes', 'required' => false, 'attr' => ['min' => 1, 'max' => GameNight::MAX_MINUTES], 'constraints' => [new Range(min: 1, max: GameNight::MAX_MINUTES)]]);
+            ->add('minutes', IntegerType::class, ['label' => 'played.minutes', 'required' => false, 'attr' => ['min' => 1, 'max' => GameNight::MAX_MINUTES], 'constraints' => [new Range(min: 1, max: GameNight::MAX_MINUTES)]])
+            ->add('key', HiddenType::class);
     }
 
     #[Override]

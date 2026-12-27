@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.2-alpha.
+
+### Fixed
+
+- The documentation keeps one play when `tilttek/game-night` sends the same one twice: its adapter reads
+  `PlayedGame::$id`, new in 0.2.0-alpha.
+
+## Unreleased
+
 The next version is 0.2.1-alpha.
 
 ### Security

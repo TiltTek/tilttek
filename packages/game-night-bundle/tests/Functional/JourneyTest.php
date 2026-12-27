@@ -124,8 +124,9 @@ final class JourneyTest extends ScreensTestCase
         $this->client->submitForm('Search', ['q' => 'azul'], 'GET');
         $this->client->clickLink('Log that it was played');
         self::assertInputValueSame('played[guests]', '1');
+        $key = $this->values($this->client->getCrawler(), 'input[name="played[key]"]', 'value')[0];
         self::assertStringContainsString('Saved.', $this->press('Log the game', ['played[minutes]' => '45']));
-        self::assertEquals([new PlayedGame($night->id, $this->nights->get($night->id)->tables[1]->id, 'azul', ['ada'], 1, new DateTimeImmutable('2027-03-20 20:00'), 45)], $this->club()->played);
+        self::assertEquals([new PlayedGame($night->id, $this->nights->get($night->id)->tables[1]->id, 'azul', ['ada'], 1, new DateTimeImmutable('2027-03-20 20:00'), 45, 'play-'.$key)], $this->club()->played);
     }
 
     public function testAnotherNightLikeOneAWeekLater(): void
@@ -225,6 +226,27 @@ final class JourneyTest extends ScreensTestCase
 
         self::assertResponseRedirects('/nights/night/one/manage?saved=1', 303);
         self::assertSame(['azul', 'chess'], array_map(static fn (Table $table): ?string => $table->game, $this->nights->get('one')->tables));
+    }
+
+    public function testTheSameFormSentTwiceLogsOneGame(): void
+    {
+        $this->night(members: ['ada']);
+        $this->nights->seat('one', 'ada', 'first');
+        $this->at('2027-03-20 20:00');
+        $this->as('hal');
+        $this->open('/night/one/played/azul');
+        $form = $this->client->getCrawler()->selectButton('Log the game')->form();
+
+        foreach ([1, 1] as $played) {
+            $this->client->submit($form);
+            self::assertResponseRedirects('/nights/night/one/manage?saved=1', 303);
+            self::assertCount($played, $this->club()->played);
+        }
+
+        // The page opened again logs another game: the same table may play it twice in a night.
+        $this->open('/night/one/played/azul');
+        $this->press('Log the game');
+        self::assertCount(2, $this->club()->played);
     }
 
     public function testATableChangesItsGameAndGoes(): void

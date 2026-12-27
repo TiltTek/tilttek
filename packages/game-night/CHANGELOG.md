@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `NightPlays::record()` takes the identifier of the play, which `PlayedGame` carries as `$id`: a form sent twice sends
+  one play. A `PlayJournal` keeps one play for an identifier; those written before keep both until they read it.
+
+## Unreleased
+
 The next version is 0.1.2-alpha.
 
 ### Security

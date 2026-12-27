@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4de46190d5ecabf476628ff6e21245900b915be3f88e2da9cf8e1d58efab83f0 -->
+<!-- phil-dev source-sha256=23b7eb3b6f2057f6e1feac904c13a0443fa803978e0ed835c3daea3e18b7f9dc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/play-log` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- La documentation garde une seule partie quand `tilttek/game-night` envoie deux fois la même : son adaptateur lit
+  `PlayedGame::$id`, nouveau dans la 0.2.0-alpha.
 
 ## Non publié
 

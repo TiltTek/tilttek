@@ -15,6 +15,7 @@ use Tilttek\GameNight\NightPlays;
 use Tilttek\GameNight\NightStatus;
 use Tilttek\GameNight\PlayedGame;
 use Tilttek\GameNight\Registration;
+use Tilttek\GameNightBundle\Application\NewId;
 use Tilttek\GameNightBundle\Application\NightReader;
 use Tilttek\GameNightBundle\Application\OpenGames;
 use Tilttek\GameNightBundle\Infrastructure\Form\PlayedData;
@@ -58,13 +59,15 @@ final readonly class PlaysController
         }
 
         $data = PlayedData::at($kept, $entry->id);
+        $data->key = NewId::key();
+
         $form = $this->forms->create(PlayedType::class, $data, [
             'tables' => $this->tables($kept, $member),
             'players' => $this->lines->names(array_map(static fn (Registration $registration): string => $registration->member, $kept->confirmed())),
         ]);
         $form->handleRequest($request);
 
-        if ($this->screens->submit($form, static fn (): PlayedGame => $plays->record($kept->id, $data->table ?? '', $entry->id, array_values($data->players), $data->guests ?? 0, $data->minutes), 'played')) {
+        if ($this->screens->submit($form, static fn (): PlayedGame => $plays->record($kept->id, $data->table ?? '', $entry->id, array_values($data->players), $data->guests ?? 0, $data->minutes, NewId::play($data->key)), 'played')) {
             return $this->screens->redirect(PlanningController::MANAGE, ['night' => $kept->id, 'saved' => 1]);
         }
 

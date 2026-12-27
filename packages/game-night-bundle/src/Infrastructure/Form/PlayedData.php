@@ -23,6 +23,9 @@ final class PlayedData
 
     public ?int $minutes = null;
 
+    /** Drawn with the page, so that the same form sent twice logs the game once. */
+    public ?string $key = null;
+
     /**
      * The first table of the game, with those who sit there.
      */

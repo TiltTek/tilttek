@@ -18,6 +18,7 @@ final readonly class PlayedGame
      * @param list<string> $players the members who played, at least one, each once, at most the seats of a table
      * @param int          $guests  the guests who played beside them
      * @param ?int         $minutes the minutes the game lasted, 1 to 1440, when known
+     * @param ?string      $id      the identifier of the play, the same each time it is sent; null when the sender has none
      *
      * @throws InvalidNight when a value is out of its shape or its bounds
      */
@@ -29,6 +30,7 @@ final readonly class PlayedGame
         public int $guests,
         public DateTimeImmutable $playedAt,
         public ?int $minutes = null,
+        public ?string $id = null,
     ) {
         Identifier::check($night, 'a night');
         Identifier::check($table, 'a table');
@@ -48,6 +50,10 @@ final readonly class PlayedGame
 
         if (null !== $minutes && ($minutes < 1 || $minutes > GameNight::MAX_MINUTES)) {
             throw InvalidNight::because(\sprintf('A game lasts 1 to %d minutes.', GameNight::MAX_MINUTES));
+        }
+
+        if (null !== $id) {
+            Identifier::check($id, 'a play');
         }
     }
 }

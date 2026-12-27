@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=741aa03d2a701768d5f35ae2bf19e0eeb9fdd4ce5a31a50c13e7aea9eee7f103 -->
+<!-- phil-dev source-sha256=c5c9f2ff4588199853846d64b66524e483660ec005e6808e6c38e057e032e653 -->
 # Points d'extension
 
 Les interfaces et les services ci-dessous sont ceux sur lesquels une application s'appuie. Avant la 1.0, une version
@@ -85,7 +85,7 @@ lieux demandés, y compris ceux qui ne servent plus ; `open()` donne ceux où un
 | `Tilttek\GameNightBundle\Application\Contract\GameIndex` | Les titres des jeux, et une recherche par titre qui omet les jeux que le catalogue cache. |
 | `Tilttek\GameNightBundle\Application\Contract\ClubLibrary` | Les jeux que le club ou la boutique garde, les 500 premiers lus. |
 | `Tilttek\GameNight\Contract\ShelfReader` | Les jeux que les membres peuvent apporter. La documentation de `tilttek/game-shelf` montre un adaptateur. |
-| `Tilttek\GameNight\Contract\PlayJournal` | Elle garde les parties jouées. La documentation de `tilttek/play-log` montre un adaptateur. |
+| `Tilttek\GameNight\Contract\PlayJournal` | Elle garde les parties jouées, une par `PlayedGame::$id` : sans ce contrôle, un formulaire envoyé deux fois en note deux. La documentation de `tilttek/play-log` montre un adaptateur. |
 
 ```php
 namespace App\Game;

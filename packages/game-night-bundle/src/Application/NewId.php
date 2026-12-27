@@ -40,6 +40,14 @@ final class NewId
         return 'table-'.self::checked($key);
     }
 
+    /**
+     * The same for a game played.
+     */
+    public static function play(?string $key): string
+    {
+        return 'play-'.self::checked($key);
+    }
+
     private static function checked(?string $key): string
     {
         return null !== $key && 1 === preg_match('/^[0-9a-f]{32}$/D', $key) ? $key : self::key();

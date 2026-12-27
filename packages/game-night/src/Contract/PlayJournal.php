@@ -11,5 +11,9 @@ use Tilttek\GameNight\PlayedGame;
  */
 interface PlayJournal
 {
+    /**
+     * Keeps a play. One that comes with an identifier the journal has already is the same play sent again: it is not kept
+     * twice, and nothing is raised.
+     */
     public function record(PlayedGame $play): void;
 }

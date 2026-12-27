@@ -48,6 +48,7 @@ final class ApplicationTest extends TestCase
     {
         yield 'a night' => [NewId::night(...), 'night-'];
         yield 'a table' => [NewId::table(...), 'table-'];
+        yield 'a play' => [NewId::play(...), 'play-'];
     }
 
     /**

@@ -84,7 +84,7 @@ the venues asked for, those no longer in use included; `open()` gives those wher
 | `Tilttek\GameNightBundle\Application\Contract\GameIndex` | The titles of the games, and a search by title that leaves out the games the catalogue hides. |
 | `Tilttek\GameNightBundle\Application\Contract\ClubLibrary` | The games the club or the store keeps, the first 500 read. |
 | `Tilttek\GameNight\Contract\ShelfReader` | The games the members can bring. The documentation of `tilttek/game-shelf` shows an adapter. |
-| `Tilttek\GameNight\Contract\PlayJournal` | It keeps the games played. The documentation of `tilttek/play-log` shows an adapter. |
+| `Tilttek\GameNight\Contract\PlayJournal` | It keeps the games played, one for each `PlayedGame::$id`: without that check, a form sent twice logs two. The documentation of `tilttek/play-log` shows an adapter. |
 
 ```php
 namespace App\Game;

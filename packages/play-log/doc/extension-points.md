@@ -97,6 +97,9 @@ the night, the table, the game, the members, the guests as a number, the moment 
 use Override;
 use Tilttek\GameNight\Contract\PlayJournal;
 use Tilttek\GameNight\PlayedGame;
+use Tilttek\PlayLog\Exception\PlayConflict;
+use Tilttek\PlayLog\Exception\PlayNotFound;
+use Tilttek\PlayLog\Exception\PlayRefused;
 use Tilttek\PlayLog\Play;
 use Tilttek\PlayLog\PlayLog;
 use Tilttek\PlayLog\Seat;
@@ -110,14 +113,25 @@ final readonly class NightPlayJournal implements PlayJournal
     #[Override]
     public function record(PlayedGame $play): void
     {
-        $this->log->record(new Play(
-            'night-'.hash('xxh128', implode('|', [$play->night, $play->table, $play->game, $play->playedAt->format('U.u')])),
-            $play->game,
-            $play->players[0],
-            [...Seat::members($play->players), ...Seat::guests($play->guests)],
-            playedAt: $play->playedAt,
-            minutes: $play->minutes,
-        ));
+        $id = $play->id ?? 'night-'.hash('xxh128', implode('|', [$play->night, $play->table, $play->game, $play->playedAt->format('U.u')]));
+
+        try {
+            $this->log->record(new Play(
+                $id,
+                $play->game,
+                $play->players[0],
+                [...Seat::members($play->players), ...Seat::guests($play->guests)],
+                playedAt: $play->playedAt,
+                minutes: $play->minutes,
+            ));
+        } catch (PlayConflict|PlayRefused $refusal) {
+            // Sent twice, the play is in the log already; any other refusal stays one.
+            try {
+                $this->log->play($id);
+            } catch (PlayNotFound) {
+                throw $refusal;
+            }
+        }
     }
 }
 ```
@@ -127,8 +141,8 @@ Both libraries take the identifiers of the catalogue for the games and members w
 become anonymous seats. The adapter decides who records the play — here the first member of the table, whose seat is
 linked at once; the others confirm theirs, or are linked by the consent, since a night they attended is the kind of
 agreement a `PlayerConsent` may read — and which group it belongs to, when the application keeps the group of a night.
-The identifier made from the night, the table, the game and the moment gives a play recorded twice the same
-identifier, which the log refuses with `PlayRefused`.
+A `PlayedGame` with an `id`, as the form of `tilttek/game-night-bundle` sends, is logged under it: sent twice, the play
+stays one. Without an `id`, the identifier is made from the night, the table, the game and the moment.
 
 ## The catalogue's play history
 

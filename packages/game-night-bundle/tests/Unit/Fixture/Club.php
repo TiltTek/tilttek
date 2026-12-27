@@ -36,6 +36,8 @@ final class Club implements ClubLibrary, PlayJournal
     #[Override]
     public function record(PlayedGame $play): void
     {
-        $this->played[] = $play;
+        if (null === $play->id || !array_any($this->played, static fn (PlayedGame $kept): bool => $kept->id === $play->id)) {
+            $this->played[] = $play;
+        }
     }
 }

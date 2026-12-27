@@ -52,13 +52,14 @@ the whole night. A game the catalogue does not know the number of players of is 
 
 Once a published night has started, and when the application names a `play_journal`, a game found by the search opens a
 form: the table, the players among those who hold a place, their guests and the length. The bundle keeps nothing of it.
-The same form sent twice sends the game twice: the play log is where one is removed.
+The same form sent twice sends the same play, under one identifier: the play log keeps the first and leaves the second.
+The page opened again logs another game. A play logged by mistake is corrected or removed in the play log.
 
 ## What a page answers
 
 A form refused is shown again with its reason and the status 422. A button refused goes back to its page, which says
-why. A button whose CSRF token is missing or old gets the status 403. A form that plans a night or adds a table keeps a
-key drawn with the page: sent twice, it does it once.
+why. A button whose CSRF token is missing or old gets the status 403. A form that plans a night, adds a
+table or logs a game keeps a key drawn with the page: sent twice, it does it once.
 
 A button pressed while somebody else changes the night is tried again after a short pause, ten times at most, before the
 page says that the night has changed. A page that finds the night changing under each of five readings answers 503, to

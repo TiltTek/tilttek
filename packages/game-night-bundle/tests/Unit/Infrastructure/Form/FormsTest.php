@@ -337,6 +337,7 @@ final class FormsTest extends TestCase
             'players' => ['played.players', 'played.players_help', true, [], []],
             'guests' => ['played.guests', 'played.guests_help', true, ['min' => 0, 'max' => 30], []],
             'minutes' => ['played.minutes', null, false, ['min' => 1, 'max' => 1440], []],
+            'key' => [null, null, false, [], []],
         ], $fields);
         self::assertSame([true, true], [$form->get('players')->getConfig()->getOption('expanded'), $form->get('players')->getConfig()->getOption('multiple')]);
         self::assertSame(['plan.choose', 'plan.choose'], [$form->createView()->children['table']->vars['placeholder'], $this->forms->create(PlanType::class)->createView()->children['venue']->vars['placeholder']]);

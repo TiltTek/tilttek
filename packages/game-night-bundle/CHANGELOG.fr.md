@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=730c793ebdb69603bcbb895e88787d83be48ca4f312e6b6a5bd9e22fb95a1aad -->
+<!-- phil-dev source-sha256=44baaa78754a068abf4c624cb1012989a99c0d036a5b594d264299d6686778d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,7 +22,8 @@ La prochaine version est la 0.1.0-alpha.
 - Les pages d'un animateur : un brouillon, sa publication, ses tables, les jeux proposés, qui s'assoit où, l'annulation,
   et une autre soirée comme une qu'il a animée.
 - Les jeux suggérés pour une table ou un nombre de joueurs, parmi ceux du club et ceux que les membres peuvent apporter.
-- Les parties jouées, envoyées au carnet de parties de l'application.
+- Les parties jouées, envoyées au carnet de parties de l'application ; un formulaire envoyé deux fois envoie une seule
+  partie.
 - Les ports `NightAccess`, `MemberDirectory`, `VenueDirectory`, `GameIndex`, `ClubLibrary` et `NightCatalog`.
 - Les événements de `tilttek/game-night`, distribués par le répartiteur d'événements de l'application ; un écouteur qui
   échoue est noté au journal et n'arrête pas les suivants.

@@ -21,7 +21,7 @@ The next version is 0.1.0-alpha.
 - The pages of a host: a draft, its publication, its tables, the games proposed, who sits where, the cancellation, and
   another night like one they ran.
 - The games suggested for a table or a number of players, among those of the club and those the members can bring.
-- The games played, sent to the play log of the application.
+- The games played, sent to the play log of the application; a form sent twice sends one play.
 - The ports `NightAccess`, `MemberDirectory`, `VenueDirectory`, `GameIndex`, `ClubLibrary` and `NightCatalog`.
 - The events of `tilttek/game-night`, dispatched by the event dispatcher of the application; a listener that fails is
   logged and does not stop the next ones.

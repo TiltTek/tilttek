@@ -31,6 +31,7 @@ final readonly class NightPlays
      * @param list<string> $players the confirmed members who played
      * @param int          $guests  the guests of those members who played
      * @param ?int         $minutes the minutes the game lasted, when known
+     * @param ?string      $id      the identifier of the play, so that the play log keeps it once when it is sent twice
      *
      * @throws InvalidNight  when a value is out of its shape or its bounds
      * @throws NightNotFound when no night has the identifier
@@ -38,11 +39,11 @@ final readonly class NightPlays
      * @throws NightRefused  when the night is not published or has not started, the table is not one of it, a player
      *                       is not confirmed, or the guests are more than the players brought
      */
-    public function record(string $night, string $table, string $game, array $players, int $guests = 0, ?int $minutes = null): PlayedGame
+    public function record(string $night, string $table, string $game, array $players, int $guests = 0, ?int $minutes = null, ?string $id = null): PlayedGame
     {
         $kept = $this->store->night($night);
         $now = $this->clock->now();
-        $play = new PlayedGame($night, $table, $game, $players, $guests, $now, $minutes);
+        $play = new PlayedGame($night, $table, $game, $players, $guests, $now, $minutes, $id);
 
         if (NightStatus::Published !== $kept->status || $now < $kept->startsAt) {
             throw NightRefused::because('The games of a night are recorded once it has started, unless it is cancelled.');

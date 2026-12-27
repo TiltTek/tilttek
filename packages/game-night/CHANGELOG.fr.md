@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00fa91606cba26c75ac35ac54de4e52615a0c9b2e5e3db2e51744a79556324cd -->
+<!-- phil-dev source-sha256=17bdf48462243f280f40b42be091bb3767fc8d0ce5d0392537e105e3da974865 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/game-night` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `NightPlays::record()` prend l'identifiant de la partie, que `PlayedGame` porte dans `$id` : un formulaire envoyé deux
+  fois envoie une seule partie. Un `PlayJournal` garde une seule partie par identifiant ; ceux qui sont déjà écrits
+  gardent les deux tant qu'ils ne le lisent pas.
 
 ## Non publié
 
