@@ -59,7 +59,7 @@ final readonly class DbalScreenStore implements ScreenStore
     {
         $screens = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT * FROM '.EscapeRoomTables::SCREENS.' WHERE host = ? ORDER BY game', [$host->toString()]) as $row) {
+        foreach ($this->connection->fetchAllAssociative('SELECT * FROM '.EscapeRoomTables::SCREENS.' WHERE '.Rows::same('host').' ORDER BY game', [$host->toString(), $host->toString()]) as $row) {
             $screens[Rows::text($row['game'])] = $this->screenOf($row);
         }
 
@@ -69,7 +69,7 @@ final readonly class DbalScreenStore implements ScreenStore
     #[Override]
     public function eraseHost(ResourceReference $host, ResourceReference $pseudonym): int
     {
-        return (int) $this->connection->update(EscapeRoomTables::SCREENS, ['host' => $pseudonym->toString()], ['host' => $host->toString()]);
+        return (int) $this->connection->executeStatement('UPDATE '.EscapeRoomTables::SCREENS.' SET host = ? WHERE '.Rows::same('host'), [$pseudonym->toString(), $host->toString(), $host->toString()]);
     }
 
     #[Override]

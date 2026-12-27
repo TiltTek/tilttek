@@ -1,5 +1,55 @@
-<!-- phil-dev source-sha256=756b5803aecb5f126228b79416aaac09f80cfce6843c7e7518ab68af66e8ca61 -->
+<!-- phil-dev source-sha256=37a495273678e63f5f10c53bd7c36dd4cbd779c49bdfa0a736a9e208565a56ce -->
 # Mettre à niveau
+
+## La collation des identifiants
+
+Avant la 0.6, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants prennent maintenant
+`utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et chaque ligne
+est gardée. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et retient les écritures
+pendant ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets,
+il n'y a rien à exécuter.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\EscapeRoomBundle\Infrastructure\Doctrine\EscapeRoomTables;
+
+$manager = $connection->createSchemaManager();
+$tables = EscapeRoomTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux identifiants
+qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Deux séances partagent
+la ligne qui verrouille leurs réservations, ce qui fait seulement attendre l'une après l'autre ; une réservation dont
+une autre a pris l'identifiant est refusée par `InvalidRoom`. Si une table contient les deux sous une même clé, la
+migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a les espaces, puis
+relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui contient un identifiant de
+l'application :
+
+```sql
+SELECT party FROM tilttek_escape_room_booking WHERE party LIKE '% ';
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Seuls les identifiants qui diffèrent par la casse ou les
+accents sont concernés, jamais les nombres ni les UUID écrits d'une seule façon. Cette requête les liste, `app_user` et
+`id` étant la table et la colonne des comptes de l'application ; sur MariaDB, nommez plutôt la collation par défaut du
+serveur :
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Chaque partie, résultat et réservation a gardé l'équipe, le groupe et la séance pour lesquels il a été écrit. Jusqu'à la
+migration, les places de deux telles séances étaient comptées ensemble, et l'une pouvait se voir refuser une réservation
+pour laquelle elle avait de la place.
 
 ## La révision des parties
 

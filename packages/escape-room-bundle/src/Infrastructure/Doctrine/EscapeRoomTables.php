@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\EscapeRoomBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -23,6 +25,9 @@ use Doctrine\DBAL\Types\Types;
  * - `tilttek_escape_room_booking`: the bookings of the sessions, in the order they were made in each session;
  * - `tilttek_escape_room_session_lock`: one row per session booked, which a booking locks while it decides — the lock
  *   that keeps two parties from both getting the last seats.
+ *
+ * On MySQL and MariaDB, the identifiers and the codes take the `utf8mb4_bin` collation, so that two teams whose
+ * identifiers differ by case or accent stay two.
  */
 final class EscapeRoomTables
 {
@@ -57,18 +62,21 @@ final class EscapeRoomTables
 
     /**
      * The schema with the five tables added, those it already has left as they are.
+     * Without a platform, the columns keep the connection's default collation: the schema listener always gives the
+     * platform of its connection.
      */
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
         $editor = $schema->edit();
+        $collation = $platform instanceof AbstractMySQLPlatform ? 'utf8mb4_bin' : null;
 
         if (!$schema->hasTable(self::GAMES)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::GAMES)
-                ->addColumn(self::string('id', 64))
-                ->addColumn(self::string('room', 64))
-                ->addColumn(self::string('team', self::REFERENCE_LENGTH))
-                ->addColumn(self::nullable(self::IDENTIFIER_LENGTH, 'session'))
+                ->addColumn(self::string('id', 64, $collation))
+                ->addColumn(self::string('room', 64, $collation))
+                ->addColumn(self::string('team', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::nullable(self::IDENTIFIER_LENGTH, 'session', $collation))
                 ->addColumn(Column::editor()->setUnquotedName('deadline')->setTypeName(Types::DATETIME_UTC_IMMUTABLE)->setNotNull(false)->create())
                 ->addColumn(Column::editor()->setUnquotedName('state')->setTypeName(Types::TEXT)->create())
                 ->addColumn(Column::editor()->setUnquotedName('revision')->setTypeName(Types::BIGINT)->setDefaultValue(0)->create())
@@ -81,10 +89,10 @@ final class EscapeRoomTables
         if (!$schema->hasTable(self::RESULTS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::RESULTS)
-                ->addColumn(self::string('game', 64))
-                ->addColumn(self::string('room', 64))
-                ->addColumn(self::string('team', self::REFERENCE_LENGTH))
-                ->addColumn(self::nullable(self::IDENTIFIER_LENGTH, 'session'))
+                ->addColumn(self::string('game', 64, $collation))
+                ->addColumn(self::string('room', 64, $collation))
+                ->addColumn(self::string('team', self::REFERENCE_LENGTH, $collation))
+                ->addColumn(self::nullable(self::IDENTIFIER_LENGTH, 'session', $collation))
                 ->addColumn(self::integer('final_seconds'))
                 ->addColumn(self::integer('played_seconds'))
                 ->addColumn(self::integer('penalty_seconds'))
@@ -102,11 +110,11 @@ final class EscapeRoomTables
         if (!$schema->hasTable(self::SCREENS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::SCREENS)
-                ->addColumn(self::string('game', 64))
-                ->addColumn(self::string('kind', 16))
-                ->addColumn(self::string('host', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('game', 64, $collation))
+                ->addColumn(self::string('kind', 16, $collation))
+                ->addColumn(self::string('host', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(self::date('shown_at'))
-                ->addColumn(self::nullable(255, 'puzzle'))
+                ->addColumn(self::nullable(255, 'puzzle', $collation))
                 ->addColumn(Column::editor()->setUnquotedName('tier')->setTypeName(Types::SMALLINT)->setNotNull(false)->create())
                 ->addColumn(self::integer('penalty'))
                 ->addColumn(self::nullable(self::MESSAGE_LENGTH, 'message'))
@@ -118,10 +126,10 @@ final class EscapeRoomTables
         if (!$schema->hasTable(self::BOOKINGS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::BOOKINGS)
-                ->addColumn(self::string('id', self::IDENTIFIER_LENGTH))
-                ->addColumn(self::string('session', self::IDENTIFIER_LENGTH))
-                ->addColumn(self::string('room', 64))
-                ->addColumn(self::string('party', self::REFERENCE_LENGTH))
+                ->addColumn(self::string('id', self::IDENTIFIER_LENGTH, $collation))
+                ->addColumn(self::string('session', self::IDENTIFIER_LENGTH, $collation))
+                ->addColumn(self::string('room', 64, $collation))
+                ->addColumn(self::string('party', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('seats')->setTypeName(Types::SMALLINT)->create())
                 ->addColumn(Column::editor()->setUnquotedName('private')->setTypeName(Types::BOOLEAN)->create())
                 ->addColumn(self::integer('position'))
@@ -135,7 +143,7 @@ final class EscapeRoomTables
         if (!$schema->hasTable(self::SESSION_LOCKS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::SESSION_LOCKS)
-                ->addColumn(self::string('session', self::IDENTIFIER_LENGTH))
+                ->addColumn(self::string('session', self::IDENTIFIER_LENGTH, $collation))
                 ->addColumn(self::date('locked_at'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('session')->create())
                 ->create());
@@ -145,19 +153,21 @@ final class EscapeRoomTables
     }
 
     /**
-     * @param non-empty-string $name
+     * @param non-empty-string      $name
+     * @param non-empty-string|null $collation
      */
-    private static function string(string $name, int $length): Column
+    private static function string(string $name, int $length, ?string $collation): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->create();
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setCollation($collation)->create();
     }
 
     /**
-     * @param non-empty-string $name
+     * @param non-empty-string      $name
+     * @param non-empty-string|null $collation
      */
-    private static function nullable(int $length, string $name): Column
+    private static function nullable(int $length, string $name, ?string $collation = null): Column
     {
-        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setNotNull(false)->create();
+        return Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setCollation($collation)->setNotNull(false)->create();
     }
 
     /**

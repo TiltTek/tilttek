@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8314c7e37eb297db158cfc7f88f74ba24bd5e666305885f1ed12435010e0d491 -->
+<!-- phil-dev source-sha256=0a6e770e92831d4bdd7db74af9e3d3a67645432d16a586341d2d29d1b10dc90c -->
 # Tests
 
 ## Les tests du bundle
@@ -31,3 +31,12 @@ when@test:
 
 et donnez aux services une horloge qui ne bouge pas — `clock` comme un `Symfony\Component\Clock\MockClock` —, de sorte
 que `$clock->sleep(3_600)` mène une minuterie à sa fin avant `GameDesk::expireDue()`.
+
+## La migration de la collation
+
+`ServerEscapeRoomTablesCollationTestCase` crée les tables de la version précédente sur MySQL et PostgreSQL, écrit des
+lignes dans chacune, les amène aux tables de l'écouteur de schéma, et vérifie que chaque ligne est gardée, qu'il ne
+reste rien à migrer et que des identifiants qui diffèrent par la casse ou les accents restent séparés.
+`FinalSpacesTestCase` fait de même pour des identifiants qui diffèrent par des espaces finales, sur MySQL et sur SQLite.
+Les URL sont lues dans `TILTTEK_ESCAPE_ROOM_TEST_MYSQL_URL` et `TILTTEK_ESCAPE_ROOM_TEST_POSTGRESQL_URL`, sinon dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, les tests sont sautés.

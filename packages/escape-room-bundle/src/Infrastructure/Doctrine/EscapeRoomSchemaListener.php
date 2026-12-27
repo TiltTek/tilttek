@@ -24,6 +24,6 @@ final readonly class EscapeRoomSchemaListener
             return;
         }
 
-        $event->setSchema(EscapeRoomTables::configure($event->getSchema()));
+        $event->setSchema(EscapeRoomTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

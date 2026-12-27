@@ -92,7 +92,7 @@ final readonly class DbalResultStore implements ResultStore
     {
         $results = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT * FROM '.EscapeRoomTables::RESULTS.' WHERE team = ? ORDER BY game', [$team->toString()]) as $row) {
+        foreach ($this->connection->fetchAllAssociative('SELECT * FROM '.EscapeRoomTables::RESULTS.' WHERE '.Rows::same('team').' ORDER BY game', [$team->toString(), $team->toString()]) as $row) {
             $results[Rows::text($row['game'])] = $this->result($row);
         }
 
@@ -102,7 +102,7 @@ final readonly class DbalResultStore implements ResultStore
     #[Override]
     public function forgetTeam(ResourceReference $team): int
     {
-        return (int) $this->connection->delete(EscapeRoomTables::RESULTS, ['team' => $team->toString()]);
+        return (int) $this->connection->executeStatement('DELETE FROM '.EscapeRoomTables::RESULTS.' WHERE '.Rows::same('team'), [$team->toString(), $team->toString()]);
     }
 
     /**

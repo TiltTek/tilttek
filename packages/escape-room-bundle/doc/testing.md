@@ -29,3 +29,12 @@ when@test:
 
 and give the services a clock that does not move — `clock` as a `Symfony\Component\Clock\MockClock` —, so that
 `$clock->sleep(3_600)` runs a countdown to its end before `GameDesk::expireDue()`.
+
+## The migration of the collation
+
+`ServerEscapeRoomTablesCollationTestCase` creates the tables of the version before on MySQL and PostgreSQL, writes rows
+in each, brings them to the tables of the schema listener, and checks that every row is kept, that nothing is left to
+migrate and that identifiers which differ by case or accents are kept apart. `FinalSpacesTestCase` does so for
+identifiers that differ by final spaces, on MySQL and on SQLite. The URLs are read from
+`TILTTEK_ESCAPE_ROOM_TEST_MYSQL_URL` and `TILTTEK_ESCAPE_ROOM_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_MYSQL_URL` and
+`PHIL_TEST_POSTGRESQL_URL`; without them, the tests are skipped.
