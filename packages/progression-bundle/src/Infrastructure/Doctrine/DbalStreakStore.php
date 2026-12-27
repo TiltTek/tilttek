@@ -71,67 +71,85 @@ final readonly class DbalStreakStore implements StreakStore
     #[Override]
     public function units(string $streak, ResourceReference $member): array
     {
-        return array_map(static fn (array $row): int => Rows::integer($row['unit']), $this->connection->fetchAllAssociative(\sprintf('SELECT DISTINCT unit FROM %s WHERE member = ? AND streak = ? ORDER BY unit', ProgressionTables::GESTURES), [$member->toString(), $streak]));
+        return array_map(static fn (array $row): int => Rows::integer($row['unit']), $this->connection->fetchAllAssociative(\sprintf('SELECT DISTINCT unit FROM %s WHERE %s AND streak = ? ORDER BY unit', ProgressionTables::GESTURES, Rows::same('member')), [$member->toString(), $member->toString(), $streak]));
     }
 
     #[Override]
     public function freeze(string $streak, ResourceReference $member, int $unit): bool
     {
-        return 0 < $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (streak, member, unit) VALUES (?, ?, ?)', ProgressionTables::FREEZES), 'member, streak, unit'),
             [$streak, $member->toString(), $unit],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, ProgressionTables::FREEZES, Rows::near('member').' AND streak = ? AND unit = ?', [$member->toString(), $member->toString(), $streak, $unit], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER]);
+        }
+
+        return 0 < $inserted;
     }
 
     #[Override]
     public function thaw(string $streak, ResourceReference $member, int $unit): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ? AND unit = ?', ProgressionTables::FREEZES), [$member->toString(), $streak, $unit], [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND streak = ? AND unit = ?', ProgressionTables::FREEZES, Rows::same('member')), [$member->toString(), $member->toString(), $streak, $unit], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER]);
     }
 
     #[Override]
     public function frozen(string $streak, ResourceReference $member): array
     {
-        return array_map(static fn (array $row): int => Rows::integer($row['unit']), $this->connection->fetchAllAssociative(\sprintf('SELECT unit FROM %s WHERE member = ? AND streak = ? ORDER BY unit', ProgressionTables::FREEZES), [$member->toString(), $streak]));
+        return array_map(static fn (array $row): int => Rows::integer($row['unit']), $this->connection->fetchAllAssociative(\sprintf('SELECT unit FROM %s WHERE %s AND streak = ? ORDER BY unit', ProgressionTables::FREEZES, Rows::same('member')), [$member->toString(), $member->toString(), $streak]));
     }
 
     #[Override]
     public function pause(string $streak, ResourceReference $member, int $unit): bool
     {
-        return 0 < $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (streak, member, unit) VALUES (?, ?, ?)', ProgressionTables::PAUSES), 'member, streak, unit'),
             [$streak, $member->toString(), $unit],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, ProgressionTables::PAUSES, Rows::near('member').' AND streak = ? AND unit = ?', [$member->toString(), $member->toString(), $streak, $unit], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER]);
+        }
+
+        return 0 < $inserted;
     }
 
     #[Override]
     public function unpause(string $streak, ResourceReference $member, int $unit): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ? AND unit = ?', ProgressionTables::PAUSES), [$member->toString(), $streak, $unit], [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND streak = ? AND unit = ?', ProgressionTables::PAUSES, Rows::same('member')), [$member->toString(), $member->toString(), $streak, $unit], [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER]);
     }
 
     #[Override]
     public function paused(string $streak, ResourceReference $member): array
     {
-        return array_map(static fn (array $row): int => Rows::integer($row['unit']), $this->connection->fetchAllAssociative(\sprintf('SELECT unit FROM %s WHERE member = ? AND streak = ? ORDER BY unit', ProgressionTables::PAUSES), [$member->toString(), $streak]));
+        return array_map(static fn (array $row): int => Rows::integer($row['unit']), $this->connection->fetchAllAssociative(\sprintf('SELECT unit FROM %s WHERE %s AND streak = ? ORDER BY unit', ProgressionTables::PAUSES, Rows::same('member')), [$member->toString(), $member->toString(), $streak]));
     }
 
     #[Override]
     public function excuse(Excuse $excuse): bool
     {
-        return 0 < $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?)', ProgressionTables::EXCUSES, self::EXCUSE_COLUMNS), 'excuse_key'),
             [$excuse->key, Rows::utc($excuse->from), Rows::utc($excuse->until), json_encode($excuse->streaks, \JSON_THROW_ON_ERROR), self::members($excuse)],
             [ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE, ParameterType::STRING, ParameterType::STRING],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, ProgressionTables::EXCUSES, Rows::near('excuse_key'), [$excuse->key, $excuse->key]);
+        }
+
+        return 0 < $inserted;
     }
 
     #[Override]
     public function lift(string $key): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE excuse_key = ?', ProgressionTables::EXCUSES), [$key]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ProgressionTables::EXCUSES, Rows::same('excuse_key')), [$key, $key]);
     }
 
     #[Override]
@@ -143,29 +161,35 @@ final readonly class DbalStreakStore implements StreakStore
     #[Override]
     public function share(SharedStreak $shared): bool
     {
-        return 0 < $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', ProgressionTables::SHARED, self::SHARED_COLUMNS), 'share_key'),
             [$shared->key, $shared->streak, $shared->inviter->toString(), $shared->invitee->toString(), Rows::utc($shared->invitedAt), $shared->acceptedAt instanceof DateTimeImmutable ? Rows::utc($shared->acceptedAt) : null, $shared->current, $shared->lastActive],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, Types::DATETIME_IMMUTABLE, ParameterType::INTEGER, ParameterType::INTEGER],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, ProgressionTables::SHARED, Rows::near('share_key'), [$shared->key, $shared->key]);
+        }
+
+        return 0 < $inserted;
     }
 
     #[Override]
     public function acceptShared(string $key, DateTimeImmutable $at): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('UPDATE %s SET accepted_at = ? WHERE share_key = ? AND accepted_at IS NULL', ProgressionTables::SHARED), [Rows::utc($at), $key], [Types::DATETIME_IMMUTABLE, ParameterType::STRING]);
+        return 0 < $this->connection->executeStatement(\sprintf('UPDATE %s SET accepted_at = ? WHERE %s AND accepted_at IS NULL', ProgressionTables::SHARED, Rows::same('share_key')), [Rows::utc($at), $key, $key], [Types::DATETIME_IMMUTABLE]);
     }
 
     #[Override]
     public function unshare(string $key): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE share_key = ?', ProgressionTables::SHARED), [$key]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ProgressionTables::SHARED, Rows::same('share_key')), [$key, $key]);
     }
 
     #[Override]
     public function shared(string $key): ?SharedStreak
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE share_key = ?', self::SHARED_COLUMNS, ProgressionTables::SHARED), [$key]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE %s', self::SHARED_COLUMNS, ProgressionTables::SHARED, Rows::same('share_key')), [$key, $key]);
 
         return false === $row ? null : $this->hydrateShared($row);
     }
@@ -173,7 +197,7 @@ final readonly class DbalStreakStore implements StreakStore
     #[Override]
     public function seeShared(string $key, int $current, ?int $lastActive): void
     {
-        $this->connection->executeStatement(\sprintf('UPDATE %s SET current_run = ?, last_active = ? WHERE share_key = ?', ProgressionTables::SHARED), [$current, $lastActive, $key], [ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING]);
+        $this->connection->executeStatement(\sprintf('UPDATE %s SET current_run = ?, last_active = ? WHERE %s', ProgressionTables::SHARED, Rows::same('share_key')), [$current, $lastActive, $key, $key], [ParameterType::INTEGER, ParameterType::INTEGER]);
     }
 
     #[Override]
@@ -190,7 +214,7 @@ final readonly class DbalStreakStore implements StreakStore
     {
         return array_map(
             $this->hydrateShared(...),
-            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE inviter = ? OR invitee = ? ORDER BY share_key', self::SHARED_COLUMNS, ProgressionTables::SHARED), [$member->toString(), $member->toString()]),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE (%s) OR (%s) ORDER BY share_key', self::SHARED_COLUMNS, ProgressionTables::SHARED, Rows::same('inviter'), Rows::same('invitee')), [$member->toString(), $member->toString(), $member->toString(), $member->toString()]),
         );
     }
 
@@ -198,7 +222,8 @@ final readonly class DbalStreakStore implements StreakStore
     public function remind(Reminder $reminder): void
     {
         $this->connection->transactional(static function (Connection $connection) use ($reminder): void {
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ?', ProgressionTables::REMINDERS), [$reminder->member->toString(), $reminder->streak]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND streak = ?', ProgressionTables::REMINDERS, Rows::same('member')), [$reminder->member->toString(), $reminder->member->toString(), $reminder->streak]);
+            Rows::assertFree($connection, ProgressionTables::REMINDERS, 'member = ? AND streak = ?', [$reminder->member->toString(), $reminder->streak]);
             $connection->executeStatement(
                 \sprintf('INSERT INTO %s (streak, member, minutes, last_unit) VALUES (?, ?, ?, ?)', ProgressionTables::REMINDERS),
                 [$reminder->streak, $reminder->member->toString(), $reminder->minutes, $reminder->lastUnit],
@@ -211,22 +236,22 @@ final readonly class DbalStreakStore implements StreakStore
     public function markReminded(Reminder $read, int $unit): void
     {
         $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET last_unit = ? WHERE member = ? AND streak = ? AND minutes = ?', ProgressionTables::REMINDERS),
-            [$unit, $read->member->toString(), $read->streak, $read->minutes],
-            [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
+            \sprintf('UPDATE %s SET last_unit = ? WHERE %s AND streak = ? AND minutes = ?', ProgressionTables::REMINDERS, Rows::same('member')),
+            [$unit, $read->member->toString(), $read->member->toString(), $read->streak, $read->minutes],
+            [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
         );
     }
 
     #[Override]
     public function stopReminding(string $streak, ResourceReference $member): bool
     {
-        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ?', ProgressionTables::REMINDERS), [$member->toString(), $streak]);
+        return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND streak = ?', ProgressionTables::REMINDERS, Rows::same('member')), [$member->toString(), $member->toString(), $streak]);
     }
 
     #[Override]
     public function reminder(string $streak, ResourceReference $member): ?Reminder
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT streak, member, minutes, last_unit FROM %s WHERE member = ? AND streak = ?', ProgressionTables::REMINDERS), [$member->toString(), $streak]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT streak, member, minutes, last_unit FROM %s WHERE %s AND streak = ?', ProgressionTables::REMINDERS, Rows::same('member')), [$member->toString(), $member->toString(), $streak]);
 
         return false === $row ? null : $this->hydrateReminder($row);
     }
@@ -243,7 +268,7 @@ final readonly class DbalStreakStore implements StreakStore
     #[Override]
     public function state(string $streak, ResourceReference $member): ?StreakState
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE member = ? AND streak = ?', self::STATE_COLUMNS, ProgressionTables::STATES), [$member->toString(), $streak]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE %s AND streak = ?', self::STATE_COLUMNS, ProgressionTables::STATES, Rows::same('member')), [$member->toString(), $member->toString(), $streak]);
 
         return false === $row ? null : $this->hydrate($row);
     }
@@ -252,7 +277,8 @@ final readonly class DbalStreakStore implements StreakStore
     public function save(StreakState $state): void
     {
         $this->connection->transactional(static function (Connection $connection) use ($state): void {
-            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ?', ProgressionTables::STATES), [$state->member->toString(), $state->streak]);
+            $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND streak = ?', ProgressionTables::STATES, Rows::same('member')), [$state->member->toString(), $state->member->toString(), $state->streak]);
+            Rows::assertFree($connection, ProgressionTables::STATES, 'member = ? AND streak = ?', [$state->member->toString(), $state->streak]);
             $connection->executeStatement(
                 \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', ProgressionTables::STATES, self::STATE_COLUMNS),
                 [$state->streak, $state->member->toString(), $state->current, $state->best, $state->start, $state->lastActive, $state->timezone, $state->dayStart],
@@ -264,7 +290,7 @@ final readonly class DbalStreakStore implements StreakStore
     #[Override]
     public function discard(string $streak, ResourceReference $member): void
     {
-        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ? AND streak = ?', ProgressionTables::STATES), [$member->toString(), $streak]);
+        $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND streak = ?', ProgressionTables::STATES, Rows::same('member')), [$member->toString(), $member->toString(), $streak]);
     }
 
     #[Override]
@@ -290,7 +316,7 @@ final readonly class DbalStreakStore implements StreakStore
     public function eraseMember(ResourceReference $member): int
     {
         return $this->connection->transactional(static function (Connection $connection) use ($member): int {
-            $erased = Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE inviter = ? OR invitee = ?', ProgressionTables::SHARED), [$member->toString(), $member->toString()]));
+            $erased = Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE (%s) OR (%s)', ProgressionTables::SHARED, Rows::same('inviter'), Rows::same('invitee')), [$member->toString(), $member->toString(), $member->toString(), $member->toString()]));
 
             // The excuses are the site's, few: read in full, rather than searched in a JSON column each platform reads its own way.
             foreach (self::excusesOn($connection) as $excuse) {
@@ -300,12 +326,12 @@ final readonly class DbalStreakStore implements StreakStore
 
                 $without = $excuse->without($member);
                 $erased += $without instanceof Excuse
-                    ? Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET members = ? WHERE excuse_key = ?', ProgressionTables::EXCUSES), [self::members($without), $excuse->key]))
-                    : Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE excuse_key = ?', ProgressionTables::EXCUSES), [$excuse->key]));
+                    ? Rows::integer($connection->executeStatement(\sprintf('UPDATE %s SET members = ? WHERE %s', ProgressionTables::EXCUSES, Rows::same('excuse_key')), [self::members($without), $excuse->key, $excuse->key]))
+                    : Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', ProgressionTables::EXCUSES, Rows::same('excuse_key')), [$excuse->key, $excuse->key]));
             }
 
             foreach ([ProgressionTables::GESTURES, ProgressionTables::FREEZES, ProgressionTables::PAUSES, ProgressionTables::STATES, ProgressionTables::REMINDERS] as $table) {
-                $erased += Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE member = ?', $table), [$member->toString()]));
+                $erased += Rows::integer($connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', $table, Rows::same('member')), [$member->toString(), $member->toString()]));
             }
 
             return $erased;

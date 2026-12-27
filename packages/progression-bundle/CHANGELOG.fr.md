@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aeb7434fa164a1044a08227e30fec14149bf068e1ac611b296c387a1f65d120b -->
+<!-- phil-dev source-sha256=14fa0465437083db155f72314dcb1cba3a36a255a894cbd68fc57c20af062632 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.6 à l
 - Sur MySQL et MariaDB, l'expérience, les jalons et les séries d'`ann` ne sont plus lus, remplacés, exportés ou effacés
   comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du serveur, qui ignore la casse et les
   accents. `ProgressionTables::configure()` prend la plateforme de la connexion, que l'écouteur de schéma donne.
+- Sur MySQL et MariaDB, l'expérience, les jalons, les séries et les rappels de `ann` ne sont plus lus, comptés, exportés
+  ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases ignorent :
+  les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec
+  `InvalidProgression`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à ce que
+  l'un des deux identifiants soit corrigé.
 
 ## 0.6.0-alpha - 2026-12-26
 

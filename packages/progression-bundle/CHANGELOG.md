@@ -20,6 +20,10 @@ to run.
 - On MySQL and MariaDB, the experience, milestones and streaks of `ann` are no longer read, replaced, exported or erased
   as those of `Ann` or `ánn`: the tables took the default collation of the server, which ignores case and accents.
   `ProgressionTables::configure()` takes the platform of the connection, which the schema listener gives.
+- On MySQL and MariaDB, the experience, the milestones, the streaks and the reminders of `ann` are no longer read,
+  counted, exported or erased as those of a member whose identifier differs by final spaces only, which these databases
+  ignore: the lengths are compared too. A row whose key is already the other's is refused with `InvalidProgression`, and
+  theirs stays as it is. A projection then stops at that activity, until one of the two identifiers is corrected.
 
 ## 0.6.0-alpha - 2026-12-26
 

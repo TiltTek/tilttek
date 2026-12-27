@@ -29,45 +29,51 @@ final readonly class DbalMilestoneStore implements MilestoneStore
     #[Override]
     public function reach(ReachedMilestone $reached): bool
     {
-        return 0 < $this->connection->executeStatement(
+        $inserted = $this->connection->executeStatement(
             Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s, delivered) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', ProgressionTables::MILESTONES, self::COLUMNS), 'subject, track, milestone, season'),
             [$reached->track, $reached->milestone, $reached->subject->toString(), $reached->member->toString(), $reached->season, Rows::utc($reached->reachedAt), $reached->activity, false],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, Types::DATETIME_IMMUTABLE, ParameterType::STRING, ParameterType::BOOLEAN],
         );
+
+        if (0 === $inserted) {
+            Rows::assertFree($this->connection, ProgressionTables::MILESTONES, Rows::near('subject').' AND track = ? AND milestone = ? AND season = ?', [$reached->subject->toString(), $reached->subject->toString(), $reached->track, $reached->milestone, $reached->season]);
+        }
+
+        return 0 < $inserted;
     }
 
     #[Override]
     public function undelivered(ResourceReference $subject): array
     {
-        return $this->milestones('subject = ? AND delivered = ?', [$subject->toString(), false], [ParameterType::STRING, ParameterType::BOOLEAN]);
+        return $this->milestones(Rows::same('subject').' AND delivered = ?', [$subject->toString(), $subject->toString(), false], [ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN]);
     }
 
     #[Override]
     public function markDelivered(ReachedMilestone $reached): void
     {
         $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET delivered = ? WHERE subject = ? AND track = ? AND milestone = ? AND season = ? AND delivered = ?', ProgressionTables::MILESTONES),
-            [true, $reached->subject->toString(), $reached->track, $reached->milestone, $reached->season, false],
-            [ParameterType::BOOLEAN, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN],
+            \sprintf('UPDATE %s SET delivered = ? WHERE %s AND track = ? AND milestone = ? AND season = ? AND delivered = ?', ProgressionTables::MILESTONES, Rows::same('subject')),
+            [true, $reached->subject->toString(), $reached->subject->toString(), $reached->track, $reached->milestone, $reached->season, false],
+            [ParameterType::BOOLEAN, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::BOOLEAN],
         );
     }
 
     #[Override]
     public function of(ResourceReference $subject): array
     {
-        return $this->milestones('subject = ?', [$subject->toString()]);
+        return $this->milestones(Rows::same('subject'), [$subject->toString(), $subject->toString()]);
     }
 
     #[Override]
     public function ofMember(ResourceReference $member): array
     {
-        return $this->milestones('subject = ? OR member = ?', [$member->toString(), $member->toString()]);
+        return $this->milestones(\sprintf('((%s) OR (%s))', Rows::same('subject'), Rows::same('member')), [$member->toString(), $member->toString(), $member->toString(), $member->toString()]);
     }
 
     #[Override]
     public function eraseMember(ResourceReference $member): int
     {
-        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE subject = ? OR member = ?', ProgressionTables::MILESTONES), [$member->toString(), $member->toString()]));
+        return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE (%s) OR (%s)', ProgressionTables::MILESTONES, Rows::same('subject'), Rows::same('member')), [$member->toString(), $member->toString(), $member->toString(), $member->toString()]));
     }
 
     /**

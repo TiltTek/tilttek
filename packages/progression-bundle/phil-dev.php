@@ -55,7 +55,7 @@ return [
             // which every supported platform converts; the tests run on SQLite, whose integer affinity hides it anyway.
             'ArrayItemRemoval' => [
                 'ignoreSourceCodeByRegex' => [
-                    '.*SET current_run = \\?, last_active = \\? WHERE share_key = \\?.*',
+                    '.*SET current_run = \\?, last_active = \\? WHERE %s\', .*',
                 ],
             ],
         ],
