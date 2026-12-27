@@ -20,8 +20,8 @@ firewall.
 ## An export while plays are written
 
 An export reads the plays 200 at a time. One of these plays logged, corrected or deleted meanwhile can move those after
-it: a play may then be missing from the file, or be there twice. Nothing is lost in the log: the same export asked again, while
-nobody writes, holds every play once. A program that reads the file tells two plays apart by their `id`.
+it: a play may then be missing from the file, or be there twice. Nothing is lost in the log: the same export asked again,
+while nobody writes, holds every play once. A program that reads the file tells two plays apart by their `id`.
 
 ## Who reads a play
 

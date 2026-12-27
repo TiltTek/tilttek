@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d69afb2867fa1a3a1363b08a35ddf2122a9ea234a67f2aedfaabda3c0be0b2e -->
+<!-- phil-dev source-sha256=227717cb098293381c09568920822311dd10183587eaa76899dfb2037a10f91c -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
