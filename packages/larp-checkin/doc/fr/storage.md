@@ -1,8 +1,9 @@
-<!-- phil-dev source-sha256=f584ec66a96721c9b1a3eed614a887b351a255c3161c2ae6ea8b7d901ee02b0b -->
+<!-- phil-dev source-sha256=666a75e818487cbe785e303c4fae227fef03627d5065345b524e9583f78ef4c2 -->
 # Les formes stockées
 
-Les règles et les dons sont gardés en valeurs simples : une colonne JSON ou un fichier. Chacun est relu avec chaque
-clé vérifiée, dans son ordre, et un refus nomme la place de la valeur refusée.
+Les règles et les dons sont gardés en valeurs simples : une colonne JSON ou un fichier. Chacun est relu avec chaque clé
+vérifiée, dans n'importe quel ordre (`jsonb` de PostgreSQL et `JSON` de MySQL les rendent dans le leur), et un refus
+nomme la place de la valeur refusée.
 
 ## Les règles
 

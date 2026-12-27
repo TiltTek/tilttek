@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tilttek\Activity\Tests\Unit\Projection;
 
+use Closure;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tilttek\Activity\Activity;
@@ -17,14 +19,17 @@ use Tilttek\Activity\IdempotencyKey;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\Activity\OutOfPlayMembers;
+use Tilttek\Activity\Projection\Checkpoints;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\LiveProjections;
 use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
+use Tilttek\Activity\Projection\RebuildMark;
 use Tilttek\Activity\Tests\Unit\Fixture\Clock;
 use Tilttek\Activity\Tests\Unit\Fixture\Counter;
 
 #[CoversClass(Projector::class)]
+#[CoversClass(RebuildMark::class)]
 #[CoversClass(Projections::class)]
 #[CoversClass(LiveProjections::class)]
 #[CoversClass(InMemoryCheckpoints::class)]
@@ -169,6 +174,192 @@ final class ProjectorTest extends TestCase
         self::assertSame([null, '2026-11-01'], $counter->resets);
         self::assertSame([2, 3], $counter->applied);
         self::assertSame(3, $this->checkpoints->position('counter'));
+    }
+
+    public function testARebuildStoppedInItsFirstBatchIsTakenUpByTheNextCatchUp(): void
+    {
+        foreach (range(1, 3) as $i) {
+            $this->append('k'.$i, 'member:1', 'game.played');
+        }
+
+        $counter = new Counter();
+        $projector = new Projector($this->log, $this->checkpoints);
+        $projector->catchUp($counter);
+
+        $counter->failOn = 1;
+        $this->fails(static fn (): int => $projector->rebuild($counter));
+
+        self::assertSame(3, $projector->lag($counter));
+        self::assertTrue($projector->behind($counter, 3));
+
+        $counter->failOn = null;
+        $counter->applied = [];
+        self::assertSame(3, $projector->catchUp($counter));
+        self::assertSame([1, 2, 3], $counter->applied);
+        self::assertSame(['member:1' => 3], $counter->totals);
+        self::assertSame([null], $counter->resets);
+        self::assertSame(0, $projector->lag($counter));
+        self::assertSame(0, $projector->catchUp($counter));
+    }
+
+    public function testARebuildOfAPeriodStoppedHalfwayGoesOnWithThePeriodAlone(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-11-01');
+        $this->append('b', 'member:1', 'game.played', 2, '2026-11-02');
+        $this->append('c', 'member:1', 'game.played', 4, '2026-10-01');
+        $this->append('d', 'member:1', 'game.played', 8, '2026-11-03');
+
+        $counter = new Counter();
+        $projector = new Projector($this->log, $this->checkpoints, 1);
+        $projector->catchUp($counter);
+
+        $counter->applied = [];
+        $counter->failOn = 4;
+        $this->fails(static fn (): int => $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+        self::assertSame(2, $this->checkpoints->position('counter'));
+
+        // Written before the rebuild is taken up: an older activity, and the cancellation of one.
+        $this->append('e', 'member:1', 'game.played', 16, '2026-10-02');
+        $this->log->cancel(IdempotencyKey::fromString('c'), new DateTimeImmutable());
+
+        $counter->failOn = null;
+        self::assertSame(3, $projector->catchUp($counter));
+        self::assertSame([1, 2, 4, 5, 6], $counter->applied);
+        self::assertSame(['2026-11-01'], $counter->resets);
+        self::assertSame(6, $this->checkpoints->position('counter'));
+
+        $this->append('f', 'member:1', 'game.played', 1, '2026-10-03');
+        self::assertSame(1, $projector->catchUp($counter));
+    }
+
+    public function testARebuildStoppedInItsResetIsResetAgain(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-10-01');
+        $this->append('b', 'member:1', 'game.played', 2, '2026-11-01');
+
+        $counter = new Counter();
+        $projector = new Projector($this->log, $this->checkpoints);
+        $projector->catchUp($counter);
+
+        $counter->applied = [];
+        $counter->failOnReset = true;
+        $this->fails(static fn (): int => $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+        self::assertSame(2, $projector->lag($counter));
+
+        $counter->failOnReset = false;
+        self::assertSame(1, $projector->catchUp($counter));
+        self::assertSame([2], $counter->applied);
+        self::assertSame(['2026-11-01', '2026-11-01'], $counter->resets);
+    }
+
+    /**
+     * @return iterable<string, array{?string, ?string, ?string, list<int>}> the start of the rebuild stopped, the one of
+     *                                                                       the next, the one that wins, what is applied
+     */
+    public static function starts(): iterable
+    {
+        yield 'everything, then a period' => [null, '2026-11-01', null, [1, 2, 3]];
+        yield 'a period, then a shorter one' => ['2026-11-01', '2026-12-01', '2026-11-01', [2, 3]];
+        yield 'a period, then a longer one' => ['2026-12-01', '2026-11-01', '2026-11-01', [2, 3]];
+        yield 'a period, then everything' => ['2026-11-01', null, null, [1, 2, 3]];
+        yield 'a start before the moments of a journal' => ['1969-12-31', '2026-11-01', null, [1, 2, 3]];
+    }
+
+    /**
+     * @param list<int> $applied
+     */
+    #[DataProvider('starts')]
+    public function testARebuildAfterOneStoppedHalfwayKeepsTheEarlierStart(?string $stopped, ?string $asked, ?string $kept, array $applied): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-10-01');
+        $this->append('b', 'member:1', 'game.played', 2, '2026-11-01');
+        $this->append('c', 'member:1', 'game.played', 4, '2026-12-01');
+
+        $projector = new Projector($this->log, $this->checkpoints);
+        $moment = static fn (?string $day): ?DateTimeImmutable => null === $day ? null : new DateTimeImmutable($day.' 00:00:00 UTC');
+
+        $counter = new Counter();
+        $counter->failOn = 3;
+        $this->fails(static fn (): int => $projector->rebuild($counter, $moment($stopped)));
+
+        $counter->failOn = null;
+        $counter->applied = [];
+
+        self::assertSame(\count($applied), $projector->rebuild($counter, $moment($asked)));
+        self::assertSame($applied, $counter->applied);
+        self::assertSame([$stopped, $kept], $counter->resets);
+    }
+
+    /**
+     * The older entry sits before a recent one: a resumed rebuild that read past its end would jump over it.
+     */
+    public function testAResumedRebuildStopsWhereItWasToEnd(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-11-01');
+
+        $projector = new Projector($this->log, $this->checkpoints);
+        $counter = new Counter();
+        $counter->failOn = 1;
+        $this->fails(static fn (): int => $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+
+        $this->append('b', 'member:1', 'game.played', 2, '2026-10-01');
+        $this->append('c', 'member:1', 'game.played', 4, '2026-11-02');
+        $counter->failOn = null;
+
+        self::assertSame(3, $projector->catchUp($counter));
+        self::assertSame([1, 2, 3], $counter->applied);
+    }
+
+    public function testARebuildStoppedInTheSameSecondCountsAsTheEarlierOne(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-11-01');
+
+        $projector = new Projector($this->log, $this->checkpoints);
+        $counter = new Counter();
+        $counter->failOn = 1;
+        $this->fails(static fn (): int => $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+
+        $counter->failOn = null;
+        $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00.5 UTC'));
+
+        self::assertSame(['2026-11-01', '2026-11-01'], $counter->resets);
+        self::assertSame([1], $counter->applied);
+    }
+
+    public function testTheMarkOfARebuildFitsUnderTheLongestNameAndNoOther(): void
+    {
+        $saved = [];
+        $checkpoints = new class($saved) implements Checkpoints {
+            /**
+             * @param array<string, int> $saved
+             */
+            public function __construct(private array &$saved)
+            {
+            }
+
+            public function position(string $projection): int
+            {
+                return $this->saved[$projection] ?? 0;
+            }
+
+            public function save(string $projection, int $position): void
+            {
+                $this->saved[$projection] = $position;
+            }
+        };
+        $this->append('a', 'member:1', 'game.played');
+
+        foreach ([str_repeat('a', 64), str_repeat('a', 63)] as $name) {
+            new Projector($this->log, $checkpoints)->rebuild(new Counter($name));
+        }
+
+        self::assertCount(6, $saved);
+
+        foreach ($saved as $name => $position) {
+            self::assertSame(str_starts_with($name, '#since:') ? 0 : 1, min(1, $position), $name);
+            self::assertLessThanOrEqual(64, \strlen($name));
+            self::assertMatchesRegularExpression('/^(a{63,64}|#(since|end):[0-9a-f]{32})$/D', $name);
+        }
     }
 
     public function testARebuildKeepsTheLaterOfTwoStarts(): void
@@ -360,6 +551,20 @@ final class ProjectorTest extends TestCase
         self::assertTrue($projector->behind(new Counter('games'), 5));
         self::assertFalse($projector->behind(new Counter('games'), 4));
         self::assertFalse($projector->behind(new Counter('games'), 3));
+    }
+
+    /**
+     * @param Closure(): mixed $run
+     */
+    private function fails(Closure $run): void
+    {
+        try {
+            $run();
+        } catch (RuntimeException) {
+            return;
+        }
+
+        self::fail('The failure was swallowed.');
     }
 
     private function append(string $key, string $member, string $verb, int $quantity = 1, string $at = '2026-11-07'): void

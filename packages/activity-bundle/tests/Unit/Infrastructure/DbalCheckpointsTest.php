@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace Tilttek\ActivityBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Tilttek\Activity\Activity;
+use Tilttek\Activity\Log\InMemoryActivityLog;
+use Tilttek\Activity\Projection\Projector;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalCheckpoints;
 use Tilttek\ActivityBundle\Tests\Unit\Fixture\Clock;
+use Tilttek\ActivityBundle\Tests\Unit\Fixture\Counter;
 use UnexpectedValueException;
 
 #[CoversClass(DbalCheckpoints::class)]
@@ -33,6 +39,37 @@ final class DbalCheckpointsTest extends TestCase
 
         $checkpoints->save('points', 40);
         self::assertSame(40, $checkpoints->position('points'));
+    }
+
+    public function testARebuildStoppedHalfwayIsFinishedByTheNextProcess(): void
+    {
+        $connection = Database::connection();
+        $log = new InMemoryActivityLog();
+
+        foreach (['a' => '2026-10-01', 'b' => '2026-11-02', 'c' => '2026-11-03'] as $key => $day) {
+            $log->append(Activity::of($key, 'member:1', 'game.played', new DateTimeImmutable($day.' 00:00:00 UTC')), new DateTimeImmutable());
+        }
+
+        $projector = static fn (): Projector => new Projector($log, new DbalCheckpoints($connection, new Clock()));
+        $points = new Counter('points');
+        $projector()->catchUp($points);
+
+        $points->failOn = 3;
+
+        try {
+            $projector()->rebuild($points, new DateTimeImmutable('2026-11-01 00:00:00 UTC'));
+            self::fail('The failure was swallowed.');
+        } catch (RuntimeException) {
+            self::assertSame(3, $projector()->lag($points));
+        }
+
+        $points->failOn = null;
+        $points->applied = [];
+        self::assertSame(2, $projector()->catchUp($points));
+        self::assertSame([2, 3], $points->applied);
+        self::assertSame(0, $projector()->lag($points));
+        self::assertSame(0, $projector()->catchUp($points));
+        self::assertSame(3, $connection->fetchOne('SELECT COUNT(*) FROM tilttek_activity_checkpoint'));
     }
 
     public function testAPositionWrittenAsTextIsRead(): void

@@ -8,12 +8,14 @@ use Phil\Checkin\Attendance;
 use Phil\Checkin\Contract\CheckInLedger;
 use Tilttek\LarpCheckin\Contract\Roster;
 use Tilttek\LarpCheckin\Exception\InvalidLarpCheckin;
+use Tilttek\LarpCheckin\Internal\Doubt;
 
 /**
  * Who is on the site and who came, read from the ledger of `phil/checkin` for the participants of the roster: the
  * safety list of those still inside when the game ends or the weather turns, and the attendance an award reads. It
  * asks the ledger by batches, never one participant at a time, and keeps nothing between two calls. A participant
- * who left without being scanned out stays on the list: the team goes and looks rather than guesses.
+ * who left without being scanned out stays on the list, and so does one whose presence is to verify: the team goes and
+ * looks rather than guesses.
  */
 final readonly class SiteRegister
 {
@@ -30,7 +32,7 @@ final readonly class SiteRegister
     }
 
     /**
-     * The participants still inside, in the order of the roster.
+     * The participants still inside, and those whose presence is to verify, in the order of the roster.
      *
      * @return list<Presence>
      *
@@ -38,7 +40,7 @@ final readonly class SiteRegister
      */
     public function onSite(): array
     {
-        return array_values(array_filter($this->presences(), static fn (Presence $presence): bool => $presence->inside));
+        return array_values(array_filter($this->presences(), static fn (Presence $presence): bool => $presence->mayBeOnSite()));
     }
 
     /**
@@ -86,7 +88,7 @@ final readonly class SiteRegister
 
             foreach ($batch as $participant) {
                 $attendance = $attendances[$participant->credentialId] ?? Attendance::none();
-                $presences[] = new Presence($participant, $attendance->entries, $attendance->inside, $attendance->lastEntryAt);
+                $presences[] = new Presence($participant, $attendance->entries, $attendance->inside, $attendance->lastEntryAt, Doubt::about($attendance));
             }
         }
 

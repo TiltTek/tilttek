@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27104bd61c6e303c81a94dd30729f37252ba946c3dbc396949350f4f70fa30f6 -->
+<!-- phil-dev source-sha256=6ede89f68ba35b0cfc7de27d4c679b3c286695fce0ddfa21a81de2d9ec8211e3 -->
 # Sur le terrain
 
 ## La liste de sécurité
@@ -8,16 +8,35 @@ dans l'ordre de la liste :
 
 | Méthode | Réponse |
 |---|---|
-| `onSite()` | les participants encore à l'intérieur : la liste que l'équipe appelle quand la partie finit ou que le temps tourne |
+| `onSite()` | les participants encore à l'intérieur et ceux à vérifier : la liste que l'équipe appelle quand la partie finit ou que le temps tourne |
 | `attended(Role ...$roles)` | les participants entrés au moins une fois, des rôles demandés, de tous les rôles quand aucun n'est nommé |
-| `presences()` | chaque participant, avec ses entrées, s'il est à l'intérieur et quand il est entré la dernière fois |
+| `presences()` | chaque participant, avec ses entrées, s'il est à l'intérieur ou à vérifier et quand il est entré la dernière fois |
 
-Chaque réponse est une liste de `Presence` : le participant, le nombre d'entrées, s'il est à l'intérieur et sa
-dernière entrée. Un participant parti sans être scanné à la sortie reste sur la liste de sécurité : l'équipe va voir
-plutôt que de deviner. Une liste tient 20 000 participants au plus, chaque titre une fois ; une liste plus grande, ou
-qui nomme un titre deux fois, est refusée.
+Chaque réponse est une liste de `Presence` : le participant, le nombre d'entrées, s'il est à l'intérieur, sa dernière
+entrée et s'il est à vérifier. Un participant parti sans être scanné à la sortie reste sur la liste de sécurité :
+l'équipe va voir plutôt que de deviner. Une liste tient 20 000 participants au plus, chaque titre une fois ; une liste
+plus grande, ou qui nomme un titre deux fois, est refusée.
 
 Le registre garde une présence par titre : une partie donne à chaque participant un titre à lui.
+
+### Une présence à vérifier
+
+Une porte sans réseau envoie ses lectures plus tard. Quand la sortie d'un participant arrive après son retour, le
+registre le croit dehors alors qu'il est sur le terrain. À partir de la 0.3.2, `phil/checkin` le dit, et
+`Presence::$toVerify` est vrai : le participant reste sur la liste de sécurité, que l'écran marque « à vérifier »,
+jusqu'à sa prochaine lecture faite en ligne. Les lectures ne sont jamais remises en ordre selon leur heure : l'horloge
+d'un appareil peut être fausse. Les versions antérieures de `phil/checkin` ne disent rien du doute, et le participant
+manque à la liste : mettez-le à jour avant une partie qui lit hors ligne.
+
+### Ce que les portes doivent respecter
+
+- **Le titre du terrain est lu aux portes du terrain seulement.** Le registre garde une présence par titre, quel que soit
+  le point de contrôle : une sortie lue à la porte d'un atelier retire le participant de la liste de sécurité alors
+  qu'il est sur le terrain. Donnez aux ateliers des titres à eux, ou n'y lisez aucune sortie.
+- **Un badge réimprimé garde l'identifiant de son titre**, et seul son code change. Sous un nouvel identifiant, le
+  participant manque à la liste, et sa sortie est refusée.
+- **Une sortie refusée laisse le participant sur la liste.** `phil/checkin` refuse la sortie d'un titre révoqué, ou à un
+  point de contrôle que le titre n'ouvre pas : l'équipe à la porte note que la personne est partie.
 
 ## Le don d'expérience
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6a7dff433ea5c6a25464f798b6bd4b691e86139ad36627be5bf83ca52575846 -->
+<!-- phil-dev source-sha256=e8c1f6310fe0a158b978c519d1076b2f858a840b5e017f326a49486c3920f4ba -->
 # Import de collection
 
 Un membre importe sa collection depuis le fichier qu'il exporte d'un autre catalogue. L'import lit le fichier, y trouve
@@ -23,14 +23,15 @@ $import->file->errors; // the rows left out, with their line and why
 ## Le fichier
 
 Un CSV selon la RFC 4180 : une ligne d'en-tête d'abord, en UTF-8 avec ou sans marque d'ordre des octets, des champs
-entre `"` quand ils contiennent le délimiteur, un guillemet ou un saut de ligne. `Columns` dit quelles colonnes sont
-lues, d'après leur en-tête, apparié sans égard à la casse et sans les espaces autour :
+entre `"` quand ils contiennent le délimiteur, un guillemet ou un saut de ligne ; les lignes finissent par CRLF, LF ou
+CR. `Columns` dit quelles colonnes sont lues, d'après leur en-tête, apparié sans égard à la casse et sans les espaces
+autour :
 
 | Colonne | Lue comme |
 |---|---|
 | L'identifiant | Un identifiant de la base, obligatoire |
 | La base, ou une seule base pour le fichier | `boardgamegeek`, `rpggeek` ou `wikidata` |
-| Chaque colonne de statut | `1`, `yes`, `true` ou `x` donnent le statut ; `0`, `no`, `false` ou le vide ne le donnent pas |
+| Chaque colonne de statut | `1`, `yes`, `y`, `oui`, `o`, `true` ou `x` donnent le statut ; `0`, `no`, `n`, `non`, `false` ou le vide ne le donnent pas |
 | La priorité | La priorité d'un souhait, de 1 à 5 |
 | Les parties | Les parties jouées, de 0 à 100 000 |
 
@@ -52,9 +53,10 @@ Le fichier est téléversé par un membre et personne ne l'a vérifié : `Limits
 | `errors` | 100 | Les erreurs de ligne suivantes sont comptées dans `moreErrors`, pas gardées |
 
 Un fichier qui n'est pas en UTF-8, n'a pas d'en-tête ou n'a pas une colonne obligatoire lève `InvalidCollectionFile`.
-Une ligne qui ne peut pas être lue — un identifiant hors de sa forme, un statut qui n'est ni oui ni non, une priorité
-ou des parties hors des bornes, un jeu déjà présent sur une ligne antérieure — est écartée avec son numéro, l'en-tête
-étant la ligne 1, et le lecteur continue.
+Une ligne qui ne peut pas être lue — un identifiant hors de sa forme, un statut qui n'est ni oui ni non, une priorité ou
+des parties hors des bornes, un jeu déjà présent sur une ligne antérieure, une cellule manquante parmi les colonnes
+lues, une cellule remplie au-delà de l'en-tête — est écartée avec son numéro, l'en-tête étant la ligne 1, et le lecteur
+continue.
 
 ## Trouver les jeux
 

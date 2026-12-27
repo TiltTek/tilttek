@@ -111,6 +111,55 @@ final class CollectionReaderTest extends TestCase
         self::assertSame([], $file->rows[1]->statuses);
     }
 
+    public function testTheStatusesAcceptTheirFrenchSpellings(): void
+    {
+        $columns = new Columns('id', IdentifierScheme::RpgGeek, statuses: ['a' => CollectionStatus::Owned, 'b' => CollectionStatus::Wishlist, 'c' => CollectionStatus::WantToPlay]);
+        $file = new CollectionReader()->read("id,a,b,c\n1,Oui,o,Y\n2,Non,N,n\n", $columns);
+
+        self::assertSame([], $file->errors);
+        self::assertSame([CollectionStatus::Owned, CollectionStatus::WantToPlay, CollectionStatus::Wishlist], $file->rows[0]->statuses);
+        self::assertSame([], $file->rows[1]->statuses);
+    }
+
+    #[TestWith(["\r"])]
+    #[TestWith(["\n"])]
+    #[TestWith(["\r\n"])]
+    public function testTheLinesEndAsTheSystemThatWroteTheFileEndsThem(string $end): void
+    {
+        $file = new CollectionReader()->read(implode($end, ['id,own,name', '5,1,"Tide'.$end.'and wave"', '', '6,1,Harbour', '']), new Columns('id', IdentifierScheme::RpgGeek, statuses: ['own' => CollectionStatus::Owned]));
+
+        self::assertSame([], $file->errors);
+        self::assertSame([[2, 'rpggeek:5'], [4, 'rpggeek:6']], array_map(static fn (CollectionRow $row): array => [$row->line, $row->identifier->key()], $file->rows));
+    }
+
+    public function testAFileThatMixesItsLineEndsLosesNoRow(): void
+    {
+        $file = new CollectionReader()->read("id,name\n5,Tide\r6,Harbour\n7,Lantern\r\n", new Columns('id', IdentifierScheme::RpgGeek));
+
+        self::assertSame(['rpggeek:5', 'rpggeek:6', 'rpggeek:7'], array_map(static fn (CollectionRow $row): string => $row->identifier->key(), $file->rows));
+        self::assertSame([], $file->errors);
+    }
+
+    public function testARowHoldsTheColumnsReadAndNoMoreThanTheHeader(): void
+    {
+        $columns = new Columns('id', schemeColumn: 'db', statuses: ['own' => CollectionStatus::Owned, 'trade' => CollectionStatus::ForTrade], priority: 'priority', plays: 'plays');
+        $rows = [
+            'plays,priority,own,trade,db,id,note' => ['1,1,1,1,rpggeek,5' => null, '1,1,1,1,rpggeek' => 'A row holds a cell for each column read.', '1,1,1,1,rpggeek,5,x, ,' => null, '1,1,1,1,rpggeek,5,x,,y' => 'A row has no more cells than the header.'],
+            'id,plays,priority,own,trade,db' => ['5,1,1,1,1' => 'A row holds a cell for each column read.'],
+            'id,db,plays,priority,own,trade' => ['5,rpggeek,1,1,1' => 'A row holds a cell for each column read.', '5,rpggeek,1,1,1,' => null],
+            'id,db,plays,own,trade,priority' => ['5,rpggeek,1,1,1' => 'A row holds a cell for each column read.'],
+            'id,db,priority,own,trade,plays' => ['5,rpggeek,1,1,1' => 'A row holds a cell for each column read.'],
+        ];
+
+        foreach ($rows as $header => $cases) {
+            foreach ($cases as $row => $message) {
+                $file = new CollectionReader()->read($header."\n".$row."\n", $columns);
+                self::assertSame(null === $message ? [] : [$message], array_map(static fn (RowError $error): string => $error->message, $file->errors), $row);
+                self::assertCount(null === $message ? 1 : 0, $file->rows, $row);
+            }
+        }
+    }
+
     /**
      * @return iterable<string, array{string, non-empty-string}>
      */
@@ -118,7 +167,7 @@ final class CollectionReaderTest extends TestCase
     {
         yield 'no identifier' => ['1,,1,,', 'is not an identifier of rpggeek.'];
         yield 'a bad identifier' => ['2,Q3,1,,', '"Q3" is not an identifier of rpggeek.'];
-        yield 'a bad status' => ['3,4,2,,', 'The status owned is 1 or 0, yes or no, true or false, x or empty.'];
+        yield 'a bad status' => ['3,4,2,,', 'The status owned is 1 or 0, yes or no, oui or non, true or false, x or empty.'];
         yield 'a priority of 0' => ['4,5,1,0,', 'The priority of a wish is a whole number from 1 to 5.'];
         yield 'a priority of 6' => ['5,6,1,6,', 'The priority of a wish is a whole number from 1 to 5.'];
         yield 'a priority in words' => ['6,7,1,high,', 'The priority of a wish is a whole number from 1 to 5.'];
@@ -230,7 +279,7 @@ final class CollectionReaderTest extends TestCase
             $contents = "id\n".$random->getBytesFromString('""'.$delimiter.$delimiter." \t\r\v\f\n\nab", $random->getInt(1, 24));
             $stream = fopen('php://memory', 'w+');
             self::assertIsResource($stream);
-            fwrite($stream, $contents);
+            fwrite($stream, str_replace(["\r\n", "\r"], "\n", $contents));
             rewind($stream);
             $expected = [];
 

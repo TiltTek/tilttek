@@ -1,7 +1,8 @@
 # The stored forms
 
-The rulebook and the awards are kept as plain values: a JSON column or a file. Each is read back with every key
-checked, in its order, and a refusal names the place of the value refused.
+The rulebook and the awards are kept as plain values: a JSON column or a file. Each is read back with every key checked,
+in any order — PostgreSQL's `jsonb` and MySQL's `JSON` give them back in their own —, and a refusal names the place of
+the value refused.
 
 ## The rulebook
 

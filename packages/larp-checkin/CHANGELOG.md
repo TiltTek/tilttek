@@ -6,6 +6,21 @@ All notable changes to `tilttek/larp-checkin` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Fixed
+
+- The safety list keeps a participant who came back before their exit, scanned offline, was synchronised:
+  `SiteRegister::onSite()` left them out while they were on the site. `Presence::$toVerify` says that they are to verify,
+  for the screen to show it, and `Presence::mayBeOnSite()` is the rule of the list. **`phil/checkin` says it from
+  0.3.2-alpha on: update it too.** With an earlier version, still accepted, the list is what it was.
+- `EntryRulebook`, `EntryRules` and `ExperienceAward` are read back whatever the order of their keys. The `jsonb` of
+  PostgreSQL and the `JSON` of MySQL give them back in their own, and the form was refused.
+- [On the site](doc/on-site.md) says what the safety list asks of the gates: the credential of the site read at the gates
+  of the site alone, its identifier kept when a badge is printed again, and an exit refused noted by the team.
+
 ## 0.1.3-alpha - 2026-12-26
 
 ### Changed

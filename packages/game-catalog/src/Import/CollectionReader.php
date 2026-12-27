@@ -13,15 +13,15 @@ use Tilttek\GameCatalog\IdentifierScheme;
 
 /**
  * Reads a collection file a member exported: CSV after RFC 4180, a header row first, UTF-8 with or without its byte
- * order mark. The file is refused as a whole only when it cannot be read at all — over its size, too many rows or
- * columns, not UTF-8, without the columns asked for; a row that cannot be read is left out with its reason, and the
- * reader goes on.
+ * order mark, its lines ended by CR LF, LF or CR. The file is refused as a whole only when it cannot be read at all —
+ * over its size, too many rows or columns, not UTF-8, without the columns asked for; a row that cannot be read is left
+ * out with its reason, and the reader goes on.
  */
 final readonly class CollectionReader
 {
-    private const array YES = ['1', 'yes', 'true', 'x'];
+    private const array YES = ['1', 'yes', 'y', 'oui', 'o', 'true', 'x'];
 
-    private const array NO = ['', '0', 'no', 'false'];
+    private const array NO = ['', '0', 'no', 'n', 'non', 'false'];
 
     /**
      * @throws InvalidCollectionFile when the file cannot be read as a whole
@@ -39,6 +39,9 @@ final readonly class CollectionReader
         if (!mb_check_encoding($contents, 'UTF-8')) {
             throw InvalidCollectionFile::because('A collection file is UTF-8.');
         }
+
+        // `fgetcsv()` ends a record at a line feed alone: a file of carriage returns would be one row.
+        $contents = str_replace(["\r\n", "\r"], "\n", $contents);
 
         $file = fopen('php://memory', 'w+');
         \assert(false !== $file);
@@ -124,6 +127,7 @@ final readonly class CollectionReader
         }
 
         $positions = $this->positions($header, $columns);
+        $width = \count($header);
         $rows = [];
         $errors = [];
         $more = 0;
@@ -144,6 +148,10 @@ final readonly class CollectionReader
             try {
                 if (false === $record) {
                     throw InvalidEntry::because(\sprintf('A row has at most %d cells.', $limits->columns));
+                }
+
+                if ([] !== array_filter(\array_slice($record, $width), static fn (?string $cell): bool => '' !== trim((string) $cell))) {
+                    throw InvalidEntry::because('A row has no more cells than the header.');
                 }
 
                 $row = $this->row($line, $record, $positions, $columns, $limits);
@@ -224,6 +232,12 @@ final readonly class CollectionReader
             }
         }
 
+        foreach ([$positions['identifier'], $positions['scheme'], $positions['priority'], $positions['plays'], ...array_keys($positions['statuses'])] as $position) {
+            if (null !== $position && !\array_key_exists($position, $record)) {
+                throw InvalidEntry::because('A row holds a cell for each column read.');
+            }
+        }
+
         $cell = static fn (?int $position): string => null === $position ? '' : trim($record[$position] ?? '');
         $scheme = $columns->scheme ?? IdentifierScheme::tryFrom(strtolower($cell($positions['scheme'])));
 
@@ -239,7 +253,7 @@ final readonly class CollectionReader
             if (\in_array($value, self::YES, true)) {
                 $statuses[$status->value] = $status;
             } elseif (!\in_array($value, self::NO, true)) {
-                throw InvalidEntry::because(\sprintf('The status %s is 1 or 0, yes or no, true or false, x or empty.', $status->value));
+                throw InvalidEntry::because(\sprintf('The status %s is 1 or 0, yes or no, oui or non, true or false, x or empty.', $status->value));
             }
         }
 

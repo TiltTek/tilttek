@@ -34,6 +34,8 @@ final class Counter implements Projection
 
     public ?int $failOn = null;
 
+    public bool $failOnReset = false;
+
     public function __construct(
         private readonly string $name = 'counter',
         private readonly ?Filter $filter = null,
@@ -68,6 +70,11 @@ final class Counter implements Projection
     public function reset(?DateTimeImmutable $since): void
     {
         $this->resets[] = $since?->format('Y-m-d');
+
+        if ($this->failOnReset) {
+            throw new RuntimeException('Failed on the reset.');
+        }
+
         $this->totals = [];
     }
 }

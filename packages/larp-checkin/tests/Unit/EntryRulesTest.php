@@ -127,9 +127,9 @@ final class EntryRulesTest extends TestCase
     {
         $good = ['rules_quiz' => false, 'waiver' => false, 'adult' => false, 'roles' => null, 'factions' => null];
 
-        yield 'missing key' => [['rules_quiz' => false], 'rules: a map of rules_quiz, waiver, adult, roles, factions, in this order.'];
-        yield 'keys out of order' => [['waiver' => false] + $good, 'rules: a map of rules_quiz, waiver, adult, roles, factions, in this order.'];
-        yield 'extra key' => [$good + ['other' => 1], 'rules: a map of rules_quiz, waiver, adult, roles, factions, in this order.'];
+        yield 'missing key' => [['rules_quiz' => false], 'rules: a map of rules_quiz, waiver, adult, roles, factions.'];
+        yield 'a key for another' => [array_diff_key($good, ['adult' => 1]) + ['other' => false], 'rules: a map of rules_quiz, waiver, adult, roles, factions.'];
+        yield 'extra key' => [$good + ['other' => 1], 'rules: a map of rules_quiz, waiver, adult, roles, factions.'];
         yield 'quiz not a boolean' => [array_replace($good, ['rules_quiz' => 1]), 'rules.rules_quiz: true or false.'];
         yield 'waiver not a boolean' => [array_replace($good, ['waiver' => 'yes']), 'rules.waiver: true or false.'];
         yield 'adult not a boolean' => [array_replace($good, ['adult' => null]), 'rules.adult: true or false.'];

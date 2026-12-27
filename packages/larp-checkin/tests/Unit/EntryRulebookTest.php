@@ -91,23 +91,35 @@ final class EntryRulebookTest extends TestCase
     }
 
     /**
+     * A JSON column gives the keys back in an order of its own: jsonb by their length, then by their bytes.
+     */
+    public function testARulebookIsReadWhateverTheOrderOfItsKeys(): void
+    {
+        $rulebook = EntryRulebook::empty()->with('gate', EntryRules::open()->withRulesQuiz()->withFactions('Wolves'));
+
+        self::assertEquals($rulebook, EntryRulebook::fromArray(['checkpoints' => [
+            ['rules' => ['adult' => false, 'roles' => null, 'waiver' => false, 'factions' => ['Wolves'], 'rules_quiz' => true], 'checkpoint' => 'gate'],
+        ], 'version' => 1]));
+    }
+
+    /**
      * @return iterable<string, array{array<mixed>, string}>
      */
     public static function badForms(): iterable
     {
         $rules = EntryRules::open()->toArray();
 
-        yield 'no version' => [['checkpoints' => []], 'rulebook: a map of version 1 and checkpoints, in this order.'];
-        yield 'another version' => [['version' => 2, 'checkpoints' => []], 'rulebook: a map of version 1 and checkpoints, in this order.'];
-        yield 'version as text' => [['version' => '1', 'checkpoints' => []], 'rulebook: a map of version 1 and checkpoints, in this order.'];
+        yield 'no version' => [['checkpoints' => []], 'rulebook: a map of version 1 and checkpoints.'];
+        yield 'another version' => [['version' => 2, 'checkpoints' => []], 'rulebook: a map of version 1 and checkpoints.'];
+        yield 'version as text' => [['version' => '1', 'checkpoints' => []], 'rulebook: a map of version 1 and checkpoints.'];
         yield 'checkpoints not a list' => [['version' => 1, 'checkpoints' => 'gate'], 'checkpoints: a list of checkpoints and their entry rules.'];
         yield 'checkpoints a map' => [['version' => 1, 'checkpoints' => ['gate' => $rules]], 'checkpoints: a list of checkpoints and their entry rules.'];
-        yield 'entry not a map' => [['version' => 1, 'checkpoints' => ['gate']], 'checkpoints[0]: a map of checkpoint and rules, in this order.'];
-        yield 'entry without rules' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate']]], 'checkpoints[0]: a map of checkpoint and rules, in this order.'];
-        yield 'name not a text' => [['version' => 1, 'checkpoints' => [['checkpoint' => 12, 'rules' => $rules]]], 'checkpoints[0]: a map of checkpoint and rules, in this order.'];
-        yield 'rules not a map' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate', 'rules' => true]]], 'checkpoints[0]: a map of checkpoint and rules, in this order.'];
+        yield 'entry not a map' => [['version' => 1, 'checkpoints' => ['gate']], 'checkpoints[0]: a map of checkpoint and rules.'];
+        yield 'entry without rules' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate']]], 'checkpoints[0]: a map of checkpoint and rules.'];
+        yield 'name not a text' => [['version' => 1, 'checkpoints' => [['checkpoint' => 12, 'rules' => $rules]]], 'checkpoints[0]: a map of checkpoint and rules.'];
+        yield 'rules not a map' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate', 'rules' => true]]], 'checkpoints[0]: a map of checkpoint and rules.'];
         yield 'bad name' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate', 'rules' => $rules], ['checkpoint' => 'a b', 'rules' => $rules]]], 'checkpoints[1].checkpoint: A checkpoint identifier'];
-        yield 'bad rules' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate', 'rules' => ['adult' => true] + $rules]]], 'checkpoints[0].rules: a map of rules_quiz'];
+        yield 'bad rules' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate', 'rules' => ['other' => true] + $rules]]], 'checkpoints[0].rules: a map of rules_quiz'];
         yield 'name twice' => [['version' => 1, 'checkpoints' => [['checkpoint' => 'gate', 'rules' => $rules], ['checkpoint' => 'gate', 'rules' => $rules]]], 'checkpoints[1].checkpoint: a checkpoint named once.'];
     }
 

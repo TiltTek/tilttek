@@ -269,20 +269,43 @@ final class FanAwardsTest extends TestCase
         self::assertSame(['a', 'b'], $this->keys($this->awards->candidates('2027', 'novel')));
     }
 
-    public function testACategoryOffersAtMostAHundredNominees(): void
+    public function testACategoryOffersAtMostAHundredOptionsInItsFinal(): void
     {
-        $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
+        foreach ([[true, 99], [false, 100]] as [$noAward, $most]) {
+            $edition = 'of-'.$most;
+            $this->awards->create($edition, 'Fan Awards', [new Category('novel', 'Best novel', noAward: $noAward)]);
 
-        for ($i = 1; $i <= 99; ++$i) {
-            $this->awards->propose('2027', 'novel', new Nominee('n'.$i, 'Novel '.$i));
+            for ($i = 1; $i < $most; ++$i) {
+                $this->awards->propose($edition, 'novel', new Nominee('n'.$i, 'Novel '.$i));
+            }
+
+            $this->awards->advance($edition, Phase::Draft);
+            $this->awards->vote($edition, 'novel', $this->member('1'), [new Nominee('last', 'Last')]);
+
+            $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->awards->propose($edition, 'novel', new Nominee('more', 'More')));
+            $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->awards->vote($edition, 'novel', $this->member('2'), [new Nominee('more', 'More')]));
+            self::assertCount($most, $this->awards->candidates($edition, 'novel'));
         }
+    }
 
-        $this->advance();
-        $this->vote('1', [new Nominee('n100', 'Novel 100')]);
+    public function testAFinalOfAHundredNomineesAlreadyOpenIsVotedOnWithoutNoAward(): void
+    {
+        foreach ([99 => 100, 100 => 100] as $finalists => $options) {
+            $edition = 'of-'.$finalists;
+            $category = new Category('novel', 'Best novel');
+            $this->store->saveEdition(new Edition($edition, 'Fan Awards', [$category], false, Phase::Final, $this->clock->now()));
 
-        $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->awards->propose('2027', 'novel', new Nominee('n101', 'Novel 101')));
-        $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->vote('2', [new Nominee('n101', 'Novel 101')]));
-        self::assertCount(100, $this->awards->candidates('2027', 'novel'));
+            for ($i = 1; $i <= $finalists; ++$i) {
+                $this->store->addCandidate($edition, 'novel', Phase::Final, new Nominee('n'.$i, 'Novel '.$i));
+            }
+
+            self::assertCount($options, $this->awards->finalOptions($edition, 'novel'));
+            self::assertSame(99 === $finalists, \in_array(Nominee::NO_AWARD, $this->awards->finalOptions($edition, 'novel'), true));
+
+            $this->awards->vote($edition, 'novel', $this->member('1'), ['n7', 'n3']);
+            self::assertSame(Phase::Counted, $this->awards->advance($edition, Phase::Final)->phase);
+            self::assertSame(['n7'], $this->keys($this->awards->preview($edition, 'novel')->winners));
+        }
     }
 
     public function testAWriteInOfACandidateDoesNotStopTheBallotFromBeingRead(): void
@@ -301,14 +324,14 @@ final class FanAwardsTest extends TestCase
     {
         $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
 
-        for ($i = 1; $i <= 99; ++$i) {
+        for ($i = 1; $i <= 98; ++$i) {
             $this->awards->propose('2027', 'novel', new Nominee('n'.$i, 'Novel '.$i));
         }
 
         $this->advance();
 
-        $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->vote('1', [new Nominee('n100', 'Novel 100'), new Nominee('n101', 'Novel 101')]));
-        self::assertCount(99, $this->awards->candidates('2027', 'novel'));
+        $this->assertRefused(Refusal::TooManyCandidates, fn () => $this->vote('1', [new Nominee('n99', 'Novel 99'), new Nominee('n100', 'Novel 100')]));
+        self::assertCount(98, $this->awards->candidates('2027', 'novel'));
     }
 
     public function testTheShortlistKeepsTheNomineesUpToItsSizeWhoReceivedAVote(): void

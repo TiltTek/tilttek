@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4542aaf520a754229768a02ddaf7294442e8708cfae46f8edfd9613492e40439 -->
+<!-- phil-dev source-sha256=c7a04a60cc2e1b415e576c1fef228288921e4584f6278cd62245dd81c133236e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/game-shelf` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- Une importation synchronisée passait à « possédé auparavant » les jeux des rangées qu'elle ne pouvait pas lire : une
+  collection entière, quand ses statuts étaient écrits d'une façon que le lecteur refuse. Un fichier qui a une rangée en
+  erreur, ou dans lequel aucun jeu n'a été lu, ne fait plus qu'ajouter et mettre à jour : `copiesPreviouslyOwned` vaut 0,
+  et `CollectionImport::$file` dit quelles rangées corriger avant d'importer de nouveau le fichier. Un membre qui n'a
+  vraiment plus aucun jeu change ses derniers exemplaires à la main.
 
 ## 0.2.1-alpha - 2026-12-26
 

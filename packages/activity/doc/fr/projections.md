@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2ff91ab0df29a26f0275e21c520d7aab7e0a839a241849f6c358dd68047ba98 -->
+<!-- phil-dev source-sha256=5f76b317dcb87f420b0b758e8e32adb1906e91e792d1e2ad0f896f2857e94180 -->
 # Projections
 
 Une projection est un lecteur du journal qui tient son propre état — les points d'un membre, la progression d'un badge,
@@ -56,10 +56,16 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
 - **Reconstruire** remet la projection à zéro à partir de `since` — en entier sans lui — et lui remet de nouveau les
   activités de cette période, depuis le début du journal. Quand le filtre de la projection commence plus tard, le début
   le plus tardif l'emporte.
+- **Une reconstruction arrêtée en route** (un plantage, un déploiement) est terminée par le rattrapage suivant, sur la
+  même période : à partir du dernier lot, ou de la remise à zéro si celle-ci n'était pas finie. D'ici là, `lag()` compte
+  ce qui reste. Une projection qui garde en mémoire ce que sa remise à zéro a oublié, pour ne rien annoncer deux fois,
+  l'a alors perdu et peut annoncer de nouveau.
 - **Une exécution à la fois.** Deux exécutions de la même projection au même moment appliqueraient deux fois les mêmes
   entrées : lancez les rattrapages depuis un seul *worker*, ou sous un verrou.
 
-`Checkpoints` garde la position de chaque projection sous son nom ; `InMemoryCheckpoints` est celui en mémoire.
+`Checkpoints` garde la position de chaque projection sous son nom ; `InMemoryCheckpoints` est celui en mémoire. Le
+projecteur y garde aussi la reconstruction en cours, sous deux noms à lui par projection reconstruite : `#since:` et
+`#end:`, suivis de 32 chiffres hexadécimaux.
 
 ## Projections en direct
 

@@ -49,8 +49,8 @@ final readonly class EntryRulebook
      */
     public static function fromArray(array $stored): self
     {
-        if (['version', 'checkpoints'] !== array_keys($stored) || self::VERSION !== $stored['version']) {
-            throw InvalidLarpCheckin::at('rulebook', \sprintf('a map of version %d and checkpoints, in this order.', self::VERSION));
+        if (!Names::areKeysOf(['version', 'checkpoints'], $stored) || self::VERSION !== $stored['version']) {
+            throw InvalidLarpCheckin::at('rulebook', \sprintf('a map of version %d and checkpoints.', self::VERSION));
         }
 
         if (!\is_array($stored['checkpoints']) || !array_is_list($stored['checkpoints'])) {
@@ -62,8 +62,8 @@ final readonly class EntryRulebook
         foreach ($stored['checkpoints'] as $index => $entry) {
             $place = \sprintf('checkpoints[%d]', $index);
 
-            if (!\is_array($entry) || ['checkpoint', 'rules'] !== array_keys($entry) || !\is_string($entry['checkpoint']) || !\is_array($entry['rules'])) {
-                throw InvalidLarpCheckin::at($place, 'a map of checkpoint and rules, in this order.');
+            if (!\is_array($entry) || !Names::areKeysOf(['checkpoint', 'rules'], $entry) || !\is_string($entry['checkpoint']) || !\is_array($entry['rules'])) {
+                throw InvalidLarpCheckin::at($place, 'a map of checkpoint and rules.');
             }
 
             if ($rulebook->rulesOfName($entry['checkpoint']) instanceof EntryRules) {

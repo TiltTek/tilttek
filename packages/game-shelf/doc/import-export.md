@@ -75,6 +75,10 @@ A synchronized import never touches:
   imported: the identifiers in `unmatched` and `otherKinds` of the `CollectionImport` are looked up in the catalogue,
   one read each.
 
+It moves no copy at all when a row of the file is in error, a game listed twice included, or when no game was read in it:
+the games missing from the import may be those that could not be read. The import then adds and updates only. Show the
+member `$found->file->errors`, and import the file again once it is corrected.
+
 An import of only some kinds of games moves the copies of the other kinds only when the file no longer names them at
 all: a file that still lists them keeps them through `otherKinds`.
 
