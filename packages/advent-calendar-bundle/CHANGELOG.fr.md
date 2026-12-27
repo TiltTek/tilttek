@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10e771be5395fbc15e7f66633d065609e77bc0e5386ed38ecdb6f8b23507759f -->
+<!-- phil-dev source-sha256=d45f98f68c4c2061c2f2817716cb51ee4bb7bc25fe6bd74a8c1b97d88b65fdc7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 
 ### Modifié
 
+- Les dépendances de développement prennent `symfony/dom-crawler`, avec lequel les essais fonctionnels lisent les pages.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure qui sort avec lui, et aucune
   plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche

@@ -17,6 +17,7 @@ nothing to run.
 
 ### Changed
 
+- The development requirements take `symfony/dom-crawler`, which the functional tests read the pages with.
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
