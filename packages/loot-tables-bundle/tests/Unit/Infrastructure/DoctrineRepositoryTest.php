@@ -73,21 +73,48 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertTrue(new LootResults(Shop::drawers(), $repository, new LootDrawer())->verify($earlier));
     }
 
+    public function testATrailingSpaceNamesAnotherOrderWhereTheCollationIgnoresIt(): void
+    {
+        $entityManager = $this->entityManager();
+        // SQLite's RTRIM stands for `utf8mb4_bin`, which pads: `A-1` and `A-1 ` are equal to the server.
+        $entityManager->getClassMetadata(LootDraw::class)->getFieldMapping('orderNumber')->options = ['collation' => 'RTRIM'];
+        $repository = $this->store($entityManager);
+
+        foreach (['A-1 ', 'A-1'] as $number) {
+            $repository->save(LootDraw::commit($number, 'product:shirt', 'loot', 1, 'loot-box:starter', PendingDraw::restore(str_repeat('ef', 32)), Shop::catalog()->box('starter'), null, new DateTimeImmutable('2026-11-08 10:00:00')));
+        }
+
+        self::assertSame(2, $entityManager->getRepository(LootDraw::class)->count(['orderNumber' => 'A-1']));
+
+        foreach (['A-1 ', 'A-1'] as $number) {
+            self::assertSame([$number], array_map(static fn (LootDraw $draw): string => $draw->orderNumber(), $repository->ofOrder($number)));
+        }
+    }
+
     #[Override]
     protected function repository(): LootDrawRepository
     {
-        $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
-        $configuration->enableNativeLazyObjects(true);
-
-        $this->entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
-        new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
-
-        return new DoctrineLootDrawRepository($this->entityManager);
+        return $this->store($this->entityManager());
     }
 
     #[Override]
     protected function clear(): void
     {
         $this->entityManager?->clear();
+    }
+
+    private function entityManager(): EntityManager
+    {
+        $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
+        $configuration->enableNativeLazyObjects(true);
+
+        return $this->entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
+    }
+
+    private function store(EntityManager $entityManager): DoctrineLootDrawRepository
+    {
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+
+        return new DoctrineLootDrawRepository($entityManager);
     }
 }

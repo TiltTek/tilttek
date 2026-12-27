@@ -23,6 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-sodium": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/commerce-bundle": "^0.8@dev",
         "phil/money": "^0.2@dev",
@@ -35,7 +36,6 @@
     },
     "require-dev": {
         "ext-zlib": "*",
-        "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/paged-media": "^0.2@dev",
         "phil/ux-kit-bundle": "^0.11@dev",
@@ -84,7 +84,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

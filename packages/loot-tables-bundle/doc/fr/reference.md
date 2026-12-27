@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e3c15f25a126add5ddcac578a7b412b29d5b42448de671034c3c3eab740f05e -->
+<!-- phil-dev source-sha256=9905acf5dbdbad78e86c117c3e0543e533fc54cc44cdd2043411fdfbf73d438a -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -19,6 +19,7 @@
 | `Domain\Repository\LootDrawRepository` | interface | Le stockage des tirages |
 | `Domain\Exception\LootDrawRefused` | `final class` | Un tirage refusé |
 | `Infrastructure\Doctrine\DoctrineLootDrawRepository` | `final readonly class` | Les tirages dans Doctrine |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Ce que nomme l'application en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Memory\InMemoryLootDrawRepository` | `final class` | Les tirages en mémoire, pour les tests |
 | `Infrastructure\DependencyInjection\LootServices` | `final class` | Les services de la configuration |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | passe du compilateur | Nomme les recettes du kit d'après le sous-répertoire du Toolkit |

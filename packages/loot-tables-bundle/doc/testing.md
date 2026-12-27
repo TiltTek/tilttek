@@ -17,6 +17,9 @@ pays it, lets the core draw it, verifies and rolls again every draw; it renders 
 payment, rolls a draw again with the command, enters dice through the form and its component, and prints the
 production sheet. It is skipped when the event dispatcher, a development dependency, or the PHIL UX kit is missing.
 
+The Integration suite keeps the draws of `A-1` and `a-1` apart and migrates the table of the version before, on the
+servers `PHIL_TEST_MYSQL_URL` (MySQL or MariaDB) and `PHIL_TEST_POSTGRESQL_URL` name; it is skipped without them.
+
 ## Testing an application that uses it
 
 Set `store: memory`. The seeds come from the cryptographic generator in tests too, so a test asserts what holds of
