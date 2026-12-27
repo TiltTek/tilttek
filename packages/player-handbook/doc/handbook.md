@@ -71,6 +71,21 @@ application renders as a page, or passes to phil/paged-media for a PDF. Reading 
 application calls `markRead($campaign, $player, $number)` once the player has seen it. Marking an older edition read
 again leaves the last read as it is.
 
+## A link to one section
+
+`sectionFor($campaign, $player, $key)` gives one section of the latest edition, or of the one numbered, for a link that
+leads a player straight to a rule. The application puts the campaign and the key of the section in the address, never
+the player: it takes the player from the session of whoever follows the link.
+
+```php
+$section = $handbook->sectionFor('campaign-1', $player, 'rest');
+```
+
+The audience is checked each time the link is followed: a link kept, or passed on to another player, shows nothing they
+may not read. A section hidden from the player and a section that does not exist get the same
+`Exception\HandbookNotFound`; the application answers both with the same page, so that a link never tells that a hidden
+section exists.
+
 ## What changed
 
 `changesFor($campaign, $player)` compares what the player reads in the last edition they read with what they read in

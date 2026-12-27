@@ -15,6 +15,8 @@ only what is meant for them, and sees what changed since the edition they last r
   nothing, or is dated before the one in force, is refused.
 - **What changed for me**: since the last edition a player read, the sections added, revised and removed, among the
   ones they may read only: a hidden section that changed never shows.
+- **A link to one section**: the game master sends a player straight to a rule; who may read it is checked again each
+  time, and a hidden section looks like one that does not exist.
 - **Credited sources**: a section taken from another work carries its source and licence; a player's view lists the
   attributions of the sections they read, for the credits page.
 - **Bounded and checked**: 200 sections per edition, 20,000 bytes per section, 100 named players per section, 10,000
@@ -27,7 +29,7 @@ only what is meant for them, and sees what changed since the edition they last r
 |---|---|
 | `SectionKind`, `Audience`, `Attribution`, `Section`, `Edition`: the values | Implemented and tested |
 | `PlayerView`, `Changes`, `Change`, `ChangeKind`: what a player reads and what changed | Implemented and tested |
-| `PlayerHandbook`: publishing, reading, changes, the last read | Implemented and tested, fuzzed |
+| `PlayerHandbook`: publishing, reading, links to a section, changes, the last read | Implemented and tested, fuzzed |
 | `Store\InMemoryHandbookStore`: the store of the tests | Implemented and tested |
 | The bundle: a Doctrine store, the handbook on screen, its PDF | Not started |
 

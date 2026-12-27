@@ -11,12 +11,16 @@ then every guest names the culprit before the host reveals the solution.
   it.
 - **Roles by wish**: each guest picks the role they want, never one handed out by gender; from their wishes, the
   library suggests a cast, first wishes first, which the host keeps or changes.
+- **Latecomers and replacements**: during the evening, the host gives a latecomer an optional role still free, or the
+  role of a guest who left to a newcomer, who reads that role alone.
 - **Booklets by round**: each round opens the next part of every booklet at the host's signal; the host prints every
   booklet whole before the evening.
+- **A guide for the host**: an opening to read aloud, and for each round what happens and when to move on, without the
+  solution.
 - **Clues on cue**: a clue comes as its round opens, or when the host hands it out, to every guest or to the player of
   one character.
-- **The accusation, then the reveal**: every guest names the culprit, and the weapon and the motive when the script asks;
-  they may change their mind until the host reveals the solution and whose accusation was right.
+- **The accusation, then the reveal**: every guest names the culprit, and the weapon and the motive when the script
+  asks; they may change their mind until the host reveals the solution and whose accusation was right.
 - **On tilttek/puzzle-builder**: a mystery is a puzzle-builder scenario whose finale is the accusation, opened by the
   host; the riddles of the evening, a coded letter or a locked box, are puzzles of the same scenario.
 - **Each guest their own**: a guest reads only their own booklet and the clues they received; nobody sees another's
@@ -28,9 +32,9 @@ then every guest names the culprit before the host reveals the solution.
 
 | Part | State |
 |---|---|
-| `Character`, `Clue`, `Accusation`, `Mystery`: the script | Implemented and tested |
+| `Character`, `Clue`, `Accusation`, `HostGuide`, `Mystery`: the script | Implemented and tested |
 | `Party`, `PartyStage`, `Booklet`, `Reveal`: the evening | Implemented and tested |
-| `MurderMystery`: casting, rounds, clues, accusations and the reveal | Implemented and tested, fuzzed |
+| `MurderMystery`: casting, latecomers and replacements, rounds, clues, accusations and the reveal | Implemented and tested, fuzzed |
 | `Store\InMemoryMysteryStore`: the store of the tests | Implemented and tested |
 | The bundle: a Doctrine store, the booklets on screen and in print | Not started |
 

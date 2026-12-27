@@ -42,6 +42,7 @@ final readonly class Letter
      * @param int          $revision            how many times the store has saved it: 0 for a letter not kept yet
      * @param list<string> $withdrawnRecipients the recipients withdrawn from the campaign before it reached them: it
      *                                          never reaches them, even if they are enrolled again
+     * @param bool         $leftUnanswered      whether the game master read it and chose not to answer it
      *
      * @throws InvalidMail when a value is out of its shape, or the letter does not hold together
      */
@@ -70,6 +71,7 @@ final readonly class Letter
         public array $solvedBy = [],
         public int $revision = 0,
         public array $withdrawnRecipients = [],
+        public bool $leftUnanswered = false,
     ) {
         Guard::identifier($id, 'a letter');
         Guard::identifier($campaign, 'a campaign');
@@ -193,6 +195,12 @@ final readonly class Letter
         return $this->with(withdrawnRecipients: [...$this->withdrawnRecipients, $member]);
     }
 
+    /** The letter the game master read and chose not to answer. */
+    public function leftWithoutAnswer(): self
+    {
+        return $this->with(leftUnanswered: true);
+    }
+
     /**
      * The saved form of a letter, one revision on.
      *
@@ -207,6 +215,7 @@ final readonly class Letter
         ?array $readBy = null,
         ?array $solvedBy = null,
         ?array $withdrawnRecipients = null,
+        ?bool $leftUnanswered = null,
     ): self {
         return new self(
             $this->id,
@@ -233,6 +242,7 @@ final readonly class Letter
             $solvedBy ?? $this->solvedBy,
             $this->revision + 1,
             $withdrawnRecipients ?? $this->withdrawnRecipients,
+            $leftUnanswered ?? $this->leftUnanswered,
         );
     }
 }

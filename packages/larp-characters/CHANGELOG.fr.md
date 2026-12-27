@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0d29ea5afeca824806a4e0c93ef0a528dfde5d83f9d01017e02a2a44eee2621 -->
+<!-- phil-dev source-sha256=49688885f4a3c13a7600a319058a111d7372e7f1ce73fb6209b19f3cb78eec8b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/larp-characters` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Requirement` et `SheetTemplate::withRequirements()` : une option de la fiche peut en exiger une autre, tel sort telle
+  classe. Un personnage qui ne respecte pas une exigence est refusé à l'écriture, et un passage à un autre gabarit met
+  le choix de côté, avec sa raison. `SheetTemplate::unmetBy()` donne la première exigence non respectée.
+- `Character::withValues()` écrit plusieurs valeurs d'un coup et ne vérifie les exigences qu'ensuite, pour qu'une classe
+  et ses sorts changent ensemble.
+- La forme stockée d'un gabarit prend une clé `requirements`, omise quand il n'y en a aucune : les formes déjà gardées
+  se lisent comme avant.
+
+### Modifié
+
+- `Character::without()` refuse, par `InvalidLarpCharacters`, de retirer une valeur qu'une autre exige ; un gabarit sans
+  exigence n'est pas concerné.
 
 ## 0.1.0-alpha - 2026-12-18
 

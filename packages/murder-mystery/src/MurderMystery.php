@@ -144,6 +144,60 @@ final readonly class MurderMystery
     }
 
     /**
+     * Gives a latecomer an optional character nobody plays, once the evening has started and until the reveal. They
+     * read its booklet as far as the evening has opened it.
+     *
+     * @throws PartyNotFound   when no party has the identifier, or the member takes no part in it
+     * @throws NotAllowed      when the member is not its host
+     * @throws InvalidMystery  when the mystery has no such character, or the guest is the host
+     * @throws MysteryConflict when the evening has not started or is revealed, the character is not optional, someone
+     *                         plays it, or the guest already plays a role
+     */
+    public function castLate(string $id, string $guest, string $character, string $by): Party
+    {
+        $party = $this->running($id, $by);
+
+        if (!$this->role($this->mystery($party->mystery), $character)->optional) {
+            throw MysteryConflict::because(\sprintf('The character "%s" is not optional: only a replacement takes it once the evening has started.', $character));
+        }
+
+        $player = array_search($character, $party->cast, true);
+
+        if (false !== $player) {
+            throw MysteryConflict::because(\sprintf('"%s" already plays the character "%s".', $player, $character));
+        }
+
+        $this->withoutRole($party, $guest);
+
+        return $this->save($party->withCast([...$party->cast, $guest => $character]));
+    }
+
+    /**
+     * Gives the role of a guest who left to a newcomer, once the evening has started and until the reveal. The guest
+     * who left no longer sees the party, and their accusation goes with them: the newcomer makes their own.
+     *
+     * The newcomer may not play a role already, since they would then know the secrets of two.
+     *
+     * @throws PartyNotFound   when no party has the identifier, or the member takes no part in it
+     * @throws NotAllowed      when the member is not its host
+     * @throws InvalidMystery  when the newcomer is the host, or their identifier is out of its shape
+     * @throws MysteryConflict when the evening has not started or is revealed, the guest plays no role, or the newcomer
+     *                         already plays one
+     */
+    public function replace(string $id, string $guest, string $newcomer, string $by): Party
+    {
+        $party = $this->running($id, $by);
+
+        if (!$party->isGuest($guest)) {
+            throw MysteryConflict::because(\sprintf('"%s" plays no role to take over.', $guest));
+        }
+
+        $this->withoutRole($party, $newcomer);
+
+        return $this->save($party->withReplacement($guest, $newcomer));
+    }
+
+    /**
      * Suggests a role for each guest not cast yet from the characters they wish for: the first wishes are granted
      * first, then the second ones, and so on; between two guests wishing for a character at the same rank, the one
      * listed first gets it. Nothing is written: the host casts what they keep.
@@ -261,7 +315,7 @@ final readonly class MurderMystery
             throw InvalidMystery::because(\sprintf('The mystery leaves no clue "%s" to the host.', $clue));
         }
 
-        if (PartyStage::Playing !== $party->stage && PartyStage::Accusing !== $party->stage) {
+        if (!$this->isRunning($party)) {
             throw MysteryConflict::because('Clues are handed out between the first round and the reveal.');
         }
 
@@ -314,6 +368,18 @@ final readonly class MurderMystery
         $mystery = $this->mystery($this->hosted($id, $by)->mystery);
 
         return array_values(array_map(static fn (Character $character): Booklet => Booklet::of($character, $mystery->rounds), $mystery->characters));
+    }
+
+    /**
+     * What the host keeps at hand to run the evening: the opening to read aloud and the guide of each round, without the
+     * solution. Empty when the script has none.
+     *
+     * @throws PartyNotFound when no party has the identifier, or the member takes no part in it
+     * @throws NotAllowed    when the member is not its host
+     */
+    public function guide(string $id, string $by): HostGuide
+    {
+        return $this->mystery($this->hosted($id, $by)->mystery)->guide;
     }
 
     /**
@@ -460,6 +526,35 @@ final readonly class MurderMystery
         }
 
         return $party;
+    }
+
+    /**
+     * @throws MysteryConflict when the evening has not started, or is revealed
+     */
+    private function running(string $id, string $by): Party
+    {
+        $party = $this->hosted($id, $by);
+
+        if (!$this->isRunning($party)) {
+            throw MysteryConflict::because('A latecomer or a replacement joins between the first round and the reveal.');
+        }
+
+        return $party;
+    }
+
+    private function isRunning(Party $party): bool
+    {
+        return PartyStage::Playing === $party->stage || PartyStage::Accusing === $party->stage;
+    }
+
+    /**
+     * @throws MysteryConflict when the guest already plays a role
+     */
+    private function withoutRole(Party $party, string $guest): void
+    {
+        if ($party->isGuest($guest)) {
+            throw MysteryConflict::because(\sprintf('"%s" already plays a role.', $guest));
+        }
     }
 
     private function save(Party $party): Party

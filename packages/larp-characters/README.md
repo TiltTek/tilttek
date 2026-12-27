@@ -1,6 +1,7 @@
 # tilttek/larp-characters
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/larp-characters/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/larp-characters)
+[![OpenSSF
+Scorecard](https://api.scorecard.dev/projects/github.com/TiltTek/larp-characters/badge)](https://scorecard.dev/viewer/?uri=github.com/TiltTek/larp-characters)
 
 **LARP character sheets whose fields each game declares, assembled and printed in batches before the event.**
 
@@ -14,6 +15,8 @@ sheets held back.
   choices, yes or no, a list of lines; each required or not, read by the player or by the team only.
 - **Values checked when they are set**: a value is never empty, a number stays within its bounds, a pick is one of the
   options, the picks are kept in the order of the options.
+- **Choices that require another**: such a spell for such a class; a sheet that does not hold together is refused when
+  it is written.
 - **Complete sheets**: a sheet is complete when every required field has its value; the batch holds back the others
   unless it is told to print them.
 - **New versions of a template**: a character moved to another version keeps the values the template holds and sets
@@ -37,7 +40,7 @@ sheets held back.
 | Part | State |
 |---|---|
 | `Field`, `FieldType`, `Visibility`: the fields a game declares | Implemented and tested |
-| `Section`, `SheetTemplate`: the sheet of a game | Implemented and tested |
+| `Section`, `SheetTemplate`, `Requirement`: the sheet of a game | Implemented and tested |
 | `Character`: the values of a character, checked; complete sheets | Implemented and tested |
 | `Rebase`, `SetAside`: a character moved to another version of its template | Implemented and tested |
 | `Batch`, `Copy`, `Order`, `Group`, `Sheet`, `SheetSection`, `Line`: printing in batches | Implemented and tested |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e1bac16ed10ea7dd6d2ad8cb92f78d7630bddfa601f17350a594a52c08a7110 -->
+<!-- phil-dev source-sha256=c83bedee95d424857abd78a0c334dcb82086502fa793d66abc23152912e5908b -->
 # Tests
 
 ## Les tests du paquet
@@ -24,6 +24,6 @@ donnez à chaque message une date fixe.
 de trois octets qui suit, dont asseoir et retirer des joueurs : des résultats ou l'exception de la bibliothèque, jamais
 une autre erreur. Les messages sont numérotés sans trou et datés dans l'ordre, un message qui a lancé des dés n'est
 jamais modifié, un joueur ne lit jamais un chuchotement qui n'est pas le sien ni un message caché, ni une scène une fois
-retiré de la partie, la scène que lit un joueur compte les messages de son fil, le tour reste chez un participant, et
-une partie qui ne prend pas de liens n'en garde aucun. `composer fuzz` la lance à partir du corpus sous
-`tests/Fuzz/corpus`.
+retiré de la partie, la scène que lit un joueur compte les messages de son fil et a le résumé tel que gardé, le tour
+reste chez un participant, et une partie qui ne prend pas de liens n'en garde aucun. `composer fuzz` la lance à partir
+du corpus sous `tests/Fuzz/corpus`.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9d3262dd7524925617ed58591d60dd0bb9abc47c5e5d302d046e03e18164f38 -->
+<!-- phil-dev source-sha256=8487c59fd256f26ea9122db2d25c0aa335c571d167ea4a959e759cad4d1ce7d1 -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Exception\LarpCharactersExceptionInterface` : l'attraper les attrape
@@ -16,6 +16,8 @@ toutes.
 |---|---|
 | `Field "hit-points" holds a whole number from 1 to 10.` | Une valeur hors des bornes de son champ. |
 | `Field "faction" holds one of its options.` | Un choix qui n'est pas une option. |
+| `Field "spells" holds "Fireball" only with one of these in field "class": Mage, Sorcerer.` | Un choix sans celui qu'il exige. |
+| `A requirement names the option "Ice", which field "spells" does not offer.` | Une exigence qui ne suit pas les champs. |
 | `The sheet template of "passes" has the field "title" twice.` | Une clé déclarée deux fois. |
 | `The sheet template of "passes" declares no field "class".` | Une clé inconnue. |
 | `Character "aldric" is written against "passes" version 1, not version 2 of "passes": rebase it first.` | Un lot de personnages d'une autre version. |

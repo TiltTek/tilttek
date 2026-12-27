@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85d89557ac0396f21fb5b39321ad16123aa76a85f5d8ababb51ce4fe1901d6dd -->
+<!-- phil-dev source-sha256=35931766333802bf2c17bb9df4171e6b06c68a1fbfb7070e3d4781dc051b0ff9 -->
 # Tests
 
 ## Les tests du paquet
@@ -23,10 +23,10 @@ fragment de `HtmlSheets` à celui attendu.
 `tests/Fuzz/template.php` lit la forme stockée d'un gabarit depuis n'importe quel texte JSON : un gabarit ou
 `InvalidLarpCharacters`, jamais une autre erreur ; un gabarit réécrit se relit en la même forme, et un de ses
 personnages s'imprime. `tests/Fuzz/character.php` passe de la même façon la forme stockée d'un personnage à la version
-du gabarit, la réécrit en la même forme, vérifie qu'une forme lue telle quelle ne perd rien à ce passage, et imprime
-les deux copies. `tests/Fuzz/resume.php` lit de la même façon la forme stockée d'un CV de GNiste, la réécrit en la
-même forme, et vérifie qu'aucun lecteur autre que son titulaire ne lit une entrée cachée, ni quoi que ce soit sans
-consentement. `composer fuzz` les lance depuis le corpus sous `tests/Fuzz/corpus`.
+du gabarit, la réécrit en la même forme, exigences du gabarit comprises, vérifie qu'une forme lue telle quelle ne perd
+rien à ce passage, et imprime les deux copies. `tests/Fuzz/resume.php` lit de la même façon la forme stockée d'un CV de
+GNiste, la réécrit en la même forme, et vérifie qu'aucun lecteur autre que son titulaire ne lit une entrée cachée, ni
+quoi que ce soit sans consentement. `composer fuzz` les lance depuis le corpus sous `tests/Fuzz/corpus`.
 
 ## Le banc
 

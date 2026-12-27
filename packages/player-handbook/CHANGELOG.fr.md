@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89188c43cc4461d5c1e3bb83543cc6587bd8c49dfc66a3169835448c1c6eee3a -->
+<!-- phil-dev source-sha256=623f2f18dda48ba6abbfd57d2f5a28eb4530647bd8c7286ee875adaf3bc1f6e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/player-handbook` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `PlayerHandbook::sectionFor()` : une section telle que le joueur la lit, pour un lien qui y mène directement. Qui peut
+  la lire est revérifié chaque fois, et le refus, `HandbookNotFound::forSection()`, est le même pour une section cachée
+  et pour une section qui n'existe pas.
 
 ## 0.1.0-alpha - 2026-12-15
 

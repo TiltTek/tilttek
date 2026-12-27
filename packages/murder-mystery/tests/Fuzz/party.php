@@ -61,7 +61,11 @@ $config->setTarget(static function (string $input): void {
         $before = $store->party('evening');
 
         try {
-            $moved = match ($a % 8) {
+            // The seeds written before the late moves keep their meaning: they hold no byte from 128 on.
+            $moved = $a >= 128 ? match ($a % 2) {
+                0 => $mysteries->castLate('evening', $members[$c % 4], $characters[intdiv($c, 4) % 4], $member),
+                default => $mysteries->replace('evening', $members[$c % 4], $members[intdiv($c, 4) % 4], $member),
+            } : match ($a % 8) {
                 0, 1 => $mysteries->cast('evening', $members[$c % 4], $characters[intdiv($c, 4) % 4], $member),
                 2 => $mysteries->uncast('evening', $members[$c % 4], $member),
                 3 => $mysteries->start('evening', $member),
@@ -79,13 +83,22 @@ $config->setTarget(static function (string $input): void {
         }
 
         $party = $store->party('evening') ?? throw new LogicException('The party is gone.');
+        $accused = $a < 128 && 6 === $a % 8;
 
-        if (6 === $a % 8 && (!$moved instanceof Accusation || $moved->guess() !== $party->accusations[$member])) {
+        if ($accused && (!$moved instanceof Accusation || $moved->guess() !== $party->accusations[$member])) {
             throw new LogicException("An accusation answers with more than the guest's own guess.");
         }
 
-        if ($party !== $before && 'host' !== $member && 6 !== $a % 8) {
+        if ($party !== $before && 'host' !== $member && !$accused) {
             throw new LogicException('A guest moved the evening on.');
+        }
+
+        if ($a >= 128 && $before instanceof Party) {
+            $kept = array_intersect_key($party->accusations, $before->accusations);
+
+            if ($kept !== $party->accusations || array_diff_assoc($before->cast, $party->cast) !== array_diff_key($before->cast, $party->cast)) {
+                throw new LogicException('A late move changed the role of a guest who stays, or gave a newcomer an accusation.');
+            }
         }
 
         if (array_unique($party->cast) !== $party->cast) {

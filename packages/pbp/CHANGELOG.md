@@ -6,6 +6,18 @@ All notable changes to `tilttek/pbp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+A store of the application keeps `Scene::$summary`.
+
+### Added
+
+- `PlayByPost::summarize()`, `Scene::$summary` and `Scene::summarized()`: where the story of a scene stands, in 2,000
+  bytes at most, written by the game master and read by everyone in the scene. An archived scene may be summarized too,
+  and `openScene()` takes the summary of a new one.
+
 ## 0.2.2-alpha - 2026-12-26
 
 ### Security

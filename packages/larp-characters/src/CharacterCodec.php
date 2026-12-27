@@ -53,6 +53,7 @@ final readonly class CharacterCodec
         }
 
         $character = $this->character($data, $template);
+        $accepted = [];
 
         foreach ($values as $key => $value) {
             $key = (string) $key;
@@ -62,10 +63,10 @@ final readonly class CharacterCodec
                 throw InvalidLarpCharacters::at($place, \sprintf('the sheet template of "%s" declares no such field.', $template->game));
             }
 
-            $character = Stored::wrapped($place, static fn (): Character => $character->with($key, $value));
+            $accepted[$key] = Stored::wrapped($place, static fn (): string|int|bool|array => $template->field($key)->accept($value));
         }
 
-        return $character;
+        return Stored::wrapped('values', static fn (): Character => $character->withValues($accepted));
     }
 
     /**

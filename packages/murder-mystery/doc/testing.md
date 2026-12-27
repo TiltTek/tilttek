@@ -19,7 +19,8 @@ Use `Store\InMemoryMysteryStore`, and a small script of two or three characters 
 ## The fuzz target
 
 `tests/Fuzz/party.php` takes a move from each group of three bytes of its input — cast, take a role back, start, open a
-round, hand out a clue, accuse, reveal — as the host, a guest or a stranger: results or the library's own exception,
-never another error. A refused move writes nothing, only the host moves the evening on, a guest reads no part of their
-booklet beyond the round reached nor a clue meant for another character, a character is played once, and the solution
-stays hidden until the reveal. `composer fuzz` runs it from the corpus under `tests/Fuzz/corpus`.
+round, hand out a clue, accuse, reveal, cast a latecomer, replace a guest — as the host, a guest or a stranger: results
+or the library's own exception, never another error. A refused move writes nothing, only the host moves the evening on,
+a guest reads no part of their booklet beyond the round reached nor a clue meant for another character, a character is
+played once, a newcomer inherits no accusation, and the solution stays hidden until the reveal. `composer fuzz` runs it
+from the corpus under `tests/Fuzz/corpus`.

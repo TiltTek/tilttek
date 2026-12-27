@@ -54,6 +54,7 @@ final readonly class Mystery
      * @param list<Clue>            $clues      200 at most, each handed out in a round of the mystery, to one of its
      *                                          characters or to every guest
      * @param list<Puzzle>          $puzzles    the riddles of the evening, run by tilttek/puzzle-builder
+     * @param HostGuide             $guide      what the host reads to run the evening, no more rounds than the mystery
      *
      * @throws InvalidMystery when a value is out of its shape, or the parts of the script do not fit together
      */
@@ -67,6 +68,7 @@ final readonly class Mystery
         public array $motives = [],
         array $clues = [],
         array $puzzles = [],
+        public HostGuide $guide = new HostGuide(),
     ) {
         Guard::identifier($id, 'a mystery');
         Guard::text($title, self::MAX_TITLE_BYTES, 'The title of a mystery');
@@ -82,6 +84,7 @@ final readonly class Mystery
         }
 
         $this->characters = $byId;
+        Guard::range(\count($guide->rounds), 0, $rounds, 'The rounds of the host guide');
         $this->choices($weapons, 'weapon');
         $this->choices($motives, 'motive');
         $this->clues = $this->readClues($clues);
