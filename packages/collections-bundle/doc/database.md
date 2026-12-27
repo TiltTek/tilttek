@@ -78,9 +78,15 @@ foreach ($tables as $table) {
 
 **`utf8mb4_bin` ignores the spaces that end a text.** The bundle compares the lengths too: of two identifiers that
 differ by these spaces only, neither reads, replaces nor erases what is the other's. A key the first already took is
-refused to the second with `InvalidCollection`, and nothing is written. If a table holds both under one key, the
-migration stops on `Duplicate entry` without losing a row; rename or delete the one with the spaces, then run it again.
-This query finds them; ask it of each table and column that holds an identifier of the application:
+refused to the second with `IdentifierTaken`, and nothing is written.
+
+A projection does not stop on this refusal: it logs the identifier as an error, skips the set completed and goes on for
+the others. Correct one of the two identifiers in your application and in the activity kept, then rebuild the
+projection. A rebuild without a correction gives the same result. Any other error still stops the projection.
+
+If a table holds both under one key, the migration stops on `Duplicate entry` without losing a row; rename or delete the
+one with the spaces, then run it again. This query finds them; ask it of each table and column that holds an identifier
+of the application:
 
 ```sql
 SELECT owner FROM tilttek_collections_copy WHERE owner LIKE '% ';

@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Progression\Contract\DayStartResolver;
@@ -44,6 +45,9 @@ use Tilttek\ProgressionBundle\Infrastructure\Doctrine\DbalStreakStore;
 use Tilttek\ProgressionBundle\Infrastructure\Doctrine\ProgressionSchemaListener;
 use Tilttek\ProgressionBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\ProgressionBundle\Infrastructure\Privacy\ProgressionPrivacy;
+use Tilttek\ProgressionBundle\Infrastructure\Projection\SkippedIdentifiers;
+use Tilttek\ProgressionBundle\Infrastructure\Projection\SkippingMilestoneStore;
+use Tilttek\ProgressionBundle\Infrastructure\Projection\SkippingStreakStore;
 use Tilttek\ProgressionBundle\Infrastructure\Twig\ProgressionExtension;
 use Tilttek\ProgressionBundle\TilttekProgressionBundle;
 
@@ -60,7 +64,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame([
             'service_container', DbalExperienceStore::class, DbalMilestoneStore::class, DbalStreakStore::class, ProgressionSchemaListener::class,
             Tracks::class, StreakRules::class, 'tilttek_progression.timezone', TimezoneResolver::class, 'tilttek_progression.day_start', DispatchingObserver::class, StreakKeeper::class,
-            ProgressionServices::SHARED_LOCK, Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
+            ProgressionServices::SHARED_LOCK, Progression::class, SkippedIdentifiers::class, SkippingMilestoneStore::class, SkippingStreakStore::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
 
         foreach ([ExperienceStore::class => DbalExperienceStore::class, MilestoneStore::class => DbalMilestoneStore::class, StreakStore::class => DbalStreakStore::class] as $port => $store) {
@@ -86,7 +90,10 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame(SymfonySharedStreakLock::class, $container->getDefinition(ProgressionServices::SHARED_LOCK)->getClass());
         self::assertEquals([new Reference('lock.factory')], $container->getDefinition(ProgressionServices::SHARED_LOCK)->getArguments());
         self::assertTrue($container->getDefinition(Progression::class)->isPublic());
-        self::assertEquals([new Reference(Tracks::class), new Reference(StreakKeeper::class), new Reference(ExperienceStore::class), new Reference(MilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), 'progression', new Reference(DayStartResolver::class)], $container->getDefinition(ProgressionProjection::class)->getArguments());
+        self::assertEquals(['progression', new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SkippedIdentifiers::class)->getArguments());
+        self::assertEquals([new Reference(MilestoneStore::class), new Reference(SkippedIdentifiers::class)], $container->getDefinition(SkippingMilestoneStore::class)->getArguments());
+        self::assertEquals([new Reference(StreakStore::class), new Reference(SkippedIdentifiers::class)], $container->getDefinition(SkippingStreakStore::class)->getArguments());
+        self::assertEquals([new Reference(Tracks::class), (clone $container->getDefinition(StreakKeeper::class))->replaceArgument(1, new Reference(SkippingStreakStore::class)), new Reference(ExperienceStore::class), new Reference(SkippingMilestoneStore::class), new Reference('clock'), new Reference(TimezoneResolver::class), new Reference(DispatchingObserver::class), 'progression', new Reference(DayStartResolver::class)], $container->getDefinition(ProgressionProjection::class)->getArguments());
         self::assertSame([FixedDayStart::class, 'at'], $container->getDefinition('tilttek_progression.day_start')->getFactory());
         self::assertSame(['00:00'], $container->getDefinition('tilttek_progression.day_start')->getArguments());
         self::assertSame('tilttek_progression.day_start', (string) $container->getAlias(DayStartResolver::class));
@@ -153,7 +160,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame([
             'service_container', InMemoryExperienceStore::class, InMemoryMilestoneStore::class, InMemoryStreakStore::class,
             Tracks::class, StreakRules::class, 'tilttek_progression.timezone', TimezoneResolver::class, 'tilttek_progression.day_start', DayStartResolver::class, DispatchingObserver::class, StreakKeeper::class,
-            ProgressionServices::SHARED_LOCK, Progression::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
+            ProgressionServices::SHARED_LOCK, Progression::class, SkippedIdentifiers::class, SkippingMilestoneStore::class, SkippingStreakStore::class, ProgressionProjection::class, SweepCommand::class, ShowCommand::class, RemindCommand::class, ExcuseCommand::class, ProgressionExtension::class, ...$this->privacy(),
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryStreakStore::class)->getArguments());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryExperienceStore::class)->getTags());
@@ -191,6 +198,7 @@ final class TilttekProgressionBundleTest extends TestCase
         self::assertSame(ContextTimezone::class, $container->getDefinition(TimezoneResolver::class)->getClass());
         self::assertEquals(['timezone', new Reference('tilttek_progression.timezone')], $container->getDefinition(TimezoneResolver::class)->getArguments());
         self::assertSame('levels', $container->getDefinition(ProgressionProjection::class)->getArgument(7));
+        self::assertSame('levels', $container->getDefinition(SkippedIdentifiers::class)->getArgument(0));
         self::assertSame(['04:00'], $container->getDefinition('tilttek_progression.day_start')->getArguments());
         self::assertSame(ContextDayStart::class, $container->getDefinition(DayStartResolver::class)->getClass());
         self::assertEquals(['day_start', new Reference('tilttek_progression.day_start')], $container->getDefinition(DayStartResolver::class)->getArguments());

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=341afd6558187adbecf539afd1213a88a900db05ed8d0217d82e8b939b691656 -->
+<!-- phil-dev source-sha256=a7aff126103c8adb888b8b0926be672310cda4adb880c8e29440fbee2a520218 -->
 # Les badges dans la base de données
 
 | Table | Une ligne par | Colonnes |
@@ -50,7 +50,14 @@ foreach ($tables as $table) {
 
 **`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux membres dont
 les identifiants ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une table
-garde un seul des deux sous une clé : écrire le second lève `InvalidBadge`, et la ligne du premier reste telle quelle.
+garde un seul des deux sous une clé : écrire le second lève `IdentifierTaken`, et la ligne du premier reste telle
+quelle.
+
+Une projection ne s'arrête pas sur ce refus : elle journalise l'identifiant comme une erreur, saute l'attribution et
+continue pour les autres. Corrigez l'un des deux identifiants dans votre application et dans l'activité gardée, puis
+reconstruisez la projection. Une reconstruction sans correction donne le même résultat. Toute autre erreur arrête encore
+la projection.
+
 Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ;
 renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et
 colonne qui nomme un membre :

@@ -13,7 +13,6 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\Leaderboards\Appearance;
 use Tilttek\Leaderboards\Circle;
 use Tilttek\Leaderboards\Contribution;
-use Tilttek\Leaderboards\Exception\InvalidLeaderboard;
 use Tilttek\Leaderboards\Exclusion;
 use Tilttek\Leaderboards\League\Membership;
 use Tilttek\Leaderboards\League\Movement;
@@ -31,6 +30,7 @@ use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalLeagueStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalScoreStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\DbalSnapshotStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Doctrine\LeaderboardsTables;
+use Tilttek\LeaderboardsBundle\Infrastructure\Exception\IdentifierTaken;
 use Tilttek\LeaderboardsBundle\Infrastructure\Lead\Lead;
 
 /**
@@ -199,8 +199,8 @@ abstract class FinalSpacesTestCase extends TestCase
     {
         try {
             $write();
-        } catch (InvalidLeaderboard $invalidLeaderboard) {
-            self::assertStringContainsString('final spaces', $invalidLeaderboard->getMessage());
+        } catch (IdentifierTaken $identifierTaken) {
+            self::assertStringContainsString('final spaces', $identifierTaken->getMessage());
 
             return;
         }

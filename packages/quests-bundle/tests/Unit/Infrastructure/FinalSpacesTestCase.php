@@ -15,7 +15,6 @@ use Tilttek\Quests\Contribution;
 use Tilttek\Quests\Duel\Duel;
 use Tilttek\Quests\Duel\DuelStatus;
 use Tilttek\Quests\Enrolment;
-use Tilttek\Quests\Exception\InvalidQuest;
 use Tilttek\Quests\Gathering\Invitation;
 use Tilttek\Quests\QuestReader;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalCatalog;
@@ -24,6 +23,7 @@ use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalContributionStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalDuelStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalEnrolmentStore;
 use Tilttek\QuestsBundle\Infrastructure\Doctrine\DbalInvitationStore;
+use Tilttek\QuestsBundle\Infrastructure\Exception\IdentifierTaken;
 
 /**
  * Two identifiers that differ by final spaces only, on a database that ignores them: neither reads, replaces nor erases
@@ -156,8 +156,8 @@ abstract class FinalSpacesTestCase extends TestCase
     {
         try {
             $write();
-        } catch (InvalidQuest $invalidQuest) {
-            self::assertStringContainsString('final spaces', $invalidQuest->getMessage());
+        } catch (IdentifierTaken $identifierTaken) {
+            self::assertStringContainsString('final spaces', $identifierTaken->getMessage());
 
             return;
         }

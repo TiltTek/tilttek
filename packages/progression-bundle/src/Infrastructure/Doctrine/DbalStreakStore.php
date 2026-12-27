@@ -16,6 +16,7 @@ use Tilttek\Progression\Streak\Reminder;
 use Tilttek\Progression\Streak\SharedStreak;
 use Tilttek\Progression\Streak\StreakGesture;
 use Tilttek\Progression\Streak\StreakState;
+use Tilttek\ProgressionBundle\Infrastructure\Exception\IdentifierTaken;
 
 /**
  * The streaks in seven tables, through a DBAL connection: the gestures, one row per streak and activity; the frozen
@@ -276,15 +277,25 @@ final readonly class DbalStreakStore implements StreakStore
     #[Override]
     public function save(StreakState $state): void
     {
-        $this->connection->transactional(static function (Connection $connection) use ($state): void {
+        $this->connection->transactional(function (Connection $connection) use ($state): void {
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s AND streak = ?', ProgressionTables::STATES, Rows::same('member')), [$state->member->toString(), $state->member->toString(), $state->streak]);
-            Rows::assertFree($connection, ProgressionTables::STATES, 'member = ? AND streak = ?', [$state->member->toString(), $state->streak]);
+            $this->assertStateFree($state->streak, $state->member);
             $connection->executeStatement(
                 \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', ProgressionTables::STATES, self::STATE_COLUMNS),
                 [$state->streak, $state->member->toString(), $state->current, $state->best, $state->start, $state->lastActive, $state->timezone, $state->dayStart],
                 [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::INTEGER],
             );
         });
+    }
+
+    /**
+     * Refuses a member whose identifier differs by final spaces only from one that has this streak.
+     *
+     * @throws IdentifierTaken
+     */
+    public function assertStateFree(string $streak, ResourceReference $member): void
+    {
+        Rows::assertFree($this->connection, ProgressionTables::STATES, Rows::near('member').' AND streak = ?', [$member->toString(), $member->toString(), $streak]);
     }
 
     #[Override]

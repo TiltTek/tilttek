@@ -8,7 +8,9 @@
 | `Infrastructure\Doctrine\ProgressionSchemaListener` | The tables in the schema the ORM generates |
 | `Infrastructure\Doctrine\DbalExperienceStore`, `DbalMilestoneStore`, `DbalStreakStore` | The stores on Doctrine DBAL |
 | `Infrastructure\Doctrine\Rows` | The insertion written once and the reading of rows |
+| `Infrastructure\Exception\IdentifierTaken` | The refusal of an identifier that differs by final spaces only from one already kept |
 | `Infrastructure\Event\DispatchingObserver`, `LevelUp`, `LevelDown` | The events |
+| `Infrastructure\Projection\SkippingMilestoneStore`, `SkippingStreakStore`, `SkippedIdentifiers` | The milestones and the streaks as the projection keeps them: skip and log one refused with `IdentifierTaken` |
 | `Infrastructure\Twig\ProgressionExtension` | The Twig functions |
 | `Infrastructure\Console\SweepCommand`, `ShowCommand`, `RemindCommand`, `ExcuseCommand` | The commands |
 | `Infrastructure\Privacy\ProgressionPrivacy` | Export and erasure for `phil/privacy-bundle` |

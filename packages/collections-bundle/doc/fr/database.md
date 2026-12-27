@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93174026dd2fea53b5405fa7c93fc63bb63e82a88d028e2681bf9048e74e54b6 -->
+<!-- phil-dev source-sha256=e347dcce74b7dae133ea29dce34a4f15ce0ccbb190c4b98d1c156877e5f0a097 -->
 # La base de données
 
 ## Les tables
@@ -81,10 +81,16 @@ foreach ($tables as $table) {
 
 **`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux identifiants
 qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une clé que le premier
-a déjà prise est refusée au second par `InvalidCollection`, et rien n'est écrit. Si une table contient les deux sous une
-même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a les
-espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui contient un identifiant de
-l'application :
+a déjà prise est refusée au second par `IdentifierTaken`, et rien n'est écrit.
+
+Une projection ne s'arrête pas sur ce refus : elle journalise l'identifiant comme une erreur, saute la série complétée
+et continue pour les autres. Corrigez l'un des deux identifiants dans votre application et dans l'activité gardée, puis
+reconstruisez la projection. Une reconstruction sans correction donne le même résultat. Toute autre erreur arrête encore
+la projection.
+
+Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ;
+renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et
+colonne qui contient un identifiant de l'application :
 
 ```sql
 SELECT owner FROM tilttek_collections_copy WHERE owner LIKE '% ';

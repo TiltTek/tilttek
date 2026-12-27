@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9f83274cecd04977f1628fe11657f09b9322dd7147562154ddf300b4ccbff52 -->
+<!-- phil-dev source-sha256=992969360730f424341b1728fe398f683e202d98fb1faa7e6ea3e900820d031d -->
 # Base de données
 
 Le bundle ajoute six tables au schéma de sa connexion :
@@ -65,7 +65,14 @@ foreach ($tables as $table) {
 
 **`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Le bundle compare aussi les longueurs : de deux membres dont
 les identifiants ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une table
-garde un seul des deux sous une clé : écrire le second lève `InvalidQuest`, et la ligne du premier reste telle quelle.
+garde un seul des deux sous une clé : écrire le second lève `IdentifierTaken`, et la ligne du premier reste telle
+quelle.
+
+Une projection ne s'arrête pas sur ce refus : elle journalise l'identifiant comme une erreur, saute l'accomplissement et
+continue pour les autres. Corrigez l'un des deux identifiants dans votre application et dans l'activité gardée, puis
+reconstruisez la projection. Une reconstruction sans correction donne le même résultat. Toute autre erreur arrête encore
+la projection.
+
 Si une table contient les deux sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ;
 renommez ou supprimez celle qui a les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et
 colonne qui nomme un membre :

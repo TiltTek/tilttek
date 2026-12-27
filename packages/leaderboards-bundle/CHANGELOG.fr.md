@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78bc9a123cd720df3dbcedec7b266a1b67ee0095d0f801b38d800932def213e4 -->
+<!-- phil-dev source-sha256=a9c014b7745ed16d64f52c4107ccd729cbcfe6eb41df204f535f733ddbeacec3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,8 +33,9 @@ identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau
 - Sur MySQL et MariaDB, les scores, exclusions, ligues, meneurs et apparences de `ann` ne sont plus lus, comptés,
   exportés ni effacés comme ceux d'un membre dont l'identifiant ne diffère que par des espaces finales, que ces bases
   ignorent : les longueurs sont comparées aussi. Une ligne dont la clé est déjà celle de l'autre est refusée avec
-  `InvalidLeaderboard`, et la sienne reste telle quelle. Une projection s'arrête alors à cette activité, jusqu'à ce que
-  l'un des deux identifiants soit corrigé.
+  `IdentifierTaken`, et la sienne reste telle quelle. Une projection le journalise comme une erreur, saute le score ou
+  la place dans la ligue et continue pour les autres ; corrigez l'un des deux identifiants, puis reconstruisez-la. Toute
+  autre erreur l'arrête encore.
 
 ## 0.3.2-alpha - 2026-12-22
 

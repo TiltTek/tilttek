@@ -11,6 +11,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Cache\Adapter\RedisAdapter;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Leaderboards\Boards;
@@ -49,6 +50,9 @@ use Tilttek\LeaderboardsBundle\Infrastructure\Lead\Contract\LeadStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Lead\InMemoryLeadStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Lead\LeadWatch;
 use Tilttek\LeaderboardsBundle\Infrastructure\Privacy\LeaderboardsPrivacy;
+use Tilttek\LeaderboardsBundle\Infrastructure\Projection\SkippedMembers;
+use Tilttek\LeaderboardsBundle\Infrastructure\Projection\SkippingLeagueStore;
+use Tilttek\LeaderboardsBundle\Infrastructure\Projection\SkippingScoreStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\LeaderboardsSchedule;
 use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\TakeDue;
 use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\TakeDueHandler;
@@ -68,7 +72,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         self::assertSame('tilttek_leaderboards', $this->extension()->getAlias());
         self::assertSame([
             'service_container', DbalScoreStore::class, DbalSnapshotStore::class, DbalAppearanceStore::class, DbalLeagueStore::class, DbalLeadStore::class, DbalExclusionStore::class, LeaderboardsSchemaListener::class,
-            Boards::class, DispatchingObserver::class, Leagues::class, Leaderboards::class, LeaderboardProjection::class, SnapshotCommand::class, ShowCommand::class,
+            Boards::class, DispatchingObserver::class, Leagues::class, Leaderboards::class, SkippedMembers::class, SkippingScoreStore::class, SkippingLeagueStore::class, LeaderboardProjection::class, SnapshotCommand::class, ShowCommand::class,
             SettleCommand::class, SlideCommand::class, KitComponents::class, LeaderboardsExtension::class, LeaderboardsPrivacy::class,
         ], array_keys($container->getDefinitions()));
 
@@ -89,7 +93,10 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(Leagues::class)->isPublic());
         self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), '%kernel.secret%', new Reference(ExclusionStore::class)], $container->getDefinition(Leaderboards::class)->getArguments());
         self::assertTrue($container->getDefinition(Leaderboards::class)->isPublic());
-        self::assertEquals([new Reference(Boards::class), new Reference(ScoreStore::class), 'leaderboards', new Reference(Leagues::class), new Reference('clock')], $container->getDefinition(LeaderboardProjection::class)->getArguments());
+        self::assertEquals(['leaderboards', new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SkippedMembers::class)->getArguments());
+        self::assertEquals([new Reference(ScoreStore::class), new Reference(SkippedMembers::class)], $container->getDefinition(SkippingScoreStore::class)->getArguments());
+        self::assertEquals([new Reference(LeagueStore::class), new Reference(SkippedMembers::class)], $container->getDefinition(SkippingLeagueStore::class)->getArguments());
+        self::assertEquals([new Reference(Boards::class), new Reference(SkippingScoreStore::class), 'leaderboards', (clone $container->getDefinition(Leagues::class))->replaceArgument(2, new Reference(SkippingLeagueStore::class))->setPublic(false), new Reference('clock')], $container->getDefinition(LeaderboardProjection::class)->getArguments());
         self::assertSame(['tilttek_activity.projection' => [[]]], $container->getDefinition(LeaderboardProjection::class)->getTags());
         self::assertTrue($container->getDefinition(LeaderboardProjection::class)->isPublic());
 
@@ -168,7 +175,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
 
         self::assertSame([
             'service_container', InMemoryScoreStore::class, InMemorySnapshotStore::class, InMemoryAppearanceStore::class, InMemoryLeagueStore::class, InMemoryLeadStore::class, InMemoryExclusionStore::class,
-            Boards::class, DispatchingObserver::class, Leagues::class, Leaderboards::class, LeaderboardProjection::class, SnapshotCommand::class, ShowCommand::class,
+            Boards::class, DispatchingObserver::class, Leagues::class, Leaderboards::class, SkippedMembers::class, SkippingScoreStore::class, SkippingLeagueStore::class, LeaderboardProjection::class, SnapshotCommand::class, ShowCommand::class,
             SettleCommand::class, SlideCommand::class, KitComponents::class, LeaderboardsExtension::class, LeaderboardsPrivacy::class,
         ], array_keys($container->getDefinitions()));
         self::assertSame([], $container->getDefinition(InMemoryScoreStore::class)->getArguments());
@@ -186,6 +193,7 @@ final class TilttekLeaderboardsBundleTest extends TestCase
         ], $container->getDefinition(Boards::class)->getArgument(0));
         self::assertSame('America/Toronto', $container->getDefinition(Boards::class)->getArgument(1));
         self::assertSame('ranks', $container->getDefinition(LeaderboardProjection::class)->getArgument(2));
+        self::assertSame('ranks', $container->getDefinition(SkippedMembers::class)->getArgument(0));
         self::assertSame('ranks', $container->getDefinition(LeaderboardsExtension::class)->getArgument(1));
         self::assertSame('user', $container->getDefinition(LeaderboardsPrivacy::class)->getArgument(1));
 

@@ -12,7 +12,7 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
-use Tilttek\Leaderboards\Exception\InvalidLeaderboard;
+use Tilttek\LeaderboardsBundle\Infrastructure\Exception\IdentifierTaken;
 use UnexpectedValueException;
 
 /**
@@ -50,12 +50,12 @@ final class Rows
      * @param list<mixed>                              $parameters
      * @param array<int<0, max>, ParameterType|string> $types
      *
-     * @throws InvalidLeaderboard
+     * @throws IdentifierTaken
      */
     public static function assertFree(Connection $connection, string $table, string $condition, array $parameters, array $types = []): void
     {
         if (false !== $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE %s', $table, $condition), $parameters, $types)) {
-            throw InvalidLeaderboard::because('An identifier that differs by final spaces only is already kept, and MySQL and MariaDB take the two for the same: give each its own.');
+            throw new IdentifierTaken();
         }
     }
 

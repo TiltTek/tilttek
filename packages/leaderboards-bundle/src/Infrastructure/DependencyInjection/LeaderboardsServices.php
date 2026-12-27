@@ -10,6 +10,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Cache\Adapter\RedisAdapter;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Scheduler\Schedule;
 use Tilttek\Leaderboards\Boards;
@@ -44,6 +45,9 @@ use Tilttek\LeaderboardsBundle\Infrastructure\Event\DispatchingObserver;
 use Tilttek\LeaderboardsBundle\Infrastructure\Lead\Contract\LeadStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Lead\InMemoryLeadStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Lead\LeadWatch;
+use Tilttek\LeaderboardsBundle\Infrastructure\Projection\SkippedMembers;
+use Tilttek\LeaderboardsBundle\Infrastructure\Projection\SkippingLeagueStore;
+use Tilttek\LeaderboardsBundle\Infrastructure\Projection\SkippingScoreStore;
 use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\LeaderboardsSchedule;
 use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\TakeDue;
 use Tilttek\LeaderboardsBundle\Infrastructure\Scheduler\TakeDueHandler;
@@ -166,8 +170,17 @@ final class LeaderboardsServices
         $container->register(Leaderboards::class, Leaderboards::class)
             ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), new Reference(SnapshotStore::class), new Reference(AppearanceStore::class), new Reference('clock'), new Reference(DispatchingObserver::class), new Reference(Leagues::class), $config['secret'], new Reference(ExclusionStore::class)])
             ->setPublic(true);
+        $container->register(SkippedMembers::class, SkippedMembers::class)
+            ->setArguments([$config['projection'], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+        $container->register(SkippingScoreStore::class, SkippingScoreStore::class)
+            ->setArguments([new Reference(ScoreStore::class), new Reference(SkippedMembers::class)]);
+        $container->register(SkippingLeagueStore::class, SkippingLeagueStore::class)
+            ->setArguments([new Reference(LeagueStore::class), new Reference(SkippedMembers::class)]);
+        $leagues = (clone $container->getDefinition(Leagues::class))
+            ->replaceArgument(2, new Reference(SkippingLeagueStore::class))
+            ->setPublic(false);
         $container->register(LeaderboardProjection::class, LeaderboardProjection::class)
-            ->setArguments([new Reference(Boards::class), new Reference(ScoreStore::class), $config['projection'], new Reference(Leagues::class), new Reference('clock')])
+            ->setArguments([new Reference(Boards::class), new Reference(SkippingScoreStore::class), $config['projection'], $leagues, new Reference('clock')])
             ->addTag(self::PROJECTION_TAG)
             ->setPublic(true);
 

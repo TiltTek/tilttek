@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40939d2ff35a67a9ba456572d3f8224f4abe3c64d86f5f2dfffb4e97fd1b47e2 -->
+<!-- phil-dev source-sha256=6439a3e55937fa22530f6c709653910cf529ae0cdf1a2c1fdd4098e77766b8db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,7 +29,10 @@ qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
   ignore la casse et les accents. `CollectionsTables::configure()` prend la plateforme de la connexion, que l'écouteur
   de schéma donne.
 - Sur MySQL et MariaDB, les exemplaires et les dés d'un membre ne sont plus pris pour ceux d'un identifiant qui ne
-  diffère que par des espaces finales, que ces bases ignorent : les longueurs sont comparées aussi.
+  diffère que par des espaces finales, que ces bases ignorent : les longueurs sont comparées aussi. Une ligne dont la
+  clé est déjà celle de l'autre est refusée avec `IdentifierTaken`, et la sienne reste telle quelle. Une projection le
+  journalise comme une erreur, saute la série complétée et continue pour les autres ; corrigez l'un des deux
+  identifiants, puis reconstruisez-la. Toute autre erreur l'arrête encore.
 - Refuse `tilttek/exchange-bundle` avant la 0.4.0-alpha quand il est installé, où MySQL et MariaDB prenaient pour un
   seul deux membres dont les identifiants diffèrent par la casse ou les accents ; les versions antérieures ne sont plus
   acceptées.

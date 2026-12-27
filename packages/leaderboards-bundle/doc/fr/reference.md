@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61765aa76185badeea70b00e38ce7b2aa1bee7332db2ea5acbc81ae7b197c91d -->
+<!-- phil-dev source-sha256=c64d5500708feaa2a2db71cd30b24d70ceef2b037b1678b579434fbad49b7365 -->
 # Référence
 
 | Classe ou service | Rôle |
@@ -13,8 +13,10 @@
 | `Infrastructure\Doctrine\DbalLeagueStore` | Les paliers, les appartenances et les semaines réglées sur DBAL |
 | `Infrastructure\Doctrine\DbalLeadStore` | Les premières places prises sur DBAL |
 | `Infrastructure\Doctrine\Rows` | L'insertion écrite une seule fois et la lecture d'une ligne |
+| `Infrastructure\Exception\IdentifierTaken` | Le refus d'un identifiant qui ne diffère que par des espaces finales d'un autre déjà gardé |
 | `Infrastructure\Event\DispatchingObserver`, `SnapshotTaken`, `LeagueSettled`, `TopReached` | Un instantané, une semaine réglée et un membre qui a atteint le sommet sous forme d'événements |
 | `Infrastructure\Event\Summit` | Comment un membre a atteint le sommet : première place ou palier le plus haut, les règles que partagent l'événement et l'écran |
+| `Infrastructure\Projection\SkippingScoreStore`, `SkippingLeagueStore`, `SkippedMembers` | Les scores et les ligues tels que la projection les garde : sautent et journalisent celui qui est refusé avec `IdentifierTaken` |
 | `Infrastructure\Twig\LeaderboardsExtension` | Les fonctions Twig |
 | `Infrastructure\Twig\LeagueView` | Ce que montre l'écran de ligue d'un membre |
 | `Infrastructure\Twig\CelebrationView` | Ce que dit la célébration d'un membre |
