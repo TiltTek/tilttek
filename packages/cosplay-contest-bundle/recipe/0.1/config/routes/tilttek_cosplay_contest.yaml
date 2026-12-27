@@ -1,0 +1,3 @@
+tilttek_cosplay_contest:
+    resource: '@TilttekCosplayContestBundle/config/routes.php'
+    prefix: /costume-contests

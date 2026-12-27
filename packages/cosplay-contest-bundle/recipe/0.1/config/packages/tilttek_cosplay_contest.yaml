@@ -1,0 +1,11 @@
+tilttek_cosplay_contest:
+    # The service that says who the viewer is and which contests they run. Everybody is a visitor without it.
+    # contest_access: App\Contest\Access
+    # The service that names the members, and gives those a member may enter with and those who may judge.
+    # contestant_directory: App\Contest\Members
+    # The service that reads the badges of the convention. Without it, there is no public vote.
+    # badge_reader: App\Contest\Badges
+    # The service that keeps the music handed in. Without it, the form asks for none.
+    # music_library: App\Contest\Music
+    # The template the pages extend; they fill its blocks "title" and "body".
+    # layout: base.html.twig

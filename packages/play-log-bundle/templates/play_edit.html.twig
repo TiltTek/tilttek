@@ -1,0 +1,29 @@
+{#
+ # The correction of a play by the member who logged it, and its removal.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_play_log' -%}
+{% block body %}
+<main class="tilttek-play-log">
+    <h1>{{ 'play_edit.title'|trans({game: title}, domain) }}</h1>
+    {{ include('@TilttekPlayLog/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekPlayLog/_notice.html.twig') }}
+    {%- if changed %}
+    <p>{{ 'play_edit.changed'|trans({game: title}, domain) }}</p>
+    {%- endif %}
+    <p><a href="{{ path('tilttek_play_log_game', {play: play.id}) }}">{{ 'games.title_change'|trans({}, domain) }}</a></p>
+    {%- if play.declined is not empty %}
+    <p>{{ 'play_edit.declined'|trans({count: play.declined|length}, domain) }}</p>
+    {%- endif %}
+    {{ include('@TilttekPlayLog/_form.html.twig', {submit: 'play_edit.save'|trans({}, domain), back: path('tilttek_play_log_play', {play: play.id})}) }}
+    <section aria-labelledby="tilttek-play-log-delete">
+        <h2 id="tilttek-play-log-delete">{{ 'delete.title'|trans({}, domain) }}</h2>
+        <p id="tilttek-play-log-delete-help">{{ 'delete.help'|trans({}, domain) }}</p>
+        <form method="post" action="{{ path('tilttek_play_log_delete', {play: play.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('tilttek_play_log') }}">
+            <p><input id="tilttek-play-log-confirm" type="checkbox" name="confirm" value="1" required aria-describedby="tilttek-play-log-delete-help"> <label for="tilttek-play-log-confirm">{{ 'delete.confirm'|trans({}, domain) }}</label></p>
+            {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'danger'} %}{% block content %}{{ 'delete.title'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        </form>
+    </section>
+</main>
+{% endblock %}

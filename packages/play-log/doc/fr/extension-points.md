@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1761abcb774824f40b2fa7d5a2cf195a43fe8cef79fba3e8c3b6cc8c49aa5b4b -->
+<!-- phil-dev source-sha256=45068fb31ffec99a7bf2864b416162558b327ecbb19ec2b53df08f5e52456630 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -99,6 +99,9 @@ adaptateur que l'application écrit. Pour `tilttek/game-night`, dont le `Contrac
 use Override;
 use Tilttek\GameNight\Contract\PlayJournal;
 use Tilttek\GameNight\PlayedGame;
+use Tilttek\PlayLog\Exception\PlayConflict;
+use Tilttek\PlayLog\Exception\PlayNotFound;
+use Tilttek\PlayLog\Exception\PlayRefused;
 use Tilttek\PlayLog\Play;
 use Tilttek\PlayLog\PlayLog;
 use Tilttek\PlayLog\Seat;
@@ -112,14 +115,25 @@ final readonly class NightPlayJournal implements PlayJournal
     #[Override]
     public function record(PlayedGame $play): void
     {
-        $this->log->record(new Play(
-            'night-'.hash('xxh128', implode('|', [$play->night, $play->table, $play->game, $play->playedAt->format('U.u')])),
-            $play->game,
-            $play->players[0],
-            [...Seat::members($play->players), ...Seat::guests($play->guests)],
-            playedAt: $play->playedAt,
-            minutes: $play->minutes,
-        ));
+        $id = $play->id ?? 'night-'.hash('xxh128', implode('|', [$play->night, $play->table, $play->game, $play->playedAt->format('U.u')]));
+
+        try {
+            $this->log->record(new Play(
+                $id,
+                $play->game,
+                $play->players[0],
+                [...Seat::members($play->players), ...Seat::guests($play->guests)],
+                playedAt: $play->playedAt,
+                minutes: $play->minutes,
+            ));
+        } catch (PlayConflict|PlayRefused $refusal) {
+            // Sent twice, the play is in the log already; any other refusal stays one.
+            try {
+                $this->log->play($id);
+            } catch (PlayNotFound) {
+                throw $refusal;
+            }
+        }
     }
 }
 ```
@@ -129,9 +143,9 @@ bornes d'un `PlayedGame` — 30 places, de 1 à 1440 minutes — tiennent dans c
 telles quelles. Les invités deviennent des places anonymes. L'adaptateur décide qui enregistre la partie — ici le
 premier membre de la table, dont la place est liée aussitôt ; les autres confirment la leur, ou sont liés par le
 consentement, puisqu'une soirée où ils étaient présents est le genre d'accord qu'un `PlayerConsent` peut lire — et à
-quel groupe elle appartient, quand l'application garde le groupe d'une soirée. L'identifiant fait de la soirée, de la
-table, du jeu et du moment donne le même identifiant à une partie enregistrée deux fois, que le journal refuse avec
-`PlayRefused`.
+quel groupe elle appartient, quand l'application garde le groupe d'une soirée. Un `PlayedGame` qui a un `id`, comme
+ceux du formulaire de `tilttek/game-night-bundle`, est noté sous celui-ci : envoyée deux fois, la partie reste une.
+Sans `id`, l'identifiant est fait de la soirée, de la table, du jeu et du moment.
 
 ## L'historique de parties du catalogue
 

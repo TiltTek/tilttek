@@ -1,0 +1,8 @@
+{#
+ # When and where a night is, who hosts it and the places there are, on one line.
+ #
+ # night: the `NightLine`
+ #}
+{%- set domain = 'tilttek_game_night' -%}
+{{ 'night.from'|trans({}, domain) }} <time datetime="{{ night.startsAt|date('c') }}">{{ 'night.moment'|trans({at: night.startsAt}, domain) }}</time> {{ 'night.to'|trans({}, domain) }} <time datetime="{{ night.endsAt|date('c') }}">{{ 'night.moment'|trans({at: night.endsAt}, domain) }}</time> · {{ night.venue }} · {{ 'night.host'|trans({name: night.host}, domain) }} · {{ 'night.places'|trans({taken: night.taken, seats: night.seats}, domain) }}
+{%- if night.waiting > 0 %} · {{ 'night.waiting'|trans({count: night.waiting}, domain) }}{% endif -%}

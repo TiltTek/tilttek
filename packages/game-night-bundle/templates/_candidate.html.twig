@@ -1,0 +1,8 @@
+{#
+ # A game proposed to the vote and what it received, on one line.
+ #
+ # game: the `CandidateLine`
+ #}
+{%- set domain = 'tilttek_game_night' -%}
+<strong>{{ game.title }}</strong> · {{ 'vote.received'|trans({count: game.votes, percent: game.percent}, domain) }}
+{%- if game.leads %} · {{ 'vote.leads'|trans({}, domain) }}{% endif -%}

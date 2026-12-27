@@ -1,0 +1,18 @@
+{#
+ # A new night, or another one like a night the member runs.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_night' -%}
+{% block title %}{{ (model is null ? 'plan.title' : 'plan.title_again')|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-night">
+    <h1>{{ (model is null ? 'plan.title' : 'plan.title_again')|trans({}, domain) }}</h1>
+    {{ include('@TilttekGameNight/_nav.html.twig', {current: model is null ? 'plan' : ''}) }}
+    {%- if venues is empty %}
+    <p>{{ 'plan.no_venue'|trans({}, domain) }}</p>
+    {%- else %}
+    <p>{{ (model is null ? 'plan.help' : 'plan.help_again')|trans({count: tables}, domain) }}</p>
+    {{ include('@TilttekGameNight/_form.html.twig', {submit: 'plan.save'|trans({}, domain), back: model is null ? path('tilttek_game_night_hosted') : path('tilttek_game_night_manage', {night: model})}) }}
+    {%- endif %}
+</main>
+{% endblock %}

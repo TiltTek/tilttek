@@ -1,0 +1,13 @@
+{#
+ # A game played at a night, sent to the play log.
+ #}
+{% extends layout %}
+{%- set domain = 'tilttek_game_night' -%}
+{% block title %}{{ 'played.title'|trans({game: title}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-game-night">
+    <h1>{{ 'played.title'|trans({game: title}, domain) }}</h1>
+    {{ include('@TilttekGameNight/_nav.html.twig', {current: ''}) }}
+    {{ include('@TilttekGameNight/_form.html.twig', {submit: 'played.save'|trans({}, domain), back: path('tilttek_game_night_manage', {night: night})}) }}
+</main>
+{% endblock %}

@@ -1,0 +1,9 @@
+{#
+ # What the last form did, read in the flow of the page: saved, or refused and why.
+ #}
+{%- set domain = 'tilttek_play_log' -%}
+{%- if refused %}
+{% component (phil_ux_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ ('refusals.' ~ refused)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- elseif saved %}
+{% component (phil_ux_kit('Alert')) with {variant: 'success'} %}{% block content %}{{ 'saved'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+{%- endif %}

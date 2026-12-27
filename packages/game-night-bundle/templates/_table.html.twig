@@ -1,0 +1,8 @@
+{#
+ # A table on one line: its number, its game, who leads it and the places taken.
+ #
+ # table: the `TableLine`
+ #}
+{%- set domain = 'tilttek_game_night' -%}
+<strong>{{ (table.title is null ? 'table.number' : 'table.name')|trans({number: table.number, game: table.title}, domain) }}</strong> · {{ 'night.places'|trans({taken: table.taken, seats: table.seats}, domain) }}
+{%- if table.leader is not null %} · {{ 'tables.leader'|trans({name: table.leader}, domain) }}{% endif -%}

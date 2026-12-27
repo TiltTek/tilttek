@@ -76,11 +76,20 @@ final readonly class GameNights
     /**
      * Adds a table, or replaces the table of the same identifier; members waiting take the seats it adds.
      *
-     * @throws NightRefused when the night is cancelled, or the table has fewer seats than the places taken at it
+     * @param ?Table $replacing the table as it was read, to replace that one only; null to replace whatever is there
+     *
+     * @throws NightRefused  when the night is cancelled, or the table has fewer seats than the places taken at it
+     * @throws NightConflict when the table is no longer the one that was read
      */
-    public function addTable(string $night, Table $table): GameNight
+    public function addTable(string $night, Table $table, ?Table $replacing = null): GameNight
     {
-        return $this->change($night, static fn (GameNight $kept): GameNight => $kept->withTable($table));
+        return $this->change($night, static function (GameNight $kept) use ($table, $replacing): GameNight {
+            if ($replacing instanceof Table && true !== $kept->table($table->id)?->equals($replacing)) {
+                throw NightConflict::changed($kept->id);
+            }
+
+            return $kept->withTable($table);
+        });
     }
 
     /**

@@ -86,6 +86,36 @@ final class GameNightsTest extends TestCase
         self::assertSame(3, $this->nights->get('n-1')->version);
     }
 
+    public function testATableReplacesTheOneThatWasReadOnly(): void
+    {
+        $this->published();
+        $read = $this->nights->get('n-1')->table('t-1');
+        $changed = $this->nights->addTable('n-1', new Table('t-1', 3), $read);
+        self::assertEquals([new Table('t-1', 3)], $changed->tables);
+
+        // Somebody else had read the first one too.
+        try {
+            $this->nights->addTable('n-1', new Table('t-1', 5), $read);
+            self::fail('The table changed since it was read.');
+        } catch (NightConflict) {
+            self::assertEquals([new Table('t-1', 3)], $this->nights->get('n-1')->tables);
+        }
+
+        // Without the table read, the last one written stays.
+        self::assertEquals([new Table('t-1', 5)], $this->nights->addTable('n-1', new Table('t-1', 5))->tables);
+    }
+
+    public function testATableReadThenRemovedIsNotAddedBack(): void
+    {
+        $this->published();
+        $this->nights->addTable('n-1', $read = new Table('t-2', 3));
+        $this->nights->removeTable('n-1', 't-2');
+
+        $this->expectException(NightConflict::class);
+
+        $this->nights->addTable('n-1', new Table('t-2', 4), $read);
+    }
+
     public function testANightIsNotPlannedInThePast(): void
     {
         $this->expectException(NightRefused::class);

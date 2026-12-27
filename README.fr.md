@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=643c25a10b8c63a69568195a2edf686ea969208cf956010c9741e0022e986ec8 -->
+<!-- phil-dev source-sha256=992837c4ba72bc42e178b6287a35d0515e39190ac5c0c5d36851a1485fa623f8 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -90,6 +90,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/predictions`](https://github.com/TiltTek/predictions) | Laisser les membres prédire l'issue d'événements datés, comme une finale, et récompenser en points les choix justes ou bien calibrés, payés une seule fois, sans mise et sans argent. |
 | [`tilttek/fan-awards`](https://github.com/TiltTek/fan-awards) | Mener des prix du public par tours : mises en nomination ouvertes avec propositions libres, une demi-finale, une finale classée avec une option « aucun prix », des règles d'admissibilité, des comptes par phil/poll. |
 | [`tilttek/cosplay-contest`](https://github.com/TiltTek/cosplay-contest) | Un concours de costumes : divisions, inscriptions et liste d'attente, ordre de passage tiré d'une graine, notes du jury, vote du public par badge, et les prix. |
+| [`tilttek/cosplay-contest-bundle`](https://github.com/TiltTek/cosplay-contest-bundle) | Des concours de costumes dans une application Symfony : inscriptions et liste d'attente, jury, ordre de passage, vote du public par badge et prix. |
 
 ### Construction de jeux
 
@@ -119,6 +120,8 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/session-prep`](https://github.com/TiltTek/session-prep) | Préparer une séance de jeu : scènes, secrets et leurs indices, PNJ, lieux, notes et liste de contrôle, avec ce que la table révèle noté et les restes reportés. |
 | [`tilttek/gm-tips`](https://github.com/TiltTek/gm-tips) | De courts conseils pour les meneurs de jeu, choisis selon la situation du moment, comme un joueur discret ou un combat qui traîne, et écrits avec leurs sources citées. |
 | [`tilttek/session-scheduler`](https://github.com/TiltTek/session-scheduler) | Garder le cap sur les séances d'une campagne : dates récurrentes planifiées par lots, absences avec préavis, reports, meneurs remplaçants et rappels. |
+| [`tilttek/play-log-bundle`](https://github.com/TiltTek/play-log-bundle) | Un carnet de parties dans une application Symfony : les membres notent leurs parties avec scores et gagnants, confirment les places qu'on leur donne, et lisent leurs statistiques et celles de leurs groupes. |
+| [`tilttek/game-night-bundle`](https://github.com/TiltTek/game-night-bundle) | Des soirées de jeux dans une application Symfony : les membres s'inscrivent avec un invité, attendent une place, choisissent une table et votent pour les jeux que leurs animateurs prévoient. |
 | [`tilttek/session-scheduler-bundle`](https://github.com/TiltTek/session-scheduler-bundle) | Les séances d'une campagne dans une application Symfony : dates récurrentes, présences et absences, maîtres de jeu remplaçants, rappels et un calendrier iCalendar par personne. |
 | [`tilttek/legacy-campaign`](https://github.com/TiltTek/legacy-campaign) | Des campagnes à héritage pour les jeux de table : éléments débloqués ou détruits pour de bon, enveloppes scellées ouvertes par les événements, et journal de chaque changement permanent. |
 | [`tilttek/west-marches`](https://github.com/TiltTek/west-marches) | Des campagnes ouvertes menées par plusieurs meneurs : sorties proposées par les joueurs, groupes changeants, compte rendu obligatoire et carte commune qui se découvre. |

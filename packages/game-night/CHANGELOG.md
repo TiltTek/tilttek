@@ -6,6 +6,17 @@ All notable changes to `tilttek/game-night` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `NightPlays::record()` takes the identifier of the play, which `PlayedGame` carries as `$id`: a form sent twice sends
+  one play. A `PlayJournal` keeps one play for an identifier; those written before keep both until they read it.
+- `GameNights::addTable()` takes the table as it was read, to replace that one only: `NightConflict` is raised when
+  somebody else changed it meanwhile. `Table::equals()` compares two tables.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Security
