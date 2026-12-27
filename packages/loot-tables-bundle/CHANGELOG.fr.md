@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d2ee954e4c54ce7d85e0fa94d3d067611d747fa73f09d47e863141e1eef033e -->
+<!-- phil-dev source-sha256=77f35614fa0d029c48b4d30458b5504ee2765f87c0806a4bacd6137c8776f41e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une
+  pour l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.2-alpha - 2026-12-26
 

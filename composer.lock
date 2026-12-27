@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "297018d2a6828ff5310d9a613f52e771",
+    "content-hash": "2881f3be6940495dee21d20e34bbcb25",
     "packages": [],
     "packages-dev": [
         {
@@ -2082,17 +2082,11 @@
         },
         {
             "name": "phil/commerce-bundle",
-            "version": "0.6.1-alpha",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/parler-haut-interagir-librement/commerce-bundle.git",
-                "reference": "01fe8f62507ebb0daa34d516e5769e5b0921a303"
-            },
+            "version": "dev-main",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/commerce-bundle/zipball/01fe8f62507ebb0daa34d516e5769e5b0921a303",
-                "reference": "01fe8f62507ebb0daa34d516e5769e5b0921a303",
-                "shasum": ""
+                "type": "path",
+                "url": "../../Phil/phil/packages/commerce-bundle",
+                "reference": "b3410842e4cce9e3324beedf66b5de2e06f16090"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
@@ -2105,7 +2099,7 @@
                 "phil/ddd-bundle": "^0.5@dev",
                 "phil/money": "^0.1@dev || ^0.2@dev",
                 "phil/paged-media": "^0.2@dev",
-                "phil/safe-http": "^0.5.1@dev",
+                "phil/safe-http": "^0.5.1@dev || ^0.6@dev",
                 "phil/tax": "^0.1.1@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
@@ -2118,10 +2112,16 @@
                 "symfony/uid": "^8.2",
                 "symfony/workflow": "^8.2.2"
             },
+            "conflict": {
+                "phil/privacy-bundle": "<0.6.4"
+            },
             "require-dev": {
                 "doctrine/doctrine-bundle": "^3.4",
                 "doctrine/persistence": "^4.2",
+                "ext-posix": "*",
                 "ext-zlib": "*",
+                "phil/bench": "^0.1@dev",
+                "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
                 "phpunit/phpunit": "^13.4",
                 "symfony/console": "^8.2",
                 "symfony/event-dispatcher": "^8.2",
@@ -2129,10 +2129,13 @@
                 "symfony/http-kernel": "^8.2.2",
                 "symfony/process": "^8.2"
             },
+            "suggest": {
+                "phil/privacy-bundle": "For the wish lists of a member in the export and the erasure of their data"
+            },
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.6.x-dev"
+                    "dev-main": "0.8.x-dev"
                 }
             },
             "autoload": {
@@ -2140,7 +2143,11 @@
                     "Phil\\CommerceBundle\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Phil\\CommerceBundle\\Tests\\": "tests/"
+                }
+            },
             "license": [
                 "MIT"
             ],
@@ -2154,12 +2161,10 @@
             ],
             "description": "The core of a Symfony store: orders, prices, taxes, payments and receipts with their PDF invoices, on which separate modules plug to sell more kinds of things.",
             "homepage": "https://ph-il.ca",
-            "support": {
-                "issues": "https://github.com/parler-haut-interagir-librement/commerce-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/commerce-bundle/tree/0.6.1-alpha"
-            },
-            "time": "2026-12-22T22:00:00+00:00",
-            "published-time": "2026-12-23T01:04:49+00:00"
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "phil/content-warnings",
