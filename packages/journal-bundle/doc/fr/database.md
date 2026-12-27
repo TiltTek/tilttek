@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e3756972b6cbdd845d14a02f04ac58e762fb0d6aed828b2e5c6ee3f710c5f21 -->
+<!-- phil-dev source-sha256=8882732841ff842c88dc060ae3e778108ea70b8263b1ef160bfeede28b76549a -->
 # Les entrées en base de données
 
 `DbalJournalStore` implémente `Tilttek\Journal\Contract\JournalStoreInterface` sur une connexion Doctrine DBAL, dans
@@ -26,6 +26,9 @@ identifiant, son texte dans `body`, son genre, son public, son secret, son origi
 jusqu'à 20 000 caractères UTF-8 : MySQL et MariaDB le gardent dans un `MEDIUMTEXT`, PostgreSQL et SQLite dans un
 `TEXT`. Sur MySQL et MariaDB, les identifiants et les valeurs des énumérations se comparent octet par octet, comme en
 PHP.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte : les longueurs des auteurs sont comparées aussi, de sorte que de
+deux auteurs qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre.
 
 Une heure de publication se relit en UTC : le même instant, dans un autre fuseau horaire que celui où elle a été donnée.
 

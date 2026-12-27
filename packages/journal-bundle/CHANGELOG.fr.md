@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=488d81a21bfa5efb1e4af6da1877ae39c11ea05e2e08b52e1888e9455b5276cd -->
+<!-- phil-dev source-sha256=5deebd24d4ebae082bea8032aa682333df63980db56a63cff8dcf61ce0eaf248 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,14 @@ Tous les changements notables de `tilttek/journal-bundle` seront consignés dans
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les entrées d'un auteur ne sont plus exportées ni effacées avec celles d'un auteur dont
+  l'identifiant ne diffère que par des espaces finales, que ces bases ignorent : les longueurs sont comparées aussi. Il
+  n'y a pas de migration.
 
 ### Modifié
 

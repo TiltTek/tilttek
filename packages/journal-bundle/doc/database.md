@@ -24,6 +24,9 @@ its text in `body`, its kind, its audience, its secret, its origin and its sourc
 of UTF-8: MySQL and MariaDB keep it in a `MEDIUMTEXT`, PostgreSQL and SQLite in a `TEXT`. On MySQL and MariaDB, the
 identifiers and the values of the enumerations compare byte by byte, as they do in PHP.
 
+`utf8mb4_bin` ignores the spaces that end a text: the lengths of the authors are compared too, so that of two authors
+that differ by these spaces only, neither reads, replaces nor erases what is the other's.
+
 A publication time is read back in UTC: the same instant, in another time zone than the one it was given in.
 
 ## Writers at once
