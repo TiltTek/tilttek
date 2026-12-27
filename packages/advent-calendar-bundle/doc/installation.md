@@ -59,9 +59,9 @@ listens to it and grants the surprise: credits the points, awards the badge, rev
 
 ## The tables
 
-With the ORM, `doctrine:migrations:diff` writes the migration of the two tables of [Database](database.md); without
-it, create the table of the openings from `AdventCalendarTables::configure()` and declare the calendars in the
-configuration.
+With the ORM, `doctrine:migrations:diff` writes the migration of the two tables of [Database](database.md); without it,
+create the table of the openings from `AdventCalendarTables::configure($schema, $platform)` and declare the calendars in
+the configuration.
 
 ## The screen
 

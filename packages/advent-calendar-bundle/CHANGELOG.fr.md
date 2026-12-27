@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7848531873cb4c4b015964bae141acb96bb1b4902d8d291716fca03a4943294b -->
+<!-- phil-dev source-sha256=b128a6512659b50256da2e7be918722ea7763692cb7c046cfb71f729f314f316 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/advent-calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [Mise à niveau depuis la
+0.2](doc/fr/database.md#mise-à-niveau-depuis-la-02). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, une case ouverte par `ann` ne l'est plus pour `Ann` ou `ánn`, qui ne pouvait pas l'ouvrir, et
+  les ouvertures de l'un ne sont plus exportées ou effacées avec celles de l'autre : les tables prenaient la collation
+  par défaut du serveur, qui ignore la casse et les accents. `AdventCalendarTables::configure()` prend la plateforme de
+  la connexion, que l'écouteur de schéma donne.
 
 ## Non publié
 

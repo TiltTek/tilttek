@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa53db7a265a8c4228bedbadbd939061bcb5abdce7b79a8a5678538efe3928e4 -->
+<!-- phil-dev source-sha256=9800085db92e6489d8e4a25f27bbc15f63cd7337071b15a7e47196a02278b071 -->
 # Installation
 
 ```sh
@@ -61,8 +61,8 @@ contenu, remet un code. [Calendriers](calendars.md#granting-the-surprises) montr
 ## Les tables
 
 Avec l'ORM, `doctrine:migrations:diff` écrit la migration des deux tables de [Base de données](database.md) ; sans lui,
-créez la table des ouvertures à partir de `AdventCalendarTables::configure()` et déclarez les calendriers dans la
-configuration.
+créez la table des ouvertures à partir de `AdventCalendarTables::configure($schema, $platform)` et déclarez les
+calendriers dans la configuration.
 
 ## L'écran
 

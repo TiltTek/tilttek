@@ -24,6 +24,6 @@ final readonly class OpeningsSchemaListener
             return;
         }
 
-        $event->setSchema(AdventCalendarTables::configure($event->getSchema()));
+        $event->setSchema(AdventCalendarTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

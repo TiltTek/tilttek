@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\AdventCalendarBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -17,6 +19,9 @@ use Doctrine\DBAL\Types\Types;
  * an opening happen once, even when two requests race —, with the moment it was opened, whether its `BoxOpened` was
  * delivered, the surprise it held — null for a row older than the column —, and an index on the member for their export and erasure. The openings are many and only ever read by these keys: they go through DBAL, not the
  * ORM.
+ *
+ * On MySQL and MariaDB, the identifiers and the codes take the `utf8mb4_bin` collation, so that two members whose
+ * identifiers differ by case or accent stay two.
  */
 final class AdventCalendarTables
 {
@@ -31,18 +36,21 @@ final class AdventCalendarTables
 
     /**
      * The schema with the table of the openings added, unless it has it already.
+     * Without a platform, the columns keep the connection's default collation: the schema listener always gives the
+     * platform of its connection.
      */
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
         if ($schema->hasTable(self::OPENINGS)) {
             return $schema;
         }
 
         $editor = $schema->edit();
+        $collation = $platform instanceof AbstractMySQLPlatform ? 'utf8mb4_bin' : null;
         $editor->addTable(Table::editor()
             ->setUnquotedName(self::OPENINGS)
-            ->addColumn(Column::editor()->setUnquotedName('calendar')->setTypeName(Types::STRING)->setLength(64)->create())
-            ->addColumn(Column::editor()->setUnquotedName('member')->setTypeName(Types::STRING)->setLength(self::REFERENCE_LENGTH)->create())
+            ->addColumn(Column::editor()->setUnquotedName('calendar')->setTypeName(Types::STRING)->setLength(64)->setCollation($collation)->create())
+            ->addColumn(Column::editor()->setUnquotedName('member')->setTypeName(Types::STRING)->setLength(self::REFERENCE_LENGTH)->setCollation($collation)->create())
             ->addColumn(Column::editor()->setUnquotedName('day')->setTypeName(Types::SMALLINT)->create())
             ->addColumn(Column::editor()->setUnquotedName('opened_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create())
             ->addColumn(Column::editor()->setUnquotedName('delivered')->setTypeName(Types::BOOLEAN)->setDefaultValue(false)->create())
