@@ -1,5 +1,52 @@
-<!-- phil-dev source-sha256=c909687241c4def12b4705ee3cc5ebac19cef1819bb1c108e7e2293c5c687f88 -->
+<!-- phil-dev source-sha256=3d9a0f64e2e73ed39573c430e9b2b75188ae77feb74452fc011d3c1778e59178 -->
 # Mettre à niveau
+
+## De la 0.4 à la 0.5
+
+Avant la 0.5, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB prenaient la collation par défaut du
+serveur, `utf8mb4_0900_ai_ci` sur MySQL 8, qui ignore la casse et les accents. Les identifiants et les codes prennent
+maintenant `utf8mb4_bin` : `doctrine:migrations:diff` écrit la migration, `doctrine:migrations:migrate` l'exécute, et
+chaque ligne est gardée. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
+calme pour les grandes. Sur PostgreSQL et SQLite, qui comparent déjà les octets, il n'y a rien à exécuter.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Tilttek\TableSafetyBundle\Infrastructure\Doctrine\TableSafetyTables;
+
+$manager = $connection->createSchemaManager();
+$tables = TableSafetyTables::configure(Schema::editor()->create(), platform: $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**`utf8mb4_bin` ignore les espaces à la fin d'un texte.** Deux membres dont les identifiants ne diffèrent que par ces
+espaces comptent maintenant pour un seul : ne donnez jamais les deux à deux personnes. Si une table contient les deux
+sous une même clé, la migration s'arrête sur `Duplicate entry` sans perdre de ligne ; renommez ou supprimez celle qui a
+les espaces, puis relancez-la. Cette requête les trouve ; posez-la à chaque table et colonne qui nomme un membre :
+
+```sql
+SELECT participant FROM tilttek_table_safety_participation WHERE participant LIKE '% ';
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Seuls les membres dont les identifiants diffèrent par la
+casse ou les accents sont concernés, jamais les nombres ni les UUID écrits d'une seule façon. Cette requête les liste,
+`app_user` et `id` étant la table et la colonne des comptes de l'application ; sur MariaDB, nommez plutôt la collation
+par défaut du serveur :
+
+```sql
+SELECT GROUP_CONCAT(id) FROM app_user GROUP BY id COLLATE utf8mb4_0900_ai_ci HAVING COUNT(*) > 1;
+```
+
+Les deux personnes d'une paire partageaient une seule ligne à une table : les lignes et voiles, la liste, la séance
+zéro, les étoiles et souhaits de la dernière à répondre remplaçaient ceux de l'autre, et un export ou un effacement
+touchait les deux. La ligne reste sous l'identifiant qu'elle porte ; l'autre personne n'a plus de réponse. Demandez aux
+deux de répondre de nouveau avant la prochaine séance, et de relire ce que la page leur montre.
 
 ## Les places des réponses
 

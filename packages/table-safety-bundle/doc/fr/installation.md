@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2867eb3541ce0a0d5e957b7b4fb2a2e91e9af9d39d1e917d465e47efe6fe500e -->
+<!-- phil-dev source-sha256=f5035bdf2734907f26fc2a64f592cb7aa8a3d40df824efc5bab5ef1ee95a7142 -->
 # Installation
 
 ```sh
@@ -75,7 +75,7 @@ tilttek_table_safety:
 ## Les tables
 
 Avec l'ORM, `doctrine:migrations:diff` écrit la migration des quatre tables de [Base de données](database.md) ; sans
-lui, créez-les à partir de `TableSafetyTables::configure()`.
+lui, créez-les à partir de `TableSafetyTables::configure($schema, $platform)`.
 
 ## Les écrans
 

@@ -24,6 +24,6 @@ final readonly class TableSafetySchemaListener
             return;
         }
 
-        $event->setSchema(TableSafetyTables::configure($event->getSchema()));
+        $event->setSchema(TableSafetyTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

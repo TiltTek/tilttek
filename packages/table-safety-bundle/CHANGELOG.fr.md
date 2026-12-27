@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8acf245793e0083461433e0c6c985df67d89d0b2fd082355b51844caa42739e3 -->
+<!-- phil-dev source-sha256=f39ab8e9e05f0c763375f7ed001b9d2b2bc8bb738631c866176462d07b21f8fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/table-safety-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux
+identifiants qui ne diffèrent que par des espaces finales. Voir [De la 0.4 à la
+0.5](doc/fr/upgrading.md#de-la-04-à-la-05). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les lignes et voiles, la séance zéro et les étoiles et souhaits d'`ann` ne sont plus lus,
+  remplacés, exportés ou effacés comme ceux d'`Ann` ou d'`ánn` : les tables prenaient la collation par défaut du
+  serveur, qui ignore la casse et les accents. `TableSafetyTables::configure()` prend la plateforme de la connexion, que
+  l'écouteur de schéma donne.
 
 ## Non publié
 

@@ -73,8 +73,8 @@ tilttek_table_safety:
 
 ## The tables
 
-With the ORM, `doctrine:migrations:diff` writes the migration of the four tables of [Database](database.md); without
-it, create them from `TableSafetyTables::configure()`.
+With the ORM, `doctrine:migrations:diff` writes the migration of the four tables of [Database](database.md); without it,
+create them from `TableSafetyTables::configure($schema, $platform)`.
 
 ## The screens
 

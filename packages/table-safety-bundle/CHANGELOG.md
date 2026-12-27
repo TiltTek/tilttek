@@ -8,6 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. It stops if a table holds two identifiers
+that differ by final spaces only. See [From 0.4 to 0.5](doc/upgrading.md#from-04-to-05). On PostgreSQL, there is nothing
+to run.
+
+### Security
+
+- On MySQL and MariaDB, the lines and veils, the session zero and the stars and wishes of `ann` are no longer read,
+  replaced, exported or erased as those of `Ann` or `ánn`: the tables took the default collation of the server, which
+  ignores case and accents. `TableSafetyTables::configure()` takes the platform of the connection, which the schema
+  listener gives.
+
+## Unreleased
+
 The next version is 0.4.0-alpha.
 
 The answers gain a place in the database, which takes a migration; the renewal of a subscription is a `POST` with a CSRF
