@@ -25,7 +25,7 @@ use Tilttek\Tournament\Tiebreak\Tiebreakers;
  * the difference shown, takes withdrawals, and tells when the tournament has its podium.
  *
  * A stage starts when the one before it ends: its participants are the qualifiers of the one before, in the order of
- * its standings. A participant who withdraws is not paired again; a table of theirs left without a result is a forfeit.
+ * its standings, fixed when its first round is published. A participant who withdraws is not paired again; a table of theirs left without a result is a forfeit.
  *
  * The service keeps nothing between calls: the store holds the state, at a version, so that two changes made at once
  * never overwrite each other. The events it returns are the caller's to dispatch.
@@ -83,7 +83,8 @@ final readonly class Tournaments
     public function publishRound(string $id, Round $round): Round
     {
         $state = $this->store->get($id);
-        $expected = $this->progress($state)->next();
+        $progress = $this->progress($state);
+        $expected = $progress->next();
 
         if ($round->stage !== $expected->stage || $round->number !== $expected->number) {
             throw RoundRefused::because(\sprintf('The next round is the round %d of the stage %s.', $expected->number, $expected->stage));
@@ -93,7 +94,9 @@ final readonly class Tournaments
             throw RoundRefused::because('A round seats each participant of the stage still in, once.');
         }
 
-        $this->store->save($state->with(rounds: [...$state->rounds, $round]));
+        [$stage, $index] = $state->tournament->stage($round->stage);
+        $entrants = 0 === $index ? [] : [$stage->id => $progress->participantsOf($index)];
+        $this->store->save($state->with(rounds: [...$state->rounds, $round], entrants: [...$state->entrants, ...$entrants]));
 
         return $round;
     }

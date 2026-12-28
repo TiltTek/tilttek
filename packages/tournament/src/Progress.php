@@ -54,6 +54,12 @@ final readonly class Progress
             throw RoundRefused::because(\sprintf('The round %d of the stage %s has results missing or conflicts to settle.', $last->number, $last->stage));
         }
 
+        $conflict = array_key_first($this->state->conflicts);
+
+        if (null !== $conflict) {
+            throw RoundRefused::because(\sprintf('The table %s has a conflict to settle.', $conflict));
+        }
+
         [$stage, $index] = $this->current();
 
         return $this->roundOf($stage, $index) ?? throw RoundRefused::because('The tournament has no round left to play.');
@@ -79,8 +85,17 @@ final readonly class Progress
         return [$stages[$last], $last];
     }
 
+    /**
+     * Whether a stage is over. It stays so once the next one has begun, whatever is corrected in it since.
+     */
     private function isStageOver(Stage $stage, int $index): bool
     {
+        $next = $this->state->tournament->stages[$index + 1] ?? null;
+
+        if (null !== $next && [] !== $this->state->roundsOf($next->id)) {
+            return true;
+        }
+
         $participants = $this->participantsOf($index);
 
         return [] !== $participants && $this->isPlayed($stage, $index, $participants);
@@ -114,15 +129,27 @@ final readonly class Progress
     }
 
     /**
-     * The participants of a stage, in their order: the initial order for the first, the qualifiers of the stage before
-     * for the others, by rank, the pools taken in turn at each rank. None while the stage before is not over.
+     * The participants of a stage, in their order: the initial order for the first; for the others, those fixed when its
+     * first round was published, or the qualifiers of the stage before until then. None while that one is not over.
      *
      * @return list<string>
+     *
+     * @throws InvalidTournament when the store lost the participants of a stage begun
      */
     public function participantsOf(int $index): array
     {
         if (0 === $index) {
             return $this->state->order;
+        }
+
+        $id = $this->state->tournament->stages[$index]->id ?? '';
+
+        if (isset($this->state->entrants[$id])) {
+            return $this->state->entrants[$id];
+        }
+
+        if ([] !== $this->state->roundsOf($id)) {
+            throw InvalidTournament::because(\sprintf('The participants of the stage %s are missing: TournamentState::$entrants keeps them once its first round is published.', $id));
         }
 
         $before = $index - 1;
@@ -132,7 +159,7 @@ final readonly class Progress
             return [];
         }
 
-        return array_values($this->qualifiers($previous, $before));
+        return $this->placesOf($previous, $before);
     }
 
     /**
@@ -212,15 +239,25 @@ final readonly class Progress
             return Bracket::seeded(array_map(Slot::participant(...), $this->state->order));
         }
 
+        return Bracket::seeded($this->slotsFrom($previous));
+    }
+
+    /**
+     * The places a stage gives in the next one, by rank, the pools taken in turn at each rank.
+     *
+     * @return list<Slot>
+     */
+    private function slotsFrom(Stage $stage): array
+    {
         $slots = [];
 
-        for ($rank = 1; $rank <= $previous->qualifiers; ++$rank) {
-            foreach ($this->poolNames($previous) as $from) {
+        for ($rank = 1; $rank <= $stage->qualifiers; ++$rank) {
+            foreach ($this->poolNames($stage) as $from) {
                 $slots[] = Slot::qualifier($from, $rank);
             }
         }
 
-        return Bracket::seeded($slots);
+        return $slots;
     }
 
     /**
@@ -229,9 +266,15 @@ final readonly class Progress
     public function bracketState(int $index): BracketState
     {
         $stage = $this->state->tournament->stages[$index]->id ?? '';
-        $before = $index - 1;
-        $previous = $this->state->tournament->stages[$before] ?? null;
-        $qualifiers = null !== $previous && $this->isStageOver($previous, $before) ? $this->qualifiers($previous, $before) : [];
+        $previous = $this->state->tournament->stages[$index - 1] ?? null;
+        $participants = $this->participantsOf($index);
+        $qualifiers = [];
+
+        if (null !== $previous && [] !== $participants) {
+            $labels = array_map(static fn (Slot $slot): string => $slot->label(), $this->slotsFrom($previous));
+            $qualifiers = array_combine($labels, $participants);
+        }
+
         $results = [];
 
         foreach ($this->state->roundsOf($stage) as $round) {
@@ -278,7 +321,8 @@ final readonly class Progress
     }
 
     /**
-     * The tournament with its podium when its last stage is over, and the event when the podium is new.
+     * The tournament with its podium when its last stage is over and no conflict waits, and the event when the podium is
+     * new.
      *
      * @return array{TournamentState, list<TournamentFinished>}
      */
@@ -288,7 +332,7 @@ final readonly class Progress
         $index = \count($stages) - 1;
         $stage = $stages[$index];
 
-        if (!$this->isStageOver($stage, $index)) {
+        if ([] !== $this->state->conflicts || !$this->isStageOver($stage, $index)) {
             return [$this->state, []];
         }
 
@@ -307,29 +351,30 @@ final readonly class Progress
     }
 
     /**
-     * The qualifiers of a stage over, by the label of their place in the next stage.
+     * The participants a stage over sends on, in the order of `slotsFrom()`. Those who withdrew come after the others of
+     * their pool: they take a place, and forfeit it, only when nobody else is left for it.
      *
-     * @return array<string, string>
+     * @return list<string>
      */
-    private function qualifiers(Stage $stage, int $index): array
+    private function placesOf(Stage $stage, int $index): array
     {
-        $byPool = [];
+        $ranked = [];
 
-        foreach ($this->poolNames($stage) as $pool => $from) {
-            $byPool[$from] = $this->standingsOf($stage, $index, '' === $pool ? null : $pool)->qualifiers($stage->qualifiers);
+        foreach (array_keys($this->poolNames($stage)) as $pool) {
+            $standings = $this->standingsOf($stage, $index, '' === $pool ? null : $pool);
+            $active = $standings->qualifiers($stage->qualifiers);
+            $ranked[] = [...$active, ...array_diff($standings->participants(), $active)];
         }
 
-        $qualifiers = [];
+        $places = [];
 
-        for ($rank = 1; $rank <= $stage->qualifiers; ++$rank) {
-            foreach ($byPool as $from => $ranked) {
-                if (isset($ranked[$rank - 1])) {
-                    $qualifiers[Slot::qualifier($from, $rank)->label()] = $ranked[$rank - 1];
-                }
+        for ($rank = 0; $rank < $stage->qualifiers; ++$rank) {
+            foreach ($ranked as $participants) {
+                $places[] = $participants[$rank];
             }
         }
 
-        return $qualifiers;
+        return $places;
     }
 
     /**

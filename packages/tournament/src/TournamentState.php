@@ -7,7 +7,7 @@ namespace Tilttek\Tournament;
 /**
  * A tournament as the store keeps it: its declaration, the initial order of its participants fixed when it started, the
  * rounds published, the results kept by table, the conflicts waiting for an organiser, the participants who withdrew,
- * whether it is over, and its version.
+ * whether it is over, its version, and the participants of each stage begun.
  */
 final readonly class TournamentState
 {
@@ -19,6 +19,8 @@ final readonly class TournamentState
      * @param array<string, list<Submission>> $conflicts the contrary submissions of a table, by its key
      * @param list<string>                    $withdrawn the participants who withdrew, in the order they did
      * @param list<string>                    $podium    the winner first, once the tournament is over
+     * @param array<string, list<string>>     $entrants  the participants of each stage begun after the first, by rank,
+     *                                                   fixed when its first round was published
      */
     public function __construct(
         public Tournament $tournament,
@@ -29,6 +31,7 @@ final readonly class TournamentState
         public array $withdrawn = [],
         public array $podium = [],
         public int $version = 0,
+        public array $entrants = [],
     ) {
     }
 
@@ -38,15 +41,16 @@ final readonly class TournamentState
      * @param array<string, list<Submission>> $conflicts
      * @param list<string>                    $withdrawn
      * @param list<string>                    $podium
+     * @param array<string, list<string>>     $entrants
      */
-    public function with(?array $rounds = null, ?array $results = null, ?array $conflicts = null, ?array $withdrawn = null, ?array $podium = null): self
+    public function with(?array $rounds = null, ?array $results = null, ?array $conflicts = null, ?array $withdrawn = null, ?array $podium = null, ?array $entrants = null): self
     {
-        return new self($this->tournament, $this->order, $rounds ?? $this->rounds, $results ?? $this->results, $conflicts ?? $this->conflicts, $withdrawn ?? $this->withdrawn, $podium ?? $this->podium, $this->version);
+        return new self($this->tournament, $this->order, $rounds ?? $this->rounds, $results ?? $this->results, $conflicts ?? $this->conflicts, $withdrawn ?? $this->withdrawn, $podium ?? $this->podium, $this->version, $entrants ?? $this->entrants);
     }
 
     public function withVersion(int $version): self
     {
-        return new self($this->tournament, $this->order, $this->rounds, $this->results, $this->conflicts, $this->withdrawn, $this->podium, $version);
+        return new self($this->tournament, $this->order, $this->rounds, $this->results, $this->conflicts, $this->withdrawn, $this->podium, $version, $this->entrants);
     }
 
     /**
