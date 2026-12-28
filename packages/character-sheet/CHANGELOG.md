@@ -6,6 +6,20 @@ All notable changes to `tilttek/character-sheet` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Fixed
+
+- An attribute whose key is made of digits only, such as `1`, is kept under its key: creating a sheet of its system
+  raised a `TypeError`, and changing or computing one lost the key.
+
+### Changed
+
+- The documentation shows the classes that connect a sheet to `tilttek/conditions`, `tilttek/inventory` and
+  `tilttek/random-character`, in place of the same work done by hand.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

@@ -47,7 +47,7 @@ final readonly class ComputedSheet
      */
     public function values(): array
     {
-        $values = [SheetRules::LEVEL => $this->level, ...$this->attributes, ...$this->derived];
+        $values = array_replace([SheetRules::LEVEL => $this->level], $this->attributes, $this->derived);
 
         foreach ($this->gear as $stat => $amount) {
             $values[SheetRules::GEAR.$stat] = $amount;

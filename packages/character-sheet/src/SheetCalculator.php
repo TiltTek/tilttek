@@ -50,7 +50,7 @@ final readonly class SheetCalculator
             }
         }
 
-        $values = [SheetRules::LEVEL => $sheet->level, ...$attributes];
+        $values = array_replace([SheetRules::LEVEL => $sheet->level], $attributes);
         foreach ($gear as $stat => $amount) {
             $values[SheetRules::GEAR.$stat] = $amount;
         }

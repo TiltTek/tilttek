@@ -518,6 +518,36 @@ final class CharacterSheetsTest extends TestCase
         $sheets->compute('sheet-1');
     }
 
+    public function testAnAttributeWhoseKeyIsMadeOfDigitsKeepsIt(): void
+    {
+        $sheets = new CharacterSheets($this->store, new StaticRuleBook(new SheetRules(Systems::lanterns(['1', '7']), ['str_mod' => '(str - 10) / 2'])));
+        $sheet = $sheets->create('sheet-1', 'member-1', 'lanterns', 'Wren', Systems::attributes(['1', '7']));
+
+        self::assertSame(Systems::attributes(['1', '7']), $sheet->attributes);
+
+        // As JSON: PHP makes integers of these keys, which the declared types do not say.
+        self::assertSame('{"str":14,"dex":12,"con":10,"luck":0,"1":9,"7":4}', json_encode($sheets->setAttribute('sheet-1', '1', 9)->attributes));
+
+        $computed = $sheets->compute('sheet-1', array_fill_keys($this->digits(), 2));
+        self::assertSame([11, 6, 2], [$computed->value('1'), $computed->value('7'), $computed->value('str_mod')]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function digits(): array
+    {
+        return ['1', '7'];
+    }
+
+    public function testAnUnknownAttributeWhoseKeyIsMadeOfDigitsIsRefused(): void
+    {
+        $this->expectException(SheetRefused::class);
+        $this->expectExceptionMessageIsOrContains('The system of the sheet sheet-1 has no attribute "1".');
+
+        $this->sheets->create('sheet-1', 'member-1', 'lanterns', 'Wren', Systems::attributes(['1']));
+    }
+
     public function testItWorksWithoutAnObserver(): void
     {
         $sheets = new CharacterSheets($this->store, new StaticRuleBook(Systems::rules()));
