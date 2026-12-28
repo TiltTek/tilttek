@@ -64,6 +64,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "tilttek/play-log": "<0.3"
+    },
     "suggest": {
         "phil/privacy-bundle": "To export and erase what the nights keep of a member with the rest of their account",
         "tilttek/game-shelf": "To suggest the games the members own, through an adapter of the application",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71629cd2111ae581f36c705e29d0490b71a2a8994be997bbf76dafb4233d7631 -->
+<!-- phil-dev source-sha256=ca3ea1667fce218d3406667eed65523eaa38edd37c63740687c6e6d447289049 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/rating` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- `tilttek/play-log` avant la 0.3 est refusé : une partie donnée à un autre groupe y nommait ses membres sans leur
+  demander.
 
 ## 0.1.1-alpha - 2026-11-20
 
