@@ -120,7 +120,7 @@ final readonly class BracketState
 
             $table = self::table($match->id, $state->first, $state->second);
 
-            if (null !== $table && ($state->isPlayable() || null !== $state->winner)) {
+            if ($table instanceof Pairing && ($state->isPlayable() || null !== $state->winner)) {
                 $pairings[] = $table;
             }
         }
@@ -135,16 +135,18 @@ final readonly class BracketState
      */
     public static function table(int $match, ?string $first, ?string $second): ?Pairing
     {
-        if (null !== $first && null !== $second) {
-            return new Pairing($match, $first, $second, [
-                new PairingReason(ReasonKind::Seeded, $first, $second),
-                new PairingReason(ReasonKind::Seeded, $second, $first),
-            ]);
+        if (null === $first) {
+            [$first, $second] = [$second, null];
         }
 
-        $alone = $first ?? $second;
-
-        return null === $alone ? null : new Pairing($match, $alone, null, [new PairingReason(ReasonKind::Bye, $alone)], rest: true);
+        return match (true) {
+            null === $first => null,
+            null === $second => new Pairing($match, $first, null, [new PairingReason(ReasonKind::Bye, $first)], rest: true),
+            default => new Pairing($match, $first, $second, [
+                new PairingReason(ReasonKind::Seeded, $first, $second),
+                new PairingReason(ReasonKind::Seeded, $second, $first),
+            ]),
+        };
     }
 
     /**

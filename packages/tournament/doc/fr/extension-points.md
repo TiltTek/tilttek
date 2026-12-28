@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12527b1184b7a4a36ba51a69d09fd3842e431e2057f4af6dc1d0e35a34cea484 -->
+<!-- phil-dev source-sha256=b0232d7e290f5cf6cfb97a221dc9aefc8ffd3d07b438242030a0e94c2f0385bd -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -20,9 +20,13 @@ tout autre n'est gardé que si le dépôt le détient à cette version, et `Tour
 garder. Deux changements faits en même temps ne s'écrasent jamais : celui qui est refusé est refait sur le tournoi lu de
 nouveau.
 
-`Store\InMemoryTournamentStore` garde les tournois en mémoire, tant que l'objet dure : il sert aux tests. Une application
-les garde dans sa base de données, l'état sérialisé comme elle l'entend ; l'état ne contient que des identifiants, des
-nombres et des dates.
+`Store\InMemoryTournamentStore` garde les tournois en mémoire, tant que l'objet dure : il sert aux tests. Une
+application les garde dans sa base de données, l'état sérialisé comme elle l'entend ; l'état ne contient que des
+identifiants, des nombres et des dates.
+
+Un dépôt rend chaque champ de l'état : `tournament`, `order`, `rounds`, `results`, `conflicts`, `withdrawn`, `podium`,
+`version`, `entrants` et `over`. Sans `entrants`, les participants de chaque étape commencée après la première, lire
+cette étape lève `InvalidTournament` ; sans `over`, un tournoi terminé ne le dit pas.
 
 ## La source de classement initial
 

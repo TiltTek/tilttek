@@ -173,6 +173,24 @@ final class BracketTest extends TestCase
         self::assertSame(['s1' => 2, 's4' => 1, 's5' => 2, 's2' => 2, 's3' => 2], $state->reached());
     }
 
+    public function testAMatchWaitingForAnOpponentHasNoTable(): void
+    {
+        $state = BracketState::of(Bracket::seeded($this->slots(4)), results: [1 => Result::firstWins()]);
+
+        self::assertSame([], $state->pairings(2));
+        self::assertFalse($state->isDecided());
+    }
+
+    public function testThePublishedTableSetsTheSides(): void
+    {
+        $bracket = Bracket::seeded($this->slots(2));
+        [$table] = BracketState::of($bracket)->pairings(1);
+        $swapped = new Pairing(1, (string) $table->second, $table->first);
+
+        self::assertSame($table->second, BracketState::of($bracket, results: [1 => Result::firstWins()], published: [1 => $swapped])->champion());
+        self::assertSame($table->first, BracketState::of($bracket, results: [1 => Result::firstWins()], published: [1 => new Pairing(1, (string) $table->second)])->champion(), 'A table of one participant changes nothing.');
+    }
+
     public function testThePodiumOnceTheFinalIsDecided(): void
     {
         $bracket = Bracket::seeded($this->slots(5));

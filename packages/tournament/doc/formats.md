@@ -25,10 +25,11 @@ never sees them, and no pairing, standing or event carries what identifies a per
 | Round robin | `Stage::roundRobin($id, $pools, $legs, $qualifiers)` | 1 to 26 pools, filled in a snake by seed, everyone meeting everyone of their pool once a leg, in one or two legs; the first `$qualifiers` of each pool go on. |
 | Single elimination | `Stage::singleElimination($id)` | A bracket by seeds; a match lost is the end. It is the last stage. |
 
-A stage starts when the one before it is over. Its participants are the qualifiers of the one before, by rank, the
-pools taken in turn at each rank: the first of pool A, the first of pool B, then the second of pool A, and so on. A
-participant who withdrew does not qualify; the next one does. Two-stage tournaments — pools or Swiss rounds, then a
-seeded bracket — are declared as two stages.
+A stage starts when the one before it is over. Its participants are the qualifiers of the one before, by rank, the pools
+taken in turn at each rank: the first of pool A, the first of pool B, then the second of pool A, and so on. A
+participant who withdrew qualifies only when nobody else is left for the place; the next one does otherwise. The
+participants of a stage are fixed when its first round is published: whoever withdraws afterwards forfeits, and nobody
+takes their place. Two-stage tournaments — pools or Swiss rounds, then a seeded bracket — are declared as two stages.
 
 ## Scoring
 
@@ -55,7 +56,8 @@ $tournaments->explain('cup', 'swiss', 2, 'm-104', 'm-221');
 
 The next round is prepared only when every table of the round before has a result and no conflict is waiting. A
 published round seats each participant of the stage still in, once; an organiser may seat them otherwise, and the
-library keeps that round as published. Each table has a key, `stage#round#table`, the one results are entered under.
+library keeps that round as published. In an elimination, only the sides may be swapped: the pairs are the bracket's.
+Each table has a key, `stage#round#table`, the one results are entered under.
 
 A round has a number, which orders it, and a date it starts, which may be set, moved or cleared after it is published
 without changing its number or its tables.
@@ -69,9 +71,10 @@ them in the Berger tables, and seeds the bracket.
 
 ### Schedule
 
-`schedule()` gives a participant every round published, then, for pools, the rounds the Berger table sets already:
-the opponent, the side, the pool, the date when set, the rest of a round where the pool is odd, and whether the round is
-published or only foreseen.
+`schedule()` gives a participant every round published, then, for pools, the rounds the Berger table sets already: the
+opponent, the side, the pool, the date when set, the rest of a round where the pool is odd, whether the round is
+published or only foreseen, and the outcome: the result that counts, or the forfeit to come of a match against a
+participant who withdrew.
 
 ### Explanations
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e5ac26d40debe9868e850dd7528d7f71d1b3f5584170a73c432380e2028ba43 -->
+<!-- phil-dev source-sha256=31c586d0447ae57d1752de0f98080fa6670994cfc57d2588ce5654cea540c401 -->
 # Résultats, corrections et retraits
 
 ## Un résultat
@@ -37,19 +37,27 @@ n'est pas préparée. Une exemption n'a pas de résultat à saisir.
 
 `correct()` change le résultat gardé pour une table de la ronde courante ou d'une ronde passée. Le classement de son
 étape est recalculé, et le `Recording` renvoyé énumère chaque `StandingChange` : le participant, le rang et les points
-avant et après. Les rondes appariées depuis restent telles qu'elles ont été publiées. Une correction qui change le
-podium renvoie de nouveau l'événement `TournamentFinished`, avec le nouveau podium.
+avant et après. Les rondes appariées depuis restent telles qu'elles ont été publiées, sauf un match de tableau pas
+encore joué. Une correction qui change le podium renvoie de nouveau l'événement `TournamentFinished`, avec le nouveau
+podium.
 
-Dans un tableau, le gagnant d'un match a peut-être déjà joué le suivant : la correction est refusée tant que le match
-suivant n'a pas été corrigé d'abord, pour que le tableau ne contienne jamais un participant qui ne devrait pas s'y
-trouver.
+Une correction dans une étape dont la suivante a commencé garde les participants de cette suivante. Quand le classement
+corrigé en aurait envoyé d'autres, `Recording::$qualifiers` les énumère, dans l'ordre : avertissez l'équipe
+organisatrice.
+
+Dans un tableau, le gagnant d'un match a peut-être déjà joué le suivant : un résultat qui change qui l'a joué est refusé
+par `RoundRefused`, qu'il soit saisi, tranché ou corrigé, pour que le tableau ne contienne jamais un participant qui ne
+devrait pas s'y trouver. Quand le match suivant est publié mais pas joué, il reçoit son nouveau participant et garde sa
+date ; le tournoi est rouvert si sa finale est alors à jouer.
 
 ## Retraits
 
-`withdraw()` retire un participant du tournoi. Il n'est plus apparié, et chacune de ses tables publiées sans résultat
-devient un forfait : le sien, ou celui des deux quand l'adversaire s'est retiré aussi. Il reste au classement, à sa
-place, marqué `withdrawn`, et ne se qualifie jamais pour une étape suivante. Dans un tableau, un participant qui se
-retire avant de jouer perd son match par forfait, ce qui peut décider du tournoi.
+`withdraw()` retire un participant du tournoi. Il n'est plus apparié dans une étape suisse. Dans une poule, la table de
+Berger reste : chacune de ses tables à venir est publiée, et c'est un forfait. Chacune de ses tables publiées sans
+résultat devient aussi un forfait : le sien, ou celui des deux quand l'adversaire s'est retiré aussi. Il reste au
+classement, à sa place, marqué `withdrawn`, et ne se qualifie pour une étape suivante que s'il ne reste personne d'autre
+pour la place : il y perd par forfait, et son adversaire continue. Dans un tableau, un participant qui se retire avant
+de jouer perd son match par forfait, ce qui peut décider du tournoi.
 
 ## La fin du tournoi
 
@@ -58,6 +66,10 @@ du tableau décidée. Son podium est alors gardé — les trois premiers du clas
 exclus, ou, après un tableau, le champion, le finaliste et les deux perdants des demi-finales, qui partagent la troisième
 place —, et le `Recording` du résultat, de la décision, de la correction ou du retrait qui l'a terminé porte un
 `Event\TournamentFinished` : le tournoi, le gagnant et le podium, des identifiants seulement.
+
+Une finale perdue par forfait des deux côtés, ou une étape que tout le monde a quittée, termine le tournoi sans
+champion : le podium peut être vide, et `winner` est nul. Tant qu'un conflit attend, dans n'importe quelle étape, le
+tournoi ne se termine pas.
 
 La bibliothèque renvoie l'événement, et l'application le répartit, pour montrer une célébration sur la page du tournoi
 ou pour envoyer ses avis. `key()` est la même chaque fois que le même podium est annoncé, pour qu'un écouteur fasse

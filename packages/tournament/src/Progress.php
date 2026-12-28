@@ -29,11 +29,15 @@ final readonly class Progress
     /** @var array<string, Result> the results that count, by the key of the table */
     public array $results;
 
+    /** @var array<string, true> by participant */
+    private array $withdrawn;
+
     public function __construct(
         public TournamentState $state,
         private Tiebreakers $tiebreakers,
         private SwissPairer $swiss,
     ) {
+        $this->withdrawn = $state->withdrawnSet();
         $this->results = $this->effective($state);
     }
 
@@ -205,7 +209,6 @@ final readonly class Progress
     {
         $members = $this->participantsOf($index);
         $records = $this->recordsOf($stage, $index);
-        $withdrawn = $this->state->withdrawnSet();
 
         if (StageFormat::SingleElimination === $stage->format) {
             $reached = $this->bracketState($index)->reached();
@@ -215,7 +218,7 @@ final readonly class Progress
             $standings = [];
 
             foreach ($members as $position => $participant) {
-                $standings[] = new Standing($participant, $position + 1, $records->points($participant), withdrawn: isset($withdrawn[$participant]));
+                $standings[] = new Standing($participant, $position + 1, $records->points($participant), withdrawn: isset($this->withdrawn[$participant]));
             }
 
             return new Standings($standings);
@@ -228,14 +231,14 @@ final readonly class Progress
 
         $calculator = new StandingsCalculator($this->tiebreakers->get($this->state->tournament->tiebreakers), $this->state->tournament->seed);
 
-        return $calculator->compute($members, $records, $withdrawn);
+        return $calculator->compute($members, $records, $this->withdrawn);
     }
 
     /**
      * The bracket of an elimination stage, from the initial order for the first stage, from the ranks of the stage
      * before for another.
      */
-    public function bracketOf(int $index): Bracket
+    private function bracketOf(int $index): Bracket
     {
         $previous = $this->state->tournament->stages[$index - 1] ?? null;
 
@@ -293,7 +296,7 @@ final readonly class Progress
             }
         }
 
-        return BracketState::of($this->bracketOf($index), $qualifiers, $results, $this->state->withdrawnSet(), $published);
+        return BracketState::of($this->bracketOf($index), $qualifiers, $results, $this->withdrawn, $published);
     }
 
     /**
@@ -442,29 +445,37 @@ final readonly class Progress
     private function effective(TournamentState $state): array
     {
         $results = array_map(static fn (Submission $submission): Result => $submission->result, $state->results);
-        $withdrawn = $state->withdrawnSet();
 
         foreach ($state->rounds as $round) {
             foreach ($round->pairings as $pairing) {
                 $key = $round->key($pairing->table);
 
-                if (null === $pairing->second || isset($results[$key]) || isset($state->conflicts[$key])) {
+                if (isset($results[$key]) || isset($state->conflicts[$key])) {
                     continue;
                 }
 
-                $outcome = match (true) {
-                    isset($withdrawn[$pairing->first], $withdrawn[$pairing->second]) => Outcome::BothForfeit,
-                    isset($withdrawn[$pairing->first]) => Outcome::FirstForfeits,
-                    isset($withdrawn[$pairing->second]) => Outcome::SecondForfeits,
-                    default => null,
-                };
+                $outcome = $this->forfeitOf($pairing);
 
-                if (null !== $outcome) {
+                if ($outcome instanceof Outcome) {
                     $results[$key] = new Result($outcome);
                 }
             }
         }
 
         return $results;
+    }
+
+    /**
+     * The forfeit of a table left without a result, where a participant withdrew; none otherwise, nor for a bye.
+     */
+    public function forfeitOf(Pairing $pairing): ?Outcome
+    {
+        return match (true) {
+            null === $pairing->second => null,
+            isset($this->withdrawn[$pairing->first], $this->withdrawn[$pairing->second]) => Outcome::BothForfeit,
+            isset($this->withdrawn[$pairing->first]) => Outcome::FirstForfeits,
+            isset($this->withdrawn[$pairing->second]) => Outcome::SecondForfeits,
+            default => null,
+        };
     }
 }

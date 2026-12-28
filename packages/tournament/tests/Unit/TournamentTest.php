@@ -171,6 +171,8 @@ final class TournamentTest extends TestCase
         self::assertSame($state->withdrawn, $over->withdrawn);
         self::assertSame(['a', 'b', 'c'], $over->order);
 
+        self::assertSame(['other' => ['a', 'c']], $over->with(entrants: ['other' => ['a']])->with(entrants: ['other' => ['a', 'c']])->entrants);
+
         $next = $over->withVersion(4);
         self::assertSame(4, $next->version);
         self::assertSame(['a', 'b'], $next->podium);

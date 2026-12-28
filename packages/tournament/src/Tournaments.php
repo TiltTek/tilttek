@@ -25,7 +25,8 @@ use Tilttek\Tournament\Tiebreak\Tiebreakers;
  * the difference shown, takes withdrawals, and tells when the tournament has its podium.
  *
  * A stage starts when the one before it ends: its participants are the qualifiers of the one before, in the order of
- * its standings, fixed when its first round is published. A participant who withdraws is not paired again; a table of theirs left without a result is a forfeit.
+ * its standings, fixed when its first round is published. A participant who withdraws is not paired again in a Swiss
+ * stage; a table of theirs left without a result, or still to come in a pool, is a forfeit.
  *
  * The service keeps nothing between calls: the store holds the state, at a version, so that two changes made at once
  * never overwrite each other. The events it returns are the caller's to dispatch.
@@ -227,8 +228,9 @@ final readonly class Tournaments
     }
 
     /**
-     * Withdraws a participant: they are not paired again, and a table of theirs left without a result is a forfeit. A
-     * withdrawal may decide an elimination, and the tournament with it.
+     * Withdraws a participant: they are not paired again in a Swiss stage, and a table of theirs left without a result,
+     * published already or still to come in a pool, is a forfeit. A withdrawal may decide an elimination, and the
+     * tournament with it.
      *
      * @throws InvalidTournament when the participant is not in the tournament, or withdrew already
      */
@@ -281,7 +283,7 @@ final readonly class Tournaments
 
     /**
      * A participant's schedule: every round published, then the rounds of their pool the Berger table sets already,
-     * rests included.
+     * rests and forfeits to come included.
      *
      * @return list<ScheduledGame>
      */
@@ -305,7 +307,9 @@ final readonly class Tournaments
                 $pairing = $round->pairingOf($participant);
 
                 if (null !== $pairing) {
-                    $games[] = new ScheduledGame($stage->id, $round->number, $pairing->opponentOf($participant), $participant === $pairing->first, $pairing->rest, $pairing->pool, $round->startsAt, $position < \count($published));
+                    $isPublished = $position < \count($published);
+                    $outcome = $isPublished ? ($progress->results[$round->key($pairing->table)] ?? null)?->outcome : $progress->forfeitOf($pairing);
+                    $games[] = new ScheduledGame($stage->id, $round->number, $pairing->opponentOf($participant), $participant === $pairing->first, $pairing->rest, $pairing->pool, $round->startsAt, $isPublished, $outcome);
                 }
             }
         }
@@ -376,7 +380,7 @@ final readonly class Tournaments
         [$stage, $index] = $state->tournament->stage($round->stage);
 
         if (StageFormat::SingleElimination === $stage->format) {
-            $state = $this->reseat($state, $index, $round, $pairing->table, $pairing);
+            $state = $this->reseat($state, $index, $round, $pairing->table, [$pairing->first, $pairing->second]);
         }
 
         $progress = $this->progress($state);
@@ -390,24 +394,23 @@ final readonly class Tournaments
      * Seats the winner of a match in the next one, when it is published with another participant of that match; then the
      * match after, when the next one is decided already by a forfeit.
      *
-     * @param Pairing|null $before the table of the match before the change
+     * @param list<string|null> $before the participants of the match before the change
      *
      * @throws RoundRefused when the next match is played, or when the one after it has nobody to wait for
      */
-    private function reseat(TournamentState $state, int $index, Round $round, int $table, ?Pairing $before): TournamentState
+    private function reseat(TournamentState $state, int $index, Round $round, int $table, array $before): TournamentState
     {
-        $place = array_find_key($state->rounds, static fn (Round $later): bool => $later->stage === $round->stage && $later->number === $round->number + 1);
+        $later = array_find($state->rounds, static fn (Round $published): bool => $published->stage === $round->stage && $published->number === $round->number + 1);
         $bracket = $this->progress($state)->bracketState($index);
         $next = $bracket->bracket->next($table);
 
-        if (null === $place || !$next instanceof BracketMatch) {
+        if (null === $later || !$next instanceof BracketMatch) {
             return $state;
         }
 
-        $later = $state->rounds[$place];
         $published = $later->pairing($next->id);
         $seated = array_filter([$published?->first, $published?->second], static fn (?string $participant): bool => null !== $participant);
-        $was = array_find($seated, static fn (string $participant): bool => $before?->involves($participant) ?? false);
+        $was = array_find($seated, static fn (string $participant): bool => \in_array($participant, $before, true));
         $winner = $bracket->matches[$table]->winner;
         $through = \in_array($winner, $state->withdrawn, true) ? null : $winner;
 
@@ -426,12 +429,12 @@ final readonly class Tournaments
         $pairings = array_filter([...array_filter($later->pairings, static fn (Pairing $pairing): bool => $pairing->table !== $next->id), $replaced]);
         usort($pairings, static fn (Pairing $a, Pairing $b): int => $a->table <=> $b->table);
 
-        $rounds = $state->rounds;
-        $rounds[$place] = new Round($later->stage, $later->number, $pairings, $later->startsAt);
+        $reseated = new Round($later->stage, $later->number, $pairings, $later->startsAt);
+        $rounds = array_map(static fn (Round $kept): Round => $kept === $later ? $reseated : $kept, $state->rounds);
         $conflicts = $state->conflicts;
         unset($conflicts[$key]);
 
-        return $this->reseat($state->with(rounds: array_values($rounds), conflicts: $conflicts), $index, $later, $next->id, $published);
+        return $this->reseat($state->with(rounds: $rounds, conflicts: $conflicts), $index, $reseated, $next->id, [$published?->first, $published?->second]);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2652fa6d5cd09ffb6d529229fcef7d65f0852472f26502522e1883473a02bc7 -->
+<!-- phil-dev source-sha256=d9554f35273f7fc9fe31351e34fcb40e54bd1ffbd3e22930535e1174aec44416 -->
 # tilttek/tournament
 
 **Menez des tournois à rondes suisses, en poules ou à élimination, avec des appariements équitables, des participants
@@ -39,7 +39,7 @@ dépendance ; les forces d'un premier ordre passent par un port, et `Seeding\Rat
 | `Elimination\Bracket`, `Elimination\BracketState` : un tableau à élimination simple par têtes de série, exemptions à la première ronde, préparé avant que ses qualifiés soient connus | Implémenté et testé |
 | `Tiebreak\Tiebreakers` : Buchholz, Buchholz tronqué, Sonneborn-Berger, confrontation directe, victoires, points de mission, et ceux de l'application | Implémenté et testé |
 | `Contract\SeedingSource`, `Seeding\FixedSeeding`, `Seeding\RatingSeeding` : le premier ordre par force, par une liste ou par les cotes de `tilttek/rating` | Implémenté et testé |
-| `Event\TournamentFinished` : le gagnant et le podium | Implémenté et testé |
+| `Event\TournamentFinished` : le gagnant et le podium, ou la fin sans champion | Implémenté et testé |
 | Double élimination, match pour la troisième place | Non commencé |
 
 ## Documentation

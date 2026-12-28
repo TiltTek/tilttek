@@ -6,6 +6,40 @@ All notable changes to `tilttek/tournament` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ScheduledGame::$outcome`: how the match ended, or the forfeit to come of a match of a pool against a participant who
+  withdrew.
+
+### Changed
+
+- **Breaking**: `TournamentState` has two more fields, `entrants` and `over`, that a `TournamentStore` of your own keeps
+  and gives back; without `entrants`, reading a stage begun after the first raises `InvalidTournament`, and without
+  `over`, a tournament that ended does not say so.
+- **Breaking**: `Event\TournamentFinished::$winner` is null when the tournament ends without a champion.
+- A conflict waiting in any round holds the next round and the end of the tournament, not only one of the last round.
+- The documentation says that the tables of a pool still to come of a participant who withdrew are published, as
+  forfeits.
+
+### Fixed
+
+- The participants of a stage are fixed when its first round is published: a finalist who withdrew was replaced by the
+  third, who could be champion without playing.
+- In an elimination, the winner is the person at the published table: with the sides swapped by an organiser, the other
+  one went on. **Breaking**: `publishRound()` refuses other pairs than those of the bracket.
+- A result corrected or settled in an earlier stage changes its standings, never the participants of a stage already
+  begun: `Recording::$qualifiers` gives the qualifiers it would have sent on. In a bracket, a result that changes who
+  plays a match already played is refused, by `resolve()` and `record()` too, and a match published but not played takes
+  its new participant; the tournament is open again when its final is then to play.
+- A stage left with fewer participants than the places it sends on no longer blocks the tournament, nor makes reading it
+  fail: those who withdrew fill the places left, and forfeit.
+- A final both sides forfeit ends the tournament, without a champion; it stayed open for good, and a final corrected
+  that way kept its former champion. A stage everyone left ends it too.
+
 ## 0.1.0-alpha - 2026-11-26
 
 ### Added

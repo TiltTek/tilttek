@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b10b79e2ad91d2ab7f68aee58d3ac7f0d02cfb689035f09b24be3bfb6cff567 -->
+<!-- phil-dev source-sha256=bd349663a7d89a35823ee42f2377d59957db9a14dffb564da31be2eb35559b93 -->
 # Tournois et étapes
 
 ## Un tournoi
@@ -29,9 +29,10 @@ identifie une personne.
 
 Une étape commence quand celle d'avant est terminée. Ses participants sont les qualifiés de l'étape précédente, par
 rang, les poules prises à tour de rôle à chaque rang : le premier de la poule A, le premier de la poule B, puis le
-deuxième de la poule A, et ainsi de suite. Un participant qui s'est retiré ne se qualifie pas ; le suivant, oui. Les
-tournois à deux étapes — des poules ou des rondes suisses, puis un tableau par têtes de série — se déclarent en deux
-étapes.
+deuxième de la poule A, et ainsi de suite. Un participant qui s'est retiré ne se qualifie que s'il ne reste personne
+d'autre pour la place ; sinon, c'est le suivant. Les participants d'une étape sont fixés quand sa première ronde est
+publiée : qui se retire ensuite perd par forfait, et personne ne prend sa place. Les tournois à deux étapes — des poules
+ou des rondes suisses, puis un tableau par têtes de série — se déclarent en deux étapes.
 
 ## Pointage
 
@@ -59,8 +60,9 @@ $tournaments->explain('cup', 'swiss', 2, 'm-104', 'm-221');
 
 La ronde suivante n'est préparée que si chaque table de la ronde précédente a un résultat et qu'aucun conflit n'attend.
 Une ronde publiée place une fois chaque participant encore en lice dans l'étape ; un organisateur peut les placer
-autrement, et la bibliothèque garde cette ronde telle que publiée. Chaque table a une clé, `stage#round#table`, celle
-sous laquelle on saisit les résultats.
+autrement, et la bibliothèque garde cette ronde telle que publiée. Dans une élimination, seuls les côtés peuvent être
+échangés : les paires sont celles du tableau. Chaque table a une clé, `stage#round#table`, celle sous laquelle on saisit
+les résultats.
 
 Une ronde a un numéro, qui l'ordonne, et une date de début, qu'on peut fixer, déplacer ou effacer après sa publication
 sans changer son numéro ni ses tables.
@@ -76,7 +78,8 @@ ronde d'une étape suisse, les numérote dans les tables de Berger et sert de t�
 
 `schedule()` donne à un participant chaque ronde publiée, puis, pour les poules, les rondes que la table de Berger fixe
 déjà : l'adversaire, le côté, la poule, la date quand elle est fixée, le repos d'une ronde là où la poule est impaire,
-et si la ronde est publiée ou seulement prévue.
+si la ronde est publiée ou seulement prévue, et l'issue : le résultat qui compte, ou le forfait à venir d'un match
+contre un participant qui s'est retiré.
 
 ### Explications
 
