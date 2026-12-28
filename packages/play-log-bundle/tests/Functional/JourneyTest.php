@@ -7,6 +7,7 @@ namespace Tilttek\PlayLogBundle\Tests\Functional;
 use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 use Symfony\Component\DomCrawler\Crawler;
+use Tilttek\PlayLog\Play;
 use Tilttek\PlayLog\PlayQuery;
 use Tilttek\PlayLog\Seat;
 use Tilttek\PlayLogBundle\Infrastructure\Http\PlaysController;
@@ -16,6 +17,7 @@ use Tilttek\PlayLogBundle\Infrastructure\Http\StatisticsController;
 use Tilttek\PlayLogBundle\Infrastructure\Http\WritingController;
 use Tilttek\PlayLogBundle\Tests\Functional\App\Log;
 use Tilttek\PlayLogBundle\Tests\Functional\App\QueryCounter;
+use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Access;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Consent;
 use Tilttek\PlayLogBundle\Tests\Unit\Fixture\Listener;
 
@@ -259,6 +261,65 @@ final class JourneyTest extends ScreensTestCase
         self::assertStringContainsString('The group it has now', $this->open('/play/one/edit'));
         $this->client->submitForm('Save the correction');
         self::assertSame('club', $this->log->play('one')->group);
+    }
+
+    public function testAGroupThatStartsToReadAPlayWaitsForThePlayers(): void
+    {
+        $this->service(Access::class)->groups['ada']['team'] = 'The Team';
+        $this->play();
+        $this->log->confirm('one', 'bob');
+        $this->as('bob');
+        self::assertStringNotContainsString('a group you are not in', $this->open('/play/one'));
+
+        $this->as('ada');
+        $this->open('/play/one/edit');
+        $this->client->submitForm('Save the correction', ['play[group]' => 'team']);
+        self::assertResponseStatusCodeSame(303);
+
+        $this->service(Access::class)->groups['eve'] = ['team' => 'The Team'];
+        $this->as('eve');
+        self::assertStringNotContainsString('Bob', $this->open('/play/one'));
+        self::assertStringNotContainsString('Bob', $this->open('/groups/team/statistics'));
+        self::assertStringNotContainsString('a group you are not in', $this->open('/groups/team'));
+
+        $this->as('bob');
+        self::assertStringContainsString('No play', $this->open('/mine'));
+        self::assertStringContainsString('No play to count.', $this->open('/statistics'));
+
+        foreach (['/to-confirm', '/play/one'] as $path) {
+            self::assertStringContainsString('read by a group you are not in', $this->open($path));
+            self::assertStringNotContainsString('The Team', (string) $this->client->getResponse()->getContent());
+            self::assertStringNotContainsString('"team"', (string) $this->client->getResponse()->getContent());
+        }
+
+        self::assertStringContainsString('A group you are not in reads this play', $this->main());
+        $this->client->submitForm('Yes, I played');
+        self::assertResponseRedirects('/plays/to-confirm?saved=1', 303);
+        self::assertStringContainsString('read by a group you are not in', $this->open('/mine'));
+
+        $this->as('eve');
+        self::assertStringContainsString('Bob', $this->open('/play/one'));
+    }
+
+    public function testASeatIsConfirmedForTheReadersItsPageShowed(): void
+    {
+        $play = $this->play();
+
+        foreach (['/to-confirm' => 'team', '/play/one' => 'club'] as $path => $group) {
+            $this->as('bob');
+            $this->open($path);
+            $play = $this->log->correct(new Play('one', 'azul', 'ada', $play->seats, group: $group, version: $play->version), 'ada');
+            $this->client->submitForm('Yes, I played');
+
+            self::assertResponseRedirects('/plays/to-confirm?refused=stale', 303);
+            self::assertFalse($this->log->play('one')->seat('bob')?->confirmed);
+        }
+
+        // Another change of the play is no reason to ask again.
+        $this->open('/to-confirm');
+        $this->log->correct(new Play('one', 'azul', 'ada', $play->seats, group: 'club', version: $play->version), 'ada');
+        $this->client->submitForm('Yes, I played');
+        self::assertTrue($this->log->play('one')->seat('bob')?->confirmed);
     }
 
     public function testTheStatisticsOfAMemberAndOfAGroup(): void

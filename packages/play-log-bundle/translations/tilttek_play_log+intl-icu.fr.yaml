@@ -32,7 +32,7 @@ group:
     statistics: 'Statistiques de {name}'
 pending:
     title: 'Places à confirmer'
-    help: 'D’autres membres disent que vous avez joué. Tant que vous n’avez pas confirmé, eux et vous êtes seuls à y voir votre nom, et la partie ne compte pas dans vos statistiques.'
+    help: 'D’autres membres disent que vous avez joué. Tant que vous n’avez pas confirmé, eux et vous êtes seuls à y voir votre nom, et la partie ne compte pas dans vos statistiques. Une place confirmée revient ici quand un autre groupe commence à lire la partie.'
     none: 'Aucune place n’attend votre réponse.'
 declined:
     title: 'Places que j’ai refusées'
@@ -53,9 +53,10 @@ play:
     place: 'Lieu'
     place_help: 'Toute personne qui lit la partie le voit : écrivez « au club » plutôt qu’une adresse.'
     group: 'Groupe'
-    group_help: 'Tout le groupe lit la partie.'
+    group_help: 'Tout le groupe lit la partie. Si vous la donnez à un autre groupe, les joueurs confirment leur place de nouveau.'
     no_group: 'Aucun groupe'
     other_group: 'Le groupe qu’elle a déjà'
+    read_by_others: 'lue par un groupe dont vous ne faites pas partie'
     date: '{at, date, long}, {at, time, short}'
     no_date: 'Date inconnue'
     length: '{count, plural, one {# minute} other {# minutes}}'
@@ -90,6 +91,8 @@ answer:
     title: 'Votre place'
     waiting: 'Vous n’avez pas confirmé cette place. Confirmez-la pour que la partie compte pour vous, ou refusez-la pour devenir un invité : le score reste, votre nom part.'
     confirmed: 'Vous avez confirmé cette place. Refusez-la pour devenir un invité : le score reste, votre nom part, et la partie quitte vos statistiques.'
+    others_waiting: 'Un groupe dont vous ne faites pas partie lit cette partie : déjà sa date, son lieu et les scores, et votre nom dès que vous confirmez.'
+    others_confirmed: 'Un groupe dont vous ne faites pas partie lit cette partie : sa date, son lieu et les scores, avec votre nom.'
     confirm: 'Oui, j’ai joué'
     decline: 'Retirer mon nom'
 lift:

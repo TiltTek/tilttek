@@ -103,7 +103,8 @@ catalogue hides: a play cannot be logged for them.
 ## The consent given beforehand
 
 `Tilttek\PlayLog\Contract\PlayerConsent` says whether a member agreed to be linked to the plays another one logs. It is
-asked for each seat not confirmed yet, when the play is logged and at each correction; a refusal always wins over it.
+asked for each seat not confirmed yet, when the play is logged and at each correction; a refusal always wins over it. It
+is not told the group of the play: it holds for every group.
 
 ## The services
 
@@ -120,7 +121,8 @@ asked for each seat not confirmed yet, when the play is logged and at each corre
 `PlayRecorded`, `PlayCorrected`, `PlayDeleted`, `SeatLinked`, `SeatPending` and `SeatUnlinked`, of
 `Tilttek\PlayLog\Event`, go through the event dispatcher once the play is written. They name identifiers only.
 
-- `SeatPending` is the moment to tell a member that somebody seated them: the bundle sends no message.
+- `SeatPending` is the moment to tell a member that somebody seated them, or that another group reads a play they
+  had confirmed: the bundle sends no message.
 - `SeatLinked` and `SeatUnlinked` feed an activity journal. A correction that changes only the game sends
   `PlayCorrected` alone: read the play again there, or the journal keeps the old game.
 

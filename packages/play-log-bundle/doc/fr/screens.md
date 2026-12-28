@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=227717cb098293381c09568920822311dd10183587eaa76899dfb2037a10f91c -->
+<!-- phil-dev source-sha256=4ec7de7f5256cf710fb38cefd4d7ce04ee4e03355a366ef4daf40ec27927ba27 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -32,6 +32,9 @@ toute autre personne, elle est introuvable, comme si elle n'existait pas. Une pl
 celle d'un invité pour tout le monde, sauf son membre et la personne qui a noté la partie. Les statistiques d'un membre
 ne sont que pour lui.
 
+Quand le groupe d'une partie n'est pas un de ceux du lecteur, les pages disent « lue par un groupe dont vous ne faites
+pas partie », jamais lequel. Dans les fichiers, `group` est alors vide et `other_group` vaut 1 en CSV, `true` en JSON.
+
 ## Noter une partie
 
 Le formulaire montre quatre joueurs, le membre en premier ; le bouton « Plus de joueurs » ajoute quatre lignes, jusqu'à
@@ -42,9 +45,13 @@ plus d'un jour dans le futur est refusée.
 Le formulaire garde une clé tirée avec la page : envoyé deux fois, il note la partie une seule fois et la montre.
 Envoyé de nouveau avec d'autres valeurs, il est refusé, et la partie déjà notée reste telle quelle.
 
-Une correction garde les places que les membres ont confirmées. Qui a refusé sa place n'est plus proposé. Une correction
-faite sur une version plus ancienne est refusée, et dit que la partie a changé. Le champ de date ne montre
-pas les secondes : laissé tel quel, la partie garde son moment, à la seconde près.
+Une correction garde les places que les membres ont confirmées, sauf si elle donne la partie à un groupe, ou à un
+autre : ces places attendent de nouveau dans `/to-confirm`, le groupe les lit comme celles d'invités, et la partie
+quitte les listes et les statistiques de ces membres jusqu'à ce qu'ils confirment. Une confirmation vaut pour le groupe
+que sa page montrait : elle est refusée, et dit que la partie a changé, si la partie est passée à un autre entre-temps.
+Qui a refusé sa place n'est plus proposé. Une correction faite sur une version plus ancienne est refusée, et dit que la
+partie a changé. Le champ de date ne montre pas les secondes : laissé tel quel, la partie garde son moment, à la seconde
+près.
 
 ## Les statistiques
 

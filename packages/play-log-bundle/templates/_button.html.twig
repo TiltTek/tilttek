@@ -5,8 +5,12 @@
  # label: the words on the button
  # variant: the variant of the button; "outline" by default
  # help: the identifier of the text that says what goes; optional
+ # readers: the readers of the play the page shows, which a confirmation gives back; optional
  #}
 <form method="post" action="{{ action }}">
     <input type="hidden" name="_token" value="{{ csrf_token('tilttek_play_log') }}">
+    {%- if readers is defined %}
+    <input type="hidden" name="readers" value="{{ readers }}">
+    {%- endif %}
     {% component (phil_ux_kit('Button')) with {type: 'submit', variant: variant|default('outline'), size: 'sm', 'aria-describedby': help|default(null)} %}{% block content %}{{ label }}{% endblock %}{% endcomponent %}
 </form>

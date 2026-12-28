@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tilttek\PlayLog\Event;
 
 /**
- * A member's confirmed seat no longer counts for them: they declined it, it was taken off, or the play was deleted.
+ * A member's confirmed seat no longer counts for them: they declined it, it was taken off, it waits again
+ * because another group reads the play, or the play was deleted.
  */
 final readonly class SeatUnlinked implements PlayEvent
 {

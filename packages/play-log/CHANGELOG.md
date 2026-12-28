@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
+### Security
+
+- A correction could give a play its members had confirmed to another group, which then read their names without their
+  agreement. `PlayLog::correct()` now makes these seats wait again when the play goes from no group to a group, or from
+  one group to another: the observer is told `SeatPending` and `SeatUnlinked`, and the play counts for the member again
+  once they confirm. The seat of the member who recorded the play, and those `PlayerConsent` allows, stay confirmed. A
+  play already moved to another group stays as it is.
+
 ### Fixed
 
 - The documentation keeps one play when `tilttek/game-night` sends the same one twice: its adapter reads

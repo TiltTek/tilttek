@@ -61,6 +61,8 @@ A member's seat counts for them only once it is confirmed. The log sets the conf
 - the seat of another member is confirmed when the application's `Contract\PlayerConsent` says that member agreed
   beforehand to be linked to the plays of the member who records it, and waits for them otherwise;
 - a correction keeps the seats confirmed before, and treats a member it adds as on recording;
+- a correction that gives the play to a group, or to another one, treats every member as on recording: a seat confirmed
+  before waits again, since that group would read the member's name. Taking the group away keeps the seats confirmed;
 - a correction never names a member who declined their seat of the play, whatever the consent: it is refused until
   that member lifts their refusal.
 

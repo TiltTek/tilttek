@@ -30,10 +30,10 @@
     {%- elseif play.seat %}
     <section aria-labelledby="tilttek-play-log-seat">
         <h2 id="tilttek-play-log-seat">{{ 'answer.title'|trans({}, domain) }}</h2>
-        <p id="tilttek-play-log-seat-help">{{ (play.seat.waiting ? 'answer.waiting' : 'answer.confirmed')|trans({}, domain) }}</p>
+        <p id="tilttek-play-log-seat-help">{{ (play.seat.waiting ? 'answer.waiting' : 'answer.confirmed')|trans({}, domain) }}{% if play.isReadByOthers %} {{ (play.seat.waiting ? 'answer.others_waiting' : 'answer.others_confirmed')|trans({}, domain) }}{% endif %}</p>
         <div class="tilttek-play-log__actions">
             {%- if play.seat.waiting %}
-            {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_confirm', {play: play.id}), label: 'answer.confirm'|trans({}, domain), variant: 'primary', help: 'tilttek-play-log-seat-help'}) }}
+            {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_confirm', {play: play.id}), label: 'answer.confirm'|trans({}, domain), variant: 'primary', help: 'tilttek-play-log-seat-help', readers: play.readers}) }}
             {%- endif %}
             {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_decline', {play: play.id}), label: 'answer.decline'|trans({}, domain), help: 'tilttek-play-log-seat-help'}) }}
         </div>

@@ -32,7 +32,7 @@ group:
     statistics: 'Statistics of {name}'
 pending:
     title: 'Seats to confirm'
-    help: 'Other members say you played. Until you confirm, only they and you see your name there, and the play counts for nothing in your statistics.'
+    help: 'Other members say you played. Until you confirm, only they and you see your name there, and the play counts for nothing in your statistics. A seat you confirmed comes back here when another group starts to read the play.'
     none: 'No seat waits for your answer.'
 declined:
     title: 'Seats I declined'
@@ -53,9 +53,10 @@ play:
     place: 'Place'
     place_help: 'Everybody who reads the play sees it: write “at the club” rather than an address.'
     group: 'Group'
-    group_help: 'Everybody in the group reads the play.'
+    group_help: 'Everybody in the group reads the play. When you give it to another group, the players confirm their seat again.'
     no_group: 'No group'
     other_group: 'The group it has now'
+    read_by_others: 'read by a group you are not in'
     date: '{at, date, long}, {at, time, short}'
     no_date: 'Date unknown'
     length: '{count, plural, one {# minute} other {# minutes}}'
@@ -90,6 +91,8 @@ answer:
     title: 'Your seat'
     waiting: 'You have not confirmed this seat. Confirm it to count the play as yours, or decline it to become a guest: the score stays, your name goes.'
     confirmed: 'You confirmed this seat. Decline it to become a guest: the score stays, your name goes, and the play leaves your statistics.'
+    others_waiting: 'A group you are not in reads this play: its date, its place and the scores already, and your name once you confirm.'
+    others_confirmed: 'A group you are not in reads this play: its date, its place and the scores, with your name.'
     confirm: 'Yes, I played'
     decline: 'Take my name off'
 lift:

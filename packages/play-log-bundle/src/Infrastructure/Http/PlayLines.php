@@ -68,6 +68,11 @@ final readonly class PlayLines
             $names[$play->recordedBy],
             $viewer === $play->recordedBy,
             $play->declinedBy($viewer),
+            match (true) {
+                null === $play->group => '',
+                isset($groups[$play->group]) => $play->group,
+                default => PlayLine::OTHER_GROUP,
+            },
         ), $plays);
     }
 

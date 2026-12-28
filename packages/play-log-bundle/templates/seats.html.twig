@@ -19,7 +19,7 @@
             <p id="{{ about }}"><a href="{{ path('tilttek_play_log_play', {play: play.id}) }}">{{ play.game }}</a> · {{ include('@TilttekPlayLog/_facts.html.twig') }} · {{ 'play.logged_by'|trans({name: play.recorder}, domain) }}</p>
             <div class="tilttek-play-log__actions">
                 {%- if current == 'pending' %}
-                {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_confirm', {play: play.id}), label: 'answer.confirm'|trans({}, domain), variant: 'primary', help: about}) }}
+                {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_confirm', {play: play.id}), label: 'answer.confirm'|trans({}, domain), variant: 'primary', help: about, readers: play.readers}) }}
                 {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_decline', {play: play.id}), label: 'answer.decline'|trans({}, domain), help: about}) }}
                 {%- else %}
                 {{ include('@TilttekPlayLog/_button.html.twig', {action: path('tilttek_play_log_lift', {play: play.id}), label: 'lift.lift'|trans({}, domain), help: about}) }}

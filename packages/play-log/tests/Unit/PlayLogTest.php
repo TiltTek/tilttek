@@ -7,6 +7,7 @@ namespace Tilttek\PlayLog\Tests\Unit;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Tilttek\GameCatalog\Catalog;
@@ -191,6 +192,40 @@ final class PlayLogTest extends TestCase
             new SeatPending('p1', 'ebb', 'dee'),
             new SeatUnlinked('p1', 'tide', 'cy'),
         ], $this->observed->take());
+    }
+
+    /**
+     * A group that starts to read a play reads a member's name only once that member agreed to it.
+     */
+    #[DataProvider('changesOfGroup')]
+    public function testASeatWaitsAgainWhenAnotherGroupReadsThePlay(?string $before, ?string $after, bool $confirmed): void
+    {
+        $this->log->record(new Play('p1', 'tide', 'ana', [new Seat('ana'), new Seat('bo', 3), new Seat('cy'), new Seat()], group: $before));
+        $read = $this->log->confirm('p1', 'bo');
+        $this->observed->take();
+
+        $corrected = $this->log->correct(new Play('p1', 'tide', 'ana', $read->seats, group: $after, version: $read->version), 'ana');
+
+        // Ana recorded the play, and Cy agreed beforehand to every play she records.
+        self::assertEquals([new Seat('ana', confirmed: true), new Seat('bo', 3, confirmed: $confirmed), new Seat('cy', confirmed: true), new Seat()], $corrected->seats);
+        self::assertEquals([
+            new PlayCorrected('p1', 'tide', 'ana'),
+            ...$confirmed ? [] : [new SeatPending('p1', 'tide', 'bo'), new SeatUnlinked('p1', 'tide', 'bo')],
+        ], $this->observed->take());
+        self::assertSame($confirmed ? 'bo' : null, $this->log->play('p1')->seenBy('dee')->seats[1]->member);
+        self::assertTrue($this->log->confirm('p1', 'bo')->seat('bo')?->confirmed);
+    }
+
+    /**
+     * @return iterable<string, array{?string, ?string, bool}>
+     */
+    public static function changesOfGroup(): iterable
+    {
+        yield 'a first group' => [null, 'club', false];
+        yield 'another group' => ['club', 'team', false];
+        yield 'the same group' => ['club', 'club', true];
+        yield 'no group any more' => ['club', null, true];
+        yield 'no group still' => [null, null, true];
     }
 
     public function testACorrectionWithTheSameSeatsTellsOnlyTheCorrection(): void

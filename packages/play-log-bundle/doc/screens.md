@@ -29,6 +29,9 @@ The member who logged it, those who hold a seat of it, those who declined one, a
 anybody else, it is not found, as if it did not exist. A seat not confirmed yet reads as a guest's to everybody but its
 member and who logged the play. The statistics of a member are for them alone.
 
+When the group of a play is not one of the reader's, the pages say "read by a group you are not in", never which one. In
+the files, `group` is then empty and `other_group` is 1 in CSV, true in JSON.
+
 ## Logging a play
 
 The form shows four players, the member first; the button "More players" adds four lines, up to 100 seats, and saves
@@ -38,9 +41,12 @@ the groups those `PlayerAccess::groups()` gives. A date before 1900 or more than
 The form keeps a key drawn with the page: sent twice, it logs the play once and shows it. Sent again
 with other values, it is refused, and the play already logged stays as it is.
 
-A correction keeps the seats the members confirmed. Whoever declined their seat is no longer offered. A correction made
-on an older version is refused, and says that the play has changed. The date field shows no seconds: left as it is, the
-play keeps the moment it has, to the second.
+A correction keeps the seats the members confirmed, unless it gives the play to a group, or to another one: these seats
+wait again in `/to-confirm`, the group reads them as a guest's, and the play leaves the lists and the statistics of
+these members until they confirm. A confirmation holds for the group its page showed: it is refused, and says that the
+play has changed, when the play went to another one meanwhile. Whoever declined their seat is no longer offered. A
+correction made on an older version is refused, and says that the play has changed. The date field shows no seconds:
+left as it is, the play keeps the moment it has, to the second.
 
 ## The statistics
 

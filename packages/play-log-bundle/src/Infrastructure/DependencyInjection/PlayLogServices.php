@@ -74,7 +74,7 @@ final class PlayLogServices
         // The privacy module, when `phil/privacy-bundle` is installed.
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(PlayLogPrivacy::class, PlayLogPrivacy::class)
-                ->setArguments([new Reference(PlayLog::class), new Reference(PlayCatalog::class)])
+                ->setArguments([new Reference(PlayLog::class), new Reference(PlayCatalog::class), new Reference(PlayerAccess::class)])
                 ->addTag(PhilPrivacyBundle::EXPORTER_TAG)
                 ->addTag(PhilPrivacyBundle::ERASER_TAG);
         }

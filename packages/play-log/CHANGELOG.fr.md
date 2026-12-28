@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59b39b15ed3fd8e3c92ba249fa05d2a7ad512e419157b517fd87f8bb4774eca2 -->
+<!-- phil-dev source-sha256=aa915cc20ee22c784be55867e919cd83e683d31b8127f5fbd9aa39102bbdbb64 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Une correction pouvait donner à un autre groupe une partie que ses membres avaient confirmée, et ce groupe lisait
+  alors leurs noms sans leur accord. `PlayLog::correct()` remet maintenant ces places en attente quand la partie passe
+  de sans groupe à un groupe, ou d'un groupe à un autre : l'observateur reçoit `SeatPending` et `SeatUnlinked`, et la
+  partie compte de nouveau pour le membre dès qu'il confirme. La place du membre qui a enregistré la partie et celles
+  que `PlayerConsent` permet restent confirmées. Une partie déjà passée à un autre groupe reste telle quelle.
 
 ### Corrigé
 
