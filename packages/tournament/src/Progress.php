@@ -98,7 +98,11 @@ final readonly class Progress
 
         $participants = $this->participantsOf($index);
 
-        return [] !== $participants && $this->isPlayed($stage, $index, $participants);
+        if ([] === $participants) {
+            return false;
+        }
+
+        return [] === array_diff($participants, $this->state->withdrawn) || $this->isPlayed($stage, $index, $participants);
     }
 
     /**
@@ -107,7 +111,7 @@ final readonly class Progress
     private function isPlayed(Stage $stage, int $index, array $participants): bool
     {
         if (StageFormat::SingleElimination === $stage->format) {
-            return null !== $this->bracketState($index)->champion();
+            return $this->bracketState($index)->isDecided();
         }
 
         $rounds = $this->state->roundsOf($stage->id);
@@ -339,7 +343,7 @@ final readonly class Progress
         }
 
         if (!$this->isStageOver($stage, $index)) {
-            return [$this->state->with(podium: []), []];
+            return [$this->state->with(podium: [], over: false), []];
         }
 
         if (StageFormat::SingleElimination === $stage->format) {
@@ -349,11 +353,11 @@ final readonly class Progress
             $podium = array_map(static fn (Standing $standing): string => $standing->participant, \array_slice($standings, 0, 3));
         }
 
-        if ([] === $podium || $podium === $this->state->podium) {
+        if ($this->state->over && $podium === $this->state->podium) {
             return [$this->state, []];
         }
 
-        return [$this->state->with(podium: $podium), [new TournamentFinished($this->state->tournament->id, $podium[0], $podium)]];
+        return [$this->state->with(podium: $podium, over: true), [new TournamentFinished($this->state->tournament->id, $podium[0] ?? null, $podium)]];
     }
 
     /**

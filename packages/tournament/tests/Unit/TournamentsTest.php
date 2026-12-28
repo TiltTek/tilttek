@@ -841,10 +841,9 @@ final class TournamentsTest extends TestCase
         $service = $this->started(['a', 'b'], 2);
         $service->withdraw('cup', 'a');
         $service->withdraw('cup', 'b');
-        $service->publishRound('cup', $service->prepareRound('cup'));
 
         $this->expectException(RoundRefused::class);
-        $this->expectExceptionMessageIs('The tournament has no round left to play.');
+        $this->expectExceptionMessageIs('The tournament is over.');
         $service->prepareRound('cup');
     }
 
@@ -1227,6 +1226,95 @@ final class TournamentsTest extends TestCase
         $service->correct('cup', $first->key(1), Result::secondWins(), 'org');
 
         self::assertSame([$first->pairings[0]->second.'-'.$other], $this->tables($service->get('cup')->rounds[2]));
+    }
+
+    public function testAFinalBothSidesForfeitEndsWithoutAChampion(): void
+    {
+        $store = new InMemoryTournamentStore();
+        $service = $this->finalOfASwissStage($store);
+        $done = $service->record('cup', 'cut#1#1', new Result(Outcome::BothForfeit), 'org');
+
+        self::assertCount(1, $done->events);
+        self::assertNull($done->events[0]->winner);
+        self::assertSame([], $done->events[0]->podium);
+        self::assertSame('cup/finished/', $done->events[0]->key());
+        self::assertTrue(new Tournaments($store)->get('cup')->isOver());
+
+        $this->expectException(RoundRefused::class);
+        $this->expectExceptionMessageIs('The tournament is over.');
+        $service->prepareRound('cup');
+    }
+
+    public function testAStoreThatLosesTheEndHasNoRoundLeft(): void
+    {
+        $store = new InMemoryTournamentStore();
+        $service = $this->finalOfASwissStage($store);
+        $service->record('cup', 'cut#1#1', Result::firstWins(), 'org');
+        $store->save($store->get('cup')->with(over: false));
+
+        $this->expectException(RoundRefused::class);
+        $this->expectExceptionMessageIs('The tournament has no round left to play.');
+        $service->prepareRound('cup');
+    }
+
+    public function testTwoSemiFinalsNobodyWinsEndWithoutAChampion(): void
+    {
+        $service = $this->elimination(4);
+        $service->publishRound('cup', $service->prepareRound('cup'));
+
+        self::assertSame([], $service->record('cup', 'cut#1#1', new Result(Outcome::BothForfeit), 'org')->events);
+        self::assertNull($service->record('cup', 'cut#1#2', new Result(Outcome::BothForfeit), 'org')->events[0]->winner);
+        self::assertTrue($service->get('cup')->isOver());
+        self::assertSame([], $service->get('cup')->podium);
+    }
+
+    public function testAFinalCorrectedAsAForfeitOfBothTakesTheChampionBack(): void
+    {
+        $service = $this->finalOfASwissStage();
+        $service->record('cup', 'cut#1#1', Result::firstWins(), 'org');
+
+        self::assertNull($service->correct('cup', 'cut#1#1', new Result(Outcome::BothForfeit), 'org')->events[0]->winner);
+        self::assertSame([], $service->get('cup')->podium);
+        self::assertSame([], $service->correct('cup', 'open#1#1', Result::firstWins(11, 1), 'org')->events, 'The same end is told once.');
+        self::assertSame('b', $service->correct('cup', 'cut#1#1', Result::secondWins(), 'org')->events[0]->winner);
+        self::assertSame(['b', 'a'], $service->get('cup')->podium);
+    }
+
+    public function testAFinalToPlayAgainReopensATournamentWithoutAChampion(): void
+    {
+        $service = $this->elimination(4);
+        $this->publishAndPlay($service, new Result(Outcome::BothForfeit));
+        self::assertTrue($service->get('cup')->isOver());
+
+        $service->correct('cup', 'cut#1#1', Result::firstWins(), 'org');
+        self::assertSame(['a', 'd'], $service->get('cup')->podium);
+        $service->correct('cup', 'cut#1#2', Result::firstWins(), 'org');
+
+        self::assertFalse($service->get('cup')->isOver());
+        self::assertSame(['a-b'], $this->tables($service->prepareRound('cup')));
+    }
+
+    public function testAStageEveryoneLeftEndsTheTournament(): void
+    {
+        $service = $this->swissThenAFinal();
+        $service->withdraw('cup', 'a');
+        $service->withdraw('cup', 'b');
+        self::assertSame('d', $service->withdraw('cup', 'c')->events[0]->winner, 'Nobody else is left for the final.');
+
+        self::assertNull($service->withdraw('cup', 'd')->events[0]->winner);
+        self::assertTrue($service->get('cup')->isOver());
+    }
+
+    public function testEveryoneMayLeaveBeforeTheFirstRoundOfThePools(): void
+    {
+        $service = $this->service();
+        $service->start(new Tournament('cup', 'seed', ['a', 'b'], [Stage::roundRobin('pool', qualifiers: 2), Stage::singleElimination('cut')]));
+        $service->withdraw('cup', 'a');
+        self::assertFalse($service->get('cup')->isOver());
+        $service->withdraw('cup', 'b');
+
+        self::assertTrue($service->get('cup')->isOver());
+        self::assertSame([], $service->get('cup')->podium);
     }
 
     /**

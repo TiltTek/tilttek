@@ -58,7 +58,15 @@ final readonly class BracketState
     }
 
     /**
-     * The winner of the final, once it is decided.
+     * Whether the final is decided, by a winner or by the forfeit of both sides.
+     */
+    public function isDecided(): bool
+    {
+        return $this->matches[$this->bracket->final()->id]->decided;
+    }
+
+    /**
+     * The winner of the final, once it is decided; none when nobody won it.
      */
     public function champion(): ?string
     {
