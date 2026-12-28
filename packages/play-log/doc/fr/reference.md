@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2aecd112a89f1c599f5d78e3fe5bc580386a8c968d2b651b3bb081413bef7879 -->
+<!-- phil-dev source-sha256=d3062a75a3e29936d82923a6a450ca9ed77d5896fd38d9f033d7ce3965de9647 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -28,7 +28,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | Type | Rôle |
 |---|---|
 | `Contract\PlayStore` | Garde les parties à une version, et les lit par requête. |
-| `Contract\PlayerConsent` | Si un membre a accepté d'avance d'être lié aux parties d'un autre membre. |
+| `Contract\PlayerConsent` | Si un membre a accepté d'avance d'être lié aux parties d'un autre membre dans un groupe. |
 | `Contract\PlayObserver` | Informé des événements d'une partie. |
 | `Store\InMemoryPlayStore` | Les parties en mémoire, pour les tests. |
 

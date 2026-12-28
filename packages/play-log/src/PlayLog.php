@@ -28,7 +28,7 @@ use Tilttek\PlayLog\Internal\Identifier;
  * each fact once. It keeps no state between calls: everything is in the store.
  *
  * A seat of the member who records the play is confirmed at once; the seat of another member is confirmed when the
- * application's consent allows it, and waits for that member otherwise. The confirmation the caller gives a seat is
+ * application's consent allows it for the group of the play, and waits for that member otherwise. The confirmation the caller gives a seat is
  * never read. A member who declines their seat is kept as having declined it: no correction names them again in that
  * play, whatever the consent, until they lift their refusal. A correction that gives the play to another group makes the
  * seats confirmed before wait again: a member agrees to who reads their name.
@@ -96,7 +96,7 @@ final readonly class PlayLog
     /**
      * Replaces a play with its correction, made on the version read. The seats the members confirmed stay confirmed
      * unless another group reads the play from now on: they then wait again, but for the recorder's and those the
-     * consent allows. The refusals are those of the play kept: the correction's own are not read.
+     * consent allows for that group. The refusals are those of the play kept: the correction's own are not read.
      *
      * @throws InvalidPlay   when the member is not an identifier
      * @throws PlayNotFound  when no play has the identifier
@@ -269,7 +269,7 @@ final readonly class PlayLog
 
     /**
      * The play whose seats are confirmed as the log decides: the recorder's at once, those confirmed before, and
-     * those the consent allows. A confirmation holds for the group the play had, or for no group any more.
+     * those the consent allows for its group. A confirmation holds for the group the play had, or for no group any more.
      */
     private function linked(Play $play, ?Play $before): Play
     {
@@ -281,7 +281,7 @@ final readonly class PlayLog
             $seats[] = null === $member ? $seat : $seat->withConfirmed(
                 $member === $play->recordedBy
                 || ($sameReaders && true === $before?->seat($member)?->confirmed)
-                || true === $this->consent?->allows($member, $play->recordedBy),
+                || true === $this->consent?->allows($member, $play->recordedBy, $play->group),
             );
         }
 

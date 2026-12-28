@@ -8,20 +8,20 @@ use Override;
 use Tilttek\PlayLog\Contract\PlayerConsent;
 
 /**
- * A consent given by pairs: the member allows the plays of these recorders.
+ * A consent given for the plays of a recorder in some groups, null being a play of no group.
  */
 final readonly class Consent implements PlayerConsent
 {
     /**
-     * @param array<string, list<string>> $allowed the recorders each member allows
+     * @param array<string, array<string, list<string|null>>> $allowed the groups each member allows, by recorder
      */
     public function __construct(private array $allowed)
     {
     }
 
     #[Override]
-    public function allows(string $member, string $recordedBy): bool
+    public function allows(string $member, string $recordedBy, ?string $group): bool
     {
-        return \in_array($recordedBy, $this->allowed[$member] ?? [], true);
+        return \in_array($group, $this->allowed[$member][$recordedBy] ?? [], true);
     }
 }

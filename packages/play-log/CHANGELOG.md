@@ -8,15 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.2-alpha.
+The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Security
 
 - A correction could give a play its members had confirmed to another group, which then read their names without their
   agreement. `PlayLog::correct()` now makes these seats wait again when the play goes from no group to a group, or from
   one group to another: the observer is told `SeatPending` and `SeatUnlinked`, and the play counts for the member again
-  once they confirm. The seat of the member who recorded the play, and those `PlayerConsent` allows, stay confirmed. A
-  play already moved to another group stays as it is.
+  once they confirm. The seat of the member who recorded the play, and those `PlayerConsent` allows for the new group,
+  stay confirmed. A play already moved to another group stays as it is.
+- An agreement given beforehand held for every group: a member who accepted the plays of one group was named to any
+  other. It now holds for the group `PlayerConsent` is asked about.
+
+### Changed
+
+- **Breaking:** `Contract\PlayerConsent::allows()` takes a third argument, `?string $group`: the group of the play, or
+  null when it has none. `PlayLog` gives it when it records a play and at each correction.
 
 ### Fixed
 

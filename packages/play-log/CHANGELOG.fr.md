@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa915cc20ee22c784be55867e919cd83e683d31b8127f5fbd9aa39102bbdbb64 -->
+<!-- phil-dev source-sha256=1a810586df253bbdc4e8811941734d3232464922d5fc55a64c05c656d99c7350 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Sécurité
 
@@ -17,7 +17,15 @@ La prochaine version est la 0.2.2-alpha.
   alors leurs noms sans leur accord. `PlayLog::correct()` remet maintenant ces places en attente quand la partie passe
   de sans groupe à un groupe, ou d'un groupe à un autre : l'observateur reçoit `SeatPending` et `SeatUnlinked`, et la
   partie compte de nouveau pour le membre dès qu'il confirme. La place du membre qui a enregistré la partie et celles
-  que `PlayerConsent` permet restent confirmées. Une partie déjà passée à un autre groupe reste telle quelle.
+  que `PlayerConsent` permet pour le nouveau groupe restent confirmées. Une partie déjà passée à un autre groupe reste
+  telle quelle.
+- Un accord donné d'avance valait pour tous les groupes : un membre qui avait accepté les parties d'un groupe était
+  nommé à n'importe quel autre. Il vaut maintenant pour le groupe sur lequel `PlayerConsent` est interrogé.
+
+### Modifié
+
+- **Rupture :** `Contract\PlayerConsent::allows()` prend un troisième argument, `?string $group` : le groupe de la
+  partie, ou null quand elle n'en a pas. `PlayLog` le donne quand il enregistre une partie et à chaque correction.
 
 ### Corrigé
 

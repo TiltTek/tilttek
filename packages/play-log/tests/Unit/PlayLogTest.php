@@ -65,7 +65,7 @@ final class PlayLogTest extends TestCase
         $this->catalog->hide($this->catalog->add('hidden', new Details('Hidden'))->id);
         $this->store = new InMemoryPlayStore();
         $this->observed = new Observed();
-        $this->log = new PlayLog($this->store, $this->catalog, $this->observed, new Consent(['cy' => ['ana']]));
+        $this->log = new PlayLog($this->store, $this->catalog, $this->observed, new Consent(['cy' => ['ana' => [null, 'club']]]));
     }
 
     public function testAPlayIsRecordedWithTheRecorderLinked(): void
@@ -195,37 +195,73 @@ final class PlayLogTest extends TestCase
     }
 
     /**
-     * A group that starts to read a play reads a member's name only once that member agreed to it.
+     * A group that starts to read a play reads a member's name only once that member agreed to it. Ana recorded the
+     * play, Bo confirmed it, and Cy agreed beforehand to those of no group and of the club.
      */
     #[DataProvider('changesOfGroup')]
-    public function testASeatWaitsAgainWhenAnotherGroupReadsThePlay(?string $before, ?string $after, bool $confirmed): void
+    public function testASeatWaitsAgainWhenAnotherGroupReadsThePlay(?string $before, ?string $after, bool $bo, bool $cy): void
     {
         $this->log->record(new Play('p1', 'tide', 'ana', [new Seat('ana'), new Seat('bo', 3), new Seat('cy'), new Seat()], group: $before));
         $read = $this->log->confirm('p1', 'bo');
         $this->observed->take();
 
         $corrected = $this->log->correct(new Play('p1', 'tide', 'ana', $read->seats, group: $after, version: $read->version), 'ana');
+        $waiting = [...$bo ? [] : ['bo'], ...$cy ? [] : ['cy']];
 
-        // Ana recorded the play, and Cy agreed beforehand to every play she records.
-        self::assertEquals([new Seat('ana', confirmed: true), new Seat('bo', 3, confirmed: $confirmed), new Seat('cy', confirmed: true), new Seat()], $corrected->seats);
+        self::assertEquals([new Seat('ana', confirmed: true), new Seat('bo', 3, confirmed: $bo), new Seat('cy', confirmed: $cy), new Seat()], $corrected->seats);
         self::assertEquals([
             new PlayCorrected('p1', 'tide', 'ana'),
-            ...$confirmed ? [] : [new SeatPending('p1', 'tide', 'bo'), new SeatUnlinked('p1', 'tide', 'bo')],
+            ...array_map(static fn (string $member): SeatPending => new SeatPending('p1', 'tide', $member), $waiting),
+            ...array_map(static fn (string $member): SeatUnlinked => new SeatUnlinked('p1', 'tide', $member), $waiting),
         ], $this->observed->take());
-        self::assertSame($confirmed ? 'bo' : null, $this->log->play('p1')->seenBy('dee')->seats[1]->member);
+        self::assertSame([$bo ? 'bo' : null, $cy ? 'cy' : null], [$corrected->seenBy('dee')->seats[1]->member, $corrected->seenBy('dee')->seats[2]->member]);
         self::assertTrue($this->log->confirm('p1', 'bo')->seat('bo')?->confirmed);
     }
 
     /**
-     * @return iterable<string, array{?string, ?string, bool}>
+     * @return iterable<string, array{?string, ?string, bool, bool}>
      */
     public static function changesOfGroup(): iterable
     {
-        yield 'a first group' => [null, 'club', false];
-        yield 'another group' => ['club', 'team', false];
-        yield 'the same group' => ['club', 'club', true];
-        yield 'no group any more' => ['club', null, true];
-        yield 'no group still' => [null, null, true];
+        yield 'a first group' => [null, 'club', false, true];
+        yield 'a first group Cy did not agree to' => [null, 'team', false, false];
+        yield 'another group' => ['club', 'team', false, false];
+        yield 'the same group' => ['club', 'club', true, true];
+        yield 'no group any more' => ['club', null, true, true];
+        yield 'no group still' => [null, null, true, true];
+    }
+
+    /**
+     * Cy agreed beforehand to the plays Ana records in the club and in no group, not to those of the team.
+     */
+    #[DataProvider('groupsOfAPlay')]
+    public function testAnAgreementGivenBeforehandHoldsForItsGroup(?string $group, bool $confirmed): void
+    {
+        $recorded = $this->log->record(new Play('p1', 'tide', 'ana', [new Seat('cy')], group: $group));
+        $this->log->record(new Play('p2', 'tide', 'ana', [new Seat('ana')], group: $group));
+        $added = $this->log->correct(new Play('p2', 'tide', 'ana', [new Seat('ana'), new Seat('cy')], group: $group, version: 1), 'ana');
+
+        self::assertSame($confirmed, $recorded->seat('cy')?->confirmed);
+        self::assertSame($confirmed, $added->seat('cy')?->confirmed);
+    }
+
+    /**
+     * @return iterable<string, array{?string, bool}>
+     */
+    public static function groupsOfAPlay(): iterable
+    {
+        yield 'no group' => [null, true];
+        yield 'a group agreed to' => ['club', true];
+        yield 'another group' => ['team', false];
+    }
+
+    public function testASeatConfirmedStaysWhenTheGroupIsTakenAwayWhateverTheConsent(): void
+    {
+        $log = new PlayLog($this->store, $this->catalog, null, new Consent(['cy' => ['ana' => ['club']]]));
+        $read = $log->record(new Play('p1', 'tide', 'ana', [new Seat('cy')], group: 'club'));
+        $corrected = $log->correct(new Play('p1', 'tide', 'ana', $read->seats, version: $read->version), 'ana');
+
+        self::assertTrue($corrected->seat('cy')?->confirmed);
     }
 
     public function testACorrectionWithTheSameSeatsTellsOnlyTheCorrection(): void
@@ -556,7 +592,7 @@ final class PlayLogTest extends TestCase
     public function testForgettingReadsEveryPlayBeforeChangingThem(): void
     {
         $store = new LazyStore();
-        $log = new PlayLog($store, $this->catalog, null, new Consent(['cy' => ['ana']]));
+        $log = new PlayLog($store, $this->catalog, null, new Consent(['cy' => ['ana' => [null]]]));
 
         foreach (['p1', 'p2'] as $id) {
             $log->record(new Play($id, 'tide', 'ana', [new Seat('ana')]));
