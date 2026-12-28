@@ -17,4 +17,7 @@ enum StatMethod: string
 
     /** A fixed array of values, dealt to the attributes at random: the standard array. */
     case Array = 'array';
+
+    /** The values are bought with a budget of points, a step at a time, each step given to an attribute at random. */
+    case PointBuy = 'point-buy';
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42e14ec0e979b8df2af8553ab931daa582df1a90290aefe811270e5cd9c5e33e -->
+<!-- phil-dev source-sha256=cfed0e92b315d7da86577f987d4e1e86c5844e135476b1b1c13c8e63cfe164a5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `tilttek/random-character` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `PointBuy` et la méthode `point-buy` : des valeurs d'attributs achetées avec un budget de points, un pas à la fois,
+  selon le coût total de chaque valeur. `spent()` et `left()` disent ce que des valeurs coûtent et les points qui
+  restent, car un tirage peut en laisser.
+- `Stats::$minimumTotal`, pour les méthodes lancées : des lancers dont la somme est plus basse sont tous refaits, jusqu'à
+  1 000 fois.
+- Les champs `minimum-total`, `budget` et `costs` des statistiques, dans les documents du format
+  `tilttek-random-character/1`. Les documents écrits avant se lisent comme avant ; la version 0.2 refuse les nouveaux
+  champs.
+
+### Modifié
+
+- `StatMethod` a un quatrième cas, `PointBuy` : un `match` d'une application sur cette énumération doit le prévoir.
+
+### Corrigé
+
+- Un système dont un attribut a une clé faite de chiffres seulement, comme `1`, donne un personnage au lieu de lever une
+  `TypeError`, et `CharacterSheet\SheetFiller` garde cette clé.
 
 ## 0.2.2-alpha - 2026-12-26
 

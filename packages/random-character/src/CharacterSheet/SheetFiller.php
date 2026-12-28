@@ -57,7 +57,7 @@ final readonly class SheetFiller
      */
     public function create(RandomCharacter $character, string $id, string $owner, ?string $name = null, int $level = 1, array $defaults = []): CharacterSheet
     {
-        return $this->sheets->create($id, $owner, $character->system, $name ?? $this->name($character), [...$defaults, ...$character->stats], $level);
+        return $this->sheets->create($id, $owner, $character->system, $name ?? $this->name($character), array_replace($defaults, $character->stats), $level);
     }
 
     /**

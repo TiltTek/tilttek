@@ -22,6 +22,7 @@ use Tilttek\RandomCharacter\Exception\InvalidRules;
 use Tilttek\RandomCharacter\Exception\InvalidSeed;
 use Tilttek\RandomCharacter\Exception\RollFailed;
 use Tilttek\RandomCharacter\Field;
+use Tilttek\RandomCharacter\PointBuy;
 use Tilttek\RandomCharacter\RandomCharacter;
 use Tilttek\RandomCharacter\StatMethod;
 use Tilttek\RandomCharacter\Stats;
@@ -245,6 +246,101 @@ final class CharacterRollerTest extends TestCase
         }
 
         self::assertSame($expected, $each->stats);
+    }
+
+    public function testBoughtValuesSpendAllTheyCanAndNoMore(): void
+    {
+        $pointBuy = new PointBuy(9, [3 => 0, 4 => 1, 5 => 2, 6 => 4, 7 => 7]);
+        $rules = new CreationRules('hero', 'test', new Stats(StatMethod::PointBuy, ['str', 'dex', 'luck'], pointBuy: $pointBuy));
+        $roller = new CharacterRoller(Fixture::systems());
+        $characters = [];
+        $leftovers = [];
+
+        foreach (range(1, 1_000) as $seed) {
+            $stats = $roller->roll($rules, 's'.$seed)->stats;
+            $left = $pointBuy->left($stats);
+            self::assertSame(['str', 'dex', 'luck'], array_keys($stats));
+            self::assertGreaterThanOrEqual(0, $left);
+
+            foreach ($stats as $value) {
+                self::assertGreaterThan($left, $pointBuy->step($value) ?? \PHP_INT_MAX);
+            }
+
+            $characters[implode(',', $stats)] = true;
+            $leftovers[$left] = true;
+        }
+
+        self::assertGreaterThan(5, \count($characters));
+        self::assertArrayHasKey(1, $leftovers);
+        self::assertSame($roller->roll($rules, 'again')->stats, $roller->roll($rules, 'again')->stats);
+    }
+
+    public function testABudgetBeyondEveryCostBuysTheHighestValues(): void
+    {
+        $rules = new CreationRules('hero', 'test', new Stats(StatMethod::PointBuy, ['str', 'dex'], pointBuy: new PointBuy(100, [8 => 0, 9 => 1, 10 => 2])));
+
+        self::assertSame(['str' => 10, 'dex' => 10], $this->roller()->roll($rules, 'rich')->stats);
+    }
+
+    public function testBoughtValuesFitTheBoundsOfEveryAttribute(): void
+    {
+        $rules = static fn (int $lowest, int $highest): CreationRules => new CreationRules('hero', 'test', new Stats(StatMethod::PointBuy, ['str', 'luck'], pointBuy: new PointBuy(100, array_fill_keys(range($lowest, $highest), 0))));
+
+        self::assertSame([], $this->roller()->check($rules(3, 18)));
+        self::assertSame(['The values bought, 2 to 18, go outside the bounds of the attribute "str".'], $this->roller()->check($rules(2, 18)));
+        self::assertSame(['The values bought, 3 to 19, go outside the bounds of the attribute "str".'], $this->roller()->check($rules(3, 19)));
+    }
+
+    public function testRollsUnderTheMinimumTotalAreMadeAgain(): void
+    {
+        $again = 0;
+
+        foreach ([StatMethod::Each, StatMethod::RolledArray] as $method) {
+            $free = new CreationRules('hero', 'test', new Stats($method, ['str', 'dex', 'luck'], '3d6'));
+            $bounded = new CreationRules('hero', 'test', new Stats($method, ['str', 'dex', 'luck'], '3d6', minimumTotal: 33));
+
+            foreach (range(1, 1_000) as $seed) {
+                $first = $this->roller()->roll($free, 's'.$seed)->stats;
+                $kept = $this->roller()->roll($bounded, 's'.$seed)->stats;
+                self::assertGreaterThanOrEqual(33, array_sum($kept));
+
+                if (array_sum($first) >= 33) {
+                    self::assertSame($first, $kept);
+                } else {
+                    ++$again;
+                }
+            }
+        }
+
+        self::assertGreaterThan(100, $again);
+    }
+
+    public function testAMinimumTotalNeverReachedFails(): void
+    {
+        $rules = new CreationRules('hero', 'test', new Stats(StatMethod::Each, ['luck'], '1d6', minimumTotal: 200));
+
+        $this->expectExceptionObject(RollFailed::because('The stats stayed under the total of 200 after 1,000 rolls.'));
+        $this->roller()->roll($rules, 'low');
+    }
+
+    public function testAMinimumTotalBeyondTheBoundsIsAProblem(): void
+    {
+        $rules = static fn (int $minimum, string ...$attributes): CreationRules => new CreationRules('hero', 'test', new Stats(StatMethod::Each, array_values($attributes), '3d6', minimumTotal: $minimum));
+
+        self::assertSame([], $this->roller()->check($rules(36, 'str', 'dex')));
+        self::assertSame(['The minimum total of 37 is above 36, the most the bounds of the attributes allow.'], $this->roller()->check($rules(37, 'str', 'dex')));
+        self::assertSame([], $this->roller()->check($rules(37, 'luck', 'str')));
+        self::assertSame(['The attribute "wits" is not one of the system "test".'], $this->roller()->check($rules(37, 'wits', 'str')));
+    }
+
+    public function testAnAttributeWhoseKeyIsMadeOfDigitsIsRolled(): void
+    {
+        $rules = new CreationRules('hero', 'digits', new Stats(StatMethod::Each, ['1', '7'], '1d6'));
+        $character = new CharacterRoller(Fixture::digits())->roll($rules, 'digits');
+
+        // As JSON: PHP makes integers of these keys, which the declared types do not say.
+        self::assertMatchesRegularExpression('/^\{"1":[1-6],"7":[1-6]\}$/', (string) json_encode($character->stats));
+        self::assertGreaterThan(0, $character->stat('1'));
     }
 
     public function testAFieldReadsAValueOfAStructuredResult(): void

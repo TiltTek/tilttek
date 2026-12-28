@@ -7,8 +7,9 @@ Every public type of the package, with its role. The types marked internal may c
 | Type | Role |
 |---|---|
 | `CreationRules` | The rules of a system: their key, the system's key, the stats and the fields in order. |
-| `Stats` | The attributes the rules fill, the method, and the roll or the fixed values. |
-| `StatMethod` | Each in order, rolled array, or fixed array. |
+| `Stats` | The attributes the rules fill, the method, and the roll with its minimum total, the fixed values, or the points. |
+| `StatMethod` | Each in order, rolled array, fixed array, or bought with points. |
+| `PointBuy` | A budget and the cost of each value: what values cost, and the points left. |
 | `Field` | A field drawn from a generator, named with placeholders, or rolled with dice; one value or up to 16. |
 | `FieldKind` | Generated or rolled. |
 | `RulesCatalogue` | The rules of an application, by key and by system. |

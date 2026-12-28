@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=880d3efe77d23f9cb4d69d2de950f1cc0e2b3d713412c2ca79b5faa55cf89138 -->
+<!-- phil-dev source-sha256=fd5c9858fe29655844ac5ed0406d4ef353519676962056e6130cfee300a7a053 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -25,7 +25,7 @@ là, avec ces identifiants seuls. [Tirage](rolling.md#lobservateur) donne les d�
 ## Les règles sont des données
 
 Les règles sont de simples données : la bibliothèque n'exécute aucun code de l'application. Ce qu'elles peuvent dire est
-une liste fermée — trois méthodes pour les statistiques, des champs tirés et lancés, des marqueurs qui lisent les champs
+une liste fermée — quatre méthodes pour les statistiques, des champs tirés et lancés, des marqueurs qui lisent les champs
 précédents. Toute logique au-delà vit dans les générateurs, dont les gabarits Twig s'exécutent dans le bac à sable de
 `tilttek/generator` avec son budget, ou dans l'application, qui lit le personnage et agit.
 

@@ -49,10 +49,24 @@ rules:
 
 | Field | Required | Holds |
 |---|---|---|
-| `method` | Yes | `each`, `rolled-array` or `array`. |
+| `method` | Yes | `each`, `rolled-array`, `array` or `point-buy`. |
 | `attributes` | Yes | A list of 1 to 32 attribute keys of the system. |
 | `roll` | For `each` and `rolled-array` | The roll of each value, in a notation of `tilttek/dice`. |
 | `values` | For `array` | One whole number per attribute. |
+| `minimum-total` | No, for `each` and `rolled-array` only | The sum under which every value is rolled again. |
+| `budget` | For `point-buy` | The points of a character, a whole number. |
+| `costs` | For `point-buy` | The total cost of each value: a mapping of 2 to 64 whole numbers to whole numbers. |
+
+```yaml
+stats:
+  method: point-buy
+  budget: 10
+  attributes: [grit, wits, glow]
+  costs: { 1: 0, 2: 1, 3: 2, 4: 4, 5: 7 }
+```
+
+In JSON, the values are written as names: `{"1": 0, "2": 1}`. A list gives the costs of 0, 1, 2 and so on.
+Version 0.2 of the package refuses a document that holds one of these three fields, and names its place.
 
 ## Fields
 
