@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45068fb31ffec99a7bf2864b416162558b327ecbb19ec2b53df08f5e52456630 -->
+<!-- phil-dev source-sha256=4da47d9a51fe4a35793185bdeaf622c1a19521a8573e5db5022a0ba0102ec9e0 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -36,8 +36,9 @@ stockage qui les perd laisse une correction les lier de nouveau.
 
 `Contract\PlayerConsent::allows()` dit si un membre a accepté d'avance d'être lié aux parties qu'enregistre un autre
 membre : ils sont amis, il a rejoint un groupe dont les parties lient ses membres, ou un réglage de son compte le dit.
-Il est interrogé pour chaque place d'un autre membre, quand une partie est enregistrée ou qu'une correction ajoute le
-membre. Sans consentement, chaque place d'un autre membre attend que ce membre la confirme.
+Il est interrogé pour chaque place d'un autre membre, quand une partie est enregistrée ou corrigée. Il ne reçoit pas le
+groupe de la partie : un consentement vaut quel que soit le groupe qui la lit. Sans consentement, chaque place d'un
+autre membre attend que ce membre la confirme.
 
 ## L'observateur et ses événements
 
@@ -49,8 +50,8 @@ membre. Sans consentement, chaque place d'un autre membre attend que ce membre l
 | `Event\PlayCorrected` | Le membre qui a enregistré une partie l'a corrigée. | le membre qui l'a enregistrée |
 | `Event\PlayDeleted` | Le membre qui a enregistré une partie l'a supprimée, ou il a été oublié. | le membre qui l'a enregistrée |
 | `Event\SeatLinked` | La place d'un membre a été confirmée — par lui, par son consentement, ou comme membre qui l'a enregistrée. | le membre |
-| `Event\SeatPending` | Un membre a reçu une place qu'il n'a pas confirmée : le moment de l'interroger. | le membre |
-| `Event\SeatUnlinked` | La place confirmée d'un membre ne compte plus pour lui : refusée, retirée par une correction, ou sa partie supprimée. | le membre |
+| `Event\SeatPending` | Un membre a reçu une place qu'il n'a pas confirmée, ou la place qu'il a confirmée attend de nouveau parce qu'un autre groupe lit la partie : le moment de l'interroger. | le membre |
+| `Event\SeatUnlinked` | La place confirmée d'un membre ne compte plus pour lui : refusée, retirée par une correction, de nouveau en attente parce qu'un autre groupe lit la partie, ou sa partie supprimée. | le membre |
 
 Chaque événement implémente `Event\PlayEvent`, dont `play` et `game` sont des identifiants. Le fait de la partie vient
 d'abord, puis les places liées, en attente et déliées, chacune dans l'ordre des places. Une application en tire un

@@ -34,9 +34,10 @@ them again.
 ## The consent
 
 `Contract\PlayerConsent::allows()` says whether a member agreed beforehand to be linked to the plays another member
-records: they are friends, they joined a group whose plays link its members, or a setting of their account says so.
-It is asked for each seat of another member, when a play is recorded or a correction adds the member. Without a
-consent, every seat of another member waits for that member to confirm it.
+records: they are friends, they joined a group whose plays link its members, or a setting of their account says so. It
+is asked for each seat of another member, when a play is recorded or corrected. It is not told the group of the play: a
+consent holds whichever group reads it. Without a consent, every seat of another member waits for that member to confirm
+it.
 
 ## The observer and its events
 
@@ -48,8 +49,8 @@ consent, every seat of another member waits for that member to confirm it.
 | `Event\PlayCorrected` | The member who recorded a play corrected it. | the member who recorded it |
 | `Event\PlayDeleted` | The member who recorded a play deleted it, or they were forgotten. | the member who recorded it |
 | `Event\SeatLinked` | A member's seat was confirmed — by them, by their consent, or as the member who recorded it. | the member |
-| `Event\SeatPending` | A member was given a seat they have not confirmed: the moment to ask them. | the member |
-| `Event\SeatUnlinked` | A member's confirmed seat no longer counts for them: declined, taken off by a correction, or its play deleted. | the member |
+| `Event\SeatPending` | A member was given a seat they have not confirmed, or the seat they confirmed waits again because another group reads the play: the moment to ask them. | the member |
+| `Event\SeatUnlinked` | A member's confirmed seat no longer counts for them: declined, taken off by a correction, waiting again because another group reads the play, or its play deleted. | the member |
 
 Every event implements `Event\PlayEvent`, whose `play` and `game` are identifiers. The fact of the play comes first,
 then the seats linked, waiting and unlinked, each in the order of the seats. An application sends a message from

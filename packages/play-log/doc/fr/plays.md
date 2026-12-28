@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae807b814d98ded37cc301d7df03f3e5421847fdd91005095257bc512314c88e -->
+<!-- phil-dev source-sha256=eeff4371098c7fae5a552bc94af408be3b6910fd9639b253cfff83d776167654 -->
 # Parties
 
 ## Une partie
@@ -64,6 +64,9 @@ l'appelant :
 - la place d'un autre membre est confirmée quand le `Contract\PlayerConsent` de l'application dit que ce membre a
   accepté d'avance d'être lié aux parties du membre qui l'enregistre, et attend sa confirmation sinon ;
 - une correction garde les places confirmées auparavant, et traite un membre qu'elle ajoute comme à l'enregistrement ;
+- une correction qui donne la partie à un groupe, ou à un autre, traite chaque membre comme à l'enregistrement : une
+  place confirmée auparavant attend de nouveau, puisque ce groupe lirait le nom du membre. Retirer le groupe garde les
+  places confirmées ;
 - une correction ne nomme jamais un membre qui a refusé sa place dans la partie, quel que soit le consentement : elle
   est refusée tant que ce membre n'a pas levé son refus.
 
