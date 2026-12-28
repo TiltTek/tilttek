@@ -26,6 +26,8 @@ final class WordingTest extends TestCase
         yield 'its language' => [['en' => 'Grit', 'fr' => 'Cran'], 'fr_CA', 'Cran', null];
         yield 'English instead' => [['es' => 'Agallas', 'en' => 'Grit'], 'fr', 'Grit', 'en'];
         yield 'the first text instead' => [['pt_BR' => 'Garra'], 'fr', 'Garra', 'pt-BR'];
+        yield 'a locale with a hyphen' => [['en' => 'Grit', 'fr' => 'Cran'], 'fr-CA', 'Cran', null];
+        yield 'a locale with a script' => [['en' => 'Grit', 'zh' => '勇气'], 'zh_Hans', '勇气', null];
         yield 'the same word in both' => [['en' => 'Force', 'fr' => 'Force'], 'fr', 'Force', null];
     }
 
@@ -39,6 +41,33 @@ final class WordingTest extends TestCase
 
         self::assertInstanceOf(Wording::class, $wording);
         self::assertSame([$text, $lang], [$wording->text, $wording->lang]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function locales(): iterable
+    {
+        yield 'a language' => ['fr', 'fr'];
+        yield 'a language of three letters' => ['moh', 'moh'];
+        yield 'a country' => ['fr_CA', 'fr_CA'];
+        yield 'a hyphen and small letters' => ['fr-ca', 'fr_CA'];
+        yield 'a region in digits' => ['es-419', 'es_419'];
+        yield 'capital letters' => ['FR', 'fr'];
+        yield 'a script' => ['zh_Hans', 'zh'];
+        yield 'a script and a country' => ['sr_Latn_RS', 'sr'];
+        yield 'no language' => ['C', 'en'];
+        yield 'a word' => ['french', 'en'];
+    }
+
+    /**
+     * Read with `Translations`, which refuses a locale of another shape.
+     */
+    #[DataProvider('locales')]
+    public function testTheLocaleOfAPageIsWrittenAsTheSystemsWriteTheirs(string $page, string $expected): void
+    {
+        self::assertSame($expected, Wording::locale($page));
+        self::assertSame('Grit', new Translations(['en' => 'Grit'])->in(Wording::locale($page)));
     }
 
     public function testNoTextIsNoWording(): void

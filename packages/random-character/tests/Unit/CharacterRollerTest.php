@@ -282,6 +282,14 @@ final class CharacterRollerTest extends TestCase
         self::assertSame(['str' => 10, 'dex' => 10], $this->roller()->roll($rules, 'rich')->stats);
     }
 
+    public function testABudgetThatPaysTheLowestValuesOnlyLeavesThemThere(): void
+    {
+        $rules = static fn (int $budget): CreationRules => new CreationRules('hero', 'test', new Stats(StatMethod::PointBuy, ['str', 'dex'], pointBuy: new PointBuy($budget, [8 => 1, 9 => 2])));
+
+        self::assertSame(['str' => 8, 'dex' => 8], $this->roller()->roll($rules(2), 'poor')->stats);
+        self::assertSame(17, array_sum($this->roller()->roll($rules(3), 'poor')->stats));
+    }
+
     public function testBoughtValuesFitTheBoundsOfEveryAttribute(): void
     {
         $rules = static fn (int $lowest, int $highest): CreationRules => new CreationRules('hero', 'test', new Stats(StatMethod::PointBuy, ['str', 'luck'], pointBuy: new PointBuy(100, array_fill_keys(range($lowest, $highest), 0))));
@@ -321,6 +329,21 @@ final class CharacterRollerTest extends TestCase
 
         $this->expectExceptionObject(RollFailed::because('The stats stayed under the total of 200 after 1,000 rolls.'));
         $this->roller()->roll($rules, 'low');
+    }
+
+    public function testRollsThatReachTheMinimumTotalStillFitTheBounds(): void
+    {
+        $rules = new CreationRules('hero', 'test', new Stats(StatMethod::Each, ['str', 'dex'], '1d1', minimumTotal: 2));
+
+        $this->expectExceptionObject(RollFailed::because('The stats gave 1 to the attribute "str", outside its bounds of 3 to 18.'));
+        $this->roller()->roll($rules, 'weak');
+    }
+
+    public function testAMinimumTotalMayBeReachedExactly(): void
+    {
+        $rules = new CreationRules('hero', 'test', new Stats(StatMethod::RolledArray, ['str', 'dex'], '1d1+9', minimumTotal: 20));
+
+        self::assertSame(['str' => 10, 'dex' => 10], $this->roller()->roll($rules, 'exact')->stats);
     }
 
     public function testAMinimumTotalBeyondTheBoundsIsAProblem(): void

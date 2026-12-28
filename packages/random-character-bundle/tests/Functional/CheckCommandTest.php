@@ -53,7 +53,7 @@ final class CheckCommandTest extends PagesTestCase
         self::assertStringContainsString('b: The system "moon" is unknown.', $text);
         self::assertStringContainsString('format: the document must name the format "tilttek-random-character/1".', $text);
         self::assertStringContainsString('a: These rules are already in', $text);
-        self::assertStringContainsString('the document is not valid YAML', $text);
+        self::assertStringContainsString('The document is not valid YAML', $text);
         self::assertStringContainsString('Problems found: 6.', $text);
         self::assertStringNotContainsString('notes.txt', $text);
     }

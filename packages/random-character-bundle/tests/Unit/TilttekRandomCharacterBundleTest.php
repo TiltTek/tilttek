@@ -13,8 +13,17 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\CharacterSheet\CharacterSheets;
+use Tilttek\Dice\DiceRoller;
+use Tilttek\Dice\Limits;
+use Tilttek\Generator\Generator;
+use Tilttek\Generator\Loading\Reader;
 use Tilttek\RandomCharacter\CharacterRoller;
 use Tilttek\RandomCharacter\CharacterSheet\SheetFiller;
+use Tilttek\RandomCharacter\Contract\CharacterObserver;
+use Tilttek\RandomCharacter\CreationRules;
+use Tilttek\RandomCharacter\Event\CharacterRolled;
+use Tilttek\RandomCharacter\Exception\RollFailed;
+use Tilttek\RandomCharacter\Field;
 use Tilttek\RandomCharacter\RulesCatalogue;
 use Tilttek\RandomCharacterBundle\Application\DispatchedRolls;
 use Tilttek\RandomCharacterBundle\Infrastructure\Console\CheckCommand;
@@ -25,7 +34,11 @@ use Tilttek\RandomCharacterBundle\Infrastructure\Rules\RuleFiles;
 use Tilttek\RandomCharacterBundle\Infrastructure\Twig\Components\RollComponent;
 use Tilttek\RandomCharacterBundle\Infrastructure\View\CharacterPresenter;
 use Tilttek\RandomCharacterBundle\TilttekRandomCharacterBundle;
+use Tilttek\RpgSystems\GameSystem;
+use Tilttek\RpgSystems\Licence;
+use Tilttek\RpgSystems\Provenance;
 use Tilttek\RpgSystems\Systems;
+use Tilttek\RpgSystems\Translations;
 
 #[CoversClass(RandomCharacterServices::class)]
 #[CoversClass(TilttekRandomCharacterBundle::class)]
@@ -85,6 +98,22 @@ final class TilttekRandomCharacterBundleTest extends TestCase
 
         self::assertSame([], RandomCharacterServices::systems(null)->all());
         self::assertSame($systems, RandomCharacterServices::systems($systems));
+    }
+
+    public function testTheRollerHasTheDiceOfTheApplicationAndTellsTheObserver(): void
+    {
+        $observer = $this->createMock(CharacterObserver::class);
+        $observer->expects(self::once())->method('notify')->with(new CharacterRolled('a', 'lanterns', true));
+        $systems = new Systems(new GameSystem('lanterns', new Translations(['en' => 'Lanterns']), new Provenance('Test', Licence::Owned)));
+        $generator = new Generator(new Reader()->catalog(['test' => ['generators' => ['names' => ['templates' => 'Wren']]]]));
+        $rules = new CreationRules('a', 'lanterns', fields: [Field::rolled('age', '3d6')]);
+
+        self::assertIsInt(RandomCharacterServices::roller($systems, $generator, observer: $observer)->roll($rules, 'seed')->field('age'));
+
+        // Limits of its own refuse the same roll, and a roll that fails is not told.
+        $limited = RandomCharacterServices::roller($systems, $generator, new DiceRoller(new Limits(dice: 1)), $observer);
+        $this->expectException(RollFailed::class);
+        $limited->roll($rules, 'seed');
     }
 
     /**

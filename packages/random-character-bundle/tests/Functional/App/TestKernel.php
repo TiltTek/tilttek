@@ -22,7 +22,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 /**
  * An application as small as the bundle needs: FrameworkBundle with sessions, CSRF, rate limits and the translator,
  * TwigBundle and Twig components, the generators, and the systems of a game. The recipes of the PHIL UX kit are copied
- * where `ux:install` would put them. The environment `bare` gives no systems, as right after the installation.
+ * where `ux:install` would put them. The environment `bare` gives no systems, as right after the installation, and
+ * `nocsrf` has no CSRF protection, as an application that makes no sheets.
  */
 final class TestKernel extends Kernel
 {
@@ -105,7 +106,7 @@ final class TestKernel extends Kernel
             'default_locale' => 'en', 'translator' => ['fallbacks' => ['en']], 'router' => ['utf8' => true],
             'set_locale_from_accept_language' => true, 'enabled_locales' => ['en', 'fr'],
             'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
-            'csrf_protection' => true,
+            'csrf_protection' => 'nocsrf' !== $this->environment,
             'rate_limiter' => ['two' => ['policy' => 'fixed_window', 'limit' => 2, 'interval' => '1 hour', 'lock_factory' => null]],
         ]);
         $container->extension('twig', ['default_path' => '%kernel.project_dir%/templates', 'paths' => [$this->installRecipes()], 'strict_variables' => true]);

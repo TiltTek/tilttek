@@ -8,6 +8,7 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Tilttek\RandomCharacter\RulesCatalogue;
 use Tilttek\RandomCharacterBundle\Application\Exception\RulesNotLoaded;
 use Tilttek\RandomCharacterBundle\Infrastructure\Rules\CachedRules;
 use Tilttek\RandomCharacterBundle\Infrastructure\Rules\RuleFiles;
@@ -84,8 +85,51 @@ final class CachedRulesTest extends TestCase
         file_put_contents($this->root.'/characters/b.json', '{');
 
         $this->expectException(RulesNotLoaded::class);
-        $this->expectExceptionMessageIsOrContains($this->root.'/characters/b.json: the document is not valid JSON');
+        $this->expectExceptionMessageIsOrContains($this->root.'/characters/b.json: The document is not valid JSON');
         $this->cached(false)->catalogue();
+    }
+
+    public function testInDebugAChangedDocumentIsReadAgain(): void
+    {
+        $this->rules('a');
+        $rules = $this->cached(true);
+        self::assertSame(2, $rules->catalogue()->get('a')->stats?->pointBuy?->highest);
+
+        $this->rules('a', '{ 1: 0, 2: 1, 3: 2 }');
+        touch($this->root.'/cache/tilttek_random_character/rules.php', time() - 10);
+        clearstatcache();
+
+        self::assertSame(3, $rules->catalogue()->get('a')->stats?->pointBuy?->highest);
+    }
+
+    public function testAWrongDocumentIsNotKept(): void
+    {
+        $this->rules('a', '{ 1: 0 }');
+        $rules = $this->cached(false);
+
+        try {
+            $rules->catalogue();
+            self::fail('The document is refused.');
+        } catch (RulesNotLoaded $rulesNotLoaded) {
+            self::assertStringContainsString('rules[0].stats.costs: ', $rulesNotLoaded->getMessage());
+        }
+
+        $this->rules('a');
+        self::assertCount(1, $rules->catalogue());
+    }
+
+    public function testTheDocumentsTogetherHoldTheRulesOfOneCatalogue(): void
+    {
+        $document = static fn (string $prefix, int $count): array => ['format' => 'tilttek-random-character/1', 'system' => 'lanterns', 'rules' => array_map(
+            static fn (int $number): array => ['key' => $prefix.$number, 'fields' => [['key' => 'age', 'roll' => '1d6']]],
+            range(1, $count),
+        )];
+        $files = new RuleFiles(['/rules'], '/nowhere');
+
+        self::assertCount(RulesCatalogue::MAX_RULES, $files->catalogue(['a.json' => $document('a', RulesCatalogue::MAX_RULES - 1), 'b.json' => $document('b', 1)]));
+
+        $this->expectExceptionObject(RulesNotLoaded::at('/rules', 'A catalogue holds at most 1000 creation rules.'));
+        $files->catalogue(['a.json' => $document('a', RulesCatalogue::MAX_RULES), 'b.json' => $document('b', 1)]);
     }
 
     public function testAKeyOfTwoDocumentsIsRefused(): void

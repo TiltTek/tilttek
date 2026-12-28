@@ -66,7 +66,32 @@ final class PagesTest extends PagesTestCase
         self::assertSelectorExists('tbody th span[lang="en"]');
         self::assertSelectorExists('h2[lang="en"]');
         self::assertSelectorNotExists('dd[lang="fr"]');
+        // The labels of a structured result are in the language of the page, inside a value in that of its table.
+        self::assertCount(2, $page->filter('dd[lang="en"] dt[lang="fr"]'));
         self::assertSelectorTextContains('section', 'Il reste 1 point, qu’aucun pas n’a pu dépenser.');
+    }
+
+    public function testAnApplicationWithoutCsrfProtectionShowsItsCharacters(): void
+    {
+        $client = $this->browser([], 'nocsrf');
+        $client->request('GET', self::WANDERER.'?seed=shared');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('h2#tilttek-random-character');
+    }
+
+    public function testNoAnswerIsKeptNorListed(): void
+    {
+        $client = $this->browser();
+
+        foreach ([['GET', '/random/', 200], ['POST', '/random/', 303], ['GET', self::WANDERER.'?seed=a', 200], ['GET', self::WANDERER.'?seed=', 400]] as [$method, $address, $status]) {
+            $client->request($method, $address, ['rules' => 'lanterns.wanderer']);
+            self::assertResponseStatusCodeSame($status, $method.' '.$address);
+            $headers = $client->getResponse()->headers;
+            self::assertTrue($headers->hasCacheControlDirective('no-store'), $method.' '.$address);
+            self::assertTrue($headers->hasCacheControlDirective('private'), $method.' '.$address);
+            self::assertSame('noindex', $headers->get('X-Robots-Tag'), $method.' '.$address);
+        }
     }
 
     /**
@@ -105,6 +130,9 @@ final class PagesTest extends PagesTestCase
 
         $client->request('POST', '/random/', ['rules' => 'nobody']);
         self::assertResponseStatusCodeSame(404);
+
+        $client->request('POST', '/random/', ['rules' => ['lanterns.wanderer']]);
+        self::assertResponseStatusCodeSame(400);
     }
 
     public function testThePagesAreOffUntilTheyAreEnabled(): void
@@ -190,6 +218,38 @@ final class PagesTest extends PagesTestCase
 
         $client->request('GET', self::WANDERER.'?seed=shared');
         self::assertSelectorNotExists('section form');
+    }
+
+    public function testASheetIsMadeOnlyOfACharacterThatIsRolled(): void
+    {
+        $client = $this->browser(['character_taker' => Taker::class]);
+        $token = $client->request('GET', self::WANDERER.'?seed=shared')->filter('input[name="_token"]')->attr('value');
+
+        foreach ([[self::WANDERER, '', 400], [self::WANDERER, str_repeat('a', 257), 400], ['/random/lanterns.unlucky', 'shared', 422], ['/random/lanterns.nobody', 'shared', 404]] as [$address, $seed, $status]) {
+            $client->request('POST', $address.'/sheet', ['seed' => $seed, '_token' => $token]);
+            self::assertResponseStatusCodeSame($status, $address.' '.$seed);
+        }
+
+        self::assertSame([], $this->service(Taker::class)->taken);
+
+        // The same token makes a sheet of a seed that gives a character: it is not what refused the others.
+        $client->request('POST', self::WANDERER.'/sheet', ['seed' => 'shared', '_token' => $token]);
+        self::assertResponseRedirects('/sheets/1', 303);
+    }
+
+    public function testASheetCountsForTheLimitOnceItsFormIsValid(): void
+    {
+        $client = $this->browser(['character_taker' => Taker::class, 'rate_limiter' => 'limiter.two']);
+        $client->setServerParameter('REMOTE_ADDR', '2001:db8::'.implode(':', str_split(bin2hex(random_bytes(8)), 4)));
+        $form = $client->request('GET', self::WANDERER.'?seed=shared')->selectButton('Make a character sheet')->form();
+        $client->request('POST', self::WANDERER.'/sheet', ['seed' => 'shared', '_token' => 'wrong']);
+        self::assertResponseStatusCodeSame(403);
+
+        $client->submit($form);
+        self::assertResponseRedirects('/sheets/1', 303);
+        $client->submit($form);
+        self::assertResponseStatusCodeSame(429);
+        self::assertCount(1, $this->service(Taker::class)->taken);
     }
 
     public function testWithoutATakerThereIsNoSheet(): void
