@@ -27,6 +27,7 @@ final class PlayLogPrivacyTest extends TestCase
     public function testTheExportHoldsEveryPlayOnceAndNamesNobodyElse(): void
     {
         $site = new Site(Database::sqlite());
+        $site->access->groups = ['ada' => ['club' => 'The Club']];
         $site->play('logged', ['cleo'], 'club');
         $site->play('confirmed', ['ada'], by: 'bob', at: null);
         $site->log->confirm('confirmed', 'ada');
@@ -48,6 +49,7 @@ final class PlayLogPrivacyTest extends TestCase
             'minutes' => 45,
             'result' => 'competitive',
             'group' => 'club',
+            'other_group' => false,
             'place' => 'At the club',
             'logged_by_them' => true,
             'players' => 3,
@@ -65,6 +67,20 @@ final class PlayLogPrivacyTest extends TestCase
 
         foreach (['bob', 'cleo'] as $other) {
             self::assertStringNotContainsString($other, json_encode($export, \JSON_THROW_ON_ERROR));
+        }
+    }
+
+    public function testTheExportSaysThatAnotherGroupReadsAPlayWithoutNamingIt(): void
+    {
+        $site = new Site(Database::sqlite());
+        $site->access->groups = ['eve' => ['club' => 'The Club']];
+        $site->play(with: ['bob', 'eve'], group: 'club');
+
+        // Ada logged the play for the group, then left it.
+        foreach (['ada' => ['club', true], 'bob' => [null, true], 'eve' => ['club', false]] as $member => $expected) {
+            $plays = $this->privacy($site)->export(DataSubject::fromString($member))['plays'] ?? null;
+            self::assertIsArray($plays);
+            self::assertSame([[$expected[0]], [$expected[1]]], [array_column($plays, 'group'), array_column($plays, 'other_group')], $member);
         }
     }
 
@@ -119,7 +135,7 @@ final class PlayLogPrivacyTest extends TestCase
 
         $busy = new Busy($site->store);
         $busy->conflicts = 5;
-        $privacy = new PlayLogPrivacy(new PlayLog($busy, $site->catalog), $site->store);
+        $privacy = new PlayLogPrivacy(new PlayLog($busy, $site->catalog), $site->store, $site->access);
         $privacy->erase(DataSubject::fromString('ada'));
         self::assertSame([0, 200], [$site->store->count(PlayQuery::recordedBy('ada')), $busy->limits[0]]);
 
@@ -142,7 +158,7 @@ final class PlayLogPrivacyTest extends TestCase
         $busy->conflicts = 3;
         // The second reading, once the first two hundred plays are gone, meets three conflicts more.
         $busy->again = 3;
-        new PlayLogPrivacy(new PlayLog($busy, $site->catalog), $site->store)->erase(DataSubject::fromString('ada'));
+        new PlayLogPrivacy(new PlayLog($busy, $site->catalog), $site->store, $site->access)->erase(DataSubject::fromString('ada'));
 
         self::assertSame(0, $site->store->count(PlayQuery::recordedBy('ada')));
         self::assertSame(0, $busy->left());
@@ -160,7 +176,7 @@ final class PlayLogPrivacyTest extends TestCase
         $busy->again = 6;
 
         $this->expectException(PlayConflict::class);
-        new PlayLogPrivacy(new PlayLog($busy, $site->catalog), $site->store)->erase(DataSubject::fromString('ada'));
+        new PlayLogPrivacy(new PlayLog($busy, $site->catalog), $site->store, $site->access)->erase(DataSubject::fromString('ada'));
     }
 
     public function testASubjectThatIsNoMemberHasNothing(): void
@@ -174,6 +190,6 @@ final class PlayLogPrivacyTest extends TestCase
 
     private function privacy(Site $site): PlayLogPrivacy
     {
-        return new PlayLogPrivacy($site->log, $site->store);
+        return new PlayLogPrivacy($site->log, $site->store, $site->access);
     }
 }

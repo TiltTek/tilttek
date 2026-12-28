@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf453b9d6fce167cc6348b261e5d97444310ace6fcfc12f817051f7fe23d8a74 -->
+<!-- phil-dev source-sha256=b42e8ae60496c7c8b2f28544508119c6b3c34c12a1eda626bf477e937658c1b1 -->
 # Vie privée
 
 ## Ce qui est gardé d'un membre
@@ -20,6 +20,11 @@ qui, et laisse de côté qui ne veut pas être trouvé. La place attend sa répo
 accepté d'avance. Une place refusée devient celle d'un invité : le score et la victoire restent, puisqu'ils
 appartiennent à la partie.
 
+Un membre donne son accord à une partie et au groupe qui la lit. Quand la personne qui l'a notée la donne à un autre
+groupe, sa place attend de nouveau, et ce groupe lit un invité jusqu'à sa réponse. Un accord donné d'avance par
+`PlayerConsent` vaut pour tous les groupes. Le membre apprend qu'un groupe dont il ne fait pas partie lit la partie,
+jamais lequel.
+
 Les statistiques d'un membre montrent, dans la liste de ses partenaires, seulement les membres dont la place est
 confirmée.
 
@@ -34,8 +39,8 @@ données est l'identifiant que donne `PlayerAccess::member()`.
 
 | Partie | Exportation | Effacement |
 |---|---|---|
-| Parties qu'il a notées | Le jeu, la date, la durée, le résultat, le groupe, le lieu, le nombre de joueurs et sa propre place. | Supprimées, pour toutes les personnes qui y ont joué. |
-| Places que d'autres lui ont données | La même chose, avec sa confirmation ou non. | Deviennent celles d'un invité : le score et la victoire restent. |
+| Parties qu'il a notées | Le jeu, la date, la durée, le résultat, le groupe et s'il en fait partie, le lieu, le nombre de joueurs et sa propre place. | Supprimées, pour toutes les personnes qui y ont joué. |
+| Places que d'autres lui ont données | La même chose, avec sa confirmation ou non ; un groupe dont il ne fait pas partie n'est pas nommé. | Deviennent celles d'un invité : le score et la victoire restent. |
 | Refus | La partie, marquée comme refusée. | Supprimés. |
 
 L'exportation compte les autres joueurs et n'en nomme aucun, puisque leur identité les concerne. Un effacement lancé

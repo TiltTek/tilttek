@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6514ac537cb322c6ff26374d8480b562d9a9cb1c523147de38bc7ad490b21180 -->
+<!-- phil-dev source-sha256=d53d4e7ecf0e77cb4ccccfa794387985367ae78ef70d554754cd6b3e849aaf1f -->
 # Points d'extension
 
 Les interfaces et les services ci-dessous sont ceux sur lesquels une application s'appuie. Avant la 1.0, une version
@@ -105,7 +105,7 @@ final readonly class GameSearch implements GameIndex
 
 `Tilttek\PlayLog\Contract\PlayerConsent` dit si un membre a accepté d'être lié aux parties qu'un autre note. Il est
 consulté pour chaque place pas encore confirmée, quand la partie est notée et à chaque correction ; un refus l'emporte
-toujours sur lui.
+toujours sur lui. Il ne reçoit pas le groupe de la partie : il vaut pour tous les groupes.
 
 ## Les services
 
@@ -123,8 +123,8 @@ toujours sur lui.
 `Tilttek\PlayLog\Event`, passent par le répartiteur d'événements une fois la partie écrite. Ils ne nomment que des
 identifiants.
 
-- `SeatPending` est le moment de dire à un membre que quelqu'un lui a donné une place : le bundle n'envoie aucun
-  message.
+- `SeatPending` est le moment de dire à un membre que quelqu'un lui a donné une place, ou qu'un autre groupe lit une partie
+  qu'il avait confirmée : le bundle n'envoie aucun message.
 - `SeatLinked` et `SeatUnlinked` alimentent un journal d'activité. Une correction qui change seulement le jeu envoie
   `PlayCorrected` seul : relisez-y la partie, sinon le journal garde l'ancien jeu.
 

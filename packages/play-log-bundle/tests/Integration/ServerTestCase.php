@@ -158,7 +158,7 @@ abstract class ServerTestCase extends PlayStoreTestCase
         $site->play('declined', ['ada'], by: 'bob');
         $site->log->decline('declined', 'ada');
 
-        $privacy = new PlayLogPrivacy($site->log, $site->store);
+        $privacy = new PlayLogPrivacy($site->log, $site->store, $site->access);
         $ada = DataSubject::fromString('ada');
         self::assertCount(3, (array) ($privacy->export($ada)['plays'] ?? []));
         self::assertEquals($privacy->erase($ada), $privacy->erase($ada));

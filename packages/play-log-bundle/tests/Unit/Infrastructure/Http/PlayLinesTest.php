@@ -70,9 +70,11 @@ final class PlayLinesTest extends TestCase
             new SeatLine('tilttek_play_log:seat.guest', 20, false, false, false),
         ], $line->seats);
         self::assertSame($line->seats[0], $line->seat());
+        self::assertSame(['club', false], [$line->readers, $line->isReadByOthers()]);
 
         // Bob does not play in the group, and Zed has not confirmed.
         [$line] = $this->read('bob');
+        self::assertSame([PlayLine::OTHER_GROUP, true], [$line->readers, $line->isReadByOthers()]);
         self::assertSame([null, false, 'Ada', $line->seats[1]], [$line->group, $line->own, $line->recorder, $line->seat()]);
         self::assertSame('tilttek_play_log:seat.guest', $line->seats[2]->name);
     }
@@ -84,6 +86,7 @@ final class PlayLinesTest extends TestCase
         [$line] = $this->read('bob');
 
         self::assertSame([true, null], [$line->declined, $line->seat()]);
+        self::assertSame(['', false], [$line->readers, $line->isReadByOthers()]);
     }
 
     public function testABlockedMemberIsNotNamed(): void
@@ -135,15 +138,15 @@ final class PlayLinesTest extends TestCase
         $this->site->log->confirm('one', 'bob');
 
         self::assertSame(implode("\r\n", [
-            'id,game,played_at,minutes,result,group,place,score,won,players,names',
-            '"one","Chess","2027-03-10T20:00:00+00:00",45,"competitive","The Club","\'=1+1, ""here""",-5,1,3,"Ada; Bob; tilttek_play_log:seat.guest"',
-            '"two","Azul",,45,"competitive",,"At the club",40,1,2,"Ada; tilttek_play_log:seat.guest"',
+            'id,game,played_at,minutes,result,group,other_group,place,score,won,players,names',
+            '"one","Chess","2027-03-10T20:00:00+00:00",45,"competitive","The Club",0,"\'=1+1, ""here""",-5,1,3,"Ada; Bob; tilttek_play_log:seat.guest"',
+            '"two","Azul",,45,"competitive",,0,"At the club",40,1,2,"Ada; tilttek_play_log:seat.guest"',
             '',
         ]), $this->export->csv(PlayQuery::ofMember('ada'), 'ada'));
 
         // Bob won nothing and has no score.
-        self::assertStringContainsString('"\'=1+1, ""here""",,0,3,', $this->export->csv(PlayQuery::ofMember('bob'), 'bob'));
-        self::assertSame("id,game,played_at,minutes,result,group,place,score,won,players,names\r\n", $this->export->csv(PlayQuery::ofMember('zed'), 'zed'));
+        self::assertStringContainsString('"competitive",,1,"\'=1+1, ""here""",,0,3,', $this->export->csv(PlayQuery::ofMember('bob'), 'bob'));
+        self::assertSame("id,game,played_at,minutes,result,group,other_group,place,score,won,players,names\r\n", $this->export->csv(PlayQuery::ofMember('zed'), 'zed'));
     }
 
     public function testTheFilesOfPlaysWithoutADateNorASeatOfTheirReader(): void
@@ -151,7 +154,7 @@ final class PlayLinesTest extends TestCase
         $this->site->play(with: [], at: null);
         $this->site->log->decline('one', 'ada');
 
-        self::assertStringContainsString('"one","Azul",,45,"competitive",,"At the club",,0,2,', $this->export->csv(PlayQuery::recordedBy('ada'), 'ada'));
+        self::assertStringContainsString('"one","Azul",,45,"competitive",,0,"At the club",,0,2,', $this->export->csv(PlayQuery::recordedBy('ada'), 'ada'));
         self::assertStringContainsString('"played_at": null', $this->export->json(PlayQuery::recordedBy('ada'), 'ada'));
     }
 
@@ -180,12 +183,19 @@ final class PlayLinesTest extends TestCase
             'minutes' => 45,
             'result' => 'competitive',
             'group' => 'The Club',
+            'other_group' => false,
             'place' => 'At the club',
             'seats' => [
                 ['name' => 'Zoé / Ada', 'score' => 40, 'won' => true, 'you' => true],
                 ['name' => 'tilttek_play_log:seat.guest', 'score' => 20, 'won' => false, 'you' => false],
             ],
         ]]], json_decode($json, true, flags: \JSON_THROW_ON_ERROR));
+        $this->site->play('two', group: 'club');
+        $this->site->log->confirm('two', 'bob');
+
+        $file = $this->export->json(PlayQuery::ofMember('bob'), 'bob');
+        self::assertStringContainsString("\"group\": null,\n            \"other_group\": true", $file);
+        self::assertStringNotContainsStringIgnoringCase('the club"', str_replace('At the club"', '', $file));
         self::assertSame(['plays' => []], json_decode($this->export->json(PlayQuery::ofMember('zed'), 'zed'), true, flags: \JSON_THROW_ON_ERROR));
     }
 

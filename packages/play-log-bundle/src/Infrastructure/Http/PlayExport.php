@@ -18,7 +18,7 @@ final readonly class PlayExport
 
     private const int BATCH = 200;
 
-    private const array COLUMNS = ['id', 'game', 'played_at', 'minutes', 'result', 'group', 'place', 'score', 'won', 'players', 'names'];
+    private const array COLUMNS = ['id', 'game', 'played_at', 'minutes', 'result', 'group', 'other_group', 'place', 'score', 'won', 'players', 'names'];
 
     public function __construct(
         private PlayReader $reader,
@@ -38,6 +38,7 @@ final readonly class PlayExport
                 'minutes' => $play->minutes,
                 'result' => $play->result->value,
                 'group' => $play->group,
+                'other_group' => $play->isReadByOthers(),
                 'place' => $play->place,
                 'seats' => array_map(static fn (SeatLine $seat): array => ['name' => $seat->name, 'score' => $seat->score, 'won' => $seat->won, 'you' => $seat->own], $play->seats),
             ];
@@ -59,6 +60,7 @@ final readonly class PlayExport
                 $play->minutes,
                 $play->result->value,
                 $play->group,
+                $play->isReadByOthers() ? 1 : 0,
                 $play->place,
                 $seat?->score,
                 true === $seat?->won ? 1 : 0,

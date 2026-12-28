@@ -7,6 +7,7 @@ namespace Tilttek\PlayLogBundle\Infrastructure\Http;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Tilttek\PlayLog\Exception\PlayConflict;
 use Tilttek\PlayLog\Play;
 use Tilttek\PlayLog\PlayLog;
 use Tilttek\PlayLog\PlayQuery;
@@ -47,11 +48,21 @@ final readonly class SeatsController
         return $this->list($request, 'declined', PlayQuery::declinedBy($this->screens->member()));
     }
 
+    /**
+     * The member agrees to the readers the page showed: when another group reads the play since, they are asked again.
+     */
     public function confirm(Request $request, string $play): RedirectResponse
     {
         $member = $this->screens->member();
+        $shown = $request->request->getString('readers');
 
-        return $this->answer($request, $play, $member, fn (): Play => $this->log->confirm($play, $member), self::PENDING);
+        return $this->answer($request, $play, $member, function (Play $read) use ($shown, $play, $member): void {
+            if ($shown !== $this->lines->of([$read], $member)[0]->readers) {
+                throw PlayConflict::changed($play);
+            }
+
+            $this->log->confirm($play, $member);
+        }, self::PENDING);
     }
 
     public function decline(Request $request, string $play): RedirectResponse
@@ -69,14 +80,13 @@ final readonly class SeatsController
     }
 
     /**
-     * @param callable(): Play $change
+     * @param callable(Play): mixed $change given the play as the member reads it
      */
     private function answer(Request $request, string $play, string $member, callable $change, string $route): RedirectResponse
     {
         return $this->screens->act($request, function () use ($play, $member, $change): void {
             // A play the member may not read is not found, rather than refused.
-            $this->reader->play($play, $member);
-            $change();
+            $change($this->reader->play($play, $member));
         }, [$route, []]);
     }
 

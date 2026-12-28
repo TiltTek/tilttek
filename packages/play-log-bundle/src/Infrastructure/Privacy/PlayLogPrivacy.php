@@ -19,13 +19,15 @@ use Tilttek\PlayLog\PlayLog;
 use Tilttek\PlayLog\PlayQuery;
 use Tilttek\PlayLog\Seat;
 use Tilttek\PlayLogBundle\Application\Contract\PlayCatalog;
+use Tilttek\PlayLogBundle\Application\Contract\PlayerAccess;
 use Tilttek\PlayLogBundle\Domain\Model\PlayRecord;
 use Tilttek\PlayLogBundle\Domain\Model\RefusalRecord;
 use Tilttek\PlayLogBundle\Domain\Model\SeatRecord;
 
 /**
  * The part of the play log in an access or erasure request. The export holds every play the member logged, sits in or
- * declined, with their own seat; it counts the other players and names none, since who they are is about them. The
+ * declined, with their own seat; it counts the other players and names none, since who they are is about them, and says
+ * that a group they do not play in reads a play without naming it, unless they logged the play for that group. The
  * erasure is the library's: the plays the member logged are deleted, their seats of the others become anonymous, and
  * their refusals go.
  */
@@ -41,6 +43,7 @@ final readonly class PlayLogPrivacy implements PersonalDataExporter, PersonalDat
     public function __construct(
         private PlayLog $log,
         private PlayCatalog $catalog,
+        private PlayerAccess $access,
     ) {
     }
 
@@ -63,12 +66,13 @@ final readonly class PlayLogPrivacy implements PersonalDataExporter, PersonalDat
         }
 
         $queries = [PlayQuery::recordedBy($member), PlayQuery::ofMember($member), PlayQuery::pendingFor($member), PlayQuery::declinedBy($member)];
+        $groups = $this->access->groups($member);
         $plays = [];
 
         foreach ($queries as $query) {
             for ($offset = 0; [] !== $page = $this->catalog->page($query, $offset, self::BATCH); $offset += self::BATCH) {
                 foreach ($page as $play) {
-                    $plays[$play->id] = self::play($play, $member);
+                    $plays[$play->id] = self::play($play, $member, $groups);
                 }
             }
         }
@@ -122,11 +126,14 @@ final readonly class PlayLogPrivacy implements PersonalDataExporter, PersonalDat
     }
 
     /**
+     * @param array<string, string> $groups the names of the groups the member plays in, by identifier
+     *
      * @return array<string, mixed>
      */
-    private static function play(Play $play, string $member): array
+    private static function play(Play $play, string $member, array $groups): array
     {
         $seat = $play->seat($member);
+        $otherGroup = null !== $play->group && !isset($groups[$play->group]);
 
         return [
             'id' => $play->id,
@@ -134,7 +141,8 @@ final readonly class PlayLogPrivacy implements PersonalDataExporter, PersonalDat
             'played_at' => $play->playedAt?->format(DateTimeInterface::ATOM),
             'minutes' => $play->minutes,
             'result' => $play->result->value,
-            'group' => $play->group,
+            'group' => $otherGroup && $member !== $play->recordedBy ? null : $play->group,
+            'other_group' => $otherGroup,
             'place' => $play->place,
             'logged_by_them' => $member === $play->recordedBy,
             'players' => \count($play->seats),

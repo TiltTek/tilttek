@@ -75,7 +75,7 @@ final class TilttekPlayLogBundleTest extends TestCase
             PlayLines::class => [$games, $directory, $access, $translator],
             PlayExport::class => [$reader, $lines],
             Screens::class => [$access, $reader, new Reference('twig'), new Reference('security.csrf.token_manager'), new Reference('router'), $translator, 'base.html.twig'],
-            PlayLogPrivacy::class => [$log, $catalog],
+            PlayLogPrivacy::class => [$log, $catalog, $access],
         ] as $class => $arguments) {
             self::assertEquals($arguments, $container->getDefinition($class)->getArguments(), $class);
         }

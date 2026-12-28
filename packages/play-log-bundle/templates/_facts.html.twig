@@ -7,4 +7,4 @@
 {%- if play.playedAt %}<time datetime="{{ play.playedAt|date('c') }}">{{ 'play.date'|trans({at: play.playedAt}, domain) }}</time>{% else %}{{ 'play.no_date'|trans({}, domain) }}{% endif %}
 {%- if play.minutes %} · {{ 'play.length'|trans({count: play.minutes}, domain) }}{% endif %}
 {%- if play.place %} · {{ play.place }}{% endif %}
-{%- if play.group %} · {{ play.group }}{% endif %} · {{ 'play.players'|trans({count: play.seats|length}, domain) -}}
+{%- if play.group %} · {{ play.group }}{% elseif play.isReadByOthers %} · {{ 'play.read_by_others'|trans({}, domain) }}{% endif %} · {{ 'play.players'|trans({count: play.seats|length}, domain) -}}

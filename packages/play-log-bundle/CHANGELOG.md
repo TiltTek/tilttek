@@ -17,7 +17,8 @@ The next version is 0.1.0-alpha.
 - `DbalPlayStore`, the store of `tilttek/play-log` on Doctrine: the plays, their seats and the refusals, each play
   written whole at its version.
 - The pages where a member logs a play, corrects it, changes its game and deletes it; a form sent twice logs one play.
-- The seats to confirm and those declined, with the refusals lifted.
+- The seats to confirm and those declined, with the refusals lifted. A play given to another group asks its players
+  again, and says that a group they are not in reads it, without naming that group.
 - The plays of a member and of their groups, by period, and the statistics of both.
 - The plays of a member as CSV and JSON.
 - The ports `PlayerAccess`, `PlayerDirectory`, `GameIndex` and `PlayCatalog`.
