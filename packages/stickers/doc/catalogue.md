@@ -22,6 +22,9 @@ curled up asleep*, never *dragon.webp*.
 
 `Sticker::retire()` gives the same sticker, retired; the catalogue keeps it so that its placements are still drawn.
 
+A code names one sticker for good. Never give it to another one: the stickers already placed would change image and
+credit, and their owners would own the new one. Retire the old sticker, and give the new one a code of its own.
+
 ## The catalogue port
 
 `Contract\StickerCatalog` gives a sticker by its code and every sticker in the catalogue's order.

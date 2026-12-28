@@ -7,7 +7,8 @@ namespace Tilttek\Stickers\Contract;
 use Tilttek\Stickers\Sticker;
 
 /**
- * The stickers of the site, from its configuration or its database.
+ * The stickers of the site, from its configuration or its database. A code names one sticker for good: placements and
+ * holders keep the code alone, so that a code given to another sticker would change what is placed and owned.
  */
 interface StickerCatalog
 {

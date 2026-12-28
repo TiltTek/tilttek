@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=433aa3b70485c7a932033f579a7d36d187b7bd6057e23947a65c17bd28e6d637 -->
+<!-- phil-dev source-sha256=8a68da6c78353314344f65095ac3ebc20dadd4dcfb11fa0f3e3e952a9c82112d -->
 # Le catalogue
 
 ## Autocollants
@@ -23,6 +23,10 @@ d'image ne devienne jamais un script, des données en ligne ou un fichier local 
 
 `Sticker::retire()` donne le même autocollant, retiré ; le catalogue le garde pour que ses placements soient toujours
 dessinés.
+
+Un code désigne un seul autocollant, pour toujours. Ne le donnez jamais à un autre : les autocollants déjà placés
+changeraient d'image et de crédit, et leurs propriétaires posséderaient le nouveau. Retirez l'ancien, et donnez au
+nouveau son propre code.
 
 ## Le port du catalogue
 

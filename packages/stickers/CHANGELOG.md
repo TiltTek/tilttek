@@ -13,6 +13,7 @@ The next version is 0.1.7-alpha.
 ### Changed
 
 - Requires `tilttek/sets` 0.4, the minor version released with it, and no earlier one.
+- The documentation says that a code is never given to another sticker.
 
 ## 0.1.6-alpha - 2026-12-11
 
