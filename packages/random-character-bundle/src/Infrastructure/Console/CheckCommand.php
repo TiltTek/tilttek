@@ -10,6 +10,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Tilttek\Generator\Exception\GeneratorException;
 use Tilttek\RandomCharacter\CharacterRoller;
 use Tilttek\RandomCharacter\Exception\InvalidDocument;
+use Tilttek\RandomCharacter\RulesCatalogue;
 use Tilttek\RandomCharacterBundle\Application\Exception\RulesNotLoaded;
 use Tilttek\RandomCharacterBundle\Infrastructure\Rules\RuleFiles;
 
@@ -47,6 +48,11 @@ final readonly class CheckCommand
             }
         }
 
+        if (\count($owners) > RulesCatalogue::MAX_RULES) {
+            ++$found;
+            $io->listing([\sprintf('The documents hold %d creation rules together, and the application reads at most %d.', \count($owners), RulesCatalogue::MAX_RULES)]);
+        }
+
         if ($found > 0) {
             $io->error(\sprintf('Problems found: %d.', $found));
 
@@ -73,9 +79,11 @@ final readonly class CheckCommand
     {
         try {
             $catalogue = $this->files->catalogue([$file => $this->files->document($file)]);
-        } catch (InvalidDocument|RulesNotLoaded $invalid) {
-            // Without the file, which titles the list already.
-            return [($invalid->getPrevious() ?? $invalid)->getMessage()];
+        } catch (InvalidDocument $invalidDocument) {
+            return [$invalidDocument->getMessage()];
+        } catch (RulesNotLoaded $rulesNotLoaded) {
+            // The refusal of the document, without the file, which titles the list already.
+            return [($rulesNotLoaded->getPrevious() ?? $rulesNotLoaded)->getMessage()];
         }
 
         $problems = [];

@@ -9,6 +9,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Tilttek\RandomCharacter\CreationRules;
 use Tilttek\RandomCharacter\RulesCatalogue;
 use Tilttek\RandomCharacterBundle\Infrastructure\View\Labels;
+use Tilttek\RandomCharacterBundle\Infrastructure\View\Wording;
 use Tilttek\RpgSystems\Systems;
 
 /**
@@ -44,7 +45,7 @@ final class RollComponent
         $choices = [];
 
         foreach ($this->offered() as $rules) {
-            $system = $this->systems->has($rules->system) ? $this->systems->get($rules->system)->name($this->translator->getLocale()) : $rules->system;
+            $system = $this->systems->has($rules->system) ? $this->systems->get($rules->system)->name(Wording::locale($this->translator->getLocale())) : $rules->system;
             $choices[$system][] = ['key' => $rules->key, 'label' => $this->labels->rules($rules->key)];
         }
 

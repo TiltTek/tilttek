@@ -20,6 +20,7 @@ final readonly class CharacterView
      * @param ?int                $pointsLeft   the points no step could spend; null when its values are not bought
      * @param list<Attribution>   $attributions the sources of the tables it was drawn from
      * @param string              $sources      the notices of the sources of its system, as safe HTML; empty for none
+     * @param string              $lang         the language of the page, as the attribute `lang` writes it
      */
     public function __construct(
         public string $rules,
@@ -30,6 +31,7 @@ final readonly class CharacterView
         public ?int $pointsLeft,
         public array $attributions,
         public string $sources,
+        public string $lang,
     ) {
     }
 }

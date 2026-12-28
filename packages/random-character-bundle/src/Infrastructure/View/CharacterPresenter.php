@@ -74,7 +74,8 @@ final readonly class CharacterPresenter
             array_values($fields),
             $rules->stats?->pointBuy?->left($character->stats),
             $character->attributions,
-            $this->notices->html($this->sources($system, $records, $locale)),
+            $this->notices->html($this->sources($system, $records, $locale, $attributes)),
+            str_replace('_', '-', $locale),
         );
     }
 
@@ -95,17 +96,30 @@ final readonly class CharacterPresenter
     }
 
     /**
-     * The sources of what the page shows of the system: the system, the attributes, and their translation.
+     * The sources of what the page shows of the system: the system, the attributes, and the translations of their names,
+     * those of another language too when the page falls back on it.
      *
-     * @param list<Attribute> $attributes
+     * @param list<Attribute>     $attributes
+     * @param list<AttributeView> $views
      *
      * @return list<Provenance>
      */
-    private function sources(GameSystem $system, array $attributes, string $locale): array
+    private function sources(GameSystem $system, array $attributes, string $locale, array $views): array
     {
         $sources = [$system->provenance, ...array_map(static fn (Attribute $attribute): Provenance => $attribute->provenance, $attributes)];
 
-        foreach (array_unique([$locale, explode('_', $locale)[0]]) as $translated) {
+        $locale = Wording::locale($locale);
+        $shown = [$locale, explode('_', $locale)[0]];
+
+        foreach ($views as $view) {
+            foreach ([$view->name->lang, $view->abbreviation?->lang] as $lang) {
+                if (null !== $lang) {
+                    $shown[] = Wording::locale($lang);
+                }
+            }
+        }
+
+        foreach (array_unique($shown) as $translated) {
             $sources = [...$sources, ...$system->translationSources[$translated] ?? []];
         }
 

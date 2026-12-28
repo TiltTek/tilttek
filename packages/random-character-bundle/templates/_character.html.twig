@@ -35,17 +35,12 @@
     <dl>
         {%- for field in character.fields %}
         <dt>{{ field.label }}</dt>
-        <dd{% if field.lang %} lang="{{ field.lang }}"{% endif %}>{{ include('@TilttekRandomCharacter/_value.html.twig', {value: field.value}) }}</dd>
+        <dd{% if field.lang %} lang="{{ field.lang }}"{% endif %}>{{ include('@TilttekRandomCharacter/_value.html.twig', {value: field.value, page_lang: field.lang ? character.lang : null}) }}</dd>
         {%- endfor %}
     </dl>
     {%- endif %}
     {%- if may_take %}
-    <form method="post" action="{{ path('tilttek_random_character_take', {rules: character.rules}) }}">
-        <input type="hidden" name="seed" value="{{ character.seed }}">
-        {#- Last: a form cut short on its way has no token, and is refused. #}
-        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ 'character.take'|trans({}, 'tilttek_random_character') }}{% endblock %}{% endcomponent %}
-    </form>
+    {{ include('@TilttekRandomCharacter/_take.html.twig') }}
     {%- endif %}
     <p><a href="{{ path('tilttek_random_character_show', {rules: character.rules, seed: character.seed}) }}">{{ 'character.address'|trans({}, domain) }}</a></p>
     {%- if character.attributions is not empty or character.sources is not empty %}

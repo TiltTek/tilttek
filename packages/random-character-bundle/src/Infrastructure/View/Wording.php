@@ -25,6 +25,7 @@ final readonly class Wording
      */
     public static function of(Translations $texts, string $locale): ?self
     {
+        $locale = self::locale($locale);
         $text = $texts->in($locale);
 
         if (null === $text) {
@@ -36,6 +37,19 @@ final readonly class Wording
         }
 
         return new self($text, self::tag($texts->has('en') ? 'en' : (string) array_first($texts->locales())));
+    }
+
+    /**
+     * The locale of a page as `tilttek/rpg-systems` writes its own, `fr` or `fr_CA`: `fr-CA` is `fr_CA`, and one it does
+     * not write, such as `zh_Hans`, is its language alone.
+     */
+    public static function locale(string $page): string
+    {
+        if (1 === preg_match('/^([a-z]{2,3})[_-]([a-z]{2}|\d{3})$/Di', $page, $parts)) {
+            return strtolower($parts[1]).'_'.strtoupper($parts[2]);
+        }
+
+        return 1 === preg_match('/^[a-z]{2,3}(?![a-z])/i', $page, $parts) ? strtolower($parts[0]) : 'en';
     }
 
     /**
