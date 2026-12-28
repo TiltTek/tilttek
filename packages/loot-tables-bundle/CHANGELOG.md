@@ -14,6 +14,12 @@ The next version is 0.4.0-alpha.
 the next `doctrine:migrations:diff` writes; every row is kept. See [Upgrading to
 0.4.0-alpha](doc/installation.md#upgrading-to-040-alpha). On PostgreSQL, there is nothing to run.
 
+### Changed
+
+- **Breaking with `phil_commerce.refunds.single_step`**: the refund that `LootReengagements::refuse()` grants no longer
+  leaves by itself, as `phil/commerce-bundle` 0.8 only grants. Call `SingleStepRefunds::finish()` once the refusal is
+  committed.
+
 ### Security
 
 - **Migration.** On MySQL and MariaDB, the draws of the order `A-1` are no longer listed for `a-1`, on the buyer's page,

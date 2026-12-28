@@ -104,8 +104,10 @@ $refund = $reengagements->refuse($drawId, $userId); // never drawn; the unit's s
 - **Refused**, the unit is never drawn: the order line keeps `LootDraw::REFUSED`, and `Refunds::grant()` of the commerce
   core grants the unit's share — its line's subtotal and own adjustments, options, promotions and taxes added, split
   between its units — from a completed payment of the order that has it left. A charge on the whole order, such as
-  delivery, is not shared. The store's refund policy executes it at once or later, as it does any refund; the
-  application commits the refund and the refusal together.
+  delivery, is not shared. The application commits the refund and the refusal together. The refund is
+  then only granted, and no money has left: when `Refunds::isSingleStep()` is true, call
+  `SingleStepRefunds::finish($refund->id, $userId, $now)` after that commit, outside any transaction; otherwise, it is
+  executed later, as any refund.
 
 A box changed again after a new commitment was accepted, and before the draw, is offered once more. The draws
 committed before 0.2.0-alpha, which no commitment to a box binds, are drawn from the box as it stands, as before.

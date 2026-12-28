@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c366822352b590431303d5027d0303c3614507777ee10b8bd4b4ae32b3e1728 -->
+<!-- phil-dev source-sha256=d10d4647e49588eb57be363a335016753c910e1cf12cd7b8c051e724bdbdcfd2 -->
 # Tirer les commandes
 
 ## Les tireurs des options
@@ -111,9 +111,10 @@ $refund = $reengagements->refuse($drawId, $userId); // never drawn; the unit's s
 - **Refusé**, l'unité n'est jamais tirée : la ligne de commande garde `LootDraw::REFUSED`, et `Refunds::grant()` du
   noyau du commerce accorde la part de l'unité (le sous-total de sa ligne et ses propres ajustements, options,
   promotions et taxes ajoutées, partagés entre ses unités) à partir d'un paiement terminé de la commande auquel il en
-  reste assez. Un frais sur toute la commande, comme la livraison, n'est pas partagé. La politique de remboursement du
-  magasin l'exécute tout de suite ou plus tard, comme tout remboursement ; l'application valide le remboursement et le
-  refus ensemble.
+  reste assez. Un frais sur toute la commande, comme la livraison, n'est pas partagé. L'application valide le
+  remboursement et le refus ensemble. Le remboursement est alors seulement accordé, et aucun argent n'est parti : quand
+  `Refunds::isSingleStep()` est vrai, appelez `SingleStepRefunds::finish($refund->id, $userId, $now)` après cette
+  validation, hors de toute transaction ; sinon, il est exécuté plus tard, comme tout remboursement.
 
 Une boîte changée de nouveau après qu'un nouvel engagement a été accepté, et avant le tirage, est offerte encore une
 fois. Les tirages engagés avant la 0.2.0-alpha, qu'aucun engagement envers une boîte ne lie, sont tirés de la boîte
