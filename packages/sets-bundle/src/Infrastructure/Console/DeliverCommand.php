@@ -51,12 +51,15 @@ final readonly class DeliverCommand
 
             return Command::FAILURE;
         } catch (DeliveryFailed $failed) {
-            $io->error([$failed->getMessage(), $this->describe($failed->getPrevious() ?? $failed)]);
+            $io->error([
+                \sprintf('A handler threw. Holders it failed for: %d of %d. Completions delivered: %d.', $failed->failedHolders, $failed->holders, $failed->delivered),
+                $this->describe($io, $failed->getPrevious() ?? $failed),
+            ]);
 
             return Command::FAILURE;
         }
 
-        $io->success(\sprintf('%d completions delivered.', $delivered));
+        $io->success($this->delivered($delivered));
 
         return Command::SUCCESS;
     }
@@ -74,18 +77,26 @@ final readonly class DeliverCommand
         try {
             $delivered = $this->sets->deliver($reference);
         } catch (Throwable $throwable) {
-            $io->error(['A handler threw: the completions it was told stay undelivered.', $this->describe($throwable)]);
+            $io->error(['A handler threw: the completions it was told stay undelivered.', $this->describe($io, $throwable)]);
 
             return Command::FAILURE;
         }
 
-        $io->success(\sprintf('%d completions delivered to %s.', $delivered, $reference->toString()));
+        $io->success($this->delivered($delivered));
 
         return Command::SUCCESS;
     }
 
-    private function describe(Throwable $thrown): string
+    /**
+     * The class of an exception; its message, which may hold personal data, only when the run is verbose.
+     */
+    private function describe(SymfonyStyle $io, Throwable $thrown): string
     {
-        return $thrown::class.': '.$thrown->getMessage();
+        return $io->isVerbose() ? $thrown::class.': '.$thrown->getMessage() : $thrown::class;
+    }
+
+    private function delivered(int $count): string
+    {
+        return 1 === $count ? '1 completion delivered.' : \sprintf('%d completions delivered.', $count);
     }
 }

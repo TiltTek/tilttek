@@ -14,6 +14,15 @@ The next version is 0.1.1-alpha.
 
 - Requires `tilttek/sets` 0.4, the minor version released with it, and no earlier one.
 
+### Fixed
+
+- `tilttek:sets:deliver` writes "1 completion", and no longer repeats the reference of the holder.
+
+### Security
+
+- `tilttek:sets:deliver` names the class of the exception a handler threw, no longer its message, which may hold
+  personal data; `-v` shows it.
+
 ## 0.1.0-alpha - 2026-11-27
 
 The first version is 0.1.0-alpha, not yet published.
