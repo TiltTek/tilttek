@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=914782a56a3544b54055853f33b5a5ed1b8ffe5cffeed3c32e1cf2ee31a34438 -->
+<!-- phil-dev source-sha256=0a5b519c096a45bf7da6c0f7c78d9d613e460d2d4116dbc1f7ac3f9b2f34a681 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,41 @@
 Tous les changements notables de `tilttek/tournament` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `ScheduledGame::$outcome` : l'issue du match, ou le forfait à venir d'un match de poule contre un participant qui
+  s'est retiré.
+
+### Modifié
+
+- **Rupture** : `TournamentState` a deux champs de plus, `entrants` et `over`, qu'un `TournamentStore` à vous garde et
+  rend ; sans `entrants`, lire une étape commencée après la première lève `InvalidTournament`, et sans `over`, un
+  tournoi terminé ne le dit pas.
+- **Rupture** : `Event\TournamentFinished::$winner` est nul quand le tournoi se termine sans champion.
+- Un conflit en attente dans n'importe quelle ronde retient la ronde suivante et la fin du tournoi, et non plus
+  seulement un conflit de la dernière ronde.
+- La documentation dit que les tables de poule à venir d'un participant qui s'est retiré sont publiées, et que ce sont
+  des forfaits.
+
+### Corrigé
+
+- Les participants d'une étape sont fixés quand sa première ronde est publiée : un finaliste qui se retirait était
+  remplacé par le troisième, qui pouvait être champion sans avoir joué.
+- Dans une élimination, le gagnant est la personne à la table publiée : quand un organisateur échangeait les côtés,
+  c'est l'autre qui continuait. **Rupture** : `publishRound()` refuse d'autres paires que celles du tableau.
+- Un résultat corrigé ou tranché dans une étape précédente change son classement, jamais les participants d'une étape
+  déjà commencée : `Recording::$qualifiers` donne les qualifiés qu'il aurait envoyés. Dans un tableau, un résultat qui
+  change qui joue un match déjà joué est refusé, par `resolve()` et `record()` aussi, et un match publié mais pas joué
+  reçoit son nouveau participant ; le tournoi est rouvert si sa finale est alors à jouer.
+- Une étape où il reste moins de participants que de places qualificatives ne bloque plus le tournoi, et ne fait plus
+  échouer sa lecture : les personnes retirées comblent les places qui restent, et perdent par forfait.
+- Une finale perdue par forfait des deux côtés termine le tournoi, sans champion ; il restait ouvert pour toujours, et
+  une finale corrigée ainsi gardait son ancien champion. Une étape que tout le monde a quittée le termine aussi.
 
 ## 0.1.0-alpha - 2026-11-26
 

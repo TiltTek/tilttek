@@ -9,7 +9,8 @@ use Tilttek\Stickers\Exception\InvalidSticker;
 /**
  * A sticker of the catalogue: its code, a reference to its image the application resolves — an asset path, a key of
  * its media library, an address —, the text alternative every sticker has, and its licence and attribution. A retired
- * sticker stays with those who own it and stays where it is placed, but is placed no more.
+ * sticker stays with those who own it and stays where it is placed, but is placed no more. Its code is never given to
+ * another sticker.
  */
 final readonly class Sticker
 {

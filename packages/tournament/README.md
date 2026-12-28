@@ -35,7 +35,7 @@ first order come through a port, and `Seeding\RatingSeeding` reads them from `ti
 | `Elimination\Bracket`, `Elimination\BracketState`: a single-elimination bracket by seeds, byes in the first round, prepared before its qualifiers are known | Implemented and tested |
 | `Tiebreak\Tiebreakers`: Buchholz, cut Buchholz, Sonneborn-Berger, head-to-head, wins, mission points, and those of the application | Implemented and tested |
 | `Contract\SeedingSource`, `Seeding\FixedSeeding`, `Seeding\RatingSeeding`: the first order by strength, by a list, or by the ratings of `tilttek/rating` | Implemented and tested |
-| `Event\TournamentFinished`: the winner and the podium | Implemented and tested |
+| `Event\TournamentFinished`: the winner and the podium, or the end without a champion | Implemented and tested |
 | Double elimination, a third-place match | Not started |
 
 ## Documentation

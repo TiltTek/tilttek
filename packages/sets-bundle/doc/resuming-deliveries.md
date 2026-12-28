@@ -15,8 +15,8 @@ bin/console tilttek:sets:deliver --holder=member:1042 # every undelivered comple
 
 It prints how many completions were delivered. When a handler throws, the other holders are told all the same and
 the command exits with a failure that says how many completions were delivered and which exception was thrown first,
-so that a cron job or a monitor sees it. `--limit` does not apply with `--holder`, which tells the holder at once,
-postponed or not.
+so that a cron job or a monitor sees it. It names the class of that exception only: its message may hold personal data.
+Add `-v` to read it. `--limit` does not apply with `--holder`, which tells the holder at once, postponed or not.
 
 ## The schedule
 

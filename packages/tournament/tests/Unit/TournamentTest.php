@@ -163,7 +163,7 @@ final class TournamentTest extends TestCase
         self::assertFalse($state->isOver());
         self::assertSame('a', $state->results['swiss#1#1']->by);
 
-        $over = $state->with(podium: ['a', 'b']);
+        $over = $state->with(podium: ['a', 'b'], over: true);
         self::assertTrue($over->isOver());
         self::assertSame(3, $over->version);
         self::assertSame($state->rounds, $over->rounds);
@@ -171,9 +171,12 @@ final class TournamentTest extends TestCase
         self::assertSame($state->withdrawn, $over->withdrawn);
         self::assertSame(['a', 'b', 'c'], $over->order);
 
+        self::assertSame(['other' => ['a', 'c']], $over->with(entrants: ['other' => ['a']])->with(entrants: ['other' => ['a', 'c']])->entrants);
+
         $next = $over->withVersion(4);
         self::assertSame(4, $next->version);
         self::assertSame(['a', 'b'], $next->podium);
+        self::assertTrue($next->with(podium: [])->over, 'A tournament may be over without a champion.');
         self::assertSame($state->rounds, $next->rounds);
         self::assertSame($state->withdrawn, $next->withdrawn);
         self::assertSame($state->results, $next->results);

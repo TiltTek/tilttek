@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38b24f5676f9ff781ad3069db0108b954b2a9b7f8f53a5a6f7b116cb91c2a8e3 -->
+<!-- phil-dev source-sha256=931a47206acc1800c25b01207c0ffdc4e9f520278445181f6574e339e2dd2c78 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,15 @@ La prochaine version est la 0.1.1-alpha.
 ### Modifié
 
 - Exige `tilttek/sets` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
+
+### Corrigé
+
+- `tilttek:sets:deliver` écrit « 1 completion », et ne répète plus la référence du détenteur.
+
+### Sécurité
+
+- `tilttek:sets:deliver` nomme la classe de l'exception levée par un gestionnaire, et non plus son message, qui peut
+  contenir des données personnelles ; `-v` le montre.
 
 ## 0.1.0-alpha - 2026-11-27
 

@@ -30,14 +30,22 @@ final readonly class BracketState
      * @param array<string, string> $qualifiers the participant of each qualifier known, by `Slot::label()`
      * @param array<int, Result>    $results    by match
      * @param array<string, true>   $withdrawn  by participant
+     * @param array<int, Pairing>   $published  the tables published, by match: a result is read from their sides, which
+     *                                          an organiser may have swapped
      */
-    public static function of(Bracket $bracket, array $qualifiers = [], array $results = [], array $withdrawn = []): self
+    public static function of(Bracket $bracket, array $qualifiers = [], array $results = [], array $withdrawn = [], array $published = []): self
     {
         $states = [];
 
         foreach ($bracket->matches as $match) {
             [$first, $firstEmpty] = self::fill($match->first, $qualifiers, $states);
             [$second, $secondEmpty] = self::fill($match->second, $qualifiers, $states);
+            $table = $published[$match->id] ?? null;
+
+            if (null !== $table?->second) {
+                [$first, $firstEmpty, $second, $secondEmpty] = [$table->first, false, $table->second, false];
+            }
+
             $states[$match->id] = self::decide($match, $first, $firstEmpty, $second, $secondEmpty, $results[$match->id] ?? null, $withdrawn);
         }
 
@@ -50,7 +58,15 @@ final readonly class BracketState
     }
 
     /**
-     * The winner of the final, once it is decided.
+     * Whether the final is decided, by a winner or by the forfeit of both sides.
+     */
+    public function isDecided(): bool
+    {
+        return $this->matches[$this->bracket->final()->id]->decided;
+    }
+
+    /**
+     * The winner of the final, once it is decided; none when nobody won it.
      */
     public function champion(): ?string
     {
@@ -102,17 +118,35 @@ final readonly class BracketState
         foreach ($this->bracket->round($round) as $match) {
             $state = $this->matches[$match->id];
 
-            if (null !== $state->first && null !== $state->second) {
-                $pairings[] = new Pairing($match->id, $state->first, $state->second, [
-                    new PairingReason(ReasonKind::Seeded, $state->first, $state->second),
-                    new PairingReason(ReasonKind::Seeded, $state->second, $state->first),
-                ]);
-            } elseif (null !== $state->winner) {
-                $pairings[] = new Pairing($match->id, $state->winner, null, [new PairingReason(ReasonKind::Bye, $state->winner)], rest: true);
+            $table = self::table($match->id, $state->first, $state->second);
+
+            if ($table instanceof Pairing && ($state->isPlayable() || null !== $state->winner)) {
+                $pairings[] = $table;
             }
         }
 
         return $pairings;
+    }
+
+    /**
+     * The table of a match: its two participants, the only one as a bye that scores nothing, or none without anyone.
+     *
+     * @internal
+     */
+    public static function table(int $match, ?string $first, ?string $second): ?Pairing
+    {
+        if (null === $first) {
+            [$first, $second] = [$second, null];
+        }
+
+        return match (true) {
+            null === $first => null,
+            null === $second => new Pairing($match, $first, null, [new PairingReason(ReasonKind::Bye, $first)], rest: true),
+            default => new Pairing($match, $first, $second, [
+                new PairingReason(ReasonKind::Seeded, $first, $second),
+                new PairingReason(ReasonKind::Seeded, $second, $first),
+            ]),
+        };
     }
 
     /**

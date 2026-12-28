@@ -8,7 +8,7 @@ Every public type of the package, with its role. The types marked internal may c
 |---|---|
 | `Tournaments` | The service: starts tournaments, prepares and publishes rounds, takes, settles and corrects results, takes withdrawals and reschedules rounds; gives the standings, the bracket, a participant's schedule and the explanation of a pairing. |
 | `Tournament` | A tournament as it is declared: participants, stages, scoring, tie-breakers and the published seed. |
-| `TournamentState` | A tournament as the store keeps it: its declaration, the first order, the rounds, the results, the conflicts, the withdrawals, the podium and the version. |
+| `TournamentState` | A tournament as the store keeps it: its declaration, the first order, the rounds, the results, the conflicts, the withdrawals, the podium, the version, the participants of each stage begun and whether it is over. |
 | `Stage` | A stage: Swiss, round robin or single elimination, with its rounds, pools, legs and qualifiers. |
 | `StageFormat` | The format of a stage. |
 | `Scoring` | The points of a win, a draw, a loss, a bye and the forfeits, in whole numbers. |
@@ -16,7 +16,7 @@ Every public type of the package, with its role. The types marked internal may c
 | `Pairing` | A table: the participant who plays first, the one who plays second or none for a bye or a rest, the pool and the reasons. |
 | `PairingReason` | One reason of a pairing: its kind, the participant, the other participant and the round it refers to. |
 | `ReasonKind` | The kinds of reasons, as stable codes. |
-| `ScheduledGame` | A round in a participant's schedule. |
+| `ScheduledGame` | A round in a participant's schedule, with its outcome or the forfeit to come. |
 | `Explanation` | Why two participants meet in a round, or do not. |
 | `ExplanationKind` | The kinds of explanations, as stable codes. |
 | `SeededDraw` | The order the published seed gives participants. |
@@ -30,7 +30,7 @@ Every public type of the package, with its role. The types marked internal may c
 | `Result` | The result of a match: its outcome and mission points. |
 | `Outcome` | How a match ended, from the side of the first player. |
 | `Submission` | A result as one person entered it. |
-| `Recording` | What a result entered, settled or corrected, or a withdrawal, did: its status, the changes of the standings, the events. |
+| `Recording` | What a result entered, settled or corrected, or a withdrawal, did: its status, the changes of the standings, the events, the qualifiers a stage would have sent on. |
 | `RecordingStatus` | Recorded, unchanged or in conflict. |
 | `Records` | The records of the participants of a stage. |
 | `Record` | What one participant did in a stage. |
@@ -80,7 +80,7 @@ Every public type of the package, with its role. The types marked internal may c
 | `Seeding\InitialOrder` | The first order: by strength, then by the seed. |
 | `Contract\TournamentStore` | Where tournaments are kept, at a version. |
 | `Store\InMemoryTournamentStore` | The tournaments in memory, for tests. |
-| `Event\TournamentFinished` | The tournament has its winner and its podium. |
+| `Event\TournamentFinished` | The tournament is over, with its winner and its podium, or without a champion. |
 
 ## Exceptions
 

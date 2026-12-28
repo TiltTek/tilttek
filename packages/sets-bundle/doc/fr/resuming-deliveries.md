@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a53b835cafa4b4947df352d5a8fe67635b33066154a34c7842cfe5af0600dd82 -->
+<!-- phil-dev source-sha256=de98a224aaa069b01ae8ea095459a1d5d78e93901cef75acbac6df4cef79dfe7 -->
 # Reprendre les remises
 
 Une complétion dont le gestionnaire d'événement a levé une exception reste non remise jusqu'à ce qu'elle soit annoncée
@@ -16,8 +16,9 @@ bin/console tilttek:sets:deliver --holder=member:1042 # every undelivered comple
 
 Elle affiche combien de complétions ont été remises. Quand un gestionnaire lève une exception, les autres détenteurs
 sont informés quand même et la commande se termine en échec en disant combien de complétions ont été remises et quelle
-exception a été levée en premier, pour qu'une tâche cron ou une surveillance le voie. `--limit` ne s'applique pas avec
-`--holder`, qui informe le détenteur tout de suite, repoussé ou non.
+exception a été levée en premier, pour qu'une tâche cron ou une surveillance le voie. Elle nomme seulement la classe de
+cette exception : son message peut contenir des données personnelles. Ajoutez `-v` pour le lire. `--limit` ne s'applique
+pas avec `--holder`, qui informe le détenteur tout de suite, repoussé ou non.
 
 ## Le planificateur
 

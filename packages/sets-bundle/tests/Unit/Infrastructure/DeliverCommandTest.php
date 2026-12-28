@@ -13,6 +13,7 @@ use ReflectionClass;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tilttek\Sets\Completion;
 use Tilttek\Sets\Event\TierReached;
@@ -96,7 +97,37 @@ final class DeliverCommandTest extends TestCase
         $tester = $this->tester(new FailingDispatcher(static fn (object $event): bool => $event instanceof TierReached));
 
         self::assertSame(Command::FAILURE, $tester->execute([]));
-        self::assertSame('[ERROR] A handler threw for 1 of the 3 holders told; 5 completions were delivered all the same. The first exception is the previous one. RuntimeException: The handler failed, time 1.', $this->display($tester));
+        self::assertSame('[ERROR] A handler threw. Holders it failed for: 1 of 3. Completions delivered: 5. RuntimeException', $this->display($tester));
+    }
+
+    public function testTheMessageOfAHandlerIsShownOnRequestOnly(): void
+    {
+        $fails = static fn (object $event): bool => $event instanceof TierReached;
+
+        foreach ([[], ['--holder' => 'member:3']] as $input) {
+            $this->setUp();
+            $quiet = $this->tester(new FailingDispatcher($fails));
+            $quiet->execute($input);
+            self::assertStringNotContainsString('The handler failed', $this->display($quiet));
+        }
+
+        foreach ([['--holder' => 'member:3'], []] as $input) {
+            $this->setUp();
+            $verbose = $this->tester(new FailingDispatcher($fails));
+            $verbose->execute($input, ['verbosity' => OutputInterface::VERBOSITY_VERBOSE]);
+            self::assertStringEndsWith(' RuntimeException: The handler failed, time 1.', $this->display($verbose));
+        }
+    }
+
+    public function testASingleCompletionIsWrittenInTheSingular(): void
+    {
+        $tester = $this->tester();
+        $tester->execute([]);
+
+        $this->store->add(new Completion('starter', ResourceReference::of('member', '4'), null, 1, new DateTimeImmutable('2026-11-13 12:00:00 UTC')));
+
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertSame('[OK] 1 completion delivered.', $this->display($tester));
     }
 
     public function testTheCompletionsOfOneHolderAreDelivered(): void
@@ -104,11 +135,11 @@ final class DeliverCommandTest extends TestCase
         $tester = $this->tester();
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--holder' => 'member:1']));
-        self::assertSame('[OK] 2 completions delivered to member:1.', $this->display($tester));
+        self::assertSame('[OK] 2 completions delivered.', $this->display($tester));
         self::assertCount(2, $this->store->holdersWithUndelivered(10, new DateTimeImmutable('2027-01-01 UTC')));
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--holder' => 'member:1', '--limit' => '0']));
-        self::assertSame('[OK] 0 completions delivered to member:1.', $this->display($tester));
+        self::assertSame('[OK] 0 completions delivered.', $this->display($tester));
     }
 
     public function testAHolderThatDoesNotReadFails(): void
@@ -128,7 +159,7 @@ final class DeliverCommandTest extends TestCase
         $tester = $this->tester(new FailingDispatcher(static fn (object $event): bool => $event instanceof TierReached));
 
         self::assertSame(Command::FAILURE, $tester->execute(['--holder' => 'member:3']));
-        self::assertSame('[ERROR] A handler threw: the completions it was told stay undelivered. RuntimeException: The handler failed, time 1.', $this->display($tester));
+        self::assertSame('[ERROR] A handler threw: the completions it was told stay undelivered. RuntimeException', $this->display($tester));
         self::assertCount(1, $this->store->undelivered(ResourceReference::of('member', '3')));
     }
 }
