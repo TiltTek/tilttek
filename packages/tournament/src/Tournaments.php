@@ -75,7 +75,8 @@ final readonly class Tournaments
     }
 
     /**
-     * Publishes the next round: the one prepared, or the same participants seated otherwise by an organiser.
+     * Publishes the next round: the one prepared, or the same participants seated otherwise by an organiser. In an
+     * elimination, only the sides of a match may be swapped.
      *
      * @throws RoundRefused       when the round is not the next one, or does not seat the participants expected
      * @throws TournamentConflict when the tournament changed since it was read
@@ -95,6 +96,11 @@ final readonly class Tournaments
         }
 
         [$stage, $index] = $state->tournament->stage($round->stage);
+
+        if (StageFormat::SingleElimination === $stage->format && $this->pairs($round) !== $this->pairs($expected)) {
+            throw RoundRefused::because('A round of an elimination keeps the pairs of the bracket: only the sides may be swapped.');
+        }
+
         $entrants = 0 === $index ? [] : [$stage->id => $progress->participantsOf($index)];
         $this->store->save($state->with(rounds: [...$state->rounds, $round], entrants: [...$state->entrants, ...$entrants]));
 
@@ -130,6 +136,7 @@ final readonly class Tournaments
      * @param string $by who entered the result: a participant or an organiser, by an opaque identifier
      *
      * @throws InvalidResult      when the table is unknown, is a bye, or a draw ends an elimination match
+     * @throws RoundRefused       when the result changes who plays an elimination match already played
      * @throws TournamentConflict when the tournament changed since it was read
      */
     public function record(string $id, string $key, Result $result, string $by): Recording
@@ -173,6 +180,7 @@ final readonly class Tournaments
      * Settles a conflict with the result an organiser decides.
      *
      * @throws InvalidResult when the table has no conflict, or the result does not fit it
+     * @throws RoundRefused  when the result changes who plays an elimination match already played
      */
     public function resolve(string $id, string $key, Result $result, string $by): Recording
     {
@@ -192,7 +200,8 @@ final readonly class Tournaments
 
     /**
      * Corrects the result of a table, of the current round or a past one: the standings of its stage are computed
-     * again, and the changes are returned. The rounds paired since stay as they were published.
+     * again, and the changes are returned. The rounds paired since stay as they were published, but for a match of a
+     * bracket not played yet, which takes its new participant.
      *
      * @throws InvalidResult when the table has no result to correct, or the result does not fit it
      * @throws RoundRefused  when the winner of an elimination match has played the next one already
@@ -201,7 +210,7 @@ final readonly class Tournaments
     {
         Identifier::check($by, 'person');
         $state = $this->store->get($id);
-        [$round, $pairing] = $this->check($state, $key, $result);
+        [$round] = $this->check($state, $key, $result);
         $kept = $state->results[$key] ?? throw InvalidResult::because(\sprintf('The table %s has no result to correct.', $key));
 
         if ($kept->result->equals($result)) {
@@ -210,24 +219,11 @@ final readonly class Tournaments
 
         [$stage, $index] = $state->tournament->stage($round->stage);
         $progress = $this->progress($state);
-
-        if (StageFormat::SingleElimination === $stage->format) {
-            $next = $progress->bracketOf($index)->next($pairing->table);
-
-            if ($next instanceof BracketMatch) {
-                foreach ($state->roundsOf($stage->id) as $later) {
-                    if (null !== $later->pairing($next->id) && isset($state->results[$later->key($next->id)])) {
-                        throw RoundRefused::because('The winner of this match has played the next one already: correct that one first.');
-                    }
-                }
-            }
-        }
-
         $before = $progress->standingsOf($stage, $index);
         $recording = $this->keep($state, $key, new Submission($by, $result));
         $after = $this->progress($this->store->get($id))->standingsOf($stage, $index);
 
-        return new Recording($recording->status, $after->since($before), $recording->events);
+        return new Recording($recording->status, $after->since($before), $recording->events, $recording->qualifiers);
     }
 
     /**
@@ -370,13 +366,92 @@ final readonly class Tournaments
 
     /**
      * Keeps a result, then saves the tournament with its podium when it is over.
+     *
+     * @throws RoundRefused when the result changes who plays a match already played
      */
     private function keep(TournamentState $state, string $key, Submission $submission): Recording
     {
-        [$settled, $events] = $this->progress($state->with(results: [...$state->results, $key => $submission]))->settle();
+        $state = $state->with(results: [...$state->results, $key => $submission]);
+        [$round, $pairing] = $this->check($state, $key, $submission->result);
+        [$stage, $index] = $state->tournament->stage($round->stage);
+
+        if (StageFormat::SingleElimination === $stage->format) {
+            $state = $this->reseat($state, $index, $round, $pairing->table, $pairing);
+        }
+
+        $progress = $this->progress($state);
+        [$settled, $events] = $progress->settle();
         $this->store->save($settled);
 
-        return new Recording(RecordingStatus::Recorded, [], $events);
+        return new Recording(RecordingStatus::Recorded, [], $events, $progress->qualifiersMissed($stage, $index));
+    }
+
+    /**
+     * Seats the winner of a match in the next one, when it is published with another participant of that match; then the
+     * match after, when the next one is decided already by a forfeit.
+     *
+     * @param Pairing|null $before the table of the match before the change
+     *
+     * @throws RoundRefused when the next match is played, or when the one after it has nobody to wait for
+     */
+    private function reseat(TournamentState $state, int $index, Round $round, int $table, ?Pairing $before): TournamentState
+    {
+        $place = array_find_key($state->rounds, static fn (Round $later): bool => $later->stage === $round->stage && $later->number === $round->number + 1);
+        $bracket = $this->progress($state)->bracketState($index);
+        $next = $bracket->bracket->next($table);
+
+        if (null === $place || !$next instanceof BracketMatch) {
+            return $state;
+        }
+
+        $later = $state->rounds[$place];
+        $published = $later->pairing($next->id);
+        $seated = array_filter([$published?->first, $published?->second], static fn (?string $participant): bool => null !== $participant);
+        $was = array_find($seated, static fn (string $participant): bool => $before?->involves($participant) ?? false);
+        $winner = $bracket->matches[$table]->winner;
+        $through = \in_array($winner, $state->withdrawn, true) ? null : $winner;
+
+        if ($bracket->matches[$table]->decided && \in_array($was, [$winner, $through], true)) {
+            return $state;
+        }
+
+        $key = $later->key($next->id);
+
+        if (!$bracket->matches[$table]->decided || isset($state->results[$key])) {
+            throw RoundRefused::because('The winner of this match has played the next one already: correct that one first.');
+        }
+
+        $other = array_find($seated, static fn (string $participant): bool => $participant !== $was);
+        $replaced = $table === $next->first->match ? BracketState::table($next->id, $through, $other) : BracketState::table($next->id, $other, $through);
+        $pairings = array_filter([...array_filter($later->pairings, static fn (Pairing $pairing): bool => $pairing->table !== $next->id), $replaced]);
+        usort($pairings, static fn (Pairing $a, Pairing $b): int => $a->table <=> $b->table);
+
+        $rounds = $state->rounds;
+        $rounds[$place] = new Round($later->stage, $later->number, $pairings, $later->startsAt);
+        $conflicts = $state->conflicts;
+        unset($conflicts[$key]);
+
+        return $this->reseat($state->with(rounds: array_values($rounds), conflicts: $conflicts), $index, $later, $next->id, $published);
+    }
+
+    /**
+     * The participants of each table of a round, by table, the sides left out.
+     *
+     * @return array<int, list<string|null>>
+     */
+    private function pairs(Round $round): array
+    {
+        $pairs = [];
+
+        foreach ($round->pairings as $pairing) {
+            $pair = [$pairing->first, $pairing->second];
+            sort($pair);
+            $pairs[$pairing->table] = $pair;
+        }
+
+        ksort($pairs);
+
+        return $pairs;
     }
 
     /**

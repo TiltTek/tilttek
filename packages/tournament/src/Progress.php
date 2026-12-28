@@ -276,9 +276,11 @@ final readonly class Progress
         }
 
         $results = [];
+        $published = [];
 
         foreach ($this->state->roundsOf($stage) as $round) {
             foreach ($round->pairings as $pairing) {
+                $published[$pairing->table] = $pairing;
                 $result = $this->results[$round->key($pairing->table)] ?? null;
 
                 if (null !== $result) {
@@ -287,7 +289,7 @@ final readonly class Progress
             }
         }
 
-        return BracketState::of($this->bracketOf($index), $qualifiers, $results, $this->state->withdrawnSet());
+        return BracketState::of($this->bracketOf($index), $qualifiers, $results, $this->state->withdrawnSet(), $published);
     }
 
     /**
@@ -322,7 +324,7 @@ final readonly class Progress
 
     /**
      * The tournament with its podium when its last stage is over and no conflict waits, and the event when the podium is
-     * new.
+     * new. A correction that leaves a match of a bracket to play again takes the podium back.
      *
      * @return array{TournamentState, list<TournamentFinished>}
      */
@@ -332,8 +334,12 @@ final readonly class Progress
         $index = \count($stages) - 1;
         $stage = $stages[$index];
 
-        if ([] !== $this->state->conflicts || !$this->isStageOver($stage, $index)) {
+        if ([] !== $this->state->conflicts) {
             return [$this->state, []];
+        }
+
+        if (!$this->isStageOver($stage, $index)) {
+            return [$this->state->with(podium: []), []];
         }
 
         if (StageFormat::SingleElimination === $stage->format) {
@@ -354,16 +360,19 @@ final readonly class Progress
      * The participants a stage over sends on, in the order of `slotsFrom()`. Those who withdrew come after the others of
      * their pool: they take a place, and forfeit it, only when nobody else is left for it.
      *
+     * @param list<string> $staying participants ranked as if they had not withdrawn
+     *
      * @return list<string>
      */
-    private function placesOf(Stage $stage, int $index): array
+    private function placesOf(Stage $stage, int $index, array $staying = []): array
     {
         $ranked = [];
 
         foreach (array_keys($this->poolNames($stage)) as $pool) {
             $standings = $this->standingsOf($stage, $index, '' === $pool ? null : $pool);
-            $active = $standings->qualifiers($stage->qualifiers);
-            $ranked[] = [...$active, ...array_diff($standings->participants(), $active)];
+            $left = array_filter($standings->standings, static fn (Standing $standing): bool => $standing->withdrawn && !\in_array($standing->participant, $staying, true));
+            $left = array_map(static fn (Standing $standing): string => $standing->participant, $left);
+            $ranked[] = [...array_diff($standings->participants(), $left), ...$left];
         }
 
         $places = [];
@@ -375,6 +384,26 @@ final readonly class Progress
         }
 
         return $places;
+    }
+
+    /**
+     * The qualifiers the standings of a stage give now, when the next stage began with others; none otherwise. A
+     * participant who withdrew since the next stage began keeps their place: the standings did not take it.
+     *
+     * @return list<string>
+     */
+    public function qualifiersMissed(Stage $stage, int $index): array
+    {
+        $next = $this->state->tournament->stages[$index + 1]->id ?? '';
+        $entrants = $this->state->entrants[$next] ?? null;
+
+        if (null === $entrants || $entrants === $this->placesOf($stage, $index)) {
+            return [];
+        }
+
+        $places = $this->placesOf($stage, $index, $entrants);
+
+        return $entrants === $places ? [] : $places;
     }
 
     /**
