@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a81b04d41d58cb8fb47bb5b622fe5923b894b30aa4ea0b0a29ce84bc62de854a -->
+<!-- phil-dev source-sha256=b62bd77c2b89c149c273ab97198871edc30c9f2212dce7d58dbe55b62d93f7bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,12 @@ La prochaine version est la 0.4.0-alpha.
 **À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
 exécutez la migration qu'écrit le prochain `doctrine:migrations:diff` ; chaque ligne est gardée. Voir [Passer à la
 0.4.0-alpha](doc/fr/installation.md#passer-à-la-040-alpha). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Modifié
+
+- **Rupture avec `phil_commerce.refunds.single_step`** : le remboursement qu'accorde `LootReengagements::refuse()` ne
+  part plus seul, car `phil/commerce-bundle` 0.8 accorde seulement. Appelez `SingleStepRefunds::finish()` une fois le
+  refus validé.
 
 ### Sécurité
 

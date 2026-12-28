@@ -62,7 +62,8 @@ final readonly class LootReengagements
 
     /**
      * Refuses the new commitment and grants the refund of the unit's share of its line, from a completed payment of the
-     * order that has it left; the store's policy of `phil_commerce.refunds` executes it at once or later.
+     * order that has it left. No money leaves here: once this is committed, the application calls
+     * `SingleStepRefunds::finish()` when `Refunds::isSingleStep()` is true, and executes the refund later otherwise.
      *
      * @param string $refusedBy who refused, as the refund records who granted it
      *
