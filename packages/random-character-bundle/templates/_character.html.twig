@@ -1,0 +1,63 @@
+{#
+ # A character: its heading, which receives the focus after the roll, its attributes, the points left, its fields, its
+ # sheet, its address and its sources. A text keeps the language of its table.
+ #}
+<section aria-labelledby="{{ heading }}">
+    <h2 id="{{ heading }}" tabindex="-1"{% if character.title.lang %} lang="{{ character.title.lang }}"{% endif %}>{{ character.title.text }}</h2>
+    {%- if refused is not null %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ refused }}{% endblock %}{% endcomponent %}
+    {%- endif %}
+    {%- if character.attributes is not empty %}
+    <table>
+        <caption>{{ 'character.attributes'|trans({}, domain) }}</caption>
+        <thead>
+            <tr>
+                <th scope="col">{{ 'character.attribute'|trans({}, domain) }}</th>
+                <th scope="col">{{ 'character.value'|trans({}, domain) }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {%- for attribute in character.attributes %}
+            <tr>
+                <th scope="row"><span{% if attribute.name.lang %} lang="{{ attribute.name.lang }}"{% endif %}>{{ attribute.name.text }}</span>
+                    {%- if attribute.abbreviation is not null %} (<span{% if attribute.abbreviation.lang %} lang="{{ attribute.abbreviation.lang }}"{% endif %}>{{ attribute.abbreviation.text }}</span>){% endif -%}
+                </th>
+                <td>{{ attribute.value }}</td>
+            </tr>
+            {%- endfor %}
+        </tbody>
+    </table>
+    {%- endif %}
+    {%- if character.pointsLeft is not null %}
+    <p>{{ 'character.points_left'|trans({points: character.pointsLeft}, domain) }}</p>
+    {%- endif %}
+    {%- if character.fields is not empty %}
+    <dl>
+        {%- for field in character.fields %}
+        <dt>{{ field.label }}</dt>
+        <dd{% if field.lang %} lang="{{ field.lang }}"{% endif %}>{{ include('@TilttekRandomCharacter/_value.html.twig', {value: field.value}) }}</dd>
+        {%- endfor %}
+    </dl>
+    {%- endif %}
+    {%- if may_take %}
+    <form method="post" action="{{ path('tilttek_random_character_take', {rules: character.rules}) }}">
+        <input type="hidden" name="seed" value="{{ character.seed }}">
+        {#- Last: a form cut short on its way has no token, and is refused. #}
+        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ 'character.take'|trans({}, 'tilttek_random_character') }}{% endblock %}{% endcomponent %}
+    </form>
+    {%- endif %}
+    <p><a href="{{ path('tilttek_random_character_show', {rules: character.rules, seed: character.seed}) }}">{{ 'character.address'|trans({}, domain) }}</a></p>
+    {%- if character.attributions is not empty or character.sources is not empty %}
+    <h3>{{ 'character.sources'|trans({}, domain) }}</h3>
+    {%- if character.attributions is not empty %}
+    <ul>
+        {%- for attribution in character.attributions %}
+        <li>{{ [attribution.source, attribution.attribution, attribution.licence]|filter(text => text is not null)|join(' — ') }}</li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    {#- Escaped by the renderer of tilttek/rpg-systems. #}
+    {{ character.sources|raw }}
+    {%- endif %}
+</section>

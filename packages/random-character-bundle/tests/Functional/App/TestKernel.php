@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tilttek\RandomCharacterBundle\Tests\Functional\App;
+
+use Override;
+use Phil\UxKitBundle\PhilUxKitBundle;
+use Psr\Log\NullLogger;
+use ReflectionClass;
+use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Tilttek\RandomCharacter\Event\CharacterRolled;
+use Tilttek\RandomCharacterBundle\TilttekRandomCharacterBundle;
+use Tilttek\RpgSystems\Format\SystemReader;
+use Tilttek\RpgSystems\Systems;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+
+/**
+ * An application as small as the bundle needs: FrameworkBundle with sessions, CSRF, rate limits and the translator,
+ * TwigBundle and Twig components, the generators, and the systems of a game. The recipes of the PHIL UX kit are copied
+ * where `ux:install` would put them. The environment `bare` gives no systems, as right after the installation.
+ */
+final class TestKernel extends Kernel
+{
+    use MicroKernelTrait;
+
+    /**
+     * @param array<string, mixed> $bundle the configuration of the bundle, over that of the tests
+     */
+    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $bundle = [])
+    {
+        parent::__construct($environment, $debug);
+    }
+
+    /**
+     * The recipes the bundle declares in its `composer.json`.
+     *
+     * @return list<string>
+     */
+    public static function recipes(): array
+    {
+        /** @var array{extra: array{phil-ux-kit: array{recipes: list<string>}}} $composer */
+        $composer = json_decode((string) file_get_contents(__DIR__.'/../../../composer.json'), true, flags: \JSON_THROW_ON_ERROR);
+
+        return $composer['extra']['phil-ux-kit']['recipes'];
+    }
+
+    #[Override]
+    public function getProjectDir(): string
+    {
+        return __DIR__;
+    }
+
+    #[Override]
+    public function getCacheDir(): string
+    {
+        return $this->root().'/cache/'.$this->environment.hash('xxh32', serialize($this->bundle));
+    }
+
+    #[Override]
+    public function getLogDir(): string
+    {
+        return $this->root().'/log';
+    }
+
+    private function root(): string
+    {
+        return sys_get_temp_dir().'/tilttek-random-character-bundle-test/'.hash('xxh128', __DIR__);
+    }
+
+    /**
+     * The templates of the recipes declared, and no other, where the kit's manifests copy them.
+     */
+    private function installRecipes(): string
+    {
+        $kit = \dirname((string) new ReflectionClass(PhilUxKitBundle::class)->getFileName(), 2);
+        $root = $this->root().'/templates-'.hash('xxh32', implode(' ', self::recipes()));
+
+        foreach (self::recipes() as $recipe) {
+            $source = $kit.'/'.$recipe.'/templates/components';
+
+            foreach ([...(array) glob($source.'/*.html.twig'), ...(array) glob($source.'/*/*.html.twig')] as $file) {
+                $target = $root.'/components/ui'.substr((string) $file, \strlen($source));
+
+                if (!is_dir(\dirname($target))) {
+                    mkdir(\dirname($target), recursive: true);
+                }
+
+                copy((string) $file, $target);
+            }
+        }
+
+        return $root;
+    }
+
+    private function configureContainer(ContainerConfigurator $container): void
+    {
+        $container->parameters()->set('.ux_toolkit.components.subdirectory', 'ui');
+        $container->extension('framework', [
+            'secret' => 'test', 'test' => true, 'http_method_override' => false, 'php_errors' => ['log' => true],
+            'default_locale' => 'en', 'translator' => ['fallbacks' => ['en']], 'router' => ['utf8' => true],
+            'set_locale_from_accept_language' => true, 'enabled_locales' => ['en', 'fr'],
+            'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
+            'csrf_protection' => true,
+            'rate_limiter' => ['two' => ['policy' => 'fixed_window', 'limit' => 2, 'interval' => '1 hour', 'lock_factory' => null]],
+        ]);
+        $container->extension('twig', ['default_path' => '%kernel.project_dir%/templates', 'paths' => [$this->installRecipes()], 'strict_variables' => true]);
+        $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
+        $container->extension('tilttek_random_character', $this->bundle + ['pages' => ['enabled' => true]]);
+
+        $services = $container->services();
+        $services->set('logger', NullLogger::class);
+        $services->set(Taker::class)->public();
+        $services->set(Rolls::class)->public()->tag('kernel.event_listener', ['event' => CharacterRolled::class]);
+
+        if ('bare' !== $this->environment) {
+            $services->set(SystemReader::class);
+            $services->set(Systems::class)->factory([service(SystemReader::class), 'load'])->args([__DIR__.'/config/lanterns-system.yaml']);
+        }
+    }
+
+    private function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->import('@'.new TilttekRandomCharacterBundle()->getName().'/config/routes.php')->prefix('/random');
+    }
+}

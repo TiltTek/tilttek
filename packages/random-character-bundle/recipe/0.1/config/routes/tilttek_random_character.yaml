@@ -1,0 +1,3 @@
+tilttek_random_character:
+    resource: '@TilttekRandomCharacterBundle/config/routes.php'
+    prefix: /characters/random

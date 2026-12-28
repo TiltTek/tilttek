@@ -1,0 +1,97 @@
+{
+    "name": "tilttek/random-character-bundle",
+    "description": "A \"roll me a character\" button for Symfony: creation rules loaded and checked, characters shared by their seed.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "symfony-ux",
+        "ttrpg",
+        "rpg",
+        "character",
+        "character-generator",
+        "random"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/finder": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/ux-twig-component": "^3.9.1",
+        "tilttek/dice": "^0.4@dev",
+        "tilttek/generator": "^0.3@dev",
+        "tilttek/generator-bundle": "^0.3@dev",
+        "tilttek/random-character": "^0.3@dev",
+        "tilttek/rpg-systems": "^0.2@dev",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "ext-intl": "*",
+        "phpunit/phpunit": "^13.4",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/rate-limiter": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2",
+        "tilttek/character-sheet": "^0.1@dev"
+    },
+    "suggest": {
+        "symfony/rate-limiter": "To limit the characters rolled from one address",
+        "tilttek/character-sheet": "To make a character sheet of a rolled character",
+        "tilttek/dice-bundle": "To roll with the dice and the limits of the application"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Tilttek\\RandomCharacterBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tilttek\\RandomCharacterBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "alert",
+                "button"
+            ]
+        }
+    }
+}

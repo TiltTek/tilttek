@@ -1,0 +1,16 @@
+# Une application ajoute ici les libellés de ses propres clés : rules.<clé>, fields.<clé> et values.<clé>.
+page.title: Personnage au hasard
+page.empty: Il n’y a aucune règle de création pour tirer un personnage.
+roll.rules: Règles de création
+roll.button: Tirer un personnage
+fields.name: Nom
+character.attributes: Attributs
+character.attribute: Attribut
+character.value: Valeur
+character.points_left: "{points, plural, =0 {Tous les points sont dépensés.} one {Il reste # point, qu’aucun pas n’a pu dépenser.} other {Il reste # points, qu’aucun pas n’a pu dépenser.}}"
+character.none: Aucun
+character.take: Créer une fiche de personnage
+character.address: L’adresse de ce personnage, pour l’ouvrir de nouveau ou la partager
+character.sources: Sources
+errors.seed: Cette adresse ne donne aucun personnage. Tirez-en un nouveau.
+errors.roll: Ces règles n’ont donné aucun personnage cette fois-ci. Réessayez.

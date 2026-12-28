@@ -1,0 +1,21 @@
+lists:
+  lanterns.name:
+    source: The names of the lanterns
+    licence: owned
+    entries: ['<script>alert(1)</script>']
+  lanterns.trait:
+    entries: [patient, curieux, doux]
+generators:
+  lanterns.name:
+    locale: en
+    templates: "{{ pick('lanterns.name') }}"
+  lanterns.home:
+    locale: en
+    fields:
+      kind: river
+      far_from: the sea
+  lanterns.trait:
+    locale: fr
+    templates: "{{ pick('lanterns.trait') }}"
+  lanterns.broken:
+    templates: nowhere

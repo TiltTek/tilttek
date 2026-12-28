@@ -1,0 +1,21 @@
+{#
+ # The value of a field: a text or a number, a list of them, or a structured result with a label for each value.
+ #}
+{%- if value is null or value is same as('') -%}
+{{ 'character.none'|trans({}, 'tilttek_random_character') }}
+{%- elseif value is sequence -%}
+<ul>
+    {%- for item in value %}
+    <li>{{ include('@TilttekRandomCharacter/_value.html.twig', {value: item}) }}</li>
+    {%- endfor %}
+</ul>
+{%- elseif value is mapping -%}
+<dl>
+    {%- for key, item in value %}
+    <dt>{{ tilttek_character_label(key) }}</dt>
+    <dd>{{ include('@TilttekRandomCharacter/_value.html.twig', {value: item}) }}</dd>
+    {%- endfor %}
+</dl>
+{%- else -%}
+{{ value }}
+{%- endif -%}

@@ -1,0 +1,16 @@
+# An application adds here the labels of its own keys: rules.<key>, fields.<key> and values.<key>.
+page.title: Random character
+page.empty: There are no creation rules to roll a character with.
+roll.rules: Creation rules
+roll.button: Roll a character
+fields.name: Name
+character.attributes: Attributes
+character.attribute: Attribute
+character.value: Value
+character.points_left: "{points, plural, =0 {Every point is spent.} one {# point is left, which no step could spend.} other {# points are left, which no step could spend.}}"
+character.none: None
+character.take: Make a character sheet
+character.address: The address of this character, to open it again or to share it
+character.sources: Sources
+errors.seed: This address gives no character. Roll a new one.
+errors.roll: These rules gave no character this time. Try again.

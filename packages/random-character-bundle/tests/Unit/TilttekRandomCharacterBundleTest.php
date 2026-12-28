@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tilttek\RandomCharacterBundle\Tests\Unit;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\DependencyInjection\Reference;
+use Tilttek\CharacterSheet\CharacterSheets;
+use Tilttek\RandomCharacter\CharacterRoller;
+use Tilttek\RandomCharacter\CharacterSheet\SheetFiller;
+use Tilttek\RandomCharacter\RulesCatalogue;
+use Tilttek\RandomCharacterBundle\Application\DispatchedRolls;
+use Tilttek\RandomCharacterBundle\Infrastructure\Console\CheckCommand;
+use Tilttek\RandomCharacterBundle\Infrastructure\DependencyInjection\RandomCharacterServices;
+use Tilttek\RandomCharacterBundle\Infrastructure\Http\CharacterController;
+use Tilttek\RandomCharacterBundle\Infrastructure\Rules\CachedRules;
+use Tilttek\RandomCharacterBundle\Infrastructure\Rules\RuleFiles;
+use Tilttek\RandomCharacterBundle\Infrastructure\Twig\Components\RollComponent;
+use Tilttek\RandomCharacterBundle\Infrastructure\View\CharacterPresenter;
+use Tilttek\RandomCharacterBundle\TilttekRandomCharacterBundle;
+use Tilttek\RpgSystems\Systems;
+
+#[CoversClass(RandomCharacterServices::class)]
+#[CoversClass(TilttekRandomCharacterBundle::class)]
+final class TilttekRandomCharacterBundleTest extends TestCase
+{
+    public function testTheServicesWithoutAnyOption(): void
+    {
+        $container = $this->load([]);
+
+        self::assertSame('tilttek_random_character', $this->extension()->getAlias());
+        self::assertSame([null, '%kernel.project_dir%/config/characters'], $container->getDefinition(RuleFiles::class)->getArguments());
+        self::assertTrue($container->getDefinition(CachedRules::class)->hasTag('kernel.cache_warmer'));
+        self::assertTrue($container->getDefinition(RulesCatalogue::class)->isLazy());
+        self::assertTrue($container->getDefinition(CheckCommand::class)->hasTag('console.command'));
+        self::assertTrue($container->getDefinition(RollComponent::class)->isAutoconfigured());
+
+        foreach ([RulesCatalogue::class, CharacterRoller::class, CharacterController::class] as $public) {
+            self::assertTrue($container->getDefinition($public)->isPublic(), $public);
+        }
+
+        self::assertEquals([new Reference(Systems::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(RandomCharacterServices::SYSTEMS)->getArguments());
+        self::assertEquals([new Reference(CharacterSheets::class)], $container->getDefinition(SheetFiller::class)->getArguments());
+        self::assertFalse($container->getDefinition(CharacterController::class)->getArgument(0));
+        self::assertSame(['base.html.twig', null, null, null], \array_slice($container->getDefinition(CharacterController::class)->getArguments(), 7, 4));
+        self::assertSame('en', $container->getDefinition(CharacterPresenter::class)->getArgument(4));
+    }
+
+    public function testOnlyTheRollerOfTheButtonTellsTheObservers(): void
+    {
+        $container = $this->load([]);
+
+        self::assertEquals(new Reference(DispatchedRolls::class), $container->getDefinition(CharacterRoller::class)->getArgument(3));
+        self::assertNull($container->getDefinition(RandomCharacterServices::REPLAY)->getArgument(3));
+    }
+
+    public function testTheServicesOfTheApplication(): void
+    {
+        $container = $this->load([
+            'rules' => ['/rules'], 'systems' => 'app.systems', 'tables_locale' => 'fr', 'character_taker' => 'app.taker',
+            'rate_limiter' => 'limiter.app', 'pages' => ['enabled' => true, 'layout' => 'app.html.twig'],
+        ]);
+
+        self::assertSame(['/rules'], $container->getDefinition(RuleFiles::class)->getArgument(0));
+        self::assertEquals([new Reference('app.systems')], $container->getDefinition(RandomCharacterServices::SYSTEMS)->getArguments());
+        self::assertSame('fr', $container->getDefinition(CharacterPresenter::class)->getArgument(4));
+        self::assertTrue($container->getDefinition(CharacterController::class)->getArgument(0));
+        self::assertTrue($container->getDefinition(RollComponent::class)->getArgument(0));
+        self::assertEquals(
+            ['app.html.twig', new Reference('limiter.app'), new Reference('app.taker'), new Reference('security.csrf.token_manager')],
+            \array_slice($container->getDefinition(CharacterController::class)->getArguments(), 7, 4),
+        );
+    }
+
+    public function testWithoutSystemsThereAreNone(): void
+    {
+        $systems = new Systems();
+
+        self::assertSame([], RandomCharacterServices::systems(null)->all());
+        self::assertSame($systems, RandomCharacterServices::systems($systems));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function refused(): iterable
+    {
+        yield 'an empty path' => [['rules' => ['']], '"tilttek_random_character.rules.0"'];
+        yield 'no layout' => [['pages' => ['layout' => '']], '"tilttek_random_character.pages.layout"'];
+        yield 'no language' => [['tables_locale' => ''], '"tilttek_random_character.tables_locale"'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('refused')]
+    public function testAConfigurationThatCannotWorkIsRefused(array $config, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $this->load($config);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function load(array $config): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.environment', 'test');
+        $container->setParameter('kernel.build_dir', sys_get_temp_dir());
+        $this->extension()->load([$config], $container);
+
+        return $container;
+    }
+
+    private function extension(): ExtensionInterface
+    {
+        $extension = new TilttekRandomCharacterBundle()->getContainerExtension();
+        self::assertInstanceOf(ExtensionInterface::class, $extension);
+
+        return $extension;
+    }
+}
