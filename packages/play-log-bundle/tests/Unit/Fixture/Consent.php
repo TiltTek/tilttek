@@ -8,16 +8,16 @@ use Override;
 use Tilttek\PlayLog\Contract\PlayerConsent;
 
 /**
- * The members who agreed beforehand to be linked.
+ * The members who agreed beforehand to be linked, each for some groups, null being a play of no group.
  */
 final class Consent implements PlayerConsent
 {
-    /** @var list<string> */
+    /** @var array<string, list<string|null>> */
     public array $agreed = [];
 
     #[Override]
-    public function allows(string $member, string $recordedBy): bool
+    public function allows(string $member, string $recordedBy, ?string $group): bool
     {
-        return \in_array($member, $this->agreed, true);
+        return \in_array($group, $this->agreed[$member] ?? [], true);
     }
 }

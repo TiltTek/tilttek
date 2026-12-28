@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ec7de7f5256cf710fb38cefd4d7ce04ee4e03355a366ef4daf40ec27927ba27 -->
+<!-- phil-dev source-sha256=6fb17c487fb0ec761233d63044a7fb4be6f72541a927cb5c7b9003e18090c0b3 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -47,11 +47,11 @@ Envoyé de nouveau avec d'autres valeurs, il est refusé, et la partie déjà no
 
 Une correction garde les places que les membres ont confirmées, sauf si elle donne la partie à un groupe, ou à un
 autre : ces places attendent de nouveau dans `/to-confirm`, le groupe les lit comme celles d'invités, et la partie
-quitte les listes et les statistiques de ces membres jusqu'à ce qu'ils confirment. Une confirmation vaut pour le groupe
-que sa page montrait : elle est refusée, et dit que la partie a changé, si la partie est passée à un autre entre-temps.
-Qui a refusé sa place n'est plus proposé. Une correction faite sur une version plus ancienne est refusée, et dit que la
-partie a changé. Le champ de date ne montre pas les secondes : laissé tel quel, la partie garde son moment, à la seconde
-près.
+quitte les listes et les statistiques de ces membres jusqu'à ce qu'ils confirment. Les places que `PlayerConsent` permet
+pour ce groupe restent confirmées. Une confirmation vaut pour le groupe que sa page montrait : elle est refusée, et dit
+que la partie a changé, si la partie est passée à un autre entre-temps. Qui a refusé sa place n'est plus proposé. Une
+correction faite sur une version plus ancienne est refusée, et dit que la partie a changé. Le champ de date ne montre
+pas les secondes : laissé tel quel, la partie garde son moment, à la seconde près.
 
 ## Les statistiques
 

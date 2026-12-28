@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d53d4e7ecf0e77cb4ccccfa794387985367ae78ef70d554754cd6b3e849aaf1f -->
+<!-- phil-dev source-sha256=7f00daf6c42e8c3c3ed8948a21334f677ad70af4db7d92471389ed7a935ad4d6 -->
 # Points d'extension
 
 Les interfaces et les services ci-dessous sont ceux sur lesquels une application s'appuie. Avant la 1.0, une version
@@ -103,9 +103,10 @@ final readonly class GameSearch implements GameIndex
 
 ## L'accord donné d'avance
 
-`Tilttek\PlayLog\Contract\PlayerConsent` dit si un membre a accepté d'être lié aux parties qu'un autre note. Il est
-consulté pour chaque place pas encore confirmée, quand la partie est notée et à chaque correction ; un refus l'emporte
-toujours sur lui. Il ne reçoit pas le groupe de la partie : il vaut pour tous les groupes.
+`Tilttek\PlayLog\Contract\PlayerConsent` dit si un membre a accepté d'être lié aux parties qu'un autre note dans un
+groupe. Il reçoit ce groupe, ou null pour une partie sans groupe, et répond pour lui seulement. Il est consulté pour
+chaque place pas encore confirmée, quand la partie est notée et à chaque correction, et pour toutes celles des autres
+membres quand la partie passe à un autre groupe ; un refus l'emporte toujours sur lui.
 
 ## Les services
 

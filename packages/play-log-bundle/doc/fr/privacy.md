@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b42e8ae60496c7c8b2f28544508119c6b3c34c12a1eda626bf477e937658c1b1 -->
+<!-- phil-dev source-sha256=40aac036d43297beadd658da882aaa71a9c2e8ec0879c2d23e96837894064cbf -->
 # Vie privée
 
 ## Ce qui est gardé d'un membre
@@ -22,8 +22,8 @@ appartiennent à la partie.
 
 Un membre donne son accord à une partie et au groupe qui la lit. Quand la personne qui l'a notée la donne à un autre
 groupe, sa place attend de nouveau, et ce groupe lit un invité jusqu'à sa réponse. Un accord donné d'avance par
-`PlayerConsent` vaut pour tous les groupes. Le membre apprend qu'un groupe dont il ne fait pas partie lit la partie,
-jamais lequel.
+`PlayerConsent` vaut pour le groupe pour lequel il a été donné. Le membre apprend qu'un groupe dont il ne fait pas
+partie lit la partie, jamais lequel.
 
 Les statistiques d'un membre montrent, dans la liste de ses partenaires, seulement les membres dont la place est
 confirmée.

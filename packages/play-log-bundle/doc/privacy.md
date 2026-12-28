@@ -19,7 +19,7 @@ they declined becomes a guest's: the score and the win stay, since they belong t
 
 A member agrees to a play and to the group that reads it. When who logged it gives it to another group, their seat waits
 again, and that group reads a guest until they answer. An agreement given beforehand through `PlayerConsent` holds for
-every group. The member is told that a group they are not in reads the play, never which one.
+the group it was given for. The member is told that a group they are not in reads the play, never which one.
 
 The statistics of a member show, in their list of partners, the members whose seats are confirmed only.
 

@@ -8,7 +8,8 @@ tilttek_play_log:
     # player_directory: App\Play\Players
     # The service that searches the games by title. Without it, a game is found by its identifier.
     # game_index: App\Game\GameSearch
-    # The service that says which members agreed beforehand to be linked, a Tilttek\PlayLog\Contract\PlayerConsent.
+    # The service that says which members agreed beforehand to be linked, and in which groups, a
+    # Tilttek\PlayLog\Contract\PlayerConsent.
     # player_consent: App\Play\Friends
     # The template the pages extend; they fill its block "body".
     # layout: base.html.twig

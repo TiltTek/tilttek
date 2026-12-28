@@ -233,12 +233,31 @@ final class JourneyTest extends ScreensTestCase
     public function testAnAccordGivenMeanwhileConfirmsTheSeatAtTheNextCorrection(): void
     {
         $this->play();
-        $this->service(Consent::class)->agreed = ['bob'];
+        $this->service(Consent::class)->agreed = ['bob' => [null]];
         $this->as('ada');
         $this->open('/play/one/edit');
         $this->client->submitForm('Save the correction', ['play[place]' => 'Elsewhere']);
 
         self::assertTrue($this->log->play('one')->seat('bob')?->confirmed);
+    }
+
+    public function testAnAccordGivenBeforehandHoldsForItsGroup(): void
+    {
+        $this->service(Access::class)->groups['ada']['team'] = 'The Team';
+        $this->service(Consent::class)->agreed = ['bob' => [null, 'club']];
+        $this->play();
+        $this->as('ada');
+
+        foreach (['club' => true, 'team' => false] as $group => $confirmed) {
+            $this->open('/play/one/edit');
+            $this->client->submitForm('Save the correction', ['play[group]' => $group]);
+
+            self::assertSame($group, $this->log->play('one')->group);
+            self::assertSame($confirmed, $this->log->play('one')->seat('bob')?->confirmed);
+        }
+
+        $this->as('bob');
+        self::assertStringContainsString('read by a group you are not in', $this->open('/to-confirm'));
     }
 
     public function testWhoLoggedThePlayMayDeclineTheirOwnSeatAndLiftIt(): void

@@ -102,9 +102,10 @@ catalogue hides: a play cannot be logged for them.
 
 ## The consent given beforehand
 
-`Tilttek\PlayLog\Contract\PlayerConsent` says whether a member agreed to be linked to the plays another one logs. It is
-asked for each seat not confirmed yet, when the play is logged and at each correction; a refusal always wins over it. It
-is not told the group of the play: it holds for every group.
+`Tilttek\PlayLog\Contract\PlayerConsent` says whether a member agreed to be linked to the plays another one logs in a
+group. It receives that group, or null for a play of no group, and answers for it only. It is asked for each seat not
+confirmed yet, when the play is logged and at each correction, and for every seat of another member when the play goes
+to another group; a refusal always wins over it.
 
 ## The services
 
