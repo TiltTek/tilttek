@@ -43,10 +43,11 @@ with other values, it is refused, and the play already logged stays as it is.
 
 A correction keeps the seats the members confirmed, unless it gives the play to a group, or to another one: these seats
 wait again in `/to-confirm`, the group reads them as a guest's, and the play leaves the lists and the statistics of
-these members until they confirm. A confirmation holds for the group its page showed: it is refused, and says that the
-play has changed, when the play went to another one meanwhile. Whoever declined their seat is no longer offered. A
-correction made on an older version is refused, and says that the play has changed. The date field shows no seconds:
-left as it is, the play keeps the moment it has, to the second.
+these members until they confirm. The seats `PlayerConsent` allows for that group stay confirmed. A confirmation holds
+for the group its page showed: it is refused, and says that the play has changed, when the play went to another one
+meanwhile. Whoever declined their seat is no longer offered. A correction made on an older version is refused, and says
+that the play has changed. The date field shows no seconds: left as it is, the play keeps the moment it has, to the
+second.
 
 ## The statistics
 

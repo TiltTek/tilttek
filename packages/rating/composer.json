@@ -27,6 +27,9 @@
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
+    "conflict": {
+        "tilttek/play-log": "<0.3"
+    },
     "suggest": {
         "tilttek/play-log": "To replay the ratings of a game from its log of plays, through a source of results"
     },

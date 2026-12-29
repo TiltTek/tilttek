@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4da47d9a51fe4a35793185bdeaf622c1a19521a8573e5db5022a0ba0102ec9e0 -->
+<!-- phil-dev source-sha256=bca2f5e6baa9346e351009da8701d2bb449167fd618d1a24288d00865467df9c -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -35,10 +35,12 @@ stockage qui les perd laisse une correction les lier de nouveau.
 ## Le consentement
 
 `Contract\PlayerConsent::allows()` dit si un membre a accepté d'avance d'être lié aux parties qu'enregistre un autre
-membre : ils sont amis, il a rejoint un groupe dont les parties lient ses membres, ou un réglage de son compte le dit.
-Il est interrogé pour chaque place d'un autre membre, quand une partie est enregistrée ou corrigée. Il ne reçoit pas le
-groupe de la partie : un consentement vaut quel que soit le groupe qui la lit. Sans consentement, chaque place d'un
-autre membre attend que ce membre la confirme.
+membre dans un groupe : ils sont amis, il a rejoint un groupe dont les parties lient ses membres, ou un réglage de son
+compte le dit. Il est interrogé pour chaque place d'un autre membre quand la partie est enregistrée, et à chaque
+correction pour celles qui attendent encore, ou pour toutes quand la partie passe à un autre groupe. Il reçoit le groupe
+de la partie, ou null quand la partie n'en a pas. Répondez pour ce groupe seulement : il lit le nom du membre. Une place
+qu'il ne permet pas pour le nouveau groupe attend de nouveau. Sans consentement, chaque place d'un autre membre attend
+que ce membre la confirme.
 
 ## L'observateur et ses événements
 
@@ -143,10 +145,10 @@ Les deux bibliothèques prennent les identifiants du catalogue pour les jeux et 
 bornes d'un `PlayedGame` — 30 places, de 1 à 1440 minutes — tiennent dans celles d'une `Play` : les valeurs passent
 telles quelles. Les invités deviennent des places anonymes. L'adaptateur décide qui enregistre la partie — ici le
 premier membre de la table, dont la place est liée aussitôt ; les autres confirment la leur, ou sont liés par le
-consentement, puisqu'une soirée où ils étaient présents est le genre d'accord qu'un `PlayerConsent` peut lire — et à
-quel groupe elle appartient, quand l'application garde le groupe d'une soirée. Un `PlayedGame` qui a un `id`, comme
-ceux du formulaire de `tilttek/game-night-bundle`, est noté sous celui-ci : envoyée deux fois, la partie reste une.
-Sans `id`, l'identifiant est fait de la soirée, de la table, du jeu et du moment.
+consentement, puisqu'une soirée où ils étaient présents est le genre d'accord qu'un `PlayerConsent` peut lire, pour le
+groupe de la partie — et à quel groupe elle appartient, quand l'application garde le groupe d'une soirée. Un
+`PlayedGame` qui a un `id`, comme ceux du formulaire de `tilttek/game-night-bundle`, est noté sous celui-ci : envoyée
+deux fois, la partie reste une. Sans `id`, l'identifiant est fait de la soirée, de la table, du jeu et du moment.
 
 ## L'historique de parties du catalogue
 

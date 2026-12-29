@@ -13,12 +13,12 @@ holds:
 - **the rest, when known** — the date, which may stay unknown rather than pretend the play was today, the length in
   minutes, the group it was played in and the place.
 
-Players stay anonymous by default. The member who records a play is linked to their own seat; the seat of another
-member waits for that member to confirm it, unless the application says they agreed beforehand. Until then, whoever
-else reads the play sees that seat anonymous, and the play counts for no one but the members who confirmed. A member
-declines a seat, which becomes anonymous with its score kept and which no correction gives back to them until they lift
-their refusal, and a member who leaves is forgotten: the plays they
-recorded are deleted and their seats of the others become anonymous.
+Players stay anonymous by default. The member who records a play is linked to their own seat; the seat of another member
+waits for that member to confirm it, unless the application says they agreed beforehand to the plays of that group.
+Until then, whoever else reads the play sees that seat anonymous, and the play counts for no one but the members who
+confirmed. A member declines a seat, which becomes anonymous with its score kept and which no correction gives back to
+them until they lift their refusal, and a member who leaves is forgotten: the plays they recorded are deleted and their
+seats of the others become anonymous.
 
 Statistics are computed when asked, never kept: for a member or a group, over a period, the plays, the wins, the
 minutes, every game with its plays, wins, minutes, last date and highest score, the members played with most, and the
@@ -53,6 +53,7 @@ It is a plain PHP library: two services, value objects, ports and a store kept i
 | [Exceptions](doc/exceptions.md) | `PlayLogException` and its exceptions. |
 | [Testing](doc/testing.md) | The library's tests. |
 | [Reference](doc/reference.md) | Every type of the library, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

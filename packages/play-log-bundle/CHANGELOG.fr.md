@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d100e5a19d9270d6b1a34ac7dbb4d570572637e9cb1f330901846a2096089c89 -->
+<!-- phil-dev source-sha256=531cb2b85db9dfbd6373647a708490519cc8b7790218b866960c041adc8b0ef3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,7 +20,8 @@ La prochaine version est la 0.1.0-alpha.
 - Les pages où un membre note une partie, la corrige, change son jeu et la supprime ; un formulaire envoyé deux fois
   note une seule partie.
 - Les places à confirmer et celles qu'on a refusées, avec la levée des refus. Une partie donnée à un autre groupe
-  redemande l'accord de ses joueurs, et dit qu'un groupe dont ils ne font pas partie la lit, sans nommer ce groupe.
+  redemande l'accord de ses joueurs, sauf s'ils ont accepté ce groupe d'avance, et dit qu'un groupe dont ils ne font pas
+  partie la lit, sans nommer ce groupe.
 - Les parties d'un membre et de ses groupes, par période, et les statistiques des deux.
 - Les parties d'un membre en CSV et en JSON.
 - Les ports `PlayerAccess`, `PlayerDirectory`, `GameIndex` et `PlayCatalog`.

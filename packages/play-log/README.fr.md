@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67d8291e6f54a580a0c8c7e9568ae1c348cc471aff12ce14ebda2606073b3139 -->
+<!-- phil-dev source-sha256=acbcb54fdadb3b4bc2509c6bc59e98dccf1c6ff8b7640f6139fe12ea428e64d1 -->
 # tilttek/play-log
 
 **Journaliser qui a joué à quel jeu, quand, pendant combien de temps, avec les scores et les gagnants ; les joueurs
@@ -15,11 +15,11 @@ Une partie contient :
   d'aujourd'hui, la durée en minutes, le groupe avec lequel elle a été jouée et le lieu.
 
 Les joueurs restent anonymes par défaut. Le membre qui enregistre une partie est lié à sa propre place ; la place d'un
-autre membre attend que ce membre la confirme, sauf si l'application dit qu'il a donné son accord d'avance. Jusque-là,
-quiconque lit la partie voit cette place anonyme, et la partie ne compte pour personne d'autre que les membres qui ont
-confirmé. Un membre refuse une place, qui devient anonyme avec son score conservé et qu'aucune correction ne lui rend
-tant qu'il n'a pas levé son refus, et un membre qui part est oublié : les parties qu'il a enregistrées sont supprimées
-et ses places dans celles des autres deviennent anonymes.
+autre membre attend que ce membre la confirme, sauf si l'application dit qu'il a donné son accord d'avance aux parties
+de ce groupe. Jusque-là, quiconque lit la partie voit cette place anonyme, et la partie ne compte pour personne d'autre
+que les membres qui ont confirmé. Un membre refuse une place, qui devient anonyme avec son score conservé et qu'aucune
+correction ne lui rend tant qu'il n'a pas levé son refus, et un membre qui part est oublié : les parties qu'il a
+enregistrées sont supprimées et ses places dans celles des autres deviennent anonymes.
 
 Les statistiques sont calculées sur demande, jamais conservées : pour un membre ou un groupe, sur une période, les
 parties, les victoires, les minutes, chaque jeu avec ses parties, ses victoires, ses minutes, sa dernière date et son
@@ -57,6 +57,7 @@ les tests.
 | [Exceptions](doc/fr/exceptions.md) | `PlayLogException` et ses exceptions. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque. |
 | [Référence](doc/fr/reference.md) | Chaque type de la bibliothèque, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

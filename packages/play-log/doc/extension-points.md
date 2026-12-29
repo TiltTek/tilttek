@@ -34,10 +34,11 @@ them again.
 ## The consent
 
 `Contract\PlayerConsent::allows()` says whether a member agreed beforehand to be linked to the plays another member
-records: they are friends, they joined a group whose plays link its members, or a setting of their account says so. It
-is asked for each seat of another member, when a play is recorded or corrected. It is not told the group of the play: a
-consent holds whichever group reads it. Without a consent, every seat of another member waits for that member to confirm
-it.
+records in a group: they are friends, they joined a group whose plays link its members, or a setting of their account
+says so. It is asked for each seat of another member when the play is recorded, and at each correction for those still
+waiting, or for all of them when the play goes to another group. It receives the group of the play, or null when the
+play has none. Answer for that group only: it reads the member's name. A seat it does not allow for the new group waits
+again. Without a consent, every seat of another member waits for that member to confirm it.
 
 ## The observer and its events
 
@@ -141,7 +142,8 @@ Both libraries take the identifiers of the catalogue for the games and members w
 `PlayedGame` — 30 seats, 1 to 1440 minutes — hold within those of a `Play`: the values pass as they are. The guests
 become anonymous seats. The adapter decides who records the play — here the first member of the table, whose seat is
 linked at once; the others confirm theirs, or are linked by the consent, since a night they attended is the kind of
-agreement a `PlayerConsent` may read — and which group it belongs to, when the application keeps the group of a night.
+agreement a `PlayerConsent` may read, for the group of the play — and which group it belongs to, when the application
+keeps the group of a night.
 A `PlayedGame` with an `id`, as the form of `tilttek/game-night-bundle` sends, is logged under it: sent twice, the play
 stays one. Without an `id`, the identifier is made from the night, the table, the game and the moment.
 

@@ -27,7 +27,7 @@ Every public type of the package, with its role. The types marked internal may c
 | Type | Role |
 |---|---|
 | `Contract\PlayStore` | Keeps the plays at a version, and reads them by query. |
-| `Contract\PlayerConsent` | Whether a member agreed beforehand to be linked to another member's plays. |
+| `Contract\PlayerConsent` | Whether a member agreed beforehand to be linked to another member's plays in a group. |
 | `Contract\PlayObserver` | Told of the events of a play. |
 | `Store\InMemoryPlayStore` | The plays in memory, for tests. |
 
