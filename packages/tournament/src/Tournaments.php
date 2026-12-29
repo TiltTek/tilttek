@@ -132,7 +132,8 @@ final readonly class Tournaments
 
     /**
      * Takes a result entered for a table: the first entry is kept; the same result again changes nothing; a contrary
-     * result sets the table aside until an organiser settles it with `resolve()`.
+     * result sets the table aside until an organiser settles it with `resolve()`. A conflict keeps the first entry of
+     * the table and, for each person, the last contrary one.
      *
      * @param string $by who entered the result: a participant or an organiser, by an opaque identifier
      *
@@ -155,7 +156,9 @@ final readonly class Tournaments
                 }
             }
 
-            $this->store->save($state->with(conflicts: [...$state->conflicts, $key => [...$conflict, $submission]]));
+            // One entry a person, or anyone could make the state grow without end; the first one of the table stays.
+            $others = array_filter($conflict, static fn (Submission $entered, int $index): bool => 0 === $index || $entered->by !== $by, \ARRAY_FILTER_USE_BOTH);
+            $this->store->save($state->with(conflicts: [...$state->conflicts, $key => [...$others, $submission]]));
 
             return new Recording(RecordingStatus::Conflict);
         }

@@ -15,6 +15,8 @@ La prochaine version est la 0.2.0-alpha.
 
 - `tilttek/rating` avant la 0.2 est refusé : une relecture de ses cotes défaisait ce qui avait changé pendant qu'elle
   tournait, et rendait publique une cote que son membre avait cachée.
+- Une table en conflit garde sa première saisie et la dernière saisie contraire de chaque personne : un participant qui
+  envoyait résultat après résultat faisait grossir l'état du tournoi sans limite.
 
 ### Ajouté
 

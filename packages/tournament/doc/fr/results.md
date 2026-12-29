@@ -28,7 +28,11 @@ un identifiant opaque :
 | Le même résultat | Le même | `Unchanged` | Rien : un résultat saisi par les deux joueurs compte une seule fois. |
 | Un autre résultat | Contraire | `Conflict` | La table n'a pas de résultat tant qu'un organisateur n'a pas tranché. |
 | Un conflit | L'un de ceux saisis | `Conflict` | Rien de plus. |
-| Un conflit | Un autre | `Conflict` | Il s'ajoute aux soumissions du conflit. |
+| Un conflit | Un autre | `Conflict` | Il s'ajoute aux soumissions du conflit, à la place de celui que la même personne avait ajouté. |
+
+Un conflit garde la première saisie de la table et, pour chaque personne, la dernière saisie contraire : quel que soit
+le nombre de résultats qu'un participant envoie, l'état du tournoi ne grossit pas. `$by` est le compte connecté, jamais
+un nom saisi.
 
 `resolve()` tranche un conflit avec le résultat qu'un organisateur décide. Tant qu'un conflit attend, la ronde suivante
 n'est pas préparée. Une exemption n'a pas de résultat à saisir.

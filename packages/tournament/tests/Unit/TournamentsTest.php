@@ -238,6 +238,23 @@ final class TournamentsTest extends TestCase
         self::assertSame(2, $service->prepareRound('cup')->number);
     }
 
+    public function testAConflictKeepsItsFirstEntryAndTheLastOneOfEachPerson(): void
+    {
+        $service = $this->started(['a', 'b', 'c', 'd']);
+        $table = 'swiss#1#1';
+        $service->record('cup', $table, Result::firstWins(0, 0), 'a');
+
+        foreach (range(1, 20) as $points) {
+            self::assertSame(RecordingStatus::Conflict, $service->record('cup', $table, Result::firstWins($points, 0), 'a')->status);
+            self::assertSame(RecordingStatus::Conflict, $service->record('cup', $table, Result::firstWins(0, $points), 'c')->status);
+        }
+
+        self::assertEquals(
+            [new Submission('a', Result::firstWins(0, 0)), new Submission('a', Result::firstWins(20, 0)), new Submission('c', Result::firstWins(0, 20))],
+            $service->get('cup')->conflicts[$table],
+        );
+    }
+
     public function testOnlyAConflictIsResolved(): void
     {
         $service = $this->started(['a', 'b']);
