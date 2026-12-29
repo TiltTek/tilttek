@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9da46249d12645d239a1d6febf0882d51ed5fd9d26e158ae9d0ecad5364fd5b5 -->
+<!-- phil-dev source-sha256=270414f68c1b7f5b05aaf4c79bf6c9e0fabacdeb5db643629a434916bf726623 -->
 # tilttek/reading-quests-bundle
 
 **Des quêtes de lecture dans votre application Symfony : la place de chaque lecteur dans un livre gardée, les pages ou
@@ -82,9 +82,9 @@ final readonly class SaveThePlace
 {
     public function __construct(private ReadingTracker $tracker) {}
 
-    public function __invoke(int $member, Document $rulebook, string $block, int $offset): int
+    public function __invoke(int $member, Document $rulebook, string $block, int $offset, int $reading): int
     {
-        return $this->tracker->record('member:'.$member, $rulebook, new Position($block, $offset))->gained;
+        return $this->tracker->record('member:'.$member, $rulebook, new Position($block, $offset), $reading)->gained;
     }
 }
 ```

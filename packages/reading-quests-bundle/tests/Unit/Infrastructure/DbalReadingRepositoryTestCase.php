@@ -7,6 +7,8 @@ namespace Tilttek\ReadingQuestsBundle\Tests\Unit\Infrastructure;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\ReadingProgress\Exception\InvalidProgress;
+use Tilttek\ReadingQuests\ReadingTotal;
+use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuestsBundle\Domain\Exception\ReadingConflict;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
 use Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine\DbalReadingRepository;
@@ -44,14 +46,14 @@ abstract class DbalReadingRepositoryTestCase extends ReadingRepositoryContract
     public function testEveryReadingOfAReaderByBookThenNumber(): void
     {
         $repository = $this->repository();
-        $first = $repository->save(Shelf::READER, 'zine', new StoredReading(1, Shelf::progressAt(3, true)));
+        $first = $repository->save(Shelf::READER, 'zine', new StoredReading(1, Shelf::progressAt(3, true), 0, new ReadingTotal(ReadingUnit::Pages, 200)));
         $repository->save(Shelf::READER, 'zine', $first->next());
         $repository->save(Shelf::READER, Shelf::BOOK, new StoredReading(1, Shelf::progressAt(1)));
         $repository->save('member:45', Shelf::BOOK, new StoredReading(1, Shelf::progressAt(2)));
 
-        $readings = array_map(static fn (array $reading): array => [$reading['book'], $reading['reading'], $reading['progress']->furthestPercent], [...$repository->readingsOf(Shelf::READER)]);
+        $readings = array_map(static fn (array $reading): array => [$reading['book'], $reading['reading'], $reading['progress']->furthestPercent, $reading['total']?->unit, $reading['total']?->amount], [...$repository->readingsOf(Shelf::READER)]);
 
-        self::assertSame([[Shelf::BOOK, 1, 25], ['zine', 1, 100], ['zine', 2, 0]], $readings);
+        self::assertSame([[Shelf::BOOK, 1, 25, null, null], ['zine', 1, 100, ReadingUnit::Pages, 200], ['zine', 2, 0, null, null]], $readings);
         $repository->eraseReader(Shelf::READER);
         self::assertSame([], [...$repository->readingsOf(Shelf::READER)]);
         self::assertNull($repository->current(Shelf::READER, 'zine'));

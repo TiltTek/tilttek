@@ -11,6 +11,9 @@ is stored:
 Each carries the document's identifier, the reader's and the time, never the text. A position stored after a conflict
 retried dispatches its events once; a position that meets a conflict dispatches nothing.
 
+A listener that throws does not stop the other event; its own event is not dispatched again. The reading and its
+activities are kept.
+
 ```php
 use Phil\ReadingProgress\ReadingCompleted;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;

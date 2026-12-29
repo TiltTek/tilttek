@@ -88,19 +88,19 @@ final readonly class DbalReadingRepository implements ReadingRepository
     /**
      * Every reading of the reader, by book then reading number.
      *
-     * @return iterable<array{book: string, reading: int, progress: Progress}>
+     * @return iterable<array{book: string, reading: int, progress: Progress, total: ?ReadingTotal}>
      *
      * @throws InvalidProgress when a stored progress is damaged
      */
     public function readingsOf(string $reader): iterable
     {
         $rows = $this->connection->iterateAssociative(
-            \sprintf('SELECT book, reading, progress FROM %s WHERE %s ORDER BY book, reading', ReadingTables::READINGS, Rows::same('reader')),
+            \sprintf('SELECT book, reading, progress, unit, total FROM %s WHERE %s ORDER BY book, reading', ReadingTables::READINGS, Rows::same('reader')),
             [$reader, $reader],
         );
 
         foreach ($rows as $row) {
-            yield ['book' => Rows::text($row['book']), 'reading' => Rows::integer($row['reading']), 'progress' => Progress::fromString(Rows::text($row['progress']))];
+            yield ['book' => Rows::text($row['book']), 'reading' => Rows::integer($row['reading']), 'progress' => Progress::fromString(Rows::text($row['progress'])), 'total' => $this->total($row)];
         }
     }
 

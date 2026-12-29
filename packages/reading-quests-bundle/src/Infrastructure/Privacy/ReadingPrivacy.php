@@ -22,9 +22,10 @@ use Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine\ReadingTables;
  * reader under the kind the configuration names (`member` by default): `member:` followed by the subject's
  * identifier.
  *
- * The export lists every reading — the book, the reading number, the place, the furthest percent and when the reader
- * was last there or finished — and every goal. The erasure deletes them; the activities they gave are the journal's,
- * which `tilttek/activity-bundle` exports and erases. The report is the same for an erasure sent again.
+ * The export lists every reading — the book, the reading number, the place, the furthest percent, when the reader was
+ * last there or finished, and what the whole book counted — and every goal. The erasure deletes them; the activities
+ * they gave are the journal's, which `tilttek/activity-bundle` exports and erases. The report is the same for an
+ * erasure sent again.
  */
 final readonly class ReadingPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -44,7 +45,7 @@ final readonly class ReadingPrivacy implements PersonalDataExporter, PersonalDat
     }
 
     /**
-     * @return array{readings?: non-empty-list<array{book: string, reading: int, block: ?string, offset: ?int, furthest_percent: int, updated_at: ?string, completed_at: ?string}>, goals?: non-empty-list<array{year: int, target: int, unit: ?string}>}
+     * @return array{readings?: non-empty-list<array{book: string, reading: int, block: ?string, offset: ?int, furthest_percent: int, updated_at: ?string, completed_at: ?string, unit: ?string, total: ?int}>, goals?: non-empty-list<array{year: int, target: int, unit: ?string}>}
      */
     #[Override]
     public function export(DataSubject $subject): array
@@ -62,6 +63,8 @@ final readonly class ReadingPrivacy implements PersonalDataExporter, PersonalDat
                 'furthest_percent' => $progress->furthestPercent,
                 'updated_at' => $progress->updatedAt?->format(DateTimeInterface::RFC3339_EXTENDED),
                 'completed_at' => $progress->completedAt?->format(DateTimeInterface::RFC3339_EXTENDED),
+                'unit' => $reading['total']?->unit->value,
+                'total' => $reading['total']?->amount,
             ];
         }
 

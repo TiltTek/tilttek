@@ -10,6 +10,7 @@
 | `Domain\Repository\ReadingRepository` | The contract of the readings: the latest reading of a book, a reading saved at its version, a work run in one transaction with the saves. |
 | `Domain\Repository\GoalRepository` | The contract of the goals: one per reader and year. |
 | `Domain\Exception\ReadingConflict` | A reading stored by another request first; under `ReadingQuestsExceptionInterface`. |
+| `Domain\Exception\StaleReading` | A position of another reading than the current one, whose number `$current` gives; under `ReadingQuestsExceptionInterface`. |
 | `Infrastructure\DependencyInjection\ReadingQuestsServices` | Registers the services from the configuration, checked when the container is compiled. |
 | `Infrastructure\DependencyInjection\OneConnectionPass` | Refuses readings and an activity journal on two connections. |
 | `Infrastructure\Doctrine\DbalReadingRepository` | The readings on a DBAL connection; `readingsOf()` and `eraseReader()`. |

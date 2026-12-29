@@ -79,9 +79,9 @@ final readonly class SaveThePlace
 {
     public function __construct(private ReadingTracker $tracker) {}
 
-    public function __invoke(int $member, Document $rulebook, string $block, int $offset): int
+    public function __invoke(int $member, Document $rulebook, string $block, int $offset, int $reading): int
     {
-        return $this->tracker->record('member:'.$member, $rulebook, new Position($block, $offset))->gained;
+        return $this->tracker->record('member:'.$member, $rulebook, new Position($block, $offset), $reading)->gained;
     }
 }
 ```

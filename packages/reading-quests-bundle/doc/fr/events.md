@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb4054344a8aced36bc946adb6a2fd4d231b5afe4fe2616da896b1f56fbef87e -->
+<!-- phil-dev source-sha256=208cca302b16587356ee9d8fcd14881343bd6e55dc963c1b59eceb81f899bad2 -->
 # Événements
 
 `ReadingTracker` remet les événements de `phil/reading-progress` au répartiteur d'événements de l'application, une fois
@@ -11,6 +11,9 @@ la lecture gardée :
 
 Chacun porte l'identifiant du document, celui du lecteur et l'heure, jamais le texte. Une position gardée après un
 conflit réessayé répartit ses événements une seule fois ; une position qui rencontre un conflit ne répartit rien.
+
+Un écouteur qui lève une exception n'arrête pas l'autre événement ; le sien n'est pas réparti de nouveau. La lecture et
+ses activités sont gardées.
 
 ```php
 use Phil\ReadingProgress\ReadingCompleted;
