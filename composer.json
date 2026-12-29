@@ -30,7 +30,7 @@
         "phil/content-warnings": "^0.1@dev",
         "phil/content-warnings-bundle": "^0.2.1@dev",
         "phil/ddd": "^0.1@dev",
-        "phil/ddd-bundle": "^0.5@dev",
+        "phil/ddd-bundle": "^0.5@dev || ^0.6@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/listings": "^0.2@dev",
         "phil/matchmaking-bundle": "^0.2@dev",
