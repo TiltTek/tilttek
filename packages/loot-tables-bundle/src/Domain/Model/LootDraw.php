@@ -73,6 +73,11 @@ final class LootDraw
     #[ORM\Column(name: 'answered_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $answeredAt = null;
 
+    // Two answers given at once are both read as awaited: only the first one saved counts.
+    #[ORM\Version]
+    #[ORM\Column(name: 'version', type: 'integer')]
+    private int $version = 1;
+
     /**
      * @param list<string>|null $texts
      */

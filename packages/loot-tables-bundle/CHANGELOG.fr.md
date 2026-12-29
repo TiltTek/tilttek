@@ -12,8 +12,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.4.0-alpha.
 
 **À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
-exécutez la migration qu'écrit le prochain `doctrine:migrations:diff` ; chaque ligne est gardée. Voir [Passer à la
-0.4.0-alpha](doc/fr/installation.md#passer-à-la-040-alpha). Sur PostgreSQL, il n'y a rien à exécuter.
+exécutez la migration qu'écrit le prochain `doctrine:migrations:diff` ; chaque ligne est gardée. Sur
+toutes les plateformes, cette migration ajoute une colonne, que le nouveau code lit. Voir [Passer à la
+0.4.0-alpha](doc/fr/installation.md#passer-à-la-040-alpha).
 
 ### Modifié
 
@@ -23,6 +24,10 @@ exécutez la migration qu'écrit le prochain `doctrine:migrations:diff` ; chaque
 
 ### Sécurité
 
+- **Migration.** Deux refus du même nouvel engagement envoyés en même temps n'accordent plus deux remboursements, et une
+  unité acceptée et refusée en même temps n'est plus à la fois tirée et remboursée : `tilttek_loot_draw` prend une
+  colonne `version`, et la réponse enregistrée en second lance `LootDrawRefused::changedMeanwhile()`, qui annule son
+  remboursement.
 - **Migration.** Sur MySQL et MariaDB, les tirages de la commande `A-1` ne sont plus donnés pour `a-1`, sur la page de
   l'acheteur, dans les résultats et sur la fiche de production : `BinaryKeysListener` donne à `order_number`, `line`,
   `option_code` et `drawer` la collation `utf8mb4_bin`. Les unités de deux lignes dont les clés diffèrent par la casse

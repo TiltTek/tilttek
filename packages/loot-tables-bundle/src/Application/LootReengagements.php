@@ -26,7 +26,7 @@ use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
  * refused, the unit is never drawn and its share of the order is refunded.
  *
  * The page that calls it decides who may answer for the order. Nothing is committed here: the application commits its
- * unit of work, the refund granted with the refusal.
+ * unit of work, the refund granted with the refusal. Of two answers given at once, only the first one saved counts.
  */
 final readonly class LootReengagements
 {
@@ -48,7 +48,8 @@ final readonly class LootReengagements
     }
 
     /**
-     * @throws LootDrawRefused when there is no such draw, or no new commitment of it awaits an answer
+     * @throws LootDrawRefused when there is no such draw, no new commitment of it awaits an answer, or another answer was
+     *                         saved meanwhile
      */
     public function accept(string $id): LootDraw
     {
@@ -68,7 +69,8 @@ final readonly class LootReengagements
      * @param string $refusedBy who refused, as the refund records who granted it
      *
      * @throws LootDrawRefused when there is no such draw, no new commitment of it awaits an answer, its order or its line
-     *                         is gone, or no completed payment has the share left to refund
+     *                         is gone, no completed payment has the share left to refund, or another answer was
+     *                         saved meanwhile: the transaction is then rolled back, the refund with it
      * @throws LogicException  without the refunds of `phil/commerce-bundle`, which need DoctrineBundle
      */
     public function refuse(string $id, string $refusedBy): Refund
