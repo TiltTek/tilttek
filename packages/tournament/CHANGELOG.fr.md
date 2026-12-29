@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a5b519c096a45bf7da6c0f7c78d9d613e460d2d4116dbc1f7ac3f9b2f34a681 -->
+<!-- phil-dev source-sha256=b100e2fa768ae380a4d92b5aaa14157141e9db24e0fc8757f889ecb05549f34e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- `tilttek/rating` avant la 0.2 est refusé : une relecture de ses cotes défaisait ce qui avait changé pendant qu'elle
+  tournait, et rendait publique une cote que son membre avait cachée.
 
 ### Ajouté
 

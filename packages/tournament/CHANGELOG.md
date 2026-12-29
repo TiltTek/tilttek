@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Security
+
+- `tilttek/rating` before 0.2 is refused: a replay of its ratings undid what changed while it ran, and made a rating
+  its member had hidden public again.
+
 ### Added
 
 - `ScheduledGame::$outcome`: how the match ended, or the forfeit to come of a match of a pool against a participant who
