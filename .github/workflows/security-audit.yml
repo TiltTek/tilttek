@@ -38,13 +38,13 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      # Composer before 2.11.2 has advisories of its own: the audit refuses to run on it.
+      # Composer before 2.11.4 has advisories of its own: the audit refuses to run on it.
       - name: Check the Composer version
         run: |
           version="$(composer --version --no-ansi | sed -E 's/^Composer version ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
-          lowest="$(printf '%s\n%s\n' 2.11.2 "$version" | sort -V | head -n 1)"
-          if [ "$lowest" != 2.11.2 ]; then
-            echo "::error::Composer $version is older than 2.11.2."
+          lowest="$(printf '%s\n%s\n' 2.11.4 "$version" | sort -V | head -n 1)"
+          if [ "$lowest" != 2.11.4 ]; then
+            echo "::error::Composer $version is older than 2.11.4."
             exit 1
           fi
           echo "Composer $version"
