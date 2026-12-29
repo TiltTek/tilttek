@@ -10,7 +10,7 @@ access and erasure requests, under the module `tilttek_reading_quests`. The data
 {
     "readings": [
         {"book": "core-rules", "reading": 1, "block": "chapter-3", "offset": 120, "furthest_percent": 42,
-         "updated_at": "2026-12-01T20:15:03.250+00:00", "completed_at": null}
+         "updated_at": "2026-12-01T20:15:03.250+00:00", "completed_at": null, "unit": "pages", "total": 320}
     ],
     "goals": [
         {"year": 2026, "target": 12, "unit": null}
@@ -20,6 +20,8 @@ access and erasure requests, under the module `tilttek_reading_quests`. The data
 
 Every reading of every book, by book then number, and every goal, by year. A reader with neither exports nothing. The
 quote that anchors a position is text of the book, not of the reader: it is left out.
+
+`unit` and `total` say what the whole book counted when the reading started; both are null for a reading not started.
 
 ## The erasure
 

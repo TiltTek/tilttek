@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffeeda70380b23f1f6aeee663ef0f60056c5554688548e1a87041c4b80e84cb8 -->
+<!-- phil-dev source-sha256=4a6854ef10e1a730d6ced587a8cf7c92d4c72021bbf68728868d887545eb4c40 -->
 # Elo
 
 `Elo\EloSystem` cote selon la formule d'Elo. Son identifiant, gardé avec chaque cote, est `elo`.
@@ -53,5 +53,6 @@ plus fortes cotes stables.
 ## Valeurs
 
 Une cote est gardée en centièmes de point, `EloRating::$hundredths`, et chaque changement est arrondi une fois : les
-cotes ne portent aucune fraction d'une partie à l'autre, si bien qu'une relecture donne les mêmes valeurs. Le
-classement montre `MemberRating::value()`, la cote à deux décimales.
+cotes ne portent aucune fraction d'une partie à l'autre, si bien qu'une relecture donne les mêmes valeurs. Le classement
+montre `MemberRating::value()`, la cote à deux décimales. Après un duel, le changement révèle la cote de l'adversaire :
+voir [Montrer une cote](privacy-and-standings.md#montrer-une-cote).

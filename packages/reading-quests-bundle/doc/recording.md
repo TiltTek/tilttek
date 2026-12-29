@@ -5,17 +5,21 @@ when the reader's place arrives — a controller that receives the block and the
 sent offline.
 
 ```php
-$update = $tracker->record('member:44', $document, new Position('chapter-3', 120));
+$update = $tracker->record('member:44', $document, new Position('chapter-3', 120), $reading);
 
 $update->gained;                    // the pages or minutes newly counted
 $update->update->progress;          // the progress now stored
 $update->appended;                  // the entries of the activity journal
 ```
 
+`$reading` is the number of the reading the position was made in. Give the page the number `current()` returns, and send
+it back with each position. On `StaleReading`, drop the position: it belongs to a reading already finished.
+
 ## What one call does
 
 1. The reader is checked: a resource reference such as `member:44`, of at most 128 bytes.
-2. The latest reading of the book by the reader is read, or the first one when the reader never opened it.
+2. The latest reading of the book by the reader is read, or the first one when the reader never opened it. Another
+   number than its own is refused with `StaleReading`, which gives the current one, and nothing is recorded.
 3. `ReadingRecorder` records the position on that progress, at the clock's time, with the completion percent of the
    configuration, and records its activities in the journal of `tilttek/activity-bundle`: `book.started`, `book.read`
    with the pages or minutes gained, `book.finished`.
@@ -36,8 +40,8 @@ cannot date their reading in the past to fill a year's goal.
 Two tabs, or a retried request, may send positions of the same reading at once. The journal is written first: its
 activities carry idempotency keys of the reader, the book, the reading and the amount reached, so the same step counts
 once. The reading is then written where it is still at the version it was read at; the second writer meets
-`ReadingConflict` and stores nothing. The application catches it and records the position again, or tells the reader
-to reload: nothing is counted twice either way.
+`ReadingConflict` and stores nothing. The application catches it and reads the current reading before it records the
+position again, as below, or tells the reader to reload: nothing is counted twice either way.
 
 The journal and the reading are written in one transaction, `ReadingRepository::atomically()`: a writer refused by
 `ReadingConflict` leaves no activity in the journal either, so a step the stored reading never took is never credited.
@@ -46,11 +50,17 @@ The journal is in the transaction when `tilttek_activity.connection` names the s
 an activity of a refused writer would stay. A journal the application wires itself, on something else than a DBAL
 connection, is its own to undo. With `store: memory`, for tests, nothing is undone.
 
+A position sent again becomes the latest one, whatever the reader did meanwhile: sent blindly, it can take the place to
+resume back. What was counted stays.
+
 ```php
 try {
-    $tracker->record($reader, $document, $position);
+    $tracker->record($reader, $document, $position, $reading);
 } catch (ReadingConflict) {
-    $tracker->record($reader, $document, $position);
+    // Another request moved the reader: send the position again only when it goes at least as far.
+    if ($document->percentAt($position) >= $tracker->current($reader, $document->id)->progress->furthestPercent) {
+        $tracker->record($reader, $document, $position, $reading);
+    }
 }
 ```
 

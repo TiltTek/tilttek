@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d66f10bc5811868d0dd3736bf10817d8b6d343be1c12d372df98544047b19121 -->
+<!-- phil-dev source-sha256=824dc68d94bdda74614fd37ca562582f804393da576815ca64ac56107f955bc2 -->
 # Les lectures en base de données
 
 Les dépôts travaillent sur une connexion Doctrine DBAL, dans des tables que `ReadingTables` décrit pour chaque
@@ -18,6 +18,10 @@ plateforme et que l'écouteur de schéma ajoute au schéma que l'ORM génère.
 Les deux sont arrivées avec la 0.3.0-alpha. Générez la migration avec `doctrine:migrations:diff` et lancez-la avant le
 nouveau code : les colonnes acceptent null, et une lecture déjà en cours prend la mesure du jour à sa prochaine
 position, puis la garde.
+
+Faites la mise à niveau avant de corriger des nombres de pages ou de changer la mesure : une lecture commencée avant la
+0.3.0-alpha n'a pas de total, et prend celui de sa prochaine position. S'il est corrigé entre-temps, ses quantités ne
+donnent ni l'ancien total ni le nouveau.
 
 La dernière lecture d'un livre est lue sur la clé primaire, le numéro le plus élevé d'abord ; toutes les lectures d'un
 lecteur aussi.

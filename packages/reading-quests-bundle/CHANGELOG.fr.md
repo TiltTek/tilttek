@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=560556427a0d9d5dcd69bc78fd5501b91716da184b6a98d4516be797b29d5f14 -->
+<!-- phil-dev source-sha256=e68e86d73e8d6f48bb25488e747414c098fc0bcdbfea22bf1bb3bbfae90ce224 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
@@ -18,6 +18,22 @@ La prochaine version est la 0.3.1-alpha.
   sont comparées aussi. Il n'y a pas de migration.
 - Exige `tilttek/activity-bundle` 0.3.0-alpha, sa dernière version de sécurité, dont la migration est à exécuter sur
   MySQL et MariaDB ; les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- **Rupture** : `ReadingTracker::record()` reçoit le numéro de la lecture où la position a été prise, et la refuse avec
+  `StaleReading` si le livre est déjà relu : une position envoyée en retard pouvait terminer la lecture suivante. Donnez
+  à la page le numéro que rend `current()`, et renvoyez-le avec chaque position.
+
+### Corrigé
+
+- Un écouteur de `ReadingStarted` en échec empêchait `ReadingCompleted` d'être réparti quand une même position
+  commençait et terminait un livre. Chaque événement est essayé, puis la première exception est relancée.
+- L'export des données d'un lecteur donne l'`unit` et le `total` de chaque lecture, gardés depuis la 0.3.0-alpha mais
+  oubliés.
+- La reprise conseillée après `ReadingConflict` pouvait faire reculer le lecteur ; elle relit maintenant la lecture en
+  cours.
+- La documentation dit ce que devient une lecture commencée avant la 0.3.0-alpha, qui n'a pas encore de total.
 
 ## 0.3.0-alpha - 2026-12-26
 

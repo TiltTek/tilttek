@@ -29,7 +29,10 @@
     "require-dev": {
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "tilttek/rating": "^0.1@dev"
+        "tilttek/rating": "^0.2@dev"
+    },
+    "conflict": {
+        "tilttek/rating": "<0.2"
     },
     "suggest": {
         "tilttek/rating": "To seed the participants by their ratings of the game, through RatingSeeding"

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0704195f1694ed9f58406be53eb960970d1d1d85f287368ba0e4defee9b58a6b -->
+<!-- phil-dev source-sha256=f4372c6b31cc2544ec2f1c3c84563a6a01382583378bcdaaecc1ce7d8963657f -->
 # Référence
 
 | Classe | Rôle |
@@ -11,6 +11,7 @@
 | `Domain\Repository\ReadingRepository` | Le contrat des lectures : la dernière lecture d'un livre, une lecture sauvegardée à sa version, un travail fait dans une même transaction que les sauvegardes. |
 | `Domain\Repository\GoalRepository` | Le contrat des objectifs : un par lecteur et par année. |
 | `Domain\Exception\ReadingConflict` | Une lecture gardée d'abord par une autre requête ; sous `ReadingQuestsExceptionInterface`. |
+| `Domain\Exception\StaleReading` | Une position d'une autre lecture que celle en cours, dont `$current` donne le numéro ; sous `ReadingQuestsExceptionInterface`. |
 | `Infrastructure\DependencyInjection\ReadingQuestsServices` | Enregistre les services d'après la configuration, vérifiée à la compilation du conteneur. |
 | `Infrastructure\DependencyInjection\OneConnectionPass` | Refuse des lectures et un journal d'activités sur deux connexions. |
 | `Infrastructure\Doctrine\DbalReadingRepository` | Les lectures sur une connexion DBAL ; `readingsOf()` et `eraseReader()`. |

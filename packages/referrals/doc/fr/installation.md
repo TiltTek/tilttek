@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b251418cccce87fae9f3d693b7f601971ece78124602361b4c2634766900616 -->
+<!-- phil-dev source-sha256=a0e03338dbbc81433f5032412cb9c3535884f1944ea997a74263faada63f318f -->
 # Installation
 
 ## Prérequis
@@ -43,6 +43,9 @@ $referrals = new Referrals(
 
 Le même `MemberSince` sert `tilttek/exchange` et `tilttek/referrals` : une application l'implémente une seule fois.
 Sans lui, un garde-fou sur les dates refuse tous les membres, puisqu'aucune date d'arrivée n'est connue.
+
+`P1D` est un jour civil, dans le fuseau de l'horloge : 23 ou 25 heures au changement d'heure. Écrivez `PT24H` pour
+exactement 24 heures.
 
 `Referrals` ne garde aucun état entre deux appels : une seule instance sert toutes les requêtes, en mode *worker* comme
 en mode requête. Le magasin et les ports qu'elle reçoit tiennent aussi cette promesse.

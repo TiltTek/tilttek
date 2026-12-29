@@ -140,10 +140,14 @@ final readonly class Ratings
      * kept; each member keeps the visibility they chose. Nothing is dispatched, and the events of the game's results not
      * delivered yet are cancelled: a replay is a computation again, whose ratings may no longer give them.
      *
+     * The application runs it again after a conflict, a bounded number of times: reading the source may take long.
+     *
      * @return int the rated results replayed
      *
-     * @throws RatingRefused when no source of results is configured
-     * @throws InvalidRating when a result is of another game, out of order, or given twice
+     * @throws RatingRefused  when no source of results is configured
+     * @throws InvalidRating  when a result is of another game, out of order, or given twice
+     * @throws RatingConflict when a rating of the game changed, was added or was erased during the replay; nothing is
+     *                        kept
      */
     public function replay(string $game): int
     {
@@ -204,7 +208,7 @@ final readonly class Ratings
             }
         }
 
-        $this->store->replace($game, array_values($ratings), $rated);
+        $this->store->replace($game, array_values($ratings), $rated, $before);
 
         return \count($rated);
     }
@@ -304,7 +308,7 @@ final readonly class Ratings
 
     /**
      * Erases every rating of the member. The results stay in their source, where the member's erasure is the
-     * source's; a replay after it rates the member again only if the source still names them.
+     * source's, to be done first: a replay rates the member again as long as the source names them.
      */
     public function forget(string $member): void
     {

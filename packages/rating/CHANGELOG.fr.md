@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca3ea1667fce218d3406667eed65523eaa38edd37c63740687c6e6d447289049 -->
+<!-- phil-dev source-sha256=dd1b74f835eb0d71d494d713c0b7e6374a075a98d3ad29050b5823aa9984a236 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
+- Une relecture ne défait plus ce qui a changé pendant qu'elle tournait : un membre qui cachait sa cote redevenait
+  public, un membre effacé revenait, et un résultat enregistré entre-temps était perdu. `Ratings::replay()` lance
+  `RatingConflict` et ne garde rien ; relancez-la.
+- La documentation dit que le changement montré après un duel permet à un membre de calculer la cote privée de son
+  adversaire, et quoi montrer à la place.
+- La documentation donne l'ordre d'un effacement, et un effaceur à copier pour `phil/privacy-bundle`.
 - `tilttek/play-log` avant la 0.3 est refusé : une partie donnée à un autre groupe y nommait ses membres sans leur
   demander.
+
+### Modifié
+
+- **Rupture** : `RatingStore::replace()` reçoit en quatrième argument les cotes lues avant la relecture, et refuse de
+  les remplacer si elles ont changé : votre propre dépôt de stockage les compare dans la même transaction.
+
+### Corrigé
+
+- Le README ne dit plus que `tilttek/play-log` n'est pas encore écrit.
 
 ## 0.1.1-alpha - 2026-11-20
 

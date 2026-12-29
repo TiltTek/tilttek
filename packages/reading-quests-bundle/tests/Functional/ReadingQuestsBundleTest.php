@@ -66,10 +66,10 @@ final class ReadingQuestsBundleTest extends KernelTestCase
         $document = new Document('core-rules', [new Block('b0', str_repeat('a', 100)), new Block('b1', str_repeat('b', 100))]);
 
         $goals->setBooks('member:8', $year, 2);
-        self::assertSame(100, $tracker->record('member:8', $document, $document->positionAt('b1'))->gained);
-        self::assertSame(100, $tracker->record('member:8', $document, $document->positionAt('b1', 100))->gained);
+        self::assertSame(100, $tracker->record('member:8', $document, $document->positionAt('b1'), 1)->gained);
+        self::assertSame(100, $tracker->record('member:8', $document, $document->positionAt('b1', 100), 1)->gained);
         $tracker->readAgain('member:8', 'core-rules');
-        $tracker->record('member:8', $document, $document->positionAt('b1', 100));
+        $tracker->record('member:8', $document, $document->positionAt('b1', 100), 2);
 
         self::assertSame(['ReadingStarted', 'ReadingCompleted', 'ReadingStarted', 'ReadingCompleted'], $this->service('app.heard', HeardEvents::class)->heard);
         self::assertSame(2, $tracker->current('member:8', 'core-rules')->reading);

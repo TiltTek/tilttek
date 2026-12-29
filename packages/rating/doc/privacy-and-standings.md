@@ -49,6 +49,11 @@ the highest score reached and the last result counted. Show a private rating to 
 `RatingChange` of `record()` — on the member's own page. A friendly game, played outside the ratings, is there for the
 members who do not want to be rated at all.
 
+In an Elo duel, a member who knows their rating before and after the game, and K, can work out their opponent's exact
+rating, even a private one: with a K of 20, a win at 1 500 that gives 12 points tells of an opponent at about 1 570.
+While an opponent's rating is private, show neither the change nor the new rating right after the game: update what the
+member sees after several games. With more players, or with OpenSkill, the change still says something of the others.
+
 ## Export and erasure
 
 ```php
@@ -57,4 +62,29 @@ $ratings->forget('member-1042');   // erased
 ```
 
 `forget()` erases the member's ratings; the results stay in their source, whose erasure of the member is the source's
-own. A replay after it rates the member again only if the source still names them.
+own. Erase the member from the source of results first, then call `forget()`: a replay between the two would rate them
+again.
+
+With `phil/privacy-bundle`, an eraser of the application does it. The bundle runs the erasers in the order of their
+module names, so `tilttek_rating` comes after `tilttek_play_log`; name a source of your own so that it comes first too:
+
+```php
+final readonly class RatingEraser implements PersonalDataEraser
+{
+    public function __construct(private Ratings $ratings)
+    {
+    }
+
+    public function module(): ModuleName
+    {
+        return ModuleName::fromString('tilttek_rating');
+    }
+
+    public function erase(DataSubject $subject): ErasureReport
+    {
+        $this->ratings->forget('member-'.$subject->value);   // the identifier the results are recorded with
+
+        return ErasureReport::of('tilttek_rating', ['app_rating' => ErasureEffect::Deleted]);   // your table
+    }
+}
+```

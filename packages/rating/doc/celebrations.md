@@ -11,8 +11,10 @@ it, with the celebration component of the PHIL UX kit or anything else.
 | `Event\PeakReached` | After `RatingChanged`, when the member's score goes above the highest they reached, once they played the rated games `celebrateAfter` asks for | `game`, `member`, `result` |
 
 Every event carries identifiers only, never a rating: a listener reads the rating from the store, and shows it to the
-member alone unless the member made it public. A friendly result and a replay dispatch nothing. `celebrateAfter`, 5 by
-default, keeps the first games of a member — where a rating moves the most — from being celebrated each time.
+member alone unless the member made it public; after a duel, even the member's own rating [tells of the
+opponent's](privacy-and-standings.md#showing-a-rating). A friendly result and a replay dispatch nothing.
+`celebrateAfter`, 5 by default, keeps the first games of a member — where a rating moves the most — from being
+celebrated each time.
 
 An event is dispatched at least once: one whose listener failed is dispatched again when the result is recorded
 again or delivered, see [Recording results](recording-results.md#the-events). A listener that plays a celebration or

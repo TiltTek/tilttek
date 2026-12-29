@@ -12,5 +12,6 @@ Every exception of the library implements `Exception\ReferralsException`: catch 
 `ReferralRefused` and `UnknownReferralCode` extend `DomainException`; `ReferralConflict` extends `RuntimeException`;
 `InvalidReferral` extends `InvalidArgumentException`.
 
-The exceptions of `tilttek/points` reach the caller unchanged: `MovementConflict` when a key of a referral is written
-in the ledger for other points.
+The exceptions of `tilttek/points` reach the caller unchanged: `MovementConflict` when a key of a referral is written in
+the ledger for other points, `UnknownCurrency` when the points do not know the currency of the terms, before the
+referral is settled.

@@ -8,7 +8,8 @@ use RuntimeException;
 
 /**
  * The ratings changed between their reading and their writing: another result of the same players was recorded at the
- * same time. Nothing was written; the result is recorded again.
+ * same time, or a rating of the game changed during its replay. Nothing was written; the result is recorded again, or
+ * the replay run again.
  */
 final class RatingConflict extends RuntimeException implements RatingException
 {

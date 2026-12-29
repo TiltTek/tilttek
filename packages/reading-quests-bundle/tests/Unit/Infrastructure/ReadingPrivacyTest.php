@@ -9,6 +9,7 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\ReadingQuests\ReadingGoal;
+use Tilttek\ReadingQuests\ReadingTotal;
 use Tilttek\ReadingQuests\ReadingUnit;
 use Tilttek\ReadingQuestsBundle\Domain\ValueObject\StoredReading;
 use Tilttek\ReadingQuestsBundle\Infrastructure\Doctrine\DbalGoalRepository;
@@ -47,7 +48,7 @@ final class ReadingPrivacyTest extends TestCase
 
     public function testTheExportListsEveryReadingAndEveryGoal(): void
     {
-        $this->readings->save(Shelf::READER, Shelf::BOOK, new StoredReading(1, Shelf::progressAt(3, true)));
+        $this->readings->save(Shelf::READER, Shelf::BOOK, new StoredReading(1, Shelf::progressAt(3, true), 0, new ReadingTotal(ReadingUnit::Pages, 200)));
         $this->readings->save(Shelf::READER, 'zine', new StoredReading(1, Shelf::progressAt(1)));
         $this->readings->save(Shelf::READER, 'unopened', StoredReading::first());
         $this->readings->save('member:45', Shelf::BOOK, new StoredReading(1, Shelf::progressAt(2)));
@@ -57,9 +58,9 @@ final class ReadingPrivacyTest extends TestCase
 
         self::assertSame([
             'readings' => [
-                ['book' => Shelf::BOOK, 'reading' => 1, 'block' => 'b3', 'offset' => 99, 'furthest_percent' => 100, 'updated_at' => '2026-12-01T09:00:00.000+00:00', 'completed_at' => '2026-12-01T09:00:00.000+00:00'],
-                ['book' => 'unopened', 'reading' => 1, 'block' => null, 'offset' => null, 'furthest_percent' => 0, 'updated_at' => null, 'completed_at' => null],
-                ['book' => 'zine', 'reading' => 1, 'block' => 'b1', 'offset' => 0, 'furthest_percent' => 25, 'updated_at' => '2026-12-01T09:00:00.000+00:00', 'completed_at' => null],
+                ['book' => Shelf::BOOK, 'reading' => 1, 'block' => 'b3', 'offset' => 99, 'furthest_percent' => 100, 'updated_at' => '2026-12-01T09:00:00.000+00:00', 'completed_at' => '2026-12-01T09:00:00.000+00:00', 'unit' => 'pages', 'total' => 200],
+                ['book' => 'unopened', 'reading' => 1, 'block' => null, 'offset' => null, 'furthest_percent' => 0, 'updated_at' => null, 'completed_at' => null, 'unit' => null, 'total' => null],
+                ['book' => 'zine', 'reading' => 1, 'block' => 'b1', 'offset' => 0, 'furthest_percent' => 25, 'updated_at' => '2026-12-01T09:00:00.000+00:00', 'completed_at' => null, 'unit' => null, 'total' => null],
             ],
             'goals' => [
                 ['year' => 2026, 'target' => 600, 'unit' => 'minutes'],

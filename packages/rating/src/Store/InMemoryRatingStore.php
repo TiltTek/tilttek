@@ -96,9 +96,14 @@ final class InMemoryRatingStore implements RatingStore
     }
 
     #[Override]
-    public function replace(string $game, array $ratings, array $results): void
+    public function replace(string $game, array $ratings, array $results, array $read): void
     {
         $before = $this->ratings[$game] ?? [];
+
+        if (\count($before) !== \count($read) || array_any($read, static fn (MemberRating $rating): bool => !isset($before[$rating->member]) || $before[$rating->member]->version !== $rating->version || $before[$rating->member]->lastResult !== $rating->lastResult)) {
+            throw RatingConflict::because(\sprintf('The ratings of the game %s changed during the replay.', $game));
+        }
+
         $this->ratings[$game] = [];
         $this->results[$game] = array_fill_keys($results, true);
         unset($this->undelivered[$game]);

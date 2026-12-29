@@ -14,6 +14,7 @@ use Tilttek\Rating\Elo\KFactor;
 use Tilttek\Rating\Elo\KFactorStep;
 use Tilttek\Rating\Exception\InvalidRating;
 use Tilttek\Rating\GameResult;
+use Tilttek\Rating\MemberRating;
 use Tilttek\Rating\OpenSkill\SkillRating;
 use Tilttek\Rating\Tests\Unit\Fixture\Current;
 
@@ -148,6 +149,21 @@ final class EloSystemTest extends TestCase
                 self::assertSame('An Elo rating is its hundredths, a whole number.', $invalid->getMessage());
             }
         }
+    }
+
+    public function testTheChangeOfADuelTellsTheRatingOfTheOpponent(): void
+    {
+        $system = new EloSystem(new KFactor(20));
+        $current = [
+            'ann' => new MemberRating('chess', 'ann', 'elo', new EloRating(150_000), 150_000),
+            'bob' => new MemberRating('chess', 'bob', 'elo', new EloRating(157_044), 157_044),
+        ];
+
+        $change = $this->elo($system->rate(GameResult::duel('r1', 'chess', $this->at(), 'ann', 'bob'), $current)['ann'])->hundredths - 150_000;
+        $expected = 1 - $change / 2_000;
+
+        self::assertSame(1_200, $change);
+        self::assertEqualsWithDelta(1_570.44, 1_500 + 400 * log10(1 / $expected - 1), 0.5);
     }
 
     public function testASkillIsNotReadAsAnEloRating(): void

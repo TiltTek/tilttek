@@ -62,4 +62,7 @@ read only when `Terms::$referrerSeniority` or `Terms::$newcomerWindow` is set.
 | `referrerSeniority` | null, off | An ISO 8601 duration such as `P7D` |
 | `newcomerWindow` | null, off | An ISO 8601 duration such as `P2D` |
 
+`P1D` is a calendar day, in the timezone of the clock: 23 or 25 hours when the time changes. Write `PT24H` for exactly
+24 hours.
+
 A change of the points applies to the referrals settled afterwards; a referral already settled keeps its amounts.

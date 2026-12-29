@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Referrals\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -15,6 +16,7 @@ use Symfony\Component\Clock\MockClock;
 use Tilttek\Points\Currencies;
 use Tilttek\Points\Currency;
 use Tilttek\Points\Exception\MovementConflict;
+use Tilttek\Points\Exception\UnknownCurrency;
 use Tilttek\Points\Ledger\InMemoryLedger;
 use Tilttek\Points\MovementKey;
 use Tilttek\Points\Points;
@@ -215,6 +217,17 @@ final class ReferralsTest extends TestCase
         self::assertSame(ReferralStatus::Pending, $this->referrals(terms: $terms)->refer($code, $this->member(2))->status);
     }
 
+    public function testADayIsACalendarDayAndTwentyFourHoursAreExact(): void
+    {
+        // The night of 13 to 14 March 2027 is an hour short in Toronto: a calendar day before noon is 23 hours before.
+        $this->clock = new MockClock(new DateTimeImmutable('2027-03-14 12:00:00', new DateTimeZone('America/Toronto')));
+        $code = $this->referrals()->code($this->member(1))->value;
+        $this->joined->dates['member:2'] = new DateTimeImmutable('2027-03-13 16:30:00 UTC');
+
+        $this->assertRefused(Refusal::NotNewcomer, fn (): Referral => $this->referrals(terms: new Terms(newcomerWindow: 'P1D'))->refer($code, $this->member(2)));
+        self::assertSame(ReferralStatus::Pending, $this->referrals(terms: new Terms(newcomerWindow: 'PT24H'))->refer($code, $this->member(2))->status);
+    }
+
     public function testTheRewardWaitsForARealFirstAction(): void
     {
         $this->refer(1, 2);
@@ -269,6 +282,30 @@ final class ReferralsTest extends TestCase
         self::assertSame(20, $this->points->balance($this->member(2), 'stars'));
         self::assertSame(0, $this->points->balance($this->member(1)));
         self::assertSame('issuance:campaign:friends', $this->points->history($this->member(1), 'stars')[0]->movement->debit->toString());
+    }
+
+    public function testACurrencyThePointsDoNotKnowSettlesNothing(): void
+    {
+        $this->refer(1, 2);
+        $this->act(2);
+        $referrals = $this->referrals(terms: new Terms(currency: 'gems'));
+
+        try {
+            $referrals->reward($this->member(2));
+            self::fail('A reward was given in a currency the points do not know.');
+        } catch (UnknownCurrency $unknownCurrency) {
+            self::assertSame('No currency of points is named "gems".', $unknownCurrency->getMessage());
+        }
+
+        self::assertSame(10, $referrals->remaining($this->member(1)));
+        self::assertSame(ReferralStatus::Pending, $this->store->ofNewcomer($this->member(2))?->status);
+
+        $reward = $this->referrals(terms: new Terms(currency: 'stars'))->reward($this->member(2));
+
+        self::assertTrue($reward?->new);
+        self::assertSame(100, $this->points->balance($this->member(1), 'stars'));
+        self::assertSame(50, $this->points->balance($this->member(2), 'stars'));
+        self::assertSame(9, $referrals->remaining($this->member(1)));
     }
 
     public function testARewardAskedAgainGivesNothingMore(): void
@@ -507,6 +544,12 @@ final class ReferralsTest extends TestCase
         self::assertFalse($reward?->new);
         self::assertSame(100, $reward->referrerPoints);
         self::assertSame(0, $this->points->balance($this->member(1)));
+
+        $this->referrals()->erase($this->member(2));
+        $this->ledger->eraseMember($this->member(2));
+
+        self::assertNull($this->referrals()->reward($this->member(2)));
+        self::assertSame(0, $this->points->balance($this->member(2)));
     }
 
     private function referrals(?ReferralStore $store = null, ?Terms $terms = null, ?Randomizer $randomizer = null): Referrals

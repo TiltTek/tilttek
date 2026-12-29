@@ -18,7 +18,8 @@ final readonly class RatingChange
     }
 
     /**
-     * The change in hundredths: above 0 for a gain.
+     * The change in hundredths: above 0 for a gain. After an Elo duel, it lets the member work out their opponent's
+     * rating, even a private one: `doc/privacy-and-standings.md` says what to show instead.
      */
     public function delta(): int
     {

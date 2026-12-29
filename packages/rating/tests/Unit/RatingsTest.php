@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tilttek\Rating\Tests\Unit;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Rating\Elo\EloRating;
 use Tilttek\Rating\Elo\EloSystem;
@@ -25,6 +27,7 @@ use Tilttek\Rating\RatingChange;
 use Tilttek\Rating\Ratings;
 use Tilttek\Rating\Store\InMemoryRatingStore;
 use Tilttek\Rating\Tests\Unit\Fixture\ForgetfulStore;
+use Tilttek\Rating\Tests\Unit\Fixture\InterleavingSource;
 use Tilttek\Rating\Tests\Unit\Fixture\ListSource;
 use Tilttek\Rating\Tests\Unit\Fixture\RecordingDispatcher;
 use Tilttek\Rating\Tests\Unit\Fixture\ReplaceSpy;
@@ -285,6 +288,69 @@ final class RatingsTest extends TestCase
             self::assertSame(2, $ratings->replay('chess'));
             self::assertSame($recorded, $this->values($this->store->ofGame('chess')));
             self::assertSame('42', $ratings->standings('chess')[0]->member);
+        }
+    }
+
+    /**
+     * @param Closure(Ratings, InMemoryRatingStore, self): mixed $meanwhile
+     */
+    #[DataProvider('provideAReplayNeverUndoesWhatChangedMeanwhileCases')]
+    public function testAReplayNeverUndoesWhatChangedMeanwhile(Closure $meanwhile): void
+    {
+        $results = [GameResult::duel('r1', 'chess', $this->at(1), 'ann', 'bob'), GameResult::duel('r2', 'chess', $this->at(2), 'ann', 'bob')];
+        $other = $this->ratings();
+        $other->record($results[0]);
+        $other->publish('chess', 'ann');
+
+        $changed = null;
+        $source = new InterleavingSource($results, function () use ($meanwhile, $other, &$changed): void {
+            $meanwhile($other, $this->store, $this);
+            $changed = $this->store->ofGame('chess');
+        });
+
+        try {
+            new Ratings($this->store, new EloSystem(), source: $source)->replay('chess');
+            self::fail('A replay replaced ratings that changed since it read them.');
+        } catch (RatingConflict $ratingConflict) {
+            self::assertSame('The ratings of the game chess changed during the replay.', $ratingConflict->getMessage());
+        }
+
+        self::assertNotNull($changed);
+        self::assertEquals($changed, $this->store->ofGame('chess'));
+        self::assertTrue($this->store->hasRecorded('chess', 'r1'));
+        self::assertFalse($this->store->hasRecorded('chess', 'r2'));
+
+        $this->source->results = $results;
+        self::assertSame(2, $other->replay('chess'));
+        self::assertSame(2, $other->replay('chess'));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Ratings, InMemoryRatingStore, self): mixed}>
+     */
+    public static function provideAReplayNeverUndoesWhatChangedMeanwhileCases(): iterable
+    {
+        yield 'a member hides their rating' => [static fn (Ratings $ratings): MemberRating => $ratings->hide('chess', 'ann')];
+        yield 'a member is erased' => [static fn (Ratings $ratings) => $ratings->forget('ann')];
+        yield 'a result is recorded' => [static fn (Ratings $ratings, InMemoryRatingStore $store, self $test): array => $ratings->record(GameResult::duel('r3', 'chess', $test->at(3), 'ann', 'bob'))];
+        yield 'a member plays their first games' => [static fn (Ratings $ratings, InMemoryRatingStore $store, self $test): array => $ratings->record(GameResult::duel('r3', 'chess', $test->at(3), 'cy', 'dee'))];
+        yield 'an erased member plays again, back at the same version' => [static function (Ratings $ratings, InMemoryRatingStore $store, self $test): void {
+            $ratings->forget('bob');
+            $store->save([MemberRating::initial('chess', 'bob', new EloSystem())->after(new EloRating(150_000), 150_000, 'r3')]);
+        }];
+    }
+
+    public function testAResultRecordedDuringAReplayKeepsItsEvents(): void
+    {
+        $event = new RatingChanged('chess', 'ann', 'r1');
+        $kept = MemberRating::initial('chess', 'ann', new EloSystem())->after(new EloRating(150_000), 150_000, 'r1');
+        $source = new InterleavingSource([GameResult::duel('r1', 'chess', $this->at(1), 'ann', 'bob')], fn () => $this->store->save([$kept], 'r1', [$event]));
+
+        try {
+            new Ratings($this->store, new EloSystem(), source: $source)->replay('chess');
+            self::fail('A replay cancelled the events of a result recorded while it ran.');
+        } catch (RatingConflict) {
+            self::assertEquals([$event], $this->store->undelivered('chess', 'r1'));
         }
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a99ecb63c8c9b1d2ec68e1b8a597d202942ae903f2e608d130719e9cfbec12df -->
+<!-- phil-dev source-sha256=e7039bb4f577bdad2f86d728eded9986dd4861dcda54cf6ecc0ff6883f32b8ed -->
 # Vie privée
 
 Quand `phil/privacy-bundle` est installé et que les lectures sont gardées en base de données, `ReadingPrivacy` prend
@@ -11,7 +11,7 @@ lecteur du genre de `privacy.member_kind` : la personne 44 est `member:44` par d
 {
     "readings": [
         {"book": "core-rules", "reading": 1, "block": "chapter-3", "offset": 120, "furthest_percent": 42,
-         "updated_at": "2026-12-01T20:15:03.250+00:00", "completed_at": null}
+         "updated_at": "2026-12-01T20:15:03.250+00:00", "completed_at": null, "unit": "pages", "total": 320}
     ],
     "goals": [
         {"year": 2026, "target": 12, "unit": null}
@@ -22,6 +22,9 @@ lecteur du genre de `privacy.member_kind` : la personne 44 est `member:44` par d
 Chaque lecture de chaque livre, par livre puis par numéro, et chaque objectif, par année. Un lecteur qui n'a ni l'un
 ni l'autre n'exporte rien. La citation qui ancre une position est un texte du livre, non du lecteur : elle est laissée
 de côté.
+
+`unit` et `total` disent ce que comptait le livre entier au début de la lecture ; les deux sont null pour une lecture
+non commencée.
 
 ## L'effacement
 

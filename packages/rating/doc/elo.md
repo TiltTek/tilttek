@@ -52,4 +52,5 @@ steady.
 
 A rating is kept in hundredths of a point, `EloRating::$hundredths`, and each change is rounded once: the ratings carry
 no fraction from one game to the next, so a replay gives the same values. The standings show `MemberRating::value()`,
-the rating to two decimals.
+the rating to two decimals. After a duel, the change tells of the opponent's rating: see [Showing a
+rating](privacy-and-standings.md#showing-a-rating).

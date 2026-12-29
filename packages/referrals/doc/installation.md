@@ -43,6 +43,9 @@ $referrals = new Referrals(
 The same `MemberSince` serves `tilttek/exchange` and `tilttek/referrals`: an application implements it once. Without
 it, a guard on dates refuses every member, since no joining date is known.
 
+`P1D` is a calendar day, in the timezone of the clock: 23 or 25 hours when the time changes. Write `PT24H` for exactly
+24 hours.
+
 `Referrals` keeps no state between two calls: one instance serves every request, in a worker as in a request. The
 store and the ports it is given keep that promise too.
 

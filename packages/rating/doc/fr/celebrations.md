@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=570ea7d974a836613e1fda88399687eb5e45b47f43e3616c0bb2b54c9e4f8bd9 -->
+<!-- phil-dev source-sha256=97303785217eb94355f5f46360898d17cbcab1448710298af4499ebc725039f7 -->
 # Célébrations
 
 Une cote qui monte est un moment à célébrer, et une nouvelle cote record l'est encore plus. La bibliothèque dit quand ;
@@ -12,9 +12,10 @@ la page le joue, avec le composant de célébration du kit PHIL UX ou autre chos
 | `Event\PeakReached` | Après `RatingChanged`, quand le score du membre dépasse le plus haut qu'il a atteint, une fois qu'il a joué les parties cotées que demande `celebrateAfter` | `game`, `member`, `result` |
 
 Chaque événement ne porte que des identifiants, jamais une cote : un écouteur lit la cote dans le dépôt de stockage, et
-ne la montre qu'au membre, sauf si le membre l'a rendue publique. Un résultat amical et une relecture n'envoient rien.
-`celebrateAfter`, à 5 par défaut, évite que les premières parties d'un membre — celles où une cote bouge le plus — soient
-célébrées chaque fois.
+ne la montre qu'au membre, sauf si le membre l'a rendue publique ; après un duel, même la cote du membre [révèle celle
+de l'adversaire](privacy-and-standings.md#montrer-une-cote). Un résultat amical et une relecture n'envoient rien.
+`celebrateAfter`, à 5 par défaut, évite que les premières parties d'un membre — celles où une cote bouge le plus —
+soient célébrées chaque fois.
 
 Un événement est envoyé au moins une fois : celui dont l'écouteur a échoué est envoyé de nouveau quand le résultat est
 enregistré de nouveau ou remis, voir [Enregistrer des résultats](recording-results.md#les-événements). Un écouteur qui

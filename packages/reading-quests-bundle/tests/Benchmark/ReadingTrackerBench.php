@@ -54,6 +54,6 @@ final class ReadingTrackerBench
     public function benchRecordAPosition(): void
     {
         $this->block = ($this->block + 1) % 2_000;
-        $this->tracker->record('member:0', $this->document, $this->document->positionAt('b'.$this->block));
+        $this->tracker->record('member:0', $this->document, $this->document->positionAt('b'.$this->block), 1);
     }
 }

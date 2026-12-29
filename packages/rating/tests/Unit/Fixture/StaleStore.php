@@ -49,9 +49,9 @@ final readonly class StaleStore implements RatingStore
     }
 
     #[Override]
-    public function replace(string $game, array $ratings, array $results): void
+    public function replace(string $game, array $ratings, array $results, array $read): void
     {
-        $this->store->replace($game, $ratings, $results);
+        $this->store->replace($game, $ratings, $results, $read);
     }
 
     #[Override]
