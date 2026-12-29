@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49ad4e7a5d58c6713fbfa968a6047499dea2077a5a9e39b4e675a7a8928a8f9f -->
+<!-- phil-dev source-sha256=2d756ec5083a3473a46a554beeb38e226542ea2dbf8ef6e9b31c44cde795be53 -->
 # Exceptions
 
 Toutes les exceptions de la bibliothèque implémentent `Exception\ReferralsException` : attrapez celle-ci pour les
@@ -15,4 +15,5 @@ attraper toutes.
 `InvalidReferral` étend `InvalidArgumentException`.
 
 Les exceptions de `tilttek/points` parviennent telles quelles à l'appelant : `MovementConflict` quand une clé d'un
-parrainage est écrite dans le grand livre pour d'autres points.
+parrainage est écrite dans le grand livre pour d'autres points, `UnknownCurrency` quand les points ne connaissent pas la
+devise des conditions, avant le règlement du parrainage.

@@ -12,6 +12,7 @@ use Random\Randomizer;
 use Tilttek\Exchange\MemberSince;
 use Tilttek\Exchange\NoMemberSince;
 use Tilttek\Points\Exception\MovementConflict;
+use Tilttek\Points\Exception\UnknownCurrency;
 use Tilttek\Points\Points;
 use Tilttek\Referrals\Contract\FirstActions;
 use Tilttek\Referrals\Contract\NoSamePersonSignal;
@@ -111,6 +112,7 @@ final readonly class Referrals
      *
      * @throws ReferralRefused  when the newcomer has made no first action since the referral, or the application tells
      *                          the two members are one person
+     * @throws UnknownCurrency  when the points do not know the currency of the terms; the referral is not settled
      * @throws MovementConflict when a key of the referral is written in the ledger for other points
      */
     public function reward(ResourceReference $newcomer): ?Reward
@@ -166,7 +168,8 @@ final readonly class Referrals
 
     /**
      * Erases the member's referrals: no code or referral links them to another member afterwards. Their points are
-     * erased by `tilttek/points`.
+     * erased by `tilttek/points`. Call it before `Points::erase()`: a reward asked again between the two would credit
+     * the erased member anew.
      */
     public function erase(ResourceReference $member): Erasure
     {
@@ -175,6 +178,7 @@ final readonly class Referrals
 
     /**
      * @throws ReferralRefused
+     * @throws UnknownCurrency
      */
     private function settle(Referral $referral): ?Referral
     {
@@ -189,6 +193,9 @@ final readonly class Referrals
         if (!Erasure::isErased($referral->referrer) && $this->samePerson->same($referral->referrer, $referral->newcomer)) {
             return $this->store->refuse($referral->id, $now);
         }
+
+        // Refuses a currency the points do not know before the referral is settled and takes a place of the cap.
+        $this->points->balance($referral->newcomer, $this->terms->currency);
 
         return $this->store->settle($referral->id, $this->terms->referrerPoints, $this->terms->newcomerPoints, $this->terms->maxRewards, $now);
     }

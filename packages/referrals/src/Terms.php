@@ -15,6 +15,9 @@ use Tilttek\Referrals\Exception\InvalidReferral;
  * The terms of the referrals: the points each side receives, how many referrals a referrer is rewarded for in all, the
  * currency and the issuance account of `tilttek/points`, and the two guards on dates — how long the referrer must have
  * been a member, and how soon after joining a newcomer may be referred —, off until the application sets them.
+ *
+ * `P1D` is a calendar day, in the timezone of the clock: 23 or 25 hours when the time changes. `PT24H` is exactly 24
+ * hours.
  */
 final readonly class Terms
 {

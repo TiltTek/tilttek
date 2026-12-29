@@ -58,6 +58,8 @@ The ledger writes a key once, so the reward asked again, or by two processes at 
 `Reward::$new` says whether this call wrote a movement. A payment cut short between the settlement and the grants is
 completed by the next call. A member who was not referred has no reward: `reward()` returns null.
 
+A currency the points do not know throws `UnknownCurrency`; the referral stays pending.
+
 ## The cap
 
 The cap counts the referrals that gave the referrer points, ever. It holds when two newcomers of the same referrer act
@@ -83,3 +85,34 @@ and the points each side received.
 The keys of the movements carry the referral's random identifier, never a member: once the referral names
 `erased:member`, the ledger links nobody. The points themselves are erased by `Points::erase()`, which the
 application calls too.
+
+Erase the referrals first, then the points: `reward()` asks for both sides again each time, and the keys that stop a
+second payment go with the points.
+
+With `phil/privacy-bundle`, an eraser of the application does it. The bundle runs the erasers in the order of their
+module names: `referrals` comes before `tilttek_points`, the module of `tilttek/points-bundle`, where a name such as
+`tilttek_referrals` would come after it.
+
+```php
+final readonly class ReferralsEraser implements PersonalDataEraser
+{
+    public function __construct(private Referrals $referrals)
+    {
+    }
+
+    public function module(): ModuleName
+    {
+        return ModuleName::fromString('referrals');
+    }
+
+    public function erase(DataSubject $subject): ErasureReport
+    {
+        $this->referrals->erase(ResourceReference::of('member', $subject->value));
+
+        return ErasureReport::of('referrals', ['app_referral' => ErasureEffect::Redacted]);   // your table
+    }
+}
+```
+
+When this step fails, the bundle still erases the points: do not call `reward()` for this member, nor for the newcomers
+they referred, before the erasure was run again.

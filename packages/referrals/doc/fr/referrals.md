@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca76592bb538421f352562bb0e5c26c0f5dfebff92adf4e8049894031435e8d9 -->
+<!-- phil-dev source-sha256=65d1c6059c6ad0f8b72d796ed86979d1f64ebc42a48146f0a04959ded9b4b175 -->
 # Parrainer et récompenser
 
 ## Le code
@@ -61,6 +61,8 @@ même moment, ne donne rien de plus : `Reward::$new` indique si cet appel a écr
 entre le règlement et les octrois est terminé par l'appel suivant. Un membre qui n'a pas été parrainé n'a pas de
 récompense : `reward()` renvoie null.
 
+Une devise que les points ne connaissent pas lance `UnknownCurrency` ; le parrainage reste en attente.
+
 ## Le plafond
 
 Le plafond compte les parrainages qui ont donné des points au parrain, au total. Il tient quand deux nouveaux du même
@@ -87,3 +89,34 @@ plus ancien au plus récent, au plus 100 à la fois. Un `Referral` contient son 
 Les clés des mouvements portent l'identifiant aléatoire du parrainage, jamais un membre : une fois que le parrainage
 nomme `erased:member`, le grand livre ne relie personne. Les points eux-mêmes sont effacés par `Points::erase()`, que
 l'application appelle aussi.
+
+Effacez les parrainages d'abord, les points ensuite : `reward()` redemande les deux parts à chaque appel, et les clés
+qui empêchent un second versement partent avec les points.
+
+Avec `phil/privacy-bundle`, un effaceur de l'application s'en charge. Le bundle lance les effaceurs dans l'ordre des
+noms de leurs modules : `referrals` passe avant `tilttek_points`, le module de `tilttek/points-bundle`, alors qu'un nom
+comme `tilttek_referrals` passerait après.
+
+```php
+final readonly class ReferralsEraser implements PersonalDataEraser
+{
+    public function __construct(private Referrals $referrals)
+    {
+    }
+
+    public function module(): ModuleName
+    {
+        return ModuleName::fromString('referrals');
+    }
+
+    public function erase(DataSubject $subject): ErasureReport
+    {
+        $this->referrals->erase(ResourceReference::of('member', $subject->value));
+
+        return ErasureReport::of('referrals', ['app_referral' => ErasureEffect::Redacted]);   // your table
+    }
+}
+```
+
+Si cette étape échoue, le bundle efface quand même les points : n'appelez pas `reward()` pour ce membre, ni pour les
+nouveaux qu'il a parrainés, avant d'avoir relancé l'effacement.

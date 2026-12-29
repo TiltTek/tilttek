@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e187da281cd1f0adf259c45e615eed0f0d2666f483bf53af0f9fe4baf1d1dc13 -->
+<!-- phil-dev source-sha256=b70c7cc571e3d63b4f434b3338228fa6389dc61524506a8ac3a5e9bba30851ea -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -65,5 +65,8 @@ Il n'est lu que si `Terms::$referrerSeniority` ou `Terms::$newcomerWindow` est r
 | `source` | `referrals` | Un nom de compte d'émission de `tilttek/points` |
 | `referrerSeniority` | null, désactivé | Une durée ISO 8601 comme `P7D` |
 | `newcomerWindow` | null, désactivé | Une durée ISO 8601 comme `P2D` |
+
+`P1D` est un jour civil, dans le fuseau de l'horloge : 23 ou 25 heures au changement d'heure. Écrivez `PT24H` pour
+exactement 24 heures.
 
 Un changement des points s'applique aux parrainages réglés ensuite ; un parrainage déjà réglé garde ses montants.
