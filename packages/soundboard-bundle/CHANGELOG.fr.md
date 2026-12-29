@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8f838861d1d54eadf20dc5d68304fa69ddcc1f606928ee56293f8b98b5a88ee -->
+<!-- phil-dev source-sha256=7084f77ada1cc5b399f5c3b4bd615e2c7ddacd3484e751afeb5283e2d18e581b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.1.1-alpha.
 
 - Exige `tilttek/soundboard` 0.2. Le lecteur ne lit pas encore ses parties de boucle, ses fondus enchaînés et ses
   intensités : une ambiance et une liste de lecture jouent comme avant.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.1.0-alpha - 2026-12-26
 

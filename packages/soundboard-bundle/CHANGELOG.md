@@ -14,6 +14,7 @@ The next version is 0.1.1-alpha.
 
 - Requires `tilttek/soundboard` 0.2. Its loop spans, fades between tracks and loudness are not read by the player yet:
   an ambience and a playlist play as before.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ## 0.1.0-alpha - 2026-12-26
 

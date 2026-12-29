@@ -25,7 +25,7 @@
         "php": ">=8.5",
         "ext-filter": "*",
         "phil/ddd": "^0.1@dev",
-        "phil/ddd-bundle": "^0.5@dev",
+        "phil/ddd-bundle": "^0.5@dev || ^0.6@dev",
         "phil/resource": "^0.1@dev",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",
