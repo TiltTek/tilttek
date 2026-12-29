@@ -144,18 +144,25 @@ final readonly class PlayLog
     /**
      * The member confirms their seat: the play counts for them. Confirming it again changes nothing.
      *
+     * @param int|null $version the version of the play the member was shown, so that they do not agree to another
+     *                          group than the one they read; null confirms the play as it is kept now
+     *
      * @throws InvalidPlay  when the member is not an identifier
      * @throws PlayNotFound when no play has the identifier
      * @throws PlayRefused  when the member holds no seat of the play
-     * @throws PlayConflict when the play changed meanwhile
+     * @throws PlayConflict when the play is no longer at that version, or changed meanwhile
      */
-    public function confirm(string $id, string $member): Play
+    public function confirm(string $id, string $member, ?int $version = null): Play
     {
         $before = $this->play($id);
         $seat = $this->seatOf($before, $member);
 
         if ($seat->confirmed) {
             return $before;
+        }
+
+        if (null !== $version && $version !== $before->version) {
+            throw PlayConflict::changed($id);
         }
 
         return $this->keep($before, $this->replaced($before, $member, $seat->withConfirmed(true)), false);

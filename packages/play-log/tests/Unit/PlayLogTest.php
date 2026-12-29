@@ -372,6 +372,25 @@ final class PlayLogTest extends TestCase
         self::assertSame([], $this->observed->take());
     }
 
+    public function testAConfirmationHoldsForTheVersionRead(): void
+    {
+        $read = $this->log->record($this->play());
+        $this->log->correct($read, 'ana');
+
+        try {
+            $this->log->confirm('p1', 'bo', $read->version);
+            self::fail('A seat was confirmed on a play changed since it was read.');
+        } catch (PlayConflict $playConflict) {
+            self::assertSame('The play p1 changed since it was read.', $playConflict->getMessage());
+        }
+
+        self::assertFalse($this->log->play('p1')->seat('bo')?->confirmed);
+        $confirmed = $this->log->confirm('p1', 'bo', $read->version + 1);
+        self::assertTrue($confirmed->seat('bo')?->confirmed);
+        // The seat is confirmed already: sent twice, the confirmation is not refused.
+        self::assertEquals($confirmed, $this->log->confirm('p1', 'bo', $read->version));
+    }
+
     public function testOnlyAMemberOfThePlayConfirms(): void
     {
         $this->log->record($this->play());

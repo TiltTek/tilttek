@@ -17,6 +17,8 @@ The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
   one group to another: the observer is told `SeatPending` and `SeatUnlinked`, and the play counts for the member again
   once they confirm. The seat of the member who recorded the play, and those `PlayerConsent` allows for the new group,
   stay confirmed. A play already moved to another group stays as it is.
+- `PlayLog::confirm()` takes the version of the play the member was shown, and raises `PlayConflict` when the play is no
+  longer at it: a confirmation could hold for a group given to the play after the member read it.
 - An agreement given beforehand held for every group: a member who accepted the plays of one group was named to any
   other. It now holds for the group `PlayerConsent` is asked about.
 

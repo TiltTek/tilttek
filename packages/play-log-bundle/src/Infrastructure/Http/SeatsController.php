@@ -61,7 +61,7 @@ final readonly class SeatsController
                 throw PlayConflict::changed($play);
             }
 
-            $this->log->confirm($play, $member);
+            $this->log->confirm($play, $member, $read->version);
         }, self::PENDING);
     }
 

@@ -71,7 +71,10 @@ l'appelant :
 - une correction ne nomme jamais un membre qui a refusé sa place dans la partie, quel que soit le consentement : elle
   est refusée tant que ce membre n'a pas levé son refus.
 
-`PlayLog::confirm()` confirme la place du membre lui-même ; la confirmer de nouveau ne change rien. `PlayLog::decline()`
+`PlayLog::confirm()` confirme la place du membre lui-même ; la confirmer de nouveau ne change rien. Donnez-lui la
+version de la partie montrée au membre, `Play::$version` : une partie changée depuis, qu'un autre groupe lit peut-être,
+lève `PlayConflict`, et la place attend toujours. Sans version, la partie est confirmée telle qu'elle est gardée.
+`PlayLog::decline()`
 la rend anonyme, qu'elle ait été confirmée ou non : son score et sa victoire restent, de sorte que la partie se lit
 toujours de la même façon, et elle ne compte plus pour le membre. La partie garde le membre dans `Play::$declined`, la
 liste de la correction n'étant jamais lue, de sorte que le membre qui l'a enregistrée ne peut pas le lier de nouveau.
