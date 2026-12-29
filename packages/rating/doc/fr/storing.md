@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02a5ca22d7f638ce075a01a66dcb03ce9b1eb901dd9b6b8ed28b67e6fbdf5cbd -->
+<!-- phil-dev source-sha256=b10e15dfb161e01df6298fea8e04c421f5fdfab6855b5234edacb460475dc79b -->
 # Stockage
 
 `Contract\RatingStore` garde un `MemberRating` par membre et par jeu :
@@ -12,7 +12,7 @@
 | `markDelivered($game, $result, ...$keys)` | Oublie les événements de ces clés, envoyés sans exception |
 | `standings($game, $limit, $minGames)` | Les cotes publiques qui ont au moins `$minGames` parties cotées, et une au moins, le score le plus haut d'abord, puis par membre |
 | `ofGame($game)` | Chaque cote du jeu |
-| `replace($game, $ratings, $results)` | Remplace d'un coup chaque cote du jeu, et les résultats qu'il compte : ce qu'une relecture a calculé ; les événements du jeu pas encore remis sont annulés |
+| `replace($game, $ratings, $results, $read)` | Remplace d'un coup chaque cote du jeu, et les résultats qu'il compte : ce qu'une relecture a calculé ; les événements du jeu pas encore remis sont annulés ; `RatingConflict` quand les cotes ne sont plus celles de `$read`, données par `ofGame()` avant la relecture |
 | `ofMember($member)` | Chaque cote du membre |
 | `forget($member)` | Efface chaque cote du membre, et les événements à son sujet pas encore remis |
 
@@ -28,6 +28,12 @@ l'identifiant du résultat avec une clé unique sur les deux, écrite dans la m�
 second enregistrement du résultat échoue sur la clé et ne garde rien ; `replace()` vide les lignes du jeu et ses
 événements pas encore remis, et écrit celles de la relecture. Les identifiants sont des références opaques aux
 résultats, jamais un membre.
+
+`replace()` compare les cotes gardées à `$read` dans sa propre écriture : les mêmes membres, chacun à la même version et
+avec le même dernier résultat, car une cote effacée puis recréée repart à la version 1. Sur MySQL, MariaDB et
+PostgreSQL, gardez une ligne par jeu, et prenez-la par `SELECT … FOR UPDATE` au début de la transaction de `save()`, de
+`replace()` et de `forget()` — dans l'ordre des noms de jeu pour `forget()`. Verrouiller les cotes lues ne suffit pas :
+une cote ajoutée entre-temps n'a pas encore de ligne à verrouiller.
 
 Les événements d'un résultat pas encore remis sont gardés dans la même transaction : dans une base de données, une
 table du jeu, du résultat, de la clé de l'événement, du membre et de son genre (`changed` ou `peak`), avec une clé

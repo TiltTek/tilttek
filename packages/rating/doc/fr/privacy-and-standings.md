@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4980bbe2bb052a05ff0af2b9be37cb13b64430a2031c0753a30b674caac03a2 -->
+<!-- phil-dev source-sha256=125c6abf35bb854fd6484007e88db169b8b1cf298a0bff8e9ffa7d3827e122ac -->
 # Vie privée et classement
 
 Une cote compare un membre à d'autres, et une comparaison publique met de la pression sur lui. La bibliothèque garde donc
@@ -51,6 +51,12 @@ cotées, le score le plus haut atteint et le dernier résultat compté. Montrez 
 changement — le `RatingChange` de `record()` — sur la page du membre lui-même. Une partie amicale, jouée hors des cotes,
 est là pour les membres qui ne veulent pas être cotés du tout.
 
+Dans un duel Elo, un membre qui connaît sa cote avant et après la partie, et K, peut calculer la cote exacte de son
+adversaire, même privée : avec un K de 20, une victoire à 1 500 qui donne 12 points révèle un adversaire à environ
+1 570. Tant que la cote d'un adversaire est privée, ne montrez ni le changement ni la nouvelle cote juste après la
+partie : mettez à jour ce que voit le membre après plusieurs parties. À plusieurs, ou avec OpenSkill, le changement dit
+encore quelque chose des autres.
+
 ## Export et effacement
 
 ```php
@@ -59,4 +65,30 @@ $ratings->forget('member-1042');   // erased
 ```
 
 `forget()` efface les cotes du membre ; les résultats restent dans leur source, dont l'effacement du membre appartient à
-la source elle-même. Une relecture après coup cote de nouveau le membre seulement si la source le nomme encore.
+la source elle-même. Effacez d'abord le membre de la source des résultats, puis appelez `forget()` : une relecture entre
+les deux le coterait de nouveau.
+
+Avec `phil/privacy-bundle`, un effaceur de l'application s'en charge. Le bundle lance les effaceurs dans l'ordre des
+noms de leurs modules : `tilttek_rating` passe donc après `tilttek_play_log` ; nommez votre propre source pour qu'elle
+passe avant, elle aussi :
+
+```php
+final readonly class RatingEraser implements PersonalDataEraser
+{
+    public function __construct(private Ratings $ratings)
+    {
+    }
+
+    public function module(): ModuleName
+    {
+        return ModuleName::fromString('tilttek_rating');
+    }
+
+    public function erase(DataSubject $subject): ErasureReport
+    {
+        $this->ratings->forget('member-'.$subject->value);   // the identifier the results are recorded with
+
+        return ErasureReport::of('tilttek_rating', ['app_rating' => ErasureEffect::Deleted]);   // your table
+    }
+}
+```

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6904ca641880e272d2c311928becdf17bc57ad4b5278a09fe925b0d4b14b0579 -->
+<!-- phil-dev source-sha256=d342d092a4eced6e170881877a4ba921e2a94c6a2e6c54754129ff5fbf259be7 -->
 # tilttek/rating
 
 **Des cotes par jeu pour les joueurs, tirées de leurs résultats : Elo avec un K décroissant, OpenSkill avec
@@ -40,7 +40,7 @@ le changement ou jouer une célébration quand une cote atteint un nouveau somme
 | `Contract\RatingStore`, `Store\InMemoryRatingStore`, `Contract\PlaySource` | Implémenté et testé |
 | `Event\RatingChanged`, `Event\PeakReached` : les moments d'une célébration | Implémenté et testé |
 | Exceptions sous une seule interface `RatingException` | Implémenté et testé |
-| Une source de résultats qui lit `tilttek/play-log` | Non fournie : `tilttek/play-log` n'est pas encore écrit ; l'application implémente `Contract\PlaySource` |
+| Une source de résultats qui lit `tilttek/play-log` | Non fournie : `tilttek/play-log` donne les parties d'un membre ou d'un groupe, pas celles d'un jeu ; l'application implémente `Contract\PlaySource` sur ses propres enregistrements |
 | Glicko-2 | Non fourni |
 
 ## Documentation

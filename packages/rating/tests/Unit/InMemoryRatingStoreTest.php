@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Rating\Elo\EloRating;
 use Tilttek\Rating\Elo\EloSystem;
+use Tilttek\Rating\Event\RatingChanged;
 use Tilttek\Rating\Exception\RatingConflict;
 use Tilttek\Rating\Exception\ResultAlreadyRecorded;
 use Tilttek\Rating\MemberRating;
@@ -122,7 +123,7 @@ final class InMemoryRatingStoreTest extends TestCase
         $store->save([$store->find('chess', ['ann'])['ann']]);
         $store->save([$this->rating('dee', 1)], 'r1');
         $store->save([new MemberRating('go', 'ann', 'elo', new EloRating(1), 1)], 'g1');
-        $store->replace('chess', [$this->rating('ann', 140_000), $this->rating('cy', 130_000)], ['r7', 'r8']);
+        $store->replace('chess', [$this->rating('ann', 140_000), $this->rating('cy', 130_000)], ['r7', 'r8'], $store->ofGame('chess'));
 
         self::assertFalse($store->hasRecorded('chess', 'r1'));
         self::assertTrue($store->hasRecorded('chess', 'r7'));
@@ -132,6 +133,41 @@ final class InMemoryRatingStoreTest extends TestCase
         self::assertSame(['ann' => 3, 'cy' => 1], array_map(static fn (MemberRating $rating): int => $rating->version, $store->find('chess', ['ann', 'bob', 'cy'])));
         self::assertSame(['ann', 'cy'], array_map(static fn (MemberRating $rating): string => $rating->member, $store->ofGame('chess')));
         self::assertSame([], $store->ofGame('shogi'));
+    }
+
+    public function testNothingIsReplacedOnceARatingChanged(): void
+    {
+        $store = new InMemoryRatingStore();
+        $store->save([$this->rating('ann', 150_000), $this->rating('bob', 150_000)], 'r1', [new RatingChanged('chess', 'ann', 'r1')]);
+
+        $kept = $store->ofGame('chess');
+        [$ann, $bob] = $kept;
+
+        $outdated = [
+            'a rating at another version' => [$ann, $bob->withVersion(2)],
+            'a rating after another result' => [$ann, $bob->after(new EloRating(1), 1, 'r0')],
+            'a rating added since' => [$ann],
+            'a rating erased since' => [$ann, $bob, $this->rating('cy', 1)],
+            'a rating erased and another added since' => [$ann, $this->rating('cy', 1)->withVersion(1)],
+            'every rating added since' => [],
+        ];
+
+        foreach ($outdated as $case => $read) {
+            try {
+                $store->replace('chess', [$this->rating('dee', 1)], ['r2'], $read);
+                self::fail('The ratings were replaced: '.$case);
+            } catch (RatingConflict $conflict) {
+                self::assertSame('The ratings of the game chess changed during the replay.', $conflict->getMessage());
+            }
+        }
+
+        self::assertSame($kept, $store->ofGame('chess'));
+        self::assertTrue($store->hasRecorded('chess', 'r1'));
+        self::assertFalse($store->hasRecorded('chess', 'r2'));
+        self::assertCount(1, $store->undelivered('chess', 'r1'));
+
+        $store->replace('chess', [$this->rating('dee', 1)], ['r2'], [$bob, $ann]);
+        self::assertSame(['dee'], array_map(static fn (MemberRating $rating): string => $rating->member, $store->ofGame('chess')));
     }
 
     public function testAMemberIsExportedAndForgotten(): void

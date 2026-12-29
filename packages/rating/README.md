@@ -36,7 +36,7 @@ dispatches events an application listens to, to show the change or play a celebr
 | `Contract\RatingStore`, `Store\InMemoryRatingStore`, `Contract\PlaySource` | Implemented and tested |
 | `Event\RatingChanged`, `Event\PeakReached`: the moments of a celebration | Implemented and tested |
 | Exceptions under one `RatingException` interface | Implemented and tested |
-| A source of results reading `tilttek/play-log` | Not provided: `tilttek/play-log` is not written yet; an application implements `Contract\PlaySource` |
+| A source of results reading `tilttek/play-log` | Not provided: `tilttek/play-log` gives the plays of a member or a group, not those of a game; an application implements `Contract\PlaySource` over its own records |
 | Glicko-2 | Not provided |
 
 ## Documentation

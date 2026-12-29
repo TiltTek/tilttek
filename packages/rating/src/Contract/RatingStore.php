@@ -79,10 +79,16 @@ interface RatingStore
      * events of the game's results not delivered yet are cancelled in the same write: computed before the replay, they
      * may tell a change or a peak it no longer gives, and a replay tells nothing new.
      *
+     * The members of the game, and the version and last result of each rating, are compared with those read, in the
+     * same write. The version alone is not enough: a rating erased then created anew starts again at 1.
+     *
      * @param list<MemberRating> $ratings
      * @param list<string>       $results the identifiers of the results the ratings count
+     * @param list<MemberRating> $read    the ratings of the game as `ofGame()` gave them before the replay
+     *
+     * @throws RatingConflict when a rating changed, was added or was erased since; nothing is kept
      */
-    public function replace(string $game, array $ratings, array $results): void;
+    public function replace(string $game, array $ratings, array $results, array $read): void;
 
     /**
      * Every rating of the member, whatever the game.
