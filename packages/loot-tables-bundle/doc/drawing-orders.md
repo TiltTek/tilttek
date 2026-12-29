@@ -109,5 +109,9 @@ $refund = $reengagements->refuse($drawId, $userId); // never drawn; the unit's s
   `SingleStepRefunds::finish($refund->id, $userId, $now)` after that commit, outside any transaction; otherwise, it is
   executed later, as any refund.
 
+Of two answers given at once — a double click, two tabs —, only the first one saved counts: the other throws
+`LootDrawRefused::changedMeanwhile()`. Give the answer inside `EntityManagerInterface::wrapInTransaction()`, which a
+refund requires: the refund of the second refusal is then rolled back with it.
+
 A box changed again after a new commitment was accepted, and before the draw, is offered once more. The draws
 committed before 0.2.0-alpha, which no commitment to a box binds, are drawn from the box as it stands, as before.

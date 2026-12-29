@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tilttek\LootTablesBundle\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\OptimisticLockException;
 use Override;
+use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
 use Tilttek\LootTablesBundle\Domain\Repository\LootDrawRepository;
 
@@ -29,7 +31,13 @@ final readonly class DoctrineLootDrawRepository implements LootDrawRepository
     public function save(LootDraw $draw): void
     {
         $this->entityManager->persist($draw);
-        $this->entityManager->flush();
+
+        try {
+            $this->entityManager->flush();
+        } catch (OptimisticLockException $optimisticLockException) {
+            // The flush writes everything the application changed, not only this draw.
+            throw $optimisticLockException->getEntity() === $draw ? LootDrawRefused::changedMeanwhile($draw->id(), $optimisticLockException) : $optimisticLockException;
+        }
     }
 
     #[Override]

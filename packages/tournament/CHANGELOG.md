@@ -14,6 +14,8 @@ The next version is 0.2.0-alpha.
 
 - `tilttek/rating` before 0.2 is refused: a replay of its ratings undid what changed while it ran, and made a rating
   its member had hidden public again.
+- A table in conflict keeps its first entry and the last contrary one of each person: a participant who entered result
+  after result made the state of the tournament grow without limit.
 
 ### Added
 

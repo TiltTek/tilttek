@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\PlayLogBundle\Tests\Unit\Fixture;
 
+use Closure;
 use Override;
 use Tilttek\PlayLogBundle\Application\Contract\PlayerAccess;
 
@@ -23,9 +24,16 @@ final class Access implements PlayerAccess
         return $this->member;
     }
 
+    /** What another request does while the groups are read. */
+    public ?Closure $meanwhile = null;
+
     #[Override]
     public function groups(string $member): array
     {
+        if ($this->meanwhile instanceof Closure) {
+            ($this->meanwhile)();
+        }
+
         return $this->groups[$member] ?? [];
     }
 }

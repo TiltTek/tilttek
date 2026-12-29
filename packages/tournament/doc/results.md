@@ -27,7 +27,10 @@ identifier:
 | The same result | The same | `Unchanged` | Nothing: a result entered by both players counts once. |
 | Another result | Contrary | `Conflict` | The table has no result until an organiser settles it. |
 | A conflict | One of those entered | `Conflict` | Nothing more. |
-| A conflict | Another one | `Conflict` | It joins the submissions of the conflict. |
+| A conflict | Another one | `Conflict` | It joins the submissions of the conflict, in place of the one the same person had added. |
+
+A conflict keeps the first entry of the table and, for each person, the last contrary one: however many results a
+participant enters, the state of the tournament does not grow. `$by` is the account signed in, never a name typed.
 
 `resolve()` settles a conflict with the result an organiser decides. While a conflict waits, the next round is not
 prepared. A bye has no result to enter.

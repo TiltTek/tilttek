@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tilttek\LootTablesBundle\Domain\Exception;
 
 use DomainException;
+use Throwable;
 
 /**
  * A draw that cannot be committed, revealed, entered or offered again: it was never committed, it was revealed or
  * refused already, its box changed since its commitment was shown, a new commitment awaits the buyer's answer or none
- * does, its unit cannot be refunded, its line or its option is not one to draw here, or the dice entered do not match
- * it.
+ * does, it changed since it was read, its unit cannot be refunded, its line or its option is not one to draw here, or
+ * the dice entered do not match it.
  */
 final class LootDrawRefused extends DomainException
 {
@@ -37,6 +38,11 @@ final class LootDrawRefused extends DomainException
     public static function noOffer(string $id): self
     {
         return new self(\sprintf('No new commitment of the draw %s awaits an answer.', $id));
+    }
+
+    public static function changedMeanwhile(string $id, ?Throwable $previous = null): self
+    {
+        return new self(\sprintf('The draw %s changed since it was read: it was answered, offered or drawn meanwhile.', $id), previous: $previous);
     }
 
     public static function refusedByBuyer(string $id): self

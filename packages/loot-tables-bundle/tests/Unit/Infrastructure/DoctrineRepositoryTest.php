@@ -7,6 +7,7 @@ namespace Tilttek\LootTablesBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -37,8 +38,8 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertNotNull($connection);
 
         $columns = array_column($connection->fetchAllAssociative(\sprintf('PRAGMA table_info(%s)', LootDraw::TABLE)), 'notnull', 'name');
-        self::assertSame(['result', 'proof', 'drawn', 'revealed_at', 'offered_seed', 'offered_commitment', 'offered_box_commitment', 'offered_at', 'answer', 'answered_at', 'id', 'order_number', 'line', 'option_code', 'unit', 'drawer', 'seed', 'commitment', 'texts', 'box_commitment', 'created_at'], array_keys($columns));
-        self::assertSame([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1], array_map(static fn (mixed $notNull): int => \is_int($notNull) ? $notNull : -1, array_values($columns)));
+        self::assertSame(['result', 'proof', 'drawn', 'revealed_at', 'offered_seed', 'offered_commitment', 'offered_box_commitment', 'offered_at', 'answer', 'answered_at', 'version', 'id', 'order_number', 'line', 'option_code', 'unit', 'drawer', 'seed', 'commitment', 'texts', 'box_commitment', 'created_at'], array_keys($columns));
+        self::assertSame([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1], array_map(static fn (mixed $notNull): int => \is_int($notNull) ? $notNull : -1, array_values($columns)));
         $types = array_column($connection->fetchAllAssociative(\sprintf('PRAGMA table_info(%s)', LootDraw::TABLE)), 'type', 'name');
         self::assertSame(['VARCHAR(32)', 'VARCHAR(64)', 'VARCHAR(180)', 'VARCHAR(32)', 'INTEGER', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)'], [$types['id'], $types['order_number'], $types['line'], $types['option_code'], $types['unit'], $types['drawer'], $types['seed'], $types['commitment'], $types['box_commitment']]);
         self::assertSame(['VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(64)', 'VARCHAR(16)'], [$types['offered_seed'], $types['offered_commitment'], $types['offered_box_commitment'], $types['answer']]);
@@ -73,6 +74,32 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertTrue(new LootResults(Shop::drawers(), $repository, new LootDrawer())->verify($earlier));
     }
 
+    public function testADrawChangedSinceItWasReadIsNotSaved(): void
+    {
+        [$repository, $draw] = $this->draws();
+        $this->entityManager?->getConnection()->executeStatement(\sprintf('UPDATE %s SET version = version + 1 WHERE id = ?', LootDraw::TABLE), [$draw->id()]);
+        $draw->accept(new DateTimeImmutable());
+
+        try {
+            $repository->save($draw);
+            self::fail('An answer was saved over another one.');
+        } catch (LootDrawRefused $lootDrawRefused) {
+            self::assertSame(\sprintf('The draw %s changed since it was read: it was answered, offered or drawn meanwhile.', $draw->id()), $lootDrawRefused->getMessage());
+            self::assertInstanceOf(OptimisticLockException::class, $lootDrawRefused->getPrevious());
+        }
+    }
+
+    public function testAnotherEntityChangedMeanwhileIsNotBlamedOnTheDrawSaved(): void
+    {
+        [$repository, $draw, $other] = $this->draws();
+        $this->entityManager?->getConnection()->executeStatement(\sprintf('UPDATE %s SET version = version + 1 WHERE id = ?', LootDraw::TABLE), [$other->id()]);
+        $other->accept(new DateTimeImmutable());
+
+        $this->expectException(OptimisticLockException::class);
+
+        $repository->save($draw);
+    }
+
     public function testATrailingSpaceNamesAnotherOrderWhereTheCollationIgnoresIt(): void
     {
         $entityManager = $this->entityManager();
@@ -89,6 +116,25 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         foreach (['A-1 ', 'A-1'] as $number) {
             self::assertSame([$number], array_map(static fn (LootDraw $draw): string => $draw->orderNumber(), $repository->ofOrder($number)));
         }
+    }
+
+    /**
+     * @return array{LootDrawRepository, LootDraw, LootDraw} the store, and two draws in it that await an answer
+     */
+    private function draws(): array
+    {
+        $repository = $this->repository();
+        $box = Shop::catalog()->box('starter');
+        $draws = array_map(static function (int $unit) use ($repository, $box): LootDraw {
+            $draw = LootDraw::commit('1042', 'product:shirt', 'loot', $unit, 'loot-box:starter', PendingDraw::restore(str_repeat('ef', 32)), $box, null, new DateTimeImmutable());
+            $draw->offer(PendingDraw::restore(str_repeat('fe', 32)), $box, new DateTimeImmutable());
+
+            $repository->save($draw);
+
+            return $draw;
+        }, [1, 2]);
+
+        return [$repository, ...$draws];
     }
 
     #[Override]

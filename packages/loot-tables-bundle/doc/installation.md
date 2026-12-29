@@ -83,7 +83,7 @@ out of reach of what the buyers see, as any table of the store.
 On MySQL and MariaDB, `order_number`, `line`, `option_code` and `drawer` take the `utf8mb4_bin` collation, as the order
 numbers of `phil/commerce-bundle` 0.8 do. `doctrine:migrations:diff` writes one migration for both packages; run it
 with `doctrine:migrations:migrate`. Every row is kept. The server rewrites the table and holds the writes meanwhile:
-choose a quiet moment for a large one. On PostgreSQL and SQLite the diff is empty.
+choose a quiet moment for a large one.
 
 The old collation took `a-1` for `A-1`: a draw written under another case than its order's was found with it, and no
 longer is after the migration. The bundle writes the order's exact number; only draws an application made itself may
@@ -97,6 +97,10 @@ SELECT o.number, d.order_number, d.id FROM phil_commerce_order o
 The `id` of a draw is derived from the order's exact number, and the bundle reads a draw by it to reveal it: a draw
 listed never served the order it was shown with. Nothing is to be corrected in it; delete it when no order has the
 number it holds.
+
+On every platform, the same migration adds the column `version` to `tilttek_loot_draw`, with `1` for the rows already
+there: it refuses the second of two answers given at once. Run it before the new code serves requests, which reads the
+column.
 
 ## Upgrading from 0.3.1-alpha
 

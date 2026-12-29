@@ -341,6 +341,26 @@ final class JourneyTest extends ScreensTestCase
         self::assertTrue($this->log->play('one')->seat('bob')?->confirmed);
     }
 
+    public function testASeatIsNotConfirmedForAGroupGivenWhileItsReadersAreCompared(): void
+    {
+        $play = $this->play();
+        $this->as('bob');
+        $this->open('/to-confirm');
+        $access = $this->service(Access::class);
+        $access->meanwhile = function () use ($access, $play): void {
+            // The confirmation has read the play of no group: it is given to one before its seat is kept.
+            if (null === $this->log->play('one')->group) {
+                $access->meanwhile = null;
+                $this->log->correct(new Play('one', 'azul', 'ada', $play->seats, group: 'team', version: $play->version), 'ada');
+            }
+        };
+        $this->client->submitForm('Yes, I played');
+
+        self::assertResponseRedirects('/plays/to-confirm?refused=stale', 303);
+        self::assertSame('team', $this->log->play('one')->group);
+        self::assertFalse($this->log->play('one')->seat('bob')?->confirmed);
+    }
+
     public function testTheStatisticsOfAMemberAndOfAGroup(): void
     {
         $this->play(group: 'club');

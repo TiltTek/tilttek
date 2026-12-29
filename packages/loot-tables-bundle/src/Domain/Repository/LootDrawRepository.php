@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\LootTablesBundle\Domain\Repository;
 
+use Tilttek\LootTablesBundle\Domain\Exception\LootDrawRefused;
 use Tilttek\LootTablesBundle\Domain\Model\LootDraw;
 
 /**
@@ -13,6 +14,9 @@ interface LootDrawRepository
 {
     public function get(string $id): ?LootDraw;
 
+    /**
+     * @throws LootDrawRefused when the stored draw changed since this one was read
+     */
     public function save(LootDraw $draw): void;
 
     /**

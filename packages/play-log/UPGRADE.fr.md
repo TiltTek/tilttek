@@ -35,6 +35,16 @@ Un accord gardé sans son groupe ne dit pas quel groupe le membre a accepté : d
 l'accord pour les parties sans groupe. Répondre true quel que soit le groupe nomme le membre à des groupes qu'il n'a
 jamais acceptés.
 
+### Une confirmation prend la version montrée au membre
+
+`PlayLog::confirm()` prend un troisième argument, facultatif : la version de la partie que la page montrait. Donnez-la,
+pour qu'un membre n'accepte pas un groupe donné à la partie depuis ; `PlayConflict` demande alors de montrer la partie
+de nouveau :
+
+```php
+$log->confirm($play->id, $member, $play->version);
+```
+
 ### Une partie donnée à un autre groupe redemande l'accord de ses membres
 
 `PlayLog::correct()` remet en attente les places confirmées quand la partie passe à un groupe, ou à un autre, sauf la

@@ -19,6 +19,8 @@ La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.f
   partie compte de nouveau pour le membre dès qu'il confirme. La place du membre qui a enregistré la partie et celles
   que `PlayerConsent` permet pour le nouveau groupe restent confirmées. Une partie déjà passée à un autre groupe reste
   telle quelle.
+- `PlayLog::confirm()` prend la version de la partie montrée au membre, et lève `PlayConflict` quand la partie n'y est
+  plus : une confirmation pouvait valoir pour un groupe donné à la partie après que le membre l'a lue.
 - Un accord donné d'avance valait pour tous les groupes : un membre qui avait accepté les parties d'un groupe était
   nommé à n'importe quel autre. Il vaut maintenant pour le groupe sur lequel `PlayerConsent` est interrogé.
 

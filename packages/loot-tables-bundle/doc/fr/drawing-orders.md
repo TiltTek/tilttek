@@ -116,6 +116,10 @@ $refund = $reengagements->refuse($drawId, $userId); // never drawn; the unit's s
   `Refunds::isSingleStep()` est vrai, appelez `SingleStepRefunds::finish($refund->id, $userId, $now)` après cette
   validation, hors de toute transaction ; sinon, il est exécuté plus tard, comme tout remboursement.
 
+De deux réponses données en même temps (un double clic, deux onglets), seule la première enregistrée compte : l'autre
+lance `LootDrawRefused::changedMeanwhile()`. Donnez la réponse dans `EntityManagerInterface::wrapInTransaction()`, qu'un
+remboursement exige : celui du second refus est alors annulé avec lui.
+
 Une boîte changée de nouveau après qu'un nouvel engagement a été accepté, et avant le tirage, est offerte encore une
 fois. Les tirages engagés avant la 0.2.0-alpha, qu'aucun engagement envers une boîte ne lie, sont tirés de la boîte
 telle qu'elle est, comme avant.
