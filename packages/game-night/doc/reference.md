@@ -20,6 +20,7 @@ Every public type of the package, with its role. The types marked internal may c
 | Type | Role |
 |---|---|
 | `Choice\GameChooser` | Suggests games for the players and the minutes. |
+| `Choice\TimedSuggestions` | The games that end in time, and those whose playing time is not known, apart. |
 | `Choice\Criteria` | What a game is chosen for. |
 | `Choice\Suggestion` | A game suggested, with the votes it rests on. |
 | `Choice\OwnedGame` | A game a member can bring. |

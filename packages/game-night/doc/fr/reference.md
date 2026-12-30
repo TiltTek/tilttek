@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2737d9a0900118111252826162f087fea7d39d98f39f9882a9929bf9a03fce62 -->
+<!-- phil-dev source-sha256=b347970c4b4fb4a46c837c5c1152f7b0c6169f4a2d3114d53c3bad25b142aaef -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -21,6 +21,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | Type | Rôle |
 |---|---|
 | `Choice\GameChooser` | Suggère des jeux selon les joueurs et les minutes. |
+| `Choice\TimedSuggestions` | Les jeux qui finissent à temps et, à part, ceux dont la durée n'est pas connue. |
 | `Choice\Criteria` | Ce pour quoi un jeu est choisi. |
 | `Choice\Suggestion` | Un jeu suggéré, avec les votes sur lesquels il repose. |
 | `Choice\OwnedGame` | Un jeu qu'un membre peut apporter. |

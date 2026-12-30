@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\GameNight;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use Tilttek\GameNight\Exception\InvalidNight;
 use Tilttek\GameNight\Exception\NightRefused;
 use Tilttek\GameNight\Internal\Identifier;
@@ -80,6 +81,14 @@ final readonly class GameNight
     public function minutes(): int
     {
         return intdiv($this->endsAt->getTimestamp() - $this->startsAt->getTimestamp(), 60);
+    }
+
+    /**
+     * The whole minutes left before the end: all of them until the night starts, 0 once it is over.
+     */
+    public function minutesLeft(DateTimeInterface $now): int
+    {
+        return max(0, intdiv($this->endsAt->getTimestamp() - max($now->getTimestamp(), $this->startsAt->getTimestamp()), 60));
     }
 
     /**

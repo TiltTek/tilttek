@@ -41,6 +41,26 @@ The suggestions come in this order:
 3. then the games most can bring: their owners, and the club or the store when it keeps them;
 4. then by name, then by identifier.
 
+## When the end cannot move
+
+The room closes, the last bus leaves: `GameChooser::suggestInTime()` gives the same games in two lists, and a game whose
+playing time nobody knows never passes for one that fits:
+
+```php
+$left = $night->minutesLeft($clock->now()) - 15; // 15 minutes to set up and tidy up
+
+if ($left > 0) {
+    $suggestions = $chooser->suggestInTime(Criteria::forTable($night, 'table-a', minutes: $left));
+    $suggestions->inTime;          // end within the minutes, by the longest time of their publisher
+    $suggestions->unknownPlaytime; // for the host to judge
+}
+```
+
+`GameNight::minutesLeft()` counts from the start until the night begins, then from now, down to 0. `minutes`, on
+`Criteria::forNight()` and `forTable()`, replaces the minutes of the whole night; the time to set up, explain and tidy
+up is yours to take off, since a publisher rarely counts it. Each list holds up to `limit` games, in the order above. On
+screen, give each list its own heading, and say in words that the time is not known.
+
 ## The votes a suggestion rests on
 
 A choice from one vote ranks with a choice from fifty. Each `Choice\Suggestion` carries what it rests on, to be shown

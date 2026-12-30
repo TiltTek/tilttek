@@ -65,14 +65,16 @@ final readonly class Criteria
      * For the whole night: its confirmed places, its minutes and the games of its confirmed members.
      *
      * @param list<string> $library
+     * @param ?int         $minutes the minutes there are, such as {@see GameNight::minutesLeft()} less the time to tidy
+     *                              up; `null` for the whole night
      *
      * @throws InvalidNight when the night has no confirmed place, or the library is out of its bounds
      */
-    public static function forNight(GameNight $night, array $library = [], int $limit = 10): self
+    public static function forNight(GameNight $night, array $library = [], int $limit = 10, ?int $minutes = null): self
     {
         return new self(
             $night->confirmedPlaces(),
-            $night->minutes(),
+            $minutes ?? $night->minutes(),
             self::members($night->confirmed()),
             $library,
             $limit,
@@ -84,16 +86,17 @@ final readonly class Criteria
      * games of the members seated at it.
      *
      * @param list<string> $library
+     * @param ?int         $minutes the minutes there are, as for {@see self::forNight()}
      *
      * @throws InvalidNight when the table is not one of the night, or the library is out of its bounds
      */
-    public static function forTable(GameNight $night, string $table, array $library = [], int $limit = 10): self
+    public static function forTable(GameNight $night, string $table, array $library = [], int $limit = 10, ?int $minutes = null): self
     {
         $seats = $night->table($table)->seats ?? throw InvalidNight::because(\sprintf('The table %s is not one of the night.', $table));
         $seated = array_values(array_filter($night->confirmed(), static fn (Registration $registration): bool => $registration->table === $table));
         $occupancy = $night->occupancy($table);
 
-        return new self(0 === $occupancy ? $seats : $occupancy, $night->minutes(), self::members($seated), $library, $limit);
+        return new self(0 === $occupancy ? $seats : $occupancy, $minutes ?? $night->minutes(), self::members($seated), $library, $limit);
     }
 
     /**

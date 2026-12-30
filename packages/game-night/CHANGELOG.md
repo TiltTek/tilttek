@@ -6,6 +6,17 @@ All notable changes to `tilttek/game-night` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `GameChooser::suggestInTime()` gives, in a `TimedSuggestions`, the games that end within the minutes and, apart, those
+  whose playing time the catalogue does not know, for a night whose end cannot move.
+- `GameNight::minutesLeft()`, the whole minutes before the end, and the argument `$minutes` of `Criteria::forNight()`
+  and `forTable()`, which replaces the minutes of the whole night.
+
 ## 0.2.0-alpha - 2026-12-29
 
 ### Added

@@ -57,6 +57,15 @@ final class CriteriaTest extends TestCase
         self::assertSame(10, Criteria::forNight($this->night())->limit);
     }
 
+    public function testTheMinutesLeftReplaceThoseOfTheNight(): void
+    {
+        $night = $this->night();
+        $left = $night->minutesLeft(new DateTimeImmutable('2027-03-05 21:30')) - 15;
+
+        self::assertSame(45, Criteria::forNight($night, minutes: $left)->minutes);
+        self::assertSame(45, Criteria::forTable($night, 't-1', minutes: $left)->minutes);
+    }
+
     public function testATableIsThePlacesTakenAtItOrItsSeats(): void
     {
         $seated = Criteria::forTable($this->night(), 't-1', ['g-1'], 4);
