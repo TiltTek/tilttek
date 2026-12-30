@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bc2a0634968ae8e7d9558fcca0222f62fcdd8c04740306953933386969f7178 -->
+<!-- phil-dev source-sha256=e678161e11178fafea422afb0217d085d3d7db05df5a178d93f5980b8f49ad10 -->
 # Tilttek Random Character Bundle
 
 [English](README.md)
@@ -75,7 +75,7 @@ l'[installation](doc/fr/installation.md#les-systèmes-de-jeu) montre les deux, p
 
 ## Exigences
 
-PHP 8.5 ou plus récent, et Symfony 8.2 ou plus récent.
+PHP 8.5 ou plus récent avec les extensions `intl` et `mbstring`, et Symfony 8.2 ou plus récent.
 
 ## Contribuer
 

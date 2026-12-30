@@ -71,7 +71,7 @@ The application gives the game systems as a service and the generators the rules
 
 ## Requirements
 
-PHP 8.5 or later, and Symfony 8.2 or later.
+PHP 8.5 or later with the extensions `intl` and `mbstring`, and Symfony 8.2 or later.
 
 ## Contributing
 

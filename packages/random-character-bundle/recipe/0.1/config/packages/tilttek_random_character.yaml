@@ -7,8 +7,5 @@ tilttek_random_character:
     # character_taker: App\Characters\SheetTaker
     # The limiter of the characters rolled from one address, declared in framework.rate_limiter.
     # rate_limiter: limiter.random_character
-    pages:
-        # The routes answer 404 until the pages are enabled.
-        enabled: false
-        # The template the pages extend; they fill its blocks "title" and "body".
-        # layout: base.html.twig
+    # The routes answer 404 until the pages are enabled. They extend the layout, and fill its blocks "title" and "body".
+    # pages: { enabled: true, layout: base.html.twig }

@@ -47,8 +47,11 @@ final class DocumentationTest extends PagesTestCase
             }
         }
 
-        $client = $this->browser(['rules' => [$this->directory.'/config/characters']], 'docs', $this->directory);
+        // An environment of its own: the containers of two directories may otherwise share their class, and its paths.
+        $environment = 'docs'.substr($this->directory, -12);
+        $client = $this->browser(['rules' => [$this->directory.'/config/characters']], $environment, $this->directory);
         $client->request('GET', '/random/');
+        self::assertResponseIsSuccessful();
         $client->submitForm('Roll a character');
         self::assertResponseStatusCodeSame(303);
         $page = $client->followRedirect();
