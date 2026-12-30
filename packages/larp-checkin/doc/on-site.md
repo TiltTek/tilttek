@@ -77,5 +77,32 @@ $award = $awards->award('game:2027-spring', 3, 'member:dee', 'Spring game, three
 
 The `ExperienceAward` holds the game, the points each participant receives (1 to 10 000), who gave them and why (1 to
 500 characters on one line), when, in UTC, and the participants who receive them, each once. An award to no one is
-refused with `AwardRefused`. The library records nothing itself: the application writes the award where it keeps
-experience — tilttek/progression, a character sheet — once per game, under the game's identifier.
+refused with `AwardRefused`. `AttendanceAwards` records nothing itself: write the award to tilttek/progression, as
+below, or where the application keeps experience, a character sheet, once per game, under the game's identifier.
+
+### Into tilttek/progression
+
+With tilttek/activity and tilttek/progression installed, `Progression\ExperienceJournal` writes the award to the journal
+progression reads, one activity for each participant:
+
+```php
+$experience = new ExperienceJournal($journal, $subjects);
+$report = $experience->record($award);
+$experience->cancel('game:2027-spring', 'member:ana'); // Ana's alone
+```
+
+`$subjects` is yours: `Progression\ExperienceSubjects` gives, for the participants of a game, the member and, for a track
+that follows characters, their character of that game. The rule of the track reads the verb `larp.attended`, and the
+points are the quantity of the activity: `new ExperienceRule('games', [ExperienceJournal::VERB], 1)` gives them as they
+are.
+
+- **Never twice**: a participant has one activity per game. After a failure halfway, write the whole award again.
+- **One at a time**: `cancel()` takes back what one participant received for a game, and theirs alone. It is for good:
+  the award written again does not give it back.
+- **What is left to settle**: `ExperienceReport` lists the participants `recorded` now, those who had it `already`, those
+  `cancelled`, those in `conflicting`, who already have other points or another character for this game, and those
+  `unmatched`, for whom you gave no subject. Nothing changes for the last two until somebody decides.
+- **In time**: the journal refuses an activity dated too far back, thirty days by default. The activity carries the
+  instant of the award, not of the game.
+
+The reason and the author stay in the `ExperienceAward`: keep it with the game.

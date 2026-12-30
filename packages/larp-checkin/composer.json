@@ -28,11 +28,18 @@
         "tilttek/larp-rules-quiz": "^0.1.1@dev"
     },
     "require-dev": {
+        "phil/resource": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
         "symfony/expression-language": "^8.2.2",
+        "tilttek/activity": "^0.1@dev",
+        "tilttek/progression": "^0.6@dev",
         "tilttek/quiz": "^0.2@dev"
+    },
+    "suggest": {
+        "tilttek/activity": "For Progression\\ExperienceJournal, which writes an award to the journal",
+        "tilttek/progression": "To turn the journal's awards into experience and levels"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

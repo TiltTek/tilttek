@@ -10,4 +10,5 @@ change them, and its CHANGELOG says how.
 | Store the rulebook | Keep the form `EntryRulebook::toArray()` writes, and read it back with `fromArray()`. |
 | Write a rule the library does not offer | Give the bundle your own `AdmissionRules`, reading `attributes['larp']`, and fall back to `RulebookAdmissionRules`. |
 | Explain a refusal in the language of the game | Translate the value of each `EntryRefusal`. |
-| Keep the experience | Write the `ExperienceAward` where you keep experience, once per game. |
+| Give the experience to tilttek/progression | Implement `Progression\ExperienceSubjects` from your registrations. |
+| Keep the experience elsewhere | Write the `ExperienceAward` where you keep experience, once per game. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fd21cf5c1c636d25e53b9252bfcb166b20c0f34b44b37b05ed17bc8dfa871ee -->
+<!-- phil-dev source-sha256=76697f028ca04dc3173d601c11ba8281485342788171e0f59232ca0a577100e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.2.0-alpha.
   est d'une partie passée, sous le même titre, n'est plus sur la liste de sécurité ni dans la présence que lit un don
   d'expérience. Celui que le registre croit encore à l'intérieur depuis ce temps-là, et qu'une porte de cette partie a
   refusé, est à vérifier. Sans cet instant, rien ne change.
+- `Progression\ExperienceJournal` écrit un don dans le journal de `tilttek/activity`, que lit `tilttek/progression` :
+  une activité par participant et par partie, jamais deux fois, et `cancel()` reprend celle d'un seul participant.
+  `Progression\ExperienceSubjects`, que l'application implémente, donne le membre et le personnage de chaque
+  participant, et `Progression\ExperienceReport` nomme ceux qui restent à régler. Les deux paquets sont suggérés, non
+  exigés.
 
 ## 0.1.4-alpha - 2026-12-29
 

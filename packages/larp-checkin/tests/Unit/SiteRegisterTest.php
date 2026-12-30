@@ -133,6 +133,19 @@ final class SiteRegisterTest extends TestCase
         self::assertSame([], new SiteRegister($game->ledger, $game->roster, new DateTimeImmutable('2027-05-01 09:00:00 UTC'))->onSite());
     }
 
+    public function testAnEarlyEntrySynchronisedAfterAnExitOfThisGameIsToVerify(): void
+    {
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-05-01 07:00:00 UTC');
+        $game->scan('ticket-ana', ScanOutcome::CheckedOut, '2027-05-01 10:00:00 UTC');
+        $game->scan('ticket-ana', at: '2027-05-01 08:00:00 UTC', offline: true);
+
+        $onSite = new SiteRegister($game->ledger, $game->roster, new DateTimeImmutable('2027-05-01 09:00:00 UTC'))->onSite();
+
+        self::assertCount(1, $onSite);
+        self::assertTrue($onSite[0]->toVerify);
+    }
+
     public function testAnEntryRefusedNowWithAnExitContradictedKeepsTheParticipantToVerify(): void
     {
         $game = new Game();

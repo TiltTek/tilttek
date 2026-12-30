@@ -16,6 +16,10 @@ The next version is 0.2.0-alpha.
   earlier game, under the same credential, is no longer on the safety list nor in the attendance an award reads. One the
   ledger still has inside from then, and whom a gate of this game turned away, is to verify. Without it, nothing
   changes.
+- `Progression\ExperienceJournal` writes an award to the journal of `tilttek/activity`, which `tilttek/progression`
+  reads: one activity for each participant and game, never twice, and `cancel()` takes back one participant's alone.
+  `Progression\ExperienceSubjects`, which the application implements, gives the member and the character of each
+  participant, and `Progression\ExperienceReport` names those left to settle. Both packages are suggested, not required.
 
 ## 0.1.4-alpha - 2026-12-29
 

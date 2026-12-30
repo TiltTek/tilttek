@@ -32,7 +32,8 @@ record.
 | `EntryRules`, `EntryRulebook`, `EntryDesk`, `EntryRefusal`: entry rules and their refusals | Implemented and tested, fuzzed |
 | `SiteRegister`, `Presence`: the safety list and the attendance | Implemented and tested |
 | `AttendanceAwards`, `ExperienceAward`: experience for everyone who came | Implemented and tested |
-| The bundle: rulebook and roster in Doctrine, editing forms, the safety list on a screen, awards written to tilttek/progression | Planned, in `larp-checkin-bundle` |
+| `Progression\ExperienceJournal`: the award in tilttek/progression, once per game, one participant's taken back alone | Implemented and tested |
+| The bundle: rulebook and roster in Doctrine, editing forms, the safety list on a screen | Planned, in `larp-checkin-bundle` |
 
 ## Documentation
 
