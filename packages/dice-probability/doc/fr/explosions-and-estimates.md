@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33323c2540132084fa84f0ed9e3c05f89e8c0ad513d41af27f3dfc87b68e3fed -->
+<!-- phil-dev source-sha256=d946d506e8d41bec5377598b3fc28c1384b3b757d03550c8d0c3785518bd0c29 -->
 # Explosions et estimations
 
 ## `Settings`
@@ -38,12 +38,12 @@ donné la valeur, sur le nombre de jets. Le résultat l'indique :
 $distribution->isEstimated();          // true
 $distribution->estimate->reason;       // EstimateReason::TooLarge or EstimateReason::Unsupported
 $distribution->estimate->samples;      // 20000
-$distribution->estimate->margin();     // 0.0069: each probability is within 0.69 points, 19 times out of 20
+$distribution->estimate->margin();     // 0.0069: each probability is within 0.69 points, about 19 times out of 20
 ```
 
 La marge est la demi-largeur de l'intervalle de confiance à 95 % d'une probabilité dans le pire cas, soit une demie :
-`1.96 × √(0.25 / samples)`. Une estimation n'indique aucun `remaining` : ses jets explosent aussi loin que les limites
-d'un jet le permettent.
+`1.96 × √(0.25 / samples)`. Elle vient de la loi normale, une approximation, plus grossière avec peu d'essais. Une
+estimation n'indique aucun `remaining` : ses jets explosent aussi loin que les limites d'un jet le permettent.
 
 | Raison | Quand |
 |---|---|
