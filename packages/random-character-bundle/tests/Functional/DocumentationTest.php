@@ -7,6 +7,7 @@ namespace Tilttek\RandomCharacterBundle\Tests\Functional;
 use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -58,7 +59,7 @@ final class DocumentationTest extends PagesTestCase
 
         self::assertResponseIsSuccessful();
         self::assertContains($page->filter('h2')->text(), ['Maren', 'Tobin', 'Isla', 'Corin']);
-        self::assertSame(['Grit', 'Wits', 'Glow'], $page->filter('tbody th')->each(static fn ($cell): string => trim($cell->text())));
+        self::assertSame(['Grit', 'Wits', 'Glow'], $page->filter('tbody th')->each(static fn (Crawler $cell): string => trim($cell->text())));
         self::assertSelectorTextContains('section', 'Lanterns in the Dark — owned');
     }
 

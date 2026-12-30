@@ -6,6 +6,7 @@ namespace Tilttek\RandomCharacterBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 use Tilttek\RandomCharacterBundle\Tests\Functional\App\Rolls;
 use Tilttek\RandomCharacterBundle\Tests\Functional\App\Taker;
 
@@ -45,12 +46,12 @@ final class PagesTest extends PagesTestCase
         $page = $this->browser()->request('GET', self::WANDERER.'?seed=shared');
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['Grit (GRT)', 'Wits'], $page->filter('tbody th')->each(static fn ($cell): string => trim($cell->text())));
+        self::assertSame(['Grit (GRT)', 'Wits'], $page->filter('tbody th')->each(static fn (Crawler $cell): string => trim($cell->text())));
         self::assertSelectorTextContains('section', '1 point is left, which no step could spend.');
         self::assertSelectorTextSame('h2', '<script>alert(1)</script>');
         self::assertSelectorNotExists('script');
         self::assertCount(2, $page->filter('dd[lang="fr"] li'));
-        self::assertSame(['Name', 'Home', 'Kind', 'Far from', 'Traits', 'Age'], $page->filter('dt')->each(static fn ($term): string => $term->text()));
+        self::assertSame(['Name', 'Home', 'Kind', 'Far from', 'Traits', 'Age'], $page->filter('dt')->each(static fn (Crawler $term): string => $term->text()));
         self::assertSelectorTextContains('section', 'The names of the lanterns — owned');
         self::assertSelectorTextContains('ul.attribution', 'Lanterns in the Dark, by <b>its</b> author.');
         self::assertSelectorExists('ul.attribution a[rel="license"]');
@@ -62,7 +63,7 @@ final class PagesTest extends PagesTestCase
         $page = $this->browser()->request('GET', self::WANDERER.'?seed=shared', server: ['HTTP_ACCEPT_LANGUAGE' => 'fr']);
 
         self::assertSelectorTextSame('h1', 'Personnage au hasard');
-        self::assertSame(['Cran (CRN)', 'Wits'], $page->filter('tbody th')->each(static fn ($cell): string => trim($cell->text())));
+        self::assertSame(['Cran (CRN)', 'Wits'], $page->filter('tbody th')->each(static fn (Crawler $cell): string => trim($cell->text())));
         self::assertSelectorExists('tbody th span[lang="en"]');
         self::assertSelectorExists('h2[lang="en"]');
         self::assertSelectorNotExists('dd[lang="fr"]');

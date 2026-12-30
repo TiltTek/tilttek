@@ -6,6 +6,7 @@ namespace Tilttek\RandomCharacterBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 use Tilttek\CharacterSheet\CharacterSheets;
 use Tilttek\RandomCharacterBundle\Tests\Functional\App\SheetTaker;
 
@@ -19,7 +20,7 @@ final class SheetTest extends PagesTestCase
     {
         $client = $this->browser(['character_taker' => SheetTaker::class], 'sheets');
         $page = $client->request('GET', self::WANDERER.'?seed=shared');
-        $values = $page->filter('tbody td')->each(static fn ($cell): int => (int) $cell->text());
+        $values = $page->filter('tbody td')->each(static fn (Crawler $cell): int => (int) $cell->text());
         $form = $page->selectButton('Make a character sheet')->form();
         $id = SheetTaker::id('lanterns.wanderer', 'shared');
 
