@@ -58,8 +58,21 @@ final class ActivityConfigurationTest extends TestCase
 
     private ?string $file = null;
 
+    private string|false $columns = false;
+
+    /**
+     * SymfonyStyle wraps its blocks at the terminal's width: the sentences looked for stay on one line at 120 columns.
+     */
+    protected function setUp(): void
+    {
+        $this->columns = getenv('COLUMNS');
+        putenv('COLUMNS=120');
+    }
+
     protected function tearDown(): void
     {
+        putenv(false === $this->columns ? 'COLUMNS' : 'COLUMNS='.$this->columns);
+
         if (null !== $this->file && is_file($this->file)) {
             unlink($this->file);
         }
@@ -183,9 +196,9 @@ final class ActivityConfigurationTest extends TestCase
     {
         $tester = new CommandTester($this->application($this->verbs(), [])->find('tilttek:activity:import-configuration'));
 
-        self::assertSame(1, $tester->execute(['file' => __DIR__.'/missing.json']));
+        self::assertSame(1, $tester->execute(['file' => '/missing.json']));
         self::assertStringContainsString('cannot be read.', $tester->getDisplay());
-        self::assertSame(1, $tester->execute(['file' => __DIR__]));
+        self::assertSame(1, $tester->execute(['file' => '/']));
         self::assertStringContainsString('cannot be read.', $tester->getDisplay());
         self::assertSame(1, $tester->execute(['file' => $this->written('[]')]));
         self::assertStringContainsString('The file is not a configuration of tilttek/activity', $tester->getDisplay());
