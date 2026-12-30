@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f669aa3683e12011d0790bb9ca721038fb71118e16ea267f4cb8f3cd2e624d03 -->
+<!-- phil-dev source-sha256=b025c38b2277ab20c14d40db33262f170737710afa954205fcf5b7d895c611cb -->
 # Tirage
 
 `CharacterRoller` est le service. Il reçoit les `Systems` de `tilttek/rpg-systems`, le `Generator` de

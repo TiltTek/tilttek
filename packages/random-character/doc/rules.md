@@ -33,9 +33,9 @@ digits, `_`, `-` and single dots between them. Rules hold at most 64 fields, eac
 | `PointBuy` | `point-buy` | Every attribute starts from the lowest value, and a budget of points raises them a step at a time, each step given at random. |
 
 The two rolled methods take a roll in any notation `tilttek/dice` reads — `3d6`, `4d6kh3`, `1d4+1` — kept in its
-canonical form, `Stats::$roll`; they take no fixed values. A fixed array takes no roll and one value per attribute,
-each from -1,000,000 to 1,000,000. Bought values take neither: their budget and their costs come below. A roll must give a number: a roll whose first instruction gives a text is refused when
-it is made.
+canonical form, `Stats::$roll`; they take no fixed values. A fixed array takes no roll and one value per attribute, each
+from -1,000,000 to 1,000,000. Bought values take neither: their budget and their costs come below. A roll must give a
+number: a roll whose first instruction gives a text is refused when it is made.
 
 The bounds belong to the system: an attribute of `tilttek/rpg-systems` may have a minimum and a maximum, and a value
 outside them is refused — when the rules are checked for a fixed array, whose every value must fit every attribute,

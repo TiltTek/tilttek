@@ -204,7 +204,7 @@ final readonly class CharacterRoller
             StatMethod::Array => $randomizer->shuffleArray($stats->values),
             StatMethod::RolledArray => $randomizer->shuffleArray($this->totals($stats, $randomizer)),
             StatMethod::Each => $this->totals($stats, $randomizer),
-            StatMethod::PointBuy => $this->bought($stats->budget(), \count($stats->attributes), $randomizer),
+            StatMethod::PointBuy => $this->bought($stats->budget(), $stats->attributes, $randomizer),
         };
 
         // Read from the list, not from the keys of the array returned: PHP makes an integer of a key such as "1".
@@ -247,18 +247,20 @@ final readonly class CharacterRoller
      * Every attribute starts from the lowest value; while a step can be paid, one attribute among those that can take it
      * goes up. Points may be left, too few for any step.
      *
-     * @return list<int>
+     * @param list<string> $attributes
+     *
+     * @return array<int, int> by position in the list of the attributes
      */
-    private function bought(PointBuy $pointBuy, int $attributes, Randomizer $randomizer): array
+    private function bought(PointBuy $pointBuy, array $attributes, Randomizer $randomizer): array
     {
-        $values = array_fill(0, $attributes, $pointBuy->lowest);
+        $values = array_map(static fn (): int => $pointBuy->lowest, $attributes);
         $left = $pointBuy->left($values);
 
         while (true) {
             $steps = array_filter(array_map($pointBuy->step(...), $values), static fn (?int $step): bool => null !== $step && $step <= $left);
 
             if ([] === $steps) {
-                return array_values($values);
+                return $values;
             }
 
             $open = array_keys($steps);

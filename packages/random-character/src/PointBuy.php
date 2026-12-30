@@ -45,7 +45,7 @@ final readonly class PointBuy
         $lowest = array_key_first($costs);
         $highest = array_key_last($costs);
 
-        foreach ([$budget, $lowest, $highest, ...array_values($costs)] as $number) {
+        foreach ([$budget, $lowest, $highest, ...$costs] as $number) {
             if ($number < -Stats::MAX_VALUE || $number > Stats::MAX_VALUE) {
                 throw InvalidRules::because(\sprintf('The budget, the values and their costs lie from %d to %d.', -Stats::MAX_VALUE, Stats::MAX_VALUE));
             }

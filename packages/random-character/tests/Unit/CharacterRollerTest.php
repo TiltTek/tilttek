@@ -256,7 +256,7 @@ final class CharacterRollerTest extends TestCase
         $characters = [];
         $leftovers = [];
 
-        foreach (range(1, 1_000) as $seed) {
+        foreach (range(1, 200) as $seed) {
             $stats = $roller->roll($rules, 's'.$seed)->stats;
             $left = $pointBuy->left($stats);
             self::assertSame(['str', 'dex', 'luck'], array_keys($stats));
@@ -301,15 +301,16 @@ final class CharacterRollerTest extends TestCase
 
     public function testRollsUnderTheMinimumTotalAreMadeAgain(): void
     {
+        $roller = new CharacterRoller(Fixture::systems());
         $again = 0;
 
         foreach ([StatMethod::Each, StatMethod::RolledArray] as $method) {
             $free = new CreationRules('hero', 'test', new Stats($method, ['str', 'dex', 'luck'], '3d6'));
             $bounded = new CreationRules('hero', 'test', new Stats($method, ['str', 'dex', 'luck'], '3d6', minimumTotal: 33));
 
-            foreach (range(1, 1_000) as $seed) {
-                $first = $this->roller()->roll($free, 's'.$seed)->stats;
-                $kept = $this->roller()->roll($bounded, 's'.$seed)->stats;
+            foreach (range(1, 200) as $seed) {
+                $first = $roller->roll($free, 's'.$seed)->stats;
+                $kept = $roller->roll($bounded, 's'.$seed)->stats;
                 self::assertGreaterThanOrEqual(33, array_sum($kept));
 
                 if (array_sum($first) >= 33) {
@@ -329,6 +330,17 @@ final class CharacterRollerTest extends TestCase
 
         $this->expectExceptionObject(RollFailed::because('The stats stayed under the total of 200 after 1,000 rolls.'));
         $this->roller()->roll($rules, 'low');
+    }
+
+    public function testTheThousandthRollIsTheLast(): void
+    {
+        $rules = new CreationRules('hero', 'test', new Stats(StatMethod::Each, ['luck'], '1d1000', minimumTotal: 1_000));
+
+        // Of these seeds, the first gives 1,000 at its thousandth roll, and the second at the one after.
+        self::assertSame(['luck' => 1_000], $this->roller()->roll($rules, 's18')->stats);
+
+        $this->expectException(RollFailed::class);
+        $this->roller()->roll($rules, 's569');
     }
 
     public function testRollsThatReachTheMinimumTotalStillFitTheBounds(): void

@@ -42,7 +42,7 @@ every request of a worker.
 | `Contract\CharacterObserver`, `Event\CharacterRolled`: each roll told by identifiers | Implemented and tested |
 | Exceptions under one `RandomCharacterException` interface | Implemented and tested |
 | `CharacterSheet\SheetFiller`: a new sheet of `tilttek/character-sheet` filled with a rolled character, an optional integration | Implemented and tested |
-| `PointBuy`: values bought with a budget, the points left told; `Stats::$minimumTotal`: weak rolls made again | Written; its tests have not been run yet |
+| `PointBuy`: values bought with a budget, the points left told; `Stats::$minimumTotal`: weak rolls made again | Implemented and tested |
 | The Symfony bundle: the rules as a service, the roll button | In `tilttek/random-character-bundle` |
 
 ## Documentation

@@ -261,7 +261,7 @@ final class RulesReaderTest extends TestCase
         yield 'empty values' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'array', 'attributes' => ['str'], 'values' => []]]]), 'rules[0].stats.values: a list of 1 to 32 items is expected.'];
         yield 'a wrong stat roll' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'attributes' => ['str'], 'roll' => 3]]]), 'rules[0].stats.roll: a text is expected.'];
         yield 'stats refused' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'array', 'attributes' => ['str'], 'roll' => '3d6', 'values' => [3]]]]), 'rules[0].stats: the stats of a fixed array have no roll, and one value per attribute.'];
-        yield 'an unknown stats key' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'attributes' => ['str'], 'roll' => '3d6', 'bonus' => 1]]]), 'rules[0].stats: "bonus" is not one of method, attributes, roll, values.'];
+        yield 'an unknown stats key' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'attributes' => ['str'], 'roll' => '3d6', 'bonus' => 1]]]), 'rules[0].stats: "bonus" is not one of method, attributes, roll, values, minimum-total, budget, costs.'];
     }
 
     /**

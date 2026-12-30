@@ -138,7 +138,7 @@ final readonly class Stats
             throw InvalidRules::because('The stats bought with points have a budget and costs, no roll and no fixed values.');
         }
 
-        if ($pointBuy->left(array_fill(0, \count($this->attributes), $pointBuy->lowest)) < 0) {
+        if ($pointBuy->costs[$pointBuy->lowest] * \count($this->attributes) > $pointBuy->budget) {
             throw InvalidRules::because(\sprintf('The budget of %d does not pay the lowest value, %d, for each attribute.', $pointBuy->budget, $pointBuy->lowest));
         }
     }

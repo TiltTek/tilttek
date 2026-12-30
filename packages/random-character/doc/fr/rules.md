@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22895f1dcae5a1812e5196f12de8d7167f61af3587c34244e756da454a77fab8 -->
+<!-- phil-dev source-sha256=528fca58762bdf34f3ae1358db3fb19a97e7c5d9044d4f1189972fb1f685de8a -->
 # Règles de création
 
 `CreationRules` dit comment un système fait un personnage au hasard : la clé des règles, la clé du système dans

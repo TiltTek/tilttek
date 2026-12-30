@@ -43,8 +43,9 @@ table changes the fields drawn from it.
 
 The stats are rolled first. `Each` rolls the attributes in the order of the rules; `RolledArray` rolls one value per
 attribute and shuffles them; `Array` shuffles the fixed values; `PointBuy` spends the budget a step at a time. Rolls
-under a [minimum total](rules.md#a-minimum-total) are made again, with the same randomness, up to 1,000 times. A value outside the bounds of its attribute raises a
-`RollFailed`, as does a roll that gives no number or exceeds the limits of the `DiceRoller`, and a minimum total never reached.
+under a [minimum total](rules.md#a-minimum-total) are made again, with the same randomness, up to 1,000 times. A value
+outside the bounds of its attribute raises a `RollFailed`, as does a roll that gives no number or exceeds the limits of
+the `DiceRoller`, and a minimum total never reached.
 
 The fields follow, in order. A rolled field rolls its dice `count` times. A generated field replaces its placeholders
 with the values before it, then asks the generator for `count` results, different from each other when it is unique,

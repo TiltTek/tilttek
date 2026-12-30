@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=525bea20e24a80fcc53835f8643f8d690453e59908f3a7a79789593f39df5621 -->
+<!-- phil-dev source-sha256=0a614da6ecff4b0d60f4e4764a908ea1c9c7a6fc63d5ef1f052c0fe7278409db -->
 # tilttek/random-character
 
 **Un personnage prêt à jouer, tiré selon les règles de création d'un système de jeu — des attributs dans leurs bornes,
@@ -45,7 +45,7 @@ service ne garde rien entre deux appels et sert toutes les requêtes d'un *worke
 | `Contract\CharacterObserver`, `Event\CharacterRolled` : chaque tirage communiqué par des identifiants | Implémenté et testé |
 | Exceptions sous une seule interface `RandomCharacterException` | Implémenté et testé |
 | `CharacterSheet\SheetFiller` : une nouvelle fiche de `tilttek/character-sheet` remplie avec un personnage tiré, une intégration facultative | Implémenté et testé |
-| `PointBuy` : des valeurs achetées avec un budget, les points restants dits ; `Stats::$minimumTotal` : des lancers trop faibles refaits | Écrit ; ses essais n'ont pas encore été lancés |
+| `PointBuy` : des valeurs achetées avec un budget, les points restants dits ; `Stats::$minimumTotal` : des lancers trop faibles refaits | Implémenté et testé |
 | Le bundle Symfony : les règles comme service, le bouton de tirage | Dans `tilttek/random-character-bundle` |
 
 ## Documentation
