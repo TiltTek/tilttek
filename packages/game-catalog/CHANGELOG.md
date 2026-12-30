@@ -6,6 +6,18 @@ All notable changes to `tilttek/game-catalog` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Fixed
+
+- `Import\CollectionReader` took the rows after a quote never closed for the text of its cell, without an error: a
+  synchronized import then moved those games to previously owned, and withdrew them from trade. The file is refused with
+  `InvalidCollectionFile`, which names the line of the quote.
+- A row whose quoted cell is followed by text is left out with its reason: a quote left open and closed by that of a later
+  row took in the rows between them. A synchronized import removes nothing when a row is left out.
+
 ## 0.1.2-alpha - 2026-12-29
 
 ### Fixed
