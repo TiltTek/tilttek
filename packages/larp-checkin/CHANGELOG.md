@@ -6,6 +6,17 @@ All notable changes to `tilttek/larp-checkin` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `SiteRegister` takes the instant the gates of the game open, `$opensAt`: a participant whose last entry is of an
+  earlier game, under the same credential, is no longer on the safety list nor in the attendance an award reads. One the
+  ledger still has inside from then, and whom a gate of this game turned away, is to verify. Without it, nothing
+  changes.
+
 ## 0.1.4-alpha - 2026-12-29
 
 ### Changed
@@ -17,14 +28,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 
 - The safety list keeps a participant who came back before their exit, scanned offline, was synchronised:
-  `SiteRegister::onSite()` left them out while they were on the site. `Presence::$toVerify` says that they are to verify,
-  for the screen to show it, and `Presence::mayBeOnSite()` is the rule of the list.
-- A participant inside whose exit was refused, their badge revoked or the gate not theirs, is to verify too: they may have
-  left all the same.
+  `SiteRegister::onSite()` left them out while they were on the site. `Presence::$toVerify` says that they are to
+  verify, for the screen to show it, and `Presence::mayBeOnSite()` is the rule of the list.
+- A participant inside whose exit was refused, their badge revoked or the gate not theirs, is to verify too: they may
+  have left all the same.
 - `EntryRulebook`, `EntryRules` and `ExperienceAward` are read back whatever the order of their keys. The `jsonb` of
   PostgreSQL and the `JSON` of MySQL give them back in their own, and the form was refused.
-- [On the site](doc/on-site.md) says what the safety list asks of the gates: the credential of the site read at the gates
-  of the site alone, its identifier kept when a badge is printed again, and what the team notes of an exit refused.
+- [On the site](doc/on-site.md) says what the safety list asks of the gates: the credential of the site read at the
+  gates of the site alone, its identifier kept when a badge is printed again, and what the team notes of an exit
+  refused.
 
 ## 0.1.3-alpha - 2026-12-26
 
@@ -66,8 +78,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   current rules; every key for a credential of no one. `CheckinBundle\LarpCredentialAttributes`: the
   `CredentialAttributes` of phil/checkin-bundle, under `attributes['larp']`, the attributes of another service kept
   beside.
-- `EntryRules`: the rules quiz, the waiver, being of age, some roles and 1 to 20 factions, written as an ExpressionLanguage
-  rule of 1 000 bytes at most; `refusals()` in agreement with it; `EntryRefusal` and its explanations.
+- `EntryRules`: the rules quiz, the waiver, being of age, some roles and 1 to 20 factions, written as an
+  ExpressionLanguage rule of 1 000 bytes at most; `refusals()` in agreement with it; `EntryRefusal` and its
+  explanations.
 - `EntryRulebook`: the rules of up to 100 checkpoints; `CheckinBundle\RulebookAdmissionRules`: the bundle's
   `AdmissionRules`; `EntryDesk`: why a credential may not pass a
   checkpoint.

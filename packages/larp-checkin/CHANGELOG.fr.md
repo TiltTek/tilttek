@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96c2d9569ae26be8baa88a4fa623930a3c008d9815934788d3353896242e014d -->
+<!-- phil-dev source-sha256=9fd21cf5c1c636d25e53b9252bfcb166b20c0f34b44b37b05ed17bc8dfa871ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,13 +7,24 @@ Tous les changements notables de `tilttek/larp-checkin` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `SiteRegister` prend l'instant où les portes de la partie ouvrent, `$opensAt` : un participant dont la dernière entrée
+  est d'une partie passée, sous le même titre, n'est plus sur la liste de sécurité ni dans la présence que lit un don
+  d'expérience. Celui que le registre croit encore à l'intérieur depuis ce temps-là, et qu'une porte de cette partie a
+  refusé, est à vérifier. Sans cet instant, rien ne change.
+
 ## 0.1.4-alpha - 2026-12-29
 
 ### Modifié
 
-- Exige `phil/checkin` 0.4 et `phil/checkin-bundle` 0.6, et aucune plus ancienne : le premier dit quand une présence
-  est à vérifier, et le poste du second avertit l'équipe quand un tel participant entre. **Ajoutez les cibles `toConfirm`
-  et `confirm` à la page de vos portes** : voir [Une présence à vérifier](doc/fr/on-site.md#une-présence-à-vérifier).
+- Exige `phil/checkin` 0.4 et `phil/checkin-bundle` 0.6, et aucune plus ancienne : le premier dit quand une présence est
+  à vérifier, et le poste du second avertit l'équipe quand un tel participant entre. **Ajoutez les cibles `toConfirm` et
+  `confirm` à la page de vos portes** : voir [Une présence à vérifier](doc/fr/on-site.md#une-présence-à-vérifier).
 
 ### Corrigé
 

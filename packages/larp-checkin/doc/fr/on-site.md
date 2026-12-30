@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25109dc5bb539159ba2946eae76431f3e4ddae7a189029b8df88c92a1e4cac99 -->
+<!-- phil-dev source-sha256=187e1e67bcc354ff0f9b04f639788457effadde34cfc6a10beb33a50d828634c -->
 # Sur le terrain
 
 ## La liste de sécurité
@@ -19,27 +19,49 @@ plus grande, ou qui nomme un titre deux fois, est refusée.
 
 Le registre garde une présence par titre : une partie donne à chaque participant un titre à lui.
 
+### La partie en cours
+
+Un titre réutilisé d'une partie à l'autre amène sa présence avec lui : qui a quitté la partie du printemps sans être
+scanné à la sortie serait encore sur la liste de celle de l'été. Quand vos participants gardent leurs titres, dites à
+`SiteRegister` l'instant où les portes de cette partie ouvrent :
+
+```php
+$register = new SiteRegister($ledger, $roster, opensAt: $game->gatesOpenAt);
+```
+
+- Une dernière entrée avant cet instant est celle d'une partie passée : le participant n'est ni sur la liste de sécurité
+  ni parmi ceux qui sont venus, et ne reçoit pas d'expérience.
+- Si le registre le croit encore à l'intérieur depuis ce temps-là et qu'une porte de cette partie lui refuse l'entrée ou
+  la sortie, il est sur la liste, à vérifier : il est peut-être bien sur le terrain. Il ne compte pas parmi ceux qui
+  sont venus tant qu'aucune entrée n'est enregistrée.
+- **Donnez un instant d'avant la toute première arrivée**, y compris celle de l'équipe qui monte le site : qui serait
+  entré plus tôt manquerait à la liste de sécurité. L'horloge d'une porte hors ligne peut être fausse : gardez une marge
+  de quelques heures.
+- Les entrées d'un participant venu à cette partie comptent celles des parties passées : le registre ne les sépare pas.
+
+Sans `opensAt`, toutes les entrées comptent. Un titre par partie reste le moyen le plus sûr.
+
 ### Une présence à vérifier
 
 `Presence::$toVerify` est vrai quand les portes ne peuvent pas dire si un participant est sur le terrain :
 
-- une porte sans réseau envoie ses lectures plus tard, et sa sortie arrive après son retour : le registre le croit dehors
-  alors qu'il est sur le terrain ;
-- il est à l'intérieur, et une porte lui a refusé la sortie : son badge est révoqué, ou n'ouvre pas ce point de contrôle.
-  Il est peut-être parti quand même.
+- une porte sans réseau envoie ses lectures plus tard, et sa sortie arrive après son retour : le registre le croit
+  dehors alors qu'il est sur le terrain ;
+- il est à l'intérieur, et une porte lui a refusé la sortie : son badge est révoqué, ou n'ouvre pas ce point de
+  contrôle. Il est peut-être parti quand même.
 
 Le participant reste sur la liste de sécurité, que votre écran marque « à vérifier », jusqu'à ce qu'une lecture règle la
 question. Les lectures ne sont jamais remises en ordre selon leur heure : l'horloge d'un appareil peut être fausse.
 
 Quand un tel participant entre, personne ne le retient : le poste de `phil/checkin-bundle` avertit l'équipe, qui regarde
-qui est entré, puis confirme d'un bouton. **Ajoutez les cibles `toConfirm` et `confirm` à la page de chaque porte**, comme
-le montre le guide du bundle, sous « A presence to confirm » de son `doc/javascript.md`. Sans elles, l'avertissement vient
-avec le résultat, et la lecture suivante le remplace.
+qui est entré, puis confirme d'un bouton. **Ajoutez les cibles `toConfirm` et `confirm` à la page de chaque porte**,
+comme le montre le guide du bundle, sous « A presence to confirm » de son `doc/javascript.md`. Sans elles,
+l'avertissement vient avec le résultat, et la lecture suivante le remplace.
 
 ### Ce que les portes doivent respecter
 
-- **Le titre du terrain est lu aux portes du terrain seulement.** Le registre garde une présence par titre, quel que soit
-  le point de contrôle : une sortie lue à la porte d'un atelier retire le participant de la liste de sécurité alors
+- **Le titre du terrain est lu aux portes du terrain seulement.** Le registre garde une présence par titre, quel que
+  soit le point de contrôle : une sortie lue à la porte d'un atelier retire le participant de la liste de sécurité alors
   qu'il est sur le terrain. Donnez aux ateliers des titres à eux, ou n'y lisez aucune sortie.
 - **Un badge réimprimé garde l'identifiant de son titre**, et seul son code change. Sous un nouvel identifiant, le
   participant manque à la liste, et sa sortie est refusée.
