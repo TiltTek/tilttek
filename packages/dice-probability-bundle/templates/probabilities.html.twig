@@ -27,7 +27,7 @@
                 <dd>{{ include('@TilttekDiceProbability/_probability.html.twig', {probability: versus.second}) }}</dd>
             </dl>
             {%- if versus.estimated %}
-            <p class="tilttek-dice-probabilities__estimate">{{ 'versus.estimated'|trans({'%margin%': (versus.margin * 100)|number_format(1)}, domain) }}</p>
+            <p class="tilttek-dice-probabilities__estimate">{{ 'versus.estimated'|trans({'%margin%': (versus.margin * 100)|round(1, 'ceil')|number_format(1, 'number.decimal'|trans({}, domain))}, domain) }}</p>
             {%- endif %}
         {% endblock %}{% endcomponent -%}
     {%- endblock -%}

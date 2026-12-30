@@ -7,6 +7,11 @@
  #}
 {%- set domain = 'tilttek_dice_probability' -%}
 {%- set outcomes = distribution.outcomes -%}
+{%- set mark = 'number.decimal'|trans({}, domain) -%}
+{%- set separator = 'number.thousands'|trans({}, domain) -%}
+{#- The Chart of the kit draws 366 values at most, the last ones: past it, neighbours share a bar. -#}
+{%- set neighbours = (outcomes|length / 366)|round(0, 'ceil') -%}
+{%- set bars = outcomes|batch(neighbours) -%}
 {%- set column = show == 'at_least' ? 'atLeast' : (show == 'at_most' ? 'atMost' : 'probability') -%}
 {%- component (tilttek_dice_probability_kit('Card')) with {as: 'section', class: 'tilttek-dice-distribution'} -%}
 {%- block content -%}
@@ -14,25 +19,28 @@
 {%- block content %}
     <dl class="tilttek-dice-distribution__summary">
         <dt>{{ 'summary.mean'|trans({}, domain) }}</dt>
-        <dd>{{ distribution.mean.toFloat|number_format(2) }}</dd>
+        <dd>{{ distribution.mean.toFloat|number_format(2, mark, separator) }}</dd>
         <dt>{{ 'summary.deviation'|trans({}, domain) }}</dt>
-        <dd>{{ distribution.standardDeviation|number_format(2) }}</dd>
+        <dd>{{ distribution.standardDeviation|number_format(2, mark, separator) }}</dd>
         <dt>{{ 'summary.range'|trans({}, domain) }}</dt>
         <dd>{{ 'summary.range_value'|trans({'%minimum%': distribution.minimum, '%maximum%': distribution.maximum}, domain) }}</dd>
     </dl>
     {%- if distribution.estimated %}
-    <p class="tilttek-dice-distribution__estimate">{{ ('estimate.' ~ distribution.estimate.reason.value)|trans({'%samples%': distribution.estimate.samples|number_format, '%margin%': (distribution.estimate.margin * 100)|number_format(1)}, domain) }}</p>
+    <p class="tilttek-dice-distribution__estimate">{{ ('estimate.' ~ distribution.estimate.reason.value)|trans({'%samples%': distribution.estimate.samples|number_format(0, mark, separator), '%margin%': (distribution.estimate.margin * 100)|round(1, 'ceil')|number_format(1, mark)}, domain) }}</p>
     {%- endif %}
     {%- if not distribution.remaining.isZero %}
-    <p class="tilttek-dice-distribution__remaining">{{ 'remaining'|trans({'%probability%': (distribution.remaining.toFloat * 100)|number_format(4)}, domain) }}</p>
+    <p class="tilttek-dice-distribution__remaining">{{ 'remaining'|trans({'%probability%': include('@TilttekDiceProbability/_percentage.html.twig', {probability: distribution.remaining, decimals: 4}, with_context: false)}, domain) }}</p>
     {%- endif %}
     <div class="tilttek-dice-distribution__chart" aria-hidden="true">
         {{- component(tilttek_dice_probability_kit('Chart'), {
             label: ('show.' ~ show)|trans({}, domain),
-            labels: outcomes|map(outcome => outcome.value),
-            series: [{label: expression, values: outcomes|map(outcome => (outcome.(column).toFloat * 100)|round(4))}],
+            labels: bars|map(bar => bar|length > 1 ? bar|first.value ~ '–' ~ bar|last.value : bar|first.value),
+            series: [{label: expression, values: bars|map(bar => bar|reduce((sum, outcome) => sum + outcome.(column).toFloat, 0) * 100 / bar|length)}],
             height: 200,
         }) -}}
+        {%- if neighbours > 1 %}
+        <p class="tilttek-dice-distribution__grouped">{{ 'chart.grouped'|trans({'%count%': neighbours}, domain) }}</p>
+        {%- endif %}
     </div>
     {% component (tilttek_dice_probability_kit('Table')) with {class: 'tilttek-dice-distribution__table'} -%}
     {%- block content -%}

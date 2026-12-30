@@ -12,8 +12,15 @@ summary:
     range: 'Étendue'
     range_value: 'de %minimum% à %maximum%'
 estimate:
-    too-large: 'Estimé sur %samples% jets, le calcul exact étant trop long : chaque probabilité est juste à %margin% points près, 19 fois sur 20.'
-    unsupported: "Estimé sur %samples% jets, le calcul exact ne suivant pas cette expression : chaque probabilité est juste à %margin% points près, 19 fois sur 20."
+    too-large: 'Estimé sur %samples% jets, le calcul exact étant trop long : chaque probabilité est juste à %margin% points près, environ 19 fois sur 20.'
+    unsupported: "Estimé sur %samples% jets, le calcul exact ne suivant pas cette expression : chaque probabilité est juste à %margin% points près, environ 19 fois sur 20."
+chart:
+    grouped: 'Chaque barre est la moyenne d’au plus %count% valeurs voisines ; le tableau les donne toutes.'
+number:
+    decimal: ','
+    thousands: "\u202F"
+    below: 'moins de %number%'
+    above: 'plus de %number%'
 remaining: 'Les explosions sont suivies jusqu’à une profondeur : %probability% % des jets exploseraient encore, et sont comptés plus bas qu’ils ne sont.'
 table:
     caption: 'Probabilités de %expression%'
@@ -23,10 +30,14 @@ versus:
     first: '%first% est plus haut'
     tie: 'Égalité'
     second: '%second% est plus haut'
-    estimated: 'Estimé : chaque probabilité est juste à %margin% points près, 19 fois sur 20.'
+    estimated: 'Estimé : chaque probabilité est juste à %margin% points près, environ 19 fois sur 20.'
 error:
     expression: '« %expression% » n’a pas de probabilités : %reason%'
 refusal:
+    notation: 'elle ne se lit pas, à partir du caractère %position%.'
+    limit: 'elle dépasse une limite de ce site ; lancez moins de dés.'
+    roll: 'elle ne peut pas être lancée telle qu’elle est écrite.'
+    computation: 'son calcul est trop long, ou elle n’a pas de nombres à compter ; essayez moins de dés ou un lancer plus simple.'
     combinations: 'ce total repose sur %combinations% combinaisons ; au plus %limit% sont énumérées.'
     groups: 'trouver les groupes d’autant de dés serait trop long ; lancez-en moins.'
     outcomes: 'sa distribution a %outcomes% valeurs ; au plus %limit% sont dessinées.'

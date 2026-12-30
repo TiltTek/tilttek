@@ -9,7 +9,10 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Attribute\PostHydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Throwable;
+use Tilttek\Dice\Exception\CannotRoll;
 use Tilttek\Dice\Exception\DiceException;
+use Tilttek\Dice\Exception\InvalidExpression;
+use Tilttek\Dice\Exception\LimitExceeded;
 use Tilttek\DiceProbability\Distribution;
 use Tilttek\DiceProbability\Exception\ProbabilityException;
 use Tilttek\DiceProbability\Versus;
@@ -104,10 +107,10 @@ final class DistributionComponent
     }
 
     /**
-     * Each expression without probabilities, with why: the message of the library, or the key and the parameters of a
-     * reason the bundle translates.
+     * Each expression without probabilities, with why: the key and the parameters of a reason the bundle translates for
+     * the reader, and the message of the library, for the application.
      *
-     * @return list<array{expression: string, message: string, key: ?string, parameters: array<string, int|string>}>
+     * @return list<array{expression: string, message: string, key: string, parameters: array<string, int|string>}>
      */
     public function failures(): array
     {
@@ -115,12 +118,8 @@ final class DistributionComponent
 
         foreach ([[$this->expression, $this->compute()['error']], [$this->versus, $this->compute()['versusError']]] as [$expression, $error]) {
             if ($error instanceof Throwable) {
-                $failures[] = [
-                    'expression' => $expression,
-                    'message' => $error->getMessage(),
-                    'key' => $error instanceof Refusal ? $error->key() : null,
-                    'parameters' => $error instanceof Refusal ? $error->parameters() : [],
-                ];
+                [$key, $parameters] = $this->reason($error);
+                $failures[] = ['expression' => $expression, 'message' => $error->getMessage(), 'key' => $key, 'parameters' => $parameters];
             }
         }
 
@@ -143,6 +142,21 @@ final class DistributionComponent
     public function canonicalVersus(): string
     {
         return $this->statistics->canonical($this->versus, $this->locale);
+    }
+
+    /**
+     * @return array{string, array<string, int|string>}
+     */
+    private function reason(Throwable $error): array
+    {
+        return match (true) {
+            $error instanceof Refusal => [$error->key(), $error->parameters()],
+            // The library counts the characters from 0, a reader from 1.
+            $error instanceof InvalidExpression => ['refusal.notation', ['%position%' => $error->position + 1]],
+            $error instanceof LimitExceeded => ['refusal.limit', []],
+            $error->getPrevious() instanceof CannotRoll => ['refusal.roll', []],
+            default => ['refusal.computation', []],
+        };
     }
 
     /**

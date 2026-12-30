@@ -24,8 +24,10 @@ needs `Alert`, `Card`, `Chart`, `Field`, `Input`, `RadioGroup` and `Table`, with
 
 The words are in the `tilttek_dice_probability` domain, in English and French; add a file
 `translations/tilttek_dice_probability.<locale>.yaml` for another language, with the keys of the bundle's files. The
-reasons of the bundle's refusals are under `refusal`: `groups`, `outcomes` with `%outcomes%` and `%limit%`, and
-`throttled`.
+reasons why an expression has no probabilities are under `refusal`: `notation` with `%position%`, `limit`, `roll`,
+`computation`, `groups`, `outcomes` with `%outcomes%` and `%limit%`, and `throttled`. The way numbers are written is
+under `number`: `decimal` and `thousands`, the marks, `below` and `above` with `%number%`. A catalogue without them takes
+those of the fallback language of the translator.
 
 ## The rate limit
 
