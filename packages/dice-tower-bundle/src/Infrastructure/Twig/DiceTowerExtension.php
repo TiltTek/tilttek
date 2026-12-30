@@ -28,6 +28,8 @@ use Twig\Environment;
  *
  * The names are those of the rollers the page may show, by reference: they reach the viewer's page only, never the
  * hub.
+ *
+ * @phpstan-import-type Result from TowerView
  */
 final readonly class DiceTowerExtension
 {
@@ -60,7 +62,7 @@ final readonly class DiceTowerExtension
      *
      * @param array<string, string> $names
      *
-     * @return ?array{table: string, hub: ?string, entries_url: ?string, last: int, faces: array<string, array<string, string>>, names: array<string, string>, entries: list<array{position: int, roller: ?string, name: ?string, results: list<array{expression: string, total: ?int, text: ?string, dice: list<array{label: string, kept: bool}>}>}>}
+     * @return ?array{table: string, hub: ?string, entries_url: ?string, last: int, faces: array<string, array<array-key, string>>, names: array<string, string>, entries: list<array{position: int, roller: ?string, name: ?string, results: list<Result>}>}
      */
     public function view(ResourceReference|string $table, array $names = []): ?array
     {

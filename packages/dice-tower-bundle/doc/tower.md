@@ -51,6 +51,10 @@ table's topic as soon as it does — a player who leaves the table, a member rem
 $tower->renew($table);
 ```
 
+The bundle calls it for you when the application dispatches an event once the access is gone: implement
+[`TableDepartures`](extension-points.md#when-a-viewer-loses-access). An access that expires on its own dispatches
+nothing: call `renew()` when it ends.
+
 The tower then publishes to the next generation of the topic, which only a viewer `TableAccess` still allows is
 subscribed to: the connections and the authorizations given before receive nothing more. The former topic is told
 once, `{"renewed": true}`, with no entry; the overlay's controller then reads the address of the new topic from the
@@ -68,6 +72,7 @@ connection being down, finds the new address when it comes back.
     "roll": "0d0000000e0000000f00000010000000",
     "roller": "member:42",
     "rolled_at": "2026-11-12T20:00:00+00:00",
+    "dropped_at": "2026-11-12T20:00:00+00:00",
     "results": [
         {
             "expression": "2d{coin}",
@@ -77,17 +82,24 @@ connection being down, finds the new address when it comes back.
                 {"notation": "2d{coin}", "die": "coin", "dice": [
                     {"value": 1, "face": "heads", "kept": true},
                     {"value": 0, "face": "tails", "kept": true}
-                ]}
-            ]
+                ], "group": null, "place": null, "totals": false}
+            ],
+            "partial": false
         }
     ]
 }
 ```
 
 It carries identifiers and the result only. The roller is the opaque reference the application gave: the page turns
-it into a name for the viewers allowed to see it, never the hub. The summary of the result is read with bounds — no
-deeper than 16 levels of the journal's detail, no more than 500 dice — and skips what does not have the journal's
-shape.
+it into a name for the viewers allowed to see it, never the hub. `rolled_at` is when the dice were rolled, `dropped_at`
+when the roll fell in this tower: a page that shows what is new compares `dropped_at`.
+
+At most 500 dice are listed; `partial` is true when some are left out. The total is always that of the whole roll. The
+summary skips what does not have the journal's shape.
+
+In a group, `{4d6, 3d8}kh1`, the totals of the expressions are a set of their own, whose `totals` is true, in the order
+of the expressions. Each set rolled for one of them gives the rank of that set in `sets`, `group`, and which total it
+made, `place`, from 0. The dice of a total that is not kept did not count, although they are `kept` in their own set.
 
 ## Privacy
 

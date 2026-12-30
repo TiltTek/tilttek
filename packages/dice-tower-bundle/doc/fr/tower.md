@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2be1fcc3990cf440d2261eb4be390bda227ce57b2c2cf3eb24f8e2fa31b5b55d -->
+<!-- phil-dev source-sha256=7304bed3443be248b56553536967961bff516b537fb71c6a836af315099feeb1 -->
 # La tour en PHP
 
 `DiceTower` est un service public. Une table, un lanceur et un membre sont des `Phil\Resource\ResourceReference` que
@@ -52,6 +52,10 @@ le sujet de la table dès qu'elle cesse — un joueur qui quitte la table, un me
 $tower->renew($table);
 ```
 
+Le bundle l'appelle pour vous quand l'application émet un événement une fois l'accès retiré : implémentez
+[`TableDepartures`](extension-points.md#quand-un-spectateur-perd-laccès). Un accès qui expire seul n'émet rien : appelez
+`renew()` à son terme.
+
 La tour publie alors sur la génération suivante du sujet, à laquelle seul un spectateur que `TableAccess` autorise
 encore est abonné : les connexions et les autorisations données avant ne reçoivent plus rien. L'ancien sujet en est
 averti une fois, `{"renewed": true}`, sans aucune entrée ; le contrôleur de la surcouche lit alors l'adresse du
@@ -69,6 +73,7 @@ reçu cet avis, parce que sa connexion était coupée, trouve la nouvelle adress
     "roll": "0d0000000e0000000f00000010000000",
     "roller": "member:42",
     "rolled_at": "2026-11-12T20:00:00+00:00",
+    "dropped_at": "2026-11-12T20:00:00+00:00",
     "results": [
         {
             "expression": "2d{coin}",
@@ -78,17 +83,25 @@ reçu cet avis, parce que sa connexion était coupée, trouve la nouvelle adress
                 {"notation": "2d{coin}", "die": "coin", "dice": [
                     {"value": 1, "face": "heads", "kept": true},
                     {"value": 0, "face": "tails", "kept": true}
-                ]}
-            ]
+                ], "group": null, "place": null, "totals": false}
+            ],
+            "partial": false
         }
     ]
 }
 ```
 
 Elle ne porte que des identifiants et le résultat. Le lanceur est la référence opaque que l'application a donnée : la
-page la transforme en nom pour les spectateurs autorisés à le voir, jamais le hub. Le résumé du résultat est lu avec
-des bornes — pas plus de 16 niveaux de détail du journal, pas plus de 500 dés — et ignore ce qui n'a pas la forme du
-journal.
+page la transforme en nom pour les spectateurs autorisés à le voir, jamais le hub. `rolled_at` dit quand les dés ont été
+lancés, `dropped_at` quand le jet est tombé dans cette tour : une page qui montre les nouveautés compare `dropped_at`.
+
+Au plus 500 dés sont listés ; `partial` est vrai quand il en manque. Le total est toujours celui du jet entier. Le
+résumé ignore ce qui n'a pas la forme du journal.
+
+Dans un groupe, `{4d6, 3d8}kh1`, les sommes des expressions forment un ensemble à part, dont `totals` est vrai, dans
+l'ordre des expressions. Chaque ensemble lancé pour l'une d'elles donne le rang de cet ensemble dans `sets`, `group`, et
+la somme qu'il a faite, `place`, à partir de 0. Les dés d'une somme qui n'est pas gardée n'ont pas compté, bien qu'ils
+soient `kept` dans leur propre ensemble.
 
 ## Vie privée
 

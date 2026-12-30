@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { entriesUrl, entryText, entryView, isEntry, isRenewal, newer } from './lib/entries.js';
+import { entriesUrl, entryText, entryView, groupText, isEntry, isRenewal, newer } from './lib/entries.js';
 
 const FIRST_RETRY = 1000;
 const LAST_RETRY = 30_000;
@@ -11,7 +11,8 @@ const REFUSALS = [401, 403];
  * holding the live entries back until then, so that none goes past a missed one. A read that fails is tried again, the
  * status saying the connection lost until one succeeds. Each read gives the address of the current topic: when it is
  * not the one subscribed to, the topic was renewed, and the tower subscribes again there; a viewer who lost access to
- * the table is refused it and stays offline. Each new entry is dispatched as
+ * the table is refused it, and the status says that the live rolls have stopped. A hub that refuses the connection, its
+ * cookie expired, is subscribed to again after a read, which gives a new one. Each new entry is dispatched as
  * `tilttek--dice-tower-bundle--tower:drop`, with the entry, its view and its sentence, for an accessible dice
  * interface or any other listener of the page.
  *
@@ -33,13 +34,17 @@ export default class extends Controller {
         faces: { type: Object, default: {} },
         names: { type: Object, default: {} },
         dropped: { type: String, default: 'not counted' },
+        partial: { type: String, default: 'some dice are not listed' },
+        group: { type: String, default: 'group %number%: %total%' },
         offline: { type: String, default: '' },
+        stopped: { type: String, default: '' },
         limit: { type: Number, default: 200 },
     };
 
     connect() {
         this.held = null;
         this.retryDelay = FIRST_RETRY;
+        this.hubDelay = FIRST_RETRY;
         this.listen();
     }
 
@@ -54,14 +59,42 @@ export default class extends Controller {
         }
 
         this.source = new EventSource(this.hubValue, { withCredentials: true });
-        this.source.addEventListener('open', () => this.catchUp());
-        this.source.addEventListener('error', () => this.say(this.offlineValue));
+        this.source.addEventListener('open', () => {
+            this.hubDelay = FIRST_RETRY;
+            this.catchUp();
+        });
+        this.source.addEventListener('error', () => this.lost());
         this.source.addEventListener('message', (event) => this.receive(event.data));
     }
 
     close() {
         this.source?.close();
         this.source = null;
+    }
+
+    /**
+     * A browser connects again by itself after a cut, but never after an answer of the hub that refuses.
+     */
+    lost() {
+        if (EventSource.CLOSED !== this.source?.readyState) {
+            this.say(this.offlineValue);
+
+            return;
+        }
+
+        this.close();
+
+        if ('' === this.entriesUrlValue) {
+            this.sayStopped();
+
+            return;
+        }
+
+        this.stopReading();
+        // The delay of the hub is its own: a read that succeeds would bring the other back to its start.
+        this.retry = setTimeout(() => this.catchUp(), this.hubDelay);
+        this.hubDelay = Math.min(2 * this.hubDelay, LAST_RETRY);
+        this.say(this.offlineValue);
     }
 
     receive(data) {
@@ -162,11 +195,13 @@ export default class extends Controller {
     failed(error) {
         if (REFUSALS.includes(error.cause)) {
             this.close();
-        } else {
-            this.retry = setTimeout(() => this.catchUp(), this.retryDelay);
-            this.retryDelay = Math.min(2 * this.retryDelay, LAST_RETRY);
+            this.sayStopped();
+
+            return;
         }
 
+        this.retry = setTimeout(() => this.catchUp(), this.retryDelay);
+        this.retryDelay = Math.min(2 * this.retryDelay, LAST_RETRY);
         this.say(this.offlineValue);
     }
 
@@ -180,7 +215,8 @@ export default class extends Controller {
             const view = entryView(entry, this.facesValue, this.namesValue);
             this.lastValue = entry.position;
             this.entriesTarget.append(this.item(view));
-            this.dispatch('drop', { detail: { entry, view, text: entryText(view, this.droppedValue) } });
+            const text = entryText(view, this.droppedValue, { partial: this.partialValue, group: this.groupValue });
+            this.dispatch('drop', { detail: { entry, view, text } });
         }
 
         while (this.entriesTarget.children.length > this.limitValue) {
@@ -217,16 +253,27 @@ export default class extends Controller {
                 part.append(null !== result.total ? ' = ' : ' : ', output);
             }
 
-            if (result.dice.length > 0) {
+            if (result.dice.length > 0 || result.groups.length > 0) {
                 const dice = document.createElement('span');
                 dice.className = 'tilttek-dice-tower__dice';
-                result.dice.forEach((die, index) => {
-                    const face = document.createElement('span');
-                    face.className = die.kept ? 'tilttek-dice-tower__die' : 'tilttek-dice-tower__die is-dropped';
-                    face.textContent = die.kept ? die.label : `${die.label} (${this.droppedValue})`;
-                    dice.append(...(0 === index ? [] : [', ']), face);
+                result.groups.forEach((group, index) => {
+                    dice.append(...(0 === index ? [] : ['; ']), this.group(group));
                 });
+                const others = 0 === result.groups.length ? result.dice : result.loose;
+
+                if (result.groups.length > 0 && others.length > 0) {
+                    dice.append('; ');
+                }
+
+                dice.append(...this.dice(others, true));
                 part.append(' ', dice);
+            }
+
+            if (result.partial) {
+                const partial = document.createElement('span');
+                partial.className = 'tilttek-dice-tower__partial';
+                partial.textContent = `(${this.partialValue})`;
+                part.append(' ', partial);
             }
 
             item.append(part);
@@ -235,8 +282,44 @@ export default class extends Controller {
         return item;
     }
 
+    group(group) {
+        const part = document.createElement('span');
+        part.className = group.kept ? 'tilttek-dice-tower__group' : 'tilttek-dice-tower__group is-dropped';
+        part.append(groupText(group, this.groupValue));
+
+        if (group.dice.length > 0) {
+            part.append(' [', ...this.dice(group.dice, group.kept), ']');
+        }
+
+        if (!group.kept) {
+            part.append(` (${this.droppedValue})`);
+        }
+
+        return part;
+    }
+
+    dice(dice, mentioned) {
+        return dice.flatMap((die, index) => {
+            const face = document.createElement('span');
+            face.className = die.kept ? 'tilttek-dice-tower__die' : 'tilttek-dice-tower__die is-dropped';
+            face.textContent = die.kept || !mentioned ? die.label : `${die.label} (${this.droppedValue})`;
+
+            return 0 === index ? [face] : [', ', face];
+        });
+    }
+
     sayConnection() {
-        this.say(this.source?.readyState === EventSource.OPEN ? '' : this.offlineValue);
+        if (null === this.source) {
+            this.sayStopped();
+
+            return;
+        }
+
+        this.say(this.source.readyState === EventSource.OPEN ? '' : this.offlineValue);
+    }
+
+    sayStopped() {
+        this.say(this.stoppedValue || this.offlineValue);
     }
 
     say(text) {

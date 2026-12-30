@@ -14,6 +14,7 @@ use Tilttek\DiceBundle\Application\DiceRolls;
 use Tilttek\DiceBundle\Domain\Repository\RecordedRollRepository;
 use Tilttek\DiceBundle\Infrastructure\Twig\DiceExtension;
 use Tilttek\DiceTowerBundle\Application\Contract\TableAccess;
+use Tilttek\DiceTowerBundle\Application\Contract\TableDepartures;
 use Tilttek\DiceTowerBundle\Application\Contract\TowerPublisher;
 use Tilttek\DiceTowerBundle\Application\Contract\TowerRelay;
 use Tilttek\DiceTowerBundle\Application\DiceTower;
@@ -43,6 +44,8 @@ use Twig\Attribute\AsTwigFunction;
 final class TowerServices
 {
     public const string RELAY_TAG = 'tilttek_dice_tower.relay';
+
+    public const string DEPARTURES_TAG = 'tilttek_dice_tower.departures';
 
     private function __construct()
     {
@@ -80,6 +83,7 @@ final class TowerServices
         $container->register(MercureTowerPublisher::class, MercureTowerPublisher::class)->setArguments([$hub, new Reference(TowerTopics::class), $logger]);
         $container->setAlias(TowerPublisher::class, MercureTowerPublisher::class);
 
+        $container->registerForAutoconfiguration(TableDepartures::class)->addTag(self::DEPARTURES_TAG);
         $container->registerForAutoconfiguration(TowerRelay::class)->addTag(self::RELAY_TAG);
         $bus = null === $config['message_bus'] ? null : new Reference($config['message_bus']);
         $container->register(TowerRelays::class, TowerRelays::class)->setArguments([new TaggedIteratorArgument(self::RELAY_TAG), $bus, $logger]);

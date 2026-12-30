@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=063fcaacf0c6afc03ef6c776e429f737aef22a5c361cdd42de576f8a604aa1d7 -->
+<!-- phil-dev source-sha256=55cff92a64976f3b2110d792d3364c5480cec49f3351840a4299ba534cf201b7 -->
 # La surcouche
 
 ```twig
@@ -22,7 +22,10 @@ que les lecteurs d'écran lisent à mesure qu'elle grandit, sauf si `announce` e
 lanceur quand la page le connaît, l'expression de chaque instruction avec son total ou ce qu'elle a donné, et chaque
 dé : la face d'un dé personnalisé par son libellé, les mots que dit un lecteur d'écran, et un dé qui n'a pas compté
 suivi de « not counted » dans la langue de la page, pas seulement d'un style. Une tour vide le dit, et une ligne
-d'état dit quand la connexion est perdue.
+d'état dit quand la connexion est perdue, ou quand les jets en direct sont arrêtés.
+
+Dans un groupe, `{4d6, 3d8}kh1`, chaque expression est montrée par son numéro, avec sa somme et ses dés : « groupe 1 :
+14 [5, 4, 3, 2]; groupe 2 : 9 [4, 3, 2] (non compté) ». Un jet de plus de 500 dés dit que certains ne sont pas listés.
 
 Les classes sont des crochets pour la feuille de style de l'application :
 
@@ -34,6 +37,8 @@ Les classes sont des crochets pour la feuille de style de l'application :
 | `tilttek-dice-tower__roller` | Le nom du lanceur |
 | `tilttek-dice-tower__result` | Une instruction |
 | `tilttek-dice-tower__dice`, `tilttek-dice-tower__die`, `is-dropped` | Les dés, un dé, un dé qui n'a pas compté |
+| `tilttek-dice-tower__group`, `is-dropped` | Une expression d'un groupe, une qui n'a pas compté |
+| `tilttek-dice-tower__partial` | Les mots d'un détail qui ne liste pas tous les dés |
 | `tilttek-dice-tower__empty`, `tilttek-dice-tower__status` | La tour vide, l'état de la connexion |
 
 ## Le contrôleur Stimulus
@@ -50,7 +55,10 @@ perdue jusqu'à ce que les entrées manquées soient lues.
 
 La même route donne l'adresse du sujet courant de la table. Le contrôleur s'y abonne de nouveau quand il est averti que
 le sujet a été renouvelé, ou quand l'adresse lue n'est pas celle de son abonnement, l'avis s'étant perdu. Un spectateur
-que la route refuse, par 401 ou 403, reste hors ligne.
+que la route refuse, par 401 ou 403, n'écoute plus, et la ligne d'état le dit.
+
+Un hub qui refuse la connexion — son témoin, valide une heure par défaut, a expiré — est rejoint après une seconde, puis
+deux fois plus tard chaque fois, jusqu'à 30 secondes : la lecture faite avant donne un témoin neuf.
 
 | Valeur | Ce qu'elle contient |
 |---|---|
@@ -60,6 +68,8 @@ que la route refuse, par 401 ou 403, reste hors ligne.
 | `faces` | Les libellés des faces des dés personnalisés, par dé et par face |
 | `names` | Les noms des lanceurs, par référence |
 | `dropped`, `offline` | Les mots d'un dé qui n'a pas compté, et d'une connexion perdue |
+| `group`, `partial` | Les mots d'un groupe, avec `%number%` et `%total%`, et d'un détail qui ne liste pas tous les dés |
+| `stopped` | Les mots d'une tour qui n'écoute plus ; la personne doit recharger la page |
 | `limit` | Combien d'entrées la page garde, 200 par défaut |
 
 ## Son événement

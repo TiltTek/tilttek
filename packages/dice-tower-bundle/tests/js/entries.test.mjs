@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { entriesUrl, entryText, entryView, isEntry, isRenewal, newer } from '../../assets/src/lib/entries.js';
 
+const plain = { groups: [], loose: [], partial: false };
+const grouped = JSON.parse(readFileSync(new URL('../Unit/Fixture/groups.json', import.meta.url), 'utf8'));
 const entry = (position, extra = {}) => ({ position, table: 'table:7', roll: 'abc', roller: null, results: [], ...extra });
 
 test('the address of the missed entries carries the last position', () => {
@@ -63,14 +66,49 @@ test('an entry in words, as the template writes it', () => {
         roller: 'member:1',
         name: 'Aelis',
         results: [
-            { expression: '2d6kh1', total: 4, text: null, dice: [{ label: '4', kept: true }, { label: '2', kept: false }] },
-            { expression: '2d{coin}', total: null, text: 'heads, 3', dice: [{ label: 'Heads', kept: true }, { label: '0', kept: true }] },
-            { expression: '1d{gem}', total: null, text: 'red', dice: [{ label: '2', kept: false }] },
-            { expression: '6', total: null, text: null, dice: [] },
-            { expression: '', total: null, text: null, dice: [] },
+            { expression: '2d6kh1', total: 4, text: null, dice: [{ label: '4', kept: true }, { label: '2', kept: false }], ...plain },
+            { expression: '2d{coin}', total: null, text: 'heads, 3', dice: [{ label: 'Heads', kept: true }, { label: '0', kept: true }], ...plain },
+            { expression: '1d{gem}', total: null, text: 'red', dice: [{ label: '2', kept: false }], ...plain },
+            { expression: '6', total: null, text: null, dice: [], ...plain },
+            { expression: '', total: null, text: null, dice: [], ...plain },
         ],
     });
     assert.equal(entryText(view, 'not counted'), 'Aelis: 2d6kh1 = 4 (4, 2 (not counted)); 2d{coin} : heads, 3 (Heads, 0); 1d{gem} : red (2 (not counted)); 6; ');
+});
+
+for (const { notation, entry: result, view, text } of grouped) {
+    test(`the dice of ${notation} are given with their total, as the template does`, () => {
+        const seen = entryView(entry(1, { results: [result] }), { coin: { heads: 'Heads', tails: 'Tails' } });
+
+        assert.deepEqual(seen.results, [view]);
+        assert.equal(entryText(seen, 'non compté', { group: 'groupe %number% : %total%' }), text);
+    });
+}
+
+test('a face identified by a number keeps its label', () => {
+    const results = [{ sets: [{ die: 'gem', dice: [{ value: 5, face: '1', kept: true }, { value: 7, face: '0', kept: true }] }] }];
+
+    assert.deepEqual(
+        entryView(entry(1, { results }), { gem: { 0: 'Pearl', 1: 'Ruby' } }).results[0].dice.map((die) => die.label),
+        ['Ruby', 'Pearl'],
+    );
+});
+
+test('a total that is not listed leaves its dice outside the groups', () => {
+    const dice = [{ value: 3, face: null, kept: true }];
+    const sets = [{ dice, totals: true }, { dice, group: 0, place: 1 }];
+    const [result] = entryView(entry(1, { results: [{ sets, partial: true }] })).results;
+
+    assert.deepEqual(result.groups, [{ number: 1, total: 3, kept: true, dice: [] }]);
+    assert.deepEqual(result.loose, [{ label: '3', kept: true }]);
+    assert.equal(result.partial, true);
+});
+
+test('a detail that was cut says so', () => {
+    const results = [{ expression: '501d6', total: 1800, partial: true, sets: [{ dice: [{ value: 4, kept: true }] }] }];
+
+    assert.equal(entryText(entryView(entry(1, { results })), 'x'), '501d6 = 1800 (4) (some dice are not listed)');
+    assert.equal(entryText(entryView(entry(1, { results })), 'x', { partial: 'cut' }), '501d6 = 1800 (4) (cut)');
 });
 
 test('a roller the page does not name, or nobody', () => {

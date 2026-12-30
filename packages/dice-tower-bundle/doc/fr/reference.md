@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0519f99cae0fc471ca9420ab4380c1576b8e4fd73bca9a569627e685adde0b1 -->
+<!-- phil-dev source-sha256=5691f797df1dd7625fda13ce1e8d1bbc7ba4ddd3326b290c76eed83fac9bb8c1 -->
 # Référence
 
 | Type | Rôle |
@@ -15,6 +15,7 @@
 | `Application\TowerRelays` | Remet chaque entrée aux relais, immédiatement ou par un bus |
 | `Application\Message\RelayDrop`, `Application\RelayDropHandler` | Le message d'un relais, avec la table et la position, et son *handler* |
 | `Application\Contract\TableAccess` | Si le spectateur courant peut regarder une table |
+| `Application\Contract\TableDepartures` | Nomme les événements qui retirent un accès à des tables, dont le sujet est alors renouvelé |
 | `Application\Contract\TowerPublisher` | Pousse chaque nouvelle entrée aux spectateurs, et les avertit d'un sujet renouvelé |
 | `Application\Contract\TowerRelay` | Porte chaque nouvelle entrée vers un autre canal |
 | `Application\NoTableAccess`, `Application\NoTowerPublisher` | Personne ne peut regarder ; rien n'est poussé |

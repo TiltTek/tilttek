@@ -48,7 +48,7 @@ final class TowerEntriesControllerTest extends TestCase
         self::assertIsArray($body);
         self::assertIsArray($body['entries']);
         self::assertIsArray($body['entries'][0]);
-        self::assertSame(['position', 'table', 'roll', 'roller', 'rolled_at', 'results'], array_keys($body['entries'][0]));
+        self::assertSame(['position', 'table', 'roll', 'roller', 'rolled_at', 'dropped_at', 'results'], array_keys($body['entries'][0]));
         self::assertSame('table:7', $body['entries'][0]['table']);
         self::assertSame(1, $body['entries'][0]['position']);
         self::assertSame(['entries', 'more', 'hub'], array_keys($body));

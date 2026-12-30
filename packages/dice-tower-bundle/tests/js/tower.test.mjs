@@ -1,5 +1,6 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import Tower from '../../assets/src/tower_controller.js';
 import { elapse, element, installBrowser, opened, settle } from './browser.mjs';
 
@@ -18,7 +19,10 @@ function tower(values = {}) {
         facesValue: {},
         namesValue: {},
         droppedValue: 'not counted',
+        partialValue: 'des dés ne sont pas listés',
+        groupValue: 'groupe %number% : %total%',
         offlineValue: 'offline',
+        stoppedValue: 'stopped',
         limitValue: 200,
         hasEmptyTarget: false,
         hasStatusTarget: true,
@@ -214,14 +218,14 @@ test('a connection lost again during the read is still said lost after it', asyn
 });
 
 for (const code of [401, 403]) {
-    test(`a viewer refused with ${code} stays offline`, async () => {
+    test(`a viewer refused with ${code} is told that the live rolls have stopped`, async () => {
         const controller = tower();
         controller.connect();
         source().open();
         source().push({ renewed: true });
         await answer({}, code);
 
-        assert.equal(status(controller), 'offline');
+        assert.equal(status(controller), 'stopped');
         assert.equal(opened.timers.size, 0);
         assert.equal(opened.sources.length, 1);
     });
@@ -234,7 +238,7 @@ test('a viewer refused when the connection comes back is disconnected', async ()
     await answer({}, 403);
 
     assert.equal(source().readyState, EventSource.CLOSED);
-    assert.equal(status(controller), 'offline');
+    assert.equal(status(controller), 'stopped');
 });
 
 test('a tower that left the page opens nothing when an answer comes late', async () => {
@@ -289,7 +293,7 @@ test('without the route of the missed entries, the entries pushed are shown at o
     assert.deepEqual(shown(controller), [3]);
     source().push({ renewed: true });
 
-    assert.equal(status(controller), 'offline');
+    assert.equal(status(controller), 'stopped');
     assert.equal(opened.reads.length, 0);
 });
 
@@ -297,4 +301,117 @@ test('without a hub, nothing is opened', () => {
     tower({ hubValue: '' }).connect();
 
     assert.equal(opened.sources.length, 0);
+});
+
+test('a hub that refuses the connection is subscribed to again after a read', async () => {
+    const controller = tower();
+    controller.connect();
+    source().open();
+    await answer(page([1]));
+    source().refuse();
+
+    assert.equal(status(controller), 'offline');
+    assert.equal(opened.sources.length, 1);
+    assert.equal(elapse(), 1000);
+    await answer(page([2]));
+
+    assert.equal(opened.sources.length, 2);
+    assert.equal(source().url, HUB);
+    source().open();
+    await answer(page([3]));
+    assert.deepEqual(shown(controller), [1, 2, 3]);
+    assert.equal(status(controller), '');
+});
+
+test('a hub that always refuses is asked less and less often, until it accepts', async () => {
+    const controller = tower();
+    const delays = [];
+    controller.connect();
+
+    for (let refusal = 0; refusal < 7; refusal += 1) {
+        source().refuse();
+        delays.push(elapse());
+        await answer(page([]));
+    }
+
+    assert.deepEqual(delays, [1000, 2000, 4000, 8000, 16_000, 30_000, 30_000]);
+    source().open();
+    await answer(page([]));
+    source().refuse();
+    assert.equal(elapse(), 1000);
+});
+
+test('a hub that refuses during a read leaves that read aside', async () => {
+    const controller = tower();
+    controller.connect();
+    source().open();
+    source().refuse();
+    await answer(page([1]));
+
+    assert.equal(opened.sources.length, 1);
+    elapse();
+    await answer(page([1]));
+    assert.equal(opened.sources.length, 2);
+    assert.deepEqual(shown(controller), [1]);
+});
+
+test('a tower that left the page no longer waits for the hub', () => {
+    const controller = tower();
+    controller.connect();
+    source().refuse();
+    controller.disconnect();
+
+    assert.equal(opened.timers.size, 0);
+});
+
+test('without the route, a hub that refuses stops the live rolls', () => {
+    const controller = tower({ entriesUrlValue: '' });
+    controller.connect();
+    source().refuse();
+
+    assert.equal(status(controller), 'stopped');
+    assert.equal(opened.timers.size, 0);
+});
+
+test('a renewed topic the log gives no address for stops the live rolls', async () => {
+    const controller = tower();
+    controller.connect();
+    source().open();
+    source().push({ renewed: true });
+    await answer(page([1], { hub: null }));
+
+    assert.deepEqual(shown(controller), [1]);
+    assert.equal(status(controller), 'stopped');
+});
+
+test('a page that does not know the words of a stop says the connection lost', async () => {
+    const controller = tower({ stoppedValue: '' });
+    controller.connect();
+    source().open();
+    await answer({}, 403);
+
+    assert.equal(status(controller), 'offline');
+});
+
+const grouped = JSON.parse(readFileSync(new URL('../Unit/Fixture/groups.json', import.meta.url), 'utf8'));
+
+for (const { notation, entry: result, html } of grouped) {
+    test(`the dice of ${notation} are written as the template writes them`, () => {
+        const controller = tower({ droppedValue: 'non compté', facesValue: { coin: { tails: 'Tails' } } });
+        controller.add([{ position: 1, roller: null, results: [result] }]);
+
+        assert.equal(controller.entriesTarget.children[0].children[0].html, html);
+    });
+}
+
+test('a detail that was cut says so on the page and in its sentence', () => {
+    const texts = [];
+    const controller = tower({ dispatch: (name, { detail }) => texts.push(detail.text) });
+    controller.add([{ position: 1, results: [{ expression: '501d6', total: 1800, partial: true }] }]);
+
+    assert.equal(
+        controller.entriesTarget.children[0].children[0].html,
+        '<span class="tilttek-dice-tower__result"><code>501d6</code> = <output>1800</output> <span class="tilttek-dice-tower__partial">(des dés ne sont pas listés)</span></span>',
+    );
+    assert.deepEqual(texts, ['501d6 = 1800 (des dés ne sont pas listés)']);
 });

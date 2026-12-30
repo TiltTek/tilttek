@@ -20,6 +20,7 @@ use Symfony\Component\Mercure\HubInterface;
 use Tilttek\Dice\Custom\CustomDice;
 use Tilttek\DiceBundle\Infrastructure\Twig\DiceExtension;
 use Tilttek\DiceTowerBundle\Application\Contract\TableAccess;
+use Tilttek\DiceTowerBundle\Application\Contract\TableDepartures;
 use Tilttek\DiceTowerBundle\Application\Contract\TowerPublisher;
 use Tilttek\DiceTowerBundle\Application\Contract\TowerRelay;
 use Tilttek\DiceTowerBundle\Application\DiceTower;
@@ -30,6 +31,7 @@ use Tilttek\DiceTowerBundle\Application\TowerRelays;
 use Tilttek\DiceTowerBundle\Application\TowerTopics;
 use Tilttek\DiceTowerBundle\Domain\Contract\TowerDropRepository;
 use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
+use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\TableDeparturesPass;
 use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\TowerServices;
 use Tilttek\DiceTowerBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Tilttek\DiceTowerBundle\Infrastructure\Doctrine\DoctrineTowerDropRepository;
@@ -65,6 +67,7 @@ final class TilttekDiceTowerBundleTest extends TestCase
         self::assertTrue($container->getDefinition(TowerTopics::class)->isPublic());
         self::assertEquals([new Reference(HubInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(TowerTopics::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MercureTowerPublisher::class)->getArguments());
         self::assertEquals([new TaggedIteratorArgument(TowerServices::RELAY_TAG), null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(TowerRelays::class)->getArguments());
+        self::assertSame([TowerServices::DEPARTURES_TAG => [[]]], $container->getAutoconfiguredInstanceof()[TableDepartures::class]->getTags());
         self::assertSame([TowerServices::RELAY_TAG => [[]]], $container->getAutoconfiguredInstanceof()[TowerRelay::class]->getTags());
         self::assertSame(20, $container->getDefinition(DiceTower::class)->getArgument(6));
         self::assertEquals(new Reference('clock'), $container->getDefinition(DiceTower::class)->getArgument(3));
@@ -167,6 +170,7 @@ final class TilttekDiceTowerBundleTest extends TestCase
         new TilttekDiceTowerBundle()->build($container);
 
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof KitSubdirectoryPass));
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof TableDeparturesPass));
     }
 
     /**

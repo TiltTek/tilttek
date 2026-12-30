@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b570979221878623815adee1b08221eb294bb4e15078403b8103edc1da64a5c -->
+<!-- phil-dev source-sha256=0ed195f95a21045cfacbc2b3cf52311fe4b5a3cc123b6607a4e9f781f99a4d92 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,45 @@
 Tous les changements notables de `tilttek/dice-tower-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : un gabarit ou un code qui lit les dés d'une entrée trouve les sommes d'un groupe à part. Voir
+[De 0.4 à 0.5](doc/fr/upgrading.md#de-04-à-05).
+
+### Sécurité
+
+- `TableDepartures` nomme les événements de l'application qui retirent un accès, et le bundle renouvelle le sujet des
+  tables visées : une personne retirée d'une table ne garde plus ses jets en direct parce qu'un appel à `renew()` a été
+  oublié.
+
+### Ajouté
+
+- `TowerEntry` donne `droppedAt`, et sa charge utile `dropped_at` : quand le jet est tombé dans la tour, parfois bien
+  après avoir été lancé.
+- Les valeurs `stopped`, `group` et `partial` du contrôleur, et leurs mots dans les catalogues.
+
+### Modifié
+
+- `TowerView` ne donne plus les sommes d'un groupe parmi les `dice` : `groups` contient chaque expression avec sa somme
+  et ses dés, et `loose` les dés lancés hors des groupes.
+
+### Corrigé
+
+- Sans dé personnalisé, les jets en direct s'affichent de nouveau : la page donnait au contrôleur une liste vide là où
+  il lit un objet, et aucun nouveau jet n'était montré.
+- Un dé personnalisé dont les faces ont des nombres pour identifiants montre la face tombée : la tour montrait le
+  libellé d'une autre face, ou sa seule valeur.
+- Les dés d'un groupe sont montrés avec leur somme, et ceux d'un groupe écarté sont dits non comptés : sommes et faces
+  étaient listées ensemble.
+- Un jet de nombreuses additions garde ses dés, et un jet de plus de 500 dés dit que certains ne sont pas listés : le
+  total était juste, le détail coupé sans un mot.
+- La tour dit quand ses jets en direct sont arrêtés pour de bon, accès refusé ou route des entrées manquées absente, au
+  lieu de promettre les jets manqués.
+- Un hub qui refuse la connexion, son témoin expiré, est rejoint avec un témoin neuf : les jets en direct s'arrêtaient
+  sans un mot.
 
 ## 0.4.0-alpha - 2026-12-29
 

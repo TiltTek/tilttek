@@ -19,10 +19,13 @@
     ('data-' ~ controller ~ '-hub-value'): tower.hub ?? '',
     ('data-' ~ controller ~ '-entries-url-value'): tower.entries_url ?? '',
     ('data-' ~ controller ~ '-last-value'): tower.last,
-    ('data-' ~ controller ~ '-faces-value'): tower.faces|json_encode(constant('JSON_UNESCAPED_UNICODE')),
+    ('data-' ~ controller ~ '-faces-value'): tower.faces|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')),
     ('data-' ~ controller ~ '-names-value'): tower.names|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')),
     ('data-' ~ controller ~ '-dropped-value'): 'tower.dropped'|trans({}, domain),
-    ('data-' ~ controller ~ '-offline-value'): 'tower.offline'|trans({}, domain),
+    ('data-' ~ controller ~ '-partial-value'): 'tower.partial'|trans({}, domain),
+    ('data-' ~ controller ~ '-group-value'): 'tower.group'|trans({}, domain),
+    ('data-' ~ controller ~ '-offline-value'): (tower.entries_url is null ? 'tower.offline_without_log' : 'tower.offline')|trans({}, domain),
+    ('data-' ~ controller ~ '-stopped-value'): 'tower.stopped'|trans({}, domain),
 } -%}
 {%- block content -%}
     {%- component (dice_tower_kit('Card:Header')) %}{% block content -%}

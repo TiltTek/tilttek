@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=653fe0b81f54ec51b39788f28d9632ab8de79706827fa59c2a6a0e58d65e2367 -->
+<!-- phil-dev source-sha256=ac891ebf1534173b1357e839c64415ec3d5a41762d8d3f244fa04f4c43168e59 -->
 # Installation
 
 ```sh
@@ -56,6 +56,9 @@ de nouveau.
 tilttek_dice_tower:
     resource: '@TilttekDiceTowerBundle/config/routes.php'
 ```
+
+Sans cette route, une page ne peut pas relire ce qu'elle a manqué : après une coupure, seul un rechargement montre ces
+jets.
 
 ## La surcouche
 

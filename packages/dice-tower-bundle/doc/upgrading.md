@@ -1,5 +1,26 @@
 # Upgrading
 
+## From 0.4 to 0.5
+
+**Templates and code that read `view.results[].dice`.** The totals of a group, `{4d6, 3d8}kh1`, are no longer among
+the dice: they are in `groups`, each with its number, its total, whether it counted and its dice, and `loose` holds the
+dice rolled outside the groups. The dice of a total left out are now `kept: false`. A copy of `_entry.html.twig` that is
+not changed shows the dice without the totals; take the bundle's again to show the groups and the words of a partial
+detail.
+
+**A copy of `overlay.html.twig`** writes `faces` with `JSON_FORCE_OBJECT`, and gives the controller its new values
+`stopped`, `group` and `partial`.
+
+**A catalogue in another language** gains `tower.group`, `tower.partial`, `tower.offline_without_log` and
+`tower.stopped`.
+
+**The payload** gains `dropped_at`, and `partial`, `group`, `place` and `totals` in the results; nothing is taken away.
+The totals of a group that sorts them are now in the order of its expressions.
+
+There is no migration. The access of a viewer who leaves is renewed for you once a
+[`TableDepartures`](extension-points.md#when-a-viewer-loses-access) names the events of the application; until then, keep
+calling `renew()`.
+
 ## From 0.3 to 0.4
 
 Until 0.4, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the
