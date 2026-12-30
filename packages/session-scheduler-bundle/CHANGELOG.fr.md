@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0cad9abee5731a702c22db0563957a0ce0b19378f436f75d1a8b934896aa1f1c -->
+<!-- phil-dev source-sha256=6f8d08b9230d9a4508d09234089011425ad6a3056a0372338e9fb78c2408e38f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,11 +15,20 @@ La prochaine version est la 0.2.0-alpha.
 
 - `session_scheduler_title()`, la fonction Twig des titres et des liens de séances. Un gabarit de l'application qui
   remplace `session.html.twig` ou `_sessions.html.twig` la prend au lieu de `session_scheduler_day()`.
+- `ScheduleChanges::makeOn()` : un changement fait seulement tant que la séance est à la version qu'une page montrait.
 
 ### Corrigé
 
 - Plusieurs séances d'une campagne le même jour n'ont plus le même titre ni le même texte de lien : les deux donnent
   l'heure, et le décalage avec UTC quand un changement d'heure la répète.
+- Une ancienne page d'un maître de jeu déplaçait, reportait, confiait à un remplaçant ou annulait une séance que quelqu'un
+  d'autre avait modifiée depuis, et effaçait les réponses données pour sa nouvelle date. Ces formulaires renvoient
+  maintenant la version de la séance qu'ils montraient, et sont refusés, avec la raison, quand elle a changé : une réponse
+  donnée entre-temps compte aussi.
+
+Une application qui a remplacé `_confirmed.html.twig` y ajoute le champ caché `version`, dont le bouton qui annule une
+séance a maintenant besoin : voir [Vos propres gabarits](doc/fr/screens.md#vos-propres-gabarits). Il n'y a aucune
+migration.
 
 ## 0.1.0-alpha - 2026-12-26
 

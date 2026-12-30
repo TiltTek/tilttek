@@ -42,6 +42,15 @@ day typed there ends it, in place of a number of sessions.
 The answers are private and kept in no cache. A form refused is shown again with its reason and the status 422. A button
 refused goes back to the session, which says why. A button whose CSRF token is missing or old gets the status 403. The form
 of a new series keeps a key drawn with the page: sent twice, it creates one series. The form that changes a series keeps
-the version it showed: when somebody else changed it meanwhile, it is refused rather than undo their change.
+the version it showed: when somebody else changed it meanwhile, it is refused rather than undo their change. So do those
+that move a session, postpone it, give it to a substitute or cancel it, with the version of the session: an answer given
+meanwhile counts as a change, since a new date drops the answers. A postponement checks the session it starts from, not
+the next ones, which its page does not show.
 
 A change made while somebody else changes the same session is tried again, five times at most, before the page says so.
+
+## Templates of your own
+
+An application that replaces `_confirmed.html.twig` keeps its hidden field `version`, whose value the template receives;
+without it, the session is never cancelled and the page says that somebody else changed it. The other forms are written
+with `form_rest()`, which adds the field.

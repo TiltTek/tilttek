@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a25c6e47ebc6abdf88d87da94c7c057ae17ccd6d1b4705d570bd3a01196c592f -->
+<!-- phil-dev source-sha256=19bf9191e1f3133ff5cad15be49ac9e5b9cc63b1ab4d2637a0b3eba1b2dbd246 -->
 # Écrans
 
 Les chemins suivent le préfixe des routes. Un visiteur est envoyé à la connexion du pare-feu. Une série ou une séance
@@ -45,7 +45,16 @@ Les réponses sont privées et ne restent dans aucun cache. Un formulaire refus�
 le statut 422. Un bouton refusé ramène à la séance, qui dit pourquoi. Un bouton dont le jeton CSRF manque ou est trop
 vieux reçoit le statut 403. Le formulaire d'une nouvelle série garde une clé tirée avec la page : envoyé deux fois, il
 crée une seule série. Celui qui modifie une série garde la version qu'il montrait : quand quelqu'un d'autre l'a modifiée
-entre-temps, il est refusé plutôt que de défaire ce changement.
+entre-temps, il est refusé plutôt que de défaire ce changement. Ceux qui déplacent une séance, la reportent, la confient
+à un remplaçant ou l'annulent font de même avec la version de la séance : une réponse donnée entre-temps compte comme un
+changement, puisqu'une nouvelle date efface les réponses. Un report vérifie la séance d'où il part, pas les suivantes, que
+sa page ne montre pas.
 
 Un changement fait pendant que quelqu'un d'autre modifie la même séance est refait, cinq fois au plus, avant que la page
 le dise.
+
+## Vos propres gabarits
+
+Une application qui remplace `_confirmed.html.twig` garde son champ caché `version`, dont le gabarit reçoit la valeur ;
+sans lui, la séance n'est jamais annulée et la page dit que quelqu'un d'autre l'a modifiée. Les autres formulaires sont
+écrits avec `form_rest()`, qui ajoute le champ.

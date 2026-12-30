@@ -22,6 +22,7 @@ final readonly class SessionLine
      * @param bool    $holds      whether the viewer may mark it held
      * @param bool    $open       whether it is planned and has not started
      * @param int     $present    the players not absent
+     * @param int     $version    the version shown, which a form that changes the session sends back
      */
     public function __construct(
         public string $id,
@@ -43,6 +44,7 @@ final readonly class SessionLine
         public int $players,
         public int $quorum,
         public TitlePrecision $precision,
+        public int $version,
     ) {
     }
 }

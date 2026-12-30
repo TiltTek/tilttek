@@ -14,11 +14,18 @@ The next version is 0.2.0-alpha.
 
 - `session_scheduler_title()`, the Twig function of the titles and links of sessions. A template of the application that
   replaces `session.html.twig` or `_sessions.html.twig` takes it in place of `session_scheduler_day()`.
+- `ScheduleChanges::makeOn()`: a change made only while the session is at the version a page showed.
 
 ### Fixed
 
 - Several sessions of a campaign on the same day no longer share one title and one link text: both give the time, and
   the offset from UTC when a change of clocks repeats it.
+- An old page of a game master moved, postponed, gave to a substitute or cancelled a session that somebody else had
+  changed since, and dropped the answers given for its new date. These forms now send back the version of the session
+  they showed, and are refused, with the reason, when it changed: an answer given meanwhile counts too.
+
+An application that replaced `_confirmed.html.twig` adds the hidden field `version`, which the button to cancel a session
+now needs: see [Templates of your own](doc/screens.md#templates-of-your-own). There is no migration.
 
 ## 0.1.0-alpha - 2026-12-26
 

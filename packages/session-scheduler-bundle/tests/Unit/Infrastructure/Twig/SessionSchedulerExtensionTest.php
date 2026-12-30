@@ -53,7 +53,7 @@ final class SessionSchedulerExtensionTest extends TestCase
     {
         $startsAt = new DateTimeImmutable('2027-11-07 06:30 UTC')->setTimezone(new DateTimeZone('America/Toronto'));
 
-        return new SessionLine('s', 'series', 'The crypt', $startsAt, $startsAt, 'planned', false, false, true, 'Gail', false, null, true, false, false, 0, 2, 1, $precision);
+        return new SessionLine('s', 'series', 'The crypt', $startsAt, $startsAt, 'planned', false, false, true, 'Gail', false, null, true, false, false, 0, 2, 1, $precision, 1);
     }
 
     private function extension(string $locale, string $directory = ''): SessionSchedulerExtension

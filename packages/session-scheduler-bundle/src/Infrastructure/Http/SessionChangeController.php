@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\SessionSchedulerBundle\Infrastructure\Http;
 
 use DateInterval;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -64,12 +65,12 @@ final readonly class SessionChangeController
         }
 
         $zone = $read->series->start->getTimezone();
-        $form = $this->forms->create(StartType::class, ['startsAt' => WallClock::shown($read->session->startsAt->setTimezone($zone))]);
+        $form = $this->showing($read, $this->forms->create(StartType::class, ['startsAt' => WallClock::shown($read->session->startsAt->setTimezone($zone))]));
         $form->handleRequest($request);
 
         if ($this->screens->submit($form, function () use ($form, $read, $zone): void {
             $startsAt = WallClock::moment(SeriesPlanController::date($form, 'startsAt'), $zone);
-            $this->changes->make(static fn (SessionScheduler $scheduler): Session => $scheduler->reschedule($read->session->id, $startsAt, $read->series->gameMaster));
+            $this->changes->makeOn($read->session->id, $this->shown($form), static fn (SessionScheduler $scheduler): Session => $scheduler->reschedule($read->session->id, $startsAt, $read->series->gameMaster));
         })) {
             return $this->done($session);
         }
@@ -85,12 +86,12 @@ final readonly class SessionChangeController
             return $this->over($session);
         }
 
-        $form = $this->forms->create(PostponeType::class, ['days' => 7]);
+        $form = $this->showing($read, $this->forms->create(PostponeType::class, ['days' => 7]));
         $form->handleRequest($request);
 
         if ($this->screens->submit($form, function () use ($form, $read): void {
             $days = $this->number($form, 'days');
-            $this->changes->make(static fn (SessionScheduler $scheduler): array => $scheduler->postpone($read->session->id, $days, $read->series->gameMaster));
+            $this->changes->makeOn($read->session->id, $this->shown($form), static fn (SessionScheduler $scheduler): array => $scheduler->postpone($read->session->id, $days, $read->series->gameMaster));
         })) {
             return $this->done($session);
         }
@@ -108,12 +109,12 @@ final readonly class SessionChangeController
 
         $given = $read->session->gameMaster;
         $members = array_values(array_diff([...$this->campaigns->members($read->series->campaign), ...(null === $given ? [] : [$given])], [$read->series->gameMaster, ...$read->series->players]));
-        $form = $this->forms->create(SubstituteType::class, ['gameMaster' => $given], ['members' => $this->lines->choices($members, $read->series->gameMaster)]);
+        $form = $this->showing($read, $this->forms->create(SubstituteType::class, ['gameMaster' => $given], ['members' => $this->lines->choices($members, $read->series->gameMaster)]));
         $form->handleRequest($request);
 
         if ($this->screens->submit($form, function () use ($form, $read): void {
             $chosen = $form->get('gameMaster')->getData();
-            $this->changes->make(static fn (SessionScheduler $scheduler): Session => $scheduler->substitute($read->session->id, \is_string($chosen) ? $chosen : null, $read->series->gameMaster));
+            $this->changes->makeOn($read->session->id, $this->shown($form), static fn (SessionScheduler $scheduler): Session => $scheduler->substitute($read->session->id, \is_string($chosen) ? $chosen : null, $read->series->gameMaster));
         })) {
             return $this->done($session);
         }
@@ -160,6 +161,34 @@ final readonly class SessionChangeController
         $member = $this->screens->member();
 
         return $this->screens->found(fn (): SeriesSession => $this->reader->runSession($session, $member));
+    }
+
+    /**
+     * The form, which sends back the version of the session its page shows.
+     *
+     * @template T
+     *
+     * @param FormInterface<T> $form
+     *
+     * @return FormInterface<T>
+     */
+    private function showing(SeriesSession $read, FormInterface $form): FormInterface
+    {
+        return $form->add('version', HiddenType::class, ['mapped' => false, 'data' => (string) $read->session->version]);
+    }
+
+    /**
+     * The version sent back; none is 0, which no kept session has.
+     *
+     * @template T
+     *
+     * @param FormInterface<T> $form
+     */
+    private function shown(FormInterface $form): int
+    {
+        $version = $form->get('version')->getData();
+
+        return \is_string($version) ? (int) $version : 0;
     }
 
     private function isOpen(SeriesSession $read): bool
