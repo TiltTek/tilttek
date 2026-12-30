@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b98d56705cc9f0fe684f05ca7596e3f44f7c1985d40c9cc26353aad4c1738a1 -->
+<!-- phil-dev source-sha256=c3cc2b248b4f79c7d9b98adf96a2bf545022ef7975a7e45dbe5d6b0ac60fb808 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,10 @@ La prochaine version est la 0.3.0-alpha.
   tout autre, chaque niveau ayant sa part de la réserve. `SquarePool::mix()` dit combien avant la distribution du
   premier carton, et `SquarePool::byDifficulty()` donne les cases de chaque niveau. Une réserve sans difficulté tire les
   mêmes cartons qu'avant.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.2.3-alpha - 2026-12-22
 

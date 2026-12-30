@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=531cb2b85db9dfbd6373647a708490519cc8b7790218b866960c041adc8b0ef3 -->
+<!-- phil-dev source-sha256=6d28a2013077ab3ad534ff9d24cba66a602077d4604ec646003686fafd0204ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/play-log-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

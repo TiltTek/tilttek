@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e26421ff9076385a0b30f86c8d158a701bc03e89e5d8116ea4a956a2c0ecf62f -->
+<!-- phil-dev source-sha256=c454c2345b9ac90a0996f5cc94242b48696c122ffcbe0dbc85f52d3fc0cd17a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.3-alpha.
 
 - Les dépendances de développement acceptent `phil/checkin-bundle` 0.5, la version mineure qu'ouvre sa branche
   principale, ainsi que la 0.4.
+- Accepte `phil/checkin` 0.4 et `phil/checkin-bundle` 0.6, les versions mineures publiées avec lui, en plus des
+  précédentes.
 
 ## 0.1.2-alpha - 2026-12-22
 

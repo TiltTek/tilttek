@@ -14,6 +14,7 @@ The next version is 0.1.7-alpha.
 
 - Requires `tilttek/sets` 0.4, the minor version released with it, and no earlier one.
 - The documentation says that a code is never given to another sticker.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.6-alpha - 2026-12-11
 

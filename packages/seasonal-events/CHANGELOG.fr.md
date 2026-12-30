@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19997cb8afe7f97e5be39ab3bd509981d4b362bef853309c22c235b6e5141613 -->
+<!-- phil-dev source-sha256=3ce6d59983f9f0d3a108a79642c7f7a5f88f7dce3efb3251d4f8827531a3b99a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,10 @@ La prochaine version est la 0.2.0-alpha.
   `ActiveContent`, et `Season::in($timezone)` donne la saison à une passerelle. Une venue de la saison garde son code
   dans tous les fuseaux, de sorte qu'une quête ne se fait pas deux fois en changeant de fuseau. Les autres saisons ne
   changent pas.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.2-alpha - 2026-12-22
 

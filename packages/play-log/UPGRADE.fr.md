@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=996ca5db58ee0cbb6200ff2dd64e3f1f02df0ab78f5c6e7dfa2f431d0487713d -->
-<!-- phil-dev source-sha256=0 -->
+<!-- phil-dev source-sha256=3867b9e900ca4ea597727d66e0fa72c0457e8f9623be463d5dea2e81a26712c7 -->
 # Mise à niveau
 
 [English](UPGRADE.md)

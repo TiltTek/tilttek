@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9b8fb9a536eb66ffe9d5d9cf8e8f69cc701f07aaf7561d4541dec1d53d48723 -->
+<!-- phil-dev source-sha256=8b36d8c978149bba2dbe857348ac0330fc3850797690f3d886a52ba860cc2c46 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rpg-data-24xx` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

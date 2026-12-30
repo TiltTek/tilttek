@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b100e2fa768ae380a4d92b5aaa14157141e9db24e0fc8757f889ecb05549f34e -->
+<!-- phil-dev source-sha256=1b2ecde67ed710022cfd545215ef468feec1baad5f3a0aaf231f0b83ddf54b2a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,7 @@ La prochaine version est la 0.2.0-alpha.
   seulement un conflit de la dernière ronde.
 - La documentation dit que les tables de poule à venir d'un participant qui s'est retiré sont publiées, et que ce sont
   des forfaits.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

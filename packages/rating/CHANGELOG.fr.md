@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd1b74f835eb0d71d494d713c0b7e6374a075a98d3ad29050b5823aa9984a236 -->
+<!-- phil-dev source-sha256=dc32e5db48b981d8899efb60d6c1a59ccee68c977732d5e8bf6b2a56a1a2c73c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,7 @@ La prochaine version est la 0.2.0-alpha.
 
 - **Rupture** : `RatingStore::replace()` reçoit en quatrième argument les cotes lues avant la relecture, et refuse de
   les remplacer si elles ont changé : votre propre dépôt de stockage les compare dans la même transaction.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

@@ -17,6 +17,10 @@ The next version is 0.2.0-alpha.
   `ActiveContent` port, and `Season::in($timezone)` gives the season to a bridge. A time of the season keeps its code in
   every timezone, so that a quest is not done twice by changing timezone. The other seasons are unchanged.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

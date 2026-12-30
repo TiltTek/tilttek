@@ -13,6 +13,7 @@ The next version is 0.4.2-alpha.
 ### Changed
 
 - Requires `tilttek/sets` 0.4, the minor version released with it, and no earlier one.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.4.1-alpha - 2026-12-22
 

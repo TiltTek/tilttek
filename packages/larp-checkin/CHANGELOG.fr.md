@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d884fde647e5c63b659adb1fd4ef56ca78a572b0e455e8a21ede618a0dff435 -->
+<!-- phil-dev source-sha256=b66944dd3286d361bd85c9f7d01df7b6d6ec13bfd2b3765b63aeaba536a02abe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.1.4-alpha.
 
 ### Modifié
 
-- Exige `phil/checkin` 0.3.2 et `phil/checkin-bundle` 0.5.1, et aucune plus ancienne : le premier dit quand une présence
+- Exige `phil/checkin` 0.4 et `phil/checkin-bundle` 0.6, et aucune plus ancienne : le premier dit quand une présence
   est à vérifier, et le poste du second avertit l'équipe quand un tel participant entre. **Ajoutez les cibles `toConfirm`
   et `confirm` à la page de vos portes** : voir [Une présence à vérifier](doc/fr/on-site.md#une-présence-à-vérifier).
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59f75b08a200df63faba2c1ef929de3a291e7f2d719b2e9d47a52e6b5f139836 -->
+<!-- phil-dev source-sha256=c2db11abef417993d52044c45f798979356833278cae40bb395720b90c7667ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,10 @@ La prochaine version est la 0.4.0-alpha.
   `Evaluation::$retiredOwned` donne ceux qu'un détenteur possède, pour les montrer ; personne n'apprend qu'il lui en
   manque un, et ils ne comptent dans aucun pourcentage, aucun palier ni aucune complétion. `requiredCount()` donne
   combien de membres l'ensemble exige encore.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Retiré
 

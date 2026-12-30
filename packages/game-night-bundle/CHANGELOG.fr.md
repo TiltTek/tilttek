@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28bbdf3705174c0eeab6272caed2f97449030c03e1b101a147f76c5d04870a18 -->
+<!-- phil-dev source-sha256=74021450cac6df8665d7c6ff067b727c01e5813083bd7659ca596b6e21921de8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/game-night-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 
