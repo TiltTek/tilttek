@@ -6,6 +6,14 @@ All notable changes to `tilttek/game-shelf-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- `tilttek/game-night` 0.3 is accepted as well as 0.2.
+
 ## 0.1.0-alpha - 2026-12-29
 
 ### Added
