@@ -252,7 +252,7 @@ final class AccessTest extends ScreensTestCase
         $token = $this->token();
         $this->as('hal');
 
-        foreach (['/upcoming?page[]=2', '/night/one/games?q[]=a', '/night/one/games?table[]=first', '/night/one/suggestions?table[]=first', '/night/one/suggestions?players[]=2', '/night/one/tables/add?game[]=azul', '/night/one?refused[]=x'] as $path) {
+        foreach (['/upcoming?page[]=2', '/night/one/games?q[]=a', '/night/one/games?table[]=first', '/night/one/suggestions?table[]=first', '/night/one/suggestions?players[]=2', '/night/one/suggestions?fixed[]=1', '/night/one/suggestions?reserved[]=5', '/night/one/tables/add?game[]=azul', '/night/one?refused[]=x'] as $path) {
             self::assertSame(400, $this->answer($path), $path);
         }
 
@@ -312,7 +312,7 @@ final class AccessTest extends ScreensTestCase
 
             foreach ([
                 'ada' => ['/upcoming', '/mine', '/night/one', '/night/one/suggestions?table=first'],
-                'hal' => ['/hosted', '/plan', '/night/one/manage?saved=1', '/night/draft/manage', '/night/off/manage', '/night/started/manage', '/night/one/again', '/night/one/suggestions?players=2', '/night/one/games?q=azul', '/night/one/games?q=azul&table=first', '/night/one/tables/add?game=azul', '/night/one/table/first', '/night/started/played/azul'],
+                'hal' => ['/hosted', '/plan', '/night/one/manage?saved=1', '/night/draft/manage', '/night/off/manage', '/night/started/manage', '/night/one/again', '/night/one/suggestions?players=2', '/night/one/suggestions?players=2&fixed=1&reserved=15', '/night/one/games?q=azul', '/night/one/games?q=azul&table=first', '/night/one/tables/add?game=azul', '/night/one/table/first', '/night/started/played/azul'],
                 'max' => ['/plan'],
             ] as $viewer => $paths) {
                 $this->as($viewer);

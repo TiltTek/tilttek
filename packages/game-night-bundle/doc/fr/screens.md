@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb553011a69d6592605ea33809e64e35321b607ae3523f92b5f7aa3c30760550 -->
+<!-- phil-dev source-sha256=914dcbd32e42ce80bebc86bbdfa0a1fe8b2669c08007a94bf3310628ca9a0819 -->
 # Écrans
 
 Sous le préfixe des routes. Chaque réponse est privée et n'est jamais gardée dans un cache. Un visiteur est envoyé à la
@@ -56,6 +56,12 @@ Pour une table, elles comptent les membres assis là et leurs jeux, ou ses place
 monde, elles comptent quatre joueurs tant que le formulaire ne dit pas un autre nombre, et les jeux de tous ceux qui ont
 une place. Le temps est celui de la soirée entière. Un jeu dont le catalogue ne connaît pas le nombre de joueurs n'est
 pas suggéré.
+
+Ceux qui animent la soirée peuvent cocher « La fin ne bouge pas », pour une salle qui ferme à heure fixe. Le temps est
+alors celui qui reste avant la fin, moins les minutes qu'ils gardent pour préparer et ranger, et la page montre deux
+listes : les jeux qui finissent à temps, selon leur durée la plus longue, et ceux dont le catalogue ne connaît pas la
+durée. Avant le début, le temps qui reste est celui de la soirée entière. Le choix reste dans l'adresse
+(`fixed=1&reserved=15`) et n'est pas gardé avec la soirée ; pour un membre qui ne l'anime pas, l'adresse ne change rien.
 
 ## Les parties jouées
 

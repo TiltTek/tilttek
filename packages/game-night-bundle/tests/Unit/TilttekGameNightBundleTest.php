@@ -118,7 +118,7 @@ final class TilttekGameNightBundleTest extends TestCase
             SignUpController::class => [$screens, $game, $reader],
             PlanningController::class => [$screens, $game, $reader, $nights, $lines, $games, $access, $directory, $venues, $forms, $clock, $translator, false],
             TablesController::class => [$screens, $game, $reader, $lines, $games, $directory, $forms],
-            GamesController::class => [$screens, new Reference(Candidates::class), $reader, $lines, $index, new Reference(GameChooser::class), new Reference(ClubLibrary::class), $games, false],
+            GamesController::class => [$screens, new Reference(Candidates::class), $reader, $lines, $index, new Reference(GameChooser::class), new Reference(ClubLibrary::class), $games, $clock, false],
             PlaysController::class => [$screens, $reader, $lines, $games, $forms, $clock, null],
         ] as $class => $arguments) {
             $controller = $container->getDefinition($class);
@@ -153,7 +153,7 @@ final class TilttekGameNightBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(NoNightAccess::class));
         self::assertEquals([[new Reference('app.games'), new Reference('clock')], true], [$container->getDefinition(Catalog::class)->getArguments(), $container->getDefinition(Catalog::class)->isPublic()]);
         self::assertEquals([[new Reference(NightStore::class), new Reference('clock'), new Reference(Catalog::class), new Reference('app.plays')], true], [$container->getDefinition(NightPlays::class)->getArguments(), $container->getDefinition(NightPlays::class)->isPublic()]);
-        self::assertEquals([true, true, new Reference(NightPlays::class)], [$container->getDefinition(PlanningController::class)->getArgument(12), $container->getDefinition(GamesController::class)->getArgument(8), $container->getDefinition(PlaysController::class)->getArgument(6)]);
+        self::assertEquals([true, true, new Reference(NightPlays::class)], [$container->getDefinition(PlanningController::class)->getArgument(12), $container->getDefinition(GamesController::class)->getArgument(9), $container->getDefinition(PlaysController::class)->getArgument(6)]);
         self::assertSame('app.html.twig', $container->getDefinition(Screens::class)->getArgument(6));
         self::assertSame([['club-1' => 'The club', 'A.b:c_d' => 'Elsewhere']], $this->load(['venues' => ['club-1' => 'The club', 'A.b:c_d' => 'Elsewhere']])->getDefinition(ConfiguredVenues::class)->getArguments());
     }

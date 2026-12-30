@@ -19,6 +19,8 @@ the library alone.
 - **Tables and games.** A host plans the tables, their game and who leads them; members sit where there is room.
 - **A game that suits.** Suggestions for the players and the time there is, among the games of the club and those the
   members can bring, with the number of votes each opinion rests on.
+- **A room that closes on time.** A host may say that the end cannot move, and keep minutes to set up and tidy up: the
+  games that end in time come first, and those of unknown length are listed apart.
 - **A vote nobody reads.** The pages show what each game received, never who voted for it.
 - **Names for those who come.** Only the members who hold a place, and the hosts, read who else is coming.
 - **The next night in one form.** A week later, with the same tables.

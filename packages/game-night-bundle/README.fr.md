@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ce58b1284d0aee9d5ceb75dc78b723ec2587ee7553fbc01d945ea10c2ee0323 -->
+<!-- phil-dev source-sha256=c34e5a783b15ca1c6e6a5074f4ec76c1cdde4c713593976a595772a20801b9c0 -->
 # Tilttek Game Night Bundle
 
 [English](README.md)
@@ -21,6 +21,8 @@ application sans Symfony utilise la bibliothèque seule.
   reste de la place.
 - **Un jeu qui convient.** Des suggestions pour les joueurs et le temps qu'il y a, parmi les jeux du club et ceux que
   les membres peuvent apporter, avec le nombre de votes sur lequel chaque avis repose.
+- **Une salle qui ferme à l'heure.** Un animateur peut dire que la fin ne bouge pas, et garder des minutes pour préparer
+  et ranger : les jeux qui finissent à temps viennent d'abord, et ceux de durée inconnue sont listés à part.
 - **Un vote que personne ne lit.** Les pages montrent ce que chaque jeu a reçu, jamais qui a voté pour lui.
 - **Des noms pour ceux qui viennent.** Seuls les membres qui ont une place, et les animateurs, lisent qui d'autre vient.
 - **La prochaine soirée en un formulaire.** Une semaine plus tard, avec les mêmes tables.

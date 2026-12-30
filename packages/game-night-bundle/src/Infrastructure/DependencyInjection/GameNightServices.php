@@ -175,7 +175,7 @@ final class GameNightServices
         self::controller($container, SignUpController::class, [$screens, $nights, $reader]);
         self::controller($container, PlanningController::class, [$screens, $nights, $reader, new Reference(NightCatalog::class), $lines, $games, $access, $directory, $venues, $forms, $clock, $translator, $journal]);
         self::controller($container, TablesController::class, [$screens, $nights, $reader, $lines, $games, $directory, $forms]);
-        self::controller($container, GamesController::class, [$screens, new Reference(Candidates::class), $reader, $lines, $index, new Reference(GameChooser::class), new Reference(ClubLibrary::class), $games, $journal]);
+        self::controller($container, GamesController::class, [$screens, new Reference(Candidates::class), $reader, $lines, $index, new Reference(GameChooser::class), new Reference(ClubLibrary::class), $games, $clock, $journal]);
         self::controller($container, PlaysController::class, [$screens, $reader, $lines, $games, $forms, $clock, $journal ? new Reference(NightPlays::class) : null]);
     }
 

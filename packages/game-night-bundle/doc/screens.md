@@ -52,6 +52,12 @@ For a table, they count the members seated there and their games, or its seats w
 count four players until the form says another number, and the games of all those who hold a place. The time is that of
 the whole night. A game the catalogue does not know the number of players of is not suggested.
 
+Those who run the night may tick "The end cannot move", for a room that closes at a set time. The time is then what is
+left before the end, less the minutes they keep to set up and tidy up, and the page shows two lists: the games that end
+in time, by their longest playing time, and those whose length the catalogue does not know. Before the night starts, the
+time left is the whole night. The choice stays in the address (`fixed=1&reserved=15`) and is not kept with the night;
+for a member who does not run it, the address changes nothing.
+
 ## The games played
 
 Once a published night has started, and when the application names a `play_journal`, a game found by the search opens a
