@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=842cb10f103d75378f8aa93a15214047fc0ae3e2eb0e2f26fa0de3184b0a9603 -->
+<!-- phil-dev source-sha256=9585797f0f5d98badd3ff2f7687a26466cc62ee26cf43f2fe63a6d733faaa897 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rpg-data-charge` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

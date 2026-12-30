@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=931a47206acc1800c25b01207c0ffdc4e9f520278445181f6574e339e2dd2c78 -->
+<!-- phil-dev source-sha256=456a23609c3d3abe62eb06819dc2b9be1ee88a47095e3041fb24cdcad2c62684 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,8 +25,6 @@ La prochaine version est la 0.1.1-alpha.
   contenir des données personnelles ; `-v` le montre.
 
 ## 0.1.0-alpha - 2026-11-27
-
-La première version est 0.1.0-alpha, pas encore publiée.
 
 ### Ajouté
 

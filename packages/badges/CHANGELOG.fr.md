@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8dfb68ccc743ddc97dc129a6e11a373b7d8fff7577f73fa72d3b45a647a8950 -->
+<!-- phil-dev source-sha256=f0b4e5e3cc2804080eb38fa6232348346c4654646475b3ca4a9002705b81476a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.4.2-alpha.
 ### Modifié
 
 - Exige `tilttek/sets` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.4.1-alpha - 2026-12-22
 

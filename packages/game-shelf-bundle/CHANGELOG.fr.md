@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5d0a9204a4cc417d4bc6a363f4a435f67b710c7d1e38d35bf27553cf1b7d9b4 -->
+<!-- phil-dev source-sha256=bc5c02337f88fb60b13edaa68530e4f125f6bdda52ae8156ff8fbba71fba7331 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/game-shelf-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

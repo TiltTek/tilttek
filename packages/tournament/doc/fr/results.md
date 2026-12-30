@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31c586d0447ae57d1752de0f98080fa6670994cfc57d2588ce5654cea540c401 -->
+<!-- phil-dev source-sha256=741552cf193e2d5f088a2b778910130719b650e547d6cf044a4401c70e63d97e -->
 # Résultats, corrections et retraits
 
 ## Un résultat

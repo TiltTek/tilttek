@@ -17,6 +17,10 @@ The next version is 0.3.0-alpha.
   `SquarePool::byDifficulty()` gives the squares of each level. A pool without a difficulty draws the same cards as
   before.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Security

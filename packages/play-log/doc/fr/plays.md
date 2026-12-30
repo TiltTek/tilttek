@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05e6b2166025013ad8159a737e88ad46eb0b4635452186ae096684375de9ee62 -->
+<!-- phil-dev source-sha256=c365f630cea25187aa473dff62d668aee38148171d67b3dd8e29afe985a75dc2 -->
 # Parties
 
 ## Une partie

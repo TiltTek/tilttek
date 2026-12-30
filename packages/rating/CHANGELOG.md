@@ -24,6 +24,7 @@ The next version is 0.2.0-alpha.
 
 - **Breaking**: `RatingStore::replace()` takes the ratings read before the replay as a fourth argument, and refuses to
   replace them once they changed: a store of your own compares them in the same transaction.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

@@ -12,7 +12,7 @@ The next version is 0.1.4-alpha.
 
 ### Changed
 
-- Requires `phil/checkin` 0.3.2 and `phil/checkin-bundle` 0.5.1, and no earlier ones: the first says when a presence is
+- Requires `phil/checkin` 0.4 and `phil/checkin-bundle` 0.6, and no earlier ones: the first says when a presence is
   to verify, and the desk of the second warns the team when such a participant comes in. **Add the targets `toConfirm`
   and `confirm` to the page of your gates**: see [A presence to verify](doc/on-site.md#a-presence-to-verify).
 

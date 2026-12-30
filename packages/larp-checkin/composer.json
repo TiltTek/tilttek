@@ -22,8 +22,8 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/checkin": "^0.3.2@dev",
-        "phil/checkin-bundle": "^0.5.1@dev",
+        "phil/checkin": "^0.4@dev",
+        "phil/checkin-bundle": "^0.6@dev",
         "psr/clock": "^1.0",
         "tilttek/larp-rules-quiz": "^0.1.1@dev"
     },

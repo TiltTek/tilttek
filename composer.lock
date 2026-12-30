@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "49ce68776f47e1398400f26293b24084",
+    "content-hash": "78985d2b2d3f889e985b84fc9a58227d",
     "packages": [],
     "packages-dev": [
         {
@@ -1927,7 +1927,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/checkin",
-                "reference": "c9a621889ffa85edc3a46539efa8c04ebd483ff6"
+                "reference": "6e4ff663eb7b54b4ed71b18ed5e1d4b718df6675"
             },
             "require": {
                 "ext-sodium": "*",
@@ -1943,7 +1943,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.3.x-dev"
+                    "dev-main": "0.4.x-dev"
                 }
             },
             "autoload": {
@@ -1988,11 +1988,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/checkin-bundle",
-                "reference": "78e2a6964dd69cc01d31e9a1ad9c51e40cbc7871"
+                "reference": "ab0c11498012c0155f7c8a785b0e96f4744cef36"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
-                "phil/checkin": "^0.3.2@dev",
+                "phil/checkin": "^0.4@dev",
                 "php": ">=8.5",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
@@ -2033,7 +2033,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.5.x-dev"
+                    "dev-main": "0.6.x-dev"
                 }
             },
             "autoload": {
@@ -2078,7 +2078,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/commerce-bundle",
-                "reference": "b3410842e4cce9e3324beedf66b5de2e06f16090"
+                "reference": "8bf1b307d187130ab33ca121029e7a84bf4202c3"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
@@ -2088,7 +2088,7 @@
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
                 "phil/ddd": "^0.1@dev",
-                "phil/ddd-bundle": "^0.5@dev",
+                "phil/ddd-bundle": "^0.5@dev || ^0.6@dev",
                 "phil/money": "^0.1@dev || ^0.2@dev",
                 "phil/paged-media": "^0.2@dev",
                 "phil/safe-http": "^0.5.1@dev || ^0.6@dev",

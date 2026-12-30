@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00f6f4b029dace3fba7c5d9559dcee38f3ac56724b058b79449db1fd322d7366 -->
+<!-- phil-dev source-sha256=95ffe5886e837b7b8b55b6a517d8f641d75db9ebd540ea9c1626c2f72dfa12f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rpg-data-breathless` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

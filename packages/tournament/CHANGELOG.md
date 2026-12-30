@@ -31,6 +31,7 @@ The next version is 0.2.0-alpha.
 - A conflict waiting in any round holds the next round and the end of the tournament, not only one of the last round.
 - The documentation says that the tables of a pool still to come of a participant who withdrew are published, as
   forfeits.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

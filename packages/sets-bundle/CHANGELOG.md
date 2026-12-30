@@ -25,8 +25,6 @@ The next version is 0.1.1-alpha.
 
 ## 0.1.0-alpha - 2026-11-27
 
-The first version is 0.1.0-alpha, not yet published.
-
 ### Added
 
 - `TilttekSetsBundle` and its configuration: the services of the stores of the definitions and of the completions,

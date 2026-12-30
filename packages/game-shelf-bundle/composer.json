@@ -46,7 +46,7 @@
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/validator": "^8.2.2",
         "tilttek/game-catalog": "^0.1.2@dev",
-        "tilttek/game-shelf": "^0.2.2@dev",
+        "tilttek/game-shelf": "^0.3@dev",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {

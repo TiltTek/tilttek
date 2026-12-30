@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ccd423cea0eebcc9c4b4af564711204f4b35ea99def10ffc255150fa270a578 -->
+<!-- phil-dev source-sha256=aa39ab814ada27ea99b8024772ac06a663b71aeacbf865b5ca9c9ad3eaa32e5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rpg-data-firelights` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

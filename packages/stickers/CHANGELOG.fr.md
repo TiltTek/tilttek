@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c653121fbf69f4f49f4411a3cdb5ff24a8b0fb6f4d0cee438613bf003b1a0d9 -->
+<!-- phil-dev source-sha256=c7bd566669f5b9b628280f24f123f30ac9484cc058181f63214a505cf77ef254 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.1.7-alpha.
 
 - Exige `tilttek/sets` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
 - La documentation dit qu'un code n'est jamais donné à un autre autocollant.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.6-alpha - 2026-12-11
 

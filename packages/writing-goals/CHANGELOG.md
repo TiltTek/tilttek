@@ -19,6 +19,7 @@ The next version is 0.3.0-alpha.
 ### Changed
 
 - The refusal of a day to come, or before the goal's first day, speaks of a count, no longer of words.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.2.0-alpha - 2026-11-14
 

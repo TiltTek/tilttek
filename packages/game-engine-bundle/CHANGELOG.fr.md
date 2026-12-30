@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15fe9d8afe75924d1fc87703345b8b4f29315f05236a298b9d434ee3ffc821f9 -->
+<!-- phil-dev source-sha256=7ad5c4c537d83da5f43ab4f6d4f6af377c0300c653465faee37b662116b61738 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,10 @@ La prochaine version est la 0.4.0-alpha.
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis la
 0.3](doc/fr/storage.md#mise-à-niveau-depuis-la-03). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

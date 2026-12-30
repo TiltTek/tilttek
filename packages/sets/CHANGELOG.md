@@ -16,6 +16,10 @@ The next version is 0.4.0-alpha.
   gives those a holder owns, to be shown; no one is told they miss one, and they count in no percentage, no tier and no
   completion. `requiredCount()` gives how many members the set still requires.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Removed
 
 - `UtcClock`, deprecated since 0.3.2: symfony/clock's `new Clock(timezone: new DateTimeZone('UTC'))` gives the same

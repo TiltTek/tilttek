@@ -14,6 +14,10 @@ The next version is 0.4.0-alpha.
 brings the identifiers and the codes to `utf8mb4_bin` and keeps every row. See [Upgrading from
 0.3](doc/storage.md#upgrading-from-03). On PostgreSQL, there is nothing to run.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - On MySQL and MariaDB, the identifier `Table-1` no longer opens, appends to or removes the table `table-1`: the tables

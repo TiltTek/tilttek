@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27c149754a4316b0fb5a972625aeb9348dc324a63b063179dfd57dd64fc8ed97 -->
+<!-- phil-dev source-sha256=e0eabb1bf43d7d3ce6f63911f322e89eea102fcaaa866beb806441d29f7b3a70 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,7 @@ La prochaine version est la 0.3.0-alpha.
 ### Modifié
 
 - Le refus d'un jour à venir, ou antérieur au premier jour de l'objectif, parle d'un compte, et non plus de mots.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.2.0-alpha - 2026-11-14
 
