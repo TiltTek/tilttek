@@ -91,25 +91,28 @@ $sheets->compute('sheet-1', ['str' => -4])->value('str_mod');
 ## Reading a sheet from other tools
 
 `ComputedSheet::values()` gives every value by the name a formula reads it — `level`, the attributes, the derived values
-and `gear.<stat>` —, the statistics other tools take:
+and `gear.<stat>` —, the statistics other tools take. Four classes of the other packages do it for you:
 
-- `tilttek/conditions` computes the effect of a character's conditions on the statistics it is given:
+| To | Use | Its page |
+|---|---|---|
+| Count the conditions of a character on its sheet | `SheetConditions` of `tilttek/conditions` | [Character sheets](https://github.com/TiltTek/conditions/blob/main/doc/character-sheet.md) |
+| Read what a character can carry from its sheet | `SheetCapacity` of `tilttek/inventory` | [Character sheets](https://github.com/TiltTek/inventory/blob/main/doc/character-sheet.md) |
+| Count the equipment of an inventory on a sheet | `SheetGear` of `tilttek/inventory` | [Character sheets](https://github.com/TiltTek/inventory/blob/main/doc/character-sheet.md) |
+| Make a sheet of a character rolled at random | `SheetFiller` of `tilttek/random-character` | [Character sheets](https://github.com/TiltTek/random-character/blob/main/doc/character-sheet.md) |
 
-  ```php
-  $effective = $conditions->effective('sheet-1', $sheets->compute('sheet-1')->values());
-  ```
+```php
+$sheet = $sheets->get('sheet-1');
 
-  To have what the conditions change on attributes count in the derived values too, the application computes the sheet
-  again with the differences as adjustments:
+// The derived values follow what the conditions change on the attributes; effective() also gives the modifiers.
+new SheetConditions($conditions)->compute('sheet-1', $sheet, $rules)->value('defence');
+new SheetConditions($conditions)->effective('sheet-1', $sheet, $rules)['defence'];
 
-  ```php
-  $base = $sheets->compute('sheet-1');
-  $effective = $conditions->effective('sheet-1', $base->attributes);
-  $adjustments = array_map(static fn ($stat): int => $stat->value - $stat->base, $effective);
-  $computed = $sheets->compute('sheet-1', $adjustments);
-  ```
+// The sheet with the equipment of the inventory, to compute and never to keep.
+new SheetGear(['mail' => ['armour' => 5]])->onto($sheet, $carrier, $inventories->items($inventory));
 
-- An inventory's carrying capacity, such as the `CarrierCapacity` of `tilttek/inventory`, reads a derived value of the
-  carrier's sheet — `carry` from `str * 15` — and gives the rules' default when the carrier has no sheet.
-- A character rolled by `tilttek/random-character` gives the attributes of a new sheet; `create()` checks them against
-  the bounds of the system.
+// The attributes that the creation rules do not fill come from the defaults.
+new SheetFiller($sheets)->create($character, 'sheet-2', 'member-1', defaults: ['luck' => 0]);
+```
+
+A tool without such a class adds to the attributes through the adjustments of `compute()`, given above: the difference
+it makes on each attribute, never the final value.

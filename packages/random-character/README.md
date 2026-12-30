@@ -3,14 +3,14 @@
 **A ready-to-play character rolled by the creation rules of a game system — attributes within their bounds, names and
 traits drawn from tables —, rolled again from its seed and open to edit afterwards.**
 
-tilttek/random-character rolls characters by creation rules a system declares. The rules fill the attributes of a
-system of `tilttek/rpg-systems` — 3d6 for each in order, 4d6 drop the lowest dealt at random, or a fixed array dealt at
-random — and refuse a value outside the bounds the system sets. They add fields, rolled in order: a name, a lineage, a
-background or two different traits drawn from the generators of `tilttek/generator`, an age or starting gold rolled
-with the dice of `tilttek/dice`. A field may draw from a generator named by the fields before it: `names.{lineage}`
-draws from `names.river` when the lineage came out `river`, and `names.{lineage.key}` reads one value of a structured
-result. Before rolling, the rules are checked against the system and the generators — unknown attributes, fixed values
-outside their bounds, generators that do not exist — and every problem is listed.
+tilttek/random-character rolls characters by creation rules a system declares. The rules fill the attributes of a system
+of `tilttek/rpg-systems` — 3d6 for each in order, 4d6 drop the lowest dealt at random, a fixed array dealt at random, or
+a budget of points — and refuse a value outside the bounds the system sets. They add fields, rolled in order: a name, a
+lineage, a background or two different traits drawn from the generators of `tilttek/generator`, an age or starting gold
+rolled with the dice of `tilttek/dice`. A field may draw from a generator named by the fields before it:
+`names.{lineage}` draws from `names.river` when the lineage came out `river`, and `names.{lineage.key}` reads one value
+of a structured result. Before rolling, the rules are checked against the system and the generators — unknown
+attributes, fixed values outside their bounds, generators that do not exist — and every problem is listed.
 
 Every character carries a seed, the caller's or one drawn, and the same seed with the same rules and tables gives the
 same character again. Each part of a character draws from a seed of its own, derived from the character's seed: a field
@@ -42,8 +42,8 @@ every request of a worker.
 | `Contract\CharacterObserver`, `Event\CharacterRolled`: each roll told by identifiers | Implemented and tested |
 | Exceptions under one `RandomCharacterException` interface | Implemented and tested |
 | `CharacterSheet\SheetFiller`: a new sheet of `tilttek/character-sheet` filled with a rolled character, an optional integration | Implemented and tested |
-| Point-buy and rerolls below a minimum total | Not started |
-| The Symfony bundle: the rules as a service, the roll button | Not started |
+| `PointBuy`: values bought with a budget, the points left told; `Stats::$minimumTotal`: weak rolls made again | Implemented and tested |
+| The Symfony bundle: the rules as a service, the roll button | In `tilttek/random-character-bundle` |
 
 ## Documentation
 

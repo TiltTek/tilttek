@@ -52,10 +52,12 @@ final class Systems
     }
 
     /**
+     * @param list<string> $more other attributes, each worth 4
+     *
      * @return array<string, int>
      */
-    public static function attributes(): array
+    public static function attributes(array $more = []): array
     {
-        return ['str' => 14, 'dex' => 12, 'con' => 10, 'luck' => 0];
+        return ['str' => 14, 'dex' => 12, 'con' => 10, 'luck' => 0] + array_fill_keys($more, 4);
     }
 }

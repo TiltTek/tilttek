@@ -6,6 +6,27 @@ All notable changes to `tilttek/random-character` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `PointBuy` and the method `point-buy`: attribute values bought with a budget of points, a step at a time, from the
+  total cost of each value. `spent()` and `left()` say what values cost and the points left, which a roll may leave.
+- `Stats::$minimumTotal`, for the rolled methods: rolls whose sum is lower are all made again, up to 1,000 times.
+- The fields `minimum-total`, `budget` and `costs` of the stats, in the documents of the format
+  `tilttek-random-character/1`. The documents written before read as they did; version 0.2 refuses the new fields.
+
+### Changed
+
+- `StatMethod` has a fourth case, `PointBuy`: a `match` of an application on this enumeration needs it.
+
+### Fixed
+
+- A system with an attribute whose key is made of digits only, such as `1`, rolls a character instead of raising a
+  `TypeError`, and `CharacterSheet\SheetFiller` keeps that key.
+
 ## 0.2.2-alpha - 2026-12-26
 
 ### Changed

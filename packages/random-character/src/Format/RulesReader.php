@@ -12,6 +12,7 @@ use Tilttek\RandomCharacter\Exception\InvalidDocument;
 use Tilttek\RandomCharacter\Exception\InvalidRules;
 use Tilttek\RandomCharacter\Field;
 use Tilttek\RandomCharacter\Internal\Fields;
+use Tilttek\RandomCharacter\PointBuy;
 use Tilttek\RandomCharacter\RulesCatalogue;
 use Tilttek\RandomCharacter\StatMethod;
 use Tilttek\RandomCharacter\Stats;
@@ -32,7 +33,7 @@ final readonly class RulesReader
 
     private const array RULES = ['key', 'system', 'stats', 'fields'];
 
-    private const array STATS = ['method', 'attributes', 'roll', 'values'];
+    private const array STATS = ['method', 'attributes', 'roll', 'values', 'minimum-total', 'budget', 'costs'];
 
     private const array FIELD = ['key', 'generator', 'roll', 'count', 'unique'];
 
@@ -168,7 +169,21 @@ final readonly class RulesReader
             }
         }
 
-        return $this->build($path, static fn (): Stats => new Stats($method, $attributes, $fields->optionalString('roll'), $values));
+        $minimumTotal = $fields->has('minimum-total') ? $fields->int('minimum-total') : null;
+        $pointBuy = $fields->has('budget') || $fields->has('costs') ? $this->pointBuy($fields) : null;
+
+        return $this->build($path, static fn (): Stats => new Stats($method, $attributes, $fields->optionalString('roll'), $values, $minimumTotal, $pointBuy));
+    }
+
+    /**
+     * @throws InvalidDocument
+     */
+    private function pointBuy(Fields $fields): PointBuy
+    {
+        $budget = $fields->int('budget');
+        $costs = $fields->numbers('costs');
+
+        return $this->build($fields->at('costs'), static fn (): PointBuy => new PointBuy($budget, $costs));
     }
 
     /**

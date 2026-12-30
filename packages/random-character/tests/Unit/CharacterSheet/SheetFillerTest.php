@@ -47,6 +47,15 @@ final class SheetFillerTest extends TestCase
         self::assertSame(1, $sheet->level);
     }
 
+    public function testAnAttributeWhoseKeyIsMadeOfDigitsKeepsIt(): void
+    {
+        $filler = new SheetFiller(new CharacterSheets($this->store, new StaticRuleBook(new SheetRules(Fixture::digits()->get('digits'), []))));
+        $character = new RandomCharacter('heroes', 'digits', 'seed-1', Fixture::values(4, '7'), ['name' => 'Aerin']);
+        $sheet = $filler->create($character, 'sheet-1', 'member-1', defaults: Fixture::values(2, '1', '7'));
+
+        self::assertSame('{"1":2,"7":4}', json_encode($sheet->attributes));
+    }
+
     public function testTheNameGivenWinsOverTheNameField(): void
     {
         $character = new RandomCharacter('heroes', 'test', 'seed-1', ['str' => 14, 'dex' => 9, 'luck' => 1]);

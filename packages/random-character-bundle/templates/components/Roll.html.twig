@@ -1,0 +1,27 @@
+{#
+ # The button that rolls a character, with the choice of the rules when there is one to make. No seed is asked: one typed
+ # by a person would stay in the logs of the server.
+ #}
+{%- set domain = 'tilttek_random_character' -%}
+{%- set choices = this.choices -%}
+{%- if choices is not empty -%}
+<form{{ attributes.defaults({class: 'tilttek-random-character-roll'}) }} method="post" action="{{ path('tilttek_random_character_roll') }}">
+    {%- if this.only is not null %}
+    <input type="hidden" name="rules" value="{{ this.only }}">
+    {%- else %}
+    <label>
+        {{ 'roll.rules'|trans({}, domain) }}
+        <select name="rules">
+            {%- for system, rules in choices %}
+            <optgroup label="{{ system }}">
+                {%- for choice in rules %}
+                <option value="{{ choice.key }}"{{ choice.key is same as(this.selected) ? ' selected' }}>{{ choice.label }}</option>
+                {%- endfor %}
+            </optgroup>
+            {%- endfor %}
+        </select>
+    </label>
+    {%- endif %}
+    {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'roll.button'|trans({}, 'tilttek_random_character') }}{% endblock %}{% endcomponent %}
+</form>
+{%- endif -%}

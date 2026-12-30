@@ -18,6 +18,7 @@ use Tilttek\RandomCharacter\Format\RulesReader;
 use Tilttek\RandomCharacter\Format\Syntax;
 use Tilttek\RandomCharacter\Internal\Fields;
 use Tilttek\RandomCharacter\StatMethod;
+use Tilttek\RandomCharacter\Stats;
 use Tilttek\RpgSystems\Format\SystemReader;
 
 #[CoversClass(RulesReader::class)]
@@ -85,6 +86,31 @@ final class RulesReaderTest extends TestCase
         self::assertSame('lanterns', $catalogue->get('b')->system);
         self::assertSame(3, $catalogue->get('b')->field('name')->count);
         self::assertNull($catalogue->get('b')->stats);
+    }
+
+    public function testCostsReadTheSameInYamlAndInJson(): void
+    {
+        $yaml = <<<'YAML'
+            format: tilttek-random-character/1
+            system: test
+            rules:
+              - { key: negative, stats: { method: point-buy, attributes: [str], budget: 3, costs: { -1: -2, 0: 0, 1: 1 } } }
+              - { key: zero, stats: { method: point-buy, attributes: [str], budget: 3, costs: { 0: 0, 1: 1 } } }
+              - { key: minimum, stats: { method: each, attributes: [str], roll: 3d6, minimum-total: 9 } }
+            YAML;
+        $json = '{"format": "tilttek-random-character/1", "system": "test", "rules": ['
+            .'{"key": "negative", "stats": {"method": "point-buy", "attributes": ["str"], "budget": 3, "costs": {"-1": -2, "0": 0, "1": 1}}},'
+            .'{"key": "zero", "stats": {"method": "point-buy", "attributes": ["str"], "budget": 3, "costs": {"0": 0, "1": 1}}},'
+            .'{"key": "minimum", "stats": {"method": "each", "attributes": ["str"], "roll": "3d6", "minimum-total": 9}}]}';
+        $rules = new RulesReader()->parse($yaml, Syntax::Yaml);
+
+        self::assertEquals($rules, new RulesReader()->parse($json, Syntax::Json));
+        self::assertSame([-1 => -2, 0 => 0, 1 => 1], $rules->get('negative')->stats?->pointBuy?->costs);
+
+        $zero = $rules->get('zero')->stats;
+        self::assertInstanceOf(Stats::class, $zero);
+        self::assertSame([[0, 1], 3], [$zero->budget()->costs, $zero->budget()->budget]);
+        self::assertSame(9, $rules->get('minimum')->stats?->minimumTotal);
     }
 
     public function testTheSyntaxOfAFile(): void
@@ -213,14 +239,29 @@ final class RulesReaderTest extends TestCase
         yield 'a forward reference' => [$document([['key' => 'a', 'system' => 's', 'fields' => [['key' => 'x', 'generator' => 'n.{y}'], ['key' => 'y', 'roll' => '1d6']]]]), 'rules[0]: the field "x" names its generator by the field "y", which is not before it.'];
         yield 'stats not a map' => [$document([['key' => 'a', 'system' => 's', 'stats' => 'x']]), 'rules[0].stats: a mapping of names to values is expected.'];
         yield 'stats without method' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['attributes' => ['str'], 'roll' => '3d6']]]), 'rules[0].stats.method: a text is expected.'];
-        yield 'an unknown method' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'point-buy', 'attributes' => ['str']]]]), 'rules[0].stats.method: the method is one of each, rolled-array, array.'];
+        yield 'an unknown method' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'bought', 'attributes' => ['str']]]]), 'rules[0].stats.method: the method is one of each, rolled-array, array, point-buy.'];
+        $stats = static fn (array $stats): array => $document([['key' => 'a', 'system' => 's', 'stats' => $stats]]);
+        $bought = ['method' => 'point-buy', 'attributes' => ['str'], 'budget' => 3, 'costs' => [1 => 0, 2 => 1]];
+        yield 'points without budget' => [$stats(array_diff_key($bought, ['budget' => 0])), 'rules[0].stats.budget: a whole number is expected.'];
+        yield 'a budget not a number' => [$stats(['budget' => '3'] + $bought), 'rules[0].stats.budget: a whole number is expected.'];
+        yield 'points without costs' => [$stats(array_diff_key($bought, ['costs' => 0])), 'rules[0].stats.costs: a mapping of whole numbers to whole numbers is expected.'];
+        yield 'points without either' => [$stats(['method' => 'point-buy', 'attributes' => ['str']]), 'rules[0].stats: the stats bought with points have a budget and costs, no roll and no fixed values.'];
+        yield 'empty costs' => [$stats(['costs' => []] + $bought), 'rules[0].stats.costs: a mapping of whole numbers to whole numbers is expected.'];
+        yield 'costs not a mapping' => [$stats(['costs' => 4] + $bought), 'rules[0].stats.costs: a mapping of whole numbers to whole numbers is expected.'];
+        yield 'a value written with a zero before' => [$stats(['costs' => ['08' => 0, '09' => 1]] + $bought), 'rules[0].stats.costs: "08" is not a whole number.'];
+        yield 'a value with decimals' => [$stats(['costs' => ['8.5' => 0]] + $bought), 'rules[0].stats.costs: "8.5" is not a whole number.'];
+        yield 'a cost not a number' => [$stats(['costs' => [8 => 0, 9 => '1']] + $bought), 'rules[0].stats.costs.9: a whole number is expected.'];
+        yield 'costs with a gap' => [$stats(['costs' => [1 => 0, 3 => 1]] + $bought), 'rules[0].stats.costs: the costs skip the value 2.'];
+        yield 'a budget for rolls' => [$stats(['method' => 'each', 'roll' => '3d6'] + $bought), 'rules[0].stats: the stats of the method "each" have no budget.'];
+        yield 'a minimum not a number' => [$stats(['method' => 'each', 'attributes' => ['str'], 'roll' => '3d6', 'minimum-total' => '9']), 'rules[0].stats.minimum-total: a whole number is expected.'];
+        yield 'a minimum for an array' => [$stats(['method' => 'array', 'attributes' => ['str'], 'values' => [3], 'minimum-total' => 9]), 'rules[0].stats: the stats of the method "array" have no minimum total: only rolled ones do.'];
         yield 'stats without attributes' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'roll' => '3d6']]]), 'rules[0].stats.attributes: a list of 1 to 32 items is expected.'];
         yield 'an attribute not a text' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'roll' => '3d6', 'attributes' => ['str', 4]]]]), 'rules[0].stats.attributes[1]: a text is expected.'];
         yield 'a value not a number' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'array', 'attributes' => ['str', 'dex'], 'values' => [3, '4']]]]), 'rules[0].stats.values[1]: a whole number is expected.'];
         yield 'empty values' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'array', 'attributes' => ['str'], 'values' => []]]]), 'rules[0].stats.values: a list of 1 to 32 items is expected.'];
         yield 'a wrong stat roll' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'attributes' => ['str'], 'roll' => 3]]]), 'rules[0].stats.roll: a text is expected.'];
         yield 'stats refused' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'array', 'attributes' => ['str'], 'roll' => '3d6', 'values' => [3]]]]), 'rules[0].stats: the stats of a fixed array have no roll, and one value per attribute.'];
-        yield 'an unknown stats key' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'attributes' => ['str'], 'roll' => '3d6', 'bonus' => 1]]]), 'rules[0].stats: "bonus" is not one of method, attributes, roll, values.'];
+        yield 'an unknown stats key' => [$document([['key' => 'a', 'system' => 's', 'stats' => ['method' => 'each', 'attributes' => ['str'], 'roll' => '3d6', 'bonus' => 1]]]), 'rules[0].stats: "bonus" is not one of method, attributes, roll, values, minimum-total, budget, costs.'];
     }
 
     /**

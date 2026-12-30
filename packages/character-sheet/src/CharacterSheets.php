@@ -121,7 +121,7 @@ final readonly class CharacterSheets
         $sheet = $this->get($id);
         $this->checkAttribute($this->rulesOf($sheet->system), $id, $key, $value);
 
-        return $this->keep($sheet, $sheet->with(attributes: [...$sheet->attributes, $key => $value]), Change::Attribute);
+        return $this->keep($sheet, $sheet->with(attributes: array_replace($sheet->attributes, [$key => $value])), Change::Attribute);
     }
 
     /**
@@ -324,10 +324,14 @@ final readonly class CharacterSheets
     }
 
     /**
+     * @param int|string $key an integer for a key such as "1", which PHP makes a number of in an array
+     *
      * @throws SheetRefused
      */
-    private function checkAttribute(SheetRules $rules, string $id, string $key, int $value): void
+    private function checkAttribute(SheetRules $rules, string $id, int|string $key, int $value): void
     {
+        $key = (string) $key;
+
         if (!$rules->system->hasAttribute($key)) {
             throw SheetRefused::because(\sprintf('The system of the sheet %s has no attribute "%s".', $id, $key));
         }

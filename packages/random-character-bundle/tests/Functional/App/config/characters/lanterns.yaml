@@ -1,0 +1,29 @@
+format: tilttek-random-character/1
+system: lanterns
+rules:
+  # One point is always left: two attributes, steps of 2 and a budget of 5.
+  - key: lanterns.wanderer
+    stats:
+      method: point-buy
+      budget: 5
+      attributes: [grit, wits]
+      costs: { 1: 0, 2: 2, 3: 4, 4: 6 }
+    fields:
+      - { key: name, generator: lanterns.name }
+      - { key: home, generator: lanterns.home }
+      - { key: traits, generator: lanterns.trait, count: 2, unique: true }
+      - { key: age, roll: 2d10+14 }
+  # The name draws from a generator that does not exist: these rules never give a character.
+  - key: lanterns.unlucky
+    stats: { method: each, roll: 1d6, attributes: [grit] }
+    fields:
+      - { key: place, generator: lanterns.broken }
+      - { key: name, generator: 'lanterns.{place}' }
+  # Not every attribute of the system: a sheet needs a default for the other.
+  - key: lanterns.half
+    stats: { method: each, roll: 1d6, attributes: [grit] }
+    fields:
+      - { key: name, generator: lanterns.name }
+  # A sheet needs a name.
+  - key: lanterns.nameless
+    stats: { method: each, roll: 1d6, attributes: [grit, wits] }

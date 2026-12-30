@@ -46,6 +46,29 @@ final class Fixture implements CharacterObserver
         ]));
     }
 
+    /**
+     * The system `digits`, whose attributes are `1` and `7`.
+     */
+    public static function digits(): Systems
+    {
+        $source = new Provenance('Test', Licence::Owned);
+
+        return new Systems(new GameSystem('digits', new Translations(['en' => 'Digits']), $source, attributes: [
+            new Attribute('1', new Translations(['en' => 'One']), $source, minimum: 1, maximum: 6),
+            new Attribute('7', new Translations(['en' => 'Seven']), $source),
+        ]));
+    }
+
+    /**
+     * Attribute values, whose keys may be made of digits.
+     *
+     * @return array<string, int>
+     */
+    public static function values(int $value, string ...$keys): array
+    {
+        return array_fill_keys($keys, $value);
+    }
+
     public static function generator(Limits $limits = new Limits()): Generator
     {
         return new Generator(new Reader()->catalog(['test' => [

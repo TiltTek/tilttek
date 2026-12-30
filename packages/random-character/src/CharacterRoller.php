@@ -53,8 +53,9 @@ final readonly class CharacterRoller
     }
 
     /**
-     * What keeps the rules from being rolled: an unknown system, attributes it does not have, fixed values outside
-     * their bounds, generators that do not exist. A generator named by a placeholder is checked when it is drawn.
+     * What keeps the rules from being rolled: an unknown system, attributes it does not have, fixed or bought values
+     * outside their bounds, a minimum total beyond what the bounds allow, generators that do not exist. A generator named
+     * by a placeholder is checked when it is drawn.
      *
      * @return list<string> the problems, empty when there are none
      */
@@ -88,7 +89,8 @@ final readonly class CharacterRoller
      *
      * @throws InvalidSeed  when the seed is empty, not UTF-8 or longer than `SEED_LENGTH`
      * @throws InvalidRules when `check()` finds problems
-     * @throws RollFailed   when a value falls outside its bounds, or a generator or the dice fail
+     * @throws RollFailed   when a value falls outside its bounds, the minimum total is not reached, or a generator or
+     *                      the dice fail
      */
     public function roll(CreationRules $rules, ?string $seed = null): RandomCharacter
     {
@@ -157,19 +159,34 @@ final readonly class CharacterRoller
     private function checkStats(Stats $stats, GameSystem $system): array
     {
         $problems = [];
+        $highest = 0;
 
         foreach ($stats->attributes as $attribute) {
             if (!$system->hasAttribute($attribute)) {
                 $problems[] = \sprintf('The attribute "%s" is not one of the system "%s".', $attribute, $system->key);
 
+                $highest = null;
+
                 continue;
             }
 
+            $definition = $system->attribute($attribute);
+            $highest = null === $highest || null === $definition->maximum ? null : $highest + $definition->maximum;
+
             foreach ($stats->values as $value) {
-                if (!$system->attribute($attribute)->allows($value)) {
+                if (!$definition->allows($value)) {
                     $problems[] = \sprintf('The value %d of the array is outside the bounds of the attribute "%s".', $value, $attribute);
                 }
             }
+
+            // The values bought have no gap: when the lowest and the highest are allowed, so are the others.
+            if ($stats->pointBuy instanceof PointBuy && (!$definition->allows($stats->pointBuy->lowest) || !$definition->allows($stats->pointBuy->highest))) {
+                $problems[] = \sprintf('The values bought, %d to %d, go outside the bounds of the attribute "%s".', $stats->pointBuy->lowest, $stats->pointBuy->highest, $attribute);
+            }
+        }
+
+        if (null !== $stats->minimumTotal && null !== $highest && $highest < $stats->minimumTotal) {
+            $problems[] = \sprintf('The minimum total of %d is above %d, the most the bounds of the attributes allow.', $stats->minimumTotal, $highest);
         }
 
         return $problems;
@@ -185,12 +202,14 @@ final readonly class CharacterRoller
         $randomizer = $this->randomizer($seed, 'stats');
         $values = match ($stats->method) {
             StatMethod::Array => $randomizer->shuffleArray($stats->values),
-            StatMethod::RolledArray => $randomizer->shuffleArray(array_map(fn (): int => $this->total($stats->pool(), $randomizer, 'the stats'), $stats->attributes)),
-            StatMethod::Each => array_map(fn (string $attribute): int => $this->total($stats->pool(), $randomizer, 'the stats'), $stats->attributes),
+            StatMethod::RolledArray => $randomizer->shuffleArray($this->totals($stats, $randomizer)),
+            StatMethod::Each => $this->totals($stats, $randomizer),
+            StatMethod::PointBuy => $this->bought($stats->budget(), $stats->attributes, $randomizer),
         };
-        $byAttribute = array_combine($stats->attributes, $values);
 
-        foreach ($byAttribute as $attribute => $value) {
+        // Read from the list, not from the keys of the array returned: PHP makes an integer of a key such as "1".
+        foreach ($stats->attributes as $index => $attribute) {
+            $value = $values[$index];
             $definition = $system->attribute($attribute);
 
             if (!$definition->allows($value)) {
@@ -198,7 +217,57 @@ final readonly class CharacterRoller
             }
         }
 
-        return $byAttribute;
+        return array_combine($stats->attributes, $values);
+    }
+
+    /**
+     * One roll per attribute, all of them made again while their sum is under the minimum total. The sum is taken before
+     * the values are dealt, so that a seed whose first rolls are enough gives what the rules without a minimum give.
+     *
+     * @return list<int>
+     *
+     * @throws RollFailed
+     */
+    private function totals(Stats $stats, Randomizer $randomizer): array
+    {
+        $minimum = $stats->minimumTotal ?? \PHP_INT_MIN;
+
+        for ($attempt = 0; $attempt < Stats::MAX_ATTEMPTS; ++$attempt) {
+            $totals = array_map(fn (): int => $this->total($stats->pool(), $randomizer, 'the stats'), $stats->attributes);
+
+            if (array_sum($totals) >= $minimum) {
+                return $totals;
+            }
+        }
+
+        throw RollFailed::because(\sprintf('The stats stayed under the total of %d after %s rolls.', $minimum, number_format(Stats::MAX_ATTEMPTS)));
+    }
+
+    /**
+     * Every attribute starts from the lowest value; while a step can be paid, one attribute among those that can take it
+     * goes up. Points may be left, too few for any step.
+     *
+     * @param list<string> $attributes
+     *
+     * @return array<int, int> by position in the list of the attributes
+     */
+    private function bought(PointBuy $pointBuy, array $attributes, Randomizer $randomizer): array
+    {
+        $values = array_map(static fn (): int => $pointBuy->lowest, $attributes);
+        $left = $pointBuy->left($values);
+
+        while (true) {
+            $steps = array_filter(array_map($pointBuy->step(...), $values), static fn (?int $step): bool => null !== $step && $step <= $left);
+
+            if ([] === $steps) {
+                return $values;
+            }
+
+            $open = array_keys($steps);
+            $index = $open[$randomizer->getInt(0, \count($open) - 1)];
+            $left -= $steps[$index];
+            ++$values[$index];
+        }
     }
 
     /**

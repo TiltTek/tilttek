@@ -1,0 +1,10 @@
+{#
+ # The button that makes a sheet of the character. In a template of its own, read only when somebody may make one: an
+ # application without CSRF protection has no `csrf_token()`, and shows its characters all the same.
+ #}
+<form method="post" action="{{ path('tilttek_random_character_take', {rules: character.rules}) }}">
+    <input type="hidden" name="seed" value="{{ character.seed }}">
+    {#- Last: a form cut short on its way has no token, and is refused. #}
+    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+    {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ 'character.take'|trans({}, 'tilttek_random_character') }}{% endblock %}{% endcomponent %}
+</form>

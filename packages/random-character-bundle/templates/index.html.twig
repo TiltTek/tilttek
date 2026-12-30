@@ -1,0 +1,23 @@
+{#
+ # The button that rolls a character and, once it is rolled, the character. The error comes first: it says why there is no
+ # character.
+ #}
+{% extends layout %}
+{% block title %}{{ 'page.title'|trans({}, domain) }}{% endblock %}
+{% block body %}
+<main class="tilttek-random-character">
+    <h1>{{ 'page.title'|trans({}, domain) }}</h1>
+    {%- if error is not null %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'danger'} %}{% block content %}{{ error|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    {%- endif %}
+    {%- set button %}{{ component('TilttekRandomCharacter:Roll', {selected: rules}) }}{% endset %}
+    {%- if button is empty %}
+    <p>{{ 'page.empty'|trans({}, domain) }}</p>
+    {%- else %}
+    {{ button }}
+    {%- endif %}
+    {%- if character is not null %}
+    {{ include('@TilttekRandomCharacter/_character.html.twig') }}
+    {%- endif %}
+</main>
+{% endblock %}

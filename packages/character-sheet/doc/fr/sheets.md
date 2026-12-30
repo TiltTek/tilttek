@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bcf78567943ddc7b752181bc863bf61da16fdee779a0933638ab8162e0ecce4a -->
+<!-- phil-dev source-sha256=6cacf956e09e6aab48aac9cf9a8afabb5db0a3489af7da2a2a83fbfdbe44bab3 -->
 # Feuilles
 
 ## Une feuille
@@ -97,26 +97,29 @@ $sheets->compute('sheet-1', ['str' => -4])->value('str_mod');
 ## Lire une feuille depuis d'autres outils
 
 `ComputedSheet::values()` donne chaque valeur par le nom sous lequel une formule la lit — `level`, les attributs, les
-valeurs dérivées et `gear.<stat>` —, les statistiques que prennent les autres outils :
+valeurs dérivées et `gear.<stat>` —, les statistiques que prennent les autres outils. Quatre classes des autres paquets
+le font pour vous :
 
-- `tilttek/conditions` calcule l'effet des états d'un personnage sur les statistiques qu'on lui donne :
+| Pour | Employer | Sa page |
+|---|---|---|
+| Compter les états d'un personnage sur sa feuille | `SheetConditions` de `tilttek/conditions` | [Feuilles de personnage](https://github.com/TiltTek/conditions/blob/main/doc/fr/character-sheet.md) |
+| Lire sur sa feuille ce qu'un personnage peut porter | `SheetCapacity` de `tilttek/inventory` | [Feuilles de personnage](https://github.com/TiltTek/inventory/blob/main/doc/fr/character-sheet.md) |
+| Compter l'équipement d'un inventaire sur une feuille | `SheetGear` de `tilttek/inventory` | [Feuilles de personnage](https://github.com/TiltTek/inventory/blob/main/doc/fr/character-sheet.md) |
+| Faire une feuille d'un personnage tiré au hasard | `SheetFiller` de `tilttek/random-character` | [Feuilles de personnage](https://github.com/TiltTek/random-character/blob/main/doc/fr/character-sheet.md) |
 
-  ```php
-  $effective = $conditions->effective('sheet-1', $sheets->compute('sheet-1')->values());
-  ```
+```php
+$sheet = $sheets->get('sheet-1');
 
-  Pour que ce que les états changent sur les attributs compte aussi dans les valeurs dérivées, l'application calcule de
-  nouveau la feuille avec les différences comme ajustements :
+// The derived values follow what the conditions change on the attributes; effective() also gives the modifiers.
+new SheetConditions($conditions)->compute('sheet-1', $sheet, $rules)->value('defence');
+new SheetConditions($conditions)->effective('sheet-1', $sheet, $rules)['defence'];
 
-  ```php
-  $base = $sheets->compute('sheet-1');
-  $effective = $conditions->effective('sheet-1', $base->attributes);
-  $adjustments = array_map(static fn ($stat): int => $stat->value - $stat->base, $effective);
-  $computed = $sheets->compute('sheet-1', $adjustments);
-  ```
+// The sheet with the equipment of the inventory, to compute and never to keep.
+new SheetGear(['mail' => ['armour' => 5]])->onto($sheet, $carrier, $inventories->items($inventory));
 
-- La capacité de charge d'un inventaire, telle la `CarrierCapacity` de `tilttek/inventory`, lit une valeur dérivée de la
-  feuille du porteur — `carry` à partir de `str * 15` — et donne la valeur par défaut des règles quand le porteur n'a
-  pas de feuille.
-- Un personnage tiré par `tilttek/random-character` donne les attributs d'une nouvelle feuille ; `create()` les vérifie
-  contre les bornes du système.
+// The attributes that the creation rules do not fill come from the defaults.
+new SheetFiller($sheets)->create($character, 'sheet-2', 'member-1', defaults: ['luck' => 0]);
+```
+
+Un outil sans une telle classe passe par les ajustements de `compute()`, décrits plus haut : la différence qu'il fait
+sur chaque attribut, jamais la valeur finale.

@@ -6,16 +6,19 @@ namespace Tilttek\RandomCharacter\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\RandomCharacter\Exception\InvalidRules;
 use Tilttek\RandomCharacter\Internal\Check;
+use Tilttek\RandomCharacter\PointBuy;
 use Tilttek\RandomCharacter\StatMethod;
 use Tilttek\RandomCharacter\Stats;
 
 #[CoversClass(Stats::class)]
 #[CoversClass(StatMethod::class)]
 #[CoversClass(Check::class)]
+#[UsesClass(PointBuy::class)]
 #[CoversClass(InvalidRules::class)]
 final class StatsTest extends TestCase
 {
@@ -39,6 +42,62 @@ final class StatsTest extends TestCase
 
         $this->expectExceptionObject(InvalidRules::because('The stats of a fixed array have no roll.'));
         $stats->pool();
+    }
+
+    public function testBoughtValuesHaveABudgetAndNoRoll(): void
+    {
+        $pointBuy = new PointBuy(2, [1 => 1, 2 => 2]);
+        $stats = new Stats(StatMethod::PointBuy, ['str', 'dex'], pointBuy: $pointBuy);
+
+        self::assertNull($stats->roll);
+        self::assertSame($pointBuy, $stats->budget());
+
+        $this->expectExceptionObject(InvalidRules::because('The stats bought with points have no roll.'));
+        $stats->pool();
+    }
+
+    public function testRolledStatsHaveNoBudget(): void
+    {
+        $this->expectExceptionObject(InvalidRules::because('The stats of the method "each" have no budget.'));
+
+        new Stats(StatMethod::Each, ['str'], '3d6')->budget();
+    }
+
+    public function testRolledMethodsTakeAMinimumTotal(): void
+    {
+        self::assertNull(new Stats(StatMethod::Each, ['str'], '3d6')->minimumTotal);
+        self::assertSame(32_000_000, new Stats(StatMethod::Each, ['str'], '3d6', minimumTotal: 32_000_000)->minimumTotal);
+        self::assertSame(-32_000_000, new Stats(StatMethod::RolledArray, ['str'], '3d6', minimumTotal: -32_000_000)->minimumTotal);
+    }
+
+    /**
+     * @return iterable<string, array{callable(): Stats, string}>
+     */
+    public static function refusedTotalsAndBudgets(): iterable
+    {
+        $pointBuy = new PointBuy(1, [1 => 1, 2 => 2]);
+        $purchase = 'The stats bought with points have a budget and costs, no roll and no fixed values.';
+
+        yield 'a minimum for an array' => [static fn (): Stats => new Stats(StatMethod::Array, ['str'], values: [3], minimumTotal: 1), 'The stats of the method "array" have no minimum total: only rolled ones do.'];
+        yield 'a minimum for points' => [static fn (): Stats => new Stats(StatMethod::PointBuy, ['str'], minimumTotal: 1, pointBuy: $pointBuy), 'The stats of the method "point-buy" have no minimum total: only rolled ones do.'];
+        yield 'a minimum too high' => [static fn (): Stats => new Stats(StatMethod::Each, ['str'], '3d6', minimumTotal: 32_000_001), 'The minimum total of the stats lies from -32000000 to 32000000.'];
+        yield 'a minimum too low' => [static fn (): Stats => new Stats(StatMethod::Each, ['str'], '3d6', minimumTotal: -32_000_001), 'The minimum total of the stats lies from -32000000 to 32000000.'];
+        yield 'a budget for an array' => [static fn (): Stats => new Stats(StatMethod::Array, ['str'], values: [3], pointBuy: $pointBuy), 'The stats of the method "array" have no budget.'];
+        yield 'points without a budget' => [static fn (): Stats => new Stats(StatMethod::PointBuy, ['str']), $purchase];
+        yield 'points with a roll' => [static fn (): Stats => new Stats(StatMethod::PointBuy, ['str'], '3d6', pointBuy: $pointBuy), $purchase];
+        yield 'points with values' => [static fn (): Stats => new Stats(StatMethod::PointBuy, ['str'], values: [3], pointBuy: $pointBuy), $purchase];
+        yield 'a budget too small' => [static fn (): Stats => new Stats(StatMethod::PointBuy, ['str', 'dex'], pointBuy: $pointBuy), 'The budget of 1 does not pay the lowest value, 1, for each attribute.'];
+    }
+
+    /**
+     * @param callable(): Stats $build
+     */
+    #[DataProvider('refusedTotalsAndBudgets')]
+    public function testRefusesWrongTotalsAndBudgets(callable $build, string $message): void
+    {
+        $this->expectExceptionObject(InvalidRules::because($message));
+
+        $build();
     }
 
     public function testTheLargestValuesAreTaken(): void

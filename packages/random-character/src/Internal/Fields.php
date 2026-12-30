@@ -77,15 +77,50 @@ final readonly class Fields
     }
 
     /**
+     * @throws InvalidDocument when the field is missing or not a whole number
+     */
+    public function int(string $name): int
+    {
+        $value = $this->data[$name] ?? null;
+
+        return \is_int($value) ? $value : throw InvalidDocument::at($this->at($name), 'a whole number is expected.');
+    }
+
+    /**
      * @throws InvalidDocument when the field is present and not a whole number
      */
     public function optionalInt(string $name, int $default): int
     {
-        if (!$this->has($name)) {
-            return $default;
+        return $this->has($name) ? $this->int($name) : $default;
+    }
+
+    /**
+     * A mapping whose names are whole numbers, `{8: 0, 9: 1}`. PHP reads `{0: …, 1: …}` as a list, which is the same
+     * mapping; and the names `"8"` and `"-1"` of a JSON object as the numbers they write.
+     *
+     * @return array<int, int>
+     *
+     * @throws InvalidDocument when the field is not such a mapping
+     */
+    public function numbers(string $name): array
+    {
+        $value = $this->data[$name] ?? null;
+
+        if (!\is_array($value) || [] === $value) {
+            throw InvalidDocument::at($this->at($name), 'a mapping of whole numbers to whole numbers is expected.');
         }
 
-        return \is_int($this->data[$name]) ? $this->data[$name] : throw InvalidDocument::at($this->at($name), 'a whole number is expected.');
+        $numbers = [];
+
+        foreach ($value as $key => $number) {
+            if (!\is_int($key)) {
+                throw InvalidDocument::at($this->at($name), \sprintf('"%s" is not a whole number.', $key));
+            }
+
+            $numbers[$key] = \is_int($number) ? $number : throw InvalidDocument::at(\sprintf('%s.%d', $this->at($name), $key), 'a whole number is expected.');
+        }
+
+        return $numbers;
     }
 
     /**

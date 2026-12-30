@@ -1,18 +1,18 @@
-<!-- phil-dev source-sha256=0ef6256b72a844087466208fdc80795eca417e16949ddde43ef2fc64c692b492 -->
+<!-- phil-dev source-sha256=0a614da6ecff4b0d60f4e4764a908ea1c9c7a6fc63d5ef1f052c0fe7278409db -->
 # tilttek/random-character
 
 **Un personnage prêt à jouer, tiré selon les règles de création d'un système de jeu — des attributs dans leurs bornes,
 des noms et des traits tirés de tables —, rejouable par sa graine et modifiable ensuite.**
 
 tilttek/random-character tire des personnages selon les règles de création qu'un système déclare. Les règles remplissent
-les attributs d'un système de `tilttek/rpg-systems` — 3d6 pour chacun dans l'ordre, 4d6 en retirant le plus bas distribués
-au hasard, ou un tableau fixe distribué au hasard — et refusent une valeur hors des bornes que le système fixe. Elles
-ajoutent des champs, tirés dans l'ordre : un nom, une lignée, un passé ou deux traits différents tirés des générateurs de
-`tilttek/generator`, un âge ou un or de départ lancé avec les dés de `tilttek/dice`. Un champ peut tirer d'un générateur
-nommé par les champs qui le précèdent : `names.{lineage}` tire de `names.river` quand la lignée est sortie `river`, et
-`names.{lineage.key}` lit une valeur d'un résultat structuré. Avant le tirage, les règles sont vérifiées contre le système
-et les générateurs — attributs inconnus, valeurs fixes hors de leurs bornes, générateurs qui n'existent pas — et chaque
-problème est listé.
+les attributs d'un système de `tilttek/rpg-systems` — 3d6 pour chacun dans l'ordre, 4d6 en retirant le plus bas
+distribués au hasard, un tableau fixe distribué au hasard, ou un budget de points — et refusent une valeur hors des
+bornes que le système fixe. Elles ajoutent des champs, tirés dans l'ordre : un nom, une lignée, un passé ou deux traits
+différents tirés des générateurs de `tilttek/generator`, un âge ou un or de départ lancé avec les dés de `tilttek/dice`.
+Un champ peut tirer d'un générateur nommé par les champs qui le précèdent : `names.{lineage}` tire de `names.river`
+quand la lignée est sortie `river`, et `names.{lineage.key}` lit une valeur d'un résultat structuré. Avant le tirage,
+les règles sont vérifiées contre le système et les générateurs — attributs inconnus, valeurs fixes hors de leurs bornes,
+générateurs qui n'existent pas — et chaque problème est listé.
 
 Chaque personnage porte une graine, celle de l'appelant ou une graine tirée, et la même graine avec les mêmes règles et
 les mêmes tables redonne le même personnage. Chaque partie d'un personnage tire d'une graine qui lui est propre, dérivée
@@ -45,8 +45,8 @@ service ne garde rien entre deux appels et sert toutes les requêtes d'un *worke
 | `Contract\CharacterObserver`, `Event\CharacterRolled` : chaque tirage communiqué par des identifiants | Implémenté et testé |
 | Exceptions sous une seule interface `RandomCharacterException` | Implémenté et testé |
 | `CharacterSheet\SheetFiller` : une nouvelle fiche de `tilttek/character-sheet` remplie avec un personnage tiré, une intégration facultative | Implémenté et testé |
-| Achat de points et nouveaux tirages sous un total minimal | Non commencé |
-| Le bundle Symfony : les règles comme service, le bouton de tirage | Non commencé |
+| `PointBuy` : des valeurs achetées avec un budget, les points restants dits ; `Stats::$minimumTotal` : des lancers trop faibles refaits | Implémenté et testé |
+| Le bundle Symfony : les règles comme service, le bouton de tirage | Dans `tilttek/random-character-bundle` |
 
 ## Documentation
 

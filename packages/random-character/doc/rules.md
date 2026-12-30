@@ -30,15 +30,54 @@ digits, `_`, `-` and single dots between them. Rules hold at most 64 fields, eac
 | `Each` | `each` | The roll is made for each attribute in turn, in the order of the rules: 3d6 in order. |
 | `RolledArray` | `rolled-array` | The roll is made once per attribute, and the values are dealt to the attributes at random: 4d6 drop the lowest, arranged by luck. |
 | `Array` | `array` | The fixed values, one per attribute, are dealt to the attributes at random: a standard array. |
+| `PointBuy` | `point-buy` | Every attribute starts from the lowest value, and a budget of points raises them a step at a time, each step given at random. |
 
 The two rolled methods take a roll in any notation `tilttek/dice` reads — `3d6`, `4d6kh3`, `1d4+1` — kept in its
-canonical form, `Stats::$roll`; they take no fixed values. A fixed array takes no roll and one value per attribute,
-each from -1,000,000 to 1,000,000. A roll must give a number: a roll whose first instruction gives a text is refused when
-it is made.
+canonical form, `Stats::$roll`; they take no fixed values. A fixed array takes no roll and one value per attribute, each
+from -1,000,000 to 1,000,000. Bought values take neither: their budget and their costs come below. A roll must give a
+number: a roll whose first instruction gives a text is refused when it is made.
 
 The bounds belong to the system: an attribute of `tilttek/rpg-systems` may have a minimum and a maximum, and a value
 outside them is refused — when the rules are checked for a fixed array, whose every value must fit every attribute,
-and when the character is rolled for the other methods.
+and when the character is rolled for the rolled methods. Every value of a table of costs must fit every attribute too.
+
+### A minimum total
+
+`each` and `rolled-array` take a minimum total, for the systems that let a player set weak rolls aside:
+
+```php
+new Stats(StatMethod::Each, ['grit', 'wits', 'glow'], '1d4+1', minimumTotal: 9);
+```
+
+When the values add up to less, all of them are rolled again, up to 1,000 times, then the roll fails. The sum is taken
+before the values of `rolled-array` are dealt: a seed whose first rolls are enough gives the same character with and
+without the minimum. The bounds of the attributes are checked on the rolls kept, not on those set aside.
+
+### Points to spend
+
+`PointBuy` holds a budget and the total cost of each value, counted from zero and not from the value before:
+
+```php
+use Tilttek\RandomCharacter\PointBuy;
+
+$pointBuy = new PointBuy(10, [1 => 0, 2 => 1, 3 => 2, 4 => 4, 5 => 7]);
+$stats = new Stats(StatMethod::PointBuy, ['grit', 'wits', 'glow'], pointBuy: $pointBuy);
+```
+
+- The table gives 2 to 64 values without a gap, whose costs never go down. The budget, the values and the costs lie
+  from -1,000,000 to 1,000,000: a negative cost gives points back for a low value.
+- The budget pays at least the lowest value for every attribute.
+- While a step can be paid, one attribute among those that can take it goes up, chosen at random.
+
+**Points may be left**: the next step costs 2, and 1 is left. Say so to the player: `left()` gives them, and `spent()`
+what the values cost. Both also check a character changed by hand: `left()` goes below zero when it costs too much, and
+a value the table does not give raises an `InvalidRules`.
+
+```php
+$pointBuy->left($character->stats);     // 1
+```
+
+The table of costs of a published game belongs to its rules: this package ships none.
 
 ## Fields
 

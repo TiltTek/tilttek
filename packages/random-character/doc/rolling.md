@@ -20,7 +20,8 @@ $again = $roller->roll($rules, $character->seed);
 
 - the system is not one of the `Systems`;
 - an attribute of the stats is not one of the system's;
-- a value of a fixed array falls outside the bounds of an attribute;
+- a value of a fixed array, or of a table of costs, falls outside the bounds of an attribute;
+- the minimum total is above what the bounds of the attributes allow;
 - a field draws from a generator the `Generator` does not have, or the roller has no `Generator`.
 
 A generator named by placeholders depends on the values rolled, and is checked when it is drawn. `roll()` checks the
@@ -41,8 +42,10 @@ table changes the fields drawn from it.
 ## The roll
 
 The stats are rolled first. `Each` rolls the attributes in the order of the rules; `RolledArray` rolls one value per
-attribute and shuffles them; `Array` shuffles the fixed values. A value outside the bounds of its attribute raises a
-`RollFailed`, as does a roll that gives no number or exceeds the limits of the `DiceRoller`.
+attribute and shuffles them; `Array` shuffles the fixed values; `PointBuy` spends the budget a step at a time. Rolls
+under a [minimum total](rules.md#a-minimum-total) are made again, with the same randomness, up to 1,000 times. A value
+outside the bounds of its attribute raises a `RollFailed`, as does a roll that gives no number or exceeds the limits of
+the `DiceRoller`, and a minimum total never reached.
 
 The fields follow, in order. A rolled field rolls its dice `count` times. A generated field replaces its placeholders
 with the values before it, then asks the generator for `count` results, different from each other when it is unique,

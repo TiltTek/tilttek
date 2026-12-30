@@ -1,0 +1,20 @@
+# The attributes of the system the rules of `characters/lanterns.yaml` fill.
+format: tilttek-rpg-systems/1
+locale: en
+system:
+  key: lanterns
+  names: { en: Lanterns in the Dark, fr: Des lanternes dans le noir }
+source:
+  title: Lanterns in the Dark
+  licence: CC-BY-4.0
+  attribution: Lanterns in the Dark, by <b>its</b> author.
+attributes:
+  - key: grit
+    names: { en: Grit, fr: Cran }
+    abbreviations: { en: GRT, fr: CRN }
+    minimum: 1
+    maximum: 6
+  - key: wits
+    names: { en: Wits }
+    minimum: 1
+    maximum: 6

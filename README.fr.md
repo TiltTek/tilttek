@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afe94480e828835a661103402448150d34d2e4729bb6ae30243adf8dbf2121ed -->
+<!-- phil-dev source-sha256=1fa490b73537d9cfabe45f83a1d8c809dd02394cd2265b662a829061dab8bc09 -->
 # Tilttek
 
 **Des bibliothèques PHP et des bundles Symfony ouverts pour les jeux et la ludification : dés, butin, générateurs
@@ -153,6 +153,7 @@ ensuite copié dans son propre dépôt, en **lecture seule**, d'où Composer l'i
 | [`tilttek/rules-lookup`](https://github.com/TiltTek/rules-lookup) | Chercher dans les règles d'un système de jeu, SRD compris, dans la langue du lecteur : chaque résultat montre la source et la licence dont il vient. |
 | [`tilttek/flashcards`](https://github.com/TiltTek/flashcards) | Apprenez par cœur les règles et les tables d'un système de jeu : des cartes de révision tirées de ses règles et de ses tables de référence, montrées de nouveau par répétition espacée. |
 | [`tilttek/random-character`](https://github.com/TiltTek/random-character) | Tirer un personnage prêt à jouer selon les règles de création qu'un système de jeu déclare : attributs dans leurs bornes, noms et traits tirés de tables, rejouable à partir d'une graine. |
+| [`tilttek/random-character-bundle`](https://github.com/TiltTek/random-character-bundle) | Un bouton « tire-moi un personnage » pour Symfony : règles de création chargées et vérifiées, personnages partagés par leur graine. |
 | [`tilttek/character-sheet`](https://github.com/TiltTek/character-sheet) | Tenir une fiche de personnage qui connaît son système de jeu : attributs dans ses bornes, valeurs calculées par des formules bornées, équipement, charges, champs de campagne. |
 | [`tilttek/character-retirement`](https://github.com/TiltTek/character-retirement) | Faire le deuil d'un personnage retiré, mort ou disparu : sa fiche figée telle qu'elle était, une cause, l'épitaphe du joueur, un mémorial de campagne, et un chemin de retour. |
 | [`tilttek/encounter`](https://github.com/TiltTek/encounter) | Préparer des rencontres équilibrées selon les règles de difficulté que déclare chaque système de jeu, puis confier les combattants à n'importe quel suivi d'initiative. |

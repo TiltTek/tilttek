@@ -23,7 +23,7 @@ identifiers alone. [Rolling](rolling.md#the-observer) gives the details.
 
 ## The rules are data
 
-Rules are plain data: the library runs no code of the application's. What they may say is a closed list — three methods
+Rules are plain data: the library runs no code of the application's. What they may say is a closed list — four methods
 for the stats, generated and rolled fields, placeholders that read earlier fields. Any logic beyond it lives in the
 generators, whose Twig templates run in the sandbox of `tilttek/generator` within its budget, or in the application,
 which reads the character and acts.

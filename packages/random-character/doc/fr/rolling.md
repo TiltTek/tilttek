@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5704ef7d30be65caa20109a032d08f6a82a9ad3322bfbc36ead8a5ff5691d1e4 -->
+<!-- phil-dev source-sha256=b025c38b2277ab20c14d40db33262f170737710afa954205fcf5b7d895c611cb -->
 # Tirage
 
 `CharacterRoller` est le service. Il reçoit les `Systems` de `tilttek/rpg-systems`, le `Generator` de
@@ -21,7 +21,8 @@ $again = $roller->roll($rules, $character->seed);
 
 - le système n'est pas l'un des `Systems` ;
 - un attribut des statistiques n'est pas l'un de ceux du système ;
-- une valeur d'un tableau fixe tombe hors des bornes d'un attribut ;
+- une valeur d'un tableau fixe, ou d'une table de coûts, tombe hors des bornes d'un attribut ;
+- le total minimum dépasse ce que les bornes des attributs permettent ;
 - un champ tire d'un générateur que le `Generator` n'a pas, ou le *roller* n'a aucun `Generator`.
 
 Un générateur nommé par des marqueurs dépend des valeurs tirées et est vérifié quand il est tiré. `roll()` vérifie
@@ -43,8 +44,10 @@ quand le champ qu'il lit change. Changer une table change les champs qui en sont
 ## Le tirage
 
 Les statistiques sont tirées d'abord. `Each` lance les attributs dans l'ordre des règles ; `RolledArray` lance une valeur
-par attribut et les mélange ; `Array` mélange les valeurs fixes. Une valeur hors des bornes de son attribut lève une
-`RollFailed`, tout comme un lancer qui ne donne aucun nombre ou qui dépasse les limites du `DiceRoller`.
+par attribut et les mélange ; `Array` mélange les valeurs fixes ; `PointBuy` dépense le budget un pas à la fois. Des
+lancers sous un [total minimum](rules.md#un-total-minimum) sont refaits, avec le même hasard, jusqu'à 1 000 fois. Une
+valeur hors des bornes de son attribut lève une `RollFailed`, tout comme un lancer qui ne donne aucun nombre ou qui
+dépasse les limites du `DiceRoller`, et un total minimum jamais atteint.
 
 Les champs suivent, dans l'ordre. Un champ lancé lance ses dés `count` fois. Un champ tiré remplace ses marqueurs par les
 valeurs qui le précèdent, puis demande au générateur `count` résultats, différents les uns des autres quand il est unique,

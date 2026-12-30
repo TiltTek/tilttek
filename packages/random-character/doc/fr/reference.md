@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9087c3259f82654162d3577c6b06a0b8c96889c356256840b3e7fe46d0c402e -->
+<!-- phil-dev source-sha256=ff15c1c8144574dc95b53caa15d605d3e07363e364b0fc5f57c93eada590ff85 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -8,8 +8,9 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | Type | Rôle |
 |---|---|
 | `CreationRules` | Les règles d'un système : leur clé, la clé du système, les statistiques et les champs dans l'ordre. |
-| `Stats` | Les attributs que les règles remplissent, la méthode, et le lancer ou les valeurs fixes. |
-| `StatMethod` | Chacun dans l'ordre, tableau lancé, ou tableau fixe. |
+| `Stats` | Les attributs que les règles remplissent, la méthode, et le lancer avec son total minimum, les valeurs fixes ou les points. |
+| `StatMethod` | Chacun dans l'ordre, tableau lancé, tableau fixe, ou acheté avec des points. |
+| `PointBuy` | Un budget et le coût de chaque valeur : ce que des valeurs coûtent, et les points qui restent. |
 | `Field` | Un champ tiré d'un générateur, nommé avec des marqueurs, ou lancé avec des dés ; une valeur ou jusqu'à 16. |
 | `FieldKind` | Tiré ou lancé. |
 | `RulesCatalogue` | Les règles d'une application, par clé et par système. |
