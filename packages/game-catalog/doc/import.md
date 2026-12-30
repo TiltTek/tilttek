@@ -50,10 +50,15 @@ The file is uploaded by a member and nobody checked it: `Limits` bounds it.
 | `cellBytes` | 4 KiB | The row is left out |
 | `errors` | 100 | Further row errors are counted in `moreErrors`, not kept |
 
-A file that is not UTF-8, has no header, or lacks a required column raises `InvalidCollectionFile`. A row that cannot
-be read — an identifier out of its shape, a status that is neither yes nor no, a priority or plays out of bounds, no cell
-for one of the columns read, a cell filled beyond the header — is left out with its line, the header being line 1, and
-the reader goes on. A game on two rows is no error: a member may own two copies of it.
+A file that is not UTF-8, has no header, lacks a required column, or opens a quote it never closes raises
+`InvalidCollectionFile`: past an open quote, the rows cannot be told from the text of the cell. The message names the
+line of the file where the quote opens.
+
+A row that cannot be read — an identifier out of its shape, a status that is neither yes nor no, a priority or plays out
+of bounds, no cell for one of the columns read, a cell filled beyond the header, text after a closing quote — is left out
+with its line, the header being line 1, and the reader goes on. Text after a closing quote often means that a quote left
+open was closed by that of a later row: the rows between them are in the cell, so remove nothing from a shelf after a file
+with errors. A game on two rows is no error: a member may own two copies of it.
 
 ## Finding the games
 

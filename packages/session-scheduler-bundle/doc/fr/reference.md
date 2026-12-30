@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=fb5b8ccef1e35d201a369a9f8b13f5fb757f30c6a7bbdfd195e84b5e54281ac2 -->
+<!-- phil-dev source-sha256=cf8b49fde7fc6aaa87aa4ff68840d822b6e4918cadf94542bac978236f5b8a95 -->
 # Référence
 
 Les classes, sous `Tilttek\SessionSchedulerBundle`. Ce qui est marqué `@internal` peut changer à toute version.
 
 | Classe | À quoi elle sert |
 |---|---|
-| `Application\ScheduleChanges` | `make()` : un changement avec le planificateur, en entier ou pas du tout, refait en cas de conflit |
+| `Application\ScheduleChanges` | `make()` : un changement avec le planificateur, en entier ou pas du tout, refait en cas de conflit ; `makeOn()` : le même, seulement tant qu'une séance est à la version qu'une page montrait |
 | `Application\ScheduleReader` | `series()`, `run()`, `session()`, `runSession()`, `seriesOf()`, `countSeriesOf()`, `coming()`, `countComing()`, `comingIn()`, `pastIn()`, `calendar()`, `now()` : les séances telles qu'un membre peut les lire |
 | `Application\SeriesSession` | Une séance avec sa série : `gameMaster()`, `members()`, `takesPart()`, `reply()`, `present()` |
 | `Application\Reminders` | `sendDue()` : remet les rappels à envoyer |
@@ -51,7 +51,7 @@ Leurs noms commencent par `tilttek_session_scheduler_` :
 
 | Code dans l'adresse | Quand |
 |---|---|
-| `stale` | La séance a changé pendant chacun des cinq essais. |
+| `stale` | La séance a changé depuis la lecture de la page, ou pendant chacun des cinq essais. |
 | `refused` | La bibliothèque ne permet pas le changement. |
 | `reply` | La séance a commencé ou est annulée, ou le membre a atteint `max_coming`. |
 | `held` | La séance n'a pas commencé, ou est annulée. |

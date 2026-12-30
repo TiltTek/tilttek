@@ -1,5 +1,17 @@
 # Upgrading
 
+## The controller of the signals
+
+Until 0.5.1, an installation did not connect the controller of the signals, and the alerts came at the next reload only.
+Update the package with Composer: Symfony Flex writes the controller in `assets/controllers.json`. Without Flex, add the
+entry of [The controller](installation.md#the-controller). There is no migration.
+
+An application that connected the controller itself removes its own registration, which would be a second one, and any
+path to the `assets` directory of the bundle in the configuration of AssetMapper. A template of its own that names
+`tilttek--table-safety-bundle--signals` takes `tilttek--table-safety--signals`.
+
+Then check it on two screens: a signal raised on one appears on the other without a reload.
+
 ## From 0.4 to 0.5
 
 Until 0.5, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the

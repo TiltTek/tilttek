@@ -114,20 +114,23 @@ final readonly class SessionsController
             return $this->screens->redirect(self::SHOW, ['session' => $session, 'refused' => 'unconfirmed']);
         }
 
-        return $this->act($request, $session, static fn (SessionScheduler $scheduler, string $member): Session => $scheduler->cancel($session, $member), 'refused');
+        return $this->act($request, $session, static fn (SessionScheduler $scheduler, string $member): Session => $scheduler->cancel($session, $member), 'refused', $request->request->getInt('version'));
     }
 
     /**
      * @param callable(SessionScheduler, string): Session $change
+     * @param ?int                                        $shown  the version of the session the page showed, when the
+     *                                                            change is refused on another
      */
-    private function act(Request $request, string $session, callable $change, string $refused): RedirectResponse
+    private function act(Request $request, string $session, callable $change, string $refused, ?int $shown = null): RedirectResponse
     {
         $member = $this->screens->member();
 
-        return $this->screens->act($request, function () use ($session, $member, $change): void {
+        return $this->screens->act($request, function () use ($session, $member, $change, $shown): void {
             // A session of another table is not found, rather than refused.
             $this->reader->session($session, $member);
-            $this->changes->make(static fn (SessionScheduler $scheduler): Session => $change($scheduler, $member));
+            $made = static fn (SessionScheduler $scheduler): Session => $change($scheduler, $member);
+            null === $shown ? $this->changes->make($made) : $this->changes->makeOn($session, $shown, $made);
         }, self::SHOW, ['session' => $session], $refused);
     }
 }

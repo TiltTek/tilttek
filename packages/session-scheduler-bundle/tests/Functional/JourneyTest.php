@@ -139,6 +139,35 @@ final class JourneyTest extends ScreensTestCase
         self::assertSelectorNotExists('main form');
     }
 
+    public function testAnOldPageOfTheGameMasterChangesNothing(): void
+    {
+        $id = $this->planned[1]->id;
+        $this->as('gm');
+
+        foreach (['move' => 'Move', 'postpone' => 'Postpone', 'substitute' => 'Save'] as $change => $button) {
+            $this->client->request('GET', '/sessions/session/'.$id.'/'.$change);
+            $form = $this->client->getCrawler()->selectButton($button)->form();
+            $kept = $this->changedElsewhere($id);
+
+            $this->client->submit($form);
+            self::assertResponseStatusCodeSame(422, $change);
+            self::assertStringContainsString('Somebody else changed it in the meantime.', $this->main(), $change);
+            self::assertEquals($kept, $this->session($id), $change);
+        }
+
+        $this->client->request('GET', '/sessions/session/'.$id);
+        $form = $this->client->getCrawler()->selectButton('Cancel this session')->form(['confirm' => '1']);
+        $kept = $this->changedElsewhere($id);
+
+        $this->client->submit($form);
+        self::assertResponseRedirects('/sessions/session/'.$id.'?refused=stale', 303);
+        self::assertEquals($kept, $this->session($id));
+
+        $this->client->followRedirect();
+        $this->client->submitForm('Cancel this session', ['confirm' => '1']);
+        self::assertSame(SessionStatus::Cancelled, $this->session($id)->status, 'the page read again shows the session as it is');
+    }
+
     public function testASubstituteRunsTheSessionAndReadsNothingElse(): void
     {
         $id = $this->planned[0]->id;
@@ -353,5 +382,15 @@ final class JourneyTest extends ScreensTestCase
     private function words(string $selector): string
     {
         return str_replace(["\u{202F}", "\u{A0}"], ' ', $this->client->getCrawler()->filter($selector)->first()->text());
+    }
+
+    /**
+     * Moves the session a day later, to which a player answers.
+     */
+    private function changedElsewhere(string $id): Session
+    {
+        $this->scheduler->reschedule($id, $this->session($id)->startsAt->modify('+1 day'), 'gm');
+
+        return $this->scheduler->confirm($id, 'ada');
     }
 }

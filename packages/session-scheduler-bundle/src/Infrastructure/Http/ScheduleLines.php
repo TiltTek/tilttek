@@ -67,6 +67,7 @@ final readonly class ScheduleLines
                 \count($read->series->players),
                 $read->series->quorum,
                 TitlePrecision::among($read, [...$sessions, ...$beside]),
+                $session->version,
             );
         }
 

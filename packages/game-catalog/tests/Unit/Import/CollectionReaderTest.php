@@ -132,6 +132,37 @@ final class CollectionReaderTest extends TestCase
         self::assertSame([[2, 'rpggeek:5'], [4, 'rpggeek:6']], array_map(static fn (CollectionRow $row): array => [$row->line, $row->identifier->key()], $file->rows));
     }
 
+    #[TestWith(["\r"])]
+    #[TestWith(["\n"])]
+    #[TestWith(["\r\n"])]
+    public function testAQuoteNeverClosedRefusesTheFileRatherThanLoseItsLastRows(string $end): void
+    {
+        $this->expectException(InvalidCollectionFile::class);
+        $this->expectExceptionMessageIs('The quote opened on line 4 of the collection file is never closed.');
+        new CollectionReader()->read(implode($end, ['id,note', '5,"two', 'lines"', '6,"lent ""twice""', '7,', '8,back', '']), new Columns('id', IdentifierScheme::RpgGeek));
+    }
+
+    public function testTheHeaderHoldsAQuoteNeverClosed(): void
+    {
+        $this->expectExceptionMessageIs('The quote opened on line 1 of the collection file is never closed.');
+        new CollectionReader()->read("id,\"note\n5,\n", new Columns('id', IdentifierScheme::RpgGeek));
+    }
+
+    public function testAQuoteClosedByThatOfALaterRowIsAnError(): void
+    {
+        $file = new CollectionReader()->read("id,note\n5,\"lent\n6,\n7,\"kept\"\n8,\"back\" \n9,\"x\"\n", new Columns('id', IdentifierScheme::RpgGeek));
+
+        self::assertEquals([new RowError(2, 'A quoted cell holds nothing after its closing quote; one left open takes in the rows after it.')], $file->errors);
+        self::assertSame(['rpggeek:8', 'rpggeek:9'], array_map(static fn (CollectionRow $row): string => $row->identifier->key(), $file->rows));
+    }
+
+    public function testAHeaderWithTextAfterAClosingQuoteIsRefused(): void
+    {
+        $this->expectException(InvalidCollectionFile::class);
+        $this->expectExceptionMessageIs('A quoted cell holds nothing after its closing quote; one left open takes in the rows after it.');
+        new CollectionReader()->read("\"note\"s,id\n1,5\n", new Columns('id', IdentifierScheme::RpgGeek));
+    }
+
     public function testAFileThatMixesItsLineEndsLosesNoRow(): void
     {
         $file = new CollectionReader()->read("id,name\n5,Tide\r6,Harbour\n7,Lantern\r\n", new Columns('id', IdentifierScheme::RpgGeek));
@@ -265,7 +296,7 @@ final class CollectionReaderTest extends TestCase
 
     /**
      * The cells are counted as fgetcsv() makes them, on records it reads in its own way: a quote inside a cell, text
-     * after a closing quote, blanks before an opening one, a quote never closed.
+     * after a closing quote, blanks before an opening one. A quote never closed refuses the file.
      */
     #[TestWith([','])]
     #[TestWith(["\t"])]
@@ -288,7 +319,14 @@ final class CollectionReaderTest extends TestCase
                 }
             }
 
-            $file = new CollectionReader()->read($contents, new Columns('id', IdentifierScheme::RpgGeek, delimiter: $delimiter), new Limits(columns: 2));
+            try {
+                $file = new CollectionReader()->read($contents, new Columns('id', IdentifierScheme::RpgGeek, delimiter: $delimiter), new Limits(columns: 2));
+            } catch (InvalidCollectionFile $invalidCollectionFile) {
+                self::assertStringEndsWith('is never closed.', $invalidCollectionFile->getMessage());
+
+                continue;
+            }
+
             $refused = array_filter($file->errors, static fn (RowError $error): bool => 'A row has at most 2 cells.' === $error->message);
             self::assertSame($expected, array_values(array_map(static fn (RowError $error): int => $error->line, $refused)), (string) json_encode($contents));
             $wide += \count($expected);

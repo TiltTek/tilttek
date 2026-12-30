@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc3080032e92a2efda6f5692ae49f31a718436a06b1cd89e7d165782671ab8a0 -->
+<!-- phil-dev source-sha256=3b00252c061c35b910710eac87e464856023fb2be22694dc3a52e79ed90fad97 -->
 # Import de collection
 
 Un membre importe sa collection depuis le fichier qu'il exporte d'un autre catalogue. L'import lit le fichier, y trouve
@@ -52,11 +52,16 @@ Le fichier est téléversé par un membre et personne ne l'a vérifié : `Limits
 | `cellBytes` | 4 Kio | La ligne est écartée |
 | `errors` | 100 | Les erreurs de ligne suivantes sont comptées dans `moreErrors`, pas gardées |
 
-Un fichier qui n'est pas en UTF-8, n'a pas d'en-tête ou n'a pas une colonne obligatoire lève `InvalidCollectionFile`.
+Un fichier qui n'est pas en UTF-8, n'a pas d'en-tête, n'a pas une colonne obligatoire ou ouvre un guillemet qu'il ne
+ferme jamais lève `InvalidCollectionFile` : après un guillemet ouvert, rien ne distingue les lignes du texte de la
+cellule. Le message nomme la ligne du fichier où le guillemet s'ouvre.
+
 Une ligne qui ne peut pas être lue — un identifiant hors de sa forme, un statut qui n'est ni oui ni non, une priorité ou
-des parties hors des bornes, une cellule manquante parmi les colonnes lues, une cellule remplie au-delà de l'en-tête —
-est écartée avec son numéro, l'en-tête étant la ligne 1, et le lecteur continue. Un jeu sur deux lignes n'est pas une
-erreur : un membre peut en posséder deux exemplaires.
+des parties hors des bornes, une cellule manquante parmi les colonnes lues, une cellule remplie au-delà de l'en-tête, du
+texte après un guillemet fermant — est écartée avec son numéro, l'en-tête étant la ligne 1, et le lecteur continue. Du
+texte après un guillemet fermant veut souvent dire qu'un guillemet laissé ouvert a été fermé par celui d'une ligne
+suivante : les lignes entre les deux sont dans la cellule, alors ne retirez rien d'une étagère après un fichier qui a des
+erreurs. Un jeu sur deux lignes n'est pas une erreur : un membre peut en posséder deux exemplaires.
 
 ## Trouver les jeux
 

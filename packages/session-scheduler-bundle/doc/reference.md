@@ -4,7 +4,7 @@ The classes, under `Tilttek\SessionSchedulerBundle`. What is marked `@internal` 
 
 | Class | What it is for |
 |---|---|
-| `Application\ScheduleChanges` | `make()`: a change with the scheduler, whole or not at all, made again on a conflict |
+| `Application\ScheduleChanges` | `make()`: a change with the scheduler, whole or not at all, made again on a conflict; `makeOn()`: the same, only while a session is at the version a page showed |
 | `Application\ScheduleReader` | `series()`, `run()`, `session()`, `runSession()`, `seriesOf()`, `countSeriesOf()`, `coming()`, `countComing()`, `comingIn()`, `pastIn()`, `calendar()`, `now()`: the schedule as a member may read it |
 | `Application\SeriesSession` | A session with its series: `gameMaster()`, `members()`, `takesPart()`, `reply()`, `present()` |
 | `Application\Reminders` | `sendDue()`: hands over the reminders due |
@@ -50,7 +50,7 @@ Their names start with `tilttek_session_scheduler_`:
 
 | Code in the address | When |
 |---|---|
-| `stale` | The session changed under each of five attempts. |
+| `stale` | The session changed since the page was read, or under each of five attempts. |
 | `refused` | The library does not allow the change. |
 | `reply` | The session has started or is cancelled, or the member reached `max_coming`. |
 | `held` | The session has not started, or is cancelled. |

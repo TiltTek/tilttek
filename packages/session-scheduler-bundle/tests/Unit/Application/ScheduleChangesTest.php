@@ -13,6 +13,7 @@ use Tilttek\SessionScheduler\Exception\ScheduleRefused;
 use Tilttek\SessionScheduler\Reply;
 use Tilttek\SessionScheduler\Session;
 use Tilttek\SessionScheduler\SessionScheduler;
+use Tilttek\SessionScheduler\SessionStatus;
 use Tilttek\SessionSchedulerBundle\Application\Contract\UnitOfWork;
 use Tilttek\SessionSchedulerBundle\Application\DispatchedEvents;
 use Tilttek\SessionSchedulerBundle\Application\ScheduleChanges;
@@ -68,6 +69,24 @@ final class ScheduleChangesTest extends TestCase
 
         self::assertSame([], $site->listener->told());
         self::assertEquals($session, $site->store->session($session->id));
+    }
+
+    public function testAChangeOfAnOldPageIsRefused(): void
+    {
+        $site = Site::sqlite();
+        $site->series();
+        [$session] = $site->plan(weeks: 1);
+        $cancel = static fn (SessionScheduler $scheduler): Session => $scheduler->cancel($session->id, 'gm');
+        $kept = $site->scheduler->confirm($session->id, 'ada');
+
+        try {
+            $site->changes->makeOn($session->id, $session->version, $cancel);
+            self::fail('The change is kept.');
+        } catch (ScheduleConflict) {
+            self::assertEquals($kept, $site->store->session($session->id));
+        }
+
+        self::assertSame(SessionStatus::Cancelled, $site->changes->makeOn($session->id, $kept->version, $cancel)->status);
     }
 
     public function testAnotherFailureIsNotTriedAgain(): void

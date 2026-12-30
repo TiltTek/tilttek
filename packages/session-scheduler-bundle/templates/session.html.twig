@@ -48,7 +48,7 @@
             {%- endfor %}
         </ul>
     </section>
-    {{ include('@TilttekSessionScheduler/_confirmed.html.twig', {name: 'cancel_session', action: path('tilttek_session_scheduler_cancel', here)}) }}
+    {{ include('@TilttekSessionScheduler/_confirmed.html.twig', {name: 'cancel_session', action: path('tilttek_session_scheduler_cancel', here), version: session.version}) }}
     {%- endif %}
 </main>
 {% endblock %}

@@ -47,4 +47,22 @@ final readonly class ScheduleChanges
             }
         }
     }
+
+    /**
+     * Makes a change decided on a session as a page showed it, whose version the page sends back: refused once the
+     * session changed since, a new answer included, as the change could undo what nobody saw there.
+     *
+     * @template T
+     *
+     * @param callable(SessionScheduler): T $change
+     *
+     * @return T
+     *
+     * @throws ScheduleConflict   when the session is at another version than the one shown
+     * @throws SchedulerException what the change was refused for
+     */
+    public function makeOn(string $session, int $shown, callable $change): mixed
+    {
+        return $this->make(static fn (SessionScheduler $scheduler): mixed => $shown === $scheduler->session($session)->version ? $change($scheduler) : throw ScheduleConflict::changed($session));
+    }
 }

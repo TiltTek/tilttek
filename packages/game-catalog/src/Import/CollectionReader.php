@@ -14,8 +14,8 @@ use Tilttek\GameCatalog\IdentifierScheme;
 /**
  * Reads a collection file a member exported: CSV after RFC 4180, a header row first, UTF-8 with or without its byte
  * order mark, its lines ended by CR LF, LF or CR. The file is refused as a whole only when it cannot be read at all —
- * over its size, too many rows or columns, not UTF-8, without the columns asked for; a row that cannot be read is left
- * out with its reason, and the reader goes on.
+ * over its size, too many rows or columns, not UTF-8, without the columns asked for, a quote never closed; a row that
+ * cannot be read is left out with its reason, and the reader goes on.
  */
 final readonly class CollectionReader
 {
@@ -48,13 +48,19 @@ final readonly class CollectionReader
         fwrite($file, $contents);
         rewind($file);
 
-        $next = static function () use ($file, $contents, $columns, $limits): array|false|null {
-            [$cells, $end] = self::measure($contents, (int) ftell($file), $columns->delimiter);
+        $next = static function () use ($file, $contents, $columns, $limits): array|string|false|null {
+            [$cells, $end, $stray] = self::measure($contents, (int) ftell($file), $columns->delimiter);
 
             if ($cells > $limits->columns) {
                 fseek($file, $end);
 
                 return false;
+            }
+
+            if ($stray) {
+                fseek($file, $end);
+
+                return 'A quoted cell holds nothing after its closing quote; one left open takes in the rows after it.';
             }
 
             $record = fgetcsv($file, null, $columns->delimiter, '"', '');
@@ -68,9 +74,12 @@ final readonly class CollectionReader
 
     /**
      * The cells of the record that starts at an offset, and the offset after it, as `fgetcsv()` reads them: a row of two
-     * million delimiters is counted without a cell being made.
+     * million delimiters is counted without a cell being made. Also whether text follows a closing quote, which
+     * `fgetcsv()` takes without a word: it is how a quote left open shows when another, rows later, closes it.
      *
-     * @return array{int, int}
+     * @return array{int, int, bool}
+     *
+     * @throws InvalidCollectionFile when a quote is never closed: the rows after it cannot be told from its cell
      */
     private static function measure(string $contents, int $offset, string $delimiter): array
     {
@@ -78,32 +87,38 @@ final readonly class CollectionReader
         $ends = "{$delimiter}\n";
         $blanks = str_replace($delimiter, '', " \t\r\v\f");
         $cells = 1;
+        $stray = false;
 
         while (true) {
             $quote = $offset + strspn($contents, $blanks, $offset);
 
             if ('"' === ($contents[$quote] ?? '')) {
                 // A quoted cell ends at the first quote that is not doubled, over as many lines as it takes.
+                $opened = $quote;
+
                 do {
                     $quote = strpos($contents, '"', $quote + 1);
 
                     if (false === $quote) {
-                        return [$cells, $length];
+                        throw InvalidCollectionFile::because(\sprintf('The quote opened on line %d of the collection file is never closed.', substr_count($contents, "\n", length: $opened) + 1));
                     }
 
                     $offset = $quote + 1;
                     $quote = $offset;
                 } while ('"' === ($contents[$offset] ?? ''));
+
+                $offset += strspn($contents, $blanks, $offset);
+                $stray = $stray || 0 < strcspn($contents, $ends, $offset);
             }
 
             $offset += strcspn($contents, $ends, $offset);
 
             if ($offset === $length) {
-                return [$cells, $length];
+                return [$cells, $length, $stray];
             }
 
             if ("\n" === $contents[$offset++]) {
-                return [$cells, $offset];
+                return [$cells, $offset, $stray];
             }
 
             ++$cells;
@@ -111,8 +126,8 @@ final readonly class CollectionReader
     }
 
     /**
-     * @param Closure(): (list<?string>|false|null) $next the next record of the file, false when it has too many cells,
-     *                                                    null at the end
+     * @param Closure(): (list<?string>|string|false|null) $next the next record of the file, false when it has too many
+     *                                                           cells, why it cannot be read otherwise, null at the end
      */
     private function rows(Closure $next, Columns $columns, Limits $limits): CollectionFile
     {
@@ -124,6 +139,10 @@ final readonly class CollectionReader
 
         if (false === $header) {
             throw InvalidCollectionFile::because(\sprintf('A collection file has at most %d columns.', $limits->columns));
+        }
+
+        if (\is_string($header)) {
+            throw InvalidCollectionFile::because($header);
         }
 
         $positions = $this->positions($header, $columns);
@@ -147,6 +166,10 @@ final readonly class CollectionReader
             try {
                 if (false === $record) {
                     throw InvalidEntry::because(\sprintf('A row has at most %d cells.', $limits->columns));
+                }
+
+                if (\is_string($record)) {
+                    throw InvalidEntry::because($record);
                 }
 
                 if ([] !== array_filter(\array_slice($record, $width), static fn (?string $cell): bool => '' !== trim((string) $cell))) {

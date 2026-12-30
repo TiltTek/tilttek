@@ -8,6 +8,7 @@
         "controllers": {
             "signals": {
                 "main": "src/signals_controller.js",
+                "name": "tilttek/table-safety/signals",
                 "webpackMode": "eager",
                 "fetch": "eager",
                 "enabled": true
