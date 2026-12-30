@@ -26,6 +26,14 @@ final class DispatchedRollsTest extends TestCase
         new DispatchedRolls($events)->notify($event);
     }
 
+    public function testAListenerThatFailsStopsNothingWithoutALogger(): void
+    {
+        $events = $this->createMock(EventDispatcherInterface::class);
+        $events->expects(self::once())->method('dispatch')->willThrowException(new RuntimeException('The listener failed.'));
+
+        new DispatchedRolls($events)->notify(new CharacterRolled('lanterns.wanderer', 'lanterns', false));
+    }
+
     public function testAListenerThatFailsIsLogged(): void
     {
         $failure = new RuntimeException('The listener failed.');

@@ -45,6 +45,13 @@ fields.home: Where they come from
 values.far_from: Far from
 ```
 
+```yaml
+# translations/tilttek_random_character+intl-icu.fr.yaml
+rules.lanterns.wanderer: Un vagabond de la rivière
+fields.home: D'où il vient
+values.far_from: Loin de
+```
+
 `rules.` is followed by the key of the rules, `fields.` by that of a field, and `values.` by a name in a structured
 result.
 

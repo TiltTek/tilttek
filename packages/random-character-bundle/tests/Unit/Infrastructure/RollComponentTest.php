@@ -52,10 +52,19 @@ final class RollComponentTest extends TestCase
         self::assertSame(['Lanterns' => [['key' => 'lanterns.keeper', 'label' => 'Lanterns keeper']]], $roll->choices());
     }
 
+    public function testTheOnlyRulesOfTheApplicationLeaveNoChoice(): void
+    {
+        $translator = new Translator('en');
+        $roll = new RollComponent(true, new RulesCatalogue(new CreationRules('lanterns.keeper', 'lanterns', fields: [Field::rolled('age', '1d6')])), new Systems(), new Labels($translator), $translator);
+
+        self::assertSame('lanterns.keeper', $roll->only());
+    }
+
     public function testNothingIsOfferedForUnknownRulesOrWhileThePagesAreOff(): void
     {
         $unknown = $this->component('en');
         $unknown->rules = 'lanterns.nobody';
+
         $off = $this->component('en', false);
 
         self::assertSame([[], null], [$unknown->choices(), $unknown->only()]);

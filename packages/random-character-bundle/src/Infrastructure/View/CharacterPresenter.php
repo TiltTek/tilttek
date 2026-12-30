@@ -119,7 +119,7 @@ final readonly class CharacterPresenter
             }
         }
 
-        foreach (array_unique($shown) as $translated) {
+        foreach ($shown as $translated) {
             $sources = [...$sources, ...$system->translationSources[$translated] ?? []];
         }
 

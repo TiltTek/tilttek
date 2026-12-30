@@ -113,8 +113,8 @@ final readonly class RuleFiles
 
         try {
             return new RulesCatalogue(...array_values($rules));
-        } catch (InvalidRules $invalid) {
-            throw RulesNotLoaded::at(implode(', ', $this->paths()), $invalid->getMessage(), $invalid);
+        } catch (InvalidRules $invalidRules) {
+            throw RulesNotLoaded::at(implode(', ', $this->paths()), $invalidRules->getMessage(), $invalidRules);
         }
     }
 

@@ -99,6 +99,18 @@ final class CheckCommandTest extends TestCase
         self::assertStringContainsString('a: The generators cannot be used, as tilttek:generator:validate tells: '.UnknownGenerator::named('lost')->getMessage(), $output);
     }
 
+    public function testTheProblemsOfEveryFileAreListedUnderItsName(): void
+    {
+        $rules = static fn (string ...$keys): string => json_encode(['format' => 'tilttek-random-character/1', 'system' => 'moon', 'rules' => array_map(static fn (string $key): array => ['key' => $key, 'fields' => [['key' => 'age', 'roll' => '1d6']]], $keys)], \JSON_THROW_ON_ERROR);
+        file_put_contents($this->directory.'/first.json', $rules('a', 'b'));
+        file_put_contents($this->directory.'/second.json', $rules('c'));
+        [, $output] = $this->check();
+
+        // The console breaks the long path of a title at the width of the terminal.
+        self::assertMatchesRegularExpression('/first\.json -+ \* a: The system "moon" is unknown\. \* b: The system "moon" is unknown\. .*second\.json -+ \* c: The system "moon" is unknown\./', $output);
+        self::assertStringContainsString('Problems found: 3.', $output);
+    }
+
     private static function document(int $count, string $roll = '1d6', string $prefix = 'rules'): string
     {
         $rules = array_map(static fn (int $number): array => ['key' => $prefix.'-'.$number, 'fields' => [['key' => 'age', 'roll' => $roll]]], range(1, $count));

@@ -52,6 +52,8 @@ final class WordingTest extends TestCase
         yield 'a language of three letters' => ['moh', 'moh'];
         yield 'a country' => ['fr_CA', 'fr_CA'];
         yield 'a hyphen and small letters' => ['fr-ca', 'fr_CA'];
+        yield 'capital letters and a country' => ['FR-ca', 'fr_CA'];
+        yield 'a line break after the country' => ["fr-CA\n", 'fr'];
         yield 'a region in digits' => ['es-419', 'es_419'];
         yield 'capital letters' => ['FR', 'fr'];
         yield 'a script' => ['zh_Hans', 'zh'];
@@ -86,6 +88,6 @@ final class WordingTest extends TestCase
         $labels = new Labels($translator);
 
         self::assertSame(['A wanderer', 'Years', 'Sort'], [$labels->rules('lanterns.wanderer'), $labels->field('age'), $labels->value('kind')]);
-        self::assertSame(['Lanterns lamp lighter', 'Far from', '2'], [$labels->rules('lanterns.lamp-lighter'), $labels->field('far_from'), $labels->value(2)]);
+        self::assertSame(['Lanterns lamp lighter', 'Far from', '2', 'Hidden'], [$labels->rules('lanterns.lamp-lighter'), $labels->field('far_from'), $labels->value(2), $labels->value('_hidden_')]);
     }
 }

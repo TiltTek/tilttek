@@ -22,7 +22,6 @@ final class CheckCommandTest extends PagesTestCase
         mkdir($this->directory);
     }
 
-    #[Override]
     protected function tearDown(): void
     {
         new Filesystem()->remove($this->directory);
@@ -34,7 +33,7 @@ final class CheckCommandTest extends PagesTestCase
         [$status, $text] = $this->check([]);
 
         self::assertSame(0, $status);
-        self::assertStringContainsString('Creation rules that can be rolled: 2.', $text);
+        self::assertStringContainsString('Creation rules that can be rolled: 4.', $text);
     }
 
     public function testEveryFileSaysItsProblems(): void

@@ -36,7 +36,7 @@ final readonly class Wording
             return new self($text);
         }
 
-        return new self($text, self::tag($texts->has('en') ? 'en' : (string) array_first($texts->locales())));
+        return new self($text, self::tag($texts->has('en') ? 'en' : $texts->locales()[0]));
     }
 
     /**

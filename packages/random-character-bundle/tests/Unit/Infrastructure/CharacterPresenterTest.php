@@ -51,6 +51,7 @@ final class CharacterPresenterTest extends TestCase
         ], $view->attributes);
         self::assertSame(['lanterns.wanderer', 'seed-1', 'fr'], [$view->rules, $view->seed, $view->lang]);
         self::assertNull($view->pointsLeft);
+        self::assertSame('fr-CA', $this->present('fr_CA', $this->rules(['grit']), ['grit' => 2])->lang);
     }
 
     /**
@@ -103,6 +104,7 @@ final class CharacterPresenterTest extends TestCase
 
         self::assertSame([$title, $lang], [$view->title->text, $view->title->lang]);
         self::assertSame([], $view->attributes);
+        self::assertStringContainsString('by the System hand', $view->sources);
     }
 
     public function testAFieldSaysTheLanguageOfItsTable(): void

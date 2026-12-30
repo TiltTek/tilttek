@@ -19,7 +19,8 @@ The next version is 0.1.0-alpha.
   dice of `tilttek/dice-bundle` when it is installed.
 - The page that rolls a character and shows it at an address of its own, with its points left and its sources.
 - The Twig component `TilttekRandomCharacter:Roll`, the button on any page.
-- The port `CharacterTaker`, through which the application makes a character sheet.
+- The port `CharacterTaker`, through which the application makes a character sheet; the token of its button is a
+  stateless one, so that a character is shown without a session.
 - `SheetFiller` as a service when `tilttek/character-sheet` is installed.
 - The event `CharacterRolled`, through the event dispatcher.
 - The command `tilttek:random-character:check`.

@@ -61,6 +61,7 @@
     },
     "suggest": {
         "symfony/rate-limiter": "To limit the characters rolled from one address",
+        "symfony/translation": "To show the texts of the pages, in English and in French",
         "tilttek/character-sheet": "To make a character sheet of a rolled character",
         "tilttek/dice-bundle": "To roll with the dice and the limits of the application"
     },

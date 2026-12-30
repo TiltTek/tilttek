@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimit;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -157,8 +158,8 @@ final readonly class CharacterController
 
         try {
             return $this->answer(new RedirectResponse($taker->take($character), Response::HTTP_SEE_OTHER));
-        } catch (TakingRefused $refused) {
-            return $this->page($rules, ['character' => $view, 'may_take' => true, 'refused' => $refused->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+        } catch (TakingRefused $takingRefused) {
+            return $this->page($rules, ['character' => $view, 'may_take' => true, 'refused' => $takingRefused->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
     }
 
@@ -181,7 +182,7 @@ final readonly class CharacterController
     {
         $limit = $this->limiter?->create($request->getClientIp() ?? 'unknown')->consume();
 
-        if (null !== $limit && !$limit->isAccepted()) {
+        if ($limit instanceof RateLimit && !$limit->isAccepted()) {
             throw new TooManyRequestsHttpException(gmdate('D, d M Y H:i:s \G\M\T', $limit->getRetryAfter()->getTimestamp()), 'Too many characters rolled; wait a little.');
         }
     }

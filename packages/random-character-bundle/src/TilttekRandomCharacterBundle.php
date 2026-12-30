@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tilttek\RandomCharacterBundle\Infrastructure\DependencyInjection\RandomCharacterServices;
+use Tilttek\RandomCharacterBundle\Infrastructure\Http\CharacterController;
 
 /**
  * A "roll me a character" button for a Symfony application, on `tilttek/random-character`:
@@ -73,6 +74,20 @@ final class TilttekRandomCharacterBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    /**
+     * The button that makes a sheet needs the CSRF protection, but no session: its token is a stateless one. Without a
+     * taker there is no such button, and the application keeps its CSRF protection as it set it.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $takers = array_column($builder->getExtensionConfig($this->extensionAlias), 'character_taker');
+
+        if (null !== array_last($takers) && $builder->hasExtension('framework')) {
+            $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [CharacterController::TOKEN]]]);
+        }
     }
 
     /**

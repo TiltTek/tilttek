@@ -241,6 +241,7 @@ final class PagesTest extends PagesTestCase
     {
         $client = $this->browser(['character_taker' => Taker::class, 'rate_limiter' => 'limiter.two']);
         $client->setServerParameter('REMOTE_ADDR', '2001:db8::'.implode(':', str_split(bin2hex(random_bytes(8)), 4)));
+
         $form = $client->request('GET', self::WANDERER.'?seed=shared')->selectButton('Make a character sheet')->form();
         $client->request('POST', self::WANDERER.'/sheet', ['seed' => 'shared', '_token' => 'wrong']);
         self::assertResponseStatusCodeSame(403);

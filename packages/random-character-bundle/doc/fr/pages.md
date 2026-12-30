@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e65f9a223347c8ab5322baa5a35991952593e3e64519b0a35d4e0c22600bcc25 -->
+<!-- phil-dev source-sha256=a243d4cb6142a30fc2d8399084b560eccc89c7a3579d8ae3cd465d362bdd6832 -->
 # Pages
 
 | Route | Adresse | Ce qu'elle fait |
@@ -39,6 +39,13 @@ ne dessine rien tant que les pages sont éteintes, ou quand ces règles n'existe
 
 La page rend lisibles les clés de vos documents : `far_from` devient « Far from ». Pour les écrire vous-même, dans chaque
 langue, ajoutez-les aux textes du bundle :
+
+```yaml
+# translations/tilttek_random_character+intl-icu.en.yaml
+rules.lanterns.wanderer: A wanderer of the river
+fields.home: Where they come from
+values.far_from: Far from
+```
 
 ```yaml
 # translations/tilttek_random_character+intl-icu.fr.yaml

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65b8df4baec8f62f5c232aba2239f4216630bb0bff2b7d8b103badaa8f2aecb7 -->
+<!-- phil-dev source-sha256=60baac11b3e98b92dba8ce506e425baafb08f438e83a698b2eb979d7d3dc98a2 -->
 # Configuration
 
 ```yaml
@@ -30,5 +30,8 @@ documents ne partagent jamais une clé de règles.
 Ils sont lus au réchauffement du cache, et gardés là : déployez, ou videz le cache, après un changement. En débogage, ils
 sont relus dès qu'un fichier change. Un document qui ne peut pas être lu arrête le réchauffement et nomme son fichier ;
 la [commande](commands.md) liste les problèmes de tous.
+
+Avec un `character_taker`, le bundle ajoute le jeton de son bouton, `tilttek_random_character`, aux
+`stateless_token_ids` de la protection CSRF de FrameworkBundle : un personnage s'affiche sans ouvrir de session.
 
 [format]: https://github.com/TiltTek/random-character/blob/main/doc/fr/format.md

@@ -14,6 +14,6 @@ final class RulesNotLoaded extends RuntimeException
 {
     public static function at(string $path, string $reason, ?Throwable $previous = null): self
     {
-        return new self(\sprintf('%s: %s', $path, $reason), 0, $previous);
+        return new self(\sprintf('%s: %s', $path, $reason), previous: $previous);
     }
 }

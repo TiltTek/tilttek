@@ -19,3 +19,11 @@ rules:
     fields:
       - { key: place, generator: lanterns.broken }
       - { key: name, generator: 'lanterns.{place}' }
+  # Not every attribute of the system: a sheet needs a default for the other.
+  - key: lanterns.half
+    stats: { method: each, roll: 1d6, attributes: [grit] }
+    fields:
+      - { key: name, generator: lanterns.name }
+  # A sheet needs a name.
+  - key: lanterns.nameless
+    stats: { method: each, roll: 1d6, attributes: [grit, wits] }

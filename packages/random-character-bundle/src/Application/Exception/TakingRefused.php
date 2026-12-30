@@ -14,6 +14,6 @@ final class TakingRefused extends RuntimeException
 {
     public static function because(string $message, ?Throwable $previous = null): self
     {
-        return new self($message, 0, $previous);
+        return new self($message, previous: $previous);
     }
 }

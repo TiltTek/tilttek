@@ -20,13 +20,13 @@ alone.
 
 ## Status
 
-| Part | Status |
+| Part | State |
 |---|---|
-| The rules read from files and kept in the cache | Written; its tests have not been run yet |
-| The roller as a service, on the systems and the generators of the application | Written; its tests have not been run yet |
-| The page, the button and its Twig component | Written; its tests have not been run yet |
-| The sheet of a character, through the port `CharacterTaker` | Written; its tests have not been run yet |
-| The command that checks the rules | Written; its tests have not been run yet |
+| The rules read from files and kept in the cache | Implemented and tested |
+| The roller as a service, on the systems and the generators of the application | Implemented and tested |
+| The page, the button and its Twig component | Implemented and tested |
+| The sheet of a character, through the port `CharacterTaker` | Implemented and tested |
+| The command that checks the rules | Implemented and tested |
 
 ## Documentation
 
@@ -66,7 +66,8 @@ rules:
       - { key: name, generator: lanterns.name }
 ```
 
-The application gives the game systems as a service: [Installation](doc/installation.md#the-game-systems) shows how.
+The application gives the game systems as a service and the generators the rules draw from:
+[Installation](doc/installation.md#the-game-systems) shows both, for these rules.
 
 ## Requirements
 

@@ -29,16 +29,17 @@ abstract class PagesTestCase extends WebTestCase
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        /** @var array{environment?: string, bundle?: array<string, mixed>} $options */
-        return new TestKernel($options['environment'] ?? 'test', true, $options['bundle'] ?? []);
+        /** @var array{environment?: string, bundle?: array<string, mixed>, project?: ?string} $options */
+        return new TestKernel($options['environment'] ?? 'test', true, $options['bundle'] ?? [], $options['project'] ?? null);
     }
 
     /**
-     * @param array<string, mixed> $bundle the configuration of the bundle
+     * @param array<string, mixed> $bundle  the configuration of the bundle
+     * @param ?string              $project the directory of the systems and the generators, when not those of the tests
      */
-    protected function browser(array $bundle = [], string $environment = 'test'): KernelBrowser
+    protected function browser(array $bundle = [], string $environment = 'test', ?string $project = null): KernelBrowser
     {
-        $client = self::createClient(['bundle' => $bundle, 'environment' => $environment]);
+        $client = self::createClient(['bundle' => $bundle, 'environment' => $environment, 'project' => $project]);
         $client->disableReboot();
 
         return $client;

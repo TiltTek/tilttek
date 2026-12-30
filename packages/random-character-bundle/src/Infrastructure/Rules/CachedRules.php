@@ -35,7 +35,7 @@ final readonly class CachedRules implements CacheWarmerInterface
     {
         $cache = new ConfigCache($this->cacheDirectory.self::FILE, $this->debug);
 
-        return $cache->isFresh() ? $this->files->catalogue($this->documents(require $cache->getPath())) : $this->write($cache);
+        return $cache->isFresh() ? $this->read($cache->getPath()) : $this->write($cache);
     }
 
     /**
@@ -81,16 +81,13 @@ final readonly class CachedRules implements CacheWarmerInterface
     }
 
     /**
-     * @return array<string, array<mixed>>
+     * @throws RulesNotLoaded
      */
-    private function documents(mixed $cached): array
+    private function read(string $path): RulesCatalogue
     {
-        $documents = [];
+        /** @var array<string, array<mixed>> $documents as `write()` leaves them */
+        $documents = require $path;
 
-        foreach (\is_array($cached) ? $cached : [] as $file => $document) {
-            $documents[(string) $file] = \is_array($document) ? $document : [];
-        }
-
-        return $documents;
+        return $this->files->catalogue($documents);
     }
 }

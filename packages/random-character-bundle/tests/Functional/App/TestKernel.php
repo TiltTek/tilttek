@@ -12,9 +12,15 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Tilttek\CharacterSheet\CharacterSheets;
+use Tilttek\CharacterSheet\Rules\StaticRuleBook;
+use Tilttek\CharacterSheet\SheetRules;
+use Tilttek\CharacterSheet\Store\InMemorySheetStore;
+use Tilttek\RandomCharacter\CharacterSheet\SheetFiller;
 use Tilttek\RandomCharacter\Event\CharacterRolled;
 use Tilttek\RandomCharacterBundle\TilttekRandomCharacterBundle;
 use Tilttek\RpgSystems\Format\SystemReader;
+use Tilttek\RpgSystems\GameSystem;
 use Tilttek\RpgSystems\Systems;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -23,16 +29,17 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  * An application as small as the bundle needs: FrameworkBundle with sessions, CSRF, rate limits and the translator,
  * TwigBundle and Twig components, the generators, and the systems of a game. The recipes of the PHIL UX kit are copied
  * where `ux:install` would put them. The environment `bare` gives no systems, as right after the installation, and
- * `nocsrf` has no CSRF protection, as an application that makes no sheets.
+ * `nocsrf` has no CSRF protection, as an application that makes no sheets; `sheets` keeps character sheets in memory.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
     /**
-     * @param array<string, mixed> $bundle the configuration of the bundle, over that of the tests
+     * @param array<string, mixed> $bundle  the configuration of the bundle, over that of the tests
+     * @param ?string              $project the directory of the systems and the generators, when not those of the tests
      */
-    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $bundle = [])
+    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $bundle = [], private readonly ?string $project = null)
     {
         parent::__construct($environment, $debug);
     }
@@ -59,7 +66,7 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return $this->root().'/cache/'.$this->environment.hash('xxh32', serialize($this->bundle));
+        return ($this->project ?? $this->root()).'/cache/'.$this->environment.hash('xxh32', serialize([$this->bundle, $this->project]));
     }
 
     #[Override]
@@ -113,6 +120,10 @@ final class TestKernel extends Kernel
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
         $container->extension('tilttek_random_character', $this->bundle + ['pages' => ['enabled' => true]]);
 
+        if (null !== $this->project) {
+            $container->extension('tilttek_generator', ['paths' => [$this->project.'/config/generators']]);
+        }
+
         $services = $container->services();
         $services->set('logger', NullLogger::class);
         $services->set(Taker::class)->public();
@@ -120,7 +131,16 @@ final class TestKernel extends Kernel
 
         if ('bare' !== $this->environment) {
             $services->set(SystemReader::class);
-            $services->set(Systems::class)->factory([service(SystemReader::class), 'load'])->args([__DIR__.'/config/lanterns-system.yaml']);
+            $services->set(Systems::class)->factory([service(SystemReader::class), 'load'])->args([null === $this->project ? __DIR__.'/config/lanterns-system.yaml' : $this->project.'/config/systems/lanterns.yaml']);
+        }
+
+        if ('sheets' === $this->environment) {
+            $services->set('lanterns', GameSystem::class)->factory([service(Systems::class), 'get'])->args(['lanterns']);
+            $services->set(SheetRules::class)->args([service('lanterns')]);
+            $services->set(StaticRuleBook::class)->args([service(SheetRules::class)]);
+            $services->set(InMemorySheetStore::class);
+            $services->set(CharacterSheets::class)->args([service(InMemorySheetStore::class), service(StaticRuleBook::class)])->public();
+            $services->set(SheetTaker::class)->args([service(SheetFiller::class)]);
         }
     }
 

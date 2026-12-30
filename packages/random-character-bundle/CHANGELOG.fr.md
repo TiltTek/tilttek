@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13540f94900bf23c63052534abf21e8729b8e0ad16acb98fa882426d60175dc4 -->
+<!-- phil-dev source-sha256=1b2af734c7108eef04098ee63e2d7fd1627c448dfb316b75bbadb3312c3b29bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,7 +20,8 @@ La prochaine version est la 0.1.0-alpha.
   les dés de `tilttek/dice-bundle` quand il est installé.
 - La page qui tire un personnage et le montre à sa propre adresse, avec ses points restants et ses sources.
 - Le composant Twig `TilttekRandomCharacter:Roll`, le bouton sur n'importe quelle page.
-- Le port `CharacterTaker`, par lequel l'application crée une fiche de personnage.
+- Le port `CharacterTaker`, par lequel l'application crée une fiche de personnage ; le jeton de son bouton est sans état,
+  pour qu'un personnage s'affiche sans session.
 - `SheetFiller` comme service quand `tilttek/character-sheet` est installé.
 - L'événement `CharacterRolled`, par le répartiteur d'événements.
 - La commande `tilttek:random-character:check`.

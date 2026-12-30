@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9a43960549ed33248bf5571850327ba6c37efb36b5778251abbdd1d7ab700d6 -->
+<!-- phil-dev source-sha256=5bc2a0634968ae8e7d9558fcca0222f62fcdd8c04740306953933386969f7178 -->
 # Tilttek Random Character Bundle
 
 [English](README.md)
@@ -26,11 +26,11 @@ seule.
 
 | Partie | État |
 |---|---|
-| Les règles lues de fichiers et gardées dans le cache | Écrit ; ses tests n'ont pas encore été lancés |
-| Le tirage comme service, sur les systèmes et les générateurs de l'application | Écrit ; ses tests n'ont pas encore été lancés |
-| La page, le bouton et son composant Twig | Écrit ; ses tests n'ont pas encore été lancés |
-| La fiche d'un personnage, par le port `CharacterTaker` | Écrit ; ses tests n'ont pas encore été lancés |
-| La commande qui vérifie les règles | Écrit ; ses tests n'ont pas encore été lancés |
+| Les règles lues de fichiers et gardées dans le cache | Implémenté et testé |
+| Le tirage comme service, sur les systèmes et les générateurs de l'application | Implémenté et testé |
+| La page, le bouton et son composant Twig | Implémenté et testé |
+| La fiche d'un personnage, par le port `CharacterTaker` | Implémenté et testé |
+| La commande qui vérifie les règles | Implémenté et testé |
 
 ## Documentation
 
@@ -70,8 +70,8 @@ rules:
       - { key: name, generator: lanterns.name }
 ```
 
-L'application donne les systèmes de jeu sous forme d'un service : l'[installation](doc/fr/installation.md#les-systèmes-de-jeu)
-montre comment.
+L'application donne les systèmes de jeu sous forme d'un service, et les générateurs dont les règles tirent :
+l'[installation](doc/fr/installation.md#les-systèmes-de-jeu) montre les deux, pour ces règles.
 
 ## Exigences
 

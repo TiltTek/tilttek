@@ -19,11 +19,14 @@ The bundle keeps no character, and knows neither your members nor their sheets. 
 sheet of the character on the page, and makes it. With `tilttek/character-sheet`, `SheetFiller` is a service:
 
 ```php
+use App\Entity\Member;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Tilttek\CharacterSheet\Exception\InvalidSheet;
 use Tilttek\CharacterSheet\Exception\SheetConflict;
 use Tilttek\CharacterSheet\Exception\SheetRefused;
 use Tilttek\RandomCharacter\CharacterSheet\SheetFiller;
+use Tilttek\RandomCharacter\Exception\InvalidEdit;
 use Tilttek\RandomCharacter\RandomCharacter;
 use Tilttek\RandomCharacterBundle\Application\Contract\CharacterTaker;
 use Tilttek\RandomCharacterBundle\Application\Exception\TakingRefused;
@@ -41,14 +44,16 @@ final readonly class SheetTaker implements CharacterTaker
 
     public function take(RandomCharacter $character): string
     {
-        $member = (string) $this->security->getUser()?->getUserIdentifier();
-        $id = hash('xxh128', implode("\0", [$member, $character->rules, $character->seed]));
+        $member = $this->security->getUser();
+        \assert($member instanceof Member);
+        $owner = 'member-'.$member->id;
+        $id = 'sheet-'.hash('xxh128', implode("\0", [$owner, $character->rules, $character->seed]));
 
         try {
-            $this->filler->create($character, $id, $member);
+            $this->filler->create($character, $id, $owner);
         } catch (SheetConflict) {
             // The button was pressed twice: the sheet is there already.
-        } catch (SheetRefused $refused) {
+        } catch (InvalidEdit|InvalidSheet|SheetRefused $refused) {
             throw TakingRefused::because('This character does not fit your sheet.', $refused);
         }
 
@@ -61,6 +66,8 @@ final readonly class SheetTaker implements CharacterTaker
 the login of the firewall, and a member is refused. The message of `TakingRefused` is shown on the page: write it in the
 language of the person. The character given to `take()` is rolled again from its seed: nothing of it comes from the form.
 
+The identifiers of a sheet and of its owner start with a letter and hold no `@`: a number of a member needs a prefix,
+and an email address is refused. The field `name` names the sheet: for rules that have none, give a `name` to `create()`.
 Attributes that the rules do not fill need a value: pass them in `defaults`, as the library's [page][sheets] shows.
 
 ## The event

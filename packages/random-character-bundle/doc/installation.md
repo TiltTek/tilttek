@@ -14,8 +14,14 @@ Tilttek\GeneratorBundle\TilttekGeneratorBundle::class => ['all' => true],
 Tilttek\RandomCharacterBundle\TilttekRandomCharacterBundle::class => ['all' => true],
 ```
 
-Then import the routes and write the first rules, as the [README](../README.md) shows. The application needs the
-translation and the Twig parts of Symfony, and its CSRF protection once it makes sheets.
+The application needs the translation and the Twig parts of Symfony, and its CSRF protection once it makes sheets:
+
+```bash
+composer require symfony/translation symfony/twig-bundle
+```
+
+Then configure the bundle, import the routes and write the first rules, as the [README](../README.md#quick-start) shows.
+Its rules, the system and the generator below work together as they are.
 
 ## The game systems
 
@@ -31,12 +37,38 @@ services:
         arguments: ['%kernel.project_dir%/config/systems/lanterns.yaml']
 ```
 
+```yaml
+# config/systems/lanterns.yaml
+format: tilttek-rpg-systems/1
+system:
+  key: lanterns
+  names: { en: Lanterns in the Dark, fr: Lanternes dans le noir }
+source: { title: Lanterns in the Dark, licence: owned }
+attributes:
+  - { key: grit, names: { en: Grit, fr: Cran }, minimum: 1, maximum: 6 }
+  - { key: wits, names: { en: Wits, fr: Esprit }, minimum: 1, maximum: 6 }
+  - { key: glow, names: { en: Glow, fr: Lueur }, minimum: 1, maximum: 6 }
+```
+
 Until there is one, the application starts, and every set of rules is refused for its unknown system.
 
 ## The generators
 
 The fields of a character draw from the lists and the generators of `tilttek/generator-bundle`, in `config/generators` by
 default. When they are not in English, set `tables_locale` to the language of `tilttek_generator.locale`.
+
+```yaml
+# config/generators/lanterns.yaml
+lists:
+  lanterns.name:
+    source: Lanterns in the Dark
+    licence: owned
+    entries: [Maren, Tobin, Isla, Corin]
+generators:
+  lanterns.name:
+    locale: en
+    templates: "{{ pick('lanterns.name') }}"
+```
 
 ## The pages
 
@@ -51,6 +83,16 @@ php bin/console ux:install button alert --kit=github.com/parler-haut-interagir-l
 Where the Toolkit is not enabled, as in production, repeat the components subdirectory of `ux_toolkit` in
 `phil_ux_kit.components.subdirectory`. The layout loads the stylesheet of the kit: its [installation guide][kit] says
 how.
+
+## The check
+
+Before the first roll, the [command](commands.md) says what is missing, a system or a generator for example:
+
+```bash
+php bin/console tilttek:random-character:check
+```
+
+The button is then at `/characters/random/`.
 
 ## Optional packages
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a05d60620f2bef69ed954c9d4b3b1649b30b1a1b0920f6bd37ff10ba61550f4 -->
+<!-- phil-dev source-sha256=099ec6ee9cd335807708d6d34454219a7e03e5086eb277dba5376366b9ffff6e -->
 # Tests
 
 ## Les tests du paquet
@@ -14,7 +14,8 @@ l'événement.
 La suite fonctionnelle, sous `tests/Functional`, couvre une petite application : le tirage et son adresse, les refus, la
 limite, la fiche, le composant et la commande.
 
-Ces suites sont écrites, et n'ont pas encore été lancées.
+Elle écrit aussi les exemples du README et de la page d'installation dans une application, et tire leur personnage. Dans
+le monodépôt, Infection tient le paquet à 100 % de mutants couverts.
 
 ## Tester vos services
 

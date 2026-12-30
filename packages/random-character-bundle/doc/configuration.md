@@ -30,4 +30,7 @@ They are read when the cache is warmed up, and kept there: deploy, or clear the 
 read again as soon as a file changes. A document that cannot be read stops the warm-up and names its file; the
 [command](commands.md) lists the problems of all of them.
 
+With a `character_taker`, the bundle adds the token of its button, `tilttek_random_character`, to the
+`stateless_token_ids` of the CSRF protection of FrameworkBundle: a character is shown without opening a session.
+
 [format]: https://github.com/TiltTek/random-character/blob/main/doc/format.md
