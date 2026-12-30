@@ -73,12 +73,13 @@ final readonly class SeriesController
         $read = $this->screens->found(fn (): Series => $this->reader->series($series, $member));
         // One more than the page shows tells whether there are others.
         $coming = $this->reader->comingIn($read, self::COMING + 1);
+        $past = $this->reader->pastIn($read, self::PAST);
 
         return $this->screens->render($request, 'series_show.html.twig', [
             'series' => $this->lines->series([$read], $member)[0],
-            'coming' => $this->lines->sessions(\array_slice($coming, 0, self::COMING), $member),
+            'coming' => $this->lines->sessions(\array_slice($coming, 0, self::COMING), $member, $past),
             'more' => \count($coming) > self::COMING,
-            'past' => $this->lines->sessions($this->reader->pastIn($read, self::PAST), $member),
+            'past' => $this->lines->sessions($past, $member, $coming),
             'proposes' => $this->proposes,
         ]);
     }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tilttek\SessionSchedulerBundle\Tests\Functional;
 
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\DomCrawler\Crawler;
 use Tilttek\SessionScheduler\DateProposal;
@@ -199,6 +201,28 @@ final class JourneyTest extends ScreensTestCase
         self::assertSame(240, $this->scheduler->series('friday')->minutes);
     }
 
+    public function testTwoSessionsOnADayHaveTheirTimeInTheirTitles(): void
+    {
+        $this->scheduler->add('friday', new DateTimeImmutable('2027-03-05 13:00', new DateTimeZone('America/Toronto')), 'gm');
+        $this->as('ada');
+
+        $this->client->request('GET', '/sessions/coming');
+        self::assertSame('The crypt: Friday, March 5, 2027 at 1:00 PM', $this->words('.tilttek-session-scheduler__list > li:nth-child(1) a'));
+        self::assertSame('The crypt: Friday, March 5, 2027 at 7:00 PM', $this->words('.tilttek-session-scheduler__list > li:nth-child(2) a'));
+        self::assertSame('The crypt: Friday, March 12, 2027', $this->words('.tilttek-session-scheduler__list > li:nth-child(3) a'));
+
+        // The first has started: the page of the series lists the two apart, and still tells them apart.
+        $this->at('2027-03-05 14:00 America/Toronto');
+        $this->client->request('GET', '/sessions/series/friday');
+        self::assertSame('Friday, March 5, 2027 at 7:00 PM', $this->words('[id="tilttek-session-scheduler-next-1"] a'));
+        self::assertSame('Friday, March 5, 2027 at 1:00 PM', $this->words('[id="tilttek-session-scheduler-last-1"] a'));
+
+        $this->client->request('GET', '/sessions/session/'.$this->planned[0]->id);
+        self::assertSame('The crypt: Friday, March 5, 2027 at 7:00 PM', $this->words('h1'));
+        $this->client->request('GET', '/sessions/session/'.$this->planned[1]->id);
+        self::assertSame('The crypt: Friday, March 12, 2027', $this->words('h1'));
+    }
+
     public function testASessionIsAddedAndDatesArePutToTheTable(): void
     {
         $this->as('gm');
@@ -321,5 +345,13 @@ final class JourneyTest extends ScreensTestCase
 
         self::assertNotSame([], $counter->queries, $path);
         self::assertLessThanOrEqual($most, \count($counter->queries), implode("\n", $counter->queries));
+    }
+
+    /**
+     * The text of the first element, the narrow spaces of a time made plain.
+     */
+    private function words(string $selector): string
+    {
+        return str_replace(["\u{202F}", "\u{A0}"], ' ', $this->client->getCrawler()->filter($selector)->first()->text());
     }
 }

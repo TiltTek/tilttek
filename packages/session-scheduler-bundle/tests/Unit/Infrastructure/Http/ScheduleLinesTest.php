@@ -14,11 +14,13 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use Tilttek\SessionScheduler\Reply;
 use Tilttek\SessionScheduler\Series;
+use Tilttek\SessionScheduler\Session;
 use Tilttek\SessionSchedulerBundle\Application\SeriesSession;
 use Tilttek\SessionSchedulerBundle\Infrastructure\Http\AttendeeLine;
 use Tilttek\SessionSchedulerBundle\Infrastructure\Http\ScheduleLines;
 use Tilttek\SessionSchedulerBundle\Infrastructure\Http\SeriesLine;
 use Tilttek\SessionSchedulerBundle\Infrastructure\Http\SessionLine;
+use Tilttek\SessionSchedulerBundle\Infrastructure\Http\TitlePrecision;
 use Tilttek\SessionSchedulerBundle\Tests\Unit\Fixture\Campaigns;
 use Tilttek\SessionSchedulerBundle\Tests\Unit\Fixture\Members;
 use Tilttek\SessionSchedulerBundle\Tests\Unit\Fixture\Site;
@@ -45,6 +47,20 @@ final class ScheduleLinesTest extends TestCase
         $this->members = new Members();
         // The keys of the catalogue, as they are.
         $this->lines = new ScheduleLines($this->campaigns, $this->members, $this->site->clock, new IdentityTranslator());
+    }
+
+    public function testATitleIsComparedWithThoseOfTheListAndThoseBesideIt(): void
+    {
+        $this->site->series();
+        [$first, $second] = $this->site->plan();
+        $morning = $this->site->scheduler->add('series', $second->startsAt->setTime(9, 0), 'gm');
+        $read = fn (Session $session): SeriesSession => $this->site->reader->session($session->id, 'ada');
+        $precisions = static fn (array $lines): array => array_column($lines, 'precision');
+
+        self::assertSame([TitlePrecision::Day, TitlePrecision::Time, TitlePrecision::Time], $precisions($this->lines->sessions([$read($first), $read($morning), $read($second)], 'ada')));
+        self::assertSame([TitlePrecision::Day, TitlePrecision::Day], $precisions($this->lines->sessions([$read($first), $read($second)], 'ada')));
+        self::assertSame(TitlePrecision::Time, $this->lines->session($read($second), 'ada', $this->site->reader->sameDay($read($second)))->precision);
+        self::assertSame(TitlePrecision::Day, $this->lines->session($read($first), 'ada', $this->site->reader->sameDay($read($first)))->precision);
     }
 
     public function testASessionAsEachMemberSeesIt(): void

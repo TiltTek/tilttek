@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edf679c6895b789487491e051066822e3e3416534e2816eab1d5c55d58e7ee65 -->
+<!-- phil-dev source-sha256=fb5b8ccef1e35d201a369a9f8b13f5fb757f30c6a7bbdfd195e84b5e54281ac2 -->
 # Référence
 
 Les classes, sous `Tilttek\SessionSchedulerBundle`. Ce qui est marqué `@internal` peut changer à toute version.
@@ -66,4 +66,5 @@ Leurs noms commencent par `tilttek_session_scheduler_` :
 | `session_scheduler_kit(component)` | Le nom d'un composant du kit UX dans l'application. |
 | `session_scheduler_moment(date)` | La date et son heure, dans son propre fuseau horaire et la langue de la page. |
 | `session_scheduler_day(date)` | La date seule. |
+| `session_scheduler_title(session)` | Quand a lieu une séance, pour son titre : le jour, avec l'heure quand sa campagne a une autre séance ce jour-là, et le décalage avec UTC quand un changement d'heure répète cette heure. |
 | `session_scheduler_zone(date)` | Le nom de son fuseau horaire. |

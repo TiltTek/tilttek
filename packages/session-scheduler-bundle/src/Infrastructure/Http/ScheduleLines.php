@@ -33,10 +33,11 @@ final readonly class ScheduleLines
 
     /**
      * @param list<SeriesSession> $sessions
+     * @param list<SeriesSession> $beside   the other sessions their titles must differ from
      *
      * @return list<SessionLine>
      */
-    public function sessions(array $sessions, string $viewer): array
+    public function sessions(array $sessions, string $viewer, array $beside = []): array
     {
         $campaigns = $this->campaignNames(array_map(static fn (SeriesSession $read): string => $read->series->campaign, $sessions));
         $names = $this->names(array_map(static fn (SeriesSession $read): string => $read->gameMaster(), $sessions), $viewer);
@@ -65,15 +66,19 @@ final readonly class ScheduleLines
                 $read->present(),
                 \count($read->series->players),
                 $read->series->quorum,
+                TitlePrecision::among($read, [...$sessions, ...$beside]),
             );
         }
 
         return $lines;
     }
 
-    public function session(SeriesSession $read, string $viewer): SessionLine
+    /**
+     * @param list<SeriesSession> $beside the other sessions its title must differ from
+     */
+    public function session(SeriesSession $read, string $viewer, array $beside = []): SessionLine
     {
-        return $this->sessions([$read], $viewer)[0];
+        return $this->sessions([$read], $viewer, $beside)[0];
     }
 
     /**

@@ -3,11 +3,11 @@
  #}
 {% extends layout %}
 {%- set domain = 'tilttek_session_scheduler' -%}
-{% block title %}{{ 'session.title'|trans({campaign: session.campaign, when: session_scheduler_day(session.startsAt)}, domain) }}{% endblock %}
+{% block title %}{{ 'session.title'|trans({campaign: session.campaign, when: session_scheduler_title(session)}, domain) }}{% endblock %}
 {% block body %}
 {%- set here = {session: session.id} -%}
 <main class="tilttek-session-scheduler">
-    <h1>{{ 'session.title'|trans({campaign: session.campaign, when: session_scheduler_day(session.startsAt)}, domain) }}</h1>
+    <h1>{{ 'session.title'|trans({campaign: session.campaign, when: session_scheduler_title(session)}, domain) }}</h1>
     {{ include('@TilttekSessionScheduler/_nav.html.twig', {current: ''}) }}
     {{ include('@TilttekSessionScheduler/_notice.html.twig') }}
     <p id="tilttek-session-scheduler-when">{{ include('@TilttekSessionScheduler/_when.html.twig') }}{{ include('@TilttekSessionScheduler/_badges.html.twig') }}</p>

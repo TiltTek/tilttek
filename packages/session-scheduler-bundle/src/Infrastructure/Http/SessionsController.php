@@ -83,7 +83,7 @@ final readonly class SessionsController
         $read = $this->screens->found(fn (): SeriesSession => $this->reader->session($session, $member));
 
         return $this->screens->render($request, 'session.html.twig', [
-            'session' => $this->lines->session($read, $member),
+            'session' => $this->lines->session($read, $member, $this->reader->sameDay($read)),
             'attendees' => $this->lines->attendees($read, $member),
             'notice' => $read->series->notice,
             'seated' => $read->series->gameMaster === $member || \in_array($member, $read->series->players, true),

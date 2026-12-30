@@ -6,6 +6,20 @@ All notable changes to `tilttek/session-scheduler-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `session_scheduler_title()`, the Twig function of the titles and links of sessions. A template of the application that
+  replaces `session.html.twig` or `_sessions.html.twig` takes it in place of `session_scheduler_day()`.
+
+### Fixed
+
+- Several sessions of a campaign on the same day no longer share one title and one link text: both give the time, and
+  the offset from UTC when a change of clocks repeats it.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce2d2ae9f0a06e7cf729936e4c47edb5e5c7ac7cd818dd53ce8f2d7a088e2d96 -->
+<!-- phil-dev source-sha256=0cad9abee5731a702c22db0563957a0ce0b19378f436f75d1a8b934896aa1f1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `tilttek/session-scheduler-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `session_scheduler_title()`, la fonction Twig des titres et des liens de séances. Un gabarit de l'application qui
+  remplace `session.html.twig` ou `_sessions.html.twig` la prend au lieu de `session_scheduler_day()`.
+
+### Corrigé
+
+- Plusieurs séances d'une campagne le même jour n'ont plus le même titre ni le même texte de lien : les deux donnent
+  l'heure, et le décalage avec UTC quand un changement d'heure la répète.
 
 ## 0.1.0-alpha - 2026-12-26
 
