@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\DiceSkins;
 
+use RoundingMode;
 use Tilttek\DiceSkins\Exception\InvalidSkin;
 
 /**
@@ -109,7 +110,7 @@ final readonly class Skin
     private function readable(string $key, string $what, SkinLook $look): void
     {
         if (!$look->reaches(Color::AA)) {
-            throw InvalidSkin::because(\sprintf('The numbers of %s of the skin "%s", %s on %s, stand out at %.2f:1; a skin keeps them at %.1f:1 at least.', $what, $key, $look->ink->hex, $look->face->hex, $look->contrast(), Color::AA));
+            throw InvalidSkin::because(\sprintf('The numbers of %s of the skin "%s", %s on %s, stand out at %.2f:1; a skin keeps them at %.1f:1 at least.', $what, $key, $look->ink->hex, $look->face->hex, round($look->contrast(), 2, RoundingMode::NegativeInfinity), Color::AA));
         }
     }
 }

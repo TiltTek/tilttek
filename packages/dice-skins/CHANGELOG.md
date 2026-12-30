@@ -6,6 +6,14 @@ All notable changes to `tilttek/dice-skins` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Fixed
+
+- A contrast is written rounded down: a look refused at 4.4996 was said to stand out at 4.50 for a minimum of 4.5.
+
 ## 0.1.4-alpha - 2026-12-29
 
 ### Security

@@ -7,7 +7,7 @@ each sRGB colour, then `(L1 + 0.05) / (L2 + 0.05)`, never rounded. A skin keeps 
 level AA for text; `Skin` refuses a look under it, for the skin as for each of its types. A die of a set has only a
 colour: its ink is black or white, whichever stands out more — 4.58:1 at least on any colour.
 
-`DieAppearance::toArray()` gives the ratio, rounded to two decimals, for a page that shows it.
+`DieAppearance::toArray()` gives the ratio, rounded down to two decimals, for a page that shows it.
 
 ## High contrast
 

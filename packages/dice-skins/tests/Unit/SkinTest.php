@@ -129,15 +129,23 @@ final class SkinTest extends TestCase
     public function testASkinKeepsItsNumbersReadable(): void
     {
         $this->expectException(InvalidSkin::class);
-        $this->expectExceptionMessageIsOrContains('The numbers of its dice of the skin "fog", #ffffff on #777777, stand out at 4.48:1; a skin keeps them at 4.5:1 at least.');
+        $this->expectExceptionMessageIsOrContains('The numbers of its dice of the skin "fog", #ffffff on #777777, stand out at 4.47:1; a skin keeps them at 4.5:1 at least.');
 
         new Skin('fog', 'Fog', self::look('#777777', '#ffffff'));
+    }
+
+    public function testAContrastRefusedIsNeverWrittenAsTheOneAsked(): void
+    {
+        $this->expectException(InvalidSkin::class);
+        $this->expectExceptionMessageIsOrContains('stand out at 4.49:1; a skin keeps them at 4.5:1 at least.');
+
+        new Skin('sky', 'Sky', self::look('#4774cf', '#ffffff'));
     }
 
     public function testEachTypeKeepsItsNumbersReadable(): void
     {
         $this->expectException(InvalidSkin::class);
-        $this->expectExceptionMessageIsOrContains('The numbers of its d20 of the skin "fog", #ffffff on #777777, stand out at 4.48:1;');
+        $this->expectExceptionMessageIsOrContains('The numbers of its d20 of the skin "fog", #ffffff on #777777, stand out at 4.47:1;');
 
         new Skin('fog', 'Fog', self::look('#000', '#fff'), [20 => self::look('#777777', '#ffffff')]);
     }
