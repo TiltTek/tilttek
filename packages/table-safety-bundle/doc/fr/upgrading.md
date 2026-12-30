@@ -1,5 +1,18 @@
-<!-- phil-dev source-sha256=7a0195b005143d761c7e04373795357008393f13deb3d04652fa3d273ef2e29f -->
+<!-- phil-dev source-sha256=eab3487270270e0f9fcd50090a41b5968c6aec8987f91fa5d7fba64d69488b49 -->
 # Mettre à niveau
+
+## Le contrôleur des signaux
+
+Jusqu'à la 0.5.1, une installation ne reliait pas le contrôleur des signaux, et les alertes n'arrivaient qu'au
+rechargement suivant. Mettez le paquet à jour avec Composer : Symfony Flex écrit le contrôleur dans
+`assets/controllers.json`. Sans Flex, ajoutez l'entrée de [Le contrôleur](installation.md#le-contrôleur). Il n'y a aucune
+migration.
+
+Une application qui reliait elle-même le contrôleur retire son propre enregistrement, qui en ferait un second, et tout
+chemin vers le dossier `assets` du bundle dans la configuration d'AssetMapper. Un gabarit à elle qui nomme
+`tilttek--table-safety-bundle--signals` prend `tilttek--table-safety--signals`.
+
+Vérifiez-le ensuite sur deux écrans : un signal levé sur l'un apparaît sur l'autre sans rechargement.
 
 ## De la 0.4 à la 0.5
 

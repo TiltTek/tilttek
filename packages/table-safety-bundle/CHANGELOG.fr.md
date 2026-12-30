@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e56ed74af5b70e81933d040191d2c376cdfe2f7d9c01e88020fe256ab8a16986 -->
+<!-- phil-dev source-sha256=8ab49efa98de5500e1c4801cdc452596a283b569c41bc39c5c456fa3be92f40b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `tilttek/table-safety-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Corrigé
+
+- Après une installation, le contrôleur Stimulus des signaux n'était jamais chargé : chaque nouveau signal attendait que
+  la page soit rechargée. Symfony Flex active maintenant le contrôleur, grâce au mot-clé `symfony-ux` ;
+  StimulusBundle lui donne le nom que les pages emploient, `tilttek--table-safety--signals`, au lieu de
+  `tilttek--table-safety-bundle--signals` ; et le bundle ajoute son dossier `assets/src` à AssetMapper. Voir
+  [Le contrôleur des signaux](doc/fr/upgrading.md#le-contrôleur-des-signaux).
 
 ## 0.5.0-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5035bdf2734907f26fc2a64f592cb7aa8a3d40df824efc5bab5ef1ee95a7142 -->
+<!-- phil-dev source-sha256=3809d3b05690abfc0a5944d14e4b3b1c383c2bc60e9b932bfe845a03adc24bd1 -->
 # Installation
 
 ```sh
@@ -87,8 +87,31 @@ de UX Toolkit, comme le kit PHIL UX :
 php bin/console ux:install card badge button alert --kit=phil
 ```
 
-Le contrôleur Stimulus est fourni dans `assets/` ; avec StimulusBundle de Symfony UX et AssetMapper, il s'active
-sous le nom `tilttek--table-safety--signals`.
+## Le contrôleur
+
+Les signaux arrivent sur les autres écrans sans rechargement par un contrôleur Stimulus,
+`tilttek--table-safety--signals` ; les formulaires fonctionnent sans lui. Il demande StimulusBundle et AssetMapper :
+
+```sh
+composer require symfony/stimulus-bundle symfony/asset-mapper
+```
+
+Le bundle ajoute son dossier `assets/src` à AssetMapper. Symfony Flex active le contrôleur dans
+`assets/controllers.json` ; sans lui, ajoutez :
+
+```json
+{
+    "controllers": {
+        "@tilttek/table-safety-bundle": {
+            "signals": { "enabled": true, "fetch": "eager" }
+        }
+    },
+    "entrypoints": []
+}
+```
+
+La mise en page de l'application charge son point d'entrée, avec `importmap('app')`, et ce point d'entrée démarre
+Stimulus.
 
 ## Les cartes imprimables en PDF
 

@@ -39,6 +39,8 @@ use Tilttek\TableSafetyBundle\Infrastructure\DependencyInjection\TableSafetyServ
  */
 final class TilttekTableSafetyBundle extends AbstractBundle
 {
+    public const string CONTROLLERS_DIR = __DIR__.'/../assets/src';
+
     #[Override]
     protected string $extensionAlias = 'tilttek_table_safety';
 
@@ -165,6 +167,14 @@ final class TilttekTableSafetyBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if ($builder->hasExtension('asset_mapper')) {
+            $container->extension('asset_mapper', ['paths' => [self::CONTROLLERS_DIR => '@tilttek/table-safety-bundle']]);
+        }
     }
 
     /**

@@ -13,6 +13,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
 use Tilttek\TableSafety\Contract\SignalObserver;
@@ -204,6 +205,25 @@ final class TilttekTableSafetyBundleTest extends TestCase
         $empty = new ContainerBuilder();
         new KitSubdirectoryPass()->process($empty);
         self::assertFalse($empty->hasDefinition(KitComponents::class));
+    }
+
+    public function testTheControllerJoinsAssetMapperWhenItIsRegistered(): void
+    {
+        $extension = $this->extension();
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+
+        $alone = new ContainerBuilder();
+        $extension->prepend($alone);
+        self::assertSame([], $alone->getExtensionConfig('asset_mapper'));
+
+        $assets = self::createStub(ExtensionInterface::class);
+        $assets->method('getAlias')->willReturn('asset_mapper');
+        $container = new ContainerBuilder();
+        $container->registerExtension($assets);
+
+        $extension->prepend($container);
+        self::assertSame([['paths' => [TilttekTableSafetyBundle::CONTROLLERS_DIR => '@tilttek/table-safety-bundle']]], $container->getExtensionConfig('asset_mapper'));
+        self::assertFileExists(TilttekTableSafetyBundle::CONTROLLERS_DIR.'/signals_controller.js');
     }
 
     public function testTheBundleAddsItsPass(): void
