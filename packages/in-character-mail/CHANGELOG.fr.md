@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e3ef0c41819697560cc6dcbfc78445549dbff1b712de3cdeecfd5d11b3920d6 -->
+<!-- phil-dev source-sha256=ff1dc6f2eb19693b72493bf0c3d53da23d7f140774bd5fbcce1af807408e7234 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/in-character-mail` seront consignés d
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 Un magasin de l'application garde `Letter::$leftUnanswered`.
 

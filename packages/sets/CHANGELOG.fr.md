@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2db11abef417993d52044c45f798979356833278cae40bb395720b90c7667ce -->
+<!-- phil-dev source-sha256=be9889397ee664653f501c4e5b5724ecba9ccbde30a7740fdb0bb7bdba1c275c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/sets` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 ### Ajouté
 

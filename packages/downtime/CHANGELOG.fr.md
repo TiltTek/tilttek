@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78dc4f992104b8a2dbfc454c31d7997a139bb2adf584ebaf14a855d2ed31c99d -->
+<!-- phil-dev source-sha256=b91da5c949e5968ab5e5317f77675c6f1eeaa7881531962eadf78475faa31eb0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/downtime` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 `Contract\EntryStore` a une nouvelle méthode, et ses méthodes `entriesOf()` et `openOf()` lisent les projets communs
 d'un personnage : un magasin de l'application doit suivre.

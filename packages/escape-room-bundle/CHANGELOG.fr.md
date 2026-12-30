@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6720ce572d56598a24ca7f5106fb9925cb1469905739457712f98d6038421dc3 -->
+<!-- phil-dev source-sha256=7f54c759b3a92b2c8c8cfcffa9b3039cf02f7b633c2eaa305654231dc2513e66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/escape-room-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux identifiants

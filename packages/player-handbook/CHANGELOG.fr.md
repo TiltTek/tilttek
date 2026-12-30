@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=623f2f18dda48ba6abbfd57d2f5a28eb4530647bd8c7286ee875adaf3bc1f6e6 -->
+<!-- phil-dev source-sha256=37830ed34a8c4c491d37921cec234a3c39027d57fc233988102c72e0c08ccdda -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/player-handbook` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

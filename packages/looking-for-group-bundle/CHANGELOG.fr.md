@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f966ddb9a40e6236a2c81ded8af9a960b92aeadffb304b933151610b512b4c00 -->
+<!-- phil-dev source-sha256=a761411084a8cc43de19c85fd941b8f2ecbe2b8c447ebdb81a52c9075a4b2427 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/looking-for-group-bundle` sont consign
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène `template` à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis la

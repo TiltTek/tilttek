@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49688885f4a3c13a7600a319058a111d7372e7f1ce73fb6209b19f3cb78eec8b -->
+<!-- phil-dev source-sha256=7e48d8ea73e2ef0f8af45c6cf393c0623a709146e2ad1450fc12f986b995e73e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/larp-characters` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

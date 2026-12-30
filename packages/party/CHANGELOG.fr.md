@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7526883495b92509268ccab45f7d9794a422fbb127680cca098e94a420f79bfb -->
+<!-- phil-dev source-sha256=aff3ed3cd1986d8a38353b5d7f51bb8589ddbc623014facadce8ba4a270177ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/party` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 `Contract\PartyStore` a cinq nouvelles méthodes, qu'un dépôt de l'application doit implémenter.
 

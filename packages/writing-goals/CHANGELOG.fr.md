@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0eabb1bf43d7d3ce6f63911f322e89eea102fcaaa866beb806441d29f7b3a70 -->
+<!-- phil-dev source-sha256=851e5e3159ed3406fa0df8e364fbd1595d5150dedb1ef3cae87f42e669bcd986 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/writing-goals` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 ### Ajouté
 

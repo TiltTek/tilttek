@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5811e5f6675b9118cb58f7797047a0d6d49a2c35736b739731e33754d515cc16 -->
+<!-- phil-dev source-sha256=ca116dba191cac22682148bac60a86d0acea69efa83c63f04a851616def9612e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/handouts` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 `Contract\HandoutStore` a une nouvelle méthode, qu'un dépôt de l'application doit implémenter, et `Change` un nouveau
 cas, `Expired`, qu'un `match` sur ses cas doit traiter.

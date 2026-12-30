@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=744641fc1964c868b620fd0b121d14fdff4b812e50d6146f66d7c65bb72898fd -->
+<!-- phil-dev source-sha256=1231b1e5a354d8fc897e6be522ea60d6c796ff7a1b482404337d4b927057cd6a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/pbp` seront consignés dans ce fichier
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 Un magasin de l'application garde `Scene::$summary`.
 

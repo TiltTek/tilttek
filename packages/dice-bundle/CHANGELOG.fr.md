@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b83b9a3d83352e716477517ac2640e18f1ff9ae2992952ee5b6dd41c7cad9f1d -->
+<!-- phil-dev source-sha256=92831c546f69195bdafc8ec18b22e338849de932281e64af06779d8b0a00a375 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux identifiants

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ad5c4c537d83da5f43ab4f6d4f6af377c0300c653465faee37b662116b61738 -->
+<!-- phil-dev source-sha256=9881be60fc3f4607ea72ccb073aced4b9a06c260bcbab403307968de520cfdbe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/game-engine-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis la

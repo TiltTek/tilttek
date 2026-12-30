@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4de8cb8a714eb55026631bf186b0f4e1aed5425e20902f4dd93fb48155ecb2f6 -->
+<!-- phil-dev source-sha256=7f047ef26b21ffe7c72cf90c65a651e6f122cc63a2e8486c60fd0f4ad0fa06ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/luck-tokens` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 ### Ajouté
 

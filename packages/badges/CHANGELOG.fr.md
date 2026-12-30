@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0b4e5e3cc2804080eb38fa6232348346c4654646475b3ca4a9002705b81476a -->
+<!-- phil-dev source-sha256=a57ec100752e0544c8cecf4e9dd283b3ba5cffa02f588f7aff693cac0b940949 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/badges` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2026-12-29
 
 ### Modifié
 

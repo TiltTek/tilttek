@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f275fec04fc075649128e314ceb85bd763bb83faa32f7f9093af661258544acd -->
+<!-- phil-dev source-sha256=86f28b9a3de1066c2b14d3cc5843056cebf0de7eb2790a24b4b737a2efe353d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/heraldry` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

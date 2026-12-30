@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79fcec4101b4e22cd9f977f1d8a4c5d25e56cdda9d83d3975f3602100cbdc82a -->
+<!-- phil-dev source-sha256=d1e7baf3764b2a774027f8fbeca34c9cb99d60d3f992fecd893d823bc921f46a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/polyglot` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

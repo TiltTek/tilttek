@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc32e5db48b981d8899efb60d6c1a59ccee68c977732d5e8bf6b2a56a1a2c73c -->
+<!-- phil-dev source-sha256=3039dca4ec2f6b66aac2c7afd14380b0803fbba510891f52f0df1ec5cd69fe6a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rating` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Sécurité
 

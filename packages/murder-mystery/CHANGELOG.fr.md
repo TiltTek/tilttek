@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a040a02de7138a691d62b94ba980684d6f892fd496f5eb26ae4bd571127858dd -->
+<!-- phil-dev source-sha256=4b3551cb7c2db03a80b4fa14a9ed2ebd5fea95e70beefd62eec854e91d244d92 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/murder-mystery` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 ### Ajouté
 

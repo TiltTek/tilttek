@@ -6,9 +6,7 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that
 the next `doctrine:migrations:diff` writes; every row is kept. On every platform, that migration adds a column, which

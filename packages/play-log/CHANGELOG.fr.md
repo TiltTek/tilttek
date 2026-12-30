@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f1645b6555eeb2abd4bb37283675e0b53eacc3de04464256be2950264c6762c -->
+<!-- phil-dev source-sha256=fe821a4403078f01ec72b08e4d98a2ddae02b5d2785bb0d252c8f94c1b5bddbc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/play-log` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 

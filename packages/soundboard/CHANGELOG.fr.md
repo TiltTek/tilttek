@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dad65baa5211b338c37e2ec07936bc41647d96e904af9d53780f57babd829bf -->
+<!-- phil-dev source-sha256=4895feac7e9812c8a9d50039b5da3b8ca8c44ab36b3927514e1e79418b811426 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/soundboard` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

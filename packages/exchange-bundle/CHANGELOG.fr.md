@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9884640daebe0ea4a40480f3185d7f67b491bdde8b589463ce50d2df6600a07 -->
+<!-- phil-dev source-sha256=9b474cd04f4358a6bad7d5880f4c9ea0ddb8750b58b546ff341bf883071de54d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/exchange-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux

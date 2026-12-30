@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04cb83a8dff829d87af3360ef49eb78e1daa8b3c8c9a79a4ec9e577b3ecd7948 -->
+<!-- phil-dev source-sha256=8d494dfae4739442a859fa97fb2eb1bf2fc71e028ad07416d7bbb4ef16208ac8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/badges-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux

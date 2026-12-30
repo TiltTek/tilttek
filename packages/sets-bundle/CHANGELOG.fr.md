@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=456a23609c3d3abe62eb06819dc2b9be1ee88a47095e3041fb24cdcad2c62684 -->
+<!-- phil-dev source-sha256=60f188ca4d2a9cabb274ff8664ddbff628a9f7bf101eb7462501f7215b62549b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/sets-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-29
 
 ### Modifié
 

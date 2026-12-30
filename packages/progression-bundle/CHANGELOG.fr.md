@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c2327949764130b6cc7c576f26a32e6576b957d56f8a9a6740b666bf8e800d9 -->
+<!-- phil-dev source-sha256=25ddf17237a30cb59b1735ff566ecfdfce76413847e1eabe8b3696df597d6d42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/progression-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.0-alpha.
+## 0.7.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux

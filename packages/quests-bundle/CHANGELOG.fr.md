@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d00a5ecc4bec8d309ed2c1a76532860a78fc867392cca93c0373b77e69ef16ac -->
+<!-- phil-dev source-sha256=96b0b48a4217869ef26d5d5e2b99e86f7fa31e54d6cd871a75fd5beb41301e2a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux

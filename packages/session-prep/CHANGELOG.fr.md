@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02888df4c9f40416c63f329407f808c24d93584e47b41225453fdd48abee3e33 -->
+<!-- phil-dev source-sha256=7574e43c45180c90b3352810068988d0e89a5f60c1662b2d52d02b1e6c2bdf7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/session-prep` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3bb4c669f164d2ab4400de979e09c617fde124a4fd13b960e74211097f524cb -->
+<!-- phil-dev source-sha256=4032ec42725ae0ef8c7b44fa374cf6ab9ae8c9c23d83dafdeaecd5db5c6326e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux

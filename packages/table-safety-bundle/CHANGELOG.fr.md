@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd41c3e2acf0e4f534f0116833fa4b9515d97706c6d9e35e64219f46c172f4db -->
+<!-- phil-dev source-sha256=e56ed74af5b70e81933d040191d2c376cdfe2f7d9c01e88020fe256ab8a16986 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux

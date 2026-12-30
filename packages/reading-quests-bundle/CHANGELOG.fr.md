@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e68e86d73e8d6f48bb25488e747414c098fc0bcdbfea22bf1bb3bbfae90ce224 -->
+<!-- phil-dev source-sha256=64b2beb0b838589be03c2f39753c9bf24f6e247dc07789431d3b2972255e5880 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/reading-quests-bundle` seront consign�
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 ### Sécurité
 

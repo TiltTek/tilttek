@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1fbcd9c19c05a1c73bd7cc5efe98c438f4ee01c17484d367ba960759d5061c7 -->
+<!-- phil-dev source-sha256=b76664336e3b1671da19daf3a297e11812ad074422ba74646d95f0782daa9cd9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/play-insights-bundle` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis la

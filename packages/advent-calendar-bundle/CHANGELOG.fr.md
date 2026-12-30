@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d45f98f68c4c2061c2f2817716cb51ee4bb7bc25fe6bd74a8c1b97d88b65fdc7 -->
+<!-- phil-dev source-sha256=d34483e8b2b9f1eaa866f6d40365cab350fbf8bb9359302bb42e55cad1be8947 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/advent-calendar-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants et les codes à `utf8mb4_bin` et garde chaque ligne. Elle s'arrête si une table contient deux

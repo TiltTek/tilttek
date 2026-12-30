@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b1963cb4defc852617807dabfb9539470ff7a6faa9b0e9d2416c2672bc09f43 -->
+<!-- phil-dev source-sha256=b99fc1f57185f7f87168593a248fb468739c6361dc7b2180e60e30ee78193641 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/activity-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les identifiants à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis la

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91aea31ea7f65b12ec3aa21ef79499664d706c57c0b86aad61f7d83b176183a7 -->
+<!-- phil-dev source-sha256=a609387b0f535caf77ba847ff33e2e5ff40ec9fea59561f360f5367f639e1bf0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/secret-rolls` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 ### Ajouté
 

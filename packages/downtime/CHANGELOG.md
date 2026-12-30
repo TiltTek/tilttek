@@ -6,9 +6,7 @@ All notable changes to `tilttek/downtime` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 `Contract\EntryStore` has a new method, and its `entriesOf()` and `openOf()` read the shared projects of a character: a
 store of the application must follow.

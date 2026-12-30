@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19446b7bef2cbf7aa0d61f1a82ff1d79fec167c83a6fee4b0ad368df0f8baae7 -->
+<!-- phil-dev source-sha256=8f43997de9db5281df56b2301446848c48ed4b34b89536fd1708b9111c5186ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/game-shelf` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 ### Ajouté
 

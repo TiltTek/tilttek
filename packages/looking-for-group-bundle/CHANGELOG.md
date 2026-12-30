@@ -6,9 +6,7 @@ All notable changes to `tilttek/looking-for-group-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
 brings `template` to `utf8mb4_bin` and keeps every row. See [Upgrading from
