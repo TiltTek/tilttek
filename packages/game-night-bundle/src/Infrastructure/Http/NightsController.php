@@ -33,6 +33,9 @@ final readonly class NightsController
         .tilttek-game-night__nav a, .tilttek-game-night__actions a { display: inline-block; min-block-size: 24px; }
         .tilttek-game-night__list { list-style: none; padding: 0; }
         .tilttek-game-night__list > li { margin-block: 1rem; overflow-wrap: anywhere; }
+        .tilttek-game-night__field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; max-inline-size: 100%; }
+        .tilttek-game-night__field > :is(input, select) { min-block-size: 24px; max-inline-size: 100%; }
+        .tilttek-game-night__field > [type="checkbox"] { min-inline-size: 24px; }
 
         CSS;
 

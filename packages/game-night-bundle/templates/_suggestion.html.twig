@@ -1,0 +1,39 @@
+{#
+ # A game suggested: its players, its length, what the votes say, who can bring it and what a host does with it.
+ #
+ # line: the `SuggestionLine`
+ # night: the `NightLine`
+ # players: the players the votes are read for
+ # about: the identifier of its first line, one of its own on the page
+ #}
+{%- set domain = 'tilttek_game_night' -%}
+{%- set here = {night: night.id} -%}
+{%- set game = line.suggestion -%}
+<li>
+    <p id="{{ about }}"><strong>{{ game.name }}</strong> · {{ 'suggestions.count'|trans({min: game.players.min, max: game.players.max}, domain) }} · {{ (game.playtime is null ? 'suggestions.no_playtime' : 'suggestions.playtime')|trans({min: game.playtime.min|default(0), max: game.playtime.max|default(0)}, domain) }}</p>
+    {%- if game.choice is not null %}
+    <p>{{ ('suggestions.' ~ game.choice.value)|trans({players: players, count: game.choiceVotes}, domain) }}</p>
+    {%- endif %}
+    {%- if game.averageRating is not null %}
+    <p>{{ 'suggestions.rating'|trans({rating: game.averageRating / 100, count: game.ratingVotes}, domain) }}</p>
+    {%- endif %}
+    {%- if line.owners is not empty %}
+    <p>{{ 'suggestions.owners'|trans({names: line.owners|join(', ')}, domain) }}</p>
+    {%- endif %}
+    {%- if game.inLibrary %}
+    <p>{{ 'suggestions.library'|trans({}, domain) }}</p>
+    {%- endif %}
+    <div class="tilttek-game-night__actions">
+        {%- if game.boardGameGeekLink is not null %}
+        <a href="{{ game.boardGameGeekLink }}" rel="noopener noreferrer" aria-describedby="{{ about }}">{{ 'suggestions.bgg'|trans({}, domain) }}</a>
+        {%- endif %}
+        {%- if line.proposed %}
+        <span>{{ 'games.proposed'|trans({}, domain) }}</span>
+        {%- elseif night.runs and not night.started %}
+        {{ include('@TilttekGameNight/_button.html.twig', {action: path('tilttek_game_night_propose', here), fields: {game: game.game}, label: 'games.propose'|trans({}, domain), help: about}) }}
+        {%- endif %}
+        {%- if night.runs %}
+        <a href="{{ path('tilttek_game_night_table_add', {night: night.id, game: game.game}) }}" aria-describedby="{{ about }}">{{ 'games.plan'|trans({}, domain) }}</a>
+        {%- endif %}
+    </div>
+</li>

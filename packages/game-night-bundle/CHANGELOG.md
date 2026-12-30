@@ -6,6 +6,21 @@ All notable changes to `tilttek/game-night-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- "The end cannot move", on the page of the suggestions, for those who run the night: the games that end in the time left
+  and, apart, those whose length the catalogue does not know, with the minutes kept to set up and tidy up. An application
+  that replaced `suggestions.html.twig` shows the choice once its template takes it up.
+
+### Changed
+
+- `tilttek/game-night` 0.3 is required, for `GameChooser::suggestInTime()`.
+- On a small screen, each field of the form of the suggestions stays with its label.
+
 ## 0.1.0-alpha - 2026-12-29
 
 ### Added

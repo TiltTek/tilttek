@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74021450cac6df8665d7c6ff067b727c01e5813083bd7659ca596b6e21921de8 -->
+<!-- phil-dev source-sha256=667f525eaafd4eb468531699fa476580ffbaa45cb24acb2d848696179bd9e2cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `tilttek/game-night-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- « La fin ne bouge pas », sur la page des suggestions, pour ceux qui animent la soirée : les jeux qui finissent dans le
+  temps qui reste et, à part, ceux dont le catalogue ne connaît pas la durée, avec des minutes gardées pour préparer et
+  ranger. Une application qui a remplacé `suggestions.html.twig` montre ce choix une fois son gabarit mis à jour.
+
+### Modifié
+
+- `tilttek/game-night` 0.3 est exigé, pour `GameChooser::suggestInTime()`.
+- Sur un petit écran, chaque champ du formulaire des suggestions reste avec son étiquette.
 
 ## 0.1.0-alpha - 2026-12-29
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\GameNightBundle\Infrastructure\Http;
 
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,6 +13,7 @@ use Tilttek\GameCatalog\Exception\EntryNotFound;
 use Tilttek\GameNight\Choice\Criteria;
 use Tilttek\GameNight\Choice\GameChooser;
 use Tilttek\GameNight\Choice\Suggestion;
+use Tilttek\GameNight\Choice\TimedSuggestions;
 use Tilttek\GameNight\GameNight;
 use Tilttek\GameNight\NightStatus;
 use Tilttek\GameNight\Registration;
@@ -56,6 +58,7 @@ final readonly class GamesController
         private GameChooser $chooser,
         private ClubLibrary $library,
         private OpenGames $games,
+        private ClockInterface $clock,
         private bool $journal,
     ) {
     }
@@ -108,7 +111,8 @@ final readonly class GamesController
     /**
      * The games that suit the players and the time there is, for a table or for a number of players, among those the club
      * keeps and those the members who hold a place can bring. Only they, and those who run the night, read them: a
-     * suggestion names who owns the game.
+     * suggestion names who owns the game. Those who run the night may say that its end cannot move: the games whose
+     * length nobody knows are then apart from those that end in time.
      */
     public function suggest(Request $request, string $night): Response
     {
@@ -124,16 +128,27 @@ final readonly class GamesController
         $players = $request->query->getString('players');
         $players = 1 === preg_match('/^[1-9]\d?$/D', $players) ? min((int) $players, Table::MAX_SEATS) : null;
 
-        $criteria = $this->criteria($kept, $table, $players);
-        $suggestions = $this->chooser->suggest($criteria);
+        $page = $this->lines->page($kept, $member);
+        $end = $page->line->runs ? FixedEnd::asked($request) : new FixedEnd();
+        $minutes = $end->minutes($kept, $this->clock->now());
+        $criteria = $this->criteria($kept, $table, $players, max(1, $minutes));
+        $timed = match (true) {
+            !$end->chosen => new TimedSuggestions($this->chooser->suggest($criteria), []),
+            0 === $minutes => new TimedSuggestions([], []),
+            default => $this->chooser->suggestInTime($criteria),
+        };
         $owners = [];
 
-        foreach ($suggestions as $suggestion) {
+        foreach ([...$timed->inTime, ...$timed->unknownPlaytime] as $suggestion) {
             $owners = [...$owners, ...$suggestion->owners];
         }
 
         $names = $this->lines->names($owners, $member);
-        $page = $this->lines->page($kept, $member);
+        $line = static fn (Suggestion $suggestion): SuggestionLine => new SuggestionLine(
+            $suggestion,
+            array_map(static fn (string $owner): string => $names[$owner], $suggestion->owners),
+            \in_array($suggestion->game, $kept->candidates, true),
+        );
 
         return $this->screens->render($request, 'suggestions.html.twig', [
             'night' => $page->line,
@@ -142,27 +157,27 @@ final readonly class GamesController
             'players' => $players,
             'criteria' => $criteria,
             'most' => Table::MAX_SEATS,
-            'suggestions' => array_map(static fn (Suggestion $suggestion): SuggestionLine => new SuggestionLine(
-                $suggestion,
-                array_map(static fn (string $owner): string => $names[$owner], $suggestion->owners),
-                \in_array($suggestion->game, $kept->candidates, true),
-            ), $suggestions),
+            'end' => $end,
+            'minutes' => $minutes,
+            'longest' => GameNight::MAX_MINUTES,
+            'suggestions' => array_map($line, $timed->inTime),
+            'unknown' => array_map($line, $timed->unknownPlaytime),
         ]);
     }
 
-    private function criteria(GameNight $night, ?Table $table, ?int $players): Criteria
+    private function criteria(GameNight $night, ?Table $table, ?int $players, int $minutes): Criteria
     {
         $library = $this->library();
 
         if (!$table instanceof Table) {
             $owners = array_map(static fn (Registration $registration): string => $registration->member, $night->confirmed());
 
-            return new Criteria($players ?? self::PLAYERS, max(1, $night->minutes()), $owners, $library, self::SUGGESTED);
+            return new Criteria($players ?? self::PLAYERS, $minutes, $owners, $library, self::SUGGESTED);
         }
 
-        $criteria = Criteria::forTable($night, $table->id, $library, self::SUGGESTED);
+        $criteria = Criteria::forTable($night, $table->id, $library, self::SUGGESTED, $minutes);
 
-        return null === $players ? $criteria : new Criteria($players, $criteria->minutes, $criteria->owners, $library, self::SUGGESTED);
+        return null === $players ? $criteria : new Criteria($players, $minutes, $criteria->owners, $library, self::SUGGESTED);
     }
 
     /**

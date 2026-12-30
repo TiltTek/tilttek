@@ -45,7 +45,7 @@ final class TranslationsTest extends TestCase
 
         foreach (['en', 'fr'] as $locale) {
             foreach ($this->texts($locale) as $key => $text) {
-                self::assertNotFalse(MessageFormatter::formatMessage($locale, $text, array_fill_keys(['at', 'count', 'game', 'guest', 'max', 'min', 'minutes', 'name', 'names', 'number', 'page', 'pages', 'percent', 'players', 'rank', 'rating', 'seats', 'taken', 'title'], 1)), $locale.' '.$key);
+                self::assertNotFalse(MessageFormatter::formatMessage($locale, $text, array_fill_keys(['at', 'count', 'game', 'guest', 'max', 'min', 'minutes', 'name', 'names', 'number', 'page', 'pages', 'percent', 'players', 'rank', 'rating', 'reserved', 'seats', 'taken', 'title'], 1)), $locale.' '.$key);
             }
         }
     }

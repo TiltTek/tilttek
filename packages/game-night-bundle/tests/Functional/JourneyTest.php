@@ -589,6 +589,52 @@ final class JourneyTest extends ScreensTestCase
         self::assertStringContainsString('Already in the vote', $this->open('/night/one/suggestions'));
     }
 
+    public function testAHostWhoseNightEndsOnTimeReadsTwoLists(): void
+    {
+        $this->night(members: ['ada', 'bob']);
+        $this->shelves()->games = ['ada' => ['chess', 'azul'], 'bob' => ['chess']];
+        $this->as('hal');
+        $this->open('/night/one/suggestions?players=2');
+        self::assertSelectorNotExists('main h2');
+
+        $this->client->submitForm('Show', ['fixed' => '1', 'reserved' => '15'], 'GET');
+        $main = $this->main();
+        self::assertStringContainsString('For 2 players and 165 minutes of play before the end, 15 minutes kept to set up and tidy up, among', $main);
+        self::assertMatchesRegularExpression('/Games that end in time Azul · .* Games of unknown length .* Chess <b> · 2 to 2 players · length unknown Can be brought by Ada, Bob/', $main);
+        self::assertSelectorExists('input[name="fixed"][checked]');
+        self::assertInputValueSame('reserved', '15');
+
+        // The night has started: what is left of it counts, not the whole of it.
+        $this->at('2027-03-20 21:15');
+        self::assertStringContainsString('Azul', $this->open('/night/one/suggestions?players=2&fixed=1'));
+        self::assertStringContainsString('and 45 minutes of play before the end, among', $this->main());
+        $main = $this->open('/night/one/suggestions?players=2&fixed=1&reserved=1');
+        self::assertStringContainsString('No game is sure to end in time.', $main);
+        self::assertStringNotContainsString('Azul ·', $main);
+        self::assertStringContainsString('Chess <b> ·', $main);
+
+        // A table counts the same minutes.
+        self::assertStringContainsString('and 45 minutes of play', $this->open('/night/one/suggestions?table=first&fixed=1'));
+        self::assertStringContainsString('and 45 minutes of play', $this->open('/night/one/suggestions?table=first&players=2&fixed=1'));
+
+        $main = $this->open('/night/one/suggestions?players=2&fixed=1&reserved=45');
+        self::assertStringContainsString('No time is left to play before the end.', $main);
+        self::assertStringNotContainsString('Chess', $main);
+        self::assertSelectorNotExists('main h2');
+    }
+
+    public function testAMemberWhoDoesNotRunTheNightIsNotAskedAboutItsEnd(): void
+    {
+        $this->night(members: ['ada']);
+        $this->shelves()->games = ['ada' => ['chess']];
+        $this->as('ada');
+        $main = $this->open('/night/one/suggestions?players=2&fixed=1&reserved=15');
+
+        self::assertStringContainsString('For 2 players and 180 minutes at most', $main);
+        self::assertStringContainsString('Chess <b> ·', $main);
+        self::assertSelectorNotExists('[name="fixed"], [name="reserved"], main h2');
+    }
+
     public function testTheLibraryIsReadAsFarAsTheSuggestionsGo(): void
     {
         $this->night(members: ['ada']);
