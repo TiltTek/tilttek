@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\Checkin\Direction;
 use Phil\Checkin\ScanOutcome;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\LarpCheckin\Exception\InvalidLarpCheckin;
 use Tilttek\LarpCheckin\Participant;
@@ -79,6 +80,83 @@ final class SiteRegisterTest extends TestCase
         $onSite = new SiteRegister($game->ledger, $game->roster)->onSite();
 
         self::assertSame([['member:ana', true], ['member:ben', false]], array_map(static fn (Presence $presence): array => [$presence->participant->participantId, $presence->toVerify], $onSite));
+    }
+
+    public function testAnEarlierGameIsLeftOutOnceTheGatesOpen(): void
+    {
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-04-01 10:00:00 UTC');
+        $game->scan('ticket-ben', at: '2027-05-01 09:00:00 UTC');
+
+        $opensAt = new DateTimeImmutable('2027-05-01 11:00:00 +02:00');
+
+        self::assertSame(['member:ana', 'member:ben'], $this->ids(new SiteRegister($game->ledger, $game->roster)->onSite()));
+
+        $register = new SiteRegister($game->ledger, $game->roster, $opensAt);
+
+        self::assertSame(['member:ben'], $this->ids($register->onSite()));
+        self::assertSame(['member:ben'], $this->ids($register->attended()));
+        self::assertSame(0, $register->presences()[0]->entries);
+        self::assertFalse($register->presences()[0]->inside);
+        self::assertNull($register->presences()[0]->lastEntryAt);
+    }
+
+    #[DataProvider('scansOfThisGame')]
+    public function testAParticipantStillInsideFromAnEarlierGameIsToVerifyOnceAGateSeesThem(ScanOutcome $outcome, Direction $direction): void
+    {
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-04-01 10:00:00 UTC');
+        $game->scan('ticket-ana', $outcome, '2027-05-01 10:00:00 UTC', direction: $direction);
+
+        $register = new SiteRegister($game->ledger, $game->roster, new DateTimeImmutable('2027-05-01 09:00:00 UTC'));
+
+        self::assertSame(['member:ana'], $this->ids($register->onSite()));
+        self::assertTrue($register->onSite()[0]->toVerify);
+        self::assertSame([], $register->attended());
+    }
+
+    /**
+     * @return iterable<string, array{ScanOutcome, Direction}>
+     */
+    public static function scansOfThisGame(): iterable
+    {
+        yield 'an entry refused, the ledger having them inside' => [ScanOutcome::AlreadyAdmitted, Direction::In];
+        yield 'an exit refused' => [ScanOutcome::Revoked, Direction::Out];
+    }
+
+    public function testAnExitOfThisGameTakesAnEarlyArrivalOffTheList(): void
+    {
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-05-01 08:00:00 UTC');
+        $game->scan('ticket-ana', ScanOutcome::CheckedOut, '2027-05-01 10:00:00 UTC');
+
+        self::assertSame([], new SiteRegister($game->ledger, $game->roster, new DateTimeImmutable('2027-05-01 09:00:00 UTC'))->onSite());
+    }
+
+    public function testAnEarlyEntrySynchronisedAfterAnExitOfThisGameIsToVerify(): void
+    {
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-05-01 07:00:00 UTC');
+        $game->scan('ticket-ana', ScanOutcome::CheckedOut, '2027-05-01 10:00:00 UTC');
+        $game->scan('ticket-ana', at: '2027-05-01 08:00:00 UTC', offline: true);
+
+        $onSite = new SiteRegister($game->ledger, $game->roster, new DateTimeImmutable('2027-05-01 09:00:00 UTC'))->onSite();
+
+        self::assertCount(1, $onSite);
+        self::assertTrue($onSite[0]->toVerify);
+    }
+
+    public function testAnEntryRefusedNowWithAnExitContradictedKeepsTheParticipantToVerify(): void
+    {
+        $game = new Game();
+        $game->scan('ticket-ana', at: '2027-05-01 08:00:00 UTC');
+        $game->scan('ticket-ana', ScanOutcome::AlreadyAdmitted, '2027-05-01 10:30:00 UTC');
+        $game->scan('ticket-ana', ScanOutcome::CheckedOut, '2027-05-01 10:00:00 UTC', true);
+
+        $onSite = new SiteRegister($game->ledger, $game->roster, new DateTimeImmutable('2027-05-01 09:00:00 UTC'))->onSite();
+
+        self::assertCount(1, $onSite);
+        self::assertTrue($onSite[0]->toVerify);
     }
 
     public function testThePresencesOnTheSafetyListAreThoseInsideOrToVerify(): void
@@ -161,5 +239,15 @@ final class SiteRegisterTest extends TestCase
         $this->expectExceptionMessageIsOrContains('A roster holds 20000 participants at most.');
 
         new SiteRegister(new CountingLedger(), new ListRoster($participants))->presences();
+    }
+
+    /**
+     * @param list<Presence> $presences
+     *
+     * @return list<string>
+     */
+    private function ids(array $presences): array
+    {
+        return array_map(static fn (Presence $presence): string => $presence->participant->participantId, $presences);
     }
 }

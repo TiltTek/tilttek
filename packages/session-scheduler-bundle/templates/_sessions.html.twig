@@ -12,7 +12,7 @@
     {%- set about = 'tilttek-session-scheduler-' ~ prefix ~ '-' ~ loop.index %}
     <li>
         <p id="{{ about }}">
-            <a href="{{ path('tilttek_session_scheduler_session', {session: session.id}) }}">{{ campaign ? 'session.title'|trans({campaign: session.campaign, when: session_scheduler_day(session.startsAt)}, domain) : session_scheduler_day(session.startsAt) }}</a>{{ include('@TilttekSessionScheduler/_badges.html.twig') }}
+            <a href="{{ path('tilttek_session_scheduler_session', {session: session.id}) }}">{{ campaign ? 'session.title'|trans({campaign: session.campaign, when: session_scheduler_title(session)}, domain) : session_scheduler_title(session) }}</a>{{ include('@TilttekSessionScheduler/_badges.html.twig') }}
             <br>{{ include('@TilttekSessionScheduler/_when.html.twig') }}
         </p>
         {%- if replies and session.open and session.asked %}

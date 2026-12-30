@@ -34,6 +34,31 @@ final readonly class GameChooser
      */
     public function suggest(Criteria $criteria): array
     {
+        return \array_slice($this->ranked($criteria), 0, $criteria->limit);
+    }
+
+    /**
+     * The same games when the end cannot move: those that end within the minutes, and those whose playing time is not
+     * known apart, each up to the limit of the criteria.
+     */
+    public function suggestInTime(Criteria $criteria): TimedSuggestions
+    {
+        $ranked = $this->ranked($criteria);
+        $inTime = array_filter($ranked, static fn (Suggestion $suggestion): bool => $suggestion->playtime instanceof Range);
+
+        return new TimedSuggestions(
+            \array_slice($inTime, 0, $criteria->limit),
+            \array_slice(array_diff_key($ranked, $inTime), 0, $criteria->limit),
+        );
+    }
+
+    /**
+     * Every game that suits the criteria, the best first, the limit left aside.
+     *
+     * @return list<Suggestion>
+     */
+    private function ranked(Criteria $criteria): array
+    {
         $owners = array_fill_keys($criteria->library, []);
         $read = 0;
 
@@ -61,7 +86,7 @@ final readonly class GameChooser
 
         usort($suggestions, $this->compare(...));
 
-        return \array_slice($suggestions, 0, $criteria->limit);
+        return $suggestions;
     }
 
     /**

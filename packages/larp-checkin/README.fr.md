@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb3186cfd10edbc1635fa4b0c4d20284bb6e29a929e66b4f304a6db2dff55245 -->
+<!-- phil-dev source-sha256=c1e57346089c5a335e6f34c6426606492806dfaceff58445b1c64ad77eb19eed -->
 # tilttek/larp-checkin
 
 **Accueillir les joueurs d'un GN aux portes de phil/checkin-bundle : des règles d'entrée comme la décharge et le quiz
@@ -35,7 +35,8 @@ enregistrement.
 | `EntryRules`, `EntryRulebook`, `EntryDesk`, `EntryRefusal` : les règles d'entrée et leurs refus | Implémenté et testé, fuzzé |
 | `SiteRegister`, `Presence` : la liste de sécurité et la présence | Implémenté et testé |
 | `AttendanceAwards`, `ExperienceAward` : de l'expérience pour tous ceux qui sont venus | Implémenté et testé |
-| Le bundle : règles et liste des participants dans Doctrine, formulaires d'édition, liste de sécurité à l'écran, dons écrits dans tilttek/progression | Prévu, dans `larp-checkin-bundle` |
+| `Progression\ExperienceJournal` : le don dans tilttek/progression, une fois par partie, celui d'un participant repris seul | Implémenté et testé |
+| Le bundle : règles et liste des participants dans Doctrine, formulaires d'édition, liste de sécurité à l'écran | Prévu, dans `larp-checkin-bundle` |
 
 ## Documentation
 

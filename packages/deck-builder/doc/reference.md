@@ -4,6 +4,7 @@
 |---|---|
 | `Card` | A card as the card catalog gives it: identifier, name and its own number of copies |
 | `Format` | The declared rules of a format: sizes, copies, banned and restricted cards, taboo lists; read from and written to arrays and JSON |
+| `CopiesPer` | What a format counts copies by: each identifier, or each name |
 | `TabooList` | Cards banned or restricted from a day on |
 | `Ruling` | The rules of a format on a day: what bans or restricts a card, and its copies allowed |
 | `Deck` | A deck: its cards in order, its format and its original; changes by new decks; read from and written to arrays and JSON |

@@ -6,6 +6,21 @@ All notable changes to `tilttek/deck-builder` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `CopiesPer` and `Format::$copiesPer`: a format counts the copies of each identifier, as before, or of every card of
+  the same name together, `CopiesPer::Name`, for a catalog that gives each printing its own identifier. A name in excess
+  over several printings is reported once, with the total and the lowest limit among them.
+
+### Changed
+
+- `Format::toArray()` and `toJson()` write `copies_per`, `card` or `name`. A format written before reads as `card`; one
+  written now is refused by 0.1.0.
+
 ## 0.1.0-alpha - 2026-11-13
 
 ### Added

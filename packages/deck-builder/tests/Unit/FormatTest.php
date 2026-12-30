@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\DeckBuilder\ArrayInput;
 use Tilttek\DeckBuilder\Card;
+use Tilttek\DeckBuilder\CopiesPer;
 use Tilttek\DeckBuilder\Exception\InvalidDeck;
 use Tilttek\DeckBuilder\Format;
 use Tilttek\DeckBuilder\TabooList;
@@ -46,6 +47,21 @@ final class FormatTest extends TestCase
         self::assertSame(Card::MAX_COPIES, $format->copies);
         self::assertSame([], $format->banned);
         self::assertSame([], $format->tabooLists);
+    }
+
+    public function testTheCopiesAreCountedPerCardUnlessTheFormatSaysPerName(): void
+    {
+        $format = new Format('f', 'F', copiesPer: CopiesPer::Name);
+
+        self::assertSame(CopiesPer::Name, $format->copiesPer);
+        self::assertSame('name', $format->toArray()['copies_per']);
+        self::assertTrue(Format::fromJson($format->toJson())->equals($format));
+        self::assertSame(CopiesPer::Card, Format::fromArray(['code' => 'f', 'name' => 'F'])->copiesPer);
+
+        $this->expectException(InvalidDeck::class);
+        $this->expectExceptionMessageIsOrContains('The "copies_per" of the format is "card" or "name".');
+
+        Format::fromArray(['code' => 'f', 'name' => 'F', 'copies_per' => 'Name']);
     }
 
     public function testTheBoundsAreAccepted(): void
@@ -145,7 +161,7 @@ final class FormatTest extends TestCase
 
         $json = $format->toJson();
 
-        self::assertSame('{"code":"open","name":"Open « play »","min_size":40,"max_size":null,"copies":3,"banned":["x/1"],"restricted":{"0":1,"y":2},"taboo_lists":[{"code":"t1","effective_from":"2026-01-01","banned":["z"],"restricted":{"w":1}}]}', $json);
+        self::assertSame('{"code":"open","name":"Open « play »","min_size":40,"max_size":null,"copies":3,"copies_per":"card","banned":["x/1"],"restricted":{"0":1,"y":2},"taboo_lists":[{"code":"t1","effective_from":"2026-01-01","banned":["z"],"restricted":{"w":1}}]}', $json);
         self::assertTrue(Format::fromJson($json)->equals($format));
         self::assertTrue(Format::fromArray($format->toArray())->equals($format));
         self::assertFalse(new Format('open', 'Other')->equals($format));

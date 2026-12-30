@@ -10,12 +10,15 @@ return [
     'deptrac' => [
         // The adapters under CheckinBundle\ implement the ports of phil/checkin-bundle: they are a layer of their own,
         // the only one that sees the application layer of the bundle; the rest of the library never sees it.
+        // Progression\ alone sees tilttek/activity, suggested rather than required.
         'layers' => [
-            'TilttekLarpCheckin' => ['^Tilttek\\\\LarpCheckin\\\\(?!CheckinBundle\\\\).*'],
+            'TilttekLarpCheckin' => ['^Tilttek\\\\LarpCheckin\\\\(?!CheckinBundle\\\\|Progression\\\\).*'],
+            'TilttekLarpCheckinProgression' => ['^Tilttek\\\\LarpCheckin\\\\Progression\\\\.*'],
             'TilttekLarpCheckinCheckinBundle' => ['^Tilttek\\\\LarpCheckin\\\\CheckinBundle\\\\.*'],
         ],
         'ruleset' => [
             'TilttekLarpCheckin' => ['DefaultAllowed', 'PhilCheckin', 'TilttekLarpRulesQuiz'],
+            'TilttekLarpCheckinProgression' => ['TilttekLarpCheckin', 'DefaultAllowed', 'TilttekActivity'],
             'TilttekLarpCheckinCheckinBundle' => ['TilttekLarpCheckin', 'DefaultAllowed', 'PhilCheckin', 'TilttekLarpRulesQuiz', 'PhilCheckinBundleApplication'],
         ],
     ],

@@ -21,11 +21,13 @@ use Tilttek\GameNight\Choice\Criteria;
 use Tilttek\GameNight\Choice\GameChooser;
 use Tilttek\GameNight\Choice\OwnedGame;
 use Tilttek\GameNight\Choice\Suggestion;
+use Tilttek\GameNight\Choice\TimedSuggestions;
 use Tilttek\GameNight\Contract\ShelfReader;
 use Tilttek\GameNight\Tests\Unit\Fixture\ListedShelves;
 
 #[CoversClass(GameChooser::class)]
 #[CoversClass(Suggestion::class)]
+#[CoversClass(TimedSuggestions::class)]
 final class GameChooserTest extends TestCase
 {
     private Catalog $catalog;
@@ -73,6 +75,27 @@ final class GameChooserTest extends TestCase
         self::assertTrue($suggestions[1]->players->equals(new Range(2, 4)));
         self::assertTrue($suggestions[1]->playtime?->equals(new Range(30, 60)));
         self::assertSame('g-fits', $suggestions[1]->game);
+    }
+
+    public function testTheGamesWithoutAPlaytimeAreApartWhenTheEndCannotMove(): void
+    {
+        $this->game('g-short', 'Short', new Range(2, 4), new Range(20, 30));
+        $this->game('g-exact', 'Exact', new Range(2, 4), new Range(30, 45));
+        $this->game('g-long', 'Long', new Range(2, 4), new Range(30, 46));
+        $this->game('g-mystery', 'Mystery', new Range(2, 4), null);
+        $this->game('g-riddle', 'Riddle', new Range(2, 4), null);
+        $chooser = new GameChooser($this->catalog, new ListedShelves());
+        $library = ['g-short', 'g-riddle', 'g-exact', 'g-mystery', 'g-long'];
+
+        $suggestions = $chooser->suggestInTime(new Criteria(3, 45, [], $library));
+
+        $this->assertNames(['Exact', 'Short'], $suggestions->inTime);
+        $this->assertNames(['Mystery', 'Riddle'], $suggestions->unknownPlaytime);
+
+        $one = $chooser->suggestInTime(new Criteria(3, 45, [], $library, 1));
+
+        $this->assertNames(['Exact'], $one->inTime);
+        $this->assertNames(['Mystery'], $one->unknownPlaytime);
     }
 
     public function testTheGamesOfTheMembersAreReadFromTheirShelves(): void

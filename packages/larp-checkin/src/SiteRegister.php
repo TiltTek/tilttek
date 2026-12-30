@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\LarpCheckin;
 
+use DateTimeImmutable;
 use Phil\Checkin\Attendance;
 use Phil\Checkin\Contract\CheckInLedger;
 use Tilttek\LarpCheckin\Contract\Roster;
@@ -15,6 +16,9 @@ use Tilttek\LarpCheckin\Exception\InvalidLarpCheckin;
  * asks the ledger by batches, never one participant at a time, and keeps nothing between two calls. A participant
  * who left without being scanned out stays on the list, and so does one whose presence is to verify: the team goes and
  * looks rather than guesses.
+ *
+ * The ledger keeps one attendance per credential, whatever the game. A site that keeps the same credentials from one
+ * game to the next gives the instant its gates open: what the gates saw before belongs to an earlier game.
  */
 final readonly class SiteRegister
 {
@@ -24,9 +28,13 @@ final readonly class SiteRegister
     /** How many credentials the ledger is asked about at once. */
     public const int BATCH = 500;
 
+    /**
+     * @param ?DateTimeImmutable $opensAt the instant the gates of this game open, null when no credential served before
+     */
     public function __construct(
         private CheckInLedger $ledger,
         private Roster $roster,
+        private ?DateTimeImmutable $opensAt = null,
     ) {
     }
 
@@ -87,10 +95,31 @@ final readonly class SiteRegister
 
             foreach ($batch as $participant) {
                 $attendance = $attendances[$participant->credentialId] ?? Attendance::none();
-                $presences[] = new Presence($participant, $attendance->entries, $attendance->inside, $attendance->lastEntryAt, $attendance->toVerify);
+                $presences[] = $this->presence($participant, $attendance);
             }
         }
 
         return $presences;
+    }
+
+    /**
+     * A participant whose last entry is of an earlier game did not come in to this one. The ledger may still have them
+     * inside, for want of an exit scanned then, and their entry refused at the gate, or their exit, now: they are to
+     * verify, since they may be on the site.
+     */
+    private function presence(Participant $participant, Attendance $attendance): Presence
+    {
+        if (!$this->opensAt instanceof DateTimeImmutable || $this->isOfThisGame($attendance->lastEntryAt)) {
+            return new Presence($participant, $attendance->entries, $attendance->inside, $attendance->lastEntryAt, $attendance->toVerify);
+        }
+
+        $seen = array_any([$attendance->lastExitAt, $attendance->turnedAwayAt, $attendance->exitRefusedAt], $this->isOfThisGame(...));
+
+        return new Presence($participant, 0, false, null, $seen && ($attendance->inside || $attendance->toVerify));
+    }
+
+    private function isOfThisGame(?DateTimeImmutable $at): bool
+    {
+        return $at instanceof DateTimeImmutable && $at >= $this->opensAt;
     }
 }

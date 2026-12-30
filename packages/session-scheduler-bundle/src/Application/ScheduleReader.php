@@ -20,6 +20,8 @@ use Tilttek\SessionSchedulerBundle\Application\Contract\ScheduleCatalog;
  */
 final readonly class ScheduleReader
 {
+    private const int SAME_DAY = 100;
+
     public function __construct(
         private SessionStore $store,
         private ScheduleCatalog $catalog,
@@ -143,6 +145,24 @@ final readonly class ScheduleReader
         }
 
         return $coming;
+    }
+
+    /**
+     * The sessions of the same series that start on the same day, in its time zone, whatever became of them, the session
+     * itself included.
+     *
+     * @return list<SeriesSession>
+     */
+    public function sameDay(SeriesSession $read): array
+    {
+        $midnight = $read->session->startsAt->setTime(0, 0);
+        $sessions = [];
+
+        foreach ($this->store->sessions(SessionQuery::ofSeries($read->series->id, $midnight, $midnight->modify('+1 day')), self::SAME_DAY) as $session) {
+            $sessions[] = new SeriesSession($session, $read->series);
+        }
+
+        return $sessions;
     }
 
     /**

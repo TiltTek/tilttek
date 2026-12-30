@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b25a53388788795569782c4b65fe6fc2745008cce023bc419537f50adb6e3a08 -->
+<!-- phil-dev source-sha256=b0f8f198edb5ee14792089738c6c8084afd2198c384ed641f0268211e7c5a0b7 -->
 # Choisir des jeux
 
 `Choice\GameChooser` suggère des jeux pour une table, parmi les jeux que les membres peuvent apporter et ceux que le
@@ -43,6 +43,27 @@ Les suggestions viennent dans cet ordre :
 3. puis les jeux que le plus de gens peuvent apporter : leurs propriétaires, et le club ou la boutique quand il les
    conserve ;
 4. puis par nom, puis par identifiant.
+
+## Quand la fin ne bouge pas
+
+La salle ferme, le dernier autobus part : `GameChooser::suggestInTime()` donne les mêmes jeux en deux listes, et un jeu
+dont personne ne connaît la durée ne passe jamais pour un jeu qui entre dans le temps :
+
+```php
+$left = $night->minutesLeft($clock->now()) - 15; // 15 minutes to set up and tidy up
+
+if ($left > 0) {
+    $suggestions = $chooser->suggestInTime(Criteria::forTable($night, 'table-a', minutes: $left));
+    $suggestions->inTime;          // end within the minutes, by the longest time of their publisher
+    $suggestions->unknownPlaytime; // for the host to judge
+}
+```
+
+`GameNight::minutesLeft()` compte depuis le début tant que la soirée n'a pas commencé, puis depuis maintenant, jusqu'à
+0. `minutes`, sur `Criteria::forNight()` et `forTable()`, remplace les minutes de toute la soirée ; le temps
+d'installer, d'expliquer et de ranger est à vous de l'enlever, car un éditeur le compte rarement. Chaque liste tient
+jusqu'à `limit` jeux, dans l'ordre ci-dessus. À l'écran, donnez un titre à chaque liste, et dites en mots que la durée
+n'est pas connue.
 
 ## Les votes sur lesquels repose une suggestion
 

@@ -19,6 +19,10 @@ Every public type of the package, with its role.
 | `Presence` | A participant as the gates saw them. |
 | `AttendanceAwards` | The experience award of a game to everyone who came. |
 | `ExperienceAward` | One award: game, points, author, reason, instant and recipients. |
+| `Progression\ExperienceJournal` | Writes an award to the journal of tilttek/activity, one activity for each participant, and takes one back. |
+| `Progression\ExperienceSubjects` | The contract that tells whom the experience of the participants goes to. |
+| `Progression\ExperienceSubject` | The member, and their character when a track follows characters. |
+| `Progression\ExperienceReport` | What writing an award did, participant by participant. |
 | `Exception\LarpCheckinExceptionInterface` | Every exception of the library. |
 | `Exception\InvalidLarpCheckin` | A value out of its shape or its bounds. |
 | `Exception\AwardRefused` | An award to no one. |

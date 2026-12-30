@@ -63,6 +63,20 @@ final class GameNightTest extends TestCase
         self::assertSame(1, $night->minutes());
     }
 
+    public function testTheMinutesLeftGoDownFromTheStartToTheEnd(): void
+    {
+        $night = new GameNight('n', new DateTimeImmutable('2027-01-01 19:00 UTC'), new DateTimeImmutable('2027-01-01 22:00 UTC'), 'v', 'h');
+
+        self::assertSame([180, 180, 60, 59, 0, 0], array_map(static fn (string $now): int => $night->minutesLeft(new DateTimeImmutable($now)), [
+            '2027-01-01 12:00 UTC',
+            '2027-01-01 19:00 UTC',
+            '2027-01-01 16:00 -05:00',
+            '2027-01-01 21:00:01 UTC',
+            '2027-01-01 21:59:01 UTC',
+            '2027-01-02 09:00 UTC',
+        ]));
+    }
+
     public function testANightLastsAtMostADay(): void
     {
         $day = new GameNight('n', new DateTimeImmutable('2027-01-01 10:00'), new DateTimeImmutable('2027-01-02 10:00'), 'v', 'h');

@@ -42,6 +42,7 @@ final readonly class SessionLine
         public int $present,
         public int $players,
         public int $quorum,
+        public TitlePrecision $precision,
     ) {
     }
 }

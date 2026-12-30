@@ -27,8 +27,11 @@ export —, every fault an `InvalidDeck`.
 
 1. the size of the deck, against the smallest and the largest deck;
 2. each card, in the deck's order: unknown to the card catalog, banned, restricted below its quantity, or beyond its
-   copies;
+   copies, those of every printing of its name together when the format counts by name;
 3. each card the catalog knows, against the copies the collection owns, when a collection is given.
+
+Counted by name, copies in excess over several printings read `The deck has 5 copies of "Ember Fox" over 2 printings; at
+most 4 are allowed.`: `card` is the printing whose limit applies, `quantity` the total, and `printings` their number.
 
 Every violation is returned, none stops the others. A format the format catalog does not hold throws `UnknownFormat`:
 the deck cannot be checked at all.

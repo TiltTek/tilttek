@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=537faee6c984dad93d59a2f7dc91c1c51adf752b8bfbc1059f88080d0428d0db -->
+<!-- phil-dev source-sha256=a86986c12471ea08c06ad62ed52ed887c9078a570077becc824d88960ec13208 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `tilttek/deck-builder` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `CopiesPer` et `Format::$copiesPer` : un format compte les exemplaires de chaque identifiant, comme avant, ou de
+  toutes les cartes du même nom ensemble, `CopiesPer::Name`, pour un catalogue qui donne à chaque impression son propre
+  identifiant. Un nom en trop sur plusieurs impressions est signalé une seule fois, avec le total et la plus basse
+  limite parmi elles.
+
+### Modifié
+
+- `Format::toArray()` et `toJson()` écrivent `copies_per`, `card` ou `name`. Un format écrit avant se lit comme `card` ;
+  un format écrit maintenant est refusé par la 0.1.0.
 
 ## 0.1.0-alpha - 2026-11-13
 

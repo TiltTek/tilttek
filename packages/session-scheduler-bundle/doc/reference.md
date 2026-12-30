@@ -65,4 +65,5 @@ Their names start with `tilttek_session_scheduler_`:
 | `session_scheduler_kit(component)` | The name of a component of the UX kit in the application. |
 | `session_scheduler_moment(date)` | The date and its time, in its own time zone and the language of the page. |
 | `session_scheduler_day(date)` | The date alone. |
+| `session_scheduler_title(session)` | When a session is, for its title: the day, with the time when its campaign has another session that day, and the offset from UTC when a change of clocks repeats that time. |
 | `session_scheduler_zone(date)` | The name of its time zone. |
