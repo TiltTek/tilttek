@@ -15,6 +15,7 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Tilttek\DiceTowerBundle\Infrastructure\Twig\KitComponents;
+use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\Departures;
 use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\RecordingHub;
 use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\Tables;
 
@@ -97,6 +98,7 @@ final class TestKernel extends Kernel
 
         $services = $container->services();
         $services->set(Tables::class)->args(['table:7']);
+        $services->set(Departures::class)->autoconfigure();
         $services->set(HubInterface::class, RecordingHub::class)->public();
     }
 

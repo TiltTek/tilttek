@@ -14,6 +14,7 @@
 | `Application\TowerRelays` | Hands each entry to the relays, at once or through a bus |
 | `Application\Message\RelayDrop`, `Application\RelayDropHandler` | The message of a relay, with the table and the position, and its handler |
 | `Application\Contract\TableAccess` | Whether the current viewer may watch a table |
+| `Application\Contract\TableDepartures` | Names the events that end an access to tables, whose topics are then renewed |
 | `Application\Contract\TowerPublisher` | Pushes each new entry to the viewers, and tells them of a renewed topic |
 | `Application\Contract\TowerRelay` | Carries each new entry to another channel |
 | `Application\NoTableAccess`, `Application\NoTowerPublisher` | Nobody may watch; nothing is pushed |

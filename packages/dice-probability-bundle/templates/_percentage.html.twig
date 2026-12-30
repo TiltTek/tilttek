@@ -1,0 +1,18 @@
+{#-
+ # A probability in percent, written in the language of the page: one that is possible is never written as zero, nor one
+ # that is not certain as a hundred.
+ #
+ # probability: its Fraction
+ # decimals: how many decimals it is written with
+ -#}
+{%- set domain = 'tilttek_dice_probability' -%}
+{%- set mark = 'number.decimal'|trans({}, domain) -%}
+{%- set least = 10 ** -decimals -%}
+{%- set percentage = (probability.toFloat * 100)|round(decimals) -%}
+{%- if percentage < least and not probability.isZero -%}
+{{ 'number.below'|trans({'%number%': least|number_format(decimals, mark)}, domain) }}
+{%- elseif percentage >= 100 and not probability.complement.isZero -%}
+{{ 'number.above'|trans({'%number%': (100 - least)|number_format(decimals, mark)}, domain) }}
+{%- else -%}
+{{ percentage|number_format(decimals, mark) }}
+{%- endif -%}

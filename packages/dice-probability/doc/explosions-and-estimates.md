@@ -36,12 +36,12 @@ of rolls. The result says so:
 $distribution->isEstimated();          // true
 $distribution->estimate->reason;       // EstimateReason::TooLarge or EstimateReason::Unsupported
 $distribution->estimate->samples;      // 20000
-$distribution->estimate->margin();     // 0.0069: each probability is within 0.69 points, 19 times out of 20
+$distribution->estimate->margin();     // 0.0069: each probability is within 0.69 points, about 19 times out of 20
 ```
 
 The margin is the half-width of the 95 % confidence interval of a probability in the worst case, one half:
-`1.96 × √(0.25 / samples)`. An estimate states no `remaining`: its rolls explode as far as the limits of a roll let
-them.
+`1.96 × √(0.25 / samples)`. It comes from the normal law, an approximation, coarser with few samples. An estimate
+states no `remaining`: its rolls explode as far as the limits of a roll let them.
 
 | Reason | When |
 |---|---|

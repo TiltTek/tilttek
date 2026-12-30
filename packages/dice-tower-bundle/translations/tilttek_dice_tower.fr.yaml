@@ -2,4 +2,8 @@ tower:
     title: Tour de dés
     empty: Aucun jet pour l'instant.
     dropped: non compté
+    group: 'groupe %number% : %total%'
+    partial: des dés ne sont pas listés
     offline: Connexion perdue ; les jets manqués s'afficheront à son retour.
+    offline_without_log: Connexion perdue ; rechargez la page pour voir les jets faits entre-temps.
+    stopped: Les jets en direct sont arrêtés ; rechargez la page pour suivre la table de nouveau.

@@ -145,7 +145,7 @@ final class DiceSkinsTest extends TestCase
 
         $appearance = $skins->appearance($this->member(), 6, Accessibility::HighContrast);
 
-        self::assertSame(['sides' => 6, 'name' => 'Ember', 'source' => 'chosen-for-all', 'skin' => 'ember', 'item' => null, 'high_contrast' => true, 'contrast' => 8.1, 'face' => '#9b1b30', 'ink' => '#ffffff', 'material' => 'solid'], $appearance->toArray());
+        self::assertSame(['sides' => 6, 'name' => 'Ember', 'source' => 'chosen-for-all', 'skin' => 'ember', 'item' => null, 'high_contrast' => true, 'contrast' => 8.09, 'face' => '#9b1b30', 'ink' => '#ffffff', 'material' => 'solid'], $appearance->toArray());
         self::assertSame(Material::Pearl, $skins->appearance($this->member(), 6, Accessibility::Standard)->look->material);
     }
 

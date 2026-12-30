@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=913c05bb96741d53a3710f1e5cf6fd09c73dafedd642f676cebf8694a02dc592 -->
+<!-- phil-dev source-sha256=024a40af8895f0d094de2c201d790e6c0383f0b8768472447e27868865316d5e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `tilttek/dice-probability-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Modifié
+
+- Les nombres suivent la langue de la page : `16,67 %` en français.
+
+### Corrigé
+
+- Une probabilité possible n'est jamais écrite `0,00 %`, ni une probabilité non certaine `100,00 %` : le tableau dit
+  « moins de 0,01 % » et « plus de 99,99 % ». Le graphique n'arrondit plus ses valeurs.
+- Le graphique d'un lancer de plus de 366 valeurs les montre toutes, les voisines réunies en une barre : les plus
+  petites étaient laissées de côté sans un mot.
+- Une expression sans probabilités dit pourquoi dans la langue de la page, quel que soit le refus : les mots anglais des
+  librairies, réglages compris, étaient montrés au joueur.
+- La marge d'une estimation est arrondie vers le haut, et vaut « environ » 19 fois sur 20 : arrondie au plus proche,
+  elle pouvait être plus étroite que le calcul.
 
 ## 0.2.3-alpha - 2026-12-29
 

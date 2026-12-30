@@ -6,6 +6,45 @@ All notable changes to `tilttek/dice-tower-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**When upgrading**: a template or a code that reads the dice of an entry finds the totals of a group apart. See
+[From 0.4 to 0.5](doc/upgrading.md#from-04-to-05).
+
+### Security
+
+- `TableDepartures` names the events of the application that end an access, and the bundle renews the topic of the
+  tables they concern: a viewer removed from a table no longer keeps its live rolls because a call to `renew()` was
+  forgotten.
+
+### Added
+
+- `TowerEntry` gives `droppedAt`, and its payload `dropped_at`: when the roll fell in the tower, which may be long after
+  it was rolled.
+- The values `stopped`, `group` and `partial` of the controller, and their words in the catalogues.
+
+### Changed
+
+- `TowerView` no longer gives the totals of a group among the `dice`: `groups` holds each expression with its total and
+  its dice, and `loose` the dice rolled outside the groups.
+
+### Fixed
+
+- Without any custom die, the live rolls appear again: the page gave the controller an empty list where it reads an
+  object, and no new roll was shown.
+- A custom die whose faces are identified by numbers shows the face it fell on: the tower showed the label of another
+  face, or its value alone.
+- The dice of a group are shown with their total, and those of a group left out are said not to count: totals and faces
+  were listed together.
+- A roll of many additions keeps its dice, and one of more than 500 dice says that some are not listed: the total was
+  right, the detail cut without a word.
+- The tower says when its live rolls have stopped for good, access refused or no route of the missed entries, instead of
+  promising the missed rolls.
+- A hub that refuses the connection, its cookie expired, is subscribed to again with a new one: the live rolls stopped
+  without a word.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

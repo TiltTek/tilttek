@@ -55,6 +55,8 @@ tilttek_dice_tower:
     resource: '@TilttekDiceTowerBundle/config/routes.php'
 ```
 
+Without this route, a page cannot read what it missed: after a lost connection, only a reload shows those rolls.
+
 ## The overlay
 
 The overlay is drawn with the `Card` recipe of the PHIL UX kit, which the Symfony UX Toolkit installs, and its

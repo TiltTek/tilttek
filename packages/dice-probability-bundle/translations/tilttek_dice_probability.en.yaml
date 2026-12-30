@@ -12,8 +12,15 @@ summary:
     range: 'Range'
     range_value: '%minimum% to %maximum%'
 estimate:
-    too-large: 'Estimated from %samples% rolls, the exact computation being too large: each probability is within %margin% points, 19 times out of 20.'
-    unsupported: 'Estimated from %samples% rolls, the exact computation not following this expression: each probability is within %margin% points, 19 times out of 20.'
+    too-large: 'Estimated from %samples% rolls, the exact computation being too large: each probability is within %margin% points, about 19 times out of 20.'
+    unsupported: 'Estimated from %samples% rolls, the exact computation not following this expression: each probability is within %margin% points, about 19 times out of 20.'
+chart:
+    grouped: 'Each bar is the mean of up to %count% neighbouring values; the table gives every one.'
+number:
+    decimal: '.'
+    thousands: ','
+    below: 'less than %number%'
+    above: 'more than %number%'
 remaining: 'Explosions are followed to a depth: %probability% % of the rolls would explode further, and are counted lower than they are.'
 table:
     caption: 'Probabilities of %expression%'
@@ -23,10 +30,14 @@ versus:
     first: '%first% is higher'
     tie: 'Both are equal'
     second: '%second% is higher'
-    estimated: 'Estimated: each probability is within %margin% points, 19 times out of 20.'
+    estimated: 'Estimated: each probability is within %margin% points, about 19 times out of 20.'
 error:
     expression: '"%expression%" has no probabilities: %reason%'
 refusal:
+    notation: 'it cannot be read, from character %position% on.'
+    limit: 'it goes past a limit of this site; roll fewer dice.'
+    roll: 'it cannot be rolled as it is written.'
+    computation: 'it is too long to compute, or has no numbers to count; try fewer dice or a simpler roll.'
     combinations: 'the total stands on %combinations% combinations; at most %limit% are listed.'
     groups: 'finding the groups of so many dice would take too long; roll fewer of them.'
     outcomes: 'its distribution has %outcomes% values; at most %limit% are drawn.'

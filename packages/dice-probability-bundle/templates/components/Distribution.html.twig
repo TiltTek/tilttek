@@ -3,7 +3,7 @@
  # the UX kit; inside a recipe, `this` is the recipe, so the component's values are read into variables first. The
  # controls bound to the component are written as the recipes `Input` and `RadioGroup:Item` write theirs, since a
  # `data-model` passed to a child component would bind the child instead. The results are announced politely as they
- # change; an expression that has none says why, in the words of the library or in a reason of the bundle's own.
+ # change; an expression that has none says why, in the language of the page.
  #}
 {%- set domain = 'tilttek_dice_probability' -%}
 {%- set values = {expression: this.expression, versus: this.versus} -%}
@@ -34,7 +34,7 @@
     </div>
     <div class="tilttek-dice-probability__results" aria-live="polite">
         {%- for failure in this.failures %}
-        {%- set reason = failure.key is null ? failure.message : failure.key|trans(failure.parameters, domain) %}
+        {%- set reason = failure.key|trans(failure.parameters, domain) %}
         {% component (tilttek_dice_probability_kit('Alert')) with {variant: 'danger', class: 'tilttek-dice-probability__error'} -%}
         {%- block content -%}
             {%- component (tilttek_dice_probability_kit('Alert:Description')) %}{% block content %}{{ 'error.expression'|trans({'%expression%': failure.expression, '%reason%': reason}, domain) }}{% endblock %}{% endcomponent -%}

@@ -19,7 +19,10 @@ A card of the UX kit, its title, and the last entries of the tower as an ordered
 readers read as it grows, unless `announce` is false. Each entry gives the roller's name when the page knows it, each
 instruction's expression with its total or what it gave, and every die: a face of a custom die by its label, the words
 a screen reader says, and a die that did not count followed by "not counted", not only by a style. An empty tower says
-so, and a status line says when the connection is lost.
+so, and a status line says when the connection is lost, or when the live rolls have stopped.
+
+In a group, `{4d6, 3d8}kh1`, each expression is shown by its number, with its total and its dice: "group 1: 14 [5, 4, 3,
+2]; group 2: 9 [4, 3, 2] (not counted)". A roll of more than 500 dice says that some are not listed.
 
 The classes are hooks for the application's stylesheet:
 
@@ -31,6 +34,8 @@ The classes are hooks for the application's stylesheet:
 | `tilttek-dice-tower__roller` | The roller's name |
 | `tilttek-dice-tower__result` | An instruction |
 | `tilttek-dice-tower__dice`, `tilttek-dice-tower__die`, `is-dropped` | The dice, a die, a die that did not count |
+| `tilttek-dice-tower__group`, `is-dropped` | An expression of a group, one that did not count |
+| `tilttek-dice-tower__partial` | The words of a detail that does not list every die |
 | `tilttek-dice-tower__empty`, `tilttek-dice-tower__status` | The empty tower, the state of the connection |
 
 ## The Stimulus controller
@@ -47,7 +52,10 @@ read.
 
 The same route gives the address of the table's current topic. The controller subscribes again there when it is told
 that the topic was renewed, or when the address read is not the one it subscribed to, the notice having been lost. A
-viewer the route refuses, with 401 or 403, stays offline.
+viewer the route refuses, with 401 or 403, no longer listens, and the status line says so.
+
+A hub that refuses the connection — its cookie, valid for an hour by default, has expired — is subscribed to again after
+one second, then twice as long each time, up to 30 seconds: the read made before gives a new cookie.
 
 | Value | What it holds |
 |---|---|
@@ -57,6 +65,8 @@ viewer the route refuses, with 401 or 403, stays offline.
 | `faces` | The labels of the faces of the custom dice, by die and face |
 | `names` | The names of the rollers, by reference |
 | `dropped`, `offline` | The words of a die that did not count, and of a lost connection |
+| `group`, `partial` | The words of a group, with `%number%` and `%total%`, and of a detail that does not list every die |
+| `stopped` | The words of a tower that no longer listens; the reader has to reload the page |
 | `limit` | How many entries the page keeps, 200 by default |
 
 ## Its event

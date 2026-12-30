@@ -2,4 +2,8 @@ tower:
     title: Dice tower
     empty: No roll yet.
     dropped: not counted
+    group: 'group %number%: %total%'
+    partial: some dice are not listed
     offline: Connection lost; the missed rolls will appear when it comes back.
+    offline_without_log: Connection lost; reload the page to see the rolls made meanwhile.
+    stopped: The live rolls have stopped; reload the page to follow the table again.

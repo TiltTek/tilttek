@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b70e512c75a87ad7d2ab1c846a9f0092e5e532f386ea98c14f23ae1a80d928f5 -->
+<!-- phil-dev source-sha256=bd7601c8f9e2e7be17167ed63a63fe446ca235860101aa4e79846163911e3d2d -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -33,6 +33,37 @@ La surcouche, l'abonnement et la route des entrées manquées le consultent tous
 rien et ne lit rien. Un abonnement donné plus tôt reste ouvert sur le hub : quand l'application cesse d'autoriser un
 spectateur, elle appelle `DiceTower::renew($table)`, qui fait passer la table à un nouveau sujet
 ([La tour en PHP](tower.md)).
+
+## Quand un spectateur perd l'accès
+
+Implémentez `Tilttek\DiceTowerBundle\Application\Contract\TableDepartures` : il nomme les événements de l'application
+qui retirent un accès, et les tables que chacun concerne. Le bundle les écoute et renouvelle le sujet de ces tables, une
+fois chacune :
+
+```php
+use App\Event\SeatLeft;
+use Phil\Resource\ResourceReference;
+use Tilttek\DiceTowerBundle\Application\Contract\TableDepartures;
+
+final readonly class SeatDepartures implements TableDepartures
+{
+    public static function events(): array
+    {
+        return [SeatLeft::class];
+    }
+
+    public function tables(object $event): iterable
+    {
+        return $event instanceof SeatLeft ? [ResourceReference::of('table', $event->tableId)] : [];
+    }
+}
+```
+
+Un service qui l'implémente reçoit l'étiquette `tilttek_dice_tower.departures`. Celui qui ne nomme aucun événement, ou
+une classe qui n'existe pas, arrête la compilation du conteneur. Émettez l'événement une fois l'accès retiré : les pages
+demandent aussitôt le nouveau sujet, et `TableAccess` répond pour elles à ce moment. Un renouvellement qui échoue lève
+son erreur chez le code qui a émis l'événement. Un accès qui expire seul n'émet rien : appelez `DiceTower::renew()` à
+son terme.
 
 ## Relais vers d'autres canaux
 
@@ -78,7 +109,8 @@ Remplacez les gabarits comme pour tout bundle, sous `templates/bundles/TilttekDi
 | `overlay.html.twig` | La carte, sa liste, la tour vide et la ligne d'état, avec les valeurs du contrôleur |
 | `_entry.html.twig` | Une entrée |
 
-Un remplacement garde les mots de chaque dé et les valeurs du contrôleur. Il nomme les composants du kit par
+Un remplacement garde les mots de chaque dé et les valeurs du contrôleur. Celui d'`overlay.html.twig` écrit `faces` et
+`names` avec `JSON_FORCE_OBJECT` : une liste vide arrête le contrôleur. Il nomme les composants du kit par
 `dice_tower_kit()`, afin de suivre le sous-répertoire de l'application. Le contrôleur écrit une nouvelle entrée comme
 le fait `_entry.html.twig` : le remplacement de l'entrée change aussi le `item()` du contrôleur.
 

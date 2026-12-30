@@ -29,6 +29,12 @@ class FakeEventSource {
         this.listeners.error();
     }
 
+    /** An answer of the hub that refuses, after which a browser never connects again by itself. */
+    refuse() {
+        this.readyState = FakeEventSource.CLOSED;
+        this.listeners.error();
+    }
+
     push(message) {
         this.listeners.message({ data: JSON.stringify(message) });
     }
@@ -42,6 +48,18 @@ class FakeElement {
     children = [];
     dataset = {};
     textContent = '';
+
+    constructor(tag = 'div') {
+        this.tag = tag;
+    }
+
+    /** The markup of the element, without its attributes other than the class. */
+    get html() {
+        const name = undefined === this.className ? '' : ` class="${this.className}"`;
+        const inside = this.children.map((child) => (child instanceof FakeElement ? child.html : child)).join('');
+
+        return `<${this.tag}${name}>${this.textContent}${inside}</${this.tag}>`;
+    }
 
     append(...children) {
         for (const child of children) {
@@ -61,8 +79,8 @@ class FakeElement {
     }
 }
 
-export function element() {
-    return new FakeElement();
+export function element(tag) {
+    return new FakeElement(tag);
 }
 
 export function installBrowser() {

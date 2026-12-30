@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\DiceSkins;
 
+use RoundingMode;
+
 /**
  * The appearance a die of a member is shown with, ready for the renderer: the name of its skin or of the die owned,
  * its look, where it comes from, and whether it was adapted for high contrast. The appearance never changes the
@@ -78,7 +80,7 @@ final readonly class DieAppearance
             'skin' => $this->skin,
             'item' => $this->item,
             'high_contrast' => $this->highContrast,
-            'contrast' => round($this->look->contrast(), 2),
+            'contrast' => round($this->look->contrast(), 2, RoundingMode::NegativeInfinity),
             ...$this->look->toArray(),
         ];
     }

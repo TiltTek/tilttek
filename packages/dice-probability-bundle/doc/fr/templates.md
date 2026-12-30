@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbbcd2a01afb37ac4f49920da63686d5531854003740c4c569af595520f7e5ae -->
+<!-- phil-dev source-sha256=9422e4c9773e7b09386e9ca0c54488d85144f6c98d4bf8e6bfb41b14a005e648 -->
 # Gabarits
 
 ## Fonctions Twig
@@ -50,6 +50,12 @@ lui. Le pourcentage à côté dit la probabilité dans les deux cas.
 - un tableau du kit, `Table`, de chaque valeur avec sa probabilité, au moins et au plus, chacune en pourcentage et,
   quand elle est assez courte, en fraction irréductible.
 
+Au-delà de 366 valeurs, le plus que le `Chart` du kit dessine, chaque barre est la moyenne de valeurs voisines, et la page
+le dit.
+
+Le signe décimal suit la langue de la page ; `locale` est la langue de la notation seulement. Une probabilité possible
+n'est jamais écrite `0,00 %`, ni une probabilité non certaine `100,00 %` : « moins de 0,01 % », « plus de 99,99 % ».
+
 Avec une seconde expression, il montre d'abord à quelle fréquence chacune est plus haute et à quelle fréquence les deux
 sont égales, puis les deux tableaux.
 
@@ -60,7 +66,7 @@ se chargent pas.
 
 L'apparence est celle des recettes du kit et de phil-ux. Les classes, pour la mettre davantage en forme :
 `tilttek-dice-probabilities`, `tilttek-dice-probabilities__versus`, `tilttek-dice-distribution`, `__summary`,
-`__estimate`, `__remaining`, `__chart`, `__table`, et `tilttek-dice-probability` avec `__fraction` pour chaque
+`__estimate`, `__remaining`, `__chart`, `__grouped`, `__table`, et `tilttek-dice-probability` avec `__fraction` pour chaque
 probabilité.
 
 ## Le composant
@@ -75,9 +81,8 @@ probabilités pendant la saisie, sans recharger la page. Les champs sont le `Fie
 le choix du graphique est un `RadioGroup` dans un ensemble de champs avec sa légende ; les champs de texte et les
 boutons radio sont écrits avec le balisage de `Input` et de `RadioGroup:Item` du kit, puisqu'un `data-model` donné à un
 composant enfant lierait l'enfant au lieu du champ. Les résultats sont annoncés poliment aux lecteurs d'écran
-(`aria-live="polite"`). Une expression sans probabilités dit pourquoi dans l'`Alert` du kit : avec les mots de
-`tilttek/dice` et de `tilttek/dice-probability` ou, pour un refus du bundle (groupes trop longs à chercher, trop de
-valeurs, limite de débit atteinte), avec sa raison traduite.
+(`aria-live="polite"`). Une expression sans probabilités dit pourquoi dans l'`Alert` du kit, dans la langue de la page ;
+`error()` et `versusError()` gardent les mots de la librairie, pour l'application.
 
 Chaque fois que le navigateur renvoie les expressions, un calcul est compté contre la limite de débit du client ; la
 [configuration](configuration.md#la-limite-de-débit-du-composant) la règle, ou la désactive.

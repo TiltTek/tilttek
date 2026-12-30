@@ -3,16 +3,27 @@
  #
  # entry: an entry of DiceTowerExtension::view()
  #}
+{%- macro dice(dice, mentioned) -%}
+    {%- for die in dice -%}
+        <span class="tilttek-dice-tower__die{{ die.kept ? '' : ' is-dropped' }}">{{ die.label }}{% if mentioned and not die.kept %} ({{ 'tower.dropped'|trans({}, 'tilttek_dice_tower') }}){% endif %}</span>{{ loop.last ? '' : ', ' }}
+    {%- endfor -%}
+{%- endmacro -%}
 <li class="tilttek-dice-tower__entry" data-position="{{ entry.position }}">
     {%- if entry.name is not null %}<span class="tilttek-dice-tower__roller">{{ entry.name }}</span> {% endif -%}
     {%- for result in entry.results %}
     <span class="tilttek-dice-tower__result"><code>{{ result.expression }}</code>
         {%- if result.total is not null %} = <output>{{ result.total }}</output>{% elseif result.text is not null %} : <output>{{ result.text }}</output>{% endif -%}
-        {%- if result.dice is not empty %} <span class="tilttek-dice-tower__dice">
-            {%- for die in result.dice -%}
-            <span class="tilttek-dice-tower__die{{ die.kept ? '' : ' is-dropped' }}">{{ die.label }}{% if not die.kept %} ({{ 'tower.dropped'|trans({}, 'tilttek_dice_tower') }}){% endif %}</span>{{ loop.last ? '' : ', ' }}
+        {%- if result.groups is not empty %} <span class="tilttek-dice-tower__dice">
+            {%- for group in result.groups -%}
+            <span class="tilttek-dice-tower__group{{ group.kept ? '' : ' is-dropped' }}">{{ 'tower.group'|trans({'%number%': group.number, '%total%': group.total}, 'tilttek_dice_tower') }}
+                {%- if group.dice is not empty %} [{{ _self.dice(group.dice, group.kept) }}]{% endif -%}
+                {%- if not group.kept %} ({{ 'tower.dropped'|trans({}, 'tilttek_dice_tower') }}){% endif -%}
+            </span>{{ loop.last ? '' : '; ' }}
             {%- endfor -%}
-        </span>{% endif -%}
+            {%- if result.loose is not empty %}; {{ _self.dice(result.loose, true) }}{% endif -%}
+        </span>
+        {%- elseif result.dice is not empty %} <span class="tilttek-dice-tower__dice">{{ _self.dice(result.dice, true) }}</span>{% endif -%}
+        {%- if result.partial %} <span class="tilttek-dice-tower__partial">({{ 'tower.partial'|trans({}, 'tilttek_dice_tower') }})</span>{% endif -%}
     </span>
     {%- endfor -%}
 </li>

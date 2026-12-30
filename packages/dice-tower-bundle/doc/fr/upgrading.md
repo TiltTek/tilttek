@@ -1,5 +1,26 @@
-<!-- phil-dev source-sha256=5cd23baf6bebf4ea9348aec784f73e7b27931663a5ab629c096351a8cc96e9d7 -->
+<!-- phil-dev source-sha256=f4cb4f93dba7da0a3d3e34f77b9d79b2b717c4a7df7c4b2dbc3aee5b11765c45 -->
 # Mise à niveau
+
+## De 0.4 à 0.5
+
+**Gabarits et code qui lisent `view.results[].dice`.** Les sommes d'un groupe, `{4d6, 3d8}kh1`, ne sont plus parmi les
+dés : elles sont dans `groups`, chacune avec son numéro, sa somme, si elle a compté et ses dés, et `loose` contient les
+dés lancés hors des groupes. Les dés d'une somme écartée sont maintenant `kept: false`. Une copie d'`_entry.html.twig`
+laissée telle quelle montre les dés sans les sommes ; reprenez celle du bundle pour montrer les groupes et les mots d'un
+détail partiel.
+
+**Une copie d'`overlay.html.twig`** écrit `faces` avec `JSON_FORCE_OBJECT`, et donne au contrôleur ses nouvelles valeurs
+`stopped`, `group` et `partial`.
+
+**Un catalogue dans une autre langue** gagne `tower.group`, `tower.partial`, `tower.offline_without_log` et
+`tower.stopped`.
+
+**La charge utile** gagne `dropped_at`, et `partial`, `group`, `place` et `totals` dans les résultats ; rien n'en est
+retiré. Les sommes d'un groupe qui les trie sont maintenant dans l'ordre de ses expressions.
+
+Il n'y a pas de migration. L'accès d'un spectateur qui part est renouvelé pour vous dès qu'un
+[`TableDepartures`](extension-points.md#quand-un-spectateur-perd-laccès) nomme les événements de l'application ; d'ici
+là, continuez d'appeler `renew()`.
 
 ## De 0.3 à 0.4
 

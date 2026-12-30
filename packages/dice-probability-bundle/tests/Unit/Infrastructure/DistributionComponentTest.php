@@ -73,12 +73,19 @@ final class DistributionComponentTest extends TestCase
         self::assertNotNull($component->distribution());
     }
 
-    public function testTheFailuresSayWhyInTheWordsOfTheLibraryOrInAReasonOfTheBundle(): void
+    public function testTheFailuresSayWhyInAReasonOfTheBundle(): void
     {
         $component = $this->component();
         $component->expression = '2x6';
 
-        self::assertSame([['expression' => '2x6', 'message' => 'Unexpected "x" at position 1 of "2x6".', 'key' => null, 'parameters' => []]], $component->failures());
+        self::assertSame([['expression' => '2x6', 'message' => 'Unexpected "x" at position 1 of "2x6".', 'key' => 'refusal.notation', 'parameters' => ['%position%' => 2]]], $component->failures());
+
+        foreach (['11d6o2' => 'refusal.computation', '1d{symbols}' => 'refusal.computation', '101d6' => 'refusal.limit', '1d6/0' => 'refusal.roll', '1d6/(1d2-1)' => 'refusal.roll'] as $expression => $key) {
+            $component = $this->component();
+            $component->expression = $expression;
+
+            self::assertSame([[$key, []]], array_map(static fn (array $failure): array => [$failure['key'], $failure['parameters']], $component->failures()), $expression);
+        }
 
         $component = $this->component();
         $component->versus = '10d1000';

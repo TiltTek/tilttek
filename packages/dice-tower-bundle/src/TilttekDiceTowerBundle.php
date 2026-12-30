@@ -14,6 +14,7 @@ use Symfony\Component\Mercure\HubInterface;
 use Tilttek\DiceTowerBundle\Application\DiceTower;
 use Tilttek\DiceTowerBundle\Application\TowerTopics;
 use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
+use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\TableDeparturesPass;
 use Tilttek\DiceTowerBundle\Infrastructure\DependencyInjection\TowerServices;
 
 /**
@@ -40,6 +41,7 @@ final class TilttekDiceTowerBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new KitSubdirectoryPass());
+        $container->addCompilerPass(new TableDeparturesPass());
     }
 
     #[Override]

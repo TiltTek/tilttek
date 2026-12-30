@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=804b985880a74c6ad3a22ee60bdca567b70eac98cc0bb0b9f01329ca6e8f10fe -->
+<!-- phil-dev source-sha256=9e62c479d8c2e57d79577f140876066b9bcd9b26a7e4c67c1869c52ce83e2fcf -->
 # Points d'extension
 
 ## Gabarits
@@ -25,8 +25,11 @@ leurs parties.
 ## Traductions
 
 Les mots sont dans le domaine `tilttek_dice_probability`, en anglais et en français. Pour une autre langue, ajoutez un
-fichier `translations/tilttek_dice_probability.<locale>.yaml` avec les clés des fichiers du bundle. Les raisons des
-refus du bundle sont sous `refusal` : `groups`, `outcomes` avec `%outcomes%` et `%limit%`, et `throttled`.
+fichier `translations/tilttek_dice_probability.<locale>.yaml` avec les clés des fichiers du bundle. Les raisons pour
+lesquelles une expression n'a pas de probabilités sont sous `refusal` : `notation` avec `%position%`, `limit`, `roll`,
+`computation`, `groups`, `outcomes` avec `%outcomes%` et `%limit%`, et `throttled`. L'écriture des nombres est sous
+`number` : `decimal` et `thousands`, les signes, `below` et `above` avec `%number%`. Un catalogue qui ne les a pas prend
+ceux de la langue de repli du traducteur.
 
 ## La limite de débit
 

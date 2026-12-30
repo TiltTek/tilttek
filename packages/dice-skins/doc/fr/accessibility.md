@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3b8df5d90422fd8ad914dd0a19553d7c0222fa49a8c65af70c30eb1ffed29ab -->
+<!-- phil-dev source-sha256=f1b9021be1851595178c8bfd9bd3da322e32b35a0c92705bc4a60890b4c36beb -->
 # Accessibilité
 
 ## Des chiffres lisibles
@@ -9,7 +9,7 @@ le niveau AA pour le texte ; `Skin` refuse une apparence qui n'y arrive pas, pou
 types. Un dé d'un ensemble n'a qu'une couleur : son encre est noire ou blanche, selon celle qui ressort le plus — 4,58:1
 au moins sur n'importe quelle couleur.
 
-`DieAppearance::toArray()` donne le ratio, arrondi à deux décimales, pour une page qui l'affiche.
+`DieAppearance::toArray()` donne le ratio, arrondi vers le bas à deux décimales, pour une page qui l'affiche.
 
 ## Contraste élevé
 

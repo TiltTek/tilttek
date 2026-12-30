@@ -6,6 +6,25 @@ All notable changes to `tilttek/dice-probability-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+### Changed
+
+- The numbers follow the language of the page: `16,67 %` in French.
+
+### Fixed
+
+- A probability that is possible is never written `0.00 %`, nor one that is not certain `100.00 %`: the table says
+  "less than 0.01 %" and "more than 99.99 %". The chart no longer rounds its values.
+- The chart of a roll of more than 366 values shows them all, neighbours grouped in one bar: the lowest values were left
+  out without a word.
+- An expression without probabilities says why in the language of the page, whatever refused it: the English words of
+  the libraries, settings included, were shown to the player.
+- The margin of an estimate is rounded up, and holds "about" 19 times out of 20: rounded to the nearest, it could be
+  narrower than the computation gives.
+
 ## 0.2.3-alpha - 2026-12-29
 
 ### Security

@@ -6,6 +6,7 @@ namespace Tilttek\DiceTowerBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
@@ -13,16 +14,22 @@ use Tilttek\Dice\Custom\CustomDice;
 use Tilttek\Dice\Custom\DieDefinition;
 use Tilttek\Dice\Custom\Face;
 use Tilttek\DiceBundle\Infrastructure\Twig\DiceExtension;
+use Tilttek\DiceTowerBundle\Application\RollSummary;
 use Tilttek\DiceTowerBundle\Application\TowerEntry;
 use Tilttek\DiceTowerBundle\Infrastructure\Twig\TowerView;
+use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\GroupedRolls;
 use Tilttek\DiceTowerBundle\Tests\Unit\Fixture\Tower;
 
+/**
+ * @phpstan-import-type Instruction from RollSummary
+ */
 #[CoversClass(TowerView::class)]
 final class TowerViewTest extends TestCase
 {
     public function testAnEntryInWordsWithTheLabelsOfTheFaces(): void
     {
         $view = new TowerView(Tower::customDice());
+        $plain = ['groups' => [], 'loose' => [], 'partial' => false];
 
         self::assertSame(['coin' => ['heads' => 'Heads', 'tails' => 'Tails']], $view->faces());
         self::assertSame(
@@ -31,11 +38,11 @@ final class TowerViewTest extends TestCase
                 'roller' => 'member:1',
                 'name' => 'Aelis',
                 'results' => [
-                    ['expression' => '2d6kh1', 'total' => 4, 'text' => null, 'dice' => [['label' => '4', 'kept' => true], ['label' => '2', 'kept' => false]]],
-                    ['expression' => '2d{coin}', 'total' => null, 'text' => 'heads, 3', 'dice' => [['label' => 'Heads', 'kept' => true], ['label' => '0', 'kept' => true], ['label' => '7', 'kept' => true]]],
-                    ['expression' => '1d{gem}', 'total' => null, 'text' => 'red', 'dice' => [['label' => '2', 'kept' => true]]],
-                    ['expression' => '6', 'total' => null, 'text' => null, 'dice' => []],
-                    ['expression' => '', 'total' => null, 'text' => null, 'dice' => []],
+                    ['expression' => '2d6kh1', 'total' => 4, 'text' => null, 'dice' => [['label' => '4', 'kept' => true], ['label' => '2', 'kept' => false]], ...$plain],
+                    ['expression' => '2d{coin}', 'total' => null, 'text' => 'heads, 3', 'dice' => [['label' => 'Heads', 'kept' => true], ['label' => '0', 'kept' => true], ['label' => '7', 'kept' => true]], ...$plain],
+                    ['expression' => '1d{gem}', 'total' => null, 'text' => 'red', 'dice' => [['label' => '2', 'kept' => true]], ...$plain],
+                    ['expression' => '6', 'total' => null, 'text' => null, 'dice' => [], ...$plain],
+                    ['expression' => '', 'total' => null, 'text' => null, 'dice' => [], ...$plain],
                 ],
             ],
             $view->entry($this->entry('member:1'), ['member:1' => 'Aelis', 'member:2' => 'Brom']),
@@ -53,6 +60,48 @@ final class TowerViewTest extends TestCase
         ));
 
         self::assertSame(['coin' => ['heads' => 'Heads', 'tails' => 'Tails'], 'gem' => ['red' => 'Red', 'blue' => 'Blue']], $view->faces());
+    }
+
+    public function testAFaceIdentifiedByANumberKeepsItsLabel(): void
+    {
+        $view = new TowerView(new CustomDice(
+            new DieDefinition('gem', new Face('1', 'Ruby', 5), new Face('0', 'Pearl', 7)),
+            new DieDefinition('rune', new Face('01', 'Sun', 1), new Face('1', 'Moon', 2)),
+        ));
+
+        self::assertSame(['gem' => [1 => 'Ruby', 0 => 'Pearl'], 'rune' => ['01' => 'Sun', 1 => 'Moon']], $view->faces());
+
+        $entry = new TowerEntry(1, 'table:7', 'abc', null, new DateTimeImmutable('2026-11-12'), [
+            ['expression' => '2d{gem}', 'total' => 12, 'output' => 12, 'sets' => [['notation' => '2d{gem}', 'die' => 'gem', 'dice' => [['value' => 5, 'face' => '1', 'kept' => true], ['value' => 7, 'face' => '0', 'kept' => true]]]]],
+        ]);
+        self::assertSame(['Ruby', 'Pearl'], array_column($view->entry($entry)['results'][0]['dice'], 'label'));
+    }
+
+    /**
+     * @param Instruction          $entry
+     * @param array<string, mixed> $expected
+     */
+    #[DataProviderExternal(GroupedRolls::class, 'views')]
+    public function testTheDiceOfAGroupAreShownWithTheirTotal(array $entry, array $expected): void
+    {
+        $view = new TowerView(Tower::customDice());
+
+        self::assertSame($expected, $view->entry(new TowerEntry(1, 'table:7', 'abc', null, new DateTimeImmutable('2026-11-12'), [$entry]))['results'][0]);
+    }
+
+    public function testATotalThatIsNotListedLeavesItsDiceOutsideTheGroups(): void
+    {
+        $die = ['value' => 3, 'face' => null, 'kept' => true];
+        $view = new TowerView(Tower::customDice())->entry(new TowerEntry(1, 'table:7', 'abc', null, new DateTimeImmutable('2026-11-12'), [
+            ['expression' => '{1d4, 1d6}kh1', 'total' => 3, 'output' => 3, 'partial' => true, 'sets' => [
+                ['notation' => '{1d4, 1d6}kh1', 'die' => null, 'dice' => [$die], 'group' => null, 'place' => null, 'totals' => true],
+                ['notation' => '1d6', 'die' => null, 'dice' => [$die], 'group' => 0, 'place' => 1, 'totals' => false],
+            ]],
+        ]))['results'][0];
+
+        self::assertSame([['label' => '3', 'kept' => true]], $view['loose']);
+        self::assertSame([['number' => 1, 'total' => 3, 'kept' => true, 'dice' => []]], $view['groups']);
+        self::assertTrue($view['partial']);
     }
 
     public function testTheLabelsAndTextsGoThroughTheTranslatorOfTheDice(): void
