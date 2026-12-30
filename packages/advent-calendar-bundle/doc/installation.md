@@ -70,7 +70,11 @@ block `body`. It is built of the recipes `Card`, `Badge`, `Button` and `Alert` o
 kit, and of its `Celebration` when the celebration is enabled:
 
 ```sh
-php bin/console ux:install card badge button alert celebration --kit=phil
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge button alert celebration; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 The Stimulus controller ships in `assets/`; with Symfony UX's StimulusBundle and the AssetMapper or Webpack Encore, it

@@ -84,7 +84,11 @@ autre — et remplissent son bloc `body`. Ils sont construits des recettes `Card
 de UX Toolkit, comme le kit PHIL UX :
 
 ```sh
-php bin/console ux:install card badge button alert --kit=phil
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge button alert; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 ## Le contrôleur

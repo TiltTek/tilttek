@@ -41,7 +41,11 @@ For the components, register `TwigComponentBundle`, and install the recipes of t
 with:
 
 ```sh
-php bin/console ux:install card badge
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 ## The table of the draws

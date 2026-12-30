@@ -41,7 +41,11 @@ auditeurs que l'application assoit s'abonnent ; un son caché leur parvient sans
 
 ```sh
 composer require tilttek/soundboard-bundle symfony/mercure-bundle
-php bin/console ux:install card button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card button; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 ```yaml

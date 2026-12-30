@@ -97,7 +97,11 @@ Les gabarits sont construits avec les recettes `Card`, `Badge`, `Button`, `Alert
 l'application installe par le Symfony UX Toolkit :
 
 ```sh
-php bin/console ux:install card badge button alert celebration --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge button alert celebration; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Les contrôleurs Stimulus sont dans `assets/` du bundle, sous le nom `@tilttek/escape-room` ; avec StimulusBundle et

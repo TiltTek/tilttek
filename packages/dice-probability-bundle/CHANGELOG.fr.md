@@ -25,6 +25,8 @@ La prochaine version est la 0.2.4-alpha.
   librairies, réglages compris, étaient montrés au joueur.
 - La marge d'une estimation est arrondie vers le haut, et vaut « environ » 19 fois sur 20 : arrondie au plus proche,
   elle pouvait être plus étroite que le calcul.
+- La documentation et le commentaire de la recette Flex installent les recettes du kit une à la fois, et la documentation
+  dit que `symfony/http-client` est nécessaire : la commande en nommait plusieurs, ce que `ux:install` refuse.
 
 ## 0.2.3-alpha - 2026-12-29
 

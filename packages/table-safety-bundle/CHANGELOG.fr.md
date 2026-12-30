@@ -18,6 +18,9 @@ La prochaine version est la 0.5.1-alpha.
   StimulusBundle lui donne le nom que les pages emploient, `tilttek--table-safety--signals`, au lieu de
   `tilttek--table-safety-bundle--signals` ; et le bundle ajoute son dossier `assets/src` à AssetMapper. Voir
   [Le contrôleur des signaux](doc/fr/upgrading.md#le-contrôleur-des-signaux).
+- La documentation installe les recettes du kit une à la fois, depuis l'adresse du kit PHIL UX, et dit que
+  `symfony/http-client` est nécessaire : sa commande en nommait plusieurs et un kit que le Toolkit ne connaît pas, ce que
+  `ux:install` refuse.
 
 ## 0.5.0-alpha - 2026-12-29
 
