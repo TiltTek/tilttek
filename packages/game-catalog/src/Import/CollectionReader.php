@@ -100,7 +100,7 @@ final readonly class CollectionReader
                     $quote = strpos($contents, '"', $quote + 1);
 
                     if (false === $quote) {
-                        throw InvalidCollectionFile::because(\sprintf('The quote opened on line %d of the collection file is never closed.', substr_count($contents, "\n", 0, $opened) + 1));
+                        throw InvalidCollectionFile::because(\sprintf('The quote opened on line %d of the collection file is never closed.', substr_count($contents, "\n", length: $opened) + 1));
                     }
 
                     $offset = $quote + 1;
