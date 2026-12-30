@@ -12,6 +12,7 @@ use Tilttek\DeckBuilder\Catalog\InMemoryCardCatalog;
 use Tilttek\DeckBuilder\Catalog\InMemoryFormatCatalog;
 use Tilttek\DeckBuilder\Catalog\OwnedCardList;
 use Tilttek\DeckBuilder\Contract\OwnedCards;
+use Tilttek\DeckBuilder\CopiesPer;
 use Tilttek\DeckBuilder\Deck;
 use Tilttek\DeckBuilder\DeckValidator;
 use Tilttek\DeckBuilder\Exception\UnknownFormat;
@@ -172,5 +173,75 @@ final class DeckValidatorTest extends TestCase
         $this->expectExceptionMessageIsOrContains('The format "nope" is not in the format catalog.');
 
         $this->validator->validate(new Deck('d', 'D', 'nope'), new DateTimeImmutable());
+    }
+
+    public function testCopiesCountedByNameAddEveryPrinting(): void
+    {
+        $violations = $this->printings(CopiesPer::Name, ['fox-1' => 3, 'owl' => 5, 'fox-2' => 2])->violations;
+
+        self::assertSame([
+            ['too-many-copies', 'The deck has 5 copies of "Ember Fox" over 2 printings; at most 4 are allowed.', 'fox-1', ['card' => 'fox-1', 'quantity' => 5, 'limit' => 4, 'printings' => 2]],
+            ['too-many-copies', 'The deck has 5 copies of "Night Owl" (owl); at most 4 are allowed.', 'owl', ['card' => 'owl', 'quantity' => 5, 'limit' => 4]],
+        ], array_map(static fn (Violation $violation): array => array_values($violation->toArray()), $violations));
+        self::assertTrue($this->printings(CopiesPer::Name, ['fox-1' => 2, 'fox-2' => 2])->isValid());
+    }
+
+    public function testCopiesCountedByCardKeepEachPrintingApart(): void
+    {
+        self::assertTrue($this->printings(CopiesPer::Card, ['fox-1' => 4, 'fox-2' => 4])->isValid());
+    }
+
+    public function testTheLowestLimitAmongThePrintingsHoldsForTheName(): void
+    {
+        $violations = $this->printings(CopiesPer::Name, ['fox-1' => 1, 'fox-2' => 1, '1984' => 1])->violations;
+
+        self::assertSame(['The deck has 3 copies of "Ember Fox" over 3 printings; the format "league" restricts it to 2.'], array_column($violations, 'message'));
+        self::assertSame('1984', $violations[0]->card);
+        self::assertSame(['card' => '1984', 'quantity' => 3, 'limit' => 2, 'printings' => 3, 'by' => 'the format "league"'], $violations[0]->values);
+    }
+
+    public function testABannedPrintingIsReportedAloneAndLeftOutOfTheCount(): void
+    {
+        self::assertSame(
+            ['"Ember Fox" (fox-0) is banned by the format "league".'],
+            $this->printings(CopiesPer::Name, ['fox-0' => 3, 'fox-1' => 2, 'fox-2' => 2])->messages(),
+        );
+        self::assertSame(
+            ['The deck has 5 copies of "Ember Fox" over 2 printings; at most 4 are allowed.', '"Ember Fox" (fox-0) is banned by the format "league".'],
+            $this->printings(CopiesPer::Name, ['fox-1' => 3, 'fox-2' => 2, 'fox-0' => 1])->messages(),
+        );
+    }
+
+    public function testEachNameIsCountedAndAnUnknownCardHasNone(): void
+    {
+        self::assertSame(
+            ['The deck has 5 copies of "Ember Fox" over 2 printings; at most 4 are allowed.', 'The card "ghost" is not in the card catalog.', 'The deck has 6 copies of "Night Owl" over 2 printings; at most 4 are allowed.'],
+            $this->printings(CopiesPer::Name, ['fox-1' => 3, 'ghost' => 1, 'owl' => 3, 'fox-2' => 2, 'owl-2' => 3])->messages(),
+        );
+    }
+
+    public function testANumericIdentifierMayComeFirst(): void
+    {
+        self::assertCount(1, $this->printings(CopiesPer::Name, ['1984' => 1, 'fox-1' => 4])->violations);
+    }
+
+    /**
+     * @param array<array-key, int> $cards
+     */
+    private function printings(CopiesPer $copiesPer, array $cards): Validation
+    {
+        $validator = new DeckValidator(
+            new InMemoryCardCatalog(
+                new Card('fox-0', 'Ember Fox'),
+                new Card('fox-1', 'Ember Fox'),
+                new Card('fox-2', 'Ember Fox'),
+                new Card('1984', 'Ember Fox'),
+                new Card('owl', 'Night Owl'),
+                new Card('owl-2', 'Night Owl'),
+            ),
+            new InMemoryFormatCatalog(new Format('league', 'League', copies: 4, banned: ['fox-0'], restricted: ['1984' => 2], copiesPer: $copiesPer)),
+        );
+
+        return $validator->validate(new Deck('d', 'D', 'league', $cards), new DateTimeImmutable('2026-12-30'));
     }
 }

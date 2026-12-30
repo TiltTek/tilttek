@@ -35,10 +35,17 @@ final readonly class DeckValidator
         $format = $this->formats->find($deck->format) ?? throw UnknownFormat::named($deck->format);
         $ruling = $format->rulingOn($on);
         $violations = $this->sizes($deck, $format);
+        $cards = [];
 
         foreach ($deck->cards as $id => $quantity) {
+            $cards[$id] = $this->cards->find((string) $id);
+        }
+
+        $printings = CopiesPer::Name === $format->copiesPer ? $this->printings($cards, $ruling) : [];
+
+        foreach ($deck->cards as $id => $quantity) {
+            $card = $cards[$id];
             $id = (string) $id;
-            $card = $this->cards->find($id);
 
             if (!$card instanceof Card) {
                 $violations[] = new Violation(ViolationType::UnknownCard, \sprintf('The card "%s" is not in the card catalog.', $id), $id, ['card' => $id, 'quantity' => $quantity]);
@@ -46,7 +53,9 @@ final readonly class DeckValidator
                 continue;
             }
 
-            $violation = $this->copies($card, $quantity, $ruling);
+            $violation = isset($printings[$card->name][$id])
+                ? $this->copiesOfName($id, $printings[$card->name], $deck, $ruling)
+                : $this->copies($card, $quantity, $ruling);
 
             if ($violation instanceof Violation) {
                 $violations[] = $violation;
@@ -80,7 +89,56 @@ final readonly class DeckValidator
         return [];
     }
 
-    private function copies(Card $card, int $quantity, Ruling $ruling): ?Violation
+    /**
+     * The cards of the deck that are not banned, by name, then by their identifier in the deck.
+     *
+     * @param array<array-key, ?Card> $cards
+     *
+     * @return array<array-key, non-empty-array<array-key, Card>>
+     */
+    private function printings(array $cards, Ruling $ruling): array
+    {
+        $printings = [];
+
+        foreach ($cards as $id => $card) {
+            if ($card instanceof Card && null === $ruling->bannedBy($card->id)) {
+                $printings[$card->name][$id] = $card;
+            }
+        }
+
+        return $printings;
+    }
+
+    /**
+     * The violation of a name, reported once, in the place of its first printing: the lowest limit among the printings
+     * holds for all of them.
+     *
+     * @param non-empty-array<array-key, Card> $printings
+     */
+    private function copiesOfName(string $id, array $printings, Deck $deck, Ruling $ruling): ?Violation
+    {
+        if ($id !== (string) array_key_first($printings)) {
+            return null;
+        }
+
+        $strictest = $printings[$id];
+        $quantity = 0;
+
+        foreach ($printings as $printed => $printing) {
+            $quantity += $deck->cards[$printed];
+
+            if ($ruling->copyLimit($printing) < $ruling->copyLimit($strictest)) {
+                $strictest = $printing;
+            }
+        }
+
+        return $this->copies($strictest, $quantity, $ruling, $printings);
+    }
+
+    /**
+     * @param array<array-key, Card> $printings the cards counted together, when the format counts by name
+     */
+    private function copies(Card $card, int $quantity, Ruling $ruling, array $printings = []): ?Violation
     {
         $bannedBy = $ruling->bannedBy($card->id);
 
@@ -96,12 +154,18 @@ final readonly class DeckValidator
 
         $restrictedBy = $ruling->restrictedBy($card);
         $values = ['card' => $card->id, 'quantity' => $quantity, 'limit' => $limit];
+        $label = $card->label();
 
-        if (null !== $restrictedBy) {
-            return new Violation(ViolationType::Restricted, \sprintf('The deck has %d copies of %s; %s restricts it to %d.', $quantity, $card->label(), $restrictedBy, $limit), $card->id, $values + ['by' => $restrictedBy]);
+        if (\count($printings) > 1) {
+            $label = \sprintf('"%s" over %d printings', $card->name, \count($printings));
+            $values['printings'] = \count($printings);
         }
 
-        return new Violation(ViolationType::TooManyCopies, \sprintf('The deck has %d copies of %s; at most %d are allowed.', $quantity, $card->label(), $limit), $card->id, $values);
+        if (null !== $restrictedBy) {
+            return new Violation(ViolationType::Restricted, \sprintf('The deck has %d copies of %s; %s restricts it to %d.', $quantity, $label, $restrictedBy, $limit), $card->id, $values + ['by' => $restrictedBy]);
+        }
+
+        return new Violation(ViolationType::TooManyCopies, \sprintf('The deck has %d copies of %s; at most %d are allowed.', $quantity, $label, $limit), $card->id, $values);
     }
 
     /**

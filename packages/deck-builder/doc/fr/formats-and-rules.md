@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=937bfc055366d82e8f67a7ab5069645510ae8964a2fe1e65769a382f22630526 -->
+<!-- phil-dev source-sha256=448eaed1b49f038b0bb27602ea7d0a978cafed3e0bcef387e12652ece22349e4 -->
 # Formats et règles
 
 ## Un format
@@ -12,6 +12,7 @@ bibliothèque ne fait que les appliquer.
 | `minSize` | Le plus petit paquet, de 0 à 100 000 cartes | 1 |
 | `maxSize` | Le plus grand paquet, du plus petit (au moins 1) à 100 000 cartes, ou null pour aucune limite | null |
 | `copies` | Les exemplaires permis de chaque carte qui n'en fixe pas elle-même, de 1 à 999 | 999 |
+| `copiesPer` | Si les exemplaires se comptent par identifiant, `CopiesPer::Card`, ou par nom, `CopiesPer::Name` | `CopiesPer::Card` |
 | `banned` | Les cartes que le format bannit, chacune une fois, jusqu'à 10 000 | Aucune |
 | `restricted` | Les cartes que le format restreint, chacune avec les exemplaires permis, de 1 à 999, jusqu'à 10 000 | Aucune |
 | `tabooLists` | Des listes tabou datées, chaque code et chaque jour une fois, jusqu'à 100 | Aucune |
@@ -24,6 +25,18 @@ copyLimit: 20)` pour une carte de base dont on joue n'importe quel nombre, `copy
 | Le code d'un format ou d'une liste tabou | De 1 à 64 lettres minuscules, chiffres, `_`, `.` ou `-`, commençant par une lettre ou un chiffre |
 | L'identifiant d'une carte ou d'un paquet | De 1 à 255 lettres ASCII, chiffres, `_`, `.`, `:`, `/` ou `-`, commençant par une lettre ou un chiffre |
 | Un nom | De 1 à 200 caractères UTF-8, sans caractères de contrôle ni espaces en bordure |
+
+## Plusieurs impressions d'une carte
+
+Un catalogue donne souvent à chaque impression d'une carte son propre identifiant. Un jeu qui limite le nom, et non
+l'impression, le dit dans son format : `new Format('league', 'League', copies: 4, copiesPer: CopiesPer::Name)`. Trois
+exemplaires d'une impression et deux d'une autre font alors cinq exemplaires de la même carte, signalés une seule fois,
+à la place de la première.
+
+- Deux cartes sont la même quand le catalogue écrit leurs noms exactement pareil, à la lettre près.
+- La plus basse limite parmi les impressions du paquet vaut pour toutes.
+- Les cartes bannies, les restrictions et la collection vont toujours par identifiant : nommez chaque impression d'une
+  carte pour la bannir ou la restreindre.
 
 ## Listes tabou
 
@@ -59,6 +72,7 @@ jamais avec une autre exception.
     "min_size": 40,
     "max_size": 60,
     "copies": 3,
+    "copies_per": "name",
     "banned": ["old-relic"],
     "restricted": {"storm-call": 1},
     "taboo_lists": [

@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=6dd400c727681185654553417004ddb9490b138ed1ab78b191563b0919bc5bc0 -->
+<!-- phil-dev source-sha256=8ab1b5240f6d3d4adedccbb54c53c9629d108a27fd9d888b0f3c93a580de8c05 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `Card` | Une carte telle que le catalogue de cartes la donne : identifiant, nom et son propre nombre d'exemplaires |
 | `Format` | Les règles déclarées d'un format : tailles, exemplaires, cartes bannies et restreintes, listes tabou ; lu et écrit en tableaux et en JSON |
+| `CopiesPer` | Ce par quoi un format compte les exemplaires : chaque identifiant, ou chaque nom |
 | `TabooList` | Des cartes bannies ou restreintes à partir d'un jour |
 | `Ruling` | Les règles d'un format un jour donné : ce qui bannit ou restreint une carte, et ses exemplaires permis |
 | `Deck` | Un paquet : ses cartes dans l'ordre, son format et son original ; changements par de nouveaux paquets ; lu et écrit en tableaux et en JSON |

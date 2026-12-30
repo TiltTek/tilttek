@@ -70,6 +70,10 @@ final readonly class Format
         array $banned = [],
         array $restricted = [],
         array $tabooLists = [],
+        /**
+         * Whether the copies are counted for each identifier, or for every card of the same name together.
+         */
+        public CopiesPer $copiesPer = CopiesPer::Card,
     ) {
         $this->code = Identifiers::code($code, 'format');
         $this->name = Identifiers::name($name, 'format');
@@ -103,7 +107,8 @@ final readonly class Format
      */
     public static function fromArray(mixed $data): self
     {
-        $object = ArrayInput::object($data, 'format', ['code', 'name'], ['min_size', 'max_size', 'copies', 'banned', 'restricted', 'taboo_lists']);
+        $object = ArrayInput::object($data, 'format', ['code', 'name'], ['min_size', 'max_size', 'copies', 'copies_per', 'banned', 'restricted', 'taboo_lists']);
+        $copiesPer = \array_key_exists('copies_per', $object) ? ArrayInput::string($object, 'copies_per', 'format') : CopiesPer::Card->value;
 
         return new self(
             ArrayInput::string($object, 'code', 'format'),
@@ -114,6 +119,7 @@ final readonly class Format
             ArrayInput::strings($object, 'banned', 'format', TabooList::MAX_CARDS),
             ArrayInput::counts($object, 'restricted', 'format', TabooList::MAX_CARDS),
             array_map(TabooList::fromArray(...), ArrayInput::list($object, 'taboo_lists', 'format', self::MAX_TABOO_LISTS)),
+            CopiesPer::tryFrom($copiesPer) ?? throw InvalidDeck::because('The "copies_per" of the format is "card" or "name".'),
         );
     }
 
@@ -150,7 +156,7 @@ final readonly class Format
     }
 
     /**
-     * @return array{code: string, name: string, min_size: int, max_size: ?int, copies: int, banned: list<string>, restricted: array<array-key, int>, taboo_lists: list<array{code: string, effective_from: string, banned: list<string>, restricted: array<array-key, int>}>}
+     * @return array{code: string, name: string, min_size: int, max_size: ?int, copies: int, copies_per: string, banned: list<string>, restricted: array<array-key, int>, taboo_lists: list<array{code: string, effective_from: string, banned: list<string>, restricted: array<array-key, int>}>}
      */
     public function toArray(): array
     {
@@ -160,6 +166,7 @@ final readonly class Format
             'min_size' => $this->minSize,
             'max_size' => $this->maxSize,
             'copies' => $this->copies,
+            'copies_per' => $this->copiesPer->value,
             'banned' => $this->banned,
             'restricted' => $this->restricted,
             'taboo_lists' => array_map(static fn (TabooList $list): array => $list->toArray(), $this->tabooLists),

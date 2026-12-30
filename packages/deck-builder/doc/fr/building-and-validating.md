@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88fadd8242d12048e2cde0fef66cff17210d0e61be90861714df57a55c82a5f7 -->
+<!-- phil-dev source-sha256=6786ad07b78ffc033b96fd5dfa5910bc149b6cdeab4612c303b719c80fefa5cf -->
 # Construire et valider des paquets
 
 ## Un paquet
@@ -29,9 +29,13 @@ formulaire, une exportation —, chaque défaut étant une `InvalidDeck`.
 
 1. la taille du paquet, selon le plus petit et le plus grand paquet ;
 2. chaque carte, dans l'ordre du paquet : inconnue du catalogue de cartes, bannie, restreinte en deçà de sa quantité, ou
-   au-delà de ses exemplaires ;
+   au-delà de ses exemplaires, ceux de toutes les impressions de son nom ensemble quand le format compte par nom ;
 3. chaque carte que le catalogue connaît, selon les exemplaires que la collection possède, quand une collection est
    donnée.
+
+Comptés par nom, des exemplaires en trop sur plusieurs impressions se lisent
+`The deck has 5 copies of "Ember Fox" over 2 printings; at most 4 are allowed.` : `card` est l'impression dont la limite
+s'applique, `quantity` le total, et `printings` leur nombre.
 
 Chaque violation est retournée, aucune n'arrête les autres. Un format que le catalogue de formats ne contient pas lève
 `UnknownFormat` : le paquet ne peut pas être vérifié du tout.

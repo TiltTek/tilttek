@@ -10,6 +10,7 @@ A `Format` declares the rules a deck is built to. The application gives its form
 | `minSize` | The smallest deck, 0 to 100 000 cards | 1 |
 | `maxSize` | The largest deck, from the smallest (at least 1) to 100 000 cards, or null for no limit | null |
 | `copies` | The copies allowed of each card that sets none itself, 1 to 999 | 999 |
+| `copiesPer` | Whether the copies are counted for each identifier, `CopiesPer::Card`, or for each name, `CopiesPer::Name` | `CopiesPer::Card` |
 | `banned` | The cards the format bans, each once, up to 10 000 | None |
 | `restricted` | The cards the format restricts, each with the copies allowed, 1 to 999, up to 10 000 | None |
 | `tabooLists` | Dated taboo lists, each code and day once, up to 100 | None |
@@ -22,6 +23,16 @@ for a basic card any number of which is played, `copyLimit: 1` for a unique one.
 | The code of a format or a taboo list | 1 to 64 lower-case letters, digits, `_`, `.` or `-`, starting with a letter or a digit |
 | The identifier of a card or a deck | 1 to 255 ASCII letters, digits, `_`, `.`, `:`, `/` or `-`, starting with a letter or a digit |
 | A name | 1 to 200 characters of UTF-8, without control characters or surrounding spaces |
+
+## Several printings of a card
+
+A catalog often gives each printing of a card its own identifier. A game that limits the name, not the printing, says so
+in its format: `new Format('league', 'League', copies: 4, copiesPer: CopiesPer::Name)`. Three copies of one printing and
+two of another are then five copies of the same card, reported once, in the place of the first.
+
+- Two cards are the same when the catalog writes their names exactly alike, letter for letter.
+- The lowest limit among the printings in the deck holds for all of them.
+- Bans, restrictions and the collection still go by identifier: list every printing of a card to ban or restrict it.
 
 ## Taboo lists
 
@@ -56,6 +67,7 @@ never another exception.
     "min_size": 40,
     "max_size": 60,
     "copies": 3,
+    "copies_per": "name",
     "banned": ["old-relic"],
     "restricted": {"storm-call": 1},
     "taboo_lists": [
