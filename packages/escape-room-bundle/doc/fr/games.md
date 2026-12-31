@@ -63,8 +63,8 @@ page n'est jamais mise en cache.
 Elle le peut même si le catalogue a changé depuis sa partie — la salle enlevée, une énigme renommée, un indice retiré —,
 alors qu'une telle partie ne se relit plus par `game()` : `consent($id, false)` écrit le retrait dans la partie et le
 résultat tels qu'ils sont gardés, et rend la partie que donne `withoutPuzzles($id)`, avec son équipe, sa séance, ses temps
-et son consentement, mais une progression vide. Ne jouez jamais cette partie. `consent($id, true)` a toujours besoin de la
-salle.
+et son consentement, mais une progression vide. Ne jouez jamais cette partie. `consent($id, true)` a toujours besoin de
+la salle.
 
 ## L'expiration
 

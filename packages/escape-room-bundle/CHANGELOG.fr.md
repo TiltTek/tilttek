@@ -14,7 +14,8 @@ La prochaine version est la 0.7.0-alpha.
 ### Ajouté
 
 - `GameDesk::withoutPuzzles()` : une partie lue sans ses énigmes quand le catalogue a changé depuis, et
-  `GameRecord::$deadline`. Voir [Mettre à niveau](doc/fr/upgrading.md#un-magasin-de-parties-à-vous) pour un `GameStore` à vous.
+  `GameRecord::$deadline`. Voir [Mettre à niveau](doc/fr/upgrading.md#un-magasin-de-parties-à-vous) pour un
+  `GameStore` à vous.
 
 ### Corrigé
 

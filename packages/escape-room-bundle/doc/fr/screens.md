@@ -47,8 +47,8 @@ changer.
 
 Quand la salle, une énigme ou un indice de la partie a quitté le catalogue, qui parle pour l'équipe reçoit une page qui
 dit si son résultat est au classement, avec le bouton qui le retire ; les autres reçoivent un 404. `EscapeRoomAccess` est
-alors interrogé avec une partie sans sa progression, dont la salle peut être une doublure : répondez d'après son équipe ou
-sa séance.
+alors interrogé avec une partie sans sa progression, dont la salle peut être une doublure : répondez d'après son équipe
+ou sa séance.
 
 Le contrôleur Stimulus `tilttek--escape-room--screen` lit l'état — `GET …/state`, le même sans la mise en page — quand
 le hub l'informe que la partie a avancé, ou toutes les quelques secondes sans hub, et ne remplace la copie de la page
