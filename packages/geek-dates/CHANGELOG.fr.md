@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20054667b9c75029f641940a86b71f77790ca68b971f8dd86cc5252967656921 -->
+<!-- phil-dev source-sha256=7d11bc1e92126caf34240698893fac6d08e8b7451fa4b5fdb5f9cb583c11b342 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/geek-dates` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Accepte `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.3-alpha - 2026-12-18
 
