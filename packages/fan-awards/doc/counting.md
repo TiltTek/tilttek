@@ -39,4 +39,6 @@ ceremony lets every fan check how each phase went.
 ## Erasure
 
 `erase($voter)` forgets the voter on every ballot they cast: the ballots stay, anonymous, so that a count made after
-the erasure gives the same result as before it.
+the erasure gives the same result as before it. It forgets who voted, not who is nominated: a nominee that names this
+member, by its title or its reference, stays until `correct()` or `withdrawTitle()` changes it
+([Editions and phases](editions.md#a-title-is-public-a-ballot-is-not)).

@@ -45,6 +45,23 @@ final class ValuesTest extends TestCase
         self::assertSame('no-award', Nominee::NO_AWARD);
     }
 
+    public function testANomineeWhoseTitleIsWithdrawnKeepsItsKeyAlone(): void
+    {
+        $withdrawn = new Nominee('a', 'A', ResourceReference::of('book', '12'))->withoutTitle();
+
+        self::assertSame(['a', '', null, true], [$withdrawn->key, $withdrawn->title, $withdrawn->reference, $withdrawn->withdrawn]);
+        self::assertFalse(new Nominee('a', 'A')->withdrawn);
+
+        foreach ([['A', null], ['', ResourceReference::of('book', '12')]] as [$title, $reference]) {
+            try {
+                new Nominee('a', $title, $reference, true);
+                self::fail('A withdrawn nominee kept what named it.');
+            } catch (InvalidAward $invalidAward) {
+                self::assertSame('A nominee whose title is withdrawn keeps neither title nor reference.', $invalidAward->getMessage());
+            }
+        }
+    }
+
     /**
      * @return iterable<string, array{string, string, string}>
      */

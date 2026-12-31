@@ -6,6 +6,16 @@ All notable changes to `tilttek/exchange` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Changed
+
+- `Trades::accept()` refuses with the new `Refusal::CounterpartUnable` when the proposer can no longer pay the points
+  they added; it threw `InsufficientPoints`, whose message gives their account and balance, to the recipient. A `match`
+  over the refusals needs that case. The recipient's own shortage is still an `InsufficientPoints`.
+
 ## 0.4.1-alpha - 2026-12-16
 
 ### Security

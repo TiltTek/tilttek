@@ -67,6 +67,17 @@ final class InMemoryAwardStore implements AwardStore
         $this->candidates[$this->slot($edition, $category, $phase)][] = $nominee;
     }
 
+    public function replaceCandidate(string $edition, string $category, Nominee $nominee): void
+    {
+        foreach (Phase::cases() as $phase) {
+            $slot = $this->slot($edition, $category, $phase);
+
+            if (isset($this->candidates[$slot])) {
+                $this->candidates[$slot] = array_map(static fn (Nominee $candidate): Nominee => $candidate->key === $nominee->key ? $nominee : $candidate, $this->candidates[$slot]);
+            }
+        }
+    }
+
     public function ballot(string $edition, string $category, Phase $phase, string $voter): ?array
     {
         return $this->ballots[$this->slot($edition, $category, $phase)][$voter] ?? null;

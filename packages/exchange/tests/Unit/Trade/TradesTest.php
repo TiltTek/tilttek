@@ -9,6 +9,7 @@ use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 use Tilttek\Exchange\Allowance;
 use Tilttek\Exchange\Event\OfferAccepted;
 use Tilttek\Exchange\Event\OfferCountered;
@@ -203,18 +204,40 @@ final class TradesTest extends TestCase
         $trades->offer('t2', self::member(1), self::member(2), [self::card(12)], [], 0, 101);
         $trades->offer('t3', self::member(1), self::member(2), [self::card(13)], [], 100, 100);
 
-        foreach (['t1' => 'member:member:1', 't2' => 'member:member:2'] as $key => $account) {
-            try {
-                $trades->accept($key, self::member(2));
-                self::fail('Insufficient points were expected.');
-            } catch (InsufficientPoints $insufficient) {
-                self::assertStringContainsString($account, $insufficient->getMessage());
-                self::assertSame(OfferStatus::Open, $trades->get($key)->status);
-            }
+        try {
+            $trades->accept('t2', self::member(2));
+            self::fail('Insufficient points were expected.');
+        } catch (InsufficientPoints $insufficientPoints) {
+            self::assertStringContainsString('member:member:2', $insufficientPoints->getMessage());
         }
+
+        $this->assertTellsNothingOfTheProposer($this->refusal(static fn (): Offer => $trades->accept('t1', self::member(2))), 't1');
+        self::assertSame([OfferStatus::Open, OfferStatus::Open], [$trades->get('t1')->status, $trades->get('t2')->status]);
 
         self::assertSame(OfferStatus::Accepted, $trades->accept('t3', self::member(2))->status);
         self::assertSame(100, $this->points->balance(self::member(1)));
+    }
+
+    public function testPointsTheProposerSpendsDuringTheAcceptanceAreNotToldEither(): void
+    {
+        $this->trades()->offer('t1', self::member(1), self::member(2), [self::card(11)], [], 100);
+        $spending = new readonly class(fn (): mixed => $this->points->transfer(self::member(1), self::member(3), 75, 'elsewhere')) implements Transaction {
+            public function __construct(private Closure $before)
+            {
+            }
+
+            #[Override]
+            public function run(callable $steps): mixed
+            {
+                ($this->before)();
+
+                return $steps();
+            }
+        };
+        $trades = new Trades($this->offers, $this->inventory, $this->points, $this->currencies, $this->clock, transaction: $spending);
+
+        $this->assertTellsNothingOfTheProposer($this->refusal(static fn (): Offer => $trades->accept('t1', self::member(2))), 't1');
+        self::assertSame('member:1', $this->owner(11));
     }
 
     public function testOnlyTheRecipientAnswersAndOnlyTheProposerWithdraws(): void
@@ -583,6 +606,13 @@ final class TradesTest extends TestCase
     private function trades(Guards $guards = new Guards()): Trades
     {
         return new Trades($this->offers, $this->inventory, $this->points, $this->currencies, $this->clock, $guards, new ImmediateTransaction(), $this->announcer);
+    }
+
+    private function assertTellsNothingOfTheProposer(ExchangeRefused $refused, string $key): void
+    {
+        self::assertSame(Refusal::CounterpartUnable, $refused->refusal);
+        self::assertSame('The other member cannot complete the offer "'.$key.'" for now; it is still open.', $refused->getMessage());
+        self::assertNotInstanceOf(Throwable::class, $refused->getPrevious());
     }
 
     private function owner(int $card): ?string

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=920818e079aedb7756492b6549fab31098a87458c0512545e3b7aab2f53baa3e -->
+<!-- phil-dev source-sha256=37ffdf926d58550e051e0860454bf3fe9b7dbd8a7e89bc6232e6b0835fe7b949 -->
 # Dépouillement et résultats
 
 Chaque décompte est fait par `phil/poll` quand `advance()` ferme une phase de vote ; la bibliothèque dit seulement
@@ -44,4 +44,6 @@ chaque phase s'est déroulée.
 ## Effacement
 
 `erase($voter)` oublie le votant sur chaque bulletin qu'il a déposé : les bulletins restent, anonymes, de sorte qu'un
-décompte fait après l'effacement donne le même résultat qu'avant.
+décompte fait après l'effacement donne le même résultat qu'avant. Il oublie qui a voté, pas qui est proposé : un candidat
+qui désigne ce membre, par son titre ou sa référence, reste jusqu'à ce que `correct()` ou `withdrawTitle()` le change
+([Éditions et phases](editions.md#un-titre-est-public-un-bulletin-ne-lest-pas)).

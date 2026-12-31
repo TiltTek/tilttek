@@ -30,6 +30,10 @@ An offer waits for its answer for its lifetime, seven days unless `Trades` is gi
   transaction, the first offer closes as countered and the counter-offer opens. It is checked as an offer before the
   first one closes.
 
+When the proposer can no longer pay the points they added, the recipient is refused with `Refusal::CounterpartUnable`,
+which gives neither the account nor the balance, and the offer stays open. A recipient short of points themselves gets
+`InsufficientPoints`, about their own account.
+
 A member who is not the right side is refused with `Refusal::NotParty`; an answer to an offer no longer open is refused
 with `ExchangeClosed`, and an answer after the lifetime expires the offer first. The same answer given twice returns
 the offer as it is; the same key for another offer is an `ExchangeConflict`.

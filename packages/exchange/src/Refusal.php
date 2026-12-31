@@ -44,4 +44,7 @@ enum Refusal: string
 
     /** A member acting on an offer that is not theirs to act on. */
     case NotParty = 'not_party';
+
+    /** The other member cannot do their part of the trade for now; why is told to nobody else. */
+    case CounterpartUnable = 'counterpart_unable';
 }

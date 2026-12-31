@@ -17,10 +17,13 @@ An `AwardStore` keeps:
 
 - the editions by key — `edition()` and `saveEdition()`, which replaces the edition of the same key;
 - the nominees of each category and phase, in the order they were added — `candidates()` and `addCandidate()`;
+  `replaceCandidate()` writes a nominee over the one of the same key in every phase, at its place, `withdrawn` kept with
+  it;
 - one ballot per voter, category and phase — `ballot()` and `saveBallot()`, which replaces the earlier one — and every
   ballot of a category and phase, those of erased voters included, read once by the count through `ballots()`, which
   may stream them from a table;
-- the count of each phase — `saveCount()` and `counts()`, in the order of the phases;
+- the count of each phase — `saveCount()`, which replaces the count of the same phase, and `counts()`, in the order of the
+  phases;
 - `forget($voter)`, which detaches the voter from their ballots and keeps the ballots.
 
 Voters are named by their references written `kind:identifier`; a ballot is the list of its nominees' keys, in the

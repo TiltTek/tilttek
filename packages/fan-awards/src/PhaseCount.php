@@ -24,4 +24,14 @@ final readonly class PhaseCount
         public array $advanced,
     ) {
     }
+
+    /**
+     * The same count with the nominee in place of the one of the same key.
+     */
+    public function with(Nominee $nominee): self
+    {
+        $replace = static fn (Nominee $held): Nominee => $held->key === $nominee->key ? $nominee : $held;
+
+        return new self($this->phase, array_map($replace, $this->candidates), $this->result, array_map($replace, $this->advanced));
+    }
 }
