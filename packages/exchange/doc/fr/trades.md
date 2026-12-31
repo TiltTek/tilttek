@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa56eda46f10311c4a220a349b7bf55f738b63eaa68dec3e4cbf406ab2caa01d -->
+<!-- phil-dev source-sha256=2389d31cf73ae271b20adf719704966247d81f2f94fd3b64824995b0dc83239d -->
 # Échanges
 
 Quand l'application le permet, les membres échangent des objets de leurs collections (des cartes virtuelles, les dés
@@ -33,6 +33,10 @@ ISO 8601.
 - **Contrer**, par le destinataire : une offre à lui, adressée à l'auteur, qui nomme l'offre à laquelle elle répond.
   Dans une seule transaction, la première offre se ferme comme contrée et la contre-offre s'ouvre. Elle est vérifiée
   comme une offre avant que la première se ferme.
+
+Quand l'auteur ne peut plus payer les points qu'il a ajoutés, le destinataire est refusé avec
+`Refusal::CounterpartUnable`, qui ne donne ni le compte ni le solde, et l'offre reste ouverte. Un destinataire à qui il
+manque lui-même des points reçoit `InsufficientPoints`, à propos de son propre compte.
 
 Un membre qui n'est pas le bon côté est refusé avec `Refusal::NotParty`. Une réponse à une offre qui n'est plus ouverte
 est refusée avec `ExchangeClosed`, et une réponse après la durée de vie fait d'abord expirer l'offre. La même réponse

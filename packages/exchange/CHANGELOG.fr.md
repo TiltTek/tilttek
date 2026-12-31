@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6a343ed024f705989b3c812126b4967ec06e67b4c770edbf9b79a4ed4fc51fb -->
+<!-- phil-dev source-sha256=b24e079f9346b7b6441b24260d005a3efbcaae495d1e6c092abfa4a718d7b8eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/exchange` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Modifié
+
+- `Trades::accept()` refuse avec le nouveau `Refusal::CounterpartUnable` quand l'auteur ne peut plus payer les points
+  qu'il a ajoutés. Elle levait `InsufficientPoints`, dont le message donne son compte et son solde, au destinataire. Un
+  `match` sur les refus a besoin de ce cas. Le manque de points du destinataire reste un `InsufficientPoints`.
 
 ## 0.4.1-alpha - 2026-12-16
 

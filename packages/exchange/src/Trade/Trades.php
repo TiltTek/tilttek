@@ -127,8 +127,9 @@ final readonly class Trades
      *
      * @throws UnknownExchange
      * @throws ExchangeRefused    when the member is not the recipient, or an item is no longer its giver's, no longer
-     *                            tradable, or held by another offer
-     * @throws InsufficientPoints when a side's balance does not cover the points it adds
+     *                            tradable, or held by another offer, or the proposer cannot pay the points they
+     *                            added; their account and balance are not told
+     * @throws InsufficientPoints when the recipient's own balance does not cover the points they add
      * @throws ExchangeClosed     when the offer is no longer open
      */
     public function accept(string $key, ResourceReference $by): Offer
@@ -151,7 +152,10 @@ final readonly class Trades
             $this->checkFree($item);
         }
 
-        $this->checkBalance($offer->proposer, $offer->offeredPoints, $offer->currency);
+        if ($this->points->balance($offer->proposer, $offer->currency) < $offer->offeredPoints) {
+            throw $this->counterpartUnable($offer);
+        }
+
         $this->checkBalance($offer->recipient, $offer->requestedPoints, $offer->currency);
         $now = $this->clock->now();
 
@@ -161,7 +165,11 @@ final readonly class Trades
             }
 
             if ($offer->offeredPoints > 0) {
-                $this->points->transfer($offer->proposer, $offer->recipient, $offer->offeredPoints, $offer->pointsKey('offered'), $offer->currency);
+                try {
+                    $this->points->transfer($offer->proposer, $offer->recipient, $offer->offeredPoints, $offer->pointsKey('offered'), $offer->currency);
+                } catch (InsufficientPoints) {
+                    throw $this->counterpartUnable($offer);
+                }
             }
 
             if ($offer->requestedPoints > 0) {
@@ -427,6 +435,15 @@ final readonly class Trades
         if (OfferStatus::Open !== $offer->status) {
             throw ExchangeClosed::because(\sprintf('The offer "%s" is %s.', $offer->key->value, $offer->status->value));
         }
+    }
+
+    /**
+     * The refusal the recipient reads when the proposer's points are short. It has no previous exception: the message
+     * of `InsufficientPoints` gives the account and its balance.
+     */
+    private function counterpartUnable(Offer $offer): ExchangeRefused
+    {
+        return ExchangeRefused::because(Refusal::CounterpartUnable, \sprintf('The other member cannot complete the offer "%s" for now; it is still open.', $offer->key->value));
     }
 
     private function checkBalance(ResourceReference $member, int $amount, string $currency): void

@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=89962f0de8225bcb425825347a83f361e88031809609ace990a80b9680ca21df -->
+<!-- phil-dev source-sha256=e666aac68235a74c51690ef35701e2b989cc0b2d89c4e0e4fe5e8e8bdc16682a -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Tilttek\Exchange\Exception\ExchangeException`. Les exceptions de
 `tilttek/points` (`InsufficientPoints` quand un solde ne couvre pas un paiement, `UnknownCurrency`) parviennent à
-l'appelant telles quelles.
+l'appelant telles quelles. Le message d'`InsufficientPoints` donne le compte et son solde : il ne s'adresse qu'au
+titulaire de ce compte.
 
 | Exception | Levée quand | Message, par exemple |
 |---|---|---|
@@ -32,3 +33,4 @@ l'appelant telles quelles.
 | `NotTradable` | Un objet lié à son membre |
 | `AlreadyHeld` | Un objet retenu par une autre offre ouverte |
 | `NotParty` | Un membre qui agit sur une offre sur laquelle il n'a pas à agir |
+| `CounterpartUnable` | L'autre membre ne peut pas faire sa part de l'échange pour l'instant ; l'offre reste ouverte |

@@ -2,7 +2,8 @@
 
 Every exception of the library implements `Tilttek\Exchange\Exception\ExchangeException`. The exceptions of
 `tilttek/points` — `InsufficientPoints` when a balance does not cover a payment, `UnknownCurrency` — reach the caller
-as they are.
+as they are. The message of `InsufficientPoints` gives the account and its balance: it is for the holder of that account
+only.
 
 | Exception | Raised when | Message, for instance |
 |---|---|---|
@@ -31,3 +32,4 @@ as they are.
 | `NotTradable` | An item bound to its member |
 | `AlreadyHeld` | An item held by another open offer |
 | `NotParty` | A member acting on an offer that is not theirs to act on |
+| `CounterpartUnable` | The other member cannot do their part of the trade for now; the offer stays open |
