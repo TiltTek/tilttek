@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0336967fcebb59bae88c8340a5e8b675b1ddd8eed9ebcf9f54a6457d6107e60 -->
+<!-- phil-dev source-sha256=61b093fed74ddc4313680a03450d2e3fa02e35473a66b8db78fdd332e20077d4 -->
 # Référence
 
 ## Le générateur
@@ -11,7 +11,7 @@
 | `Tables` | Les tables aléatoires que la bibliothèque livre dans `tables/` : leurs noms, leurs langues, et le répertoire et les fichiers de chaque langue. |
 | `Limits` | Les bornes de profondeur, de tirages, de temps, de tentatives, de résultats, de cases, de pas, d'octets et de mémoire ; des fichiers lus, des gabarits compilés et des lettres apprises. |
 | `MapSchema` | La forme JSON d'une carte, versionnée, et son schéma JSON. |
-| `Timer`, `SystemTimer` | L'horloge monotone en millisecondes de la limite de temps. |
+| `Timer`, `SystemTimer` | L'horloge en millisecondes des limites de temps : le temps de processeur, ou l'horloge monotone là où des fils partagent le processus. |
 
 ## Définitions (`Tilttek\Generator\Definition`)
 
@@ -69,6 +69,7 @@
 | `StepVisitor`, `StepNode` | Interne : le pas compilé à chaque tour d'une boucle et après chaque affectation d'un gabarit. |
 | `ReserveVisitor`, `ReserveNode` | Interne : la vérification de la mémoire compilée avant chaque copie que fait une expression. |
 | `PausedTimer` | Interne : l'horloge des limites, arrêtée pendant la lecture d'une partie du catalogue. |
+| `ProcessorTime` | Interne : le temps de processeur dans ce que donne `getrusage()`. |
 | `MemoryMeter` | Interne : la mémoire qu'a prise un résultat ou un tirage. |
 | `MarkovModel` | Interne : ce qu'une liste de Markov a appris de ses entrées, et les mots qu'elle écrit. |
 | `SandboxPolicy` | Interne : ce qu'un gabarit peut utiliser. |

@@ -66,11 +66,11 @@ text of 1 to `Draw::SEED_LENGTH` (256) characters in UTF-8; any other is refused
 |---|---|---|
 | `depth` | 8 | Generators called inside each other, the drawn one included: a generator that calls itself stops. |
 | `picks` | 1000 | Picks, rolls, `between`, calls, extra passages and attempts at an invented word of one result. |
-| `milliseconds` | 250 | Time spent on one result, checked at each pick, roll, call and step, and before each template is rendered. |
+| `milliseconds` | 250 | Processor time spent on one result, checked at each pick, roll, call and step, and before each template is rendered. |
 | `attempts` | 10 | Attempts per result asked of a unique draw. |
 | `results` | 100 | Results asked of one draw. |
 | `cells` | 2500 | Cells of a map or nodes of a graph. |
-| `drawMilliseconds` | 1000 | Time spent on the whole draw — every result, and every attempt of a unique draw —, checked like the time of a result. |
+| `drawMilliseconds` | 1000 | Processor time spent on the whole draw — every result, and every attempt of a unique draw —, checked like the time of a result. |
 | `steps` | 10000 | Turns of every `for` loop and `{% set %}` assignments of one result; and the values and arrays that one `where:` or `not:` of a pick holds. |
 | `bytes` | 65536 | The longest text, in bytes of UTF-8, that `replace` or `join` returns, measured before it is made. |
 | `megabytes` | 16 | The memory one result may grow by, checked at each step and pick, and before a text or an array is copied. |
@@ -114,7 +114,17 @@ templates are not looked at again. `tilttek/generator-bundle` does all this.
 A value of a state longer than `Draw::STATE_LENGTH` characters stops the draw with `LimitExceeded` too, since the next
 draw could not bring it back.
 
-The time is read on a `Timer` — `SystemTimer`, the system's monotonic clock, by default. The time limits are checked
+The time is read on a `Timer`, `SystemTimer` by default: the processor time of the process, by `getrusage()`. A busy
+machine that makes a draw wait for its turn spends none of its limit. No limit bounds the wait itself, since a template
+has nothing to wait for: no file, no network, no pause. An application whose own grammar or randomness waits, for a
+server for example, bounds that wait itself.
+
+PHP reads the processor time of a process, not of a thread. Where threads share the process, FrankenPHP or any
+thread-safe PHP, the work of the others would count: `SystemTimer` then reads the system's monotonic clock, as where
+`getrusage()` is disabled, and a wait counts. Raise `milliseconds` and `drawMilliseconds` there if the server is often
+overloaded. A thread-safe PHP that runs one thread by process takes `new SystemTimer(threads: false)`.
+
+The time limits are checked
 before each template is rendered — each cell of a map, each field, each value of a state —, at each pick and at each
 step inside a template: a loop stops at the turn that crosses a limit ([The budget of a
 result](templates.md#the-budget-of-a-result)). The time of the draw bounds a draw of many results, or a unique draw that

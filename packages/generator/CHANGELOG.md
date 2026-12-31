@@ -18,6 +18,15 @@ The next version is 0.3.1-alpha.
   read, checked or compiled until a draw uses it, whatever names it — a template, a variable, a tag. The sandbox and the
   limits are the same, and so is the result of a seed.
 - `Reader::split()`: documents split into one by list and by generator, what a cache keeps to read them alone.
+- The `$threads` argument of `SystemTimer`: whether other threads may work in the process, as in a thread-safe PHP by
+  default.
+
+### Fixed
+
+- `Limits::$milliseconds` and `Limits::$drawMilliseconds` count the processor time of the process, no longer the time on
+  the clock: on a busy machine, an ordinary draw that waited for its turn passed 250 milliseconds and failed with
+  `LimitExceeded`. The default values are the same, and a template that computes without end is still stopped. On a
+  thread-safe PHP, such as FrankenPHP, or without `getrusage()`, the clock is read as before.
 
 ## 0.3.0-alpha - 2026-12-26
 

@@ -105,6 +105,12 @@ return [
                     '.*\\(float\\) \\$weight.*',
                 ],
             ],
+            // `PHP_ZTS` is a boolean on PHP 8.5; the cast is for PHPStan, which still takes it for an integer.
+            'CastBool' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$threads = \\(bool\\) .*PHP_ZTS.*',
+                ],
+            ],
             // `isset()` is true or false, and PHP subtracts either as 1 or 0.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [

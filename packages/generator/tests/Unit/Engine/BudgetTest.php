@@ -26,9 +26,11 @@ use Tilttek\Generator\Exception\LimitExceeded;
 use Tilttek\Generator\Generator;
 use Tilttek\Generator\Grammar\Grammars;
 use Tilttek\Generator\Limits;
+use Tilttek\Generator\SystemTimer;
 use Tilttek\Generator\Tests\Unit\Fixture\Catalogs;
 use Tilttek\Generator\Tests\Unit\Fixture\Documents;
 use Tilttek\Generator\Tests\Unit\Fixture\SteppingTimer;
+use Tilttek\Generator\Tests\Unit\Fixture\WaitingEngine;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\Node\Expression\Variable\ContextVariable;
@@ -121,6 +123,35 @@ final class BudgetTest extends TestCase
         $this->expectExceptionObject(LimitExceeded::of('milliseconds per result', 5));
 
         $generator->draw('g');
+    }
+
+    public function testAResultThatWaitsWithoutComputingIsNotStopped(): void
+    {
+        // The first pick waits longer than the time of a result and of the draw, which the second one checks.
+        $generator = Catalogs::generator(['l' => ['a', 'b']], ['g' => ['templates' => "{{ pick('l') }}{{ pick('l') }}"]], new Randomizer(new WaitingEngine(150)), new Limits(milliseconds: 100, drawMilliseconds: 100), timer: new SystemTimer(threads: false));
+
+        self::assertSame('aa', $generator->draw('g')->first());
+    }
+
+    #[DataProvider('threads')]
+    public function testALoopThatNeverEndsIsStopped(bool $threads): void
+    {
+        // A billion turns, which neither the steps nor the memory stop: only the time does.
+        $template = str_repeat('{% for i in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] %}', 9).str_repeat('{% endfor %}', 9);
+        $generator = Catalogs::generator([], ['g' => ['templates' => $template]], limits: new Limits(milliseconds: 20, steps: \PHP_INT_MAX), timer: new SystemTimer($threads));
+
+        $this->expectExceptionObject(LimitExceeded::of('milliseconds per result', 20));
+
+        $generator->draw('g');
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function threads(): iterable
+    {
+        yield 'on the processor time' => [false];
+        yield 'on the monotonic clock' => [true];
     }
 
     public function testReplaceIsBoundedBeforeItReplaces(): void

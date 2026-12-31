@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=419c0d6d92b0efea76835599884f69c7be57cbca9d2db411147947f63af64d9a -->
+<!-- phil-dev source-sha256=ac1e2ac4c99ccd29ce22ed7ecf0512ac7ee649a878342296079188e6b829fde5 -->
 # Configuration
 
 ```yaml
@@ -102,6 +102,8 @@ Une API qui ouvre des générateurs à tout le monde est limitée par défaut : 
 limiteur selon `api.public_limit` avec le constructeur de limiteurs de `symfony/rate-limiter`, soixante tirages par
 minute et par adresse. Sans ce composant, ou avec `framework.rate_limiter` désactivé, le conteneur est refusé, avec ce
 qu'il faut faire. Le temps d'un tirage entier, `limits.draw_milliseconds`, borne en plus ce qu'une requête peut coûter.
+C'est du temps de processeur, ou le temps de l'horloge avec FrankenPHP ou un autre PHP compilé pour les fils :
+relevez-le dans ce cas si le serveur est souvent surchargé.
 
 Les limiteurs de débit sont ceux de `framework.rate_limiter` ; un limiteur nommé `generator_public` est le service
 `limiter.generator_public` :

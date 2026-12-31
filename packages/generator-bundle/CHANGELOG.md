@@ -26,6 +26,12 @@ The next version is 0.3.1-alpha.
   container is built again: a change of the limits or of the languages checks the catalog again.
 - Requires `tilttek/generator` 0.3.1-alpha.
 
+### Fixed
+
+- `limits.milliseconds` and `limits.draw_milliseconds` count processor time, no longer the time on the clock: a page
+  answered 500 when a busy server made an ordinary draw wait. On FrankenPHP or another thread-safe PHP, the clock is
+  read as before.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Security

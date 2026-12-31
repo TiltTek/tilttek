@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=016ae79e14ddae421d7cc8c92aeace2a33d65c88c1b3cf3b152e8ba58c5edc1a -->
+<!-- phil-dev source-sha256=e3d89cdbc0358cfbad8f55bf6f656680b0728c1b8252c9791c136bfde7756677 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,15 @@ La prochaine version est la 0.3.1-alpha.
   rien n'est lu, vérifié ni compilé avant qu'un tirage s'en serve, quoi qui le nomme (un gabarit, une variable, une
   étiquette). Le bac à sable et les limites sont les mêmes, et le résultat d'une graine aussi.
 - `Reader::split()` : des documents séparés en un par liste et par générateur, ce qu'un cache garde pour les lire seuls.
+- L'argument `$threads` de `SystemTimer` : si d'autres fils peuvent travailler dans le processus, comme dans un PHP
+  compilé pour les fils, par défaut.
+
+### Corrigé
+
+- `Limits::$milliseconds` et `Limits::$drawMilliseconds` comptent le temps de processeur du processus, et non plus le
+  temps de l'horloge : sur une machine occupée, un tirage ordinaire qui attendait son tour dépassait 250 millisecondes et
+  échouait avec `LimitExceeded`. Les valeurs par défaut sont les mêmes, et un gabarit qui calcule sans fin est toujours
+  arrêté. Avec un PHP compilé pour les fils, comme FrankenPHP, ou sans `getrusage()`, l'horloge est lue comme avant.
 
 ## 0.3.0-alpha - 2026-12-26
 
