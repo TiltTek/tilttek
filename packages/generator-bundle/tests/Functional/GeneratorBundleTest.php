@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tilttek\GeneratorBundle\Tests\Functional;
 
+use Composer\Autoload\ClassLoader;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use ReflectionClass;
-use ReflectionProperty;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Process\Process;
 use Tilttek\Generator\Draw;
 use Tilttek\Generator\Generator;
 use Tilttek\GeneratorBundle\Application\Contract\StateStore;
@@ -73,12 +74,6 @@ final class GeneratorBundleTest extends KernelTestCase
 
         $kernel = self::$kernel;
         self::assertInstanceOf(KernelInterface::class, $kernel);
-        $producer = new ReflectionProperty(Generator::class, 'producer')->getValue($generator);
-        self::assertIsObject($producer);
-        $sources = new ReflectionProperty($producer, 'sources')->getValue($producer);
-        self::assertIsArray($sources);
-        self::assertContains('name.short:template:0', array_keys($sources));
-
         $directory = realpath($kernel->getCacheDir());
         self::assertIsString($directory);
         $compiled = 0;
@@ -94,7 +89,41 @@ final class GeneratorBundleTest extends KernelTestCase
             }
         }
 
-        self::assertSame(\count($sources), $compiled);
+        // The first generator of a process without a cache compiles them all.
+        self::assertSame(8, $compiled);
+    }
+
+    public function testADrawLoadsOnlyTheTemplatesItUsesOnceTheCacheIsWritten(): void
+    {
+        $this->drawInAProcess('name.short');
+
+        self::assertSame(1, $this->drawInAProcess('name.short'));
+        // `inn` has two templates and calls `name.short`; the other generators stay in the cache.
+        self::assertSame(3, $this->drawInAProcess('inn'));
+    }
+
+    /**
+     * In a process of its own: Twig writes no file for a template whose class another test has declared.
+     */
+    #[RunInSeparateProcess]
+    public function testTheCacheIsWarmedUpWithEveryTemplateForTheContainerThatDraws(): void
+    {
+        $kernel = self::$kernel;
+        self::assertInstanceOf(KernelInterface::class, $kernel);
+        $tester = new CommandTester(new Application($kernel)->find('cache:clear'));
+        self::assertSame(0, $tester->execute([]), $tester->getDisplay());
+
+        $cache = $kernel->getCacheDir().'/tilttek_generator';
+        self::assertCount(8, (array) glob($cache.'/twig/*/*.php'));
+        $written = file_get_contents($cache.'/catalog.data');
+        self::assertStringContainsString('"checked":true', (string) $written);
+        touch($cache.'/catalog.data', 1_000_000_000);
+
+        self::ensureKernelShutdown();
+        self::bootKernel();
+        $this->service(Generator::class, Generator::class)->draw('inn');
+        clearstatcache();
+        self::assertSame(1_000_000_000, filemtime($cache.'/catalog.data'));
     }
 
     public function testATemplateDrawsAndDrawsAgain(): void
@@ -149,6 +178,17 @@ final class GeneratorBundleTest extends KernelTestCase
 
         self::assertSame(0, $tester->execute([]));
         self::assertStringContainsString('1 lists and 4 generators are valid.', $tester->getDisplay());
+    }
+
+    /**
+     * The compiled templates a process of its own loads for one draw.
+     */
+    private function drawInAProcess(string $name): int
+    {
+        $process = new Process([\PHP_BINARY, __DIR__.'/App/draw.php', \dirname((string) new ReflectionClass(ClassLoader::class)->getFileName(), 2).'/autoload.php', $name], timeout: null);
+        self::assertSame(0, $process->run(), $process->getOutput().$process->getErrorOutput());
+
+        return (int) $process->getOutput();
     }
 
     /**

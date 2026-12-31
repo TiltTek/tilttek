@@ -126,10 +126,13 @@ tilttek_generator:
     state: { pool: cache.generator_states }
 ```
 
-The catalog is cached in `%kernel.cache_dir%/tilttek_generator/catalog.php`; in debug, it is written again when a file
+The catalog is read, checked whole and compiled when the cache is warmed up, or at the first draw, and kept in
+`%kernel.cache_dir%/tilttek_generator/catalog.data`; a draw then reads only the lists and the generators it uses. A
+catalog that is not valid stops the warm-up, with every problem listed. In debug, the cache is written again when a file
 or a directory of the paths changes, even in the second the cache was written. Out of debug, clear the cache after
-changing the files.
+changing the files. `Generator::catalog()` still gives the whole catalog: `lists()` and `generators()` read all of it,
+while `hasGenerator()` and `generator()` read one name.
 
-The generator keeps between requests only the entries of each list filtered by tag, at most 64 filters by list, with
-what the Markov lists learnt, under `limits.letters` all together, and nothing of a draw: it is safe in a worker. The
-states live in their store, not in a service.
+The generator keeps between requests the lists, the generators and the templates the draws used, the entries of each
+list filtered by tag, at most 64 filters by list, with what the Markov lists learnt, under `limits.letters` all
+together, and nothing of a draw: it is safe in a worker. The states live in their store, not in a service.

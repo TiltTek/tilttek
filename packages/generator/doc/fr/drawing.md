@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7f38d6d58fa2040fa1a3741abe82c28196612a81b89540dc9e413536583d23d -->
+<!-- phil-dev source-sha256=33a60173051fb99a7c5b68f4a11b531f1da961412dd7e72724ac6bc07531f704 -->
 # Tirages
 
 `Generator::draw()` prend le nom d'un générateur et un `Draw`, et retourne un `DrawResult` :
@@ -100,9 +100,22 @@ filtrées par étiquette, ce qu'une liste de Markov a appris) ne compte dans la 
 tirage.
 
 Chaque gabarit est compilé à la construction du générateur : la limite de temps ne compte que le tirage, et non la
-première compilation d'un gabarit. Sans répertoire de cache (`$cache`, le dernier argument de `Generator`), Twig charge
+première compilation d'un gabarit. Sans répertoire de cache (l'argument `$cache` de `Generator`), Twig charge
 chaque gabarit compilé par `eval()` ; avec un répertoire, il écrit chaque gabarit dans un fichier PHP de ce répertoire
 et charge le fichier, que le cache d'opcodes garde ensuite. Une application de longue durée lui donne un répertoire.
+
+Une application qui garde un grand catalogue dans un cache le vérifie une fois, quand elle écrit le cache, puis construit
+son générateur avec `checked: true` sur un `Catalog::onDemand()`, dont la `CatalogSource` lit une liste ou un générateur
+à la fois :
+
+```php
+$generator = new Generator(Catalog::onDemand($source), $limits, cache: 'var/cache/generator', checked: true);
+```
+
+Un tirage ne lit et ne compile alors que ce dont il se sert. Ni le temps ni la mémoire d'une lecture ne comptent dans les
+limites, comme quand tout était lu d'avance ; le bac à sable et les limites tiennent de la même façon. Ne dites `checked`
+que d'un catalogue qu'un `Generator` a accepté avec les mêmes limites, langue, grammaires et dés : les noms, les filtres
+et la taille de ses gabarits ne sont plus regardés. `tilttek/generator-bundle` fait tout cela.
 
 Une valeur d'état plus longue que `Draw::STATE_LENGTH` caractères arrête aussi le tirage avec `LimitExceeded`, puisque
 le tirage suivant ne pourrait pas la rapporter.

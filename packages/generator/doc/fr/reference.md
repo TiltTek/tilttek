@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a0e61a71f80d13b629a06851d73482e61aab29749ab9673a52c2389597a22f4 -->
+<!-- phil-dev source-sha256=b0336967fcebb59bae88c8340a5e8b675b1ddd8eed9ebcf9f54a6457d6107e60 -->
 # Référence
 
 ## Le générateur
@@ -17,7 +17,8 @@
 
 | Type | Rôle |
 |---|---|
-| `Catalog` | Les listes et les générateurs par nom. |
+| `Catalog` | Les listes et les générateurs par nom, donnés d'un coup ou lus à la demande. |
+| `Contract\CatalogSource` | Où un catalogue à la demande lit ses listes et ses générateurs un par un. |
 | `EntryList` | Une liste : son nom, ses entrées et sa chaîne de Markov, si elle en a une ; si une entrée porte une étiquette. |
 | `MarkovChain` | Comment une liste invente des mots : son ordre, son mot le plus court et le plus long, et si les entrées sortent. |
 | `Entry` | Une entrée : son texte, son poids, ses champs, ses étiquettes et son attribution ; se lit comme un tableau dans un gabarit. |
@@ -33,7 +34,7 @@
 
 | Type | Rôle |
 |---|---|
-| `Reader` | Des documents décodés transformés en catalogue, avec l'emplacement de chaque erreur ; `isName()`. |
+| `Reader` | Des documents décodés transformés en catalogue, avec l'emplacement de chaque erreur ; ou en un document par liste et par générateur ; `isName()`. |
 | `FileLoader` | Des fichiers et des répertoires YAML et JSON transformés en documents et en catalogue. |
 
 ## Importations (`Tilttek\Generator\Import`)
@@ -67,6 +68,7 @@
 | `Run` | Interne : le hasard, les tirages, les pas, la mémoire, le temps et les langues d'un résultat. |
 | `StepVisitor`, `StepNode` | Interne : le pas compilé à chaque tour d'une boucle et après chaque affectation d'un gabarit. |
 | `ReserveVisitor`, `ReserveNode` | Interne : la vérification de la mémoire compilée avant chaque copie que fait une expression. |
+| `PausedTimer` | Interne : l'horloge des limites, arrêtée pendant la lecture d'une partie du catalogue. |
 | `MemoryMeter` | Interne : la mémoire qu'a prise un résultat ou un tirage. |
 | `MarkovModel` | Interne : ce qu'une liste de Markov a appris de ses entrées, et les mots qu'elle écrit. |
 | `SandboxPolicy` | Interne : ce qu'un gabarit peut utiliser. |

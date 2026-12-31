@@ -24,6 +24,54 @@ use Tilttek\Generator\Loading\Reader;
 #[CoversClass(Reader::class)]
 final class ReaderTest extends TestCase
 {
+    public function testItSplitsDocumentsIntoOneByName(): void
+    {
+        $documents = [
+            'a' => ['lists' => ['l' => ['a', 'b'], '12' => ['entries' => ['c'], 'source' => 'S']], 'generators' => ['g' => ['templates' => 'x'], '7' => ['fields' => ['f' => 'y'], 'locale' => 'fr']]],
+            'b' => ['list' => 'm', 'entries' => ['aelis'], 'markov' => true],
+            'c' => ['generator' => 'h', 'templates' => ['z']],
+            'd' => ['lists' => ['last' => ['z']]],
+        ];
+        $parts = new Reader()->split($documents);
+
+        self::assertSame([
+            'lists' => ['l' => ['list' => 'l', 'entries' => ['a', 'b']], 12 => ['list' => '12', 'entries' => ['c'], 'source' => 'S'], 'm' => ['list' => 'm', 'entries' => ['aelis'], 'markov' => true], 'last' => ['list' => 'last', 'entries' => ['z']]],
+            'generators' => ['g' => ['generator' => 'g', 'templates' => 'x'], 7 => ['generator' => '7', 'fields' => ['f' => 'y'], 'locale' => 'fr'], 'h' => ['generator' => 'h', 'templates' => ['z']]],
+        ], $parts);
+
+        $again = [];
+
+        foreach ($parts as $kind => $byName) {
+            foreach ($byName as $name => $document) {
+                $again[$kind.$name] = $document;
+            }
+        }
+
+        self::assertEquals(new Reader()->catalog($documents), new Reader()->catalog($again));
+    }
+
+    #[DataProvider('provideDocumentsThatDoNotSplit')]
+    public function testADocumentOfTheWrongShapeDoesNotSplit(mixed $document, string $message): void
+    {
+        $this->expectExceptionObject(new InvalidDefinition($message));
+
+        new Reader()->split(['a' => $document]);
+    }
+
+    /**
+     * @return iterable<string, array{mixed, string}>
+     */
+    public static function provideDocumentsThatDoNotSplit(): iterable
+    {
+        yield 'a text' => ['x', 'a: a map of names is expected'];
+        yield 'lists' => [['lists' => 'x'], 'a > lists: a map of names is expected'];
+        yield 'a list' => [['lists' => ['l' => 'x']], 'a > lists > l: a map of names is expected'];
+        yield 'generators' => [['generators' => 'x'], 'a > generators: a map of names is expected'];
+        yield 'a generator' => [['generators' => ['g' => 'x']], 'a > generators > g: a map of names is expected'];
+        yield 'the name of a list' => [['list' => 'no name'], 'a: "no name" is not a name: letters, digits, "_" and "-", in parts joined by dots'];
+        yield 'the name of a generator' => [['generator' => 'no name'], 'a: "no name" is not a name: letters, digits, "_" and "-", in parts joined by dots'];
+    }
+
     public function testItReadsListsAndTheirEntries(): void
     {
         $catalog = new Reader()->catalog(['a.yaml' => ['lists' => ['name.elf.first' => [

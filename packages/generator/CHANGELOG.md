@@ -6,6 +6,19 @@ All notable changes to `tilttek/generator` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Added
+
+- `Catalog::onDemand()`, the `$source` argument of `Catalog` and `Definition\Contract\CatalogSource`: a catalog whose
+  lists and generators are read one by one, when a draw asks for them.
+- The `$checked` argument of `Generator`, for a catalog a generator checked before, kept in a cache since: nothing is
+  read, checked or compiled until a draw uses it, whatever names it — a template, a variable, a tag. The sandbox and the
+  limits are the same, and so is the result of a seed.
+- `Reader::split()`: documents split into one by list and by generator, what a cache keeps to read them alone.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Security

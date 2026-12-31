@@ -15,7 +15,7 @@ template and gives a `DrawResult` of `tilttek/generator`:
 ```
 
 The results are plain texts and arrays, escaped by the application's templates as any other value. The function is a
-Twig runtime: the generator is built, and its catalog checked, only when a template calls it.
+Twig runtime: the generator is built only when a template calls it, and reads only what is drawn.
 
 ## The template that draws again
 

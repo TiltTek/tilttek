@@ -94,6 +94,49 @@ final class Reader
     }
 
     /**
+     * The lists and the generators of documents this reader has read, by name, each as a document of its own: what a cache
+     * keeps to read them one by one.
+     *
+     * @param array<string, mixed> $documents decoded documents, by the name of their source
+     *
+     * @return array{lists: array<string, array<string, mixed>>, generators: array<string, array<string, mixed>>}
+     *
+     * @throws InvalidDefinition
+     */
+    public function split(array $documents): array
+    {
+        $lists = [];
+        $generators = [];
+
+        foreach ($documents as $source => $document) {
+            $document = $this->map($document, $source);
+
+            if (\array_key_exists('list', $document)) {
+                $lists[$this->name($document['list'], $source)] = $document;
+
+                continue;
+            }
+
+            if (\array_key_exists('generator', $document)) {
+                $generators[$this->name($document['generator'], $source)] = $document;
+
+                continue;
+            }
+
+            foreach ($this->map($document['lists'] ?? [], $source.' > lists') as $name => $list) {
+                $list = \is_array($list) && array_is_list($list) ? ['entries' => $list] : $this->map($list, $source.' > lists > '.$name);
+                $lists[$name] = ['list' => $this->name($name, $source)] + $list;
+            }
+
+            foreach ($this->map($document['generators'] ?? [], $source.' > generators') as $name => $generator) {
+                $generators[$name] = ['generator' => $this->name($name, $source)] + $this->map($generator, $source.' > generators > '.$name);
+            }
+        }
+
+        return ['lists' => $lists, 'generators' => $generators];
+    }
+
+    /**
      * A list written as a sequence of entries, or as a map of its `entries`, its `markov` chain and its attribution.
      */
     private function listOf(string $name, mixed $list, string $at): EntryList

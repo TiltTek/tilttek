@@ -9,8 +9,10 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\CacheWarmer\CacheWarmerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Tilttek\Dice\DiceRoller;
 use Tilttek\Generator\Generator;
@@ -26,6 +28,7 @@ use Tilttek\GeneratorBundle\Application\Contract\StateStore;
 use Tilttek\GeneratorBundle\Application\MemoryTables;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\CachedCatalog;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\GeneratorFactory;
+use Tilttek\GeneratorBundle\Infrastructure\Catalog\GeneratorWarmer;
 use Tilttek\GeneratorBundle\Infrastructure\Console\CreateCommand;
 use Tilttek\GeneratorBundle\Infrastructure\Console\DrawCommand;
 use Tilttek\GeneratorBundle\Infrastructure\Console\ValidateCommand;
@@ -38,7 +41,7 @@ use Tilttek\GeneratorBundle\Infrastructure\Twig\DrawExtension;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * The bundle's services: the cached catalog, the generator built from it on first use, the store of the states, its
+ * The bundle's services: the cached catalog and its warmer, the generator built from it on first use, the store of the states, its
  * optional lock and the tables with a memory, the access to the draw API and its rate limits, and — when their components are installed — the
  * controller of the API, the commands and the Twig function. The dice of `tilttek/dice-bundle` roll in the templates when it is installed.
  *
@@ -60,7 +63,7 @@ final class GeneratorServices
     {
         $container->register(CachedCatalog::class, CachedCatalog::class)
             ->setFactory([self::class, 'catalog'])
-            ->setArguments([$config['paths'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', $config['tables'], $config['tables_locale'], new Reference(Limits::class)]);
+            ->setArguments([$config['paths'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.data', '%kernel.debug%', $config['tables'], $config['tables_locale'], new Reference(Limits::class), new Parameter('container.build_id')]);
         // Named one by one: the configuration keeps the order in which the application writes its keys.
         $limits = $config['limits'];
         $container->register(Limits::class, Limits::class)->setArguments([
@@ -93,6 +96,11 @@ final class GeneratorServices
             new Reference(DiceRoller::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
             $config['cache'],
         ]);
+
+        if (interface_exists(CacheWarmerInterface::class)) {
+            $container->register(GeneratorWarmer::class, GeneratorWarmer::class)->setArguments([new Reference(GeneratorFactory::class)])->addTag('kernel.cache_warmer');
+        }
+
         $container->register(Generator::class, Generator::class)
             ->setFactory([new Reference(GeneratorFactory::class), 'generator'])
             ->setLazy(true)
@@ -141,16 +149,16 @@ final class GeneratorServices
     /**
      * The catalog of the configured paths, or of `config/generators` of the project when no path is configured and
      * that directory exists; and of the library's random tables in their language, when asked. Its files are read within
-     * the limits.
+     * the limits, and its cache is written again for another version of the application's configuration.
      *
      * @param ?list<string> $paths
      */
-    public static function catalog(?array $paths, string $projectDirectory, string $cacheFile, bool $debug, bool $tables = false, string $tablesLocale = 'en', Limits $limits = new Limits()): CachedCatalog
+    public static function catalog(?array $paths, string $projectDirectory, string $cacheFile, bool $debug, bool $tables = false, string $tablesLocale = 'en', Limits $limits = new Limits(), string $version = ''): CachedCatalog
     {
         $default = $projectDirectory.'/config/generators';
         $paths ??= is_dir($default) ? [$default] : [];
 
-        return new CachedCatalog($tables ? [...$paths, Tables::directory($tablesLocale)] : $paths, $cacheFile, $debug, new FileLoader(limits: $limits));
+        return new CachedCatalog($tables ? [...$paths, Tables::directory($tablesLocale)] : $paths, $cacheFile, $debug, new FileLoader(limits: $limits), version: $version);
     }
 
     /**

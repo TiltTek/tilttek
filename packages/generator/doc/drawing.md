@@ -95,9 +95,21 @@ raises them gives the same `Limits` to both. What the generator keeps from one d
 filtered by tag, what a Markov list learnt — counts in the memory of no result and no draw.
 
 Every template is compiled when the generator is built, so that the time limit counts the drawing only, not the first
-compilation of a template. Without a cache directory (`$cache`, the last argument of `Generator`), Twig loads each
-compiled template by `eval()`; with one, it writes each template to a PHP file of that directory and loads the file,
+compilation of a template. Without a cache directory (the `$cache` argument of `Generator`), Twig loads each compiled
+template by `eval()`; with one, it writes each template to a PHP file of that directory and loads the file,
 which an opcode cache then keeps. A long-running application gives it a directory.
+
+An application that keeps a large catalog in a cache checks it once, when it writes the cache, then builds its generator
+with `checked: true` on a `Catalog::onDemand()`, whose `CatalogSource` reads one list or one generator at a time:
+
+```php
+$generator = new Generator(Catalog::onDemand($source), $limits, cache: 'var/cache/generator', checked: true);
+```
+
+A draw then reads and compiles only what it uses. Neither the time nor the memory of a reading counts in the limits, as
+when everything was read before; the sandbox and the limits hold the same. Say `checked` only of a catalog that a
+`Generator` accepted with the same limits, language, grammars and dice: the names, the filters and the size of its
+templates are not looked at again. `tilttek/generator-bundle` does all this.
 
 A value of a state longer than `Draw::STATE_LENGTH` characters stops the draw with `LimitExceeded` too, since the next
 draw could not bring it back.

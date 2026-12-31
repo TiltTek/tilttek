@@ -75,10 +75,24 @@ final class Producer
 
     private readonly SandboxInterface $sandbox;
 
+    private readonly ArrayLoader $loader;
+
+    private readonly PausedTimer $timer;
+
     /**
-     * @var array<string, string>
+     * @var array<string, EntryList> the lists read, by name
      */
-    private readonly array $sources;
+    private array $lists = [];
+
+    /**
+     * @var array<string, GeneratorDefinition> the generators read, by name, whose templates the loader has
+     */
+    private array $generators = [];
+
+    /**
+     * @var array<string, true> the templates Twig has loaded, by name
+     */
+    private array $loaded = [];
 
     private ?Run $run = null;
 
@@ -103,11 +117,12 @@ final class Producer
         private readonly string $locale,
         private readonly Grammars $grammars,
         private readonly DiceRoller $dice,
-        private readonly Timer $timer,
+        Timer $timer,
         string|false $cache = false,
     ) {
-        $this->sources = $this->sources($catalog);
-        $twig = new SandboxedTwig(new ArrayLoader($this->sources), $cache);
+        $this->timer = new PausedTimer($timer);
+        $this->loader = new ArrayLoader();
+        $twig = new SandboxedTwig($this->loader, $cache);
         $this->twig = $twig->environment;
         $this->sandbox = $twig->sandbox;
         $this->twig->addExtension(new GeneratorExtension($this));
@@ -122,16 +137,19 @@ final class Producer
      * a generator that does not exist.
      *
      * @return list<Problem>
+     *
+     * @throws InvalidCatalog when the templates are too many or too long to be read
      */
     public function check(): array
     {
         $problems = [];
+        $sources = $this->sources();
 
         foreach ($this->catalog->generators() as $generator) {
             array_push($problems, ...$this->checkDefinition($generator->name, $generator));
         }
 
-        foreach ($this->sources as $name => $source) {
+        foreach ($sources as $name => $source) {
             array_push($problems, ...$this->checkTemplate($name, $source));
         }
 
@@ -139,19 +157,22 @@ final class Producer
     }
 
     /**
-     * Compiles every template of a checked catalog, so that the first draw of a template does not spend its time limit
-     * compiling it.
+     * Reads every list and compiles every template of a checked catalog, so that no draw has to.
      */
     public function compile(): void
     {
-        foreach (array_keys($this->sources) as $name) {
-            $this->twig->load($name);
+        $this->lists = $this->catalog->lists();
+
+        foreach ($this->catalog->generators() as $generator) {
+            foreach ($this->templatesOf($this->generator($generator->name)) as $template => $source) {
+                $this->load($template);
+            }
         }
     }
 
     public function draw(string $name, Draw $draw, Randomizer $randomizer): DrawResult
     {
-        $definition = $this->catalog->generator($name);
+        $definition = $this->generator($name);
 
         if ($draw->count > $this->limits->results) {
             throw LimitExceeded::of('results per draw', $this->limits->results);
@@ -183,7 +204,7 @@ final class Producer
     public function pick(string $list, ?int $count = null, array $where = [], mixed $not = []): Entry|array
     {
         $run = $this->run();
-        $entries = $this->catalog->list($list);
+        $entries = $this->list($list);
         $tags = $this->where($entries, $where);
         $excluded = $this->texts($not);
         [$candidates, $running] = $this->pool($entries, $tags);
@@ -225,7 +246,7 @@ final class Producer
      */
     public function generate(string $name, ?int $count = null, array $with = []): mixed
     {
-        $definition = $this->catalog->generator($name);
+        $definition = $this->generator($name);
         $with = $this->with($with);
 
         if (null === $count) {
@@ -408,17 +429,17 @@ final class Producer
     }
 
     /**
-     * The template names of a catalog and their sources, counted as they are gathered: a catalog with too many, or too
-     * long, is refused before any is read by Twig.
+     * The template names of the whole catalog and their sources, counted as they are gathered: a catalog with too many,
+     * or too long, is refused before any is read by Twig.
      *
      * @return array<string, string>
      */
-    private function sources(Catalog $catalog): array
+    private function sources(): array
     {
         $sources = [];
         $bytes = 0;
 
-        foreach ($this->templates($catalog) as $name => $source) {
+        foreach ($this->templates() as $name => $source) {
             $sources[$name] = $source;
             $bytes += \strlen($source);
 
@@ -439,30 +460,40 @@ final class Producer
     }
 
     /**
-     * The templates one by one, by name: `name:template:0`, `name:var:gender`, `name:field:keeper`, `name:cell`,
+     * The templates of every generator, one by one.
+     *
+     * @return iterable<string, string>
+     */
+    private function templates(): iterable
+    {
+        foreach ($this->catalog->generators() as $generator) {
+            yield from $this->templatesOf($generator);
+        }
+    }
+
+    /**
+     * The templates of a generator one by one, by name: `name:template:0`, `name:var:gender`, `name:field:keeper`, `name:cell`,
      * `name:state:weather:start`, `name:state:weather:next`.
      *
      * @return iterable<string, string>
      */
-    private function templates(Catalog $catalog): iterable
+    private function templatesOf(GeneratorDefinition $generator): iterable
     {
-        foreach ($catalog->generators() as $generator) {
-            $name = $generator->name;
+        $name = $generator->name;
 
-            foreach ($generator->state as $value => $state) {
-                yield $name.':state:'.$value.':start' => $state->start;
+        foreach ($generator->state as $value => $state) {
+            yield $name.':state:'.$value.':start' => $state->start;
 
-                if (null !== $state->next) {
-                    yield $name.':state:'.$value.':next' => $state->next;
-                }
+            if (null !== $state->next) {
+                yield $name.':state:'.$value.':next' => $state->next;
             }
-
-            foreach ($generator->vars as $var => $source) {
-                yield $name.':var:'.$var => $source;
-            }
-
-            yield from $this->bodyTemplates($name, $generator->body);
         }
+
+        foreach ($generator->vars as $var => $source) {
+            yield $name.':var:'.$var => $source;
+        }
+
+        yield from $this->bodyTemplates($name, $generator->body);
     }
 
     /**
@@ -767,6 +798,7 @@ final class Producer
      */
     private function render(string $template, array $context): string
     {
+        $this->load($template);
         $this->run()->checkTime();
 
         try {
@@ -779,6 +811,61 @@ final class Producer
         $this->run()->reserve(2 * \strlen($output));
 
         return trim(preg_replace('/\s+/u', ' ', $output) ?? $output);
+    }
+
+    /**
+     * The list of this name, read from the catalog the first time a pick asks for it.
+     */
+    private function list(string $name): EntryList
+    {
+        return $this->lists[$name] ??= $this->aside(fn (): EntryList => $this->catalog->list($name));
+    }
+
+    /**
+     * The generator of this name, read from the catalog the first time a draw asks for it, its templates given to Twig.
+     */
+    private function generator(string $name): GeneratorDefinition
+    {
+        return $this->generators[$name] ??= $this->aside(function () use ($name): GeneratorDefinition {
+            $generator = $this->catalog->generator($name);
+
+            foreach ($this->templatesOf($generator) as $template => $source) {
+                $this->loader->setTemplate($template, $source);
+            }
+
+            return $generator;
+        });
+    }
+
+    /**
+     * Loads a template before it is first rendered, compiled if the cache does not have it.
+     */
+    private function load(string $template): void
+    {
+        $this->loaded[$template] ??= $this->aside(function () use ($template): true {
+            $this->twig->load($template);
+
+            return true;
+        });
+    }
+
+    /**
+     * Reads or compiles a part of the catalog. It is kept for the next draws, so neither its time nor its memory counts
+     * against the limits of the one that needs it first, as when the whole catalog was compiled beforehand.
+     *
+     * @template T
+     *
+     * @param-immediately-invoked-callable $work
+     *
+     * @param Closure(): T $work
+     *
+     * @return T
+     */
+    private function aside(Closure $work): mixed
+    {
+        $run = $this->run;
+
+        return $run instanceof Run ? $this->timer->pause(static fn (): mixed => $run->apart($work)) : $work();
     }
 
     private function unwrap(string $template, Error $error): Throwable
