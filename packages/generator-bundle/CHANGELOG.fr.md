@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b80dfb07a19e4d7517d8407566d80305b46e7d5cc3ec29ab100f2e931d2d621b -->
+<!-- phil-dev source-sha256=d45f074592c9e0c17209c672083d412434d2dedc700513e5829a1942ce34b4fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
@@ -24,7 +24,7 @@ La prochaine version est la 0.3.1-alpha.
 - Un catalogue invalide arrête le préchauffage du cache, avec tous ses problèmes, au lieu d'échouer au premier tirage.
 - Le cache du catalogue est `tilttek_generator/catalog.data`, des données et non plus du PHP. Il est réécrit quand le
   conteneur est reconstruit : un changement des limites ou des langues fait revérifier le catalogue.
-- Exige `tilttek/generator` 0.3.1-alpha.
+- Exige `tilttek/generator` 0.4.0-alpha.
 
 ### Corrigé
 
