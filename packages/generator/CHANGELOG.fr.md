@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b71054e90153306a2a079cdbdfd7c870520fa8519d7f683722afd8396c50aa3 -->
+<!-- phil-dev source-sha256=81d73ce85ce197019e3fad06ffed4c94179f8e2711c0dfbbe88fcc64f72bd06d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/generator` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-31
 
 ### Ajouté
 
