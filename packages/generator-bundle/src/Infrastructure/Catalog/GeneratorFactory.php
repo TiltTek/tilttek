@@ -17,7 +17,8 @@ use Tilttek\Generator\SystemTimer;
 
 /**
  * Builds the application's generator from its catalog with the configured limits, language, grammars and dice, a
- * secure randomness, and Twig's compiled templates kept in the cache.
+ * secure randomness, and Twig's compiled templates kept in the cache. The whole catalog is checked and compiled once, when
+ * its cache is written; from then on, a draw reads only the lists, the generators and the templates it uses.
  */
 final readonly class GeneratorFactory
 {
@@ -39,20 +40,38 @@ final readonly class GeneratorFactory
      */
     public function generator(): Generator
     {
-        return $this->build($this->catalog->catalog());
+        return $this->make($this->catalog->catalog($this->build(...)), true);
     }
 
     /**
+     * Reads the files again, checks and compiles the whole catalog, and writes it in the cache.
+     *
+     * @throws InvalidDefinition
+     * @throws InvalidCatalog
+     */
+    public function warmUp(): void
+    {
+        $this->catalog->catalog($this->build(...), true);
+    }
+
+    /**
+     * The generator of any catalog, checked and compiled whole.
+     *
      * @throws InvalidDefinition
      * @throws InvalidCatalog
      */
     public function build(Catalog $catalog): Generator
     {
-        return new Generator($catalog, $this->limits, $this->locale, $this->grammars, $this->dice ?? new DiceRoller(), new Randomizer(new Secure()), new SystemTimer(), $this->cache);
+        return $this->make($catalog, false);
     }
 
     public function catalog(): CachedCatalog
     {
         return $this->catalog;
+    }
+
+    private function make(Catalog $catalog, bool $checked): Generator
+    {
+        return new Generator($catalog, $this->limits, $this->locale, $this->grammars, $this->dice ?? new DiceRoller(), new Randomizer(new Secure()), new SystemTimer(), $this->cache, $checked);
     }
 }

@@ -22,7 +22,8 @@ use Tilttek\Generator\Grammar\Grammars;
  *
  * Every template is compiled in Twig's sandbox when the generator is built: a template that does not compile, uses a
  * tag, a filter or a function outside the generator's own, or names a list, a tag or a generator that does not exist
- * makes the catalog invalid, with every problem listed.
+ * makes the catalog invalid, with every problem listed. A catalog said checked already is not checked again: a draw then
+ * reads and compiles only what it uses, in the same sandbox and within the same limits.
  */
 final readonly class Generator
 {
@@ -32,6 +33,9 @@ final readonly class Generator
      * @param string       $locale     the language of the generators that do not name theirs
      * @param Randomizer   $randomizer the randomness of draws without a seed: a secure engine unless a test fixes it
      * @param string|false $cache      a directory where Twig keeps the compiled templates, or false
+     * @param bool         $checked    whether a generator with the same limits, language, grammars and dice was built from
+     *                                 this catalog before: only what a cache keeps of it, never a catalog from elsewhere,
+     *                                 whose templates would be drawn unchecked
      *
      * @throws InvalidCatalog
      * @throws InvalidDefinition when no grammar is known for the default language
@@ -45,9 +49,15 @@ final readonly class Generator
         private Randomizer $randomizer = new Randomizer(new Secure()),
         Timer $timer = new SystemTimer(),
         string|false $cache = false,
+        bool $checked = false,
     ) {
         $grammars->for($locale);
         $this->producer = new Producer($catalog, $limits, $locale, $grammars, $dice, $timer, $cache);
+
+        if ($checked) {
+            return;
+        }
+
         $problems = $this->producer->check();
 
         if ([] !== $problems) {

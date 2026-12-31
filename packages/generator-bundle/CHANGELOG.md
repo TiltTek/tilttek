@@ -6,6 +6,26 @@ All notable changes to `tilttek/generator-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Added
+
+- The catalog is read, checked and compiled when the cache is warmed up, by `cache:clear` or `cache:warmup`: the first
+  draw after a deployment no longer pays for it.
+
+### Changed
+
+- **Performance:** a draw reads and compiles only the generator it names and what that one calls, directly or not. Each
+  request read, checked and compiled the whole catalog: with 577 files, more than a second of processor time by page.
+  The catalog is now checked whole once, when its cache is written.
+- A catalog that is not valid stops the warm-up of the cache, with every problem listed, instead of failing at the first
+  draw.
+- The cache of the catalog is `tilttek_generator/catalog.data`, data and no longer PHP. It is written again when the
+  container is built again: a change of the limits or of the languages checks the catalog again.
+- Requires `tilttek/generator` 0.3.1-alpha.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Security

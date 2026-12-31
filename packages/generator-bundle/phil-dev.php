@@ -17,13 +17,6 @@ return [
                     '.*\\? \\(int\\) \\$count : 0;',
                 ],
             ],
-            // The paths of the documents kept in cache by `CachedCatalog`: PHP turns a numeric key into an integer
-            // whether the cast is written or not.
-            'CastString' => [
-                'ignoreSourceCodeByRegex' => [
-                    '\\$documents\\[\\(string\\) \\$source\\] = \\$document;',
-                ],
-            ],
         ],
     ],
     'phpstan' => [

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tilttek\Generator\Definition;
 
+use Tilttek\Generator\Definition\Contract\CatalogSource;
 use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Exception\UnknownGenerator;
 use Tilttek\Generator\Exception\UnknownList;
 
 /**
- * The lists and the generators of an application, by name.
+ * The lists and the generators of an application, by name: all given at once, or read from a source when they are asked
+ * for.
  */
 final readonly class Catalog
 {
@@ -26,8 +28,9 @@ final readonly class Catalog
     /**
      * @param list<EntryList>           $lists
      * @param list<GeneratorDefinition> $generators
+     * @param ?CatalogSource            $source     read instead of the lists and the generators, when it is given
      */
-    public function __construct(array $lists = [], array $generators = [])
+    public function __construct(array $lists = [], array $generators = [], private ?CatalogSource $source = null)
     {
         $byName = [];
 
@@ -53,24 +56,33 @@ final readonly class Catalog
         $this->generators = $byName;
     }
 
+    /**
+     * A catalog that reads each list and each generator from the source when it is asked for, each time it is; only
+     * `lists()` and `generators()` read them all.
+     */
+    public static function onDemand(CatalogSource $source): self
+    {
+        return new self(source: $source);
+    }
+
     public function hasList(string $name): bool
     {
-        return isset($this->lists[$name]);
+        return $this->source instanceof CatalogSource ? $this->source->hasList($name) : isset($this->lists[$name]);
     }
 
     public function list(string $name): EntryList
     {
-        return $this->lists[$name] ?? throw UnknownList::named($name);
+        return ($this->source instanceof CatalogSource ? $this->source->list($name) : $this->lists[$name] ?? null) ?? throw UnknownList::named($name);
     }
 
     public function hasGenerator(string $name): bool
     {
-        return isset($this->generators[$name]);
+        return $this->source instanceof CatalogSource ? $this->source->hasGenerator($name) : isset($this->generators[$name]);
     }
 
     public function generator(string $name): GeneratorDefinition
     {
-        return $this->generators[$name] ?? throw UnknownGenerator::named($name);
+        return ($this->source instanceof CatalogSource ? $this->source->generator($name) : $this->generators[$name] ?? null) ?? throw UnknownGenerator::named($name);
     }
 
     /**
@@ -78,7 +90,7 @@ final readonly class Catalog
      */
     public function lists(): array
     {
-        return $this->lists;
+        return $this->source?->all()->lists() ?? $this->lists;
     }
 
     /**
@@ -86,6 +98,6 @@ final readonly class Catalog
      */
     public function generators(): array
     {
-        return $this->generators;
+        return $this->source?->all()->generators() ?? $this->generators;
     }
 }

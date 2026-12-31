@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=902f94918a714f8344413fcc5b80deef730b3c87e6bc17c6c5cbffed200f7d7f -->
+<!-- phil-dev source-sha256=016ae79e14ddae421d7cc8c92aeace2a33d65c88c1b3cf3b152e8ba58c5edc1a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/generator` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Ajouté
+
+- `Catalog::onDemand()`, l'argument `$source` de `Catalog` et `Definition\Contract\CatalogSource` : un catalogue dont
+  les listes et les générateurs sont lus un par un, quand un tirage les demande.
+- L'argument `$checked` de `Generator`, pour un catalogue qu'un générateur a déjà vérifié, gardé depuis dans un cache :
+  rien n'est lu, vérifié ni compilé avant qu'un tirage s'en serve, quoi qui le nomme (un gabarit, une variable, une
+  étiquette). Le bac à sable et les limites sont les mêmes, et le résultat d'une graine aussi.
+- `Reader::split()` : des documents séparés en un par liste et par générateur, ce qu'un cache garde pour les lire seuls.
 
 ## 0.3.0-alpha - 2026-12-26
 

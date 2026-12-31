@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ad5c4c8380493d02d80a51bd1f2e39d1c7507594dec53302101bf50bf7aae00 -->
+<!-- phil-dev source-sha256=fecd96d147882b3864594e43e843346f5b808d64f21ded0d271b1db23b68f18f -->
 # Gabarits
 
 ## `tilttek_draw`
@@ -16,8 +16,8 @@ dans un gabarit et donne un `DrawResult` de `tilttek/generator` :
 ```
 
 Les résultats sont de simples textes et tableaux, échappés par les gabarits de l'application comme toute autre valeur.
-La fonction est un *runtime* Twig : le générateur est construit, et son catalogue vérifié, seulement quand un gabarit
-l'appelle.
+La fonction est un *runtime* Twig : le générateur est construit seulement quand un gabarit l'appelle, et ne lit
+que ce qui est tiré.
 
 ## Le gabarit qui refait le tirage
 

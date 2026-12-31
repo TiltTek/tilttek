@@ -24,6 +24,7 @@ use Tilttek\Generator\Definition\TextBody;
 use Tilttek\Generator\Exception\InvalidDefinition;
 use Tilttek\Generator\Exception\UnknownGenerator;
 use Tilttek\Generator\Exception\UnknownList;
+use Tilttek\Generator\Tests\Unit\Fixture\SpySource;
 
 #[CoversClass(EntryList::class)]
 #[CoversClass(Template::class)]
@@ -49,6 +50,49 @@ final class DefinitionTest extends TestCase
         self::assertFalse($list->hasTag('era'));
         self::assertTrue(new EntryList('w', new Entry('a'), new Entry('b', 1, [], ['era' => ['old']]))->hasTag('era'));
         self::assertSame([$entry = new Entry('c')], new EntryList('w', ...['named' => $entry])->entries);
+    }
+
+    public function testACatalogReadsItsSourceWhenAsked(): void
+    {
+        $whole = new Catalog([$list = new EntryList('l', new Entry('a'))], [$generator = new GeneratorDefinition('g', new TextBody([new Template('x')]))]);
+        $source = new SpySource($whole);
+        $catalog = Catalog::onDemand($source);
+
+        self::assertTrue($catalog->hasList('l'));
+        self::assertFalse($catalog->hasList('g'));
+        self::assertTrue($catalog->hasGenerator('g'));
+        self::assertFalse($catalog->hasGenerator('l'));
+        self::assertSame([], $source->read);
+        self::assertSame($list, $catalog->list('l'));
+        self::assertSame($generator, $catalog->generator('g'));
+        self::assertSame(['list l', 'generator g'], $source->read);
+        self::assertSame(['l' => $list], $catalog->lists());
+        self::assertSame(['g' => $generator], $catalog->generators());
+
+        // What is given besides a source is not read.
+        $both = new Catalog([new EntryList('l', new Entry('b')), new EntryList('m', new Entry('c'))], [new GeneratorDefinition('g', new TextBody([new Template('y')])), new GeneratorDefinition('h', new TextBody([new Template('z')]))], $source);
+        self::assertSame($list, $both->list('l'));
+        self::assertSame($generator, $both->generator('g'));
+        self::assertFalse($both->hasList('m'));
+        self::assertFalse($both->hasGenerator('h'));
+
+        foreach ([static fn (): EntryList => $both->list('m'), static fn (): GeneratorDefinition => $both->generator('h')] as $read) {
+            try {
+                $read();
+                self::fail('What the source does not have was read.');
+            } catch (UnknownList|UnknownGenerator) {
+            }
+        }
+
+        try {
+            $catalog->list('g');
+            self::fail('A list that does not exist was read.');
+        } catch (UnknownList $unknownList) {
+            self::assertSame('No list is named "g".', $unknownList->getMessage());
+        }
+
+        $this->expectExceptionObject(UnknownGenerator::named('l'));
+        $catalog->generator('l');
     }
 
     public function testAListInventsWordsByAChain(): void

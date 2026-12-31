@@ -14,6 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Tilttek\Dice\DiceRoller;
@@ -28,6 +29,7 @@ use Tilttek\GeneratorBundle\Application\Contract\StateStore;
 use Tilttek\GeneratorBundle\Application\MemoryTables;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\CachedCatalog;
 use Tilttek\GeneratorBundle\Infrastructure\Catalog\GeneratorFactory;
+use Tilttek\GeneratorBundle\Infrastructure\Catalog\GeneratorWarmer;
 use Tilttek\GeneratorBundle\Infrastructure\Console\CreateCommand;
 use Tilttek\GeneratorBundle\Infrastructure\Console\DrawCommand;
 use Tilttek\GeneratorBundle\Infrastructure\Console\ValidateCommand;
@@ -53,11 +55,11 @@ final class TilttekGeneratorBundleTest extends TestCase
 
         self::assertSame('tilttek_generator', $this->extension()->getAlias());
         self::assertSame(
-            ['service_container', CachedCatalog::class, Limits::class, Grammars::class, GeneratorFactory::class, Generator::class, CacheStateStore::class, MemoryTables::class, ApiAccess::class, DrawController::class, ValidateCommand::class, CreateCommand::class, DrawCommand::class, DrawExtension::class],
+            ['service_container', CachedCatalog::class, Limits::class, Grammars::class, GeneratorFactory::class, GeneratorWarmer::class, Generator::class, CacheStateStore::class, MemoryTables::class, ApiAccess::class, DrawController::class, ValidateCommand::class, CreateCommand::class, DrawCommand::class, DrawExtension::class],
             array_keys($container->getDefinitions()),
         );
         self::assertSame([GeneratorServices::class, 'catalog'], $container->getDefinition(CachedCatalog::class)->getFactory());
-        self::assertEquals([null, '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', false, 'en', new Reference(Limits::class)], $container->getDefinition(CachedCatalog::class)->getArguments());
+        self::assertEquals([null, '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.data', '%kernel.debug%', false, 'en', new Reference(Limits::class), new Parameter('container.build_id')], $container->getDefinition(CachedCatalog::class)->getArguments());
         self::assertSame([8, 1000, 250, 10, 100, 2500, 1000, 10_000, 65_536, 16, 64, 1000, 2_097_152, 16_777_216, 1_000_000, 5000, 65_536, 1_048_576, 100_000], $container->getDefinition(Limits::class)->getArguments());
         self::assertSame([GeneratorServices::class, 'grammars'], $container->getDefinition(Grammars::class)->getFactory());
         self::assertSame([[], []], $container->getDefinition(Grammars::class)->getArguments());
@@ -69,6 +71,8 @@ final class TilttekGeneratorBundleTest extends TestCase
             new Reference(DiceRoller::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
             '%kernel.cache_dir%/tilttek_generator/twig',
         ], $container->getDefinition(GeneratorFactory::class)->getArguments());
+        self::assertEquals([new Reference(GeneratorFactory::class)], $container->getDefinition(GeneratorWarmer::class)->getArguments());
+        self::assertTrue($container->getDefinition(GeneratorWarmer::class)->hasTag('kernel.cache_warmer'));
         self::assertEquals([new Reference(GeneratorFactory::class), 'generator'], $container->getDefinition(Generator::class)->getFactory());
         self::assertTrue($container->getDefinition(Generator::class)->isPublic());
         self::assertTrue($container->getDefinition(Generator::class)->isLazy());
@@ -119,7 +123,7 @@ final class TilttekGeneratorBundleTest extends TestCase
             ],
         ]);
 
-        self::assertEquals([['/srv/generators'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.php', '%kernel.debug%', true, 'fr', new Reference(Limits::class)], $container->getDefinition(CachedCatalog::class)->getArguments());
+        self::assertEquals([['/srv/generators'], '%kernel.project_dir%', '%kernel.cache_dir%/tilttek_generator/catalog.data', '%kernel.debug%', true, 'fr', new Reference(Limits::class), new Parameter('container.build_id')], $container->getDefinition(CachedCatalog::class)->getArguments());
         self::assertEquals([new Reference('cache.states')], $container->getDefinition(CacheStateStore::class)->getArguments());
         self::assertEquals(new Definition(SymfonyStateLock::class, [new Reference('lock.factory')]), $container->getDefinition(MemoryTables::class)->getArgument(2));
         self::assertSame(range(1, 19), $container->getDefinition(Limits::class)->getArguments());
@@ -308,6 +312,8 @@ final class TilttekGeneratorBundleTest extends TestCase
             self::assertNotContains('table.shop.item', array_keys(GeneratorServices::catalog(null, $directory, $directory.'/plain.php', false)->catalog()->lists()));
             self::assertSame('smithy', GeneratorServices::catalog(null, $directory, $directory.'/tables.php', false, true)->catalog()->list('table.shop.kind')->entries[0]->text);
             self::assertSame('forge', GeneratorServices::catalog(null, $directory, $directory.'/french.php', false, true, 'fr')->catalog()->list('table.shop.kind')->entries[0]->text);
+            self::assertNotSame([], GeneratorServices::catalog(null, $directory, $directory.'/version.data', false, version: 'one')->catalog()->lists());
+            self::assertStringStartsWith('{"version":"one",', (string) file_get_contents($directory.'/version.data'));
             file_put_contents($directory.'/extra.yaml', "lists:\n  extra.word: [x]\n");
             $lists = array_keys(GeneratorServices::catalog([$directory.'/config/generators', $directory.'/extra.yaml'], $directory, $directory.'/both.php', false, true)->catalog()->lists());
             self::assertContains('name.syllable', $lists);

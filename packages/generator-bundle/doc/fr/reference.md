@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=112ff31dfeec4f37b7e6f516100e4362475635f603b1cdccb5958e7780c01681 -->
+<!-- phil-dev source-sha256=c44e78f32aa0ce1e2a1818166b073cec6c5dfc45e977c3bcb0f057ae2fbd1eb9 -->
 # Référence
 
 | Type | Rôle |
@@ -17,6 +17,8 @@
 | `Application\Exception\InvalidStateKey` | Une clé d'état vide ou trop longue. |
 | `Application\Exception\StateNotKept` | Un état que son stockage n'a pas pu garder ou oublier. |
 | `Infrastructure\Catalog\CachedCatalog` | Le catalogue des fichiers, mis en cache, rafraîchi en mode débogage. |
+| `Infrastructure\Catalog\CatalogFile` | Le cache du catalogue : chaque liste et chaque générateur lus seuls. |
+| `Infrastructure\Catalog\GeneratorWarmer` | Lit, vérifie et compile le catalogue au préchauffage du cache. |
 | `Infrastructure\Catalog\FileChanges` | Demande aux fichiers du catalogue s'ils ont changé, chaque fois que le cache est lu en mode débogage. |
 | `Infrastructure\State\CacheStateStore` | Les états dans un pool de cache PSR-6, sans expiration. |
 | `Infrastructure\State\InMemoryStateStore` | Les états en mémoire, pour les tests, réinitialisés avec le noyau. |

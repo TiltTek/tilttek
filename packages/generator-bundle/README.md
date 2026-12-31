@@ -3,9 +3,9 @@
 **Random generators for Symfony: the application's lists and templates, drawn in its pages, its terminal and its API.**
 
 tilttek/generator-bundle integrates `tilttek/generator` with a Symfony application. It reads the lists and the
-generators from the YAML and JSON files of the application, keeps them in the cache, and builds the generator that
-checks them on first use, whose templates Twig compiles into files of the cache directory and loads from there, never
-by `eval()`. It adds commands that validate the files, write a new generator and draw in the terminal, a
+generators from the YAML and JSON files of the application, checks them once and keeps them in the cache, from which a
+draw reads only what it uses; Twig compiles their templates into files of the cache directory and loads them from there,
+never by `eval()`. It adds commands that validate the files, write a new generator and draw in the terminal, a
 Twig function that draws in a template, a template and a Stimulus controller that draw again in place, and a draw API
 that other sites and applications call without ever receiving the lists. It loads the library's random tables when
 asked, in English or in French, and keeps the states of the tables with a memory — the weather of a campaign, a journey,
@@ -31,7 +31,7 @@ generator.
 
 | Part | State |
 |---|---|
-| Lists and generators read from files and directories, cached, refreshed in debug | Implemented and tested |
+| Lists and generators read from files and directories, checked when the cache is warmed up, refreshed in debug; a draw reads only what it uses | Implemented and tested |
 | The library's random tables, loaded when asked, in English or in French | Implemented and tested |
 | Tables with a memory: states kept by generator and key in a cache pool, in memory or in the application's store | Implemented and tested |
 | An optional lock on `symfony/lock`, so that two draws on the same state do not lose an update | Implemented and tested |
