@@ -20,6 +20,7 @@ The next version is 0.2.0-alpha.
 
 - `Format::toArray()` and `toJson()` write `copies_per`, `card` or `name`. A format written before reads as `card`; one
   written now is refused by 0.1.0.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.0-alpha - 2026-11-13
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a86986c12471ea08c06ad62ed52ed887c9078a570077becc824d88960ec13208 -->
+<!-- phil-dev source-sha256=2a7bf0d2e6ba463d837a2437369664466a7cbb06e566139e23da8c7ae0132779 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,7 @@ La prochaine version est la 0.2.0-alpha.
 
 - `Format::toArray()` et `toJson()` écrivent `copies_per`, `card` ou `name`. Un format écrit avant se lit comme `card` ;
   un format écrit maintenant est refusé par la 0.1.0.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-11-13
 

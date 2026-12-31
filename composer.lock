@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "38a6b4b58bcac30f1ee81767ae80a55d",
+    "content-hash": "228b56d62a724c1dbbf6b0f5bf016362",
     "packages": [],
     "packages-dev": [
         {
@@ -2078,7 +2078,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/commerce-bundle",
-                "reference": "cc0db1ed3708562e51fa2886f6b960b3e5b69a6c"
+                "reference": "4635193e591aa4350c569bf3b67ecfd9d2ae7b6e"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
@@ -2127,7 +2127,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.8.x-dev"
+                    "dev-main": "0.9.x-dev"
                 }
             },
             "autoload": {
@@ -3407,7 +3407,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "dc3921554f84d3d1f2aaa17d00b3eaded8a71f51"
+                "reference": "4c05fd38285266ac0094aaaf90a8d358b4d19b67"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3446,6 +3446,7 @@
                 "doctrine/orm": "^3.8",
                 "doctrine/persistence": "^4.2",
                 "ext-pdo": "*",
+                "ext-posix": "*",
                 "ext-zip": "*",
                 "phil/bench": "^0.1@dev",
                 "phil/legal-notices": "^0.1@dev || ^0.2@dev",
