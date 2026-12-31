@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f902148cd3818ca5d35876da09448ed2033f1bce66053f059546935d8cad3006 -->
+<!-- phil-dev source-sha256=c7a465ca0039edf240f76380c817f399c279d1b04248c5159d5dcc354823ca25 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `tilttek/weather` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Exige `tilttek/generator` 0.4, la version mineure publiée le 2026-12-31, et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-26
 

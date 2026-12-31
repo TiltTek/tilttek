@@ -40,8 +40,8 @@
         "symfony/translation-contracts": "^3.8",
         "symfony/ux-twig-component": "^3.9.1",
         "tilttek/dice": "^0.4@dev",
-        "tilttek/generator": "^0.3@dev",
-        "tilttek/generator-bundle": "^0.3@dev",
+        "tilttek/generator": "^0.4@dev",
+        "tilttek/generator-bundle": "^0.4@dev",
         "tilttek/random-character": "^0.3@dev",
         "tilttek/rpg-systems": "^0.2@dev",
         "twig/twig": "^3.32.1"

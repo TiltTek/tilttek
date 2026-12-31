@@ -21,6 +21,7 @@ The next version is 0.3.0-alpha.
 ### Changed
 
 - `StatMethod` has a fourth case, `PointBuy`: a `match` of an application on this enumeration needs it.
+- Requires `tilttek/generator` 0.4, the minor version published on 2026-12-31, and no earlier one.
 
 ### Fixed
 

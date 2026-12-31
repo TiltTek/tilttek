@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfed0e92b315d7da86577f987d4e1e86c5844e135476b1b1c13c8e63cfe164a5 -->
+<!-- phil-dev source-sha256=f1a658d19a1586cd89547ec3698626c1253ce09c82b0326c249d6cd81566ae79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.3.0-alpha.
 ### Modifié
 
 - `StatMethod` a un quatrième cas, `PointBuy` : un `match` d'une application sur cette énumération doit le prévoir.
+- Exige `tilttek/generator` 0.4, la version mineure publiée le 2026-12-31, et aucune plus ancienne.
 
 ### Corrigé
 
