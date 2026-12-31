@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4945a0879ff8d653ef4a210174291c170adf653ab47b7b0c568c8729d832f95 -->
+<!-- phil-dev source-sha256=491c79051ab71f0b97f132df70d92a06c81784f10b097b95a81ac889fb5085d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.1.4-alpha.
 ### Modifié
 
 - Accepte `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.3-alpha - 2026-12-18
 
