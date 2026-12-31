@@ -29,8 +29,9 @@ same key; the first title given is kept.
 
 ### A title is public, a ballot is not
 
-A title a voter writes in is offered to every other voter at once, and published with the detailed counts, even without a
-vote and after the voter is erased. The ballot stays private. Say so beside the field, before it is filled, for instance:
+A title a voter writes in is offered to every other voter at once, and published with the detailed counts, even without
+a vote and after the voter is erased. The ballot stays private. Say so beside the field, before it is filled, for
+instance:
 
 > The title you propose is public, and stays so after the vote. Your ballot stays private. Name no one without their
 > consent.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acb733f9036f152fd6ebadb6fe2c70d6893d9e8c8f22261160f5d7703386af85 -->
+<!-- phil-dev source-sha256=af55bb7acf4f50ad68109d2f3ee829d5d423111baf70e9576df9d97beb89a5a8 -->
 # Éditions et phases
 
 Une édition est une année des prix, ou celle d'un congrès : sa clé, son nom, ses catégories, et si elle compte une

@@ -16,8 +16,9 @@ change them, and its CHANGELOG says how.
 An `AwardStore` keeps:
 
 - the editions by key — `edition()` and `saveEdition()`, which replaces the edition of the same key;
-- the nominees of each category and phase, in the order they were added — `candidates()` and `addCandidate()`; `replaceCandidate()` writes a nominee over the one of the
-  same key in every phase, at its place, `withdrawn` kept with it;
+- the nominees of each category and phase, in the order they were added — `candidates()` and `addCandidate()`;
+  `replaceCandidate()` writes a nominee over the one of the same key in every phase, at its place, `withdrawn` kept with
+  it;
 - one ballot per voter, category and phase — `ballot()` and `saveBallot()`, which replaces the earlier one — and every
   ballot of a category and phase, those of erased voters included, read once by the count through `ballots()`, which
   may stream them from a table;
