@@ -100,7 +100,8 @@ tilttek_generator:
 An API that opens generators to anyone is rate limited by default: without `api.rate_limiter`, the bundle makes a
 limiter of `api.public_limit` with the rate limiter builder of `symfony/rate-limiter`, sixty draws a minute by address.
 Without that component, or with `framework.rate_limiter` disabled, the container is refused with what to do. The time
-of a whole draw, `limits.draw_milliseconds`, bounds what one request may cost on top of it.
+of a whole draw, `limits.draw_milliseconds`, bounds what one request may cost on top of it. It is processor time, or the
+time on the clock with FrankenPHP or another thread-safe PHP: raise it there if the server is often overloaded.
 
 The rate limiters are those of `framework.rate_limiter`; a limiter named `generator_public` is the service
 `limiter.generator_public`:

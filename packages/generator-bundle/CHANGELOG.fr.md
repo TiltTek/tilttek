@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ea54d8ea36422668e1c11e4155bb29bfb371047ebcdd8a6b60c13e3031ffbf5 -->
+<!-- phil-dev source-sha256=b80dfb07a19e4d7517d8407566d80305b46e7d5cc3ec29ab100f2e931d2d621b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,12 @@ La prochaine version est la 0.3.1-alpha.
 - Le cache du catalogue est `tilttek_generator/catalog.data`, des données et non plus du PHP. Il est réécrit quand le
   conteneur est reconstruit : un changement des limites ou des langues fait revérifier le catalogue.
 - Exige `tilttek/generator` 0.3.1-alpha.
+
+### Corrigé
+
+- `limits.milliseconds` et `limits.draw_milliseconds` comptent le temps de processeur, et non plus le temps de
+  l'horloge : une page répondait 500 quand un serveur occupé faisait attendre un tirage ordinaire. Avec FrankenPHP ou un
+  autre PHP compilé pour les fils, l'horloge est lue comme avant.
 
 ## 0.3.0-alpha - 2026-12-26
 

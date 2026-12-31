@@ -10,7 +10,7 @@
 | `Tables` | The random tables the library ships in `tables/`: their names, their languages, and the directory and files of each language. |
 | `Limits` | The bounds of depth, picks, time, attempts, results, cells, steps, bytes and memory; of the files read, the templates compiled and the letters learnt. |
 | `MapSchema` | The JSON form of a map, versioned, and its JSON Schema. |
-| `Timer`, `SystemTimer` | The monotonic clock in milliseconds of the time limit. |
+| `Timer`, `SystemTimer` | The clock in milliseconds of the time limits: the processor time, or the monotonic clock where threads share the process. |
 
 ## Definitions (`Tilttek\Generator\Definition`)
 
@@ -68,6 +68,7 @@
 | `StepVisitor`, `StepNode` | Internal: the step compiled at each turn of a loop and after each assignment of a template. |
 | `ReserveVisitor`, `ReserveNode` | Internal: the check of memory compiled before each copy an expression makes. |
 | `PausedTimer` | Internal: the clock of the limits, still while a part of the catalog is read. |
+| `ProcessorTime` | Internal: the processor time in what `getrusage()` gives. |
 | `MemoryMeter` | Internal: the memory a result or a draw has taken. |
 | `MarkovModel` | Internal: what a Markov list learnt from its entries, and the words it writes. |
 | `SandboxPolicy` | Internal: what a template may use. |

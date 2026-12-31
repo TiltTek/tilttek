@@ -13,6 +13,7 @@ use stdClass;
 use Stringable;
 use Tilttek\Generator\Draw;
 use Tilttek\Generator\DrawResult;
+use Tilttek\Generator\Engine\ProcessorTime;
 use Tilttek\Generator\Engine\Run;
 use Tilttek\Generator\Exception\ExhaustedList;
 use Tilttek\Generator\Exception\GenerationFailed;
@@ -30,6 +31,7 @@ use Tilttek\Generator\Tests\Unit\Fixture\SteppingTimer;
 #[CoversClass(DrawResult::class)]
 #[CoversClass(Run::class)]
 #[CoversClass(SystemTimer::class)]
+#[CoversClass(ProcessorTime::class)]
 #[CoversClass(InvalidDefinition::class)]
 #[CoversClass(UnknownGenerator::class)]
 #[CoversClass(UnknownList::class)]
@@ -221,15 +223,57 @@ final class ValuesTest extends TestCase
         $run->tick();
     }
 
-    public function testTheSystemTimerMovesForward(): void
+    public function testTheSystemTimerReadsTheProcessorTimeOfTheProcess(): void
     {
-        $timer = new SystemTimer();
-        $first = $timer->now();
-        usleep(2000);
-        $second = $timer->now();
+        $timer = new SystemTimer(threads: false);
+        $before = $this->processorTime();
+        $now = $timer->now();
 
-        self::assertGreaterThan($first + 1.0, $second);
-        self::assertLessThan($first + 1000.0, $second);
+        self::assertGreaterThanOrEqual($before, $now);
+        self::assertLessThanOrEqual($this->processorTime(), $now);
+    }
+
+    public function testTheSystemTimerDoesNotCountAWait(): void
+    {
+        $timer = new SystemTimer(threads: false);
+        $first = $timer->now();
+        usleep(100_000);
+
+        self::assertLessThan($first + 100.0, $timer->now());
+    }
+
+    public function testTheSystemTimerReadsTheMonotonicClockWhenOtherThreadsShareTheProcess(): void
+    {
+        $timer = new SystemTimer(threads: true);
+        $before = hrtime(true) / 1_000_000;
+        $now = $timer->now();
+
+        self::assertGreaterThanOrEqual($before, $now);
+        self::assertLessThanOrEqual(hrtime(true) / 1_000_000, $now);
+    }
+
+    public function testTheSystemTimerTakesTheThreadsOfPhpByDefault(): void
+    {
+        self::assertEquals(new SystemTimer(threads: (bool) \PHP_ZTS), new SystemTimer());
+        self::assertNotEquals(new SystemTimer(threads: !(bool) \PHP_ZTS), new SystemTimer());
+    }
+
+    public function testTheProcessorTimeAddsTheProgramAndTheSystem(): void
+    {
+        self::assertSame(5777.0, ProcessorTime::milliseconds([
+            'ru_utime.tv_sec' => 3,
+            'ru_utime.tv_usec' => 700_000,
+            'ru_stime.tv_sec' => 2,
+            'ru_stime.tv_usec' => 77_000,
+        ]));
+    }
+
+    private function processorTime(): float
+    {
+        /** @var array<string, int> $usage */
+        $usage = getrusage();
+
+        return ProcessorTime::milliseconds($usage);
     }
 
     public function testTheExceptionsSayWhatIsWrong(): void

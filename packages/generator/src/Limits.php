@@ -12,6 +12,8 @@ use Tilttek\Generator\Exception\InvalidDefinition;
  * one map, the time and the memory spent on a whole draw — its results and every attempt of a unique draw —, and the
  * longest text a `replace` or a `join` makes. And those that stop a document or a catalog too large before it costs: the
  * files read, their bytes and the values they hold, the templates compiled, the letters a Markov list learns.
+ *
+ * The times are read on the generator's `Timer`: processor time by default, without what a busy machine makes a draw wait.
  */
 final readonly class Limits
 {
