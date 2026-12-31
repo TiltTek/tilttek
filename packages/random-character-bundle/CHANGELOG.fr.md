@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b2af734c7108eef04098ee63e2d7fd1627c448dfb316b75bbadb3312c3b29bf -->
+<!-- phil-dev source-sha256=13728edeff1fcb8e81f37f7678b0c87c2cb39a62dd8b08b25852a6dd1cb2037c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/random-character-bundle` sont consign�
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2027-01-01
 
 ### Ajouté
 
