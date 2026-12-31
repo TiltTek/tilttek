@@ -402,6 +402,7 @@ final class FanAwardsTest extends TestCase
             fn (): array => $this->awards->finalOptions('2027', 'comic'),
             fn () => $this->awards->propose('2027', 'comic', new Nominee('a', 'A')),
             fn () => $this->vote('1', ['a'], 'comic'),
+            fn () => $this->awards->correct('2027', 'comic', new Nominee('a', 'A')),
         ] as $act) {
             try {
                 $act();
@@ -523,6 +524,101 @@ final class FanAwardsTest extends TestCase
     /**
      * Opens the nominations of 2027 on a store a rival reaches, two nominees each nominated once.
      */
+    public function testATitleIsCorrectedInEveryPhaseWithoutTouchingTheBallots(): void
+    {
+        $this->announcedWith(['a', 'b']);
+        $before = $this->awards->results('2027', 'novel');
+        $this->awards->correct('2027', 'novel', new Nominee('b', 'Beacon', ResourceReference::of('book', '7')));
+        $results = $this->awards->results('2027', 'novel');
+
+        foreach ($results->counts as $index => $count) {
+            self::assertSame(['a', 'b'], $this->keys($count->candidates));
+            self::assertSame(['A', 'Beacon'], array_map(static fn (Nominee $nominee): string => $nominee->title, $count->candidates));
+            self::assertSame($before->counts[$index]->result, $count->result);
+        }
+
+        self::assertCount(2, $results->counts);
+        self::assertSame(['Beacon'], array_map(static fn (Nominee $nominee): string => $nominee->title, $results->winners));
+        self::assertSame('book:7', $results->winners[0]->reference?->toString());
+        self::assertSame(['b'], $this->store->ballot('2027', 'novel', Phase::Nomination, 'member:2'));
+        self::assertSame('Beacon', $this->store->candidates('2027', 'novel', Phase::Final)[1]->title);
+    }
+
+    public function testATitleIsWithdrawnApartFromTheBallots(): void
+    {
+        $this->announcedWith(['a', 'b']);
+        $this->awards->erase($this->member('2'));
+        self::assertSame('B', $this->awards->results('2027', 'novel')->winners[0]->title, 'forgetting the voter leaves the title');
+
+        $this->awards->withdrawTitle('2027', 'novel', 'b');
+        $results = $this->awards->results('2027', 'novel');
+
+        self::assertSame(['b'], $this->keys($results->winners));
+        self::assertTrue($results->winners[0]->withdrawn);
+        self::assertStringNotContainsString('"B"', serialize([$results->counts, $results->winners, $this->store->candidates('2027', 'novel', Phase::Nomination)]));
+        self::assertCount(2, [...$this->store->ballots('2027', 'novel', Phase::Nomination)]);
+    }
+
+    public function testAWithdrawnTitleDoesNotComeBackWithTheNextBallot(): void
+    {
+        $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel'), new Category('film', 'Best film')]);
+        $this->awards->propose('2027', 'novel', new Nominee('a', 'Arrival', ResourceReference::of('member', '1')));
+        $this->awards->propose('2027', 'film', new Nominee('a', 'Arrival'));
+        $this->awards->withdrawTitle('2027', 'novel', 'a');
+        $this->advance();
+        $this->vote('1', [new Nominee('a', 'Arrival')]);
+
+        self::assertEquals([new Nominee('a', '', withdrawn: true)], $this->awards->candidates('2027', 'novel'));
+        self::assertSame('Arrival', $this->awards->candidates('2027', 'film')[0]->title);
+    }
+
+    public function testANomineeWrittenInDuringTheSemifinalIsCorrected(): void
+    {
+        $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
+        $this->advance();
+        $this->vote('1', [new Nominee('a', 'A')]);
+        $this->advance();
+        $this->vote('2', [new Nominee('late', 'Laet')]);
+        $this->awards->correct('2027', 'novel', new Nominee('late', 'Late'));
+
+        self::assertSame(['A', 'Late'], array_map(static fn (Nominee $nominee): string => $nominee->title, $this->awards->candidates('2027', 'novel')));
+    }
+
+    public function testOnlyANomineeOfTheCategoryIsCorrected(): void
+    {
+        $this->awards->create('2027', 'Fan Awards 2027', [new Category('novel', 'Best novel')]);
+
+        $this->expectException(UnknownAward::class);
+        $this->expectExceptionMessageIs('The category "novel" holds no nominee "z".');
+
+        $this->awards->correct('2027', 'novel', new Nominee('z', 'Zed'));
+    }
+
+    public function testACorrectionRunsAloneInItsEdition(): void
+    {
+        $store = $this->nominationsOpen();
+
+        foreach ([fn () => $this->awards->correct('2027', 'novel', new Nominee('a', 'A')), fn () => $this->awards->withdrawTitle('2027', 'novel', 'a')] as $act) {
+            $refusals = [];
+            $store->racing('saveBallot', $this->rival($refusals, $act));
+            $this->vote('3', ['a']);
+            self::assertSame(['A work of the edition "2027" is already running.'], $refusals);
+        }
+    }
+
+    /**
+     * An edition of a nomination and a final, announced, the second nominee its winner.
+     *
+     * @param list<string> $nominees
+     */
+    private function announcedWith(array $nominees): void
+    {
+        $this->finalOf(new Category('novel', 'Best novel', 2, 2, 2), $nominees);
+        $this->vote('1', [$nominees[1]]);
+        $this->advance();
+        $this->advance();
+    }
+
     private function nominationsOpen(): RivalAwardStore
     {
         $store = new RivalAwardStore($this->store);

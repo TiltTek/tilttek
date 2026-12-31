@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1a0dffc8d17f6160e5bebed5c95f3f70d73f0c24ca86ebcae2ac85445340bb7 -->
+<!-- phil-dev source-sha256=acb733f9036f152fd6ebadb6fe2c70d6893d9e8c8f22261160f5d7703386af85 -->
 # Éditions et phases
 
 Une édition est une année des prix, ou celle d'un congrès : sa clé, son nom, ses catégories, et si elle compte une
@@ -27,6 +27,31 @@ Un `Nominee` a une clé — l'option des bulletins, 1 à 64 lettres ASCII, chiff
 caractères et, s'il y en a une, la référence de l'application de ce qu'il désigne — `book:12`. La clé `no-award` est
 réservée à « aucun prix ». L'application tire la clé de son catalogue, de sorte que deux votants qui ajoutent la même
 œuvre donnent la même clé ; le premier titre donné est conservé.
+
+### Un titre est public, un bulletin ne l'est pas
+
+Un titre ajouté par un votant est offert aussitôt à tous les autres, et publié avec les décomptes détaillés, même sans
+aucun vote et après l'effacement du votant. Le bulletin reste privé. Dites-le à côté du champ, avant qu'il soit rempli,
+par exemple :
+
+> Le titre que vous proposez est public, et le reste après le vote. Votre bulletin reste privé. Ne nommez personne sans
+> son accord.
+
+Une clé tirée d'un titre libre en dit autant que lui, et reste dans les bulletins : pour une œuvre hors du catalogue,
+tirez la clé au hasard.
+
+Un organisateur corrige un titre, ou le retire, à toute phase et après l'annonce, sans toucher aux bulletins :
+
+```php
+$awards->correct('2027', 'novel', new Nominee('night-ferry', 'The Night Ferry'));
+$awards->withdrawTitle('2027', 'novel', 'night-ferry');   // the key, the ballots and the place stay
+```
+
+Une fois le titre retiré, `Nominee::$withdrawn` est vrai, le titre vide et la référence nulle : la page écrit « titre
+retiré » dans ses propres mots. Ni l'un ni l'autre ne garde quoi que ce soit de l'ancien titre, dans les candidats de
+chaque phase comme dans les décomptes. L'admissibilité n'est pas redemandée : un nom se corrige même après un changement
+de règles. L'application vérifie qui les appelle. Une page ou un fichier déjà publié ailleurs est à corriger par
+l'application.
 
 ## Les phases
 

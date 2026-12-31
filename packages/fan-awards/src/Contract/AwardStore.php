@@ -49,6 +49,12 @@ interface AwardStore
     public function addCandidate(string $edition, string $category, Phase $phase, Nominee $nominee): void;
 
     /**
+     * Writes the nominee over the one of the same key, in every phase of the category that has it, at the same place in
+     * their order. Nothing of the former title and reference is kept.
+     */
+    public function replaceCandidate(string $edition, string $category, Nominee $nominee): void;
+
+    /**
      * The voter's ballot in the category and the phase, or null.
      *
      * @return ?list<string>
@@ -69,6 +75,9 @@ interface AwardStore
      */
     public function ballots(string $edition, string $category, Phase $phase): iterable;
 
+    /**
+     * Writes the count, replacing the one of the same phase.
+     */
     public function saveCount(string $edition, string $category, PhaseCount $count): void;
 
     /**

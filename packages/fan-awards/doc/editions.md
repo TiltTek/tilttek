@@ -27,6 +27,29 @@ characters, and the application's reference of what it names, if any — `book:1
 "no award". The application derives the key from its catalog, so that two voters writing in the same work give the
 same key; the first title given is kept.
 
+### A title is public, a ballot is not
+
+A title a voter writes in is offered to every other voter at once, and published with the detailed counts, even without a
+vote and after the voter is erased. The ballot stays private. Say so beside the field, before it is filled, for instance:
+
+> The title you propose is public, and stays so after the vote. Your ballot stays private. Name no one without their
+> consent.
+
+A key made from a free title says as much as the title, and stays in the ballots: for a work outside the catalog, draw
+the key at random.
+
+An organiser corrects a title, or withdraws it, in any phase and after the announcement, without touching the ballots:
+
+```php
+$awards->correct('2027', 'novel', new Nominee('night-ferry', 'The Night Ferry'));
+$awards->withdrawTitle('2027', 'novel', 'night-ferry');   // the key, the ballots and the place stay
+```
+
+Once withdrawn, `Nominee::$withdrawn` is true, the title empty and the reference null: the page writes "title withdrawn"
+in its own words. Both keep nothing of the former title, in the nominees of each phase and in the counts. The
+eligibility is not asked again, so that a name is corrected even after the rules changed. The application guards who calls
+them. A page or a file already published elsewhere is the application's to correct.
+
 ## The phases
 
 | Phase | What happens | `advance()` from it goes to |

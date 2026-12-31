@@ -6,6 +6,20 @@ All notable changes to `tilttek/fan-awards` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: a store of the application implements `AwardStore::replaceCandidate()`, keeps `Nominee::$withdrawn`
+with the title, and lets `saveCount()` replace the count of the same phase.
+
+### Added
+
+- `FanAwards::correct()` and `withdrawTitle()` change or remove the title and the reference of a nominee, in every phase
+  and in the published counts, apart from the ballots. Erasing a voter left the title they had written in, and nothing
+  could correct it.
+- The documentation says that a proposed title is public and a ballot is not, with a sentence to show beside the field.
+
 ## 0.2.1-alpha - 2026-12-29
 
 ### Fixed

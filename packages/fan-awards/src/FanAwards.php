@@ -94,6 +94,33 @@ final readonly class FanAwards
     }
 
     /**
+     * An organiser corrects the title and the reference of a nominee, in any phase and in the counts already made; the
+     * ballots, which hold its key, stay as they were cast. The eligibility is not asked again: a name is corrected even
+     * after the rules changed.
+     *
+     * @throws UnknownAward when the category has no nominee of that key
+     */
+    public function correct(string $edition, string $category, Nominee $nominee): void
+    {
+        $this->store->exclusively($edition, function () use ($edition, $category, $nominee): void {
+            $this->replace($edition, $category, $nominee->key, static fn (): Nominee => $nominee);
+        });
+    }
+
+    /**
+     * An organiser withdraws the title and the reference of a nominee, in any phase and in the counts already made: the
+     * nominee keeps its key, its ballots and its place. Writing it in again under that key does not bring its title back.
+     *
+     * @throws UnknownAward when the category has no nominee of that key
+     */
+    public function withdrawTitle(string $edition, string $category, string $nominee): void
+    {
+        $this->store->exclusively($edition, function () use ($edition, $category, $nominee): void {
+            $this->replace($edition, $category, $nominee, static fn (Nominee $held): Nominee => $held->withoutTitle());
+        });
+    }
+
+    /**
      * The nominees of the category in the edition's current voting phase — in the draft, those proposed so far.
      *
      * @return list<Nominee>
@@ -200,11 +227,32 @@ final readonly class FanAwards
     }
 
     /**
-     * Forgets the voter on every ballot they cast; the ballots stay, anonymous, in the counts.
+     * Forgets the voter on every ballot they cast; the ballots stay, anonymous, in the counts. What a ballot put forward
+     * is public and stays too, even a nominee that names this member: `correct()` or `withdrawTitle()` changes it.
      */
     public function erase(ResourceReference $voter): void
     {
         $this->store->forget($voter->toString());
+    }
+
+    /**
+     * @param callable(Nominee): Nominee $change
+     */
+    private function replace(string $edition, string $category, string $key, callable $change): void
+    {
+        $this->edition($edition)->category($category);
+        $held = null;
+
+        foreach (Phase::cases() as $phase) {
+            $held ??= $this->find($this->store->candidates($edition, $category, $phase), $key);
+        }
+
+        $nominee = $change($held ?? throw UnknownAward::nominee($category, $key));
+        $this->store->replaceCandidate($edition, $category, $nominee);
+
+        foreach ($this->store->counts($edition, $category) as $count) {
+            $this->store->saveCount($edition, $category, $count->with($nominee));
+        }
     }
 
     private function addProposed(string $edition, string $category, Nominee $nominee): void

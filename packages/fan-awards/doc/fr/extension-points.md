@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cf84b2af4080e5576d50354d39d91528f5cd40dc5d58f505078100ba79a0af7 -->
+<!-- phil-dev source-sha256=894c60879ddff02f90ef18982753588d800e197760b68175ff35a97369c7a4d1 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -18,11 +18,13 @@ Un `AwardStore` garde :
 
 - les éditions par clé — `edition()` et `saveEdition()`, qui remplace l'édition de même clé ;
 - les candidats de chaque catégorie et de chaque phase, dans l'ordre où on les a ajoutés — `candidates()` et
-  `addCandidate()` ;
+  `addCandidate()` ; `replaceCandidate()` écrit un candidat par-dessus celui de même clé dans chaque phase, à sa place,
+  `withdrawn` gardé avec lui ;
 - un bulletin par votant, par catégorie et par phase — `ballot()` et `saveBallot()`, qui remplace le précédent — et
   chaque bulletin d'une catégorie et d'une phase, ceux des votants effacés compris, lu une fois par le dépouillement
   avec `ballots()`, qui peut les lire en flux depuis une table ;
-- le décompte de chaque phase — `saveCount()` et `counts()`, dans l'ordre des phases ;
+- le décompte de chaque phase — `saveCount()`, qui remplace le décompte de la même phase, et `counts()`, dans
+  l'ordre des phases ;
 - `forget($voter)`, qui détache le votant de ses bulletins et garde les bulletins.
 
 Les votants sont désignés par leurs références écrites `kind:identifier` ; un bulletin est la liste des clés de ses

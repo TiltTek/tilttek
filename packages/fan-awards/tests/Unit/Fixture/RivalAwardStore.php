@@ -79,6 +79,11 @@ final class RivalAwardStore implements AwardStore
         $this->store->addCandidate($edition, $category, $phase, $nominee);
     }
 
+    public function replaceCandidate(string $edition, string $category, Nominee $nominee): void
+    {
+        $this->store->replaceCandidate($edition, $category, $nominee);
+    }
+
     public function ballot(string $edition, string $category, Phase $phase, string $voter): ?array
     {
         return $this->store->ballot($edition, $category, $phase, $voter);
