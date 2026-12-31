@@ -57,6 +57,11 @@ the teams agreed to show, by final time, then by fewer hints, then by who escape
 `Leaderboard::rank()`: teams with the same final time and hints share a place. A team that withdraws its consent leaves
 the leaderboard at once, and its page is never cached.
 
+It may do so even when the catalog changed since its game — the room removed, a puzzle renamed, a hint taken out —, though
+such a game no longer reads back by `game()`: `consent($id, false)` writes the withdrawal in the game and the result as
+stored, and returns the game `withoutPuzzles($id)` gives, with its team, session, times and consent but an empty
+progress. Never play that game. `consent($id, true)` still needs the room.
+
 ## Expiry
 
 The countdown is never kept running: `expire()` ends a game at the moment its countdown reached zero, its pauses

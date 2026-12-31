@@ -61,7 +61,7 @@ final class InMemoryGameStore implements GameStore, ResetInterface
     {
         $game = $this->games[$id] ?? null;
 
-        return null === $game ? null : new GameRecord($game['values'], $game['revision']);
+        return null === $game ? null : new GameRecord($game['values'], $game['revision'], $game['deadline']);
     }
 
     #[Override]

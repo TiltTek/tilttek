@@ -55,9 +55,9 @@ final readonly class DbalGameStore implements GameStore
     #[Override]
     public function find(string $id): ?GameRecord
     {
-        $row = $this->connection->fetchAssociative('SELECT state, revision FROM '.EscapeRoomTables::GAMES.' WHERE id = ?', [$id]);
+        $row = $this->connection->fetchAssociative('SELECT state, revision, deadline FROM '.EscapeRoomTables::GAMES.' WHERE id = ?', [$id]);
 
-        return false === $row ? null : new GameRecord($this->values($row['state']), Rows::integer($row['revision']));
+        return false === $row ? null : new GameRecord($this->values($row['state']), Rows::integer($row['revision']), null === $row['deadline'] ? null : Rows::date($row['deadline']));
     }
 
     #[Override]

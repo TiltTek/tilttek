@@ -16,7 +16,8 @@ use Tilttek\EscapeRoomBundle\Application\GameDesk;
 /**
  * `POST /escape-room/games/{game}/consent`: the team agrees, or no longer agrees, to show its result on the public
  * leaderboard — `public=1` or `public=0` —; the host may record it for the team. It changes at any time; a choice sent
- * while another move wrote the game is answered 409, to be sent again.
+ * while another move wrote the game is answered 409, to be sent again. A consent is withdrawn even when the room, a
+ * puzzle or a hint of the game left the catalog.
  */
 final readonly class ConsentController
 {
@@ -31,11 +32,9 @@ final readonly class ConsentController
 
     public function __invoke(Request $request, string $game): Response
     {
-        $stored = $this->screens->game($game);
-        $this->screens->assertSpeaksForTeam($stored);
-        $this->screens->assertToken($request, Screens::CONSENT_TOKEN);
-
         $public = $request->request->getBoolean('public');
+        $this->screens->assertSpeaksForTeam($public ? $this->screens->game($game) : $this->screens->gameWithoutPuzzles($game));
+        $this->screens->assertToken($request, Screens::CONSENT_TOKEN);
 
         try {
             $this->desk->consent($game, $public);

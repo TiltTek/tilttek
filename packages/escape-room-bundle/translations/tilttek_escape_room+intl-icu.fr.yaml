@@ -34,6 +34,9 @@ consent:
     shown: Votre résultat est au classement public.
     show: Montrer notre résultat au classement
     hide: Retirer notre résultat du classement
+unavailable:
+    title: Cette partie ne peut plus être montrée
+    why: Sa salle a changé depuis que la partie a été jouée.
 leaderboard:
     title: 'Classement : {room}'
     caption: 'Les équipes évadées de {room} qui ont accepté de montrer leur résultat, par temps final'

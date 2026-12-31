@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2be3e1d775e8910fe6655c3cc38af2a5f4040b0382fc8ed1837aa16a839fbb40 -->
+<!-- phil-dev source-sha256=11a9f34318d5335d44607ce0d15c47955b2f82be9363692477a14b99b402b93d -->
 # Parties
 
 `Tilttek\EscapeRoomBundle\Application\GameDesk` joue les parties par leur identifiant. Chaque coup lit la partie dans le
@@ -59,6 +59,12 @@ résultat. Le classement lit les résultats que les équipes ont accepté de mon
 d'indices, puis par première évasion, et les classe avec `Leaderboard::rank()` : les équipes au même temps final et au
 même nombre d'indices partagent une place. Une équipe qui retire son consentement quitte le classement aussitôt, et sa
 page n'est jamais mise en cache.
+
+Elle le peut même si le catalogue a changé depuis sa partie — la salle enlevée, une énigme renommée, un indice retiré —,
+alors qu'une telle partie ne se relit plus par `game()` : `consent($id, false)` écrit le retrait dans la partie et le
+résultat tels qu'ils sont gardés, et rend la partie que donne `withoutPuzzles($id)`, avec son équipe, sa séance, ses temps
+et son consentement, mais une progression vide. Ne jouez jamais cette partie. `consent($id, true)` a toujours besoin de
+la salle.
 
 ## L'expiration
 

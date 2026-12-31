@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e19585e40f6e8c2046bfc8cc2b1a7190a0033cf552f8047af5d0a716ec226ab2 -->
+<!-- phil-dev source-sha256=f39c2c79802778f7e7aa935b60a8f7512e232259721c08a113cbaab53e471480 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -33,9 +33,9 @@ face aux coups joués en même temps par d'autres *workers*.
 
 - **Les événements.** `EscapeRooms` et `SessionBooker` envoient les événements de la bibliothèque par le répartiteur de
   l'application : un écouteur de `GameFinished` allume la sortie, un de `SeatsBooked` envoie la confirmation.
-- **Les gabarits.** Remplacez `@TilttekEscapeRoom/console.html.twig`, `screen.html.twig`, `_screen.html.twig` ou
-  `leaderboard.html.twig` sous `templates/bundles/TilttekEscapeRoomBundle/`, ou installez d'autres recettes des mêmes
-  noms.
+- **Les gabarits.** Remplacez `@TilttekEscapeRoom/console.html.twig`, `screen.html.twig`, `_screen.html.twig`,
+  `leaderboard.html.twig` ou `unavailable.html.twig` sous `templates/bundles/TilttekEscapeRoomBundle/`, ou installez
+  d'autres recettes des mêmes noms.
 - **Les scripts.** Écoutez `tilttek-escape-room:moved` et `tilttek-escape-room:finished` sur l'écran d'indices.
 - **L'écran de l'équipe.** Le bundle ne dessine aucune page pour les propositions des joueurs : une page propre à
   l'application appelle `GameDesk::guess()`, `choose()` et `requestHint()`, derrière son propre accès, avec la limite

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f54c759b3a92b2c8c8cfcffa9b3039cf02f7b633c2eaa305654231dc2513e66 -->
+<!-- phil-dev source-sha256=9bc5c8467abc5371502736e9a05b91c7fbc6b365221105be613b21b6401d60ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.6.1-alpha.
+La prochaine version est la 0.7.0-alpha.
+
+### Ajouté
+
+- `GameDesk::withoutPuzzles()` : une partie lue sans ses énigmes quand le catalogue a changé depuis, et
+  `GameRecord::$deadline`. Voir [Mettre à niveau](doc/fr/upgrading.md#un-magasin-de-parties-à-vous) pour un
+  `GameStore` à vous.
 
 ### Corrigé
 
+- Une équipe retire son résultat du classement public même si la salle, une énigme ou un indice de sa partie a quitté le
+  catalogue : `GameDesk::consent($id, false)` n'arrivait pas à lire la partie, sa page répondait 404, et le résultat
+  restait public. La page d'une telle partie dit maintenant où en est le résultat, avec le bouton qui le retire.
 - La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
   commande en nommait plusieurs, ce que `ux:install` refuse.
 

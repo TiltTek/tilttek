@@ -9,6 +9,7 @@ use Tilttek\EscapeRoom\EscapeRooms;
 use Tilttek\EscapeRoomBundle\Application\ConfiguredRoomCatalog;
 use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
 use Tilttek\EscapeRoomBundle\Application\Contract\ResultStore;
+use Tilttek\EscapeRoomBundle\Application\Contract\RoomCatalog;
 use Tilttek\EscapeRoomBundle\Application\Contract\ScreenStore;
 use Tilttek\EscapeRoomBundle\Application\GameDesk;
 use Tilttek\EscapeRoomBundle\Infrastructure\Memory\InMemoryGameStore;
@@ -37,6 +38,7 @@ final readonly class Desk
         ?ResultStore $results = null,
         public ScreenStore $screens = new InMemoryScreenStore(),
         bool $publishing = true,
+        ?RoomCatalog $catalog = null,
     ) {
         $this->results = $results ?? new InMemoryResultStore($games);
         $this->clock = new MockClock('2026-11-14 20:00:00 UTC');
@@ -45,7 +47,7 @@ final readonly class Desk
         $engine = new PuzzleEngine(new InMemoryGuessLimiter(100, 60, $this->clock), $this->events, $this->clock);
         $this->desk = new GameDesk(
             new EscapeRooms($engine, $this->events, $this->clock),
-            new ConfiguredRoomCatalog(Rooms::config()),
+            $catalog ?? new ConfiguredRoomCatalog(Rooms::config()),
             $this->games,
             $this->results,
             $this->screens,

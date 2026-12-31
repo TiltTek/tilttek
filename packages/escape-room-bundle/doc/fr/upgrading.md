@@ -1,5 +1,12 @@
-<!-- phil-dev source-sha256=37a495273678e63f5f10c53bd7c36dd4cbd779c49bdfa0a736a9e208565a56ce -->
+<!-- phil-dev source-sha256=71a4aba04d7bcfa1dd78977b50d02cc8b41ab9b0ca8473d47820346c26e506b7 -->
 # Mettre à niveau
+
+## Un magasin de parties à vous
+
+Depuis la 0.7, `GameRecord` contient le moment où la minuterie atteint zéro, dans `$deadline`. Si vous avez écrit un
+`GameStore`, donnez-le dans `find()` : sinon une équipe qui retire son consentement pendant sa partie, une fois la salle
+sortie du catalogue, efface ce moment, et la partie ne prend plus fin d'elle-même quand la salle revient. Les magasins du
+bundle le donnent ; il n'y a aucune migration.
 
 ## La collation des identifiants
 
