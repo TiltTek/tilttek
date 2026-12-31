@@ -1,0 +1,22 @@
+{#
+ # The page of a game whose room, puzzle or hint left the catalog, for a viewer who speaks for the team: it says where
+ # the team's result stands, and takes it off the public leaderboard. Nothing can be put back on it from here.
+ #}
+{% extends layout %}
+{%- set domain = tilttek_escape_room_domain() -%}
+{% block body %}
+<main class="tilttek-escape-room tilttek-escape-room--unavailable">
+    <h1>{{ 'unavailable.title'|trans({}, domain) }}</h1>
+    <p>{{ 'unavailable.why'|trans({}, domain) }}</p>
+    {%- if consent.public %}
+        <form method="post" action="{{ consent.action }}" class="tilttek-escape-room__consent">
+            <input type="hidden" name="_token" value="{{ csrf_token('tilttek_escape_room_consent') }}">
+            <input type="hidden" name="public" value="0">
+            <p>{{ 'consent.shown'|trans({}, domain) }}</p>
+            {% component (tilttek_escape_room_kit('Button')) with {type: 'submit', variant: 'outline'} %}{% block content %}{{ 'consent.hide'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        </form>
+    {%- else %}
+        <p>{{ 'consent.hidden'|trans({}, domain) }}</p>
+    {%- endif %}
+</main>
+{% endblock %}

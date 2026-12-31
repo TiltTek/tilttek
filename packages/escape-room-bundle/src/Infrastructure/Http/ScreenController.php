@@ -6,7 +6,9 @@ namespace Tilttek\EscapeRoomBundle\Infrastructure\Http;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Tilttek\EscapeRoomBundle\Application\StoredGame;
 use Tilttek\EscapeRoomBundle\Infrastructure\Mercure\ScreenSubscriptions;
 
 /**
@@ -34,13 +36,18 @@ final readonly class ScreenController
 
     public function show(string $game): Response
     {
-        $stored = $this->screens->game($game);
+        try {
+            $stored = $this->screens->game($game);
+        } catch (NotFoundHttpException $notFoundHttpException) {
+            return $this->withoutPuzzles($game, $notFoundHttpException);
+        }
+
         $this->screens->assertWatches($stored);
 
         return $this->screens->render('@TilttekEscapeRoom/screen.html.twig', [
             'game' => $this->views->game($stored),
             'live' => $this->views->live($stored),
-            'consent' => $this->screens->speaksForTeam($stored) ? ['action' => $this->urls->generate(ConsentController::CONSENT, ['game' => $game]), 'public' => $stored->game->public] : null,
+            'consent' => $this->screens->speaksForTeam($stored) ? $this->consent($stored) : null,
         ]);
     }
 
@@ -61,5 +68,28 @@ final readonly class ScreenController
             'hub' => $this->subscriptions->subscribe($game),
             'renew_in' => $this->subscriptions->renewIn(),
         ]));
+    }
+
+    /**
+     * Where the team of a game that no longer reads from the catalog takes its result off the leaderboard; anyone else
+     * gets the answer of an unknown game.
+     */
+    private function withoutPuzzles(string $game, NotFoundHttpException $notFound): Response
+    {
+        $stored = $this->screens->gameWithoutPuzzles($game);
+
+        if (!$this->screens->speaksForTeam($stored)) {
+            throw $notFound;
+        }
+
+        return $this->screens->render('@TilttekEscapeRoom/unavailable.html.twig', ['consent' => $this->consent($stored)]);
+    }
+
+    /**
+     * @return array{action: string, public: bool}
+     */
+    private function consent(StoredGame $game): array
+    {
+        return ['action' => $this->urls->generate(ConsentController::CONSENT, ['game' => $game->id]), 'public' => $game->game->public];
     }
 }

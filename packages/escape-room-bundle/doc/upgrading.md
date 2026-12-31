@@ -1,5 +1,12 @@
 # Upgrading
 
+## A game store of your own
+
+Since 0.7, `GameRecord` holds the moment the countdown reaches zero, in `$deadline`. If you wrote a `GameStore`, give it
+in `find()`: otherwise a team that withdraws its consent while its game runs, once the room left the catalog, takes that
+moment away, and the game no longer ends on its own when the room comes back. The stores of the bundle give it; there is
+no migration.
+
 ## The collation of the identifiers
 
 Until 0.6, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the

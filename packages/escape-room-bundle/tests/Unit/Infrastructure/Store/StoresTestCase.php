@@ -43,7 +43,7 @@ abstract class StoresTestCase extends TestCase
 
         self::assertNull($games->find('g-1'));
         self::assertTrue($games->create('g-1', $values, new DateTimeImmutable('2026-11-14 21:00:00 UTC')));
-        self::assertEquals(new GameRecord($values, 0), $games->find('g-1'));
+        self::assertEquals(new GameRecord($values, 0, new DateTimeImmutable('2026-11-14 21:00:00 UTC')), $games->find('g-1'));
 
         $ended = [...$values, 'ended_at' => '2026-11-14T20:30:00.000000Z', 'outcome' => 'escaped'];
         self::assertTrue($games->update('g-1', 0, $ended, null));
@@ -57,7 +57,7 @@ abstract class StoresTestCase extends TestCase
 
         self::assertTrue($games->create('g-1', $this->values('team:a'), new DateTimeImmutable('2026-11-14 21:00:00 UTC')));
         self::assertFalse($games->create('g-1', $this->values('team:b'), null));
-        self::assertEquals(new GameRecord($this->values('team:a'), 0), $games->find('g-1'));
+        self::assertEquals(new GameRecord($this->values('team:a'), 0, new DateTimeImmutable('2026-11-14 21:00:00 UTC')), $games->find('g-1'));
         self::assertSame(['g-1'], $games->due(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), 10));
     }
 
@@ -312,7 +312,7 @@ abstract class StoresTestCase extends TestCase
         $games->create('g-2', $this->values('team:b'), new DateTimeImmutable('2026-11-14 22:00:00 UTC'));
         $games->update('g-1', 0, [...$this->values('team:a'), 'paused_seconds' => 5], new DateTimeImmutable('2026-11-14 23:00:00 UTC'));
 
-        self::assertEquals(new GameRecord($this->values('team:b'), 0), $games->find('g-2'));
+        self::assertEquals(new GameRecord($this->values('team:b'), 0, new DateTimeImmutable('2026-11-14 22:00:00 UTC')), $games->find('g-2'));
         self::assertSame(['g-2'], $games->due(new DateTimeImmutable('2026-11-14 22:30:00 UTC'), 10));
         self::assertSame(5, $games->find('g-1')?->values['paused_seconds']);
     }

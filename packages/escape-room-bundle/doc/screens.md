@@ -40,6 +40,10 @@ The page shown in the room: the room's title, the countdown, the hint pushed —
 added — or the message of the host, the outcome once the game is over, and the celebration of an escape. A viewer who
 speaks for the team also sees whether its result is on the public leaderboard, and a button to change it.
 
+When the room, a puzzle or a hint of the game left the catalog, who speaks for the team gets a page that says whether its
+result is on the leaderboard, with the button that takes it off; anyone else gets a 404. `EscapeRoomAccess` is then asked
+with a game without its progress, whose room may be a stand-in: answer from its team or its session.
+
 The Stimulus controller `tilttek--escape-room--screen` reads the state — `GET …/state`, the same without the layout —
 when the hub tells it the game moved, or every few seconds without a hub, and replaces the page's copy only when its
 version changed. It says each hint or message as a whole sentence and the time left at chosen marks in a polite live
@@ -76,6 +80,7 @@ the name `TeamNames` gives, or by its place; never by a member.
 | `@TilttekEscapeRoom/screen.html.twig` | The hint screen |
 | `@TilttekEscapeRoom/_screen.html.twig` | The state of a game: the countdown, the hint or the message, the outcome, the celebration; `celebrate: false` draws no celebration |
 | `@TilttekEscapeRoom/leaderboard.html.twig` | The public leaderboard |
+| `@TilttekEscapeRoom/unavailable.html.twig` | A game whose room changed since: where its result stands, and the button that takes it off the leaderboard |
 
 Each extends the `layout` of the configuration. The Twig functions are `tilttek_escape_room_kit('Card:Title')`, the
 name of a recipe as the application installed it; `tilttek_escape_room_domain()`, the translation domain; and

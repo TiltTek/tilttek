@@ -34,6 +34,9 @@ consent:
     shown: Your result is on the public leaderboard.
     show: Show our result on the leaderboard
     hide: Take our result off the leaderboard
+unavailable:
+    title: This game can no longer be shown
+    why: Its room has changed since the game was played.
 leaderboard:
     title: 'Leaderboard: {room}'
     caption: 'The teams that escaped {room} and agreed to show their result, by final time'

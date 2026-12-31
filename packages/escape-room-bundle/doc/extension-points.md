@@ -32,7 +32,8 @@ once by other workers.
 - **The events.** `EscapeRooms` and `SessionBooker` dispatch the library's events through the application's dispatcher:
   a listener on `GameFinished` lights the exit, one on `SeatsBooked` sends the confirmation.
 - **The templates.** Override `@TilttekEscapeRoom/console.html.twig`, `screen.html.twig`, `_screen.html.twig` or
-  `leaderboard.html.twig` under `templates/bundles/TilttekEscapeRoomBundle/`, or install other recipes of the same names.
+  `leaderboard.html.twig` or `unavailable.html.twig` under `templates/bundles/TilttekEscapeRoomBundle/`, or install other
+  recipes of the same names.
 - **The scripts.** Listen to `tilttek-escape-room:moved` and `tilttek-escape-room:finished` on the hint screen.
 - **The team's screen.** The bundle draws no page for the players' guesses: an application's own page calls
   `GameDesk::guess()`, `choose()` and `requestHint()`, behind its own access, with the limit of the guesses.

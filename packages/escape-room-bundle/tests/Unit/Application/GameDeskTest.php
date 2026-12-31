@@ -11,19 +11,23 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\EscapeRoom\ChoiceMade;
+use Tilttek\EscapeRoom\Event\ConsentChanged;
 use Tilttek\EscapeRoom\Event\GameFinished;
 use Tilttek\EscapeRoom\Event\HintRequested;
 use Tilttek\EscapeRoom\Exception\GameRefused;
 use Tilttek\EscapeRoom\Exception\InvalidRoom;
 use Tilttek\EscapeRoom\Game;
 use Tilttek\EscapeRoom\GameOutcome;
+use Tilttek\EscapeRoom\RoomResult;
 use Tilttek\EscapeRoomBundle\Application\ConfiguredRoomCatalog;
+use Tilttek\EscapeRoomBundle\Application\Contract\GameRecord;
 use Tilttek\EscapeRoomBundle\Application\Exception\DeskRefused;
 use Tilttek\EscapeRoomBundle\Application\GameDesk;
 use Tilttek\EscapeRoomBundle\Application\Screen;
 use Tilttek\EscapeRoomBundle\Application\ScreenKind;
 use Tilttek\EscapeRoomBundle\Application\StoredGame;
 use Tilttek\EscapeRoomBundle\Tests\Unit\Fixture\Desk;
+use Tilttek\EscapeRoomBundle\Tests\Unit\Fixture\RacingGames;
 use Tilttek\EscapeRoomBundle\Tests\Unit\Fixture\Rooms;
 use Tilttek\PuzzleBuilder\Exception\PuzzleRefused;
 use Tilttek\PuzzleBuilder\PuzzleStatus;
@@ -265,6 +269,113 @@ final class GameDeskTest extends TestCase
 
         self::assertTrue($this->kit->desk->consent('g-1', true)->game->public);
         self::assertSame([], $this->kit->results->ofTeam($this->team));
+    }
+
+    /**
+     * @return iterable<string, array{ConfiguredRoomCatalog}>
+     */
+    public static function changedCatalogs(): iterable
+    {
+        $puzzles = static fn (string $first, string ...$hints): array => [
+            ['id' => $first, 'title' => 'The candle', 'answers' => ['wick'], 'hints' => array_map(static fn (string $text): array => ['text' => $text], array_values($hints))],
+            ['id' => 'crest', 'title' => 'The crest', 'answers' => ['lion'], 'unlock' => ['requires' => [$first]]],
+            ['id' => 'tomb', 'title' => 'The tomb', 'answers' => ['1347'], 'unlock' => ['requires' => ['crest']]],
+        ];
+        $catalog = static fn (array $puzzles): ConfiguredRoomCatalog => new ConfiguredRoomCatalog(['crypt' => ['scenario' => ['id' => 'crypt', 'finale' => 'tomb', 'puzzles' => $puzzles]] + Rooms::config()['crypt']]);
+
+        yield 'the room is gone' => [new ConfiguredRoomCatalog()];
+        yield 'the hint is gone' => [$catalog($puzzles('candle'))];
+        yield 'the puzzle is renamed' => [$catalog($puzzles('lamp', 'Look at the top'))];
+    }
+
+    #[DataProvider('changedCatalogs')]
+    public function testAResultIsWithdrawnWhenItsGameNoLongerReadsFromTheCatalog(ConfiguredRoomCatalog $changed): void
+    {
+        $this->kit->desk->start('g-1', 'crypt', $this->team, 's-1');
+        $this->kit->clock->sleep(10);
+        $this->kit->desk->requestHint('g-1', 'candle');
+        $this->kit->desk->guess('g-1', 'candle', 'wick');
+        $this->kit->desk->guess('g-1', 'crest', 'lion');
+        $this->kit->desk->guess('g-1', 'tomb', '1347');
+        $this->kit->desk->consent('g-1', true);
+
+        $before = $this->kit->games->find('g-1');
+        $result = $this->kit->results->ofTeam($this->team)['g-1'];
+        self::assertNotNull($before);
+        self::assertTrue($result->public);
+
+        $later = new Desk($this->kit->games, $this->kit->results, catalog: $changed);
+
+        foreach ([static fn (): StoredGame => $later->desk->game('g-1'), static fn (): StoredGame => $later->desk->consent('g-1', true)] as $refused) {
+            try {
+                $refused();
+                self::fail('The game reads back from a catalog that changed.');
+            } catch (DeskRefused|InvalidRoom) {
+                self::assertCount(1, $this->kit->results->shown('crypt', 10));
+            }
+        }
+
+        $withdrawn = $later->desk->consent('g-1', false);
+
+        self::assertFalse($withdrawn->game->public);
+        self::assertSame($before->revision + 1, $withdrawn->revision);
+        self::assertTrue($withdrawn->game->team->equals($this->team));
+        self::assertSame('s-1', $withdrawn->game->session);
+        self::assertSame('crypt', $withdrawn->room->id);
+        self::assertSame([], $this->kit->results->shown('crypt', 10));
+        self::assertEquals(new GameRecord([...$before->values, 'public' => false], $before->revision + 1), $this->kit->games->find('g-1'));
+        self::assertEquals(['g-1' => new RoomResult('crypt', $this->team, 's-1', $result->finalSeconds, $result->playedSeconds, $result->penaltySeconds, $result->hints, $result->skips, $result->escapedAt, false)], $this->kit->results->ofTeam($this->team));
+        self::assertSame(['g-1:consent'], $later->publisher->moves);
+        self::assertEquals([new ConsentChanged('crypt', $this->team, 's-1', false)], $later->events->events);
+    }
+
+    public function testAGameWithoutItsPuzzlesKeepsItsRoomWhileTheCatalogHasIt(): void
+    {
+        $this->kit->desk->start('g-1', 'crypt', $this->team);
+        $this->kit->desk->guess('g-1', 'candle', 'wick');
+
+        $game = $this->kit->desk->withoutPuzzles('g-1');
+
+        self::assertEquals($this->kit->desk->game('g-1')->room, $game->room);
+        self::assertEquals($this->team, $game->game->team);
+        self::assertSame(1, $game->revision);
+        self::assertSame([], $game->game->progress->toArray()['solved']);
+    }
+
+    public function testARunningGameKeepsItsDeadlineWhenItsConsentIsWithdrawnWithoutItsRoom(): void
+    {
+        $this->kit->desk->start('g-1', 'crypt', $this->team);
+        $this->kit->desk->start('g-2', 'cell', $this->team);
+        $this->kit->desk->consent('g-1', true);
+
+        new Desk($this->kit->games, $this->kit->results, publishing: false, catalog: new ConfiguredRoomCatalog())->desk->consent('g-1', false);
+
+        self::assertFalse($this->kit->desk->game('g-1')->game->public);
+        self::assertEquals(new DateTimeImmutable('2026-11-14 21:00:00 UTC'), $this->kit->games->find('g-1')?->deadline);
+        self::assertSame([], $this->kit->results->ofTeam($this->team));
+    }
+
+    public function testAWithdrawalWithoutItsRoomIsRefusedWhenTheGameMovedOrIsNotKept(): void
+    {
+        $games = new RacingGames();
+        $kit = new Desk($games);
+        $kit->desk->start('g-1', 'crypt', $this->team);
+
+        $later = new Desk($games, $kit->results, catalog: new ConfiguredRoomCatalog());
+        $games->meanwhile = static fn (): StoredGame => $kit->desk->consent('g-1', true);
+
+        try {
+            $later->desk->consent('g-1', false);
+            self::fail('The withdrawal was written over a state it did not read.');
+        } catch (DeskRefused $deskRefused) {
+            self::assertStringContainsString('moved meanwhile', $deskRefused->getMessage());
+        }
+
+        self::assertTrue($kit->desk->game('g-1')->game->public);
+        self::assertSame([], $later->publisher->moves);
+
+        $this->expectExceptionObject(DeskRefused::unknownGame('g-9'));
+        $later->desk->consent('g-9', false);
     }
 
     public function testAPauseStopsTheDeadline(): void

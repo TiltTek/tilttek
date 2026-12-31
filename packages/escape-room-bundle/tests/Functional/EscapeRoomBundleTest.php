@@ -252,6 +252,51 @@ final class EscapeRoomBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testATeamTakesItsResultOffTheLeaderboardOnceItsRoomChanged(): void
+    {
+        $this->desk->guess('g-1', 'candle', 'wick');
+        $this->desk->guess('g-1', 'crest', 'lion');
+        $this->desk->guess('g-1', 'tomb', '1347');
+        $this->desk->consent('g-1', true);
+
+        $connection = self::getContainer()->get(Connection::class);
+        self::assertInstanceOf(Connection::class, $connection);
+        // What the store holds once the puzzle `candle` is renamed in the catalog.
+        $connection->executeStatement("UPDATE tilttek_escape_room_game SET state = REPLACE(state, 'candle', 'lamp')");
+
+        $this->access->watching = true;
+        $this->client->request('GET', '/escape-room/screen/g-1');
+        self::assertResponseStatusCodeSame(404);
+
+        $this->access->team = true;
+        $crawler = $this->client->request('GET', '/escape-room/screen/g-1');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h1', 'This game can no longer be shown');
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        $form = $crawler->filter('.tilttek-escape-room__consent')->form();
+        $token = (string) $crawler->filter('input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/escape-room/games/g-1/consent', ['public' => '1', '_token' => $token]);
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('POST', '/escape-room/games/g-1/consent', ['public' => '0', '_token' => 'x']);
+        self::assertResponseStatusCodeSame(403);
+        self::assertCount(1, $this->desk->leaderboard('crypt'));
+
+        $this->client->submit($form);
+        self::assertResponseRedirects('/escape-room/screen/g-1', 303);
+        self::assertSame([], $this->desk->leaderboard('crypt'));
+
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('main', 'Your result is not on the public leaderboard.');
+        self::assertSelectorNotExists('form');
+
+        $this->access->team = false;
+        $this->client->request('POST', '/escape-room/games/g-1/consent', ['public' => '0', '_token' => $token]);
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', '/escape-room/screen/g-9');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testTheLeaderboardReadsAFixedNumberOfQueries(): void
     {
         $clock = self::getContainer()->get('clock');

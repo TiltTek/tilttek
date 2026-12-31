@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=855e4541fbcc9422da78e6676f6061840c18084d263068b9aa04b5fe4ba7ee5c -->
+<!-- phil-dev source-sha256=4a68a7854cb0d59a5d60abb9fb88af65fa4c5ee7128a256ae59a5c54bf882ef4 -->
 # Écrans
 
 Les routes de `config/routes.php` :
@@ -45,6 +45,11 @@ qu'il a ajoutée — ou le message de l'animateur, l'issue une fois la partie te
 spectateur qui parle pour l'équipe voit aussi si son résultat est sur le classement public, et un bouton pour le
 changer.
 
+Quand la salle, une énigme ou un indice de la partie a quitté le catalogue, qui parle pour l'équipe reçoit une page qui
+dit si son résultat est au classement, avec le bouton qui le retire ; les autres reçoivent un 404. `EscapeRoomAccess` est
+alors interrogé avec une partie sans sa progression, dont la salle peut être une doublure : répondez d'après son équipe ou
+sa séance.
+
 Le contrôleur Stimulus `tilttek--escape-room--screen` lit l'état — `GET …/state`, le même sans la mise en page — quand
 le hub l'informe que la partie a avancé, ou toutes les quelques secondes sans hub, et ne remplace la copie de la page
 que lorsque sa version a changé. Il annonce chaque indice ou message comme une phrase entière et le temps restant à des
@@ -81,6 +86,7 @@ nommée par le nom que donne `TeamNames`, ou par sa place ; jamais par un membre
 | `@TilttekEscapeRoom/screen.html.twig` | L'écran d'indices |
 | `@TilttekEscapeRoom/_screen.html.twig` | L'état d'une partie : la minuterie, l'indice ou le message, l'issue, la célébration ; `celebrate: false` ne dessine aucune célébration |
 | `@TilttekEscapeRoom/leaderboard.html.twig` | Le classement public |
+| `@TilttekEscapeRoom/unavailable.html.twig` | Une partie dont la salle a changé depuis : où en est son résultat, et le bouton qui le retire du classement |
 
 Chacun étend le `layout` de la configuration. Les fonctions Twig sont `tilttek_escape_room_kit('Card:Title')`, le nom
 d'une recette telle que l'application l'a installée ; `tilttek_escape_room_domain()`, le domaine de traduction ; et

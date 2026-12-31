@@ -56,6 +56,19 @@ final readonly class Screens
     }
 
     /**
+     * The game of the path whose team may take its result off the leaderboard, though the catalog that ran it changed
+     * since; not found when there is none, or its stored values are not those of a game.
+     */
+    public function gameWithoutPuzzles(string $id): StoredGame
+    {
+        try {
+            return $this->desk->withoutPuzzles($id);
+        } catch (EscapeRoomException $escapeRoomException) {
+            throw new NotFoundHttpException('No such game.', $escapeRoomException);
+        }
+    }
+
+    /**
      * The viewer as the host of the game; refused when they do not run it.
      */
     public function host(StoredGame $game): ResourceReference

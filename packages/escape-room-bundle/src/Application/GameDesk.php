@@ -14,10 +14,13 @@ use Tilttek\EscapeRoom\Exception\InvalidRoom;
 use Tilttek\EscapeRoom\Game;
 use Tilttek\EscapeRoom\GameOutcome;
 use Tilttek\EscapeRoom\Leaderboard;
+use Tilttek\EscapeRoom\Room;
 use Tilttek\EscapeRoom\RoomGuess;
 use Tilttek\EscapeRoom\RoomHint;
+use Tilttek\EscapeRoom\RoomResult;
 use Tilttek\EscapeRoom\Standing;
 use Tilttek\EscapeRoom\Timer;
+use Tilttek\EscapeRoomBundle\Application\Contract\GameRecord;
 use Tilttek\EscapeRoomBundle\Application\Contract\GameStore;
 use Tilttek\EscapeRoomBundle\Application\Contract\ResultStore;
 use Tilttek\EscapeRoomBundle\Application\Contract\RoomCatalog;
@@ -26,7 +29,9 @@ use Tilttek\EscapeRoomBundle\Application\Contract\ScreenStore;
 use Tilttek\EscapeRoomBundle\Application\Exception\DeskRefused;
 use Tilttek\PuzzleBuilder\Exception\InvalidAnswer;
 use Tilttek\PuzzleBuilder\Exception\PuzzleRefused;
+use Tilttek\PuzzleBuilder\Progress;
 use Tilttek\PuzzleBuilder\PuzzleEngine;
+use Tilttek\PuzzleBuilder\Scenario;
 use Tilttek\PuzzleBuilder\View\ScenarioView;
 
 /**
@@ -91,11 +96,25 @@ final readonly class GameDesk
      */
     public function game(string $id): StoredGame
     {
-        $record = $this->games->find($id) ?? throw DeskRefused::unknownGame($id);
+        $record = $this->record($id);
         $roomId = $record->values['room'] ?? null;
         $room = (\is_string($roomId) ? $this->catalog->room($roomId) : null) ?? throw DeskRefused::unknownRoom(\is_string($roomId) ? $roomId : '');
 
         return new StoredGame($id, $room, Game::fromArray($room, $record->values), $record->revision);
+    }
+
+    /**
+     * A game read without its puzzles, for a catalog that changed since: a room removed, a puzzle renamed or a hint taken
+     * out no longer reads back by `game()`, but its team may still take its result off the leaderboard. The team, the
+     * session, the times and the consent are those stored; the progress is empty, and a room no longer in the catalog
+     * is a stand-in with its identifier. Never play it: only `consent($id, false)` writes such a game.
+     *
+     * @throws DeskRefused when there is no such game
+     * @throws InvalidRoom when the stored values are not those of a game
+     */
+    public function withoutPuzzles(string $id): StoredGame
+    {
+        return $this->standIn($id, $this->record($id));
     }
 
     public function timer(StoredGame $game): Timer
@@ -343,11 +362,20 @@ final readonly class GameDesk
      * Records whether the team agrees to show its result on the public leaderboard; it may change its mind at any time.
      * The result of a team that escaped is written again with the game, at the same revision.
      *
-     * @throws DeskRefused when there is no such game, or it moved meanwhile
+     * A consent is withdrawn even when the game no longer reads from the catalog: the game returned is then the one
+     * `withoutPuzzles()` gives.
+     *
+     * @throws DeskRefused when there is no such game, or it moved meanwhile, or the team agrees and the room is no longer
+     *                     in the catalog
+     * @throws InvalidRoom when the team agrees and the stored values do not read back as a game of its room
      */
     public function consent(string $id, bool $public): StoredGame
     {
-        $game = $this->game($id);
+        try {
+            $game = $this->game($id);
+        } catch (DeskRefused|InvalidRoom $unreadable) {
+            return $public ? throw $unreadable : $this->withdraw($id);
+        }
 
         return $this->moved($game, $this->rooms->consent($game->room, $game->game, $public), 'consent');
     }
@@ -390,6 +418,49 @@ final readonly class GameDesk
         if (1 !== preg_match(self::IDENTIFIER, $id)) {
             throw DeskRefused::identifier();
         }
+    }
+
+    /**
+     * @throws DeskRefused when there is no such game
+     */
+    private function record(string $id): GameRecord
+    {
+        return $this->games->find($id) ?? throw DeskRefused::unknownGame($id);
+    }
+
+    private function standIn(string $id, GameRecord $record): StoredGame
+    {
+        $roomId = $record->values['room'] ?? null;
+        $roomId = \is_string($roomId) ? $roomId : '';
+
+        $room = $this->catalog->room($roomId) ?? new Room($roomId, $roomId, Scenario::fromArray(['id' => 'gone', 'finale' => 'gone', 'puzzles' => [['id' => 'gone', 'title' => 'gone', 'answers' => ['gone']]]]));
+
+        return new StoredGame($id, $room, Game::fromArray($room, [...$record->values, 'progress' => Progress::start()->toArray()]), $record->revision);
+    }
+
+    /**
+     * Withdraws the consent from the values stored and from the result as recorded, which the room is no longer there
+     * to compute again.
+     */
+    private function withdraw(string $id): StoredGame
+    {
+        $record = $this->record($id);
+        $game = $this->standIn($id, $record);
+        $withdrawn = new StoredGame($id, $game->room, $this->rooms->consent($game->room, $game->game, false), $record->revision + 1);
+
+        if (!$this->games->update($id, $record->revision, [...$record->values, 'public' => false], $record->deadline)) {
+            throw DeskRefused::moved($id);
+        }
+
+        $result = $this->results->ofTeam($game->game->team)[$id] ?? null;
+
+        if ($result instanceof RoomResult) {
+            $this->results->record($id, $withdrawn->revision, new RoomResult($result->room, $result->team, $result->session, $result->finalSeconds, $result->playedSeconds, $result->penaltySeconds, $result->hints, $result->skips, $result->escapedAt, false));
+        }
+
+        $this->publisher?->moved($id, 'consent');
+
+        return $withdrawn;
     }
 
     private function timeIsUp(StoredGame $game): bool
