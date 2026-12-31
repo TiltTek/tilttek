@@ -733,6 +733,21 @@ final class PresenceTest extends TestCase
         self::assertSame(['ada'], $this->presence->online('table'));
     }
 
+    public function testHidingMidBreakTakesTheCountdownFromThePlayersOnly(): void
+    {
+        $this->open();
+        $this->presence->connect('table', 'ada', 'tab-1');
+        $this->presence->setAvailability('table', 'ada', Availability::OnBreak, 1);
+        $this->now->sleep(30);
+        self::assertSame(30, $this->seenBy('bo', 'ada')->backIn);
+
+        $this->presence->setVisibility('table', 'ada', Visibility::Leads);
+
+        self::assertEquals(new MemberPresence('ada', Role::Player, PresenceState::Offline, false), $this->seenBy('bo', 'ada'));
+        self::assertSame(0, $this->presence->view('table', 'bo')->present);
+        self::assertSame(30, $this->seenBy('gm', 'ada')->backIn);
+    }
+
     public function testAMemberShownToNobodyIsOfflineToEveryoneButThemselves(): void
     {
         $this->open();
