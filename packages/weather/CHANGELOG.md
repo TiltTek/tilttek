@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.1-alpha.
+
 ### Changed
 
 - Requires `tilttek/generator` 0.4, the minor version published on 2026-12-31, and no earlier one.
