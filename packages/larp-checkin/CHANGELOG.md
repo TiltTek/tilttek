@@ -21,6 +21,11 @@ The next version is 0.2.0-alpha.
   `Progression\ExperienceSubjects`, which the application implements, gives the member and the character of each
   participant, and `Progression\ExperienceReport` names those left to settle. Both packages are suggested, not required.
 
+### Changed
+
+- Requires `phil/checkin-bundle` 0.6.1, its latest security release; earlier versions are no longer accepted.
+- The development requirements name `phil/resource`, the references of the accounts the tests write awards for.
+
 ## 0.1.4-alpha - 2026-12-29
 
 ### Changed

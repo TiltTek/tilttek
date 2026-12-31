@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76697f028ca04dc3173d601c11ba8281485342788171e0f59232ca0a577100e9 -->
+<!-- phil-dev source-sha256=7b4e5a10d351d6a40cd01c700a4c3ac2de357dfea354757ab7772adb1b18ea7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,12 @@ La prochaine version est la 0.2.0-alpha.
   `Progression\ExperienceSubjects`, que l'application implémente, donne le membre et le personnage de chaque
   participant, et `Progression\ExperienceReport` nomme ceux qui restent à régler. Les deux paquets sont suggérés, non
   exigés.
+
+### Modifié
+
+- Exige `phil/checkin-bundle` 0.6.1, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Les dépendances de développement nomment `phil/resource`, les références des comptes pour lesquels les tests écrivent
+  des récompenses.
 
 ## 0.1.4-alpha - 2026-12-29
 
