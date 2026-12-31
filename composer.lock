@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "78985d2b2d3f889e985b84fc9a58227d",
+    "content-hash": "38a6b4b58bcac30f1ee81767ae80a55d",
     "packages": [],
     "packages-dev": [
         {
@@ -1727,7 +1727,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/almanac",
-                "reference": "0fd758b5839775e0416f8b1ed0faf7332be2096b"
+                "reference": "dfd4dcfef68ebdfa9241d780bec7f6b7745fb33d"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -1741,7 +1741,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.2.x-dev"
+                    "dev-main": "0.3.x-dev"
                 }
             },
             "autoload": {
@@ -2078,7 +2078,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/commerce-bundle",
-                "reference": "8bf1b307d187130ab33ca121029e7a84bf4202c3"
+                "reference": "cc0db1ed3708562e51fa2886f6b960b3e5b69a6c"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
@@ -2088,7 +2088,7 @@
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
                 "phil/ddd": "^0.1@dev",
-                "phil/ddd-bundle": "^0.5@dev || ^0.6@dev",
+                "phil/ddd-bundle": "^0.5@dev || ^0.6@dev || ^0.7@dev",
                 "phil/money": "^0.1@dev || ^0.2@dev",
                 "phil/paged-media": "^0.2@dev",
                 "phil/safe-http": "^0.5.1@dev || ^0.6@dev",
@@ -2443,16 +2443,16 @@
         },
         {
             "name": "phil/ddd-bundle",
-            "version": "0.5.1-alpha",
+            "version": "0.6.0-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/ddd-bundle.git",
-                "reference": "ee230878f9b81d7d3856ecdaaf9e8bd312779502"
+                "reference": "b6f0c9b6ffb4767019068efa152385e85ad56709"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ddd-bundle/zipball/ee230878f9b81d7d3856ecdaaf9e8bd312779502",
-                "reference": "ee230878f9b81d7d3856ecdaaf9e8bd312779502",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/ddd-bundle/zipball/b6f0c9b6ffb4767019068efa152385e85ad56709",
+                "reference": "b6f0c9b6ffb4767019068efa152385e85ad56709",
                 "shasum": ""
             },
             "require": {
@@ -2469,15 +2469,18 @@
                 "symfony/http-foundation": "<8.2.2",
                 "symfony/http-kernel": "<8.2.2",
                 "symfony/maker-bundle": "<1.68",
-                "symfony/serializer": "<8.2.2"
+                "symfony/serializer": "<8.2.2",
+                "twig/twig": "<3.32.1"
             },
             "require-dev": {
                 "doctrine/dbal": "^4.6",
                 "doctrine/doctrine-bundle": "^3.4",
                 "doctrine/orm": "^3.8",
                 "ext-tokenizer": "*",
+                "phil/bench": "^0.1@dev",
                 "phpunit/phpunit": "^13.4",
                 "psr/log": "^3.0",
+                "symfony/asset-mapper": "^8.2",
                 "symfony/console": "^8.2",
                 "symfony/event-dispatcher": "^8.2",
                 "symfony/filesystem": "^8.2",
@@ -2487,21 +2490,27 @@
                 "symfony/maker-bundle": "^1.68",
                 "symfony/routing": "^8.2.2",
                 "symfony/serializer": "^8.2.2",
+                "symfony/stimulus-bundle": "^3.9",
                 "symfony/translation": "^8.2",
-                "symfony/translation-contracts": "^3.8"
+                "symfony/translation-contracts": "^3.8",
+                "symfony/twig-bundle": "^8.2",
+                "twig/twig": "^3.32.1"
             },
             "suggest": {
                 "doctrine/dbal": "To store identifiers in a native uuid column, or BINARY(16) where the platform has none, through Infrastructure\\Doctrine\\IdentifierType",
                 "doctrine/doctrine-bundle": "To register one Doctrine type per identifier class, and map a property typed with an identifier class without naming its type",
+                "symfony/asset-mapper": "To add the Infrastructure/assets folder of each context to the asset paths, under the name of the context",
                 "symfony/http-kernel": "To turn a route placeholder into the identifier class a controller argument declares, through Infrastructure\\HttpKernel\\IdentifierValueResolver",
                 "symfony/maker-bundle": "For the make:ddd:context, make:ddd:identifier, make:ddd:command, make:ddd:query and make:ddd:event commands",
                 "symfony/serializer": "To serialise identifiers as their canonical string and build them back, through Infrastructure\\Serializer\\IdentifierNormalizer",
-                "symfony/translation": "To add the Infrastructure/translations folder of each context to the translator paths"
+                "symfony/stimulus-bundle": "To add the Infrastructure/assets/controllers folder of each context to the Stimulus controller paths, with symfony/asset-mapper",
+                "symfony/translation": "To add the Infrastructure/translations folder of each context to the translator paths",
+                "symfony/twig-bundle": "To add the Infrastructure/templates folder of each context to the Twig paths, in the namespace of the context"
             },
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.5.x-dev"
+                    "dev-main": "0.6.x-dev"
                 }
             },
             "autoload": {
@@ -2525,10 +2534,10 @@
             "homepage": "https://ph-il.ca",
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/ddd-bundle/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/ddd-bundle/tree/0.5.1-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/ddd-bundle/tree/0.6.0-alpha"
             },
-            "time": "2026-12-22T22:00:00+00:00",
-            "published-time": "2026-12-23T01:04:43+00:00"
+            "time": "2026-12-29T22:00:00+00:00",
+            "published-time": "2026-12-30T04:15:23+00:00"
         },
         {
             "name": "phil/dev-tools",
@@ -3398,7 +3407,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/privacy-bundle",
-                "reference": "c0016ecc986e879a51b41d6e3f5e63ded5760524"
+                "reference": "dc3921554f84d3d1f2aaa17d00b3eaded8a71f51"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3422,6 +3431,7 @@
                 "symfony/security-core": "^8.2.2",
                 "symfony/security-csrf": "^8.2",
                 "symfony/security-http": "^8.2.2",
+                "symfony/service-contracts": "^3.8",
                 "symfony/uid": "^8.2",
                 "symfony/workflow": "^8.2.2",
                 "symfony/yaml": "^8.2",
@@ -4404,7 +4414,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../Phil/phil/packages/ux-kit-bundle",
-                "reference": "c81fc0b69488739d14ce5a6b3e36236bee76725e"
+                "reference": "867377d8652838411a3634f5a500409c16958363"
             },
             "require": {
                 "ext-intl": "*",
@@ -4426,7 +4436,7 @@
                 "ext-gd": "*",
                 "ext-libxml": "*",
                 "liip/imagine-bundle": "^2.19",
-                "phil/almanac": "^0.2@dev",
+                "phil/almanac": "^0.2@dev || ^0.3@dev",
                 "phil/bench": "^0.1@dev",
                 "phil/qr-code-bundle": "^0.1@dev",
                 "phil/structured-data": "^0.2@dev",
