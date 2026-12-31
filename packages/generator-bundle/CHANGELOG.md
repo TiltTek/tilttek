@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
 
 ### Added
 
@@ -24,7 +24,7 @@ The next version is 0.3.1-alpha.
   draw.
 - The cache of the catalog is `tilttek_generator/catalog.data`, data and no longer PHP. It is written again when the
   container is built again: a change of the limits or of the languages checks the catalog again.
-- Requires `tilttek/generator` 0.3.1-alpha.
+- Requires `tilttek/generator` 0.4.0-alpha.
 
 ### Fixed
 
