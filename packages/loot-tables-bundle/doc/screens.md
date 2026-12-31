@@ -64,7 +64,11 @@ The recipes it draws with are `Card`, `Card:Header`, `Card:Title`, `Card:Content
 gives them:
 
 ```sh
-php bin/console ux:install card badge
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 They are named after the components subdirectory of the Symfony UX Toolkit, `ui:Card` when it is `ui`, unless

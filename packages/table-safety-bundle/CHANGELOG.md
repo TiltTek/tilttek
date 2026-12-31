@@ -17,6 +17,9 @@ The next version is 0.5.1-alpha.
   gives it the name the pages use, `tilttek--table-safety--signals`, instead of `tilttek--table-safety-bundle--signals`;
   and the bundle adds its `assets/src` directory to AssetMapper. See
   [The controller of the signals](doc/upgrading.md#the-controller-of-the-signals).
+- The documentation installs the recipes of the kit one at a time, from the address of the PHIL UX kit, and says that
+  `symfony/http-client` is needed: its command named several at once and a kit the Toolkit does not know, which
+  `ux:install` refuses.
 
 ## 0.5.0-alpha - 2026-12-29
 

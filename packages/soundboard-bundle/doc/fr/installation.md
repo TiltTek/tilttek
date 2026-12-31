@@ -81,7 +81,11 @@ en a déjà envoyé un.
 Les pages sont dessinées avec les recettes Card et Button du kit PHIL UX, installées par le Toolkit de Symfony UX :
 
 ```sh
-php bin/console ux:install card button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card button; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Le bundle les trouve dans le sous-dossier des composants du Toolkit ; `kit_subdirectory` en nomme un autre.

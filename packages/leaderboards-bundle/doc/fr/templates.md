@@ -125,7 +125,11 @@ de la recette `Celebration`, du kit PHIL UX de Symfony UX Toolkit, mis en forme 
 installe, puis dont elle produit le rendu par `symfony/ux-twig-component` :
 
 ```sh
-bin/console ux:install card badge empty celebration --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge empty celebration; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Les gabarits nomment les recettes d'après le sous-répertoire de la configuration `ux_toolkit` de l'application

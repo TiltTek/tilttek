@@ -33,5 +33,9 @@ slide the windows ([Scheduling](scheduling.md)).
 For the league screen, install the recipes of the kit ([Templates](templates.md#the-recipes-of-the-kit)):
 
 ```sh
-bin/console ux:install card badge empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge empty; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```

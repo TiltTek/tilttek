@@ -65,7 +65,11 @@ Les recettes avec lesquelles il dessine sont `Card`, `Card:Header`, `Card:Title`
 donne le kit PHIL UX :
 
 ```sh
-php bin/console ux:install card badge
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Elles sont nommées d'après le sous-répertoire des composants du Toolkit de Symfony UX, `ui:Card` quand il s'agit de

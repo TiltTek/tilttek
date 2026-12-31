@@ -79,7 +79,10 @@ sont dessinées avec les recettes `button` et `alert` de `phil/ux-kit-bundle`, i
 
 ```bash
 composer require --dev symfony/ux-toolkit
-php bin/console ux:install button alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+for recipe in button alert; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Là où le Toolkit n'est pas activé, comme en production, répétez le sous-dossier des composants de `ux_toolkit` dans

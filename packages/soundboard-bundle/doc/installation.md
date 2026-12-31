@@ -79,7 +79,11 @@ request without the token drawn by the script in a session where another form, a
 The pages are drawn with the Card and Button recipes of the PHIL UX kit, installed by the Symfony UX Toolkit:
 
 ```sh
-php bin/console ux:install card button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card button; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 The bundle finds them in the components subdirectory of the Toolkit; `kit_subdirectory` names another one.

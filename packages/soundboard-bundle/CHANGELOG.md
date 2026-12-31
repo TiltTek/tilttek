@@ -6,6 +6,16 @@ All notable changes to `tilttek/soundboard-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Fixed
+
+- The documentation and the comment of the Flex recipe install the recipes of the kit one at a time, and the
+  documentation says that `symfony/http-client` is needed: the command named several at once, which `ux:install`
+  refuses.
+
 ## 0.1.1-alpha - 2026-12-29
 
 ### Changed

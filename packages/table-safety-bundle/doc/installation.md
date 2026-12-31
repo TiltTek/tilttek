@@ -83,7 +83,11 @@ block `body`. They are built of the recipes `Card`, `Badge`, `Button` and `Alert
 UX kit:
 
 ```sh
-php bin/console ux:install card badge button alert --kit=phil
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in card badge button alert; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 ## The controller

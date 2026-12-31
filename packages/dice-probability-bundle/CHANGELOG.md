@@ -24,6 +24,9 @@ The next version is 0.2.4-alpha.
   the libraries, settings included, were shown to the player.
 - The margin of an estimate is rounded up, and holds "about" 19 times out of 20: rounded to the nearest, it could be
   narrower than the computation gives.
+- The documentation and the comment of the Flex recipe install the recipes of the kit one at a time, and the
+  documentation says that `symfony/http-client` is needed: the command named several at once, which `ux:install`
+  refuses.
 
 ## 0.2.3-alpha - 2026-12-29
 

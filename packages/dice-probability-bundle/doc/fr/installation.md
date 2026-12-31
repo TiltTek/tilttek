@@ -45,7 +45,11 @@ Le tableau, le graphique et le composant sont dessinés avec des recettes du kit
 installe dans l'application, rien n'étant produit depuis `vendor/` :
 
 ```sh
-php bin/console ux:install alert card chart field input radio-group table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in alert card chart field input radio-group table; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Les recettes deviennent les composants propres de l'application, mis en forme par phil-ux, la feuille de style de

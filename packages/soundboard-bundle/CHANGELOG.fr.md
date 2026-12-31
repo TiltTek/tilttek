@@ -7,6 +7,15 @@ Tous les changements notables de `tilttek/soundboard-bundle` seront consignés d
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Corrigé
+
+- La documentation et le commentaire de la recette Flex installent les recettes du kit une à la fois, et la documentation
+  dit que `symfony/http-client` est nécessaire : la commande en nommait plusieurs, ce que `ux:install` refuse.
+
 ## 0.1.1-alpha - 2026-12-29
 
 ### Modifié

@@ -1,5 +1,5 @@
 # The soundboard of each table. The pages are drawn with the Card and Button recipes of the PHIL UX kit:
-#     php bin/console ux:install card button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+#     for recipe in card button; do php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle; done
 tilttek_soundboard:
     # The service, a TableAccess, that seats the current viewer at a table; nobody listens without it.
     # table_access: App\Table\TableMembers
