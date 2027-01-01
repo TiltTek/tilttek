@@ -41,6 +41,17 @@ An approval awards the badge by hand, its cause `claim:<id>`: it is withdrawn li
 always says why. A claim is decided once; when two reviewers decide at the same time, the store keeps the first and the
 second gets an `InvalidBadge`.
 
+The decision and the award are kept together: when the last place went meanwhile, or the process stopped, the claim is
+still pending. A store in a database runs `decideWith()` in one transaction, on the connection the awards are written
+on:
+
+```sql
+UPDATE badge_claim SET status = 'approved', reviewer = :reviewer, decided_at = :at, answer = :answer
+WHERE id = :id AND status = 'pending';
+```
+
+No row changed: it returns null. One row: it calls the callable, then commits.
+
 The evidence of a request is a reference the application keeps — a file stored and scanned by its media package —, 1
 to 255 bytes; the queue never reads it.
 

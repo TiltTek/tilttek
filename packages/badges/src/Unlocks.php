@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Badges;
 
 use Phil\Resource\ResourceReference;
+use Throwable;
 use Tilttek\Badges\Contract\Wallet;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Exception\LimitReached;
@@ -26,6 +27,9 @@ final readonly class Unlocks
     /**
      * Spends the points and awards the badge; a badge already held costs nothing more, and the award held is returned.
      *
+     * A badge that also has a limit is awarded first and withdrawn when it is not paid for: the last place may go
+     * meanwhile, and a wallet takes no refund. Stopped in between, it leaves the badge without the spending.
+     *
      * @throws UnknownBadge
      * @throws InvalidBadge when the badge has no price opened by a gesture, or is archived
      * @throws LimitReached
@@ -43,14 +47,30 @@ final readonly class Unlocks
             return $this->badges->award($member, $code);
         }
 
-        // One key per badge and member: a retry, or the badge opened again after a withdrawal, spends nothing twice.
-        $key = \sprintf('badge:%s:%s', $code, $member->toString());
+        $cause = \sprintf('points:%d', $badge->price->amount);
 
-        if (!$this->wallet->spend($member, $badge->price->amount, $key, 'badge:'.$code, $badge->price->currency)) {
-            throw NotEarned::points($code, $member->toString(), $badge->price->amount);
+        if (null === $badge->limit) {
+            $this->pay($member, $code, $badge->price);
+
+            return $this->badges->award($member, $code, $cause);
         }
 
-        return $this->badges->award($member, $code, \sprintf('points:%d', $badge->price->amount));
+        $award = $this->badges->award($member, $code, $cause);
+
+        // Given by someone else since the check above: theirs to withdraw, and already held.
+        if ($cause !== $award->cause) {
+            return $award;
+        }
+
+        try {
+            $this->pay($member, $code, $badge->price);
+        } catch (Throwable $thrown) {
+            $this->badges->revoke($member, $code);
+
+            throw $thrown;
+        }
+
+        return $award;
     }
 
     /**
@@ -80,5 +100,18 @@ final readonly class Unlocks
         }
 
         return $awards;
+    }
+
+    /**
+     * @throws NotEarned
+     */
+    private function pay(ResourceReference $member, string $code, PointsPrice $price): void
+    {
+        // One key per badge and member: a retry, or the badge opened again after a withdrawal, spends nothing twice.
+        $key = \sprintf('badge:%s:%s', $code, $member->toString());
+
+        if (!$this->wallet->spend($member, $price->amount, $key, 'badge:'.$code, $price->currency)) {
+            throw NotEarned::points($code, $member->toString(), $price->amount);
+        }
     }
 }

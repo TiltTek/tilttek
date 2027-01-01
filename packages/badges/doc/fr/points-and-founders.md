@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=595b19634bccc5fca5d9c2559bfbf086fa31111e0eac76f96ef38dde8eec9012 -->
+<!-- phil-dev source-sha256=c55eca3b47fb33803b91b0ff4caf7f5e7dc62fc61d857c3b043dc4e60ec51736 -->
 # Badges contre des points, et badges des premiers membres
 
 ## Contre des points gagnés
@@ -28,6 +28,9 @@ $unlocks->sweep($member);             // décerne chaque badge automatique qu'at
 Un badge à prix n'est pas répétable. L'application donne un `Contract\Wallet` : avec `tilttek/points`, `earned()` lit
 `Points::earned()` sur les règles de gain qui comptent, et `spend()` appelle `Points::spend()` et répond faux sur
 `InsufficientPoints`. Ni les transferts reçus d'autres membres ni les remboursements ne comptent comme gagnés.
+
+Quand le badge a aussi une limite, la place est prise d'abord, et rendue si les points manquent. Un processus arrêté
+entre les deux laisse le badge sans la dépense, jamais l'inverse.
 
 ## Pour les premiers membres
 

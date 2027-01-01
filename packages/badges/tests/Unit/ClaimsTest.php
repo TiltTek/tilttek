@@ -29,6 +29,7 @@ use Tilttek\Badges\Store\InMemoryHolders;
 use Tilttek\Badges\Store\InMemoryProfileStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\Badges\Tests\Unit\Fixture\Clock;
+use Tilttek\Badges\Tests\Unit\Fixture\Counted;
 use Tilttek\Badges\Tests\Unit\Fixture\RacingClaimStore;
 
 #[CoversClass(Claims::class)]
@@ -173,6 +174,29 @@ final class ClaimsTest extends TestCase
         } catch (LimitReached) {
             self::assertTrue($this->store->get($claim->id)?->isPending());
         }
+    }
+
+    public function testAnApprovalWhoseLastPlaceWentMeanwhileLeavesTheClaimPending(): void
+    {
+        $progress = new InMemoryProgressStore();
+        $holders = new Counted([1, 1, 2]);
+        $catalog = Catalog::fromArray(['duo' => ['limit' => 2, 'requestable' => true, 'criterion' => ['manual' => true]]]);
+        $badges = new Badges(new Evaluator($catalog, $progress), $progress, new InMemoryAwardStore(), new InMemoryProfileStore(), new InMemoryGrantStore(), $this->clock, holders: $holders);
+        $claims = new Claims($badges, $this->store, $this->clock);
+        $claim = $claims->request($this->member('1'), 'duo', 'I was there.');
+
+        try {
+            $claims->approve($claim->id, $this->member('9'));
+            self::fail('A badge kept for two went to three.');
+        } catch (LimitReached) {
+        }
+
+        self::assertEquals($claim, $this->store->get($claim->id));
+        self::assertFalse($badges->has($this->member('1'), 'duo'));
+
+        $holders->counts = [1];
+        self::assertSame('claim:'.$claim->id, $claims->approve($claim->id, $this->member('9'))->cause);
+        self::assertSame(ClaimStatus::Approved, $this->store->get($claim->id)?->status);
     }
 
     public function testANominationByAPeer(): void

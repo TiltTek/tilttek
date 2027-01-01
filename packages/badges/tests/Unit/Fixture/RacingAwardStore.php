@@ -7,6 +7,7 @@ namespace Tilttek\Badges\Tests\Unit\Fixture;
 use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
+use RuntimeException;
 use Tilttek\Badges\Award;
 use Tilttek\Badges\Store\AwardStore;
 use Tilttek\Badges\Store\InMemoryAwardStore;
@@ -22,6 +23,11 @@ final class RacingAwardStore implements AwardStore
      */
     public array $rivals = [];
 
+    /**
+     * How many of the next awards the store fails to keep.
+     */
+    public int $failures = 0;
+
     public function __construct(
         public readonly InMemoryAwardStore $store = new InMemoryAwardStore(),
     ) {
@@ -30,6 +36,12 @@ final class RacingAwardStore implements AwardStore
     #[Override]
     public function add(Award $award): bool
     {
+        if ($this->failures > 0) {
+            --$this->failures;
+
+            throw new RuntimeException('The store is unreachable.');
+        }
+
         $rival = array_shift($this->rivals);
 
         if ($rival instanceof Award) {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2580c39a6072c9c59ee57083507d474b918a7cdfb448acd319de7577dbb7d579 -->
+<!-- phil-dev source-sha256=0ecd186e18f596eb9144b4972f21eef7430c1d97dafbcd9953b097aaf41a5cc4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,6 +46,11 @@ La prochaine version est la 0.5.0-alpha.
 
 - `Claims::pending()` repart de la demande la plus ancienne quand celle qui sert de repère a été effacée : la file ne
   paraît plus finie.
+- Une demande est approuvée avec son badge, ou pas du tout : quand la dernière place partait entre-temps ou que le
+  processus s'arrêtait, la demande restait approuvée et le membre n'avait jamais le badge. **Rupture** pour un magasin à
+  vous : `ClaimStore` déclare `decideWith()`.
+- Un badge à la fois limité et ouvert contre des points prend la place du membre avant de dépenser : quand la dernière
+  place partait entre-temps, les points étaient dépensés sans badge.
 
 ## 0.4.2-alpha - 2026-12-29
 

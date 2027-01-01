@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a98ba4426f18d7c4bbcb8b460dccd20d001979f54e2cc0c3d50f4a90d8d3dfa1 -->
+<!-- phil-dev source-sha256=cb2fef36e1de4f54480b3677266d20011ed9f3fabced15d203204521accb02b0 -->
 # Demandes et nominations
 
 Certains badges ne s'obtiennent pas par une activité que le journal voit : *j'ai mené ma première partie*, une
@@ -42,6 +42,17 @@ Quand la demande donnée comme `after` n'existe plus, la première page revient.
 Une approbation décerne le badge à la main, avec la cause `claim:<id>` : il se retire comme toute attribution à la
 main. Un refus dit toujours pourquoi. Une demande se décide une fois ; quand deux personnes décident en même temps, le
 magasin garde la première et la seconde reçoit une `InvalidBadge`.
+
+La décision et le badge sont gardés ensemble : quand la dernière place est partie entre-temps, ou que le processus s'est
+arrêté, la demande est encore en attente. Un magasin en base exécute `decideWith()` dans une seule transaction, sur la
+connexion où les badges sont écrits :
+
+```sql
+UPDATE badge_claim SET status = 'approved', reviewer = :reviewer, decided_at = :at, answer = :answer
+WHERE id = :id AND status = 'pending';
+```
+
+Aucune ligne changée : il renvoie null. Une ligne : il appelle la fonction reçue, puis valide.
 
 La preuve d'une demande est une référence que l'application garde — un fichier conservé et analysé par son paquet de
 médias —, de 1 à 255 octets ; la file ne la lit jamais.

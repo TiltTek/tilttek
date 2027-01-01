@@ -6,6 +6,8 @@ namespace Tilttek\Badges\Store;
 
 use Override;
 use Phil\Resource\ResourceReference;
+use Throwable;
+use Tilttek\Badges\Award;
 use Tilttek\Badges\Claim;
 use Tilttek\Badges\ClaimKind;
 use Tilttek\Badges\Contract\ClaimStore;
@@ -42,6 +44,24 @@ final class InMemoryClaimStore implements ClaimStore
         $this->claims[$claim->id] = $claim;
 
         return true;
+    }
+
+    #[Override]
+    public function decideWith(Claim $claim, callable $award): ?Award
+    {
+        $pending = $this->claims[$claim->id] ?? null;
+
+        if (!$pending instanceof Claim || !$this->decide($claim)) {
+            return null;
+        }
+
+        try {
+            return $award();
+        } catch (Throwable $thrown) {
+            $this->claims[$claim->id] = $pending;
+
+            throw $thrown;
+        }
     }
 
     #[Override]

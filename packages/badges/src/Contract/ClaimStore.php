@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Badges\Contract;
 
 use Phil\Resource\ResourceReference;
+use Tilttek\Badges\Award;
 use Tilttek\Badges\Claim;
 
 /**
@@ -20,6 +21,15 @@ interface ClaimStore
      * Keeps the decision on a claim still pending; false when another decision came first.
      */
     public function decide(Claim $claim): bool;
+
+    /**
+     * Keeps the decision on a claim still pending together with the award it brings: both, or neither. When the
+     * callable throws, the claim stays pending and the exception goes on. Null, without calling it, when another
+     * decision came first.
+     *
+     * @param callable(): Award $award
+     */
+    public function decideWith(Claim $claim, callable $award): ?Award;
 
     /**
      * The pending claims, oldest first, of one badge or of all, after the claim of this id; from the oldest again

@@ -7,6 +7,7 @@ namespace Tilttek\Badges;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Badges\Contract\ClaimStore;
+use Tilttek\Badges\Exception\AwardConflict;
 use Tilttek\Badges\Exception\ClaimRefused;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Exception\LimitReached;
@@ -116,21 +117,23 @@ final readonly class Claims
     }
 
     /**
-     * Approves the claim and awards its badge by hand to the candidate.
+     * Approves the claim and awards its badge by hand to the candidate: both, or neither.
      *
      * @throws UnknownClaim
-     * @throws ClaimRefused when the reviewer is the candidate or the nominator
-     * @throws InvalidBadge when the claim is already decided, or its badge archived
-     * @throws LimitReached the claim then stays pending
+     * @throws ClaimRefused  when the reviewer is the candidate or the nominator
+     * @throws InvalidBadge  when the claim is already decided, or its badge archived
+     * @throws LimitReached  the claim then stays pending
+     * @throws AwardConflict the claim then stays pending
      */
     public function approve(string $id, ResourceReference $reviewer, ?string $answer = null): Award
     {
         $claim = $this->decidable($id, $reviewer);
         $this->badges->awardable($claim->candidate, $claim->badge);
 
-        $this->decide($claim->approve($reviewer, $this->clock->now(), $answer));
-
-        return $this->badges->award($claim->candidate, $claim->badge, 'claim:'.$claim->id);
+        return $this->claims->decideWith(
+            $claim->approve($reviewer, $this->clock->now(), $answer),
+            fn (): Award => $this->badges->award($claim->candidate, $claim->badge, 'claim:'.$claim->id),
+        ) ?? throw $this->decidedFirst($id);
     }
 
     /**
@@ -141,9 +144,8 @@ final readonly class Claims
     public function refuse(string $id, ResourceReference $reviewer, string $answer): Claim
     {
         $refused = $this->decidable($id, $reviewer)->refuse($reviewer, $this->clock->now(), $answer);
-        $this->decide($refused);
 
-        return $refused;
+        return $this->claims->decide($refused) ? $refused : throw $this->decidedFirst($id);
     }
 
     /**
@@ -169,11 +171,9 @@ final readonly class Claims
         return $claim;
     }
 
-    private function decide(Claim $decided): void
+    private function decidedFirst(string $id): InvalidBadge
     {
-        if (!$this->claims->decide($decided)) {
-            throw InvalidBadge::because(\sprintf('The claim "%s" was decided by someone else first.', $decided->id));
-        }
+        return InvalidBadge::because(\sprintf('The claim "%s" was decided by someone else first.', $id));
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tilttek\Badges\Tests\Unit\Fixture;
 
 use Override;
 use Phil\Resource\ResourceReference;
+use RuntimeException;
 use Tilttek\Badges\Contract\Wallet;
 
 /**
@@ -28,6 +29,11 @@ final class Purse implements Wallet
      */
     public array $spent = [];
 
+    /**
+     * How many of the next spendings fail.
+     */
+    public int $failures = 0;
+
     public function balance(string $member): int
     {
         return $this->balances[$member] ?? 0;
@@ -42,6 +48,12 @@ final class Purse implements Wallet
     #[Override]
     public function spend(ResourceReference $member, int $amount, string $key, string $redemption, ?string $currency): bool
     {
+        if ($this->failures > 0) {
+            --$this->failures;
+
+            throw new RuntimeException('The wallet is unreachable.');
+        }
+
         if (isset($this->spent[$key])) {
             return true;
         }

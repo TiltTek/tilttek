@@ -44,6 +44,11 @@ The next version is 0.5.0-alpha.
 
 - `Claims::pending()` starts again from the oldest claim when the one it is asked to follow was erased: the queue no
   longer looks finished.
+- A claim is approved with its award or not at all: when the last place went meanwhile, or the process stopped, the
+  claim stayed approved and the member never got the badge. **Breaking** for a store of your own: `ClaimStore` declares
+  `decideWith()`.
+- A badge both limited and opened against points takes the member's place before it spends: when the last place went
+  meanwhile, the points were spent and no badge given.
 
 ## 0.4.2-alpha - 2026-12-29
 
