@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5644800b1db22c3a61a01785c9591937abe98f45bd111b08a9422917a257c5e -->
+<!-- phil-dev source-sha256=1739ea68a9d97074f4e1527e23a4975ef03b7274a0fe504a941e1169f0596ad1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.3.1-alpha.
 - `tilttek:activity:status` dit « Positions behind », ce qu'elle mesure vraiment, et que les entrées au-dessus d'une
   position manquante ne comptent pas avant la fin de `gap_wait`. Un script qui lit le titre de la colonne doit suivre.
 - `tilttek:activity:import-configuration` dit de quel côté un abonnement demande le consentement des membres.
+- La documentation dit quoi faire des gestes encore en file quand un membre est effacé, et de celui qu'on renvoie et dont
+  ce membre était l'objet, et d'effacer le journal avant ce qui en a été dérivé.
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7039bb4f577bdad2f86d728eded9986dd4861dcda54cf6ecc0ff6883f32b8ed -->
+<!-- phil-dev source-sha256=a15add0300a78cdb666257219992aa12f040ba052b7aedbe4607bd9a56bfbcf4 -->
 # Vie privée
 
 Quand `phil/privacy-bundle` est installé et que les lectures sont gardées en base de données, `ReadingPrivacy` prend
@@ -33,5 +33,9 @@ Les lectures et les objectifs sont supprimés ; le rapport le dit de `tilttek_re
 
 Les activités que les positions d'un lecteur ont données appartiennent au journal : `tilttek/activity-bundle` les
 exporte et les efface avec son propre module. Les livres appartiennent au catalogue et ne contiennent rien d'un lecteur.
+
+L'effacement du journal oublie aussi les clés d'idempotence. Une ancienne position de lecture encore dans une file, ou
+gardée hors ligne par un client, serait enregistrée comme nouvelle. Avant d'effacer, annulez ce qui attend pour le
+membre ; et vérifiez que le membre existe encore avant d'appeler `ReadingTracker::record()`.
 
 Avec `store: memory`, le module n'est pas enregistré : rien ne survit au conteneur.

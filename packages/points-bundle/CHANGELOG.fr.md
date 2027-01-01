@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4032ec42725ae0ef8c7b44fa374cf6ab9ae8c9c23d83dafdeaecd5db5c6326e3 -->
+<!-- phil-dev source-sha256=0ee819a7975c85483a0bcabf3031d2c92f06f0fded0c633855c4be9b2b917efe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- Refuse `tilttek/activity-bundle` avant la 0.3.1-alpha quand il est installé, dont l'export d'un membre pouvait perdre
+  ses dernières entrées ; les versions antérieures ne sont plus acceptées.
 
 ## 0.4.0-alpha - 2026-12-29
 

@@ -16,6 +16,8 @@ The next version is 0.3.1-alpha.
 - `tilttek:activity:status` says "Positions behind", which is what it measures, and that entries above a missing position
   are not counted until `gap_wait` has passed. A script that reads the title of the column follows.
 - `tilttek:activity:import-configuration` says on which side a subscription asks for the members' consent.
+- The documentation says what to do with the gestures still queued when a member is erased, and with one sent again whose
+  object was that member, and to erase the journal before what was derived from it.
 
 ### Fixed
 

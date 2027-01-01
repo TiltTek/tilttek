@@ -14,4 +14,14 @@ What a package derived from the member's activity â€” points, badges, progress â
 journal only answers for itself. Positions are never given again after an erasure, so a projection's checkpoint stays
 valid.
 
+Erase the journal first, then what was derived from it. While an erasure has not finished, do not catch up or rebuild a
+projection: the journal would give the member's data back. If that happened, erase the member again in every package.
+
+The erasure forgets the idempotency keys too. A gesture still waiting in a queue, or kept offline by a client, would be
+recorded as new. Before erasing, cancel what waits for the member; and check that the member still exists before calling
+`Journal::record()`.
+
+A gesture whose object was the erased member stays recorded without it. Sent again with that object, it always raises
+`IdempotencyConflict`: drop the message, do not retry it.
+
 `tilttek/activity-bundle` answers the export and erasure requests of `phil/privacy-bundle` with this method.

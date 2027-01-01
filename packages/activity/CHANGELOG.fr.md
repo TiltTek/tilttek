@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fe015e986468c444665da55181def2955cf4e2cdca153710c91d62bd128480c -->
+<!-- phil-dev source-sha256=adf7e4185c87a4e730d5d31971f574117ff8e67175cc855c3f131b8d6301738b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.1.4-alpha.
 - `Contract\ProjectionLock`, que `Projector` prend pour chaque projection : deux exécutions au même moment n'appliquent
   plus deux fois les mêmes entrées. Un rattrapage qui trouve une autre exécution en cours n'applique rien, et celle-ci
   reprend ses entrées. `Projection\NoProjectionLock`, par défaut, ne retient personne.
+
+### Modifié
+
+- La documentation dit quoi faire des gestes encore en file quand un membre est effacé, et de celui qu'on renvoie et dont
+  ce membre était l'objet, et d'effacer le journal avant ce qui en a été dérivé.
 
 ### Corrigé
 

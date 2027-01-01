@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25ddf17237a30cb59b1735ff566ecfdfce76413847e1eabe8b3696df597d6d42 -->
+<!-- phil-dev source-sha256=2cc4c7a548f036ab9348b6c53d9b7e0a11de9e413d755a9c4f938d8389373203 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/progression-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.1-alpha.
+
+### Sécurité
+
+- Refuse `tilttek/activity-bundle` avant la 0.3.1-alpha quand il est installé, dont l'export d'un membre pouvait perdre
+  ses dernières entrées ; les versions antérieures ne sont plus acceptées.
 
 ## 0.7.0-alpha - 2026-12-29
 

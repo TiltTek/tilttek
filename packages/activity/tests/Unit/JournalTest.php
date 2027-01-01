@@ -118,6 +118,16 @@ final class JournalTest extends TestCase
         self::assertSame([2], array_map(static fn (Entry $entry): int => $entry->position, $journal->read(0, 10)));
     }
 
+    public function testAGestureSentAgainAfterItsMemberWasErasedIsNew(): void
+    {
+        $journal = new Journal(new InMemoryActivityLog(), new Clock('2026-11-07 12:00:00 UTC'));
+        $journal->record($this->verb('a', 'game.played'));
+        $journal->erase(ResourceReference::of('member', '1'));
+
+        // The application cancels what waits for the member: the journal kept nothing to recognize it by.
+        self::assertTrue($journal->record($this->verb('a', 'game.played'))->new);
+    }
+
     public function testAVerbsRuleRefusesAnUntrustedSourceOrAQuantityOutOfBoundsBeforeWriting(): void
     {
         $log = new InMemoryActivityLog();

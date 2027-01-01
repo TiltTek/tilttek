@@ -17,6 +17,11 @@ The next version is 0.1.4-alpha.
   same entries twice. A catch-up that finds another run under way applies nothing, and that run takes up its entries.
   `Projection\NoProjectionLock`, the default, keeps nobody out.
 
+### Changed
+
+- The documentation says what to do with the gestures still queued when a member is erased, and with one sent again whose
+  object was that member, and to erase the journal before what was derived from it.
+
 ### Fixed
 
 - `Projector::rebuild()` from a date no longer skips the entries the projection had not seen yet: a waiting cancellation,

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64b2beb0b838589be03c2f39753c9bf24f6e247dc07789431d3b2972255e5880 -->
+<!-- phil-dev source-sha256=fd4200d8c9977bb47461868114e28614d0392f72460647bffb04cbe1936fc97c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `tilttek/reading-quests-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- Exige `tilttek/activity-bundle` 0.3.1-alpha, dont l'export d'un membre ne perd plus ses dernières entrées ; les versions
+  antérieures ne sont plus acceptées.
+
+### Modifié
+
+- La documentation dit quoi faire des positions encore en file quand un membre est effacé.
 
 ## 0.4.0-alpha - 2026-12-29
 

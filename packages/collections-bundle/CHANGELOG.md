@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.1-alpha.
 
+### Security
+
+- Refuses `tilttek/activity-bundle` before 0.3.1-alpha when it is installed, whose export of a member could miss their
+  latest entries; earlier versions are no longer accepted.
+
 ### Changed
 
 - Accepts `tilttek/collections` 0.5, the minor version its main branch opens, as well as 0.4.1.

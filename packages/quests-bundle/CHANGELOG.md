@@ -13,6 +13,11 @@ The next version is 0.6.0-alpha.
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds a column to
 `tilttek_quests_contribution` and keeps every row. See [Upgrading from 0.5](doc/database.md#upgrading-from-05).
 
+### Security
+
+- Refuses `tilttek/activity-bundle` before 0.3.1-alpha when it is installed, whose export of a member could miss their
+  latest entries; earlier versions are no longer accepted.
+
 ### Added
 
 - The `distinct` steps of `tilttek/quests` 0.6, whose marks the column `mark` keeps.

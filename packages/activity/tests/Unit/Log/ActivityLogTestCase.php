@@ -214,6 +214,18 @@ abstract class ActivityLogTestCase extends TestCase
         self::assertSame([0, 0], [$again->deleted, $again->detached]);
     }
 
+    public function testAGestureSentAgainAfterItsObjectWasErasedIsAConflict(): void
+    {
+        $log = $this->log();
+        $log->append($this->activity('a', 'member:1', 'kudos.given', object: 'member:2'), $this->at());
+        $log->eraseMember(ResourceReference::of('member', '2'));
+        $this->clear();
+        self::assertFalse($log->append($this->activity('a', 'member:1', 'kudos.given'), $this->at())->new);
+
+        $this->expectException(IdempotencyConflict::class);
+        $log->append($this->activity('a', 'member:1', 'kudos.given', object: 'member:2'), $this->at());
+    }
+
     public function testPositionsAreNeverGivenTwice(): void
     {
         $log = $this->log();

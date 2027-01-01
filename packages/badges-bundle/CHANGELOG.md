@@ -17,6 +17,8 @@ deploying: the container no longer compiles without it. See [Configuration](doc/
 
 ### Security
 
+- Refuses `tilttek/activity-bundle` before 0.3.1-alpha when it is installed, whose export of a member could miss their
+  latest entries; earlier versions are no longer accepted.
 - A member's requests and nominations leave with their account: when the application registers a
   `Tilttek\Badges\Contract\ClaimStore`, the export lists them, without naming anyone else, and the erasure deletes
   them and takes the member's name out of the decisions they made.

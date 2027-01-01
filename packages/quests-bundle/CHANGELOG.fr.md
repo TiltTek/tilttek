@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96b0b48a4217869ef26d5d5e2b99e86f7fa31e54d6cd871a75fd5beb41301e2a -->
+<!-- phil-dev source-sha256=dfe7ff09c275d256c9f5b230ef2dfc3c57a57cd1901a81852c06e8eb4ad40b6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ La prochaine version est la 0.6.0-alpha.
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne
 à `tilttek_quests_contribution` et garde chaque ligne. Voir [Mise à niveau depuis la
 0.5](doc/fr/database.md#mise-à-niveau-depuis-la-05).
+
+### Sécurité
+
+- Refuse `tilttek/activity-bundle` avant la 0.3.1-alpha quand il est installé, dont l'export d'un membre pouvait perdre
+  ses dernières entrées ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté
 
