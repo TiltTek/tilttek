@@ -56,7 +56,7 @@ final class BadgeProjection implements ReplayedProjection
     /**
      * The awards the last reset forgot, by badge, member and number: earned again, they are not announced again.
      *
-     * @var array<string, array<string, array<int, true>>>
+     * @var array<string, array<string, array<int, Award>>>
      */
     private array $forgotten = [];
 
@@ -155,7 +155,7 @@ final class BadgeProjection implements ReplayedProjection
         $this->progress->forget($since);
 
         foreach ($this->awards->forgetDerived($since) as $award) {
-            $this->forgotten[$award->badge][$award->member->toString()][$award->number] = true;
+            $this->forgotten[$award->badge][$award->member->toString()][$award->number] = $award;
         }
     }
 

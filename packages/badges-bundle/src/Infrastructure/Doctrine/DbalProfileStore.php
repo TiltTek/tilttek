@@ -95,7 +95,7 @@ final readonly class DbalProfileStore implements ProfileStore
 
     private function read(ResourceReference $member, string $lock = ''): ?Profile
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT shown, featured, title FROM %s WHERE %s', BadgesTables::PROFILES, Rows::same('member')).$lock, [$member->toString(), $member->toString()]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT shown, featured, title FROM %s WHERE %s%s', BadgesTables::PROFILES, Rows::same('member'), $lock), [$member->toString(), $member->toString()]);
 
         return false === $row ? null : new Profile($member, $this->codes($row['shown']), $this->codes($row['featured']), null === $row['title'] ? null : Rows::text($row['title']));
     }

@@ -66,6 +66,7 @@ final class UnlocksTest extends TestCase
         self::assertSame(['patron', 1, 'points:500', true], [$award->badge, $award->number, $award->cause, $award->manual]);
         self::assertSame(100, $this->purse->balance('member:1'));
         self::assertSame(['badge:patron:member:1' => ['member:1', 500, 'badge:patron', null]], $this->purse->spent);
+        self::assertSame(1, $this->purse->asked);
 
         self::assertEquals($award, $this->unlocks->unlock($this->member('1'), 'patron'));
         self::assertSame(100, $this->purse->balance('member:1'));

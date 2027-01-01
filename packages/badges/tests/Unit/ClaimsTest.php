@@ -114,11 +114,13 @@ final class ClaimsTest extends TestCase
         $claim = $this->claims->request($this->member('1'), 'gm', 'Mine.');
         $racing = new Claims($this->badges, new RacingClaimStore($this->store), $this->clock);
 
-        try {
-            $racing->approve($claim->id, $this->member('9'));
-            self::fail('The second decision was kept.');
-        } catch (InvalidBadge $invalidBadge) {
-            self::assertSame(\sprintf('The claim "%s" was decided by someone else first.', $claim->id), $invalidBadge->getMessage());
+        foreach ([fn (): Award => $racing->approve($claim->id, $this->member('9')), fn (): Claim => $racing->refuse($claim->id, $this->member('9'), 'No.')] as $decide) {
+            try {
+                $decide();
+                self::fail('The second decision was kept.');
+            } catch (InvalidBadge $invalidBadge) {
+                self::assertSame(\sprintf('The claim "%s" was decided by someone else first.', $claim->id), $invalidBadge->getMessage());
+            }
         }
 
         self::assertFalse($this->badges->has($this->member('1'), 'gm'));

@@ -66,8 +66,8 @@ final readonly class DbalGrantStore implements GrantStore
     {
         $grants = [];
 
-        foreach ($this->connection->fetchAllKeyValue(\sprintf('SELECT client, granted_at FROM %s WHERE %s ORDER BY client', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString()]) as $client => $at) {
-            $grants[(string) $client] = Rows::date($at);
+        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT client, granted_at FROM %s WHERE %s ORDER BY client', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString()]) as $row) {
+            $grants[Rows::text($row['client'])] = Rows::date($row['granted_at']);
         }
 
         return $grants;

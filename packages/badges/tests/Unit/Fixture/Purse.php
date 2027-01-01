@@ -34,6 +34,11 @@ final class Purse implements Wallet
      */
     public int $failures = 0;
 
+    /**
+     * How many spendings it was asked, a key told again included.
+     */
+    public int $asked = 0;
+
     public function balance(string $member): int
     {
         return $this->balances[$member] ?? 0;
@@ -48,6 +53,8 @@ final class Purse implements Wallet
     #[Override]
     public function spend(ResourceReference $member, int $amount, string $key, string $redemption, ?string $currency): bool
     {
+        ++$this->asked;
+
         if ($this->failures > 0) {
             --$this->failures;
 

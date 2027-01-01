@@ -480,6 +480,16 @@ final class BadgeProjectionTest extends TestCase
         self::assertSame([['once', 1, '2026-11-02T10:00:00+00:00', 'a2', false]], $this->awardsOf('1'));
     }
 
+    public function testARebuildWithoutAnObserverLeavesNoNoticeDue(): void
+    {
+        $this->log->append(Activity::of('a1', 'member:1', 'a', $this->at('2026-11-01 10:00:00')), $this->at('2026-11-01 10:00:00'));
+        $projection = new BadgeProjection(new Evaluator(Catalog::fromArray(['once' => ['criterion' => ['first' => ['verbs' => ['a']]]]]), $this->progress), $this->progress, $this->awards);
+        new Projector($this->log, new InMemoryCheckpoints())->rebuild($projection);
+
+        self::assertCount(1, $this->awardsOf('1'));
+        self::assertSame([], $this->awards->undelivered(ResourceReference::of('member', '1')));
+    }
+
     public function testACancellationWrittenDuringARebuildIsTold(): void
     {
         $catalog = ['once' => ['revocable' => true, 'criterion' => ['first' => ['verbs' => ['a']]]], 'rich' => ['criterion' => ['measure' => ['name' => 'points', 'threshold' => 10, 'verbs' => ['a']]]]];

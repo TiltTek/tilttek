@@ -319,7 +319,9 @@ final class AdventCalendarTest extends TestCase
         self::assertSame([], $this->events->events);
         self::assertCount(1, $this->store->undelivered($this->member));
 
-        self::assertSame(1, $this->advent->deliver($this->calendar(), $this->member));
+        // Long enough again: the day is its last box.
+        $longer = Calendar::of('advent-2026', 'Europe/Paris', '2026-12-01', [Surprise::badge('badge-1'), Surprise::badge('badge-2')]);
+        self::assertSame(1, $this->advent->deliver($longer, $this->member));
         self::assertCount(0, $this->store->undelivered($this->member));
     }
 
