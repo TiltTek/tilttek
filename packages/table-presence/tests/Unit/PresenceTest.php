@@ -738,6 +738,7 @@ final class PresenceTest extends TestCase
         $this->open();
         $this->presence->connect('table', 'ada', 'tab-1');
         $this->presence->setAvailability('table', 'ada', Availability::OnBreak, 1);
+
         $this->now->sleep(30);
         self::assertSame(30, $this->seenBy('bo', 'ada')->backIn);
 
