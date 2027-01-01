@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87843a4c28971e1650e83f74f79b1107f2eb46899d6889a52de9e7f90c400c49 -->
+<!-- phil-dev source-sha256=5fd000233b50ac9205a77cfa18145c84133a957cc3b8433982e83c1213da0b25 -->
 # Jeu par messages
 
 ## Parties et joueurs
@@ -75,6 +75,20 @@ restent comme ils sont tombés, sous les mots avec lesquels ils ont été lancé
 attend son message : le début du tour plus le rythme de la partie. Un participant parti pour une `Absence` déclarée est
 passé, et le tour va au suivant présent, à partir du même début. Le meneur passe le tour d'un joueur en retard avec
 `skipTurn()`.
+
+Entre la page qui demande « Passer le tour d'Ada ? » et le clic, Ada peut écrire. Donnez à `skipTurn()` le tour que la
+page montrait, son `member` et son `since` : quand un autre tour a commencé, elle n'en passe aucun et lève `TurnChanged`,
+dont le `$turn` dit qui joue maintenant.
+
+```php
+try {
+    $pbp->skipTurn($scene, $gameMaster, $now, $seenMember, $seenSince);
+} catch (TurnChanged $changed) {
+    $message = \sprintf('%s joue maintenant. Aucun tour passé.', $names->of($changed->turn->member));
+}
+```
+
+Le message ne dit pas pourquoi le joueur d'avant a été sauté : une absence, c'est à lui d'en parler.
 
 `declareAbsence()` prend l'absence et le moment où elle est déclarée. Une absence déjà finie à ce moment est refusée ;
 déclarer de nouveau une absence que le membre garde donne celle gardée ; et chaque membre, le meneur aussi, garde 20

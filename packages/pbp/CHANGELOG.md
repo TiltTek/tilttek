@@ -6,6 +6,16 @@ All notable changes to `tilttek/pbp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `PlayByPost::skipTurn()` takes the turn the game master saw, its player and its start: when another turn has begun since,
+  it passes none and raises `Exception\TurnChanged`, which says who plays now. Without them, it passes whichever turn it
+  is, as before.
+
 ## 0.3.0-alpha - 2026-12-29
 
 A store of the application keeps `Scene::$summary`.

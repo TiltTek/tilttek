@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1231b1e5a354d8fc897e6be522ea60d6c796ff7a1b482404337d4b927057cd6a -->
+<!-- phil-dev source-sha256=fc3760b782590b14ee61f57d88cfe578f65c30ccbcee7350707b7b7681208988 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `tilttek/pbp` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `PlayByPost::skipTurn()` prend le tour que le meneur a vu, son joueur et son début : quand un autre tour a commencé
+  depuis, elle n'en passe aucun et lève `Exception\TurnChanged`, qui dit qui joue maintenant. Sans eux, elle passe le tour
+  en cours, quel qu'il soit, comme avant.
 
 ## 0.3.0-alpha - 2026-12-29
 
