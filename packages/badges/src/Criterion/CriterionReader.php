@@ -17,6 +17,7 @@ use Tilttek\Badges\Exception\InvalidBadge;
  * total: { verbs: ['book.read'], amount: 1000 }
  * first: { verbs: ['sheet.published'] }
  * streak: { verbs: ['site.visited'], days: 7 }
+ * distinct: { verbs: ['attendance.recorded'], by: [place], times: 5 }
  * measure: { name: points, threshold: 1000, verbs: ['game.*'] }
  * manual: true
  * all: [{ first: { verbs: ['game.played'] } }, { first: { verbs: ['news.commented'] } }]
@@ -39,7 +40,7 @@ final readonly class CriterionReader
     public function read(array $criterion): Criterion
     {
         if (1 !== \count($criterion)) {
-            throw InvalidBadge::because('A criterion is one of count, total, first, streak, measure, manual, all and at_least, alone.');
+            throw InvalidBadge::because('A criterion is one of count, distinct, total, first, streak, measure, manual, all and at_least, alone.');
         }
 
         $kind = array_key_first($criterion);
@@ -55,13 +56,14 @@ final readonly class CriterionReader
 
         return match ($kind) {
             'count' => new Count($this->scope($values), $this->integer($values, 'times')),
+            'distinct' => new Distinct($this->scope($values), new Marker($this->strings($values['by'] ?? null, 'A criterion tells different values apart by a list of entries.')), $this->integer($values, 'times')),
             'total' => new Total($this->scope($values), $this->integer($values, 'amount')),
             'first' => new Count($this->scope($values)),
             'streak' => new Streak($this->scope($values), $this->integer($values, 'days'), $this->timezone),
             'measure' => new Measure($this->scope($values), $this->string($values, 'name'), $this->integer($values, 'threshold')),
             'all' => new AtLeast($this->children($values)),
             'at_least' => new AtLeast($this->children($values['of'] ?? null), $this->integer($values, 'count')),
-            default => throw InvalidBadge::because(\sprintf('"%s" is not a kind of criterion: count, total, first, streak, measure, manual, all or at_least.', $kind)),
+            default => throw InvalidBadge::because(\sprintf('"%s" is not a kind of criterion: count, distinct, total, first, streak, measure, manual, all or at_least.', $kind)),
         };
     }
 
@@ -77,15 +79,7 @@ final readonly class CriterionReader
             throw InvalidBadge::because('A criterion names its verbs as a list of patterns, and its context as values by name.');
         }
 
-        $patterns = [];
-
-        foreach ($verbs as $verb) {
-            if (!\is_string($verb)) {
-                throw InvalidBadge::because('A criterion names its verbs as a list of patterns.');
-            }
-
-            $patterns[] = $verb;
-        }
+        $patterns = $this->strings($verbs, 'A criterion names its verbs as a list of patterns.');
 
         $conditions = [];
 
@@ -98,6 +92,20 @@ final readonly class CriterionReader
         }
 
         return new Scope($patterns, $conditions, $this->date($values, 'since'), $this->date($values, 'until'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function strings(mixed $values, string $message): array
+    {
+        $strings = [];
+
+        foreach (\is_array($values) ? $values : throw InvalidBadge::because($message) as $value) {
+            $strings[] = \is_string($value) ? $value : throw InvalidBadge::because($message);
+        }
+
+        return $strings;
     }
 
     /**

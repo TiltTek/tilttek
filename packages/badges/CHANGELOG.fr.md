@@ -19,11 +19,18 @@ La prochaine version est la 0.5.0-alpha.
 - `Gallery::alsoHeldBy()` ne nomme plus les membres qui montrent un badge caché, inconnu ici comme un brouillon, ni
   personne quand le site a fermé le catalogue.
 
+### Ajouté
+
+- Un critère `distinct` compte les valeurs différentes d'une entrée de contexte parmi les activités qu'il accepte :
+  lieux, jours, semaines. `Criterion\Distinct` et `Criterion\Marker`.
+
 ### Modifié
 
 - **Rupture :** `ClaimStore` gagne `ofMember()`, pour un export.
 - **Rupture :** `ProgressStore` gagne `ofMember()` ; `Badges::contributions()` et `Contribution::toArray()` sont
   nouvelles.
+- **Rupture :** `Contribution` porte une `mark`, et le magasin la garde ; `ProgressStore` et `Criterion\Reading` gagnent
+  `distinct()`.
 
 ### Corrigé
 

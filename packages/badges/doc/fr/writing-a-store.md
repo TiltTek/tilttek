@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7db2224bf7879e508da616aeb20c04854537a0e47a1e372468da32a7941d1619 -->
+<!-- phil-dev source-sha256=cf828efa30e6c4ec4c4afb5a233f11e2dd106d1342cf5766cebb48545aa3e4be -->
 # Écrire un stockage
 
 Une application garde les badges sur son propre stockage en implémentant les quatre stockages. Chaque contrat est le
@@ -11,6 +11,8 @@ comportement que vérifient les tests de la bibliothèque sur les implémentatio
   déjà présente — même quand deux processus l'écrivent au même moment.
 - `remove($activity)` supprime chaque contribution de l'activité et les renvoie, sous forme de liste.
 - `count()`, `quantity()` et `moments()` lisent les contributions d'un membre à un chemin d'un badge.
+- `distinct()` compte les marques différentes parmi les mêmes contributions, sans celles qui n'en ont pas ; `add()` garde
+  la marque, 64 caractères ou null.
 - `ofMember()` énumère les contributions du membre, à tous les badges, par moment, puis badge, chemin et activité.
 - `forget($since)` supprime les contributions des activités à partir de `since`, toutes quand il est null.
 - `eraseMember()` supprime les contributions du membre.

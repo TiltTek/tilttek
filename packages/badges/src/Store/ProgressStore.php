@@ -28,6 +28,11 @@ interface ProgressStore
 
     public function count(string $badge, string $path, ResourceReference $member): int;
 
+    /**
+     * How many different marks the member's contributions bear, those without a mark left out.
+     */
+    public function distinct(string $badge, string $path, ResourceReference $member): int;
+
     public function quantity(string $badge, string $path, ResourceReference $member): int;
 
     /**

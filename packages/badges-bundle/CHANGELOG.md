@@ -10,7 +10,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.0-alpha.
 
-**When upgrading**: register the service that a badge with `limit`, `price`, `requestable` or `nominable` needs, or
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds a column to
+`tilttek_badges_contribution` and keeps every row: see [Upgrading from 0.4](doc/database.md#upgrading-from-04). Register the service that a badge with `limit`, `price`, `requestable` or `nominable` needs, or
 remove the setting, before deploying: the container no longer compiles without it. See
 [Configuration](doc/configuration.md#badges).
 
@@ -21,6 +22,10 @@ remove the setting, before deploying: the container no longer compiles without i
   them and takes the member's name out of the decisions they made.
 - The export of a member lists the contributions of their activity to the badges, those they have not earned yet
   included, with the code of a hidden badge: the erasure deleted them and the export did not show them.
+
+### Added
+
+- The `distinct` criterion of `tilttek/badges` 0.5, whose marks the column `mark` keeps.
 
 ### Changed
 

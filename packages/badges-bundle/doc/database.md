@@ -20,6 +20,14 @@ an award earned by the activity has been dispatched, `revoked` for a withdrawn a
 has been dispatched — the row is deleted then —, nothing otherwise. A withdrawn award is no longer held. An existing
 `tilttek_badges_award` table gains the column through the application's next migration.
 
+## Upgrading from 0.4
+
+`tilttek_badges_contribution` gains the column `mark`, 64 characters or null, which the `distinct` criterion counts.
+`doctrine:migrations:diff` writes the migration, and no row is lost; without the ORM, the loop
+[below](#upgrading-from-03) adds it. Run it before the new code serves a request. The contributions already kept have no
+mark: when a badge takes a `distinct` criterion, rebuild its projection with `tilttek:activity:rebuild`, or a revocable
+badge would be withdrawn at the member's next activity.
+
 ## Upgrading from 0.3
 
 Until 0.4, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the

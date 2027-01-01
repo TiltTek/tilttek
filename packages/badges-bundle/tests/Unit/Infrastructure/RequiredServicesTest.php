@@ -55,7 +55,7 @@ final class RequiredServicesTest extends TestCase
     public function testASettingWithoutTheServiceItNeedsIsRefused(array $setting, string $name, string $service): void
     {
         $this->expectExceptionObject(new InvalidConfigurationException(\sprintf('The badge "founder" sets "%s", which needs the service %s: register it, or remove the setting.', $name, $service)));
-        $this->container(['plain' => ['criterion' => ['manual' => true]], 'founder' => [...$setting, 'criterion' => ['manual' => true]]])->compile();
+        $this->container(['plain' => ['criterion' => ['manual' => true]], 'founder' => [...$setting, 'criterion' => ['manual' => true]]])->compile(true);
     }
 
     /**
@@ -67,7 +67,7 @@ final class RequiredServicesTest extends TestCase
     {
         $container = $this->container(['founder' => [...$setting, 'criterion' => ['manual' => true]]]);
         $container->register($service)->setSynthetic(true);
-        $container->compile();
+        $container->compile(true);
 
         self::assertTrue($container->has(Badges::class), $name);
     }
@@ -75,7 +75,7 @@ final class RequiredServicesTest extends TestCase
     public function testADraftNeedsNoTeam(): void
     {
         $container = $this->container(['trial' => ['draft' => true, 'criterion' => ['count' => ['verbs' => ['news.commented'], 'times' => 1]]]]);
-        $container->compile();
+        $container->compile(true);
 
         self::assertSame([], $this->earned($container, '1'));
     }
@@ -84,7 +84,7 @@ final class RequiredServicesTest extends TestCase
     {
         $container = $this->container(['trial' => ['draft' => true, 'criterion' => ['count' => ['verbs' => ['news.commented'], 'times' => 1]]]]);
         $container->register(Team::class, Crew::class)->setArguments(['member:1']);
-        $container->compile();
+        $container->compile(true);
 
         self::assertSame(['trial'], $this->earned($container, '1'));
         self::assertSame([], $this->earned($container, '2'));
@@ -94,7 +94,7 @@ final class RequiredServicesTest extends TestCase
     {
         $container = $this->container(['founder' => ['limit' => 2, 'criterion' => ['count' => ['verbs' => ['news.commented'], 'times' => 1]]]]);
         $container->register(Holders::class, InMemoryHolders::class)->setArguments([new Reference(InMemoryAwardStore::class)]);
-        $container->compile();
+        $container->compile(true);
 
         self::assertSame([['founder'], ['founder'], []], [$this->earned($container, '1'), $this->earned($container, '2'), $this->earned($container, '3')]);
     }
@@ -122,6 +122,7 @@ final class RequiredServicesTest extends TestCase
         $container = new ContainerBuilder();
         $container->register('clock', Clock::class);
         $container->register(EventDispatcherInterface::class, EventDispatcher::class);
+
         $bundle = new TilttekBadgesBundle();
         $extension = $bundle->getContainerExtension();
         self::assertInstanceOf(ExtensionInterface::class, $extension);

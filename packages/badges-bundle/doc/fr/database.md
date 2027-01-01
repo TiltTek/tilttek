@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7aff126103c8adb888b8b0926be672310cda4adb880c8e29440fbee2a520218 -->
+<!-- phil-dev source-sha256=bbb3fa2946b74647729c4d58a1d4cf45097cfc99eb4b3be744aaddec993d77d2 -->
 # Les badges dans la base de données
 
 | Table | Une ligne par | Colonnes |
@@ -22,6 +22,14 @@ que l'événement d'une attribution gagnée par l'activité n'a pas été répar
 tant que l'événement de son retrait n'a pas été réparti — la ligne est alors supprimée —, rien sinon. Une attribution
 retirée n'est plus détenue. Une table `tilttek_badges_award` existante reçoit la colonne par la prochaine migration de
 l'application.
+
+## Mise à niveau depuis la 0.4
+
+`tilttek_badges_contribution` gagne la colonne `mark`, 64 caractères ou null, que compte le critère `distinct`.
+`doctrine:migrations:diff` écrit la migration, et aucune ligne n'est perdue ; sans l'ORM, la boucle
+[plus bas](#mise-à-niveau-depuis-la-03) l'ajoute. Exécutez-la avant que le nouveau code ne serve une requête. Les
+contributions déjà gardées n'ont pas de marque : quand un badge prend un critère `distinct`, reconstruisez sa projection
+avec `tilttek:activity:rebuild`, sinon un badge révocable serait retiré à la prochaine activité du membre.
 
 ## Mise à niveau depuis la 0.3
 

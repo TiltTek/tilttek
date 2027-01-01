@@ -37,7 +37,7 @@ final class TablesTest extends TestCase
         $schema = BadgesTables::configure(new Schema());
 
         $contributions = $schema->getTable(BadgesTables::CONTRIBUTIONS);
-        self::assertSame(['badge', 'path', 'activity', 'member', 'quantity', 'occurred_at'], array_map(static fn (Column $column): string => $column->getName(), $contributions->getColumns()));
+        self::assertSame(['badge', 'path', 'activity', 'member', 'quantity', 'occurred_at', 'mark'], array_map(static fn (Column $column): string => $column->getName(), $contributions->getColumns()));
         self::assertSame([64, 64, 255, 320], [$contributions->getColumn('badge')->getLength(), $contributions->getColumn('path')->getLength(), $contributions->getColumn('activity')->getLength(), $contributions->getColumn('member')->getLength()]);
         self::assertSame(['tilttek_badges_contribution_member', 'tilttek_badges_contribution_activity', 'tilttek_badges_contribution_occurred', 'primary'], array_map(static fn (Index $index): string => $index->getObjectName()->toString(), array_values($contributions->getIndexes())));
         self::assertSame(320, $contributions->getColumn('member')->getLength());

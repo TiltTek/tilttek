@@ -25,6 +25,7 @@ Each badge, by code, takes `name`, `description`, `image`, `repeatable`, `hidden
 | Criterion | Keys |
 |---|---|
 | `count` | `verbs`, `times`, and `context`, `since`, `until` |
+| `distinct` | `verbs`, `by`, `times`, and `context`, `since`, `until` |
 | `first` | `verbs`, and `context`, `since`, `until` |
 | `total` | `verbs`, `amount`, and `context`, `since`, `until` |
 | `streak` | `verbs`, `days`, and `context`, `since`, `until` |

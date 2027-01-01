@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88731c06bc62462411fa228fa4d8e4abdaecd274b253f0af1146a975436a7b79 -->
+<!-- phil-dev source-sha256=9b73f423d4c8e45ec0f17aaeae315d8c9e01e46862be5ca08e487a15079bf393 -->
 # Configuration
 
 ```yaml
@@ -27,6 +27,7 @@ ceux-ci :
 | Critère | Clés |
 |---|---|
 | `count` | `verbs`, `times`, et `context`, `since`, `until` |
+| `distinct` | `verbs`, `by`, `times`, et `context`, `since`, `until` |
 | `first` | `verbs`, et `context`, `since`, `until` |
 | `total` | `verbs`, `amount`, et `context`, `since`, `until` |
 | `streak` | `verbs`, `days`, et `context`, `since`, `until` |

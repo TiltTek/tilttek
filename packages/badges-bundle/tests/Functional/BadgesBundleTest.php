@@ -121,6 +121,7 @@ final class BadgesBundleTest extends KernelTestCase
         $badges->award($member, 'organiser');
         $badges->award($member, 'games');
         $badges->award($member, 'games');
+
         $twig = $this->service('twig', Environment::class);
         $render = static fn (): string => $twig->render('@TilttekBadges/overview.html.twig', ['standings' => $badges->overview($member)]);
 
@@ -200,6 +201,7 @@ final class BadgesBundleTest extends KernelTestCase
         $member = ResourceReference::of('member', '7');
         $badges->award($member, 'organiser');
         $badges->show($member, 'organiser');
+
         $claims = $this->service(ClaimStore::class, ClaimStore::class);
         $claims->add(new Claim('a1', ClaimKind::Request, 'games', $member, 'I ran it.', new DateTimeImmutable('2026-11-05 20:00:00 UTC')));
         $this->service(Journal::class, Journal::class)->record(Activity::of('c7', 'member:7', 'news.commented', new DateTimeImmutable('2026-11-05 20:00:00 UTC')));

@@ -11,8 +11,11 @@ use PHPUnit\Framework\TestCase;
 use Tilttek\Badges\Criterion\AtLeast;
 use Tilttek\Badges\Criterion\Count;
 use Tilttek\Badges\Criterion\CriterionReader;
+use Tilttek\Badges\Criterion\Distinct;
 use Tilttek\Badges\Criterion\Manual;
+use Tilttek\Badges\Criterion\Marker;
 use Tilttek\Badges\Criterion\Measure;
+use Tilttek\Badges\Criterion\Scope;
 use Tilttek\Badges\Criterion\Streak;
 use Tilttek\Badges\Criterion\Total;
 use Tilttek\Badges\Exception\InvalidBadge;
@@ -79,11 +82,15 @@ final class CriterionReaderTest extends TestCase
      */
     public static function invalid(): iterable
     {
-        $alone = 'A criterion is one of count, total, first, streak, measure, manual, all and at_least, alone.';
+        $alone = 'A criterion is one of count, distinct, total, first, streak, measure, manual, all and at_least, alone.';
 
         yield 'nothing' => [[], $alone];
         yield 'two kinds' => [['manual' => true, 'first' => ['verbs' => ['a']]], $alone];
-        yield 'unknown kind' => [['ever' => []], '"ever" is not a kind of criterion: count, total, first, streak, measure, manual, all or at_least.'];
+        $by = 'A criterion tells different values apart by a list of entries.';
+        yield 'distinct without entries' => [['distinct' => ['verbs' => ['a.b'], 'times' => 2]], $by];
+        yield 'distinct by something else' => [['distinct' => ['verbs' => ['a.b'], 'by' => ['place', 3], 'times' => 2]], $by];
+        yield 'distinct without times' => [['distinct' => ['verbs' => ['a.b'], 'by' => ['place']]], 'The "times" of a criterion is an integer.'];
+        yield 'unknown kind' => [['ever' => []], '"ever" is not a kind of criterion: count, distinct, total, first, streak, measure, manual, all or at_least.'];
         yield 'values not a list' => [['count' => 3], 'The criterion "count" holds a list of values.'];
         yield 'no verbs' => [['first' => []], 'A criterion names its verbs as a list of patterns, and its context as values by name.'];
         yield 'verbs not a list' => [['first' => ['verbs' => 'a']], 'A criterion names its verbs as a list of patterns, and its context as values by name.'];
@@ -100,7 +107,7 @@ final class CriterionReaderTest extends TestCase
         yield 'all not a list' => [['all' => ['a' => ['manual' => true]]], 'A combination holds a list of criteria.'];
         yield 'all of a string' => [['all' => ['manual']], 'A combination holds a list of criteria.'];
         yield 'at least of nothing' => [['at_least' => ['count' => 1]], 'A combination holds a list of criteria.'];
-        yield 'nested invalid' => [['all' => [['ever' => []]]], '"ever" is not a kind of criterion: count, total, first, streak, measure, manual, all or at_least.'];
+        yield 'nested invalid' => [['all' => [['ever' => []]]], '"ever" is not a kind of criterion: count, distinct, total, first, streak, measure, manual, all or at_least.'];
     }
 
     /**
@@ -111,5 +118,12 @@ final class CriterionReaderTest extends TestCase
     {
         $this->expectExceptionObject(InvalidBadge::because($message));
         new CriterionReader()->read($criterion);
+    }
+
+    public function testDifferentValuesAreRead(): void
+    {
+        $criterion = new CriterionReader()->read(['distinct' => ['verbs' => ['attendance.recorded'], 'by' => ['?event', '@object'], 'times' => 5, 'context' => ['event' => 'event:con']]]);
+
+        self::assertEquals(new Distinct(new Scope(['attendance.recorded'], ['event' => 'event:con']), new Marker(['?event', '@object']), 5), $criterion);
     }
 }

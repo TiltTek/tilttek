@@ -63,7 +63,7 @@ final class TilttekBadgesBundle extends AbstractBundle
                     ->defaultValue('UTC')
                 ->end()
                 ->arrayNode('badges')
-                    ->info('The badges by code: name, description, image, repeatable, hidden, revocable, archived, draft, set, limit, price, requestable, nominable, tier {series, rank}, and the criterion — count, total, first, streak, measure, manual, all or at_least.')
+                    ->info('The badges by code: name, description, image, repeatable, hidden, revocable, archived, draft, set, limit, price, requestable, nominable, tier {series, rank}, and the criterion — count, distinct, total, first, streak, measure, manual, all or at_least.')
                     ->useAttributeAsKey('code')
                     ->variablePrototype()->end()
                 ->end()

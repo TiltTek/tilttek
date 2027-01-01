@@ -7,11 +7,14 @@ namespace Tilttek\Badges\Tests\Unit\Criterion;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Activity\Activity;
 use Tilttek\Badges\Criterion\AtLeast;
 use Tilttek\Badges\Criterion\Count;
+use Tilttek\Badges\Criterion\Distinct;
 use Tilttek\Badges\Criterion\Manual;
+use Tilttek\Badges\Criterion\Marker;
 use Tilttek\Badges\Criterion\Measure;
 use Tilttek\Badges\Criterion\Scope;
 use Tilttek\Badges\Criterion\Streak;
@@ -21,6 +24,7 @@ use Tilttek\Badges\Tests\Unit\Fixture\Read;
 
 #[CoversClass(Scope::class)]
 #[CoversClass(Count::class)]
+#[CoversClass(Distinct::class)]
 #[CoversClass(Total::class)]
 #[CoversClass(Streak::class)]
 #[CoversClass(Measure::class)]
@@ -102,6 +106,38 @@ final class CriterionTest extends TestCase
     {
         $this->expectExceptionObject(InvalidBadge::because('A count is 1 to 1000000000 activities; this one is 1000000001.'));
         new Count(new Scope(['a']), Count::MAX + 1);
+    }
+
+    public function testADistinctCountsDifferentValues(): void
+    {
+        $distinct = new Distinct(new Scope(['attendance.recorded']), new Marker(['place']), 5);
+        $at = new DateTimeImmutable('2026-11-01 00:00:00 UTC');
+
+        self::assertSame(['attendance.recorded'], $distinct->patterns());
+        self::assertSame(['r' => $distinct], $distinct->leaves('r'));
+        self::assertTrue($distinct->accepts(Activity::of('k', 'member:1', 'attendance.recorded', $at, context: ['place' => 'hall'])));
+        self::assertFalse($distinct->accepts(Activity::of('k', 'member:1', 'attendance.recorded', $at)));
+        self::assertFalse($distinct->accepts(Activity::of('k', 'member:1', 'game.played', $at, context: ['place' => 'hall'])));
+        $progress = $distinct->progress('r.1', new Read(['r.1' => 7], marks: ['r.1' => 3]));
+        self::assertSame([3, 5], [$progress->current, $progress->target]);
+        self::assertSame(1, new Distinct(new Scope(['a']), new Marker(['place']))->times);
+        self::assertSame(Count::MAX, new Distinct(new Scope(['a']), new Marker(['place']), Count::MAX)->times);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function distinctOutOfBounds(): iterable
+    {
+        yield 'zero' => [0];
+        yield 'past the maximum' => [Count::MAX + 1];
+    }
+
+    #[DataProvider('distinctOutOfBounds')]
+    public function testADistinctIsBounded(int $times): void
+    {
+        $this->expectExceptionObject(InvalidBadge::because(\sprintf('A criterion counts 1 to 1000000000 different values; this one counts %d.', $times)));
+        new Distinct(new Scope(['a']), new Marker(['place']), $times);
     }
 
     public function testATotalSumsQuantities(): void

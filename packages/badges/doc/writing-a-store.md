@@ -9,6 +9,8 @@ library's tests check on the implementations in memory, and that `tilttek/badges
   two processes write it at the same moment.
 - `remove($activity)` removes every contribution of the activity and returns them, as a list.
 - `count()`, `quantity()` and `moments()` read one member's contributions to one path of one badge.
+- `distinct()` counts the different marks among the same contributions, those without a mark left out; `add()` keeps the
+  mark, 64 characters or null.
 - `ofMember()` lists every contribution of the member, to whichever badge, by moment, then badge, path and activity.
 - `forget($since)` removes the contributions of the activities from `since` on, all of them when null.
 - `eraseMember()` removes the member's contributions.

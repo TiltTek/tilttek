@@ -49,6 +49,14 @@ final class InMemoryProgressStore implements ProgressStore
     }
 
     #[Override]
+    public function distinct(string $badge, string $path, ResourceReference $member): int
+    {
+        $marks = array_map(static fn (Contribution $contribution): ?string => $contribution->mark, $this->of($badge, $path, $member));
+
+        return \count(array_unique(array_filter($marks, static fn (?string $mark): bool => null !== $mark)));
+    }
+
+    #[Override]
     public function quantity(string $badge, string $path, ResourceReference $member): int
     {
         return array_sum(array_map(static fn (Contribution $contribution): int => $contribution->quantity, $this->of($badge, $path, $member)));

@@ -18,10 +18,17 @@ The next version is 0.5.0-alpha.
 - `Gallery::alsoHeldBy()` no longer names the members who show a hidden badge, unknown there like a draft, nor anyone
   when the site closed the catalog.
 
+### Added
+
+- A `distinct` criterion counts the different values of a context entry among the activities it accepts: places, days,
+  weeks. `Criterion\Distinct` and `Criterion\Marker`.
+
 ### Changed
 
 - **Breaking:** `ClaimStore` gains `ofMember()`, for an export.
 - **Breaking:** `ProgressStore` gains `ofMember()`; `Badges::contributions()` and `Contribution::toArray()` are new.
+- **Breaking:** `Contribution` carries a `mark`, and the store keeps it; `ProgressStore` and `Criterion\Reading` gain
+  `distinct()`.
 
 ### Fixed
 

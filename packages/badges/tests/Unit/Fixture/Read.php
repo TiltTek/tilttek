@@ -18,12 +18,14 @@ final readonly class Read implements Reading
      * @param array<string, int>                     $quantities
      * @param array<string, list<DateTimeImmutable>> $moments
      * @param array<string, int>                     $measures
+     * @param array<string, int>                     $marks
      */
     public function __construct(
         private array $counts = [],
         private array $quantities = [],
         private array $moments = [],
         private array $measures = [],
+        private array $marks = [],
     ) {
     }
 
@@ -31,6 +33,12 @@ final readonly class Read implements Reading
     public function count(string $path): int
     {
         return $this->counts[$path] ?? 0;
+    }
+
+    #[Override]
+    public function distinct(string $path): int
+    {
+        return $this->marks[$path] ?? 0;
     }
 
     #[Override]

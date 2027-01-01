@@ -13,6 +13,7 @@ use Tilttek\Activity\Filter;
 use Tilttek\Activity\Projection\Projection;
 use Tilttek\Badges\Contract\Holders;
 use Tilttek\Badges\Contract\Team;
+use Tilttek\Badges\Criterion\Distinct;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Store\AwardStore;
 use Tilttek\Badges\Store\ProgressStore;
@@ -116,7 +117,7 @@ final class BadgeProjection implements Projection
 
             foreach ($catalog->leaves($badge) as $path => $leaf) {
                 if ($leaf->accepts($activity)) {
-                    $this->progress->add(new Contribution($badge->code, $path, $activity->member, $activity->key->value, $activity->quantity, $activity->occurredAt));
+                    $this->progress->add(new Contribution($badge->code, $path, $activity->member, $activity->key->value, $activity->quantity, $activity->occurredAt, $leaf instanceof Distinct ? $leaf->by->mark($activity) : null));
                     $accepted = true;
                 }
             }
