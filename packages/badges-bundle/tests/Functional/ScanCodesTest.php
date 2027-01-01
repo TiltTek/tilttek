@@ -15,6 +15,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Tilttek\Badges\Award;
@@ -54,6 +56,10 @@ final class ScanCodesTest extends WebTestCase
     #[Override]
     protected function setUp(): void
     {
+        if (!ContainerBuilder::willBeAvailable('symfony/event-dispatcher', EventDispatcher::class, ['symfony/dependency-injection'])) {
+            self::markTestSkipped('The event dispatcher is installed for development only: no kernel can boot.');
+        }
+
         $this->client = self::createClient(['environment' => TestKernel::SCAN]);
         $this->client->disableReboot();
 
