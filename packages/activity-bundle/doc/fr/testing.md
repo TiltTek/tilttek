@@ -9,13 +9,13 @@ vendor/bin/phpunit --no-configuration tests
 ```
 
 La suite unitaire exécute le journal et les points de reprise sur SQLite en mémoire — contrat du journal de la
-bibliothèque compris. Elle vérifie l'instruction d'insertion de chaque plateforme, l'écouteur du schéma, les commandes,
-le module de vie privée et les services que construit la configuration. La suite unitaire envoie aussi les messages des
-projections à un bus qui les consigne et les traite deux fois. La suite fonctionnelle démarre une application avec
-FrameworkBundle, DoctrineBundle sur SQLite et `phil/privacy-bundle`, une fois avec les projections en direct et une
-fois avec les projections par Messenger sur un transport en mémoire. La suite d'intégration
-lance plusieurs processus qui rattrapent la même projection en même temps, avec et sans le verrou. Dans le monodépôt, Infection maintient le bundle à
-100 % des mutants couverts.
+bibliothèque compris. Elle vérifie l'instruction d'insertion de chaque plateforme, l'écouteur du schéma, les
+commandes, le module de vie privée et les services que construit la configuration. La suite unitaire envoie aussi les
+messages des projections à un bus qui les consigne et les traite deux fois. La suite fonctionnelle démarre une
+application avec FrameworkBundle, DoctrineBundle sur SQLite et `phil/privacy-bundle`, une fois avec les projections en
+direct et une fois avec les projections par Messenger sur un transport en mémoire. La suite d'intégration lance
+plusieurs processus qui rattrapent la même projection en même temps, avec et sans le verrou. Dans le monodépôt,
+Infection maintient le bundle à 100 % des mutants couverts.
 
 `phil/privacy-bundle` est une intégration facultative, non installée avec le bundle : ses tests, et son bundle dans
 l'application de test, sont sautés avec leur raison quand il manque, et un test vérifie qu'aucun module de vie privée

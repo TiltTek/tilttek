@@ -51,7 +51,8 @@ le geste unique, jamais à partir du moment de son enregistrement :
 
 La même clé pour un geste **différent** — un autre membre, verbe, objet, quantité ou contexte — lève
 `IdempotencyConflict`. C'est un bogue dans la façon dont l'application construit ses clés, ou un geste renvoyé après
-l'[effacement](erasure.md) de son objet, et l'enregistrer ferait perdre l'un des deux gestes. Le moment est exclu de la comparaison, car une tâche relancée peut le dater de nouveau.
+l'[effacement](erasure.md) de son objet, et l'enregistrer ferait perdre l'un des deux gestes. Le moment est exclu de
+la comparaison, car une tâche relancée peut le dater de nouveau.
 
 ## Le moment
 

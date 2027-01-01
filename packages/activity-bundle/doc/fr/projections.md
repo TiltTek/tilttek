@@ -96,7 +96,7 @@ Le message d'un échec ne s'écrit qu'avec `-v` : il peut contenir une donnée d
 tout a été lu : pendant `gap_wait` après une position manquante, les entrées au-dessus ne comptent pas.
 
 La date de `--since` est en UTC, quel que soit le fuseau de PHP, à moins qu'elle donne un décalage, comme
-`2026-11-01T00:00:00-05:00`. Une reconstruction arrêtée en route est terminée par le rattrapage suivant de la projection,
-sur la même période. Les entrées que la projection n'avait pas encore vues lui sont remises quelle que soit leur date ;
-une projection qui n'a rien vu lit tout le journal. Une projection inconnue ou une date illisible termine la commande sur une erreur et ne
-change rien.
+`2026-11-01T00:00:00-05:00`. Une reconstruction arrêtée en route est terminée par le rattrapage suivant de la
+projection, sur la même période. Les entrées que la projection n'avait pas encore vues lui sont remises quelle que
+soit leur date ; une projection qui n'a rien vu lit tout le journal. Une projection inconnue ou une date illisible
+termine la commande sur une erreur et ne change rien.
