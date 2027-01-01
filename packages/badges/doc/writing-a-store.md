@@ -37,7 +37,9 @@ library's tests check on the implementations in memory, and that `tilttek/badges
 ## `ProfileStore`
 
 - `get()` returns the member's profile, an empty one when there is none.
-- `save()` keeps a profile and removes an empty one.
+- `save()` keeps a profile in place of the one before and removes an empty one.
+- `update()` reads, changes and writes the profile in one step: lock the row, or two gestures at the same moment lose
+  one of them, and a badge just hidden comes back.
 - `erase()` removes it, and says whether there was one.
 
 ## `GrantStore`

@@ -19,6 +19,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -91,6 +92,17 @@ final class TablesTest extends TestCase
         self::assertSame('INSERT IGNORE INTO t (a) VALUES (?)', Rows::ignoring(new MariaDBPlatform(), 'INTO t (a) VALUES (?)', 'a'));
         self::assertSame('INSERT OR IGNORE INTO t (a) VALUES (?)', Rows::ignoring(new SQLitePlatform(), 'INTO t (a) VALUES (?)', 'a'));
         self::assertSame('INSERT INTO t (a) VALUES (?)', Rows::ignoring(new OraclePlatform(), 'INTO t (a) VALUES (?)', 'a'));
+    }
+
+    public function testTheInsertionThatTakesARowLocksItOnEachPlatform(): void
+    {
+        self::assertSame('INSERT INTO t (a, b) VALUES (?, ?) ON CONFLICT (a) DO UPDATE SET b = t.b', Rows::taking(new PostgreSQLPlatform(), 't (a, b) VALUES (?, ?)', 'a', 't', 'b'));
+        self::assertSame('INSERT INTO t (a, b) VALUES (?, ?) ON DUPLICATE KEY UPDATE b = b', Rows::taking(new MySQLPlatform(), 't (a, b) VALUES (?, ?)', 'a', 't', 'b'));
+        self::assertSame('INSERT INTO t (a, b) VALUES (?, ?) ON DUPLICATE KEY UPDATE b = b', Rows::taking(new MariaDBPlatform(), 't (a, b) VALUES (?, ?)', 'a', 't', 'b'));
+        self::assertSame('INSERT INTO t (a, b) VALUES (?, ?) ON CONFLICT (a) DO UPDATE SET b = t.b', Rows::taking(new SQLitePlatform(), 't (a, b) VALUES (?, ?)', 'a', 't', 'b'));
+
+        $this->expectExceptionObject(new LogicException('A row is locked on MySQL, MariaDB, PostgreSQL and SQLite only: give the badges a store of your own.'));
+        Rows::taking(new OraclePlatform(), 't (a, b) VALUES (?, ?)', 'a', 't', 'b');
     }
 
     public function testTheValuesOfARow(): void

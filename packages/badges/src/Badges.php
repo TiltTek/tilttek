@@ -214,7 +214,8 @@ final readonly class Badges
      */
     public function show(ResourceReference $member, string $code): void
     {
-        $this->profiles->save($this->profiles->get($member)->show($this->earned($member, $code)));
+        $earned = $this->earned($member, $code);
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->show($earned));
     }
 
     /**
@@ -222,7 +223,7 @@ final readonly class Badges
      */
     public function hide(ResourceReference $member, string $code): void
     {
-        $this->profiles->save($this->profiles->get($member)->hide($code));
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->hide($code));
     }
 
     /**
@@ -239,7 +240,8 @@ final readonly class Badges
             throw InvalidBadge::because(\sprintf('A showcase holds at most %d badges; %d were chosen.', $this->showcaseSize, \count($codes)));
         }
 
-        $this->profiles->save($this->profiles->get($member)->feature(array_map(fn (string $code): string => $this->earned($member, $code), $codes)));
+        $earned = array_map(fn (string $code): string => $this->earned($member, $code), $codes);
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->feature($earned));
     }
 
     /**
@@ -250,7 +252,8 @@ final readonly class Badges
      */
     public function entitle(ResourceReference $member, ?string $code): void
     {
-        $this->profiles->save($this->profiles->get($member)->entitle(null === $code ? null : $this->earned($member, $code)));
+        $earned = null === $code ? null : $this->earned($member, $code);
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->entitle($earned));
     }
 
     /**

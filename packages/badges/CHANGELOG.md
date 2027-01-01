@@ -27,6 +27,9 @@ The next version is 0.5.0-alpha.
   of a badge not yet published.
 - **Breaking:** `Claims::approve()` and `Claims::refuse()` raise `ClaimRefused` when the reviewer is the candidate or
   the nominator: another person decides.
+- Two gestures at the same moment no longer show again a badge the member has just hidden: `show()`, `hide()`,
+  `feature()` and `entitle()` change the profile in one step. **Breaking** for a store of your own: `ProfileStore`
+  declares `update()`.
 
 ### Added
 

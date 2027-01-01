@@ -12,6 +12,7 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use LogicException;
 use Tilttek\BadgesBundle\Infrastructure\Exception\IdentifierTaken;
 use UnexpectedValueException;
 
@@ -70,6 +71,19 @@ final class Rows
             $platform instanceof AbstractMySQLPlatform => 'INSERT IGNORE '.$into,
             $platform instanceof SQLitePlatform => 'INSERT OR IGNORE '.$into,
             default => 'INSERT '.$into,
+        };
+    }
+
+    /**
+     * The insertion that locks the row until the end of the transaction, whether it writes it or finds it there. One
+     * statement: two processes that insert, then lock what they found, would wait for each other on MySQL.
+     */
+    public static function taking(AbstractPlatform $platform, string $into, string $unique, string $table, string $column): string
+    {
+        return 'INSERT INTO '.$into.match (true) {
+            $platform instanceof AbstractMySQLPlatform => \sprintf(' ON DUPLICATE KEY UPDATE %1$s = %1$s', $column),
+            $platform instanceof PostgreSQLPlatform, $platform instanceof SQLitePlatform => \sprintf(' ON CONFLICT (%s) DO UPDATE SET %2$s = %3$s.%2$s', $unique, $column, $table),
+            default => throw new LogicException('A row is locked on MySQL, MariaDB, PostgreSQL and SQLite only: give the badges a store of your own.'),
         };
     }
 

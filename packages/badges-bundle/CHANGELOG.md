@@ -22,6 +22,8 @@ deploying: the container no longer compiles without it. See [Configuration](doc/
   them and takes the member's name out of the decisions they made.
 - The export of a member lists the contributions of their activity to the badges, those they have not earned yet
   included, with the code of a hidden badge: the erasure deleted them and the export did not show them.
+- The profile is locked while a member changes what they show: a badge hidden in one tab no longer comes back from
+  another.
 
 ### Added
 

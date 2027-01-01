@@ -94,6 +94,8 @@ abstract class FinalSpacesTestCase extends TestCase
         self::assertEquals(new Profile(self::member('ann ')), $store->get(self::member('ann ')));
         $store->save(new Profile(self::member('ann ')));
         $this->assertRefused(static fn () => $store->save(new Profile(self::member('ann '), ['first'])));
+        $this->assertRefused(static fn (): Profile => $store->update(self::member('ann '), static fn (Profile $other): Profile => $other->show('first')));
+        self::assertTrue($store->update(self::member('ann '), static fn (Profile $other): Profile => $other->hide('first'))->isEmpty());
         self::assertFalse($store->erase(self::member('ann ')));
         self::assertEquals($profile, $store->get(self::member('ann')));
         self::assertTrue($store->erase(self::member('ann')));

@@ -18,9 +18,18 @@ interface ProfileStore
     public function get(ResourceReference $member): Profile;
 
     /**
-     * Keeps the profile; an empty profile is removed.
+     * Keeps the profile in place of the one before; an empty profile is removed. For an import: a gesture of the member
+     * goes through `update()`.
      */
     public function save(Profile $profile): void;
+
+    /**
+     * Changes the member's profile in one step: the callable receives the profile as it stands, and no other change
+     * comes between that reading and the writing. An empty profile is removed.
+     *
+     * @param callable(Profile): Profile $change
+     */
+    public function update(ResourceReference $member, callable $change): Profile;
 
     /**
      * Removes the member's profile; false when there was none.

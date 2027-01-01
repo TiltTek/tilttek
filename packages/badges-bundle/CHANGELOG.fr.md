@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d494dfae4739442a859fa97fb2eb1bf2fc71e028ad07416d7bbb4ef16208ac8 -->
+<!-- phil-dev source-sha256=3586fef8db04b7ba16c08f4b95397a2c7f7cb1c37429c26db0fc0570f912e182 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.5.0-alpha.
   supprime et retire le nom du membre des décisions qu'il a prises.
 - L'export d'un membre énumère les contributions de son activité aux badges, y compris ceux qu'il n'a pas encore
   obtenus, avec le code d'un badge caché : l'effacement les supprimait et l'export ne les montrait pas.
+- Le profil est verrouillé pendant qu'un membre change ce qu'il montre : un badge caché dans un onglet ne revient plus
+  par un autre.
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbb3fa2946b74647729c4d58a1d4cf45097cfc99eb4b3be744aaddec993d77d2 -->
+<!-- phil-dev source-sha256=4506fc3af6d9c91a3ea1f73da0f6f6a144579481eec1f8788d24422f7142378f -->
 # Les badges dans la base de données
 
 | Table | Une ligne par | Colonnes |
@@ -12,8 +12,12 @@ Une contribution, une attribution ou un consentement est inséré par une instru
 déjà présente, sans interrompre la transaction englobante : `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE`
 sur MySQL et MariaDB, `INSERT OR IGNORE` sur SQLite. Sur une autre plateforme, une insertion simple laisse la violation
 d'unicité d'une concurrence atteindre l'appelant. Une annulation lit et supprime les contributions de l'activité dans
-une seule transaction ; un profil est remplacé dans une seule transaction. Les dates sont écrites en UTC, à la seconde
-près.
+une seule transaction. Les dates sont écrites en UTC, à la seconde près.
+
+Un changement de ce que montre un membre verrouille la ligne de son profil jusqu'à son écriture : deux gestes au même
+moment se suivent. Sur une autre plateforme que ces quatre, le changement est refusé, plutôt qu'écrit sans verrou.
+Depuis la 11.6, MariaDB met fin à une transaction de l'application qui a lu le profil avant qu'un autre geste le
+change : relancez cette transaction.
 
 Les membres sont écrits sous forme de références, `member:44`, jusqu'à 320 octets.
 

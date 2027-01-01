@@ -38,6 +38,15 @@ final class InMemoryProfileStore implements ProfileStore, Earners
     }
 
     #[Override]
+    public function update(ResourceReference $member, callable $change): Profile
+    {
+        $profile = $change($this->get($member));
+        $this->save($profile);
+
+        return $profile;
+    }
+
+    #[Override]
     public function erase(ResourceReference $member): bool
     {
         $known = isset($this->profiles[$member->toString()]);

@@ -29,10 +29,12 @@ use Tilttek\Badges\Store\InMemoryAwardStore;
 use Tilttek\Badges\Store\InMemoryGrantStore;
 use Tilttek\Badges\Store\InMemoryProfileStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
+use Tilttek\Badges\Store\ProfileStore;
 use Tilttek\Badges\Tests\Unit\Fixture\Channel;
 use Tilttek\Badges\Tests\Unit\Fixture\Clock;
 use Tilttek\Badges\Tests\Unit\Fixture\Crew;
 use Tilttek\Badges\Tests\Unit\Fixture\RacingAwardStore;
+use Tilttek\Badges\Tests\Unit\Fixture\RacingProfileStore;
 use Tilttek\Badges\Tests\Unit\Fixture\StuckAwardStore;
 
 #[CoversClass(Badges::class)]
@@ -211,6 +213,33 @@ final class BadgesTest extends TestCase
         $this->badges->revoke($this->member, 'secret');
         $this->profiles->save(new Profile($this->member, ['secret'], [], 'secret'));
         self::assertNull($this->badges->showcase($this->member)->title);
+    }
+
+    public function testABadgeHiddenMeanwhileDoesNotComeBack(): void
+    {
+        $store = new RacingProfileStore();
+        $badges = $this->badges(profiles: $store);
+
+        foreach (['first', 'hand', 'games'] as $code) {
+            $badges->award($this->member, $code);
+        }
+
+        foreach ([
+            fn () => $badges->show($this->member, 'hand'),
+            fn () => $badges->feature($this->member, ['hand']),
+            fn () => $badges->entitle($this->member, 'hand'),
+        ] as $gesture) {
+            $store->erase($this->member);
+            $badges->show($this->member, 'first');
+            $store->rival = static fn (Profile $profile): Profile => $profile->hide('first');
+            $gesture();
+
+            self::assertSame(['hand'], $badges->profile($this->member)->shown);
+        }
+
+        $store->rival = static fn (Profile $profile): Profile => $profile->show('games');
+        $badges->hide($this->member, 'hand');
+        self::assertSame(['games'], $badges->profile($this->member)->shown);
     }
 
     public function testOnlyAnEarnedBadgeIsShown(): void
@@ -465,7 +494,7 @@ final class BadgesTest extends TestCase
         return new Badges(new Evaluator($catalog, $this->progress), $this->progress, $this->awards, $this->profiles, $this->grants, new Clock(), team: $withTeam ? new Crew(['member:9']) : null);
     }
 
-    private function badges(?AwardStore $awards = null, int $showcase = Badges::DEFAULT_SHOWCASE_SIZE): Badges
+    private function badges(?AwardStore $awards = null, int $showcase = Badges::DEFAULT_SHOWCASE_SIZE, ?ProfileStore $profiles = null): Badges
     {
         $catalog = Catalog::fromArray([
             'commenter' => ['criterion' => ['count' => ['verbs' => ['news.commented'], 'times' => 3]]],
@@ -475,7 +504,7 @@ final class BadgesTest extends TestCase
             'games' => ['repeatable' => true, 'criterion' => ['manual' => true]],
         ]);
 
-        return new Badges(new Evaluator($catalog, $this->progress), $this->progress, $awards ?? $this->awards, $this->profiles, $this->grants, new Clock(), $showcase);
+        return new Badges(new Evaluator($catalog, $this->progress), $this->progress, $awards ?? $this->awards, $profiles ?? $this->profiles, $this->grants, new Clock(), $showcase);
     }
 
     private function at(string $moment): DateTimeImmutable

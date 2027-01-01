@@ -10,8 +10,13 @@
 A contribution, an award or a consent is inserted by a statement that writes nothing when its row is already there,
 without aborting the surrounding transaction: `ON CONFLICT DO NOTHING` on PostgreSQL, `INSERT IGNORE` on MySQL and
 MariaDB, `INSERT OR IGNORE` on SQLite. On another platform, a plain insertion lets the unique violation of a race reach
-the caller. A cancellation reads and deletes the activity's contributions in one transaction; a profile is replaced in
-one transaction. Dates are written in UTC, to the second.
+the caller. A cancellation reads and deletes the activity's contributions in one transaction. Dates are written in UTC,
+to the second.
+
+A change of what a member shows locks the row of their profile until it is written: two gestures at the same moment
+follow each other. On another platform than these four, the change is refused, rather than written without a lock. Since
+11.6, MariaDB ends a transaction of the application that read the profile before another gesture changed it: run that
+transaction again.
 
 Members are written as their references, `member:44`, up to 320 bytes.
 

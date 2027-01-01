@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ecd186e18f596eb9144b4972f21eef7430c1d97dafbcd9953b097aaf41a5cc4 -->
+<!-- phil-dev source-sha256=2da73bf2ff109331ca1b6b8bffd01c599fd1820452ac4a33c64ff6c515bc7e96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,9 @@ La prochaine version est la 0.5.0-alpha.
   le code d'un badge pas encore publié.
 - **Rupture :** `Claims::approve()` et `Claims::refuse()` lèvent `ClaimRefused` quand la personne qui décide est le
   candidat ou l'auteur de la nomination : une autre personne décide.
+- Deux gestes au même moment ne remontrent plus un badge que le membre vient de cacher : `show()`, `hide()`, `feature()`
+  et `entitle()` changent le profil en une étape. **Rupture** pour un magasin à vous : `ProfileStore` déclare
+  `update()`.
 
 ### Ajouté
 
