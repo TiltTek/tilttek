@@ -14,6 +14,11 @@ The next version is 0.3.1-alpha.
 
 - Requires `tilttek/activity` 0.1.4, whose rebuild from a date skips no entry waiting.
 
+### Fixed
+
+- The delivery of a webhook whose entry was erased at the end of the journal is no longer retried forever: the
+  transport's `max_retries` applies, and each retry waits `gap_wait`.
+
 ### Security
 
 - The export of a member no longer misses their latest entries when another member was erased, or a transaction rolled

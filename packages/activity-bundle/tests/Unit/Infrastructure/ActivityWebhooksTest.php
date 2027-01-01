@@ -193,8 +193,34 @@ final class ActivityWebhooksTest extends TestCase
 
         $this->queued->exchangeArray([new DeliverActivityWebhook('stats', 1), new DeliverActivityWebhook('stats', 2)]);
 
-        $this->expectExceptionObject(new RecoverableMessageHandlingException('The entry at position 2 cannot be read yet.'));
+        try {
+            $this->deliver($subscriptions);
+            self::fail('The delivery was dropped.');
+        } catch (RecoverableMessageHandlingException $exception) {
+            self::assertSame('The entry at position 2 cannot be read yet.', $exception->getMessage());
+            self::assertFalse($exception->forceRetry(), 'The max_retries of the transport ends the retries.');
+            self::assertSame(10_000, $exception->getRetryDelay());
+        }
+
+        self::assertCount(1, $this->sent);
+
+        // What the entry waited for is there: the retry sends it, once.
+        $journal->record(Activity::of('k3', 'member:3', 'game.won', new DateTimeImmutable('2026-11-07 10:00:00 UTC')));
+        $this->queued->exchangeArray([new DeliverActivityWebhook('stats', 3)]);
         $this->deliver($subscriptions);
+        self::assertCount(2, $this->sent);
+    }
+
+    public function testADeliveryWaitsTheDelayGivenBeforeItsRetry(): void
+    {
+        $handler = new DeliverActivityWebhookHandler($this->log, [new WebhookSubscription('stats', 'https://stats.example/', 's', ['*'], consent: false)], new ActivityWebhookEvents(new NoWebhookConsent()), self::createStub(TransportInterface::class), 60_000);
+
+        try {
+            $handler(new DeliverActivityWebhook('stats', 1));
+            self::fail('The delivery was dropped.');
+        } catch (RecoverableMessageHandlingException $exception) {
+            self::assertSame(60_000, $exception->getRetryDelay());
+        }
     }
 
     public function testWithoutAnAnswerOfTheApplicationNoMemberAgreed(): void

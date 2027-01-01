@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\ActivityBundle\Infrastructure\DependencyInjection;
 
 use DateInterval;
+use DateTimeImmutable;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use LogicException;
 use Symfony\Component\Console\Command\Command;
@@ -156,7 +157,7 @@ final class ActivityServices
                 ->setPublic(true);
         }
 
-        $subscriptions = self::webhooks($container, $config['webhooks'], $config['privacy']['member_kind']);
+        $subscriptions = self::webhooks($container, $config['webhooks'], $config['privacy']['member_kind'], $config['gap_wait']);
 
         if (class_exists(Command::class)) {
             foreach ([CatchUpCommand::class, RebuildCommand::class, StatusCommand::class] as $command) {
@@ -184,7 +185,7 @@ final class ActivityServices
      *
      * @return list<Definition> the subscriptions, built when the services that read them are
      */
-    private static function webhooks(ContainerBuilder $container, array $webhooks, string $memberKind): array
+    private static function webhooks(ContainerBuilder $container, array $webhooks, string $memberKind, string $gapWait): array
     {
         $subscriptions = [];
 
@@ -214,9 +215,19 @@ final class ActivityServices
             ->addTag(self::OBSERVER_TAG);
         // The transport phil/standard-webhooks-bundle decorates, when it signs the deliveries.
         $container->register(DeliverActivityWebhookHandler::class, DeliverActivityWebhookHandler::class)
-            ->setArguments([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport')])
+            ->setArguments([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport'), self::milliseconds($gapWait)])
             ->addTag('messenger.message_handler', ['handles' => DeliverActivityWebhook::class, 'bus' => $webhooks['bus']]);
 
         return $subscriptions;
+    }
+
+    /**
+     * The duration in milliseconds, kept between a second and a quarter of an hour: the delay before a retry.
+     */
+    private static function milliseconds(string $duration): int
+    {
+        $seconds = new DateTimeImmutable('@0')->add(new DateInterval($duration))->getTimestamp();
+
+        return 1_000 * max(1, min(900, $seconds));
     }
 }

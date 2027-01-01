@@ -209,6 +209,27 @@ final class TilttekActivityBundleTest extends TestCase
         $this->load(['out_of_play' => ['staff']]);
     }
 
+    #[DataProvider('gapWaits')]
+    public function testADeliveryNotReadableYetIsRetriedAfterTheGapWait(string $gapWait, int $delay): void
+    {
+        $container = $this->load(['gap_wait' => $gapWait, 'webhooks' => ['subscriptions' => ['a' => ['url' => 'https://a.example/', 'secret' => 's', 'verbs' => ['*']]]]]);
+
+        self::assertSame($delay, $container->getDefinition(DeliverActivityWebhookHandler::class)->getArgument(4));
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function gapWaits(): iterable
+    {
+        yield 'none' => ['PT0S', 1_000];
+        yield 'a second' => ['PT1S', 1_000];
+        yield 'two seconds' => ['PT2S', 2_000];
+        yield 'a minute' => ['PT1M', 60_000];
+        yield 'a quarter of an hour' => ['PT15M', 900_000];
+        yield 'an hour' => ['PT1H', 900_000];
+    }
+
     public function testTheWebhookSubscriptionsReachTheirObserver(): void
     {
         $container = $this->load(['privacy' => ['member_kind' => 'user'], 'webhooks' => ['bus' => 'webhooks.bus', 'subscriptions' => [
@@ -223,7 +244,7 @@ final class TilttekActivityBundleTest extends TestCase
         self::assertEquals([new Reference(WebhookConsent::class), 'user', new Reference(OutOfPlay::class)], $container->getDefinition(ActivityWebhookEvents::class)->getArguments());
         self::assertEquals([new Reference('webhooks.bus'), $subscriptions, new Reference(ActivityWebhookEvents::class)], $container->getDefinition(ActivityWebhooks::class)->getArguments());
         self::assertSame(['tilttek_activity.observer' => [[]]], $container->getDefinition(ActivityWebhooks::class)->getTags());
-        self::assertEquals([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport')], $container->getDefinition(DeliverActivityWebhookHandler::class)->getArguments());
+        self::assertEquals([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport'), 10_000], $container->getDefinition(DeliverActivityWebhookHandler::class)->getArguments());
         self::assertSame(['messenger.message_handler' => [['handles' => DeliverActivityWebhook::class, 'bus' => 'webhooks.bus']]], $container->getDefinition(DeliverActivityWebhookHandler::class)->getTags());
         self::assertEquals([new Reference(Verbs::class), $subscriptions], $container->getDefinition(ExportConfigurationCommand::class)->getArguments());
         self::assertEquals([new Reference(Verbs::class), $subscriptions], $container->getDefinition(ImportConfigurationCommand::class)->getArguments());
