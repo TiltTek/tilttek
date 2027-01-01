@@ -328,6 +328,17 @@ final readonly class Badges
     }
 
     /**
+     * What the member's activity brought to the badges, those they have not earned, hidden or withdrawn from the
+     * catalog included: for an export.
+     *
+     * @return list<Contribution>
+     */
+    public function contributions(ResourceReference $member): array
+    {
+        return $this->progress->ofMember($member);
+    }
+
+    /**
      * Erases the member: their awards, the contributions of their activity, their profile and their consents.
      */
     public function erase(ResourceReference $member): Erasure

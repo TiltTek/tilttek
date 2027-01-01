@@ -43,14 +43,7 @@ final readonly class DbalProgressStore implements ProgressStore
     {
         return $this->connection->transactional(static function (Connection $connection) use ($activity): array {
             $removed = array_map(
-                static fn (array $row): Contribution => new Contribution(
-                    Rows::text($row['badge']),
-                    Rows::text($row['path']),
-                    ResourceReference::fromString(Rows::text($row['member'])),
-                    Rows::text($row['activity']),
-                    Rows::integer($row['quantity']),
-                    Rows::date($row['occurred_at']),
-                ),
+                self::contribution(...),
                 $connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE activity = ? ORDER BY badge, path', self::COLUMNS, BadgesTables::CONTRIBUTIONS), [$activity]),
             );
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE activity = ?', BadgesTables::CONTRIBUTIONS), [$activity]);
@@ -81,6 +74,15 @@ final readonly class DbalProgressStore implements ProgressStore
     }
 
     #[Override]
+    public function ofMember(ResourceReference $member): array
+    {
+        return array_map(
+            self::contribution(...),
+            $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE %s ORDER BY occurred_at, badge, path, activity', self::COLUMNS, BadgesTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString()]),
+        );
+    }
+
+    #[Override]
     public function forget(?DateTimeImmutable $since): int
     {
         if (!$since instanceof DateTimeImmutable) {
@@ -94,5 +96,20 @@ final readonly class DbalProgressStore implements ProgressStore
     public function eraseMember(ResourceReference $member): int
     {
         return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::CONTRIBUTIONS, Rows::same('member')), [$member->toString(), $member->toString()]));
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function contribution(array $row): Contribution
+    {
+        return new Contribution(
+            Rows::text($row['badge']),
+            Rows::text($row['path']),
+            ResourceReference::fromString(Rows::text($row['member'])),
+            Rows::text($row['activity']),
+            Rows::integer($row['quantity']),
+            Rows::date($row['occurred_at']),
+        );
     }
 }

@@ -48,7 +48,7 @@ final class InMemoryClaimStore implements ClaimStore
     public function pending(?string $badge, int $limit, ?string $after = null): array
     {
         $pending = [];
-        $started = null === $after;
+        $started = null === $after || !isset($this->claims[$after]);
 
         foreach ($this->claims as $id => $claim) {
             if (!$started) {
@@ -84,11 +84,20 @@ final class InMemoryClaimStore implements ClaimStore
     }
 
     #[Override]
+    public function ofMember(ResourceReference $member): array
+    {
+        return array_values(array_filter(
+            $this->claims,
+            static fn (Claim $claim): bool => $member->equals($claim->candidate) || true === $claim->nominator?->equals($member) || true === $claim->reviewer?->equals($member),
+        ));
+    }
+
+    #[Override]
     public function eraseMember(ResourceReference $member): int
     {
         $kept = array_filter($this->claims, static fn (Claim $claim): bool => !$member->equals($claim->candidate) && true !== $claim->nominator?->equals($member));
         $erased = \count($this->claims) - \count($kept);
-        $this->claims = $kept;
+        $this->claims = array_map(static fn (Claim $claim): Claim => true === $claim->reviewer?->equals($member) ? $claim->withReviewerErased() : $claim, $kept);
 
         return $erased;
     }

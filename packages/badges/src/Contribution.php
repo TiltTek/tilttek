@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Badges;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use Phil\Resource\ResourceReference;
 
 /**
@@ -23,5 +24,22 @@ final readonly class Contribution
         public int $quantity,
         public DateTimeImmutable $occurredAt,
     ) {
+    }
+
+    /**
+     * The contribution as plain values, for an export.
+     *
+     * @return array{badge: string, path: string, member: string, activity: string, quantity: int, occurred_at: string}
+     */
+    public function toArray(): array
+    {
+        return [
+            'badge' => $this->badge,
+            'path' => $this->path,
+            'member' => $this->member->toString(),
+            'activity' => $this->activity,
+            'quantity' => $this->quantity,
+            'occurred_at' => $this->occurredAt->format(DateTimeInterface::ATOM),
+        ];
     }
 }

@@ -61,6 +61,15 @@ final class InMemoryProgressStore implements ProgressStore
     }
 
     #[Override]
+    public function ofMember(ResourceReference $member): array
+    {
+        $contributions = array_values(array_filter($this->contributions, static fn (Contribution $contribution): bool => $contribution->member->equals($member)));
+        usort($contributions, static fn (Contribution $a, Contribution $b): int => [$a->occurredAt, $a->badge, $a->path, $a->activity] <=> [$b->occurredAt, $b->badge, $b->path, $b->activity]);
+
+        return $contributions;
+    }
+
+    #[Override]
     public function forget(?DateTimeImmutable $since): int
     {
         $count = \count($this->contributions);

@@ -75,6 +75,14 @@ final readonly class Claim
         return ClaimStatus::Pending === $this->status;
     }
 
+    /**
+     * The same claim once its reviewer is erased: the decision stays, without their name.
+     */
+    public function withReviewerErased(): self
+    {
+        return $this->isPending() ? $this : new self($this->id, $this->kind, $this->badge, $this->candidate, $this->text, $this->submittedAt, $this->nominator, $this->evidence, $this->status, Erasure::erasedMember(), $this->decidedAt, $this->answer);
+    }
+
     private function decide(ClaimStatus $status, ResourceReference $reviewer, DateTimeImmutable $at, ?string $answer): self
     {
         if (!$this->isPending()) {

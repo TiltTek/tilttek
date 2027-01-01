@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d73572aef40d1ad0f3541fae1c69283b97b822db5c555f8726537520be47751 -->
+<!-- phil-dev source-sha256=098cfc02f767fa20a983068edb6c285e30e688dfe09feeb634f1d02eaee13ed8 -->
 # Demandes et nominations
 
 Certains badges ne s'obtiennent pas par une activité que le journal voit : *j'ai mené ma première partie*, une
@@ -37,6 +37,8 @@ $award = $claims->approve($request->id, $reviewer, 'Welcome, game master.');
 $claims->refuse($nomination->id, $reviewer, 'Not yet: come back after the next season.');
 ```
 
+Quand la demande donnée comme `after` n'existe plus, la première page revient.
+
 Une approbation décerne le badge à la main, avec la cause `claim:<id>` : il se retire comme toute attribution à la
 main. Un refus dit toujours pourquoi. Une demande se décide une fois ; quand deux personnes décident en même temps, le
 magasin garde la première et la seconde reçoit une `InvalidBadge`.
@@ -60,6 +62,16 @@ Un refus de la file lève `ClaimRefused`, avec un message qui dit quelle règle.
 ## Effacement
 
 `Claims::erase()` oublie les demandes que le membre a faites ou reçues : appelez-la avec `Badges::erase()`.
+Une demande que le membre a examinée reste à son candidat : le relecteur devient `erased:member`, et la réponse est
+gardée.
+
+`ClaimStore::ofMember()` énumère les demandes où le membre est candidat, auteur de la nomination ou relecteur, pour un
+export. Lisez-la avant l'effacement pour supprimer les fichiers que nomment leurs preuves.
 
 `Store\InMemoryClaimStore` garde les demandes en mémoire ; une base de données implémente `Contract\ClaimStore`, dont
-`tests/Unit/Store/ClaimStoreTestCase.php` dit le contrat en tests.
+`tests/Unit/Store/ClaimStoreTestCase.php` dit le contrat en tests. Dans la
+transaction qui supprime les demandes du membre, elle remplace le relecteur :
+
+```sql
+UPDATE badge_claim SET reviewer = 'erased:member' WHERE reviewer = :member;
+```

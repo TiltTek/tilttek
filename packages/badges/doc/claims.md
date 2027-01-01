@@ -35,6 +35,8 @@ $award = $claims->approve($request->id, $reviewer, 'Welcome, game master.');
 $claims->refuse($nomination->id, $reviewer, 'Not yet: come back after the next season.');
 ```
 
+When the claim given as `after` no longer exists, the first page comes back.
+
 An approval awards the badge by hand, its cause `claim:<id>`: it is withdrawn like any other award by hand. A refusal
 always says why. A claim is decided once; when two reviewers decide at the same time, the store keeps the first and the
 second gets an `InvalidBadge`.
@@ -56,7 +58,16 @@ A refusal of the queue raises `ClaimRefused`, with a message that says which rul
 
 ## Erasure
 
-`Claims::erase()` forgets the claims the member made or received: call it with `Badges::erase()`.
+`Claims::erase()` forgets the claims the member made or received: call it with `Badges::erase()`. A claim
+the member reviewed stays with its candidate: the reviewer becomes `erased:member`, and the answer is kept.
+
+`ClaimStore::ofMember()` lists every claim where the member is the candidate, the nominator or the reviewer, for an
+export. Read it before the erasure to delete the files their evidence names.
 
 `Store\InMemoryClaimStore` keeps the claims in memory; a database implements `Contract\ClaimStore`, whose contract
-`tests/Unit/Store/ClaimStoreTestCase.php` says in tests.
+`tests/Unit/Store/ClaimStoreTestCase.php` says in tests. In the
+transaction that deletes the member's claims, it replaces the reviewer:
+
+```sql
+UPDATE badge_claim SET reviewer = 'erased:member' WHERE reviewer = :member;
+```

@@ -36,6 +36,13 @@ interface ProgressStore
     public function moments(string $badge, string $path, ResourceReference $member): array;
 
     /**
+     * Every contribution of the member, to whichever badge, by moment, then badge, path and activity.
+     *
+     * @return list<Contribution>
+     */
+    public function ofMember(ResourceReference $member): array;
+
+    /**
      * Forgets the contributions of the activities from `since` on — all of them when `since` is null —, before a
      * rebuild.
      *

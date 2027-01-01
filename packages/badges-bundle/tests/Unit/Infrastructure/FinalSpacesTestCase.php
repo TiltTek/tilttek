@@ -107,6 +107,8 @@ abstract class FinalSpacesTestCase extends TestCase
         self::assertSame(0, $store->count('first', 'p', self::member('ann ')));
         self::assertSame(0, $store->quantity('first', 'p', self::member('ann ')));
         self::assertSame([], $store->moments('first', 'p', self::member('ann ')));
+        self::assertSame([], $store->ofMember(self::member('ann ')));
+        self::assertCount(1, $store->ofMember(self::member('ann')));
         self::assertSame(0, $store->eraseMember(self::member('ann ')));
 
         self::assertSame(1, $store->count('first', 'p', self::member('ann')));

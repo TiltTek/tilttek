@@ -83,6 +83,26 @@ abstract class ProgressStoreTestCase extends TestCase
         self::assertSame(0, $store->eraseMember(ResourceReference::of('member', '1')));
     }
 
+    public function testTheContributionsOfAMemberComeByMomentThenBadgePathAndActivity(): void
+    {
+        $store = $this->store();
+        $store->add(self::contribution('silver', 'r', '1', 'b', 3, '2026-11-03 10:00:00'));
+        $store->add(self::contribution('gold', 'r.1', '1', 'b', 3, '2026-11-03 10:00:00'));
+        $store->add(self::contribution('gold', 'r', '1', 'c', 1, '2026-11-03 10:00:00'));
+        $store->add(self::contribution('gold', 'r', '1', 'b', 3, '2026-11-03 10:00:00'));
+        $store->add(self::contribution('gold', 'r', '2', 'd', 1, '2026-11-02 10:00:00'));
+        $store->add(self::contribution('silver', 'r', '1', 'a', 2, '2026-11-01 10:00:00'));
+
+        self::assertSame([
+            ['silver', 'r', 'member:1', 'a', 2, '2026-11-01T10:00:00+00:00'],
+            ['gold', 'r', 'member:1', 'b', 3, '2026-11-03T10:00:00+00:00'],
+            ['gold', 'r', 'member:1', 'c', 1, '2026-11-03T10:00:00+00:00'],
+            ['gold', 'r.1', 'member:1', 'b', 3, '2026-11-03T10:00:00+00:00'],
+            ['silver', 'r', 'member:1', 'b', 3, '2026-11-03T10:00:00+00:00'],
+        ], array_map($this->plain(...), $store->ofMember(ResourceReference::of('member', '1'))));
+        self::assertSame([], $store->ofMember(ResourceReference::of('member', '3')));
+    }
+
     abstract protected function store(): ProgressStore;
 
     protected static function contribution(string $badge, string $path, string $member, string $activity, int $quantity, string $at): Contribution

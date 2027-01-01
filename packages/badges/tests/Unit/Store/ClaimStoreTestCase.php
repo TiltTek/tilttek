@@ -81,6 +81,62 @@ abstract class ClaimStoreTestCase extends TestCase
         self::assertSame(0, $store->eraseMember($this->member('1')));
     }
 
+    public function testAnErasedReviewerLeavesTheDecisionWithoutTheirName(): void
+    {
+        $store = $this->store();
+        $decidedAt = new DateTimeImmutable('2026-11-08 10:00:00 UTC');
+        $store->add($this->request('a1', '9', 'host'));
+        $store->decide($this->request('a1', '9', 'host')->approve($this->member('8'), $decidedAt));
+        $store->add($this->request('a2', '3', 'gm'));
+        $store->decide($this->request('a2', '3', 'gm')->refuse($this->member('9'), $decidedAt, 'Not yet.'));
+        $store->add($this->request('a3', '4', 'gm'));
+        $store->decide($this->request('a3', '4', 'gm')->approve($this->member('8'), $decidedAt));
+        $store->add($this->request('a4', '5', 'gm'));
+
+        self::assertSame(1, $store->eraseMember($this->member('9')));
+        self::assertNull($store->get('a1'));
+        $expected = $this->request('a2', '3', 'gm')->refuse(ResourceReference::fromString('erased:member'), $decidedAt, 'Not yet.');
+        self::assertEquals($expected, $store->get('a2'));
+        self::assertEquals($this->member('8'), $store->get('a3')?->reviewer);
+        self::assertTrue($store->get('a4')?->isPending());
+
+        self::assertSame(0, $store->eraseMember($this->member('9')));
+        self::assertEquals($expected, $store->get('a2'));
+    }
+
+    public function testTheQueueStartsAgainWhenTheClaimToFollowIsGone(): void
+    {
+        $store = $this->store();
+
+        foreach (['1', '2', '3'] as $member) {
+            $store->add($this->request('a'.$member, $member, 'gm'));
+        }
+
+        $store->eraseMember($this->member('2'));
+
+        self::assertSame(['a1'], $this->ids($store->pending(null, 1, 'a2')));
+        self::assertSame(['a1', 'a3'], $this->ids($store->pending('gm', 10, 'never')));
+
+        $store->decide($this->request('a1', '1', 'gm')->approve($this->member('9'), new DateTimeImmutable('2026-11-08 10:00:00 UTC')));
+        self::assertSame(['a3'], $this->ids($store->pending(null, 10, 'a1')));
+    }
+
+    public function testTheClaimsOfAMemberAreTheirsInEveryRole(): void
+    {
+        $store = $this->store();
+        $store->add($this->request('a1', '1', 'gm'));
+        $store->add($this->nomination('n1', '1', '2', 'gm'));
+        $store->add($this->request('a2', '3', 'gm'));
+        $store->add($this->nomination('n2', '2', '1', 'host'));
+        $store->decide($this->request('a2', '3', 'gm')->approve($this->member('1'), new DateTimeImmutable('2026-11-08 10:00:00 UTC')));
+        $store->add($this->request('a3', '4', 'gm'));
+
+        self::assertSame(['a1', 'n1', 'a2', 'n2'], $this->ids($store->ofMember($this->member('1'))));
+        self::assertSame(['a3'], $this->ids($store->ofMember($this->member('4'))));
+        self::assertSame([0], array_keys($store->ofMember($this->member('4'))));
+        self::assertSame([], $store->ofMember($this->member('5')));
+    }
+
     abstract protected function store(): ClaimStore;
 
     private function request(string $id, string $member, string $badge): Claim
