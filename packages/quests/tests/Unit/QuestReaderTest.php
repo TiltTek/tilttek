@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Quests\Admission;
 use Tilttek\Quests\Exception\InvalidQuest;
+use Tilttek\Quests\Marker;
 use Tilttek\Quests\QuestKind;
 use Tilttek\Quests\QuestReader;
 use Tilttek\Quests\Reward;
@@ -20,6 +21,7 @@ use Tilttek\Quests\Schedule\Occurrence;
 use Tilttek\Quests\Schedule\Permanent;
 use Tilttek\Quests\Schedule\Schedule;
 use Tilttek\Quests\Schedule\ScheduleReader;
+use Tilttek\Quests\Scope;
 use Tilttek\Quests\Step;
 use Tilttek\Quests\StepMeasure;
 
@@ -81,6 +83,19 @@ final class QuestReaderTest extends TestCase
         self::assertEquals(new Dated(null, new DateTimeImmutable('2026-12-01 UTC')), $reader->read('q', ['closes' => '2026-12-01', 'steps' => [['verbs' => ['a.b']]]])->schedule);
     }
 
+    public function testAStepThatCountsDifferentValuesIsRead(): void
+    {
+        $quest = new QuestReader()->read('q', ['steps' => [
+            ['code' => 'places', 'verbs' => ['attendance.recorded'], 'distinct' => ['place'], 'count' => 5],
+            ['code' => 'one', 'verbs' => ['attendance.recorded'], 'distinct' => 'place'],
+        ]]);
+
+        self::assertEquals([
+            new Step('places', new Scope(['attendance.recorded']), 5, StepMeasure::Distinct, new Marker(['place'])),
+            new Step('one', new Scope(['attendance.recorded']), 1, StepMeasure::Distinct, new Marker(['place'])),
+        ], $quest->steps);
+    }
+
     public function testADuelIsReadWithItsLength(): void
     {
         $quest = new QuestReader()->read('race', ['kind' => 'duel', 'duel' => ['length' => 'P3D'], 'steps' => [['verbs' => ['a.b']]]]);
@@ -139,8 +154,11 @@ final class QuestReaderTest extends TestCase
         yield 'duel not a list' => [['kind' => 'duel', 'duel' => 'P3D', 'steps' => $step], 'The duel of "q" holds its length.'];
         yield 'no steps' => [[], 'The steps of "q" are a list.'];
         yield 'steps by name' => [['steps' => ['a' => ['verbs' => ['a.b']]]], 'The steps of "q" are a list.'];
-        yield 'step not a list' => [['steps' => ['a.b']], 'A step of "q" holds its code, verbs, context, and count or total.'];
-        yield 'step with an unknown key' => [['steps' => [['verbs' => ['a.b'], 'times' => 3]]], 'A step of "q" holds its code, verbs, context, and count or total.'];
+        yield 'step not a list' => [['steps' => ['a.b']], 'A step of "q" holds its code, verbs, context, and count, total or distinct.'];
+        yield 'step with an unknown key' => [['steps' => [['verbs' => ['a.b'], 'times' => 3]]], 'A step of "q" holds its code, verbs, context, and count, total or distinct.'];
+        yield 'distinct and total' => [['steps' => [['verbs' => ['a.b'], 'total' => 3, 'distinct' => ['place']]]], 'A step of "q" counts different values with a count, not a total.'];
+        yield 'distinct by something else' => [['steps' => [['verbs' => ['a.b'], 'distinct' => ['place', 3]]]], 'A step of "q" tells different values apart by a list of entries.'];
+        yield 'distinct by nothing' => [['steps' => [['verbs' => ['a.b'], 'distinct' => []]]], 'Different values are told apart by 1 to 8 entries, each named once.'];
         yield 'count and total' => [['steps' => [['verbs' => ['a.b'], 'count' => 2, 'total' => 3]]], 'A step of "q" asks for a count or a total, not both.'];
         yield 'count not an integer' => [['steps' => [['verbs' => ['a.b'], 'count' => '2']]], 'The "count" of "q" is an integer.'];
         yield 'verbs missing' => [['steps' => [['count' => 2]]], 'A step of "q" names its verbs as a list of patterns, and its context as values by name.'];

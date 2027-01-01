@@ -40,7 +40,7 @@ final class TablesTest extends TestCase
         $schema = QuestsTables::configure(new Schema());
 
         $contributions = $schema->getTable(QuestsTables::CONTRIBUTIONS);
-        self::assertSame(['quest', 'step', 'activity', 'member', 'value', 'occurred_at'], $this->columns($contributions));
+        self::assertSame(['quest', 'step', 'activity', 'member', 'value', 'occurred_at', 'mark'], $this->columns($contributions));
         self::assertSame([64, 64, 255, 320], $this->lengths($contributions, 'quest', 'step', 'activity', 'member'));
         self::assertSame(['quest', 'step', 'activity'], $this->primary($contributions));
         self::assertSame(['tilttek_quests_contribution_quest', 'tilttek_quests_contribution_member', 'tilttek_quests_contribution_activity', 'tilttek_quests_contribution_occurred', 'primary'], $this->indexes($contributions));

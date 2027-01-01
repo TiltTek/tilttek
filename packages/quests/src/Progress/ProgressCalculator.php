@@ -7,6 +7,7 @@ namespace Tilttek\Quests\Progress;
 use DateTimeImmutable;
 use Tilttek\Quests\Contribution;
 use Tilttek\Quests\Quest;
+use Tilttek\Quests\StepMeasure;
 
 /**
  * Reads a quest's progress from the contributions that count for a subject. A step is done at the moment of the
@@ -34,14 +35,20 @@ final class ProgressCalculator
         foreach ($quest->steps as $step) {
             $value = 0;
             $doneAt = null;
+            $counted = [];
 
             foreach ($contributions as $contribution) {
                 if ($blocked || $contribution->step !== $step->code || ($previous instanceof DateTimeImmutable && $contribution->occurredAt < $previous)) {
                     continue;
                 }
 
-                $value += $contribution->value;
                 $member = $contribution->member->toString();
+
+                if (StepMeasure::Distinct === $step->measure && !self::isNew($contribution->mark, $member, $counted)) {
+                    continue;
+                }
+
+                $value += $contribution->value;
                 $held = $contributors[$member] ?? ['value' => 0, 'since' => $contribution->occurredAt];
                 $contributors[$member] = ['value' => $held['value'] + $contribution->value, 'since' => min($held['since'], $contribution->occurredAt)];
 
@@ -66,5 +73,22 @@ final class ProgressCalculator
         ksort($contributors, \SORT_STRING);
 
         return new QuestProgress($quest, $steps, $complete ? $finish : null, array_keys($contributors), $contributors);
+    }
+
+    /**
+     * Whether the member brings this value for the first time. A contribution kept before the step counted different
+     * values bears no mark: a rebuild gives it one.
+     *
+     * @param array<string, array<string, true>> $counted
+     */
+    private static function isNew(?string $mark, string $member, array &$counted): bool
+    {
+        if (null === $mark || isset($counted[$member][$mark])) {
+            return false;
+        }
+
+        $counted[$member][$mark] = true;
+
+        return true;
     }
 }

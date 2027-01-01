@@ -70,6 +70,7 @@ final class QuestsTables
                 ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(self::integer('value'))
                 ->addColumn(self::date('occurred_at'))
+                ->addColumn(self::nullable(self::string('mark', 64, $collation)))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('quest', 'step', 'activity')->create())
                 ->addIndex(self::index(self::CONTRIBUTIONS.'_quest', 'quest', 'occurred_at'))
                 ->addIndex(self::index(self::CONTRIBUTIONS.'_member', 'member'))

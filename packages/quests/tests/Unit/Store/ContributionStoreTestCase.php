@@ -90,8 +90,18 @@ abstract class ContributionStoreTestCase extends TestCase
         self::assertCount(1, $store->of('q'));
     }
 
-    protected static function contribution(string $quest, string $step, string $member, string $activity, string $at, int $value = 1): Contribution
+    public function testTheMarkIsKept(): void
     {
-        return new Contribution($quest, $step, ResourceReference::fromString($member), $activity, $value, new DateTimeImmutable($at.' UTC'));
+        $store = $this->store();
+        $store->add(self::contribution('q', 'places', 'member:1', 'a', '2026-11-01 10:00:00', 1, 'hall'));
+        $store->add(self::contribution('q', 'places', 'member:1', 'b', '2026-11-02 10:00:00'));
+
+        self::assertSame(['hall', null], array_map(static fn (Contribution $contribution): ?string => $contribution->mark, $store->of('q')));
+        self::assertSame(['hall'], array_map(static fn (Contribution $contribution): ?string => $contribution->mark, $store->remove('a')));
+    }
+
+    protected static function contribution(string $quest, string $step, string $member, string $activity, string $at, int $value = 1, ?string $mark = null): Contribution
+    {
+        return new Contribution($quest, $step, ResourceReference::fromString($member), $activity, $value, new DateTimeImmutable($at.' UTC'), $mark);
     }
 }

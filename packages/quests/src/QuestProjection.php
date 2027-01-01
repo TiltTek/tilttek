@@ -80,7 +80,7 @@ final class QuestProjection implements Projection
             }
 
             foreach ($steps as $step) {
-                $this->evaluator->contributions->add(new Contribution($quest->code, $step->code, $activity->member, $activity->key->value, $step->valueOf($activity), $activity->occurredAt));
+                $this->evaluator->contributions->add(new Contribution($quest->code, $step->code, $activity->member, $activity->key->value, $step->valueOf($activity), $activity->occurredAt, $step->by?->mark($activity)));
             }
 
             $this->advance($quest, $activity, $occurrence);

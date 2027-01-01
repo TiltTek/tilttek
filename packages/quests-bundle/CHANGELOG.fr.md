@@ -7,6 +7,22 @@ Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne à
+`tilttek_quests_contribution` et garde chaque ligne. Voir
+[Mise à niveau depuis la 0.5](doc/fr/database.md#mise-à-niveau-depuis-la-05).
+
+### Ajouté
+
+- Les étapes `distinct` de `tilttek/quests` 0.6, dont la colonne `mark` garde les marques.
+
+### Modifié
+
+- Exige `tilttek/quests` 0.6, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,

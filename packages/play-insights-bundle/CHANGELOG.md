@@ -12,7 +12,8 @@ The next version is 0.2.1-alpha.
 
 ### Changed
 
-- Requires `tilttek/badges` 0.5, the minor version its main branch opens, and no earlier one.
+- Requires `tilttek/badges` 0.5 and `tilttek/quests` 0.6, the minor versions their main branch opens, and no earlier
+  ones.
 
 ## 0.2.0-alpha - 2026-12-29
 

@@ -47,7 +47,7 @@ final readonly class QuestReader
 {
     private const array KEYS = ['kind', 'steps', 'ordered', 'admission', 'opens', 'closes', 'after', 'rewards', 'duel', 'daily', 'pool', 'time_limit', 'together'];
 
-    private const array STEP_KEYS = ['code', 'verbs', 'context', 'count', 'total'];
+    private const array STEP_KEYS = ['code', 'verbs', 'context', 'count', 'total', 'distinct'];
 
     private DateTimeZone $timezone;
 
@@ -122,7 +122,7 @@ final readonly class QuestReader
 
         foreach ($values as $place => $step) {
             if (!\is_array($step) || [] !== array_diff(array_keys($step), self::STEP_KEYS)) {
-                throw InvalidQuest::because(\sprintf('A step of "%s" holds its code, verbs, context, and count or total.', $code));
+                throw InvalidQuest::because(\sprintf('A step of "%s" holds its code, verbs, context, and count, total or distinct.', $code));
             }
 
             $count = $this->integer($step, 'count', $code);
@@ -132,11 +132,32 @@ final readonly class QuestReader
                 throw InvalidQuest::because(\sprintf('A step of "%s" asks for a count or a total, not both.', $code));
             }
 
-            [$target, $measure] = null === $total ? [$count ?? 1, StepMeasure::Count] : [$total, StepMeasure::Total];
-            $steps[] = new Step($this->string($step, 'code', $code) ?? 'step-'.($place + 1), $this->scope($step, $code), $target, $measure);
+            $by = $this->by($step['distinct'] ?? null, $code);
+
+            if (null !== $total && $by instanceof Marker) {
+                throw InvalidQuest::because(\sprintf('A step of "%s" counts different values with a count, not a total.', $code));
+            }
+
+            [$target, $measure] = null === $total ? [$count ?? 1, $by instanceof Marker ? StepMeasure::Distinct : StepMeasure::Count] : [$total, StepMeasure::Total];
+            $steps[] = new Step($this->string($step, 'code', $code) ?? 'step-'.($place + 1), $this->scope($step, $code), $target, $measure, $by);
         }
 
         return $steps;
+    }
+
+    private function by(mixed $values, string $code): ?Marker
+    {
+        if (null === $values) {
+            return null;
+        }
+
+        $entries = [];
+
+        foreach (\is_array($values) ? $values : [$values] as $entry) {
+            $entries[] = \is_string($entry) ? $entry : throw InvalidQuest::because(\sprintf('A step of "%s" tells different values apart by a list of entries.', $code));
+        }
+
+        return new Marker($entries);
     }
 
     /**

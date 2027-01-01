@@ -6,6 +6,21 @@ All notable changes to `tilttek/quests-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds a column to
+`tilttek_quests_contribution` and keeps every row. See [Upgrading from 0.5](doc/database.md#upgrading-from-05).
+
+### Added
+
+- The `distinct` steps of `tilttek/quests` 0.6, whose marks the column `mark` keeps.
+
+### Changed
+
+- Requires `tilttek/quests` 0.6, the minor version its main branch opens, and no earlier one.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

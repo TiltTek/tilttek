@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2caef0f7038e2fc40205b9e18decf36fb0f0e1e11d0cdb34c1a40b26d2acd188 -->
+<!-- phil-dev source-sha256=a94673aa197cb55a61f87503c0f932246cb398b5ad364850b0cb73a4d90cd465 -->
 # Quêtes et étapes
 
 Une `Quest` est une liste de `Step` qu'un sujet accomplit. Chaque étape lit le journal de `tilttek/activity`.
@@ -69,6 +69,13 @@ winter-reading:
         - { code: read, verbs: ['book.read'], total: 300, context: { genre: rpg } }
     rewards: [{ kind: points, code: xp, amount: 50 }, { kind: points, code: tokens, amount: 7, split: earliest }]
 ```
+
+Une étape compte ses activités, additionne leurs quantités avec `total`, ou compte des valeurs différentes avec
+`distinct` : `{ verbs: ['attendance.recorded'], distinct: [place], count: 5 }` demande cinq lieux, peu importe combien
+de fois chacun a été visité. Une entrée est le nom d'une valeur du contexte, `@object` pour l'objet de l'activité, ou
+`week:day` pour la semaine ISO de la date que contient la valeur `day` du contexte ; plusieurs entrées comptent leurs
+combinaisons. Une activité sans l'une d'elles n'est pas comptée, sauf si l'entrée peut manquer, `?event`. Dans une quête
+où plusieurs membres participent, chacun apporte ses propres valeurs.
 
 Une étape sans `count` ni `total` demande une seule activité ; une étape sans `code` est nommée d'après sa place,
 `step-1`, `step-2`… Une clé qu'aucune quête n'a est refusée : une faute de frappe ne passe donc pas en silence. Un duel

@@ -6,6 +6,19 @@ All notable changes to `tilttek/quests` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Added
+
+- A `distinct` step counts the different values of a context entry among the activities it accepts: places, days,
+  weeks. `StepMeasure::Distinct` and `Marker`.
+
+### Changed
+
+- **Breaking:** `Contribution` carries a `mark`, and the store keeps it.
+
 ## 0.5.1-alpha - 2026-12-18
 
 ### Security

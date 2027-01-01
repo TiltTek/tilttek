@@ -67,6 +67,13 @@ winter-reading:
     rewards: [{ kind: points, code: xp, amount: 50 }, { kind: points, code: tokens, amount: 7, split: earliest }]
 ```
 
+A step counts its activities, sums their quantities with `total`, or counts different values with `distinct`:
+`{ verbs: ['attendance.recorded'], distinct: [place], count: 5 }` asks for five places, however many times each was
+visited. An entry is the name of a context value, `@object` for the activity's object, or `week:day` for the ISO week of
+the date the context value `day` holds; several entries count their combinations. An activity without one of them is not
+counted, unless the entry may be missing, `?event`. In a quest several members take part in, each brings their own
+values.
+
 A step without `count` nor `total` asks for one activity; a step without `code` is named after its place, `step-1`,
 `step-2`… A key no quest has is refused, so a typo does not pass silently. A duel takes `duel: { length: P7D }`. A
 quest back each day of the club takes `daily`, and a personal quest of the day drawn for each member names its `pool`:

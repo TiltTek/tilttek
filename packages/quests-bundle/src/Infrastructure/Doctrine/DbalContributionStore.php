@@ -20,7 +20,7 @@ use Tilttek\Quests\Store\ContributionStore;
  */
 final readonly class DbalContributionStore implements ContributionStore
 {
-    private const string COLUMNS = 'quest, step, member, activity, value, occurred_at';
+    private const string COLUMNS = 'quest, step, member, activity, value, occurred_at, mark';
 
     private const string ORDER = 'ORDER BY occurred_at, activity, quest, step';
 
@@ -33,9 +33,9 @@ final readonly class DbalContributionStore implements ContributionStore
     public function add(Contribution $contribution): bool
     {
         return 0 < $this->connection->executeStatement(
-            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?)', QuestsTables::CONTRIBUTIONS, self::COLUMNS), 'quest, step, activity'),
-            [$contribution->quest, $contribution->step, $contribution->member->toString(), $contribution->activity, $contribution->value, Rows::utc($contribution->occurredAt)],
-            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, Types::DATETIME_IMMUTABLE],
+            Rows::ignoring($this->connection->getDatabasePlatform(), \sprintf('INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?)', QuestsTables::CONTRIBUTIONS, self::COLUMNS), 'quest, step, activity'),
+            [$contribution->quest, $contribution->step, $contribution->member->toString(), $contribution->activity, $contribution->value, Rows::utc($contribution->occurredAt), $contribution->mark],
+            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, Types::DATETIME_IMMUTABLE, ParameterType::STRING],
         );
     }
 
@@ -117,6 +117,7 @@ final readonly class DbalContributionStore implements ContributionStore
                 Rows::text($row['activity']),
                 Rows::integer($row['value']),
                 Rows::date($row['occurred_at']),
+                null === $row['mark'] ? null : Rows::text($row['mark']),
             ),
             $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s %s %s', self::COLUMNS, QuestsTables::CONTRIBUTIONS, $where, self::ORDER), $parameters, $types),
         );

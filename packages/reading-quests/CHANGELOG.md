@@ -6,6 +6,14 @@ All notable changes to `tilttek/reading-quests` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- Requires `tilttek/quests` 0.6, the minor version its main branch opens, and no earlier one.
+
 ## 0.2.0-alpha - 2026-12-26
 
 `ReadingUpdate` takes the `ReadingTotal` of the reading as its second argument, and the idempotency key of `book.read`
