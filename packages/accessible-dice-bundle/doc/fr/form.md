@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=524ea7c4098fcf2fa4ec40679074e26df160e7b7d937e9da0b9fb8f77e99ae84 -->
+<!-- phil-dev source-sha256=6d6b86f59288c3b36d9e848641c79bb0a67cc967b7cfdfd8dd635e2fede58be5 -->
 # Le formulaire
 
 ```twig
 {{ accessible_dice(path('table_roll', {table: table.id}), token: {name: '_token', value: csrf_token('roll')}, result: result, name: app.user.displayName) }}
 ```
 
-`accessible_dice(action, field, token, result, name, politeness, id, locale)` dessine le formulaire :
+`accessible_dice(action, field, token, result, name, politeness, id, locale, texts)` dessine le formulaire :
 
 | Argument | Valeur par défaut | Ce qu'il règle |
 |---|---|---|
@@ -17,6 +17,7 @@
 | `politeness` | la configuration | `polite` ou `assertive` |
 | `id` | `null` | Ce par quoi commencent les identifiants du formulaire : une lettre, puis jusqu'à 63 lettres, chiffres, `_` ou `-` ; avec null, `tilttek-accessible-dice-` et un suffixe aléatoire, pour que chaque formulaire dessiné ait le sien |
 | `locale` | celle de la requête | La langue de tout le formulaire, écrite dans son `lang` ; elle demande son fichier de traduction, sinon les mots sont ceux de la langue de repli |
+| `texts` | `[]` | Les mots des listes à traduire dans un jet en direct |
 
 ## Le choix envoyé
 
@@ -90,3 +91,7 @@ seule fois :
 {{ dice_tower(table, names, announce: false) }}
 {{ accessible_dice(path('table_roll', {table: table.id})) }}
 ```
+
+Les libellés des faces sont traduits dans un jet en direct sans qu'on les nomme. Les mots d'une liste, `2L[coin,gem]`,
+ne sont pas connus d'avance : nommez-les, `texts: ['coin', 'gem']`. Un mot non nommé reste tel quel jusqu'au
+rechargement de la page.

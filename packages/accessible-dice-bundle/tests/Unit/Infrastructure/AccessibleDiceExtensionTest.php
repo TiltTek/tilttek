@@ -48,6 +48,8 @@ final class AccessibleDiceExtensionTest extends TestCase
         self::assertSame('6-sided die', $view['choices'][0]['label']);
         self::assertSame('en', $view['locale']);
         self::assertNull($extension->view('/roll')['locale']);
+        self::assertSame(['gem.ruby' => 'Ruby'], $view['texts']);
+        self::assertSame('pièce', $extension->view('/roll', texts: ['coin'])['texts']['coin'] ?? null);
         self::assertSame('assertive', $extension->view('/roll')['politeness']);
         self::assertSame('Total %total%', $extension->view('/roll', locale: 'fr')['sentences']['total']);
         self::assertSame('%name% a lancé. %roll%', $extension->view('/roll')['sentences']['by']);

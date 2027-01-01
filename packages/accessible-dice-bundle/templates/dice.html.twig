@@ -16,6 +16,7 @@
       data-controller="{{ controller }}"
       data-action="submit->{{ controller }}#roll reset->{{ controller }}#reset tilttek--dice-tower-bundle--tower:drop@window->{{ controller }}#announce turbo:morph@document->{{ controller }}#enhance"
       data-{{ controller }}-labels-value="{{ dice.labels|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')) }}"
+      data-{{ controller }}-texts-value="{{ dice.texts|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')) }}"
       data-{{ controller }}-sentences-value="{{ dice.sentences|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}">
     {%- if dice.token is not null %}
     <input type="hidden" name="{{ dice.token.name }}" value="{{ dice.token.value }}">

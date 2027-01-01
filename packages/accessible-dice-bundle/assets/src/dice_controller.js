@@ -25,6 +25,7 @@ export default class extends Controller {
     static targets = ['die', 'count', 'modifier', 'expression', 'speak', 'live', 'enhanced'];
     static values = {
         labels: { type: Object, default: {} },
+        texts: { type: Object, default: {} },
         sentences: { type: Object, default: {} },
         delay: { type: Number, default: 100 },
     };
@@ -121,7 +122,7 @@ export default class extends Controller {
     }
 
     announce(event) {
-        const text = announcementOf(event.detail, this.sentencesValue, this.labelsValue);
+        const text = announcementOf(event.detail, this.sentencesValue, this.labelsValue, this.textsValue);
 
         if ('' !== text) {
             this.say(text);

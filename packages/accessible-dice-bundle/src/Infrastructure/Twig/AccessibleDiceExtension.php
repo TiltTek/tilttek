@@ -59,13 +59,14 @@ final readonly class AccessibleDiceExtension
      * @param ?string                             $id         what the identifiers of the form start with, distinct for each form of a page;
      *                                                        `ID_PREFIX` and a random suffix when null
      * @param ?string                             $locale     the language of the whole form, written in its `lang`; that of the page when null
+     * @param list<string>                        $texts      the words of the lists, `2L[coin,gem]`, to translate in a live roll
      *
      * @throws InvalidChoice when the identifier does not match `ID_PATTERN`
      */
     #[AsTwigFunction('accessible_dice', needsEnvironment: true, isSafe: ['html'])]
-    public function form(Environment $twig, string $action, string $field = 'dice', ?array $token = null, ?PoolResult $result = null, ?string $name = null, ?string $politeness = null, ?string $id = null, ?string $locale = null): string
+    public function form(Environment $twig, string $action, string $field = 'dice', ?array $token = null, ?PoolResult $result = null, ?string $name = null, ?string $politeness = null, ?string $id = null, ?string $locale = null, array $texts = []): string
     {
-        return $twig->render(self::TEMPLATE, ['dice' => $this->view($action, $field, $token, $result, $name, $politeness, $id, $locale)]);
+        return $twig->render(self::TEMPLATE, ['dice' => $this->view($action, $field, $token, $result, $name, $politeness, $id, $locale, $texts)]);
     }
 
     /**
@@ -73,12 +74,13 @@ final readonly class AccessibleDiceExtension
      * the identifiers their labels and descriptions point to.
      *
      * @param ?array{name: string, value: string} $token
+     * @param list<string>                        $texts
      *
-     * @return array{action: string, locale: ?string, field: string, token: ?array{name: string, value: string}, id: string, choices: list<array{name: string, notation: string, label: string, faces: list<array{id: string, label: string, description: string, value: ?int, shape: ?string, color: ?string, image: ?string}>}>, most: int, politeness: string, announcement: string, labels: array<string, array<string, string>>, sentences: array<string, string>}
+     * @return array{action: string, locale: ?string, field: string, token: ?array{name: string, value: string}, id: string, choices: list<array{name: string, notation: string, label: string, faces: list<array{id: string, label: string, description: string, value: ?int, shape: ?string, color: ?string, image: ?string}>}>, most: int, politeness: string, announcement: string, labels: array<string, array<string, string>>, texts: array<array-key, string>, sentences: array<string, string>}
      *
      * @throws InvalidChoice when the identifier does not match `ID_PATTERN`
      */
-    public function view(string $action, string $field = 'dice', ?array $token = null, ?PoolResult $result = null, ?string $name = null, ?string $politeness = null, ?string $id = null, ?string $locale = null): array
+    public function view(string $action, string $field = 'dice', ?array $token = null, ?PoolResult $result = null, ?string $name = null, ?string $politeness = null, ?string $id = null, ?string $locale = null, array $texts = []): array
     {
         $id ??= self::ID_PREFIX.sodium_bin2hex(random_bytes(4));
 
@@ -102,6 +104,7 @@ final readonly class AccessibleDiceExtension
             'politeness' => (null === $politeness ? $this->politeness : Politeness::from($politeness))->value,
             'announcement' => $result instanceof PoolResult ? $this->announcer->announce($result, $name, $locale) : '',
             'labels' => $this->describer->labels($locale),
+            'texts' => $this->describer->texts($texts, $locale),
             'sentences' => array_map(fn (string $key): string => $this->words->word($key, [], $locale), self::SENTENCES),
         ];
     }

@@ -404,6 +404,13 @@ for (const { notation, entry: result, html } of grouped) {
     });
 }
 
+test('a text a roll gives is written in the words of the page', () => {
+    const controller = tower({ textsValue: { 'gem.ruby': 'Rubis' } });
+    controller.add([{ position: 1, results: [{ expression: '1d{gem}', output: ['gem.ruby'] }] }]);
+
+    assert.match(controller.entriesTarget.children[0].children[0].html, /<output>Rubis<\/output>/);
+});
+
 test('a detail that was cut says so on the page and in its sentence', () => {
     const texts = [];
     const controller = tower({ dispatch: (name, { detail }) => texts.push(detail.text) });

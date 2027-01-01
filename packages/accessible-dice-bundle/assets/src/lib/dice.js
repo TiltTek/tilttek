@@ -78,22 +78,46 @@ export function announcement(view, sentences) {
 }
 
 /**
- * The view of an entry the tower pushes, each face of a custom die named by the labels of the page: the roller's name
- * as the tower's view gives it, the expression, the total or what was given, and every die.
+ * The names the tower's view gives to the faces of an instruction, by place; none when it does not list the same dice,
+ * the totals of a group being left out.
  */
-export function viewOf(entry, labels = {}, name = null) {
+function namesOf(shown, sets) {
+    const names = Array.isArray(shown?.dice) ? shown.dice.map((die) => die?.label) : [];
+    const count = sets
+        .filter((set) => true !== set.totals && Array.isArray(set.dice))
+        .reduce((sum, set) => sum + set.dice.length, 0);
+
+    return names.length === count ? names : [];
+}
+
+/**
+ * The view of an entry the tower pushes, each face of a custom die named by the labels of the page, else by the view of
+ * the tower, and each text by those of the page: the roller's name as the tower's view gives it, the expression, the
+ * total or what was given, and every die.
+ */
+export function viewOf(entry, labels = {}, name = null, texts = {}, shown = null) {
+    const word = (item) => (Object.hasOwn(texts, item) ? String(texts[item]) : String(item));
+
     return {
         name,
-        results: (Array.isArray(entry?.results) ? entry.results : []).map((result) => {
+        results: (Array.isArray(entry?.results) ? entry.results : []).map((result, index) => {
             const dice = [];
+            const sets = Array.isArray(result.sets) ? result.sets : [];
+            const names = namesOf(shown?.results?.[index], sets);
+            let place = 0;
 
-            for (const set of Array.isArray(result.sets) ? result.sets : []) {
+            for (const set of sets) {
                 const faces = 'string' === typeof set.die && Object.hasOwn(labels, set.die) ? labels[set.die] : {};
 
                 for (const die of Array.isArray(set.dice) ? set.dice : []) {
-                    const face =
-                        'string' === typeof die.face && Object.hasOwn(faces, die.face) ? faces[die.face] : null;
-                    dice.push({ label: null === face ? signed(die.value) : String(face), kept: true === die.kept });
+                    const named = true === set.totals ? null : names[place++];
+                    let label = signed(die.value);
+
+                    if ('string' === typeof die.face) {
+                        label = Object.hasOwn(faces, die.face) ? faces[die.face] : (named ?? label);
+                    }
+
+                    dice.push({ label: String(label), kept: true === die.kept });
                 }
             }
 
@@ -102,7 +126,7 @@ export function viewOf(entry, labels = {}, name = null) {
             return {
                 expression: String(result.expression ?? ''),
                 total: Number.isInteger(result.total) ? result.total : null,
-                text: output.map((item) => (Number.isInteger(item) ? signed(item) : String(item))).join(', '),
+                text: output.map((item) => (Number.isInteger(item) ? signed(item) : word(item))).join(', '),
                 dice,
             };
         }),
@@ -110,12 +134,14 @@ export function viewOf(entry, labels = {}, name = null) {
 }
 
 /**
- * The sentence of the detail of a tower's event: its entry, its faces named by the labels of the page; else its view;
- * else its own text; else nothing.
+ * The sentence of the detail of a tower's event: its entry, its faces and its texts in the words of the page; else its
+ * view; else its own text; else nothing.
  */
-export function announcementOf(detail, sentences, labels = {}) {
+export function announcementOf(detail, sentences, labels = {}, texts = {}) {
     if (Array.isArray(detail?.entry?.results)) {
-        return announcement(viewOf(detail.entry, labels, detail.view?.name ?? null), sentences);
+        const view = detail.view ?? null;
+
+        return announcement(viewOf(detail.entry, labels, view?.name ?? null, texts, view), sentences);
     }
 
     if (Array.isArray(detail?.view?.results)) {

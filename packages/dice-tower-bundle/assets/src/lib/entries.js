@@ -50,8 +50,10 @@ export function newer(entries, last) {
         .sort((a, b) => a.position - b.position);
 }
 
-function text(output) {
-    const words = (Array.isArray(output) ? output : [output]).map((item) => String(item)).join(', ');
+function text(output, texts) {
+    const words = (Array.isArray(output) ? output : [output])
+        .map((item) => String('string' === typeof item && Object.hasOwn(texts, item) ? texts[item] : item))
+        .join(', ');
 
     return '' === words ? null : words;
 }
@@ -110,10 +112,10 @@ function diceOf(sets, faces) {
 
 /**
  * What the overlay shows of an entry, as its template does: the roller's name when the page knows it, and for each
- * instruction its expression, its total or what it gave, and every die by the label of its face or its value, by
- * group; an instruction that gave nothing has no text.
+ * instruction its expression, its total or what it gave, in the words of the page, and every die by the label of its
+ * face or its value, by group; an instruction that gave nothing has no text.
  */
-export function entryView(entry, faces = {}, names = {}) {
+export function entryView(entry, faces = {}, names = {}, texts = {}) {
     const roller = 'string' === typeof entry.roller ? entry.roller : null;
 
     return {
@@ -126,7 +128,7 @@ export function entryView(entry, faces = {}, names = {}) {
             return {
                 expression: String(result.expression ?? ''),
                 total,
-                text: null !== total || Number.isInteger(result.output) ? null : text(result.output ?? ''),
+                text: null !== total || Number.isInteger(result.output) ? null : text(result.output ?? '', texts),
                 ...diceOf(Array.isArray(result.sets) ? result.sets : [], faces),
                 partial: true === result.partial,
             };

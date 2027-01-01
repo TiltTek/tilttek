@@ -50,6 +50,33 @@ final readonly class TowerView
     }
 
     /**
+     * The texts a roll may give, by what it gives — a translation key, `gem.ruby` —, in the language of the page: the
+     * labels of the faces, and the words of lists the application names. Those that stay the same are left out.
+     *
+     * @param list<string> $more
+     *
+     * @return array<array-key, string>
+     */
+    public function texts(array $more = []): array
+    {
+        $texts = [];
+
+        foreach ($this->dice->all() as $die) {
+            $more = [...$more, ...array_column($die->faces, 'label')];
+        }
+
+        foreach ($more as $text) {
+            $word = $this->text($text);
+
+            if ($word !== $text) {
+                $texts[$text] = $word;
+            }
+        }
+
+        return $texts;
+    }
+
+    /**
      * @param array<string, string> $names the names of the rollers the page may show, by reference
      *
      * @return array{position: int, roller: ?string, name: ?string, results: list<Result>}

@@ -5,10 +5,11 @@
 {{ dice_tower(table, names, title: 'The tower', announce: false) }}
 ```
 
-`dice_tower(table, names, title, announce)` draws a table's tower for a viewer the application's `TableAccess` allows,
-and nothing for another. The table is a `ResourceReference` or its string. The names are those of the rollers the page
-may show, by reference: they reach the viewer's page only. The title replaces the translated one. With `announce` false,
-the list is not a live region: an accessible dice interface on the same page announces the rolls instead.
+`dice_tower(table, names, title, announce, texts)` draws a table's tower for a viewer the application's `TableAccess`
+allows, and nothing for another. The table is a `ResourceReference` or its string. The names are those of the rollers
+the page may show, by reference: they reach the viewer's page only. The title replaces the translated one. With
+`announce` false, the list is not a live region: an accessible dice interface on the same page announces the rolls
+instead.
 
 Drawing the overlay gives the viewer the subscription to the table's topic, in the authorization cookie of the
 response.
@@ -23,6 +24,9 @@ so, and a status line says when the connection is lost, or when the live rolls h
 
 In a group, `{4d6, 3d8}kh1`, each expression is shown by its number, with its total and its dice: "group 1: 14 [5, 4, 3,
 2]; group 2: 9 [4, 3, 2] (not counted)". A roll of more than 500 dice says that some are not listed.
+
+The labels of the faces are translated in a live roll without being named. The words of a list, `2L[coin,gem]`, are not
+known in advance: name them, `texts: ['coin', 'gem']`. A word not named stays as written until the page is loaded again.
 
 The classes are hooks for the application's stylesheet:
 
@@ -63,6 +67,7 @@ one second, then twice as long each time, up to 30 seconds: the read made before
 | `entries-url` | The route of the missed entries; none without the route |
 | `last` | The last position the page shows |
 | `faces` | The labels of the faces of the custom dice, by die and face |
+| `texts` | The translated texts, by the text a roll gives |
 | `names` | The names of the rollers, by reference |
 | `dropped`, `offline` | The words of a die that did not count, and of a lost connection |
 | `group`, `partial` | The words of a group, with `%number%` and `%total%`, and of a detail that does not list every die |

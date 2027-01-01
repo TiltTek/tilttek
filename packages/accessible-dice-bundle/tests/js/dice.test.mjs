@@ -106,6 +106,35 @@ test('a negative number takes the minus sign, and a text its own', () => {
     assert.equal(announcementOf({ view: { results: [{ expression: '1-1', total: 0 }] } }, sentences), '1-1: Total 0.');
 });
 
+test('a text a roll gives is said in the words of the page, a number and an unknown text as they are', () => {
+    const texts = { 'gem.ruby': 'Rubis', 7: 'sept' };
+    const said = (output) => viewOf({ results: [{ output }] }, {}, null, texts).results[0].text;
+
+    assert.equal(said(['gem.ruby', 'Void', 7]), 'Rubis, Void, 7');
+    assert.equal(said('gem.ruby'), 'Rubis');
+    assert.equal(said(['toString', 'constructor']), 'toString, constructor');
+    assert.equal(
+        announcementOf({ entry: { results: [{ expression: '1d{gem}', output: ['gem.ruby'] }] } }, sentences, {}, texts),
+        '1d{gem}: Result: Rubis.',
+    );
+});
+
+test('a face the page does not name takes its name from the view of the tower', () => {
+    const star = { die: 'sky', dice: [{ value: 0, face: 'star', kept: true }, { value: 2, face: null, kept: true }] };
+    const coin = { die: 'coin', dice: [{ value: 1, face: 'heads', kept: true }] };
+    const said = (sets, dice) =>
+        viewOf({ results: [{ sets }] }, { coin: { heads: 'Pile' } }, null, {}, { results: [{ dice }] }).results[0].dice.map(
+            (die) => die.label,
+        );
+    const names = [{ label: 'Étoile' }, { label: 'two' }, { label: 'Heads' }];
+
+    assert.deepEqual(said([star, coin], names), ['Étoile', '2', 'Pile']);
+    assert.deepEqual(said([{ totals: true, dice: [{ value: 3, face: null }] }, star, coin], names), ['3', 'Étoile', '2', 'Pile']);
+    assert.deepEqual(said([star, coin], names.slice(1)), ['0', '2', 'Pile']);
+    assert.deepEqual(said([star], [null, {}]), ['0', '2']);
+    assert.deepEqual(said([star], 'none'), ['0', '2']);
+});
+
 test('the detail of a tower event: its entry, else its view, else its text', () => {
     const view = { name: null, results: [{ expression: '1d4', total: 3, text: null, dice: [{ label: '3', kept: true }] }] };
 

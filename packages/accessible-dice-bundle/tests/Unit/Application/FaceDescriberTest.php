@@ -47,6 +47,15 @@ final class FaceDescriberTest extends TestCase
         self::assertSame('Pile', $describer->labels()['coin']['heads']);
     }
 
+    public function testTheTextsARollMayGiveAreThoseTheTranslatorChanges(): void
+    {
+        $describer = new FaceDescriber(Dice::customDice(), new Words(Dice::translator()));
+
+        self::assertEqualsCanonicalizing(['Heads' => 'Pile', 'Tails' => 'Face', 'gem.ruby' => 'Rubis', 'coin' => 'pièce'], $describer->texts(['coin', 'sword']));
+        self::assertSame(['gem.ruby' => 'Ruby'], $describer->texts(['coin'], 'en'));
+        self::assertSame([], new FaceDescriber(Dice::customDice())->texts(['coin']));
+    }
+
     public function testTheValueOfAFaceTakesTheMinusSign(): void
     {
         $describer = new FaceDescriber(new CustomDice(new DieDefinition('fate', new Face('minus', 'Minus', -1), new Face('plus', 'Plus', 1))));

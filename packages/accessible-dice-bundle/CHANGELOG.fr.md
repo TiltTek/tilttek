@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fce484208e11100345aecf6e934b76df83e84d07257614c4dc1576ba91b5445d -->
+<!-- phil-dev source-sha256=0794397c2d797b0b12ad2218eceaf1d4eba84f9aaf43aef04e020c08cb59e95d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `accessible_dice()` prend `texts`, les mots des listes à traduire dans un jet en direct, et `FaceDescriber::texts()`
+  en donne la table.
 
 ### Corrigé
 
@@ -30,6 +35,8 @@ La prochaine version est la 0.2.0-alpha.
 - Sans son script, le formulaire ne montre plus les boutons, l'expression et la case que seul le script fait marcher.
 - La case qui lit les résultats à voix haute n'est pas montrée par un navigateur qui ne sait pas parler : la cocher ne
   faisait rien.
+- Un jet qui donne un texte le dit dans la langue de la page dès qu'il tombe : la clé de traduction, `gem.ruby`, était
+  dite jusqu'au rechargement. Une face que le formulaire ne nomme pas prend le nom que lui donne la tour.
 
 ## 0.1.10-alpha - 2026-12-29
 

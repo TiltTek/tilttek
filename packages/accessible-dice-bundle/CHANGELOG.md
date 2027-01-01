@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Added
+
+- `accessible_dice()` takes `texts`, the words of the lists to translate in a live roll, and `FaceDescriber::texts()`
+  gives the table.
+
 ### Fixed
 
 - Rolls that fall together are all announced, in order: only the last one was, and the others were never heard nor
@@ -26,6 +31,8 @@ The next version is 0.2.0-alpha.
 - The expression follows the fields when the form is reset: it kept the former choice until the next change.
 - Without its script, the form no longer shows the buttons, the expression and the box that only the script makes work.
 - The box that reads the results aloud is not shown by a browser that cannot speak: ticking it did nothing.
+- A roll that gives a text says it in the language of the page as it falls: the translation key, `gem.ruby`, was said
+  until the page was loaded again. A face the form does not name takes its name from the tower.
 
 ## 0.1.10-alpha - 2026-12-29
 

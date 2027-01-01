@@ -42,6 +42,7 @@ final class DiceTowerExtensionTest extends TestCase
         self::assertSame('/dice-tower/table:7/entries', $view['entries_url']);
         self::assertSame(2, $view['last']);
         self::assertSame(['coin' => ['heads' => 'Heads', 'tails' => 'Tails']], $view['faces']);
+        self::assertSame([], $view['texts']);
         self::assertSame(['member:1' => 'Aelis'], $view['names']);
         self::assertSame([1, 2], array_column($view['entries'], 'position'));
         self::assertSame(['Aelis', null], array_column($view['entries'], 'name'));

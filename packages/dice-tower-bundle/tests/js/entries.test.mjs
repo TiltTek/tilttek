@@ -85,6 +85,14 @@ for (const { notation, entry: result, view, text } of grouped) {
     });
 }
 
+test('a text a roll gives is shown in the words of the page, a number and an unknown text as they are', () => {
+    const shown = (output) => entryView(entry(1, { results: [{ output }] }), {}, {}, { 'gem.ruby': 'Rubis', 7: 'sept' }).results[0].text;
+
+    assert.equal(shown(['gem.ruby', 'Void', 7]), 'Rubis, Void, 7');
+    assert.equal(shown('gem.ruby'), 'Rubis');
+    assert.equal(shown(['toString', 'constructor']), 'toString, constructor');
+});
+
 test('a face identified by a number keeps its label', () => {
     const results = [{ sets: [{ die: 'gem', dice: [{ value: 5, face: '1', kept: true }, { value: 7, face: '0', kept: true }] }] }];
 

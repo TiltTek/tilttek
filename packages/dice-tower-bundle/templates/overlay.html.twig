@@ -20,6 +20,7 @@
     ('data-' ~ controller ~ '-entries-url-value'): tower.entries_url ?? '',
     ('data-' ~ controller ~ '-last-value'): tower.last,
     ('data-' ~ controller ~ '-faces-value'): tower.faces|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')),
+    ('data-' ~ controller ~ '-texts-value'): tower.texts|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')),
     ('data-' ~ controller ~ '-names-value'): tower.names|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')),
     ('data-' ~ controller ~ '-dropped-value'): 'tower.dropped'|trans({}, domain),
     ('data-' ~ controller ~ '-partial-value'): 'tower.partial'|trans({}, domain),

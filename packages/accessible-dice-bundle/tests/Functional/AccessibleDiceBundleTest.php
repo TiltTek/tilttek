@@ -113,6 +113,12 @@ final class AccessibleDiceBundleTest extends KernelTestCase
         self::assertStringNotContainsString(' lang=', $this->draw("id: 'dice'"));
     }
 
+    public function testTheTextsOfALiveRollAreGivenInTheLanguageOfTheForm(): void
+    {
+        self::assertStringContainsString('-texts-value="{&quot;coin.heads&quot;:&quot;Pile&quot;,&quot;coin.tails&quot;:&quot;Face&quot;}"', $this->draw("id: 'dice'"));
+        self::assertStringContainsString('-texts-value="{}"', $this->draw("locale: 'en'"));
+    }
+
     private function draw(string $arguments): string
     {
         self::bootKernel();

@@ -121,6 +121,8 @@ final class DiceTowerBundleTest extends KernelTestCase
         $html = $this->overlay(['faces' => []]);
 
         self::assertStringContainsString('-faces-value="{}"', $html);
+        self::assertStringContainsString('-texts-value="{}"', $this->overlay(['texts' => []]));
+        self::assertStringContainsString('-texts-value="{&quot;gem.ruby&quot;:&quot;Rubis&quot;}"', $this->overlay(['texts' => ['gem.ruby' => 'Rubis']]));
     }
 
     public function testThePageSaysWhatToDoOnceTheLiveRollsStop(): void
@@ -161,7 +163,7 @@ final class DiceTowerBundleTest extends KernelTestCase
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
 
-        return $twig->render(DiceTowerExtension::TEMPLATE, ['title' => null, 'announce' => true, 'tower' => $tower + ['table' => 'table:7', 'hub' => null, 'entries_url' => null, 'last' => 0, 'faces' => [], 'names' => [], 'entries' => []]]);
+        return $twig->render(DiceTowerExtension::TEMPLATE, ['title' => null, 'announce' => true, 'tower' => $tower + ['table' => 'table:7', 'hub' => null, 'entries_url' => null, 'last' => 0, 'faces' => [], 'texts' => [], 'names' => [], 'entries' => []]]);
     }
 
     /**

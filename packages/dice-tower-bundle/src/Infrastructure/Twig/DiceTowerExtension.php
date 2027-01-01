@@ -19,7 +19,7 @@ use Twig\Environment;
 /**
  * The tower in templates:
  *
- * - `dice_tower(table, names, title, announce)` draws a table's tower for a viewer the application's `TableAccess`
+ * - `dice_tower(table, names, title, announce, texts)` draws a table's tower for a viewer the application's `TableAccess`
  *   allows, and nothing for another: its last entries, and the Stimulus controller that adds each new one from the hub
  *   and reads what was missed from the log when the connection comes back; with `announce` false, screen readers are
  *   left to an accessible dice interface on the same page;
@@ -48,11 +48,12 @@ final readonly class DiceTowerExtension
 
     /**
      * @param array<string, string> $names
+     * @param list<string>          $texts the words of the lists, `2L[coin,gem]`, to translate in a live roll
      */
     #[AsTwigFunction('dice_tower', needsEnvironment: true, isSafe: ['html'])]
-    public function tower(Environment $twig, ResourceReference|string $table, array $names = [], ?string $title = null, bool $announce = true): string
+    public function tower(Environment $twig, ResourceReference|string $table, array $names = [], ?string $title = null, bool $announce = true, array $texts = []): string
     {
-        $view = $this->view($table, $names);
+        $view = $this->view($table, $names, $texts);
 
         return null === $view ? '' : $twig->render(self::TEMPLATE, ['tower' => $view, 'title' => $title, 'announce' => $announce]);
     }
@@ -61,10 +62,11 @@ final readonly class DiceTowerExtension
      * What the overlay draws, or null for a viewer who may not watch the table.
      *
      * @param array<string, string> $names
+     * @param list<string>          $texts the words of the lists, `2L[coin,gem]`, to translate in a live roll
      *
-     * @return ?array{table: string, hub: ?string, entries_url: ?string, last: int, faces: array<string, array<array-key, string>>, names: array<string, string>, entries: list<array{position: int, roller: ?string, name: ?string, results: list<Result>}>}
+     * @return ?array{table: string, hub: ?string, entries_url: ?string, last: int, faces: array<string, array<array-key, string>>, texts: array<array-key, string>, names: array<string, string>, entries: list<array{position: int, roller: ?string, name: ?string, results: list<Result>}>}
      */
-    public function view(ResourceReference|string $table, array $names = []): ?array
+    public function view(ResourceReference|string $table, array $names = [], array $texts = []): ?array
     {
         $reference = $table instanceof ResourceReference ? $table : ResourceReference::fromString($table);
 
@@ -81,6 +83,7 @@ final readonly class DiceTowerExtension
             'entries_url' => $this->entriesUrl($reference),
             'last' => $last,
             'faces' => $this->view->faces(),
+            'texts' => $this->view->texts($texts),
             'names' => $names,
             'entries' => array_map(fn (TowerEntry $entry): array => $this->view->entry($entry, $names), $entries),
         ];
