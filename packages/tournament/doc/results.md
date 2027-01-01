@@ -42,6 +42,17 @@ computed again, and the `Recording` returned lists each `StandingChange`: the pa
 before and after. The rounds paired since stay as they were published, but for a match of a bracket not played yet. A
 correction that changes the podium returns the `TournamentFinished` event again, with the new podium.
 
+The event then names the podium it replaces, `$replaced`, and `displaced()` lists who is no longer at their place. The
+library gives no prize and takes none back: tell the organiser which ones to look at, and let them decide.
+
+```php
+foreach ($event->displaced() as $participant) {
+    $notices->toOrganiser(\sprintf('%s may hold a prize of the podium before the correction.', $names->of($participant)));
+}
+```
+
+When the correction leaves the final to play again, the podium replaced is named by the event of the new end.
+
 A correction in a stage whose next one has begun keeps the participants of that next stage. When the corrected standings
 would have sent others on, `Recording::$qualifiers` lists them, in order: tell the organisers.
 

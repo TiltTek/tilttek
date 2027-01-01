@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dca839aaa90e916f055c6497394355f384e82987a24929ff9309143b3aeb131a -->
+<!-- phil-dev source-sha256=c9ed3ae3b89b3c98e0db2c20ecd5234ecbbbb846d89e9b3273d018ab65f890f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/tournament` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `Event\TournamentFinished::$replaced` et `displaced()` : après une correction, le podium que le nouveau remplace, et les
+  participants qui ont perdu leur place, pour dire à l'organisateur quels prix regarder. Rien n'est repris.
+- `TournamentState::$told`, le dernier podium annoncé, qu'un `TournamentStore` à vous garde et rend : sans lui, une
+  correction qui fait rejouer la finale ne dit plus quel podium a été remplacé.
 
 ## 0.2.0-alpha - 2026-12-29
 

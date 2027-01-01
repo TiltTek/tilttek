@@ -8,7 +8,7 @@ Every public type of the package, with its role. The types marked internal may c
 |---|---|
 | `Tournaments` | The service: starts tournaments, prepares and publishes rounds, takes, settles and corrects results, takes withdrawals and reschedules rounds; gives the standings, the bracket, a participant's schedule and the explanation of a pairing. |
 | `Tournament` | A tournament as it is declared: participants, stages, scoring, tie-breakers and the published seed. |
-| `TournamentState` | A tournament as the store keeps it: its declaration, the first order, the rounds, the results, the conflicts, the withdrawals, the podium, the version, the participants of each stage begun and whether it is over. |
+| `TournamentState` | A tournament as the store keeps it: its declaration, the first order, the rounds, the results, the conflicts, the withdrawals, the podium, the version, the participants of each stage begun, whether it is over and the last podium told. |
 | `Stage` | A stage: Swiss, round robin or single elimination, with its rounds, pools, legs and qualifiers. |
 | `StageFormat` | The format of a stage. |
 | `Scoring` | The points of a win, a draw, a loss, a bye and the forfeits, in whole numbers. |
@@ -80,7 +80,7 @@ Every public type of the package, with its role. The types marked internal may c
 | `Seeding\InitialOrder` | The first order: by strength, then by the seed. |
 | `Contract\TournamentStore` | Where tournaments are kept, at a version. |
 | `Store\InMemoryTournamentStore` | The tournaments in memory, for tests. |
-| `Event\TournamentFinished` | The tournament is over, with its winner and its podium, or without a champion. |
+| `Event\TournamentFinished` | The tournament is over, with its winner and its podium, or without a champion; after a correction, the podium replaced and who lost their place. |
 
 ## Exceptions
 

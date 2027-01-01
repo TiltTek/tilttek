@@ -6,6 +6,7 @@ namespace Tilttek\Tournament\Tests\Unit;
 
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tilttek\Tournament\Elimination\BracketMatch;
 use Tilttek\Tournament\Elimination\BracketState;
@@ -34,6 +35,7 @@ use Tilttek\Tournament\Store\InMemoryTournamentStore;
 use Tilttek\Tournament\Submission;
 use Tilttek\Tournament\Tournament;
 use Tilttek\Tournament\Tournaments;
+use Tilttek\Tournament\TournamentState;
 
 #[CoversClass(Tournaments::class)]
 #[CoversClass(BracketState::class)]
@@ -551,6 +553,77 @@ final class TournamentsTest extends TestCase
 
         self::assertSame(['b', 'a'], $correction->events[0]->podium);
         self::assertSame(['b', 'a'], $service->get('cup')->podium);
+    }
+
+    public function testACorrectedPodiumTellsWhichOneItReplaces(): void
+    {
+        $service = $this->started(['a', 'b']);
+        $first = $service->record('cup', 'swiss#1#1', Result::firstWins(), 'org')->events[0];
+        self::assertNull($first->replaced);
+        self::assertSame([], $first->displaced());
+
+        $second = $service->correct('cup', 'swiss#1#1', Result::secondWins(), 'org')->events[0];
+        self::assertSame(['a', 'b'], $second->replaced);
+        self::assertSame(['a', 'b'], $second->displaced());
+
+        self::assertSame(['b', 'a'], $service->correct('cup', 'swiss#1#1', Result::firstWins(), 'org')->events[0]->replaced);
+    }
+
+    #[DataProvider('statesKept')]
+    public function testThePodiumReplacedIsRememberedWhileTheFinalIsPlayedAgain(bool $keepsTold): void
+    {
+        $store = new InMemoryTournamentStore();
+        $service = $this->service(['a', 'b', 'c', 'd'], $store);
+        $service->start(new Tournament('cup', 'seed', ['a', 'b', 'c', 'd'], [Stage::singleElimination('cut')]));
+        $this->publishAndPlay($service, Result::firstWins());
+        $service->publishRound('cup', $service->prepareRound('cup'));
+        $service->correct('cup', 'cut#1#1', new Result(Outcome::BothForfeit), 'org');
+
+        $told = $service->get('cup')->podium;
+        self::assertSame('b', $told[0]);
+
+        if (!$keepsTold) {
+            $kept = $service->get('cup');
+            $store->save(new TournamentState($kept->tournament, $kept->order, $kept->rounds, $kept->results, $kept->conflicts, $kept->withdrawn, $kept->podium, $kept->version, $kept->entrants, $kept->over));
+        }
+
+        self::assertSame([], $service->correct('cup', 'cut#1#1', Result::secondWins(), 'org')->events);
+        self::assertSame([[], $told], [$service->get('cup')->podium, $service->get('cup')->told]);
+
+        $event = $service->record('cup', 'cut#2#3', Result::firstWins(), 'org')->events[0];
+        self::assertSame('d', $event->winner);
+        self::assertSame($told, $event->replaced);
+        self::assertContains('b', $event->displaced());
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function statesKept(): iterable
+    {
+        yield 'a store that keeps the podium told' => [true];
+        yield 'a state kept before it existed' => [false];
+    }
+
+    public function testTheSamePodiumToldAgainReplacesNone(): void
+    {
+        $service = $this->elimination(4);
+        $this->publishAndPlay($service, Result::firstWins());
+        $service->publishRound('cup', $service->prepareRound('cup'));
+        $service->correct('cup', 'cut#1#1', new Result(Outcome::BothForfeit), 'org');
+
+        $podium = $service->get('cup')->podium;
+        $service->correct('cup', 'cut#1#1', Result::secondWins(), 'org');
+
+        $again = $service->correct('cup', 'cut#1#1', new Result(Outcome::BothForfeit), 'org')->events[0];
+
+        self::assertSame($podium, $again->podium);
+        self::assertNull($again->replaced);
+    }
+
+    public function testOnlyThoseWhoLostTheirPlaceAreDisplaced(): void
+    {
+        self::assertSame(['c', 'd'], new TournamentFinished('cup', 'a', ['a', 'b', 'd'], ['a', 'b', 'c', 'd'])->displaced());
     }
 
     public function testTheExplanationsOfARound(): void
@@ -1225,6 +1298,7 @@ final class TournamentsTest extends TestCase
         $this->publishAndPlay($service, Result::firstWins());
         $service->publishRound('cup', $service->prepareRound('cup'));
         $service->correct('cup', 'cut#1#1', new Result(Outcome::BothForfeit), 'org');
+
         $service->correct('cup', 'cut#1#2', new Result(Outcome::BothForfeit), 'org');
         self::assertSame([], $service->get('cup')->rounds[1]->pairings);
 
