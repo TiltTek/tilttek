@@ -84,4 +84,13 @@ its cards shortens the pile, and every change raises the version, so anyone else
 tell that a hidden combatant arrived. The `TurnStarted` and `CombatantJoined` events say when the combatant is hidden,
 so that an application does not tell the players.
 
+While a hidden combatant holds the turn, a player's view has no current slot, exactly as when everyone has acted.
+`isWaiting()` is true in both cases: show the same status, never "Round over", which would tell one from the other.
+
+```twig
+{% if view.waiting %}<p role="status">{{ 'Waiting for play to continue'|trans }}</p>{% endif %}
+```
+
+`waiting` is in `toArray()` too. In French, the status reads *En attente de la suite*.
+
 `end()` closes the encounter: it changes no more, and has no current turn.

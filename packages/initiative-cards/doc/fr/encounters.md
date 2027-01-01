@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec3fc290f784e91e8c30611a6ccb6cd4fccb0ba0e0b12345fd23a2aac1257203 -->
+<!-- phil-dev source-sha256=23af39e4c8c52f1710bbd8d179f207365f0dd1a738a693726479a7081fab5feb -->
 # Rencontres, rondes et tours
 
 ## Une rencontre
@@ -87,5 +87,15 @@ combattant caché qui pige ses cartes raccourcit la pioche et chaque changement 
 n'importe qui d'autre les laisse à null plutôt que de dire qu'un combattant caché est arrivé. Les événements
 `TurnStarted` et `CombatantJoined` disent quand le combattant est caché, pour qu'une application ne l'annonce pas aux
 joueurs.
+
+Pendant qu'un combattant caché détient le tour, la vue d'un joueur n'a aucun `Slot` courant, exactement comme quand tout
+le monde a agi. `isWaiting()` est vrai dans les deux cas : montrez le même état, jamais « Ronde terminée », qui
+permettrait de les distinguer.
+
+```twig
+{% if view.waiting %}<p role="status">{{ 'En attente de la suite'|trans }}</p>{% endif %}
+```
+
+`waiting` est aussi dans `toArray()`. En anglais, l'état se lit *Waiting for play to continue*.
 
 `end()` clôt la rencontre : elle ne change plus, et n'a plus de tour courant.

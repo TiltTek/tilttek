@@ -6,6 +6,16 @@ All notable changes to `tilttek/initiative-cards` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `InitiativeView::isWaiting()`, and `waiting` in `toArray()`: nobody the viewer sees holds the turn. It is the same while
+  a hidden combatant plays and once everyone has acted, so that a page says *Waiting for play to continue* without telling
+  the players that somebody is hidden.
+
 ## 0.2.1-alpha - 2026-12-26
 
 ### Security

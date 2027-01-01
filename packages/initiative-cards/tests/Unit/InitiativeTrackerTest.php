@@ -873,6 +873,7 @@ final class InitiativeTrackerTest extends TestCase
                 ['combatant' => 'a', 'face' => 'QS', 'acted' => false, 'defeated' => false, 'current' => false, 'hidden' => false],
                 ['combatant' => 'b', 'face' => null, 'acted' => false, 'defeated' => true, 'current' => false, 'hidden' => false],
             ],
+            'waiting' => true,
             'drawPile' => null,
             'ended' => false,
             'version' => null,
@@ -887,6 +888,27 @@ final class InitiativeTrackerTest extends TestCase
             ],
             $master->slots,
         );
+    }
+
+    public function testThePlayersWaitWithoutKnowingWhy(): void
+    {
+        $this->seed(['KS', 'QS'], [$this->hero('a'), new Combatant('orc', self::GM, hidden: true)]);
+        self::assertFalse($this->tracker->view('fight', 'p-a')->isWaiting(), 'No round is dealt yet.');
+
+        $this->tracker->deal('fight', self::GM);
+        self::assertFalse($this->tracker->view('fight', 'p-a')->isWaiting(), 'A player holds the turn.');
+
+        $this->tracker->endTurn('fight', 'a', 'p-a');
+        $hidden = $this->tracker->view('fight', 'p-a');
+        self::assertTrue($hidden->isWaiting());
+        self::assertFalse($this->tracker->view('fight', self::GM)->isWaiting(), 'The game master sees whose turn it is.');
+
+        $this->tracker->endTurn('fight', 'orc', self::GM);
+        self::assertEquals($hidden, $this->tracker->view('fight', 'p-a'), 'The end of the round looks the same.');
+        self::assertTrue($this->tracker->view('fight', self::GM)->isWaiting());
+
+        $this->tracker->end('fight', self::GM);
+        self::assertFalse($this->tracker->view('fight', 'p-a')->isWaiting());
     }
 
     public function testAHiddenArrivalLeavesThePlayersViewUnchanged(): void
