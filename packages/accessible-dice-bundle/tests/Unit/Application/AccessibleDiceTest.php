@@ -95,6 +95,8 @@ final class AccessibleDiceTest extends TestCase
         yield 'an integer below the range' => [['die' => 'd6', 'count' => 0], 'The count is a whole number from 1 to 100.'];
         yield 'a modifier too large, with a decimal point' => [['die' => 'd6', 'modifier' => '1001.0'], 'The modifier is a whole number from -1000 to 1000.'];
         yield 'a modifier without end' => [['die' => 'd6', 'modifier' => '1e999'], 'The modifier is a whole number from -1000 to 1000.'];
+        yield 'a modifier no integer holds' => [['die' => 'd6', 'modifier' => '1e300'], 'The modifier is a whole number from -1000 to 1000.'];
+        yield 'a negative modifier no integer holds' => [['die' => 'd6', 'modifier' => '-1e300'], 'The modifier is a whole number from -1000 to 1000.'];
         yield 'a modifier in hexadecimal' => [['die' => 'd6', 'modifier' => '0x10'], 'The modifier is a whole number from -1000 to 1000.'];
         yield 'a modifier with a thousands separator' => [['die' => 'd6', 'modifier' => '1,000'], 'The modifier is a whole number from -1000 to 1000.'];
         yield 'a count that is a list' => [['die' => 'd6', 'count' => ['2']], 'The count is a whole number from 1 to 100.'];
