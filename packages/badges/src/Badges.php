@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Badges;
 
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Badges\Contract\Holders;
@@ -312,6 +313,16 @@ final readonly class Badges
     public function clients(ResourceReference $member): array
     {
         return $this->grants->clients($member);
+    }
+
+    /**
+     * The moment the member allowed each application, by its name.
+     *
+     * @return array<string, DateTimeImmutable>
+     */
+    public function grants(ResourceReference $member): array
+    {
+        return $this->grants->grants($member);
     }
 
     /**

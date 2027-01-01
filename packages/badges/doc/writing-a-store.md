@@ -44,7 +44,7 @@ library's tests check on the implementations in memory, and that `tilttek/badges
 
 ## `GrantStore`
 
-- `grant()` keeps a consent; given again, it stays given.
+- `grant()` keeps a consent with its date; given again, it stays given, with its first date.
 - `withdraw()` removes it, and says whether there was one; `allows()` says whether it is there.
-- `clients()` lists the applications the member allowed, by name.
+- `clients()` lists the applications the member allowed, by name; `grants()` gives the date of each, under its name.
 - `eraseMember()` removes the member's consents.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3586fef8db04b7ba16c08f4b95397a2c7f7cb1c37429c26db0fc0570f912e182 -->
+<!-- phil-dev source-sha256=f7d052a9a4cd8ce84ff29c3d0cc09083530ac1fef2bef6d026e1237fdb42d9a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,7 @@ La prochaine version est la 0.5.0-alpha.
   `Team` et `Holders` arrivent maintenant aux badges quand l'application les enregistre.
 - Dans la vue d'ensemble, chaque barre de progression porte le nom de son badge pour un lecteur d'écran, et un badge
   obtenu le dit en mots, en anglais et en français, et non plus seulement par une classe ou « ×2 ».
+- L'export d'un membre dit quand il a autorisé chaque application, sous `grants`.
 
 ## 0.4.0-alpha - 2026-12-29
 

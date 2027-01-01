@@ -73,6 +73,7 @@ abstract class FinalSpacesTestCase extends TestCase
 
         self::assertFalse($store->allows(self::member('ann '), 'app'));
         self::assertSame([], $store->clients(self::member('ann ')));
+        self::assertSame([], $store->grants(self::member('ann ')));
         $this->assertRefused(static fn () => $store->grant(self::member('ann '), 'app', self::at()));
         self::assertFalse($store->withdraw(self::member('ann '), 'app'));
         self::assertSame(0, $store->eraseMember(self::member('ann ')));

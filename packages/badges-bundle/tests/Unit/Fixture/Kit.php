@@ -23,7 +23,7 @@ final class Kit
     {
     }
 
-    public static function badges(Clock $clock = new Clock(), AwardStore $awards = new InMemoryAwardStore(), InMemoryProgressStore $progress = new InMemoryProgressStore()): Badges
+    public static function badges(Clock $clock = new Clock(), AwardStore $awards = new InMemoryAwardStore(), InMemoryProgressStore $progress = new InMemoryProgressStore(), InMemoryGrantStore $grants = new InMemoryGrantStore()): Badges
     {
         $catalog = Catalog::fromArray([
             'commenter' => ['name' => 'badges.commenter', 'description' => 'badges.commenter.description', 'image' => 'https://example.org/commenter.png', 'criterion' => ['count' => ['verbs' => ['news.commented'], 'times' => 3]]],
@@ -32,6 +32,6 @@ final class Kit
             'games' => ['name' => 'Games', 'repeatable' => true, 'criterion' => ['manual' => true]],
         ]);
 
-        return new Badges(new Evaluator($catalog, $progress), $progress, $awards, new InMemoryProfileStore(), new InMemoryGrantStore(), $clock);
+        return new Badges(new Evaluator($catalog, $progress), $progress, $awards, new InMemoryProfileStore(), $grants, $clock);
     }
 }

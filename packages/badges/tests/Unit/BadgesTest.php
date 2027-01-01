@@ -321,6 +321,7 @@ final class BadgesTest extends TestCase
 
         self::assertSame(['a'.str_repeat('b', 63), 'portfolio'], $this->badges->clients($this->member));
         self::assertSame(['hand'], array_map(static fn (Award $award): string => $award->badge, $this->badges->readFor($this->member, 'portfolio')));
+        self::assertEquals(['a'.str_repeat('b', 63) => $this->at('2026-11-07 12:00:00'), 'portfolio' => $this->at('2026-11-07 12:00:00')], $this->badges->grants($this->member));
         self::assertTrue($this->badges->withdraw($this->member, 'portfolio'));
         self::assertFalse($this->badges->withdraw($this->member, 'portfolio'));
 

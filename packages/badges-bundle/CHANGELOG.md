@@ -40,6 +40,7 @@ deploying: the container no longer compiles without it. See [Configuration](doc/
   `Team` and `Holders` now reach the badges when the application registers them.
 - In the overview, each progress bar bears the name of its badge for a screen reader, and a badge earned says so in
   words, in English and in French, no longer by a class or "×2" alone.
+- The export of a member says when they allowed each application, under `grants`.
 
 ## 0.4.0-alpha - 2026-12-29
 

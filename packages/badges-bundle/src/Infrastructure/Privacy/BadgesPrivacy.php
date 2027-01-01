@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tilttek\BadgesBundle\Infrastructure\Privacy;
 
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use Override;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
@@ -24,8 +26,8 @@ use Tilttek\BadgesBundle\Infrastructure\Doctrine\BadgesTables;
 /**
  * The badges' part of an access or erasure request. The data subject is a member, referenced under the kind the
  * configuration names (`member` by default). The export lists the member's awards, what they show — the badges, the
- * showcase, the title —, the applications they allow to read their badges, the contributions of their activity, those
- * to a hidden badge included, and, when the application registers a `ClaimStore`, their claims; the erasure deletes all
+ * showcase, the title —, the applications they allow to read their badges and since when, the contributions of their
+ * activity, those to a hidden badge included, and, when the application registers a `ClaimStore`, their claims; the erasure deletes all
  * of it, and takes their name out of the decisions they made. The other person of a claim is never named in the export.
  */
 final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalDataEraser
@@ -54,11 +56,11 @@ final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalData
         $member = $this->member($subject);
         $awards = $this->badges->awards($member);
         $profile = $this->badges->profile($member);
-        $clients = $this->badges->clients($member);
+        $grants = $this->badges->grants($member);
         $contributions = $this->badges->contributions($member);
         $claims = $this->claims?->ofMember($member);
 
-        if ([] === $awards && $profile->isEmpty() && [] === $clients && [] === $contributions && [] === ($claims ?? [])) {
+        if ([] === $awards && $profile->isEmpty() && [] === $grants && [] === $contributions && [] === ($claims ?? [])) {
             return [];
         }
 
@@ -67,7 +69,12 @@ final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalData
             'shown' => $profile->shown,
             'featured' => $profile->featured,
             'title' => $profile->title,
-            'clients' => $clients,
+            'clients' => array_keys($grants),
+            'grants' => array_map(
+                static fn (string $client, DateTimeImmutable $at): array => ['client' => $client, 'granted_at' => $at->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM)],
+                array_keys($grants),
+                $grants,
+            ),
             'contributions' => array_map(static fn (Contribution $contribution): array => $contribution->toArray(), $contributions),
             ...(null === $claims ? [] : $this->claims($claims, $member)),
         ];

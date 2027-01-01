@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2da73bf2ff109331ca1b6b8bffd01c599fd1820452ac4a33c64ff6c515bc7e96 -->
+<!-- phil-dev source-sha256=65576a0d15f9217889da42a199a3194832d233c62e9a03fb4a128e5b986f9d9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -44,6 +44,8 @@ La prochaine version est la 0.5.0-alpha.
   nouvelles.
 - **Rupture :** `Contribution` porte une `mark`, et le magasin la garde ; `ProgressStore` et `Criterion\Reading` gagnent
   `distinct()`.
+- **Rupture :** `GrantStore` gagne `grants()`, les consentements avec leur date ; `Badges::grants()` les lit. Un
+  consentement redonné garde sa première date en mémoire aussi.
 
 ### Corrigé
 

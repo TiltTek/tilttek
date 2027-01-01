@@ -21,7 +21,7 @@ final class InMemoryGrantStore implements GrantStore
     #[Override]
     public function grant(ResourceReference $member, string $client, DateTimeImmutable $at): void
     {
-        $this->grants[$member->toString()][$client] = $at;
+        $this->grants[$member->toString()][$client] ??= $at;
     }
 
     #[Override]
@@ -42,10 +42,16 @@ final class InMemoryGrantStore implements GrantStore
     #[Override]
     public function clients(ResourceReference $member): array
     {
-        $clients = array_keys($this->grants[$member->toString()] ?? []);
-        sort($clients);
+        return array_keys($this->grants($member));
+    }
 
-        return $clients;
+    #[Override]
+    public function grants(ResourceReference $member): array
+    {
+        $grants = $this->grants[$member->toString()] ?? [];
+        ksort($grants, \SORT_STRING);
+
+        return $grants;
     }
 
     #[Override]

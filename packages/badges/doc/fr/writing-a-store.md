@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a3ebc17e77b7d0146926eff6fa3710fee280fa99de65d211c608e1da285cd34 -->
+<!-- phil-dev source-sha256=f46d6db1838c822e1b0dcc71058596cbe9913da73068a9b098e8bddfcf359aa8 -->
 # Écrire un stockage
 
 Une application garde les badges sur son propre stockage en implémentant les quatre stockages. Chaque contrat est le
@@ -46,7 +46,8 @@ comportement que vérifient les tests de la bibliothèque sur les implémentatio
 
 ## `GrantStore`
 
-- `grant()` garde un consentement ; donné de nouveau, il reste donné.
+- `grant()` garde un consentement avec sa date ; donné de nouveau, il reste donné, avec sa première date.
 - `withdraw()` le supprime, et indique s'il y en avait un ; `allows()` indique s'il est présent.
-- `clients()` énumère les applications que le membre a autorisées, par nom.
+- `clients()` énumère les applications que le membre a autorisées, par nom ; `grants()` donne la date de chacune, sous
+  son nom.
 - `eraseMember()` supprime les consentements du membre.

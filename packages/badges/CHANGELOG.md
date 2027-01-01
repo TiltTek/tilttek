@@ -42,6 +42,8 @@ The next version is 0.5.0-alpha.
 - **Breaking:** `ProgressStore` gains `ofMember()`; `Badges::contributions()` and `Contribution::toArray()` are new.
 - **Breaking:** `Contribution` carries a `mark`, and the store keeps it; `ProgressStore` and `Criterion\Reading` gain
   `distinct()`.
+- **Breaking:** `GrantStore` gains `grants()`, the consents with their dates; `Badges::grants()` reads them. A consent
+  given again keeps its first date in memory too.
 
 ### Fixed
 
