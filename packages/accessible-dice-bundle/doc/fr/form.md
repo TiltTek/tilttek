@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4ce989c75be5afbc788d8212cced7ce8ff46f33e5593f37ac5e2d0fa6f98bcc -->
+<!-- phil-dev source-sha256=524ea7c4098fcf2fa4ec40679074e26df160e7b7d937e9da0b9fb8f77e99ae84 -->
 # Le formulaire
 
 ```twig
@@ -16,7 +16,7 @@
 | `name` | `null` | Le nom du lanceur, dit avant ce jet |
 | `politeness` | la configuration | `polite` ou `assertive` |
 | `id` | `null` | Ce par quoi commencent les identifiants du formulaire : une lettre, puis jusqu'à 63 lettres, chiffres, `_` ou `-` ; avec null, `tilttek-accessible-dice-` et un suffixe aléatoire, pour que chaque formulaire dessiné ait le sien |
-| `locale` | celle de la requête | La langue des mots et des libellés |
+| `locale` | celle de la requête | La langue de tout le formulaire, écrite dans son `lang` ; elle demande son fichier de traduction, sinon les mots sont ceux de la langue de repli |
 
 ## Le choix envoyé
 

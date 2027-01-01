@@ -15,7 +15,7 @@
 | `name` | `null` | The roller's name, said before that roll |
 | `politeness` | the configuration | `polite` or `assertive` |
 | `id` | `null` | What the identifiers of the form start with: a letter, then up to 63 letters, digits, `_` or `-`; when null, `tilttek-accessible-dice-` and a random suffix, so that each form drawn has its own |
-| `locale` | the request's | The language of the words and the labels |
+| `locale` | the request's | The language of the whole form, written in its `lang`; it needs its own translation file, or the words are those of the fallback language |
 
 ## The choice sent
 

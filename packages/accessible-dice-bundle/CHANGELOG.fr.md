@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea922eb22b7e6e2762173f28ae8a3375d55150e48cd87c260f38f5d577c24bdc -->
+<!-- phil-dev source-sha256=98830cc1381ddd18086a453194b903815e624fb548662e748162f064ddf1889b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ La prochaine version est la 0.2.0-alpha.
   l'expression affichée : le serveur les refusait, et la page montrait un dé pour `1e1`.
 - Un total négatif est annoncé avec le signe moins, U+2212, dans la page comme en PHP ; de même un dé négatif, un nombre
   négatif dans une liste et la valeur d'une face : un lecteur d'écran peut taire un trait d'union, et dire 3 pour −3.
+- `accessible_dice()` avec un `locale` écrit tout le formulaire dans cette langue, et le dit dans son `lang` : sa
+  légende, ses étiquettes et ses boutons restaient dans la langue de la page, et la voix lisait le résultat avec son
+  accent.
 
 ## 0.1.10-alpha - 2026-12-29
 

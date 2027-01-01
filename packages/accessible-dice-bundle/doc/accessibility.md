@@ -30,7 +30,7 @@ What the form does, by default, for each way of using it.
 - The roll moves only under `prefers-reduced-motion: no-preference`; for a viewer who asked for reduced motion,
   nothing moves.
 - Nothing is read aloud by default. A box, unticked, lets the viewer hear each result through the speech of the
-  browser, in the language of the page. Results are spoken one after the other; clearing the box stops them.
+  browser, in the language of the form. Results are spoken one after the other; clearing the box stops them.
 
 ## Without its script
 

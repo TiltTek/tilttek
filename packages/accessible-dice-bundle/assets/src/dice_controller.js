@@ -118,7 +118,7 @@ export default class extends Controller {
         }
 
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = document.documentElement.lang || '';
+        utterance.lang = this.element.closest('[lang]')?.lang ?? '';
         window.speechSynthesis.speak(utterance);
     }
 

@@ -58,6 +58,7 @@ final readonly class AccessibleDiceExtension
      * @param ?string                             $politeness polite or assertive; the configured one when null
      * @param ?string                             $id         what the identifiers of the form start with, distinct for each form of a page;
      *                                                        `ID_PREFIX` and a random suffix when null
+     * @param ?string                             $locale     the language of the whole form, written in its `lang`; that of the page when null
      *
      * @throws InvalidChoice when the identifier does not match `ID_PATTERN`
      */
@@ -73,7 +74,7 @@ final readonly class AccessibleDiceExtension
      *
      * @param ?array{name: string, value: string} $token
      *
-     * @return array{action: string, field: string, token: ?array{name: string, value: string}, id: string, choices: list<array{name: string, notation: string, label: string, faces: list<array{id: string, label: string, description: string, value: ?int, shape: ?string, color: ?string, image: ?string}>}>, most: int, politeness: string, announcement: string, labels: array<string, array<string, string>>, sentences: array<string, string>}
+     * @return array{action: string, locale: ?string, field: string, token: ?array{name: string, value: string}, id: string, choices: list<array{name: string, notation: string, label: string, faces: list<array{id: string, label: string, description: string, value: ?int, shape: ?string, color: ?string, image: ?string}>}>, most: int, politeness: string, announcement: string, labels: array<string, array<string, string>>, sentences: array<string, string>}
      *
      * @throws InvalidChoice when the identifier does not match `ID_PATTERN`
      */
@@ -87,6 +88,7 @@ final readonly class AccessibleDiceExtension
 
         return [
             'action' => $action,
+            'locale' => $locale,
             'field' => $field,
             'token' => $token,
             'id' => $id,

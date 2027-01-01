@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b6edc99461a85c3e05314856dd391b428000932bd9a18bdc1dae47d8bc9396a -->
+<!-- phil-dev source-sha256=e856f3c780c943dec5aa6c472cec7672a366be244d618d9dd3cdb55931c514f8 -->
 # Accessibilité
 
 Ce que le formulaire fait, par défaut, pour chaque façon de l'utiliser.
@@ -31,7 +31,7 @@ Ce que le formulaire fait, par défaut, pour chaque façon de l'utiliser.
 - Le lancer ne bouge que sous `prefers-reduced-motion: no-preference` ; pour un spectateur qui a demandé un mouvement
   réduit, rien ne bouge.
 - Rien n'est lu à voix haute par défaut. Une case, décochée, permet au spectateur d'entendre chaque résultat par la
-  synthèse vocale du navigateur, dans la langue de la page. Les résultats sont dits l'un après l'autre ; décocher la
+  synthèse vocale du navigateur, dans la langue du formulaire. Les résultats sont dits l'un après l'autre ; décocher la
   case les arrête.
 
 ## Sans son script

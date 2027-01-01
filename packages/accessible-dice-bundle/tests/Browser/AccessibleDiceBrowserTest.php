@@ -167,9 +167,10 @@ final class AccessibleDiceBrowserTest extends TestCase
         $browser = $this->open();
         $browser->executeScript(<<<'JS'
             window.said = [];
+            window.languages = [];
             window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
             Object.defineProperty(window, 'speechSynthesis', {value: {
-                speak: (utterance) => window.said.push(utterance.text),
+                speak: (utterance) => window.said.push(utterance.text) && window.languages.push(utterance.lang),
                 cancel: () => window.said.push('cancelled'),
             }});
             JS);
@@ -177,6 +178,7 @@ final class AccessibleDiceBrowserTest extends TestCase
         $browser->findElement(WebDriverBy::cssSelector('input[type=checkbox]'))->click();
         $this->drop($browser, 'One.', 'Two.');
         self::assertSame(['One.', 'Two.'], $this->read($browser, 'window.said'));
+        self::assertSame(['fr', 'fr'], $this->read($browser, 'window.languages'));
 
         $browser->findElement(WebDriverBy::cssSelector('input[type=checkbox]'))->click();
         self::assertSame(['One.', 'Two.', 'cancelled'], $this->read($browser, 'window.said'));

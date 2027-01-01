@@ -46,6 +46,8 @@ final class AccessibleDiceExtensionTest extends TestCase
         self::assertSame(['roll', ['name' => '_token', 'value' => 'abc'], 'second', 'polite'], [$view['field'], $view['token'], $view['id'], $view['politeness']]);
         self::assertSame(\sprintf('Aelis rolled. 1d6: %1$d. Total %1$d.', $total), $view['announcement']);
         self::assertSame('6-sided die', $view['choices'][0]['label']);
+        self::assertSame('en', $view['locale']);
+        self::assertNull($extension->view('/roll')['locale']);
         self::assertSame('assertive', $extension->view('/roll')['politeness']);
         self::assertSame('Total %total%', $extension->view('/roll', locale: 'fr')['sentences']['total']);
         self::assertSame('%name% a lancé. %roll%', $extension->view('/roll')['sentences']['by']);

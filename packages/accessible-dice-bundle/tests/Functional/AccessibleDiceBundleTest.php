@@ -95,4 +95,27 @@ final class AccessibleDiceBundleTest extends KernelTestCase
         ), $html);
         self::assertStringNotContainsString('checked>', substr($html, (int) strpos($html, 'target="speak"'), 100));
     }
+
+    public function testAFormInAnotherLanguageThanThePageSaysSo(): void
+    {
+        $english = $this->draw("locale: 'en'");
+
+        self::assertStringContainsString('action="/roll" lang="en"', $english);
+
+        foreach (['<legend>Die</legend>', 'Faces of the coin', '>How many<', '"One fewer"', '"One more"', '>Modifier<', '>Roll <output', 'Read the results aloud', '>Roll the dice<', 'aria-label="Result"'] as $words) {
+            self::assertStringContainsString($words, $english);
+        }
+
+        self::assertStringContainsString('action="/roll" lang="fr-CA"', $this->draw("locale: 'fr_CA'"));
+        self::assertStringNotContainsString(' lang=', $this->draw("id: 'dice'"));
+    }
+
+    private function draw(string $arguments): string
+    {
+        self::bootKernel();
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        return $twig->createTemplate("{{ accessible_dice('/roll', ".$arguments.') }}')->render();
+    }
 }
