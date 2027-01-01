@@ -10,6 +10,9 @@ use Tilttek\AccessibleDiceBundle\Application\FaceDescriber;
 use Tilttek\AccessibleDiceBundle\Application\FaceDescription;
 use Tilttek\AccessibleDiceBundle\Application\Words;
 use Tilttek\AccessibleDiceBundle\Tests\Unit\Fixture\Dice;
+use Tilttek\Dice\Custom\CustomDice;
+use Tilttek\Dice\Custom\DieDefinition;
+use Tilttek\Dice\Custom\Face;
 use Tilttek\Dice\Exception\CannotRoll;
 
 #[CoversClass(FaceDescriber::class)]
@@ -42,6 +45,28 @@ final class FaceDescriberTest extends TestCase
         self::assertSame('Ruby: a diamond', $describer->describe('gem', 'en')[0]->description);
         self::assertSame('Ruby', $describer->labels('en')['gem']['ruby']);
         self::assertSame('Pile', $describer->labels()['coin']['heads']);
+    }
+
+    public function testTheTextsARollMayGiveAreThoseTheTranslatorChanges(): void
+    {
+        $describer = new FaceDescriber(Dice::customDice(), new Words(Dice::translator()));
+
+        self::assertEqualsCanonicalizing(['Heads' => 'Pile', 'Tails' => 'Face', 'gem.ruby' => 'Rubis', 'coin' => 'pièce'], $describer->texts(['coin', 'sword']));
+        self::assertSame(['gem.ruby' => 'Ruby'], $describer->texts(['coin'], 'en'));
+        self::assertSame([], new FaceDescriber(Dice::customDice())->texts(['coin']));
+    }
+
+    public function testTheValueOfAFaceTakesTheMinusSign(): void
+    {
+        $describer = new FaceDescriber(new CustomDice(new DieDefinition('fate', new Face('minus', 'Minus', -1), new Face('plus', 'Plus', 1))));
+
+        self::assertSame(["Minus: worth \u{2212}1", 'Plus: worth 1'], array_column($describer->describe('fate'), 'description'));
+    }
+
+    public function testANumberIsWrittenWithItsSign(): void
+    {
+        self::assertSame(["\u{2212}2", '0', '2'], array_map(Words::number(...), [-2, 0, 2]));
+        self::assertSame(["\u{2212}2", '0', '+2'], [Words::number(-2, true), Words::number(0, true), Words::number(2, true)]);
     }
 
     public function testAnUnknownDieIsRefused(): void

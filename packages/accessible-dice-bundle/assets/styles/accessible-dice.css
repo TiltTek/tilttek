@@ -8,6 +8,11 @@
     gap: 1rem;
 }
 
+/* The classes below set a display, which would show what the script has not started yet. */
+.tilttek-accessible-dice [hidden] {
+    display: none;
+}
+
 .tilttek-accessible-dice__dice {
     display: flex;
     flex-wrap: wrap;

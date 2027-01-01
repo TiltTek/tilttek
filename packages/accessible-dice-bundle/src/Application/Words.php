@@ -32,6 +32,8 @@ final readonly class Words
         'shape.blank' => 'a blank face',
         'roll.with_dice' => '%expression%: %dice%. %outcome%.',
         'roll.without_dice' => '%expression%: %outcome%.',
+        'roll.many' => '%expression%: %count% dice. %outcome%.',
+        'roll.partial' => '%expression%: %outcome%. Too many dice to list.',
         'roll.total' => 'Total %total%',
         'roll.gave' => 'Result: %text%',
         'roll.nothing' => 'No result',
@@ -45,6 +47,19 @@ final readonly class Words
         private ?TranslatorInterface $translator = null,
         private string $diceDomain = 'tilttek_dice',
     ) {
+    }
+
+    /**
+     * A number with the minus sign a screen reader says as "minus", where a hyphen may be read as a dash or not at all;
+     * a modifier also with its plus sign.
+     */
+    public static function number(int $number, bool $plus = false): string
+    {
+        return match (true) {
+            $number < 0 => "\u{2212}".abs($number),
+            $plus && $number > 0 => '+'.$number,
+            default => (string) $number,
+        };
     }
 
     /**

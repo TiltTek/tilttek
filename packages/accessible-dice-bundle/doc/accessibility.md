@@ -16,6 +16,7 @@ What the form does, by default, for each way of using it.
   as a whole sentence. The region is emptied, then written, so that two equal results are both announced. The roll the
   form was answered with is announced when the page loads, and each roll of a dice tower on the page as it falls.
   `politeness: assertive` announces at once.
+- Rolls that fall within a tenth of a second are written together, in order, and read as one announcement.
 
 ## Keyboards and pointers
 
@@ -29,9 +30,11 @@ What the form does, by default, for each way of using it.
 - The roll moves only under `prefers-reduced-motion: no-preference`; for a viewer who asked for reduced motion,
   nothing moves.
 - Nothing is read aloud by default. A box, unticked, lets the viewer hear each result through the speech of the
-  browser, in the language of the page.
+  browser, in the language of the form. Results are spoken one after the other; clearing the box stops them.
+  A browser without speech does not show the box.
 
 ## Without its script
 
 The form sends the choice, and the server builds and rolls its expression: it rolls the same without its script. The
-result it is answered with is in the live region of the page.
+result it is answered with is in the live region of the page. The two buttons of the count, the expression and the box
+are hidden until the script starts.

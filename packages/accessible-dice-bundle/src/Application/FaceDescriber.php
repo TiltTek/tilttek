@@ -41,7 +41,7 @@ final readonly class FaceDescriber
         }
 
         if (null !== $face->value) {
-            $details[] = $this->words->word('face.value', ['%value%' => $face->value], $locale);
+            $details[] = $this->words->word('face.value', ['%value%' => Words::number($face->value)], $locale);
         }
 
         $description = [] === $details ? $label : $this->words->word('face.description', ['%label%' => $label, '%details%' => implode(', ', $details)], $locale);
@@ -66,5 +66,32 @@ final readonly class FaceDescriber
         }
 
         return $labels;
+    }
+
+    /**
+     * The texts a roll may give, by what it gives — a translation key, `gem.ruby` —, in the language of the page: the
+     * labels of the faces, and the words of lists the application names. Those that stay the same are left out.
+     *
+     * @param list<string> $more
+     *
+     * @return array<array-key, string>
+     */
+    public function texts(array $more = [], ?string $locale = null): array
+    {
+        $texts = [];
+
+        foreach ($this->dice->all() as $die) {
+            $more = [...$more, ...array_column($die->faces, 'label')];
+        }
+
+        foreach ($more as $text) {
+            $word = $this->words->label($text, $locale);
+
+            if ($word !== $text) {
+                $texts[$text] = $word;
+            }
+        }
+
+        return $texts;
     }
 }

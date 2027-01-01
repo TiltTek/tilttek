@@ -26,4 +26,5 @@
 |---|---|
 | `assets/src/dice_controller.js` | The controller `tilttek--accessible-dice-bundle--dice` |
 | `assets/src/lib/dice.js` | The expression of a choice and the sentences of the rolls |
+| `assets/src/lib/announcer.js` | The queue of the announcements |
 | `assets/styles/accessible-dice.css` | The stylesheet: the targets, the focus, the shapes and the motion |

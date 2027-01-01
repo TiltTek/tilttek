@@ -6,6 +6,42 @@ All notable changes to `tilttek/accessible-dice-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `accessible_dice()` takes `texts`, the words of the lists to translate in a live roll, and `FaceDescriber::texts()`
+  gives the table.
+
+### Changed
+
+- Past 20 dice, the announcement of an instruction gives how many there are and the total, without naming each:
+  `100d6: 100 dice. Total 350.` A roll of the tower whose detail was cut says that its dice are too many to list.
+
+### Fixed
+
+- Rolls that fall together are all announced, in order: only the last one was, and the others were never heard nor
+  shown. The voice no longer cuts a result to start the next; clearing the box silences it, as does taking the form out
+  of the page.
+- The result stays when the form is taken out of the page and put back at once: its region came back empty.
+- An emptied modifier counts as zero: the roll was refused, although the field is optional.
+- The whole numbers a number field accepts, `02`, `2.0` or `1e1`, are read as such by the server and by the expression
+  shown: the server refused them, and the page showed one die for `1e1`.
+- A negative total is announced with the minus sign, U+2212, on the page as in PHP, and so are a negative die, a
+  negative number in a list and the value of a face: a screen reader may leave a hyphen out, and say 3 for −3.
+- `accessible_dice()` with a `locale` writes the whole form in that language, and says so in its `lang`: its legend,
+  labels and buttons stayed in the language of the page, and the voice read the result with its accent.
+- The expression follows the fields when the form is reset: it kept the former choice until the next change.
+- Without its script, the form no longer shows the buttons, the expression and the box that only the script makes work.
+- The box that reads the results aloud is not shown by a browser that cannot speak: ticking it did nothing.
+- A roll that gives a text says it in the language of the page as it falls: the translation key, `gem.ruby`, was said
+  until the page was loaded again. A face the form does not name takes its name from the tower.
+- The colours of the faces show under a content security policy that refuses inline styles: the colour is an attribute
+  of the shape, now an `svg` element, in place of a `style` attribute.
+- A name or a text that holds a placeholder, such as `%roll%`, is said as it is in a live roll: it repeated the result.
+
 ## 0.1.10-alpha - 2026-12-29
 
 ### Security

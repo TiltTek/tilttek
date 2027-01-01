@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd8dc144ddb6fb4c2a3e8d13d18a6b0497b9fc769c105b426a6eaa03c70a0b9d -->
+<!-- phil-dev source-sha256=427ce8ee8ac101a7d920f53f24229a7ad21a890e74650b590e8359d887f8ca59 -->
 # Référence
 
 | Type | Rôle |
@@ -27,4 +27,5 @@
 |---|---|
 | `assets/src/dice_controller.js` | Le contrôleur `tilttek--accessible-dice-bundle--dice` |
 | `assets/src/lib/dice.js` | L'expression d'un choix et les phrases des jets |
+| `assets/src/lib/announcer.js` | La file des annonces |
 | `assets/styles/accessible-dice.css` | La feuille de style : les cibles, le focus, les formes et le mouvement |

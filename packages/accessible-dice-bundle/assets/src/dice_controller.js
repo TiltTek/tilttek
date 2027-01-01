@@ -1,5 +1,10 @@
 import { Controller } from '@hotwired/stimulus';
+import { Announcer } from './lib/announcer.js';
 import { announcementOf, count, expression } from './lib/dice.js';
+
+function canSpeak() {
+    return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+}
 
 /**
  * The accessible dice form: shows the expression the choice makes, steps how many dice with its two buttons, and
@@ -9,29 +14,70 @@ import { announcementOf, count, expression } from './lib/dice.js';
  *
  *     <form data-controller="tilttek--accessible-dice-bundle--dice"
  *           data-action="submit->tilttek--accessible-dice-bundle--dice#roll
- *                        tilttek--dice-tower-bundle--tower:drop@window->tilttek--accessible-dice-bundle--dice#announce">
+ *                        reset->tilttek--accessible-dice-bundle--dice#reset
+ *                        tilttek--dice-tower-bundle--tower:drop@window->tilttek--accessible-dice-bundle--dice#announce
+ *                        turbo:morph@document->tilttek--accessible-dice-bundle--dice#enhance">
  *         …
  *         <div role="status" aria-live="polite" data-tilttek--accessible-dice-bundle--dice-target="live"></div>
  *     </form>
  */
 export default class extends Controller {
-    static targets = ['die', 'count', 'modifier', 'expression', 'speak', 'live'];
+    static targets = ['die', 'count', 'modifier', 'expression', 'speak', 'live', 'enhanced'];
     static values = {
         labels: { type: Object, default: {} },
+        texts: { type: Object, default: {} },
         sentences: { type: Object, default: {} },
         delay: { type: Number, default: 100 },
     };
 
-    connect() {
-        this.update();
+    initialize() {
+        this.announcer = new Announcer(
+            (text) => {
+                if (this.hasLiveTarget) {
+                    this.liveTarget.textContent = text;
+                }
+            },
+            () => this.delayValue,
+        );
+        this.answered = false;
+    }
 
-        if (this.hasLiveTarget && '' !== this.liveTarget.textContent.trim()) {
-            this.say(this.liveTarget.textContent.trim());
+    connect() {
+        this.enhance();
+        const answer = this.hasLiveTarget ? this.liveTarget.textContent.trim() : '';
+
+        if ('' !== answer) {
+            this.announcer.say(answer);
+
+            // Stimulus connects the same instance again when the form is put back: its result was read already.
+            if (!this.answered) {
+                this.speak(answer);
+            }
         }
+
+        this.answered = true;
     }
 
     disconnect() {
-        clearTimeout(this.timer);
+        clearTimeout(this.resetTimer);
+        this.announcer.flush();
+
+        if (this.hasSpeakTarget && this.speakTarget.checked) {
+            this.silence();
+        }
+    }
+
+    /**
+     * Shows what only this script makes work, where it can. A page that Turbo morphs takes back the `hidden` of the
+     * server without connecting the controller again.
+     */
+    enhance() {
+        for (const element of this.enhancedTargets) {
+            // The box is of no use to a browser that has no voice.
+            element.hidden = this.hasSpeakTarget && element.contains(this.speakTarget) && !canSpeak();
+        }
+
+        this.update();
     }
 
     update() {
@@ -47,6 +93,11 @@ export default class extends Controller {
             modifier,
             this.countTarget.max,
         );
+    }
+
+    reset() {
+        // The event comes before the fields change.
+        this.resetTimer = setTimeout(() => this.update());
     }
 
     fewer() {
@@ -71,7 +122,7 @@ export default class extends Controller {
     }
 
     announce(event) {
-        const text = announcementOf(event.detail, this.sentencesValue, this.labelsValue);
+        const text = announcementOf(event.detail, this.sentencesValue, this.labelsValue, this.textsValue);
 
         if ('' !== text) {
             this.say(text);
@@ -83,18 +134,29 @@ export default class extends Controller {
             return;
         }
 
-        // Emptied first, then written: a screen reader announces the change, even of the same sentence twice.
-        this.liveTarget.textContent = '';
-        clearTimeout(this.timer);
-        this.timer = setTimeout(() => {
-            this.liveTarget.textContent = text;
-        }, this.delayValue);
+        this.announcer.say(text);
+        this.speak(text);
+    }
 
-        if (this.hasSpeakTarget && this.speakTarget.checked && 'speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = document.documentElement.lang || '';
+    speak(text) {
+        if (!this.hasSpeakTarget || !this.speakTarget.checked || !canSpeak()) {
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = this.element.closest('[lang]')?.lang ?? '';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    hush() {
+        if (!this.speakTarget.checked) {
+            this.silence();
+        }
+    }
+
+    silence() {
+        if (canSpeak()) {
             window.speechSynthesis.cancel();
-            window.speechSynthesis.speak(utterance);
         }
     }
 

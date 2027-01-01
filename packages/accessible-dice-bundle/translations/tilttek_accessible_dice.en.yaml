@@ -18,6 +18,8 @@ shape:
 roll:
     with_dice: '%expression%: %dice%. %outcome%.'
     without_dice: '%expression%: %outcome%.'
+    many: '%expression%: %count% dice. %outcome%.'
+    partial: '%expression%: %outcome%. Too many dice to list.'
     total: 'Total %total%'
     gave: 'Result: %text%'
     nothing: No result

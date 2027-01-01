@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eedabc4329fda796a0e7ecf54c3d234c20cad2ae1cca12f86016088922464179 -->
+<!-- phil-dev source-sha256=4e609388205dfdfad20f9dcca17264b81b7b50572563aa1e55b044b23465e1eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,46 @@
 Tous les changements notables de `tilttek/accessible-dice-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `accessible_dice()` prend `texts`, les mots des listes à traduire dans un jet en direct, et `FaceDescriber::texts()`
+  en donne la table.
+
+### Modifié
+
+- Au-delà de 20 dés, l'annonce d'une instruction donne leur nombre et le total, sans nommer chaque dé : `100d6 : 100
+  dés. Total 350.` Un jet de la tour dont le détail est coupé dit que ses dés sont trop nombreux pour les énumérer.
+
+### Corrigé
+
+- Les jets qui tombent ensemble sont tous annoncés, dans l'ordre : seul le dernier l'était, et les autres n'étaient ni
+  entendus ni montrés. La voix ne coupe plus un résultat pour dire le suivant ; décocher la case la fait taire, comme
+  retirer le formulaire de la page.
+- Le résultat reste quand le formulaire est retiré de la page puis remis aussitôt : sa zone revenait vide.
+- Un modificateur vidé compte pour zéro : le jet était refusé, alors que le champ est facultatif.
+- Les nombres entiers qu'un champ numérique accepte, `02`, `2.0` ou `1e1`, sont lus comme tels par le serveur et par
+  l'expression affichée : le serveur les refusait, et la page montrait un dé pour `1e1`.
+- Un total négatif est annoncé avec le signe moins, U+2212, dans la page comme en PHP ; de même un dé négatif, un nombre
+  négatif dans une liste et la valeur d'une face : un lecteur d'écran peut taire un trait d'union, et dire 3 pour −3.
+- `accessible_dice()` avec un `locale` écrit tout le formulaire dans cette langue, et le dit dans son `lang` : sa
+  légende, ses étiquettes et ses boutons restaient dans la langue de la page, et la voix lisait le résultat avec son
+  accent.
+- L'expression suit les champs quand le formulaire est remis à zéro : elle gardait l'ancien choix jusqu'au changement
+  suivant.
+- Sans son script, le formulaire ne montre plus les boutons, l'expression et la case que seul le script fait marcher.
+- La case qui lit les résultats à voix haute n'est pas montrée par un navigateur qui ne sait pas parler : la cocher ne
+  faisait rien.
+- Un jet qui donne un texte le dit dans la langue de la page dès qu'il tombe : la clé de traduction, `gem.ruby`, était
+  dite jusqu'au rechargement. Une face que le formulaire ne nomme pas prend le nom que lui donne la tour.
+- Les couleurs des faces se voient sous une politique de sécurité du contenu qui refuse les styles en ligne : la couleur
+  est un attribut de la forme, désormais un élément `svg`, au lieu d'un attribut `style`.
+- Un nom ou un texte qui contient un paramètre, tel que `%roll%`, est dit tel quel dans un jet en direct : il répétait
+  le résultat.
 
 ## 0.1.10-alpha - 2026-12-29
 

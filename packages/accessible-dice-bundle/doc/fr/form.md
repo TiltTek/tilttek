@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=ad2ecbe9cc2e254b44b62a82fea742d27d577cb6a1d6785528772c2f031a0400 -->
+<!-- phil-dev source-sha256=91a239a206380ccd09bbaf4e4360590ee70e26388c198238f402cde796e00ac2 -->
 # Le formulaire
 
 ```twig
 {{ accessible_dice(path('table_roll', {table: table.id}), token: {name: '_token', value: csrf_token('roll')}, result: result, name: app.user.displayName) }}
 ```
 
-`accessible_dice(action, field, token, result, name, politeness, id, locale)` dessine le formulaire :
+`accessible_dice(action, field, token, result, name, politeness, id, locale, texts)` dessine le formulaire :
 
 | Argument | Valeur par défaut | Ce qu'il règle |
 |---|---|---|
@@ -16,7 +16,8 @@
 | `name` | `null` | Le nom du lanceur, dit avant ce jet |
 | `politeness` | la configuration | `polite` ou `assertive` |
 | `id` | `null` | Ce par quoi commencent les identifiants du formulaire : une lettre, puis jusqu'à 63 lettres, chiffres, `_` ou `-` ; avec null, `tilttek-accessible-dice-` et un suffixe aléatoire, pour que chaque formulaire dessiné ait le sien |
-| `locale` | celle de la requête | La langue des mots et des libellés |
+| `locale` | celle de la requête | La langue de tout le formulaire, écrite dans son `lang` ; elle demande son fichier de traduction, sinon les mots sont ceux de la langue de repli |
+| `texts` | `[]` | Les mots des listes à traduire dans un jet en direct |
 
 ## Le choix envoyé
 
@@ -42,14 +43,20 @@ public function roll(Request $request, AccessibleDice $dice, DiceRolls $rolls): 
 ```
 
 `expression()` accepte un dé que la configuration offre, un nombre de 1 jusqu'à la limite de dés et un modificateur de
--1000 à 1000, en nombres entiers ou en leur texte, et lève `InvalidChoice` pour tout le reste. Avec une tour de dés,
-lancez plutôt dans la tour de la table : `$tower->roll($table, $dice->expression(...), $member)`.
+-1000 à 1000, en nombres entiers ou en leur texte, et lève `InvalidChoice` pour tout le reste. Un modificateur vide vaut
+zéro. Un texte se lit comme un champ numérique l'écrit : `02`, `2.0` et `1e1` sont des nombres entiers, `1.5` non. Avec
+une tour de dés, lancez plutôt dans la tour de la table : `$tower->roll($table, $dice->expression(...), $member)`.
 
 ## Annoncer le résultat
 
 La phrase nomme chaque dé — la face d'un dé personnalisé par son libellé —, dit un dé qui n'a pas compté, puis le total
 ou ce que le jet a donné : `Aelis rolled. 2d6+1: 4, 3. Total 8.` Le formulaire annonce le `result` qu'on lui donne ;
 `accessible_dice_announcement(result, name)` donne la même phrase ailleurs, et `RollAnnouncer` en PHP.
+Un nombre négatif prend le signe moins, U+2212, comme sur une ligne.
+
+Au-delà de 20 dés, une instruction donne leur nombre au lieu de chacun : `100d6 : 100 dés. Total 350.` Des faces sans
+valeur ne font pas de total : ce qu'elles ont donné est toujours dit, une fois. Un jet en direct dont la tour a coupé le
+détail dit son total, puis que ses dés sont trop nombreux pour les énumérer.
 
 ## Le jet sur une ligne
 
@@ -88,3 +95,7 @@ seule fois :
 {{ dice_tower(table, names, announce: false) }}
 {{ accessible_dice(path('table_roll', {table: table.id})) }}
 ```
+
+Les libellés des faces sont traduits dans un jet en direct sans qu'on les nomme. Les mots d'une liste, `2L[coin,gem]`,
+ne sont pas connus d'avance : nommez-les, `texts: ['coin', 'gem']`. Un mot non nommé reste tel quel jusqu'au
+rechargement de la page.

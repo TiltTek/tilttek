@@ -18,6 +18,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\ProcessManager\WebServerManager;
 use Tilttek\AccessibleDiceBundle\Tests\Functional\App\TestKernel;
+use Tilttek\DiceBundle\Application\DiceRolls;
 use Twig\Environment;
 
 /**
@@ -38,6 +39,8 @@ final class AccessibleDiceBrowserTest extends TestCase
     private const int PORT = 9183;
 
     private const string STIMULUS = __DIR__.'/node_modules/@hotwired/stimulus/dist/stimulus.js';
+
+    private const string RESULT = 'document.querySelector("[role=status]").textContent';
 
     private static ?WebServerManager $server = null;
 
@@ -74,9 +77,18 @@ final class AccessibleDiceBrowserTest extends TestCase
 
         copy(self::STIMULUS, $root.'/stimulus.js');
         copy($assets.'/src/dice_controller.js', $root.'/dice_controller.js');
+        copy($assets.'/src/lib/announcer.js', $root.'/lib/announcer.js');
         copy($assets.'/src/lib/dice.js', $root.'/lib/dice.js');
         copy($assets.'/styles/accessible-dice.css', $root.'/accessible-dice.css');
-        file_put_contents($root.'/index.html', self::page());
+
+        foreach (self::forms() as $name => $form) {
+            file_put_contents($root.'/'.$name.'.html', self::page($form));
+        }
+
+        $page = (string) file_get_contents($root.'/index.html');
+        file_put_contents($root.'/silent.html', str_replace('<head>', '<head><script>delete window.speechSynthesis</script>', $page));
+        file_put_contents($root.'/strict.html', str_replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="style-src \'self\'">', $page));
+        file_put_contents($root.'/bare.html', preg_replace('{<script.*</script>}s', '', $page));
 
         self::$server = new WebServerManager($root, self::HOST, self::PORT);
         self::$server->start();
@@ -108,6 +120,24 @@ final class AccessibleDiceBrowserTest extends TestCase
         self::assertSame('2d{coin}+5', $this->read($browser, 'document.querySelector("output").textContent'));
     }
 
+    public function testTheExpressionFollowsAResetOfTheForm(): void
+    {
+        $browser = $this->open();
+        $reset = function (string $script) use ($browser): mixed {
+            $browser->executeScript('document.querySelector("form").reset()');
+            $browser->findElement(WebDriverBy::cssSelector('input[value="coin"]'))->click();
+            $browser->findElement(WebDriverBy::cssSelector('[aria-label="Un de plus"]'))->click();
+            $browser->findElement(WebDriverBy::cssSelector('input[name="dice[modifier]"]'))->clear()->sendKeys('4');
+            self::assertSame('2d{coin}+4', $this->read($browser, 'document.querySelector("output").textContent'));
+
+            return $browser->executeAsyncScript($script.'; setTimeout((done) => done(document.querySelector("output").textContent), 50, arguments[arguments.length - 1])');
+        };
+
+        self::assertSame('1d6', $reset('document.querySelector("form").reset()'));
+        self::assertSame('1d6', $reset('const button = document.createElement("button"); button.type = "reset"; document.querySelector("form").append(button); button.click()'));
+        self::assertSame('2d{coin}+4', $reset('document.addEventListener("reset", (event) => event.preventDefault(), {once: true}); document.querySelector("form").reset()'));
+    }
+
     public function testARollOfTheTowerIsAnnouncedPolitely(): void
     {
         $browser = $this->open();
@@ -121,10 +151,60 @@ final class AccessibleDiceBrowserTest extends TestCase
                 view: {name: 'Brom'},
             }}));
             JS);
-        $browser->wait(2)->until(static fn (JavaScriptExecutor $client): bool => '' !== $client->executeScript('return document.querySelector("[role=status]").textContent'));
+        $this->waitForTheResult($browser);
 
-        self::assertSame('Brom a lancé. 2d{coin} : Pile, Face. Total 1.', $this->read($browser, 'document.querySelector("[role=status]").textContent'));
+        self::assertSame('Brom a lancé. 2d{coin} : Pile, Face. Total 1.', $this->read($browser, self::RESULT));
         self::assertFalse($this->read($browser, 'document.querySelector("[data-tilttek--accessible-dice-bundle--dice-target=speak]").checked'));
+    }
+
+    public function testTheRollsThatFallTogetherAreAllAnnounced(): void
+    {
+        $browser = $this->open();
+        $this->drop($browser, 'Brom : 3.', 'Aelis : 5.');
+        $this->waitForTheResult($browser);
+
+        self::assertSame('Brom : 3. Aelis : 5.', $this->read($browser, self::RESULT));
+    }
+
+    public function testTheResultStaysWhenTheFormIsTakenOutAndPutBack(): void
+    {
+        $browser = $this->open('answered');
+
+        self::assertSame('', $this->read($browser, self::RESULT));
+        $browser->executeAsyncScript(<<<'JS'
+            const done = arguments[arguments.length - 1];
+            const form = document.querySelector('form');
+            form.remove();
+            setTimeout(() => {
+                document.body.append(form);
+                setTimeout(done, 50);
+            }, 50);
+            JS);
+        $this->waitForTheResult($browser);
+
+        self::assertSame('Aelis a lancé. 3 : Total 3.', $this->read($browser, self::RESULT));
+    }
+
+    public function testTheVoiceSaysEachResultAndStopsWhenTheBoxIsCleared(): void
+    {
+        $browser = $this->open();
+        $browser->executeScript(<<<'JS'
+            window.said = [];
+            window.languages = [];
+            window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+            Object.defineProperty(window, 'speechSynthesis', {value: {
+                speak: (utterance) => window.said.push(utterance.text) && window.languages.push(utterance.lang),
+                cancel: () => window.said.push('cancelled'),
+            }});
+            JS);
+        $this->drop($browser, 'Unheard.');
+        $browser->findElement(WebDriverBy::cssSelector('input[type=checkbox]'))->click();
+        $this->drop($browser, 'One.', 'Two.');
+        self::assertSame(['One.', 'Two.'], $this->read($browser, 'window.said'));
+        self::assertSame(['fr', 'fr'], $this->read($browser, 'window.languages'));
+
+        $browser->findElement(WebDriverBy::cssSelector('input[type=checkbox]'))->click();
+        self::assertSame(['One.', 'Two.', 'cancelled'], $this->read($browser, 'window.said'));
     }
 
     public function testTheTargetsAreLarge(): void
@@ -137,6 +217,40 @@ final class AccessibleDiceBrowserTest extends TestCase
                 self::assertGreaterThanOrEqual(44, $target->getSize()->getWidth(), $selector);
             }
         }
+    }
+
+    public function testWhatNeedsTheScriptShowsOnlyOnceItStarts(): void
+    {
+        $shown = '[...document.querySelectorAll("[data-tilttek--accessible-dice-bundle--dice-target=enhanced]")].map((element) => element.checkVisibility())';
+        $browser = $this->browser();
+        $browser->request('GET', '/bare.html');
+        self::assertSame([false, false, false, false], $this->read($browser, $shown));
+
+        $browser = $this->open();
+        self::assertSame([true, true, true, true], $this->read($browser, $shown));
+
+        $browser->executeScript('document.querySelectorAll("[data-tilttek--accessible-dice-bundle--dice-target=enhanced]").forEach((element) => { element.hidden = true; }); document.querySelector("output").textContent = "1d4"');
+        self::assertSame([false, false, false, false], $this->read($browser, $shown));
+        $browser->executeScript('document.documentElement.dispatchEvent(new CustomEvent("turbo:morph", {bubbles: true}))');
+        self::assertSame([true, true, true, true], $this->read($browser, $shown));
+        self::assertSame('1d6', $this->read($browser, 'document.querySelector("output").textContent'));
+    }
+
+    public function testTheBoxIsNotOfferedByABrowserWithoutAVoice(): void
+    {
+        $browser = $this->open('silent');
+
+        self::assertFalse($this->read($browser, 'document.querySelector(".tilttek-accessible-dice__speak").checkVisibility()'));
+        self::assertTrue($this->read($browser, 'document.querySelector("output").checkVisibility()'));
+    }
+
+    public function testTheColourOfAFaceShowsUnderAStrictContentSecurityPolicy(): void
+    {
+        $colour = 'getComputedStyle(document.querySelector(".tilttek-accessible-dice__shape--square")).backgroundColor';
+        $browser = $this->open('strict');
+
+        self::assertSame('rgb(51, 102, 153)', $this->read($browser, $colour));
+        self::assertSame('24px', $this->read($browser, str_replace('backgroundColor', 'inlineSize', $colour)));
     }
 
     public function testTheRollMovesOnlyWithoutAReducedMotion(): void
@@ -153,17 +267,37 @@ final class AccessibleDiceBrowserTest extends TestCase
         return (bool) $browser->executeScript('return document.querySelector("form").classList.contains("is-rolling")');
     }
 
-    private function open(bool $reducedMotion = false): Client
+    private function drop(Client $browser, string ...$texts): void
+    {
+        $browser->executeScript(<<<'JS'
+            for (const text of arguments[0]) {
+                window.dispatchEvent(new CustomEvent('tilttek--dice-tower-bundle--tower:drop', {detail: {text}}));
+            }
+            JS, [$texts]);
+    }
+
+    private function waitForTheResult(Client $browser): void
+    {
+        $browser->wait(5)->until(static fn (JavaScriptExecutor $client): bool => '' !== $client->executeScript('return '.self::RESULT));
+    }
+
+    private function open(string $page = 'index', bool $reducedMotion = false): Client
+    {
+        $browser = $this->browser($reducedMotion);
+        $browser->request('GET', '/'.$page.'.html');
+        $browser->wait(5)->until(static fn (JavaScriptExecutor $client): bool => true === $client->executeScript('return document.querySelector("[aria-label=\'Un de plus\']")?.checkVisibility()'));
+
+        return $browser;
+    }
+
+    private function browser(bool $reducedMotion = false): Client
     {
         $key = $reducedMotion ? 'reduced' : 'default';
         $arguments = ['--headless', '--disable-gpu', '--window-size=1200,1600', ...($reducedMotion ? ['--force-prefers-reduced-motion'] : [])];
         // A chromedriver of its own for each mode, on a port of the suite, apart from the default one of other suites.
         self::$browsers[$key] ??= Client::createChromeClient(null, $arguments, ['port' => $reducedMotion ? self::PORT + 2 : self::PORT + 1], 'http://'.self::HOST.':'.self::PORT);
-        $browser = self::$browsers[$key];
-        $browser->request('GET', '/index.html');
-        $browser->wait(5)->until(static fn (JavaScriptExecutor $client): bool => true === $client->executeScript('return document.documentElement.dataset.started === "true"'));
 
-        return $browser;
+        return self::$browsers[$key];
     }
 
     private function read(Client $browser, string $expression): mixed
@@ -172,9 +306,12 @@ final class AccessibleDiceBrowserTest extends TestCase
     }
 
     /**
-     * The form as the bundle draws it, in French, on a page that starts its controller.
+     * The forms as the bundle draws them, in French, by the name of their page: the plain one, and one answered with a
+     * roll whose region stays empty long enough to act meanwhile.
+     *
+     * @return array<string, string>
      */
-    private static function page(): string
+    private static function forms(): array
     {
         $kernel = new TestKernel('test', true);
         $kernel->boot();
@@ -183,9 +320,23 @@ final class AccessibleDiceBrowserTest extends TestCase
         Assert::assertInstanceOf(ContainerInterface::class, $container);
         $twig = $container->get('twig');
         Assert::assertInstanceOf(Environment::class, $twig);
-        $form = $twig->createTemplate("{{ accessible_dice('/roll') }}")->render();
+        $rolls = $container->get(DiceRolls::class);
+        Assert::assertInstanceOf(DiceRolls::class, $rolls);
+        $draw = static fn (string $arguments = ''): string => $twig->createTemplate("{{ accessible_dice('/roll'".$arguments.') }}')->render(['result' => $rolls->roll('3')]);
+        $forms = [
+            'index' => $draw(),
+            'answered' => str_replace('<form ', '<form data-tilttek--accessible-dice-bundle--dice-delay-value="2000" ', $draw(", result: result, name: 'Aelis'")),
+        ];
         $kernel->shutdown();
 
+        return $forms;
+    }
+
+    /**
+     * A page that starts the controller of its form.
+     */
+    private static function page(string $form): string
+    {
         return <<<HTML
             <!doctype html>
             <html lang="fr">
@@ -198,7 +349,6 @@ final class AccessibleDiceBrowserTest extends TestCase
                 import { Application } from '@hotwired/stimulus';
                 import Dice from './dice_controller.js';
                 Application.start().register('tilttek--accessible-dice-bundle--dice', Dice);
-                document.documentElement.dataset.started = 'true';
             </script>
             </head>
             <body>{$form}</body>

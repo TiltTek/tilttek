@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ed195f95a21045cfacbc2b3cf52311fe4b5a3cc123b6607a4e9f781f99a4d92 -->
+<!-- phil-dev source-sha256=0496d6b3624451bb022d1245044287078592f7d4d89abace34035e7ed5bf8713 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.5.0-alpha.
 - `TowerEntry` donne `droppedAt`, et sa charge utile `dropped_at` : quand le jet est tombé dans la tour, parfois bien
   après avoir été lancé.
 - Les valeurs `stopped`, `group` et `partial` du contrôleur, et leurs mots dans les catalogues.
+- `dice_tower()` prend `texts`, les mots des listes à traduire dans un jet en direct.
 
 ### Modifié
 
@@ -45,6 +46,8 @@ La prochaine version est la 0.5.0-alpha.
   lieu de promettre les jets manqués.
 - Un hub qui refuse la connexion, son témoin expiré, est rejoint avec un témoin neuf : les jets en direct s'arrêtaient
   sans un mot.
+- Un jet qui donne un texte le dit dans la langue de la page dès qu'il tombe : la clé de traduction, `gem.ruby`, restait
+  affichée jusqu'au rechargement.
 
 ## 0.4.0-alpha - 2026-12-29
 

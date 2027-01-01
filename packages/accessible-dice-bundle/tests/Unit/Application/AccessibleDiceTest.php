@@ -58,6 +58,12 @@ final class AccessibleDiceTest extends TestCase
         yield 'a custom die' => [['die' => 'gem', 'count' => '4'], '4d{gem}'];
         yield 'the most dice and the largest modifiers' => [['die' => 'd4', 'count' => '100', 'modifier' => '-1000'], '100d4-1000'];
         yield 'the largest modifier' => [['die' => 'd4', 'modifier' => '1000'], '1d4+1000'];
+        yield 'an emptied modifier' => [['die' => 'd6', 'modifier' => ''], '1d6'];
+        yield 'a count with a leading zero' => [['die' => 'd6', 'count' => '02'], '2d6'];
+        yield 'a count with a decimal point' => [['die' => 'd6', 'count' => '2.0'], '2d6'];
+        yield 'a count with an exponent' => [['die' => 'd6', 'count' => '1e1'], '10d6'];
+        yield 'a negative modifier with a leading zero' => [['die' => 'd6', 'modifier' => '-03'], '1d6-3'];
+        yield 'a negative zero' => [['die' => 'd6', 'modifier' => '-0'], '1d6'];
     }
 
     /**
@@ -81,6 +87,18 @@ final class AccessibleDiceTest extends TestCase
         yield 'no dice' => [['die' => 'd6', 'count' => '0'], 'The count is a whole number from 1 to 100.'];
         yield 'too many dice' => [['die' => 'd6', 'count' => '101'], 'The count is a whole number from 1 to 100.'];
         yield 'a count that is no number' => [['die' => 'd6', 'count' => '2d6'], 'The count is a whole number from 1 to 100.'];
+        yield 'an emptied count' => [['die' => 'd6', 'count' => ''], 'The count is a whole number from 1 to 100.'];
+        yield 'no dice, with a decimal point' => [['die' => 'd6', 'count' => '0.0'], 'The count is a whole number from 1 to 100.'];
+        yield 'a fraction of a die' => [['die' => 'd6', 'count' => '1.5'], 'The count is a whole number from 1 to 100.'];
+        yield 'too many dice, with an exponent' => [['die' => 'd6', 'count' => '1e3'], 'The count is a whole number from 1 to 100.'];
+        yield 'an integer out of range' => [['die' => 'd6', 'count' => 101], 'The count is a whole number from 1 to 100.'];
+        yield 'an integer below the range' => [['die' => 'd6', 'count' => 0], 'The count is a whole number from 1 to 100.'];
+        yield 'a modifier too large, with a decimal point' => [['die' => 'd6', 'modifier' => '1001.0'], 'The modifier is a whole number from -1000 to 1000.'];
+        yield 'a modifier without end' => [['die' => 'd6', 'modifier' => '1e999'], 'The modifier is a whole number from -1000 to 1000.'];
+        yield 'a modifier no integer holds' => [['die' => 'd6', 'modifier' => '1e300'], 'The modifier is a whole number from -1000 to 1000.'];
+        yield 'a negative modifier no integer holds' => [['die' => 'd6', 'modifier' => '-1e300'], 'The modifier is a whole number from -1000 to 1000.'];
+        yield 'a modifier in hexadecimal' => [['die' => 'd6', 'modifier' => '0x10'], 'The modifier is a whole number from -1000 to 1000.'];
+        yield 'a modifier with a thousands separator' => [['die' => 'd6', 'modifier' => '1,000'], 'The modifier is a whole number from -1000 to 1000.'];
         yield 'a count that is a list' => [['die' => 'd6', 'count' => ['2']], 'The count is a whole number from 1 to 100.'];
         yield 'a modifier too large' => [['die' => 'd6', 'modifier' => '1001'], 'The modifier is a whole number from -1000 to 1000.'];
         yield 'a modifier too small' => [['die' => 'd6', 'modifier' => '-1001'], 'The modifier is a whole number from -1000 to 1000.'];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b6a93c1dc545f39678fe1f95c7c8821a0aa9c77cb4daf0e985a2b0373374343 -->
+<!-- phil-dev source-sha256=b7eceb863566ee6e04f9a0c46a1307fc88aa3a9a7d5bd001647006b1362361eb -->
 # Accessibilité
 
 Ce que le formulaire fait, par défaut, pour chaque façon de l'utiliser.
@@ -17,6 +17,7 @@ Ce que le formulaire fait, par défaut, pour chaque façon de l'utiliser.
   est en train de dire, en une phrase entière. La région est vidée, puis écrite, afin que deux résultats égaux soient
   tous deux annoncés. Le jet dont le formulaire a été répondu est annoncé au chargement de la page, et chaque jet d'une
   tour de dés de la page à mesure qu'il tombe. `politeness: assertive` annonce tout de suite.
+- Les jets qui tombent en moins d'un dixième de seconde sont écrits ensemble, dans l'ordre, et lus en une seule annonce.
 
 ## Claviers et pointeurs
 
@@ -30,9 +31,11 @@ Ce que le formulaire fait, par défaut, pour chaque façon de l'utiliser.
 - Le lancer ne bouge que sous `prefers-reduced-motion: no-preference` ; pour un spectateur qui a demandé un mouvement
   réduit, rien ne bouge.
 - Rien n'est lu à voix haute par défaut. Une case, décochée, permet au spectateur d'entendre chaque résultat par la
-  synthèse vocale du navigateur, dans la langue de la page.
+  synthèse vocale du navigateur, dans la langue du formulaire. Les résultats sont dits l'un après l'autre ; décocher la
+  case les arrête. Un navigateur sans synthèse vocale ne montre pas la case.
 
 ## Sans son script
 
 Le formulaire envoie le choix, et le serveur construit et lance son expression : il lance de la même façon sans son
-script. Le résultat dont il est répondu est dans la région dynamique de la page.
+script. Le résultat dont il est répondu est dans la région dynamique de la page. Les deux boutons du nombre,
+l'expression et la case restent cachés jusqu'au démarrage du script.

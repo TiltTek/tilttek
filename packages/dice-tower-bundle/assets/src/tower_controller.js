@@ -32,6 +32,7 @@ export default class extends Controller {
         entriesUrl: String,
         last: { type: Number, default: 0 },
         faces: { type: Object, default: {} },
+        texts: { type: Object, default: {} },
         names: { type: Object, default: {} },
         dropped: { type: String, default: 'not counted' },
         partial: { type: String, default: 'some dice are not listed' },
@@ -212,7 +213,7 @@ export default class extends Controller {
 
     add(entries) {
         for (const entry of newer(entries.filter(isEntry), this.lastValue)) {
-            const view = entryView(entry, this.facesValue, this.namesValue);
+            const view = entryView(entry, this.facesValue, this.namesValue, this.textsValue);
             this.lastValue = entry.position;
             this.entriesTarget.append(this.item(view));
             const text = entryText(view, this.droppedValue, { partial: this.partialValue, group: this.groupValue });

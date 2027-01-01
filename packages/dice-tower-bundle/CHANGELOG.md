@@ -24,6 +24,7 @@ The next version is 0.5.0-alpha.
 - `TowerEntry` gives `droppedAt`, and its payload `dropped_at`: when the roll fell in the tower, which may be long after
   it was rolled.
 - The values `stopped`, `group` and `partial` of the controller, and their words in the catalogues.
+- `dice_tower()` takes `texts`, the words of the lists to translate in a live roll.
 
 ### Changed
 
@@ -44,6 +45,8 @@ The next version is 0.5.0-alpha.
   promising the missed rolls.
 - A hub that refuses the connection, its cookie expired, is subscribed to again with a new one: the live rolls stopped
   without a word.
+- A roll that gives a text says it in the language of the page as it falls: the translation key, `gem.ruby`, was shown
+  until the page was loaded again.
 
 ## 0.4.0-alpha - 2026-12-29
 

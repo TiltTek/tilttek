@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55cff92a64976f3b2110d792d3364c5480cec49f3351840a4299ba534cf201b7 -->
+<!-- phil-dev source-sha256=261d480470ea3e5ae77c678557a1e6fa59df247d3fcfab2efdf02e2d30f08137 -->
 # La surcouche
 
 ```twig
@@ -6,11 +6,11 @@
 {{ dice_tower(table, names, title: 'The tower', announce: false) }}
 ```
 
-`dice_tower(table, names, title, announce)` dessine la tour d'une table pour un spectateur que le `TableAccess` de
-l'application autorise, et rien pour un autre. La table est une `ResourceReference` ou sa chaîne. Les noms sont ceux
+`dice_tower(table, names, title, announce, texts)` dessine la tour d'une table pour un spectateur que le `TableAccess`
+de l'application autorise, et rien pour un autre. La table est une `ResourceReference` ou sa chaîne. Les noms sont ceux
 des lanceurs que la page peut montrer, par référence : ils n'atteignent que la page du spectateur. Le titre remplace
-celui qui est traduit. Avec `announce` à faux, la liste n'est pas une région dynamique : une interface de dés
-accessible sur la même page annonce plutôt les jets.
+celui qui est traduit. Avec `announce` à faux, la liste n'est pas une région dynamique : une interface de dés accessible
+sur la même page annonce plutôt les jets.
 
 Dessiner la surcouche donne au spectateur l'abonnement au sujet de la table, dans le témoin d'autorisation de la
 réponse.
@@ -26,6 +26,10 @@ d'état dit quand la connexion est perdue, ou quand les jets en direct sont arr�
 
 Dans un groupe, `{4d6, 3d8}kh1`, chaque expression est montrée par son numéro, avec sa somme et ses dés : « groupe 1 :
 14 [5, 4, 3, 2]; groupe 2 : 9 [4, 3, 2] (non compté) ». Un jet de plus de 500 dés dit que certains ne sont pas listés.
+
+Les libellés des faces sont traduits dans un jet en direct sans qu'on les nomme. Les mots d'une liste, `2L[coin,gem]`,
+ne sont pas connus d'avance : nommez-les, `texts: ['coin', 'gem']`. Un mot non nommé reste tel quel jusqu'au
+rechargement de la page.
 
 Les classes sont des crochets pour la feuille de style de l'application :
 
@@ -66,6 +70,7 @@ deux fois plus tard chaque fois, jusqu'à 30 secondes : la lecture faite avant d
 | `entries-url` | La route des entrées manquées ; aucune sans la route |
 | `last` | La dernière position que la page montre |
 | `faces` | Les libellés des faces des dés personnalisés, par dé et par face |
+| `texts` | Les textes traduits, par le texte que donne un jet |
 | `names` | Les noms des lanceurs, par référence |
 | `dropped`, `offline` | Les mots d'un dé qui n'a pas compté, et d'une connexion perdue |
 | `group`, `partial` | Les mots d'un groupe, avec `%number%` et `%total%`, et d'un détail qui ne liste pas tous les dés |

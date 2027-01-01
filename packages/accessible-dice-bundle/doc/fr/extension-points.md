@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0f1104e8259e96247921d1d7f307675b4f0eb50126dd0877e9b2bc796961928 -->
+<!-- phil-dev source-sha256=a1c7b286217b1915e427bd39b175e9650deac2304852181600a650d9795ea0cb -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -8,13 +8,17 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 
 Remplacez le gabarit comme pour tout bundle, à `templates/bundles/TilttekAccessibleDiceBundle/dice.html.twig`. Un
 remplacement garde l'ensemble de champs et sa légende, les libellés des champs et des boutons, les descriptions des
-faces, la région dynamique, et les valeurs et les cibles du contrôleur.
+faces, la région dynamique, et les valeurs et les cibles du contrôleur. Les actions `reset`, `hush` et `enhance`, et les
+cibles `enhanced`, cachées jusqu'au démarrage du script, sont facultatives : un remplacement sans elles marche encore,
+sans ce qu'elles apportent.
 
 ## Styles
 
 La feuille de style, `assets/styles/accessible-dice.css`, règle la taille des cibles par
-`--tilttek-accessible-dice-target`, 3rem par défaut, et la couleur d'une face par `--tilttek-accessible-dice-face-color`.
-Désactivez-la dans le `controllers.json` de l'application pour styler vous-même les classes :
+`--tilttek-accessible-dice-target`, 3rem par défaut. La forme d'une face prend sa couleur de son attribut `color`,
+qu'une politique de sécurité du contenu stricte permet ; réglez `--tilttek-accessible-dice-face-color` pour en donner
+une autre. Désactivez-la dans le `controllers.json` de l'application pour styler vous-même les classes, et laissez caché
+ce qui a l'attribut `hidden` :
 
 | Classe | Élément |
 |---|---|
