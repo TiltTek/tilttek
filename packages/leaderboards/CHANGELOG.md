@@ -13,6 +13,7 @@ The next version is 0.4.2-alpha.
 ### Changed
 
 - Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.4.1-alpha - 2026-12-22
 
