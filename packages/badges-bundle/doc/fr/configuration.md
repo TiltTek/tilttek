@@ -29,8 +29,8 @@ tilttek_badges:
 ## Badges
 
 Chaque badge, par code, prend `name`, `description`, `image`, `repeatable`, `hidden`, `revocable`,
-`archived`, `draft`, `set`, `scan`, `tier` (`series`, `rank`), les réglages du tableau suivant et son `criterion`, l'un de
-ceux-ci :
+`archived`, `draft`, `set`, `scan`, `tier` (`series`, `rank`), les réglages du tableau suivant et son `criterion`,
+l'un de ceux-ci :
 
 | Critère | Clés |
 |---|---|
