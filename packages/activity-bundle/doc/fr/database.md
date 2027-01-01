@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=873d0a97c5b9a04103436bf7c4be801da688c049bea1d7bb0e61f89424f5675a -->
+<!-- phil-dev source-sha256=8eee6ac52d6e68fbd5f34d0c3d0b5c59aacba6342bdeafa44a08107c9db2c59b -->
 # Le journal dans la base de données
 
 ## Les tables
@@ -63,6 +63,7 @@ que `gap_wait` ; une entrée plus ancienne arrête la recherche.
   près : des serveurs dont les horloges s'écartent de plus d'une seconde ou deux relèvent `gap_wait` d'autant.
 - Un geste enregistré de nouveau n'est pas inséré de nouveau : l'entrée déjà présente est lue d'abord, si bien qu'un
   doublon ne prend aucune position et ne laisse aucun trou.
+- L'export d'un membre n'attend pas : voir [Vie privée](privacy.md).
 
 ## Lire
 

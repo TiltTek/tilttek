@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b99fc1f57185f7f87168593a248fb468739c6361dc7b2180e60e30ee78193641 -->
+<!-- phil-dev source-sha256=9c5e5785842fd135e6d45c98d65b853b8c9962984682b4a0d73ee62f35a2d72e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/activity-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- L'export d'un membre ne perd plus ses dernières entrées quand un autre membre a été effacé, ou une transaction
+  annulée, quelques secondes avant.
 
 ## 0.3.0-alpha - 2026-12-29
 

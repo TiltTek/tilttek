@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Journal;
+use Tilttek\Activity\Log\ActivityLog;
 use Tilttek\Activity\Source;
 use Tilttek\ActivityBundle\Infrastructure\DependencyInjection\ActivityServices;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalActivityLog;
@@ -170,7 +171,7 @@ final class TilttekActivityBundle extends AbstractBundle
         // The privacy module, when `phil/privacy-bundle` is installed: a member's activity leaves with their account.
         if (interface_exists(PersonalDataEraser::class)) {
             $builder->register(ActivityPrivacy::class, ActivityPrivacy::class)
-                ->setArguments([new Reference(ActivityServices::JOURNAL), $config['privacy']['member_kind'], $config['batch_size']])
+                ->setArguments([new Reference(ActivityServices::JOURNAL), $config['privacy']['member_kind'], $config['batch_size'], new Reference(ActivityLog::class)])
                 ->addTag(PhilPrivacyBundle::EXPORTER_TAG)
                 ->addTag(PhilPrivacyBundle::ERASER_TAG);
         }

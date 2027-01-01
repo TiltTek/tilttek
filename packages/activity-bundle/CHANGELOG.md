@@ -6,6 +6,15 @@ All notable changes to `tilttek/activity-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- The export of a member no longer misses their latest entries when another member was erased, or a transaction rolled
+  back, a few seconds before.
+
 ## 0.3.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

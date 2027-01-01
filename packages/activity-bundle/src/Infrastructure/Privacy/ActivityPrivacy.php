@@ -15,22 +15,28 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 use Phil\Resource\ResourceReference;
 use Tilttek\Activity\Filter;
 use Tilttek\Activity\Journal;
+use Tilttek\Activity\Log\ActivityLog;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\ActivityTables;
 
 /**
  * The journal's part of an access or erasure request. The data subject is a member, referenced under the kind the
  * configuration names (`member` by default): `member:` followed by the subject's identifier. The export lists every
- * entry of the member's gestures; the erasure deletes them and forgets the member as the object of others' gestures,
+ * entry of the member's gestures written when it runs, those above a missing position included; the erasure deletes them and forgets the member as the object of others' gestures,
  * which stay, since they are the other members' activity.
  */
 final readonly class ActivityPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
     public const string MODULE = 'tilttek_activity';
 
+    /**
+     * @param ?ActivityLog $log the journal's log, read without waiting for the missing positions when it is one of
+     *                          {@see WrittenEntries}; the export goes through the journal otherwise
+     */
     public function __construct(
         private Journal $journal,
         private string $memberKind,
         private int $batchSize,
+        private ?ActivityLog $log = null,
     ) {
     }
 
@@ -51,7 +57,9 @@ final readonly class ActivityPrivacy implements PersonalDataExporter, PersonalDa
         $after = 0;
 
         do {
-            $batch = $this->journal->read($after, $this->batchSize, $filter);
+            $batch = $this->log instanceof WrittenEntries
+                ? $this->log->readWritten($after, $this->batchSize, $filter)
+                : $this->journal->read($after, $this->batchSize, $filter);
 
             foreach ($batch as $entry) {
                 $entries[] = ['position' => $entry->position, 'kind' => $entry->kind->value, 'written_at' => $entry->at->format(DateTimeInterface::ATOM)] + $entry->activity->toArray();

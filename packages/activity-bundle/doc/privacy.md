@@ -6,7 +6,8 @@ When `phil/privacy-bundle` is installed, `ActivityPrivacy` is registered as its 
 
 - **The export** lists every entry of the member's gestures — position, kind, when it was written, and the activity:
   key, verb, moment, object, quantity, context —, read in batches of `batch_size`. A member with no activity exports
-  nothing.
+  nothing. The export does not wait for a missing position: it holds every entry committed when it runs. A gesture whose
+  transaction is still open is not in it.
 - **The erasure** deletes the entries of the member's gestures and forgets the member as the object of other members'
   gestures, which stay. Its report names `tilttek_activity_entry` (deleted) and `tilttek_activity_entry.object`
   (redacted). It can run again on an erased member.

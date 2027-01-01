@@ -97,6 +97,10 @@ final class ActivityBundleTest extends KernelTestCase
 
         $this->service(SubjectErasure::class, SubjectErasure::class)->erase(DataSubject::fromString('7'));
         self::assertSame([['b', null]], $this->service('doctrine.dbal.default_connection', Connection::class)->fetchAllNumeric('SELECT idempotency_key, object FROM tilttek_activity_entry'));
+
+        // Another account deleted in the same run: its archive does not stop below the position just erased.
+        $export = $this->service(SubjectExport::class, SubjectExport::class)->export(DataSubject::fromString('8'));
+        self::assertSame(['tilttek_activity' => ['activity' => [['position' => 2, 'kind' => 'recorded', 'written_at' => '2026-11-07T03:00:00+00:00', 'key' => 'b', 'member' => 'member:8', 'verb' => 'game.played', 'occurred_at' => '2026-11-06T20:00:00+00:00', 'object' => null, 'quantity' => 1, 'context' => []]]]], $export);
     }
 
     /**

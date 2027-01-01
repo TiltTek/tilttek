@@ -34,6 +34,7 @@ use Tilttek\Activity\Log\ActivityLog;
 use Tilttek\Activity\Log\Reading;
 use Tilttek\Activity\Totals;
 use Tilttek\Activity\Verb;
+use Tilttek\ActivityBundle\Infrastructure\Privacy\WrittenEntries;
 use UnexpectedValueException;
 
 /**
@@ -50,9 +51,10 @@ use UnexpectedValueException;
  * stops before such a gap — `read()` hands no entry past it, and `lastPosition()` is the position below it — until the
  * entry above the gap was written `gapWait` ago: by then the transaction that took the missing position committed, or
  * it never will — rolled back, a duplicate the insertion ignored, a member erased. So a catch-up never moves a
- * checkpoint past an entry not yet committed, unless its transaction lasts longer than `gapWait`.
+ * checkpoint past an entry not yet committed, unless its transaction lasts longer than `gapWait`. `readWritten()` does
+ * not wait: it is for an export, which keeps no checkpoint.
  */
-final readonly class DbalActivityLog implements ActivityLog
+final readonly class DbalActivityLog implements ActivityLog, WrittenEntries
 {
     /**
      * How long, by default, the reading waits for a missing position below a visible entry, as an ISO 8601 duration.
@@ -139,22 +141,16 @@ final readonly class DbalActivityLog implements ActivityLog
     public function read(int $after, int $limit, Filter $filter): array
     {
         Reading::check($after, $limit);
-        $horizon = $this->horizon();
-        $query = $this->connection->createQueryBuilder()
-            ->select(self::COLUMNS)
-            ->from(ActivityTables::ENTRIES)
-            ->orderBy('position')
-            ->setMaxResults($limit);
-        $query->where('position > '.$query->createNamedParameter($after, ParameterType::INTEGER));
-        $query->andWhere('position <= '.$query->createNamedParameter($horizon, ParameterType::INTEGER));
-        $this->filter($query, $filter);
-        $entries = [];
 
-        foreach ($query->fetchAllAssociative() as $row) {
-            $entries[] = $this->hydrate($row);
-        }
+        return $this->entries($after, $limit, $filter, $this->horizon());
+    }
 
-        return $entries;
+    #[Override]
+    public function readWritten(int $after, int $limit, Filter $filter): array
+    {
+        Reading::check($after, $limit);
+
+        return $this->entries($after, $limit, $filter);
     }
 
     /**
@@ -220,6 +216,33 @@ final readonly class DbalActivityLog implements ActivityLog
             $platform instanceof SQLitePlatform => 'INSERT OR IGNORE '.$into,
             default => 'INSERT '.$into,
         };
+    }
+
+    /**
+     * @return list<Entry> the entries up to the horizon, or all of them without one
+     */
+    private function entries(int $after, int $limit, Filter $filter, ?int $horizon = null): array
+    {
+        $query = $this->connection->createQueryBuilder()
+            ->select(self::COLUMNS)
+            ->from(ActivityTables::ENTRIES)
+            ->orderBy('position')
+            ->setMaxResults($limit);
+        $query->where('position > '.$query->createNamedParameter($after, ParameterType::INTEGER));
+
+        if (null !== $horizon) {
+            $query->andWhere('position <= '.$query->createNamedParameter($horizon, ParameterType::INTEGER));
+        }
+
+        $this->filter($query, $filter);
+
+        $entries = [];
+
+        foreach ($query->fetchAllAssociative() as $row) {
+            $entries[] = $this->hydrate($row);
+        }
+
+        return $entries;
     }
 
     /**

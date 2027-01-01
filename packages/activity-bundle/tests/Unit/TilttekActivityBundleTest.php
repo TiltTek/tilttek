@@ -113,9 +113,9 @@ final class TilttekActivityBundleTest extends TestCase
         }
 
         $container = $this->load([]);
-        self::assertEquals([new Reference(Journal::class), 'member', 500], $container->getDefinition(ActivityPrivacy::class)->getArguments());
+        self::assertEquals([new Reference(Journal::class), 'member', 500, new Reference(ActivityLog::class)], $container->getDefinition(ActivityPrivacy::class)->getArguments());
         self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(ActivityPrivacy::class)->getTags());
-        self::assertEquals([new Reference(Journal::class), 'user', 50], $this->load(['batch_size' => 50, 'privacy' => ['member_kind' => 'user']])->getDefinition(ActivityPrivacy::class)->getArguments());
+        self::assertEquals([new Reference(Journal::class), 'user', 50, new Reference(ActivityLog::class)], $this->load(['batch_size' => 50, 'privacy' => ['member_kind' => 'user']])->getDefinition(ActivityPrivacy::class)->getArguments());
     }
 
     public function testNoPrivacyModuleWithoutPhilPrivacyBundle(): void
