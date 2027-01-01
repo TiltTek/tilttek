@@ -25,6 +25,8 @@ The next version is 0.5.0-alpha.
   member had allowed able to read their badges until it was taken up.
 - `Badges::readFor()` leaves the draft badges out: an application a member of the team had allowed could read the code
   of a badge not yet published.
+- **Breaking:** `Claims::approve()` and `Claims::refuse()` raise `ClaimRefused` when the reviewer is the candidate or
+  the nominator: another person decides.
 
 ### Added
 

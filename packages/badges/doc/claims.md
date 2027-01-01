@@ -48,6 +48,8 @@ to 255 bytes; the queue never reads it.
 
 - A member waits for one decision at a time on a badge, and does not claim a badge they hold unless it is repeatable.
 - No one nominates themselves: they request.
+- No one decides on a claim they made, nor on one about them. Whether the reviewer may review at all is the
+  application's to check.
 - Once a nomination of a member for a badge is refused, no one nominates them for it again. A refused request may be
   made again.
 - A nominator has at most `openPerNominator` nominations pending (3 by default), a badge at most `openPerBadge` (20).

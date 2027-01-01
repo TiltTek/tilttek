@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=098cfc02f767fa20a983068edb6c285e30e688dfe09feeb634f1d02eaee13ed8 -->
+<!-- phil-dev source-sha256=a98ba4426f18d7c4bbcb8b460dccd20d001979f54e2cc0c3d50f4a90d8d3dfa1 -->
 # Demandes et nominations
 
 Certains badges ne s'obtiennent pas par une activité que le journal voit : *j'ai mené ma première partie*, une
@@ -51,6 +51,8 @@ médias —, de 1 à 255 octets ; la file ne la lit jamais.
 - Un membre attend une seule décision à la fois sur un badge, et ne réclame pas un badge qu'il détient, sauf s'il est
   répétable.
 - Personne ne se nomine soi-même : on demande.
+- Personne ne décide d'une demande qu'il a faite, ni d'une demande qui le concerne. Vérifier que la personne a le droit
+  de décider revient à l'application.
 - Une fois la nomination d'un membre pour un badge refusée, personne ne le nomine de nouveau pour ce badge. Une demande
   refusée peut se refaire.
 - Un membre a au plus `openPerNominator` nominations en attente (3 par défaut), un badge au plus `openPerBadge` (20).

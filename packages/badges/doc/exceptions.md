@@ -10,7 +10,7 @@ Every exception of the library implements `Tilttek\Badges\Exception\BadgesExcept
 | `NotEarned` | `DomainException` | A badge the member has not earned is shown, featured, worn, shared or issued: `member:44 has not earned the badge "gold".`; or the member lacks the points a badge opens against |
 | `AccessDenied` | `RuntimeException` | Another application reads a member's badges without their consent: `member:44 has not allowed "portfolio" to read their badges.`; members who are not friends compare their badges; the public catalog is closed |
 | `LimitReached` | `RuntimeException` | A badge kept for its first members went to as many as its limit: `The badge "founder" went to its first 100 members: no one else earns it.` |
-| `ClaimRefused` | `RuntimeException` | A request or a nomination the queue does not take; the message says which rule |
+| `ClaimRefused` | `RuntimeException` | A request or a nomination the queue does not take, or a decision by the candidate or the nominator; the message says which rule |
 | `UnknownClaim` | `OutOfBoundsException` | A claim id the queue does not hold: `There is no claim "4f1c".` |
 | `AwardConflict` | `RuntimeException` | Other awards made at the same moment took the number of a repeatable badge awarded by hand at every attempt: `The badge "games" could not be awarded by hand to member:44: other awards took its number 5 times in a row.` |
 

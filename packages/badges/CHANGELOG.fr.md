@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e4c4cd05a1b49d9a456d60c05fc8bc62c6f6b9d63d6a9e09fbbd8784564cd08 -->
+<!-- phil-dev source-sha256=2580c39a6072c9c59ee57083507d474b918a7cdfb448acd319de7577dbb7d579 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ La prochaine version est la 0.5.0-alpha.
   autorisées lire les badges du membre jusqu'à la reprise.
 - `Badges::readFor()` écarte les badges en brouillon : une application autorisée par un membre de l'équipe pouvait lire
   le code d'un badge pas encore publié.
+- **Rupture :** `Claims::approve()` et `Claims::refuse()` lèvent `ClaimRefused` quand la personne qui décide est le
+  candidat ou l'auteur de la nomination : une autre personne décide.
 
 ### Ajouté
 

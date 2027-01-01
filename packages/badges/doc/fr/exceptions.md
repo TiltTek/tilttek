@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4d13d64288c127a40979abf7348a254c9677796736fb6848692ad34133dc1e3 -->
+<!-- phil-dev source-sha256=f77634352700829c0ffcfa9a66cf415f2af17467a93c98d7879efe9cac272f6c -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Tilttek\Badges\Exception\BadgesException` : attrapez-la pour les
@@ -12,7 +12,7 @@ attraper toutes.
 | `NotEarned` | `DomainException` | Un badge que le membre n'a pas gagné est montré, mis en vitrine, porté, partagé ou délivré : `member:44 has not earned the badge "gold".` ; ou il manque au membre les points contre lesquels un badge s'ouvre |
 | `AccessDenied` | `RuntimeException` | Une autre application lit les badges d'un membre sans son consentement : `member:44 has not allowed "portfolio" to read their badges.` ; des membres qui ne sont pas amis comparent leurs badges ; le catalogue public est fermé |
 | `LimitReached` | `RuntimeException` | Un badge réservé à ses premiers membres est allé à autant de membres que sa limite : `The badge "founder" went to its first 100 members: no one else earns it.` |
-| `ClaimRefused` | `RuntimeException` | Une demande ou une nomination que la file ne prend pas ; le message dit quelle règle |
+| `ClaimRefused` | `RuntimeException` | Une demande ou une nomination que la file ne prend pas, ou une décision prise par le candidat ou par l'auteur de la nomination ; le message dit quelle règle |
 | `UnknownClaim` | `OutOfBoundsException` | Un identifiant de demande que la file ne connaît pas : `There is no claim "4f1c".` |
 | `AwardConflict` | `RuntimeException` | D'autres attributions faites au même moment ont pris, à chaque tentative, le numéro d'un badge répétable attribué à la main : `The badge "games" could not be awarded by hand to member:44: other awards took its number 5 times in a row.` |
 

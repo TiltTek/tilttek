@@ -122,6 +122,39 @@ final class ClaimsTest extends TestCase
         self::assertFalse($this->badges->has($this->member('1'), 'gm'));
     }
 
+    /**
+     * @return iterable<string, array{bool, string}>
+     */
+    public static function interestedReviewers(): iterable
+    {
+        yield 'the member who requests' => [false, '1'];
+        yield 'the member nominated' => [true, '1'];
+        yield 'the nominator' => [true, '2'];
+    }
+
+    #[DataProvider('interestedReviewers')]
+    public function testNoOneDecidesOnTheirOwnClaim(bool $nomination, string $reviewer): void
+    {
+        $claim = $nomination
+            ? $this->claims->nominate($this->member('2'), $this->member('1'), 'host', 'A great host.')
+            : $this->claims->request($this->member('1'), 'gm', 'I ran my first game.');
+        $refused = 0;
+
+        foreach ([fn () => $this->claims->approve($claim->id, $this->member($reviewer)), fn () => $this->claims->refuse($claim->id, $this->member($reviewer), 'No.')] as $decide) {
+            try {
+                $decide();
+            } catch (ClaimRefused $claimRefused) {
+                self::assertSame('A member does not decide on a claim they made or that is about them: another person does.', $claimRefused->getMessage());
+                ++$refused;
+            }
+        }
+
+        self::assertSame(2, $refused);
+        self::assertTrue($this->store->get($claim->id)?->isPending());
+        self::assertFalse($this->badges->has($this->member('1'), $claim->badge));
+        self::assertSame($claim->badge, $this->claims->approve($claim->id, $this->member('9'))->badge);
+    }
+
     public function testAnUnknownClaim(): void
     {
         $this->expectException(UnknownClaim::class);
