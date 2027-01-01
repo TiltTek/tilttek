@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8891c51f0d8f9579226e8ae486d4637b8c254a4a9da4ca4337271fe64533d112 -->
+<!-- phil-dev source-sha256=cb298634faa9bd59cafac7c3d70e4234f41b6e63f6db62646dd8bdf5de9980d5 -->
 # Projections et commandes
 
 ## Écrire une projection
@@ -68,5 +68,6 @@ une tâche planifiée.
 
 La date de `--since` est en UTC, quel que soit le fuseau de PHP, à moins qu'elle donne un décalage, comme
 `2026-11-01T00:00:00-05:00`. Une reconstruction arrêtée en route est terminée par le rattrapage suivant de la projection,
-sur la même période. Une projection inconnue ou une date illisible termine la commande sur une erreur et ne
+sur la même période. Les entrées que la projection n'avait pas encore vues lui sont remises quelle que soit leur date ;
+une projection qui n'a rien vu lit tout le journal. Une projection inconnue ou une date illisible termine la commande sur une erreur et ne
 change rien. Lancez un seul rattrapage ou une seule reconstruction d'une projection à la fois.

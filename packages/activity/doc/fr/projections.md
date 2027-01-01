@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9764e476af1c362d5879bc87870c720dfd86945c29376ff69b30c2ac2e542c1c -->
+<!-- phil-dev source-sha256=18d444c8514c406b2f297dd23bc09ad8fe544fc5a370c2094cf50b4cbcaa64d7 -->
 # Projections
 
 Une projection est un lecteur du journal qui tient son propre état — les points d'un membre, la progression d'un badge,
@@ -55,7 +55,8 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
   rattrape ou reconstruit ; le point de reprise avance au-delà ([Enregistrer l'activité](recording.md#membres-hors-jeu)).
 - **Reconstruire** remet la projection à zéro à partir de `since` — en entier sans lui — et lui remet de nouveau les
   activités de cette période, depuis le début du journal. Quand le filtre de la projection commence plus tard, le début
-  le plus tardif l'emporte.
+  le plus tardif l'emporte. Les entrées que la projection n'avait pas encore vues lui sont remises quelle que soit leur
+  date. Une projection qui n'a rien vu lit tout le journal : pour commencer à une date, c'est son `filter()` qui le dit.
 - **Une reconstruction arrêtée en route** (un plantage, un déploiement) est terminée par le rattrapage suivant, sur la
   même période : à partir du dernier lot, ou de la remise à zéro si celle-ci n'était pas finie. D'ici là, `lag()` compte
   ce qui reste. Une projection qui garde en mémoire ce que sa remise à zéro a oublié, pour ne rien annoncer deux fois,

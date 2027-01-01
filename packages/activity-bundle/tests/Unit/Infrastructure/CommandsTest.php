@@ -11,6 +11,7 @@ use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Filter;
+use Tilttek\Activity\IdempotencyKey;
 use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\Projections;
@@ -80,8 +81,19 @@ final class CommandsTest extends TestCase
         self::assertSame([null, '2026-11-02'], $this->points->resets);
     }
 
+    public function testARebuildFromADateHandsTheCancellationWaiting(): void
+    {
+        $this->tester('tilttek:activity:catch-up')->execute([]);
+        $this->log->cancel(IdempotencyKey::fromString('a'), new DateTimeImmutable());
+        $this->points->applied = [];
+
+        self::assertSame(0, $this->tester('tilttek:activity:rebuild')->execute(['projection' => 'points', '--since' => '2026-11-02']));
+        self::assertSame([2, 3, 4], $this->points->applied);
+    }
+
     public function testTheDateOfARebuildIsInUtcWhateverPhpsTimeZone(): void
     {
+        $this->tester('tilttek:activity:catch-up')->execute([]);
         $tester = $this->tester('tilttek:activity:rebuild');
         $timezone = date_default_timezone_get();
 

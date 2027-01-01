@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\Activity\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -127,7 +128,7 @@ final class ActivityTest extends TestCase
             'quantity' => 2,
             'context' => ['system' => 'dnd5e'],
         ], $activity->toArray());
-        self::assertSame($at, $activity->occurredAt);
+        self::assertEquals($at, $activity->occurredAt);
 
         $plain = Activity::of('k', 'member:1', 'news.read', $at);
         self::assertNull($plain->object);
@@ -158,6 +159,17 @@ final class ActivityTest extends TestCase
                 self::assertSame('An activity happens between the years 1970 and 9999; this one is dated '.$at->format(\DATE_ATOM).'.', $exception->getMessage());
             }
         }
+    }
+
+    public function testTheMomentIsKeptToTheSecondInItsTimeZone(): void
+    {
+        $activity = Activity::of('k', 'member:1', 'game.played', new DateTimeImmutable('2026-11-01 01:30:00.75 America/Toronto'));
+
+        self::assertSame('2026-11-01 01:30:00.000000 America/Toronto', $activity->occurredAt->format('Y-m-d H:i:s.u e'));
+
+        // The second 1:30 of the night the clocks go back stays the second one.
+        $repeated = new DateTimeImmutable('2026-11-01 06:30:00.75 UTC')->setTimezone(new DateTimeZone('America/Toronto'));
+        self::assertSame('2026-11-01T01:30:00-05:00', Activity::of('k', 'member:1', 'game.played', $repeated)->toArray()['occurred_at']);
     }
 
     public function testTheQuantityIsBounded(): void
@@ -193,7 +205,7 @@ final class ActivityTest extends TestCase
         $detached = $activity->withoutObject();
         self::assertNull($detached->object);
         self::assertSame(['k', 'member:1', 'game.played', 1, ['a' => 1]], [$detached->key->value, $detached->member->toString(), $detached->verb->value, $detached->quantity, $detached->context->values]);
-        self::assertSame($activity->occurredAt, $detached->occurredAt);
+        self::assertEquals($activity->occurredAt, $detached->occurredAt);
     }
 
     public function testAnEntry(): void
@@ -243,9 +255,9 @@ final class ActivityTest extends TestCase
         $until = new DateTimeImmutable('2027-01-01');
         $object = ResourceReference::of('game', '1');
         $filter = Filter::all()->member($member)->verbs('game.*')->object($object)->since($since)->until($until);
-        self::assertSame([$member, ['game.*'], $object, $since, $until], [$filter->member, array_map(static fn (VerbPattern $pattern): string => $pattern->value, $filter->verbs->patterns), $filter->object, $filter->since, $filter->until]);
+        self::assertEquals([$member, ['game.*'], $object, $since, $until], [$filter->member, array_map(static fn (VerbPattern $pattern): string => $pattern->value, $filter->verbs->patterns), $filter->object, $filter->since, $filter->until]);
         $reordered = Filter::all()->until($until)->since($since)->object($object)->verbs('game.*')->member($member);
-        self::assertSame([$member, ['game.*'], $object, $since, $until], [$reordered->member, array_map(static fn (VerbPattern $pattern): string => $pattern->value, $reordered->verbs->patterns), $reordered->object, $reordered->since, $reordered->until]);
+        self::assertEquals([$member, ['game.*'], $object, $since, $until], [$reordered->member, array_map(static fn (VerbPattern $pattern): string => $pattern->value, $reordered->verbs->patterns), $reordered->object, $reordered->since, $reordered->until]);
         self::assertTrue($filter->matches($activity));
         self::assertNull(Filter::all()->member);
     }

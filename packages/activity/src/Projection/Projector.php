@@ -58,8 +58,8 @@ final readonly class Projector
 
     /**
      * Resets the projection from `since` on — entirely when `since` is null — and hands it the activities of that
-     * period again, from the start of the journal. The start is the earlier one when a rebuild left unfinished had
-     * forgotten more.
+     * period again, from the start of the journal; the entries it had not seen yet, such as a cancellation waiting, are
+     * handed to it whatever their date. The start is the earlier one when a rebuild left unfinished had forgotten more.
      *
      * @return int how many entries it applied
      */
@@ -67,7 +67,10 @@ final readonly class Projector
     {
         $mark = new RebuildMark($this->checkpoints, $projection->name());
 
-        return $this->replay($projection, $mark, $mark->begin($since, $this->log->lastPosition()));
+        // The replay hands the activities from that second on: a reset from a fraction of it would leave some applied.
+        $start = $mark->begin($since?->setMicrosecond(0), $this->checkpoints->position($projection->name()), $this->log->lastPosition());
+
+        return $this->replay($projection, $mark, $start);
     }
 
     /**
@@ -109,7 +112,7 @@ final readonly class Projector
             $projection->replayed();
         }
 
-        // What was written since the rebuild began is no part of its period: an older activity cancelled meanwhile counts.
+        // What the projection had not seen is no part of the period: an older activity cancelled meanwhile counts.
         return $applied + $this->run($projection, $projection->filter());
     }
 

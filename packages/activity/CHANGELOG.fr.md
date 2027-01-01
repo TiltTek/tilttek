@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=190903f50655b526c15549ab0384aceadaeffbfb3b9f4a7d51edd40829f5a596 -->
+<!-- phil-dev source-sha256=02ad428be3345f0ad7b1ca07616eee77eb7f9bc241451616f31fcebd253b40f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,15 @@ La prochaine version est la 0.1.4-alpha.
 ### Ajouté
 
 - `Projection\ReplayedProjection` : une projection avertie quand la relecture d'une reconstruction est finie.
+
+### Corrigé
+
+- `Projector::rebuild()` à partir d'une date ne saute plus les entrées que la projection n'avait pas encore vues : une
+  annulation en attente, ou une ancienne activité écrite en retard, datée d'avant cette date était perdue alors que le
+  retard affichait 0. Si vous avez reconstruit une projection à partir d'une date alors qu'elle était en retard,
+  reconstruisez-la une fois en entier.
+- Le moment d'une activité et les bornes d'un `Filter` sont gardés à la seconde, comme en base : le journal en mémoire
+  donnait d'autres totaux quand ils avaient une fraction.
 
 ## 0.1.3-alpha - 2026-12-29
 

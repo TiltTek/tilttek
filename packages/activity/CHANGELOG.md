@@ -14,6 +14,14 @@ The next version is 0.1.4-alpha.
 
 - `Projection\ReplayedProjection`: a projection told when the replay of a rebuild is over.
 
+### Fixed
+
+- `Projector::rebuild()` from a date no longer skips the entries the projection had not seen yet: a waiting cancellation,
+  or an older activity written late, dated before that date was lost while the lag read 0. If you rebuilt a projection
+  from a date while it was behind, rebuild it once in full.
+- The moment of an activity and the bounds of a `Filter` are kept to the second, as the database does: the journal in
+  memory gave other totals when they held a fraction.
+
 ## 0.1.3-alpha - 2026-12-29
 
 ### Fixed

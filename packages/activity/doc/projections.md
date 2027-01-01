@@ -53,6 +53,8 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
   up or rebuilds; the checkpoint moves past them ([Recording activity](recording.md#members-out-of-play)).
 - **Rebuilding** resets the projection from `since` on — entirely without it — and hands it the activities of that
   period again, from the start of the journal. When the projection's own filter starts later, the later start wins.
+  The entries the projection had not seen yet are handed to it whatever their date. A projection that has seen nothing
+  reads the whole journal: to begin at a date, its `filter()` says so.
 - **A rebuild stopped halfway** — a crash, a deployment — is finished by the next catch-up, over the same period: from
   the last batch, or from the reset when it did not end. Until then `lag()` counts what is left. A projection that keeps
   in memory what its reset forgot, to announce nothing twice, has lost it by then, and may announce again.

@@ -64,6 +64,8 @@ scheduled task.
 | `tilttek:activity:status` | Lists the projections and how many entries each has yet to see |
 
 The date of `--since` is in UTC unless it gives an offset, such as `2026-11-01T00:00:00-05:00`, whatever PHP's time
-zone. A rebuild stopped halfway is finished by the next catch-up of the projection, over the same period. An unknown
+zone. A rebuild stopped halfway is finished by the next catch-up of the projection, over the same period. The entries the
+projection had not seen yet are handed to it whatever their date; a projection that has seen nothing reads the whole
+journal. An unknown
 projection or a date that does not parse ends the command with an error and changes nothing. Run one catch-up or rebuild
 of a projection at a time.

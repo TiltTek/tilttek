@@ -28,7 +28,7 @@
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/activity": "^0.1.2@dev"
+        "tilttek/activity": "^0.1.4@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",

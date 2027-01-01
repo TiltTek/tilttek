@@ -324,6 +324,7 @@ final class ProjectorTest extends TestCase
         $moment = static fn (?string $day): ?DateTimeImmutable => null === $day ? null : new DateTimeImmutable($day.' 00:00:00 UTC');
 
         $counter = new Counter();
+        $projector->catchUp($counter);
         $counter->failOn = 3;
         $this->fails(static fn (): int => $projector->rebuild($counter, $moment($stopped)));
 
@@ -335,6 +336,92 @@ final class ProjectorTest extends TestCase
         self::assertSame([$stopped, $kept], $counter->resets);
     }
 
+    public function testARebuildFromADateHandsACancellationNotSeenYetWhateverItsDate(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-10-31');
+        $this->append('b', 'member:1', 'game.played', 2, '2026-11-01');
+
+        $projector = new Projector($this->log, $this->checkpoints);
+        $counter = new Counter();
+        $projector->catchUp($counter);
+        $counter->applied = [];
+        $this->log->cancel(IdempotencyKey::fromString('a'), new DateTimeImmutable());
+
+        self::assertSame(2, $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+        self::assertSame([2, 3], $counter->applied);
+        self::assertSame(0, $projector->lag($counter));
+    }
+
+    public function testARebuildFromADateHandsAnOlderActivityWrittenLate(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-11-01');
+
+        $projector = new Projector($this->log, $this->checkpoints);
+        $counter = new Counter();
+        $projector->catchUp($counter);
+        $counter->applied = [];
+        $this->append('b', 'member:1', 'game.played', 2, '2026-10-31');
+
+        self::assertSame(2, $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+        self::assertSame([1, 2], $counter->applied);
+    }
+
+    public function testAProjectionThatHasSeenNothingReadsTheWholeJournal(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-10-31');
+        $this->append('b', 'member:1', 'game.played', 2, '2026-11-01');
+
+        $counter = new Counter();
+        self::assertSame(2, new Projector($this->log, $this->checkpoints)->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+        self::assertSame([1, 2], $counter->applied);
+    }
+
+    public function testARebuildAskedAfterOneStoppedKeepsWhatHadBeenSeenBeforeBoth(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-10-01');
+        $this->append('b', 'member:1', 'game.played', 2, '2026-11-01');
+
+        $projector = new Projector($this->log, $this->checkpoints);
+        $counter = new Counter();
+        $projector->catchUp($counter);
+        $counter->applied = [];
+        $counter->failOn = 2;
+        $this->fails(static fn (): int => $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+        $this->append('c', 'member:1', 'game.played', 4, '2026-10-02');
+        $counter->failOn = null;
+
+        self::assertSame(2, $projector->rebuild($counter, new DateTimeImmutable('2026-11-15 00:00:00 UTC')));
+        self::assertSame([2, 3], $counter->applied);
+    }
+
+    /**
+     * The entries not seen yet are part of a full replay: the projection announces once what both changed.
+     */
+    public function testARebuildOfEverythingIsOverAfterTheEntriesNotSeenYet(): void
+    {
+        $this->append('a', 'member:1', 'game.played');
+        $projector = new Projector($this->log, $this->checkpoints);
+        $witness = new ReplayWitness();
+        $projector->catchUp($witness);
+        $this->append('b', 'member:1', 'game.played');
+        $witness->seen = [];
+
+        $projector->rebuild($witness);
+        self::assertSame(['reset', 1, 2, 'replayed'], $witness->seen);
+    }
+
+    public function testTheStartOfARebuildIsReadToTheSecond(): void
+    {
+        $this->append('a', 'member:1', 'game.played', 1, '2026-11-01');
+        $projector = new Projector($this->log, $this->checkpoints);
+        $witness = new ReplayWitness();
+        $projector->catchUp($witness);
+        $projector->rebuild($witness, new DateTimeImmutable('2026-11-01 00:00:00.5 UTC'));
+
+        self::assertEquals([new DateTimeImmutable('2026-11-01 00:00:00 UTC')], $witness->starts);
+        self::assertSame([1, 'reset', 1, 'replayed'], $witness->seen);
+    }
+
     /**
      * The older entry sits before a recent one: a resumed rebuild that read past its end would jump over it.
      */
@@ -344,6 +431,8 @@ final class ProjectorTest extends TestCase
 
         $projector = new Projector($this->log, $this->checkpoints);
         $counter = new Counter();
+        $projector->catchUp($counter);
+        $counter->applied = [];
         $counter->failOn = 1;
         $this->fails(static fn (): int => $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
 
@@ -361,6 +450,8 @@ final class ProjectorTest extends TestCase
 
         $projector = new Projector($this->log, $this->checkpoints);
         $counter = new Counter();
+        $projector->catchUp($counter);
+        $counter->applied = [];
         $counter->failOn = 1;
         $this->fails(static fn (): int => $projector->rebuild($counter, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
 
@@ -415,14 +506,19 @@ final class ProjectorTest extends TestCase
         $projector = new Projector($this->log, $this->checkpoints);
 
         $late = new Counter('late', Filter::all()->since(new DateTimeImmutable('2026-11-02 00:00:00 UTC')));
+        $projector->catchUp($late);
+        $late->applied = [];
         self::assertSame(1, $projector->rebuild($late, new DateTimeImmutable('2026-10-15 00:00:00 UTC')));
         self::assertSame([3], $late->applied);
 
         $early = new Counter('early', Filter::all()->since(new DateTimeImmutable('2026-10-15 00:00:00 UTC')));
+        $projector->catchUp($early);
+        $early->applied = [];
         self::assertSame(1, $projector->rebuild($early, new DateTimeImmutable('2026-11-02 00:00:00 UTC')));
         self::assertSame([3], $early->applied);
 
         $same = new Counter('same', Filter::all()->since(new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
+        $projector->catchUp($same);
         self::assertSame(2, $projector->rebuild($same, new DateTimeImmutable('2026-11-01 00:00:00 UTC')));
     }
 

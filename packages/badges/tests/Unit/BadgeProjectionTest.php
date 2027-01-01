@@ -399,7 +399,8 @@ final class BadgeProjectionTest extends TestCase
         // The new rule needs three comments: the award moves to the third, and is not announced again.
         $catalog['commenter']['criterion']['count']['times'] = 3;
         $projection = $this->projection($catalog);
-        new Projector($this->log, new InMemoryCheckpoints())->rebuild($projection);
+        $projector = new Projector($this->log, new InMemoryCheckpoints());
+        $projector->rebuild($projection);
         self::assertSame([['commenter', 1, '2026-11-03T10:00:00+00:00', 'c2', false], ['hand', 1, '2026-11-05T10:00:00+00:00', null, true]], $this->awardsOf('1'));
         self::assertSame(['awarded commenter member:1 #1'], $this->observer->told);
         self::assertSame(4, $this->progress->count('commenter', 'r', ResourceReference::of('member', '1')));
@@ -408,7 +409,7 @@ final class BadgeProjectionTest extends TestCase
         $catalog['commenter']['repeatable'] = true;
         $catalog['commenter']['criterion']['count']['times'] = 2;
         $projection = $this->projection($catalog);
-        new Projector($this->log, new InMemoryCheckpoints())->rebuild($projection, $this->at('2026-11-03 10:00:00'));
+        $projector->rebuild($projection, $this->at('2026-11-03 10:00:00'));
         self::assertSame([['commenter', 1, '2026-11-03T10:00:00+00:00', 'c2', false], ['commenter', 2, '2026-11-04T10:00:00+00:00', 'c3', false], ['hand', 1, '2026-11-05T10:00:00+00:00', null, true]], $this->awardsOf('1'));
         self::assertSame(['awarded commenter member:1 #1', 'awarded commenter member:1 #2'], $this->observer->told);
     }

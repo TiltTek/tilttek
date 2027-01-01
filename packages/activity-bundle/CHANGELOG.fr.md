@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c5e5785842fd135e6d45c98d65b853b8c9962984682b4a0d73ee62f35a2d72e -->
+<!-- phil-dev source-sha256=4e7895b92d76818c3d0f6bf2ee98fef82bd5bf8f3873c7dd8c39d4f566d6ff44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Exige `tilttek/activity` 0.1.4, dont la reconstruction depuis une date ne saute aucune entrée en attente.
 
 ### Sécurité
 

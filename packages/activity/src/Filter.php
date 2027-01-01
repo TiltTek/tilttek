@@ -9,7 +9,7 @@ use Phil\Resource\ResourceReference;
 
 /**
  * Which activities to read or count: a member, verbs by pattern, an object, and a period on the moment of the
- * activity — from `since`, included, to `until`, excluded. A filter left empty matches everything. It is immutable:
+ * activity — from `since`, included, to `until`, excluded, both to the second. A filter left empty matches everything. It is immutable:
  * each method returns a new filter.
  */
 final readonly class Filter
@@ -48,12 +48,12 @@ final readonly class Filter
 
     public function since(DateTimeImmutable $since): self
     {
-        return new self($this->member, $this->verbs, $this->object, $since, $this->until);
+        return new self($this->member, $this->verbs, $this->object, $since->setMicrosecond(0), $this->until);
     }
 
     public function until(DateTimeImmutable $until): self
     {
-        return new self($this->member, $this->verbs, $this->object, $this->since, $until);
+        return new self($this->member, $this->verbs, $this->object, $this->since, $until->setMicrosecond(0));
     }
 
     public function matches(Activity $activity): bool

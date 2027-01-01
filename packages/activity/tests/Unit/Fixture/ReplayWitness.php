@@ -22,6 +22,11 @@ final class ReplayWitness implements ReplayedProjection
      */
     public array $seen = [];
 
+    /**
+     * @var list<?DateTimeImmutable>
+     */
+    public array $starts = [];
+
     public bool $fails = false;
 
     /**
@@ -60,6 +65,7 @@ final class ReplayWitness implements ReplayedProjection
     public function reset(?DateTimeImmutable $since): void
     {
         $this->seen[] = 'reset';
+        $this->starts[] = $since;
     }
 
     #[Override]
