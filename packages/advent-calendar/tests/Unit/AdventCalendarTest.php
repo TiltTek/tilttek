@@ -284,11 +284,43 @@ final class AdventCalendarTest extends TestCase
         self::assertSame(['advent-2026', 'advent-2026'], array_map(static fn (object $event): string => $event instanceof BoxOpened ? $event->calendar : '', $this->events->events));
         self::assertCount(1, $this->store->undelivered($this->member));
 
-        // An opening of a day the calendar no longer holds is let go without the listener.
+        // An opening of a day the calendar no longer holds is told with the surprise it kept.
         $shorter = Calendar::of('other', 'Europe/Paris', '2026-12-01', [Surprise::badge('other-1')]);
         self::assertSame(1, $this->advent->deliver($shorter, $this->member));
-        self::assertCount(2, $this->events->events);
+        $event = $this->events->events[2] ?? null;
+        self::assertInstanceOf(BoxOpened::class, $event);
+        self::assertSame(['other', 3, 'other-3'], [$event->calendar, $event->day, $event->surprise->reference]);
         self::assertSame([], $this->store->undelivered($this->member));
+    }
+
+    public function testAnOpeningOfADayTheCalendarNoLongerHoldsWaitsWhileItsListenerFails(): void
+    {
+        $this->events->failures = 2;
+        $shorter = Calendar::of('advent-2026', 'Europe/Paris', '2026-12-01', [Surprise::badge('badge-1')]);
+
+        foreach ([fn (): OpenedBox => $this->advent->open($this->calendar(), $this->member, 3), fn (): int => $this->advent->deliver($shorter, $this->member)] as $call) {
+            try {
+                $call();
+                self::fail('The listener did not fail.');
+            } catch (RuntimeException) {
+            }
+        }
+
+        self::assertCount(1, $this->store->undelivered($this->member));
+        self::assertSame(1, $this->advent->deliver($shorter, $this->member));
+    }
+
+    public function testAnOpeningKeptWithoutItsSurpriseWaitsForADayTheCalendarNoLongerHolds(): void
+    {
+        $this->store->add(new Opening('advent-2026', $this->member, 2, $this->clock->now()));
+        $shorter = Calendar::of('advent-2026', 'Europe/Paris', '2026-12-01', [Surprise::badge('badge-1')]);
+
+        self::assertSame(0, $this->advent->deliver($shorter, $this->member));
+        self::assertSame([], $this->events->events);
+        self::assertCount(1, $this->store->undelivered($this->member));
+
+        self::assertSame(1, $this->advent->deliver($this->calendar(), $this->member));
+        self::assertCount(0, $this->store->undelivered($this->member));
     }
 
     public function testErasingAMember(): void

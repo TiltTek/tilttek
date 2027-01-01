@@ -73,7 +73,7 @@ final readonly class AdventCalendar
     /**
      * Tells every opening of the member in the calendar not yet delivered, as `open()` does; returns how many were
      * settled. An application calls it to resume after a listener failed. An opening of a day the calendar no longer
-     * holds is let go without the listeners; one kept without its surprise waits for the current window of its box.
+     * holds is told with the surprise it kept; one kept without its surprise waits for its box and its current window.
      */
     public function deliver(Calendar $calendar, ResourceReference $member): int
     {
@@ -136,20 +136,18 @@ final readonly class AdventCalendar
                 continue;
             }
 
-            if ($opening->day <= $calendar->days()) {
-                $surprise = $this->surpriseOf($calendar, $opening, $now);
+            $surprise = $this->surpriseOf($calendar, $opening, $now);
 
-                if (!$surprise instanceof Surprise) {
-                    continue;
-                }
+            if (!$surprise instanceof Surprise) {
+                continue;
+            }
 
-                try {
-                    $this->dispatcher->dispatch(new BoxOpened($opening->calendar, $opening->member, $opening->day, $surprise, $opening->openedAt));
-                } catch (Throwable $thrown) {
-                    $failure ??= $thrown;
+            try {
+                $this->dispatcher->dispatch(new BoxOpened($opening->calendar, $opening->member, $opening->day, $surprise, $opening->openedAt));
+            } catch (Throwable $thrown) {
+                $failure ??= $thrown;
 
-                    continue;
-                }
+                continue;
             }
 
             $this->openings->markDelivered($opening);
@@ -164,12 +162,18 @@ final readonly class AdventCalendar
     }
 
     /**
-     * The surprise the opening may show now; null while an opening kept without its surprise is ahead of its window.
+     * The surprise the opening may show now; null while an opening kept without its surprise is ahead of its window, or
+     * of a day the calendar no longer holds.
      */
     private function surpriseOf(Calendar $calendar, Opening $opening, DateTimeImmutable $now): ?Surprise
     {
         if ($opening->surprise instanceof Surprise) {
             return $opening->surprise;
+        }
+
+        // Without the surprise it held, a day the calendar no longer has cannot be told: it waits.
+        if ($opening->day > $calendar->days()) {
+            return null;
         }
 
         return $calendar->window($opening->day)->hasStarted($now) ? $calendar->surprise($opening->day) : null;

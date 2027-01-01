@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76d8b2d56ee26343e8534934814f1ea4a3b34a87969718afe81d36e33aed4aa3 -->
+<!-- phil-dev source-sha256=1ff5b1ea51b30286e5fbe9dc07bd43178c6311ffa766caca59df065a8f7d652d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/advent-calendar` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Une case ouverte avant que son calendrier soit raccourci donne encore sa surprise quand le premier écouteur a échoué :
+  l'ouverture était marquée livrée sans que `BoxOpened` soit envoyé. Un écouteur peut donc recevoir un jour que le
+  calendrier n'a plus.
+- Le guide dit qu'une ouverture gardée avant la 0.3 montre la surprise actuelle du calendrier, pas toujours celle reçue.
 
 ## 0.3.0-alpha - 2026-12-22
 
