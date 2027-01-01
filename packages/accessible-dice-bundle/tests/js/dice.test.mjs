@@ -31,6 +31,9 @@ test('the expression of a choice, as the server writes it', () => {
     assert.equal(expression('500', 'd4', '5000', 100), `100d4+${MAX_MODIFIER}`);
     assert.equal(expression('1', 'd4', '-5000', 100), `1d4-${MAX_MODIFIER}`);
     assert.equal(MAX_MODIFIER, 1000);
+    assert.equal(expression('1e1', 'd4', '1', 100), '10d4+1');
+    assert.equal(expression('02', 'd4', '-03', 100), '2d4-3');
+    assert.equal(expression(' ', 'd4', '2.0', 100), '1d4+2');
 });
 
 test('a sentence with its placeholders replaced', () => {

@@ -6,7 +6,8 @@
 export const MAX_MODIFIER = 1000;
 
 function whole(value, least, most, fallback) {
-    const number = Number.parseInt(String(value), 10);
+    const text = String(value).trim();
+    const number = '' === text ? Number.NaN : Math.trunc(Number(text));
 
     return Number.isNaN(number) ? fallback : Math.min(most, Math.max(least, number));
 }

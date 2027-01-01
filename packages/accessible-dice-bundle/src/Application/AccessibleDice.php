@@ -83,7 +83,8 @@ final readonly class AccessibleDice
     }
 
     /**
-     * The expression of a choice: `{"die": "d6", "count": "2", "modifier": "1"}` is `2d6+1`.
+     * The expression of a choice: `{"die": "d6", "count": "2", "modifier": "1"}` is `2d6+1`. An emptied modifier, a
+     * field that is not required, is zero.
      *
      * @param array<array-key, mixed> $choice
      *
@@ -99,7 +100,8 @@ final readonly class AccessibleDice
         };
 
         $count = $this->integer($choice['count'] ?? 1, 1, $this->most, 'count');
-        $modifier = $this->integer($choice['modifier'] ?? 0, -self::MAX_MODIFIER, self::MAX_MODIFIER, 'modifier');
+        $modifier = $choice['modifier'] ?? 0;
+        $modifier = $this->integer('' === $modifier ? 0 : $modifier, -self::MAX_MODIFIER, self::MAX_MODIFIER, 'modifier');
 
         return \sprintf('%d%s%s', $count, $notation, 0 === $modifier ? '' : \sprintf('%+d', $modifier));
     }
@@ -114,12 +116,17 @@ final readonly class AccessibleDice
 
     private function integer(mixed $value, int $least, int $most, string $what): int
     {
-        $integer = \is_int($value) || \is_string($value) ? filter_var($value, \FILTER_VALIDATE_INT, ['options' => ['min_range' => $least, 'max_range' => $most]]) : false;
+        if (\is_string($value)) {
+            // A number field sends what was typed: "02", "2.0" and "1e1" are whole numbers to a browser. The bounds come
+            // before the conversion, which a number too large for an integer does not survive.
+            $number = filter_var($value, \FILTER_VALIDATE_FLOAT);
+            $value = false !== $number && $number >= $least && $number <= $most && floor($number) === $number ? (int) $number : null;
+        }
 
-        if (false === $integer) {
+        if (!\is_int($value) || $value < $least || $value > $most) {
             throw InvalidChoice::because(\sprintf('The %s is a whole number from %d to %d.', $what, $least, $most));
         }
 
-        return $integer;
+        return $value;
     }
 }

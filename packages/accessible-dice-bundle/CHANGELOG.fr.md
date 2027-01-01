@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09997c0370483b4edda20bf570b6d399b5805927b4b75be7c6517d5ee0a4e2b7 -->
+<!-- phil-dev source-sha256=0c02107bc68957d73c6ff7220fc76596bc0628ce672d32896a08a1000bcd9b99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.2.0-alpha.
   entendus ni montrés. La voix ne coupe plus un résultat pour dire le suivant ; décocher la case la fait taire, comme
   retirer le formulaire de la page.
 - Le résultat reste quand le formulaire est retiré de la page puis remis aussitôt : sa zone revenait vide.
+- Un modificateur vidé compte pour zéro : le jet était refusé, alors que le champ est facultatif.
+- Les nombres entiers qu'un champ numérique accepte, `02`, `2.0` ou `1e1`, sont lus comme tels par le serveur et par
+  l'expression affichée : le serveur les refusait, et la page montrait un dé pour `1e1`.
 
 ## 0.1.10-alpha - 2026-12-29
 

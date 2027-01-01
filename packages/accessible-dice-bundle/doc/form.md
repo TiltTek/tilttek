@@ -41,8 +41,9 @@ public function roll(Request $request, AccessibleDice $dice, DiceRolls $rolls): 
 ```
 
 `expression()` accepts a die the configuration offers, a count from 1 to the dice limit and a modifier from -1000 to
-1000, as whole numbers or their text, and raises `InvalidChoice` for anything else. With a dice tower, roll it in the
-table's tower instead: `$tower->roll($table, $dice->expression(...), $member)`.
+1000, as whole numbers or their text, and raises `InvalidChoice` for anything else. An empty modifier is zero. A text is
+read as a number field writes it: `02`, `2.0` and `1e1` are whole numbers, `1.5` is not. With a dice tower, roll it in
+the table's tower instead: `$tower->roll($table, $dice->expression(...), $member)`.
 
 ## Announcing the result
 

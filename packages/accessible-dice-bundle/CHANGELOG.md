@@ -16,6 +16,9 @@ The next version is 0.2.0-alpha.
   shown. The voice no longer cuts a result to start the next; clearing the box silences it, as does taking the form out
   of the page.
 - The result stays when the form is taken out of the page and put back at once: its region came back empty.
+- An emptied modifier counts as zero: the roll was refused, although the field is optional.
+- The whole numbers a number field accepts, `02`, `2.0` or `1e1`, are read as such by the server and by the expression
+  shown: the server refused them, and the page showed one die for `1e1`.
 
 ## 0.1.10-alpha - 2026-12-29
 

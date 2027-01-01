@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad2ecbe9cc2e254b44b62a82fea742d27d577cb6a1d6785528772c2f031a0400 -->
+<!-- phil-dev source-sha256=5c5dc2511440c495f0faba38935ff109c5739753f0bd7d0d71bbbccae9c31db4 -->
 # Le formulaire
 
 ```twig
@@ -42,8 +42,9 @@ public function roll(Request $request, AccessibleDice $dice, DiceRolls $rolls): 
 ```
 
 `expression()` accepte un dé que la configuration offre, un nombre de 1 jusqu'à la limite de dés et un modificateur de
--1000 à 1000, en nombres entiers ou en leur texte, et lève `InvalidChoice` pour tout le reste. Avec une tour de dés,
-lancez plutôt dans la tour de la table : `$tower->roll($table, $dice->expression(...), $member)`.
+-1000 à 1000, en nombres entiers ou en leur texte, et lève `InvalidChoice` pour tout le reste. Un modificateur vide vaut
+zéro. Un texte se lit comme un champ numérique l'écrit : `02`, `2.0` et `1e1` sont des nombres entiers, `1.5` non. Avec
+une tour de dés, lancez plutôt dans la tour de la table : `$tower->roll($table, $dice->expression(...), $member)`.
 
 ## Annoncer le résultat
 
