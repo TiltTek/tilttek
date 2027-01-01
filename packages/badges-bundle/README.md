@@ -35,6 +35,7 @@ The design follows the other bundles of the monorepo: an `AbstractBundle` with i
 | The projection tagged for `tilttek/activity-bundle`, and the events `BadgeAwarded` and `BadgeRevoked` | Implemented and tested |
 | Twig functions `tilttek_badges_showcase`, `tilttek_badges_overview`, `tilttek_badges_domain`, templates `showcase` and `overview` | Implemented and tested |
 | Commands `tilttek:badges:award`, `tilttek:badges:revoke`, `tilttek:badges:list` | Implemented and tested |
+| Badges handed out by a QR code: one code per badge, accepted between two dates, once per member, an account created on the way | Implemented and tested |
 | `BadgeCredentials`: a member's badge issued as an Open Badges 3.0 credential of `phil/open-badges`, from its award with the highest number, secured as `phil/open-badges-bundle` is configured | Implemented and tested |
 | Export and erasure of a member for `phil/privacy-bundle` | Implemented and tested |
 
@@ -45,9 +46,10 @@ The design follows the other bundles of the monorepo: an `AbstractBundle` with i
 | [Installation](doc/installation.md) | Requirements, enabling the bundle, the migration. |
 | [Configuration](doc/configuration.md) | Every key of `tilttek_badges`, with its default, and the badges' criteria. |
 | [The badges in the database](doc/database.md) | The four tables, the idempotent insertion per platform, dates. |
-| [Awarding from the activity](doc/awarding.md) | The projection with `tilttek/activity-bundle`, the events, rebuilds, measures. |
+| [Awarding from the activity](doc/awarding.md) | The projection with `tilttek/activity-bundle`, the events, awards by hand, rebuilds, measures. |
+| [Badges handed out by a QR code](doc/scan-codes.md) | One code per badge at an event, its dates, visitors without an account, limited attempts. |
 | [Showing badges](doc/showing.md) | `Badges` in a controller, the Twig functions and templates, the showcase, the title, consents. |
-| [Commands](doc/commands.md) | `tilttek:badges:award`, `tilttek:badges:revoke` and `tilttek:badges:list`. |
+| [Commands](doc/commands.md) | `tilttek:badges:award`, `tilttek:badges:revoke`, `tilttek:badges:list` and `tilttek:badges:scan-url`. |
 | [Open Badges](doc/open-badges.md) | Issuing a member's badge as a credential through `phil/open-badges-bundle`. |
 | [Privacy](doc/privacy.md) | The export and the erasure of a member's badges. |
 | [Extension points](doc/extension-points.md) | The services, aliases, tags and events the application uses. |

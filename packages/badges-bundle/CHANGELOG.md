@@ -13,7 +13,10 @@ The next version is 0.5.0-alpha.
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds a column to
 `tilttek_badges_contribution` and keeps every row: see [Upgrading from 0.4](doc/database.md#upgrading-from-04). Register
 the service that a badge with `limit`, `price`, `requestable` or `nominable` needs, or remove the setting, before
-deploying: the container no longer compiles without it. See [Configuration](doc/configuration.md#badges).
+deploying: the container no longer compiles without it. See [Configuration](doc/configuration.md#badges). If the code of
+a badge in the configuration holds a dash, its awards were kept under the code with an underscore: rename it in the
+column `badge` of `tilttek_badges_award` and `tilttek_badges_contribution`, and in the lists of
+`tilttek_badges_profile`, or write the underscore in the configuration.
 
 ### Security
 
@@ -30,6 +33,10 @@ deploying: the container no longer compiles without it. See [Configuration](doc/
 ### Added
 
 - The `distinct` criterion of `tilttek/badges` 0.5, whose marks the column `mark` keeps.
+- Badges handed out by a QR code at an event: one code per badge, accepted between the dates of its `scan` setting, once
+  per member. A visitor creates their account and receives the badge they scanned. Codes that give nothing all have the
+  same answer, and are limited. Off by default, under `scan_codes`. See
+  [Badges handed out by a QR code](doc/scan-codes.md).
 
 ### Changed
 
@@ -39,6 +46,7 @@ deploying: the container no longer compiles without it. See [Configuration](doc/
 
 ### Fixed
 
+- The code of a badge with a dash, `met-2027`, is kept as the configuration writes it: it became `met_2027`.
 - The settings `limit`, `price`, `requestable` and `nominable` of a badge are refused when the container is compiled if
   the service they need is missing: they were accepted and did nothing, and a badge with a `limit` went to no one.
   `Team` and `Holders` now reach the badges when the application registers them.

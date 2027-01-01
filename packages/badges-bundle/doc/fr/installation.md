@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df116021979b60bcd5e6bcec77f72ff76f4b9bec5b6f12a1b2d84cc1adaf6f6f -->
+<!-- phil-dev source-sha256=7ee717cf68769e1e22eb47ee941ecc2a63925e2aeaacb2b8ad6d9614889a52e0 -->
 # Installation
 
 ## Prérequis
@@ -12,7 +12,8 @@
 
 Facultatifs : l'ORM (les tables rejoignent le schéma généré), la Console (les commandes), TwigBundle (les fonctions et
 les gabarits), `phil/open-badges-bundle` (les attestations), le composant Translation (les attestations traduites), le
-composant Uid (les identifiants des attestations) et `phil/privacy-bundle` (export et effacement).
+composant Uid (les identifiants des attestations), `phil/privacy-bundle` (export et effacement), et ce que demandent les
+[badges remis par code QR](scan-codes.md).
 
 ## Activer le bundle
 

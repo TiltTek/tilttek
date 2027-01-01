@@ -1,0 +1,28 @@
+{#
+ # Where the QR code of a badge leads, in the layout of `scan_codes.layout`: the badge and a button to receive it, a word
+ # that the member holds it, or the same refusal for every code that gives nothing.
+ #}
+{% extends layout %}
+{% set domain = tilttek_badges_domain() %}
+{% block title %}{{ ('scan.' ~ state ~ '.title')|trans({}, 'tilttek_badges') }}{% endblock %}
+{% block body %}
+<main class="tilttek-badges-scan">
+    <h1>{{ ('scan.' ~ state ~ '.title')|trans({}, 'tilttek_badges') }}</h1>
+    {% if badge is defined %}
+        <div class="tilttek-badges-scan__badge" data-badge="{{ badge.code }}">
+            {% if badge.image %}<img src="{{ badge.image }}" alt="" width="96" height="96">{% endif %}
+            <p class="tilttek-badges-scan__name">{{ badge.name|trans({}, domain) }}</p>
+            {% if badge.description %}<p class="tilttek-badges-scan__description">{{ badge.description|trans({}, domain) }}</p>{% endif %}
+        </div>
+    {% else %}
+        <p>{{ ('scan.' ~ state ~ '.text')|trans({}, 'tilttek_badges') }}</p>
+    {% endif %}
+    {% if state == 'offered' %}
+        {% if visitor %}<p>{{ 'scan.offered.visitor'|trans({}, 'tilttek_badges') }}</p>{% endif %}
+        <form method="post" action="{{ path('tilttek_badges_scan_receive', {code: code}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('tilttek_badges_scan') }}">
+            <button type="submit">{{ 'scan.offered.receive'|trans({}, 'tilttek_badges') }}</button>
+        </form>
+    {% endif %}
+</main>
+{% endblock %}

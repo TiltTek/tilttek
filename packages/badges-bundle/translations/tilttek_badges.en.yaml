@@ -1,1 +1,14 @@
 earned: '{1}Earned|]1,Inf[Earned %count% times'
+scan:
+    offered:
+        title: 'A badge for you'
+        visitor: 'Sign in or create your account on the next page: the badge will be waiting for you there.'
+        receive: 'Receive this badge'
+    held:
+        title: 'You have this badge'
+    nothing:
+        title: 'This code gives no badge'
+        text: 'Check that you scanned the right code, or ask the person who showed it to you.'
+    blocked:
+        title: 'Too many tries'
+        text: 'Wait a few minutes, then scan the code again.'

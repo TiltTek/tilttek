@@ -23,6 +23,10 @@ its value is the application's to export.
 
 The activity itself is erased by `tilttek/activity-bundle`'s own module.
 
+The [scan codes](scan-codes.md) keep nothing more in the database than the award. A visitor's code waits in their
+session, and the count of the codes that gave nothing in the cache, under a hash of the member or of the address, until
+the window ends.
+
 ## Requests and nominations
 
 Register the store of the claims as the service `Tilttek\Badges\Contract\ClaimStore`: without it, the module knows

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b73f423d4c8e45ec0f17aaeae315d8c9e01e46862be5ca08e487a15079bf393 -->
+<!-- phil-dev source-sha256=26f14fda6516c2080493bb431f7983bc72076a0edc582839af3e65a77ba04321 -->
 # Configuration
 
 ```yaml
@@ -14,6 +14,14 @@ tilttek_badges:
     open_badges:
         enabled: false           # needs phil/open-badges-bundle, which holds the issuer and its key
         achievement_url: ~       # e.g. https://example.org/badges/{code}
+    scan_codes:
+        enabled: false           # the badges handed out by a QR code
+        key: ~                   # at least 32 bytes, from a secret
+        sign_in_route: ~         # where a visitor signs in or creates their account
+        layout: base.html.twig   # the template the screen extends
+        attempts:
+            limit: 20            # codes that give nothing, per member or visitor's address
+            seconds: 600
     privacy:
         member_kind: member      # a data subject 44 is the member member:44
 ```
@@ -21,7 +29,7 @@ tilttek_badges:
 ## Badges
 
 Chaque badge, par code, prend `name`, `description`, `image`, `repeatable`, `hidden`, `revocable`,
-`archived`, `draft`, `set`, `tier` (`series`, `rank`), les réglages du tableau suivant et son `criterion`, l'un de
+`archived`, `draft`, `set`, `scan`, `tier` (`series`, `rank`), les réglages du tableau suivant et son `criterion`, l'un de
 ceux-ci :
 
 | Critère | Clés |
@@ -62,6 +70,7 @@ Certains réglages demandent un service de l'application. Sans lui, le conteneur
 | `limit` | `Tilttek\Badges\Contract\Holders` |
 | `price` | `Tilttek\Badges\Contract\Wallet` |
 | `requestable`, `nominable` | `Tilttek\Badges\Contract\ClaimStore` |
+| `scan` | `scan_codes` activé, et ce qu'il demande : voir [Des badges remis par code QR](scan-codes.md) |
 
 Un badge `draft` sans service `Tilttek\Badges\Contract\Team` n'est obtenu par personne. `Claims` et `Unlocks` restent à
 construire par l'application.

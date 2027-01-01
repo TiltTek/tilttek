@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e2de64d9325636486dcdbe5212bfa63489f3bc65fd0074b422288c7d1fc4b8e -->
+<!-- phil-dev source-sha256=d6b833be164914d54299bbd50b891e0df3771d7e61192b4b2d173ca39cb5c42f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,7 +15,10 @@ La prochaine version est la 0.5.0-alpha.
 à `tilttek_badges_contribution` et garde chaque ligne : voir [Mise à niveau depuis la
 0.4](doc/fr/database.md#mise-à-niveau-depuis-la-04). Enregistrez le service que demande un badge avec `limit`, `price`,
 `requestable` ou `nominable`, ou retirez le réglage, avant de déployer : sans lui, le conteneur ne se compile plus. Voir
-[Configuration](doc/fr/configuration.md#badges).
+[Configuration](doc/fr/configuration.md#badges). Si le code d'un badge de la configuration contient un trait d'union, ses
+attributions étaient gardées sous le code avec un trait de soulignement : renommez-le dans la colonne `badge` de
+`tilttek_badges_award` et de `tilttek_badges_contribution`, et dans les listes de `tilttek_badges_profile`, ou écrivez le
+trait de soulignement dans la configuration.
 
 ### Sécurité
 
@@ -32,6 +35,10 @@ La prochaine version est la 0.5.0-alpha.
 ### Ajouté
 
 - Le critère `distinct` de `tilttek/badges` 0.5, dont la colonne `mark` garde les marques.
+- Des badges remis par code QR à un événement : un code par badge, accepté entre les dates de son réglage `scan`, une fois
+  par membre. Un visiteur crée son compte et reçoit le badge dont il a lu le code. Les codes qui ne donnent rien ont tous
+  la même réponse, et sont limités. Désactivé au départ, sous `scan_codes`. Voir
+  [Des badges remis par code QR](doc/fr/scan-codes.md).
 
 ### Modifié
 
@@ -41,6 +48,8 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Corrigé
 
+- Le code d'un badge avec un trait d'union, `met-2027`, est gardé tel que l'écrit la configuration : il devenait
+  `met_2027`.
 - Les réglages `limit`, `price`, `requestable` et `nominable` d'un badge sont refusés à la compilation du conteneur quand
   il manque le service qu'ils demandent : ils étaient acceptés sans effet, et un badge avec `limit` n'allait à personne.
   `Team` et `Holders` arrivent maintenant aux badges quand l'application les enregistre.

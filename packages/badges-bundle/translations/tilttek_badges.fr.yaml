@@ -1,1 +1,14 @@
 earned: '{1}Obtenu|]1,Inf[Obtenu %count% fois'
+scan:
+    offered:
+        title: 'Un badge pour vous'
+        visitor: 'Connectez-vous ou créez votre compte à la page suivante : le badge vous y attendra.'
+        receive: 'Recevoir ce badge'
+    held:
+        title: 'Vous avez ce badge'
+    nothing:
+        title: 'Ce code ne donne aucun badge'
+        text: 'Vérifiez que vous avez lu le bon code, ou demandez à la personne qui vous l’a montré.'
+    blocked:
+        title: 'Trop d’essais'
+        text: 'Attendez quelques minutes, puis lisez le code de nouveau.'
