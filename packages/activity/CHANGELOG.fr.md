@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df1971c2b1f19c1f6fcbbc51a82fc88e4af62f2b2dcd8b66471b1122d3d5b237 -->
+<!-- phil-dev source-sha256=190903f50655b526c15549ab0384aceadaeffbfb3b9f4a7d51edd40829f5a596 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/activity` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Ajouté
+
+- `Projection\ReplayedProjection` : une projection avertie quand la relecture d'une reconstruction est finie.
 
 ## 0.1.3-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67efad861cc40dc8d4caa55f3217a7df33933e667d7c41df4e2947c6027823d4 -->
+<!-- phil-dev source-sha256=20bc7016584783974675df4706c6f4e3a07e629cae344ca2507c991c0eaaa665 -->
 # Référence
 
 | Type | Rôle |
@@ -21,6 +21,7 @@
 | `Log\InMemoryActivityLog` | Le journal en mémoire |
 | `Log\Reading` | Les bornes d'une lecture |
 | `Projection\Projection` | Un lecteur qui tient son propre état |
+| `Projection\ReplayedProjection` | Une projection avertie quand la relecture d'une reconstruction est finie |
 | `Projection\Projector` | Rattrapage, reconstruction et retard d'une projection |
 | `Projection\Checkpoints`, `InMemoryCheckpoints` | L'endroit où chaque projection s'est arrêtée |
 | `Projection\Projections` | Les projections par nom |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8134f2a1df38cf043b87e543accf2271978ed4c43cc0f2b78f0e7560d045b11 -->
+<!-- phil-dev source-sha256=2ca0a6178f2955a6b5bee6f5ba354d07869968f5a19ec06bf9c2270423f87088 -->
 # Attribuer
 
 ## La projection
@@ -73,6 +73,9 @@ attribution gagnée de nouveau avec le même badge, le même membre et le même 
 annoncée de nouveau, sauf si son premier avis n'a jamais été donné. Une attribution que les nouvelles règles ne
 donnent plus est retirée sans être annoncée. Les attributions faites à la main sont gardées. Une `Measure` est relue
 telle qu'elle est au moment de la reconstruction.
+
+Les avis attendent la fin de la relecture : seules les attributions nouvelles sont annoncées. Une reconstruction arrêtée
+puis reprise par un autre processus peut en annoncer de nouveau.
 
 Une attribution gardée sous une nouvelle règle peut avoir une autre cause ou un autre moment, donc une autre occurrence,
 sans être annoncée : si elle est retirée plus tard, un observateur ne reconnaît plus celle dont il a été averti.

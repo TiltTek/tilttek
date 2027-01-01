@@ -57,6 +57,8 @@ The next version is 0.5.0-alpha.
 - A badge withdrawn and earned again can be told from the first time: `Award::occurrence()` names each award, and an
   observer recognises a notice by it. By badge, member and number, as the guide said, it took the new award for the old
   one and did nothing.
+- A rebuild tells only what it changed: a badge lost and earned again, or a repeatable badge one of whose awards had
+  been cancelled, was told as withdrawn and earned once more at each rebuild. `tilttek/activity` 0.1.4 is now required.
 
 ## 0.4.2-alpha - 2026-12-29
 

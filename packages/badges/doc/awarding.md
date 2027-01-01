@@ -68,5 +68,8 @@ again with the same badge, member and number during the rebuild is not told agai
 given; an award the new rules no longer give is withdrawn without being told. Awards made by hand are kept. A
 `Measure` is read again as it is when the rebuild runs.
 
+The notices wait for the end of the replay: only the awards that are new are told. A rebuild stopped and taken up by
+another process may tell some again.
+
 An award kept under a new rule may have another cause or moment, hence another occurrence, without being told: if it is
 withdrawn later, an observer no longer recognises the one it was told of.

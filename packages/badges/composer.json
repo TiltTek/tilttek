@@ -22,7 +22,7 @@
         "ext-mbstring": "*",
         "phil/resource": "^0.1@dev",
         "psr/clock": "^1.0",
-        "tilttek/activity": "^0.1@dev",
+        "tilttek/activity": "^0.1.4@dev",
         "tilttek/sets": "^0.4@dev"
     },
     "require-dev": {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f489ea8d6dd52962c68aabd84bb9599b81187d0fe5047fdb257e9db2167b579d -->
+<!-- phil-dev source-sha256=978c71b27a68ae895c2627a9b8c7e86130528d2218c1e08557a21eb71d962a13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -59,6 +59,9 @@ La prochaine version est la 0.5.0-alpha.
 - Un badge retiré puis regagné se distingue de la première fois : `Award::occurrence()` nomme chaque attribution, et un
   observateur reconnaît un avis à elle. Par badge, membre et numéro, comme le disait le guide, il prenait la nouvelle
   attribution pour l'ancienne et ne faisait rien.
+- Une reconstruction n'annonce que ce qu'elle a changé : un badge perdu puis regagné, ou un badge répétable dont une
+  attribution avait été annulée, était annoncé retiré puis gagné à chaque reconstruction. `tilttek/activity` 0.1.4 est
+  maintenant exigé.
 
 ## 0.4.2-alpha - 2026-12-29
 

@@ -39,6 +39,9 @@ When a badge's criterion changes, rebuild the projection with `tilttek/activity-
 changed: the contributions and the awards derived from it are forgotten and the journal replayed. Awards earned again
 dispatch no event; awards made by hand are kept.
 
+The notices wait for the end of the replay: only the awards that are new are told. A rebuild stopped and taken up by
+another process may tell some again.
+
 ## Measures
 
 A `measure` criterion reads a value the application keeps — a balance of points — through the service

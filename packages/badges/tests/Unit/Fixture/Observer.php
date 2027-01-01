@@ -67,7 +67,7 @@ final class Observer implements AwardObserver
         if (0 < $this->failures) {
             --$this->failures;
 
-            throw new RuntimeException('The observer failed.');
+            throw new RuntimeException(\sprintf('The observer failed, %d left.', $this->failures));
         }
     }
 }
