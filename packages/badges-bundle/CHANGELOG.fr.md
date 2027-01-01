@@ -32,6 +32,8 @@ La prochaine version est la 0.5.0-alpha.
 - Les réglages `limit`, `price`, `requestable` et `nominable` d'un badge sont refusés à la compilation du conteneur quand
   il manque le service qu'ils demandent : ils étaient acceptés sans effet, et un badge avec `limit` n'allait à personne.
   `Team` et `Holders` arrivent maintenant aux badges quand l'application les enregistre.
+- Dans la vue d'ensemble, chaque barre de progression porte le nom de son badge pour un lecteur d'écran, et un badge
+  obtenu le dit en mots, en anglais et en français, et non plus seulement par une classe ou « ×2 ».
 
 ## 0.4.0-alpha - 2026-12-29
 

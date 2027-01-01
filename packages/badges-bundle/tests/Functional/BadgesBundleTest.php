@@ -25,13 +25,18 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Journal;
 use Tilttek\Badges\Award;
+use Tilttek\Badges\Badge;
 use Tilttek\Badges\Badges;
 use Tilttek\Badges\Claim;
 use Tilttek\Badges\ClaimKind;
 use Tilttek\Badges\Contract\ClaimStore;
+use Tilttek\Badges\Criterion\Manual;
+use Tilttek\Badges\Progress;
+use Tilttek\Badges\Standing;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\BadgesTables;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalAwardStore;
 use Tilttek\BadgesBundle\Infrastructure\OpenBadges\BadgeCredentials;
@@ -105,8 +110,37 @@ final class BadgesBundleTest extends KernelTestCase
         self::assertStringContainsString('<p class="tilttek-badges__title">Regular</p>', $html);
         self::assertStringContainsString('<img src="https://example.org/organiser.png" alt="" width="48" height="48">', $html);
         $overview = $this->service('twig', Environment::class)->render('@TilttekBadges/overview.html.twig', ['standings' => $badges->overview($member)]);
-        self::assertStringContainsString('<progress max="2" value="1">1 / 2</progress>', $overview);
+        self::assertStringContainsString('<progress aria-label="Commenter" max="2" value="1">1 / 2</progress>', $overview);
         self::assertStringContainsString('is-earned', $overview);
+    }
+
+    public function testABadgeEarnedSaysSoInWords(): void
+    {
+        $badges = $this->service(Badges::class, Badges::class);
+        $member = ResourceReference::of('member', '1');
+        $badges->award($member, 'organiser');
+        $badges->award($member, 'games');
+        $badges->award($member, 'games');
+        $twig = $this->service('twig', Environment::class);
+        $render = static fn (): string => $twig->render('@TilttekBadges/overview.html.twig', ['standings' => $badges->overview($member)]);
+
+        $overview = $render();
+        self::assertStringContainsString('<span class="tilttek-badges-overview__count">Earned</span>', $overview);
+        self::assertStringContainsString('<span class="tilttek-badges-overview__count">Earned 2 times</span>', $overview);
+        // A badge earned has no bar: only the two others have one.
+        self::assertSame(2, substr_count($overview, '<progress '));
+
+        $this->service('translator', LocaleAwareInterface::class)->setLocale('fr');
+        $overview = $render();
+        self::assertStringContainsString('<span class="tilttek-badges-overview__count">Obtenu</span>', $overview);
+        self::assertStringContainsString('<span class="tilttek-badges-overview__count">Obtenu 2 fois</span>', $overview);
+    }
+
+    public function testTheNameOfABarIsEscaped(): void
+    {
+        $standing = new Standing(new Badge('quoted', 'The "Great" <host>', new Manual()), new Progress(1, 3), 0);
+
+        self::assertStringContainsString('<progress aria-label="The &quot;Great&quot; &lt;host&gt;" max="3" value="1">', $this->service('twig', Environment::class)->render('@TilttekBadges/overview.html.twig', ['standings' => [$standing]]));
     }
 
     public function testTheOverviewReadsAFixedNumberOfQueries(): void
@@ -121,7 +155,7 @@ final class BadgesBundleTest extends KernelTestCase
         // The awards of the member, then one query per criterion of the catalogue that reads their activity.
         $overview = $this->assertQueryBudget(3, static fn (): string => $twig->render('@TilttekBadges/overview.html.twig', ['standings' => $badges->overview(ResourceReference::of('member', '1'))]));
 
-        self::assertGreaterThan(0, substr_count($overview, '<progress max="2" value="1">1 / 2</progress>'));
+        self::assertGreaterThan(0, substr_count($overview, '<progress aria-label="Commenter" max="2" value="1">1 / 2</progress>'));
     }
 
     public function testABadgeIsIssuedAsAnOpenBadgesCredential(): void

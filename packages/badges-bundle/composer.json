@@ -60,7 +60,7 @@
         "phil/open-badges-bundle": "To issue a member's badges as Open Badges 3.0 credentials, secured by the application's issuer",
         "phil/privacy-bundle": "To export and erase a member's badges with the rest of their account",
         "symfony/console": "For the commands that award, withdraw and list a member's badges",
-        "symfony/translation": "To translate the badges' names and descriptions in the credentials",
+        "symfony/translation": "To translate the texts of the templates, and the badges' names and descriptions",
         "symfony/twig-bundle": "For the Twig functions and the templates of the showcase and the progress",
         "symfony/uid": "For the Open Badges credentials of a member's badges",
         "tilttek/activity-bundle": "To keep the journal of activity the criteria read, and catch the badges projection up live or by a command"

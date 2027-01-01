@@ -31,6 +31,8 @@ remove the setting, before deploying: the container no longer compiles without i
 - The settings `limit`, `price`, `requestable` and `nominable` of a badge are refused when the container is compiled if
   the service they need is missing: they were accepted and did nothing, and a badge with a `limit` went to no one.
   `Team` and `Holders` now reach the badges when the application registers them.
+- In the overview, each progress bar bears the name of its badge for a screen reader, and a badge earned says so in
+  words, in English and in French, no longer by a class or "×2" alone.
 
 ## 0.4.0-alpha - 2026-12-29
 
