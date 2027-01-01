@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f77634352700829c0ffcfa9a66cf415f2af17467a93c98d7879efe9cac272f6c -->
+<!-- phil-dev source-sha256=7489c43aef8d3d6d6ad55c2e0ea8a922033ec382bb20151988dbdc3862841802 -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Tilttek\Badges\Exception\BadgesException` : attrapez-la pour les
@@ -6,7 +6,7 @@ attraper toutes.
 
 | Exception | Étend | Levée quand |
 |---|---|---|
-| `InvalidBadge` | `InvalidArgumentException` | Un badge, un critère, un palier, un ensemble, un catalogue, une progression, une attribution, un profil, une échelle de rareté ou un nom d'application n'est pas cohérent, un badge archivé attribué à la main, ou un badge détenu omis du catalogue suivant ; le message dit ce qui ne va pas |
+| `InvalidBadge` | `InvalidArgumentException` | Un badge, un critère, un palier, un ensemble, un catalogue, une progression, une attribution, un profil, une échelle de rareté ou un nom d'application n'est pas cohérent, un badge archivé attribué à la main, un badge détenu omis du catalogue suivant, ou un code à lire sans ses dates ou avec une clé trop courte ; le message dit ce qui ne va pas |
 | `UnknownBadge` | `OutOfBoundsException` | Un code que le catalogue ne contient pas, ou un brouillon demandé hors de l'équipe : `No badge is named "gold".` |
 | `UnknownBadgeSet` | `OutOfBoundsException` | Un code d'ensemble que le catalogue ne déclare pas : `No set of badges is named "season-1".` |
 | `NotEarned` | `DomainException` | Un badge que le membre n'a pas gagné est montré, mis en vitrine, porté, partagé ou délivré : `member:44 has not earned the badge "gold".` ; ou il manque au membre les points contre lesquels un badge s'ouvre |

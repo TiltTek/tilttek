@@ -21,6 +21,7 @@
 | `Census`, `Rarity`, `RarityScale` | The rarity of each badge among the active members, and the check before a badge leaves the catalog |
 | `Claims`, `Claim`, `ClaimKind`, `ClaimStatus` | The review queue of requests and nominations, and its claims |
 | `Unlocks`, `PointsPrice`, `Unlock` | Badges against earned points, by a gesture or automatically |
+| `ScanCodes`, `ScanWindow`, `Scanned` | Badges given by a code scanned at an event, the dates of the code, and what it brought |
 | `Gallery` | The public catalog and the members who show a badge |
 | `Comparisons`, `Comparison` | Comparing the badges two friends show |
 | `Contract\Team` | Who tries the draft badges |

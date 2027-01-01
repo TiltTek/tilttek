@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ca0a6178f2955a6b5bee6f5ba354d07869968f5a19ec06bf9c2270423f87088 -->
+<!-- phil-dev source-sha256=9fb011ecdbe640d166de0b757d5291506c8104347b325f91fcd2fdeb6e93036e -->
 # Attribuer
 
 ## La projection
@@ -42,6 +42,32 @@ magasin en garde une. L'autre relit les attributions. Pour un badge qui n'est pa
 que le magasin a gardée, de sorte que les deux appelants obtiennent la même. Pour un badge répétable, les deux
 attributions sont voulues : elle prend le numéro suivant, au plus `Badges::AWARD_ATTEMPTS` fois, 5, et lève
 `AwardConflict` quand d'autres attributions ont pris le numéro à chaque tentative.
+
+## Par un code à lire
+
+`ScanCodes` donne un badge à quiconque lit son code à un événement, une fois par membre :
+
+```php
+$catalog = Catalog::fromArray(['met-2027' => [
+    'criterion' => ['manual' => true],
+    'scan' => ['since' => '2027-02-13 09:00', 'until' => '2027-02-15'],
+]], 'America/Toronto');
+$codes = new ScanCodes($badges, $key, $clock);
+
+$code = $codes->of('met-2027');             // to print, 32 hexadecimal digits
+$scanned = $codes->redeem($member, $code);  // null when the code gives nothing
+```
+
+`since` est inclus et `until` exclu, dans le fuseau horaire du catalogue. La clé contient au moins 32 octets, tirés d'un
+secret. Le code est fait à partir d'elle, et rien n'est stocké : déplacer les dates garde le code déjà imprimé, et une
+`revision` plus haute le remplace. Un badge avec un code à lire n'est pas répétable.
+
+`redeem()` renvoie null quelle que soit la raison — inconnu, en avance, périmé, remplacé, archivé, brouillon, dernière
+place prise —, pour que l'application ne puisse pas dire à un visiteur quels codes existent. `Scanned::$first` est faux
+quand le membre détenait déjà le badge. Un visiteur qui crée son compte après la lecture reçoit le badge avec le moment
+de la lecture en troisième argument. Limiter les essais revient à l'application ; `tilttek/badges-bundle` le fait.
+
+L'attribution compte comme faite à la main, avec la cause `scan`.
 
 ## Observateurs
 

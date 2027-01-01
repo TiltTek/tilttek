@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6edcbb889ae074af2cc36e1c0ad069f622365f682e7ffdbb832e138f9f5585e5 -->
+<!-- phil-dev source-sha256=c1d6f6f6193f0a91dd5cd2f047c80a59f91b76afc5ff44604c701b103fe509d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,9 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Ajouté
 
+- `ScanCodes` donne un badge par un code que tout le monde lit à un événement : un code par badge, accepté entre les dates
+  de sa `ScanWindow`, une fois par membre, sans rien stocker. Voir
+  [Par un code à lire](doc/fr/awarding.md#par-un-code-à-lire).
 - Un critère `distinct` compte les valeurs différentes d'une entrée de contexte parmi les activités qu'il accepte :
   lieux, jours, semaines. `Criterion\Distinct` et `Criterion\Marker`.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dc8e8b365600219910a27ee730f53babefb40830f0f0c2c51fa97d5d7f81e2d -->
+<!-- phil-dev source-sha256=0bc65c5f041fcfccf7110239febb94625e97271eda34bb094817fcb6725e3789 -->
 # Référence
 
 | Type | Rôle |
@@ -24,6 +24,7 @@
 | `Contract\Holders` | Combien de membres sont actifs, et combien détiennent un badge |
 | `Claims`, `Claim`, `ClaimKind`, `ClaimStatus` | La file d'examen des demandes et des nominations, et ses demandes |
 | `Unlocks`, `PointsPrice`, `Unlock` | Les badges contre des points gagnés, par un geste ou automatiquement |
+| `ScanCodes`, `ScanWindow`, `Scanned` | Les badges donnés par un code lu à un événement, les dates du code, et ce qu'il a donné |
 | `Gallery` | Le catalogue public et les membres qui montrent un badge |
 | `Comparisons`, `Comparison` | La comparaison des badges que montrent deux amis |
 | `Contract\ClaimStore` | Où les demandes attendent une décision |

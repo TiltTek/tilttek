@@ -33,6 +33,8 @@ The next version is 0.5.0-alpha.
 
 ### Added
 
+- `ScanCodes` gives a badge by a code everyone scans at an event: one code per badge, accepted between the dates of its
+  `ScanWindow`, once per member, with nothing stored. See [By a scan code](doc/awarding.md#by-a-scan-code).
 - A `distinct` criterion counts the different values of a context entry among the activities it accepts: places, days,
   weeks. `Criterion\Distinct` and `Criterion\Marker`.
 
