@@ -19,6 +19,7 @@ The next version is 0.2.0-alpha.
 - **Breaking:** `toBadgeCriterion()` and `toQuestStep()` write a `distinct` criterion on `attendance.recorded`, which
   `tilttek/badges` 0.5 and `tilttek/quests` 0.6 read; earlier versions are refused.
 - The development requirements ask for `phil/checkin-bundle` 0.6.1, which carries a security fix, and no earlier version.
+- Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
 
 ### Fixed
 

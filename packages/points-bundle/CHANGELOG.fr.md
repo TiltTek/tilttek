@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4032ec42725ae0ef8c7b44fa374cf6ab9ae8c9c23d83dafdeaecd5db5c6326e3 -->
+<!-- phil-dev source-sha256=1882b7a8c8fca3295040a013f5a86d2809f8852e24956cf240df62848bc99b52 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/points-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1.
 
 ## 0.4.0-alpha - 2026-12-29
 

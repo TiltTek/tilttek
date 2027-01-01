@@ -32,6 +32,8 @@ deploying: the container no longer compiles without it. See [Configuration](doc/
 ### Changed
 
 - Requires `tilttek/badges` 0.5, the minor version its main branch opens, and no earlier one.
+- The development requirements accept `tilttek/activity` 0.2, the minor version its main branch opens, as well as
+  0.1.
 
 ### Fixed
 

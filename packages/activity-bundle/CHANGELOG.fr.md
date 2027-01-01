@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b99fc1f57185f7f87168593a248fb468739c6361dc7b2180e60e30ee78193641 -->
+<!-- phil-dev source-sha256=b959d6047dc933af1bc7d0060371fc7b014a4c66bc1d0c978c51670eb4f18ec9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/activity-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.3.0-alpha - 2026-12-29
 

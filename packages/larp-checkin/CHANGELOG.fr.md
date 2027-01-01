@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b4e5a10d351d6a40cd01c700a4c3ac2de357dfea354757ab7772adb1b18ea7d -->
+<!-- phil-dev source-sha256=33ffe7a249869ec759757e1f23a4f9c2c9f5b6eb97cbfb9896f823e0a571dbb9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.2.0-alpha.
 - Exige `phil/checkin-bundle` 0.6.1, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 - Les dépendances de développement nomment `phil/resource`, les références des comptes pour lesquels les tests écrivent
   des récompenses.
+- Les dépendances de développement acceptent `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1.
 
 ## 0.1.4-alpha - 2026-12-29
 

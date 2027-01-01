@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96b0b48a4217869ef26d5d5e2b99e86f7fa31e54d6cd871a75fd5beb41301e2a -->
+<!-- phil-dev source-sha256=4f51e2f6501d609a9b26965ce75912d552c44496880484c46d37c5bae580f8c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est la 0.6.0-alpha.
 ### Modifié
 
 - Exige `tilttek/quests` 0.6, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+- Les dépendances de développement acceptent `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1.
 
 ## 0.5.0-alpha - 2026-12-29
 

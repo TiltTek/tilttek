@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6f8477d6ae09d013abc81330ebad077e01605729d8c0969683530fe6f869522 -->
+<!-- phil-dev source-sha256=e013a75ced0b0242d35f3da240c90fc2e8861c8a1bfc8db2b9cf7d46aa507026 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.6.0-alpha.
 ### Modifié
 
 - **Rupture :** `Contribution` porte une `mark`, et le magasin la garde.
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.5.1-alpha - 2026-12-18
 

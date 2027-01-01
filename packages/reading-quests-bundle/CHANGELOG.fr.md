@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64b2beb0b838589be03c2f39753c9bf24f6e247dc07789431d3b2972255e5880 -->
+<!-- phil-dev source-sha256=6e2676d0845c8ec67a118baa0e40b9ca959d5438873bbc59674f1e2d3b648ffc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/reading-quests-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.4.0-alpha - 2026-12-29
 

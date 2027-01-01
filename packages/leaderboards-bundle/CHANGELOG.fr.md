@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d2360f7bfd91393eee1ac74ea20ae96433f966d8dd7dcc6637a24f1c89c1464 -->
+<!-- phil-dev source-sha256=505f04fda5930d5151b86115aae3685ceee9ccf6078de537cedbdeeff8c63db4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1.
 
 ### Corrigé
 

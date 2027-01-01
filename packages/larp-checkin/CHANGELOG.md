@@ -25,6 +25,8 @@ The next version is 0.2.0-alpha.
 
 - Requires `phil/checkin-bundle` 0.6.1, its latest security release; earlier versions are no longer accepted.
 - The development requirements name `phil/resource`, the references of the accounts the tests write awards for.
+- The development requirements accept `tilttek/activity` 0.2, the minor version its main branch opens, as well as
+  0.1.
 
 ## 0.1.4-alpha - 2026-12-29
 

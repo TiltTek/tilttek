@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9084768f2dfe12c5576de7dc9ca694af5786bf86912807e9db7822db560b4011 -->
+<!-- phil-dev source-sha256=be2c515b9dff916d40cb5ffcdb2ffee16b44709a45ec834e7137f56dd397de1d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/bingo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.3.0-alpha - 2026-12-29
 

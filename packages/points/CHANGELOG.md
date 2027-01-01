@@ -14,6 +14,7 @@ The next version is 0.4.4-alpha.
 
 - The documentation says what to do with a prize whose winner changed after a correction: tell the organiser, and revoke
   it only once they decide.
+- Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
 
 ## 0.4.3-alpha - 2026-12-29
 
