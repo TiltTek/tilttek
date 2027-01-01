@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d59783eed513776e87889ba46871065e3fcac196c851a63a0ede3586bbcc86d -->
+<!-- phil-dev source-sha256=3e2de64d9325636486dcdbe5212bfa63489f3bc65fd0074b422288c7d1fc4b8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Sécurité
 
+- Refuse `tilttek/activity-bundle` avant la 0.3.1-alpha quand il est installé, dont l'export d'un membre pouvait perdre
+  ses dernières entrées ; les versions antérieures ne sont plus acceptées.
 - Les demandes et les nominations d'un membre partent avec son compte : quand l'application enregistre un
   `Tilttek\Badges\Contract\ClaimStore`, l'export les énumère, sans nommer personne d'autre, et l'effacement les
   supprime et retire le nom du membre des décisions qu'il a prises.

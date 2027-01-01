@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e2676d0845c8ec67a118baa0e40b9ca959d5438873bbc59674f1e2d3b648ffc -->
+<!-- phil-dev source-sha256=ba6aea7dc28da67e7a05c728cf9a332605f09b468e17ba1f45d560be7a3b17c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,15 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.4.1-alpha.
 
+### Sécurité
+
+- Exige `tilttek/activity-bundle` 0.3.1-alpha, dont l'export d'un membre ne perd plus ses dernières entrées ; les versions
+  antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
+- La documentation dit quoi faire des positions encore en file quand un membre est effacé.
 
 ## 0.4.0-alpha - 2026-12-29
 

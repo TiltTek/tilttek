@@ -12,6 +12,7 @@ checks the insertion statement of each platform, the schema listener, the comman
 the configuration builds. The unit suite also sends the projections' messages to a bus that writes them down and handles
 them twice. The functional suite boots an application with FrameworkBundle, DoctrineBundle on SQLite and
 `phil/privacy-bundle`, once with live projections and once with projections through Messenger on a transport in memory.
+The integration suite starts several processes that catch up the same projection at once, with and without the lock.
 In the monorepo, Infection holds the bundle at 100 % of covered mutants.
 
 `phil/privacy-bundle` is an optional integration, not installed with the bundle: its tests, and its bundle in the test

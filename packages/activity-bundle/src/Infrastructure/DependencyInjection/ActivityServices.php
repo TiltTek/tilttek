@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tilttek\ActivityBundle\Infrastructure\DependencyInjection;
 
 use DateInterval;
+use DateTimeImmutable;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use LogicException;
 use Symfony\Component\Console\Command\Command;
@@ -16,6 +17,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Webhook\Messenger\SendWebhookMessage;
 use Symfony\Component\Yaml\Yaml;
 use Tilttek\Activity\Contract\OutOfPlay;
+use Tilttek\Activity\Contract\ProjectionLock;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\JournalObserver;
 use Tilttek\Activity\Log\ActivityLog;
@@ -24,6 +26,7 @@ use Tilttek\Activity\OutOfPlayMembers;
 use Tilttek\Activity\Projection\Checkpoints;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\LiveProjections;
+use Tilttek\Activity\Projection\NoProjectionLock;
 use Tilttek\Activity\Projection\Projection;
 use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
@@ -36,6 +39,7 @@ use Tilttek\ActivityBundle\Infrastructure\Console\StatusCommand;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\ActivitySchemaListener;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalActivityLog;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalCheckpoints;
+use Tilttek\ActivityBundle\Infrastructure\Lock\SymfonyProjectionLock;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjection;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjectionHandler;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\MessengerProjections;
@@ -86,7 +90,7 @@ final class ActivityServices
     }
 
     /**
-     * @param array{store: string, connection: string, verbs: list<string>, rules: array<array-key, array{source: string, min: int, max: int, measure: bool, max_step: ?int}>, out_of_play: list<string>, webhooks: array{bus: string, subscriptions: array<array-key, array{url: string, secret: string, verbs: list<string>, consent: bool}>}, gap_wait: string, batch_size: int, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config
+     * @param array{store: string, connection: string, verbs: list<string>, rules: array<array-key, array{source: string, min: int, max: int, measure: bool, max_step: ?int}>, out_of_play: list<string>, webhooks: array{bus: string, subscriptions: array<array-key, array{url: string, secret: string, verbs: list<string>, consent: bool}>}, gap_wait: string, batch_size: int, lock_factory: ?string, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -125,8 +129,18 @@ final class ActivityServices
             ->setAutoconfigured(false);
         $container->setAlias(OutOfPlay::class, OutOfPlayMembers::class)->setPublic(true);
         $container->register(Projections::class, Projections::class)->setArguments([new TaggedIteratorArgument(self::PROJECTION_TAG)])->setPublic(true);
+
+        // The journal in memory is the process's own: no other one runs its projections.
+        if (null === $config['lock_factory'] || 'memory' === $config['store']) {
+            $container->register(NoProjectionLock::class, NoProjectionLock::class);
+            $container->setAlias(ProjectionLock::class, NoProjectionLock::class);
+        } else {
+            $container->register(SymfonyProjectionLock::class, SymfonyProjectionLock::class)->setArguments([new Reference($config['lock_factory'])]);
+            $container->setAlias(ProjectionLock::class, SymfonyProjectionLock::class);
+        }
+
         $container->register(Projector::class, Projector::class)
-            ->setArguments([new Reference(ActivityLog::class), new Reference(Checkpoints::class), $config['batch_size'], new Reference(OutOfPlay::class)])
+            ->setArguments([new Reference(ActivityLog::class), new Reference(Checkpoints::class), $config['batch_size'], new Reference(OutOfPlay::class), new Reference(ProjectionLock::class)])
             ->setPublic(true);
         $container->register(Journal::class, Journal::class)
             ->setArguments([new Reference(ActivityLog::class), new Reference('clock'), new Reference(Verbs::class), new TaggedIteratorArgument(self::OBSERVER_TAG),
@@ -156,7 +170,7 @@ final class ActivityServices
                 ->setPublic(true);
         }
 
-        $subscriptions = self::webhooks($container, $config['webhooks'], $config['privacy']['member_kind']);
+        $subscriptions = self::webhooks($container, $config['webhooks'], $config['privacy']['member_kind'], $config['gap_wait']);
 
         if (class_exists(Command::class)) {
             foreach ([CatchUpCommand::class, RebuildCommand::class, StatusCommand::class] as $command) {
@@ -184,7 +198,7 @@ final class ActivityServices
      *
      * @return list<Definition> the subscriptions, built when the services that read them are
      */
-    private static function webhooks(ContainerBuilder $container, array $webhooks, string $memberKind): array
+    private static function webhooks(ContainerBuilder $container, array $webhooks, string $memberKind, string $gapWait): array
     {
         $subscriptions = [];
 
@@ -214,9 +228,19 @@ final class ActivityServices
             ->addTag(self::OBSERVER_TAG);
         // The transport phil/standard-webhooks-bundle decorates, when it signs the deliveries.
         $container->register(DeliverActivityWebhookHandler::class, DeliverActivityWebhookHandler::class)
-            ->setArguments([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport')])
+            ->setArguments([new Reference(ActivityLog::class), $subscriptions, new Reference(ActivityWebhookEvents::class), new Reference('webhook.transport'), self::milliseconds($gapWait)])
             ->addTag('messenger.message_handler', ['handles' => DeliverActivityWebhook::class, 'bus' => $webhooks['bus']]);
 
         return $subscriptions;
+    }
+
+    /**
+     * The duration in milliseconds, kept between a second and a quarter of an hour: the delay before a retry.
+     */
+    private static function milliseconds(string $duration): int
+    {
+        $seconds = new DateTimeImmutable('@0')->add(new DateInterval($duration))->getTimestamp();
+
+        return 1_000 * max(1, min(900, $seconds));
     }
 }

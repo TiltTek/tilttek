@@ -125,10 +125,23 @@ final class ActivityConfigurationTest extends TestCase
             'The verb "news.*" is declared here only.',
             'The rule of "game.scored" differs.',
             'The rule of "level.reached" is there only.',
-            'The subscription "discord" differs.',
+            'The subscription "discord" asks for the members\' consent here, not there.',
             'The subscription "stats-2" is here only.',
             'The subscription "zulip" is there only.',
         ], $here->differences($there));
+    }
+
+    public function testTheDifferencesOfASubscriptionSayWhichSideAsksForConsent(): void
+    {
+        $with = static fn (bool $consent, string ...$verbs): ActivityConfiguration => new ActivityConfiguration(Verbs::of([]), ['discord' => ['verbs' => array_values($verbs), 'consent' => $consent]]);
+
+        self::assertSame(['The subscription "discord" asks for the members\' consent there, not here.'], $with(false, 'game.*')->differences($with(true, 'game.*')));
+        self::assertSame(['The subscription "discord" receives other verbs there.'], $with(true, 'game.*')->differences($with(true, 'news.*')));
+        self::assertSame([
+            'The subscription "discord" asks for the members\' consent here, not there.',
+            'The subscription "discord" receives other verbs there.',
+        ], $with(true, 'game.*')->differences($with(false, 'news.*')));
+        self::assertSame([], $with(true, 'game.*')->differences($with(true, 'game.*')));
     }
 
     public function testTheImportGivesTheYamlThatDeclaresTheSame(): void

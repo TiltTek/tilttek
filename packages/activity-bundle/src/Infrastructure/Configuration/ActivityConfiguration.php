@@ -157,7 +157,21 @@ final readonly class ActivityConfiguration
         }
 
         foreach ($this->compared($this->webhooks, $other->webhooks) as $name => $where) {
-            $lines[] = \sprintf('The subscription "%s" %s.', $name, $where);
+            if (!isset($this->webhooks[$name], $other->webhooks[$name])) {
+                $lines[] = \sprintf('The subscription "%s" %s.', $name, $where);
+
+                continue;
+            }
+
+            [$here, $there] = [$this->webhooks[$name], $other->webhooks[$name]];
+
+            if ($here['consent'] !== $there['consent']) {
+                $lines[] = \sprintf('The subscription "%s" asks for the members\' consent %s.', $name, $here['consent'] ? 'here, not there' : 'there, not here');
+            }
+
+            if ($here['verbs'] !== $there['verbs']) {
+                $lines[] = \sprintf('The subscription "%s" receives other verbs there.', $name);
+            }
         }
 
         return $lines;

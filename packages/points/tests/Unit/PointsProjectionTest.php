@@ -219,6 +219,21 @@ final class PointsProjectionTest extends TestCase
         self::assertSame(-5, $this->points()->balance(ResourceReference::of('member', '1')));
     }
 
+    public function testARebuildFromADateTakesBackTheGestureWhoseCancellationWaits(): void
+    {
+        $journal = new Journal($this->log, $this->clock);
+        $projection = $this->projection(new EarningRule('games', ['game.played'], 10));
+        $projector = new Projector($this->log, new InMemoryCheckpoints());
+        $journal->record(Activity::of('a', 'member:1', 'game.played', $this->at('2026-11-01 08:00:00')));
+        $journal->record(Activity::of('b', 'member:1', 'game.played', $this->at('2026-11-05 08:00:00')));
+
+        $projector->catchUp($projection);
+        $journal->cancel('a');
+
+        $projector->rebuild($projection, $this->at('2026-11-05 00:00:00'));
+        self::assertSame(10, $this->points()->balance(ResourceReference::of('member', '1')));
+    }
+
     public function testARebuildRecomputesTheDerivedMovementsAndKeepsTheDecidedOnes(): void
     {
         $checkpoints = new InMemoryCheckpoints();

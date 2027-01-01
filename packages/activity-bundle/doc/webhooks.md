@@ -72,7 +72,10 @@ waits in the queue. Just before sending, the handler reads the entry again from 
 consents and the members out of play: a member who withdrew their consent, was taken out of play or was erased while
 the message waited is not sent, and a subscription removed from the configuration is sent nothing. An entry the
 journal cannot read yet — its transaction not committed — makes the message fail, for Messenger to retry it; so does
-an entry erased at the very end of the journal, which looks the same, until Messenger stops retrying.
+an entry erased at the very end of the journal, which looks the same. Each retry waits `gap_wait`, between a second and
+15 minutes, and the transport's `max_retries` ends them. After the last retry, the message goes to the failure
+transport, if there is one. It holds a position and a subscription name only. A `gap_wait` above 15 minutes needs more
+retries than the default three.
 
 ## The members' consent
 

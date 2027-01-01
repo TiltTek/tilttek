@@ -33,11 +33,16 @@ final readonly class Activity
      */
     public const int LATEST = 253_402_300_799;
 
+    /**
+     * To the second: the journal in a database writes no fraction of it.
+     */
+    public DateTimeImmutable $occurredAt;
+
     public function __construct(
         public IdempotencyKey $key,
         public ResourceReference $member,
         public Verb $verb,
-        public DateTimeImmutable $occurredAt,
+        DateTimeImmutable $occurredAt,
         public ?ResourceReference $object = null,
         public int $quantity = 1,
         public Context $context = new Context(),
@@ -51,6 +56,8 @@ final readonly class Activity
         if ($quantity < 1 || $quantity > self::MAX_QUANTITY) {
             throw InvalidActivity::because(\sprintf('The quantity of an activity is 1 to %d; this one is %d.', self::MAX_QUANTITY, $quantity));
         }
+
+        $this->occurredAt = $occurredAt->setMicrosecond(0);
     }
 
     /**

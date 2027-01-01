@@ -12,6 +12,7 @@ tilttek_activity:
         subscriptions: {}      # the receivers told of the gestures of chosen verbs
     gap_wait: PT10S            # how long the reading waits for a position not yet committed
     batch_size: 500            # entries read at a time by a projection, and by the export of a member
+    lock_factory: lock.factory # the locks that keep two runs of a projection apart; ~ for none
     projections: live          # live, messenger or manual
     projection_bus: messenger.bus.default   # the bus of the projections' messages, in messenger mode
     dates:
@@ -32,6 +33,7 @@ tilttek_activity:
 | `webhooks.subscriptions` | `{}` | By name: `url`, `secret`, `verbs` and `consent` ([Webhooks](webhooks.md)) |
 | `gap_wait` | `PT10S` | An ISO 8601 duration: how long the reading of the journal in the database waits for a position missing below a visible entry, from the moment that entry was written ([The journal in the database](database.md#dates-and-positions)) |
 | `batch_size` | `500` | At least 1 |
+| `lock_factory` | `lock.factory` | The service of the Symfony `LockFactory` whose locks keep two runs of a projection apart; its store is one every server shares ([Projections](projections.md#one-run-at-a-time)); `~` for no lock; unused with `store: memory` |
 | `projections` | `live` | `live`: each new entry catches up the projections that read it, in the same request; `messenger`: it sends them a `CatchUpProjection` message ([Projections](projections.md)); `manual`: only `tilttek:activity:catch-up` catches them up |
 | `projection_bus` | `messenger.bus.default` | The Messenger bus the messages are sent on and handled from, in `messenger` mode |
 | `dates.past` | `P30D` | An ISO 8601 duration: a gesture dated earlier before the clock raises `InvalidActivity`; `~` lifts the bound, for an application that imports a history |
@@ -56,5 +58,5 @@ The file is JSON — `format` `tilttek/activity-configuration`, `version` 1, `ve
 no address, no secret and no member: those stay with each site. The import reads it strictly, lists how it differs
 from this site's configuration, and gives the YAML that declares the same, each subscription's address and secret read
 from environment variables named after it (`TILTTEK_ACTIVITY_WEBHOOK_DISCORD_URL`). Two subscriptions whose names give
-the same variables, such as `a-b` and `a_b`, are refused: rename one of them. It writes no file: the configuration is
-code. It needs `symfony/yaml`.
+the same variables, such as `a-b` and `a_b`, are refused: rename one of them. A subscription that asks for
+consent on one side only is named as such. It writes no file: the configuration is code. It needs `symfony/yaml`.

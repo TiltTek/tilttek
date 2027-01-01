@@ -23,6 +23,7 @@
 | `Projection\ReplayedProjection` | A projection told when the replay of a rebuild is over |
 | `Projection\Projector` | Catch-up, rebuild and lag of a projection |
 | `Projection\Checkpoints`, `InMemoryCheckpoints` | Where each projection stopped |
+| `Contract\ProjectionLock`, `Projection\NoProjectionLock` | What keeps two runs of a projection apart; nothing, by default |
 | `Projection\Projections` | The projections by name |
 | `Projection\LiveProjections` | The observer that keeps projections up to date |
 | `Exception\ActivityException` and its six exceptions | [Exceptions](exceptions.md) |

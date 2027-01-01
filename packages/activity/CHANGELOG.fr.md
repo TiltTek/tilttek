@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f2d3f68c28d2cafbcfae8e0cec32383fd54fc72abd9dd0e799f6ddb68ee923e -->
+<!-- phil-dev source-sha256=e2e7e21a5acfb5514a94faac80005be6852701ca290d5b3387d41424c531b390 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,25 @@ La prochaine version est la 0.2.0-alpha.
 ### Ajouté
 
 - `Projection\ReplayedProjection` : une projection avertie quand la relecture d'une reconstruction est finie.
+- `Contract\ProjectionLock`, que `Projector` prend pour chaque projection : deux exécutions au même moment n'appliquent
+  plus deux fois les mêmes entrées. Un rattrapage qui trouve une autre exécution en cours n'applique rien, et celle-ci
+  reprend ses entrées. `Projection\NoProjectionLock`, par défaut, ne retient personne.
+
+### Modifié
+
+- La documentation dit quoi faire des gestes encore en file quand un membre est effacé, et de celui qu'on renvoie et dont
+  ce membre était l'objet, et d'effacer le journal avant ce qui en a été dérivé.
+
+### Corrigé
+
+- `Projector::rebuild()` à partir d'une date ne saute plus les entrées que la projection n'avait pas encore vues : une
+  annulation en attente, ou une ancienne activité écrite en retard, datée d'avant cette date était perdue alors que le
+  retard affichait 0. Si vous avez reconstruit une projection à partir d'une date alors qu'elle était en retard,
+  reconstruisez-la une fois en entier.
+- Le moment d'une activité et les bornes d'un `Filter` sont gardés à la seconde, comme en base : le journal en mémoire
+  donnait d'autres totaux quand ils avaient une fraction.
+- `LiveProjections` essaie chaque projection avant de laisser passer le premier échec : une projection toujours en échec
+  retenait toutes les suivantes.
 
 ## 0.1.3-alpha - 2026-12-29
 

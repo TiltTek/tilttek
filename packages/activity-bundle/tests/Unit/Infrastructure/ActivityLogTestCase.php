@@ -115,6 +115,22 @@ abstract class ActivityLogTestCase extends TestCase
         self::assertSame(['b'], $this->keys($log->read(0, 10, Filter::all()->member(ResourceReference::of('member', '2'))->verbs('game.*')->object(ResourceReference::of('game', '1'))->since($this->at('2026-11-02 10:00:00'))->until($this->at('2026-11-02 10:00:01')))));
     }
 
+    public function testMomentsAndBoundsAreComparedToTheSecond(): void
+    {
+        $log = $this->log();
+        $log->append($this->activity('a', 'member:1', 'game.played', '2026-11-02 09:59:59.9'), $this->at());
+        $log->append($this->activity('b', 'member:1', 'game.played', '2026-11-02 10:00:00.2'), $this->at());
+        $log->append($this->activity('c', 'member:1', 'game.played', '2026-11-02 10:00:01.2'), $this->at());
+
+        $since = Filter::all()->since($this->at('2026-11-02 10:00:00.5'));
+        $until = Filter::all()->until($this->at('2026-11-02 10:00:01.5'));
+        self::assertSame(['b', 'c'], $this->keys($log->read(0, 10, $since)));
+        self::assertSame(['a', 'b'], $this->keys($log->read(0, 10, $until)));
+        self::assertSame([2, 2], $this->totals($log, $since));
+        self::assertSame([2, 2], $this->totals($log, $until));
+        self::assertSame('2026-11-02 09:59:59.000000', $log->find(IdempotencyKey::fromString('a'))?->activity->occurredAt->format('Y-m-d H:i:s.u'));
+    }
+
     public function testAReadIsBounded(): void
     {
         $log = $this->log();
@@ -196,6 +212,18 @@ abstract class ActivityLogTestCase extends TestCase
 
         $again = $log->eraseMember(ResourceReference::of('member', '1'));
         self::assertSame([0, 0], [$again->deleted, $again->detached]);
+    }
+
+    public function testAGestureSentAgainAfterItsObjectWasErasedIsAConflict(): void
+    {
+        $log = $this->log();
+        $log->append($this->activity('a', 'member:1', 'kudos.given', object: 'member:2'), $this->at());
+        $log->eraseMember(ResourceReference::of('member', '2'));
+        $this->clear();
+        self::assertFalse($log->append($this->activity('a', 'member:1', 'kudos.given'), $this->at())->new);
+
+        $this->expectException(IdempotencyConflict::class);
+        $log->append($this->activity('a', 'member:1', 'kudos.given', object: 'member:2'), $this->at());
     }
 
     public function testPositionsAreNeverGivenTwice(): void

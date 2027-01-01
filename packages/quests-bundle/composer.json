@@ -44,11 +44,11 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2",
         "tilttek/activity": "^0.1@dev || ^0.2@dev",
-        "tilttek/activity-bundle": "^0.3@dev",
+        "tilttek/activity-bundle": "^0.3.1@dev",
         "twig/twig": "^3.32.1"
     },
     "conflict": {
-        "tilttek/activity-bundle": "<0.3",
+        "tilttek/activity-bundle": "<0.3.1",
         "twig/twig": "<3.32.1"
     },
     "suggest": {

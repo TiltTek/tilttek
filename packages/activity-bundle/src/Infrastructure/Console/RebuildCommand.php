@@ -46,7 +46,7 @@ final readonly class RebuildCommand
             return Command::FAILURE;
         }
 
-        $io->success(\sprintf('%s: %d entries applied.', $rebuilt->name(), $this->projector->rebuild($rebuilt, $from)));
+        $io->success(AppliedEntries::line($rebuilt->name(), $this->projector->rebuild($rebuilt, $from)));
 
         return Command::SUCCESS;
     }

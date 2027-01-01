@@ -49,8 +49,9 @@ the time it is recorded:
 | A daily visit | `visit:member:44:2026-11-07` |
 
 The same key for a **different** gesture — another member, verb, object, quantity or context — raises
-`IdempotencyConflict`: it is a bug in how the application builds its keys, and recording it would lose one of the two
-gestures. The moment is left out of the comparison, since a task run again may stamp it again.
+`IdempotencyConflict`: it is a bug in how the application builds its keys, or a gesture sent again after its object
+was [erased](erasure.md), and recording it would lose one of the two gestures. The moment is left out of the
+comparison, since a task run again may stamp it again.
 
 ## The moment
 

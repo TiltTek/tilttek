@@ -31,4 +31,8 @@ An erasure sent again finds nothing more and reports the same.
 The activities a reader's positions gave are the journal's: `tilttek/activity-bundle` exports and erases them with its
 own module. The books are the catalogue's and hold nothing of a reader.
 
+The erasure of the journal forgets the idempotency keys too. An old reading position still waiting in a queue, or kept
+offline by a client, would be recorded as new. Before erasing, cancel what waits for the member; and check that the
+member still exists before calling `ReadingTracker::record()`.
+
 With `store: memory`, the module is not registered: nothing outlives the container.

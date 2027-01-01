@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=505f04fda5930d5151b86115aae3685ceee9ccf6078de537cedbdeeff8c63db4 -->
+<!-- phil-dev source-sha256=6e17d675d5dcaeda1dd2e462f1691ab96524d342e1b8fcf8e2c3b73ad6f6755b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- Refuse `tilttek/activity-bundle` avant la 0.3.1-alpha quand il est installé, dont l'export d'un membre pouvait perdre
+  ses dernières entrées ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

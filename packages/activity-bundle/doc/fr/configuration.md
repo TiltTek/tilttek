@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31f5b620e93008ba9e646766de5f0868fe92947a00379ab7ab55e4d0014842c6 -->
+<!-- phil-dev source-sha256=9a1e904add0b9f20a0414d1368b5886c8208f4b68056aca95dc35601464897f9 -->
 # Configuration
 
 ```yaml
@@ -13,6 +13,7 @@ tilttek_activity:
         subscriptions: {}      # the receivers told of the gestures of chosen verbs
     gap_wait: PT10S            # how long the reading waits for a position not yet committed
     batch_size: 500            # entries read at a time by a projection, and by the export of a member
+    lock_factory: lock.factory # the locks that keep two runs of a projection apart; ~ for none
     projections: live          # live, messenger or manual
     projection_bus: messenger.bus.default   # the bus of the projections' messages, in messenger mode
     dates:
@@ -33,6 +34,7 @@ tilttek_activity:
 | `webhooks.subscriptions` | `{}` | Par nom : `url`, `secret`, `verbs` et `consent` ([Webhooks](webhooks.md)) |
 | `gap_wait` | `PT10S` | Une durée ISO 8601 : combien de temps la lecture du journal dans la base de données attend une position manquante sous une entrée visible, à partir du moment où cette entrée a été écrite ([Le journal dans la base de données](database.md#dates-et-positions)) |
 | `batch_size` | `500` | Au moins 1 |
+| `lock_factory` | `lock.factory` | Le service du `LockFactory` de Symfony dont les verrous séparent deux exécutions d'une projection ; son magasin est partagé par tous les serveurs ([Projections](projections.md#une-exécution-à-la-fois)) ; `~` pour aucun verrou ; sans effet avec `store: memory` |
 | `projections` | `live` | `live` : chaque nouvelle entrée fait rattraper les projections qui la lisent, dans la même requête ; `messenger` : elle leur envoie un message `CatchUpProjection` ([Projections](projections.md)) ; `manual` : seule `tilttek:activity:catch-up` les fait rattraper |
 | `projection_bus` | `messenger.bus.default` | Le bus de Messenger sur lequel les messages sont envoyés et traités, en mode `messenger` |
 | `dates.past` | `P30D` | Une durée ISO 8601 : un geste daté plus tôt avant l'horloge lève `InvalidActivity` ; `~` lève la borne, pour une application qui importe un historique |
@@ -59,4 +61,5 @@ contient ni adresse, ni secret, ni membre : ils restent propres à chaque site. 
 quoi il diffère de la configuration de ce site, et donne le YAML qui déclare la même chose, l'adresse et le secret de
 chaque abonnement lus dans des variables d'environnement nommées d'après lui (`TILTTEK_ACTIVITY_WEBHOOK_DISCORD_URL`).
 Deux abonnements dont les noms donnent les mêmes variables, comme `a-b` et `a_b`, sont refusés : renommez l'un d'eux.
+Un abonnement qui ne demande le consentement que d'un côté est signalé comme tel.
 Il n'écrit aucun fichier : la configuration, c'est du code. Il a besoin de `symfony/yaml`.

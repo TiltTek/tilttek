@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6d4c4c37fdb91c0f19ede77d6553eb718597636ce8e91038387b5cc78d5650f -->
+<!-- phil-dev source-sha256=53d8d674ab8417338b0ca90f6252cf1b9124c1d3a34aecde937dbac956b1e792 -->
 # Webhooks
 
 Un abonnement avertit une autre application — un robot Discord, un service de statistiques — des gestes des verbes
@@ -74,7 +74,10 @@ dans la file. Juste avant l'envoi, le gestionnaire relit l'entrée dans le journ
 membres hors jeu : un membre qui a retiré son accord, a été mis hors jeu ou a été effacé pendant l'attente n'est pas
 envoyé, et un abonnement retiré de la configuration ne reçoit rien. Une entrée que le journal ne peut pas encore lire —
 sa transaction n'est pas validée — fait échouer le message, que Messenger réessaie ; c'est aussi le cas d'une entrée
-effacée tout au bout du journal, qui y ressemble, jusqu'à ce que Messenger cesse de réessayer.
+effacée tout au bout du journal, qui y ressemble. Chaque reprise attend `gap_wait`, entre une seconde et 15 minutes, et
+le `max_retries` du transport y met fin. Après la dernière reprise, le message va au transport d'échec, s'il y en a un.
+Il ne contient qu'une position et un nom d'abonnement. Un `gap_wait` de plus de 15 minutes demande plus de reprises que
+les trois par défaut.
 
 ## L'accord des membres
 

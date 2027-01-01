@@ -59,6 +59,7 @@ from the end of the journal while they are younger than `gap_wait`; an older one
   second: servers whose clocks drift apart by more than a second or two raise `gap_wait` as much.
 - A gesture recorded again is not inserted again: the entry already there is read first, so a duplicate takes no
   position and leaves no gap.
+- The export of a member does not wait: see [Privacy](privacy.md).
 
 ## Reading
 

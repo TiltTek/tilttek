@@ -12,7 +12,27 @@ The next version is 0.3.1-alpha.
 
 ### Changed
 
-- Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
+- Requires `tilttek/activity` 0.2, the minor version its main branch opens, and no earlier one.
+- `tilttek:activity:status` says "Positions behind", which is what it measures, and that entries above a missing position
+  are not counted until `gap_wait` has passed. A script that reads the title of the column follows.
+- `tilttek:activity:import-configuration` says on which side a subscription asks for the members' consent.
+- The documentation says what to do with the gestures still queued when a member is erased, and with one sent again whose
+  object was that member, and to erase the journal before what was derived from it.
+
+### Fixed
+
+- Two catch-ups of a projection at the same moment, by two requests, two workers or a command, no longer apply the same
+  entries twice: `lock_factory` names the Symfony lock factory that keeps them apart, `lock.factory` by default.
+  `symfony/lock` is now required. With several servers, give it a store they share.
+- The delivery of a webhook whose entry was erased at the end of the journal is no longer retried forever: the
+  transport's `max_retries` applies, and each retry waits `gap_wait`.
+- `tilttek:activity:catch-up` goes on after a projection fails, names it, and ends with an error.
+- The commands write "1 entry applied."
+
+### Security
+
+- The export of a member no longer misses their latest entries when another member was erased, or a transaction rolled
+  back, a few seconds before.
 
 ## 0.3.0-alpha - 2026-12-29
 

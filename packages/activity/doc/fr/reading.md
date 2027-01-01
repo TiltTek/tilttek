@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5530ea318c9433154bf4ad00851fb6f77f24940d1cb5eb6f9f6e24976c97522f -->
+<!-- phil-dev source-sha256=ad9b0cff64e9fc0586f1e33173ff1e28953406baec9e78ba69f3a60f33054f8a -->
 # Lire et compter
 
 ## Positions
@@ -22,7 +22,8 @@ $filter = Filter::all()
     ->until($nextMonday);                   // to this moment, excluded
 ```
 
-La période se lit sur le moment de l'activité, `occurredAt`, et non sur le moment de son enregistrement. Un motif de
+La période se lit sur le moment de l'activité, `occurredAt`, et non sur le moment de son enregistrement. Les deux
+bornes sont lues à la seconde. Un motif de
 verbe nomme un verbe (`game.played`), tous les verbes sous un préfixe (`game.*` correspond à `game.played` et à
 `game.won.flawless`, mais ni à `game` ni à `gamebook.read`), ou tous les verbes (`*`).
 

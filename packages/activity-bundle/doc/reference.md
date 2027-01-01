@@ -8,6 +8,7 @@
 | `Infrastructure\Doctrine\ActivitySchemaListener` | The tables in the schema the ORM generates |
 | `Infrastructure\Doctrine\DbalActivityLog` | The journal on Doctrine DBAL |
 | `Infrastructure\Doctrine\DbalCheckpoints` | The checkpoints on Doctrine DBAL |
+| `Infrastructure\Lock\SymfonyProjectionLock` | The lock of each projection, on a Symfony `LockFactory` |
 | `Infrastructure\Messenger\MessengerProjections` | The observer that sends the projections their messages |
 | `Infrastructure\Messenger\CatchUpProjection` | The message: a projection's name and an entry's position |
 | `Infrastructure\Messenger\CatchUpProjectionHandler` | Catches the projection up, once past its entry |
@@ -23,3 +24,4 @@
 | `Infrastructure\Webhook\WebhookSubscription` | A receiver, its address, its secret, its verbs and its consent |
 | `Infrastructure\Webhook\WebhookConsent`, `NoWebhookConsent` | Whether a member agreed; no one, by default |
 | `Infrastructure\Privacy\ActivityPrivacy` | The export and the erasure of a member |
+| `Infrastructure\Privacy\WrittenEntries` | A journal that hands every entry written, without waiting for a missing position |

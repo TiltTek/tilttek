@@ -41,21 +41,31 @@ final readonly class RebuildMark
     }
 
     /**
-     * Marks a rebuild up to the position as begun; returns the start of its period, the earlier one when a rebuild
-     * stopped halfway had already forgotten more.
+     * Marks a rebuild as begun; returns the start of its period, the earlier one when a rebuild stopped halfway had
+     * already forgotten more.
+     *
+     * The period is replayed up to the last position the projection had seen, and what follows is handed to it whole.
+     * A rebuild of everything leaves nothing out, and goes to the end of the journal.
+     *
+     * @param int $seen the projection's checkpoint, which no longer says what it had seen once a rebuild began
+     * @param int $last the last position of the journal
      */
-    public function begin(?DateTimeImmutable $since, int $end): ?DateTimeImmutable
+    public function begin(?DateTimeImmutable $since, int $seen, int $last): ?DateTimeImmutable
     {
         $start = $since instanceof DateTimeImmutable ? max(self::EVERYTHING, $since->getTimestamp()) : self::EVERYTHING;
         $left = $this->checkpoints->position($this->sinceKey);
 
-        // The same second counts as earlier: the mark holds no fraction of it.
-        if ($left > 0 && $left <= $start) {
-            $start = $left;
-            $since = $this->since();
+        if ($left > 0) {
+            $seen = $this->end();
+
+            // At the same second too: the start of a journal stands for everything.
+            if ($left <= $start) {
+                $start = $left;
+                $since = $this->since();
+            }
         }
 
-        $this->checkpoints->save($this->endKey, 2 * $end);
+        $this->checkpoints->save($this->endKey, 2 * ($since instanceof DateTimeImmutable ? $seen : $last));
         $this->checkpoints->save($this->sinceKey, $start);
 
         return $since;

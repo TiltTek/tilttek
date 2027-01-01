@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94bf025637bcbf2e83171764ff1428d8a37bbb866ebdd5896fafeea1d2bfdafa -->
+<!-- phil-dev source-sha256=d592e7ae4a3b6d5aca27bc05048b5ce81d75194fe3e5645ee205fa7950cb62a4 -->
 # Enregistrer l'activité
 
 ## Une activité
@@ -50,8 +50,9 @@ le geste unique, jamais à partir du moment de son enregistrement :
 | Une visite quotidienne | `visit:member:44:2026-11-07` |
 
 La même clé pour un geste **différent** — un autre membre, verbe, objet, quantité ou contexte — lève
-`IdempotencyConflict`. C'est un bogue dans la façon dont l'application construit ses clés, et l'enregistrer ferait
-perdre l'un des deux gestes. Le moment est exclu de la comparaison, car une tâche relancée peut le dater de nouveau.
+`IdempotencyConflict`. C'est un bogue dans la façon dont l'application construit ses clés, ou un geste renvoyé après
+l'[effacement](erasure.md) de son objet, et l'enregistrer ferait perdre l'un des deux gestes. Le moment est exclu de
+la comparaison, car une tâche relancée peut le dater de nouveau.
 
 ## Le moment
 

@@ -13,6 +13,24 @@ The next version is 0.2.0-alpha.
 ### Added
 
 - `Projection\ReplayedProjection`: a projection told when the replay of a rebuild is over.
+- `Contract\ProjectionLock`, which `Projector` takes for each projection: two runs at the same moment no longer apply the
+  same entries twice. A catch-up that finds another run under way applies nothing, and that run takes up its entries.
+  `Projection\NoProjectionLock`, the default, keeps nobody out.
+
+### Changed
+
+- The documentation says what to do with the gestures still queued when a member is erased, and with one sent again whose
+  object was that member, and to erase the journal before what was derived from it.
+
+### Fixed
+
+- `Projector::rebuild()` from a date no longer skips the entries the projection had not seen yet: a waiting cancellation,
+  or an older activity written late, dated before that date was lost while the lag read 0. If you rebuilt a projection
+  from a date while it was behind, rebuild it once in full.
+- The moment of an activity and the bounds of a `Filter` are kept to the second, as the database does: the journal in
+  memory gave other totals when they held a fraction.
+- `LiveProjections` tries every projection before it lets the first failure through: one that kept failing held back all
+  those after it.
 
 ## 0.1.3-alpha - 2026-12-29
 

@@ -21,7 +21,8 @@ $filter = Filter::all()
     ->until($nextMonday);                   // to this moment, excluded
 ```
 
-The period is read on the moment of the activity, `occurredAt`, not on the moment it was recorded. A verb pattern
+The period is read on the moment of the activity, `occurredAt`, not on the moment it was recorded. Both bounds are read
+to the second. A verb pattern
 names one verb (`game.played`), every verb under a prefix (`game.*` matches `game.played` and `game.won.flawless`,
 not `game` nor `gamebook.read`), or every verb (`*`).
 

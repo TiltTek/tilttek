@@ -38,10 +38,10 @@
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2.2",
         "tilttek/activity": "^0.1@dev || ^0.2@dev",
-        "tilttek/activity-bundle": "^0.3@dev"
+        "tilttek/activity-bundle": "^0.3.1@dev"
     },
     "conflict": {
-        "tilttek/activity-bundle": "<0.3"
+        "tilttek/activity-bundle": "<0.3.1"
     },
     "suggest": {
         "doctrine/orm": "To add the ledger's tables to the schema the ORM generates, and so to the migrations",

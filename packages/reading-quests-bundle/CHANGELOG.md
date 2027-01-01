@@ -8,9 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.1-alpha.
 
+### Security
+
+- Requires `tilttek/activity-bundle` 0.3.1-alpha, whose export of a member misses none of their latest entries; earlier
+  versions are no longer accepted.
+
 ### Changed
 
 - Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
+- The documentation says what to do with the positions still queued when a member is erased.
 
 ## 0.4.0-alpha - 2026-12-29
 
