@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf4702a4f8f494410feb34a691cb5059c2d32ad7d1c0597b17fc28207b50de79 -->
+<!-- phil-dev source-sha256=6ca40121468944d11e0e28cdc583a340ea13fbf4ba41cb05448a3c54fc26bea4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/leaderboards` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Modifié
+
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.4.1-alpha - 2026-12-22
 

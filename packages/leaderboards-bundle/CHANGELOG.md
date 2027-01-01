@@ -15,6 +15,11 @@ The next version is 0.4.1-alpha.
 - Refuses `tilttek/activity-bundle` before 0.3.1-alpha when it is installed, whose export of a member could miss their
   latest entries; earlier versions are no longer accepted.
 
+### Changed
+
+- The development requirements accept `tilttek/activity` 0.2, the minor version its main branch opens, as well as
+  0.1.
+
 ### Fixed
 
 - The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its

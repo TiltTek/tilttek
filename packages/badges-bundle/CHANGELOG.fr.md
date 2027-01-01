@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b908853a240ce5532f22c7a5d77a50a384f7d4a3807115ff0b12f847b71a5203 -->
+<!-- phil-dev source-sha256=3e2de64d9325636486dcdbe5212bfa63489f3bc65fd0074b422288c7d1fc4b8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,8 @@ La prochaine version est la 0.5.0-alpha.
 ### Modifié
 
 - Exige `tilttek/badges` 0.5, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+- Les dépendances de développement acceptent `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1.
 
 ### Corrigé
 

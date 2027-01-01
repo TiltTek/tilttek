@@ -15,6 +15,7 @@ The next version is 0.4.1-alpha.
 
 ### Changed
 
+- Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
 - The documentation says what to do with the positions still queued when a member is erased.
 
 ## 0.4.0-alpha - 2026-12-29

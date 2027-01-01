@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1739ea68a9d97074f4e1527e23a4975ef03b7274a0fe504a941e1169f0596ad1 -->
+<!-- phil-dev source-sha256=fa045c85f4a05839a989f95b1130e46bd72c17491bae78ff078b94617d4ea7c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Modifié
 
-- Exige `tilttek/activity` 0.1.4, dont la reconstruction depuis une date ne saute aucune entrée en attente.
+- Exige `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
 - `tilttek:activity:status` dit « Positions behind », ce qu'elle mesure vraiment, et que les entrées au-dessus d'une
   position manquante ne comptent pas avant la fin de `gap_wait`. Un script qui lit le titre de la colonne doit suivre.
 - `tilttek:activity:import-configuration` dit de quel côté un abonnement demande le consentement des membres.

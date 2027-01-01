@@ -13,6 +13,7 @@ The next version is 0.2.1-alpha.
 ### Changed
 
 - Requires `tilttek/quests` 0.6, the minor version its main branch opens, and no earlier one.
+- Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
 
 ## 0.2.0-alpha - 2026-12-26
 

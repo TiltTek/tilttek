@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88d1b3834a0c82a849c15bf9ccc849b04bf851893cbb017e5b7eec1de9f7fd6c -->
+<!-- phil-dev source-sha256=a87aaccde6ce7638f665e50a84718c537fe1cc75d93d2befffcc88cae3ea267a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.4.4-alpha.
 
 - La documentation dit quoi faire d'un prix dont le gagnant a changé après une correction : le dire à l'organisateur, et
   ne le révoquer qu'une fois sa décision prise.
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.4.3-alpha - 2026-12-29
 

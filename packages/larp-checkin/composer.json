@@ -33,7 +33,7 @@
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
         "symfony/expression-language": "^8.2.2",
-        "tilttek/activity": "^0.1@dev",
+        "tilttek/activity": "^0.1@dev || ^0.2@dev",
         "tilttek/progression": "^0.6@dev",
         "tilttek/quiz": "^0.2@dev"
     },

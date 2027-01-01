@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cc4c7a548f036ab9348b6c53d9b7e0a11de9e413d755a9c4f938d8389373203 -->
+<!-- phil-dev source-sha256=cff034fafe76d264c5318f07091150c559f7d0325953e871bf73d26e80794436 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.7.1-alpha.
 
 - Refuse `tilttek/activity-bundle` avant la 0.3.1-alpha quand il est installé, dont l'export d'un membre pouvait perdre
   ses dernières entrées ; les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement acceptent `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1.
 
 ## 0.7.0-alpha - 2026-12-29
 

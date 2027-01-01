@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35838a492a0979b0357c68e83ba5133a5206e80ba8425ce00090bbb37de68aa4 -->
+<!-- phil-dev source-sha256=e2d083df7072e73c62e5b6e1daaef22a6559a7c5cc41ba171c3c424cd3e8393c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.4.1-alpha.
 ### Modifié
 
 - Accepte `tilttek/collections` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que 0.4.1.
+- Les dépendances de développement acceptent `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1.
 
 ## 0.4.0-alpha - 2026-12-29
 

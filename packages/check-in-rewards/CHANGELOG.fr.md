@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7c6f41cf6c9fe982b1e2eec479489745ecfcafb4c061ebde4a3996fb92917f6 -->
+<!-- phil-dev source-sha256=c6a0b40a43d8f89a8e3975da90b763a84d30c92579e5ec5e4e82519c7fecd190 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,7 @@ d'`AttendanceCriterion`, avec `tilttek:activity:rebuild`, après les migrations 
   lisent `tilttek/badges` 0.5 et `tilttek/quests` 0.6 ; les versions plus anciennes sont refusées.
 - Les dépendances de développement demandent `phil/checkin-bundle` 0.6.1, qui porte un correctif de sécurité, et aucune
   version plus ancienne.
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ### Corrigé
 

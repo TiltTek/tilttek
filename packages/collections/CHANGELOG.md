@@ -16,6 +16,10 @@ The next version is 0.5.0-alpha.
   sold, kept with the order and given later, whatever the set holds since. `grantSet()`, called again under the same key
   once the set grew, gave the new item too.
 
+### Changed
+
+- Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
+
 ## 0.4.2-alpha - 2026-12-29
 
 ### Changed

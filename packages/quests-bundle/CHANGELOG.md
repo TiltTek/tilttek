@@ -25,6 +25,8 @@ The next version is 0.6.0-alpha.
 ### Changed
 
 - Requires `tilttek/quests` 0.6, the minor version its main branch opens, and no earlier one.
+- The development requirements accept `tilttek/activity` 0.2, the minor version its main branch opens, as well as
+  0.1.
 
 ## 0.5.0-alpha - 2026-12-29
 

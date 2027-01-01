@@ -29,7 +29,7 @@
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/lock": "^8.2",
-        "tilttek/activity": "^0.1.4@dev"
+        "tilttek/activity": "^0.2@dev"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",

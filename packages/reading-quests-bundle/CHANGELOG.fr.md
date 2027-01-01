@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd4200d8c9977bb47461868114e28614d0392f72460647bffb04cbe1936fc97c -->
+<!-- phil-dev source-sha256=ba6aea7dc28da67e7a05c728cf9a332605f09b468e17ba1f45d560be7a3b17c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ La prochaine version est la 0.4.1-alpha.
 
 ### Modifié
 
+- Accepte `tilttek/activity` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 - La documentation dit quoi faire des positions encore en file quand un membre est effacé.
 
 ## 0.4.0-alpha - 2026-12-29

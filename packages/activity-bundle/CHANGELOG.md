@@ -12,7 +12,7 @@ The next version is 0.3.1-alpha.
 
 ### Changed
 
-- Requires `tilttek/activity` 0.1.4, whose rebuild from a date skips no entry waiting.
+- Requires `tilttek/activity` 0.2, the minor version its main branch opens, and no earlier one.
 - `tilttek:activity:status` says "Positions behind", which is what it measures, and that entries above a missing position
   are not counted until `gap_wait` has passed. A script that reads the title of the column follows.
 - `tilttek:activity:import-configuration` says on which side a subscription asks for the members' consent.

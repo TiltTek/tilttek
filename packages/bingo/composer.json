@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
-        "tilttek/activity": "^0.1.1@dev"
+        "tilttek/activity": "^0.1.1@dev || ^0.2@dev"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",

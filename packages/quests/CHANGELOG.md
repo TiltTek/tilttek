@@ -18,6 +18,7 @@ The next version is 0.6.0-alpha.
 ### Changed
 
 - **Breaking:** `Contribution` carries a `mark`, and the store keeps it.
+- Accepts `tilttek/activity` 0.2, the minor version its main branch opens, as well as 0.1.
 
 ## 0.5.1-alpha - 2026-12-18
 
