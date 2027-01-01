@@ -70,8 +70,19 @@ handlers. An award made by hand is told to no observer: call `BadgeSets::record(
 | `define()` | How many versions were new |
 | `progress($member, $set)` | Where the member stands in the set, recording nothing |
 | `record($member, $set)` | The same, with the completion and the tiers reached for the first time recorded |
-| `overview($member)` | The progress in every set that holds a published badge, by code |
+| `overview($member)` | The progress in every set that holds a published badge, by code; a set whose badges are all hidden and not earned is left out |
 | `completed($member)` | Whether the member completed every set that is not additional, once |
+
+## Hidden badges
+
+A progress may be sent as it is to the member it is about: it never holds the code of a hidden badge they have not
+earned. `SECRET-1`, `SECRET-2`… stand for these badges in `$evaluation->missing` and in the members of
+`$evaluation->set`, so that the count, the percentage and the tiers stay those of the set. `BadgeSets::isSecret()` tells
+them apart: no badge of the catalog has such a code, so leave them out before you look one up.
+
+```php
+$toEarn = array_filter($progress->evaluation->missing, static fn (string $code): bool => !BadgeSets::isSecret($code));
+```
 
 ## Additional sets
 

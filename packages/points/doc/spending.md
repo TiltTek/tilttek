@@ -12,6 +12,20 @@ $points->revoke($member, 20, 'fix:2026-11-07:44');
 A grant issues points from a source's issuance account — `manual` by default —; a revocation takes them back to it. A
 revocation is a correction, not an exchange: it is written as it is, even when the balance falls below zero.
 
+### A prize whose winner changed
+
+A tournament corrected after its prizes were given has a new podium, and the new winner's grant takes nothing back from
+the former one: both hold the prize. Name the podium in the key, tell the organiser who was displaced, and revoke only
+once they decide:
+
+```php
+$points->grant($winner, 100, 'prize:'.$event->key().':1', source: 'cup');            // the same podium gives it once
+$points->revoke($formerWinner, 100, 'prize-taken-back:'.$correction, source: 'cup');  // the organiser's decision
+```
+
+Points already spent leave the former winner in debt, as any revocation does. To avoid it, `hold()` the prize or grant it
+only once the result is final.
+
 ## Resets
 
 ```php

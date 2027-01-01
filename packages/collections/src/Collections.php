@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Collections\Exception\CollectionRefused;
+use Tilttek\Collections\Exception\InvalidCollection;
 use Tilttek\Collections\Exception\NotFound;
 use Tilttek\Collections\Store\CompletionStore;
 use Tilttek\Collections\Store\CopyStore;
@@ -64,6 +65,9 @@ final readonly class Collections
      * Gives a member every item of a set — an earned set once the exchange is confirmed, a paid set once the purchase
      * or the gift is —, each under the key followed by `#` and the item's code.
      *
+     * The set is read as it is now: given again under the same key after it grew, it gives the new items too. A sale
+     * keeps `composition()` with its order and gives it by `grantComposition()`.
+     *
      * @return list<Copy>
      */
     public function grantSet(ResourceReference $member, string $set, Source $source, string|CollectionKey $key, ?DateTimeImmutable $at = null): array
@@ -75,6 +79,35 @@ final readonly class Collections
             fn (Item $item): Copy => $this->grant($member, $item->code, $source, $key->derive($item->code), $at),
             $this->catalog->catalog()->itemsOf($set),
         );
+    }
+
+    /**
+     * What a set holds now, for a sale to keep.
+     *
+     * @throws NotFound          when the catalog has no such set
+     * @throws InvalidCollection when the set holds no item
+     */
+    public function composition(string $set): SetComposition
+    {
+        return new SetComposition($set, array_map(static fn (Item $item): string => $item->code, $this->catalog->catalog()->itemsOf($set)));
+    }
+
+    /**
+     * Gives a member the items a set held when it was sold, whatever it holds since, under the same keys as
+     * `grantSet()`. Every item is looked up before any is given.
+     *
+     * @return list<Copy>
+     *
+     * @throws NotFound          when the catalog no longer has one of the items; none is given
+     * @throws CollectionRefused when a key gave a copy of another item, or to another member
+     */
+    public function grantComposition(ResourceReference $member, SetComposition $sold, Source $source, string|CollectionKey $key, ?DateTimeImmutable $at = null): array
+    {
+        $key = \is_string($key) ? CollectionKey::fromString($key) : $key;
+        $at ??= $this->clock->now();
+        $items = array_map($this->catalog->catalog()->item(...), $sold->items);
+
+        return array_map(fn (Item $item): Copy => $this->grant($member, $item->code, $source, $key->derive($item->code), $at), $items);
     }
 
     /**

@@ -173,7 +173,9 @@ final class TournamentTest extends TestCase
 
         self::assertSame(['other' => ['a', 'c']], $over->with(entrants: ['other' => ['a']])->with(entrants: ['other' => ['a', 'c']])->entrants);
 
-        $next = $over->withVersion(4);
+        $next = $over->with(told: ['a', 'b'])->withVersion(4);
+        self::assertSame(['a', 'b'], $next->with(podium: [])->told);
+        self::assertSame([], $next->with(told: [])->told);
         self::assertSame(4, $next->version);
         self::assertSame(['a', 'b'], $next->podium);
         self::assertTrue($next->with(podium: [])->over, 'A tournament may be over without a champion.');

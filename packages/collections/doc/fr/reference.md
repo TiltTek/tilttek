@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34bde387f9cc3faf26444fc779d437e92780ae29c2cc7a28c263c2d2d1f56b24 -->
+<!-- phil-dev source-sha256=50fa12f295b04cb8a2c86609e39377e35b75d52e1b684614107d9a8f2c516e12 -->
 # Référence
 
 | Type | Rôle |
@@ -10,6 +10,7 @@
 | `Names`, `Texts` | Les codes ; les textes par locale |
 | `Odds` | Les chances publiées d'un tirage, et le tirage |
 | `CollectionKey`, `Source`, `Copy`, `CopyMove` | La clé d'un exemplaire ; sa provenance ; un exemplaire ; un exemplaire qui change de mains |
+| `SetComposition` | Les objets qu'un ensemble contenait à sa vente |
 | `Album`, `Holding`, `SetProgress` | L'album d'un membre ; les exemplaires d'un objet ; la progression d'un ensemble |
 | `SetCompletion`, `SetCompleted`, `CollectionObserver` | Un ensemble complété une seule fois ; ce qui est annoncé ; qui est averti |
 | `MemberData`, `Erasure` | L'export et l'effacement d'un membre ; ce qu'il a supprimé |

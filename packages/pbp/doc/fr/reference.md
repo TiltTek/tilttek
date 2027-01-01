@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc5eebbc7bd0ecca2351724f06855af45a83e094eb4f6b9c21bfc5be11cf378e -->
+<!-- phil-dev source-sha256=3befaae9af20d9133159b27d2b668c0dd140cd7c1bc4bc7b8b732f4bab1bf6f2 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -22,6 +22,7 @@ Chaque type public du paquet, avec son rôle.
 | `Exception\PbpExceptionInterface` | Chaque exception de la bibliothèque. |
 | `Exception\InvalidPbp` | Une valeur hors de sa forme ou de ses bornes. |
 | `Exception\PbpConflict` | Un changement que la partie ne peut pas prendre. |
+| `Exception\TurnChanged` | Le tour à passer est fini ; `$turn` est celui de maintenant. |
 | `Exception\NotAllowed` | Un membre qui ne peut pas faire ceci. |
 | `Exception\GameNotFound` | Aucune partie. |
 | `Exception\SceneNotFound` | Aucune scène. |

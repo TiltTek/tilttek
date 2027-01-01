@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.5-alpha.
 
+### Changed
+
+- Accepts `tilttek/collections` 0.5, the minor version its main branch opens, as well as 0.4.1.
+
 ### Fixed
 
 - A contrast is written rounded down: a look refused at 4.4996 was said to stand out at 4.50 for a minimum of 4.5.

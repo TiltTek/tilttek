@@ -22,6 +22,7 @@ use Tilttek\Pbp\Exception\NotAllowed;
 use Tilttek\Pbp\Exception\PbpConflict;
 use Tilttek\Pbp\Exception\PostNotFound;
 use Tilttek\Pbp\Exception\SceneNotFound;
+use Tilttek\Pbp\Exception\TurnChanged;
 use Tilttek\Pbp\Game;
 use Tilttek\Pbp\Internal\DiceTags;
 use Tilttek\Pbp\PaceStatus;
@@ -386,6 +387,29 @@ final class PlayByPostTest extends TestCase
         $this->pbp->declareAbsence(new Absence('g', 'c', $this->minutes(0), $this->minutes(50)), $this->minutes(0));
         self::assertNull($this->pbp->turn('turns', $this->minutes(30)));
         $this->conflict(fn (): mixed => $this->pbp->skipTurn('turns', 'gm', $this->minutes(30)), 'Nobody holds a turn in the scene "turns".');
+    }
+
+    public function testATurnThatChangedIsNotSkipped(): void
+    {
+        $seen = $this->pbp->turn('turns', $this->minutes(40)) ?? self::fail('Nobody holds the turn.');
+        self::assertSame('a', $seen->member);
+        $this->pbp->post('turns', 'a', PostKind::InCharacter, 'At last.', $this->minutes(41));
+
+        try {
+            $this->pbp->skipTurn('turns', 'gm', $this->minutes(42), $seen->member);
+            self::fail('The turn of "b" was passed.');
+        } catch (TurnChanged $turnChanged) {
+            self::assertSame('The turn changed in the scene "turns": it is now the turn of "b". No turn is passed.', $turnChanged->getMessage());
+            self::assertEquals($this->pbp->turn('turns', $this->minutes(42)), $turnChanged->turn);
+            self::assertSame(1, $this->pbp->scene('turns')->turnIndex);
+        }
+
+        self::assertSame(2, $this->pbp->skipTurn('turns', 'gm', $this->minutes(43), 'b', $this->minutes(41))->turnIndex);
+        self::assertSame(0, $this->pbp->skipTurn('turns', 'gm', $this->minutes(44), 'c')->turnIndex);
+
+        // The same player again, a round later.
+        $this->fails(fn (): mixed => $this->pbp->skipTurn('turns', 'gm', $this->minutes(45), $seen->member, $seen->since), TurnChanged::class, 'The turn changed in the scene "turns": it is now the turn of "a". No turn is passed.');
+        self::assertSame(1, $this->pbp->skipTurn('turns', 'gm', $this->minutes(45), 'a', $this->minutes(44))->turnIndex);
     }
 
     public function testTheGameMasterSkipsALateTurn(): void

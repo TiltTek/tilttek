@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87d65a99da65cd93b63ea7d2ffefd88f8c3d671de4c9ac26eefc1b758081e4c8 -->
+<!-- phil-dev source-sha256=942073dd9a72b2d9735424d445fb4f461e1551661ae198e3ced294854d6ba792 -->
 # Les exemplaires et l'album
 
 ## Un exemplaire par clé
@@ -34,6 +34,19 @@ exemplaires d'un objet que le catalogue marque comme non échangeable sont toujo
 `tilttek/exchange` confirme la réservation, un ensemble payé une fois que le commerce du site confirme l'achat ou le
 cadeau. `welcome(member, key)` remet chaque ensemble `base` à un membre qui arrive sur le site. Un achat ne convertit
 jamais des points en argent : la vente appartient au site.
+
+`grantSet()` lit l'ensemble tel qu'il est maintenant. Quand un ensemble peut encore grandir, gardez ce qu'il contient avec
+la commande, et remettez cela : une livraison refaite, même une fois que l'ensemble a un nouvel objet, remet ce qui a été
+acheté et rien de plus.
+
+```php
+$order->composition = $collections->composition('crew')->toArray();                     // à la vente
+$collections->grantComposition($member, SetComposition::fromArray($order->composition), Source::Purchase, 'order:2');
+```
+
+Les deux méthodes prennent les mêmes clés : une commande livrée par `grantSet()` garde ses exemplaires. Une offre qui
+comprend les objets à venir garde `grantSet()`. Quand un objet vendu a quitté le catalogue, `NotFound` est levée et rien
+n'est remis.
 
 ## L'album
 

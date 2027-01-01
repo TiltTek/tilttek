@@ -72,6 +72,20 @@ post: the start of the turn plus the pace of the game. A participant away on a d
 the turn goes to the next one present, from the same start. The game master passes a late player's turn on with
 `skipTurn()`.
 
+Between the page that asks "Skip Ada's turn?" and the click, Ada may post. Give `skipTurn()` the turn the page showed, its
+`member` and its `since`: when another turn has begun, it passes none and raises `TurnChanged`, whose `$turn` says who
+plays now.
+
+```php
+try {
+    $pbp->skipTurn($scene, $gameMaster, $now, $seenMember, $seenSince);
+} catch (TurnChanged $changed) {
+    $message = \sprintf('It’s %s’s turn now. No turn skipped.', $names->of($changed->turn->member));
+}
+```
+
+The message does not say why the player before was passed over: an absence is theirs to tell.
+
 `declareAbsence()` takes the absence and the moment it is declared. An absence already over at that moment is refused;
 declaring again an absence the member keeps gives the one kept; and each member, the game master too, keeps 20
 absences not over yet, so that no one fills the game with them.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=741552cf193e2d5f088a2b778910130719b650e547d6cf044a4401c70e63d97e -->
+<!-- phil-dev source-sha256=520e86d7b8f06d2266f4ec6f4eefba07ddbc31cbce6eb0085d161d03b6b53c06 -->
 # Résultats, corrections et retraits
 
 ## Un résultat
@@ -44,6 +44,18 @@ n'est pas préparée. Une exemption n'a pas de résultat à saisir.
 avant et après. Les rondes appariées depuis restent telles qu'elles ont été publiées, sauf un match de tableau pas
 encore joué. Une correction qui change le podium renvoie de nouveau l'événement `TournamentFinished`, avec le nouveau
 podium.
+
+L'événement nomme alors le podium qu'il remplace, `$replaced`, et `displaced()` énumère ceux qui ne sont plus à leur
+place. La bibliothèque ne donne aucun prix et n'en reprend aucun : dites à l'organisateur lesquels regarder, et
+laissez-le décider.
+
+```php
+foreach ($event->displaced() as $participant) {
+    $notices->toOrganiser(\sprintf('%s a peut-être un prix du podium d’avant la correction.', $names->of($participant)));
+}
+```
+
+Quand la correction laisse la finale à rejouer, c'est l'événement de la nouvelle fin qui nomme le podium remplacé.
 
 Une correction dans une étape dont la suivante a commencé garde les participants de cette suivante. Quand le classement
 corrigé en aurait envoyé d'autres, `Recording::$qualifiers` les énumère, dans l'ordre : avertissez l'équipe

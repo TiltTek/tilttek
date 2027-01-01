@@ -6,6 +6,15 @@ All notable changes to `tilttek/points` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.4-alpha.
+
+### Changed
+
+- The documentation says what to do with a prize whose winner changed after a correction: tell the organiser, and revoke
+  it only once they decide.
+
 ## 0.4.3-alpha - 2026-12-29
 
 ### Fixed

@@ -17,6 +17,10 @@ The next version is 0.5.0-alpha.
   already erased.
 - `Gallery::alsoHeldBy()` no longer names the members who show a hidden badge, unknown there like a draft, nor anyone
   when the site closed the catalog.
+- `BadgeSets::progress()`, `record()` and `overview()` no longer give the code of a hidden badge the member has not earned:
+  `SECRET-1`, `SECRET-2`… stand for these badges among the missing ones and in the definition of the set, and
+  `BadgeSets::isSecret()` tells them apart. `overview()` leaves out a set whose badges are all hidden and not earned. See
+  [Hidden badges](doc/sets.md#hidden-badges).
 
 ### Added
 

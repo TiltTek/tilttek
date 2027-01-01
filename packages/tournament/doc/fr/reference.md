@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e38722389280364221d62e514e817ab8fe7691c62dac6255e46b96fa27192834 -->
+<!-- phil-dev source-sha256=ceb09b1a680474d257436285b004fd2b7bef9616adcf03704342afba64fa2451 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -9,7 +9,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 |---|---|
 | `Tournaments` | Le service : démarre les tournois, prépare et publie les rondes, prend, tranche et corrige les résultats, prend les retraits et déplace les rondes ; donne le classement, le tableau, le calendrier d'un participant et l'explication d'un appariement. |
 | `Tournament` | Un tournoi tel qu'il est déclaré : participants, étapes, pointage, bris d'égalité et graine publiée. |
-| `TournamentState` | Un tournoi tel que le dépôt le garde : sa déclaration, le premier ordre, les rondes, les résultats, les conflits, les retraits, le podium, la version, les participants de chaque étape commencée et s'il est terminé. |
+| `TournamentState` | Un tournoi tel que le dépôt le garde : sa déclaration, le premier ordre, les rondes, les résultats, les conflits, les retraits, le podium, la version, les participants de chaque étape commencée, s'il est terminé et le dernier podium annoncé. |
 | `Stage` | Une étape : suisse, toutes rondes ou élimination simple, avec ses rondes, poules, tours et qualifiés. |
 | `StageFormat` | Le format d'une étape. |
 | `Scoring` | Les points d'une victoire, d'un nul, d'une défaite, d'une exemption et des forfaits, en nombres entiers. |
@@ -81,7 +81,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | `Seeding\InitialOrder` | Le premier ordre : par force, puis par la graine. |
 | `Contract\TournamentStore` | Où les tournois sont gardés, à une version. |
 | `Store\InMemoryTournamentStore` | Les tournois en mémoire, pour les tests. |
-| `Event\TournamentFinished` | Le tournoi est terminé, avec son gagnant et son podium, ou sans champion. |
+| `Event\TournamentFinished` | Le tournoi est terminé, avec son gagnant et son podium, ou sans champion ; après une correction, le podium remplacé et qui a perdu sa place. |
 
 ## Exceptions
 

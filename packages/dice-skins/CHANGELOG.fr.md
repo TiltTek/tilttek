@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e266ad442b40ccde62021aa69a5986214b438542ad396db894c57431fe4a59a8 -->
+<!-- phil-dev source-sha256=b74c968246515b92bc899549ccb6d3787c72e9a13df34faddd9ce98446433b4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- Accepte `tilttek/collections` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que 0.4.1.
 
 ### Corrigé
 

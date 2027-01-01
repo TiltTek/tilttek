@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1373bd39a129289929a99ffb73fe559642f6caa50c6c9c3c1ce7b6db18117a4 -->
+<!-- phil-dev source-sha256=1fa8f622ccdf813d58810332e76573fd25205282a8c48902a9df1a890946a072 -->
 # Dépenser et donner
 
 Chaque opération prend la clé que lui donne l'application ; le même appel fait deux fois ne déplace les points qu'une
@@ -14,6 +14,20 @@ $points->revoke($member, 20, 'fix:2026-11-07:44');
 Une attribution émet des points à partir du compte d'émission d'une source (`manual` par défaut) ; une révocation les y
 renvoie. Une révocation est une correction, pas un échange : elle est écrite telle quelle, même quand le solde passe
 sous zéro.
+
+### Un prix dont le gagnant a changé
+
+Un tournoi corrigé après la remise de ses prix a un nouveau podium, et l'attribution du nouveau gagnant ne reprend rien
+à l'ancien : les deux ont le prix. Nommez le podium dans la clé, dites à l'organisateur qui a perdu sa place, et ne
+révoquez qu'une fois sa décision prise :
+
+```php
+$points->grant($winner, 100, 'prize:'.$event->key().':1', source: 'cup');            // le même podium ne le donne qu'une fois
+$points->revoke($formerWinner, 100, 'prize-taken-back:'.$correction, source: 'cup');  // la décision de l'organisateur
+```
+
+Des points déjà dépensés laissent l'ancien gagnant en dette, comme toute révocation. Pour l'éviter, retenez le prix par
+`hold()`, ou ne l'attribuez qu'une fois le résultat définitif.
 
 ## Remises à zéro
 

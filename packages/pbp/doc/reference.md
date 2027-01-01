@@ -21,6 +21,7 @@ Every public type of the package, with its role.
 | `Exception\PbpExceptionInterface` | Every exception of the library. |
 | `Exception\InvalidPbp` | A value out of its shape or its bounds. |
 | `Exception\PbpConflict` | A change the game cannot take. |
+| `Exception\TurnChanged` | The turn to skip is over; `$turn` is the one of now. |
 | `Exception\NotAllowed` | A member who may not do this. |
 | `Exception\GameNotFound` | No game. |
 | `Exception\SceneNotFound` | No scene. |

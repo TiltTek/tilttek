@@ -6,6 +6,17 @@ All notable changes to `tilttek/tournament` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `Event\TournamentFinished::$replaced` and `displaced()`: after a correction, the podium the new one replaces, and the
+  participants who lost their place, so that the organiser is told which prizes to look at. Nothing is taken back.
+- `TournamentState::$told`, the last podium told, which a `TournamentStore` of your own keeps and gives back: without it,
+  a correction that has the final played again no longer says which podium was replaced.
+
 ## 0.2.0-alpha - 2026-12-29
 
 ### Security

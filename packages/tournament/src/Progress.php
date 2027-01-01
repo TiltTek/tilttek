@@ -331,7 +331,8 @@ final readonly class Progress
 
     /**
      * The tournament with its podium when its last stage is over and no conflict waits, and the event when the podium is
-     * new. A correction that leaves a match of a bracket to play again takes the podium back.
+     * new. A correction that leaves a match of a bracket to play again takes the podium back; the event that ends the
+     * tournament again then names the podium it replaces.
      *
      * @return array{TournamentState, list<TournamentFinished>}
      */
@@ -345,8 +346,11 @@ final readonly class Progress
             return [$this->state, []];
         }
 
+        // A tournament over has told the podium it holds, also in a state kept before `$told` existed.
+        $told = $this->state->over ? $this->state->podium : $this->state->told;
+
         if (!$this->isStageOver($stage, $index)) {
-            return [$this->state->with(podium: [], over: false), []];
+            return [$this->state->with(podium: [], over: false, told: $told), []];
         }
 
         if (StageFormat::SingleElimination === $stage->format) {
@@ -360,7 +364,7 @@ final readonly class Progress
             return [$this->state, []];
         }
 
-        return [$this->state->with(podium: $podium, over: true), [new TournamentFinished($this->state->tournament->id, $podium[0] ?? null, $podium)]];
+        return [$this->state->with(podium: $podium, over: true, told: $podium), [new TournamentFinished($this->state->tournament->id, $podium[0] ?? null, $podium, $told === $podium ? null : $told)]];
     }
 
     /**

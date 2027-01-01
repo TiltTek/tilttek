@@ -16,6 +16,7 @@ use Tilttek\Pbp\Exception\NotAllowed;
 use Tilttek\Pbp\Exception\PbpConflict;
 use Tilttek\Pbp\Exception\PostNotFound;
 use Tilttek\Pbp\Exception\SceneNotFound;
+use Tilttek\Pbp\Exception\TurnChanged;
 use Tilttek\Pbp\Internal\DiceTags;
 use Tilttek\Pbp\Internal\Guard;
 
@@ -492,17 +493,25 @@ final readonly class PlayByPost
     /**
      * Passes the turn of a late or silent player to the next one, from $at.
      *
+     * @param ?string            $member the player whose turn the game master saw, or null to pass whichever turn it is
+     * @param ?DateTimeImmutable $since  when that turn started, for the same player holding a later one
+     *
      * @throws SceneNotFound when no scene has the identifier
      * @throws NotAllowed    when the member is not the game master
      * @throws PbpConflict   when the scene is archived, is played freely, or nobody holds the turn
+     * @throws TurnChanged   when the turn is no longer the one the game master saw; no turn is passed
      */
-    public function skipTurn(string $scene, string $by, DateTimeImmutable $at): Scene
+    public function skipTurn(string $scene, string $by, DateTimeImmutable $at, ?string $member = null, ?DateTimeImmutable $since = null): Scene
     {
         $kept = $this->openSceneRunBy($scene, $by);
         $turn = $this->turnAt($kept, $this->game($kept->game), $at);
 
         if (!$turn instanceof Turn) {
             throw PbpConflict::because(\sprintf('Nobody holds a turn in the scene "%s".', $scene));
+        }
+
+        if (($member ?? $turn->member) !== $turn->member || ($since ?? $turn->since)->getTimestamp() !== $turn->since->getTimestamp()) {
+            throw TurnChanged::to($scene, $turn);
         }
 
         $next = (array_flip($kept->participants)[$turn->member] + 1) % \count($kept->participants);

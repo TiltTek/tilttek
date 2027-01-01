@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a57ec100752e0544c8cecf4e9dd283b3ba5cffa02f588f7aff693cac0b940949 -->
+<!-- phil-dev source-sha256=effef9b4286433d6146863851a4a1a3149a97f5ad3fdc72f489279dfbf89d508 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,10 @@ La prochaine version est la 0.5.0-alpha.
   effacés.
 - `Gallery::alsoHeldBy()` ne nomme plus les membres qui montrent un badge caché, inconnu ici comme un brouillon, ni
   personne quand le site a fermé le catalogue.
+- `BadgeSets::progress()`, `record()` et `overview()` ne donnent plus le code d'un badge caché que le membre n'a pas
+  obtenu : `SECRET-1`, `SECRET-2`… tiennent la place de ces badges parmi ceux qui manquent et dans la définition de
+  l'ensemble, et `BadgeSets::isSecret()` les reconnaît. `overview()` omet un ensemble dont tous les badges sont cachés et
+  non obtenus. Voir [Badges cachés](doc/fr/sets.md#badges-cachés).
 
 ### Ajouté
 
