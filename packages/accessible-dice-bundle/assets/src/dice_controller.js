@@ -2,6 +2,10 @@ import { Controller } from '@hotwired/stimulus';
 import { Announcer } from './lib/announcer.js';
 import { announcementOf, count, expression } from './lib/dice.js';
 
+function canSpeak() {
+    return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+}
+
 /**
  * The accessible dice form: shows the expression the choice makes, steps how many dice with its two buttons, and
  * announces in its live region the result the form was answered with and each roll of a dice tower on the same page —
@@ -10,13 +14,15 @@ import { announcementOf, count, expression } from './lib/dice.js';
  *
  *     <form data-controller="tilttek--accessible-dice-bundle--dice"
  *           data-action="submit->tilttek--accessible-dice-bundle--dice#roll
- *                        tilttek--dice-tower-bundle--tower:drop@window->tilttek--accessible-dice-bundle--dice#announce">
+ *                        reset->tilttek--accessible-dice-bundle--dice#reset
+ *                        tilttek--dice-tower-bundle--tower:drop@window->tilttek--accessible-dice-bundle--dice#announce
+ *                        turbo:morph@document->tilttek--accessible-dice-bundle--dice#enhance">
  *         …
  *         <div role="status" aria-live="polite" data-tilttek--accessible-dice-bundle--dice-target="live"></div>
  *     </form>
  */
 export default class extends Controller {
-    static targets = ['die', 'count', 'modifier', 'expression', 'speak', 'live'];
+    static targets = ['die', 'count', 'modifier', 'expression', 'speak', 'live', 'enhanced'];
     static values = {
         labels: { type: Object, default: {} },
         sentences: { type: Object, default: {} },
@@ -36,7 +42,7 @@ export default class extends Controller {
     }
 
     connect() {
-        this.update();
+        this.enhance();
         const answer = this.hasLiveTarget ? this.liveTarget.textContent.trim() : '';
 
         if ('' !== answer) {
@@ -52,11 +58,25 @@ export default class extends Controller {
     }
 
     disconnect() {
+        clearTimeout(this.resetTimer);
         this.announcer.flush();
 
         if (this.hasSpeakTarget && this.speakTarget.checked) {
             this.silence();
         }
+    }
+
+    /**
+     * Shows what only this script makes work, where it can. A page that Turbo morphs takes back the `hidden` of the
+     * server without connecting the controller again.
+     */
+    enhance() {
+        for (const element of this.enhancedTargets) {
+            // The box is of no use to a browser that has no voice.
+            element.hidden = this.hasSpeakTarget && element.contains(this.speakTarget) && !canSpeak();
+        }
+
+        this.update();
     }
 
     update() {
@@ -72,6 +92,11 @@ export default class extends Controller {
             modifier,
             this.countTarget.max,
         );
+    }
+
+    reset() {
+        // The event comes before the fields change.
+        this.resetTimer = setTimeout(() => this.update());
     }
 
     fewer() {
@@ -113,7 +138,7 @@ export default class extends Controller {
     }
 
     speak(text) {
-        if (!this.hasSpeakTarget || !this.speakTarget.checked || !('speechSynthesis' in window)) {
+        if (!this.hasSpeakTarget || !this.speakTarget.checked || !canSpeak()) {
             return;
         }
 
@@ -129,7 +154,7 @@ export default class extends Controller {
     }
 
     silence() {
-        if ('speechSynthesis' in window) {
+        if (canSpeak()) {
             window.speechSynthesis.cancel();
         }
     }

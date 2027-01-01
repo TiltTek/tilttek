@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98830cc1381ddd18086a453194b903815e624fb548662e748162f064ddf1889b -->
+<!-- phil-dev source-sha256=fce484208e11100345aecf6e934b76df83e84d07257614c4dc1576ba91b5445d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,11 @@ La prochaine version est la 0.2.0-alpha.
 - `accessible_dice()` avec un `locale` écrit tout le formulaire dans cette langue, et le dit dans son `lang` : sa
   légende, ses étiquettes et ses boutons restaient dans la langue de la page, et la voix lisait le résultat avec son
   accent.
+- L'expression suit les champs quand le formulaire est remis à zéro : elle gardait l'ancien choix jusqu'au changement
+  suivant.
+- Sans son script, le formulaire ne montre plus les boutons, l'expression et la case que seul le script fait marcher.
+- La case qui lit les résultats à voix haute n'est pas montrée par un navigateur qui ne sait pas parler : la cocher ne
+  faisait rien.
 
 ## 0.1.10-alpha - 2026-12-29
 

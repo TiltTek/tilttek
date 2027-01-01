@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e856f3c780c943dec5aa6c472cec7672a366be244d618d9dd3cdb55931c514f8 -->
+<!-- phil-dev source-sha256=b7eceb863566ee6e04f9a0c46a1307fc88aa3a9a7d5bd001647006b1362361eb -->
 # Accessibilité
 
 Ce que le formulaire fait, par défaut, pour chaque façon de l'utiliser.
@@ -32,9 +32,10 @@ Ce que le formulaire fait, par défaut, pour chaque façon de l'utiliser.
   réduit, rien ne bouge.
 - Rien n'est lu à voix haute par défaut. Une case, décochée, permet au spectateur d'entendre chaque résultat par la
   synthèse vocale du navigateur, dans la langue du formulaire. Les résultats sont dits l'un après l'autre ; décocher la
-  case les arrête.
+  case les arrête. Un navigateur sans synthèse vocale ne montre pas la case.
 
 ## Sans son script
 
 Le formulaire envoie le choix, et le serveur construit et lance son expression : il lance de la même façon sans son
-script. Le résultat dont il est répondu est dans la région dynamique de la page.
+script. Le résultat dont il est répondu est dans la région dynamique de la page. Les deux boutons du nombre,
+l'expression et la case restent cachés jusqu'au démarrage du script.

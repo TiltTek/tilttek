@@ -2,7 +2,8 @@
  # The accessible dice form. Each die is a large choice, read with its label; each face of a custom die is described
  # by its label, its shape and its value, never by its colour alone. How many and the modifier are fields with a button
  # on each side. The form sends the choice itself — `field[die]`, `field[count]`, `field[modifier]` —, so that it rolls
- # the same with or without its script; the script shows the expression they make, and announces in the live region
+ # the same with or without its script; what only the script makes work is hidden until it starts. The script shows the
+ # expression they make, and announces in the live region
  # the roll the form was answered with and each roll of a dice tower on the same page. Nothing is read aloud unless
  # the viewer asks for it, and nothing moves for a viewer who asked for reduced motion.
  #
@@ -13,7 +14,7 @@
 {%- set id = dice.id -%}
 <form class="tilttek-accessible-dice" method="post" action="{{ dice.action }}"{% if dice.locale is not null %} lang="{{ dice.locale|replace({_: '-'}) }}"{% endif %}
       data-controller="{{ controller }}"
-      data-action="submit->{{ controller }}#roll tilttek--dice-tower-bundle--tower:drop@window->{{ controller }}#announce"
+      data-action="submit->{{ controller }}#roll reset->{{ controller }}#reset tilttek--dice-tower-bundle--tower:drop@window->{{ controller }}#announce turbo:morph@document->{{ controller }}#enhance"
       data-{{ controller }}-labels-value="{{ dice.labels|json_encode(constant('JSON_FORCE_OBJECT') b-or constant('JSON_UNESCAPED_UNICODE')) }}"
       data-{{ controller }}-sentences-value="{{ dice.sentences|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}">
     {%- if dice.token is not null %}
@@ -47,18 +48,18 @@
     {%- endfor %}
     <div class="tilttek-accessible-dice__number">
         <label for="{{ id }}-count">{{ 'form.count'|trans({}, domain, dice.locale) }}</label>
-        <button type="button" aria-controls="{{ id }}-count" aria-label="{{ 'form.fewer'|trans({}, domain, dice.locale) }}" data-action="{{ controller }}#fewer">−</button>
+        <button type="button" hidden data-{{ controller }}-target="enhanced" aria-controls="{{ id }}-count" aria-label="{{ 'form.fewer'|trans({}, domain, dice.locale) }}" data-action="{{ controller }}#fewer">−</button>
         <input type="number" id="{{ id }}-count" name="{{ dice.field }}[count]" value="1" min="1" max="{{ dice.most }}" step="1" inputmode="numeric" required
                data-{{ controller }}-target="count" data-action="input->{{ controller }}#update">
-        <button type="button" aria-controls="{{ id }}-count" aria-label="{{ 'form.more'|trans({}, domain, dice.locale) }}" data-action="{{ controller }}#more">+</button>
+        <button type="button" hidden data-{{ controller }}-target="enhanced" aria-controls="{{ id }}-count" aria-label="{{ 'form.more'|trans({}, domain, dice.locale) }}" data-action="{{ controller }}#more">+</button>
     </div>
     <div class="tilttek-accessible-dice__number">
         <label for="{{ id }}-modifier">{{ 'form.modifier'|trans({}, domain, dice.locale) }}</label>
         <input type="number" id="{{ id }}-modifier" name="{{ dice.field }}[modifier]" value="0" min="-{{ constant('Tilttek\\AccessibleDiceBundle\\Application\\AccessibleDice::MAX_MODIFIER') }}" max="{{ constant('Tilttek\\AccessibleDiceBundle\\Application\\AccessibleDice::MAX_MODIFIER') }}" step="1" inputmode="numeric"
                data-{{ controller }}-target="modifier" data-action="input->{{ controller }}#update">
     </div>
-    <p class="tilttek-accessible-dice__expression">{{ 'form.expression'|trans({}, domain, dice.locale) }} <output data-{{ controller }}-target="expression" for="{{ id }}-count {{ id }}-modifier">1{{ dice.choices|first.notation|default('') }}</output></p>
-    <label class="tilttek-accessible-dice__speak">
+    <p class="tilttek-accessible-dice__expression" hidden data-{{ controller }}-target="enhanced">{{ 'form.expression'|trans({}, domain, dice.locale) }} <output data-{{ controller }}-target="expression" for="{{ id }}-count {{ id }}-modifier">1{{ dice.choices|first.notation|default('') }}</output></p>
+    <label class="tilttek-accessible-dice__speak" hidden data-{{ controller }}-target="enhanced">
         <input type="checkbox" data-{{ controller }}-target="speak" data-action="change->{{ controller }}#hush">
         {{ 'form.speak'|trans({}, domain, dice.locale) }}
     </label>

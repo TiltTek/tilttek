@@ -7,14 +7,16 @@ change them, and its CHANGELOG says how.
 
 Override the template as for any bundle, at `templates/bundles/TilttekAccessibleDiceBundle/dice.html.twig`. An override
 keeps the fieldset and its legend, the labels of the fields and of the buttons, the descriptions of the faces, the
-live region and the values and targets of the controller.
+live region and the values and targets of the controller. The actions `reset`, `hush` and `enhance`, and the
+`enhanced` targets, hidden until the script starts, are optional: an override without them keeps working, without what
+they bring.
 
 ## Styles
 
 The stylesheet, `assets/styles/accessible-dice.css`, sets the size of the targets through
 `--tilttek-accessible-dice-target`, 3rem by default, and the colour of a face through
 `--tilttek-accessible-dice-face-color`. Disable it in the application's `controllers.json` to style the classes
-yourself:
+yourself, and keep what has the `hidden` attribute hidden:
 
 | Class | Element |
 |---|---|
