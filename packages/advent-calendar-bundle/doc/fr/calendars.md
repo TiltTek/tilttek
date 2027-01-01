@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6a35ebdf60ec92e69c5279bf0a5bb6c3ee53d009ef75b7ac197e6f558cabf01 -->
+<!-- phil-dev source-sha256=981b7458eceae0de8837c7e8183d9187bfeb7be9729797823f8a0fa377c46ff9 -->
 # Calendriers
 
 Un calendrier a une case pour chaque jour à partir de sa première date, une surprise par case, dans son fuseau horaire.
@@ -31,19 +31,20 @@ Avec l'ORM, le bundle associe `CalendarRecord` à la table `tilttek_advent_calen
 comme il modifie son autre contenu. Les surprises sont gardées dans l'ordre en JSON, puisqu'une case se lit avec son
 calendrier, jamais seule.
 
-`CalendarType` est le formulaire d'un calendrier, sur un `CalendarRecord` : son identifiant, son titre, son fuseau
+`CalendarType` est le formulaire d'un calendrier, sur un `CalendarData` : son identifiant, son titre, son fuseau
 horaire, ses dates de début et de fermeture, sa politique, ses jours de rattrapage, sa publication, et une collection de
 `SurpriseType`, une par case. À la soumission, la bibliothèque vérifie le calendrier dans son ensemble et son refus
 devient une erreur du formulaire. L'option `existing: true` fige l'identifiant d'un calendrier qui existe, puisque ses
-ouvertures sont gardées sous lui.
+ouvertures sont gardées sous lui. Le formulaire travaille sur une copie : un formulaire refusé laisse l'enregistrement
+tel quel.
 
 ```php
-$record = $calendarId === null ? new CalendarRecord() : $entityManager->find(CalendarRecord::class, $calendarId);
-$form = $this->createForm(CalendarType::class, $record, ['existing' => $calendarId !== null]);
+$record = $calendarId === null ? null : $entityManager->find(CalendarRecord::class, $calendarId);
+$form = $this->createForm(CalendarType::class, $record ? CalendarData::of($record) : new CalendarData(), ['existing' => $record !== null]);
 $form->handleRequest($request);
 
 if ($form->isSubmitted() && $form->isValid()) {
-    $entityManager->persist($record);
+    $record ? $form->getData()->applyTo($record) : $entityManager->persist($form->getData()->toRecord());
     $entityManager->flush();
 }
 ```

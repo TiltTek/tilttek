@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=832b8948471c8ec8f40af419215076871b973a86971151bd4ad861b93717af5d -->
+<!-- phil-dev source-sha256=d27a3d8722581e5813436c37fcbf99403ff3de970f8521d757c4dd1f8247934f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- **Rupture :** `CalendarType` travaille sur un `CalendarData`, et non plus sur le `CalendarRecord` : un formulaire
+  refusé changeait l'enregistrement, que tout `flush()` suivant de la requête gardait. Créez le formulaire avec
+  `CalendarData::of($record)`, puis appelez `applyTo($record)`, ou `toRecord()` pour un nouveau calendrier.
 
 ### Corrigé
 

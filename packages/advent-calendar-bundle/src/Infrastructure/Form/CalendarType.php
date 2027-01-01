@@ -23,14 +23,13 @@ use Tilttek\AdventCalendar\Calendar;
 use Tilttek\AdventCalendar\Exception\InvalidCalendar;
 use Tilttek\AdventCalendar\OpeningPolicy;
 use Tilttek\AdventCalendar\PolicyKind;
-use Tilttek\AdventCalendarBundle\Domain\Model\CalendarRecord;
 
 /**
- * The form a site edits a calendar with, on a `CalendarRecord`: its identifier — fixed once the calendar exists, since
+ * The form a site edits a calendar with, on a `CalendarData`, never the record itself: its identifier — fixed once the calendar exists, since
  * the openings are kept under it —, its title, timezone, first and closing dates, opening policy, publication and the
  * surprise of each box. The whole is checked by the library when it is submitted, and its refusal shown on the form.
  *
- * @extends AbstractType<CalendarRecord>
+ * @extends AbstractType<CalendarData>
  */
 final class CalendarType extends AbstractType
 {
@@ -57,7 +56,7 @@ final class CalendarType extends AbstractType
             ->addEventListener(FormEvents::POST_SUBMIT, $this->check(...));
 
         // A first date left empty is an empty text, which the library refuses with its reason, rather than a null the
-        // record cannot hold.
+        // data cannot hold.
         $builder->get('firstDate')->addModelTransformer(new CallbackTransformer(
             static fn (?string $date): ?string => '' === $date ? null : $date,
             static fn (?string $date): string => $date ?? '',
@@ -67,7 +66,7 @@ final class CalendarType extends AbstractType
     #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => CalendarRecord::class, 'existing' => false, 'translation_domain' => 'tilttek_advent_calendar']);
+        $resolver->setDefaults(['data_class' => CalendarData::class, 'existing' => false, 'translation_domain' => 'tilttek_advent_calendar']);
         $resolver->setAllowedTypes('existing', 'bool');
     }
 
@@ -76,16 +75,16 @@ final class CalendarType extends AbstractType
      */
     private function check(FormEvent $event): void
     {
-        $record = $event->getData();
+        $data = $event->getData();
 
-        if (!$record instanceof CalendarRecord || !$event->getForm()->isValid()) {
+        if (!$data instanceof CalendarData || !$event->getForm()->isValid()) {
             return;
         }
 
-        $record->surprises = array_values($record->surprises);
+        $data->surprises = array_values($data->surprises);
 
         try {
-            $record->toCalendar();
+            $data->toRecord()->toCalendar();
         } catch (InvalidCalendar $invalidCalendar) {
             $event->getForm()->addError(new FormError($invalidCalendar->getMessage()));
         }

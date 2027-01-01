@@ -8,7 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- **Breaking:** `CalendarType` works on a `CalendarData`, no longer on the `CalendarRecord` itself: a refused form
+  changed the record, which any later `flush()` of the request saved. Create the form with `CalendarData::of($record)`,
+  then call `applyTo($record)`, or `toRecord()` for a new calendar.
 
 ### Fixed
 

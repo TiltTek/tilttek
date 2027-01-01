@@ -27,6 +27,7 @@ use Tilttek\AdventCalendarBundle\Infrastructure\Console\Policies;
 use Tilttek\AdventCalendarBundle\Infrastructure\Console\ShowCalendarCommand;
 use Tilttek\AdventCalendarBundle\Infrastructure\DependencyInjection\AdventCalendarServices;
 use Tilttek\AdventCalendarBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
+use Tilttek\AdventCalendarBundle\Infrastructure\Form\CalendarData;
 use Tilttek\AdventCalendarBundle\Infrastructure\Form\CalendarType;
 use Tilttek\AdventCalendarBundle\Infrastructure\Form\SurpriseType;
 use Tilttek\AdventCalendarBundle\Infrastructure\Http\CalendarController;
@@ -49,6 +50,7 @@ use Tilttek\AdventCalendarBundle\TilttekAdventCalendarBundle;
 #[CoversClass(KitComponents::class)]
 #[CoversClass(AdventCalendarExtension::class)]
 #[CoversClass(CalendarController::class)]
+#[CoversClass(CalendarData::class)]
 #[CoversClass(CalendarType::class)]
 #[CoversClass(SurpriseType::class)]
 #[CoversClass(ListCalendarsCommand::class)]
@@ -318,8 +320,8 @@ final class AdventCalendarBundleTest extends WebTestCase
         $formFactory = self::getContainer()->get('test.form.factory');
         self::assertInstanceOf(FormFactoryInterface::class, $formFactory);
 
-        $record = new CalendarRecord();
-        $form = $formFactory->create(CalendarType::class, $record, ['csrf_protection' => false]);
+        $data = new CalendarData();
+        $form = $formFactory->create(CalendarType::class, $data, ['csrf_protection' => false]);
         $form->submit([
             'id' => 'winter',
             'title' => 'Winter boxes',
@@ -333,7 +335,10 @@ final class AdventCalendarBundleTest extends WebTestCase
         ]);
 
         self::assertTrue($form->isValid(), (string) $form->getErrors(true));
+        $record = $data->toRecord();
         self::assertSame('winter', $record->id);
+        self::assertSame('Winter boxes', $record->title);
+        self::assertSame('2026-12-01', $record->firstDate);
         self::assertSame('Europe/Paris', $record->timezone);
         self::assertSame('2026-12-10', $record->closingDate);
         self::assertSame(PolicyKind::CatchUp, $record->policy);
@@ -342,19 +347,19 @@ final class AdventCalendarBundleTest extends WebTestCase
         self::assertSame([['kind' => 'points', 'reference' => 'stars', 'quantity' => 5], ['kind' => 'badge', 'reference' => 'winter', 'quantity' => 1]], $record->surprises);
         self::assertSame(2, $record->toCalendar()->days());
 
-        $broken = $formFactory->create(CalendarType::class, new CalendarRecord(), ['csrf_protection' => false]);
+        $broken = $formFactory->create(CalendarType::class, new CalendarData(), ['csrf_protection' => false]);
         $broken->submit(['id' => 'broken', 'title' => 'Broken', 'timezone' => 'UTC', 'firstDate' => '2026-12-01', 'closingDate' => '2026-11-01', 'policy' => 'until_closing', 'surprises' => [['kind' => 'points', 'reference' => 'points', 'quantity' => '1']]]);
 
         self::assertFalse($broken->isValid());
         self::assertStringContainsString('A calendar closes on the date of its last box', $broken->getErrors()->current()->getMessage());
 
-        $invalid = $formFactory->create(CalendarType::class, new CalendarRecord(), ['csrf_protection' => false]);
+        $invalid = $formFactory->create(CalendarType::class, new CalendarData(), ['csrf_protection' => false]);
         $invalid->submit(['id' => 'x', 'title' => 'X', 'timezone' => 'UTC', 'firstDate' => 'not a date', 'policy' => 'until_closing', 'surprises' => []]);
 
         self::assertFalse($invalid->isValid());
         self::assertCount(0, $invalid->getErrors());
 
-        $existing = $formFactory->create(CalendarType::class, CalendarRecord::fromCalendar(Calendars::advent(), 'Advent'), ['existing' => true]);
+        $existing = $formFactory->create(CalendarType::class, CalendarData::of(CalendarRecord::fromCalendar(Calendars::advent(), 'Advent')), ['existing' => true]);
         self::assertTrue($existing->get('id')->isDisabled());
         self::assertFalse($formFactory->create(CalendarType::class)->get('id')->isDisabled());
 
@@ -362,10 +367,46 @@ final class AdventCalendarBundleTest extends WebTestCase
         $surprise->submit([]);
         self::assertSame(['kind' => 'points', 'reference' => 'points', 'quantity' => 1], $surprise->getData());
 
-        $missing = $formFactory->create(CalendarType::class, new CalendarRecord(), ['csrf_protection' => false]);
+        $missing = $formFactory->create(CalendarType::class, new CalendarData(), ['csrf_protection' => false]);
         $missing->submit(['id' => 'missing', 'title' => '', 'timezone' => 'UTC', 'policy' => 'until_closing', 'surprises' => [[]]]);
 
         self::assertFalse($missing->isValid());
+    }
+
+    public function testARefusedFormLeavesTheRecordAsItWas(): void
+    {
+        $formFactory = self::getContainer()->get('test.form.factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $formFactory);
+        $entityManager = $this->entityManager();
+        $record = CalendarRecord::fromCalendar(Calendars::advent(id: 'winter'), 'Winter boxes');
+        $entityManager->persist($record);
+        $entityManager->flush();
+
+        $fields = ['title' => 'Snow boxes', 'timezone' => 'Europe/Paris', 'firstDate' => '2026-12-01', 'closingDate' => '2026-11-01', 'policy' => 'same_day', 'catchUpDays' => '3', 'surprises' => [4 => ['kind' => 'points', 'reference' => 'stars', 'quantity' => '5']]];
+        $before = clone $record;
+        $data = CalendarData::of($record);
+        $refused = $formFactory->create(CalendarType::class, $data, ['csrf_protection' => false, 'existing' => true]);
+        $refused->submit($fields);
+        self::assertFalse($refused->isValid());
+
+        $entityManager->flush();
+        $entityManager->clear();
+        $kept = $entityManager->find(CalendarRecord::class, 'winter');
+        self::assertInstanceOf(CalendarRecord::class, $kept);
+        self::assertEquals($before, $kept);
+
+        $data = CalendarData::of($kept);
+        $accepted = $formFactory->create(CalendarType::class, $data, ['csrf_protection' => false, 'existing' => true]);
+        $accepted->submit(['closingDate' => '2026-12-10'] + $fields);
+        self::assertTrue($accepted->isValid(), (string) $accepted->getErrors(true));
+        $data->applyTo($kept);
+        $entityManager->flush();
+        $entityManager->clear();
+
+        self::assertEquals(
+            new CalendarRecord('winter', 'Snow boxes', 'Europe/Paris', '2026-12-01', '2026-12-10', PolicyKind::SameDay, 3, false, [['kind' => 'points', 'reference' => 'stars', 'quantity' => 5]]),
+            $entityManager->find(CalendarRecord::class, 'winter'),
+        );
     }
 
     public function testTheCommandsListShowAndCheckTheCalendars(): void

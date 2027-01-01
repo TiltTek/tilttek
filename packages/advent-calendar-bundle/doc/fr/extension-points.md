@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c7ff3e2287ace36d627ba3bea1656123c1568c0f67073a2f15cf14b727a3088 -->
+<!-- phil-dev source-sha256=0331d849898738ff20e44f8a945185344d37a2818274dafaf1839ba14af0aa88 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -13,4 +13,4 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Changer l'écran | Remplacez un gabarit sous `templates/bundles/TilttekAdventCalendarBundle/` |
 | Montrer les surprises avec vos propres mots | Remplacez `_surprise.html.twig` |
 | Changer les textes | Remplacez les traductions du domaine `tilttek_advent_calendar` |
-| Modifier les calendriers dans votre interface d'administration | Utilisez `CalendarType` sur un `CalendarRecord` |
+| Modifier les calendriers dans votre interface d'administration | Utilisez `CalendarType` sur un `CalendarData`, puis `applyTo()` sur le `CalendarRecord` |

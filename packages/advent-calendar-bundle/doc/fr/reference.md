@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6609e972e6446887f41721258e85e3b69244cd55b521edd558d1b99627eece63 -->
+<!-- phil-dev source-sha256=0e1e0bc9cb6688aa0983261e2743ff110bcd794907387f25f4ddedd37335a33b -->
 # Référence
 
 Chaque classe du bundle, avec son rôle. Les services sont enregistrés sous le nom de leur classe.
@@ -40,7 +40,8 @@ Chaque classe du bundle, avec son rôle. Les services sont enregistrés sous le 
 | `Infrastructure\Doctrine\OpeningsSchemaListener` | Ajoute la table des ouvertures au schéma que l'ORM génère. |
 | `Infrastructure\Memory\InMemoryOpenings` | Les ouvertures en mémoire, pour les tests ; vidées après chaque requête. |
 | `Infrastructure\EventListener\CelebrationListener` | Garde pour l'écran chaque première ouverture que `BoxOpened` signale. |
-| `Infrastructure\Form\CalendarType` | Le formulaire d'un calendrier, sur un `CalendarRecord`. |
+| `Infrastructure\Form\CalendarType` | Le formulaire d'un calendrier, sur un `CalendarData`. |
+| `Infrastructure\Form\CalendarData` | Les champs du formulaire : `of()` copie un enregistrement, `applyTo()` les y écrit, `toRecord()` en donne un nouveau. |
 | `Infrastructure\Form\SurpriseType` | Le formulaire de la surprise d'une case. |
 | `Infrastructure\Http\CalendarController` | L'écran d'un calendrier et l'ouverture d'une case. |
 | `Infrastructure\Console\ListCalendarsCommand` | `tilttek:advent-calendar:list`. |
