@@ -10,6 +10,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tilttek\Badges\Award;
 use Tilttek\Badges\Badges;
 use Tilttek\Badges\Catalog;
 use Tilttek\Badges\Claim;
@@ -141,7 +142,7 @@ final class ClaimsTest extends TestCase
             : $this->claims->request($this->member('1'), 'gm', 'I ran my first game.');
         $refused = 0;
 
-        foreach ([fn () => $this->claims->approve($claim->id, $this->member($reviewer)), fn () => $this->claims->refuse($claim->id, $this->member($reviewer), 'No.')] as $decide) {
+        foreach ([fn (): Award => $this->claims->approve($claim->id, $this->member($reviewer)), fn (): Claim => $this->claims->refuse($claim->id, $this->member($reviewer), 'No.')] as $decide) {
             try {
                 $decide();
             } catch (ClaimRefused $claimRefused) {

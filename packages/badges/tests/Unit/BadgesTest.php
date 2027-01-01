@@ -374,6 +374,7 @@ final class BadgesTest extends TestCase
         $badges->award($this->member, 'hand');
         $badges->show($this->member, 'hand');
         $badges->grant($this->member, 'portfolio');
+
         $store->stuck = true;
 
         try {
@@ -401,8 +402,10 @@ final class BadgesTest extends TestCase
         $tester = ResourceReference::of('member', '9');
         $badges->award($tester, 'trial');
         $badges->award($tester, 'open');
+
         $this->awards->add(new Award('old', $tester, 1, $this->at('2026-11-08 10:00:00')));
         $this->awards->add(new Award('gone', $tester, 1, $this->at('2026-11-09 10:00:00')));
+
         $badges->grant($tester, 'portfolio');
 
         $read = $badges->readFor($tester, 'portfolio');

@@ -64,10 +64,10 @@ final readonly class Unlocks
 
         try {
             $this->pay($member, $code, $badge->price);
-        } catch (Throwable $thrown) {
+        } catch (Throwable $throwable) {
             $this->badges->revoke($member, $code);
 
-            throw $thrown;
+            throw $throwable;
         }
 
         return $award;

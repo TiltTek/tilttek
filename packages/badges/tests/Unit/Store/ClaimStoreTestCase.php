@@ -47,8 +47,8 @@ abstract class ClaimStoreTestCase extends TestCase
         try {
             $store->decideWith($approved, static fn (): Award => throw $failure);
             self::fail('The award did not fail.');
-        } catch (RuntimeException $thrown) {
-            self::assertSame($failure, $thrown);
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
         }
 
         self::assertEquals($claim, $store->get('a1'));

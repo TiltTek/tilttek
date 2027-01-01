@@ -391,6 +391,7 @@ final class AdventCalendarBundleTest extends WebTestCase
 
         $entityManager->flush();
         $entityManager->clear();
+
         $kept = $entityManager->find(CalendarRecord::class, 'winter');
         self::assertInstanceOf(CalendarRecord::class, $kept);
         self::assertEquals($before, $kept);

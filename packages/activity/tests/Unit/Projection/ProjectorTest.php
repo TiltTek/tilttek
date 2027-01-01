@@ -255,7 +255,7 @@ final class ProjectorTest extends TestCase
         $this->append('a', 'member:1', 'game.played');
         $this->append('b', 'member:1', 'game.played');
         $projector = new Projector($this->log, $this->checkpoints, 1);
-        $witness = new ReplayWitness(static fn () => throw new RuntimeException('Stopped.'));
+        $witness = new ReplayWitness(static fn (): never => throw new RuntimeException('Stopped.'));
         $this->fails(static fn (): int => $projector->rebuild($witness));
         $projector->catchUp($witness);
         $projector->catchUp($witness);

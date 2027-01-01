@@ -57,10 +57,10 @@ final class InMemoryClaimStore implements ClaimStore
 
         try {
             return $award();
-        } catch (Throwable $thrown) {
+        } catch (Throwable $throwable) {
             $this->claims[$claim->id] = $pending;
 
-            throw $thrown;
+            throw $throwable;
         }
     }
 

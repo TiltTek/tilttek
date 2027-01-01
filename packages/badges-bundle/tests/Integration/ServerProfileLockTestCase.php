@@ -35,6 +35,7 @@ abstract class ServerProfileLockTestCase extends TestCase
         $this->one = $this->connection();
         $this->two = $this->connection();
         $this->two->executeStatement(static::waitASecond());
+
         $this->member = ResourceReference::of('member', '1');
         $manager = $this->one->createSchemaManager();
 
@@ -91,9 +92,9 @@ abstract class ServerProfileLockTestCase extends TestCase
 
         try {
             self::assertSame(['second', 'third'], $second->update($this->member, static fn (Profile $profile): Profile => $profile->show('third'))->shown);
-        } catch (DriverException $refused) {
+        } catch (DriverException $driverException) {
             // MariaDB, since 11.6, ends a transaction that writes a row changed since it read it: nothing comes back.
-            self::assertInstanceOf(MariaDBPlatform::class, $this->two->getDatabasePlatform(), $refused->getMessage());
+            self::assertInstanceOf(MariaDBPlatform::class, $this->two->getDatabasePlatform(), $driverException->getMessage());
             self::assertSame(['second'], $first->get($this->member)->shown);
 
             return;

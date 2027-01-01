@@ -186,6 +186,7 @@ final class UnlocksTest extends TestCase
         $this->purse->balances['member:1'] = 600;
         $store = new RacingAwardStore();
         $store->failures = 1;
+
         $progress = new InMemoryProgressStore();
         $catalog = Catalog::fromArray(['patron' => ['price' => ['amount' => 500], 'criterion' => ['manual' => true]]]);
         $unlocks = new Unlocks(new Badges(new Evaluator($catalog, $progress), $progress, $store, new InMemoryProfileStore(), new InMemoryGrantStore(), new Clock()), $this->purse);

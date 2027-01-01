@@ -567,6 +567,7 @@ final class BadgeProjectionTest extends TestCase
         $catalog = ['first' => ['criterion' => ['first' => ['verbs' => ['a']]]]];
         $projection = $this->projection($catalog);
         $projection->reset(null);
+
         $this->log->append(Activity::of('a1', 'member:1', 'a', $this->at('2026-11-01 10:00:00')), $this->at('2026-11-01 10:00:00'));
         $this->log->append(Activity::of('a2', 'member:2', 'a', $this->at('2026-11-01 11:00:00')), $this->at('2026-11-01 11:00:00'));
         [$first, $second] = [...$this->log->read(0, 2, Filter::all())];
